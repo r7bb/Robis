@@ -74,6 +74,11 @@ export const PERMISSIONS = [
   'workspace:export',
   /** Add, change and remove outgoing webhooks, and read their deliveries (C7). */
   'webhook:manage',
+  /**
+   * Put a shipped release's notes on a public page, change them, or take them
+   * down: it speaks for the workspace to people outside it.
+   */
+  'release:publish',
 
   /** Attach an image to an issue or to your own comment. */
   'attachment:create',
@@ -179,6 +184,8 @@ const ADMIN: readonly Permission[] = [
   'workspace:export',
   // So does sending its events somewhere else.
   'webhook:manage',
+  // And saying something in public in its name.
+  'release:publish',
   // Who acts on the workspace's behalf is the same kind of question.
   'agent:manage',
   'story:delete_any',

@@ -13,6 +13,16 @@ import { contract, timestamp } from './contract.ts';
 
 const releaseParams = workspaceParams.extend({ releaseId: z.string() });
 
+/** A release's public page, as its workspace sees it: what it says and where it is. */
+const publication = z.object({
+  title: z.string(),
+  notes: z.string(),
+  /** The page's address under the web app, with its secret: `/release-notes/<token>`. */
+  path: z.string(),
+  publishedAt: timestamp,
+  updatedAt: timestamp,
+});
+
 const release = z.object({
   id: uuid,
   name: z.string(),
@@ -86,6 +96,49 @@ export const releaseContracts = {
     params: releaseParams,
     body: z.object({}),
     response: z.object({ release }),
+  }),
+  'releases.publication': contract({
+    method: 'GET',
+    path: '/workspaces/:workspaceId/releases/:releaseId/publication',
+    summary:
+      'A shipped release’s public page, if it has one, and the draft to start one from: its done issues’ titles, without keys or board names.',
+    params: releaseParams,
+    response: z.object({
+      publication: publication.nullable(),
+      draft: z.object({ title: z.string(), notes: z.string() }),
+    }),
+  }),
+  'releases.publish': contract({
+    method: 'PUT',
+    path: '/workspaces/:workspaceId/releases/:releaseId/publication',
+    summary:
+      'Put a shipped release’s notes on a public page, or change what it says. Plain text, no web addresses; admins only. Publishing again after taking it down makes a new address.',
+    params: releaseParams,
+    // Generous here: the text is cleaned and checked on the server, where the
+    // reason it cannot go public is said in words.
+    body: z.object({ title: z.string().max(400), notes: z.string().max(20_000) }),
+    response: z.object({ publication }),
+  }),
+  'releases.unpublish': contract({
+    method: 'DELETE',
+    path: '/workspaces/:workspaceId/releases/:releaseId/publication',
+    summary: 'Take a release’s public page down: its address answers not found at once.',
+    params: releaseParams,
+    status: 204,
+    response: null,
+  }),
+  'releaseNotes.public': contract({
+    method: 'GET',
+    path: '/public/release-notes/:token',
+    summary:
+      'A published release’s notes, for anyone with the address: its title, the day it shipped and its notes, nothing more. Not found for any address that is not a live page.',
+    params: z.object({ token: z.string() }),
+    response: z.object({
+      title: z.string(),
+      shippedOn: z.string(),
+      notes: z.string(),
+      publishedAt: timestamp,
+    }),
   }),
   'releases.remove': contract({
     method: 'DELETE',

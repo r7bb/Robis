@@ -75,6 +75,7 @@ import { profileRoutes } from './routes/profiles.ts';
 import { projectUpdateRoutes } from './routes/project-updates.ts';
 import { projectRoutes } from './routes/projects.ts';
 import { pushKey, pushRoutes } from './routes/push.ts';
+import { releasePublicationRoutes } from './routes/release-publications.ts';
 import { releaseRoutes } from './routes/releases.ts';
 import { reminderRoutes } from './routes/reminders.ts';
 import { repeatRoutes } from './routes/repeats.ts';
@@ -363,6 +364,7 @@ export function buildApp({
   app.register(cycleBurnUpRoutes, { db });
   app.register(issueTemplateRoutes, { db });
   app.register(releaseRoutes, { db });
+  app.register(releasePublicationRoutes, { db });
   app.register(triageRoutes, { db, suggestions: suggest });
   app.register(projectUpdateRoutes, { db });
   app.register(repeatRoutes, { db });

@@ -681,6 +681,38 @@ export const releases = pgTable(
   (t) => [index('releases_workspace_idx').on(t.workspaceId, t.targetOn)],
 );
 
+/**
+ * A shipped release's notes as a public page shows them, chosen and edited by
+ * an admin. Kept apart from the release's own notes, so nothing written for
+ * the team reaches the page unless someone put it there. Taking it down
+ * deletes the row, so its address answers 404 at once; a release removed
+ * takes its page with it.
+ */
+export const releasePublications = pgTable(
+  'release_publications',
+  {
+    releaseId: uuid('release_id')
+      .primaryKey()
+      .references(() => releases.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    /** The secret in the page's address: 256 random bits, a new one each time it is published. */
+    token: text('token').notNull(),
+    title: text('title').notNull(),
+    notes: text('notes').notNull(),
+    publishedBy: uuid('published_by').references(() => users.id, { onDelete: 'set null' }),
+    publishedAt: timestamp('published_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('release_publications_token_key').on(t.token),
+    index('release_publications_workspace_idx').on(t.workspaceId),
+    check('release_publications_title_length', sql`char_length(${t.title}) between 1 and 80`),
+    check('release_publications_notes_length', sql`char_length(${t.notes}) <= 5000`),
+  ],
+);
+
 export const issues = pgTable(
   'issues',
   {

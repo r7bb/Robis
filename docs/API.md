@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-264 routes.
+268 routes.
 
 ## activity
 
@@ -1650,6 +1650,15 @@ Name and keep a board filter; names are unique in a project whatever their case,
 - Answers: 201
 - Name: `savedViews.create`
 
+## public
+
+### `GET /public/release-notes/{token}`
+
+A published release’s notes, for anyone with the address: its title, the day it shipped and its notes, nothing more. Not found for any address that is not a live page.
+
+- Answers: 200
+- Name: `releaseNotes.public`
+
 ## push
 
 ### `GET /push/key`
@@ -1697,6 +1706,28 @@ Rename a release or move its day, until it ships.
 - Body: `name`, `targetOn`
 - Answers: 200
 - Name: `releases.update`
+
+### `DELETE /workspaces/{workspaceId}/releases/{releaseId}/publication`
+
+Take a release’s public page down: its address answers not found at once.
+
+- Answers: 204
+- Name: `releases.unpublish`
+
+### `GET /workspaces/{workspaceId}/releases/{releaseId}/publication`
+
+A shipped release’s public page, if it has one, and the draft to start one from: its done issues’ titles, without keys or board names.
+
+- Answers: 200
+- Name: `releases.publication`
+
+### `PUT /workspaces/{workspaceId}/releases/{releaseId}/publication`
+
+Put a shipped release’s notes on a public page, or change what it says. Plain text, no web addresses; admins only. Publishing again after taking it down makes a new address.
+
+- Body: `title` (required), `notes` (required)
+- Answers: 200
+- Name: `releases.publish`
 
 ### `POST /workspaces/{workspaceId}/releases/{releaseId}/ship`
 
