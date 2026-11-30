@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-257 routes.
+263 routes.
 
 ## activity
 
@@ -1024,6 +1024,45 @@ The pull requests that name this issue's key, with each one's state.
 - Answers: 200
 - Name: `issues.pullRequests`
 
+### `POST /workspaces/{workspaceId}/issues/{issueId}/triage/accept`
+
+Take an issue from triage onto its board, at the top, optionally with a priority, an assignee and a cycle.
+
+- Body: `priority`, `assigneeId`, `cycleId`
+- Answers: 200
+- Name: `triage.accept`
+
+### `POST /workspaces/{workspaceId}/issues/{issueId}/triage/decline`
+
+Decline an issue from triage, with a reason told to whoever filed it.
+
+- Body: `reason` (required)
+- Answers: 200
+- Name: `triage.decline`
+
+### `POST /workspaces/{workspaceId}/issues/{issueId}/triage/duplicate`
+
+Decline an issue from triage as a copy of another issue in the workspace.
+
+- Body: `duplicateOfId` (required)
+- Answers: 200
+- Name: `triage.duplicate`
+
+### `DELETE /workspaces/{workspaceId}/issues/{issueId}/triage/snooze`
+
+Show a snoozed issue in triage again now.
+
+- Answers: 204
+- Name: `triage.unsnooze`
+
+### `POST /workspaces/{workspaceId}/issues/{issueId}/triage/snooze`
+
+Hide an issue in triage until a moment up to 90 days ahead.
+
+- Body: `until` (required)
+- Answers: 200
+- Name: `triage.snooze`
+
 ### `POST /workspaces/{workspaceId}/issues/bulk`
 
 Apply one change to many issues: a status, priority, assignee, a label on or off, or delete. Issues the caller may not change are skipped and reported with the reason.
@@ -1482,9 +1521,9 @@ One project.
 
 ### `PATCH /workspaces/{workspaceId}/projects/{projectId}`
 
-Rename a project, change its description, or archive it.
+Rename a project, change its description, archive it, or turn its triage inbox on or off.
 
-- Body: `name`, `description`, `archived`
+- Body: `name`, `description`, `archived`, `triageEnabled`
 - Answers: 200
 - Name: `projects.update`
 
@@ -1546,7 +1585,7 @@ A page of a project's issues, newest first, with a cursor for the next.
 
 File an issue; it takes the next number in its project.
 
-- Body: `id`, `title` (required), `description`, `status`, `priority`, `assigneeId`, `dueOn`, `parentId`
+- Body: `id`, `title` (required), `description`, `status`, `priority`, `assigneeId`, `dueOn`, `parentId`, `triage`
 - Answers: 201
 - Name: `issues.create`
 
@@ -1564,6 +1603,14 @@ File an issue on this board on a schedule: daily, on weekdays, weekly on a day o
 - Body: `title` (required), `description` (required), `priority` (required), `assigneeId` (required), `cadence` (required), `weekday` (required), `monthDay` (required), `hour` (required), `timeZone` (required)
 - Answers: 201
 - Name: `repeats.create`
+
+### `GET /workspaces/{workspaceId}/projects/{projectId}/triage`
+
+A project's triage inbox, oldest first: issues waiting for someone to decide. Snoozed ones only with snoozed=yes.
+
+- Query: `snoozed`
+- Answers: 200
+- Name: `triage.list`
 
 ### `GET /workspaces/{workspaceId}/projects/{projectId}/updates`
 

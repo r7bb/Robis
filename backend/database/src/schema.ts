@@ -633,6 +633,12 @@ export const projects = pgTable(
     description: text('description'),
     archived: boolean('archived').notNull().default(false),
     /**
+     * Whether work from outside the team's own planning (a token, an agent,
+     * something shared to Robis) waits in the project's triage inbox before
+     * it reaches the board. Off by default, so a project behaves as it did.
+     */
+    triageEnabled: boolean('triage_enabled').notNull().default(false),
+    /**
      * Per-project issue counter. Incremented with `UPDATE ... RETURNING` inside
      * the issue-creation transaction, which takes a row lock and therefore
      * serialises concurrent creates. A shared Postgres sequence would be faster
@@ -734,6 +740,21 @@ export const issues = pgTable(
     carriedOver: integer('carried_over').notNull().default(0),
     /** The release it is part of, from any board, or null; removing the release clears it. */
     releaseId: uuid('release_id').references(() => releases.id, { onDelete: 'set null' }),
+    /**
+     * When it arrived in its project's triage inbox; null once someone has
+     * decided (or for work that never went there). While set it is off the
+     * board, and the check below keeps it unplanned: no assignee, cycle or
+     * release, so every count of planned work leaves it out unchanged.
+     */
+    triageEnteredAt: timestamp('triage_entered_at', { withTimezone: true }),
+    /** Out of the inbox's view until then, still undecided. */
+    triageSnoozedUntil: timestamp('triage_snoozed_until', { withTimezone: true }),
+    /** Declined from triage as a copy of this one; removing that one clears it. */
+    duplicateOfId: uuid('duplicate_of_id').references((): AnyPgColumn => issues.id, {
+      onDelete: 'set null',
+    }),
+    /** Why it was declined from triage, told to whoever filed it. */
+    triageDeclinedReason: text('triage_declined_reason'),
     createdBy: uuid('created_by')
       .notNull()
       .references(() => users.id, { onDelete: 'restrict' }),
@@ -774,6 +795,16 @@ export const issues = pgTable(
       .on(t.workspaceId, t.completedAt)
       .where(sql`${t.status} = 'DONE'`),
     check('issues_parent_not_self', sql`${t.parentId} <> ${t.id}`),
+    check('issues_duplicate_not_self', sql`${t.duplicateOfId} <> ${t.id}`),
+    check('issues_triage_reason_length', sql`char_length(${t.triageDeclinedReason}) <= 280`),
+    check(
+      'issues_triage_unplanned',
+      sql`${t.triageEnteredAt} is null or (${t.assigneeId} is null and ${t.cycleId} is null and ${t.releaseId} is null)`,
+    ),
+    // The inbox: a project's undecided issues, oldest first.
+    index('issues_project_triage_idx')
+      .on(t.projectId, t.triageEnteredAt)
+      .where(sql`${t.triageEnteredAt} is not null`),
     index('issues_search_idx').using('gin', t.searchVector),
   ],
 );

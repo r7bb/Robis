@@ -106,6 +106,7 @@ export async function linkPullRequest(
           status: issues.status,
           priority: issues.priority,
           assigneeId: issues.assigneeId,
+          triageEnteredAt: issues.triageEnteredAt,
         })
         .from(issues)
         .innerJoin(projects, eq(projects.id, issues.projectId))
@@ -157,6 +158,8 @@ export async function linkPullRequest(
       // delivery cannot close again an issue someone reopened.
       const firstMerge = state === 'merged' && before?.state !== 'merged';
       if (!firstMerge || !moveToDone || SETTLED.includes(issue.status)) return;
+      // Still waiting in triage: the pull request is linked, and a person decides.
+      if (issue.triageEnteredAt) return;
       await applyIssueUpdate(tx, SYSTEM, {
         workspaceId,
         issueId: issue.id,

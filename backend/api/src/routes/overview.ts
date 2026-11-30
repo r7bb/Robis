@@ -8,7 +8,7 @@ import {
   workspaces,
 } from '@robis/database';
 import { contracts } from '@robis/shared';
-import { and, desc, eq, inArray, notInArray, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNull, notInArray, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { serve } from '../contract.ts';
 import { avatarOf } from '../media/avatars.ts';
@@ -102,7 +102,12 @@ export async function overviewRoutes(app: FastifyInstance, opts: { db: Database 
           .select({ workspaceId: issues.workspaceId, n: sql<number>`count(*)::int` })
           .from(issues)
           .where(
-            and(inArray(issues.workspaceId, ids), notInArray(issues.status, [...CLOSED_STATUSES])),
+            and(
+              inArray(issues.workspaceId, ids),
+              notInArray(issues.status, [...CLOSED_STATUSES]),
+              // Waiting in triage is not open work yet.
+              isNull(issues.triageEnteredAt),
+            ),
           )
           .groupBy(issues.workspaceId),
 

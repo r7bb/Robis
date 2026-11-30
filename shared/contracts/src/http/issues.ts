@@ -44,6 +44,12 @@ const issue = z.object({
   releaseId: uuid.nullable().default(null),
   /** How many times it was carried straight on from one cycle to another unfinished. */
   carriedOver: z.number().int().nonnegative().default(0),
+  /** When it arrived in its project's triage inbox; null once decided, or never there. */
+  triageEnteredAt: timestamp.nullable().default(null),
+  /** Declined from triage as a copy of this issue, or null. */
+  duplicateOfId: uuid.nullable().default(null),
+  /** Why it was declined from triage, or null. */
+  triageDeclinedReason: z.string().nullable().default(null),
   createdBy: uuid,
   createdAt: timestamp,
   updatedAt: timestamp,

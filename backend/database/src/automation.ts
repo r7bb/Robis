@@ -36,9 +36,17 @@ export type AutomationJob = {
   depth: number;
 };
 
-/** The trigger an audit event fires, if any. */
+/**
+ * The trigger an audit event fires, if any. An issue that arrives in triage
+ * reaches the board only when accepted, so that is when a rule for new
+ * issues sees it: not on arrival, while nobody has decided anything.
+ */
 export function triggerOf(eventType: string, payload: unknown): AutomationTrigger | null {
-  if (eventType === 'issue.created' || eventType === 'issue.status_changed') return eventType;
+  if (eventType === 'issue.triage_accepted') return 'issue.created';
+  if (eventType === 'issue.created') {
+    return (payload as { triage?: unknown } | null)?.triage === true ? null : eventType;
+  }
+  if (eventType === 'issue.status_changed') return eventType;
   if (eventType !== 'issue.labels_changed') return null;
   const added = (payload as { added?: unknown } | null)?.added;
   return Array.isArray(added) && added.length > 0 ? 'issue.label_added' : null;

@@ -201,6 +201,8 @@ export const updateProjectSchema = z
     name: z.string().trim().min(1).max(80),
     description: z.string().max(2000).trim().nullable(),
     archived: z.boolean(),
+    /** Turn the project's triage inbox on or off. */
+    triageEnabled: z.boolean(),
   })
   .partial();
 
@@ -230,6 +232,11 @@ export const createIssueSchema = z.object({
   dueOn: dueDateSchema.nullable().optional(),
   /** Filed as a sub-issue of this one, in the same project (C1). */
   parentId: uuid.nullable().optional(),
+  /**
+   * Asks for the triage inbox, as something shared to Robis does; honoured
+   * only where the project has triage on, and ignored otherwise.
+   */
+  triage: z.boolean().optional(),
 });
 export type CreateIssueInput = z.infer<typeof createIssueSchema>;
 

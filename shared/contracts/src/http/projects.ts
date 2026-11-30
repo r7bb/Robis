@@ -18,6 +18,8 @@ const project = z.object({
   name: z.string(),
   description: z.string().nullable(),
   archived: z.boolean(),
+  /** Whether work from outside waits in the triage inbox before reaching the board. */
+  triageEnabled: z.boolean().default(false),
   createdBy: uuid,
   createdAt: timestamp,
   updatedAt: timestamp,
@@ -38,9 +40,14 @@ export const projectContracts = {
             name: true,
             description: true,
             archived: true,
+            triageEnabled: true,
             createdAt: true,
           })
-          .extend({ openIssues: z.number().int() }),
+          .extend({
+            openIssues: z.number().int(),
+            /** Undecided issues in its triage inbox, not counting snoozed ones. */
+            triagePending: z.number().int().default(0),
+          }),
       ),
     }),
   }),
@@ -63,7 +70,8 @@ export const projectContracts = {
   'projects.update': contract({
     method: 'PATCH',
     path: '/workspaces/:workspaceId/projects/:projectId',
-    summary: 'Rename a project, change its description, or archive it.',
+    summary:
+      'Rename a project, change its description, archive it, or turn its triage inbox on or off.',
     params: projectParams,
     body: updateProjectSchema,
     response: z.object({ project }),

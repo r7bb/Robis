@@ -45,6 +45,7 @@ import { savedViewContracts } from './saved-views.ts';
 import { spaceContracts } from './spaces.ts';
 import { storyContracts } from './stories.ts';
 import { todayContracts } from './today.ts';
+import { triageContracts } from './triage.ts';
 import { twoFactorContracts } from './two-factor.ts';
 import { webhookContracts } from './webhooks.ts';
 import { weekContracts } from './week.ts';
@@ -125,6 +126,12 @@ export {
 export { REMINDER_SUBJECTS } from './reminders.ts';
 export { SAVED_VIEWS_PER_PROJECT } from './saved-views.ts';
 export {
+  TRIAGE_REASON_MAX,
+  TRIAGE_SHOWN_MAX,
+  TRIAGE_SNOOZE_DAYS_MAX,
+  type TriageItem,
+} from './triage.ts';
+export {
   WEBHOOK_ATTEMPTS,
   WEBHOOK_DELIVERIES_SHOWN,
   WEBHOOK_EVENT_NAMES,
@@ -160,6 +167,7 @@ export const contracts = {
   ...repeatContracts,
   ...issueTemplateContracts,
   ...releaseContracts,
+  ...triageContracts,
   ...notificationSettingContracts,
   ...unsubscribeContracts,
   ...pushContracts,

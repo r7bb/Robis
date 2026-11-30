@@ -17,7 +17,7 @@ import {
   isUuid,
   TEMPLATE_DETAILS,
 } from '@robis/shared';
-import { and, count, eq, sql } from 'drizzle-orm';
+import { and, count, eq, isNotNull, isNull, lte, or, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
@@ -150,10 +150,26 @@ export async function projectRoutes(app: FastifyInstance, opts: { db: Database }
           and(
             eq(issues.workspaceId, workspaceId),
             sql`${issues.status} not in ('DONE', 'CANCELED')`,
+            // Waiting in triage is not on the board yet: counted apart, below.
+            isNull(issues.triageEnteredAt),
           ),
         )
         .groupBy(issues.projectId)
         .as('open_counts');
+
+      // Each inbox's undecided issues, leaving out the ones snoozed for now.
+      const triageCounts = db
+        .select({ projectId: issues.projectId, pending: count().as('pending') })
+        .from(issues)
+        .where(
+          and(
+            eq(issues.workspaceId, workspaceId),
+            isNotNull(issues.triageEnteredAt),
+            or(isNull(issues.triageSnoozedUntil), lte(issues.triageSnoozedUntil, sql`now()`)),
+          ),
+        )
+        .groupBy(issues.projectId)
+        .as('triage_counts');
 
       const rows = await db
         .select({
@@ -162,11 +178,14 @@ export async function projectRoutes(app: FastifyInstance, opts: { db: Database }
           name: projects.name,
           description: projects.description,
           archived: projects.archived,
+          triageEnabled: projects.triageEnabled,
           createdAt: projects.createdAt,
           openIssues: sql<number>`coalesce(${openCounts.open}, 0)::int`,
+          triagePending: sql<number>`coalesce(${triageCounts.pending}, 0)::int`,
         })
         .from(projects)
         .leftJoin(openCounts, eq(openCounts.projectId, projects.id))
+        .leftJoin(triageCounts, eq(triageCounts.projectId, projects.id))
         .where(eq(projects.workspaceId, workspaceId))
         .orderBy(projects.createdAt);
 

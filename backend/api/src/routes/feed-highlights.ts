@@ -48,7 +48,8 @@ const LIVE_IDS_MS = 10_000;
 /** Workspaces kept at once before the cache starts again. */
 const LIVE_IDS_KEPT = 500;
 
-const isOpen = sql`${issues.status} not in ('DONE', 'CANCELED')`;
+/** Open work on the board: waiting in triage is not that yet. */
+const isOpen = sql`${issues.status} not in ('DONE', 'CANCELED') and ${issues.triageEnteredAt} is null`;
 const count = (where: ReturnType<typeof sql>) =>
   sql<number>`(count(*) filter (where ${where}))::int`;
 

@@ -110,6 +110,8 @@ export async function weekRoutes(app: FastifyInstance, opts: { db: Database }) {
               eq(issues.workspaceId, workspaceId),
               between(issues.dueOn, query.firstDay, query.lastDay),
               ne(issues.status, 'CANCELED'),
+              // Not on anyone's week until triage has taken it.
+              isNull(issues.triageEnteredAt),
             ),
           )
           .orderBy(asc(issues.dueOn), asc(issues.number))

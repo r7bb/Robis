@@ -27,7 +27,7 @@ import {
   type TriageJob,
   type UpdateIssueInput,
 } from '@robis/shared';
-import { and, asc, desc, eq, gt, inArray, type SQL, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, inArray, isNull, type SQL, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { serve, shape } from '../contract.ts';
 import { ApiError } from '../errors.ts';
@@ -50,6 +50,7 @@ import {
   queueAssignment,
 } from './issue-writes.ts';
 import { loadProject } from './projects.ts';
+import { goesToTriage } from './triage-rules.ts';
 
 /** Tenant-scoped issue lookup. See the note on `loadProject`. */
 async function loadIssue(db: Executor, workspaceId: string, issueId: string) {
@@ -104,11 +105,14 @@ export async function fileIssue(
     workspaceId,
     projectId,
     input,
+    toTriage = false,
   }: {
     user: { id: string; kind: string };
     workspaceId: string;
     projectId: string;
     input: CreateIssueInput;
+    /** Into the project's triage inbox rather than onto the board (see `goesToTriage`). */
+    toTriage?: boolean;
   },
 ) {
   // The tree lock before the project row, the order every parent change takes.
@@ -153,9 +157,11 @@ export async function fileIssue(
       number: bumped.number,
       title: input.title,
       description: input.description ?? null,
-      status: input.status,
+      // Waiting in triage, it is not yet anyone's or anywhere on the board.
+      status: toTriage ? 'TODO' : input.status,
       priority: input.priority,
-      assigneeId: input.assigneeId ?? null,
+      assigneeId: toTriage ? null : (input.assigneeId ?? null),
+      triageEnteredAt: toTriage ? new Date() : null,
       dueOn: input.dueOn ?? null,
       parentId: input.parentId ?? null,
       delegateId: delegateOf(user),
@@ -169,7 +175,11 @@ export async function fileIssue(
     entityType: 'issue',
     entityId: created!.id,
     eventType: 'issue.created',
-    payload: { key: `${bumped.key}-${bumped.number}`, title: created!.title },
+    payload: {
+      key: `${bumped.key}-${bumped.number}`,
+      title: created!.title,
+      ...(toTriage ? { triage: true } : {}),
+    },
   });
   await queueTriage(tx, { workspaceId, issueId: created!.id }, user.id);
   await queueAssignment(tx, actor, created!.id, created!.assigneeId);
@@ -197,7 +207,12 @@ function listFilters(
   projectId: string,
   query: BoardFilter,
 ): SQL[] {
-  const filters: SQL[] = [eq(issues.projectId, projectId), eq(issues.workspaceId, workspaceId)];
+  const filters: SQL[] = [
+    eq(issues.projectId, projectId),
+    eq(issues.workspaceId, workspaceId),
+    // Waiting in triage is not on the board yet: the inbox lists it.
+    isNull(issues.triageEnteredAt),
+  ];
   if (query.status) filters.push(eq(issues.status, query.status));
   if (query.assigneeId) filters.push(eq(issues.assigneeId, query.assigneeId));
   if (query.priority) filters.push(eq(issues.priority, query.priority));
@@ -358,12 +373,17 @@ export async function issueRoutes(
       const user = currentUser(request);
       const { workspaceId } = currentMembership(request);
 
-      await loadProject(db, workspaceId, projectId);
-      if (input.assigneeId) await assertAssignable(db, workspaceId, input.assigneeId);
+      const project = await loadProject(db, workspaceId, projectId);
+      const toTriage = goesToTriage(project, {
+        kind: user.kind,
+        viaToken: Boolean(request.personalToken || request.agentToken),
+        asked: input.triage === true,
+      });
+      if (input.assigneeId && !toTriage) await assertAssignable(db, workspaceId, input.assigneeId);
 
       return withIdempotency(db, request, reply, 201, async () => {
         const issue = await db.transaction((tx) =>
-          fileIssue(tx, auditActor(request), { user, workspaceId, projectId, input }),
+          fileIssue(tx, auditActor(request), { user, workspaceId, projectId, input, toTriage }),
         );
 
         await publishEvent(db, {

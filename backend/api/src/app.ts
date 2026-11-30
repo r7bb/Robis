@@ -85,6 +85,7 @@ import { signupRoutes } from './routes/signup.ts';
 import { spaceRoutes } from './routes/spaces.ts';
 import { storyRoutes } from './routes/stories.ts';
 import { todayRoutes } from './routes/today.ts';
+import { triageRoutes } from './routes/triage.ts';
 import { twoFactorRoutes } from './routes/two-factor.ts';
 import { webhookRoutes } from './routes/webhooks.ts';
 import { weekRoutes } from './routes/week.ts';
@@ -362,6 +363,7 @@ export function buildApp({
   app.register(cycleBurnUpRoutes, { db });
   app.register(issueTemplateRoutes, { db });
   app.register(releaseRoutes, { db });
+  app.register(triageRoutes, { db });
   app.register(projectUpdateRoutes, { db });
   app.register(repeatRoutes, { db });
   app.register(workloadRoutes, { db });

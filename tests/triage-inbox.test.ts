@@ -1,0 +1,303 @@
+import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
+import { auditEvents, issues, triggerOf } from '@robis/database';
+import { and, eq, like } from 'drizzle-orm';
+import {
+  ACTOR_PASSWORD,
+  type Actor,
+  addMember,
+  closeHarness,
+  createActor,
+  createProject,
+  createWorkspace,
+  getHarness,
+  refusal,
+  request,
+  resetDatabase,
+} from './harness.ts';
+
+/**
+ * The triage inbox: with it on, work from outside the team's own planning (a
+ * token, an agent, something shared) waits off the board until a person
+ * accepts it, declines it, marks it a copy, or snoozes it. Off, as every
+ * project starts, nothing changes.
+ */
+
+beforeEach(resetDatabase);
+afterAll(closeHarness);
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+async function setUp() {
+  const owner = await createActor('Owner');
+  const member = await createActor('Member');
+  const workspace = await createWorkspace(owner);
+  await addMember(owner, workspace.id, member, 'MEMBER');
+  const project = await createProject(owner, workspace.id, 'Web');
+  const ws = `/workspaces/${workspace.id}`;
+  const made = await request(`${ws}/agents`, {
+    method: 'POST',
+    actor: owner,
+    payload: { name: 'Intake bot', role: 'MEMBER' },
+  });
+  const bot = { authorization: `Bearer ${made.json().token.secret}` };
+  const file = async (by: Actor | Record<string, string>, payload: Record<string, unknown>) => {
+    const response = await request(`${ws}/projects/${project.id}/issues`, {
+      method: 'POST',
+      ...('cookie' in by ? { actor: by as Actor } : { headers: by as Record<string, string> }),
+      payload,
+    });
+    expect(response.statusCode).toBe(201);
+    return response.json().issue as { id: string; key: string; triageEnteredAt: string | null };
+  };
+  const setTriage = (enabled: boolean, actor: Actor = owner) =>
+    request(`${ws}/projects/${project.id}`, {
+      method: 'PATCH',
+      actor,
+      payload: { triageEnabled: enabled },
+    });
+  const board = async () =>
+    (await request(`${ws}/projects/${project.id}/issues`, { actor: owner }))
+      .json()
+      .issues.map((issue: { title: string }) => issue.title) as string[];
+  const inbox = async (query = '') =>
+    (await request(`${ws}/projects/${project.id}/triage${query}`, { actor: owner })).json() as {
+      items: { id: string; title: string; createdBy: { kind: string } }[];
+      snoozed: number;
+    };
+  const decide = (
+    issueId: string,
+    action: string,
+    payload: unknown,
+    by: Actor | Record<string, string> = owner,
+  ) =>
+    request(`${ws}/issues/${issueId}/triage/${action}`, {
+      method: 'POST',
+      ...('cookie' in by ? { actor: by as Actor } : { headers: by as Record<string, string> }),
+      payload,
+    });
+  return { owner, member, workspace, project, ws, bot, file, setTriage, board, inbox, decide };
+}
+
+describe('what lands in triage', () => {
+  test('with triage off, as every project starts, an agent’s issue goes on the board', async () => {
+    const { bot, file, board, inbox } = await setUp();
+    const filed = await file(bot, { title: 'From the bot' });
+    expect(filed.triageEnteredAt).toBeNull();
+    expect(await board()).toEqual(['From the bot']);
+    expect((await inbox()).items).toEqual([]);
+  });
+
+  test('with it on, an agent’s, a token’s and a shared issue wait; the composer’s does not', async () => {
+    const { owner, member, bot, file, setTriage, board, inbox, ws } = await setUp();
+    expect((await setTriage(true)).json().project.triageEnabled).toBe(true);
+
+    const made = await request('/me/tokens', {
+      method: 'POST',
+      actor: owner,
+      payload: { name: 'Script', write: true, lifetimeDays: null, password: ACTOR_PASSWORD },
+    });
+    const script = { authorization: `Bearer ${made.json().secret}` };
+
+    await file(bot, { title: 'From the bot', assigneeId: member.id, status: 'IN_PROGRESS' });
+    await file(script, { title: 'From a script' });
+    await file(member, { title: 'Shared to Robis', triage: true });
+    await file(member, { title: 'Typed on the board' });
+
+    expect(await board()).toEqual(['Typed on the board']);
+    const waiting = (await inbox()).items;
+    expect(waiting.map((item) => item.title)).toEqual([
+      'From the bot',
+      'From a script',
+      'Shared to Robis',
+    ]);
+    expect(waiting[0]!.createdBy.kind).toBe('agent');
+
+    // Waiting, it is nobody's and not yet started, whatever was asked.
+    const { ownerDb } = await getHarness();
+    const [fromBot] = await ownerDb
+      .select({ status: issues.status, assigneeId: issues.assigneeId })
+      .from(issues)
+      .where(eq(issues.title, 'From the bot'));
+    expect(fromBot).toEqual({ status: 'TODO', assigneeId: null });
+
+    const listed = (await request(`${ws}/projects`, { actor: owner })).json().projects[0];
+    expect(listed).toMatchObject({ openIssues: 1, triagePending: 3, triageEnabled: true });
+  });
+
+  test('a guest cannot turn triage on; a member can', async () => {
+    const { owner, member, workspace, setTriage } = await setUp();
+    const guest = await createActor('Guest');
+    await addMember(owner, workspace.id, guest, 'GUEST');
+    expect((await setTriage(true, guest)).statusCode).toBe(403);
+    expect((await setTriage(true, member)).statusCode).toBe(200);
+  });
+
+  test('the database keeps an inbox issue unplanned', async () => {
+    const { bot, file, setTriage, member } = await setUp();
+    await setTriage(true);
+    const waiting = await file(bot, { title: 'Waiting' });
+    const { ownerDb } = await getHarness();
+    expect(
+      await refusal(
+        ownerDb.update(issues).set({ assigneeId: member.id }).where(eq(issues.id, waiting.id)),
+      ),
+    ).toContain('issues_triage_unplanned');
+  });
+});
+
+describe('editing while it waits', () => {
+  test('its words may change; its column, owner and plan wait for a decision', async () => {
+    const { ws, bot, file, setTriage, member } = await setUp();
+    await setTriage(true);
+    const waiting = await file(bot, { title: 'Waiting' });
+    const at = `${ws}/issues/${waiting.id}`;
+    const words = await request(at, {
+      method: 'PATCH',
+      actor: member,
+      payload: { title: 'Clearer' },
+    });
+    expect(words.statusCode).toBe(200);
+    for (const payload of [{ status: 'DONE' }, { assigneeId: member.id }, { position: 'a0' }]) {
+      const refused = await request(at, { method: 'PATCH', actor: member, payload });
+      expect(refused.statusCode).toBe(409);
+      expect(refused.json().error).toBe('in_triage');
+    }
+  });
+});
+
+describe('deciding', () => {
+  test('accepting puts it on the board, given to someone, and says so in the trail', async () => {
+    const { workspace, member, bot, file, setTriage, board, inbox, decide } = await setUp();
+    await setTriage(true);
+    const waiting = await file(bot, { title: 'Waiting' });
+    const accepted = await decide(waiting.id, 'accept', {
+      priority: 'HIGH',
+      assigneeId: member.id,
+    });
+    expect(accepted.statusCode).toBe(200);
+    expect(accepted.json().issue).toMatchObject({
+      key: waiting.key,
+      status: 'TODO',
+      priority: 'HIGH',
+      assigneeId: member.id,
+    });
+    expect(await board()).toEqual(['Waiting']);
+    expect((await inbox()).items).toEqual([]);
+
+    const again = await decide(waiting.id, 'accept', {});
+    expect(again.statusCode).toBe(409);
+    expect(again.json().error).toBe('not_in_triage');
+
+    const { ownerDb } = await getHarness();
+    const events = await ownerDb
+      .select({ type: auditEvents.eventType })
+      .from(auditEvents)
+      .where(
+        and(
+          eq(auditEvents.workspaceId, workspace.id),
+          like(auditEvents.eventType, 'issue.triage%'),
+        ),
+      );
+    expect(events.map((event) => event.type)).toEqual(['issue.triage_accepted']);
+  });
+
+  test('two people accepting at once: one decides, the other is told', async () => {
+    const { member, bot, file, setTriage, decide } = await setUp();
+    await setTriage(true);
+    const waiting = await file(bot, { title: 'Waiting' });
+    const answers = await Promise.all([
+      decide(waiting.id, 'accept', {}),
+      decide(waiting.id, 'accept', {}, member),
+    ]);
+    expect(answers.map((answer) => answer.statusCode).sort()).toEqual([200, 409]);
+  });
+
+  test('an agent may read the inbox but not decide', async () => {
+    const { bot, file, setTriage, decide, ws, project } = await setUp();
+    await setTriage(true);
+    const waiting = await file(bot, { title: 'Waiting' });
+    const read = await request(`${ws}/projects/${project.id}/triage`, { headers: bot });
+    expect(read.statusCode).toBe(200);
+    expect((await decide(waiting.id, 'accept', {}, bot)).statusCode).toBe(403);
+  });
+
+  test('declining closes it with a reason kept on the issue, not copied to the trail', async () => {
+    const { workspace, bot, file, setTriage, decide, board } = await setUp();
+    await setTriage(true);
+    const waiting = await file(bot, { title: 'Waiting' });
+    expect((await decide(waiting.id, 'decline', { reason: 'x'.repeat(281) })).statusCode).toBe(400);
+    const declined = await decide(waiting.id, 'decline', { reason: 'Not something we build' });
+    expect(declined.json().issue.status).toBe('CANCELED');
+    // Decided, it is an ordinary closed issue on the board again.
+    expect(await board()).toEqual(['Waiting']);
+
+    const { ownerDb } = await getHarness();
+    const [row] = await ownerDb
+      .select({ reason: issues.triageDeclinedReason })
+      .from(issues)
+      .where(eq(issues.id, waiting.id));
+    expect(row!.reason).toBe('Not something we build');
+    const trail = await ownerDb
+      .select({ payload: auditEvents.payload })
+      .from(auditEvents)
+      .where(
+        and(
+          eq(auditEvents.workspaceId, workspace.id),
+          eq(auditEvents.eventType, 'issue.triage_declined'),
+        ),
+      );
+    expect(trail).toHaveLength(1);
+    expect(String(trail[0]!.payload)).not.toContain('Not something');
+  });
+
+  test('a copy points at its original: in the workspace, decided, and not itself', async () => {
+    const { owner, bot, file, setTriage, decide } = await setUp();
+    await setTriage(true);
+    const original = await file(owner, { title: 'Login fails on Safari' });
+    const copy = await file(bot, { title: 'Cannot log in with Safari' });
+    const alsoWaiting = await file(bot, { title: 'Another' });
+
+    const self = await decide(copy.id, 'duplicate', { duplicateOfId: copy.id });
+    expect(self.json().error).toBe('bad_duplicate');
+    const undecided = await decide(copy.id, 'duplicate', { duplicateOfId: alsoWaiting.id });
+    expect(undecided.json().error).toBe('duplicate_in_triage');
+    const elsewhere = await decide(copy.id, 'duplicate', {
+      duplicateOfId: '00000000-0000-4000-8000-000000000000',
+    });
+    expect(elsewhere.json().error).toBe('bad_duplicate');
+
+    const marked = await decide(copy.id, 'duplicate', { duplicateOfId: original.id });
+    expect(marked.json().issue).toMatchObject({ status: 'CANCELED', duplicateOfId: original.id });
+  });
+
+  test('snoozed, it leaves the inbox’s view until then, and comes back when unsnoozed', async () => {
+    const { ws, bot, file, setTriage, decide, inbox, owner } = await setUp();
+    await setTriage(true);
+    const waiting = await file(bot, { title: 'Later' });
+    const past = new Date(Date.now() - DAY_MS).toISOString();
+    const tooFar = new Date(Date.now() + 91 * DAY_MS).toISOString();
+    expect((await decide(waiting.id, 'snooze', { until: past })).json().error).toBe('bad_snooze');
+    expect((await decide(waiting.id, 'snooze', { until: tooFar })).json().error).toBe('bad_snooze');
+
+    const until = new Date(Date.now() + 3 * DAY_MS).toISOString();
+    expect((await decide(waiting.id, 'snooze', { until })).statusCode).toBe(200);
+    expect(await inbox()).toEqual({ items: [], snoozed: 1 });
+    expect((await inbox('?snoozed=yes')).items.map((item) => item.title)).toEqual(['Later']);
+
+    const woken = await request(`${ws}/issues/${waiting.id}/triage/snooze`, {
+      method: 'DELETE',
+      actor: owner,
+    });
+    expect(woken.statusCode).toBe(204);
+    expect((await inbox()).items.map((item) => item.title)).toEqual(['Later']);
+  });
+});
+
+describe('rules for new issues', () => {
+  test('see an issue from triage when it is accepted, not when it arrives', () => {
+    expect(triggerOf('issue.created', { key: 'WEB-1' })).toBe('issue.created');
+    expect(triggerOf('issue.created', { key: 'WEB-1', triage: true })).toBeNull();
+    expect(triggerOf('issue.triage_accepted', { key: 'WEB-1' })).toBe('issue.created');
+    expect(triggerOf('issue.triage_declined', { key: 'WEB-1' })).toBeNull();
+  });
+});

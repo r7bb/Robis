@@ -1,0 +1,359 @@
+import {
+  type Database,
+  issues,
+  projects,
+  publishEvent,
+  recordAudit,
+  type Tx,
+  users,
+} from '@robis/database';
+import {
+  contracts,
+  isUuid,
+  positionBetween,
+  TRIAGE_SHOWN_MAX,
+  TRIAGE_SNOOZE_DAYS_MAX,
+} from '@robis/shared';
+import { and, asc, count, eq, gt, isNotNull, isNull, lte, or, type SQL, sql } from 'drizzle-orm';
+import type { FastifyInstance, FastifyRequest } from 'fastify';
+import { serve } from '../contract.ts';
+import { ApiError } from '../errors.ts';
+import {
+  auditActor,
+  currentMembership,
+  currentUser,
+  requireAuth,
+  requireMembership,
+} from '../plugins/authz.ts';
+import { withIdempotency } from '../plugins/idempotency.ts';
+import { assertCycleOn } from './cycles.ts';
+import { assertAssignable, queueAssignment } from './issue-writes.ts';
+import { loadProject } from './projects.ts';
+import { decidesTriage } from './triage-rules.ts';
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** The issue a decision is about, with its project's key; not found outside the workspace. */
+async function issueWithKey(db: Database, workspaceId: string, issueId: string) {
+  if (!isUuid(issueId)) throw ApiError.notFound('Issue not found');
+  const [row] = await db
+    .select({
+      id: issues.id,
+      projectId: issues.projectId,
+      number: issues.number,
+      title: issues.title,
+      triageEnteredAt: issues.triageEnteredAt,
+      projectKey: projects.key,
+    })
+    .from(issues)
+    .innerJoin(projects, eq(projects.id, issues.projectId))
+    .where(and(eq(issues.id, issueId), eq(issues.workspaceId, workspaceId)))
+    .limit(1);
+  if (!row) throw ApiError.notFound('Issue not found');
+  return { ...row, key: `${row.projectKey}-${row.number}` };
+}
+
+const NOT_IN_TRIAGE = () =>
+  ApiError.conflict('That issue is no longer waiting in triage', 'not_in_triage');
+
+/**
+ * Hold the issue while it is still undecided. Two people deciding at once:
+ * the second waits, then finds it decided and is told so.
+ */
+async function holdUndecided(tx: Tx, workspaceId: string, issueId: string) {
+  const [held] = await tx
+    .select({ id: issues.id })
+    .from(issues)
+    .where(
+      and(
+        eq(issues.id, issueId),
+        eq(issues.workspaceId, workspaceId),
+        isNotNull(issues.triageEnteredAt),
+      ),
+    )
+    .for('update');
+  if (!held) throw NOT_IN_TRIAGE();
+}
+
+/** What a decision answers with. */
+const DECIDED = {
+  id: issues.id,
+  status: issues.status,
+  priority: issues.priority,
+  assigneeId: issues.assigneeId,
+  cycleId: issues.cycleId,
+  duplicateOfId: issues.duplicateOfId,
+};
+
+/** Out of the inbox: no longer waiting, and no snooze left to come back from. */
+const LEAVES_TRIAGE = { triageEnteredAt: null, triageSnoozedUntil: null } as const;
+
+/** Snoozed now: hidden until a moment still ahead. */
+const snoozedNow = (now: Date) =>
+  and(isNotNull(issues.triageSnoozedUntil), gt(issues.triageSnoozedUntil, now)) as SQL;
+
+/** The triage inbox (see `triage-rules.ts` for what goes there) and its decisions. */
+export async function triageRoutes(app: FastifyInstance, opts: { db: Database }) {
+  const { db } = opts;
+
+  /** The person deciding: a member who may change the board, never an agent. */
+  function decider(request: FastifyRequest) {
+    const user = currentUser(request);
+    if (!decidesTriage(user)) {
+      throw ApiError.forbidden('A person decides what happens to work in triage');
+    }
+    return user;
+  }
+
+  /**
+   * One decision: checked, held, applied and recorded together, then told to
+   * every open board. `apply` writes the issue and returns the event to record.
+   */
+  async function decide(
+    request: FastifyRequest,
+    issueId: string,
+    apply: (
+      tx: Tx,
+      issue: Awaited<ReturnType<typeof issueWithKey>>,
+    ) => Promise<{ eventType: string; payload?: Record<string, unknown> }>,
+  ) {
+    const user = decider(request);
+    const { workspaceId } = currentMembership(request);
+    const issue = await issueWithKey(db, workspaceId, issueId);
+    if (!issue.triageEnteredAt) throw NOT_IN_TRIAGE();
+
+    const row = await db.transaction(async (tx) => {
+      await holdUndecided(tx, workspaceId, issue.id);
+      const event = await apply(tx, issue);
+      const [after] = await tx.select(DECIDED).from(issues).where(eq(issues.id, issue.id));
+      await recordAudit(tx, auditActor(request), {
+        workspaceId,
+        entityType: 'issue',
+        entityId: issue.id,
+        eventType: event.eventType,
+        payload: { key: issue.key, title: issue.title, ...event.payload },
+      });
+      return after!;
+    });
+
+    await publishEvent(db, {
+      type: 'issue.updated',
+      workspaceId,
+      projectId: issue.projectId,
+      issueId: issue.id,
+      actorId: user.id,
+    });
+    return { issue: { ...row, key: issue.key } };
+  }
+
+  serve(
+    app,
+    contracts['triage.list'],
+    { preHandler: [requireAuth, requireMembership(db, 'issue:read')] },
+    async (request, { params: { projectId }, query }) => {
+      const { workspaceId } = currentMembership(request);
+      const project = await loadProject(db, workspaceId, projectId);
+      const now = new Date();
+      const waiting = and(
+        eq(issues.projectId, project.id),
+        eq(issues.workspaceId, workspaceId),
+        isNotNull(issues.triageEnteredAt),
+      );
+      const showing =
+        query.snoozed === 'yes'
+          ? snoozedNow(now)
+          : or(isNull(issues.triageSnoozedUntil), lte(issues.triageSnoozedUntil, now));
+
+      const rows = await db
+        .select({
+          id: issues.id,
+          number: issues.number,
+          title: issues.title,
+          description: issues.description,
+          priority: issues.priority,
+          dueOn: issues.dueOn,
+          createdAt: issues.createdAt,
+          triageEnteredAt: issues.triageEnteredAt,
+          snoozedUntil: issues.triageSnoozedUntil,
+          creatorId: users.id,
+          creatorName: users.name,
+          creatorKind: users.kind,
+        })
+        .from(issues)
+        .innerJoin(users, eq(users.id, issues.createdBy))
+        .where(and(waiting, showing))
+        .orderBy(asc(issues.triageEnteredAt), asc(issues.number))
+        .limit(TRIAGE_SHOWN_MAX);
+
+      const [snoozed] = await db
+        .select({ n: count() })
+        .from(issues)
+        .where(and(waiting, snoozedNow(now)));
+
+      return {
+        items: rows.map(({ number, creatorId, creatorName, creatorKind, ...row }) => ({
+          ...row,
+          key: `${project.key}-${number}`,
+          triageEnteredAt: row.triageEnteredAt!,
+          createdBy: { id: creatorId, name: creatorName, kind: creatorKind },
+        })),
+        snoozed: snoozed?.n ?? 0,
+      };
+    },
+  );
+
+  serve(
+    app,
+    contracts['triage.accept'],
+    { preHandler: [requireAuth, requireMembership(db, 'project:update')] },
+    async (request, { params: { issueId }, body }, reply) => {
+      decider(request);
+      const { workspaceId } = currentMembership(request);
+      if (body.assigneeId) await assertAssignable(db, workspaceId, body.assigneeId);
+      return withIdempotency(db, request, reply, 200, () =>
+        decide(request, issueId, async (tx, issue) => {
+          if (body.cycleId) await assertCycleOn(tx, workspaceId, issue.projectId, body.cycleId);
+          // Onto the board at the top, as a new card goes: before the board's first.
+          const [first] = await tx
+            .select({ position: issues.position })
+            .from(issues)
+            .where(and(eq(issues.projectId, issue.projectId), isNull(issues.triageEnteredAt)))
+            .orderBy(asc(issues.position))
+            .limit(1);
+          await tx
+            .update(issues)
+            .set({
+              ...LEAVES_TRIAGE,
+              position: positionBetween(null, first?.position ?? null),
+              ...(body.priority ? { priority: body.priority } : {}),
+              assigneeId: body.assigneeId ?? null,
+              cycleId: body.cycleId ?? null,
+              updatedAt: new Date(),
+            })
+            .where(eq(issues.id, issue.id));
+          await queueAssignment(tx, auditActor(request), issue.id, body.assigneeId);
+          return {
+            eventType: 'issue.triage_accepted',
+            payload: { fields: Object.keys(body) },
+          };
+        }),
+      );
+    },
+  );
+
+  serve(
+    app,
+    contracts['triage.decline'],
+    { preHandler: [requireAuth, requireMembership(db, 'project:update')] },
+    async (request, { params: { issueId }, body }, reply) =>
+      withIdempotency(db, request, reply, 200, () =>
+        decide(request, issueId, async (tx, issue) => {
+          await tx
+            .update(issues)
+            .set({
+              ...LEAVES_TRIAGE,
+              status: 'CANCELED',
+              triageDeclinedReason: body.reason,
+              updatedAt: new Date(),
+            })
+            .where(eq(issues.id, issue.id));
+          // That it was declined, not the reason's words: those are told to the
+          // person who filed it, and kept on the issue, not copied to the trail.
+          return { eventType: 'issue.triage_declined' };
+        }),
+      ),
+  );
+
+  serve(
+    app,
+    contracts['triage.duplicate'],
+    { preHandler: [requireAuth, requireMembership(db, 'project:update')] },
+    async (request, { params: { issueId }, body }, reply) => {
+      decider(request);
+      const { workspaceId } = currentMembership(request);
+      const original = await issueWithKey(db, workspaceId, body.duplicateOfId).catch(() => {
+        throw ApiError.badRequest('That issue is not one of this workspace’s', 'bad_duplicate');
+      });
+      if (original.id === issueId.toLowerCase()) {
+        throw ApiError.badRequest('An issue is not a copy of itself', 'bad_duplicate');
+      }
+      if (original.triageEnteredAt) {
+        throw ApiError.badRequest(
+          'That issue is still waiting in triage too: decide it first',
+          'duplicate_in_triage',
+        );
+      }
+      return withIdempotency(db, request, reply, 200, () =>
+        decide(request, issueId, async (tx, issue) => {
+          await tx
+            .update(issues)
+            .set({
+              ...LEAVES_TRIAGE,
+              status: 'CANCELED',
+              duplicateOfId: original.id,
+              updatedAt: new Date(),
+            })
+            .where(eq(issues.id, issue.id));
+          return { eventType: 'issue.triage_duplicate', payload: { of: original.key } };
+        }),
+      );
+    },
+  );
+
+  serve(
+    app,
+    contracts['triage.snooze'],
+    { preHandler: [requireAuth, requireMembership(db, 'project:update')] },
+    async (request, { params: { issueId }, body }) => {
+      decider(request);
+      const { workspaceId } = currentMembership(request);
+      const until = new Date(body.until);
+      const now = Date.now();
+      if (until.getTime() <= now || until.getTime() > now + TRIAGE_SNOOZE_DAYS_MAX * DAY_MS) {
+        throw ApiError.badRequest(
+          `Snooze until a moment in the next ${TRIAGE_SNOOZE_DAYS_MAX} days`,
+          'bad_snooze',
+        );
+      }
+      const issue = await issueWithKey(db, workspaceId, issueId);
+      await db.transaction(async (tx) => {
+        await holdUndecided(tx, workspaceId, issue.id);
+        await tx.update(issues).set({ triageSnoozedUntil: until }).where(eq(issues.id, issue.id));
+        await recordAudit(tx, auditActor(request), {
+          workspaceId,
+          entityType: 'issue',
+          entityId: issue.id,
+          eventType: 'issue.triage_snoozed',
+          payload: { key: issue.key, title: issue.title, until: until.toISOString() },
+        });
+      });
+      return { snoozedUntil: until };
+    },
+  );
+
+  serve(
+    app,
+    contracts['triage.unsnooze'],
+    { preHandler: [requireAuth, requireMembership(db, 'project:update')] },
+    async (request, { params: { issueId } }) => {
+      decider(request);
+      const { workspaceId } = currentMembership(request);
+      const issue = await issueWithKey(db, workspaceId, issueId);
+      await db.transaction(async (tx) => {
+        await holdUndecided(tx, workspaceId, issue.id);
+        await tx
+          .update(issues)
+          .set({ triageSnoozedUntil: null })
+          .where(and(eq(issues.id, issue.id), sql`${issues.triageSnoozedUntil} is not null`));
+        await recordAudit(tx, auditActor(request), {
+          workspaceId,
+          entityType: 'issue',
+          entityId: issue.id,
+          eventType: 'issue.triage_unsnoozed',
+          payload: { key: issue.key, title: issue.title },
+        });
+      });
+      return undefined;
+    },
+  );
+}

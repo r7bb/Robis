@@ -91,6 +91,29 @@ async function assertReleaseMove(
   }
 }
 
+/**
+ * What only a triage decision may do to an issue in the inbox: put it on the
+ * board, give it to someone, plan it or close it. Its words, priority, due
+ * day and labels may still be edited while it waits.
+ */
+const DECIDED_IN_TRIAGE = [
+  'status',
+  'assigneeId',
+  'cycleId',
+  'releaseId',
+  'position',
+] as const satisfies readonly (keyof UpdateIssueInput)[];
+
+function assertNotPlanningTriage(triageEnteredAt: Date | null, input: UpdateIssueInput) {
+  if (!triageEnteredAt) return;
+  if (DECIDED_IN_TRIAGE.some((field) => input[field] !== undefined)) {
+    throw ApiError.conflict(
+      'That issue is waiting in triage: accept or decline it first',
+      'in_triage',
+    );
+  }
+}
+
 /** The agent acting, to record as the issue's delegate; null for a person. */
 export const delegateOf = (user: { id: string; kind: string }) =>
   user.kind === 'agent' ? user.id : null;
@@ -146,12 +169,14 @@ export async function applyIssueUpdate(tx: Tx, actor: AuditActor, update: IssueU
       status: issues.status,
       assigneeId: issues.assigneeId,
       releaseId: issues.releaseId,
+      triageEnteredAt: issues.triageEnteredAt,
     })
     .from(issues)
     .where(and(eq(issues.id, issueId), eq(issues.workspaceId, workspaceId)))
     .for('update');
 
   if (!current) throw ApiError.notFound('Issue not found');
+  assertNotPlanningTriage(current.triageEnteredAt, input);
   if (input.releaseId !== undefined && input.releaseId !== current.releaseId) {
     await assertReleaseMove(tx, workspaceId, current.releaseId, input.releaseId);
   }
