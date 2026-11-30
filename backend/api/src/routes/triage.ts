@@ -45,6 +45,7 @@ import {
   requireMembership,
 } from '../plugins/authz.ts';
 import { withIdempotency } from '../plugins/idempotency.ts';
+import { rateLimit } from '../plugins/rate-limit.ts';
 import type { SuggestionClient } from '../suggestions.ts';
 import { assertCycleOn } from './cycles.ts';
 import { assertAssignable, queueAssignment } from './issue-writes.ts';
@@ -52,6 +53,8 @@ import { loadProject } from './projects.ts';
 import { decidesTriage } from './triage-rules.ts';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+/** Looks for an original a person may make in a minute while typing. */
+const SIMILAR_PER_MINUTE = 60;
 
 /** The issue a decision is about, with its project's key; not found outside the workspace. */
 async function issueWithKey(db: Database, workspaceId: string, issueId: string) {
@@ -125,6 +128,12 @@ export async function triageRoutes(
   opts: { db: Database; suggestions: SuggestionClient },
 ) {
   const { db, suggestions } = opts;
+  // Each call is a title search or a call to the model: a person typing needs few.
+  const similarLimit = rateLimit({
+    name: 'triage-similar',
+    limit: SIMILAR_PER_MINUTE,
+    windowMs: 60_000,
+  });
 
   /** The person deciding: a member who may change the board, never an agent. */
   function decider(request: FastifyRequest) {
@@ -306,9 +315,15 @@ export async function triageRoutes(
     async (request, { params: { issueId }, body }, reply) => {
       decider(request);
       const { workspaceId } = currentMembership(request);
-      const original = await issueWithKey(db, workspaceId, body.duplicateOfId).catch(() => {
-        throw ApiError.badRequest('That issue is not one of this workspace’s', 'bad_duplicate');
-      });
+      const original = await issueWithKey(db, workspaceId, body.duplicateOfId).catch(
+        (error: unknown) => {
+          // Not found is the caller's mistake; anything else is ours, and says so.
+          if (error instanceof ApiError && error.statusCode === 404) {
+            throw ApiError.badRequest('That issue is not one of this workspace’s', 'bad_duplicate');
+          }
+          throw error;
+        },
+      );
       if (original.id === issueId.toLowerCase()) {
         throw ApiError.badRequest('An issue is not a copy of itself', 'bad_duplicate');
       }
@@ -320,6 +335,15 @@ export async function triageRoutes(
       }
       return withIdempotency(db, request, reply, 200, () =>
         decide(request, issueId, async (tx, issue) => {
+          // Held, so it cannot be removed between the check above and the save.
+          const [still] = await tx
+            .select({ id: issues.id })
+            .from(issues)
+            .where(eq(issues.id, original.id))
+            .for('share');
+          if (!still) {
+            throw ApiError.badRequest('That issue is not one of this workspace’s', 'bad_duplicate');
+          }
           await tx
             .update(issues)
             .set({
@@ -396,7 +420,7 @@ export async function triageRoutes(
   serve(
     app,
     contracts['triage.similar'],
-    { preHandler: [requireAuth, requireMembership(db, 'issue:read')] },
+    { preHandler: [requireAuth, requireMembership(db, 'issue:read'), similarLimit] },
     async (request, { params: { issueId }, query }) => {
       const { workspaceId } = currentMembership(request);
       if (!isUuid(issueId)) throw ApiError.notFound('Issue not found');

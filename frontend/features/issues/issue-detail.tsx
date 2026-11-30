@@ -9,6 +9,7 @@ import {
   type IssueStatus,
 } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import Link from 'next/link';
 import { type FormEvent, type ReactNode, useState } from 'react';
 import { CommentThread } from '../../components/comment-thread.tsx';
 import { DeleteButton } from '../../components/delete-button.tsx';
@@ -131,6 +132,10 @@ export function IssueDetail({
           />
         )}
       </div>
+
+      {data?.triageEnteredAt ? (
+        <WaitingInTriage workspaceId={workspaceId} projectId={data.projectId} />
+      ) : null}
 
       {data && (
         <>
@@ -509,6 +514,24 @@ function Select({
  * Opens Sapha's panel about this issue, so a question about "this" names it.
  * Shown only where Sapha can answer: with assistance off it could only say so.
  */
+/**
+ * An issue still in its board's triage inbox: its words may be edited here,
+ * but whether it reaches the board, and with whom, is decided in triage.
+ */
+function WaitingInTriage({ workspaceId, projectId }: { workspaceId: string; projectId: string }) {
+  return (
+    <p className="mt-3 rounded-md border border-line bg-raised px-3 py-2 text-sm text-muted">
+      Waiting in triage. Its status, assignee, cycle and release are set when someone accepts it.{' '}
+      <Link
+        href={`/workspaces/${workspaceId}/projects/${projectId}/triage`}
+        className="rounded text-content underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+      >
+        Open triage
+      </Link>
+    </p>
+  );
+}
+
 function AskSaphaAbout({ onAsk }: { onAsk: () => void }) {
   return (
     <button

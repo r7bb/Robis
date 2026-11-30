@@ -67,7 +67,7 @@ export function DuplicatePicker({
         className={TRIAGE_STYLES.FIELD}
       />
       <p className="text-xs text-faint" aria-live="polite">
-        {matchesLine(query, matches.isSuccess, list.length)}
+        {matchesLine(query, matches.isSuccess, list.length, matches.isError)}
       </p>
       {list.length > 0 ? (
         <ul className="grid gap-1">

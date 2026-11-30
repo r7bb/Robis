@@ -204,6 +204,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A triage inbox for work from outside.** A board can hold issues filed by
+  tokens, agents or the share sheet in a Triage inbox, where a member
+  accepts, declines, marks a copy or snoozes each one before it reaches the
+  board.
 - **Releases and issue templates are on the audit trail.** Making, renaming,
   shipping and removing a release, and making or removing an issue template,
   now each write an event to the workspace’s audit trail.
@@ -211,9 +215,6 @@ no write lost and nothing done twice.
   phone, Sapha’s panel opens without pulling up the keyboard, and switching
   to sign-up on the sign-in page now shows in the address, so a reload or a
   shared link opens the same form.
-- **Sapha’s panel is kinder to keyboards and screen readers.** Closing
-  Sapha’s panel puts focus back where it was, its confirmations keep the
-  keyboard’s place, and a screen reader hears one short line per answer.
 
 <!-- latest:end -->
 

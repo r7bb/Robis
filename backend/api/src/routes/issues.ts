@@ -134,9 +134,16 @@ export async function fileIssue(
     .update(projects)
     .set({ issueCounter: sql`${projects.issueCounter} + 1` })
     .where(and(eq(projects.id, projectId), eq(projects.workspaceId, workspaceId)))
-    .returning({ number: projects.issueCounter, key: projects.key });
+    .returning({
+      number: projects.issueCounter,
+      key: projects.key,
+      triageEnabled: projects.triageEnabled,
+    });
 
   if (!bumped) throw ApiError.notFound('Project not found');
+  // Asked before the transaction; the project row is held now, so triage
+  // turned off in between is seen here rather than leaving an orphan inbox.
+  const waits = toTriage && bumped.triageEnabled;
 
   // A new card goes to the top of the board: before the project's first.
   const [first] = await tx
@@ -158,10 +165,10 @@ export async function fileIssue(
       title: input.title,
       description: input.description ?? null,
       // Waiting in triage, it is not yet anyone's or anywhere on the board.
-      status: toTriage ? 'TODO' : input.status,
+      status: waits ? 'TODO' : input.status,
       priority: input.priority,
-      assigneeId: toTriage ? null : (input.assigneeId ?? null),
-      triageEnteredAt: toTriage ? new Date() : null,
+      assigneeId: waits ? null : (input.assigneeId ?? null),
+      triageEnteredAt: waits ? new Date() : null,
       dueOn: input.dueOn ?? null,
       parentId: input.parentId ?? null,
       delegateId: delegateOf(user),
@@ -178,7 +185,7 @@ export async function fileIssue(
     payload: {
       key: `${bumped.key}-${bumped.number}`,
       title: created!.title,
-      ...(toTriage ? { triage: true } : {}),
+      ...(waits ? { triage: true } : {}),
     },
   });
   await queueTriage(tx, { workspaceId, issueId: created!.id }, user.id);
@@ -379,7 +386,7 @@ export async function issueRoutes(
         viaToken: Boolean(request.personalToken || request.agentToken),
         asked: input.triage === true,
       });
-      if (input.assigneeId && !toTriage) await assertAssignable(db, workspaceId, input.assigneeId);
+      if (input.assigneeId) await assertAssignable(db, workspaceId, input.assigneeId);
 
       return withIdempotency(db, request, reply, 201, async () => {
         const issue = await db.transaction((tx) =>

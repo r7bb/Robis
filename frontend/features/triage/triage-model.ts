@@ -6,11 +6,13 @@
 /** What a key does in the inbox. Letters the board leaves free. */
 export type TriageAction = 'next' | 'previous' | 'accept' | 'decline' | 'duplicate' | 'snooze';
 
+/**
+ * Letters only: the arrows stay the page's for scrolling, and move through
+ * the list only while focus is on it (see `listArrow`).
+ */
 const TRIAGE_KEYS: Readonly<Record<string, TriageAction>> = {
   j: 'next',
-  ArrowDown: 'next',
   k: 'previous',
-  ArrowUp: 'previous',
   a: 'accept',
   r: 'decline',
   d: 'duplicate',
@@ -32,6 +34,22 @@ export function triageActionOf(event: {
 export function movedTo(current: number, step: number, length: number): number {
   if (length === 0) return 0;
   return Math.min(Math.max(current + step, 0), length - 1);
+}
+
+/** Up or down the list, from a key pressed while focus is on it. */
+export function listArrow(key: string): number {
+  if (key === 'ArrowDown') return 1;
+  if (key === 'ArrowUp') return -1;
+  return 0;
+}
+
+/**
+ * Which item is open: the one chosen, wherever the list has moved it; or, once
+ * it has been decided and left, the one that took its place.
+ */
+export function openAt(ids: readonly string[], chosenId: string | null, lastAt: number): number {
+  const found = chosenId ? ids.indexOf(chosenId) : -1;
+  return found >= 0 ? found : afterDecided(lastAt, ids.length);
 }
 
 /**
@@ -56,7 +74,8 @@ export function waitingLine(waiting: number, snoozed: number): string {
 }
 
 /** What the list under the field is: the model's suggestions, a search's results, or neither. */
-export function matchesLine(query: string, loaded: boolean, found: number): string {
+export function matchesLine(query: string, loaded: boolean, found: number, failed = false): string {
+  if (failed) return 'Could not look just now. Try a key or a few words.';
   if (!loaded) return query ? 'Searching…' : 'Looking for likely originals…';
   if (query) return found === 0 ? `Nothing matches “${query}”.` : `${found} matching`;
   return found === 0

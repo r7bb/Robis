@@ -29,6 +29,7 @@ import {
   requireMembership,
 } from '../plugins/authz.ts';
 import { fileIssue } from './issues.ts';
+import { decidesTriage } from './triage-rules.ts';
 
 /**
  * Load a project, scoped to the workspace from the path.
@@ -233,10 +234,15 @@ export async function projectRoutes(app: FastifyInstance, opts: { db: Database }
     { preHandler: [requireAuth, requireMembership(db, 'project:update')] },
     async (request, { params: { projectId }, body: input }) => {
       const { workspaceId } = currentMembership(request);
+      // Turning triage off puts what waits onto the board, a decision on each:
+      // only a person makes it, never an agent or a script's token.
+      if (input.triageEnabled !== undefined && !decidesTriage(currentUser(request))) {
+        throw ApiError.forbidden('A person turns triage on or off');
+      }
 
       const before = await loadProject(db, workspaceId, projectId);
 
-      const updated = await db.transaction(async (tx) => {
+      const { updated, released } = await db.transaction(async (tx) => {
         const [row] = await tx
           .update(projects)
           .set({ ...input, updatedAt: new Date() })
@@ -248,12 +254,22 @@ export async function projectRoutes(app: FastifyInstance, opts: { db: Database }
 
         // Triage turned off: whatever was waiting goes onto the board rather
         // than staying out of sight with no inbox to find it in.
-        if (input.triageEnabled === false) {
-          await tx
-            .update(issues)
-            .set({ triageEnteredAt: null, triageSnoozedUntil: null, updatedAt: new Date() })
-            .where(and(eq(issues.projectId, projectId), isNotNull(issues.triageEnteredAt)));
-        }
+        // The project row is held by the update above, so an issue being filed
+        // into triage meanwhile waits, then sees triage off (see `fileIssue`).
+        const freed =
+          input.triageEnabled === false
+            ? await tx
+                .update(issues)
+                .set({ triageEnteredAt: null, triageSnoozedUntil: null, updatedAt: new Date() })
+                .where(
+                  and(
+                    eq(issues.projectId, projectId),
+                    eq(issues.workspaceId, workspaceId),
+                    isNotNull(issues.triageEnteredAt),
+                  ),
+                )
+                .returning({ id: issues.id })
+            : [];
 
         await recordAudit(tx, auditActor(request), {
           workspaceId,
@@ -262,12 +278,27 @@ export async function projectRoutes(app: FastifyInstance, opts: { db: Database }
           eventType: 'project.updated',
           // Which fields, not their new text: a description is content, and
           // the trail records that something changed rather than copying it.
-          payload: { key: before.key, name: row.name, fields: Object.keys(input) },
+          payload: {
+            key: before.key,
+            name: row.name,
+            fields: Object.keys(input),
+            ...(freed.length > 0 ? { leftTriage: freed.length } : {}),
+          },
         });
 
-        return row;
+        return { updated: row, released: freed };
       });
 
+      // Each one freed is new on every open board.
+      for (const { id } of released) {
+        await publishEvent(db, {
+          type: 'issue.updated',
+          workspaceId,
+          projectId,
+          issueId: id,
+          actorId: currentUser(request).id,
+        });
+      }
       return { project: updated };
     },
   );

@@ -1,5 +1,5 @@
 import { type Executor, issues, type Tx } from '@robis/database';
-import { and, asc, eq, sql } from 'drizzle-orm';
+import { and, asc, eq, isNull, sql } from 'drizzle-orm';
 import { ApiError } from '../errors.ts';
 
 /**
@@ -128,7 +128,14 @@ export async function loadRelatives(
   const children = await db
     .select(columns)
     .from(issues)
-    .where(and(eq(issues.parentId, issueId), eq(issues.workspaceId, workspaceId)))
+    .where(
+      and(
+        eq(issues.parentId, issueId),
+        eq(issues.workspaceId, workspaceId),
+        // A part filed into triage is not one yet: it waits to be decided.
+        isNull(issues.triageEnteredAt),
+      ),
+    )
     .orderBy(asc(issues.number))
     .limit(CHILDREN_SHOWN);
 

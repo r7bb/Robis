@@ -128,7 +128,8 @@ function listed(db: Database) {
 }
 
 async function searchIssues(db: Database, scope: ToolScope, input: Input<'search_issues'>) {
-  const filters = [eq(issues.workspaceId, scope.workspaceId)];
+  // Waiting in triage is not the board's work yet; the triage tool lists it.
+  const filters = [eq(issues.workspaceId, scope.workspaceId), isNull(issues.triageEnteredAt)];
   if (input.query) {
     filters.push(
       or(ilike(issues.title, like(input.query)), ilike(issues.description, like(input.query)))!,

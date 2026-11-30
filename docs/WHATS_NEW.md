@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A triage inbox for work from outside** (2026-11-30). A board can hold
+  issues filed by tokens, agents or the share sheet in a Triage inbox, where
+  a member accepts, declines, marks a copy or snoozes each one before it
+  reaches the board.
 - **Releases and issue templates are on the audit trail** (2026-11-30).
   Making, renaming, shipping and removing a release, and making or removing
   an issue template, now each write an event to the workspace’s audit trail.

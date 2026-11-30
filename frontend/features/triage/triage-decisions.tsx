@@ -63,30 +63,63 @@ export function TriageDecisions({
   }
   if (asking === 'duplicate') return <>{duplicatePicker}</>;
   if (asking === 'snooze') {
-    return (
-      <SnoozeChoices
-        pending={pending}
-        onCancel={() => onAsk(null)}
-        onChoose={(until) => onDecide({ kind: 'snooze', until })}
-      />
-    );
+    return <SnoozeForm pending={pending} onAsk={onAsk} onDecide={onDecide} />;
   }
   return (
     <fieldset className="flex flex-wrap gap-2">
       <legend className="sr-only">Decide {item.key}</legend>
-      <button type="button" className={PRIMARY} onClick={() => onAsk('accept')}>
+      <button
+        type="button"
+        aria-keyshortcuts="A"
+        className={PRIMARY}
+        onClick={() => onAsk('accept')}
+      >
         Accept <KeyHint letter="A" />
       </button>
-      <button type="button" className={QUIET} onClick={() => onAsk('duplicate')}>
+      <button
+        type="button"
+        aria-keyshortcuts="D"
+        className={QUIET}
+        onClick={() => onAsk('duplicate')}
+      >
         Copy of… <KeyHint letter="D" />
       </button>
-      <button type="button" className={QUIET} onClick={() => onAsk('decline')}>
+      <button
+        type="button"
+        aria-keyshortcuts="R"
+        className={QUIET}
+        onClick={() => onAsk('decline')}
+      >
         Decline <KeyHint letter="R" />
       </button>
-      <button type="button" className={QUIET} onClick={() => onAsk('snooze')}>
+      <button type="button" aria-keyshortcuts="S" className={QUIET} onClick={() => onAsk('snooze')}>
         Snooze <KeyHint letter="S" />
       </button>
     </fieldset>
+  );
+}
+
+/** When to bring it back; focus starts on the first choice, as a small dialog's would. */
+function SnoozeForm({
+  pending,
+  onAsk,
+  onDecide,
+}: {
+  pending: boolean;
+  onAsk: (asking: Asking) => void;
+  onDecide: (decision: Decision) => void;
+}) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => box.current?.querySelector<HTMLElement>('button')?.focus(), []);
+  return (
+    <div ref={box}>
+      <SnoozeChoices
+        framed={false}
+        pending={pending}
+        onCancel={() => onAsk(null)}
+        onChoose={(until) => onDecide({ kind: 'snooze', until })}
+      />
+    </div>
   );
 }
 
@@ -122,7 +155,7 @@ function AcceptForm({
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    onAccept(priority, assigneeId || null);
+    if (!pending) onAccept(priority, assigneeId || null);
   }
 
   return (
@@ -165,7 +198,7 @@ function AcceptForm({
       </label>
       <span className="flex gap-2">
         <button type="submit" disabled={pending} className={PRIMARY}>
-          Accept onto the board
+          {pending ? 'Accepting…' : 'Accept onto the board'}
         </button>
         <button type="button" onClick={onCancel} className={CANCEL}>
           Not now
@@ -192,7 +225,7 @@ function DeclineForm({
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    if (reason.trim()) onDecline(reason.trim());
+    if (reason.trim() && !pending) onDecline(reason.trim());
   }
 
   return (
@@ -212,7 +245,7 @@ function DeclineForm({
       />
       <span className="flex items-center gap-2">
         <button type="submit" disabled={pending || !reason.trim()} className={PRIMARY}>
-          Decline
+          {pending ? 'Declining…' : 'Decline'}
         </button>
         <button type="button" onClick={onCancel} className={CANCEL}>
           Not now

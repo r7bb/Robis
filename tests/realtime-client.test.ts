@@ -66,10 +66,12 @@ describe('which events a page acts on', () => {
 });
 
 describe('what an event makes stale', () => {
-  test('a new issue refreshes its project’s issues, the project list, what is blocked, the Feed, Insights and its board’s cycles', () => {
+  test('a new issue refreshes its project’s issues, the project list, its triage inbox, what is blocked, the Feed, Insights and its board’s cycles', () => {
     expect(staleKeys(issueCreated)).toEqual([
       ['issues', W, 'p1'],
       ['projects', W],
+      ['triage', W, 'p1'],
+      ['triage-similar', W],
       ['project-blocked', W],
       ['issue-blocks', W],
       ['feed-projects', W],

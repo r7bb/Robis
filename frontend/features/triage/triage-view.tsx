@@ -10,7 +10,7 @@ import { boardHref } from '../../lib/links.ts';
 import { formatRelative } from '../../lib/time.ts';
 import { DuplicatePicker } from './duplicate-picker.tsx';
 import { type Asking, TRIAGE_STYLES, TriageDecisions } from './triage-decisions.tsx';
-import { afterDecided, filedByLine, keyEffect, movedTo, waitingLine } from './triage-model.ts';
+import { filedByLine, keyEffect, listArrow, movedTo, openAt, waitingLine } from './triage-model.ts';
 import {
   type Decision,
   useDecide,
@@ -47,21 +47,29 @@ export function TriageView({
   const [snoozedView, setSnoozedView] = useState(false);
   const inbox = useTriage(workspaceId, projectId, snoozedView);
   const items = inbox.data?.items ?? [];
-  const [index, setIndex] = useState(0);
+  const { at, shown, choose: pick } = useChosen(items);
   const [asking, setAsking] = useState<Asking>(null);
   const [said, setSaid] = useState('');
   const [failed, setFailed] = useState<string | null>(null);
   const decide = useDecide(workspaceId, projectId);
   const detail = useRef<HTMLHeadingElement>(null);
-  const shown = items[Math.min(index, Math.max(items.length - 1, 0))] ?? null;
 
-  // The list shrinks as things are decided: keep the open one within it.
-  useEffect(() => setIndex((current) => afterDecided(current, items.length)), [items.length]);
+  // Another issue open, by choice or because this one was decided elsewhere: no form carries over.
+  const shownId = shown?.id ?? null;
+  useEffect(() => {
+    if (shownId) setAsking(null);
+  }, [shownId]);
 
-  function choose(next: number) {
-    setIndex(next);
+  function choose(next: number, focusIt = false) {
+    pick(next, focusIt);
     setAsking(null);
     setFailed(null);
+  }
+
+  function onAsk(next: Asking) {
+    setAsking(next);
+    // Backing out of a small form leaves focus on the issue, not lost to the page.
+    if (next === null) requestAnimationFrame(() => detail.current?.focus());
   }
 
   function onDecide(decision: Decision) {
@@ -84,14 +92,12 @@ export function TriageView({
   useTriageKeys({
     quiet: asking !== null,
     mayDecide: Boolean(shown) && canDecide && !snoozedView,
-    onMove: (step) => choose(movedTo(index, step, items.length)),
-    onAsk: setAsking,
+    onMove: (step) => choose(movedTo(at, step, items.length), true),
+    onAsk,
   });
 
-  if (loaded && !project) return <p className="text-sm text-muted">That board is not here.</p>;
-  if (project && !project.triageEnabled) {
-    return <TriageOff workspaceId={workspaceId} projectId={projectId} canSwitch={canDecide} />;
-  }
+  const closed = closedView({ loaded, project, workspaceId, projectId, canSwitch: canDecide });
+  if (closed) return closed;
 
   return (
     <div className="space-y-4">
@@ -101,6 +107,7 @@ export function TriageView({
         line={inboxLine(inbox.data, snoozedView)}
         snoozedView={snoozedView}
         canSwitch={canDecide}
+        waiting={project?.triagePending ?? 0}
         onFlip={() => {
           setSnoozedView(!snoozedView);
           choose(0);
@@ -110,11 +117,18 @@ export function TriageView({
         {said}
       </p>
 
-      {inbox.isSuccess && items.length === 0 ? (
+      {inbox.isError ? (
+        <InboxFailed onRetry={() => inbox.refetch()} />
+      ) : inbox.isSuccess && items.length === 0 ? (
         <EmptyInbox snoozedView={snoozedView} workspaceId={workspaceId} projectId={projectId} />
       ) : (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,18rem)_minmax(0,1fr)]">
-          <InboxList items={items} shownId={shown?.id ?? null} onChoose={choose} />
+          <InboxList
+            items={items}
+            shownId={shownId}
+            onChoose={(next) => choose(next)}
+            onArrow={(step) => choose(movedTo(at, step, items.length), true)}
+          />
           {shown ? (
             <OpenIssue
               workspaceId={workspaceId}
@@ -126,10 +140,11 @@ export function TriageView({
               failed={failed}
               decisions={
                 <TriageDecisions
+                  key={shown.id}
                   workspaceId={workspaceId}
                   item={shown}
                   asking={asking}
-                  onAsk={setAsking}
+                  onAsk={onAsk}
                   onDecide={onDecide}
                   pending={decide.isPending}
                   duplicatePicker={
@@ -137,7 +152,7 @@ export function TriageView({
                       workspaceId={workspaceId}
                       issueId={shown.id}
                       pending={decide.isPending}
-                      onCancel={() => setAsking(null)}
+                      onCancel={() => onAsk(null)}
                       onPick={(duplicateOfId) => onDecide({ kind: 'duplicate', duplicateOfId })}
                     />
                   }
@@ -148,6 +163,61 @@ export function TriageView({
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * Which issue is open: by id, not place, since the list moves under realtime
+ * refreshes and a form open on one issue must never decide another.
+ */
+function useChosen(items: readonly TriageItem[]) {
+  const [chosen, setChosen] = useState<{ id: string | null; at: number }>({ id: null, at: 0 });
+  const at = openAt(
+    items.map((item) => item.id),
+    chosen.id,
+    chosen.at,
+  );
+  function choose(next: number, focusIt: boolean) {
+    const id = items[next]?.id ?? null;
+    setChosen({ id, at: next });
+    if (focusIt && id) {
+      requestAnimationFrame(() =>
+        document.querySelector<HTMLElement>(`[data-triage-item="${id}"]`)?.focus(),
+      );
+    }
+  }
+  return { at, shown: items[at] ?? null, choose };
+}
+
+/** Instead of the inbox: no such board, or triage off on it. */
+function closedView({
+  loaded,
+  project,
+  workspaceId,
+  projectId,
+  canSwitch,
+}: {
+  loaded: boolean;
+  project: { triageEnabled: boolean } | null;
+  workspaceId: string;
+  projectId: string;
+  canSwitch: boolean;
+}) {
+  if (loaded && !project) return <p className="text-sm text-muted">That board is not here.</p>;
+  if (project && !project.triageEnabled) {
+    return <TriageOff workspaceId={workspaceId} projectId={projectId} canSwitch={canSwitch} />;
+  }
+  return null;
+}
+
+function InboxFailed({ onRetry }: { onRetry: () => void }) {
+  return (
+    <p role="alert" className="flex flex-wrap items-center gap-3 text-sm text-danger-soft">
+      The inbox could not be read just now.
+      <button type="button" onClick={onRetry} className={TRIAGE_STYLES.QUIET}>
+        Try again
+      </button>
+    </p>
   );
 }
 
@@ -244,6 +314,7 @@ function InboxHeader({
   line,
   snoozedView,
   canSwitch,
+  waiting,
   onFlip,
 }: {
   workspaceId: string;
@@ -251,6 +322,7 @@ function InboxHeader({
   line: string;
   snoozedView: boolean;
   canSwitch: boolean;
+  waiting: number;
   onFlip: () => void;
 }) {
   return (
@@ -258,15 +330,12 @@ function InboxHeader({
       <p className="text-sm text-muted" aria-live="polite">
         {line}
       </p>
-      <button
-        type="button"
-        aria-pressed={snoozedView}
-        onClick={onFlip}
-        className="rounded px-1.5 py-0.5 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
-      >
+      <button type="button" onClick={onFlip} className={SMALL}>
         {snoozedView ? 'Back to waiting' : 'Show snoozed'}
       </button>
-      {canSwitch ? <TriageSwitch workspaceId={workspaceId} projectId={projectId} on /> : null}
+      {canSwitch ? (
+        <TriageSwitch workspaceId={workspaceId} projectId={projectId} on waiting={waiting} />
+      ) : null}
     </div>
   );
 }
@@ -275,10 +344,13 @@ function InboxList({
   items,
   shownId,
   onChoose,
+  onArrow,
 }: {
   items: TriageItem[];
   shownId: string | null;
   onChoose: (at: number) => void;
+  /** Up or down, while focus is on the list. */
+  onArrow: (step: number) => void;
 }) {
   return (
     <ol aria-label="Waiting in triage" className="space-y-1">
@@ -286,8 +358,16 @@ function InboxList({
         <li key={item.id}>
           <button
             type="button"
+            data-triage-item={item.id}
             aria-current={item.id === shownId ? 'true' : undefined}
+            title={item.title}
             onClick={() => onChoose(at)}
+            onKeyDown={(event) => {
+              const step = listArrow(event.key);
+              if (step === 0) return;
+              event.preventDefault();
+              onArrow(step);
+            }}
             className={`w-full rounded-md px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 ${
               item.id === shownId ? 'bg-raised ring-1 ring-line' : 'hover:bg-raised'
             }`}
@@ -328,6 +408,11 @@ function SnoozedFor({
         >
           Show it now
         </button>
+      ) : null}
+      {wake.isError ? (
+        <span role="alert" className="basis-full text-danger-soft">
+          {failureOf(wake.error)}
+        </span>
       ) : null}
     </p>
   );
@@ -425,31 +510,88 @@ function TriageOff({
   );
 }
 
+/**
+ * Triage on or off. Off is asked twice, saying what happens to whatever
+ * waits, since every one of them goes onto the board at once.
+ */
 function TriageSwitch({
   workspaceId,
   projectId,
   on,
+  waiting = 0,
 }: {
   workspaceId: string;
   projectId: string;
   on: boolean;
+  /** How many wait now, to say what turning it off does. */
+  waiting?: number;
 }) {
   const flip = useTriageSwitch(workspaceId, projectId);
+  const [asking, setAsking] = useState(false);
+  const keep = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (asking) keep.current?.focus();
+  }, [asking]);
+  const failure = flip.isError ? (
+    <span role="alert" className="text-xs text-danger-soft">
+      {failureOf(flip.error)}
+    </span>
+  ) : null;
+
+  if (!on) {
+    return (
+      <span className="flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          disabled={flip.isPending}
+          onClick={() => flip.mutate(true)}
+          className={TRIAGE_STYLES.PRIMARY}
+        >
+          {flip.isPending ? 'Turning on…' : 'Turn triage on'}
+        </button>
+        {failure}
+      </span>
+    );
+  }
+  if (!asking) {
+    return (
+      <span className="ml-auto flex items-center gap-3">
+        <button type="button" onClick={() => setAsking(true)} className={SMALL}>
+          Turn triage off
+        </button>
+        {failure}
+      </span>
+    );
+  }
   return (
-    <button
-      type="button"
-      disabled={flip.isPending}
-      onClick={() => flip.mutate(!on)}
-      className={
-        on
-          ? 'ml-auto rounded px-1.5 py-0.5 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60'
-          : TRIAGE_STYLES.PRIMARY
-      }
-    >
-      {on ? 'Turn triage off' : 'Turn triage on'}
-    </button>
+    <fieldset className="ml-auto flex flex-wrap items-center gap-2">
+      <legend className="sr-only">Turn triage off</legend>
+      <span className="text-xs text-muted">{offLine(waiting)}</span>
+      <button ref={keep} type="button" onClick={() => setAsking(false)} className={SMALL}>
+        Keep it on
+      </button>
+      <button
+        type="button"
+        disabled={flip.isPending}
+        onClick={() => flip.mutate(false, { onSettled: () => setAsking(false) })}
+        className={`${SMALL} text-content`}
+      >
+        Turn off
+      </button>
+    </fieldset>
   );
 }
+
+/** What turning triage off does to what waits. */
+function offLine(waiting: number): string {
+  if (waiting === 0) return 'New work will go straight onto the board.';
+  const them = waiting === 1 ? 'The 1 issue waiting goes' : `The ${waiting} issues waiting go`;
+  return `${them} onto the board now.`;
+}
+
+/** The page's small text buttons, tall enough to tap. */
+const SMALL =
+  'min-h-6 rounded px-1.5 py-1 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60';
 
 /** Someone else decided first, or the server refused: said plainly. */
 function failureOf(error: unknown): string {

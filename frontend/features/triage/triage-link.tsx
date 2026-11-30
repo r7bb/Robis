@@ -24,7 +24,7 @@ export function TriageLink({
   return (
     <Link
       href={`/workspaces/${workspaceId}/projects/${projectId}/triage`}
-      className="flex items-center gap-1.5 rounded px-1.5 py-0.5 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft"
+      className="flex items-center gap-1.5 min-h-6 rounded px-1.5 py-1 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
     >
       Triage
       {pending > 0 ? (

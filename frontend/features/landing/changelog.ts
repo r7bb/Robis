@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-11-30',
+    area: 'Product',
+    title: 'A triage inbox for work from outside',
+    brief:
+      'A board can hold issues filed by tokens, agents or the share sheet in a Triage inbox, where a member accepts, declines, marks a copy or snoozes each one before it reaches the board.',
+    summary:
+      'Work that arrives from outside the team’s own planning, such as an issue filed by a script with a personal token, by an agent through the API or MCP server, or a photo or link shared to Robis, used to land straight on the board. A board can now turn triage on, from its new Triage page; it starts off, so nothing changes until someone does. With it on, that work waits off the board and unplanned, and the board and sidebar show how many wait. On the Triage page the oldest is open beside the list, and a member can accept it onto the board with a priority and an assignee, decline it with a reason, mark it a copy of another issue, choosing from the duplicate model’s likely originals with how alike each is, or by key or words, or snooze it for up to 90 days. J and K move through the list, and A, D, R and S decide. Whoever filed it is told what was decided, through a notice that can be switched off like the others. Rules for new issues run when an issue is accepted, a merged pull request leaves an issue in triage for a person, agents can read the inbox but neither decide nor switch triage off, an issue’s own page says it is waiting, and turning triage off, asked twice, puts whatever waits onto the board. Issues typed on the board, and those from templates, repeats and imports, still go straight onto it.',
+    checked:
+      'Twenty-two new tests of the API: what lands in triage with it on and off, an agent refused the switch, a part not listed under its parent while it waits, the database check that keeps a waiting issue unplanned, edits refused while it waits, two people accepting at once (one decides, the other is told), agents refused, declines and copies, snoozing, the likely originals and the search, turning triage off, rules on accept, the notice to whoever filed it, and Sapha’s triage tool. Tests of the page’s keys and words. In the browser: three issues filed by an agent waited in triage, the board and sidebar showed 3, A opened Accept with focus on Priority, accepting moved the issue onto the board and said so, D opened the copy-of picker, Escape put the buttons back, and R declined with a reason; nothing overflowed at phone width. The full suite, lint, typecheck, knip, docs:links and the journeys.',
+  },
+  {
+    date: '2026-11-30',
     area: 'Security',
     title: 'Releases and issue templates are on the audit trail',
     brief:

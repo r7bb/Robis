@@ -439,3 +439,32 @@ describe('telling whoever filed it', () => {
     );
   });
 });
+
+describe('what only a person may do', () => {
+  test('an agent cannot turn triage off to put what waits onto the board', async () => {
+    const { ws, project, bot, file, setTriage, board } = await setUp();
+    await setTriage(true);
+    await file(bot, { title: 'Waiting' });
+    const flipped = await request(`${ws}/projects/${project.id}`, {
+      method: 'PATCH',
+      headers: bot,
+      payload: { triageEnabled: false },
+    });
+    expect(flipped.statusCode).toBe(403);
+    expect(await board()).toEqual([]);
+  });
+
+  test('a part filed into triage is not listed among its parent’s parts until decided', async () => {
+    const { owner, ws, bot, file, setTriage, decide } = await setUp();
+    await setTriage(true);
+    const parent = await file(owner, { title: 'Parent' });
+    const part = await file(bot, { title: 'A part', parentId: parent.id });
+    const parts = async () =>
+      (await request(`${ws}/issues/${parent.id}`, { actor: owner })).json().issue.children as {
+        id: string;
+      }[];
+    expect(await parts()).toEqual([]);
+    await decide(part.id, 'accept', {});
+    expect((await parts()).map((child) => child.id)).toEqual([part.id]);
+  });
+});

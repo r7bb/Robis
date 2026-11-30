@@ -3,8 +3,10 @@ import {
   afterDecided,
   filedByLine,
   keyEffect,
+  listArrow,
   matchesLine,
   movedTo,
+  openAt,
   triageActionOf,
   waitingLine,
 } from '@robis/web/features/triage/triage-model.ts';
@@ -19,7 +21,8 @@ const press = (
 describe('keys', () => {
   test('J and K move, A D R S decide, and anything held with a modifier is someone else’s', () => {
     expect(press('j')).toBe('next');
-    expect(press('ArrowUp')).toBe('previous');
+    // The arrows stay the page's; on the list they move (listArrow).
+    expect(press('ArrowUp')).toBeNull();
     expect(press('a')).toBe('accept');
     expect(press('d')).toBe('duplicate');
     expect(press('r')).toBe('decline');
@@ -36,6 +39,19 @@ describe('keys', () => {
     expect(keyEffect({ key: 'a', ...plain }, true)).toEqual({ ask: 'accept' });
     expect(keyEffect({ key: 'a', ...plain }, false)).toBeNull();
     expect(keyEffect({ key: 'q', ...plain }, true)).toBeNull();
+  });
+
+  test('on the list, the arrows move; elsewhere they are the page’s', () => {
+    expect(listArrow('ArrowDown')).toBe(1);
+    expect(listArrow('ArrowUp')).toBe(-1);
+    expect(listArrow('j')).toBe(0);
+  });
+
+  test('the open issue is the one chosen wherever it moves, then the one in its place', () => {
+    expect(openAt(['a', 'b', 'c'], 'c', 0)).toBe(2);
+    expect(openAt(['b', 'c'], 'a', 0)).toBe(0);
+    expect(openAt(['a', 'b'], 'c', 2)).toBe(1);
+    expect(openAt([], 'a', 3)).toBe(0);
   });
 
   test('moving stays within the list', () => {
@@ -72,5 +88,8 @@ describe('words', () => {
     expect(matchesLine('', true, 2)).toBe('Likely originals, most alike first');
     expect(matchesLine('safari', true, 0)).toBe('Nothing matches “safari”.');
     expect(matchesLine('safari', true, 4)).toBe('4 matching');
+    expect(matchesLine('', false, 0, true)).toBe(
+      'Could not look just now. Try a key or a few words.',
+    );
   });
 });
