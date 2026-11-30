@@ -22,7 +22,8 @@ const SHARE_CACHE = 'robis-share';
 const TITLE_MAX = 200;
 
 type Shared = { title: string; text: string; url: string; images: Blob[] };
-type Board = { workspaceId: string; projectId: string; label: string };
+/** A board to share onto; with triage on, what is shared waits in its inbox first. */
+type Board = { workspaceId: string; projectId: string; label: string; triage: boolean };
 
 async function readShare(): Promise<Shared | null> {
   if (typeof caches === 'undefined') return null;
@@ -80,6 +81,7 @@ function useBoards() {
             workspaceId: workspace.id,
             projectId: project.id,
             label: `${workspace.name} / ${project.name}`,
+            triage: project.triageEnabled,
           });
         }
       }
@@ -96,6 +98,8 @@ async function fileShare(shared: Shared, board: Board, title: string) {
   const { workspaceId, projectId } = board;
   const issue = await engine.createIssue(workspaceId, projectId, {
     title: title.trim().slice(0, TITLE_MAX) || firstTitle(shared),
+    // Something from outside: where the board has triage on, it waits there to be decided.
+    triage: true,
   });
   for (const image of shared.images) {
     await engine.queueAttachment(workspaceId, issue.id, image, image.type);
@@ -144,7 +148,11 @@ export function ShareView() {
     setError(null);
     try {
       await fileShare(shared, chosen, title);
-      router.replace(boardHref(chosen.workspaceId, chosen.projectId));
+      router.replace(
+        chosen.triage
+          ? `/workspaces/${chosen.workspaceId}/projects/${chosen.projectId}/triage`
+          : boardHref(chosen.workspaceId, chosen.projectId),
+      );
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'That did not work. Try again.');
       setBusy(false);
@@ -213,7 +221,7 @@ export function ShareView() {
               key={`${b.workspaceId}:${b.projectId}`}
               value={`${b.workspaceId}:${b.projectId}`}
             >
-              {b.label}
+              {b.triage ? `${b.label} (to triage)` : b.label}
             </option>
           ))}
         </select>

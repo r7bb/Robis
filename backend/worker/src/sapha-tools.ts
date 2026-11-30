@@ -307,6 +307,26 @@ async function myWork(db: Database, scope: ToolScope) {
   return outcome(rows.map(lineOf).join('\n'), { label, cited: cite(rows) });
 }
 
+/** The undecided issues in triage, oldest first; snoozed ones too, since they still wait. */
+async function triage(db: Database, scope: ToolScope, input: Input<'triage'>) {
+  const rows = await listed(db)
+    .where(
+      and(
+        eq(issues.workspaceId, scope.workspaceId),
+        sql`${issues.triageEnteredAt} is not null`,
+        input.board ? onBoard(input.board) : undefined,
+      ),
+    )
+    .orderBy(asc(issues.triageEnteredAt))
+    .limit(LISTED * 2);
+  const label = input.board ? `Looked at triage on ${input.board}` : 'Looked at triage';
+  if (rows.length === 0) return outcome('Nothing is waiting in triage.', { label });
+  return outcome(rows.map((row) => `${row.key} · ${row.title}`).join('\n'), {
+    label,
+    cited: cite(rows),
+  });
+}
+
 async function people(db: Database, scope: ToolScope, input: Input<'people'>) {
   const rows = await db
     .select({ name: users.name, role: workspaceMembers.role })
@@ -376,6 +396,8 @@ function run(
       return getIssue(db, scope, input);
     case 'running_cycles':
       return runningCycles(db, scope, input);
+    case 'triage':
+      return triage(db, scope, input);
     case 'releases':
       return releaseList(db, scope);
     case 'my_work':

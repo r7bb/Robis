@@ -101,6 +101,11 @@ export const SAPHA_TOOLS = {
       'The cycles running today on each board, or on one board: done of planned, days left, work added mid-cycle and work carried on from earlier cycles.',
     input: z.object({ board }),
   },
+  triage: {
+    description:
+      'What waits in triage, on every board or one: issues filed from outside (by tokens, agents, or shared) that nobody has accepted or declined yet, oldest first.',
+    input: z.object({ board }),
+  },
   releases: {
     description:
       'The releases in this workspace, not yet shipped first: each one’s day, and done of planned.',

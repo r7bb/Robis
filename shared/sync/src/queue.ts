@@ -16,7 +16,7 @@ export type QueuedMutation =
       id: string;
       workspaceId: string;
       projectId: string;
-      input: { title: string; status?: IssueStatus; priority?: IssuePriority };
+      input: { title: string; status?: IssueStatus; priority?: IssuePriority; triage?: boolean };
       queuedAt: number;
       attempts: number;
       lastError?: string;

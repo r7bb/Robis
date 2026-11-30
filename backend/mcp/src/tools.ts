@@ -9,13 +9,14 @@ import { type ApiClient, ApiRefusal } from './api-client.ts';
  * The tools an agent sees (B5): search, read an issue, create one, update
  * one, comment, and two reads besides: suggestions for a title (the hints
  * the composer shows a person) and the list of projects (an issue belongs
- * to one). Every tool is a call to the API as the agent; the
+ * to one), and a project's triage inbox. Every tool is a call to the API as the agent; the
  * fixed list is also the label set for the server's metrics.
  */
 export const TOOL_NAMES = [
   'search',
   'suggest',
   'list_projects',
+  'list_triage',
   'read_issue',
   'create_issue',
   'update_issue',
@@ -142,6 +143,19 @@ export function createToolServer(
     () =>
       run('list_projects', observe, () =>
         api.call('projects.list', { tool: 'list_projects', params }),
+      ),
+  );
+
+  server.registerTool(
+    'list_triage',
+    {
+      description:
+        'A project’s triage inbox, oldest first: issues filed from outside (by tokens, agents, or shared) waiting for a person to accept, decline or mark a copy. Read only: a person decides.',
+      inputSchema: { projectId: uuid },
+    },
+    ({ projectId }) =>
+      run('list_triage', observe, () =>
+        api.call('triage.list', { tool: 'list_triage', params: { ...params, projectId } }),
       ),
   );
 

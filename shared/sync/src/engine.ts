@@ -408,7 +408,7 @@ export class SyncEngine {
   async createIssue(
     workspaceId: string,
     projectId: string,
-    input: { title: string; status?: IssueStatus; priority?: IssuePriority },
+    input: { title: string; status?: IssueStatus; priority?: IssuePriority; triage?: boolean },
   ): Promise<LocalIssue> {
     const id = this.newId();
 

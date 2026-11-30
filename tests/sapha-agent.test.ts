@@ -127,6 +127,28 @@ describe('a question looked up and answered', () => {
     expect(JSON.stringify(results)).toContain('No issue SEC-1 in this workspace');
   });
 
+  test('triage lists what waits there, oldest first, and leaves the board’s issues out', async () => {
+    const { owner, ws, project, file } = await team();
+    await file('On the board');
+    await request(`${ws}/projects/${project.id}`, {
+      method: 'PATCH',
+      actor: owner,
+      payload: { triageEnabled: true },
+    });
+    for (const title of ['Shared first', 'Shared second']) {
+      await request(`${ws}/projects/${project.id}/issues`, {
+        method: 'POST',
+        actor: owner,
+        payload: { title, triage: true },
+      });
+    }
+    setAgent([calls({ name: 'triage', input: { board: 'web' } }), says('Two wait.')]);
+    await ask(owner, ws, 'what is waiting in triage?');
+    const results = JSON.stringify(agentCalls[1]!.turns.at(-1));
+    expect(results).toContain('WEB-2 · Shared first\\nWEB-3 · Shared second');
+    expect(results).not.toContain('On the board');
+  });
+
   test('a tool it does not have, or input that does not hold, is said back, not run', async () => {
     const { owner, ws } = await team();
     setAgent([
