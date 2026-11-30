@@ -736,6 +736,13 @@
       "when": 1796050926920,
       "tag": "0104_local_time_zone",
       "breakpoints": true
+    },
+    {
+      "idx": 105,
+      "version": "7",
+      "when": 1796060253954,
+      "tag": "0105_public_changelog",
+      "breakpoints": true
     }
   ]
 }

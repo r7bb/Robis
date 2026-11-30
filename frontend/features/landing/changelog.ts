@@ -46,6 +46,28 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-11-30',
     area: 'Product',
+    title: 'Chat scrolls again, and opens on the latest message',
+    brief:
+      'A long conversation in the chat panel could not be scrolled: earlier messages were cut off above the top. Now it scrolls all the way back, and a room opens on its newest message.',
+    summary:
+      'The chat keeps a short conversation pinned to the bottom, next to the field you type in. Once a conversation grew past the panel, that pinning pushed its earlier messages up beyond the top of the panel, where no scrolling could reach, so the panel looked stuck. The message column now keeps its full height, so the panel scrolls through every message, and a room opens scrolled to its latest message, or to the one a link points at. A sweep of thirteen main pages, at desktop and phone widths, looking for anything cut off with no way to scroll to it, found nothing else.',
+    checked:
+      'In the browser, with forty messages: the panel opened at the latest, scrolled up to the first, and nothing reported an error. The chat journey, and the sweep of the board, Triage, an issue, Feed, Spaces, Meetings, Calendar, Activity, Insights, Releases, Automations, People and Account at 1280 and 390 pixels wide. The full suite, lint, typecheck, knip and docs:links.',
+  },
+  {
+    date: '2026-11-30',
+    area: 'Product',
+    title: 'A public changelog',
+    brief:
+      'An admin can turn on one public page listing every release whose notes the workspace published, newest first, from the Releases page.',
+    summary:
+      'Published release notes each had a page of their own. A workspace can now also have a public changelog: one page, at an address of its own, listing every release whose notes it published, newest first, each with its title, the day it shipped and its notes. It is off until an admin turns it on from the Releases page, turning it on again keeps the address, and turning it off, asked twice, ends it at once. Like the single pages it is plain text with no workspace name or people on it, never cached, asked not to be indexed, never kept by the app’s offline cache, and an operator can take it down by its address.',
+    checked:
+      'New tests: off until an admin turns it on, a member refused; the page lists published notes and carries noindex; turning it on again keeps the address; off makes it not found; an operator takes it down by address; the address is kept out of the logs. The full suite, lint, typecheck, knip, docs:links and the journeys.',
+  },
+  {
+    date: '2026-11-30',
+    area: 'Product',
     title: 'Triage targets by priority',
     brief:
       'In triage, urgent work is marked as past its target after four hours, high after a day, and the rest after two days, with the count at the top.',

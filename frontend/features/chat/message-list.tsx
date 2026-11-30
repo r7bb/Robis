@@ -78,13 +78,23 @@ export function MessageList({
    */
   const lastId = messages.at(-1)?.id;
 
+  // A room opens on its latest message, unless a link names one to open at.
+  const landed = useRef(false);
+
   // The id of the newest message is the whole trigger. Depending on
   // `messages` instead would re-run on every refetch that returns the same
   // conversation, scrolling the reader down while they are reading up.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: see above
   useEffect(() => {
     const element = scroller.current;
-    if (!element) return;
+    if (!element || !lastId) return;
+
+    if (!landed.current) {
+      landed.current = true;
+      if (!window.location.hash.startsWith('#message-')) {
+        element.scrollTop = element.scrollHeight;
+      }
+      return;
+    }
 
     const distanceFromBottom = element.scrollHeight - element.scrollTop - element.clientHeight;
     if (distanceFromBottom > 160) return;
@@ -100,8 +110,13 @@ export function MessageList({
     // conversation to the bottom, next to the composer, the way every chat
     // client does it. Without it two messages hang at the top of a tall
     // column with the composer stranded far below them.
-    <div ref={scroller} className="flex flex-1 flex-col overflow-y-auto px-4 py-3">
-      <div className="flex min-h-full flex-col justify-end">
+    //
+    // `shrink-0` keeps that column as tall as its messages. As a flex item it
+    // would otherwise shrink to the scroller's height, and a long conversation
+    // would overflow upward, past the top, where no scrolling reaches; and
+    // `min-h-0` lets the scroller itself be shorter than its content.
+    <div ref={scroller} className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-3">
+      <div className="flex min-h-full shrink-0 flex-col justify-end">
         {hasOlder ? (
           <div className="mb-3 text-center">
             <button

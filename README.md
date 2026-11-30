@@ -204,16 +204,16 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Chat scrolls again, and opens on the latest message.** A long
+  conversation in the chat panel could not be scrolled: earlier messages
+  were cut off above the top. Now it scrolls all the way back, and a room
+  opens on its newest message.
+- **A public changelog.** An admin can turn on one public page listing every
+  release whose notes the workspace published, newest first, from the
+  Releases page.
 - **Triage targets by priority.** In triage, urgent work is marked as past
   its target after four hours, high after a day, and the rest after two
   days, with the count at the top.
-- **Teammates’ local time, if they share it.** You can show your local time
-  to people in your workspaces from Account; your profile and the People
-  page then say what time it is for you.
-- **Sapha drafts your standup.** Typing standup, draft my standup or what
-  did I do yesterday into the palette gives a standup written from your real
-  work: what you finished, what is under way, and what is blocked and by
-  what.
 
 <!-- latest:end -->
 

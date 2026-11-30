@@ -481,6 +481,12 @@ export const workspaces = pgTable(
      */
     theme: text('theme').notNull().default('midnight'),
     /**
+     * The secret in the address of the workspace's public changelog, every
+     * published release's notes on one page; null while it has none. A new
+     * one each time it is turned on, so turning it off ends the old address.
+     */
+    changelogToken: text('changelog_token'),
+    /**
      * The agent that triages new issues here, if any (B5): it comments
      * suggested duplicates and a priority on each, and changes nothing.
      */
@@ -537,7 +543,10 @@ export const workspaces = pgTable(
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
-  (t) => [uniqueIndex('workspaces_slug_key').on(t.slug)],
+  (t) => [
+    uniqueIndex('workspaces_changelog_token_key').on(t.changelogToken),
+    uniqueIndex('workspaces_slug_key').on(t.slug),
+  ],
 );
 
 /**

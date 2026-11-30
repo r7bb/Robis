@@ -52,3 +52,32 @@ export async function publicReleaseNotes(token: string): Promise<PublicReleaseNo
   }
   return parsed.data;
 }
+
+const changelogSchema = contracts['releaseNotes.changelog'].response;
+export type PublicChangelog = ReturnType<typeof changelogSchema.parse>;
+
+/** A workspace's public changelog, or null for an address that is not a live one; see above. */
+export async function publicChangelog(token: string): Promise<PublicChangelog | null> {
+  if (!TOKEN_SHAPE.test(token)) return null;
+  const base = apiBase();
+  if (!base) {
+    console.error('changelog: API_INTERNAL_URL is not set, so no page can be read');
+    throw new Error('Release notes are not set up on this server');
+  }
+  const response = await fetch(`${base}/public/changelog/${token}`, {
+    cache: 'no-store',
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    headers: { accept: 'application/json' },
+  });
+  if (response.status === 404) return null;
+  if (!response.ok) {
+    console.warn(`changelog: the API answered ${response.status}`);
+    throw new Error('The changelog could not be read just now');
+  }
+  const parsed = changelogSchema.safeParse(await response.json());
+  if (!parsed.success) {
+    console.error('changelog: the API answered in an unexpected shape');
+    throw new Error('The changelog could not be read just now');
+  }
+  return parsed.data;
+}

@@ -3,7 +3,7 @@ import type { PublicReleaseNotes } from '../../lib/server-api.ts';
 import { noteBlocks } from './note-blocks.ts';
 
 /** "30 November 2026": read by people outside the team, perhaps years later, so with the year. */
-function shippedLine(day: string): string {
+export function shippedLine(day: string): string {
   return dateFormat({ day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
     new Date(`${day}T00:00:00Z`),
   );
@@ -15,7 +15,6 @@ function shippedLine(day: string): string {
  * No workspace, no people, no links: only what the team chose to publish.
  */
 export function PublicNotes({ notes }: { notes: PublicReleaseNotes }) {
-  const blocks = noteBlocks(notes.notes);
   return (
     <main className="mx-auto min-h-[100dvh] w-full max-w-2xl px-4 py-[clamp(3rem,10vh,6rem)]">
       <p className="text-xs font-medium uppercase tracking-[0.14em] text-faint">Release notes</p>
@@ -26,36 +25,44 @@ export function PublicNotes({ notes }: { notes: PublicReleaseNotes }) {
         Shipped <time dateTime={notes.shippedOn}>{shippedLine(notes.shippedOn)}</time>
       </p>
 
-      <div className="mt-10 space-y-5 text-[15px] leading-relaxed text-content">
-        {blocks.length === 0 ? <p className="text-muted">No notes for this release.</p> : null}
-        {blocks.map((block, at) =>
-          block.kind === 'list' ? (
-            // Positions are stable: the notes do not change while the page is open.
-            // biome-ignore lint/suspicious/noArrayIndexKey: blocks have no ids, and never reorder.
-            <ul key={at} className="space-y-2">
-              {block.items.map((item, i) => (
-                // biome-ignore lint/suspicious/noArrayIndexKey: items have no ids, and never reorder.
-                <li key={i} className="flex gap-3 break-words">
-                  <span
-                    aria-hidden="true"
-                    className="mt-[0.65em] size-1.5 shrink-0 rounded-full bg-accent"
-                  />
-                  <span className="min-w-0">{item}</span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            // biome-ignore lint/suspicious/noArrayIndexKey: blocks have no ids, and never reorder.
-            <p key={at} className="max-w-[65ch] whitespace-pre-line break-words">
-              {block.text}
-            </p>
-          ),
-        )}
-      </div>
+      <NoteBody notes={notes.notes} className="mt-10" />
 
       <p className="mt-16 border-t border-line pt-5 text-xs text-faint">
         Published with Robis. Only what this team chose to share is on this page.
       </p>
     </main>
+  );
+}
+
+/** A release's notes as plain text: lists from "- " lines, paragraphs from the rest, no links. */
+export function NoteBody({ notes, className = '' }: { notes: string; className?: string }) {
+  const blocks = noteBlocks(notes);
+  return (
+    <div className={`space-y-5 text-[15px] leading-relaxed text-content ${className}`}>
+      {blocks.length === 0 ? <p className="text-muted">No notes for this release.</p> : null}
+      {blocks.map((block, at) =>
+        block.kind === 'list' ? (
+          // Positions are stable: the notes do not change while the page is open.
+          // biome-ignore lint/suspicious/noArrayIndexKey: blocks have no ids, and never reorder.
+          <ul key={at} className="space-y-2">
+            {block.items.map((item, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: items have no ids, and never reorder.
+              <li key={i} className="flex gap-3 break-words">
+                <span
+                  aria-hidden="true"
+                  className="mt-[0.65em] size-1.5 shrink-0 rounded-full bg-accent"
+                />
+                <span className="min-w-0">{item}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          // biome-ignore lint/suspicious/noArrayIndexKey: blocks have no ids, and never reorder.
+          <p key={at} className="max-w-[65ch] whitespace-pre-line break-words">
+            {block.text}
+          </p>
+        ),
+      )}
+    </div>
   );
 }

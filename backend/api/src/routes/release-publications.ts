@@ -1,6 +1,13 @@
 import { createHash } from 'node:crypto';
 import { generateSessionToken } from '@robis/auth';
-import { type Database, recordAudit, releasePublications, releases, users } from '@robis/database';
+import {
+  type Database,
+  recordAudit,
+  releasePublications,
+  releases,
+  users,
+  workspaces,
+} from '@robis/database';
 import {
   cleanPublicText,
   contracts,
@@ -11,7 +18,7 @@ import {
   publicDraftFrom,
   publicTextProblem,
 } from '@robis/shared';
-import { and, count, eq, sql } from 'drizzle-orm';
+import { and, count, desc, eq, isNotNull, sql } from 'drizzle-orm';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
@@ -49,6 +56,9 @@ const PUBLIC_PAGE_HEADERS = {
 };
 
 const pathOf = (token: string) => `/release-notes/${token}`;
+const changelogPathOf = (token: string) => `/changelog/${token}`;
+/** How many releases the public changelog lists: the latest, newest first. */
+const CHANGELOG_LISTED = 50;
 
 /** A live page's read bucket: a hash of its address, never the address. */
 const pageBucket = (token: string) =>
@@ -289,6 +299,123 @@ export async function releasePublicationRoutes(app: FastifyInstance, opts: { db:
         notes: row.notes,
         shippedOn: row.shippedAt.toISOString().slice(0, 10),
         publishedAt: row.publishedAt,
+      };
+    },
+  );
+
+  serve(
+    app,
+    contracts['releases.changelog'],
+    { preHandler: [requireAuth, requireMembership(db, 'issue:read')] },
+    async (request) => {
+      const [row] = await db
+        .select({ token: workspaces.changelogToken })
+        .from(workspaces)
+        .where(eq(workspaces.id, currentMembership(request).workspaceId));
+      return { path: row?.token ? changelogPathOf(row.token) : null };
+    },
+  );
+
+  serve(
+    app,
+    contracts['releases.publishChangelog'],
+    { preHandler: [requireAuth, requireMembership(db, 'release:publish'), publishLimit] },
+    async (request) => {
+      await assertMayPublish(request);
+      const { workspaceId } = currentMembership(request);
+      const token = await db.transaction(async (tx) => {
+        const [held] = await tx
+          .select({ token: workspaces.changelogToken })
+          .from(workspaces)
+          .where(eq(workspaces.id, workspaceId))
+          .for('update');
+        // Already on: the address people have keeps working.
+        if (held?.token) return held.token;
+        const fresh = generateSessionToken();
+        await tx
+          .update(workspaces)
+          .set({ changelogToken: fresh })
+          .where(eq(workspaces.id, workspaceId));
+        await recordAudit(tx, auditActor(request), {
+          workspaceId,
+          entityType: 'workspace',
+          entityId: workspaceId,
+          eventType: 'workspace.changelog_published',
+        });
+        return fresh;
+      });
+      return { path: changelogPathOf(token) };
+    },
+  );
+
+  serve(
+    app,
+    contracts['releases.unpublishChangelog'],
+    { preHandler: [requireAuth, requireMembership(db, 'release:publish')] },
+    async (request) => {
+      const { workspaceId } = currentMembership(request);
+      await db.transaction(async (tx) => {
+        const gone = await tx
+          .update(workspaces)
+          .set({ changelogToken: null })
+          .where(and(eq(workspaces.id, workspaceId), isNotNull(workspaces.changelogToken)))
+          .returning({ id: workspaces.id });
+        if (gone.length === 0) throw ApiError.notFound('There is no public changelog to take down');
+        await recordAudit(tx, auditActor(request), {
+          workspaceId,
+          entityType: 'workspace',
+          entityId: workspaceId,
+          eventType: 'workspace.changelog_unpublished',
+        });
+      });
+      return undefined;
+    },
+  );
+
+  /*
+   * The changelog itself, for the web app's server: every release this
+   * workspace has published, newest first, in the words its admins chose.
+   * Counted and refused as a single page is, the same not found for any
+   * address that is not a live changelog.
+   */
+  serve(
+    app,
+    contracts['releaseNotes.changelog'],
+    {},
+    async (request, { params: { token } }, reply) => {
+      reply.headers(PUBLIC_PAGE_HEADERS);
+      if (!PUBLIC_PAGE_TOKEN.test(token)) {
+        await countRead(request, reply, 'miss');
+        throw ApiError.notFound('No such page');
+      }
+      const [workspace] = await db
+        .select({ id: workspaces.id })
+        .from(workspaces)
+        .where(eq(workspaces.changelogToken, token));
+      if (!workspace) {
+        await countRead(request, reply, 'miss');
+        throw ApiError.notFound('No such page');
+      }
+      await countRead(request, reply, pageBucket(token));
+      const rows = await db
+        .select({
+          title: releasePublications.title,
+          notes: releasePublications.notes,
+          shippedAt: releases.shippedAt,
+        })
+        .from(releasePublications)
+        .innerJoin(releases, eq(releases.id, releasePublications.releaseId))
+        .where(
+          and(eq(releasePublications.workspaceId, workspace.id), isNotNull(releases.shippedAt)),
+        )
+        .orderBy(desc(releases.shippedAt))
+        .limit(CHANGELOG_LISTED);
+      return {
+        releases: rows.map((row) => ({
+          title: row.title,
+          notes: row.notes,
+          shippedOn: row.shippedAt!.toISOString().slice(0, 10),
+        })),
       };
     },
   );

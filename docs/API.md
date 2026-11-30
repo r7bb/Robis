@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-272 routes.
+276 routes.
 
 ## activity
 
@@ -514,6 +514,29 @@ The workspace's meeting occurrences in a window of at most nine days, and the is
 - Query: `from` (required), `to` (required), `firstDay` (required), `lastDay` (required)
 - Answers: 200
 - Name: `calendar.week`
+
+## changelog
+
+### `DELETE /workspaces/{workspaceId}/changelog`
+
+Turn the public changelog off: its address answers not found at once.
+
+- Answers: 204
+- Name: `releases.unpublishChangelog`
+
+### `GET /workspaces/{workspaceId}/changelog`
+
+Whether the workspace has a public changelog (every published release’s notes on one page) and its address.
+
+- Answers: 200
+- Name: `releases.changelog`
+
+### `PUT /workspaces/{workspaceId}/changelog`
+
+Turn the public changelog on: one page listing every published release’s notes, newest first. Admins only; already on, the address stays.
+
+- Answers: 200
+- Name: `releases.publishChangelog`
 
 ## channel-reads
 
@@ -1673,6 +1696,13 @@ Name and keep a board filter; names are unique in a project whatever their case,
 - Name: `savedViews.create`
 
 ## public
+
+### `GET /public/changelog/{token}`
+
+A workspace’s public changelog, for anyone with the address: each published release’s title, the day it shipped and its notes, newest first, nothing more.
+
+- Answers: 200
+- Name: `releaseNotes.changelog`
 
 ### `GET /public/release-notes/{token}`
 

@@ -294,3 +294,49 @@ describe('taking a page down from the operator’s side', () => {
     expect(publicPageToken('not a page')).toBeNull();
   });
 });
+
+describe('the public changelog', () => {
+  test('off until an admin turns it on; lists published notes newest first; off ends it', async () => {
+    const { owner, member, ws, ship, publish } = await setUp();
+    expect((await request(`${ws}/changelog`, { actor: owner })).json() as unknown).toEqual({
+      path: null,
+    });
+    expect(
+      (await request(`${ws}/changelog`, { method: 'PUT', actor: member, payload: {} })).statusCode,
+    ).toBe(403);
+
+    await ship();
+    await publish(owner, { title: 'Version 2.0', notes: '- Faster' });
+    const on = await request(`${ws}/changelog`, { method: 'PUT', actor: owner, payload: {} });
+    const path = on.json().path as string;
+    expect(path).toMatch(/^\/changelog\/[A-Za-z0-9_-]{43}$/);
+    const again = await request(`${ws}/changelog`, { method: 'PUT', actor: owner, payload: {} });
+    expect(again.json().path).toBe(path);
+
+    const read = await request(`/public${path}`);
+    expect(read.statusCode).toBe(200);
+    expect(read.headers['x-robots-tag']).toBe('noindex, nofollow');
+    expect(read.json().releases).toEqual([
+      expect.objectContaining({ title: 'Version 2.0', notes: '- Faster' }),
+    ]);
+
+    expect((await request(`${ws}/changelog`, { method: 'DELETE', actor: owner })).statusCode).toBe(
+      204,
+    );
+    expect((await request(`/public${path}`)).statusCode).toBe(404);
+  });
+
+  test('an operator can take it down by its address too', async () => {
+    const { owner, ws } = await setUp();
+    const path = (
+      await request(`${ws}/changelog`, { method: 'PUT', actor: owner, payload: {} })
+    ).json().path as string;
+    const { ownerDb } = await getHarness();
+    expect(await takeDownPublicPage(ownerDb, `https://robis.example${path}`)).toEqual({
+      releaseName: 'the public changelog',
+      workspaceName: 'Engineering',
+    });
+    expect((await request(`/public${path}`)).statusCode).toBe(404);
+    expect(loggableUrl(`/public${path}`)).toBe('/public/changelog/[token]');
+  });
+});

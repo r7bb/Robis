@@ -141,6 +141,47 @@ export const releaseContracts = {
       publishedAt: timestamp,
     }),
   }),
+  'releases.changelog': contract({
+    method: 'GET',
+    path: '/workspaces/:workspaceId/changelog',
+    summary:
+      'Whether the workspace has a public changelog (every published release’s notes on one page) and its address.',
+    params: workspaceParams,
+    response: z.object({ path: z.string().nullable() }),
+  }),
+  'releases.publishChangelog': contract({
+    method: 'PUT',
+    path: '/workspaces/:workspaceId/changelog',
+    summary:
+      'Turn the public changelog on: one page listing every published release’s notes, newest first. Admins only; already on, the address stays.',
+    params: workspaceParams,
+    body: z.object({}),
+    response: z.object({ path: z.string() }),
+  }),
+  'releases.unpublishChangelog': contract({
+    method: 'DELETE',
+    path: '/workspaces/:workspaceId/changelog',
+    summary: 'Turn the public changelog off: its address answers not found at once.',
+    params: workspaceParams,
+    status: 204,
+    response: null,
+  }),
+  'releaseNotes.changelog': contract({
+    method: 'GET',
+    path: '/public/changelog/:token',
+    summary:
+      'A workspace’s public changelog, for anyone with the address: each published release’s title, the day it shipped and its notes, newest first, nothing more.',
+    params: z.object({ token: z.string() }),
+    response: z.object({
+      releases: z.array(
+        z.object({
+          title: z.string(),
+          shippedOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+          notes: z.string(),
+        }),
+      ),
+    }),
+  }),
   'releases.remove': contract({
     method: 'DELETE',
     path: '/workspaces/:workspaceId/releases/:releaseId',

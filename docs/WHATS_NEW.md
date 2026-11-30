@@ -6,6 +6,13 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Chat scrolls again, and opens on the latest message** (2026-11-30). A
+  long conversation in the chat panel could not be scrolled: earlier
+  messages were cut off above the top. Now it scrolls all the way back, and
+  a room opens on its newest message.
+- **A public changelog** (2026-11-30). An admin can turn on one public page
+  listing every release whose notes the workspace published, newest first,
+  from the Releases page.
 - **Triage targets by priority** (2026-11-30). In triage, urgent work is
   marked as past its target after four hours, high after a day, and the rest
   after two days, with the count at the top.

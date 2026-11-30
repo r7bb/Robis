@@ -29,6 +29,7 @@ export function loggableUrl(url: string): string {
       .replace(/^\/calendar\/[^/?#]+/, '/calendar/[feed]')
       // A public page's address is its secret too.
       .replace(/^\/public\/release-notes\/[^/?#]+/, '/public/release-notes/[token]')
+      .replace(/^\/public\/changelog\/[^/?#]+/, '/public/changelog/[token]')
       .replace(/(\/exports\/[^/?#]+\/download\/)[^/?#]+/, '$1[token]')
   );
 }

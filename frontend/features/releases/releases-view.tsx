@@ -9,6 +9,7 @@ import { call } from '../../lib/api.ts';
 import { dayLine } from '../../lib/i18n/format.ts';
 import { boardHref, issueHref } from '../../lib/links.ts';
 import { useMyId } from '../../lib/use-people.ts';
+import { ChangelogSwitch } from './changelog-switch.tsx';
 import { PublishPanel } from './publish-panel.tsx';
 import { type Release, releasesKey, useReleases } from './use-releases.ts';
 
@@ -40,6 +41,7 @@ export function ReleasesView({
 
   return (
     <div className="space-y-6">
+      <ChangelogSwitch workspaceId={workspaceId} role={role} />
       {canPlan ? <NewRelease workspaceId={workspaceId} /> : null}
       {releases.isSuccess && list.length === 0 ? (
         <p className="text-sm text-faint">
