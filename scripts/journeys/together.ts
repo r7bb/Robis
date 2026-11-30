@@ -82,6 +82,32 @@ export async function chatJourney(checks: Checks, ports: readonly [number, numbe
     const said = `document.body.innerText.includes(${JSON.stringify(words)})`;
     checks.check('the message shows for its author', await waitUntil(ada.page, said));
     checks.check('and reaches the other open room, no reload', await waitUntil(ben.page, said));
+
+    // A long conversation scrolls back to its start and opens at its end: the
+    // panel once pinned its column so the oldest messages sat out of reach.
+    const ws = `/workspaces/${ada.workspaceId}`;
+    const { channels } = await api<{ channels: { id: string }[] }>(ada.page, `${ws}/channels`);
+    for (let n = 1; n <= 30; n++) {
+      await api(ada.page, `${ws}/channels/${channels[0]!.id}/messages`, 'POST', {
+        body: `Catching up, part ${n}: long enough to take a line or two in the panel.`,
+      });
+    }
+    await ben.page.goto(home);
+    await ben.page.waitFor(`document.body.innerText.includes('Catching up, part 30')`);
+    const scroll = await ben.page.eval<{
+      room: number;
+      atEnd: boolean;
+      backToStart: boolean;
+    }>(`(() => {
+      const list = [...document.querySelectorAll('div')].find((el) =>
+        getComputedStyle(el).overflowY === 'auto' && el.querySelector('[id^="message-"]'));
+      const atEnd = list.scrollHeight - list.scrollTop - list.clientHeight < 4;
+      list.scrollTop = 0;
+      return { room: list.scrollHeight - list.clientHeight, atEnd, backToStart: list.scrollTop === 0 };
+    })()`);
+    checks.check('a long conversation can be scrolled', scroll.room > 0, JSON.stringify(scroll));
+    checks.check('and opens at its newest message', scroll.atEnd);
+    checks.check('and scrolls back to its first', scroll.backToStart);
   } finally {
     leave([ada, ben]);
   }

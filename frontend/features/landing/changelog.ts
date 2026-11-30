@@ -52,7 +52,7 @@ export const CHANGELOG: readonly Entry[] = [
     summary:
       'The chat keeps a short conversation pinned to the bottom, next to the field you type in. Once a conversation grew past the panel, that pinning pushed its earlier messages up beyond the top of the panel, where no scrolling could reach, so the panel looked stuck. The message column now keeps its full height, so the panel scrolls through every message, and a room opens scrolled to its latest message, or to the one a link points at. A sweep of thirteen main pages, at desktop and phone widths, looking for anything cut off with no way to scroll to it, found nothing else.',
     checked:
-      'In the browser, with forty messages: the panel opened at the latest, scrolled up to the first, and nothing reported an error. The chat journey, and the sweep of the board, Triage, an issue, Feed, Spaces, Meetings, Calendar, Activity, Insights, Releases, Automations, People and Account at 1280 and 390 pixels wide. The full suite, lint, typecheck, knip and docs:links.',
+      'In the browser, with forty messages: the panel opened at the latest, scrolled up to the first, and nothing reported an error. The chat journey, which now posts thirty messages and checks the panel scrolls, opens at the newest and scrolls back to the first, and the sweep of the board, Triage, an issue, Feed, Spaces, Meetings, Calendar, Activity, Insights, Releases, Automations, People and Account at 1280 and 390 pixels wide. The full suite, lint, typecheck, knip and docs:links.',
   },
   {
     date: '2026-11-30',
