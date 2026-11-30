@@ -70,20 +70,39 @@ export function filedByLine(createdBy: { name: string; kind: string }): string {
 /** The header's count: "3 waiting", "Nothing waiting", with the snoozed ones after. */
 export function waitingLine(waiting: number, snoozed: number, overdue = 0): string {
   const head = waiting === 0 ? 'Nothing waiting' : `${waiting} waiting`;
-  const late = overdue === 0 ? '' : `, ${overdue} for over ${TRIAGE_DUE_DAYS} days`;
+  const late = overdue === 0 ? '' : `, ${overdue} past ${overdue === 1 ? 'its' : 'their'} target`;
   return snoozed === 0 ? `${head}${late}` : `${head}${late}, ${snoozed} snoozed`;
 }
 
-/**
- * How long work may wait in triage before it is marked as waiting too long:
- * two days, the target teams that publish one tend to set for deciding.
- */
-const TRIAGE_DUE_DAYS = 2;
-const DAY_MS = 24 * 60 * 60 * 1000;
+const HOUR_MS = 60 * 60 * 1000;
 
-/** Whether an issue has waited longer than a decision should take. */
-export function waitedTooLong(enteredAt: string | Date, now: number): boolean {
-  return now - new Date(enteredAt).getTime() > TRIAGE_DUE_DAYS * DAY_MS;
+/**
+ * How long each priority may wait for a decision: urgent work within four
+ * hours, high within a day, the rest within two days, the target teams that
+ * publish one tend to set for deciding.
+ */
+const TRIAGE_TARGET_HOURS: Readonly<Record<string, number>> = {
+  URGENT: 4,
+  HIGH: 24,
+};
+const TRIAGE_TARGET_DEFAULT_HOURS = 48;
+
+/** How long an issue of this priority may wait in triage, in hours. */
+function triageTargetHours(priority: string): number {
+  return TRIAGE_TARGET_HOURS[priority] ?? TRIAGE_TARGET_DEFAULT_HOURS;
+}
+
+/** Whether an issue has waited past its priority's target. */
+export function waitedTooLong(enteredAt: string | Date, now: number, priority = 'NONE'): boolean {
+  return now - new Date(enteredAt).getTime() > triageTargetHours(priority) * HOUR_MS;
+}
+
+/** "the target is 4 hours", said for the mark's tooltip. */
+export function targetWords(priority: string): string {
+  const hours = triageTargetHours(priority);
+  if (hours < 24) return `the target is ${hours} hours`;
+  const days = hours / 24;
+  return `the target is ${days === 1 ? 'a day' : `${days} days`}`;
 }
 
 /** What the list under the field is: the model's suggestions, a search's results, or neither. */

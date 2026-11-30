@@ -204,6 +204,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Triage targets by priority.** In triage, urgent work is marked as past
+  its target after four hours, high after a day, and the rest after two
+  days, with the count at the top.
 - **Teammates’ local time, if they share it.** You can show your local time
   to people in your workspaces from Account; your profile and the People
   page then say what time it is for you.
@@ -211,10 +214,6 @@ no write lost and nothing done twice.
   did I do yesterday into the palette gives a standup written from your real
   work: what you finished, what is under way, and what is blocked and by
   what.
-- **Ready-made decline reasons, and how often something is asked for.**
-  Declining from triage offers the reasons teams give most, a tap away; and
-  an issue shows how many times it was asked for again, from the copies
-  triage folded into it.
 
 <!-- latest:end -->
 

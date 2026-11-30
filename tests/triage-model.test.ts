@@ -7,6 +7,7 @@ import {
   matchesLine,
   movedTo,
   openAt,
+  targetWords,
   triageActionOf,
   waitedTooLong,
   waitingLine,
@@ -81,13 +82,21 @@ describe('words', () => {
     expect(waitingLine(0, 0)).toBe('Nothing waiting');
     expect(waitingLine(3, 0)).toBe('3 waiting');
     expect(waitingLine(1, 2)).toBe('1 waiting, 2 snoozed');
-    expect(waitingLine(3, 1, 2)).toBe('3 waiting, 2 for over 2 days, 1 snoozed');
+    expect(waitingLine(3, 1, 2)).toBe('3 waiting, 2 past their target, 1 snoozed');
+    expect(waitingLine(2, 0, 1)).toBe('2 waiting, 1 past its target');
   });
 
-  test('over two days is waiting too long', () => {
+  test('each priority has its target: urgent four hours, high a day, the rest two days', () => {
     const now = Date.parse('2026-11-30T12:00:00Z');
     expect(waitedTooLong('2026-11-28T13:00:00Z', now)).toBe(false);
     expect(waitedTooLong('2026-11-28T11:00:00Z', now)).toBe(true);
+    expect(waitedTooLong('2026-11-30T09:00:00Z', now, 'URGENT')).toBe(false);
+    expect(waitedTooLong('2026-11-30T07:00:00Z', now, 'URGENT')).toBe(true);
+    expect(waitedTooLong('2026-11-29T13:00:00Z', now, 'HIGH')).toBe(false);
+    expect(waitedTooLong('2026-11-29T11:00:00Z', now, 'HIGH')).toBe(true);
+    expect(targetWords('URGENT')).toBe('the target is 4 hours');
+    expect(targetWords('HIGH')).toBe('the target is a day');
+    expect(targetWords('LOW')).toBe('the target is 2 days');
   });
 
   test('the picker says what its list is', () => {

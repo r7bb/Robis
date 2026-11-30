@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Triage targets by priority** (2026-11-30). In triage, urgent work is
+  marked as past its target after four hours, high after a day, and the rest
+  after two days, with the count at the top.
 - **Teammates’ local time, if they share it** (2026-11-30). You can show
   your local time to people in your workspaces from Account; your profile
   and the People page then say what time it is for you.

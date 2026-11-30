@@ -40,7 +40,7 @@ describe('sharing a time zone', () => {
       actor: sam,
       payload: { timeZone: 'Europe/London' },
     });
-    expect(shared.json()).toEqual({ localTimeZone: 'Europe/London' });
+    expect(shared.json() as unknown).toEqual({ localTimeZone: 'Europe/London' });
     expect(await seen()).toEqual(['Europe/London', 'Europe/London']);
 
     const refused = await request('/auth/me/local-time', {

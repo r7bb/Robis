@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-11-30',
     area: 'Product',
+    title: 'Triage targets by priority',
+    brief:
+      'In triage, urgent work is marked as past its target after four hours, high after a day, and the rest after two days, with the count at the top.',
+    summary:
+      'Every item in triage was marked as waiting too long after two days, however urgent. Each priority now has its own target: four hours for urgent, a day for high, and two days for medium, low and none. An item past its target says so beside its key, with the target in its tooltip, and the inbox’s count says how many are past theirs, so the urgent ones surface first.',
+    checked:
+      'New tests: each priority’s target, either side of it, and the words for each, and the inbox count in the singular and the plural. The full suite, lint, typecheck, knip, docs:links and the journeys.',
+  },
+  {
+    date: '2026-11-30',
+    area: 'Product',
     title: 'Teammates’ local time, if they share it',
     brief:
       'You can show your local time to people in your workspaces from Account; your profile and the People page then say what time it is for you.',

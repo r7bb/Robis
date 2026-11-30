@@ -17,6 +17,7 @@ import {
   listArrow,
   movedTo,
   openAt,
+  targetWords,
   waitedTooLong,
   waitingLine,
 } from './triage-model.ts';
@@ -334,7 +335,9 @@ function inboxLine(
   if (!data) return 'Loading…';
   if (snoozedView) return `${data.items.length} snoozed`;
   const now = Date.now();
-  const late = data.items.filter((item) => waitedTooLong(item.triageEnteredAt, now)).length;
+  const late = data.items.filter((item) =>
+    waitedTooLong(item.triageEnteredAt, now, item.priority),
+  ).length;
   return waitingLine(data.items.length, data.snoozed, late);
 }
 
@@ -405,9 +408,12 @@ function InboxList({
             <span className="block truncate text-sm text-content">{item.title}</span>
             <span className="mt-0.5 block truncate text-xs text-faint">
               {item.key} · {formatRelative(item.triageEnteredAt)}
-              {waitedTooLong(item.triageEnteredAt, Date.now()) ? (
-                <span className="ml-1.5 rounded bg-amber-400/15 px-1 text-amber-300">
-                  waiting too long
+              {waitedTooLong(item.triageEnteredAt, Date.now(), item.priority) ? (
+                <span
+                  title={`Waiting longer than its priority allows: ${targetWords(item.priority)}`}
+                  className="ml-1.5 rounded bg-amber-400/15 px-1 text-amber-300"
+                >
+                  past its target
                 </span>
               ) : null}
             </span>
