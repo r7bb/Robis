@@ -1089,6 +1089,15 @@
                             "default": false,
                             "type": "boolean"
                           },
+                          "triageRota": {
+                            "default": [],
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            }
+                          },
                           "createdAt": {
                             "anyOf": [
                               {
@@ -1121,6 +1130,7 @@
                           "description",
                           "archived",
                           "triageEnabled",
+                          "triageRota",
                           "createdAt",
                           "openIssues",
                           "triagePending"
@@ -1234,6 +1244,22 @@
                           "default": false,
                           "type": "boolean"
                         },
+                        "triageRota": {
+                          "default": [],
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          }
+                        },
+                        "triageRotaFrom": {
+                          "default": null,
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "createdBy": {
                           "type": "string",
                           "format": "uuid",
@@ -1274,6 +1300,8 @@
                         "description",
                         "archived",
                         "triageEnabled",
+                        "triageRota",
+                        "triageRotaFrom",
                         "createdBy",
                         "createdAt",
                         "updatedAt"
@@ -1357,6 +1385,22 @@
                           "default": false,
                           "type": "boolean"
                         },
+                        "triageRota": {
+                          "default": [],
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          }
+                        },
+                        "triageRotaFrom": {
+                          "default": null,
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "createdBy": {
                           "type": "string",
                           "format": "uuid",
@@ -1397,6 +1441,8 @@
                         "description",
                         "archived",
                         "triageEnabled",
+                        "triageRota",
+                        "triageRotaFrom",
                         "createdBy",
                         "createdAt",
                         "updatedAt"
@@ -1466,6 +1512,15 @@
                   },
                   "triageEnabled": {
                     "type": "boolean"
+                  },
+                  "triageRota": {
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
                   }
                 }
               }
@@ -1513,6 +1568,22 @@
                           "default": false,
                           "type": "boolean"
                         },
+                        "triageRota": {
+                          "default": [],
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          }
+                        },
+                        "triageRotaFrom": {
+                          "default": null,
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "createdBy": {
                           "type": "string",
                           "format": "uuid",
@@ -1553,6 +1624,8 @@
                         "description",
                         "archived",
                         "triageEnabled",
+                        "triageRota",
+                        "triageRotaFrom",
                         "createdBy",
                         "createdAt",
                         "updatedAt"
@@ -14583,11 +14656,38 @@
                       "type": "integer",
                       "minimum": 0,
                       "maximum": 9007199254740991
+                    },
+                    "watcher": {
+                      "default": null,
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
                     "items",
-                    "snoozed"
+                    "snoozed",
+                    "watcher"
                   ],
                   "additionalProperties": false
                 }
@@ -15279,7 +15379,8 @@
                               "space_answer",
                               "cycle_ending",
                               "release_due",
-                              "triage_outcome"
+                              "triage_outcome",
+                              "triage_arrival"
                             ]
                           },
                           "channels": {
@@ -15345,7 +15446,8 @@
                       "space_answer",
                       "cycle_ending",
                       "release_due",
-                      "triage_outcome"
+                      "triage_outcome",
+                      "triage_arrival"
                     ]
                   },
                   "channel": {
@@ -15395,7 +15497,8 @@
                               "space_answer",
                               "cycle_ending",
                               "release_due",
-                              "triage_outcome"
+                              "triage_outcome",
+                              "triage_arrival"
                             ]
                           },
                           "channels": {
@@ -15487,7 +15590,8 @@
                           "space_answer",
                           "cycle_ending",
                           "release_due",
-                          "triage_outcome"
+                          "triage_outcome",
+                          "triage_arrival"
                         ]
                       }
                     }
@@ -15552,7 +15656,8 @@
                           "space_answer",
                           "cycle_ending",
                           "release_due",
-                          "triage_outcome"
+                          "triage_outcome",
+                          "triage_arrival"
                         ]
                       }
                     }

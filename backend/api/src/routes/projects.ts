@@ -9,6 +9,8 @@ import {
   queueAttachmentPurge,
   recordAudit,
   type Tx,
+  users,
+  workspaceMembers,
 } from '@robis/database';
 import {
   type CreateProjectInput,
@@ -17,7 +19,7 @@ import {
   isUuid,
   TEMPLATE_DETAILS,
 } from '@robis/shared';
-import { and, count, eq, isNotNull, isNull, lte, or, sql } from 'drizzle-orm';
+import { and, count, eq, inArray, isNotNull, isNull, lte, or, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
@@ -38,6 +40,30 @@ import { decidesTriage } from './triage-rules.ts';
  * workspace A could read a project in workspace B by pasting its id into a URL
  * whose `:workspaceId` they legitimately belong to.
  */
+/**
+ * A triage rota as given, each person once, in order: only people in the
+ * workspace may be on it; anyone else (an agent, a stranger) is refused.
+ */
+async function rotaOf(db: Executor, workspaceId: string, rota: readonly string[]) {
+  const wanted = [...new Set(rota.map((id) => id.toLowerCase()))];
+  if (wanted.length === 0) return [];
+  const people = await db
+    .select({ id: users.id })
+    .from(workspaceMembers)
+    .innerJoin(users, eq(users.id, workspaceMembers.userId))
+    .where(
+      and(
+        eq(workspaceMembers.workspaceId, workspaceId),
+        inArray(workspaceMembers.userId, wanted),
+        eq(users.kind, 'human'),
+      ),
+    );
+  if (people.length !== wanted.length) {
+    throw ApiError.badRequest('Only people in this workspace can watch its triage', 'bad_rota');
+  }
+  return wanted;
+}
+
 export async function loadProject(db: Executor, workspaceId: string, projectId: string) {
   if (!isUuid(projectId)) throw ApiError.notFound('Project not found');
 
@@ -180,6 +206,7 @@ export async function projectRoutes(app: FastifyInstance, opts: { db: Database }
           description: projects.description,
           archived: projects.archived,
           triageEnabled: projects.triageEnabled,
+          triageRota: projects.triageRota,
           createdAt: projects.createdAt,
           openIssues: sql<number>`coalesce(${openCounts.open}, 0)::int`,
           triagePending: sql<number>`coalesce(${triageCounts.pending}, 0)::int`,
@@ -236,16 +263,27 @@ export async function projectRoutes(app: FastifyInstance, opts: { db: Database }
       const { workspaceId } = currentMembership(request);
       // Turning triage off puts what waits onto the board, a decision on each:
       // only a person makes it, never an agent or a script's token.
-      if (input.triageEnabled !== undefined && !decidesTriage(currentUser(request))) {
-        throw ApiError.forbidden('A person turns triage on or off');
+      if (
+        (input.triageEnabled !== undefined || input.triageRota !== undefined) &&
+        !decidesTriage(currentUser(request))
+      ) {
+        throw ApiError.forbidden('A person sets up triage');
       }
 
       const before = await loadProject(db, workspaceId, projectId);
+      const changes = input.triageRota
+        ? {
+            ...input,
+            triageRota: await rotaOf(db, workspaceId, input.triageRota),
+            // A new rota starts with its first person this week.
+            triageRotaFrom: new Date().toISOString().slice(0, 10),
+          }
+        : input;
 
       const { updated, released } = await db.transaction(async (tx) => {
         const [row] = await tx
           .update(projects)
-          .set({ ...input, updatedAt: new Date() })
+          .set({ ...changes, updatedAt: new Date() })
           .where(and(eq(projects.id, projectId), eq(projects.workspaceId, workspaceId)))
           .returning();
 

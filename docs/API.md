@@ -1531,7 +1531,7 @@ One project.
 
 Rename a project, change its description, archive it, or turn its triage inbox on or off.
 
-- Body: `name`, `description`, `archived`, `triageEnabled`
+- Body: `name`, `description`, `archived`, `triageEnabled`, `triageRota`
 - Answers: 200
 - Name: `projects.update`
 

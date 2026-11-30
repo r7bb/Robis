@@ -15,6 +15,7 @@ import { positionSchema } from './ordering.ts';
 import { PROJECT_TEMPLATES } from './project-templates.ts';
 import { ROLES } from './rbac.ts';
 import { THEME_IDS } from './themes.ts';
+import { TRIAGE_ROTA_MAX } from './triage-rota.ts';
 import { usernameSchema } from './usernames.ts';
 
 /**
@@ -203,6 +204,8 @@ export const updateProjectSchema = z
     archived: z.boolean(),
     /** Turn the project's triage inbox on or off. */
     triageEnabled: z.boolean(),
+    /** Who watches its triage, a week each in this order, starting this week; [] for nobody. */
+    triageRota: z.array(uuid).max(TRIAGE_ROTA_MAX),
   })
   .partial();
 

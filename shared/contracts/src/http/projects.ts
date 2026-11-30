@@ -20,6 +20,10 @@ const project = z.object({
   archived: z.boolean(),
   /** Whether work from outside waits in the triage inbox before reaching the board. */
   triageEnabled: z.boolean().default(false),
+  /** Who watches its triage, a week each in this order. */
+  triageRota: z.array(uuid).default([]),
+  /** The day the rota was set; its first week is the one this falls in. */
+  triageRotaFrom: z.string().nullable().default(null),
   createdBy: uuid,
   createdAt: timestamp,
   updatedAt: timestamp,
@@ -41,6 +45,7 @@ export const projectContracts = {
             description: true,
             archived: true,
             triageEnabled: true,
+            triageRota: true,
             createdAt: true,
           })
           .extend({

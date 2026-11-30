@@ -8,11 +8,13 @@ import {
   FOREIGN_KEY_VIOLATION,
   issueLabels,
   issues,
+  NOTIFY_TRIAGE_ARRIVAL_JOB,
   pgErrorCode,
   projects,
   publishEvent,
   recordAgentChanges,
   recordAudit,
+  type TriageArrivalJob,
   type Tx,
   users,
   workspaces,
@@ -197,6 +199,11 @@ export async function fileIssue(
     },
   });
   await queueTriage(tx, { workspaceId, issueId: created!.id }, user.id);
+  // Whoever's week it is on the board's triage rota hears it arrived.
+  if (waits) {
+    const arrival: TriageArrivalJob = { issueId: created!.id };
+    await enqueue(tx, NOTIFY_TRIAGE_ARRIVAL_JOB, arrival);
+  }
   await queueAssignment(tx, actor, created!.id, created!.assigneeId);
   if (user.kind === 'agent') {
     await recordAgentChanges(tx, [

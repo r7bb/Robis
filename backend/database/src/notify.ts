@@ -313,3 +313,7 @@ export type SpaceJob = { replyId: string; event: SpaceEvent; actorId: string };
 export const NOTIFY_TRIAGE_OUTCOME_JOB = 'notify.triage_outcome';
 export type TriageOutcome = 'accepted' | 'declined' | 'duplicate';
 export type TriageOutcomeJob = { issueId: string; outcome: TriageOutcome; actorId: string };
+
+/** An issue arrived in a board's triage: whoever's week it is on the rota hears. */
+export const NOTIFY_TRIAGE_ARRIVAL_JOB = 'notify.triage_arrival';
+export type TriageArrivalJob = { issueId: string };

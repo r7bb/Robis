@@ -82,6 +82,14 @@ export function describeNotification(item: Item): {
       };
     case 'triage_outcome':
       return { actor, ...triageOutcome(payload) };
+    case 'triage_arrival':
+      // Your week on the rota: what arrived, and who filed it.
+      return {
+        actor,
+        did: 'filed into triage, your week to decide:',
+        subject: payload.issueKey ?? null,
+        body: payload.issueTitle ?? undefined,
+      };
     case 'space_answer':
       return {
         actor,
@@ -118,6 +126,10 @@ function triageOutcome(payload: Item['payload']) {
 /** Where an entry about an issue, a meeting, a thread or a cycle leads. */
 export function notificationHref(item: Item): string {
   const { payload, workspaceId } = item;
+  // An arrival in triage opens the inbox, where it is decided.
+  if (item.kind === 'triage_arrival' && payload.projectId && workspaceId) {
+    return `/workspaces/${workspaceId}/projects/${payload.projectId}/triage`;
+  }
   if (payload.issueId && workspaceId) {
     return `/workspaces/${workspaceId}/issues/${payload.issueId}`;
   }

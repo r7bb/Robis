@@ -638,6 +638,10 @@ export const projects = pgTable(
      * it reaches the board. Off by default, so a project behaves as it did.
      */
     triageEnabled: boolean('triage_enabled').notNull().default(false),
+    /** Who watches its triage, a week each in this order (`triage-rota.ts`); none is nobody. */
+    triageRota: uuid('triage_rota').array().notNull().default(sql`'{}'::uuid[]`),
+    /** The day the rota was last set: its first week is the one this falls in. */
+    triageRotaFrom: date('triage_rota_from', { mode: 'string' }),
     /**
      * Per-project issue counter. Incremented with `UPDATE ... RETURNING` inside
      * the issue-creation transaction, which takes a row lock and therefore
@@ -2012,7 +2016,7 @@ export const notificationSettings = pgTable(
     primaryKey({ columns: [t.userId, t.kind, t.channel] }),
     check(
       'notification_settings_kind',
-      sql`${t.kind} in ('mention', 'assignment', 'issue_comment', 'meeting', 'nudge', 'space_reply', 'space_answer', 'cycle_ending', 'release_due', 'triage_outcome')`,
+      sql`${t.kind} in ('mention', 'assignment', 'issue_comment', 'meeting', 'nudge', 'space_reply', 'space_answer', 'cycle_ending', 'release_due', 'triage_outcome', 'triage_arrival')`,
     ),
     check('notification_settings_channel', sql`${t.channel} in ('in_app', 'email', 'push')`),
   ],

@@ -68,6 +68,7 @@ async function setUp() {
     (await request(`${ws}/projects/${project.id}/triage${query}`, { actor: owner })).json() as {
       items: { id: string; title: string; createdBy: { kind: string } }[];
       snoozed: number;
+      watcher: { id: string; name: string } | null;
     };
   const decide = (
     issueId: string,
@@ -286,7 +287,7 @@ describe('deciding', () => {
 
     const until = new Date(Date.now() + 3 * DAY_MS).toISOString();
     expect((await decide(waiting.id, 'snooze', { until })).statusCode).toBe(200);
-    expect(await inbox()).toEqual({ items: [], snoozed: 1 });
+    expect(await inbox()).toEqual({ items: [], snoozed: 1, watcher: null });
     expect((await inbox('?snoozed=yes')).items.map((item) => item.title)).toEqual(['Later']);
 
     const woken = await request(`${ws}/issues/${waiting.id}/triage/snooze`, {
@@ -528,5 +529,70 @@ describe('a guest’s suggestion', () => {
     await setTriage(true);
     const made = (await suggest({ title: 'Please add dark mode' })).json().issue as { id: string };
     expect((await decide(made.id, 'accept', {}, guest)).statusCode).toBe(403);
+  });
+});
+
+describe('the triage rota', () => {
+  async function runJobs() {
+    const { workerDb } = await getHarness();
+    await new Runner({ db: workerDb, handlers }).tick();
+  }
+  const arrivals = async (actor: Actor) =>
+    (
+      (await request('/notifications', { actor })).json().notifications as {
+        kind: string;
+        payload: Record<string, string>;
+      }[]
+    ).filter((item) => item.kind === 'triage_arrival');
+
+  test('only people in the workspace may be on it, and only a person sets it', async () => {
+    const { owner, member, ws, project, bot, setTriage } = await setUp();
+    await setTriage(true);
+    const at = `${ws}/projects/${project.id}`;
+    const agentId = (await request(`${ws}/members`, { actor: owner }))
+      .json()
+      .members.find((m: { kind: string }) => m.kind === 'agent').userId as string;
+    const withAgent = await request(at, {
+      method: 'PATCH',
+      actor: owner,
+      payload: { triageRota: [member.id, agentId] },
+    });
+    expect(withAgent.json().error).toBe('bad_rota');
+    const byBot = await request(at, {
+      method: 'PATCH',
+      headers: bot,
+      payload: { triageRota: [member.id] },
+    });
+    expect(byBot.statusCode).toBe(403);
+    const set = await request(at, {
+      method: 'PATCH',
+      actor: owner,
+      payload: { triageRota: [member.id, owner.id, member.id] },
+    });
+    expect(set.json().project).toMatchObject({
+      triageRota: [member.id, owner.id],
+      triageRotaFrom: new Date().toISOString().slice(0, 10),
+    });
+  });
+
+  test('whoever’s week it is is shown, and hears of each arrival once; the filer does not', async () => {
+    const { owner, member, ws, project, bot, file, setTriage, inbox } = await setUp();
+    await setTriage(true);
+    await request(`${ws}/projects/${project.id}`, {
+      method: 'PATCH',
+      actor: owner,
+      payload: { triageRota: [member.id, owner.id] },
+    });
+    expect((await inbox()).watcher).toEqual({ id: member.id, name: 'Member' });
+
+    const arrived = await file(bot, { title: 'From the bot' });
+    await file(member, { title: 'Shared by the watcher', triage: true });
+    await runJobs();
+    await runJobs();
+
+    const heard = await arrivals(member);
+    expect(heard).toHaveLength(1);
+    expect(heard[0]!.payload).toMatchObject({ issueId: arrived.id, issueTitle: 'From the bot' });
+    expect(await arrivals(owner)).toEqual([]);
   });
 });

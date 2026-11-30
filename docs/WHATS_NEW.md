@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A triage rota, and work waiting too long marked** (2026-11-30). A board
+  can name who watches its triage, a week each in turn, and whoever’s week
+  it is hears of each arrival; anything waiting over two days is marked.
 - **Triage, smoothed** (2026-11-30). An issue sent to triage from a phone
   leaves the offline board at once, the Feed and the team’s week no longer
   count waiting work as opened, and the copy-of picker takes the arrow keys.

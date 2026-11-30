@@ -33,4 +33,8 @@ export const NOTIFICATION_KIND_NAMES: Record<NotificationKind, { name: string; w
     name: 'Triage decisions',
     when: 'An issue you filed into a board’s triage is accepted, declined or marked a copy.',
   },
+  triage_arrival: {
+    name: 'Triage arrivals',
+    when: 'In your week on a board’s triage rota, something new arrives in its triage.',
+  },
 };

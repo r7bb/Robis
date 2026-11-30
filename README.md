@@ -204,6 +204,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A triage rota, and work waiting too long marked.** A board can name who
+  watches its triage, a week each in turn, and whoever’s week it is hears of
+  each arrival; anything waiting over two days is marked.
 - **Triage, smoothed.** An issue sent to triage from a phone leaves the
   offline board at once, the Feed and the team’s week no longer count
   waiting work as opened, and the copy-of picker takes the arrow keys.
@@ -211,9 +214,6 @@ no write lost and nothing done twice.
   guest sees Suggest an issue: what they send waits in triage, title and
   description only, until a member accepts or declines it, and the guest
   hears which.
-- **Release notes on a public page.** An admin can put a shipped release’s
-  notes on a page anyone with its address can read, without an account,
-  after choosing and editing exactly what it says.
 
 <!-- latest:end -->
 

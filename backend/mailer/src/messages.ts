@@ -304,6 +304,8 @@ export function notificationLine(item: NotificationLine): string {
       return `${c.title || 'A release'} is due tomorrow${said(c.body)}`;
     case 'triage_outcome':
       return triageLine(c, issue);
+    case 'triage_arrival':
+      return `${issue} arrived in triage, and it is your week to decide${said(c.issueTitle)}`;
     default:
       return `${c.actor} mentioned you on ${issue}${said(c.excerpt)}`;
   }

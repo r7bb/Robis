@@ -9,6 +9,7 @@ import {
   type TriageOutcome,
   type TriageOutcomeJob,
   type Tx,
+  triageWatcher,
   users,
 } from '@robis/database';
 import {
@@ -234,7 +235,9 @@ export async function triageRoutes(
         .from(issues)
         .where(and(waiting, snoozedNow(now)));
 
+      const watcher = await triageWatcher(db, workspaceId, project, now.toISOString().slice(0, 10));
       return {
+        watcher,
         items: rows.map(({ number, creatorId, creatorName, creatorKind, ...row }) => ({
           ...row,
           key: `${project.key}-${number}`,

@@ -58,6 +58,8 @@ export const triageContracts = {
       items: z.array(triageItem),
       /** Undecided issues that are snoozed, shown or not. */
       snoozed: z.number().int().nonnegative(),
+      /** Whose week it is on the board's triage rota, or null for nobody. */
+      watcher: z.object({ id: uuid, name: z.string() }).nullable().default(null),
     }),
   }),
   'triage.accept': contract({

@@ -20,6 +20,7 @@ import {
   waitedTooLong,
   waitingLine,
 } from './triage-model.ts';
+import { TriageRota } from './triage-rota.tsx';
 import {
   type Decision,
   useDecide,
@@ -124,6 +125,13 @@ export function TriageView({
           setSnoozedView(!snoozedView);
           choose(0);
         }}
+      />
+      <TriageRota
+        workspaceId={workspaceId}
+        projectId={projectId}
+        rota={project?.triageRota ?? []}
+        watcher={inbox.data?.watcher ?? null}
+        canSet={canDecide}
       />
       <p role="status" className="sr-only">
         {said}

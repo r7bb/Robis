@@ -1,10 +1,13 @@
 import {
   type Database,
   issues,
+  NOTIFY_TRIAGE_ARRIVAL_JOB,
   NOTIFY_TRIAGE_OUTCOME_JOB,
   notify,
   projects,
+  type TriageArrivalJob,
   type TriageOutcomeJob,
+  triageWatcher,
   users,
   workspaceMembers,
 } from '@robis/database';
@@ -90,6 +93,58 @@ export const notifyTriageOutcome: JobHandler = async (payload, { db }: { db: Dat
         change: job.outcome,
         ...(job.outcome === 'declined' && issue.reason ? { body: issue.reason } : {}),
         ...(duplicateOf ? { excerpt: duplicateOf, duplicateOfId: issue.duplicateOfId } : {}),
+      },
+    },
+  ]);
+};
+
+/**
+ * Tell whoever's week it is on the board's triage rota that an issue arrived:
+ * once per issue, not if it was decided before this ran, not the person who
+ * filed it, and nobody when the rota is empty.
+ */
+export const notifyTriageArrival: JobHandler = async (payload, { db }: { db: Database }) => {
+  const job = (payload ?? {}) as Partial<TriageArrivalJob>;
+  if (!job.issueId) throw new Error(`${NOTIFY_TRIAGE_ARRIVAL_JOB}: issueId is required`);
+  const [issue] = await db
+    .select({
+      id: issues.id,
+      workspaceId: issues.workspaceId,
+      projectId: issues.projectId,
+      number: issues.number,
+      title: issues.title,
+      createdBy: issues.createdBy,
+      triageEnteredAt: issues.triageEnteredAt,
+      projectKey: projects.key,
+      triageRota: projects.triageRota,
+      triageRotaFrom: projects.triageRotaFrom,
+    })
+    .from(issues)
+    .innerJoin(projects, eq(projects.id, issues.projectId))
+    .where(eq(issues.id, job.issueId))
+    .limit(1);
+  if (!issue?.triageEnteredAt) return;
+  const watcher = await triageWatcher(
+    db,
+    issue.workspaceId,
+    issue,
+    new Date().toISOString().slice(0, 10),
+  );
+  if (!watcher || watcher.id === issue.createdBy) return;
+  await notify(db, [
+    {
+      userId: watcher.id,
+      workspaceId: issue.workspaceId,
+      actorId: issue.createdBy,
+      kind: 'triage_arrival',
+      entityType: 'issue',
+      entityId: issue.id,
+      dedupeKey: `triage_arrival:${issue.id}`,
+      payload: {
+        issueId: issue.id,
+        issueKey: `${issue.projectKey}-${issue.number}`,
+        issueTitle: issue.title,
+        projectId: issue.projectId,
       },
     },
   ]);

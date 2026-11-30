@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-11-30',
     area: 'Product',
+    title: 'A triage rota, and work waiting too long marked',
+    brief:
+      'A board can name who watches its triage, a week each in turn, and whoever’s week it is hears of each arrival; anything waiting over two days is marked.',
+    summary:
+      'Triage works when someone is looking. A board’s Triage page can now hold a rota: tick the people who take turns, in order, and each watches for a week, Monday to Sunday, starting with the first this week. Whoever’s week it is is named at the top of the page and hears of each issue as it arrives, under Priority in the inbox, with a link straight to Triage; a person who filed it themselves is not told. A turn for someone who has left the workspace passes to the next on the rota, so a week is never nobody’s while anyone on it remains, and only people, not agents, may be on it. Every item also shows how long it has waited, and past two days, the target teams that publish one tend to set for a decision, it is marked as waiting too long, with the count at the top. The idea comes from rotating triage duty in other trackers and from published triage targets; the rota here is its own, a week each by UTC.',
+    checked:
+      'New tests: the week starts on Monday by UTC; the rota goes in order and round again; a turn for someone who cannot watch passes on; only people in the workspace may be on it and only a person sets it; whoever’s week it is is shown and hears of each arrival once, and the filer is not told; past two days is waiting too long. In the browser: Set up a rota focused its first box, ticking it said this week, saving named the watcher and put focus back on Change the rota. The full suite, lint, typecheck, knip, docs:links and the journeys.',
+  },
+  {
+    date: '2026-11-30',
+    area: 'Product',
     title: 'Triage, smoothed',
     brief:
       'An issue sent to triage from a phone leaves the offline board at once, the Feed and the team’s week no longer count waiting work as opened, and the copy-of picker takes the arrow keys.',
