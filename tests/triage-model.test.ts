@@ -8,6 +8,7 @@ import {
   movedTo,
   openAt,
   triageActionOf,
+  waitedTooLong,
   waitingLine,
 } from '@robis/web/features/triage/triage-model.ts';
 
@@ -80,6 +81,13 @@ describe('words', () => {
     expect(waitingLine(0, 0)).toBe('Nothing waiting');
     expect(waitingLine(3, 0)).toBe('3 waiting');
     expect(waitingLine(1, 2)).toBe('1 waiting, 2 snoozed');
+    expect(waitingLine(3, 1, 2)).toBe('3 waiting, 2 for over 2 days, 1 snoozed');
+  });
+
+  test('over two days is waiting too long', () => {
+    const now = Date.parse('2026-11-30T12:00:00Z');
+    expect(waitedTooLong('2026-11-28T13:00:00Z', now)).toBe(false);
+    expect(waitedTooLong('2026-11-28T11:00:00Z', now)).toBe(true);
   });
 
   test('the picker says what its list is', () => {

@@ -11,7 +11,15 @@ import { boardHref } from '../../lib/links.ts';
 import { formatRelative } from '../../lib/time.ts';
 import { DuplicatePicker } from './duplicate-picker.tsx';
 import { type Asking, TRIAGE_STYLES, TriageDecisions } from './triage-decisions.tsx';
-import { filedByLine, keyEffect, listArrow, movedTo, openAt, waitingLine } from './triage-model.ts';
+import {
+  filedByLine,
+  keyEffect,
+  listArrow,
+  movedTo,
+  openAt,
+  waitedTooLong,
+  waitingLine,
+} from './triage-model.ts';
 import {
   type Decision,
   useDecide,
@@ -312,13 +320,14 @@ function useTriageKeys({
 
 /** The count line above the inbox. */
 function inboxLine(
-  data: { items: unknown[]; snoozed: number } | undefined,
+  data: { items: TriageItem[]; snoozed: number } | undefined,
   snoozedView: boolean,
 ): string {
   if (!data) return 'Loading…';
-  return snoozedView
-    ? `${data.items.length} snoozed`
-    : waitingLine(data.items.length, data.snoozed);
+  if (snoozedView) return `${data.items.length} snoozed`;
+  const now = Date.now();
+  const late = data.items.filter((item) => waitedTooLong(item.triageEnteredAt, now)).length;
+  return waitingLine(data.items.length, data.snoozed, late);
 }
 
 function InboxHeader({
@@ -388,6 +397,11 @@ function InboxList({
             <span className="block truncate text-sm text-content">{item.title}</span>
             <span className="mt-0.5 block truncate text-xs text-faint">
               {item.key} · {formatRelative(item.triageEnteredAt)}
+              {waitedTooLong(item.triageEnteredAt, Date.now()) ? (
+                <span className="ml-1.5 rounded bg-amber-400/15 px-1 text-amber-300">
+                  waiting too long
+                </span>
+              ) : null}
             </span>
           </button>
         </li>

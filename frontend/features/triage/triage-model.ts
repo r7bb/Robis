@@ -68,9 +68,22 @@ export function filedByLine(createdBy: { name: string; kind: string }): string {
 }
 
 /** The header's count: "3 waiting", "Nothing waiting", with the snoozed ones after. */
-export function waitingLine(waiting: number, snoozed: number): string {
+export function waitingLine(waiting: number, snoozed: number, overdue = 0): string {
   const head = waiting === 0 ? 'Nothing waiting' : `${waiting} waiting`;
-  return snoozed === 0 ? head : `${head}, ${snoozed} snoozed`;
+  const late = overdue === 0 ? '' : `, ${overdue} for over ${TRIAGE_DUE_DAYS} days`;
+  return snoozed === 0 ? `${head}${late}` : `${head}${late}, ${snoozed} snoozed`;
+}
+
+/**
+ * How long work may wait in triage before it is marked as waiting too long:
+ * two days, the target teams that publish one tend to set for deciding.
+ */
+const TRIAGE_DUE_DAYS = 2;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Whether an issue has waited longer than a decision should take. */
+export function waitedTooLong(enteredAt: string | Date, now: number): boolean {
+  return now - new Date(enteredAt).getTime() > TRIAGE_DUE_DAYS * DAY_MS;
 }
 
 /** What the list under the field is: the model's suggestions, a search's results, or neither. */
