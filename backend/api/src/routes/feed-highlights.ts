@@ -64,7 +64,9 @@ async function projectStats(db: Database, workspaceId: string, now: Date, today:
       open: count(isOpen),
       done: count(sql`${issues.status} = 'DONE'`),
       doneRecently: count(sql`${issues.completedAt} >= ${recent}::timestamptz`),
-      openedRecently: count(sql`${issues.createdAt} >= ${recent}::timestamptz`),
+      openedRecently: count(
+        sql`${issues.createdAt} >= ${recent}::timestamptz and ${issues.triageEnteredAt} is null`,
+      ),
       overdue: count(sql`${isOpen} and ${issues.dueOn} < ${today}::date`),
       urgent: count(sql`${isOpen} and ${issues.priority} = 'URGENT'`),
       lastMovedAt: sql<string>`max(${issues.updatedAt})`,

@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-11-30',
     area: 'Product',
+    title: 'Triage, smoothed',
+    brief:
+      'An issue sent to triage from a phone leaves the offline board at once, the Feed and the team’s week no longer count waiting work as opened, and the copy-of picker takes the arrow keys.',
+    summary:
+      'Small things left from the triage reviews. Something shared to a board with triage on used to sit on that device’s offline board until the next refresh; it now leaves as soon as the server says it went to triage. The Feed’s project health and the team’s week counted issues waiting in triage as opened, before anyone had accepted them; they count from acceptance now. In the copy-of picker, Down moves from the search field into the likely originals, and how alike each is reads in the viewer’s own way of writing a percentage. On a phone, choosing an issue from the list scrolls its details into view, without motion where reduced motion is asked for, and a due day reads as a day rather than a date code.',
+    checked:
+      'A new sync test: an issue the server answers as sent to triage leaves the offline board when it syncs. The full suite, lint, typecheck, knip, docs:links and the journeys.',
+  },
+  {
+    date: '2026-11-30',
+    area: 'Product',
     title: 'Guests can suggest issues into triage',
     brief:
       'On a board with triage on, a guest sees Suggest an issue: what they send waits in triage, title and description only, until a member accepts or declines it, and the guest hears which.',

@@ -657,9 +657,17 @@ export class SyncEngine {
    * assignee's id but not their name, so the stored name is kept when the
    * assignee is the one already stored; if the answer names someone else
    * (reassigned elsewhere meanwhile), the name is left empty until the next
-   * reconcile brings it, rather than showing the previous person's.
+   * reconcile brings it, rather than showing the previous person's. An
+   * issue the server sent to triage leaves the board copy at once.
    */
-  private async storeAnswer(issue: IssueAnswer): Promise<void> {
+  private async storeAnswer(
+    issue: IssueAnswer & { triageEnteredAt?: string | Date | null },
+  ): Promise<void> {
+    // Sent to its board's triage: off the board, so not kept on it here either.
+    if (issue.triageEnteredAt) {
+      await this.storage.delete(STORE_ISSUES, issue.id);
+      return;
+    }
     const stored = await this.storage.get<LocalIssue>(STORE_ISSUES, issue.id);
     const assigneeName =
       stored && stored.assigneeId === issue.assigneeId ? (stored.assigneeName ?? null) : null;

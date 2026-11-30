@@ -4,9 +4,13 @@ import { contracts } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useId, useRef, useState } from 'react';
 import { call } from '../../lib/api.ts';
+import { formatNumber } from '../../lib/i18n/format.ts';
 import { reportHint } from '../issues/use-suggestions.ts';
 import { escapeTo, TRIAGE_STYLES } from './triage-decisions.tsx';
 import { matchesLine } from './triage-model.ts';
+
+/** "82%", in the reader's own way of writing a share. */
+const ALIKE: Intl.NumberFormatOptions = { style: 'percent', maximumFractionDigits: 0 };
 
 /** How long the field waits after the last key before it searches. */
 const SEARCH_SETTLE_MS = 250;
@@ -63,7 +67,19 @@ export function DuplicatePicker({
         spellCheck={false}
         value={typed}
         onChange={(event) => setTyped(event.target.value)}
-        onKeyDown={escapeTo(onCancel)}
+        onKeyDown={(event) => {
+          // Down from the field into the matches, as a list of choices would.
+          if (event.key === 'ArrowDown') {
+            const first =
+              event.currentTarget.parentElement?.querySelector<HTMLElement>('ul button');
+            if (first) {
+              event.preventDefault();
+              first.focus();
+            }
+            return;
+          }
+          escapeTo(onCancel)(event);
+        }}
         className={TRIAGE_STYLES.FIELD}
       />
       <p className="text-xs text-faint" aria-live="polite">
@@ -88,7 +104,7 @@ export function DuplicatePicker({
                 <span className="min-w-0 flex-1 truncate text-content">{match.title}</span>
                 {match.score !== null ? (
                   <span className="shrink-0 text-xs tabular-nums text-muted">
-                    {Math.round(match.score * 100)}% alike
+                    {formatNumber(match.score, ALIKE)} alike
                   </span>
                 ) : null}
               </button>

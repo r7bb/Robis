@@ -41,7 +41,7 @@ export async function teamWeekRoutes(app: FastifyInstance, opts: { db: Database 
           (select count(*)::int from issues where workspace_id = ${workspaceId}
              and status = 'DONE' and completed_at >= ${from}) as issues_done,
           (select count(*)::int from issues where workspace_id = ${workspaceId}
-             and created_at >= ${from}) as issues_opened,
+             and created_at >= ${from} and triage_entered_at is null) as issues_opened,
           (select count(*)::int from space_threads where workspace_id = ${workspaceId}
              and solved_at >= ${from}) as answered,
           (select count(*)::int from space_threads where workspace_id = ${workspaceId}

@@ -46,6 +46,8 @@ class FakeTransport implements SyncTransport {
   failWith: SyncError | null = null;
   /** Simulates a response lost in transit: the server applied it, client didn't hear. */
   dropNextResponse = false;
+  /** The server sends the next new issue to its board's triage, off the board. */
+  triageNext = false;
   private nextNumber = 1;
 
   async createIssue(
@@ -93,6 +95,12 @@ class FakeTransport implements SyncTransport {
       throw new SyncError('network dropped after the server applied it');
     }
 
+    if (this.triageNext) {
+      this.triageNext = false;
+      this.serverIssues.delete(issue.id);
+      const triaged = answer(issue);
+      return { issue: { ...triaged.issue, triageEnteredAt: new Date(clock).toISOString() } };
+    }
     return answer(issue);
   }
 
@@ -254,6 +262,16 @@ describe('flushing', () => {
     expect(result).toEqual({ flushed: 2, failed: 0, discarded: 0, refused: [] });
     expect(await engine.queue.size()).toBe(0);
     expect((await engine.localIssues(PROJECT)).every((i) => !i.pending)).toBe(true);
+  });
+
+  test('an issue the server sent to triage leaves the board copy when it syncs', async () => {
+    transport.triageNext = true;
+    await engine.createIssue(WORKSPACE, PROJECT, { title: 'Shared photo' });
+    expect((await engine.localIssues(PROJECT)).map((i) => i.title)).toEqual(['Shared photo']);
+
+    await engine.flush();
+
+    expect(await engine.localIssues(PROJECT)).toEqual([]);
   });
 
   test('the server assigns real issue keys on sync', async () => {

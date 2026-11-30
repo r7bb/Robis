@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { formatWhen } from '../../components/snooze-choices.tsx';
 import { ApiError } from '../../lib/api.ts';
+import { dayLine } from '../../lib/i18n/format.ts';
 import { busyElsewhere } from '../../lib/key-guard.ts';
 import { boardHref } from '../../lib/links.ts';
 import { formatRelative } from '../../lib/time.ts';
@@ -19,6 +20,9 @@ import {
   useTriageSwitch,
   useWake,
 } from './use-triage.ts';
+
+/** Below the `lg` breakpoint the list and the open issue stack, list first. */
+const STACKED = '(max-width: 1023px)';
 
 /** What the status line says once a decision is made. */
 const DONE_WORDS: Record<Decision['kind'], string> = {
@@ -180,6 +184,15 @@ function useChosen(items: readonly TriageItem[]) {
   function choose(next: number, focusIt: boolean) {
     const id = items[next]?.id ?? null;
     setChosen({ id, at: next });
+    // On a narrow screen the open issue sits under the whole list: bring it into view.
+    if (!focusIt && window.matchMedia(STACKED).matches) {
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      requestAnimationFrame(() =>
+        document
+          .getElementById('triage-open')
+          ?.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' }),
+      );
+    }
     if (focusIt && id) {
       requestAnimationFrame(() =>
         document.querySelector<HTMLElement>(`[data-triage-item="${id}"]`)?.focus(),
@@ -439,10 +452,13 @@ function TriageDetail({
       </h2>
       <p className="mt-1 text-xs text-muted">
         {filedByLine(item.createdBy)} ·{' '}
-        <time dateTime={String(item.triageEnteredAt)} title={formatWhen(item.triageEnteredAt)}>
+        <time
+          dateTime={new Date(item.triageEnteredAt).toISOString()}
+          title={formatWhen(item.triageEnteredAt)}
+        >
           {formatRelative(item.triageEnteredAt)}
         </time>
-        {item.dueOn ? ` · due ${item.dueOn}` : ''}
+        {item.dueOn ? ` · due ${dayLine(item.dueOn)}` : ''}
       </p>
       {item.description ? (
         <p className="mt-3 max-w-[65ch] whitespace-pre-wrap break-words text-sm text-content">

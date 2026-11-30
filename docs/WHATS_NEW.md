@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Triage, smoothed** (2026-11-30). An issue sent to triage from a phone
+  leaves the offline board at once, the Feed and the team’s week no longer
+  count waiting work as opened, and the copy-of picker takes the arrow keys.
 - **Guests can suggest issues into triage** (2026-11-30). On a board with
   triage on, a guest sees Suggest an issue: what they send waits in triage,
   title and description only, until a member accepts or declines it, and the
