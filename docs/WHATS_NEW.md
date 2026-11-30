@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Sapha drafts your standup** (2026-11-30). Typing standup, draft my
+  standup or what did I do yesterday into the palette gives a standup
+  written from your real work: what you finished, what is under way, and
+  what is blocked and by what.
 - **Ready-made decline reasons, and how often something is asked for**
   (2026-11-30). Declining from triage offers the reasons teams give most, a
   tap away; and an issue shows how many times it was asked for again, from

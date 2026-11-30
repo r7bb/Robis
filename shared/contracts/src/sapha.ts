@@ -50,7 +50,9 @@ export type SaphaIntent =
   /** How a release is going: the one named, else the next to ship. */
   | { kind: 'release'; name: string | null }
   | { kind: 'search'; query: string }
-  | { kind: 'go'; place: SaphaPlace };
+  | { kind: 'go'; place: SaphaPlace }
+  /** A question: what the person did, is doing and is held up by, as a standup to share. */
+  | { kind: 'standup' };
 
 /** Intents that only look or go somewhere; every other kind needs a yes. */
 export const LOOKING_INTENTS: ReadonlySet<SaphaIntent['kind']> = new Set([
@@ -61,6 +63,7 @@ export const LOOKING_INTENTS: ReadonlySet<SaphaIntent['kind']> = new Set([
   'about',
   'cycle',
   'release',
+  'standup',
 ]);
 
 const KEY = '([a-z][a-z0-9]{0,9}-\\d{1,9})';
@@ -456,6 +459,7 @@ function looking(text: string, request: string): SaphaIntent | null {
   if (m) return { kind: 'about', issueKey: key(m[1]!) };
   m = new RegExp(`^(?:open |show |go to )?${KEY}$`).exec(text);
   if (m) return { kind: 'open', issueKey: key(m[1]!) };
+  if (STANDUP.test(text)) return { kind: 'standup' };
   m = /^(?:find|search(?: for)?|look for|look up) (.+)$/.exec(text);
   if (m) return { kind: 'search', query: asTyped(request, m[1]!) };
   const place = text.replace(/^(show( me)?|go to|open|take me to) (the |my )?/, '');
@@ -464,6 +468,10 @@ function looking(text: string, request: string): SaphaIntent | null {
   }
   return null;
 }
+
+/** Asking for a standup: "standup", "draft my stand-up", "what did I do yesterday". */
+const STANDUP =
+  /^(?:(?:draft|write|make|do|give me)(?: me)? )?(?:my |a |the )?(?:daily )?(?:standup|stand-up|stand up)(?: update| notes| message)?$|^what did i (?:do|get done|finish) yesterday$/;
 
 /** What a request asks for, or null when it is not one Sapha reads. */
 export function interpret(request: string, now: Date = new Date()): SaphaIntent | null {
@@ -595,6 +603,8 @@ export function describeIntent(intent: SaphaIntent, _now: Date = new Date()): st
       return `Search for “${intent.query}”`;
     case 'go':
       return PLACE_LINES[intent.place];
+    case 'standup':
+      return 'Draft your standup';
   }
 }
 
@@ -623,6 +633,7 @@ export const SAPHA_KINDS = [
   'release',
   'search',
   'go',
+  'standup',
   'none',
 ] as const;
 const SAPHA_PLACES = ['day', 'calendar', 'feed', 'spaces', 'meetings'] as const;
@@ -795,6 +806,8 @@ function elsewhereFromParts(parts: SaphaParts, now: Date): SaphaIntent | null {
     }
     case 'release':
       return { kind: 'release', name: words(parts.title, 80) };
+    case 'standup':
+      return { kind: 'standup' };
     default:
       return null;
   }

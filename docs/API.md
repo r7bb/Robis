@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-270 routes.
+271 routes.
 
 ## activity
 
@@ -1954,6 +1954,16 @@ The most helpful people and replies across every space: Helpful marks received a
 - Query: `period`
 - Answers: 200
 - Name: `spaces.leaders`
+
+## standup
+
+### `GET /workspaces/{workspaceId}/standup`
+
+Your standup here: issues of yours finished since a moment (the last working day’s start on your clock), those under way, and those held up, with what each waits on.
+
+- Query: `since` (required)
+- Answers: 200
+- Name: `today.standup`
 
 ## stories
 

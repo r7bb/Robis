@@ -126,7 +126,7 @@ export const PROMPTS = {
     'accept (take an issue waiting in triage, by its key, onto its board), decline (turn an issue in triage away, by its key, with the reason said as reason),',
     'remind (about an issue, at a time), schedule (a meeting with a',
     'title, at a time), open (an issue), blockers (what an issue waits on), about (who has an issue and how',
-    'it stands), cycle (how the cycle running now is going, on a board if one is named; slipping true when asked what keeps slipping, is stuck or was carried over), release (how a release is going, its name as the title if one is said), search (a query), go (to day,',
+    'it stands), cycle (how the cycle running now is going, on a board if one is named; slipping true when asked what keeps slipping, is stuck or was carried over), release (how a release is going, its name as the title if one is said), standup (a draft of what the person did, is doing and is blocked on), search (a query), go (to day,',
     'calendar, feed, spaces or meetings).',
     'An issue is named by its key, like REL-12; never invent a key. Copy any time in the words it was said in,',
     'like "tomorrow 9am", never as a date. Leave a part null when the request does not say it.',

@@ -8,6 +8,7 @@ import { dateFormat } from '../../lib/i18n/format.ts';
 import { issueHref } from '../../lib/links.ts';
 import { CycleAnswer } from './sapha-cycle-answer.tsx';
 import { ReleaseAnswer } from './sapha-release-answer.tsx';
+import { StandupAnswer } from './sapha-standup-answer.tsx';
 import type { Question } from './use-sapha-command.ts';
 
 const FINISHED = new Set(['DONE', 'CANCELED']);
@@ -88,6 +89,8 @@ export function SaphaAnswer({
         />
       ) : question.kind === 'release' ? (
         <ReleaseAnswer workspaceId={workspaceId} name={question.name} onClose={onClose} />
+      ) : question.kind === 'standup' ? (
+        <StandupAnswer workspaceId={workspaceId} />
       ) : (
         <IssueAnswer workspaceId={workspaceId} question={question} onClose={onClose} />
       )}
@@ -105,7 +108,7 @@ function IssueAnswer({
   onClose,
 }: {
   workspaceId: string;
-  question: Exclude<Question, { kind: 'cycle' | 'release' }>;
+  question: Exclude<Question, { kind: 'cycle' | 'release' | 'standup' }>;
   onClose: () => void;
 }) {
   const { issueKey } = question;

@@ -16,7 +16,7 @@ import {
 /** A change Sapha may propose: anything but looking. */
 export type Change = Exclude<
   SaphaIntent,
-  { kind: 'open' | 'search' | 'go' | 'blockers' | 'about' | 'cycle' | 'release' }
+  { kind: 'open' | 'search' | 'go' | 'blockers' | 'about' | 'cycle' | 'release' | 'standup' }
 >;
 
 export type Segment = { text: string } | { text: string; issue: SaphaCited };

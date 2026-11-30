@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-11-30',
+    area: 'ML',
+    title: 'Sapha drafts your standup',
+    brief:
+      'Typing standup, draft my standup or what did I do yesterday into the palette gives a standup written from your real work: what you finished, what is under way, and what is blocked and by what.',
+    summary:
+      'Writing a standup means remembering yesterday. Sapha now writes it from what really happened in the workspace: the issues of yours finished since the last working day began on your clock (so on a Monday it covers Friday), those in progress or in review, and those held up by work not yet done, naming each blocker by key. It shows as three short sections in the palette, Yesterday, Today and Blocked, each saying so when empty, with Copy to paste it into a Space, a chat or a call. It is read with your own access and nothing is sent to any model, so it costs nothing and works without assistance turned on.',
+    checked:
+      'New tests: the request read in its usual wordings and only looking; since when, Friday for a Monday, a Sunday or a Saturday; the words in three sections; from the workspace, only your own issues, finished since, under way, and held up by unfinished work with its key. In the browser: the palette offered Draft your standup and showed the finished and the under-way issue. The full suite, lint, typecheck, knip, docs:links and the journeys.',
+  },
+  {
+    date: '2026-11-30',
     area: 'Product',
     title: 'Ready-made decline reasons, and how often something is asked for',
     brief:
