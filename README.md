@@ -204,6 +204,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **The demo shows triage.** The demo workspace’s board now has triage on,
+  with its owner watching this week and two suggestions from outside waiting
+  to be decided.
 - **Operators can take a public page down.** The people who run Robis can
   take a public release notes page down for abuse without the workspace,
   with one command naming its address.
@@ -211,9 +214,6 @@ no write lost and nothing done twice.
   each board that uses triage, the month’s decisions, how long one typically
   takes and what waits now; the rota holds only members who can decide, and
   survives someone leaving.
-- **A triage rota, and work waiting too long marked.** A board can name who
-  watches its triage, a week each in turn, and whoever’s week it is hears of
-  each arrival; anything waiting over two days is marked.
 
 <!-- latest:end -->
 

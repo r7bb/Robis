@@ -164,6 +164,38 @@ async function planDemoRelease(
 }
 
 /**
+ * Triage on, with the owner watching this week, and suggestions waiting, as
+ * if shared to the board: filed through the same path as any, so they wait
+ * off the board and unplanned.
+ */
+async function fillDemoTriage(
+  tx: Tx,
+  actor: AuditActor,
+  owner: Owner,
+  workspaceId: string,
+  projectId: string,
+  now: Date,
+) {
+  await tx
+    .update(projects)
+    .set({
+      triageEnabled: true,
+      triageRota: [owner.id],
+      triageRotaFrom: now.toISOString().slice(0, 10),
+    })
+    .where(eq(projects.id, projectId));
+  for (const waiting of DEMO_WORKSPACE.triage.waiting) {
+    await fileIssue(tx, actor, {
+      user: owner,
+      workspaceId,
+      projectId,
+      input: { ...waiting, status: 'TODO', priority: 'NONE', triage: true },
+      toTriage: true,
+    });
+  }
+}
+
+/**
  * The board as a team would have it after a while: its own word on how it
  * is going, one issue waiting on another, and a weekly check filed for it.
  */
@@ -208,6 +240,7 @@ async function fillBoardExtras(
   });
   await planDemoCycle(tx, owner, workspaceId, board, zone, now);
   await planDemoRelease(tx, owner, workspaceId, board, zone, now);
+  await fillDemoTriage(tx, actor, owner, workspaceId, board.projectId, now);
   await tx
     .insert(issueTemplates)
     .values({ workspaceId, ...DEMO_WORKSPACE.template, createdBy: owner.id });
@@ -223,6 +256,7 @@ async function fillBoardExtras(
       cycles: 1,
       releases: 1,
       templates: 1,
+      triage: DEMO_WORKSPACE.triage.waiting.length,
     },
   });
 }

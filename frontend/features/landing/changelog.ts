@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-11-30',
+    area: 'Product',
+    title: 'The demo shows triage',
+    brief:
+      'The demo workspace’s board now has triage on, with its owner watching this week and two suggestions from outside waiting to be decided.',
+    summary:
+      'Opening the demo workspace shows triage as a team would use it: the Website relaunch board has triage on, the person who opened the demo is on its rota for this week, and two suggestions wait in its Triage, one a likely copy of the board’s contact form bug, ready to try Accept, Copy of, Decline and Snooze on. They are filed the way anything shared to a board is, so they wait off the board and unplanned; the board’s own issues are unchanged.',
+    checked:
+      'The demo test now finds both suggestions waiting, in order, with the owner watching. The full suite, lint, typecheck, knip, docs:links and the demo and empty journeys.',
+  },
+  {
+    date: '2026-11-30',
     area: 'Security',
     title: 'Operators can take a public page down',
     brief:

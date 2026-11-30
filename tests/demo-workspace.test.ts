@@ -138,6 +138,15 @@ describe('the demo workspace', () => {
     ]);
     expect(releases.releases[0].targetOn > wallDay(new Date())).toBe(true);
 
+    // Triage on, the owner watching, two suggestions waiting off the board.
+    const triage = (
+      await request(`${base}/projects/${made.projectId}/triage`, { actor: owner })
+    ).json();
+    expect(triage.items.map((item: { title: string }) => item.title)).toEqual(
+      DEMO_WORKSPACE.triage.waiting.map((waiting) => waiting.title),
+    );
+    expect(triage.watcher).toEqual(expect.objectContaining({ id: owner.id }));
+
     const meetings = (await request(`${base}/meetings`, { actor: owner })).json();
     const notes = (
       await request(`${base}/meetings/${meetings.meetings[0].id}/notes`, { actor: owner })

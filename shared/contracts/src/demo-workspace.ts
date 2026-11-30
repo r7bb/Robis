@@ -97,6 +97,22 @@ This is a demo document. Edit it freely, or open it in a second window and type 
       'Set up redirects from the old addresses',
     ],
   },
+  /**
+   * The board has triage on, with its owner watching this week, and two
+   * suggestions from outside waiting: one a likely copy of a board issue.
+   */
+  triage: {
+    waiting: [
+      {
+        title: 'Contact form will not send on my phone',
+        description: 'Tapping Send on the contact page does nothing on a small phone.',
+      },
+      {
+        title: 'Add a dark theme to the new site',
+        description: 'Reading the blog at night is bright. A dark theme would help.',
+      },
+    ],
+  },
   /** An issue filed every week, as a team would. */
   repeat: {
     title: 'Weekly check of the site on small phones',

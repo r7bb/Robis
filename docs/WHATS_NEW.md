@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The demo shows triage** (2026-11-30). The demo workspace’s board now has
+  triage on, with its owner watching this week and two suggestions from
+  outside waiting to be decided.
 - **Operators can take a public page down** (2026-11-30). The people who run
   Robis can take a public release notes page down for abuse without the
   workspace, with one command naming its address.
