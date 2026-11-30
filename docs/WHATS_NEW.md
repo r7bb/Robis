@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Triage from the command palette** (2026-11-30). On a board with triage
+  on, the command palette offers Triage for that board, so its inbox is a
+  few keys away.
 - **The demo shows triage** (2026-11-30). The demo workspace’s board now has
   triage on, with its owner watching this week and two suggestions from
   outside waiting to be decided.

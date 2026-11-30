@@ -86,6 +86,17 @@ describe('the board', () => {
     ]);
   });
 
+  test('triage, where the board has it on, for members only', () => {
+    const opened: string[] = [];
+    const commands = boardCommands({ ...base, openTriage: () => opened.push('triage') });
+    const triage = allowedCommands(commands, 'MEMBER').find((c) => c.id === 'open-triage');
+    expect(triage?.title).toBe('Triage for Release');
+    triage?.run?.();
+    expect(opened).toEqual(['triage']);
+    expect(allowedCommands(commands, 'GUEST').map((c) => c.id)).not.toContain('open-triage');
+    expect(boardCommands(base).map((c) => c.id)).not.toContain('open-triage');
+  });
+
   test('clearing filters only when there are some, for anyone', () => {
     const commands = boardCommands({ ...base, filtered: true, selecting: true });
     expect(allowedCommands(commands, 'GUEST').map((c) => c.title)).toEqual([

@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 /**
  * The board's way to its triage inbox, with how many wait there. Shown when
@@ -39,4 +40,15 @@ export function TriageLink({
       ) : null}
     </Link>
   );
+}
+
+/** Open the board's Triage page, where it has triage on; nothing to offer otherwise. */
+export function useTriageOpener(
+  workspaceId: string,
+  projectId: string,
+  project: { triageEnabled: boolean } | undefined,
+): (() => void) | undefined {
+  const router = useRouter();
+  if (!project?.triageEnabled) return undefined;
+  return () => router.push(`/workspaces/${workspaceId}/projects/${projectId}/triage`);
 }

@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-11-30',
     area: 'Product',
+    title: 'Triage from the command palette',
+    brief:
+      'On a board with triage on, the command palette offers Triage for that board, so its inbox is a few keys away.',
+    summary:
+      'The palette already offered a board’s own actions: a new issue, selecting issues, its shortcuts. Where the board has triage on, it now offers Triage for the board too, found by typing triage, inbox, waiting or decide, and opening the board’s Triage page. Only members are offered it, since a guest suggests into triage from the board rather than reading the inbox.',
+    checked:
+      'A new test: the command is offered where triage is on, opens Triage, and is not offered to a guest or where triage is off. The full suite, lint, typecheck, knip, docs:links and the journeys.',
+  },
+  {
+    date: '2026-11-30',
+    area: 'Product',
     title: 'The demo shows triage',
     brief:
       'The demo workspace’s board now has triage on, with its owner watching this week and two suggestions from outside waiting to be decided.',

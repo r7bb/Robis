@@ -43,7 +43,7 @@ import { PriorityHint } from '../issues/priority-hint.tsx';
 import { ProjectUpdates } from '../projects/project-updates.tsx';
 import { TemplatesPanel } from '../templates/templates-panel.tsx';
 import { SuggestIssue } from '../triage/suggest-issue.tsx';
-import { TriageLink } from '../triage/triage-link.tsx';
+import { TriageLink, useTriageOpener } from '../triage/triage-link.tsx';
 import { useLive, useLiveEvents } from '../workspace/live.tsx';
 import { useBoardDrag } from './board-drag.ts';
 import { BoardFilters } from './board-filters.tsx';
@@ -146,6 +146,7 @@ export function ProjectBoard({
     titleField.current?.focus();
   };
   const [helpOpen, setHelpOpen] = useState(false);
+  const openTriage = useTriageOpener(workspaceId, projectId, thisProject);
   useCommands(
     boardCommands({
       projectName,
@@ -155,6 +156,7 @@ export function ProjectBoard({
       filtered: isFiltered(filter),
       clearFilters: () => setFilter({}),
       showShortcuts: () => setHelpOpen(true),
+      openTriage,
     }),
   );
 

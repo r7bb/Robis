@@ -204,16 +204,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Triage from the command palette.** On a board with triage on, the
+  command palette offers Triage for that board, so its inbox is a few keys
+  away.
 - **The demo shows triage.** The demo workspace’s board now has triage on,
   with its owner watching this week and two suggestions from outside waiting
   to be decided.
 - **Operators can take a public page down.** The people who run Robis can
   take a public release notes page down for abuse without the workspace,
   with one command naming its address.
-- **Triage on Insights, and a rota that keeps working.** Insights shows, for
-  each board that uses triage, the month’s decisions, how long one typically
-  takes and what waits now; the rota holds only members who can decide, and
-  survives someone leaving.
 
 <!-- latest:end -->
 

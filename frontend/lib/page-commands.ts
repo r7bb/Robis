@@ -66,6 +66,7 @@ export function boardCommands({
   filtered,
   clearFilters,
   showShortcuts,
+  openTriage,
 }: {
   projectName: string;
   compose: () => void;
@@ -74,6 +75,8 @@ export function boardCommands({
   filtered: boolean;
   clearFilters: () => void;
   showShortcuts: () => void;
+  /** Where the board has triage on: its inbox, for those who decide. */
+  openTriage?: () => void;
 }): Command[] {
   return [
     {
@@ -102,6 +105,19 @@ export function boardCommands({
       hint: '?',
       run: showShortcuts,
     },
+    ...(openTriage
+      ? [
+          {
+            id: 'open-triage',
+            title: `Triage for ${projectName}`,
+            group: 'Actions' as const,
+            // Members read the inbox; a guest suggests into it from the board.
+            action: 'newIssue' as const,
+            keywords: ['inbox', 'waiting', 'decide', 'suggestions'],
+            run: openTriage,
+          },
+        ]
+      : []),
     ...(filtered
       ? [
           {
