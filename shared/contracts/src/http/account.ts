@@ -23,6 +23,13 @@ export const accountContracts = {
     status: 202,
     response: z.object({ status: z.literal('check_inbox') }),
   }),
+  'auth.signupMode': contract({
+    method: 'GET',
+    path: '/auth/signup-mode',
+    summary:
+      'Whether signing up takes an invite code for now, so the form can ask for one. An invitation to a workspace counts as one.',
+    response: z.object({ inviteOnly: z.boolean() }),
+  }),
   'auth.forgotPassword': contract({
     method: 'POST',
     path: '/auth/password/forgot',

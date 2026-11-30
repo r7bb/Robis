@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Sign-up by invitation, for going live early** (2026-11-30). A server can
+  take sign-ups by invitation only: with invite codes set, a sign-up link
+  goes only to someone with a code, or whose address a workspace invited.
 - **Sapha decides triage, with a yes** (2026-11-30). Typing accept WEB-4, or
   decline WEB-5 because it is already in Settings, into the palette proposes
   that triage decision, made only once it is confirmed; Sapha’s panel can

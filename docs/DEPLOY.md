@@ -215,6 +215,55 @@ run those in a window with writers stopped.
   (Google, Mozilla, Apple, Microsoft) see that something happened and when,
   never what. The worker sends only to those services' own hosts.
 
+- `API_INTERNAL_URL` on the web app: where its server reaches the API inside
+  the network (`http://api:4000` in the stack), for the pages it renders
+  from public data, such as published release notes. Unset in production,
+  those pages say they cannot be read rather than guess an address.
+- Optionally `SIGNUP_INVITE_CODES` on the API, comma-separated: while any
+  are set, a sign-up link is sent only to someone who gives one of them, or
+  whose address a workspace has invited, and the sign-up form asks for a
+  code. The answer is the same either way. Each code is 16 to 64
+  characters (`openssl rand -base64 18` makes one); a shorter one stops the
+  API at start-up. Twenty wrong codes in an hour from one network and none
+  of its codes count for the rest of the hour. An invitation from any
+  workspace, made in the last 30 days, also lets its address in, so the gate
+  is as tight as who may invite. Use it to run in public before the terms,
+  privacy, retention and minimum age review is done.
+- For a public release notes page reported as abuse:
+  `bun run release-notes:take-down <its address>`, run with the database
+  owner's connection, takes it down without the workspace and records that
+  Robis did it on the workspace's trail.
+
 The full list, and what each refuses without, is in
 [GETTING_STARTED.md](GETTING_STARTED.md) and
 [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Running it for free
+
+A way to put Robis online without paying anything, for a portfolio or a
+small invited group. It has not been tried end to end; free tiers change,
+so check each one's current terms before relying on it.
+
+1. **One machine.** A free virtual machine big enough for the stack, such
+   as Oracle Cloud's Always Free Arm instance (2 cores and 12 GB from
+   18 August 2026). Install Docker, clone the repository, and run the
+   production stack (`deploy/compose.yaml` with `deploy/compose.production.yaml`),
+   with the secrets above in an environment file outside the repository.
+   For a demo only, the same stack on your own computer behind a free
+   Cloudflare Tunnel works too, while the computer is awake.
+2. **The address.** A domain you already have, or a free subdomain, pointed
+   at the machine; the edge proxy (Caddy) gets its HTTPS certificate on its
+   own.
+3. **Mail.** A provider's free tier behind the SMTP driver: Brevo sends 300
+   a day (with its name in each mail), Resend 100 a day. Add the SPF and DKIM
+   records it gives you to the domain.
+4. **Sign-up by invitation.** Set `SIGNUP_INVITE_CODES` until the legal
+   review is done, and share codes with the people you invite.
+5. **Assistance off.** Leave `SUMMARY_API_KEY` unset: the palette's Sapha
+   reads requests in the browser at no cost; only the panel's free-form
+   answers need a paid provider.
+6. **Backups.** A nightly `pg_dump` from the machine, kept off it (Oracle's
+   free object storage, for one), and one restore tried and timed.
+7. **Watching it.** The Prometheus rules and runbook already in the
+   repository; a free uptime check on `/health` for when the machine is
+   down.

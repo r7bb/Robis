@@ -72,6 +72,13 @@ const envSchema = z.object({
    * or `@domain` for every verified address there. Empty: nobody.
    */
   HEALTH_OPERATORS: z.string().max(2000).default(''),
+  /**
+   * Invite codes, comma-separated: while any are set, a sign-up link is only
+   * sent to someone with one, or with a workspace's invitation waiting. For
+   * running in public before the terms and privacy review is done. Empty:
+   * anyone may sign up.
+   */
+  SIGNUP_INVITE_CODES: z.string().max(4000).default(''),
   API_LOG: z
     .string()
     .default('1')

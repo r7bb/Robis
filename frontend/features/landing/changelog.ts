@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-11-30',
+    area: 'Security',
+    title: 'Sign-up by invitation, for going live early',
+    brief:
+      'A server can take sign-ups by invitation only: with invite codes set, a sign-up link goes only to someone with a code, or whose address a workspace invited.',
+    summary:
+      'Robis is not ready for anyone to sign up until its terms, privacy, retention and minimum age are reviewed, but it can be put online for invited people before then. With SIGNUP_INVITE_CODES set on the server, the sign-up form asks for an invite code, and a link to finish signing up is sent only for a code the server knows, compared in constant time, or for an address a workspace has invited in the last 30 days. Codes must be 16 to 64 characters or the server will not start, and twenty wrong codes in an hour from one network stop any code from there counting. The answer to the form is the same check your inbox either way, so it still says nothing about who is on Robis or which codes exist. With no codes set, sign-up works as before. DEPLOY.md now also sets out a way to run Robis online for free.',
+    checked:
+      'New tests: codes read from a comma list; with none set anyone may sign up and the form is told so; while invite only, the form is told, only a known code sends a link and the answer never differs; a short code stops the server; past twenty wrong codes even a right one does not count; an invited address needs no code. The full suite, lint, typecheck, knip, docs:links, the stack smoke test and the sign-up journey.',
+  },
+  {
+    date: '2026-11-30',
     area: 'ML',
     title: 'Sapha decides triage, with a yes',
     brief:

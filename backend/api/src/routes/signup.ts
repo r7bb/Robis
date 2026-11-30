@@ -1,16 +1,19 @@
+import { createHash, timingSafeEqual } from 'node:crypto';
 import {
   type Database,
   queueSignupExistingMail,
   queueSignupMail,
   signups,
   users,
+  workspaceInvitations,
 } from '@robis/database';
 import { contracts } from '@robis/shared';
-import { eq } from 'drizzle-orm';
-import type { FastifyInstance } from 'fastify';
+import { and, eq, gte } from 'drizzle-orm';
+import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type { RateLimits } from '../app.ts';
 import { serve } from '../contract.ts';
-import { rateLimit } from '../plugins/rate-limit.ts';
+import { networkOf } from '../plugins/client-network.ts';
+import { rateLimit, strikes } from '../plugins/rate-limit.ts';
 import { FORGOT_FLOOR_MS } from './auth-recovery.ts';
 
 /**
@@ -27,12 +30,103 @@ import { FORGOT_FLOOR_MS } from './auth-recovery.ts';
  * Limited per caller and per address, like a reset request: the address is
  * chosen by the caller, so a per-caller limit alone would let anyone flood
  * one inbox.
+ *
+ * While the server has invite codes, a link goes only to someone who gave
+ * one, or whose address a workspace has invited; the answer stays the same.
  */
+/** The shortest and longest an invite code may be: long enough not to be guessed. */
+export const INVITE_CODE_MIN = 16;
+const INVITE_CODE_MAX = 64;
+/** Wrong codes one network may try in an hour before none of its codes count. */
+const WRONG_CODES_PER_HOUR = 20;
+/** How long a workspace's invitation to an address lets it sign up. */
+const INVITATION_DAYS = 30;
+const DAY_MS = 24 * 60 * 60 * 1000;
+const HOUR_MS = 60 * 60 * 1000;
+
+/**
+ * Invite codes from the environment: comma-separated, blanks dropped. A code
+ * too short to resist guessing, or too long to type, stops the server at
+ * start-up rather than leaving the gate weaker than it looks. Make each with
+ * `openssl rand -base64 18`.
+ */
+export function inviteCodesFrom(raw: string): readonly string[] {
+  const codes = raw
+    .split(',')
+    .map((code) => code.trim())
+    .filter(Boolean);
+  const unfit = codes.filter(
+    (code) => code.length < INVITE_CODE_MIN || code.length > INVITE_CODE_MAX,
+  );
+  if (unfit.length > 0) {
+    throw new Error(
+      `SIGNUP_INVITE_CODES: each code must be ${INVITE_CODE_MIN} to ${INVITE_CODE_MAX} characters; ${unfit.length} is not`,
+    );
+  }
+  return codes;
+}
+
+const digest = (text: string) => createHash('sha256').update(text).digest();
+
+/** Whether a code is one of the server's, compared in constant time. */
+function knownCode(codes: readonly string[], given: string | undefined): boolean {
+  if (!given) return false;
+  const mine = digest(given);
+  // Every code is compared, so how long this takes says nothing about which matched.
+  return codes.reduce((found, code) => timingSafeEqual(digest(code), mine) || found, false);
+}
+
 export async function signupRoutes(
   app: FastifyInstance,
-  opts: { db: Database; limits: RateLimits; floorMs?: number },
+  opts: {
+    db: Database;
+    limits: RateLimits;
+    floorMs?: number;
+    /** While any are set, sign-up is by invitation only (`SIGNUP_INVITE_CODES`). */
+    inviteCodes?: readonly string[];
+  },
 ) {
-  const { db, limits, floorMs = FORGOT_FLOOR_MS } = opts;
+  const { db, limits, floorMs = FORGOT_FLOOR_MS, inviteCodes = [] } = opts;
+  const inviteOnly = inviteCodes.length > 0;
+
+  /**
+   * A code, counted against its network when wrong: past the hour's wrong
+   * guesses, no code from there counts, right or not, so guessing gets
+   * nowhere however many addresses it is tried with.
+   */
+  async function codeCounts(request: FastifyRequest, code: string | undefined) {
+    if (!code) return false;
+    const network = `signup-code-wrong:${networkOf(request.ip)}`;
+    const struck = await strikes(
+      request.server.rateStore,
+      'signup-code-wrong',
+      networkOf(request.ip),
+    );
+    if (struck.count >= WRONG_CODES_PER_HOUR) return false;
+    if (knownCode(inviteCodes, code)) return true;
+    await request.server.rateStore.hit(network, HOUR_MS).catch(() => undefined);
+    return false;
+  }
+
+  /** Whether a new account may be started for this address now. */
+  async function mayStart(request: FastifyRequest, email: string, code: string | undefined) {
+    if (!inviteOnly || (await codeCounts(request, code))) return true;
+    // A workspace that invited the address lately counts as an invitation to
+    // Robis: so the gate is as tight as who may invite to a workspace.
+    const [invited] = await db
+      .select({ id: workspaceInvitations.id })
+      .from(workspaceInvitations)
+      .where(
+        and(
+          eq(workspaceInvitations.email, email),
+          gte(workspaceInvitations.createdAt, new Date(Date.now() - INVITATION_DAYS * DAY_MS)),
+        ),
+      )
+      .limit(1);
+    return Boolean(invited);
+  }
+
+  serve(app, contracts['auth.signupMode'], {}, async () => ({ inviteOnly }));
 
   const perCaller = rateLimit({ name: 'signup', limit: limits.authPerMinute, windowMs: 60_000 });
   const perAddress = rateLimit({
@@ -50,7 +144,7 @@ export async function signupRoutes(
     app,
     contracts['auth.signup'],
     { preHandler: [perCaller, perAddress] },
-    async (request, { body: { email } }) => {
+    async (request, { body: { email, inviteCode } }) => {
       const startedAt = Date.now();
 
       try {
@@ -62,6 +156,10 @@ export async function signupRoutes(
 
         if (account) {
           await queueSignupExistingMail(db, account.id);
+        } else if (!(await mayStart(request, email, inviteCode))) {
+          // By invitation only, and none was given: nothing is sent, and the
+          // answer is the same as ever, so it says nothing about the address.
+          request.log.info('sign-up without an invitation while invite-only');
         } else {
           await db.transaction(async (tx) => {
             // A row per request: asking again sends another link and leaves

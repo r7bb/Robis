@@ -28170,6 +28170,10 @@
                 "properties": {
                   "email": {
                     "type": "string"
+                  },
+                  "inviteCode": {
+                    "type": "string",
+                    "maxLength": 64
                   }
                 },
                 "required": [
@@ -28195,6 +28199,35 @@
                   },
                   "required": [
                     "status"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/signup-mode": {
+      "get": {
+        "operationId": "auth.signupMode",
+        "summary": "Whether signing up takes an invite code for now, so the form can ask for one. An invitation to a workspace counts as one.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "inviteOnly": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "inviteOnly"
                   ],
                   "additionalProperties": false
                 }

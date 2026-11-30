@@ -106,6 +106,12 @@ export type ConfirmPasswordInput = z.infer<typeof confirmPasswordSchema>;
  */
 export const signupStartSchema = z.object({
   email: z.string().trim().toLowerCase().pipe(z.email().max(254)),
+  /**
+   * Needed while the server takes sign-ups by invitation only (no link is
+   * sent without it, or a workspace's invitation to the address); ignored
+   * otherwise. Never said back, so a wrong one reveals nothing.
+   */
+  inviteCode: z.string().trim().max(64).optional(),
 });
 export type SignupStartInput = z.infer<typeof signupStartSchema>;
 

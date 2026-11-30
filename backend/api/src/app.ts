@@ -83,7 +83,7 @@ import { repeatRoutes } from './routes/repeats.ts';
 import { saphaChatRoutes } from './routes/sapha-chat.ts';
 import { savedViewRoutes } from './routes/saved-views.ts';
 import { searchRoutes } from './routes/search.ts';
-import { signupRoutes } from './routes/signup.ts';
+import { inviteCodesFrom, signupRoutes } from './routes/signup.ts';
 import { spaceRoutes } from './routes/spaces.ts';
 import { storyRoutes } from './routes/stories.ts';
 import { todayRoutes } from './routes/today.ts';
@@ -325,7 +325,12 @@ export function buildApp({
   app.register(twoFactorRoutes, { db, env, limits });
   app.register(passkeyRoutes, { db, env, limits });
   app.register(authRecoveryRoutes, { db, env, limits });
-  app.register(signupRoutes, { db, limits, floorMs: signupFloorMs });
+  app.register(signupRoutes, {
+    db,
+    limits,
+    floorMs: signupFloorMs,
+    inviteCodes: inviteCodesFrom(env.SIGNUP_INVITE_CODES),
+  });
   app.register(workspaceRoutes, { db });
   app.register(overviewRoutes, { db });
   app.register(accountDeletionRoutes, {

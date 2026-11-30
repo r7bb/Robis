@@ -6,6 +6,7 @@
   "exports": {
     "./app": "./src/app.ts",
     "./calendar": "./src/routes/calendar.ts",
+    "./signup": "./src/routes/signup.ts",
     "./calendar-parse": "./src/calendar/parse.ts",
     "./ics": "./src/calendar/ics.ts",
     "./automation": "./src/automation/evaluate.ts",

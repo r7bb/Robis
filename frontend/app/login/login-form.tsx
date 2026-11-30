@@ -1,7 +1,7 @@
 'use client';
 
 import { contracts } from '@robis/shared';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { type FormEvent, useId, useState } from 'react';
 import {
@@ -35,6 +35,8 @@ export function LoginForm({ initialMode }: { initialMode: Mode }) {
 
   const [mode, setMode] = useState<Mode>(initialMode);
   const [email, setEmail] = useState('');
+  const [inviteCode, setInviteCode] = useState('');
+  const inviteOnly = useInviteOnly(mode === 'register');
   const [password, setPassword] = useState('');
   /** The address a sign-up link went to, once one has. */
   const [sentTo, setSentTo] = useState<string | null>(null);
@@ -74,7 +76,7 @@ export function LoginForm({ initialMode }: { initialMode: Mode }) {
 
     try {
       if (mode === 'register') {
-        await call(contracts['auth.signup'], { body: { email } });
+        await call(contracts['auth.signup'], { body: signupBody(email, inviteCode) });
         setSentTo(email.trim());
         return;
       }
@@ -120,6 +122,13 @@ export function LoginForm({ initialMode }: { initialMode: Mode }) {
             onChange={setEmail}
             autoComplete="email"
             required
+          />
+
+          <InviteCodeField
+            id={`${ids}-invite`}
+            shown={mode === 'register' && inviteOnly}
+            value={inviteCode}
+            onChange={setInviteCode}
           />
 
           {mode === 'login' && (
@@ -177,6 +186,48 @@ function showModeInAddress(mode: Mode) {
   if (mode === 'register') url.searchParams.set('mode', 'register');
   else url.searchParams.delete('mode');
   window.history.replaceState(null, '', url);
+}
+
+/** The sign-up request: the address, and the invite code when one was typed. */
+function signupBody(email: string, inviteCode: string) {
+  const code = inviteCode.trim();
+  return code ? { email, inviteCode: code } : { email };
+}
+
+/** The invite code, while signing up takes one. */
+function InviteCodeField({
+  id,
+  shown,
+  value,
+  onChange,
+}: {
+  id: string;
+  shown: boolean;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  if (!shown) return null;
+  return (
+    <AuthField
+      id={id}
+      label="Invite code"
+      value={value}
+      onChange={onChange}
+      autoComplete="off"
+      hint="Robis is invite only for now. A code, or an invitation from a workspace to this address, lets you in."
+    />
+  );
+}
+
+/** Whether signing up takes an invite code for now; asked only on the sign-up form. */
+function useInviteOnly(registering: boolean): boolean {
+  const mode = useQuery({
+    queryKey: ['signup-mode'],
+    queryFn: () => call(contracts['auth.signupMode']),
+    enabled: registering,
+    staleTime: Number.POSITIVE_INFINITY,
+  });
+  return mode.data?.inviteOnly === true;
 }
 
 /** After an address is given for a new account: where the link went, and a way back. */

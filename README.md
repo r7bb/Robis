@@ -204,6 +204,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Sign-up by invitation, for going live early.** A server can take
+  sign-ups by invitation only: with invite codes set, a sign-up link goes
+  only to someone with a code, or whose address a workspace invited.
 - **Sapha decides triage, with a yes.** Typing accept WEB-4, or decline
   WEB-5 because it is already in Settings, into the palette proposes that
   triage decision, made only once it is confirmed; Sapha’s panel can propose
@@ -211,9 +214,6 @@ no write lost and nothing done twice.
 - **Triage from the command palette.** On a board with triage on, the
   command palette offers Triage for that board, so its inbox is a few keys
   away.
-- **The demo shows triage.** The demo workspace’s board now has triage on,
-  with its owner watching this week and two suggestions from outside waiting
-  to be decided.
 
 <!-- latest:end -->
 

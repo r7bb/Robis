@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-269 routes.
+270 routes.
 
 ## activity
 
@@ -400,9 +400,16 @@ Where you are signed in.
 
 Start signing up: a link goes to the address, and the answer is the same whether or not it has an account.
 
-- Body: `email` (required)
+- Body: `email` (required), `inviteCode`
 - Answers: 202
 - Name: `auth.signup`
+
+### `GET /auth/signup-mode`
+
+Whether signing up takes an invite code for now, so the form can ask for one. An invitation to a workspace counts as one.
+
+- Answers: 200
+- Name: `auth.signupMode`
 
 ### `GET /auth/two-factor`
 
