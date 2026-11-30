@@ -204,6 +204,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Teammates’ local time, if they share it.** You can show your local time
+  to people in your workspaces from Account; your profile and the People
+  page then say what time it is for you.
 - **Sapha drafts your standup.** Typing standup, draft my standup or what
   did I do yesterday into the palette gives a standup written from your real
   work: what you finished, what is under way, and what is blocked and by
@@ -212,9 +215,6 @@ no write lost and nothing done twice.
   Declining from triage offers the reasons teams give most, a tap away; and
   an issue shows how many times it was asked for again, from the copies
   triage folded into it.
-- **Sign-up by invitation, for going live early.** A server can take
-  sign-ups by invitation only: with invite codes set, a sign-up link goes
-  only to someone with a code, or whose address a workspace invited.
 
 <!-- latest:end -->
 

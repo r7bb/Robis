@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-271 routes.
+272 routes.
 
 ## activity
 
@@ -289,6 +289,14 @@ Check your account trail's chain; names the first bad link.
 
 - Answers: 200
 - Name: `auth.verifyEvents`
+
+### `PUT /auth/me/local-time`
+
+Share your time zone, so people in your workspaces see your local time, or stop with null. Off until you choose it.
+
+- Body: `timeZone` (required)
+- Answers: 200
+- Name: `auth.setLocalTime`
 
 ### `POST /auth/me/username/confirm`
 

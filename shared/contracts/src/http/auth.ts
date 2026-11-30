@@ -22,6 +22,8 @@ export const publicUser = z.object({
 const me = publicUser.extend({
   /** Null until a picture is chosen; the welcome step asks for one. */
   avatar,
+  /** The time zone you share with teammates, or null for none (the default). */
+  localTimeZone: z.string().nullable().default(null),
   /**
    * Whether the current terms are agreed to. When `needed`, the app asks
    * before anything else and the server refuses workspace use.
@@ -96,6 +98,14 @@ export const authContracts = {
     summary: 'Change your name or username; an old username is held for 90 days.',
     body: updateProfileSchema,
     response: z.object({ user: publicUser }),
+  }),
+  'auth.setLocalTime': contract({
+    method: 'PUT',
+    path: '/auth/me/local-time',
+    summary:
+      'Share your time zone, so people in your workspaces see your local time, or stop with null. Off until you choose it.',
+    body: z.object({ timeZone: z.string().max(64).nullable() }),
+    response: z.object({ localTimeZone: z.string().nullable() }),
   }),
   'auth.usernameAvailable': contract({
     method: 'GET',

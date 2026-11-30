@@ -36,6 +36,8 @@ const profile = z.object({
   /** The members-only cover route, or null for the generated band. */
   cover: z.string().nullable(),
   joinedAt: timestamp,
+  /** The time zone they chose to share, for their local time; null when they share none. */
+  localTimeZone: z.string().nullable().default(null),
   /** Whether the Feed may celebrate them (Phase 2c): shown to them alone, null to anyone else. */
   celebrate: z.boolean().nullable(),
 });

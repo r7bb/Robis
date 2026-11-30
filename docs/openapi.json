@@ -2152,6 +2152,13 @@
                                 "type": "null"
                               }
                             ]
+                          },
+                          "localTimeZone": {
+                            "default": null,
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           }
                         },
                         "required": [
@@ -2162,7 +2169,8 @@
                           "kind",
                           "role",
                           "joinedAt",
-                          "avatar"
+                          "avatar",
+                          "localTimeZone"
                         ],
                         "additionalProperties": false
                       }
@@ -17425,6 +17433,13 @@
                             }
                           ]
                         },
+                        "localTimeZone": {
+                          "default": null,
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "consent": {
                           "type": "object",
                           "properties": {
@@ -17484,6 +17499,7 @@
                         "name",
                         "username",
                         "avatar",
+                        "localTimeZone",
                         "consent",
                         "usernameConfirmed",
                         "emailVerified",
@@ -17653,6 +17669,65 @@
         "responses": {
           "204": {
             "description": "No content"
+          }
+        }
+      }
+    },
+    "/auth/me/local-time": {
+      "put": {
+        "operationId": "auth.setLocalTime",
+        "summary": "Share your time zone, so people in your workspaces see your local time, or stop with null. Off until you choose it.",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "timeZone": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 64
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "timeZone"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "localTimeZone": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "localTimeZone"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
           }
         }
       }
@@ -19338,6 +19413,13 @@
                             }
                           ]
                         },
+                        "localTimeZone": {
+                          "default": null,
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "celebrate": {
                           "type": [
                             "boolean",
@@ -19356,6 +19438,7 @@
                         "workingOn",
                         "cover",
                         "joinedAt",
+                        "localTimeZone",
                         "celebrate"
                       ],
                       "additionalProperties": false
@@ -19695,6 +19778,13 @@
                             }
                           ]
                         },
+                        "localTimeZone": {
+                          "default": null,
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "celebrate": {
                           "type": [
                             "boolean",
@@ -19713,6 +19803,7 @@
                         "workingOn",
                         "cover",
                         "joinedAt",
+                        "localTimeZone",
                         "celebrate"
                       ],
                       "additionalProperties": false
@@ -19867,6 +19958,13 @@
                             }
                           ]
                         },
+                        "localTimeZone": {
+                          "default": null,
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "celebrate": {
                           "type": [
                             "boolean",
@@ -19885,6 +19983,7 @@
                         "workingOn",
                         "cover",
                         "joinedAt",
+                        "localTimeZone",
                         "celebrate"
                       ],
                       "additionalProperties": false

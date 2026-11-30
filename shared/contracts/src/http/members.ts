@@ -22,6 +22,8 @@ const member = z.object({
   role,
   joinedAt: timestamp,
   avatar,
+  /** The time zone they chose to share, for their local time; null when they share none. */
+  localTimeZone: z.string().nullable().default(null),
 });
 
 /** An invitation as the workspace that sent it sees it. */

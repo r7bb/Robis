@@ -30,7 +30,13 @@ import {
   usernameClaim,
   users,
 } from '@robis/database';
-import { contracts, MAX_USERNAME_HOLDS, TERMS_VERSION, usernameProblem } from '@robis/shared';
+import {
+  canonicalZone,
+  contracts,
+  MAX_USERNAME_HOLDS,
+  TERMS_VERSION,
+  usernameProblem,
+} from '@robis/shared';
 import { and, eq, gt, sql } from 'drizzle-orm';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { RateLimits } from '../app.ts';
@@ -90,6 +96,9 @@ async function admitSignInTry(request: FastifyRequest, email: string, reply: Fas
     `Too many wrong passwords for this address. Try again in ${when}, or reset your password.`,
   );
 }
+
+/** Times a person may change their shared time zone in a minute: a few is plenty. */
+const LOCAL_TIME_PER_MINUTE = 10;
 
 export async function authRoutes(
   app: FastifyInstance,
@@ -399,6 +408,7 @@ export async function authRoutes(
         avatarUpdatedAt: users.avatarUpdatedAt,
         termsVersion: users.termsVersion,
         usernameConfirmedAt: users.usernameConfirmedAt,
+        localTimeZone: users.localTimeZone,
       })
       .from(users)
       .where(eq(users.id, user.id))
@@ -421,9 +431,38 @@ export async function authRoutes(
         // Null until a picture is chosen, which is what the app's welcome
         // step checks before letting someone in.
         avatar: row ? avatarOf({ id: user.id, ...row }) : null,
+        localTimeZone: row?.localTimeZone ?? null,
       },
     };
   });
+
+  /*
+   * Sharing a time zone: the person's own choice, made and unmade by them, in
+   * a zone the server knows, so a teammate's page can say what time it is
+   * for them. It hints at where they are, so nothing sets it for them.
+   */
+  serve(
+    app,
+    contracts['auth.setLocalTime'],
+    {
+      preHandler: [
+        requireAuth,
+        rateLimit({ name: 'local-time', limit: LOCAL_TIME_PER_MINUTE, windowMs: 60_000 }),
+      ],
+    },
+    async (request, { body }) => {
+      const user = currentUser(request);
+      const zone = body.timeZone === null ? null : canonicalZone(body.timeZone);
+      if (body.timeZone !== null && !zone) {
+        throw ApiError.badRequest('That is not a time zone Robis knows', 'bad_time_zone');
+      }
+      await db
+        .update(users)
+        .set({ localTimeZone: zone, updatedAt: new Date() })
+        .where(eq(users.id, user.id));
+      return { localTimeZone: zone };
+    },
+  );
 
   /*
    * Renames are throttled: an account cycling through names is either a bug

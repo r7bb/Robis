@@ -3,13 +3,14 @@
 import { contracts } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Avatar, orbStyle } from '../../components/ui/avatar.tsx';
 import { AgentBadge, ErrorState, RoleBadge } from '../../components/ui/primitives.tsx';
 import { BASE_URL, call } from '../../lib/api.ts';
 import { describeEvent } from '../../lib/audit-events.ts';
 import { formatDateTime } from '../../lib/i18n/format.ts';
 import { channelHref, issueHref } from '../../lib/links.ts';
+import { localTimeLine } from '../../lib/local-time.ts';
 import { ago } from '../../lib/time.ts';
 import { FollowButton, MuteButton } from '../feed/follow-button.tsx';
 import { StoryRing } from '../stories/story-ring.tsx';
@@ -82,6 +83,7 @@ export function ProfileView({ workspaceId, userId }: { workspaceId: string; user
           @{person.username}
           {person.title ? <span className="text-muted"> · {person.title}</span> : null}
         </p>
+        {person.localTimeZone ? <LocalTime zone={person.localTimeZone} /> : null}
         {person.workingOn ? (
           <p className="mt-3 inline-flex max-w-full items-baseline gap-2 rounded-full border border-line bg-raised px-3 py-1 text-sm">
             <span className="shrink-0 text-xs font-medium uppercase tracking-wide text-faint">
@@ -232,3 +234,21 @@ function ProfileSkeleton() {
     </div>
   );
 }
+
+/** What time it is for them, kept current while the page is open. */
+function LocalTime({ zone }: { zone: string }) {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const tick = setInterval(() => setNow(new Date()), MINUTE_MS);
+    return () => clearInterval(tick);
+  }, []);
+  return (
+    <p className="mt-1 text-xs text-muted" title={zone}>
+      <time dateTime={now.toISOString()} suppressHydrationWarning>
+        {localTimeLine(zone, now)}
+      </time>
+    </p>
+  );
+}
+
+const MINUTE_MS = 60_000;

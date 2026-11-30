@@ -96,6 +96,7 @@ export async function memberRoutes(app: FastifyInstance, opts: { db: Database })
           avatarKind: users.avatarKind,
           avatarRef: users.avatarRef,
           avatarUpdatedAt: users.avatarUpdatedAt,
+          localTimeZone: users.localTimeZone,
         })
         .from(workspaceMembers)
         .innerJoin(users, eq(users.id, workspaceMembers.userId))

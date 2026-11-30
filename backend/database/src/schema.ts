@@ -108,6 +108,12 @@ export const users = pgTable(
     avatarRef: text('avatar_ref'),
     /** Changes with every new picture, so a cached old one is not shown. */
     avatarUpdatedAt: timestamp('avatar_updated_at', { withTimezone: true }),
+    /**
+     * The IANA zone a person chose to share, so teammates see their local
+     * time; null (the default) shares nothing. It hints at where someone
+     * is, so it is only ever set by the person, and cleared by them.
+     */
+    localTimeZone: text('local_time_zone'),
     passwordHash: text('password_hash').notNull(),
     /**
      * When the account was deleted (stage 1, item 10). The row stays, emptied

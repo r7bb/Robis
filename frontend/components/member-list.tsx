@@ -11,6 +11,7 @@ import { FollowButton } from '../features/feed/follow-button.tsx';
 import { StoryRing } from '../features/stories/story-ring.tsx';
 import { call, type Member } from '../lib/api.ts';
 import { personHref } from '../lib/links.ts';
+import { localTimeLine } from '../lib/local-time.ts';
 import { DeleteButton } from './delete-button.tsx';
 import { EmptyView } from './empty-view.tsx';
 import { SentInvitations } from './sent-invitations.tsx';
@@ -194,6 +195,11 @@ export function MemberList({
                 <span className="ml-2 text-xs text-faint">
                   @{member.username}
                   {member.email ? ` · ${member.email}` : ''}
+                  {member.localTimeZone ? (
+                    <span title={member.localTimeZone} suppressHydrationWarning>
+                      {` · ${localTimeLine(member.localTimeZone, new Date())}`}
+                    </span>
+                  ) : null}
                 </span>
               </span>
 

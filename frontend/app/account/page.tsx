@@ -10,6 +10,7 @@ import { ApiTokens } from '../../features/account/api-tokens.tsx';
 import { CalendarFeed } from '../../features/account/calendar-feed.tsx';
 import { DeleteAccount } from '../../features/account/delete-account.tsx';
 import { LanguagePicker } from '../../features/account/language-picker.tsx';
+import { LocalTimeSetting } from '../../features/account/local-time.tsx';
 import { NotificationSettings } from '../../features/account/notification-settings.tsx';
 import { PasskeySettings } from '../../features/account/passkeys.tsx';
 import { TwoFactorSettings } from '../../features/account/two-factor.tsx';
@@ -75,6 +76,9 @@ export default function AccountPage() {
       </Section>
       <Section title="API tokens" id="tokens">
         <ApiTokens />
+      </Section>
+      <Section title="Local time" id="local-time">
+        <LocalTimeSetting />
       </Section>
       <Section title="Language" id="language">
         <LanguagePicker />

@@ -65,6 +65,7 @@ async function findPerson(db: Database, workspaceId: string, userId: string) {
       avatarKind: users.avatarKind,
       avatarRef: users.avatarRef,
       avatarUpdatedAt: users.avatarUpdatedAt,
+      localTimeZone: users.localTimeZone,
       role: workspaceMembers.role,
       title: workspaceMembers.title,
       workingOn: workspaceMembers.workingOn,
@@ -98,6 +99,7 @@ function toWire(workspaceId: string, person: Person, viewerId: string) {
       ? `/workspaces/${workspaceId}/people/${person.userId}/cover?v=${version}`
       : null,
     joinedAt: person.joinedAt,
+    localTimeZone: person.localTimeZone,
     // Their own choice: whether someone opted out is not for others to see.
     celebrate: person.userId === viewerId ? person.celebrate : null,
   };

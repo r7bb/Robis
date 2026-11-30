@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-11-30',
+    area: 'Product',
+    title: 'Teammates’ local time, if they share it',
+    brief:
+      'You can show your local time to people in your workspaces from Account; your profile and the People page then say what time it is for you.',
+    summary:
+      'Working across time zones means guessing whether it is the middle of someone’s night. In Account, Local time now offers to show yours, using the time zone your browser reports. Once shared, your profile says what time it is for you, such as 09:14 for them, or 00:14 tomorrow when your day has already turned, and the People page shows it beside your username, both kept current while open. A time zone hints at where someone is, so it is off until you turn it on, only you can set it, and Stop showing it clears it; the privacy page says so.',
+    checked:
+      'New tests: off until chosen; once shared, a teammate sees it on the profile and the member list; a zone Robis does not know is refused; stopping clears it from both; and the line read in another zone, with tomorrow and yesterday when the days differ. The full suite, lint, typecheck, knip, docs:links and the journeys.',
+  },
+  {
+    date: '2026-11-30',
     area: 'ML',
     title: 'Sapha drafts your standup',
     brief:
