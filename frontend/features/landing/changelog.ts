@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-11-30',
     area: 'Product',
+    title: 'Triage on Insights, and a rota that keeps working',
+    brief:
+      'Insights shows, for each board that uses triage, the month’s decisions, how long one typically takes and what waits now; the rota holds only members who can decide, and survives someone leaving.',
+    summary:
+      'Insights has a Triage section for members: each board that uses triage, with the last thirty days’ accepted, declined and copies, the typical wait from arrival to a decision once ten have been decided, and how many wait now with the longest wait, each board linking to its Triage page. The triage rota is firmer too. Only members who can decide triage may be on it, not guests; someone who has left drops out of the rota as it is shown and saved, so it can always be changed; whoever is told of an arrival is the person watching in the week it arrived, even if the notice goes out later; and the form says that saving starts the rota again this week. Guests suggest into triage but no longer read the inbox, which holds other people’s suggestions.',
+    checked:
+      'New tests: decisions by kind, what waits and the longest wait on Insights, a typical wait only from ten decisions, a board that never used triage left out; a guest refused from the rota and from reading the inbox; the wording of waits and decisions. The full suite, lint, typecheck, knip, docs:links and the journeys.',
+  },
+  {
+    date: '2026-11-30',
+    area: 'Product',
     title: 'A triage rota, and work waiting too long marked',
     brief:
       'A board can name who watches its triage, a week each in turn, and whoever’s week it is hears of each arrival; anything waiting over two days is marked.',

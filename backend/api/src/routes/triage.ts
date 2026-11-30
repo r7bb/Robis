@@ -194,7 +194,8 @@ export async function triageRoutes(
   serve(
     app,
     contracts['triage.list'],
-    { preHandler: [requireAuth, requireMembership(db, 'issue:read')] },
+    // Members and their agents: a guest suggests into the inbox, and does not read it.
+    { preHandler: [requireAuth, requireMembership(db, 'issue:create')] },
     async (request, { params: { projectId }, query }) => {
       const { workspaceId } = currentMembership(request);
       const project = await loadProject(db, workspaceId, projectId);
@@ -423,7 +424,7 @@ export async function triageRoutes(
   serve(
     app,
     contracts['triage.similar'],
-    { preHandler: [requireAuth, requireMembership(db, 'issue:read'), similarLimit] },
+    { preHandler: [requireAuth, requireMembership(db, 'issue:create'), similarLimit] },
     async (request, { params: { issueId }, query }) => {
       const { workspaceId } = currentMembership(request);
       if (!isUuid(issueId)) throw ApiError.notFound('Issue not found');

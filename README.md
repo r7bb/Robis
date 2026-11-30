@@ -204,16 +204,16 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Triage on Insights, and a rota that keeps working.** Insights shows, for
+  each board that uses triage, the month’s decisions, how long one typically
+  takes and what waits now; the rota holds only members who can decide, and
+  survives someone leaving.
 - **A triage rota, and work waiting too long marked.** A board can name who
   watches its triage, a week each in turn, and whoever’s week it is hears of
   each arrival; anything waiting over two days is marked.
 - **Triage, smoothed.** An issue sent to triage from a phone leaves the
   offline board at once, the Feed and the team’s week no longer count
   waiting work as opened, and the copy-of picker takes the arrow keys.
-- **Guests can suggest issues into triage.** On a board with triage on, a
-  guest sees Suggest an issue: what they send waits in triage, title and
-  description only, until a member accepts or declines it, and the guest
-  hears which.
 
 <!-- latest:end -->
 

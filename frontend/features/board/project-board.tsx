@@ -296,6 +296,7 @@ export function ProjectBoard({
             projectId={projectId}
             project={thisProject}
             canSwitch={canEdit}
+            canRead={canCreate}
           />
           {canCreate && (
             <Link

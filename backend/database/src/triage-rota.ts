@@ -1,11 +1,11 @@
 import { onTriageDuty } from '@robis/shared';
-import { and, eq, inArray, isNull } from 'drizzle-orm';
+import { and, eq, inArray, isNull, ne } from 'drizzle-orm';
 import type { Executor } from './index.ts';
 import { users, workspaceMembers } from './schema.ts';
 
 /**
  * Whose week it is on a board's triage rota, as the workspace stands now:
- * only a person still in it can watch, so a turn for someone who left, or an
+ * only a person still in it who can decide triage (not a guest) can watch, so a turn for someone who left, or an
  * agent, passes to the next on the rota (`onTriageDuty`).
  */
 export async function triageWatcher(
@@ -25,6 +25,8 @@ export async function triageWatcher(
         inArray(workspaceMembers.userId, [...project.triageRota]),
         eq(users.kind, 'human'),
         isNull(users.deletedAt),
+        // Only someone who can decide triage watches it: not a guest.
+        ne(workspaceMembers.role, 'GUEST'),
       ),
     );
   const byId = new Map(able.map((person) => [person.id, person]));

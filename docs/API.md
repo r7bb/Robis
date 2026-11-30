@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-268 routes.
+269 routes.
 
 ## activity
 
@@ -838,6 +838,13 @@ This workspace's hint acceptance and, for the server's operators, its job queue 
 
 - Answers: 200
 - Name: `insights.health`
+
+### `GET /workspaces/{workspaceId}/insights/triage`
+
+How triage is going on each board that uses it, over thirty days: how much was decided and how, the typical wait for a decision, and what waits now.
+
+- Answers: 200
+- Name: `insights.triage`
 
 ### `GET /workspaces/{workspaceId}/insights/workload`
 

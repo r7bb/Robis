@@ -596,3 +596,53 @@ describe('the triage rota', () => {
     expect(await arrivals(owner)).toEqual([]);
   });
 });
+
+describe('who may watch and read triage', () => {
+  test('a guest is not put on the rota, and does not read the inbox they suggest into', async () => {
+    const { owner, workspace, ws, project, setTriage } = await setUp();
+    await setTriage(true);
+    const guest = await createActor('Guest');
+    await addMember(owner, workspace.id, guest, 'GUEST');
+    const rota = await request(`${ws}/projects/${project.id}`, {
+      method: 'PATCH',
+      actor: owner,
+      payload: { triageRota: [guest.id] },
+    });
+    expect(rota.json().error).toBe('bad_rota');
+    const read = await request(`${ws}/projects/${project.id}/triage`, { actor: guest });
+    expect(read.statusCode).toBe(403);
+  });
+});
+
+describe('triage on Insights', () => {
+  test('decisions by kind, what waits and for how long, on each board that uses triage', async () => {
+    const { owner, ws, bot, file, setTriage, decide } = await setUp();
+    await setTriage(true);
+    const one = await file(bot, { title: 'One' });
+    const two = await file(bot, { title: 'Two' });
+    await file(bot, { title: 'Three' });
+    const original = await file(owner, { title: 'Original' });
+    await decide(one.id, 'accept', {});
+    await decide(two.id, 'duplicate', { duplicateOfId: original.id });
+
+    const answer = (await request(`${ws}/insights/triage`, { actor: owner })).json();
+    expect(answer).toMatchObject({ days: 30, minSample: 10 });
+    expect(answer.projects).toEqual([
+      expect.objectContaining({
+        name: 'Web',
+        accepted: 1,
+        declined: 0,
+        copies: 1,
+        // Too few decisions for a fair middle.
+        medianHours: null,
+        waiting: 1,
+      }),
+    ]);
+    expect(answer.projects[0].oldestWaitingHours).toBeGreaterThanOrEqual(0);
+  });
+
+  test('a board that never used triage is not listed', async () => {
+    const { owner, ws } = await setUp();
+    expect((await request(`${ws}/insights/triage`, { actor: owner })).json().projects).toEqual([]);
+  });
+});

@@ -12,13 +12,17 @@ export function TriageLink({
   projectId,
   project,
   canSwitch,
+  canRead,
 }: {
   workspaceId: string;
   projectId: string;
   /** As the workspace's list has it; undefined while that loads. */
   project: { triageEnabled: boolean; triagePending: number } | undefined;
   canSwitch: boolean;
+  /** Members read the inbox; a guest only suggests into it. */
+  canRead: boolean;
 }) {
+  if (!canRead) return null;
   const pending = project?.triagePending ?? 0;
   if (!project?.triageEnabled && !canSwitch && pending === 0) return null;
   return (

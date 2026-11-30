@@ -24,6 +24,7 @@ export function staleKeys(event: ServerEvent): unknown[][] {
         // The board's triage inbox, and the likely originals of what waits there.
         ['triage', event.workspaceId, event.projectId],
         ['triage-similar', event.workspaceId],
+        ['insights-triage', event.workspaceId],
         // A blocker done frees the issues waiting on it, on any board.
         ['project-blocked', event.workspaceId],
         ['issue-blocks', event.workspaceId],

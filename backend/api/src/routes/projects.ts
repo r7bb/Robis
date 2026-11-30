@@ -19,7 +19,7 @@ import {
   isUuid,
   TEMPLATE_DETAILS,
 } from '@robis/shared';
-import { and, count, eq, inArray, isNotNull, isNull, lte, or, sql } from 'drizzle-orm';
+import { and, count, eq, inArray, isNotNull, isNull, lte, ne, or, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
@@ -56,10 +56,15 @@ async function rotaOf(db: Executor, workspaceId: string, rota: readonly string[]
         eq(workspaceMembers.workspaceId, workspaceId),
         inArray(workspaceMembers.userId, wanted),
         eq(users.kind, 'human'),
+        // A guest cannot decide triage, so a week of watching it is not theirs.
+        ne(workspaceMembers.role, 'GUEST'),
       ),
     );
   if (people.length !== wanted.length) {
-    throw ApiError.badRequest('Only people in this workspace can watch its triage', 'bad_rota');
+    throw ApiError.badRequest(
+      'Only members of this workspace who can decide triage can watch it',
+      'bad_rota',
+    );
   }
   return wanted;
 }

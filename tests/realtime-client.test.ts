@@ -72,6 +72,7 @@ describe('what an event makes stale', () => {
       ['projects', W],
       ['triage', W, 'p1'],
       ['triage-similar', W],
+      ['insights-triage', W],
       ['project-blocked', W],
       ['issue-blocks', W],
       ['feed-projects', W],

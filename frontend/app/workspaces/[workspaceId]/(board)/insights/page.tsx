@@ -3,6 +3,7 @@
 import { can } from '@robis/shared';
 import { HealthSection } from '../../../../../features/insights/health-view.tsx';
 import { InsightsView } from '../../../../../features/insights/insights-view.tsx';
+import { TriageInsightSection } from '../../../../../features/insights/triage-insight-view.tsx';
 import { WorkloadSection } from '../../../../../features/insights/workload-view.tsx';
 import { PageFrame, useWorkspaceRole } from '../../../../../features/workspace/page-frame.tsx';
 
@@ -16,6 +17,9 @@ export default function InsightsPage() {
     >
       <InsightsView workspaceId={workspaceId} />
       <WorkloadSection workspaceId={workspaceId} />
+      {role && can(role, 'issue:create') ? (
+        <TriageInsightSection workspaceId={workspaceId} />
+      ) : null}
       {role && can(role, 'health:read') ? <HealthSection workspaceId={workspaceId} /> : null}
     </PageFrame>
   );

@@ -55,6 +55,7 @@ import { followRoutes } from './routes/follows.ts';
 import { githubRoutes } from './routes/github.ts';
 import { importRoutes } from './routes/imports.ts';
 import { insightRoutes } from './routes/insights.ts';
+import { triageInsightRoutes } from './routes/insights-triage.ts';
 import { invitationRoutes } from './routes/invitations.ts';
 import { issueBlockRoutes } from './routes/issue-blocks.ts';
 import { issueTemplateRoutes } from './routes/issue-templates.ts';
@@ -366,6 +367,7 @@ export function buildApp({
   app.register(releaseRoutes, { db });
   app.register(releasePublicationRoutes, { db });
   app.register(triageRoutes, { db, suggestions: suggest });
+  app.register(triageInsightRoutes, { db });
   app.register(projectUpdateRoutes, { db });
   app.register(repeatRoutes, { db });
   app.register(workloadRoutes, { db });

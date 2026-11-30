@@ -106,6 +106,7 @@ export {
   type Instrument,
   QUEUED_FOR_HEADER,
   SUGGESTION_DAYS,
+  TRIAGE_INSIGHT_DAYS,
 } from './insights.ts';
 export { BLOCKERS_MAX } from './issue-blocks.ts';
 export { ISSUE_TEMPLATES_MAX } from './issue-templates.ts';

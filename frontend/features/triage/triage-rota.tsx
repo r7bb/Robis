@@ -61,8 +61,13 @@ function RotaForm({
 }) {
   const queryClient = useQueryClient();
   const { list } = usePeople(workspaceId);
-  const people = list.filter((member) => member.kind === 'human');
-  const [chosen, setChosen] = useState<string[]>([...rota]);
+  // Only those who can decide triage: people, not guests.
+  const people = list.filter((member) => member.kind === 'human' && member.role !== 'GUEST');
+  const [ticked, setTicked] = useState<string[]>([...rota]);
+  // Someone who has left, or is no longer able to watch, drops out of the
+  // rota as it is shown and saved, rather than blocking the save unseen.
+  const able = new Set(people.map((member) => member.userId));
+  const chosen = ticked.filter((id) => able.has(id));
   const box = useRef<HTMLFieldSetElement>(null);
   useEffect(() => box.current?.querySelector<HTMLInputElement>('input')?.focus(), []);
   const save = useMutation({
@@ -81,9 +86,7 @@ function RotaForm({
   });
 
   function toggle(userId: string) {
-    setChosen((now) =>
-      now.includes(userId) ? now.filter((id) => id !== userId) : [...now, userId],
-    );
+    setTicked(chosen.includes(userId) ? chosen.filter((id) => id !== userId) : [...chosen, userId]);
   }
 
   function submit(event: FormEvent) {
@@ -98,7 +101,8 @@ function RotaForm({
     >
       <fieldset ref={box} className="space-y-1">
         <legend className="mb-1 text-xs text-content">
-          Who watches triage, a week each in the order ticked, from this week
+          Who watches triage, a week each in the order ticked. Saving starts it again this week,
+          with the first ticked
         </legend>
         {people.map((member) => {
           const turn = chosen.indexOf(member.userId);

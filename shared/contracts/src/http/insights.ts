@@ -19,6 +19,8 @@ export const INSIGHT_WEEKS = 12;
  * The same rule the priority model follows before it suggests anything.
  */
 export const INSIGHT_MIN_SAMPLE = 10;
+/** How far back triage's figures look. */
+export const TRIAGE_INSIGHT_DAYS = 30;
 
 /** Seconds from an issue's first move into work to its last move to done. */
 const cycleTime = z.object({
@@ -145,6 +147,31 @@ export const insightContracts = {
         duplicate: acceptance,
         priority: acceptance,
       }),
+    }),
+  }),
+  'insights.triage': contract({
+    method: 'GET',
+    path: '/workspaces/:workspaceId/insights/triage',
+    summary:
+      'How triage is going on each board that uses it, over thirty days: how much was decided and how, the typical wait for a decision, and what waits now.',
+    params: workspaceParams,
+    response: z.object({
+      days: z.literal(TRIAGE_INSIGHT_DAYS),
+      minSample: z.literal(INSIGHT_MIN_SAMPLE),
+      projects: z.array(
+        z.object({
+          id: uuid,
+          name: z.string(),
+          accepted: z.number().int().nonnegative(),
+          declined: z.number().int().nonnegative(),
+          copies: z.number().int().nonnegative(),
+          /** The middle wait for a decision, in hours; null below the minimum sample. */
+          medianHours: z.number().nonnegative().nullable(),
+          waiting: z.number().int().nonnegative(),
+          /** How long the longest-waiting issue has waited, in hours; null when none waits. */
+          oldestWaitingHours: z.number().nonnegative().nullable(),
+        }),
+      ),
     }),
   }),
 };

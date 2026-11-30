@@ -124,11 +124,13 @@ export const notifyTriageArrival: JobHandler = async (payload, { db }: { db: Dat
     .where(eq(issues.id, job.issueId))
     .limit(1);
   if (!issue?.triageEnteredAt) return;
+  // The week it arrived in, not the moment this ran: a job held up past
+  // Monday tells the person who was watching when it came.
   const watcher = await triageWatcher(
     db,
     issue.workspaceId,
     issue,
-    new Date().toISOString().slice(0, 10),
+    issue.triageEnteredAt.toISOString().slice(0, 10),
   );
   if (!watcher || watcher.id === issue.createdBy) return;
   await notify(db, [
