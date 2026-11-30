@@ -1,10 +1,18 @@
-import { type Database, type Executor, issues, projects, releases } from '@robis/database';
+import {
+  type Database,
+  type Executor,
+  issues,
+  projects,
+  recordAudit,
+  releases,
+} from '@robis/database';
 import { can, canonicalZone, contracts, isUuid, releaseNotes } from '@robis/shared';
 import { and, asc, desc, eq, sql } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
 import {
+  auditActor,
   currentMembership,
   currentUser,
   requireAuth,
@@ -25,6 +33,17 @@ const COUNTS = {
   done: sql<number>`(count(${issues.id}) filter (where ${issues.status} = 'DONE'))::int`,
   canceled: sql<number>`(count(${issues.id}) filter (where ${issues.status} = 'CANCELED'))::int`,
 };
+
+/**
+ * Where a release's audit events sit: releases belong to the workspace, not
+ * to a board, so each is its own entity. Payloads carry the name and day
+ * only; the notes are rebuilt from the issues, whose own events say more.
+ */
+const about = (workspaceId: string, releaseId: string) => ({
+  workspaceId,
+  entityType: 'release',
+  entityId: releaseId,
+});
 
 /** Releases: planned, given issues from any board, shipped with notes. */
 export async function releaseRoutes(app: FastifyInstance, opts: { db: Database }) {
@@ -93,16 +112,24 @@ export async function releaseRoutes(app: FastifyInstance, opts: { db: Database }
     { preHandler: [requireAuth, requireMembership(db, 'issue:update')] },
     async (request, { body }) => {
       const { workspaceId } = currentMembership(request);
-      const [made] = await db
-        .insert(releases)
-        .values({
-          workspaceId,
-          name: body.name,
-          targetOn: body.targetOn ?? null,
-          timeZone: canonicalZone(body.timeZone ?? 'UTC') ?? 'UTC',
-          createdBy: currentUser(request).id,
-        })
-        .returning({ id: releases.id });
+      const made = await db.transaction(async (tx) => {
+        const [row] = await tx
+          .insert(releases)
+          .values({
+            workspaceId,
+            name: body.name,
+            targetOn: body.targetOn ?? null,
+            timeZone: canonicalZone(body.timeZone ?? 'UTC') ?? 'UTC',
+            createdBy: currentUser(request).id,
+          })
+          .returning({ id: releases.id });
+        await recordAudit(tx, auditActor(request), {
+          ...about(workspaceId, row!.id),
+          eventType: 'release.created',
+          payload: { name: body.name, targetOn: body.targetOn ?? null },
+        });
+        return row;
+      });
       const [release] = await withCounts(workspaceId, made!.id);
       return { release: release! };
     },
@@ -128,15 +155,25 @@ export async function releaseRoutes(app: FastifyInstance, opts: { db: Database }
     async (request, { params: { releaseId }, body }) => {
       const { workspaceId } = currentMembership(request);
       const release = await releaseIn(request, releaseId);
-      // Only while still to ship: what shipped keeps the name and day its notes give.
-      const [changed] = await db
-        .update(releases)
-        .set({
-          ...(body.name !== undefined ? { name: body.name } : {}),
-          ...(body.targetOn !== undefined ? { targetOn: body.targetOn } : {}),
-        })
-        .where(and(eq(releases.id, release.id), sql`${releases.shippedAt} is null`))
-        .returning({ id: releases.id });
+      const changes = {
+        ...(body.name !== undefined ? { name: body.name } : {}),
+        ...(body.targetOn !== undefined ? { targetOn: body.targetOn } : {}),
+      };
+      const changed = await db.transaction(async (tx) => {
+        // Only while still to ship: what shipped keeps the name and day its notes give.
+        const [row] = await tx
+          .update(releases)
+          .set(changes)
+          .where(and(eq(releases.id, release.id), sql`${releases.shippedAt} is null`))
+          .returning({ id: releases.id });
+        if (!row) return false;
+        await recordAudit(tx, auditActor(request), {
+          ...about(workspaceId, release.id),
+          eventType: 'release.updated',
+          payload: changes,
+        });
+        return true;
+      });
       if (!changed) {
         throw ApiError.badRequest(
           'That release has shipped; it keeps its name and day',
@@ -177,6 +214,11 @@ export async function releaseRoutes(app: FastifyInstance, opts: { db: Database }
           issues: await issuesOf(tx, workspaceId, release.id),
         });
         await tx.update(releases).set({ shippedAt: now, notes }).where(eq(releases.id, release.id));
+        await recordAudit(tx, auditActor(request), {
+          ...about(workspaceId, release.id),
+          eventType: 'release.shipped',
+          payload: { name: held.name, shippedOn: now.toISOString().slice(0, 10) },
+        });
       });
       const [after] = await withCounts(workspaceId, release.id);
       return { release: after! };
@@ -188,13 +230,25 @@ export async function releaseRoutes(app: FastifyInstance, opts: { db: Database }
     contracts['releases.remove'],
     { preHandler: [requireAuth, requireMembership(db, 'issue:update')] },
     async (request, { params: { releaseId } }) => {
-      const { role } = currentMembership(request);
+      const { workspaceId, role } = currentMembership(request);
       const release = await releaseIn(request, releaseId);
       if (release.createdBy !== currentUser(request).id && !can(role, 'project:delete')) {
         throw ApiError.forbidden();
       }
-      // Its issues stay where they are, in no release (the reference clears).
-      await db.delete(releases).where(eq(releases.id, release.id));
+      await db.transaction(async (tx) => {
+        // Its issues stay where they are, in no release (the reference clears).
+        const gone = await tx
+          .delete(releases)
+          .where(eq(releases.id, release.id))
+          .returning({ id: releases.id });
+        // Removed by someone else a moment ago: theirs is the event.
+        if (gone.length === 0) return;
+        await recordAudit(tx, auditActor(request), {
+          ...about(workspaceId, release.id),
+          eventType: 'release.removed',
+          payload: { name: release.name },
+        });
+      });
       return undefined;
     },
   );

@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Releases and issue templates are on the audit trail** (2026-11-30).
+  Making, renaming, shipping and removing a release, and making or removing
+  an issue template, now each write an event to the workspace’s audit trail.
 - **Phones keep the keyboard down, and sign-up keeps its address**
   (2026-11-30). On a phone, Sapha’s panel opens without pulling up the
   keyboard, and switching to sign-up on the sign-in page now shows in the

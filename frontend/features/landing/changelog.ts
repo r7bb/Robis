@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-11-30',
+    area: 'Security',
+    title: 'Releases and issue templates are on the audit trail',
+    brief:
+      'Making, renaming, shipping and removing a release, and making or removing an issue template, now each write an event to the workspace’s audit trail.',
+    summary:
+      'Every change to a workspace is meant to leave an entry in its tamper-evident audit trail, but releases and issue templates had been built without one, which came to light while planning public release notes. Each now writes its event in the same transaction as the change, so the two commit or fail together: release.created, release.updated with only what changed, release.shipped and release.removed, and issue_template.created and issue_template.removed. Each records the name, and a release’s day, and nothing about the people involved beyond the actor the trail always records. A refused change, such as renaming a release that has shipped, writes nothing.',
+    checked:
+      'New tests: a release made, renamed, shipped and removed leaves exactly those four events, in order, on that release, with the new name; a refused rename leaves none; a template made and removed leaves two events with its name. Each new test failed before the change. The full suite, lint, typecheck, knip and docs:links.',
+  },
+  {
+    date: '2026-11-30',
     area: 'Product',
     title: 'Phones keep the keyboard down, and sign-up keeps its address',
     brief:

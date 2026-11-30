@@ -1,4 +1,6 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
+import { auditEvents } from '@robis/database';
+import { and, asc, eq } from 'drizzle-orm';
 import {
   type Actor,
   addMember,
@@ -6,6 +8,7 @@ import {
   createActor,
   createProject,
   createWorkspace,
+  getHarness,
   request,
   resetDatabase,
 } from './harness.ts';
@@ -155,5 +158,42 @@ describe('issue templates', () => {
       (await file(owner, '00000000-0000-4000-8000-000000000000', { projectId: project.id }))
         .statusCode,
     ).toBe(404);
+  });
+});
+
+describe('the audit trail', () => {
+  test('making and removing a template are each written once, by name', async () => {
+    const { owner, workspace, ws, make } = await setUp();
+    const template = (await make(owner, { ...BUG, labelIds: [] })).json().template;
+    const gone = await request(`${ws}/issue-templates/${template.id}`, {
+      method: 'DELETE',
+      actor: owner,
+    });
+    expect(gone.statusCode).toBe(204);
+
+    const { ownerDb } = await getHarness();
+    const events = await ownerDb
+      .select({
+        type: auditEvents.eventType,
+        entity: auditEvents.entityId,
+        payload: auditEvents.payload,
+      })
+      .from(auditEvents)
+      .where(
+        and(
+          eq(auditEvents.workspaceId, workspace.id),
+          eq(auditEvents.entityType, 'issue_template'),
+        ),
+      )
+      .orderBy(asc(auditEvents.seq));
+    expect(events.map((event) => event.type)).toEqual([
+      'issue_template.created',
+      'issue_template.removed',
+    ]);
+    expect(events.every((event) => event.entity === template.id)).toBe(true);
+    expect(events.map((event) => JSON.parse(String(event.payload)))).toEqual([
+      { name: 'Bug report' },
+      { name: 'Bug report' },
+    ]);
   });
 });

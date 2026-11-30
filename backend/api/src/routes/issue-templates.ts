@@ -4,6 +4,7 @@ import {
   issueTemplates,
   labels,
   publishEvent,
+  recordAudit,
 } from '@robis/database';
 import { can, contracts, ISSUE_TEMPLATES_MAX, isUuid } from '@robis/shared';
 import { and, asc, count, eq, inArray } from 'drizzle-orm';
@@ -95,19 +96,29 @@ export async function issueTemplateRoutes(app: FastifyInstance, opts: { db: Data
           'too_many_templates',
         );
       }
-      const [template] = await db
-        .insert(issueTemplates)
-        .values({
+      const template = await db.transaction(async (tx) => {
+        const [row] = await tx
+          .insert(issueTemplates)
+          .values({
+            workspaceId,
+            name: body.name,
+            title: body.title,
+            description: body.description || null,
+            priority: body.priority,
+            labelIds: wanted,
+            createdBy: currentUser(request).id,
+          })
+          .returning();
+        await recordAudit(tx, auditActor(request), {
           workspaceId,
-          name: body.name,
-          title: body.title,
-          description: body.description || null,
-          priority: body.priority,
-          labelIds: wanted,
-          createdBy: currentUser(request).id,
-        })
-        .returning();
-      return { template: template! };
+          entityType: 'issue_template',
+          entityId: row!.id,
+          eventType: 'issue_template.created',
+          payload: { name: row!.name },
+        });
+        return row!;
+      });
+      return { template };
     },
   );
 
@@ -116,12 +127,26 @@ export async function issueTemplateRoutes(app: FastifyInstance, opts: { db: Data
     contracts['issueTemplates.remove'],
     { preHandler: [requireAuth, requireMembership(db, 'issue:create')] },
     async (request, { params: { templateId } }) => {
-      const { role } = currentMembership(request);
+      const { workspaceId, role } = currentMembership(request);
       const template = await templateIn(request, templateId);
       if (template.createdBy !== currentUser(request).id && !can(role, 'project:delete')) {
         throw ApiError.forbidden();
       }
-      await db.delete(issueTemplates).where(eq(issueTemplates.id, template.id));
+      await db.transaction(async (tx) => {
+        const gone = await tx
+          .delete(issueTemplates)
+          .where(eq(issueTemplates.id, template.id))
+          .returning({ id: issueTemplates.id });
+        // Removed by someone else a moment ago: theirs is the event.
+        if (gone.length === 0) return;
+        await recordAudit(tx, auditActor(request), {
+          workspaceId,
+          entityType: 'issue_template',
+          entityId: template.id,
+          eventType: 'issue_template.removed',
+          payload: { name: template.name },
+        });
+      });
       return undefined;
     },
   );

@@ -204,6 +204,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Releases and issue templates are on the audit trail.** Making, renaming,
+  shipping and removing a release, and making or removing an issue template,
+  now each write an event to the workspace’s audit trail.
 - **Phones keep the keyboard down, and sign-up keeps its address.** On a
   phone, Sapha’s panel opens without pulling up the keyboard, and switching
   to sign-up on the sign-in page now shows in the address, so a reload or a
@@ -211,9 +214,6 @@ no write lost and nothing done twice.
 - **Sapha’s panel is kinder to keyboards and screen readers.** Closing
   Sapha’s panel puts focus back where it was, its confirmations keep the
   keyboard’s place, and a screen reader hears one short line per answer.
-- **Sapha’s answers show their sources, and copy.** Under each of Sapha’s
-  answers, the issues it looked at are listed as links, so each claim can be
-  checked at its source, and Copy puts the answer on the clipboard.
 
 <!-- latest:end -->
 

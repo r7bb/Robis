@@ -1,5 +1,7 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
+import { auditEvents } from '@robis/database';
 import { releaseNotes } from '@robis/shared';
+import { and, asc, eq } from 'drizzle-orm';
 import {
   type Actor,
   addMember,
@@ -7,6 +9,7 @@ import {
   createActor,
   createProject,
   createWorkspace,
+  getHarness,
   request,
   resetDatabase,
 } from './harness.ts';
@@ -252,5 +255,70 @@ describe('changing a release', () => {
     const late = await change(owner, { name: 'Too late' });
     expect(late.statusCode).toBe(400);
     expect(late.json().error).toBe('release_shipped');
+  });
+});
+
+describe('the audit trail', () => {
+  test('making, renaming, shipping and removing a release are each written once', async () => {
+    const { owner, workspace, ws, make } = await setUp();
+    const release = (await make(owner, { name: 'Version 3.0' })).json().release;
+    const at = `${ws}/releases/${release.id}`;
+    const renamed = await request(at, {
+      method: 'PATCH',
+      actor: owner,
+      payload: { name: 'Version 3' },
+    });
+    expect(renamed.statusCode).toBe(200);
+    expect((await request(`${at}/ship`, { method: 'POST', actor: owner })).statusCode).toBe(200);
+    expect((await request(at, { method: 'DELETE', actor: owner })).statusCode).toBe(204);
+
+    const { ownerDb } = await getHarness();
+    const events = await ownerDb
+      .select({
+        type: auditEvents.eventType,
+        entity: auditEvents.entityId,
+        payload: auditEvents.payload,
+      })
+      .from(auditEvents)
+      .where(and(eq(auditEvents.workspaceId, workspace.id), eq(auditEvents.entityType, 'release')))
+      .orderBy(asc(auditEvents.seq));
+    expect(events.map((event) => event.type)).toEqual([
+      'release.created',
+      'release.updated',
+      'release.shipped',
+      'release.removed',
+    ]);
+    expect(events.every((event) => event.entity === release.id)).toBe(true);
+    expect(JSON.parse(String(events[1]!.payload))).toEqual({ name: 'Version 3' });
+    expect(JSON.parse(String(events[3]!.payload))).toEqual({ name: 'Version 3' });
+    expect(JSON.parse(String(events[0]!.payload))).toEqual({ name: 'Version 3.0', targetOn: null });
+    expect(JSON.parse(String(events[2]!.payload))).toEqual({
+      name: 'Version 3',
+      shippedOn: new Date().toISOString().slice(0, 10),
+    });
+  });
+
+  test('a refused rename writes nothing', async () => {
+    const { owner, workspace, ws, make } = await setUp();
+    const release = (await make(owner, { name: 'Version 4.0' })).json().release;
+    await request(`${ws}/releases/${release.id}/ship`, { method: 'POST', actor: owner });
+    const late = await request(`${ws}/releases/${release.id}`, {
+      method: 'PATCH',
+      actor: owner,
+      payload: { name: 'Too late' },
+    });
+    expect(late.statusCode).toBe(400);
+
+    const { ownerDb } = await getHarness();
+    const updated = await ownerDb
+      .select({ type: auditEvents.eventType })
+      .from(auditEvents)
+      .where(
+        and(
+          eq(auditEvents.workspaceId, workspace.id),
+          eq(auditEvents.eventType, 'release.updated'),
+        ),
+      );
+    expect(updated).toHaveLength(0);
   });
 });
