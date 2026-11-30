@@ -135,7 +135,8 @@ export const releaseContracts = {
     params: z.object({ token: z.string() }),
     response: z.object({
       title: z.string(),
-      shippedOn: z.string(),
+      /** The day it shipped, `2026-11-30`, as UTC has it. */
+      shippedOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
       notes: z.string(),
       publishedAt: timestamp,
     }),

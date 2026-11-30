@@ -226,6 +226,11 @@ services:
       context: ..
       dockerfile: deploy/docker/web.Dockerfile
     image: robis-web:stack
+    environment:
+      # The API as the web server reaches it inside the stack, for the pages
+      # it renders from public data (published release notes); the browser
+      # still reaches the API at /api through the edge.
+      API_INTERNAL_URL: http://api:4000
     depends_on:
       api: { condition: service_healthy }
 

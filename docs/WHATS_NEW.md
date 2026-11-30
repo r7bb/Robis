@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Release notes on a public page** (2026-11-30). An admin can put a
+  shipped release’s notes on a page anyone with its address can read,
+  without an account, after choosing and editing exactly what it says.
 - **A triage inbox for work from outside** (2026-11-30). A board can hold
   issues filed by tokens, agents or the share sheet in a Triage inbox, where
   a member accepts, declines, marks a copy or snoozes each one before it

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { generateSessionToken } from '@robis/auth';
 import { type Database, recordAudit, releasePublications, releases, users } from '@robis/database';
 import {
@@ -5,12 +6,13 @@ import {
   contracts,
   isUuid,
   PUBLIC_NOTES_MAX,
+  PUBLIC_PAGE_TOKEN,
   PUBLIC_TITLE_MAX,
   publicDraftFrom,
   publicTextProblem,
 } from '@robis/shared';
-import { and, count, eq } from 'drizzle-orm';
-import type { FastifyInstance, FastifyRequest } from 'fastify';
+import { and, count, eq, sql } from 'drizzle-orm';
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
 import {
@@ -31,15 +33,12 @@ import { rateLimit } from '../plugins/rate-limit.ts';
  * search engines are asked not to index it.
  */
 
-/** The shape of every token `generateSessionToken` makes: 32 bytes, base64url. */
-const TOKEN_SHAPE = /^[A-Za-z0-9_-]{43}$/;
 /** Publishing and editing, per admin: far more than a team ships. */
 const PUBLISHES_PER_HOUR = 20;
 /** Pages one workspace may have up at once. */
 const PUBLICATIONS_MAX = 200;
-/** Reads of one page a minute, and of every page together: no crawl or flood gets far. */
-const READS_PER_PAGE_PER_MINUTE = 120;
-const READS_PER_MINUTE = 1200;
+/** Reads of one page a minute: plenty for people, little for a crawler. */
+const READS_PER_PAGE_PER_MINUTE = 600;
 const HOUR_MS = 60 * 60 * 1000;
 
 /** What a page's answer carries: never cached, never passed on, never indexed. */
@@ -50,6 +49,10 @@ const PUBLIC_PAGE_HEADERS = {
 };
 
 const pathOf = (token: string) => `/release-notes/${token}`;
+
+/** A live page's read bucket: a hash of its address, never the address. */
+const pageBucket = (token: string) =>
+  `page|${createHash('sha256').update(token).digest('base64url').slice(0, 22)}`;
 
 const shown = (row: typeof releasePublications.$inferSelect) => ({
   title: row.title,
@@ -147,6 +150,17 @@ export async function releasePublicationRoutes(app: FastifyInstance, opts: { db:
       const now = new Date();
 
       const row = await db.transaction(async (tx) => {
+        // One publish at a time per workspace, so two first pages at once
+        // cannot both pass the cap; the release row is held so it cannot go.
+        await tx.execute(
+          sql`select pg_advisory_xact_lock(hashtext(${`release_publications:${workspaceId}`}))`,
+        );
+        const [held] = await tx
+          .select({ id: releases.id })
+          .from(releases)
+          .where(eq(releases.id, release.id))
+          .for('share');
+        if (!held) throw ApiError.notFound('Release not found');
         const [before] = await tx
           .select({ token: releasePublications.token })
           .from(releasePublications)
@@ -229,29 +243,32 @@ export async function releasePublicationRoutes(app: FastifyInstance, opts: { db:
    * that is not a live page, malformed, unknown or taken down, is the same
    * not found, and a malformed one never reaches the database.
    */
+  // Counted once the lookup is done: a live page in its own bucket, under
+  // a hash so the store never holds an address; every miss, malformed or
+  // made up, in one shared bucket, so guessing can neither add rows to the
+  // store nor slow a real page. Per page, not per caller, since every read
+  // arrives from the web app's server.
+  const readLimit = rateLimit({
+    name: 'release-notes-read',
+    limit: READS_PER_PAGE_PER_MINUTE,
+    windowMs: 60_000,
+    key: (request) => (request as FastifyRequest & { pageBucket?: string }).pageBucket ?? 'miss',
+  });
+  const countRead = (request: FastifyRequest, reply: FastifyReply, bucket: string) => {
+    (request as FastifyRequest & { pageBucket?: string }).pageBucket = bucket;
+    return readLimit.call(app, request, reply, () => undefined);
+  };
+
   serve(
     app,
     contracts['releaseNotes.public'],
-    {
-      onRequest: [
-        rateLimit({
-          name: 'release-notes-all',
-          limit: READS_PER_MINUTE,
-          windowMs: 60_000,
-          key: () => 'all',
-        }),
-        rateLimit({
-          name: 'release-notes-page',
-          limit: READS_PER_PAGE_PER_MINUTE,
-          windowMs: 60_000,
-          // Per page, not per caller: every read arrives from the web app's server.
-          key: (request) => `page|${(request.params as { token?: string }).token ?? ''}`,
-        }),
-      ],
-    },
-    async (_request, { params: { token } }, reply) => {
+    {},
+    async (request, { params: { token } }, reply) => {
       reply.headers(PUBLIC_PAGE_HEADERS);
-      if (!TOKEN_SHAPE.test(token)) throw ApiError.notFound('No such page');
+      if (!PUBLIC_PAGE_TOKEN.test(token)) {
+        await countRead(request, reply, 'miss');
+        throw ApiError.notFound('No such page');
+      }
       const [row] = await db
         .select({
           title: releasePublications.title,
@@ -262,7 +279,11 @@ export async function releasePublicationRoutes(app: FastifyInstance, opts: { db:
         .from(releasePublications)
         .innerJoin(releases, eq(releases.id, releasePublications.releaseId))
         .where(eq(releasePublications.token, token));
-      if (!row?.shippedAt) throw ApiError.notFound('No such page');
+      if (!row?.shippedAt) {
+        await countRead(request, reply, 'miss');
+        throw ApiError.notFound('No such page');
+      }
+      await countRead(request, reply, pageBucket(token));
       return {
         title: row.title,
         notes: row.notes,

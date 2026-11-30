@@ -1,0 +1,54 @@
+import { contracts, PUBLIC_PAGE_TOKEN } from '@robis/shared';
+
+/**
+ * The API as the web app's own server reaches it, for the few pages rendered
+ * there from public data (a published release's notes). Inside the stack
+ * that is the API's container, `API_INTERNAL_URL`; in development, the API
+ * the dev server already proxies. Unset in production, nothing is fetched
+ * and the page says it cannot be read, rather than guessing an address.
+ */
+function apiBase(): string | null {
+  const configured = process.env.API_INTERNAL_URL?.trim();
+  if (configured) return configured.replace(/\/+$/, '');
+  if (process.env.NODE_ENV === 'production') return null;
+  return process.env.DEV_API_ORIGIN ?? 'http://localhost:4000';
+}
+
+/** How long a page waits for the API before saying not found. */
+const FETCH_TIMEOUT_MS = 5000;
+/** The shape of a page's token: anything else is not found without asking. */
+const TOKEN_SHAPE = PUBLIC_PAGE_TOKEN;
+
+const schema = contracts['releaseNotes.public'].response;
+export type PublicReleaseNotes = ReturnType<typeof schema.parse>;
+
+/**
+ * A published release's notes, or null for an address that is not a live page.
+ * Only the API's own not found is null: anything else (busy, down, slow, a
+ * shape it should never send) is thrown, so the page shows an error rather
+ * than telling a reader a live page does not exist, and the reason is logged.
+ */
+export async function publicReleaseNotes(token: string): Promise<PublicReleaseNotes | null> {
+  if (!TOKEN_SHAPE.test(token)) return null;
+  const base = apiBase();
+  if (!base) {
+    console.error('release notes: API_INTERNAL_URL is not set, so no page can be read');
+    throw new Error('Release notes are not set up on this server');
+  }
+  const response = await fetch(`${base}/public/release-notes/${token}`, {
+    cache: 'no-store',
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    headers: { accept: 'application/json' },
+  });
+  if (response.status === 404) return null;
+  if (!response.ok) {
+    console.warn(`release notes: the API answered ${response.status}`);
+    throw new Error('Release notes could not be read just now');
+  }
+  const parsed = schema.safeParse(await response.json());
+  if (!parsed.success) {
+    console.error('release notes: the API answered in an unexpected shape');
+    throw new Error('Release notes could not be read just now');
+  }
+  return parsed.data;
+}

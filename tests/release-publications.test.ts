@@ -58,15 +58,34 @@ describe('what may go public', () => {
     );
   });
 
+  test('fillers that look like space are hidden too; tabs are spaces; emoji keep their joins', () => {
+    expect(cleanPublicText('\u3164\u2800\u00AD')).toBe('');
+    expect(cleanPublicText('a\tb')).toBe('a b');
+    expect(cleanPublicText('\u{1F469}\u200D\u{1F4BB} shipped')).toBe(
+      '\u{1F469}\u200D\u{1F4BB} shipped',
+    );
+  });
+
   test('web addresses, long lines and too much text are refused, saying why', () => {
     expect(publicTextProblem('- Faster sign-in', PUBLIC_NOTES_MAX)).toBeNull();
     expect(publicTextProblem('See https://evil.test/login', PUBLIC_NOTES_MAX)).toContain(
-      'web addresses',
+      'addresses',
     );
-    expect(publicTextProblem('Go to www.example', PUBLIC_NOTES_MAX)).toContain('web addresses');
-    expect(publicTextProblem('Visit robis-login.com now', PUBLIC_NOTES_MAX)).toContain(
-      'web addresses',
-    );
+    expect(publicTextProblem('Go to www.example', PUBLIC_NOTES_MAX)).toContain('addresses');
+    expect(publicTextProblem('Visit robis-login.com now', PUBLIC_NOTES_MAX)).toContain('addresses');
+    // Look-alikes are folded first: a soft hyphen, a full-width dot, spaces around a dot.
+    for (const sneaky of [
+      'evil.c\u00ADom/login',
+      'evil\u3002com',
+      'evil . ru',
+      'ｗｗｗ．evil',
+      'help@evil.site',
+    ]) {
+      expect(publicTextProblem(sneaky, PUBLIC_NOTES_MAX)).toContain('addresses');
+    }
+    expect(
+      publicTextProblem('Version 2.0 is faster. Sign in works offline.', PUBLIC_NOTES_MAX),
+    ).toBeNull();
     expect(publicTextProblem('x'.repeat(PUBLIC_TITLE_MAX + 1), PUBLIC_TITLE_MAX)).toContain(
       `${PUBLIC_TITLE_MAX} characters`,
     );
@@ -211,6 +230,14 @@ describe('publishing a release', () => {
     ]);
     // The address is the secret: never in the trail.
     expect(trail.some((event) => String(event.payload).includes(first.slice(-43)))).toBe(false);
+  });
+
+  test('a title of fillers alone is no title; taking down a page that is not up is not found', async () => {
+    const { owner, at, ship, publish } = await setUp();
+    await ship();
+    const blank = await publish(owner, { title: '\u3164\u2800', notes: '- One' });
+    expect(blank.json()).toMatchObject({ error: 'not_public' });
+    expect((await request(at, { method: 'DELETE', actor: owner })).statusCode).toBe(404);
   });
 
   test('removing the release takes its page with it', async () => {

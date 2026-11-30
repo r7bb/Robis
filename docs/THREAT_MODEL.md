@@ -137,6 +137,7 @@ is enabled.
 | Authenticator secret | sealed with `TWO_FACTOR_KEY` | while two-factor is on | same |
 | Agent token | a hash, shown once | until revoked; the worker's run tokens five minutes | `backend/auth/src/agent-tokens.ts` |
 | Audit signing keys | the operator's secret store, by key id | rotated by the operator | `backend/database/src/audit-keys.ts` |
+| Public release notes address | in plain text, so the team can copy the link again; it opens only text an admin chose to publish | until taken down (the row goes, and the address with it); a new one each time it is published again | `backend/api/src/routes/release-publications.ts` |
 
 | Threat | In the way today |
 | --- | --- |
@@ -145,8 +146,24 @@ is enabled.
 | Cross-site writes riding a session | A write from another origin is refused before its body is read, whatever it carries; SameSite=Lax as well |
 | A stolen database dump | Sessions, links and agent tokens are hashes; authenticator secrets are sealed with a key kept apart |
 
+**Public release notes.** The one page anyone may read without an account.
+In the way: only an admin or owner with a confirmed address publishes, from
+a draft of done titles alone, seen before it goes; plain text with hidden
+characters removed, nothing a link, and web and mail addresses refused
+(found in a copy with look-alike characters folded: a speed bump, since
+"evil dot com" still passes), so the page is hard to use to point readers
+elsewhere under the product's name; the same 404 for
+every address that is not a live page, checked for shape before the
+database; `no-store`, `no-referrer` and `noindex`; reads counted per live
+page under a hash, every miss in one shared bucket, so guessing adds no rows;
+the service worker never keeps the page; the address kept out of logs and the audit trail. A dump of
+the database holds these addresses, which open only what was published.
+
 **Left open.** No hardware-bound sessions. A reset link's 30 minutes is a
-window someone reading the inbox has too.
+window someone reading the inbox has too. A self-serve workspace can still
+publish text of its own choosing under the product's domain; caps, noindex
+and the confirmed-address rule limit this, and taking a page down for abuse
+is an operator's database task for now.
 
 ---
 

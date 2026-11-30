@@ -9,6 +9,7 @@ import { call } from '../../lib/api.ts';
 import { dayLine } from '../../lib/i18n/format.ts';
 import { boardHref, issueHref } from '../../lib/links.ts';
 import { useMyId } from '../../lib/use-people.ts';
+import { PublishPanel } from './publish-panel.tsx';
 import { type Release, releasesKey, useReleases } from './use-releases.ts';
 
 const FIELD =
@@ -185,6 +186,9 @@ function ReleaseDetail({
         <p className="text-xs text-faint">Nothing in it yet.</p>
       ) : null}
       {release.notes ? <ReleaseNotes notes={release.notes} /> : null}
+      {release.shippedAt ? (
+        <PublishPanel workspaceId={workspaceId} releaseId={release.id} role={role} />
+      ) : null}
       {canShip ? <EditRelease workspaceId={workspaceId} release={release} /> : null}
       <div className="flex items-center justify-end gap-2">
         {failed ? (
@@ -197,7 +201,7 @@ function ReleaseDetail({
           kind="release"
           cascade={
             release.notes
-              ? 'Its issues stay where they are, in no release. Its release notes go with it.'
+              ? 'Its issues stay where they are, in no release. Its release notes, and any public page of them, go with it.'
               : 'Its issues stay where they are, in no release.'
           }
           allowed={mayTakeAway}

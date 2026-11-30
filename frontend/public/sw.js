@@ -36,7 +36,7 @@
  * and claims open clients. That machinery already existed; it had simply
  * never run, because the version had never changed.
  */
-const VERSION = 'robis-v5';
+const VERSION = 'robis-v6';
 const SHELL_CACHE = `${VERSION}-shell`;
 const ASSET_CACHE = `${VERSION}-assets`;
 
@@ -96,7 +96,7 @@ function isDynamic(url) {
  * every page is rendered per request now and sends `no-store`, and the rest
  * must still be kept for offline use.
  */
-const TOKEN_PAGES = ['/reset-password', '/verify-email', '/signup'];
+const TOKEN_PAGES = ['/reset-password', '/verify-email', '/signup', '/not-me', '/release-notes'];
 
 function isTokenPage(url) {
   return TOKEN_PAGES.some((path) => url.pathname === path || url.pathname.startsWith(`${path}/`));

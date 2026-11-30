@@ -60,15 +60,31 @@ export function publicDraftFrom(notes: string | null): string {
     .join('\n');
 }
 
-/** Characters a reader cannot see, or that turn text around, so never what they seem. */
+/** A public page's address token: 32 random bytes, base64url, as `generateSessionToken` makes. */
+export const PUBLIC_PAGE_TOKEN = /^[A-Za-z0-9_-]{43}$/;
+
+/**
+ * Characters a reader cannot see, or that turn text around, so never what they
+ * seem: controls, zero-width and direction marks, soft hyphens, fillers that
+ * look like spaces, variation selectors and tag characters. The zero-width
+ * joiner stays: emoji are made with it.
+ */
+const HIDDEN = new Set([
+  0xad, 0x34f, 0x61c, 0x180e, 0x2028, 0x2029, 0x3164, 0x115f, 0x1160, 0x2800, 0xfeff,
+]);
 function isHidden(code: number): boolean {
   return (
     (code < 0x20 && code !== 0x0a) ||
     (code >= 0x7f && code <= 0x9f) ||
-    (code >= 0x200b && code <= 0x200f) ||
+    code === 0x200b ||
+    code === 0x200c ||
+    code === 0x200e ||
+    code === 0x200f ||
     (code >= 0x202a && code <= 0x202e) ||
     (code >= 0x2060 && code <= 0x2069) ||
-    code === 0xfeff
+    (code >= 0xfe00 && code <= 0xfe0f) ||
+    (code >= 0xe0000 && code <= 0xe007f) ||
+    HIDDEN.has(code)
   );
 }
 
@@ -78,7 +94,7 @@ function isHidden(code: number): boolean {
  * lines longer than one, and nothing either side.
  */
 export function cleanPublicText(text: string): string {
-  const visible = [...text.normalize('NFC').replace(/\r\n?/g, '\n')]
+  const visible = [...text.normalize('NFC').replace(/\r\n?/g, '\n').replace(/\t/g, ' ')]
     .filter((char) => !isHidden(char.codePointAt(0) ?? 0))
     .join('');
   return visible
@@ -89,8 +105,26 @@ export function cleanPublicText(text: string): string {
     .trim();
 }
 
-/** Something that reads as a web address: a public page links nowhere, and says none. */
-const ADDRESS = /:\/\/|\bwww\.|\b[a-z0-9-]+\.(?:com|net|org|io|co|app|dev|xyz|info|biz|ly|me)\b/i;
+/**
+ * Something that reads as a web address or a mail address, looked for in a
+ * folded copy: compatibility forms made plain (full-width letters, odd dots)
+ * and the hidden characters gone, so `evil\u00ADcom` or `evil。com` is caught
+ * as readily as `evil.com`. A speed bump, not a guarantee: words like "evil
+ * dot com" still pass, and the page links nothing either way.
+ */
+const SCHEME = /[a-z][a-z0-9+.-]*:\/\//i;
+const WWW = /\bwww\./i;
+const MAIL = /[^\s@]+@[^\s@]+\.[a-z]{2,}/i;
+const DOMAIN =
+  /\b[a-z0-9-]+\.(?:com|net|org|io|co|app|dev|xyz|info|biz|ly|me|ru|to|link|site|click|top|online|sh|gl|uk|de|cn|tk|ml|ga|cf|gq|pw|cc|tv|ws|us|eu|in|fr|nl|br|au|ca|es|it|pl|ch|se|no|jp|kr|ai|gg|so|is|fm|am|ms|lol|live|shop|store|tech|cloud|page|zip|mov|bit|li|su|ir|vn|id)\b/i;
+const ODD_DOTS = /[\u3002\uFF0E\uFF61\u2024\u2027\u00B7\u30FB]/g;
+
+function looksLikeAddress(text: string): boolean {
+  const folded = cleanPublicText(text.normalize('NFKC'))
+    .replace(ODD_DOTS, '.')
+    .replace(/\s*\.\s*/g, '.');
+  return [SCHEME, WWW, MAIL, DOMAIN].some((pattern) => pattern.test(folded));
+}
 
 /**
  * Why text cannot go on a public page, or null when it can. A page that
@@ -104,6 +138,8 @@ export function publicTextProblem(text: string, max: number): string | null {
   if (lines.some((line) => line.length > PUBLIC_LINE_MAX)) {
     return `Keep each line to ${PUBLIC_LINE_MAX} characters.`;
   }
-  if (ADDRESS.test(text)) return 'Leave out web addresses: a public page links nowhere.';
+  if (looksLikeAddress(text)) {
+    return 'Leave out web and mail addresses: a public page links nowhere.';
+  }
   return null;
 }

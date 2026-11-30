@@ -22,7 +22,10 @@ if (local.length > 0) {
 const DEV_API = process.env.DEV_API_ORIGIN ?? 'http://localhost:4000';
 
 /** Pages whose URL carries a single-use token. */
-const TOKEN_PAGES = ['/reset-password', '/verify-email', '/signup', '/not-me'];
+const TOKEN_PAGES = ['/reset-password', '/verify-email', '/signup', '/not-me', '/release-notes'];
+
+/** Pages whose address is a secret someone shared on purpose: never for search engines. */
+const UNLISTED_PAGES = ['/release-notes/:path*'];
 
 const config: NextConfig = {
   /*
@@ -106,6 +109,10 @@ const config: NextConfig = {
         { source: path, headers: tokenPage },
         { source: `${path}/:path*`, headers: tokenPage },
       ]),
+      ...UNLISTED_PAGES.map((source) => ({
+        source,
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+      })),
     ];
   },
 };

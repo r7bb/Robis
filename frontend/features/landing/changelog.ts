@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-11-30',
     area: 'Product',
+    title: 'Release notes on a public page',
+    brief:
+      'An admin can put a shipped release’s notes on a page anyone with its address can read, without an account, after choosing and editing exactly what it says.',
+    summary:
+      'A shipped release’s notes were only for the team. An admin can now publish them from the release, on the Releases page. Publishing starts from a draft of the done issues’ titles alone, with no issue keys, no board names and no people, shown as the page will show it, and asks twice before anything is public. The page is plain text: lines starting with a dash become a list, nothing is a link, and text with a web or mail address in it is refused, look-alike characters and all, so the page is hard to use to point people somewhere else under the product’s name. Its address holds a long random secret and is listed nowhere; search engines are asked not to index it, it is never cached, and it passes no address on when followed. An edit keeps the address; taking the page down ends it at once, and publishing again makes a new one. Only admins and owners with a confirmed address may publish, and the page shows only its title, the day it shipped and its notes. Removing a release takes its page with it, and every publish, change and take-down is on the audit trail, without the address.',
+    checked:
+      'New tests: the draft leaves out keys, board names and the heading; hidden and direction-changing characters are removed; web and mail addresses (soft hyphens, full-width dots and spaced dots included), long lines and too much text are refused with a reason; reads are counted only for live pages, so guessed addresses add nothing to the store; only admins and owners may publish, only once shipped and with a confirmed address; the page answers with its title, day and notes alone and the no-store, no-referrer and noindex headers; an edit keeps the address, taking it down makes it the same not found as an address that never was, and publishing again makes a new one; removing the release takes the page; another workspace’s release is not found; the address is kept out of the logs and the trail. In the browser: the draft held the two titles, Publish asked first, the page showed them with its date, and after taking it down the address answered not found. A security review, the full suite, lint, typecheck, knip, docs:links and the journeys.',
+  },
+  {
+    date: '2026-11-30',
+    area: 'Product',
     title: 'A triage inbox for work from outside',
     brief:
       'A board can hold issues filed by tokens, agents or the share sheet in a Triage inbox, where a member accepts, declines, marks a copy or snoozes each one before it reaches the board.',
