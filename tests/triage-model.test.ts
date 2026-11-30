@@ -1,0 +1,76 @@
+import { describe, expect, test } from 'bun:test';
+import {
+  afterDecided,
+  filedByLine,
+  keyEffect,
+  matchesLine,
+  movedTo,
+  triageActionOf,
+  waitingLine,
+} from '@robis/web/features/triage/triage-model.ts';
+
+/** The triage inbox's keys and words, without a browser. */
+
+const press = (
+  key: string,
+  held: Partial<Record<'metaKey' | 'ctrlKey' | 'altKey', boolean>> = {},
+) => triageActionOf({ key, metaKey: false, ctrlKey: false, altKey: false, ...held });
+
+describe('keys', () => {
+  test('J and K move, A D R S decide, and anything held with a modifier is someone else’s', () => {
+    expect(press('j')).toBe('next');
+    expect(press('ArrowUp')).toBe('previous');
+    expect(press('a')).toBe('accept');
+    expect(press('d')).toBe('duplicate');
+    expect(press('r')).toBe('decline');
+    expect(press('s')).toBe('snooze');
+    expect(press('a', { metaKey: true })).toBeNull();
+    expect(press('j', { ctrlKey: true })).toBeNull();
+    expect(press('x')).toBeNull();
+  });
+
+  test('a decision key asks only where deciding is allowed; moving always works', () => {
+    const plain = { metaKey: false, ctrlKey: false, altKey: false };
+    expect(keyEffect({ key: 'j', ...plain }, false)).toEqual({ move: 1 });
+    expect(keyEffect({ key: 'k', ...plain }, false)).toEqual({ move: -1 });
+    expect(keyEffect({ key: 'a', ...plain }, true)).toEqual({ ask: 'accept' });
+    expect(keyEffect({ key: 'a', ...plain }, false)).toBeNull();
+    expect(keyEffect({ key: 'q', ...plain }, true)).toBeNull();
+  });
+
+  test('moving stays within the list', () => {
+    expect(movedTo(0, -1, 3)).toBe(0);
+    expect(movedTo(2, 1, 3)).toBe(2);
+    expect(movedTo(1, 1, 3)).toBe(2);
+    expect(movedTo(0, 1, 0)).toBe(0);
+  });
+
+  test('after a decision, the next one takes its place, or the last if it was last', () => {
+    expect(afterDecided(1, 3)).toBe(1);
+    expect(afterDecided(3, 3)).toBe(2);
+    expect(afterDecided(0, 0)).toBe(0);
+  });
+});
+
+describe('words', () => {
+  test('who filed it says when it was an agent', () => {
+    expect(filedByLine({ name: 'Intake bot', kind: 'agent' })).toBe(
+      'Filed by Intake bot, an agent',
+    );
+    expect(filedByLine({ name: 'Sam Lee', kind: 'human' })).toBe('Filed by Sam Lee');
+  });
+
+  test('the count, with snoozed ones after', () => {
+    expect(waitingLine(0, 0)).toBe('Nothing waiting');
+    expect(waitingLine(3, 0)).toBe('3 waiting');
+    expect(waitingLine(1, 2)).toBe('1 waiting, 2 snoozed');
+  });
+
+  test('the picker says what its list is', () => {
+    expect(matchesLine('', false, 0)).toBe('Looking for likely originals…');
+    expect(matchesLine('', true, 0)).toBe('No likely originals found. Search by key or words.');
+    expect(matchesLine('', true, 2)).toBe('Likely originals, most alike first');
+    expect(matchesLine('safari', true, 0)).toBe('Nothing matches “safari”.');
+    expect(matchesLine('safari', true, 4)).toBe('4 matching');
+  });
+});

@@ -197,6 +197,12 @@ function Boards({
             >
               <span className="min-w-0 flex-1 truncate">{project.name}</span>
               <HereStack location={project.id} me={me} />
+              {project.triagePending > 0 ? (
+                <span className="shrink-0 rounded-full bg-accent/15 px-1.5 text-[11px] font-medium tabular-nums text-accent-soft">
+                  {project.triagePending}
+                  <span className="sr-only"> waiting in triage,</span>
+                </span>
+              ) : null}
               <span className="shrink-0 text-[11px] tabular-nums text-faint">
                 {project.openIssues}
                 <span className="sr-only"> open issues</span>

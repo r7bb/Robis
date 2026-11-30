@@ -246,6 +246,15 @@ export async function projectRoutes(app: FastifyInstance, opts: { db: Database }
         // Deleted since it was loaded: there is nothing to record.
         if (!row) throw ApiError.notFound('Project not found');
 
+        // Triage turned off: whatever was waiting goes onto the board rather
+        // than staying out of sight with no inbox to find it in.
+        if (input.triageEnabled === false) {
+          await tx
+            .update(issues)
+            .set({ triageEnteredAt: null, triageSnoozedUntil: null, updatedAt: new Date() })
+            .where(and(eq(issues.projectId, projectId), isNotNull(issues.triageEnteredAt)));
+        }
+
         await recordAudit(tx, auditActor(request), {
           workspaceId,
           entityType: 'project',

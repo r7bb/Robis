@@ -1,0 +1,38 @@
+'use client';
+
+import Link from 'next/link';
+
+/**
+ * The board's way to its triage inbox, with how many wait there. Shown when
+ * triage is on, or to someone who may turn it on, so nobody else sees a link
+ * to a switched-off feature.
+ */
+export function TriageLink({
+  workspaceId,
+  projectId,
+  project,
+  canSwitch,
+}: {
+  workspaceId: string;
+  projectId: string;
+  /** As the workspace's list has it; undefined while that loads. */
+  project: { triageEnabled: boolean; triagePending: number } | undefined;
+  canSwitch: boolean;
+}) {
+  const pending = project?.triagePending ?? 0;
+  if (!project?.triageEnabled && !canSwitch && pending === 0) return null;
+  return (
+    <Link
+      href={`/workspaces/${workspaceId}/projects/${projectId}/triage`}
+      className="flex items-center gap-1.5 rounded px-1.5 py-0.5 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft"
+    >
+      Triage
+      {pending > 0 ? (
+        <span className="rounded-full bg-accent/15 px-1.5 font-medium tabular-nums text-accent-soft">
+          {pending}
+          <span className="sr-only"> waiting</span>
+        </span>
+      ) : null}
+    </Link>
+  );
+}

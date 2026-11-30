@@ -11,10 +11,25 @@ import {
   contracts,
   isUuid,
   positionBetween,
+  TRIAGE_MATCHES_MAX,
   TRIAGE_SHOWN_MAX,
   TRIAGE_SNOOZE_DAYS_MAX,
 } from '@robis/shared';
-import { and, asc, count, eq, gt, isNotNull, isNull, lte, or, type SQL, sql } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  gt,
+  inArray,
+  isNotNull,
+  isNull,
+  lte,
+  or,
+  type SQL,
+  sql,
+} from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
@@ -26,6 +41,7 @@ import {
   requireMembership,
 } from '../plugins/authz.ts';
 import { withIdempotency } from '../plugins/idempotency.ts';
+import type { SuggestionClient } from '../suggestions.ts';
 import { assertCycleOn } from './cycles.ts';
 import { assertAssignable, queueAssignment } from './issue-writes.ts';
 import { loadProject } from './projects.ts';
@@ -93,8 +109,11 @@ const snoozedNow = (now: Date) =>
   and(isNotNull(issues.triageSnoozedUntil), gt(issues.triageSnoozedUntil, now)) as SQL;
 
 /** The triage inbox (see `triage-rules.ts` for what goes there) and its decisions. */
-export async function triageRoutes(app: FastifyInstance, opts: { db: Database }) {
-  const { db } = opts;
+export async function triageRoutes(
+  app: FastifyInstance,
+  opts: { db: Database; suggestions: SuggestionClient },
+) {
+  const { db, suggestions } = opts;
 
   /** The person deciding: a member who may change the board, never an agent. */
   function decider(request: FastifyRequest) {
@@ -297,6 +316,86 @@ export async function triageRoutes(app: FastifyInstance, opts: { db: Database })
           return { eventType: 'issue.triage_duplicate', payload: { of: original.key } };
         }),
       );
+    },
+  );
+
+  /** Decided issues of the workspace a copy may point at: never itself, never one still waiting. */
+  const MATCHABLE = (workspaceId: string, issueId: string) =>
+    and(
+      eq(issues.workspaceId, workspaceId),
+      isNull(issues.triageEnteredAt),
+      sql`${issues.id} <> ${issueId}::uuid`,
+    ) as SQL;
+
+  const MATCH = {
+    id: issues.id,
+    number: issues.number,
+    title: issues.title,
+    status: issues.status,
+    projectKey: projects.key,
+  };
+
+  /** Issues whose key or title holds the words typed into the picker. */
+  async function matchingWords(workspaceId: string, issueId: string, q: string) {
+    const byKey = /^([A-Za-z][A-Za-z0-9]*)-(\d{1,9})$/.exec(q);
+    const words = byKey
+      ? and(eq(projects.key, byKey[1]!.toUpperCase()), eq(issues.number, Number(byKey[2])))
+      : sql`${issues.title} ilike ${`%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`}`;
+    return db
+      .select(MATCH)
+      .from(issues)
+      .innerJoin(projects, eq(projects.id, issues.projectId))
+      .where(and(MATCHABLE(workspaceId, issueId), words))
+      .orderBy(desc(issues.updatedAt))
+      .limit(TRIAGE_MATCHES_MAX);
+  }
+
+  /** The duplicate model's matches for the issue's own words, kept to decided ones. */
+  async function matchingModel(request: FastifyRequest, workspaceId: string, issueId: string) {
+    const [issue] = await db
+      .select({ title: issues.title, description: issues.description })
+      .from(issues)
+      .where(and(eq(issues.id, issueId), eq(issues.workspaceId, workspaceId)));
+    if (!issue) throw ApiError.notFound('Issue not found');
+    // A hint, never a failure: with the model away, the picker still searches by words.
+    const similar = await suggestions
+      .suggest(workspaceId, issue.title, issue.description ?? undefined, { requestId: request.id })
+      .then((answer) => answer.similar)
+      .catch((error: unknown) => {
+        request.log.warn({ err: error }, 'triage similar lookup failed');
+        return [];
+      });
+    const scores = new Map(similar.map((match) => [match.id, match.score]));
+    if (scores.size === 0) return [];
+    const rows = await db
+      .select(MATCH)
+      .from(issues)
+      .innerJoin(projects, eq(projects.id, issues.projectId))
+      .where(and(MATCHABLE(workspaceId, issueId), inArray(issues.id, [...scores.keys()])));
+    return rows
+      .map((row) => ({ ...row, score: scores.get(row.id) ?? null }))
+      .sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
+  }
+
+  serve(
+    app,
+    contracts['triage.similar'],
+    { preHandler: [requireAuth, requireMembership(db, 'issue:read')] },
+    async (request, { params: { issueId }, query }) => {
+      const { workspaceId } = currentMembership(request);
+      if (!isUuid(issueId)) throw ApiError.notFound('Issue not found');
+      const rows = query.q
+        ? (await matchingWords(workspaceId, issueId, query.q)).map((row) => ({
+            ...row,
+            score: null,
+          }))
+        : await matchingModel(request, workspaceId, issueId);
+      return {
+        matches: rows.map(({ number, projectKey, ...row }) => ({
+          ...row,
+          key: `${projectKey}-${number}`,
+        })),
+      };
     },
   );
 

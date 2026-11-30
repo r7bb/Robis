@@ -1,10 +1,11 @@
-import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
+import { afterAll, afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { auditEvents, issues, triggerOf } from '@robis/database';
 import { and, eq, like } from 'drizzle-orm';
 import {
   ACTOR_PASSWORD,
   type Actor,
   addMember,
+  breakSuggestions,
   closeHarness,
   createActor,
   createProject,
@@ -13,6 +14,7 @@ import {
   refusal,
   request,
   resetDatabase,
+  setSuggestions,
 } from './harness.ts';
 
 /**
@@ -299,5 +301,71 @@ describe('rules for new issues', () => {
     expect(triggerOf('issue.created', { key: 'WEB-1', triage: true })).toBeNull();
     expect(triggerOf('issue.triage_accepted', { key: 'WEB-1' })).toBe('issue.created');
     expect(triggerOf('issue.triage_declined', { key: 'WEB-1' })).toBeNull();
+  });
+});
+
+describe('finding the original', () => {
+  // The fake model is shared by every suite: leave it as found.
+  afterEach(() => setSuggestions([]));
+
+  test('the model’s matches, kept to decided issues of the workspace, best first', async () => {
+    const { owner, ws, bot, file, setTriage } = await setUp();
+    await setTriage(true);
+    const original = await file(owner, { title: 'Login fails on Safari' });
+    const other = await file(owner, { title: 'Safari login is slow' });
+    const copy = await file(bot, { title: 'Cannot log in with Safari' });
+    const waitingToo = await file(bot, { title: 'Safari sign in broken' });
+    setSuggestions([
+      { id: waitingToo.id, title: 'Safari sign in broken', score: 0.9 },
+      { id: copy.id, title: 'Cannot log in with Safari', score: 1 },
+      { id: other.id, title: 'Safari login is slow', score: 0.5 },
+      { id: original.id, title: 'Login fails on Safari', score: 0.8 },
+    ]);
+    const answer = await request(`${ws}/issues/${copy.id}/triage/similar`, { actor: owner });
+    expect(answer.statusCode).toBe(200);
+    expect(
+      answer.json().matches.map((m: { key: string; score: number }) => [m.key, m.score]),
+    ).toEqual([
+      [original.key, 0.8],
+      [other.key, 0.5],
+    ]);
+  });
+
+  test('with the model away, the picker still finds issues by key or words', async () => {
+    const { owner, ws, bot, file, setTriage } = await setUp();
+    await setTriage(true);
+    const original = await file(owner, { title: 'Login fails on Safari 100%' });
+    const copy = await file(bot, { title: 'Cannot log in' });
+    breakSuggestions();
+    const modelAway = await request(`${ws}/issues/${copy.id}/triage/similar`, { actor: owner });
+    expect(modelAway.json().matches).toEqual([]);
+
+    const byKey = await request(
+      `${ws}/issues/${copy.id}/triage/similar?q=${original.key.toLowerCase()}`,
+      { actor: owner },
+    );
+    expect(byKey.json().matches.map((m: { id: string }) => m.id)).toEqual([original.id]);
+    const byWords = await request(`${ws}/issues/${copy.id}/triage/similar?q=100%25`, {
+      actor: owner,
+    });
+    expect(byWords.json().matches).toEqual([
+      expect.objectContaining({ id: original.id, score: null, status: 'TODO' }),
+    ]);
+    const noWildcard = await request(`${ws}/issues/${copy.id}/triage/similar?q=%25`, {
+      actor: owner,
+    });
+    expect(noWildcard.json().matches.map((m: { id: string }) => m.id)).toEqual([original.id]);
+  });
+});
+
+describe('turning triage off', () => {
+  test('puts whatever was waiting onto the board', async () => {
+    const { bot, file, setTriage, board, inbox } = await setUp();
+    await setTriage(true);
+    await file(bot, { title: 'Was waiting' });
+    expect(await board()).toEqual([]);
+    expect((await setTriage(false)).statusCode).toBe(200);
+    expect(await board()).toEqual(['Was waiting']);
+    expect((await inbox()).items).toEqual([]);
   });
 });

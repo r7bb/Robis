@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-263 routes.
+264 routes.
 
 ## activity
 
@@ -1047,6 +1047,14 @@ Decline an issue from triage as a copy of another issue in the workspace.
 - Body: `duplicateOfId` (required)
 - Answers: 200
 - Name: `triage.duplicate`
+
+### `GET /workspaces/{workspaceId}/issues/{issueId}/triage/similar`
+
+Issues this one in triage may be a copy of: the duplicate model’s matches with their scores, or with q, issues whose key or title match.
+
+- Query: `q`
+- Answers: 200
+- Name: `triage.similar`
 
 ### `DELETE /workspaces/{workspaceId}/issues/{issueId}/triage/snooze`
 

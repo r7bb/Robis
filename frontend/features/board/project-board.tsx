@@ -42,6 +42,7 @@ import { usePeek } from '../issues/issue-peek.tsx';
 import { PriorityHint } from '../issues/priority-hint.tsx';
 import { ProjectUpdates } from '../projects/project-updates.tsx';
 import { TemplatesPanel } from '../templates/templates-panel.tsx';
+import { TriageLink } from '../triage/triage-link.tsx';
 import { useLive, useLiveEvents } from '../workspace/live.tsx';
 import { useBoardDrag } from './board-drag.ts';
 import { BoardFilters } from './board-filters.tsx';
@@ -137,7 +138,8 @@ export function ProjectBoard({
     queryKey: ['projects', workspaceId],
     queryFn: () => call(contracts['projects.list'], { params: { workspaceId } }),
   });
-  const projectName = projects.data?.projects.find((p) => p.id === projectId)?.name ?? 'this board';
+  const thisProject = projects.data?.projects.find((p) => p.id === projectId);
+  const projectName = thisProject?.name ?? 'this board';
   const compose = () => {
     titleField.current?.scrollIntoView({ block: 'nearest' });
     titleField.current?.focus();
@@ -281,6 +283,12 @@ export function ProjectBoard({
           {filterSummary(filter, shown.length, board.issues.length)}
         </p>
         <span className="flex items-center gap-3">
+          <TriageLink
+            workspaceId={workspaceId}
+            projectId={projectId}
+            project={thisProject}
+            canSwitch={canEdit}
+          />
           {canCreate && (
             <Link
               href={`/workspaces/${workspaceId}/projects/${projectId}/import`}

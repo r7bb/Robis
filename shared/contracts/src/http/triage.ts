@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ISSUE_PRIORITIES, USER_KINDS } from '../domain.ts';
+import { ISSUE_PRIORITIES, ISSUE_STATUSES, USER_KINDS } from '../domain.ts';
 import { uuid } from '../schemas.ts';
 import { workspaceParams } from './common.ts';
 import { contract, timestamp } from './contract.ts';
@@ -14,6 +14,8 @@ export const TRIAGE_REASON_MAX = 280;
 export const TRIAGE_SNOOZE_DAYS_MAX = 90;
 /** How many of an inbox one page shows; an inbox longer than this is the first thing to fix. */
 export const TRIAGE_SHOWN_MAX = 200;
+/** How many issues the copy-of picker offers at once. */
+export const TRIAGE_MATCHES_MAX = 8;
 
 /** One undecided issue, as the inbox lists it. */
 const triageItem = z.object({
@@ -86,6 +88,26 @@ export const triageContracts = {
     params: issueParams,
     body: z.object({ duplicateOfId: uuid }),
     response: decided,
+  }),
+  'triage.similar': contract({
+    method: 'GET',
+    path: '/workspaces/:workspaceId/issues/:issueId/triage/similar',
+    summary:
+      'Issues this one in triage may be a copy of: the duplicate model’s matches with their scores, or with q, issues whose key or title match.',
+    params: issueParams,
+    query: z.object({ q: z.string().trim().max(200).optional() }),
+    response: z.object({
+      matches: z.array(
+        z.object({
+          id: uuid,
+          key: z.string(),
+          title: z.string(),
+          status: z.enum(ISSUE_STATUSES),
+          /** The duplicate model's similarity, 0 to 1; null for a match by words. */
+          score: z.number().min(0).max(1).nullable(),
+        }),
+      ),
+    }),
   }),
   'triage.snooze': contract({
     method: 'POST',

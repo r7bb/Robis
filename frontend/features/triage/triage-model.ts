@@ -1,0 +1,82 @@
+/**
+ * The triage inbox's keys and words, kept apart from the page so they can be
+ * tested without a browser.
+ */
+
+/** What a key does in the inbox. Letters the board leaves free. */
+export type TriageAction = 'next' | 'previous' | 'accept' | 'decline' | 'duplicate' | 'snooze';
+
+const TRIAGE_KEYS: Readonly<Record<string, TriageAction>> = {
+  j: 'next',
+  ArrowDown: 'next',
+  k: 'previous',
+  ArrowUp: 'previous',
+  a: 'accept',
+  r: 'decline',
+  d: 'duplicate',
+  s: 'snooze',
+};
+
+/** The action a key press asks for, if it is one; a key held with a modifier is someone else's. */
+export function triageActionOf(event: {
+  key: string;
+  metaKey: boolean;
+  ctrlKey: boolean;
+  altKey: boolean;
+}): TriageAction | null {
+  if (event.metaKey || event.ctrlKey || event.altKey) return null;
+  return TRIAGE_KEYS[event.key] ?? null;
+}
+
+/** The item to show after moving by `step`, kept within the list. */
+export function movedTo(current: number, step: number, length: number): number {
+  if (length === 0) return 0;
+  return Math.min(Math.max(current + step, 0), length - 1);
+}
+
+/**
+ * Which item to show once one has been decided and left the list: the one
+ * that took its place, or the last if it was the last.
+ */
+export function afterDecided(index: number, lengthAfter: number): number {
+  return lengthAfter === 0 ? 0 : Math.min(index, lengthAfter - 1);
+}
+
+/** "Filed by Intake bot, an agent" or "Filed by Sam Lee". */
+export function filedByLine(createdBy: { name: string; kind: string }): string {
+  return createdBy.kind === 'agent'
+    ? `Filed by ${createdBy.name}, an agent`
+    : `Filed by ${createdBy.name}`;
+}
+
+/** The header's count: "3 waiting", "Nothing waiting", with the snoozed ones after. */
+export function waitingLine(waiting: number, snoozed: number): string {
+  const head = waiting === 0 ? 'Nothing waiting' : `${waiting} waiting`;
+  return snoozed === 0 ? head : `${head}, ${snoozed} snoozed`;
+}
+
+/** What the list under the field is: the model's suggestions, a search's results, or neither. */
+export function matchesLine(query: string, loaded: boolean, found: number): string {
+  if (!loaded) return query ? 'Searching…' : 'Looking for likely originals…';
+  if (query) return found === 0 ? `Nothing matches “${query}”.` : `${found} matching`;
+  return found === 0
+    ? 'No likely originals found. Search by key or words.'
+    : 'Likely originals, most alike first';
+}
+
+/** What a key press does here: move by a step, ask for a decision, or nothing. */
+export type KeyEffect =
+  | { move: number }
+  | { ask: Exclude<TriageAction, 'next' | 'previous'> }
+  | null;
+
+export function keyEffect(
+  event: { key: string; metaKey: boolean; ctrlKey: boolean; altKey: boolean },
+  mayDecide: boolean,
+): KeyEffect {
+  const action = triageActionOf(event);
+  if (action === 'next') return { move: 1 };
+  if (action === 'previous') return { move: -1 };
+  if (!action || !mayDecide) return null;
+  return { ask: action };
+}

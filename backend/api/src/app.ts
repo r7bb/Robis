@@ -363,7 +363,7 @@ export function buildApp({
   app.register(cycleBurnUpRoutes, { db });
   app.register(issueTemplateRoutes, { db });
   app.register(releaseRoutes, { db });
-  app.register(triageRoutes, { db });
+  app.register(triageRoutes, { db, suggestions: suggest });
   app.register(projectUpdateRoutes, { db });
   app.register(repeatRoutes, { db });
   app.register(workloadRoutes, { db });

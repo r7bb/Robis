@@ -126,6 +126,7 @@ export {
 export { REMINDER_SUBJECTS } from './reminders.ts';
 export { SAVED_VIEWS_PER_PROJECT } from './saved-views.ts';
 export {
+  TRIAGE_MATCHES_MAX,
   TRIAGE_REASON_MAX,
   TRIAGE_SHOWN_MAX,
   TRIAGE_SNOOZE_DAYS_MAX,
