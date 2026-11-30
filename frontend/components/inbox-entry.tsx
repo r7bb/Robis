@@ -10,7 +10,12 @@ import { describeNotification, notificationHref } from '../lib/notification-text
 import { formatWhen, SnoozeChoices } from './snooze-choices.tsx';
 
 /** Kinds whose subject is an issue key. */
-const ISSUE_KINDS: ReadonlySet<string> = new Set(['mention', 'assignment', 'issue_comment']);
+const ISSUE_KINDS: ReadonlySet<string> = new Set([
+  'mention',
+  'assignment',
+  'issue_comment',
+  'triage_outcome',
+]);
 /** A reminder names its issue by key too, when it is about one. */
 const namesIssue = (item: NotificationItem) =>
   ISSUE_KINDS.has(item.kind) || (item.kind === 'reminder' && Boolean(item.payload.issueKey));

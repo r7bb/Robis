@@ -1,9 +1,13 @@
 import {
   type Database,
+  enqueue,
   issues,
+  NOTIFY_TRIAGE_OUTCOME_JOB,
   projects,
   publishEvent,
   recordAudit,
+  type TriageOutcome,
+  type TriageOutcomeJob,
   type Tx,
   users,
 } from '@robis/database';
@@ -101,6 +105,13 @@ const DECIDED = {
   duplicateOfId: issues.duplicateOfId,
 };
 
+/** Which decisions whoever filed the issue is told of, by the event each records. */
+const OUTCOMES: Readonly<Record<string, TriageOutcome>> = {
+  'issue.triage_accepted': 'accepted',
+  'issue.triage_declined': 'declined',
+  'issue.triage_duplicate': 'duplicate',
+};
+
 /** Out of the inbox: no longer waiting, and no snooze left to come back from. */
 const LEAVES_TRIAGE = { triageEnteredAt: null, triageSnoozedUntil: null } as const;
 
@@ -144,6 +155,11 @@ export async function triageRoutes(
     const row = await db.transaction(async (tx) => {
       await holdUndecided(tx, workspaceId, issue.id);
       const event = await apply(tx, issue);
+      const outcome = OUTCOMES[event.eventType];
+      if (outcome) {
+        const job: TriageOutcomeJob = { issueId: issue.id, outcome, actorId: user.id };
+        await enqueue(tx, NOTIFY_TRIAGE_OUTCOME_JOB, job);
+      }
       const [after] = await tx.select(DECIDED).from(issues).where(eq(issues.id, issue.id));
       await recordAudit(tx, auditActor(request), {
         workspaceId,

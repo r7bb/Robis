@@ -16,7 +16,9 @@ type Item = {
     issueTitle?: string | null;
     excerpt?: string;
     title?: string;
-    change?: 'moved' | 'changed' | 'canceled';
+    /** A meeting's change, or what triage decided: accepted, declined or duplicate. */
+    change?: string;
+    body?: string;
     threadId?: string;
     replyId?: string;
     cycleId?: string;
@@ -27,7 +29,7 @@ type Item = {
   };
 };
 
-const MEETING_DID: Record<NonNullable<Item['payload']['change']>, string> = {
+const MEETING_DID: Record<string, string> = {
   moved: 'moved',
   changed: 'changed',
   canceled: 'called off',
@@ -59,7 +61,7 @@ export function describeNotification(item: Item): {
     case 'meeting':
       return {
         actor,
-        did: MEETING_DID[payload.change ?? 'changed'],
+        did: MEETING_DID[payload.change ?? 'changed'] ?? 'changed',
         subject: payload.title ?? 'a meeting',
         body: undefined,
       };
@@ -78,6 +80,8 @@ export function describeNotification(item: Item): {
         subject: payload.issueKey ?? payload.title ?? null,
         body: payload.issueTitle ?? payload.excerpt,
       };
+    case 'triage_outcome':
+      return { actor, ...triageOutcome(payload) };
     case 'space_answer':
       return {
         actor,
@@ -93,6 +97,22 @@ export function describeNotification(item: Item): {
         body: payload.excerpt,
       };
   }
+}
+
+/** What triage decided about an issue the reader filed, and what to say under it. */
+function triageOutcome(payload: Item['payload']) {
+  const subject = payload.issueKey ?? null;
+  if (payload.change === 'accepted') {
+    return { did: 'accepted onto the board', subject, body: payload.issueTitle ?? undefined };
+  }
+  if (payload.change === 'duplicate') {
+    return {
+      did: 'marked a copy',
+      subject,
+      body: payload.excerpt ? `A copy of ${payload.excerpt}` : (payload.issueTitle ?? undefined),
+    };
+  }
+  return { did: 'declined', subject, body: payload.body ?? payload.issueTitle ?? undefined };
 }
 
 /** Where an entry about an issue, a meeting, a thread or a cycle leads. */

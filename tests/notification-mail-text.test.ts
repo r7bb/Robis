@@ -49,6 +49,16 @@ describe('a line of a digest', () => {
         body: 'One of your issues is still open in it.',
       }),
     ).toBe('Version 2.0 is due tomorrow: One of your issues is still open in it.');
+    const triage = { ...base, kind: 'triage_outcome', issueTitle: 'Dark theme' };
+    expect(notificationLine({ ...triage, change: 'accepted' })).toBe(
+      'Alice accepted REL-4 onto the board: Dark theme',
+    );
+    expect(notificationLine({ ...triage, change: 'declined', body: 'Not this year' })).toBe(
+      'Alice declined REL-4: Not this year',
+    );
+    expect(notificationLine({ ...triage, change: 'duplicate', excerpt: 'REL-1' })).toBe(
+      'Alice marked REL-4 a copy of REL-1: Dark theme',
+    );
     expect(
       notificationLine({
         kind: 'nudge',

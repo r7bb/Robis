@@ -11584,7 +11584,10 @@
                                 "enum": [
                                   "moved",
                                   "changed",
-                                  "canceled"
+                                  "canceled",
+                                  "accepted",
+                                  "declined",
+                                  "duplicate"
                                 ]
                               },
                               "threadId": {
@@ -14952,7 +14955,8 @@
                               "space_reply",
                               "space_answer",
                               "cycle_ending",
-                              "release_due"
+                              "release_due",
+                              "triage_outcome"
                             ]
                           },
                           "channels": {
@@ -15017,7 +15021,8 @@
                       "space_reply",
                       "space_answer",
                       "cycle_ending",
-                      "release_due"
+                      "release_due",
+                      "triage_outcome"
                     ]
                   },
                   "channel": {
@@ -15066,7 +15071,8 @@
                               "space_reply",
                               "space_answer",
                               "cycle_ending",
-                              "release_due"
+                              "release_due",
+                              "triage_outcome"
                             ]
                           },
                           "channels": {
@@ -15157,7 +15163,8 @@
                           "space_reply",
                           "space_answer",
                           "cycle_ending",
-                          "release_due"
+                          "release_due",
+                          "triage_outcome"
                         ]
                       }
                     }
@@ -15221,7 +15228,8 @@
                           "space_reply",
                           "space_answer",
                           "cycle_ending",
-                          "release_due"
+                          "release_due",
+                          "triage_outcome"
                         ]
                       }
                     }

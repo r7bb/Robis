@@ -18,10 +18,10 @@ const payload = z.looseObject({
   /** Invitations. */
   workspaceName: z.string().nullable().optional(),
   role: z.string().optional(),
-  /** Meeting changes (C3). */
+  /** Meeting changes (C3), and what triage decided (moved/changed/canceled; accepted/declined/duplicate). */
   meetingId: z.string().optional(),
   startsAt: z.string().optional(),
-  change: z.enum(['moved', 'changed', 'canceled']).optional(),
+  change: z.enum(['moved', 'changed', 'canceled', 'accepted', 'declined', 'duplicate']).optional(),
   /** Replies and answers in spaces (C3). */
   threadId: z.string().optional(),
   replyId: z.string().optional(),

@@ -35,6 +35,7 @@ const KINDS = [
   'space_answer',
   'cycle_ending',
   'release_due',
+  'triage_outcome',
 ];
 
 async function settingsOf(actor: Actor) {

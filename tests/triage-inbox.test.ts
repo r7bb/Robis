@@ -1,5 +1,8 @@
 import { afterAll, afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { auditEvents, issues, triggerOf } from '@robis/database';
+import { describeNotification, notificationHref } from '@robis/web/lib/notification-text.ts';
+import { handlers } from '@robis/worker/handlers';
+import { Runner } from '@robis/worker/runner';
 import { and, eq, like } from 'drizzle-orm';
 import {
   ACTOR_PASSWORD,
@@ -367,5 +370,72 @@ describe('turning triage off', () => {
     expect((await setTriage(false)).statusCode).toBe(200);
     expect(await board()).toEqual(['Was waiting']);
     expect((await inbox()).items).toEqual([]);
+  });
+});
+
+describe('telling whoever filed it', () => {
+  async function runJobs() {
+    const { workerDb } = await getHarness();
+    await new Runner({ db: workerDb, handlers }).tick();
+  }
+  const notices = async (actor: Actor) =>
+    (
+      (await request('/notifications', { actor })).json().notifications as {
+        kind: string;
+        actorName: string | null;
+        workspaceId: string | null;
+        payload: Record<string, string>;
+      }[]
+    ).filter((item) => item.kind === 'triage_outcome');
+
+  test('a person who shared an issue hears it was declined, and why, once', async () => {
+    const { owner, member, file, setTriage, decide } = await setUp();
+    await setTriage(true);
+    const shared = await file(member, { title: 'Add a dark theme', triage: true });
+    await decide(shared.id, 'decline', { reason: 'Already on the roadmap for spring' });
+    await runJobs();
+    await runJobs();
+
+    const [notice, ...rest] = await notices(member);
+    expect(rest).toEqual([]);
+    expect(notice).toMatchObject({
+      actorName: 'Owner',
+      payload: {
+        issueKey: shared.key,
+        change: 'declined',
+        body: 'Already on the roadmap for spring',
+      },
+    });
+    expect(describeNotification(notice!)).toEqual({
+      actor: 'Owner',
+      did: 'declined',
+      subject: shared.key,
+      body: 'Already on the roadmap for spring',
+    });
+    expect(await notices(owner)).toEqual([]);
+  });
+
+  test('a copy names its original; an agent and the decider hear nothing', async () => {
+    const { owner, member, bot, file, setTriage, decide } = await setUp();
+    await setTriage(true);
+    const original = await file(owner, { title: 'Login fails on Safari' });
+    const shared = await file(member, { title: 'Safari login broken', triage: true });
+    const fromBot = await file(bot, { title: 'From the bot' });
+    const ownShare = await file(member, { title: 'My own', triage: true });
+    await decide(shared.id, 'duplicate', { duplicateOfId: original.id });
+    await decide(fromBot.id, 'accept', {});
+    await decide(ownShare.id, 'accept', {}, member);
+    await runJobs();
+
+    const heard = await notices(member);
+    expect(heard).toHaveLength(1);
+    expect(describeNotification(heard[0]!)).toMatchObject({
+      did: 'marked a copy',
+      subject: shared.key,
+      body: `A copy of ${original.key}`,
+    });
+    expect(notificationHref(heard[0]!)).toBe(
+      `/workspaces/${heard[0]!.workspaceId}/issues/${shared.id}`,
+    );
   });
 });

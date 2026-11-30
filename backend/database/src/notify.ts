@@ -304,3 +304,12 @@ export type MeetingJob = {
 export const NOTIFY_SPACE_JOB = 'notify.space';
 export type SpaceEvent = 'reply' | 'answer';
 export type SpaceJob = { replyId: string; event: SpaceEvent; actorId: string };
+
+/**
+ * A decision on an issue that waited in triage, for whoever filed it to hear
+ * (Product, triage inbox): accepted onto the board, declined with a reason,
+ * or marked a copy of another issue. Queued with the decision.
+ */
+export const NOTIFY_TRIAGE_OUTCOME_JOB = 'notify.triage_outcome';
+export type TriageOutcome = 'accepted' | 'declined' | 'duplicate';
+export type TriageOutcomeJob = { issueId: string; outcome: TriageOutcome; actorId: string };

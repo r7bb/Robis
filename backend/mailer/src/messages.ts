@@ -302,9 +302,25 @@ export function notificationLine(item: NotificationLine): string {
       return `${c.title || 'A cycle'} ends tomorrow${said(c.body)}`;
     case 'release_due':
       return `${c.title || 'A release'} is due tomorrow${said(c.body)}`;
+    case 'triage_outcome':
+      return triageLine(c, issue);
     default:
       return `${c.actor} mentioned you on ${issue}${said(c.excerpt)}`;
   }
+}
+
+/**
+ * What triage decided about an issue someone filed, said as the other lines
+ * are, the key then the detail: its title, or a decline's reason.
+ */
+function triageLine(c: ReturnType<typeof cleaned>, issue: string): string {
+  const said = (text: string) => (text ? `: ${text}` : '');
+  if (c.change === 'accepted')
+    return `${c.actor} accepted ${issue} onto the board${said(c.issueTitle)}`;
+  if (c.change === 'duplicate') {
+    return `${c.actor} marked ${issue} a copy of ${c.excerpt || 'another issue'}${said(c.issueTitle)}`;
+  }
+  return `${c.actor} declined ${issue}${said(c.body || c.issueTitle)}`;
 }
 
 /** The end of every notification email: how to stop it, and where to choose. */

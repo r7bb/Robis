@@ -29,4 +29,8 @@ export const NOTIFICATION_KIND_NAMES: Record<NotificationKind, { name: string; w
     name: 'Releases due',
     when: 'The day before a release is due, while issues of yours in it are still open.',
   },
+  triage_outcome: {
+    name: 'Triage decisions',
+    when: 'An issue you filed into a board’s triage is accepted, declined or marked a copy.',
+  },
 };
