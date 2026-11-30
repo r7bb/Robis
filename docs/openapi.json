@@ -24734,6 +24734,8 @@
                                         "assign",
                                         "unassign",
                                         "due",
+                                        "accept",
+                                        "decline",
                                         "create",
                                         "template",
                                         "plan",
@@ -24869,6 +24871,12 @@
                                     "slipping": {
                                       "type": [
                                         "boolean",
+                                        "null"
+                                      ]
+                                    },
+                                    "reason": {
+                                      "type": [
+                                        "string",
                                         "null"
                                       ]
                                     }
@@ -25282,6 +25290,8 @@
                                     "assign",
                                     "unassign",
                                     "due",
+                                    "accept",
+                                    "decline",
                                     "create",
                                     "template",
                                     "plan",
@@ -25417,6 +25427,12 @@
                                 "slipping": {
                                   "type": [
                                     "boolean",
+                                    "null"
+                                  ]
+                                },
+                                "reason": {
+                                  "type": [
+                                    "string",
                                     "null"
                                   ]
                                 }

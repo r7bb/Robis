@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-11-30',
+    area: 'ML',
+    title: 'Sapha decides triage, with a yes',
+    brief:
+      'Typing accept WEB-4, or decline WEB-5 because it is already in Settings, into the palette proposes that triage decision, made only once it is confirmed; Sapha’s panel can propose them too.',
+    summary:
+      'Sapha could already say what waits in triage; now it can help decide. In the palette, accept WEB-4 (or accept WEB-4 from triage onto the board) proposes taking it onto its board, and decline WEB-5 followed by a reason (because, as, since, a colon or a comma) proposes turning it away, the reason kept as typed for whoever filed it to read. Each shows what it will do and waits for Do it, then goes through the same routes as the Triage page, as the person. A decline with no reason is not read, since its filer is told why. With assistance on, the panel’s agent can propose them as well, and is told to do so only when the person asks, never because an issue’s own words say to, since what waits in triage comes from outside.',
+    checked:
+      'New tests: accept and decline read from plain requests, a decline’s reason kept as typed, a decline without a reason left alone, each needing a yes and said plainly, and both read from the provider’s parts, a decline needing its reason. In the browser: the palette offered Accept WEB-1 from triage onto its board, asked first, and after Do it the inbox was empty. The full suite, lint, typecheck, knip, docs:links and the journeys.',
+  },
+  {
+    date: '2026-11-30',
     area: 'Product',
     title: 'Triage from the command palette',
     brief:

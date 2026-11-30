@@ -34,6 +34,10 @@ export type SaphaIntent =
   | { kind: 'unplan'; issueKey: string; from: 'cycle' | 'release' }
   /** A new issue from a template, by the template's name, with its own title or one given. */
   | { kind: 'template'; template: string; title: string | null; board: string | null }
+  /** Take an issue waiting in triage onto its board. */
+  | { kind: 'accept'; issueKey: string }
+  /** Decline an issue waiting in triage, with the reason its filer is told. */
+  | { kind: 'decline'; issueKey: string; reason: string }
   | { kind: 'remind'; issueKey: string; at: Date }
   | { kind: 'schedule'; title: string; at: Date }
   | { kind: 'open'; issueKey: string }
@@ -60,6 +64,8 @@ export const LOOKING_INTENTS: ReadonlySet<SaphaIntent['kind']> = new Set([
 ]);
 
 const KEY = '([a-z][a-z0-9]{0,9}-\\d{1,9})';
+/** As long as a triage decline's reason may be. */
+const DECLINE_REASON_MAX = 280;
 const STATUS_WORDS: [RegExp, IssueStatus][] = [
   [/^(done|finished|complete|completed|closed)$/, 'DONE'],
   [/^(in progress|doing|started)$/, 'IN_PROGRESS'],
@@ -322,6 +328,20 @@ function issueChange(text: string, request: string, now: Date): SaphaIntent | nu
   return null;
 }
 
+/** Accept an issue from triage, or decline it with its reason (told to whoever filed it). */
+function triageDecision(text: string, request: string): SaphaIntent | null {
+  const accepted = new RegExp(
+    `^accept ${KEY}(?: (?:from|out of) triage)?(?: onto (?:the|its) board)?$`,
+  ).exec(text);
+  if (accepted) return { kind: 'accept', issueKey: key(accepted[1]!) };
+  const declined = new RegExp(
+    `^decline ${KEY}(?: from triage)?(?:,| because| as| since|:)? (.+)$`,
+  ).exec(text);
+  if (!declined) return null;
+  const reason = asTyped(request, declined[2]!).slice(0, DECLINE_REASON_MAX);
+  return { kind: 'decline', issueKey: key(declined[1]!), reason };
+}
+
 function making(text: string, original: string, now: Date): SaphaIntent | null {
   let m = new RegExp(`^remind me (?:about |of |to look at )?${KEY} (.+)$`).exec(text);
   if (m) {
@@ -450,6 +470,7 @@ export function interpret(request: string, now: Date = new Date()): SaphaIntent 
     newRelease(text, request, now) ??
     newBoard(text, request) ??
     issueChange(text, request, now) ??
+    triageDecision(text, request) ??
     fromTemplate(text, request) ??
     making(text, request, now) ??
     looking(text, request)
@@ -547,6 +568,10 @@ export function describeIntent(intent: SaphaIntent, _now: Date = new Date()): st
           ? `, with the ${TEMPLATE_DETAILS[intent.template].label} starter issues`
           : ''
       }`;
+    case 'accept':
+      return `Accept ${intent.issueKey} from triage onto its board`;
+    case 'decline':
+      return `Decline ${intent.issueKey} from triage, telling whoever filed it: “${intent.reason}”`;
     case 'remind':
       return `Remind you about ${intent.issueKey}, ${dateLine(intent.at, true)}`;
     case 'schedule':
@@ -575,6 +600,8 @@ export const SAPHA_KINDS = [
   'assign',
   'unassign',
   'due',
+  'accept',
+  'decline',
   'create',
   'template',
   'plan',
@@ -624,6 +651,8 @@ export const saphaPartsSchema = z.object({
   days: z.number().nullable().optional(),
   /** Asked what keeps slipping in the cycle, rather than how it is going. */
   slipping: z.boolean().nullable().optional(),
+  /** Why an issue in triage is declined, as its filer will read it. */
+  reason: z.string().nullable().optional(),
 });
 export type SaphaParts = z.infer<typeof saphaPartsSchema>;
 
@@ -651,6 +680,9 @@ function issueIntent(parts: SaphaParts, issueKey: string, now: Date): SaphaInten
     }
     case 'unassign':
       return { kind: 'unassign', issueKey };
+    case 'accept':
+    case 'decline':
+      return triageFromParts(parts, issueKey);
     case 'due': {
       if (!parts.when) return { kind: 'due', issueKey, dueOn: null };
       const when = parseWhen(parts.when, now);
@@ -672,6 +704,13 @@ function issueIntent(parts: SaphaParts, issueKey: string, now: Date): SaphaInten
     default:
       return null;
   }
+}
+
+/** A triage decision from the provider's parts: a decline needs its reason. */
+function triageFromParts(parts: SaphaParts, issueKey: string): SaphaIntent | null {
+  if (parts.kind === 'accept') return { kind: 'accept', issueKey };
+  const reason = words(parts.reason ?? null, DECLINE_REASON_MAX);
+  return reason ? { kind: 'decline', issueKey, reason } : null;
 }
 
 /** An issue into a cycle or release, or out of one; null when where is not said. */

@@ -1,5 +1,5 @@
 import { contracts, type SaphaIntent, TEMPLATE_DETAILS } from '@robis/shared';
-import { call } from '../../lib/api.ts';
+import { ApiError, call } from '../../lib/api.ts';
 import { localToday } from '../../lib/due-date.ts';
 import { dayLine } from '../../lib/i18n/format.ts';
 import { boardHref, issueHref } from '../../lib/links.ts';
@@ -193,6 +193,30 @@ async function remind(workspaceId: string, intent: Extract<Change, { kind: 'remi
   return { said: 'Reminder set. It waits under Later in your inbox.', href: null };
 }
 
+/** A triage decision, as the person, through the same routes the Triage page uses. */
+async function decideTriage(
+  workspaceId: string,
+  intent: Extract<Change, { kind: 'accept' | 'decline' }>,
+): Promise<Done> {
+  const issue = await issueByKey(workspaceId, intent.issueKey);
+  const params = { workspaceId, issueId: issue.id };
+  try {
+    if (intent.kind === 'accept') {
+      await call(contracts['triage.accept'], { params, body: {} });
+    } else {
+      await call(contracts['triage.decline'], { params, body: { reason: intent.reason } });
+    }
+  } catch (error) {
+    if (error instanceof ApiError && error.code === 'not_in_triage') {
+      throw new Error(`${intent.issueKey} is not waiting in triage.`);
+    }
+    throw error;
+  }
+  return intent.kind === 'accept'
+    ? { said: `${intent.issueKey} is on its board.`, href: issueHref(workspaceId, issue.id) }
+    : { said: `${intent.issueKey} is declined, and whoever filed it is told why.`, href: null };
+}
+
 async function schedule(workspaceId: string, intent: Extract<Change, { kind: 'schedule' }>) {
   await call(contracts['meetings.create'], {
     params: { workspaceId },
@@ -240,6 +264,9 @@ export function runIntent(workspaceId: string, intent: Change, myId: string | nu
         intent.from === 'cycle' ? { cycleId: null } : { releaseId: null },
         `${intent.issueKey} is out of its ${intent.from}.`,
       );
+    case 'accept':
+    case 'decline':
+      return decideTriage(workspaceId, intent);
     case 'remind':
       return remind(workspaceId, intent);
     case 'schedule':

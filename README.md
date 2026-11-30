@@ -204,15 +204,16 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Sapha decides triage, with a yes.** Typing accept WEB-4, or decline
+  WEB-5 because it is already in Settings, into the palette proposes that
+  triage decision, made only once it is confirmed; Sapha’s panel can propose
+  them too.
 - **Triage from the command palette.** On a board with triage on, the
   command palette offers Triage for that board, so its inbox is a few keys
   away.
 - **The demo shows triage.** The demo workspace’s board now has triage on,
   with its owner watching this week and two suggestions from outside waiting
   to be decided.
-- **Operators can take a public page down.** The people who run Robis can
-  take a public release notes page down for abuse without the workspace,
-  with one command naming its address.
 
 <!-- latest:end -->
 

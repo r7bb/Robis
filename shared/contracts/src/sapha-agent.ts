@@ -122,7 +122,7 @@ export const SAPHA_TOOLS = {
   },
   propose: {
     description:
-      'Propose one change for the person to approve: never made by you. Give its kind and only the parts it needs: an issue key, a status or priority, a person’s name, a title, a board, when in words such as “friday”, a template’s name, into (cycle or release) or days. Call it once for each change, at most five.',
+      'Propose one change for the person to approve: never made by you. Give its kind and only the parts it needs: an issue key, a status or priority, a person’s name, a title, a board, when in words such as “friday”, a template’s name, into (cycle or release), days, or for a triage decline its reason. To take an issue waiting in triage onto its board, kind accept; to turn it away, kind decline with the reason its filer will read. Call it once for each change, at most five.',
     input: proposeSchema,
   },
 } as const;

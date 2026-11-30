@@ -714,3 +714,63 @@ describe('tier 1: parts from the provider', () => {
     });
   });
 });
+
+describe('deciding triage', () => {
+  test('accept or decline an issue waiting in triage, a decline with its reason as typed', () => {
+    expect(read('accept WEB-4')).toEqual({ kind: 'accept', issueKey: 'WEB-4' });
+    expect(read('Sapha, accept web-4 from triage onto the board please')).toEqual({
+      kind: 'accept',
+      issueKey: 'WEB-4',
+    });
+    expect(read('decline WEB-5 because We already do this in Settings')).toEqual({
+      kind: 'decline',
+      issueKey: 'WEB-5',
+      reason: 'We already do this in Settings',
+    });
+    expect(read('decline WEB-5: not this year')).toEqual({
+      kind: 'decline',
+      issueKey: 'WEB-5',
+      reason: 'not this year',
+    });
+  });
+
+  test('a decline without a reason is not read, since its filer is told why', () => {
+    expect(read('decline WEB-5')).toBeNull();
+  });
+
+  test('each needs a yes, said plainly', () => {
+    expect(LOOKING_INTENTS.has('accept')).toBe(false);
+    expect(describeIntent({ kind: 'accept', issueKey: 'WEB-4' })).toBe(
+      'Accept WEB-4 from triage onto its board',
+    );
+    expect(describeIntent({ kind: 'decline', issueKey: 'WEB-5', reason: 'not this year' })).toBe(
+      'Decline WEB-5 from triage, telling whoever filed it: “not this year”',
+    );
+  });
+
+  test('from the provider’s parts: a decline needs a reason', () => {
+    const parts = {
+      kind: 'decline' as const,
+      issueKey: 'WEB-5',
+      status: null,
+      priority: null,
+      person: null,
+      title: null,
+      board: null,
+      when: null,
+      query: null,
+      place: null,
+      reason: 'A copy of WEB-2',
+    };
+    expect(intentFromParts(parts, NOW)).toEqual({
+      kind: 'decline',
+      issueKey: 'WEB-5',
+      reason: 'A copy of WEB-2',
+    });
+    expect(intentFromParts({ ...parts, reason: null }, NOW)).toBeNull();
+    expect(intentFromParts({ ...parts, kind: 'accept' }, NOW)).toEqual({
+      kind: 'accept',
+      issueKey: 'WEB-5',
+    });
+  });
+});

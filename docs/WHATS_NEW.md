@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Sapha decides triage, with a yes** (2026-11-30). Typing accept WEB-4, or
+  decline WEB-5 because it is already in Settings, into the palette proposes
+  that triage decision, made only once it is confirmed; Sapha’s panel can
+  propose them too.
 - **Triage from the command palette** (2026-11-30). On a board with triage
   on, the command palette offers Triage for that board, so its inbox is a
   few keys away.
