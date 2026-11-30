@@ -204,15 +204,16 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Phones keep the keyboard down, and sign-up keeps its address.** On a
+  phone, Sapha’s panel opens without pulling up the keyboard, and switching
+  to sign-up on the sign-in page now shows in the address, so a reload or a
+  shared link opens the same form.
 - **Sapha’s panel is kinder to keyboards and screen readers.** Closing
   Sapha’s panel puts focus back where it was, its confirmations keep the
   keyboard’s place, and a screen reader hears one short line per answer.
 - **Sapha’s answers show their sources, and copy.** Under each of Sapha’s
   answers, the issues it looked at are listed as links, so each claim can be
   checked at its source, and Copy puts the answer on the clipboard.
-- **Signing in and up match the other account pages.** The sign-in and
-  finish-sign-up pages now use the same frame, fields, button and error as
-  the reset, verify and unsubscribe pages.
 
 <!-- latest:end -->
 

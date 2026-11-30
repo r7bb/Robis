@@ -20,6 +20,9 @@ import { useConversation, useConversations, useForget, useSay } from './use-saph
 const QUIET =
   'rounded px-2 py-1 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';
 
+/** A phone or tablet: the main pointer is a finger, so a focused field means a keyboard. */
+const TOUCH_FIRST = '(pointer: coarse)';
+
 /**
  * Sapha, the agent: a conversation at the side of any workspace page. It
  * looks things up as the person and answers; a change it proposes waits on
@@ -49,6 +52,9 @@ export function SaphaPanel({
   useEffect(() => {
     const element = dialog.current;
     if (element && !element.open) element.showModal();
+    // On a touch screen a focused field pulls the keyboard up over half the panel before
+    // anything is read, so there the field waits for a tap and the dialog keeps its own focus.
+    if (window.matchMedia(TOUCH_FIRST).matches) return;
     // Drawn before the dialog opened, the field could not take focus then: it takes it now.
     element?.querySelector<HTMLTextAreaElement>('textarea[name="sapha-message"]')?.focus();
   }, []);

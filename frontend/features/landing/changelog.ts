@@ -44,6 +44,17 @@ export type Entry = {
 
 export const CHANGELOG: readonly Entry[] = [
   {
+    date: '2026-11-30',
+    area: 'Product',
+    title: 'Phones keep the keyboard down, and sign-up keeps its address',
+    brief:
+      'On a phone, Sapha’s panel opens without pulling up the keyboard, and switching to sign-up on the sign-in page now shows in the address, so a reload or a shared link opens the same form.',
+    summary:
+      'Two points left over from the last interface review. On a touch screen, opening Sapha’s panel focused the question field, so the keyboard covered half the panel before a word of it was read; there the field now waits for a tap, and focus stays inside the panel. With a mouse or trackpad the field still takes focus at once. On the sign-in page, Need an account? switched the form but left the address as it was, so a reload went back to signing in; the address now gains ?mode=register, and loses it on the way back, without reloading the page.',
+    checked:
+      'In the browser: with a mouse, the panel opened from an issue focused the question field; with touch emulated on a phone-sized screen, it focused the panel’s first button instead, still inside the panel. Need an account? set ?mode=register, a reload kept the sign-up form, and Already have an account? cleared it. The full suite, lint, typecheck, knip, docs:links and the journeys.',
+  },
+  {
     date: '2026-11-27',
     area: 'Product',
     title: 'Sapha’s panel is kinder to keyboards and screen readers',

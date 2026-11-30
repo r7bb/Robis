@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Phones keep the keyboard down, and sign-up keeps its address**
+  (2026-11-30). On a phone, Sapha’s panel opens without pulling up the
+  keyboard, and switching to sign-up on the sign-in page now shows in the
+  address, so a reload or a shared link opens the same form.
 - **Sapha’s panel is kinder to keyboards and screen readers** (2026-11-27).
   Closing Sapha’s panel puts focus back where it was, its confirmations keep
   the keyboard’s place, and a screen reader hears one short line per answer.

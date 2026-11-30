@@ -153,7 +153,9 @@ export function LoginForm({ initialMode }: { initialMode: Mode }) {
       <button
         type="button"
         onClick={() => {
-          setMode(mode === 'login' ? 'register' : 'login');
+          const next = mode === 'login' ? 'register' : 'login';
+          setMode(next);
+          showModeInAddress(next);
           setError(null);
           setSentTo(null);
         }}
@@ -163,6 +165,18 @@ export function LoginForm({ initialMode }: { initialMode: Mode }) {
       </button>
     </AuthShell>
   );
+}
+
+/**
+ * Keeps the address in step with the form, so a reload or a shared link opens the same one.
+ * `replaceState` rather than the router: the page is already right, and Next keeps its
+ * own state in step with history calls, so there is no server round trip for nothing.
+ */
+function showModeInAddress(mode: Mode) {
+  const url = new URL(window.location.href);
+  if (mode === 'register') url.searchParams.set('mode', 'register');
+  else url.searchParams.delete('mode');
+  window.history.replaceState(null, '', url);
 }
 
 /** After an address is given for a new account: where the link went, and a way back. */
