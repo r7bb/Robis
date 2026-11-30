@@ -204,6 +204,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Ready-made decline reasons, and how often something is asked for.**
+  Declining from triage offers the reasons teams give most, a tap away; and
+  an issue shows how many times it was asked for again, from the copies
+  triage folded into it.
 - **Sign-up by invitation, for going live early.** A server can take
   sign-ups by invitation only: with invite codes set, a sign-up link goes
   only to someone with a code, or whose address a workspace invited.
@@ -211,9 +215,6 @@ no write lost and nothing done twice.
   WEB-5 because it is already in Settings, into the palette proposes that
   triage decision, made only once it is confirmed; Sapha’s panel can propose
   them too.
-- **Triage from the command palette.** On a board with triage on, the
-  command palette offers Triage for that board, so its inbox is a few keys
-  away.
 
 <!-- latest:end -->
 

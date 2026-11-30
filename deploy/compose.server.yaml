@@ -1,0 +1,124 @@
+# Robis on one real server (docs/DEPLOY.md, "Running it for free"), layered
+# on compose.yaml:
+#
+#   docker compose --env-file deploy/.env.server \
+#     -f deploy/compose.yaml -f deploy/compose.server.yaml up -d --build --wait
+#
+# Production mode everywhere, at https://$ROBIS_HOST, with Caddy's automatic
+# certificate on ports 80 and 443. Every password and key comes from
+# deploy/.env.server, which scripts/deploy/server-setup.sh writes on the
+# server with fresh random values and git never sees. The database and
+# uploads live in named volumes, so they outlast a restart. No demo data,
+# no demo password; sign-up is by invite code (SIGNUP_INVITE_CODES).
+
+services:
+  postgres:
+    environment:
+      # Only read when the volume is first made; changing it later changes nothing.
+      POSTGRES_PASSWORD: ${DB_OWNER_PASSWORD:?run scripts/deploy/server-setup.sh first}
+    volumes: ['robis-db:/var/lib/postgresql']
+    restart: unless-stopped
+
+  s3:
+    environment:
+      # Kept on disk, in a volume, rather than dropped when the container stops.
+      COM_ADOBE_TESTING_S3MOCK_STORE_ROOT: /s3
+      COM_ADOBE_TESTING_S3MOCK_STORE_RETAIN_FILES_ON_EXIT: 'true'
+    volumes: ['robis-uploads:/s3']
+    restart: unless-stopped
+
+  mail:
+    restart: unless-stopped
+
+  migrate:
+    environment:
+      NODE_ENV: production
+      WEB_ORIGIN: https://${ROBIS_HOST}
+      DATABASE_URL: postgres://robis_app:${APP_DB_PASSWORD}@postgres:5432/robis
+      MIGRATION_DATABASE_URL: postgres://robis:${DB_OWNER_PASSWORD}@postgres:5432/robis
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?}
+      ML_DB_PASSWORD: ${ML_DB_PASSWORD:?}
+      GATEWAY_DB_PASSWORD: ${GATEWAY_DB_PASSWORD:?}
+      WORKER_DB_PASSWORD: ${WORKER_DB_PASSWORD:?}
+      ERASER_DB_PASSWORD: ${ERASER_DB_PASSWORD:?}
+
+  # The seed refuses production, rightly: there is no demo data here.
+  seed:
+    environment:
+      NODE_ENV: production
+    command: [bun, -e, "console.log('No demo data on a server.')"]
+
+  api:
+    environment:
+      NODE_ENV: production
+      WEB_ORIGIN: https://${ROBIS_HOST}
+      DATABASE_URL: postgres://robis_app:${APP_DB_PASSWORD}@postgres:5432/robis
+      AUDIT_HMAC_KEYS: ${AUDIT_HMAC_KEYS:?}
+      TWO_FACTOR_KEY: ${TWO_FACTOR_KEY:?}
+      ML_SERVICE_TOKEN: ${ML_TOKEN:?}
+      SMTP_HOST: ${SMTP_HOST:?}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      MAIL_FROM: ${MAIL_FROM:?}
+      SIGNUP_INVITE_CODES: ${SIGNUP_INVITE_CODES:?}
+      HEALTH_OPERATORS: ${HEALTH_OPERATORS:-}
+    restart: unless-stopped
+
+  realtime:
+    environment:
+      NODE_ENV: production
+      WEB_ORIGIN: https://${ROBIS_HOST}
+      DATABASE_URL: postgres://robis_gateway:${GATEWAY_DB_PASSWORD}@postgres:5432/robis
+    restart: unless-stopped
+
+  mcp:
+    environment:
+      NODE_ENV: production
+    restart: unless-stopped
+
+  worker:
+    environment:
+      NODE_ENV: production
+      WEB_ORIGIN: https://${ROBIS_HOST}
+      DATABASE_URL: postgres://robis_worker:${WORKER_DB_PASSWORD}@postgres:5432/robis
+      AUDIT_HMAC_KEYS: ${AUDIT_HMAC_KEYS:?}
+      SMTP_HOST: ${SMTP_HOST:?}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      # Mail crosses TLS to the provider: never plain.
+      SMTP_REQUIRE_TLS: ''
+      MAIL_FROM: ${MAIL_FROM:?}
+    restart: unless-stopped
+
+  ml:
+    environment:
+      DATABASE_URL: postgres://robis_ml:${ML_DB_PASSWORD}@postgres:5432/robis
+      ROBIS_ML_TOKEN: ${ML_TOKEN:?}
+    restart: unless-stopped
+
+  web:
+    environment:
+      NODE_ENV: production
+    restart: unless-stopped
+
+  # HTTPS on 80 and 443 for $ROBIS_HOST, with a certificate Caddy fetches and
+  # renews itself; the certificates are kept in a volume.
+  edge:
+    environment:
+      ROBIS_HOST: ${ROBIS_HOST:?}
+      ACME_EMAIL: ${ACME_EMAIL:?}
+    volumes:
+      - './Caddyfile.server:/etc/caddy/Caddyfile:ro'
+      - './caddy-routes:/etc/caddy/routes:ro'
+      - 'robis-certs:/data'
+    ports: ['80:80', '443:443']
+    healthcheck:
+      test: ['CMD-SHELL', 'nc -z 127.0.0.1 443']
+    restart: unless-stopped
+
+volumes:
+  robis-db:
+  robis-uploads:
+  robis-certs:

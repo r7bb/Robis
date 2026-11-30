@@ -39,3 +39,6 @@ __pycache__/
 deploy/.tls/
 
 robis-ml/.models/
+
+# The server's own passwords and keys (scripts/deploy/server-setup.sh writes it there).
+deploy/.env.server

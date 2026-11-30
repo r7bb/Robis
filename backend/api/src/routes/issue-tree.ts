@@ -1,4 +1,4 @@
-import { type Executor, issues, type Tx } from '@robis/database';
+import { type Executor, issues, projects, type Tx } from '@robis/database';
 import { and, asc, eq, isNull, sql } from 'drizzle-orm';
 import { ApiError } from '../errors.ts';
 
@@ -100,7 +100,7 @@ export async function loadRelatives(
     parentId: string | null;
     projectKey: string;
   },
-): Promise<{ parent: Relative | null; children: Relative[] }> {
+): Promise<{ parent: Relative | null; children: Relative[]; copies: Relative[] }> {
   const columns = {
     id: issues.id,
     number: issues.number,
@@ -139,5 +139,24 @@ export async function loadRelatives(
     .orderBy(asc(issues.number))
     .limit(CHILDREN_SHOWN);
 
-  return { parent: parent ? withKey(parent) : null, children: children.map(withKey) };
+  // Issues declined from triage as copies of this one, from any board: each
+  // is someone else asking for the same thing.
+  const copies = await db
+    .select({ ...columns, projectKey: projects.key })
+    .from(issues)
+    .innerJoin(projects, eq(projects.id, issues.projectId))
+    .where(and(eq(issues.duplicateOfId, issueId), eq(issues.workspaceId, workspaceId)))
+    .orderBy(asc(issues.createdAt))
+    .limit(CHILDREN_SHOWN);
+
+  return {
+    parent: parent ? withKey(parent) : null,
+    children: children.map(withKey),
+    copies: copies.map(({ projectKey: key, ...row }) => ({
+      id: row.id,
+      key: `${key}-${row.number}`,
+      title: row.title,
+      status: row.status,
+    })),
+  };
 }

@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-11-30',
+    area: 'Product',
+    title: 'Ready-made decline reasons, and how often something is asked for',
+    brief:
+      'Declining from triage offers the reasons teams give most, a tap away; and an issue shows how many times it was asked for again, from the copies triage folded into it.',
+    summary:
+      'Declining in triage asks for a reason its filer will read. Five common ones now sit under the field, among them already planned, not something we will build, fixed already and needs more detail, each filling the field to send as it is or edit first. When triage marks something a copy of an issue, that issue’s page now says it was asked for once more, or so many more times, and lists each copy with its key, from any board: a plain measure of how much people want it.',
+    checked:
+      'A new test: an original lists the copies folded into it, in order, including one from another board under that board’s key. The full suite, lint, typecheck, knip, docs:links and the journeys.',
+  },
+  {
+    date: '2026-11-30',
     area: 'Security',
     title: 'Sign-up by invitation, for going live early',
     brief:

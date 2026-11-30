@@ -646,3 +646,37 @@ describe('triage on Insights', () => {
     expect((await request(`${ws}/insights/triage`, { actor: owner })).json().projects).toEqual([]);
   });
 });
+
+describe('how often something is asked for', () => {
+  test('an original lists the copies triage folded into it, from any board', async () => {
+    const { owner, workspace, ws, bot, file, setTriage, decide } = await setUp();
+    await setTriage(true);
+    const original = await file(owner, { title: 'Dark theme' });
+    const first = await file(bot, { title: 'Please add dark mode' });
+    const second = await file(bot, { title: 'Night theme?' });
+    await decide(first.id, 'duplicate', { duplicateOfId: original.id });
+    await decide(second.id, 'duplicate', { duplicateOfId: original.id });
+    const other = await createProject(owner, workspace.id, 'App');
+    await request(`${ws}/projects/${other.id}`, {
+      method: 'PATCH',
+      actor: owner,
+      payload: { triageEnabled: true },
+    });
+    const elsewhere = (
+      await request(`${ws}/projects/${other.id}/issues`, {
+        method: 'POST',
+        headers: bot,
+        payload: { title: 'Dark mode in the app' },
+      })
+    ).json().issue as { id: string; key: string };
+    await decide(elsewhere.id, 'duplicate', { duplicateOfId: original.id });
+
+    const read = (await request(`${ws}/issues/${original.id}`, { actor: owner })).json().issue;
+    expect(read.copies.map((copy: { key: string }) => copy.key)).toEqual([
+      first.key,
+      second.key,
+      elsewhere.key,
+    ]);
+    expect(elsewhere.key.startsWith('APP-')).toBe(true);
+  });
+});

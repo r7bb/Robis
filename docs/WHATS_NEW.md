@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Ready-made decline reasons, and how often something is asked for**
+  (2026-11-30). Declining from triage offers the reasons teams give most, a
+  tap away; and an issue shows how many times it was asked for again, from
+  the copies triage folded into it.
 - **Sign-up by invitation, for going live early** (2026-11-30). A server can
   take sign-ups by invitation only: with invite codes set, a sign-up link
   goes only to someone with a code, or whose address a workspace invited.

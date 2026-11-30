@@ -208,6 +208,18 @@ function AcceptForm({
   );
 }
 
+/**
+ * Reasons teams give most, a tap away and editable once picked: each is
+ * written to be read by whoever filed the issue.
+ */
+const DECLINE_REASONS = [
+  'Already planned: it is on the board.',
+  'Not something we will build.',
+  'Fixed already in the latest version.',
+  'Needs more detail: what happened, and the steps to see it?',
+  'Works as intended.',
+] as const;
+
 /** Closed, with a sentence or two that whoever filed it will read. */
 function DeclineForm({
   pending,
@@ -243,6 +255,22 @@ function DeclineForm({
         onChange={(event) => setReason(event.target.value)}
         className={`${FIELD} resize-y`}
       />
+      <fieldset className="flex flex-wrap gap-1.5">
+        <legend className="sr-only">Common reasons</legend>
+        {DECLINE_REASONS.map((said) => (
+          <button
+            key={said}
+            type="button"
+            onClick={() => {
+              setReason(said);
+              field.current?.focus();
+            }}
+            className="min-h-6 rounded-full border border-line px-2 py-0.5 text-xs text-muted transition hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+          >
+            {said}
+          </button>
+        ))}
+      </fieldset>
       <span className="flex items-center gap-2">
         <button type="submit" disabled={pending || !reason.trim()} className={PRIMARY}>
           {pending ? 'Declining…' : 'Decline'}

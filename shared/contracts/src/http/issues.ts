@@ -143,6 +143,8 @@ export const issueContracts = {
         labelIds: z.array(uuid),
         parent: relative.nullable(),
         children: z.array(relative),
+        /** Issues declined from triage as copies of this one: others asking for it too. */
+        copies: z.array(relative).default([]),
       }),
     }),
   }),

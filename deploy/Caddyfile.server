@@ -1,0 +1,11 @@
+# The edge proxy on one real server (deploy/compose.server.yaml): HTTPS for
+# $ROBIS_HOST with a certificate Caddy obtains and renews on its own, and
+# plain HTTP only to send people there.
+{
+	admin off
+	email {$ACME_EMAIL}
+}
+
+{$ROBIS_HOST} {
+	import /etc/caddy/routes
+}

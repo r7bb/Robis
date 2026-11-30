@@ -246,9 +246,16 @@ so check each one's current terms before relying on it.
 
 1. **One machine.** A free virtual machine big enough for the stack, such
    as Oracle Cloud's Always Free Arm instance (2 cores and 12 GB from
-   18 August 2026). Install Docker, clone the repository, and run the
-   production stack (`deploy/compose.yaml` with `deploy/compose.production.yaml`),
-   with the secrets above in an environment file outside the repository.
+   18 August 2026; free Arm capacity is often sold out, so retrying later
+   is normal). Open ports 80 and 443 to it. Copy the repository there and
+   run `scripts/deploy/server-setup.sh` with the address, a contact email
+   and the mail provider's settings: it installs Docker if needed, writes
+   `deploy/.env.server` with fresh random passwords and keys (git ignores
+   it), and starts `deploy/compose.yaml` with `deploy/compose.server.yaml`,
+   which runs everything in production mode with HTTPS on 80 and 443, the
+   database and uploads in volumes, no demo data, and sign-up by invite
+   code. Without a domain, `1-2-3-4.sslip.io` (the machine's address with
+   dashes) is a name that works and gets a certificate.
    For a demo only, the same stack on your own computer behind a free
    Cloudflare Tunnel works too, while the computer is awake.
 2. **The address.** A domain you already have, or a free subdomain, pointed

@@ -290,6 +290,8 @@ export function IssueDetail({
             canEdit={may(role, 'newIssue')}
           />
 
+          <AlsoAskedFor workspaceId={workspaceId} copies={data.copies} />
+
           <IssueAttachments workspaceId={workspaceId} issueId={issueId} role={role} />
 
           <PullRequests workspaceId={workspaceId} issueId={issueId} />
@@ -514,6 +516,40 @@ function Select({
  * Opens Sapha's panel about this issue, so a question about "this" names it.
  * Shown only where Sapha can answer: with assistance off it could only say so.
  */
+/**
+ * How many others asked for this, by the copies triage folded into it: a
+ * plain measure of demand, each copy linked to who asked and how.
+ */
+function AlsoAskedFor({
+  workspaceId,
+  copies,
+}: {
+  workspaceId: string;
+  copies: readonly { id: string; key: string; title: string }[];
+}) {
+  if (copies.length === 0) return null;
+  return (
+    <section aria-labelledby="also-asked" className="mt-6">
+      <h2 id="also-asked" className="text-xs font-medium text-muted">
+        {copies.length === 1 ? 'Asked for once more' : `Asked for ${copies.length} more times`}
+      </h2>
+      <ul className="mt-2 space-y-1">
+        {copies.map((copy) => (
+          <li key={copy.id} className="flex items-baseline gap-2 text-sm">
+            <Link
+              href={`/workspaces/${workspaceId}/issues/${copy.id}`}
+              className="shrink-0 rounded font-mono text-xs text-faint hover:text-content hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+            >
+              {copy.key}
+            </Link>
+            <span className="min-w-0 truncate text-content">{copy.title}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 /**
  * An issue still in its board's triage inbox: its words may be edited here,
  * but whether it reaches the board, and with whom, is decided in triage.
