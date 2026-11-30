@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Operators can take a public page down** (2026-11-30). The people who run
+  Robis can take a public release notes page down for abuse without the
+  workspace, with one command naming its address.
 - **Triage on Insights, and a rota that keeps working** (2026-11-30).
   Insights shows, for each board that uses triage, the month’s decisions,
   how long one typically takes and what waits now; the rota holds only

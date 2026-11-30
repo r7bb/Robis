@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-11-30',
+    area: 'Security',
+    title: 'Operators can take a public page down',
+    brief:
+      'The people who run Robis can take a public release notes page down for abuse without the workspace, with one command naming its address.',
+    summary:
+      'A self-serve workspace’s admin can publish text under the product’s domain, and until now only that workspace could take it down. An operator can now run release-notes:take-down with the page’s address, its path or its token: the page goes at once, its address answers not found like any other, and the workspace’s audit trail records the take-down as Robis’s, by release name, never by address. Nothing is changed when no live page has that address.',
+    checked:
+      'New tests: a page taken down by its whole address, query and all, answers not found, the trail records release.taken_down by the system, and a second take-down finds nothing; the token is read from an address, a path or itself. The full suite, lint, typecheck, knip and docs:links.',
+  },
+  {
+    date: '2026-11-30',
     area: 'Product',
     title: 'Triage on Insights, and a rota that keeps working',
     brief:

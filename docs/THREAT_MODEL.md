@@ -162,8 +162,10 @@ the database holds these addresses, which open only what was published.
 **Left open.** No hardware-bound sessions. A reset link's 30 minutes is a
 window someone reading the inbox has too. A self-serve workspace can still
 publish text of its own choosing under the product's domain; caps, noindex
-and the confirmed-address rule limit this, and taking a page down for abuse
-is an operator's database task for now.
+and the confirmed-address rule limit this. An operator takes a reported page
+down without the workspace with `bun run release-notes:take-down <address>`,
+which the workspace's trail records as Robis's doing; there is no report
+link on the page yet.
 
 ---
 

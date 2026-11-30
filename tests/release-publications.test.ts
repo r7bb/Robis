@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
 import { loggableUrl } from '@robis/api/tracing';
-import { auditEvents, users } from '@robis/database';
+import { auditEvents, publicPageToken, takeDownPublicPage, users } from '@robis/database';
 import {
   can,
   cleanPublicText,
@@ -260,5 +260,37 @@ describe('publishing a release', () => {
       payload: { title: 'Mine now', notes: '' },
     });
     expect(answer.statusCode).toBe(404);
+  });
+});
+
+describe('taking a page down from the operator’s side', () => {
+  test('by its address: gone at once, said on the workspace’s trail as Robis', async () => {
+    const { owner, workspace, ship, publish, page } = await setUp();
+    await ship();
+    const path = (await publish(owner, { title: 'Version 2.0', notes: '- One' })).json().publication
+      .path as string;
+    const { ownerDb } = await getHarness();
+    const gone = await takeDownPublicPage(ownerDb, `https://robis.example${path}?from=mail`);
+    expect(gone).toEqual({ releaseName: 'Version 2.0', workspaceName: 'Engineering' });
+    expect((await page(path)).statusCode).toBe(404);
+    const [event] = await ownerDb
+      .select({ type: auditEvents.eventType, actor: auditEvents.actorKind })
+      .from(auditEvents)
+      .where(
+        and(
+          eq(auditEvents.workspaceId, workspace.id),
+          eq(auditEvents.eventType, 'release.taken_down'),
+        ),
+      );
+    expect(event).toEqual({ type: 'release.taken_down', actor: 'system' });
+    expect(await takeDownPublicPage(ownerDb, path)).toBeNull();
+  });
+
+  test('the token is read from an address, a path or itself; anything else is none', () => {
+    const token = 'a'.repeat(43);
+    expect(publicPageToken(`https://x.test/release-notes/${token}`)).toBe(token);
+    expect(publicPageToken(`/release-notes/${token}/`)).toBe(token);
+    expect(publicPageToken(token)).toBe(token);
+    expect(publicPageToken('not a page')).toBeNull();
   });
 });

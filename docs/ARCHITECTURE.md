@@ -309,6 +309,7 @@ seeded.
 | `bun run db:seed`       | Load demo data (one account)                  |
 | `bun run db:seed --team`| Add an admin, member and guest for role demos |
 | `bun run grant:owner`   | Make an account OWNER of every workspace      |
+| `bun run release-notes:take-down <address>` | Take a public release page down for abuse, as an operator |
 | `bun run dev:api`       | REST API on :4000                             |
 | `bun run dev:realtime`  | WebSocket gateway on :4001                    |
 | `bun run dev:web`       | Next.js client on :3000                       |

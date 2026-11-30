@@ -28,6 +28,7 @@ export * from './presence-bus.ts';
 export * from './profiles.ts';
 export * from './queries.ts';
 export * from './queue.ts';
+export * from './release-publications.ts';
 export * from './retention.ts';
 export * from './roles.ts';
 export * from './schema.ts';

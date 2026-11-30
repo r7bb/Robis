@@ -204,6 +204,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Operators can take a public page down.** The people who run Robis can
+  take a public release notes page down for abuse without the workspace,
+  with one command naming its address.
 - **Triage on Insights, and a rota that keeps working.** Insights shows, for
   each board that uses triage, the month’s decisions, how long one typically
   takes and what waits now; the rota holds only members who can decide, and
@@ -211,9 +214,6 @@ no write lost and nothing done twice.
 - **A triage rota, and work waiting too long marked.** A board can name who
   watches its triage, a week each in turn, and whoever’s week it is hears of
   each arrival; anything waiting over two days is marked.
-- **Triage, smoothed.** An issue sent to triage from a phone leaves the
-  offline board at once, the Feed and the team’s week no longer count
-  waiting work as opened, and the copy-of picker takes the arrow keys.
 
 <!-- latest:end -->
 
