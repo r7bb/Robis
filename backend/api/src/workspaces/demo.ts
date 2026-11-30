@@ -174,14 +174,15 @@ async function fillDemoTriage(
   owner: Owner,
   workspaceId: string,
   projectId: string,
-  now: Date,
+  /** The maker's today, on their own clock: the rota's first week is theirs. */
+  today: string,
 ) {
   await tx
     .update(projects)
     .set({
       triageEnabled: true,
       triageRota: [owner.id],
-      triageRotaFrom: now.toISOString().slice(0, 10),
+      triageRotaFrom: today,
     })
     .where(eq(projects.id, projectId));
   for (const waiting of DEMO_WORKSPACE.triage.waiting) {
@@ -189,7 +190,7 @@ async function fillDemoTriage(
       user: owner,
       workspaceId,
       projectId,
-      input: { ...waiting, status: 'TODO', priority: 'NONE', triage: true },
+      input: { ...waiting, status: 'TODO', priority: 'NONE' },
       toTriage: true,
     });
   }
@@ -240,7 +241,7 @@ async function fillBoardExtras(
   });
   await planDemoCycle(tx, owner, workspaceId, board, zone, now);
   await planDemoRelease(tx, owner, workspaceId, board, zone, now);
-  await fillDemoTriage(tx, actor, owner, workspaceId, board.projectId, now);
+  await fillDemoTriage(tx, actor, owner, workspaceId, board.projectId, dayOf(wallOf(now, zone)));
   await tx
     .insert(issueTemplates)
     .values({ workspaceId, ...DEMO_WORKSPACE.template, createdBy: owner.id });

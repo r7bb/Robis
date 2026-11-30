@@ -66,6 +66,9 @@ export const LOOKING_INTENTS: ReadonlySet<SaphaIntent['kind']> = new Set([
 const KEY = '([a-z][a-z0-9]{0,9}-\\d{1,9})';
 /** As long as a triage decline's reason may be. */
 const DECLINE_REASON_MAX = 280;
+/** What is left of a decline that gave no reason, only the words around one. */
+const NOT_A_REASON =
+  /^(?:(?:from )?triage|because|as|since|for|with|,|:)(?: (?:because|as|since|for))?$/;
 const STATUS_WORDS: [RegExp, IssueStatus][] = [
   [/^(done|finished|complete|completed|closed)$/, 'DONE'],
   [/^(in progress|doing|started)$/, 'IN_PROGRESS'],
@@ -338,6 +341,8 @@ function triageDecision(text: string, request: string): SaphaIntent | null {
     `^decline ${KEY}(?: from triage)?(?:,| because| as| since|:)? (.+)$`,
   ).exec(text);
   if (!declined) return null;
+  // Only joining words left ("from triage", "because"): no reason was given.
+  if (NOT_A_REASON.test(declined[2]!)) return null;
   const reason = asTyped(request, declined[2]!).slice(0, DECLINE_REASON_MAX);
   return { kind: 'decline', issueKey: key(declined[1]!), reason };
 }

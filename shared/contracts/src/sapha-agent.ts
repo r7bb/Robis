@@ -33,6 +33,8 @@ const CHANGE_KINDS = [
   'assign',
   'unassign',
   'due',
+  'accept',
+  'decline',
   'create',
   'template',
   'plan',
@@ -61,6 +63,8 @@ const proposeSchema = z.object({
   template: maybe(z.string().max(60)),
   into: maybe(z.enum(['cycle', 'release'])),
   days: maybe(z.number()),
+  /** Why an issue in triage is declined, as its filer will read it. */
+  reason: maybe(z.string().max(280)),
 });
 type Proposed = z.infer<typeof proposeSchema>;
 

@@ -48,6 +48,9 @@ function actionFor(intent: SaphaIntent): Action | undefined {
       return 'newIssue';
     case 'newBoard':
       return 'newBoard';
+    case 'accept':
+    case 'decline':
+      return 'decideTriage';
     default:
       return undefined;
   }

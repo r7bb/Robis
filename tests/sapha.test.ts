@@ -736,6 +736,9 @@ describe('deciding triage', () => {
 
   test('a decline without a reason is not read, since its filer is told why', () => {
     expect(read('decline WEB-5')).toBeNull();
+    expect(read('decline WEB-5 from triage')).toBeNull();
+    expect(read('decline WEB-5 because')).toBeNull();
+    expect(read('decline web-5 as')).toBeNull();
   });
 
   test('each needs a yes, said plainly', () => {

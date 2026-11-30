@@ -18,6 +18,8 @@ export const ACTIONS = {
   newBoard: 'project:create',
   /** Keep the board's filter as a saved view. */
   saveView: 'project:update',
+  /** Accept or decline what waits in a board's triage. */
+  decideTriage: 'project:update',
 } as const satisfies Record<string, Permission>;
 
 export type Action = keyof typeof ACTIONS;

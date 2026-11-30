@@ -186,6 +186,29 @@ describe('changes', () => {
     const still = (await request(`${ws}/issues/${issue.id}`, { actor: owner })).json().issue;
     expect(still.status).toBe('TODO');
   });
+  test('a triage decision is proposed for a yes, a decline with its reason', async () => {
+    const { owner, ws } = await team();
+    setAgent([
+      calls(
+        { name: 'propose', input: { kind: 'accept', issueKey: 'WEB-1' } },
+        {
+          name: 'propose',
+          input: { kind: 'decline', issueKey: 'WEB-2', reason: 'A copy of WEB-1' },
+        },
+        { name: 'propose', input: { kind: 'decline', issueKey: 'WEB-3' } },
+      ),
+      says('I proposed both.'),
+    ]);
+    const { turns } = await ask(owner, ws, 'accept WEB-1 and decline WEB-2 as a copy');
+    expect(turns[1]!.proposals).toEqual([
+      expect.objectContaining({ kind: 'accept', issueKey: 'WEB-1' }),
+      expect.objectContaining({ kind: 'decline', issueKey: 'WEB-2', reason: 'A copy of WEB-1' }),
+    ]);
+    expect(turns[1]!.steps).toEqual([
+      'Proposed: Accept WEB-1 from triage onto its board',
+      'Proposed: Decline WEB-2 from triage, telling whoever filed it: “A copy of WEB-1”',
+    ]);
+  });
 });
 
 describe('how much one turn may do', () => {
