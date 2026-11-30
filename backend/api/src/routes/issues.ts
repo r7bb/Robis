@@ -20,6 +20,7 @@ import {
 import {
   type BoardFilter,
   type CreateIssueInput,
+  can,
   contracts,
   isUuid,
   positionBetween,
@@ -39,6 +40,7 @@ import {
   requireMembership,
 } from '../plugins/authz.ts';
 import { withIdempotency } from '../plugins/idempotency.ts';
+import { rateLimit } from '../plugins/rate-limit.ts';
 import type { SuggestionClient } from '../suggestions.ts';
 import { assertCycleOn } from './cycles.ts';
 import { assertParentAllowed, loadRelatives } from './issue-tree.ts';
@@ -51,6 +53,9 @@ import {
 } from './issue-writes.ts';
 import { loadProject } from './projects.ts';
 import { goesToTriage } from './triage-rules.ts';
+
+/** How many issues a guest may suggest in a minute. */
+const SUGGESTIONS_PER_MINUTE = 10;
 
 /** Tenant-scoped issue lookup. See the note on `loadProject`. */
 async function loadIssue(db: Executor, workspaceId: string, issueId: string) {
@@ -106,6 +111,7 @@ export async function fileIssue(
     projectId,
     input,
     toTriage = false,
+    onlyTriage = false,
   }: {
     user: { id: string; kind: string };
     workspaceId: string;
@@ -113,6 +119,8 @@ export async function fileIssue(
     input: CreateIssueInput;
     /** Into the project's triage inbox rather than onto the board (see `goesToTriage`). */
     toTriage?: boolean;
+    /** Only into triage: refused if the project has it off (a guest's suggestion). */
+    onlyTriage?: boolean;
   },
 ) {
   // The tree lock before the project row, the order every parent change takes.
@@ -143,7 +151,7 @@ export async function fileIssue(
   if (!bumped) throw ApiError.notFound('Project not found');
   // Asked before the transaction; the project row is held now, so triage
   // turned off in between is seen here rather than leaving an orphan inbox.
-  const waits = toTriage && bumped.triageEnabled;
+  const waits = waitsInTriage(toTriage, onlyTriage, bumped.triageEnabled);
 
   // A new card goes to the top of the board: before the project's first.
   const [first] = await tx
@@ -207,6 +215,30 @@ export async function fileIssue(
   return { ...created!, key: `${bumped.key}-${bumped.number}` };
 }
 
+/** Whether a new issue waits in triage, as the held project row has it now. */
+function waitsInTriage(asked: boolean, onlyThere: boolean, triageOn: boolean): boolean {
+  if (onlyThere && !triageOn) {
+    throw ApiError.forbidden('This board takes suggestions only while its triage is on');
+  }
+  return asked && triageOn;
+}
+
+/**
+ * A guest's suggestion as it is filed: its words and nothing else. Where it
+ * sits, who has it, what it is part of and when it is due are a member's to
+ * decide when they accept it.
+ */
+function guestSuggestion(body: CreateIssueInput): CreateIssueInput {
+  // No id of the guest's choosing: a guest has no offline queue that needs one.
+  return {
+    title: body.title,
+    ...(body.description ? { description: body.description } : {}),
+    status: 'TODO',
+    priority: 'NONE',
+    triage: true,
+  };
+}
+
 /** What the board's filter asks of the list, as conditions on the issues. */
 function listFilters(
   db: Database,
@@ -247,6 +279,12 @@ export async function issueRoutes(
   opts: { db: Database; suggestions: SuggestionClient },
 ) {
   const { db, suggestions } = opts;
+  // Guests are the least trusted who may write: a few suggestions a minute is plenty.
+  const suggestLimit = rateLimit({
+    name: 'issue-suggest',
+    limit: SUGGESTIONS_PER_MINUTE,
+    windowMs: 60_000,
+  });
 
   /**
    * Issues that look like the one being written.
@@ -375,22 +413,38 @@ export async function issueRoutes(
   serve(
     app,
     contracts['issues.create'],
-    { preHandler: [requireAuth, requireMembership(db, 'issue:create')] },
-    async (request, { params: { projectId }, body: input }, reply) => {
+    // Guests too, to suggest one where triage is on; see `guestSuggestion`.
+    { preHandler: [requireAuth, requireMembership(db, 'issue:submit')] },
+    async (request, { params: { projectId }, body }, reply) => {
       const user = currentUser(request);
-      const { workspaceId } = currentMembership(request);
+      const { workspaceId, role } = currentMembership(request);
 
       const project = await loadProject(db, workspaceId, projectId);
-      const toTriage = goesToTriage(project, {
-        kind: user.kind,
-        viaToken: Boolean(request.personalToken || request.agentToken),
-        asked: input.triage === true,
-      });
+      const suggesting = !can(role, 'issue:create');
+      if (suggesting && !project.triageEnabled) {
+        throw ApiError.forbidden('This board takes suggestions only while its triage is on');
+      }
+      if (suggesting) await suggestLimit.call(app, request, reply, () => undefined);
+      const input = suggesting ? guestSuggestion(body) : body;
+      const toTriage =
+        suggesting ||
+        goesToTriage(project, {
+          kind: user.kind,
+          viaToken: Boolean(request.personalToken || request.agentToken),
+          asked: input.triage === true,
+        });
       if (input.assigneeId) await assertAssignable(db, workspaceId, input.assigneeId);
 
       return withIdempotency(db, request, reply, 201, async () => {
         const issue = await db.transaction((tx) =>
-          fileIssue(tx, auditActor(request), { user, workspaceId, projectId, input, toTriage }),
+          fileIssue(tx, auditActor(request), {
+            user,
+            workspaceId,
+            projectId,
+            input,
+            toTriage,
+            onlyTriage: suggesting,
+          }),
         );
 
         await publishEvent(db, {

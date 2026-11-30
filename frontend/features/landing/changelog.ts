@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-11-30',
     area: 'Product',
+    title: 'Guests can suggest issues into triage',
+    brief:
+      'On a board with triage on, a guest sees Suggest an issue: what they send waits in triage, title and description only, until a member accepts or declines it, and the guest hears which.',
+    summary:
+      'Guests could comment on issues but never file one, so a client or contractor who found a bug had to ask someone else to write it down. Where a board has triage on, a guest now sees Suggest an issue at the top of the board. What they send keeps its title and description and nothing else: it is nobody’s, not started, unplanned and due on no day, and it waits in the board’s triage until a member decides. The guest is told what was decided, as anyone who files into triage is, and may send ten suggestions a minute at most. Where triage is off, a guest still cannot file anything, and if triage is turned off at the moment a suggestion is sent, the suggestion is refused rather than landing on the board.',
+    checked:
+      'New tests: a guest is refused where triage is off; a suggestion waits in triage with its title and description, whatever status, priority, assignee or due day was sent; ten a minute at most; a guest may suggest but never decide. The guest journey now turns triage on, finds Suggest an issue, sends one, is told it was sent, and finds it waiting in triage rather than on the board. A security review, the full suite, lint, typecheck, knip, docs:links and the journeys.',
+  },
+  {
+    date: '2026-11-30',
+    area: 'Product',
     title: 'Release notes on a public page',
     brief:
       'An admin can put a shipped release’s notes on a page anyone with its address can read, without an account, after choosing and editing exactly what it says.',

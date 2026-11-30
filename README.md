@@ -204,6 +204,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Guests can suggest issues into triage.** On a board with triage on, a
+  guest sees Suggest an issue: what they send waits in triage, title and
+  description only, until a member accepts or declines it, and the guest
+  hears which.
 - **Release notes on a public page.** An admin can put a shipped release’s
   notes on a page anyone with its address can read, without an account,
   after choosing and editing exactly what it says.
@@ -211,9 +215,6 @@ no write lost and nothing done twice.
   tokens, agents or the share sheet in a Triage inbox, where a member
   accepts, declines, marks a copy or snoozes each one before it reaches the
   board.
-- **Releases and issue templates are on the audit trail.** Making, renaming,
-  shipping and removing a release, and making or removing an issue template,
-  now each write an event to the workspace’s audit trail.
 
 <!-- latest:end -->
 

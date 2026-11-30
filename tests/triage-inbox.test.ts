@@ -468,3 +468,65 @@ describe('what only a person may do', () => {
     expect((await parts()).map((child) => child.id)).toEqual([part.id]);
   });
 });
+
+describe('a guest’s suggestion', () => {
+  async function withGuest() {
+    const setup = await setUp();
+    const guest = await createActor('Guest');
+    await addMember(setup.owner, setup.workspace.id, guest, 'GUEST');
+    const suggest = (payload: Record<string, unknown>) =>
+      request(`${setup.ws}/projects/${setup.project.id}/issues`, {
+        method: 'POST',
+        actor: guest,
+        payload,
+      });
+    return { ...setup, guest, suggest };
+  }
+
+  test('is refused where triage is off, as a guest’s issue always was', async () => {
+    const { suggest, board } = await withGuest();
+    const refused = await suggest({ title: 'Please add dark mode' });
+    expect(refused.statusCode).toBe(403);
+    expect(await board()).toEqual([]);
+  });
+
+  test('waits in triage with its words alone, whatever else was asked', async () => {
+    const { owner, guest, suggest, setTriage, board, inbox } = await withGuest();
+    await setTriage(true);
+    const made = await suggest({
+      title: 'Please add dark mode',
+      description: 'Bright at night.',
+      status: 'DONE',
+      priority: 'URGENT',
+      assigneeId: owner.id,
+      dueOn: '2026-12-25',
+    });
+    expect(made.statusCode).toBe(201);
+    expect(made.json().issue).toMatchObject({
+      status: 'TODO',
+      priority: 'NONE',
+      assigneeId: null,
+      dueOn: null,
+      description: 'Bright at night.',
+    });
+    expect(await board()).toEqual([]);
+    const [waiting] = (await inbox()).items;
+    expect(waiting).toMatchObject({ title: 'Please add dark mode', createdBy: { id: guest.id } });
+  });
+
+  test('a guest suggests a few a minute at most', async () => {
+    const { suggest, setTriage } = await withGuest();
+    await setTriage(true);
+    const answers = [];
+    for (let n = 0; n < 11; n++) answers.push((await suggest({ title: `Idea ${n}` })).statusCode);
+    expect(answers.slice(0, 10).every((code) => code === 201)).toBe(true);
+    expect(answers[10]).toBe(429);
+  });
+
+  test('a guest may suggest but never decide', async () => {
+    const { guest, suggest, setTriage, decide } = await withGuest();
+    await setTriage(true);
+    const made = (await suggest({ title: 'Please add dark mode' })).json().issue as { id: string };
+    expect((await decide(made.id, 'accept', {}, guest)).statusCode).toBe(403);
+  });
+});

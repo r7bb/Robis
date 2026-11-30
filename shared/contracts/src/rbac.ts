@@ -30,6 +30,11 @@ export const PERMISSIONS = [
   'project:delete',
 
   'issue:create',
+  /**
+   * Suggest an issue to a board that has triage on: it waits in the inbox,
+   * with its title and description only, until a member decides.
+   */
+  'issue:submit',
   'issue:read',
   'issue:update',
   'issue:delete',
@@ -141,6 +146,9 @@ const GUEST: readonly Permission[] = [
   // As in chat: a guest who can talk can answer a post, though not start one.
   'post:comment',
   'post:delete_own',
+  // A guest who can report a bug in a comment can report it as an issue,
+  // where a board has triage on to catch it before it reaches the board.
+  'issue:submit',
 ];
 
 const MEMBER: readonly Permission[] = [

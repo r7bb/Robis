@@ -42,6 +42,7 @@ import { usePeek } from '../issues/issue-peek.tsx';
 import { PriorityHint } from '../issues/priority-hint.tsx';
 import { ProjectUpdates } from '../projects/project-updates.tsx';
 import { TemplatesPanel } from '../templates/templates-panel.tsx';
+import { SuggestIssue } from '../triage/suggest-issue.tsx';
 import { TriageLink } from '../triage/triage-link.tsx';
 import { useLive, useLiveEvents } from '../workspace/live.tsx';
 import { useBoardDrag } from './board-drag.ts';
@@ -220,6 +221,13 @@ export function ProjectBoard({
         </span>
         <SyncStatus online={board.online} pending={board.pending} />
       </div>
+
+      <SuggestIssue
+        workspaceId={workspaceId}
+        projectId={projectId}
+        role={role}
+        triageOn={thisProject?.triageEnabled === true}
+      />
 
       {canCreate && (
         <div className="mt-6">

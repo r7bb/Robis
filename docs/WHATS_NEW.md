@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Guests can suggest issues into triage** (2026-11-30). On a board with
+  triage on, a guest sees Suggest an issue: what they send waits in triage,
+  title and description only, until a member accepts or declines it, and the
+  guest hears which.
 - **Release notes on a public page** (2026-11-30). An admin can put a
   shipped release’s notes on a page anyone with its address can read,
   without an account, after choosing and editing exactly what it says.

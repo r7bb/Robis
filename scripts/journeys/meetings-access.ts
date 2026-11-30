@@ -63,7 +63,7 @@ export async function meetingJourney(checks: Checks, ports: readonly [number, nu
 }
 
 export async function guestJourney(checks: Checks, ports: readonly [number, number]) {
-  process.stdout.write('A guest sees no write controls\n');
+  process.stdout.write('A guest sees no write controls, and suggests into triage\n');
   let ada: Person | undefined;
   let guest: Person | undefined;
   try {
@@ -116,6 +116,32 @@ export async function guestJourney(checks: Checks, ports: readonly [number, numb
       (await statusOf(page, `/workspaces/${ada.workspaceId}/issues/${issue.id}`, 'PATCH', {
         title: 'Renamed by a guest',
       })) === 403,
+    );
+
+    // With triage on, a guest may suggest an issue, which waits there.
+    await api(ada.page, `/workspaces/${ada.workspaceId}/projects/${projectId}`, 'PATCH', {
+      triageEnabled: true,
+    });
+    await page.goto(`${WEB}/workspaces/${ada.workspaceId}/projects/${projectId}`);
+    checks.check(
+      'with triage on, the guest is offered Suggest an issue',
+      await waitUntil(page, `document.body.innerText.includes('Suggest an issue')`),
+    );
+    await page.fill('input[placeholder="What should be looked at?"]', 'Please add dark mode');
+    await page.eval(
+      `[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Send to triage').click()`,
+    );
+    checks.check(
+      'and is told it was sent',
+      await waitUntil(page, `document.body.innerText.includes('A member will decide')`),
+    );
+    const { items } = await api<{ items: { title: string }[] }>(
+      ada.page,
+      `/workspaces/${ada.workspaceId}/projects/${projectId}/triage`,
+    );
+    checks.check(
+      'it waits in triage, not on the board',
+      items.some((item) => item.title === 'Please add dark mode'),
     );
   } finally {
     leave([ada, guest]);

@@ -2,7 +2,7 @@
 
 Where Robis is, what is left, and what is deliberately not being built.
 
-Status (2026-11-30): **2281 TypeScript tests, 132 Python tests, lint and
+Status (2026-11-30): **2286 TypeScript tests, 132 Python tests, lint and
 typecheck clean, production build passing.** This is the one place test counts are kept; a
 test (`tests/doc-links.test.ts`) refuses a count anywhere else, so the other
 documents point here instead of drifting.
@@ -237,9 +237,9 @@ and with assistance on is a full assistant in a side panel: it looks things
 up as the person in a few steps, answers with links to what it looked at,
 and proposes changes for a yes. Boards can hold work from outside in a
 triage inbox until someone decides, and a shipped release's notes can go
-on a public page an admin chooses the words for. Next: letting guests
-submit issues into triage, and trying Sapha on a real provider key (paid
-calls, waits on the owner). (Drag and drop on the board, the search results page,
+on a public page an admin chooses the words for; guests may suggest
+issues into triage. Next: trying Sapha on a real provider key (paid calls,
+waits on the owner). (Drag and drop on the board, the search results page,
 filtering by label and bulk actions, once listed here, are built: see
 `frontend/features/board/` and the search page.)
 
