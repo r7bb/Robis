@@ -128,6 +128,18 @@ export async function keyboardDialogsJourney(checks: Checks, port: number) {
       keysOn(page, 'button[aria-label="Camera: take a photo"]', 'Enter'),
     );
 
+    // G then a letter goes to a page; the letter does not also do its board job.
+    await page.goto(`${WEB}${ws}/projects/${projectId}`);
+    await page.waitFor('!!document.querySelector("[data-card]")', WAIT_MS);
+    await page.eval('document.activeElement?.blur(); document.body.focus()');
+    await press(page, 'G');
+    const hinted = await waitUntil(page, `document.body.innerText.includes('Go to')`);
+    await press(page, 'F');
+    checks.check(
+      'G then F goes to the Feed, with a hint between',
+      hinted && (await waitUntil(page, `location.pathname === '${ws}/feed'`)),
+    );
+
     // The issue page: the picture viewer.
     await page.goto(`${WEB}${ws}/issues/${issue.id}`);
     const picture = 'button[aria-label="Open image"]';

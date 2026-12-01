@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Go anywhere with G** (2026-11-30). Press G, then a letter, to jump
+  between workspace pages: F for Feed, R for Releases, P for People and
+  more. A small note lists the choices while G waits.
 - **A weekly summary by email** (2026-11-30). Turn on Account > Weekly
   summary for a Monday email: what you finished last week, what is due or
   overdue, and any board whose triage is yours that week.

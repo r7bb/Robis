@@ -4,6 +4,7 @@ import type { Role } from '@robis/shared';
 import { useEffect, useId, useRef } from 'react';
 import { Kbd, useModKey } from '../../components/ui/kbd.tsx';
 import { shortcutsFor } from '../../lib/board-keys.ts';
+import { GO_TO } from '../../lib/go-to-keys.ts';
 
 /**
  * The board's shortcuts (C2), on the question mark key. Lists only what this
@@ -84,6 +85,23 @@ export function ShortcutHelp({ role, onClose }: { role: Role | undefined; onClos
             </dl>
           </section>
         ))}
+        <section className="sm:col-span-2">
+          <h3 className="text-[11px] font-medium uppercase tracking-wide text-faint">
+            Go to, from any page
+          </h3>
+          <dl className="mt-2 grid gap-x-6 gap-y-2 sm:grid-cols-2">
+            {GO_TO.map((target) => (
+              <div key={target.key} className="flex items-start justify-between gap-3 text-sm">
+                <dt className="text-muted">{target.name}</dt>
+                <dd className="flex shrink-0 items-center gap-1 text-[11px] text-faint">
+                  <Kbd>G</Kbd>
+                  then
+                  <Kbd>{target.key.toUpperCase()}</Kbd>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
       </div>
       <p className="border-t border-line px-5 py-2.5 text-[11px] text-faint">
         Keys rest while you type in a field, and with a dialog open.

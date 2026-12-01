@@ -204,6 +204,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Go anywhere with G.** Press G, then a letter, to jump between workspace
+  pages: F for Feed, R for Releases, P for People and more. A small note
+  lists the choices while G waits.
 - **A weekly summary by email.** Turn on Account > Weekly summary for a
   Monday email: what you finished last week, what is due or overdue, and any
   board whose triage is yours that week.
@@ -211,9 +214,6 @@ no write lost and nothing done twice.
   conversation in the chat panel could not be scrolled: earlier messages
   were cut off above the top. Now it scrolls all the way back, and a room
   opens on its newest message.
-- **A public changelog.** An admin can turn on one public page listing every
-  release whose notes the workspace published, newest first, from the
-  Releases page.
 
 <!-- latest:end -->
 

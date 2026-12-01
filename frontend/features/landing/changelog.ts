@@ -46,6 +46,25 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-11-30',
     area: 'Product',
+    title: 'Go anywhere with G',
+    brief:
+      'Press G, then a letter, to jump between workspace pages: F for Feed, R for Releases, P for People and more. A small note lists the choices while G waits.',
+    summary:
+      'Moving between the Feed, Releases, People and the other workspace pages took a trip to the sidebar. Now G, then a letter, goes straight there from any workspace page: H Home, F Feed, S Spaces, M Meetings, C Calendar, A Activity, I Insights, R Releases, O Automations and P People. While G waits for its letter, a small note at the bottom lists them, and the shortcut help on a board has them too. The letter after G only goes to the page, so F does not also open a board’s filter. Nothing happens while you type in a field or with a dialog open, a lone G is forgotten after a second and a half, and each sidebar link names its keys to screen readers.',
+    checked:
+      'New tests: G then a letter in time goes there, in either case; too late, or an unknown letter, leaves the key alone; G again starts over; never with Ctrl, Cmd or Alt, or from a held G; each letter is one page and G is no board key. The keyboard journey presses G then F on a board in Chrome and lands on the Feed. The full suite, lint, typecheck, knip and docs:links.',
+    feature: {
+      name: 'Go to keys',
+      where: 'Any workspace page: G, then a letter',
+      layers: [
+        'Screen: a note listing the letters while G waits, a Go to section in the board’s shortcut help, and aria-keyshortcuts on the sidebar links.',
+        'Keys: one listener on every workspace page, read before the page’s own keys, resting while you type or a dialog is open.',
+      ],
+    },
+  },
+  {
+    date: '2026-11-30',
+    area: 'Product',
     title: 'A weekly summary by email',
     brief:
       'Turn on Account > Weekly summary for a Monday email: what you finished last week, what is due or overdue, and any board whose triage is yours that week.',

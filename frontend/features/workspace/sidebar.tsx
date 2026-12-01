@@ -9,6 +9,7 @@ import { EmptyView } from '../../components/empty-view.tsx';
 import { ThemePicker } from '../../components/theme-picker.tsx';
 import { SectionLabel } from '../../components/ui/primitives.tsx';
 import { ApiError, call } from '../../lib/api.ts';
+import { keyshortcutFor } from '../../lib/go-to-keys.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { boardHref } from '../../lib/links.ts';
 import {
@@ -324,17 +325,23 @@ function Docs({ workspaceId, role }: { workspaceId: string; role: Role | undefin
 function MoreLinks({ workspaceId }: { workspaceId: string }) {
   const pathname = usePathname();
   const { t } = useT();
-  const links = [
-    { href: `/workspaces/${workspaceId}/feed`, label: t('nav.feed') },
-    { href: `/workspaces/${workspaceId}/spaces`, label: t('nav.spaces') },
-    { href: `/workspaces/${workspaceId}/meetings`, label: t('nav.meetings') },
-    { href: `/workspaces/${workspaceId}/calendar`, label: t('nav.calendar') },
-    { href: `/workspaces/${workspaceId}/activity`, label: t('nav.activity') },
-    { href: `/workspaces/${workspaceId}/insights`, label: t('nav.insights') },
-    { href: `/workspaces/${workspaceId}/releases`, label: t('nav.releases') },
-    { href: `/workspaces/${workspaceId}/automations`, label: t('nav.automations') },
-    { href: `/workspaces/${workspaceId}/people`, label: t('nav.people') },
-  ];
+  const links = (
+    [
+      ['feed', 'nav.feed'],
+      ['spaces', 'nav.spaces'],
+      ['meetings', 'nav.meetings'],
+      ['calendar', 'nav.calendar'],
+      ['activity', 'nav.activity'],
+      ['insights', 'nav.insights'],
+      ['releases', 'nav.releases'],
+      ['automations', 'nav.automations'],
+      ['people', 'nav.people'],
+    ] as const
+  ).map(([path, label]) => ({
+    href: `/workspaces/${workspaceId}/${path}`,
+    label: t(label),
+    keys: keyshortcutFor(path),
+  }));
   return (
     <ul className="space-y-px">
       {links.map((link) => (
@@ -342,6 +349,8 @@ function MoreLinks({ workspaceId }: { workspaceId: string }) {
           <Link
             href={link.href}
             aria-current={pathname === link.href ? 'page' : undefined}
+            aria-keyshortcuts={link.keys}
+            title={link.keys ? `G then ${link.keys.slice(2).toUpperCase()}` : undefined}
             className={`${ROW} ${rowTone(pathname === link.href || pathname.startsWith(`${link.href}/`))}`}
           >
             {link.label}
