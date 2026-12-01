@@ -861,6 +861,9 @@ export const issues = pgTable(
     index('issues_project_triage_idx')
       .on(t.projectId, t.triageEnteredAt)
       .where(sql`${t.triageEnteredAt} is not null`),
+    // Copies marked in triage, found by the issue they copy: its page, and
+    // the board's "asked for" counts.
+    index('issues_duplicate_of_idx').on(t.duplicateOfId).where(sql`${t.duplicateOfId} is not null`),
     index('issues_search_idx').using('gin', t.searchVector),
   ],
 );

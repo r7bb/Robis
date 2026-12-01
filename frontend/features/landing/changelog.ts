@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-11-30',
     area: 'Product',
+    title: 'Cards say how often they were asked for',
+    brief:
+      'A card on the board now shows +2 asked when two issues from triage, on any board, were marked a copy of it, so the work people keep asking for stands out.',
+    summary:
+      'Marking an issue in triage a copy of another already listed it on that issue’s page as asked for again. The board now shows it too: a small +N asked on each card whose issue was asked for again, counting the copies from every board’s triage in the workspace, with the full words in its tooltip and for screen readers. The count refreshes after any triage decision, and the lookup has an index of its own, so a board with many copies stays quick.',
+    checked:
+      'New tests: copies are counted per issue, from the board’s own triage and another board’s; a board nobody asked twice has none; a non-member is refused; a board id that is not one, or another workspace’s board, gives nothing. The full suite, lint, typecheck, knip, docs:links and the journeys.',
+    feature: {
+      name: 'Asked for on cards',
+      where: 'A board: the +N asked chip on a card',
+      layers: [
+        'Screen: a +N asked chip on the card, its full words in the tooltip and for screen readers, refreshed after triage decisions.',
+        'API: GET /workspaces/:ws/projects/:id/asked-for counts, per issue on the board, the issues marked a copy of it.',
+        'Database: a partial index on issues.duplicate_of_id (migration 0107) for the count and the issue page’s list.',
+      ],
+    },
+  },
+  {
+    date: '2026-11-30',
+    area: 'Product',
     title: 'Go anywhere with G',
     brief:
       'Press G, then a letter, to jump between workspace pages: F for Feed, R for Releases, P for People and more. A small note lists the choices while G waits.',

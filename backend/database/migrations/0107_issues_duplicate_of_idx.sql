@@ -1,0 +1,1 @@
+CREATE INDEX "issues_duplicate_of_idx" ON "issues" USING btree ("duplicate_of_id") WHERE "issues"."duplicate_of_id" is not null;

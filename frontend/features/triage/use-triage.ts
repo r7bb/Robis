@@ -26,6 +26,8 @@ function useSettled(workspaceId: string, projectId: string) {
       queryClient.invalidateQueries({ queryKey: triageKey(workspaceId, projectId) }),
       queryClient.invalidateQueries({ queryKey: ['projects', workspaceId] }),
       queryClient.invalidateQueries({ queryKey: ['issues', workspaceId, projectId] }),
+      // A copy marked may be of an issue on any board: every board's count.
+      queryClient.invalidateQueries({ queryKey: ['project-asked-for', workspaceId] }),
     ]);
 }
 

@@ -28,6 +28,7 @@ import { accountDeletionRoutes } from './routes/account-deletion.ts';
 import { accountEventRoutes } from './routes/account-events.ts';
 import { agentUndoRoutes } from './routes/agent-undo.ts';
 import { agentRoutes } from './routes/agents.ts';
+import { askedForRoutes } from './routes/asked-for.ts';
 import { assistRoutes } from './routes/assist.ts';
 import { attachmentRoutes } from './routes/attachments.ts';
 import { auditRoutes } from './routes/audit.ts';
@@ -372,6 +373,7 @@ export function buildApp({
   app.register(releaseRoutes, { db });
   app.register(releasePublicationRoutes, { db });
   app.register(triageRoutes, { db, suggestions: suggest });
+  app.register(askedForRoutes, { db });
   app.register(triageInsightRoutes, { db });
   app.register(projectUpdateRoutes, { db });
   app.register(repeatRoutes, { db });

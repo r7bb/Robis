@@ -51,6 +51,7 @@ import { BulkBar } from './bulk-bar.tsx';
 import { DeleteBoard } from './delete-board.tsx';
 import { RepeatsPanel } from './repeats-panel.tsx';
 import { ShortcutHelp } from './shortcut-help.tsx';
+import { useAskedFor } from './use-asked-for.ts';
 import { useBlocked } from './use-blocked.ts';
 import { useBoardKeyboard } from './use-board-keyboard.ts';
 import { useSelection } from './use-selection.ts';
@@ -79,6 +80,8 @@ export function ProjectBoard({
   const board = useOfflineBoard(workspaceId, projectId);
   // Which cards still wait on an issue not yet done (Blocked by).
   const blocked = useBlocked(workspaceId, projectId);
+  // How often each card was asked for again through triage.
+  const askedFor = useAskedFor(workspaceId, projectId);
 
   // The filter lives in the URL (C1), so a filtered board is a link. Every
   // issue is already on the device, so narrowing it needs no request.
@@ -460,6 +463,7 @@ export function ProjectBoard({
                       labels={labelById}
                       avatars={avatars}
                       blocked={blocked.has(issue.id)}
+                      askedFor={askedFor.get(issue.id) ?? 0}
                     />
                   </li>
                 ))}
@@ -596,6 +600,7 @@ function CardFooter({
   labels,
   avatars,
   blocked,
+  askedFor,
 }: {
   issue: {
     labelIds?: readonly string[];
@@ -609,6 +614,8 @@ function CardFooter({
   avatars: ReadonlyMap<string, AvatarRef>;
   /** Still waiting on an issue not yet done. */
   blocked: boolean;
+  /** Issues from triage marked a copy of this one. */
+  askedFor: number;
 }) {
   const shown = (issue.labelIds ?? []).flatMap((id) => {
     const label = labels.get(id);
@@ -616,7 +623,14 @@ function CardFooter({
   });
   const finished = issue.status === 'DONE' || issue.status === 'CANCELED';
   const carried = carriedChip(issue.carriedOver ?? 0, finished);
-  if (shown.length === 0 && !issue.dueOn && !issue.assigneeName && !blocked && !carried) {
+  if (
+    shown.length === 0 &&
+    !issue.dueOn &&
+    !issue.assigneeName &&
+    !blocked &&
+    !carried &&
+    askedFor === 0
+  ) {
     return null;
   }
 
@@ -635,6 +649,7 @@ function CardFooter({
           finished={finished}
           carriedOver={issue.carriedOver ?? 0}
           blocked={blocked}
+          askedFor={askedFor}
         />
       </span>
       {issue.assigneeName ? (
@@ -652,17 +667,19 @@ function CardFooter({
   );
 }
 
-/** The small words on a card: when it is due, how long it has been carried, and whether it waits. */
+/** The small words on a card: when it is due, how long it has been carried, how often it was asked for, and whether it waits. */
 function CardChips({
   dueOn,
   finished,
   carriedOver,
   blocked,
+  askedFor,
 }: {
   dueOn: string | null;
   finished: boolean;
   carriedOver: number;
   blocked: boolean;
+  askedFor: number;
 }) {
   const carried = carriedChip(carriedOver, finished);
   return (
@@ -674,6 +691,17 @@ function CardChips({
           className="rounded-full border border-amber-400/40 bg-amber-400/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-200"
         >
           {carried}
+        </span>
+      ) : null}
+      {askedFor > 0 ? (
+        <span
+          title={`Asked for ${askedFor} more ${askedFor === 1 ? 'time' : 'times'}: ${askedFor === 1 ? 'an issue' : 'issues'} from triage marked a copy of this one`}
+          className="rounded-full border border-sky-400/40 bg-sky-400/10 px-1.5 py-0.5 text-[10px] font-medium text-sky-200"
+        >
+          <span aria-hidden="true">+{askedFor} asked</span>
+          <span className="sr-only">
+            Asked for {askedFor} more {askedFor === 1 ? 'time' : 'times'}
+          </span>
         </span>
       ) : null}
       {blocked && !finished ? (

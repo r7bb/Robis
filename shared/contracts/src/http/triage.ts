@@ -119,6 +119,16 @@ export const triageContracts = {
     body: z.object({ until: z.iso.datetime({ offset: true }) }),
     response: z.object({ snoozedUntil: timestamp }),
   }),
+  'triage.askedFor': contract({
+    method: 'GET',
+    path: '/workspaces/:workspaceId/projects/:projectId/asked-for',
+    summary:
+      "How many times each issue on a board was asked for again: issues from any board's triage marked a copy of it. Only issues with one or more.",
+    params: projectParams,
+    response: z.object({
+      counts: z.array(z.object({ issueId: uuid, count: z.number().int().positive() })),
+    }),
+  }),
   'triage.unsnooze': contract({
     method: 'DELETE',
     path: '/workspaces/:workspaceId/issues/:issueId/triage/snooze',

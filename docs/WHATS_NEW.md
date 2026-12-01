@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Cards say how often they were asked for** (2026-11-30). A card on the
+  board now shows +2 asked when two issues from triage, on any board, were
+  marked a copy of it, so the work people keep asking for stands out.
 - **Go anywhere with G** (2026-11-30). Press G, then a letter, to jump
   between workspace pages: F for Feed, R for Releases, P for People and
   more. A small note lists the choices while G waits.

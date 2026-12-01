@@ -204,16 +204,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Cards say how often they were asked for.** A card on the board now shows
+  +2 asked when two issues from triage, on any board, were marked a copy of
+  it, so the work people keep asking for stands out.
 - **Go anywhere with G.** Press G, then a letter, to jump between workspace
   pages: F for Feed, R for Releases, P for People and more. A small note
   lists the choices while G waits.
 - **A weekly summary by email.** Turn on Account > Weekly summary for a
   Monday email: what you finished last week, what is due or overdue, and any
   board whose triage is yours that week.
-- **Chat scrolls again, and opens on the latest message.** A long
-  conversation in the chat panel could not be scrolled: earlier messages
-  were cut off above the top. Now it scrolls all the way back, and a room
-  opens on its newest message.
 
 <!-- latest:end -->
 

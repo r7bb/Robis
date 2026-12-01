@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-277 routes.
+278 routes.
 
 ## activity
 
@@ -1587,6 +1587,13 @@ Rename a project, change its description, archive it, or turn its triage inbox o
 - Body: `name`, `description`, `archived`, `triageEnabled`, `triageRota`
 - Answers: 200
 - Name: `projects.update`
+
+### `GET /workspaces/{workspaceId}/projects/{projectId}/asked-for`
+
+How many times each issue on a board was asked for again: issues from any board's triage marked a copy of it. Only issues with one or more.
+
+- Answers: 200
+- Name: `triage.askedFor`
 
 ### `GET /workspaces/{workspaceId}/projects/{projectId}/blocked`
 
