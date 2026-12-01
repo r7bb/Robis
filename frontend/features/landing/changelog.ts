@@ -46,6 +46,25 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-01',
     area: 'Product',
+    title: 'Export a board’s time as CSV',
+    brief:
+      'Export time on a board saves the time logged on it as a CSV file, for this month, last month or the last 30 days, ready for a spreadsheet or an invoice.',
+    summary:
+      'Time logged on issues often has to leave the app: for an invoice, a timesheet or a report. Export time on a board saves a CSV file of every entry on that board for this month, last month or the last 30 days, on your own calendar: the day, the person, the issue’s key and title, the minutes, the hours as a number a spreadsheet can sum, the duration as written and the note. The file is written in the browser from what the API returns, and a cell a spreadsheet would read as a formula (one starting with =, +, - or @) is kept as plain text, so no title or note can run anything when the file is opened. An export covers a year at most and 5,000 entries, and says so when there were more.',
+    checked:
+      'New tests: one row an entry, hours as a number, commas and quotes quoted; formula-looking cells kept as text; the spans, January’s last month in the year before and a leap February; the entries between two days, oldest first, this board only, earlier ones left out; a span backwards or over a year refused; a non-member refused. The full suite, lint, typecheck, knip, docs:links and the journeys.',
+    feature: {
+      name: 'Time export',
+      where: 'A board: Export time',
+      layers: [
+        'Screen: Export time on the board, three spans, the file saved by the browser and how many entries it holds.',
+        'API: GET /workspaces/:ws/projects/:id/time?from&to, the board’s entries between two days, rate limited.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-01',
+    area: 'Product',
     title: 'Logged time in the week’s summaries',
     brief:
       'The Monday email now says how much time you logged in each workspace, and Sapha’s "how was the week" says how much was logged on each board.',

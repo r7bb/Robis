@@ -49,6 +49,7 @@ import { useBoardDrag } from './board-drag.ts';
 import { BoardFilters } from './board-filters.tsx';
 import { BulkBar } from './bulk-bar.tsx';
 import { DeleteBoard } from './delete-board.tsx';
+import { ExportTime } from './export-time.tsx';
 import { RepeatsPanel } from './repeats-panel.tsx';
 import { SaveBoardTemplate } from './save-board-template.tsx';
 import { ShortcutHelp } from './shortcut-help.tsx';
@@ -340,6 +341,7 @@ export function ProjectBoard({
           <>
             <TemplatesPanel workspaceId={workspaceId} projectId={projectId} role={role} />
             <RepeatsPanel workspaceId={workspaceId} projectId={projectId} allowed={canCreate} />
+            <ExportTime workspaceId={workspaceId} projectId={projectId} boardName={projectName} />
             <SaveBoardTemplate
               workspaceId={workspaceId}
               projectId={projectId}

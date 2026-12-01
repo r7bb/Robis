@@ -12,6 +12,10 @@ import { contract, timestamp } from './contract.ts';
 
 /** Entries an issue's page lists; its total counts them all. */
 export const TIME_ENTRIES_SHOWN = 50;
+/** Entries one export takes at most: a board's year of busy weeks. */
+export const TIME_EXPORT_MAX = 5000;
+/** The longest span one export covers. */
+export const TIME_EXPORT_DAYS_MAX = 366;
 
 const entry = z.object({
   id: uuid,
@@ -54,6 +58,28 @@ export const timeEntryContracts = {
     }),
     status: 201,
     response: issueTime,
+  }),
+  'time.forBoard': contract({
+    method: 'GET',
+    path: '/workspaces/:workspaceId/projects/:projectId/time',
+    summary:
+      'The time logged on a board’s issues between two days, oldest first, for an export: day, person, issue, minutes and note.',
+    params: workspaceParams.extend({ projectId: z.string() }),
+    query: z.object({ from: dueDateSchema, to: dueDateSchema }),
+    response: z.object({
+      entries: z.array(
+        z.object({
+          spentOn: z.string(),
+          userName: z.string(),
+          issueKey: z.string(),
+          issueTitle: z.string(),
+          minutes: z.number().int().positive(),
+          note: z.string().nullable(),
+        }),
+      ),
+      /** More than one export takes: the first ones are given, and this says so. */
+      truncated: z.boolean(),
+    }),
   }),
   'time.remove': contract({
     method: 'DELETE',

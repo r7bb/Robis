@@ -2,12 +2,21 @@ import {
   type Database,
   issues,
   pgErrorCode,
+  projects,
   recordAudit,
   timeEntries,
   users,
 } from '@robis/database';
-import { can, contracts, daysAfter, isUuid, TIME_ENTRIES_SHOWN } from '@robis/shared';
-import { and, desc, eq, sql } from 'drizzle-orm';
+import {
+  can,
+  contracts,
+  daysAfter,
+  isUuid,
+  TIME_ENTRIES_SHOWN,
+  TIME_EXPORT_DAYS_MAX,
+  TIME_EXPORT_MAX,
+} from '@robis/shared';
+import { and, asc, desc, eq, gte, lte, sql } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
@@ -19,7 +28,10 @@ import {
   requireMembership,
 } from '../plugins/authz.ts';
 import { rateLimit } from '../plugins/rate-limit.ts';
+import { loadProject } from './projects.ts';
 
+/** Exports a person may ask for in a minute. */
+const EXPORTS_PER_MINUTE = 10;
 /** Entries a person may log in a minute: a few is plenty. */
 const LOGS_PER_MINUTE = 20;
 
@@ -131,6 +143,53 @@ export async function timeEntryRoutes(app: FastifyInstance, opts: { db: Database
         });
       });
       return timeOn(issueId, user.id);
+    },
+  );
+
+  serve(
+    app,
+    contracts['time.forBoard'],
+    {
+      preHandler: [
+        requireAuth,
+        rateLimit({ name: 'time-export', limit: EXPORTS_PER_MINUTE, windowMs: 60_000 }),
+        requireMembership(db, 'issue:read'),
+      ],
+    },
+    async (request, { params: { projectId }, query: { from, to } }) => {
+      const { workspaceId } = currentMembership(request);
+      const project = await loadProject(db, workspaceId, projectId);
+      if (from > to) throw ApiError.badRequest('The first day comes after the last', 'bad_range');
+      if (to > daysAfter(from, TIME_EXPORT_DAYS_MAX - 1)) {
+        throw ApiError.badRequest(
+          `One export covers ${TIME_EXPORT_DAYS_MAX} days at most`,
+          'range_too_long',
+        );
+      }
+      const rows = await db
+        .select({
+          spentOn: timeEntries.spentOn,
+          userName: users.name,
+          issueKey: sql<string>`${projects.key} || '-' || ${issues.number}`,
+          issueTitle: issues.title,
+          minutes: timeEntries.minutes,
+          note: timeEntries.note,
+        })
+        .from(timeEntries)
+        .innerJoin(issues, eq(issues.id, timeEntries.issueId))
+        .innerJoin(projects, eq(projects.id, issues.projectId))
+        .innerJoin(users, eq(users.id, timeEntries.userId))
+        .where(
+          and(
+            eq(timeEntries.workspaceId, workspaceId),
+            eq(issues.projectId, project.id),
+            gte(timeEntries.spentOn, from),
+            lte(timeEntries.spentOn, to),
+          ),
+        )
+        .orderBy(asc(timeEntries.spentOn), asc(timeEntries.createdAt))
+        .limit(TIME_EXPORT_MAX + 1);
+      return { entries: rows.slice(0, TIME_EXPORT_MAX), truncated: rows.length > TIME_EXPORT_MAX };
     },
   );
 

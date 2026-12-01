@@ -130,7 +130,7 @@ export {
 } from './project-updates.ts';
 export { REMINDER_SUBJECTS } from './reminders.ts';
 export { SAVED_VIEWS_PER_PROJECT } from './saved-views.ts';
-export { TIME_ENTRIES_SHOWN } from './time-entries.ts';
+export { TIME_ENTRIES_SHOWN, TIME_EXPORT_DAYS_MAX, TIME_EXPORT_MAX } from './time-entries.ts';
 export {
   TRIAGE_MATCHES_MAX,
   TRIAGE_REASON_MAX,

@@ -112,7 +112,7 @@ they need rather than in the matrix.
 | Issues: status, priority, assignee, description | `backend/api/src/routes/issues.ts` |
 | Per-project issue numbering | same |
 | Board view by status | `frontend/features/board/project-board.tsx` |
-| Time spent on issues: quick +15m/+30m/+1h or typed ("1h 30m") with a day and note, a day at most an entry; the total and the asker's part; logged by whoever may edit, removed by its logger or an admin | `backend/api/src/routes/time-entries.ts`, `shared/contracts/src/durations.ts`, `frontend/features/issues/time-spent.tsx` |
+| Time spent on issues: quick +15m/+30m/+1h or typed ("1h 30m") with a day and note, a day at most an entry; the total and the asker's part; logged by whoever may edit, removed by its logger or an admin; Export time on a board saves a CSV for this month, last month or 30 days, formula-looking cells kept as text | `backend/api/src/routes/time-entries.ts`, `frontend/lib/time-csv.ts`, `shared/contracts/src/durations.ts`, `frontend/features/issues/time-spent.tsx` |
 | Due filter on the board: overdue (open work only), today, this week (today and six days on) or none, on the asker's calendar, in the link and saved views, the API's list reading it the same way | `shared/contracts/src/due-filter.ts`, `frontend/lib/board-filter.ts`, `backend/api/src/routes/issues.ts` |
 | Comment threads with `@mentions` | `backend/api/src/routes/comments.ts` |
 | Images on issues and comments: upload, camera, paste, members only | `backend/api/src/routes/attachments.ts`, `frontend/features/issues/attachments.tsx` |

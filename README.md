@@ -204,15 +204,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Export a board’s time as CSV.** Export time on a board saves the time
+  logged on it as a CSV file, for this month, last month or the last 30
+  days, ready for a spreadsheet or an invoice.
 - **Logged time in the week’s summaries.** The Monday email now says how
   much time you logged in each workspace, and Sapha’s "how was the week"
   says how much was logged on each board.
 - **Log time on issues.** An issue’s page now has Time spent: +15m, +30m or
   +1h in one press, or typed as 1h 30m with a note and a day, with the total
   and your part.
-- **Filter a board by due day.** A board’s filters now include Due: overdue,
-  due today, due this week, or no due day, on your own calendar, in the
-  board’s link and its saved views.
 
 <!-- latest:end -->
 

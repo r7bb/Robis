@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-285 routes.
+286 routes.
 
 ## activity
 
@@ -1710,6 +1710,14 @@ File an issue on this board on a schedule: daily, on weekdays, weekly on a day o
 - Body: `title` (required), `description` (required), `priority` (required), `assigneeId` (required), `cadence` (required), `weekday` (required), `monthDay` (required), `hour` (required), `timeZone` (required)
 - Answers: 201
 - Name: `repeats.create`
+
+### `GET /workspaces/{workspaceId}/projects/{projectId}/time`
+
+The time logged on a board’s issues between two days, oldest first, for an export: day, person, issue, minutes and note.
+
+- Query: `from` (required), `to` (required)
+- Answers: 200
+- Name: `time.forBoard`
 
 ### `GET /workspaces/{workspaceId}/projects/{projectId}/triage`
 

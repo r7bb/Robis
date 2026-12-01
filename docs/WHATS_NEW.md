@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Export a board’s time as CSV** (2026-12-01). Export time on a board
+  saves the time logged on it as a CSV file, for this month, last month or
+  the last 30 days, ready for a spreadsheet or an invoice.
 - **Logged time in the week’s summaries** (2026-12-01). The Monday email now
   says how much time you logged in each workspace, and Sapha’s "how was the
   week" says how much was logged on each board.
