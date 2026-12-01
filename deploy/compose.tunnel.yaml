@@ -25,6 +25,8 @@ services:
       - './Caddyfile.tunnel:/etc/caddy/Caddyfile:ro'
     ports: !reset []
     networks: [default, ingress]
+    environment:
+      TUNNEL_INGRESS_SUBNET: '${TUNNEL_INGRESS_SUBNET:-10.213.47.0/29}'
     healthcheck:
       test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:8080/api/health > /dev/null']
 
@@ -52,6 +54,8 @@ networks:
   # forwarded address is trusted from (Caddyfile.tunnel names this subnet).
   # The other services share only the default network with the edge, so a
   # request one of them makes cannot name a visitor's address.
+  # TUNNEL_INGRESS_SUBNET moves it, only so a trial copy can run beside the
+  # real one; the edge is told the same range.
   ingress:
     ipam:
-      config: [{ subnet: 10.213.47.0/29 }]
+      config: [{ subnet: '${TUNNEL_INGRESS_SUBNET:-10.213.47.0/29}' }]

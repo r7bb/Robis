@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-01',
     area: 'Security',
+    title: 'A fixed address for the copy on your computer',
+    brief:
+      'The copy of Robis that runs from your own computer can now keep one address of your own through every restart, through a named tunnel on a free Cloudflare account, with its accounts and data carried over.',
+    summary:
+      'A quick tunnel gets a new random address every time it restarts. With a domain of your own on a free Cloudflare account, one command now moves the running copy to a named tunnel at that domain: the token is asked for without being shown, or read from the environment, and never taken from the command line; the domain and the token are checked before anything is written; both join the copy’s settings file, rewritten whole and readable only by you, and every password, key, account and upload stays as it was. cloudflared gets the token through its environment, so it is not in the process list. If the tunnel does not connect, the start stops and shows why instead of announcing an address nothing answers at. The lock moves from the quick tunnel’s email list to Cloudflare Access, which the guide explains.',
+    checked:
+      'A trial copy beside the live one: started on a quick tunnel, marked, then moved to a domain with a stand-in token. The passwords and keys were unchanged, the services took the new address, the database kept its mark, the token was in cloudflared’s environment and not in any process’s arguments, and cloudflared rejected the stand-in token, which the start reported after 90 seconds rather than saying it was online. Bad domains (capitals, a scheme, a path, a trycloudflare address) and bad tokens (short, with a quote, a space, or over 4,096 characters) were refused with the file untouched. A real named tunnel has not been tried end to end. New tests check the layer changes only how cloudflared runs. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-01',
+    area: 'Security',
     title: 'The mail library moved past five advisories',
     brief:
       'Dependency alerts are now on for the repository, and the first five they raised, all in the library that sends Robis’s mail, are fixed by moving it to 10.1.7.',

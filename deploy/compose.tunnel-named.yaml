@@ -1,0 +1,19 @@
+# A fixed address for Robis from this computer (docs/DEPLOY.md, "A fixed
+# address"), layered on compose.tunnel.yaml by scripts/deploy/tunnel.sh
+# whenever deploy/.env.tunnel holds a TUNNEL_TOKEN.
+#
+# The same tunnel container, pinned image, private ingress network and
+# hardening, but running a named tunnel from a free Cloudflare account
+# instead of a quick one: its public hostname, and where it sends requests
+# (http://edge:8080), are set in Cloudflare's dashboard, so the address no
+# longer changes when the tunnel restarts. The token is the tunnel's only
+# credential; cloudflared reads it from the environment, never from its
+# command line, so it does not show in the process list.
+
+services:
+  tunnel:
+    command: !override >-
+      tunnel --no-autoupdate --protocol http2 --management-diagnostics=false
+      --metrics 127.0.0.1:20241 run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?run scripts/deploy/tunnel.sh use-domain first}

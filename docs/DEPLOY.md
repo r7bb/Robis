@@ -327,9 +327,57 @@ What it does not do, so plan for it:
   new address and restarts the services with it. Passkeys and sessions
   belong to an address, so people sign in again with their password after
   a change. A permanent address needs a domain and a named tunnel on a free
-  Cloudflare account.
+  Cloudflare account: see "A fixed address" below.
 - **Quick tunnels are meant for testing:** Cloudflare gives no uptime
   guarantee and allows 200 requests in flight at once (more get a 429).
-  Fine for a portfolio and a few invited people, not for a launch.
+  Fine for a portfolio and a few invited people, not for a launch. It also
+  limits how often new ones are made; the tunnel container retries by
+  itself when it is told to wait.
 - **Mail needs a real provider.** Production refuses to send mail without
   TLS, so the start asks for one (Brevo's free tier sends 300 a day).
+
+#### A fixed address
+
+With a domain of your own (a student pack's free first year of one, for
+instance), the same copy can keep one address through every restart,
+through a named tunnel on a free Cloudflare account.
+
+1. Add the domain to a free Cloudflare account and set its nameservers to
+   the two Cloudflare names it shows.
+2. In Cloudflare's dashboard, open Zero Trust, then Networks, then Tunnels,
+   and create a tunnel of the cloudflared kind. Skip its install steps,
+   and copy the token it shows.
+3. Give the tunnel a public hostname: the domain (or a name under it), with
+   the service `http://edge:8080`.
+4. From the repository's root:
+
+   ```sh
+   sh scripts/deploy/tunnel.sh use-domain robis.example.org
+   ```
+
+   It asks for the token without showing it (or reads `TUNNEL_TOKEN`; never
+   the arguments), checks the domain and the token's shape, writes both
+   into `deploy/.env.tunnel` and restarts the copy at the new address. Every
+   password, key, account and upload stays as it was; people sign in again
+   once, as sessions and passkeys belong to an address. With no copy yet,
+   the same command starts one, given the mail settings. If the tunnel does
+   not connect within 90 seconds (a token Cloudflare refuses, say), it
+   stops and shows cloudflared's last words rather than saying it is
+   online.
+
+What changes and what does not:
+
+- **The token is the tunnel's only credential.** It stays in
+  `deploy/.env.tunnel`, which only you can read, and reaches cloudflared
+  through its environment, not its command line. Anyone holding it can
+  run the tunnel, so treat it like a password: Cloudflare's dashboard can
+  replace it.
+- **The lock moves to Cloudflare Access.** `TUNNEL_ALLOWED_MAIL` belongs to
+  quick tunnels and does nothing here; an Access application on the
+  hostname, free for a small team, does the same with one-time codes.
+- **Still online only while the computer is awake,** and the same layer
+  underneath: production settings, no port published, the ingress network.
+- **Tried and not tried.** The layer, the switch from a quick tunnel and
+  the refusals of a bad domain or token were tried with a stand-in token,
+  which cloudflared rejects; a real named tunnel end to end has not been
+  tried yet, so check the address answers after the first switch.

@@ -55,9 +55,13 @@ describe('the tunnel layer', () => {
     const layer = Bun.YAML.parse(read('deploy/compose.tunnel.yaml')) as {
       networks: { ingress: { ipam: { config: { subnet: string }[] } } };
     };
-    const subnet = layer.networks.ingress.ipam.config[0]?.subnet;
+    // One default range, the same in the network and in what the edge trusts.
+    const subnet = layer.networks.ingress.ipam.config[0]?.subnet ?? '';
+    const range = /^\$\{TUNNEL_INGRESS_SUBNET:-([\d./]+)\}$/.exec(subnet)?.[1];
+    expect(range).toBeDefined();
+    expect(tunnel.edge?.environment?.TUNNEL_INGRESS_SUBNET).toBe(subnet);
     const caddyfile = read('deploy/Caddyfile.tunnel');
-    expect(caddyfile).toContain(`trusted_proxies static ${subnet}`);
+    expect(caddyfile).toContain(`trusted_proxies static {$TUNNEL_INGRESS_SUBNET:${range}}`);
     expect(caddyfile).toContain('admin off');
     expect(caddyfile).toContain('import /etc/caddy/routes');
     expect(tunnel.tunnel?.networks).toEqual(['ingress']);
@@ -75,6 +79,34 @@ describe('the tunnel layer', () => {
 
   test('its passwords and keys stay out of git', () => {
     expect(read('.gitignore').split('\n')).toContain('deploy/.env.tunnel');
+  });
+});
+
+describe('a fixed address, through a named tunnel', () => {
+  const named = servicesOf('deploy/compose.tunnel-named.yaml');
+
+  test('changes only how cloudflared runs: same pinned image, network and hardening', () => {
+    expect(Object.keys(named)).toEqual(['tunnel']);
+    const cloudflared = named.tunnel;
+    expect(cloudflared?.image).toBeUndefined();
+    expect(cloudflared?.networks).toBeUndefined();
+    expect(cloudflared?.ports).toBeUndefined();
+    expect(Object.keys(cloudflared ?? {}).sort()).toEqual(['command', 'environment']);
+  });
+
+  test('runs the named tunnel, with no quick tunnel address or lock left on its command', () => {
+    const command = String(named.tunnel?.command);
+    expect(command).toMatch(/ run$/);
+    expect(command).toContain('--no-autoupdate');
+    expect(command).toContain('--management-diagnostics=false');
+    expect(command).not.toContain('--url');
+    expect(command).not.toContain('--allowed-mail');
+    expect(read('deploy/compose.tunnel-named.yaml')).toContain('command: !override');
+  });
+
+  test('takes its token from the environment, and refuses to start without one', () => {
+    expect(named.tunnel?.environment?.TUNNEL_TOKEN).toMatch(/^\$\{TUNNEL_TOKEN:\?/);
+    expect(String(named.tunnel?.command)).not.toContain('TOKEN');
   });
 });
 

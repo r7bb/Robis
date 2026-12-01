@@ -1,7 +1,9 @@
 # The edge proxy behind a Cloudflare quick tunnel (deploy/compose.tunnel.yaml).
 # Cloudflare holds the HTTPS certificate; cloudflared hands requests to this
 # proxy in plain HTTP on 8080 over the stack's ingress network, which only
-# the two of them are on. The port is published nowhere.
+# the two of them are on (its range is TUNNEL_INGRESS_SUBNET, from the
+# compose layer; the default here keeps an older container working). The
+# port is published nowhere.
 #
 # The visitor's address: Cloudflare appends it to X-Forwarded-For (and puts it
 # in Cf-Connecting-Ip, a header it refuses from visitors). Trusted from the
@@ -14,7 +16,7 @@
 	admin off
 	auto_https off
 	servers {
-		trusted_proxies static 10.213.47.0/29
+		trusted_proxies static {$TUNNEL_INGRESS_SUBNET:10.213.47.0/29}
 	}
 }
 

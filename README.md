@@ -204,6 +204,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A fixed address for the copy on your computer.** The copy of Robis that
+  runs from your own computer can now keep one address of your own through
+  every restart, through a named tunnel on a free Cloudflare account, with
+  its accounts and data carried over.
 - **The mail library moved past five advisories.** Dependency alerts are now
   on for the repository, and the first five they raised, all in the library
   that sends Robis’s mail, are fixed by moving it to 10.1.7.
@@ -211,10 +215,6 @@ no write lost and nothing done twice.
   online for free from the computer it is built on, through a Cloudflare
   quick tunnel: a separate production copy with fresh keys, invite-only
   sign-up and no port open on the computer.
-- **Chat stays on its latest message, and push off fails nothing.** A chat
-  room now stays on its newest message while pictures and avatars load in;
-  and with web push turned off, notifications for anyone who once subscribed
-  no longer pile up as failed jobs.
 
 <!-- latest:end -->
 
