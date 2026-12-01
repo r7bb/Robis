@@ -10249,7 +10249,7 @@
     "/workspaces/{workspaceId}/week": {
       "get": {
         "operationId": "boards.week",
-        "summary": "Each board’s last seven days, for Sapha’s weekly summary: what shipped, what slipped past its due day, what is blocked, and how much was filed. Boards with nothing to say are left out.",
+        "summary": "Each board’s last seven days, for Sapha’s weekly summary: what shipped, what slipped past its due day, what is blocked, how much was filed and how much time was logged. Boards with nothing to say are left out.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -10442,6 +10442,12 @@
                             "type": "integer",
                             "minimum": 0,
                             "maximum": 9007199254740991
+                          },
+                          "loggedMinutes": {
+                            "default": 0,
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
                           }
                         },
                         "required": [
@@ -10451,7 +10457,8 @@
                           "shipped",
                           "slipped",
                           "blocked",
-                          "filed"
+                          "filed",
+                          "loggedMinutes"
                         ],
                         "additionalProperties": false
                       }

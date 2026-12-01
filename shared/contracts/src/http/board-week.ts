@@ -22,6 +22,8 @@ const boardWeek = z.object({
   blocked: listed,
   /** Issues filed on the board in the seven days. */
   filed: z.number().int().nonnegative(),
+  /** Time logged on the board's issues over the seven days, in minutes. */
+  loggedMinutes: z.number().int().nonnegative().default(0),
 });
 
 export const boardWeekContracts = {
@@ -29,7 +31,7 @@ export const boardWeekContracts = {
     method: 'GET',
     path: '/workspaces/:workspaceId/week',
     summary:
-      'Each board’s last seven days, for Sapha’s weekly summary: what shipped, what slipped past its due day, what is blocked, and how much was filed. Boards with nothing to say are left out.',
+      'Each board’s last seven days, for Sapha’s weekly summary: what shipped, what slipped past its due day, what is blocked, how much was filed and how much time was logged. Boards with nothing to say are left out.',
     params: workspaceParams,
     query: z.object({ today: dueDateSchema.optional() }),
     response: z.object({ boards: z.array(boardWeek) }),

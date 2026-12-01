@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-01',
     area: 'Product',
+    title: 'Logged time in the week’s summaries',
+    brief:
+      'The Monday email now says how much time you logged in each workspace, and Sapha’s "how was the week" says how much was logged on each board.',
+    summary:
+      'Time logged on issues now shows where the week is summed up. The Monday summary email says, per workspace, how much time you logged in the last seven days, and a week with only logged time in it still gets its email, with a plain subject. Sapha’s answer to "how was the week" adds each board’s time logged over the same seven days to its line, and a board with only logged time on it is no longer left out. Your own time goes only to your own email; the board’s is a total, naming no one.',
+    checked:
+      'New tests: the email says the time logged, and a week with only that is sent with the plain subject; the email text with time logged; the board’s week counts time logged in the seven days and not before; the board line with and without time. The full suite, lint, typecheck, knip and docs:links.',
+  },
+  {
+    date: '2026-12-01',
+    area: 'Product',
     title: 'Log time on issues',
     brief:
       'An issue’s page now has Time spent: +15m, +30m or +1h in one press, or typed as 1h 30m with a note and a day, with the total and your part.',

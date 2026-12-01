@@ -266,6 +266,8 @@ export const WORKER_GRANTS: TableGrants = {
   email_digests: ['select', 'insert', 'update (sent_at)', 'delete'],
   // The Monday summary, one a week, claimed before it is sent.
   weekly_summaries: ['select', 'insert', 'update (sent_at)', 'delete'],
+  // Time a person logged, for their own Monday summary.
+  time_entries: ['select'],
   // Made for each email, pruned once expired; the API redeems them (C3).
   unsubscribe_tokens: ['select', 'insert', 'delete'],
   // What each person turned off, read before anything is sent (C3).

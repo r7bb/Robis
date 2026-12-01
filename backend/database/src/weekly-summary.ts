@@ -20,6 +20,7 @@ import { heldByTwoFactor } from './queries.ts';
 import {
   issues,
   projects,
+  timeEntries,
   users,
   weeklySummaries,
   workspaceMembers,
@@ -52,6 +53,8 @@ export type WeeklyWorkspace = {
   finished: { count: number; issues: WeeklyIssue[] };
   due: { count: number; issues: WeeklyIssue[] };
   triage: WeeklyTriage[];
+  /** Time they logged here in the week, in minutes. */
+  loggedMinutes: number;
 };
 
 const utcDay = (at: Date) => at.toISOString().slice(0, 10);
@@ -165,6 +168,21 @@ async function listAndCount(
   return { count: total?.count ?? 0, issues: rows };
 }
 
+/** Minutes they logged in the workspace over the week's seven days, today among them. */
+async function loggedIn(db: Executor, workspaceId: string, userId: string, now: Date) {
+  const [row] = await db
+    .select({ minutes: sql<number>`coalesce(sum(${timeEntries.minutes}), 0)::int` })
+    .from(timeEntries)
+    .where(
+      and(
+        eq(timeEntries.workspaceId, workspaceId),
+        eq(timeEntries.userId, userId),
+        gte(timeEntries.spentOn, utcDay(new Date(now.getTime() - (WINDOW_DAYS - 1) * DAY_MS))),
+      ),
+    );
+  return row?.minutes ?? 0;
+}
+
 /** Boards whose triage is theirs to watch this week, each with what waits in it now. */
 async function triageWeeks(
   db: Executor,
@@ -227,13 +245,16 @@ export async function weekOf(
   const week: WeeklyWorkspace[] = [];
   for (const workspace of memberships) {
     if (await heldByTwoFactor(db, userId, workspace.id)) continue;
-    const [finished, due, triage] = await Promise.all([
+    const [finished, due, triage, loggedMinutes] = await Promise.all([
       finishedIn(db, workspace.id, userId, now),
       dueIn(db, workspace.id, userId, now),
       triageWeeks(db, workspace.id, userId, now),
+      loggedIn(db, workspace.id, userId, now),
     ]);
-    if (finished.count === 0 && due.count === 0 && triage.length === 0) continue;
-    week.push({ ...workspace, finished, due, triage });
+    if (finished.count === 0 && due.count === 0 && triage.length === 0 && loggedMinutes === 0) {
+      continue;
+    }
+    week.push({ ...workspace, finished, due, triage, loggedMinutes });
   }
   return week;
 }

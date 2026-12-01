@@ -181,6 +181,21 @@ describe('the summary', () => {
     expect(mail?.text).toContain(`${WEB}/workspaces/${workspace.id}/projects/${project.id}/triage`);
   });
 
+  test('says the time they logged, which alone is something to say', async () => {
+    const { alice, bob, workspace, project } = await team();
+    const issue = await fileIssue(alice, workspace.id, project.id, 'Pairing');
+    const logged = await request(`/workspaces/${workspace.id}/issues/${issue.id}/time`, {
+      method: 'POST',
+      actor: bob,
+      payload: { minutes: 150, spentOn: dayFromToday(-1) },
+    });
+    expect(logged.statusCode).toBe(201);
+    await scanAt(MONDAY);
+    const [mail] = await mailTo(bob);
+    expect(mail?.subject).toBe('Your week in Robis');
+    expect(mail?.text).toContain('You logged 2h 30m here.');
+  });
+
   test('goes once a week however often the scan or the job runs', async () => {
     const { alice, bob, workspace, project } = await team();
     await busyWeek(alice, bob, workspace.id, project.id);
@@ -265,6 +280,7 @@ describe('the email text', () => {
           },
           due: { count: 0, issues: [] },
           triage: [{ project: 'Web App', waiting: 0, link: `${WEB}/t` }],
+          logged: '6h 30m',
         },
       ],
       { unsubscribe: `${WEB}/unsubscribe?token=x`, settings: `${WEB}/account` },
@@ -274,6 +290,7 @@ describe('the email text', () => {
     // A title's line break cannot start a line of its own in the email.
     expect(mail.text).toContain('WEB-1 Task 1');
     expect(mail.text).toContain('Web App: nothing waiting');
+    expect(mail.text).toContain('You logged 6h 30m here.');
     expect(mail.text).not.toContain('Due in the coming week');
   });
 });

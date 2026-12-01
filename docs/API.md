@@ -2214,7 +2214,7 @@ A webhook's latest deliveries, with each one's attempts and last answer. Admins 
 
 ### `GET /workspaces/{workspaceId}/week`
 
-Each board’s last seven days, for Sapha’s weekly summary: what shipped, what slipped past its due day, what is blocked, and how much was filed. Boards with nothing to say are left out.
+Each board’s last seven days, for Sapha’s weekly summary: what shipped, what slipped past its due day, what is blocked, how much was filed and how much time was logged. Boards with nothing to say are left out.
 
 - Query: `today`
 - Answers: 200

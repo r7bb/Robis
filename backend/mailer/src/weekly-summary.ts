@@ -16,6 +16,8 @@ export type WeeklySection = {
   finished: WeeklyList;
   due: WeeklyList;
   triage: readonly { project: string; waiting: number; link: string }[];
+  /** "6h 30m" when they logged time here in the week, else null. */
+  logged: string | null;
 };
 
 /** "Wed 2 Dec", read as the UTC date it is stored as. */
@@ -67,6 +69,7 @@ function sectionLines(section: WeeklySection, today: string): string[] {
   ]);
   return [
     oneLine(section.name),
+    ...(section.logged ? [`  You logged ${section.logged} here.`, ''] : []),
     ...listLines('Finished in the last week', section.finished, section.link, today),
     ...listLines('Due in the coming week, or overdue', section.due, section.link, today),
     ...(triage.length ? ['  Your week on triage:', ...triage, ''] : []),
@@ -79,8 +82,9 @@ function subjectOf(sections: readonly WeeklySection[]): string {
   const finished = sections.reduce((sum, s) => sum + s.finished.count, 0);
   const due = sections.reduce((sum, s) => sum + s.due.count, 0);
   const parts = [...(finished ? [`${finished} finished`] : []), ...(due ? [`${due} due`] : [])];
-  if (parts.length === 0) return 'Your week in Robis: your turn on triage';
-  return `Your week in Robis: ${parts.join(', ')}`;
+  if (parts.length > 0) return `Your week in Robis: ${parts.join(', ')}`;
+  if (sections.some((s) => s.triage.length > 0)) return 'Your week in Robis: your turn on triage';
+  return 'Your week in Robis';
 }
 
 /**

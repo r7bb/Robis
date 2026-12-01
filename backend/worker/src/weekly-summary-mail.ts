@@ -10,6 +10,7 @@ import {
   weekOf,
 } from '@robis/database';
 import { linkFor, type Mailer, type WeeklySection, weeklySummaryMail } from '@robis/mailer';
+import { durationText } from '@robis/shared';
 import { eq } from 'drizzle-orm';
 import type { Handlers } from './runner.ts';
 
@@ -52,6 +53,7 @@ function sectionOf(webOrigin: string, workspace: WeeklyWorkspace): WeeklySection
       waiting: board.waiting,
       link: `${base}/projects/${board.projectId}/triage`,
     })),
+    logged: workspace.loggedMinutes > 0 ? durationText(workspace.loggedMinutes) : null,
   };
 }
 

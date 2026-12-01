@@ -1,4 +1,4 @@
-import { type Database, issueBlocks, issues, projects } from '@robis/database';
+import { type Database, issueBlocks, issues, projects, timeEntries } from '@robis/database';
 import { contracts } from '@robis/shared';
 import {
   and,
@@ -10,6 +10,7 @@ import {
   isNotNull,
   isNull,
   lt,
+  lte,
   notInArray,
   sql,
 } from 'drizzle-orm';
@@ -65,7 +66,7 @@ export async function boardWeekRoutes(app: FastifyInstance, opts: { db: Database
       };
       const base = () =>
         db.select(fields).from(issues).innerJoin(projects, eq(projects.id, issues.projectId));
-      const [shipped, slipped, blocked, filed, boards] = await Promise.all([
+      const [shipped, slipped, blocked, filed, boards, logged] = await Promise.all([
         base()
           .where(and(onBoard, eq(issues.status, 'DONE'), gte(issues.completedAt, since)))
           .orderBy(desc(issues.completedAt)),
@@ -119,6 +120,21 @@ export async function boardWeekRoutes(app: FastifyInstance, opts: { db: Database
           .from(projects)
           .where(and(eq(projects.workspaceId, workspaceId), eq(projects.archived, false)))
           .orderBy(asc(projects.name)),
+        db
+          .select({
+            projectId: issues.projectId,
+            minutes: sql<number>`sum(${timeEntries.minutes})::int`,
+          })
+          .from(timeEntries)
+          .innerJoin(issues, eq(issues.id, timeEntries.issueId))
+          .where(
+            and(
+              eq(timeEntries.workspaceId, workspaceId),
+              gte(timeEntries.spentOn, from),
+              lte(timeEntries.spentOn, today),
+            ),
+          )
+          .groupBy(issues.projectId),
       ]);
       const group = (rows: readonly (Listed & { projectId: string })[], projectId: string) => {
         const mine = rows.filter((row) => row.projectId === projectId);
@@ -128,6 +144,7 @@ export async function boardWeekRoutes(app: FastifyInstance, opts: { db: Database
         } satisfies Group;
       };
       const filedOn = new Map(filed.map((row) => [row.projectId, row.count]));
+      const loggedOn = new Map(logged.map((row) => [row.projectId, row.minutes]));
       return {
         boards: boards
           .map((board) => ({
@@ -138,8 +155,12 @@ export async function boardWeekRoutes(app: FastifyInstance, opts: { db: Database
             slipped: group(slipped, board.id),
             blocked: group(blocked, board.id),
             filed: filedOn.get(board.id) ?? 0,
+            loggedMinutes: loggedOn.get(board.id) ?? 0,
           }))
-          .filter((b) => b.shipped.count + b.slipped.count + b.blocked.count + b.filed > 0),
+          .filter(
+            (b) =>
+              b.shipped.count + b.slipped.count + b.blocked.count + b.filed + b.loggedMinutes > 0,
+          ),
       };
     },
   );

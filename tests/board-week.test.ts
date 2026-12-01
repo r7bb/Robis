@@ -82,8 +82,12 @@ describe('asking', () => {
       slipped: group(0),
       blocked: group(2),
       filed: 6,
+      loggedMinutes: 0,
     };
     expect(weekLine(board)).toBe('4 shipped · 2 blocked · 6 filed');
+    expect(weekLine({ ...board, loggedMinutes: 750 })).toBe(
+      '4 shipped · 2 blocked · 6 filed · 12h 30m logged',
+    );
   });
 });
 
@@ -136,6 +140,18 @@ describe('the week', () => {
       .set({ status: 'CANCELED', duplicateOfId: shipped.id })
       .where(eq(issues.id, copy.id));
 
+    // Time on the board this week, and some from long before that is not.
+    await request(`${ws}/issues/${shipped.id}/time`, {
+      method: 'POST',
+      actor: me,
+      payload: { minutes: 90, spentOn: day(-1) },
+    });
+    await request(`${ws}/issues/${shipped.id}/time`, {
+      method: 'POST',
+      actor: me,
+      payload: { minutes: 30, spentOn: day(-20) },
+    });
+
     const response = await request(`${ws}/week?today=${day(0)}`, { actor: me });
     expect(response.statusCode).toBe(200);
     const { boards } = response.json() as {
@@ -145,6 +161,7 @@ describe('the week', () => {
         slipped: { count: number; issues: { key: string }[] };
         blocked: { count: number; issues: { key: string }[] };
         filed: number;
+        loggedMinutes: number;
       }[];
     };
     expect(boards.map((b) => b.projectName)).toEqual(['Web']);
@@ -153,6 +170,7 @@ describe('the week', () => {
     expect(week?.slipped.issues.map((i) => i.key)).toEqual([late.key]);
     expect(week?.blocked.issues.map((i) => i.key)).toEqual([held.key]);
     expect(week?.filed).toBe(6);
+    expect(week?.loggedMinutes).toBe(90);
   });
 
   test('for members only', async () => {
