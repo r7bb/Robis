@@ -46,6 +46,16 @@ DOMAIN_PATTERN='^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$'
 # (macOS grep allows no bound over 255, so the upper one is checked apart.)
 TOKEN_PATTERN='^[A-Za-z0-9+/=_-]{50,}$'
 TOKEN_MAX_CHARS=4096
+# The ingress network's range, which the edge trusts forwarded addresses
+# from: one private /24 to /30 in 10.0.0.0/8, never a list or a wider range.
+SUBNET_PATTERN='^10\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}/(2[4-9]|30)$'
+if [ -n "${TUNNEL_INGRESS_SUBNET:-}" ] &&
+  ! printf '%s' "$TUNNEL_INGRESS_SUBNET" | grep -Eq "$SUBNET_PATTERN"; then
+  echo "TUNNEL_INGRESS_SUBNET must be one range such as 10.213.48.0/29." >&2
+  exit 2
+fi
+# How long the finished start waits for its own address to answer.
+ANSWER_WAIT_S=60
 
 # A named tunnel (a fixed address) once the env file holds its token.
 named_mode() {
@@ -56,7 +66,9 @@ compose() {
   if named_mode; then
     set -- -f deploy/compose.tunnel-named.yaml "$@"
   fi
-  docker compose -p "$PROJECT" --env-file "$ENV_FILE" \
+  # The token comes from the env file only: one left in the shell from an
+  # earlier run would otherwise win over it, unseen.
+  env -u TUNNEL_TOKEN docker compose -p "$PROJECT" --env-file "$ENV_FILE" \
     -f deploy/compose.yaml -f deploy/compose.server.yaml \
     -f deploy/compose.tunnel.yaml "$@"
 }
@@ -75,6 +87,13 @@ refuse_bad_domain() {
 }
 
 refuse_bad_token() {
+  case "$1" in
+    *'
+'*)
+      echo "That does not look like a tunnel token: it has a line break in it." >&2
+      exit 2
+      ;;
+  esac
   if [ "${#1}" -gt "$TOKEN_MAX_CHARS" ] || ! printf '%s' "$1" | grep -Eq "$TOKEN_PATTERN"; then
     echo "That does not look like a tunnel token: copy it from Cloudflare's dashboard whole." >&2
     exit 2
@@ -178,13 +197,40 @@ wait_for_connection() {
   return 1
 }
 
-# One setting replaced in the env file, every other line kept: rewritten
-# whole into a file only this user can read, then moved over.
-replace_setting() {
+# The names in name value pairs, as one alternation: ROBIS_HOST|TUNNEL_TOKEN.
+setting_names() {
+  while [ "$#" -ge 2 ]; do
+    printf '%s' "$1"
+    shift 2
+    [ "$#" -ge 2 ] && printf '|'
+  done
+  return 0
+}
+
+# Settings replaced in the env file, given as name value pairs, every other
+# line kept: rewritten whole into a file only this user can read, then moved
+# over in one step. grep finding nothing to keep is fine; grep failing is
+# not, and a result that lost the passwords is never moved over.
+replace_settings() {
   tmp="$ENV_FILE.tmp"
   rm -f "$tmp"
-  (umask 077 && grep -v "^$1=" "$ENV_FILE" > "$tmp" || true)
-  setting "$1" "$2" >> "$tmp"
+  names="$(setting_names "$@")"
+  status=0
+  (umask 077 && grep -Ev "^($names)=" "$ENV_FILE" > "$tmp") || status=$?
+  if [ "$status" -gt 1 ]; then
+    rm -f "$tmp"
+    echo "Could not read $ENV_FILE; it was left as it was." >&2
+    exit 1
+  fi
+  while [ "$#" -ge 2 ]; do
+    setting "$1" "$2" >> "$tmp"
+    shift 2
+  done
+  if ! grep -q '^DB_OWNER_PASSWORD=' "$tmp"; then
+    rm -f "$tmp"
+    echo "The rewrite of $ENV_FILE lost its passwords; it was left as it was." >&2
+    exit 1
+  fi
   mv "$tmp" "$ENV_FILE"
 }
 
@@ -206,9 +252,24 @@ start_tunnel() {
   fi
   quick_host="$(wait_for_address)"
   if [ "$(env_value "$ENV_FILE" ROBIS_HOST)" != "$quick_host" ]; then
-    replace_setting ROBIS_HOST "$quick_host"
+    replace_settings ROBIS_HOST "$quick_host"
   fi
   echo "$quick_host"
+}
+
+# Connected is not the same as reachable: a public hostname pointing
+# anywhere but http://edge:8080 connects and answers nothing. Only a warning,
+# since a new domain can take a while to resolve on this computer.
+answers() {
+  waited=0
+  while [ "$waited" -lt "$ANSWER_WAIT_S" ]; do
+    if curl -fsS -m 10 -o /dev/null "https://$1/api/health" 2>/dev/null; then
+      return 0
+    fi
+    sleep 5
+    waited=$((waited + 5))
+  done
+  return 1
 }
 
 start() {
@@ -216,7 +277,12 @@ start() {
   host="$(start_tunnel)"
   compose up -d --build --wait
   echo
-  echo "Robis is online at https://$host"
+  if answers "$host"; then
+    echo "Robis is online at https://$host"
+  else
+    echo "Started, but https://$host/api/health did not answer from here in ${ANSWER_WAIT_S}s."
+    echo "Check the tunnel's public hostname in Cloudflare points at http://edge:8080."
+  fi
   echo "Invite code to share: $(env_value "$ENV_FILE" SIGNUP_INVITE_CODES)"
   allowed="$(env_value "$ENV_FILE" TUNNEL_ALLOWED_MAIL)"
   if [ -n "$allowed" ] && named_mode; then
@@ -237,8 +303,7 @@ use_domain() {
     return 0
   fi
   read_token
-  replace_setting TUNNEL_TOKEN "$TUNNEL_TOKEN"
-  replace_setting ROBIS_HOST "$1"
+  replace_settings TUNNEL_TOKEN "$TUNNEL_TOKEN" ROBIS_HOST "$1"
   start
 }
 

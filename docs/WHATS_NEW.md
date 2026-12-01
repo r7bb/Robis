@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Plain http goes to https, and the tunnel script fails safe**
+  (2026-12-01). Robis at its own domain now sends anyone who arrives over
+  plain http to https first, and the tunnel script can no longer lose its
+  passwords to a failed rewrite or trust a wider range than its own.
 - **A fixed address for the copy on your computer** (2026-12-01). The copy
   of Robis that runs from your own computer can now keep one address of your
   own through every restart, through a named tunnel on a free Cloudflare

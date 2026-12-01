@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-01',
     area: 'Security',
+    title: 'Plain http goes to https, and the tunnel script fails safe',
+    brief:
+      'Robis at its own domain now sends anyone who arrives over plain http to https first, and the tunnel script can no longer lose its passwords to a failed rewrite or trust a wider range than its own.',
+    summary:
+      'With Robis online at its own domain, Cloudflare answered plain http on it as well as https. Sessions never crossed http, as their cookies are Secure, but a visitor could still read a page that way; the edge now sends any request that came over plain http to the same address over https before serving anything. A review of the fixed-address change found the rest: the env file rewrite could, on a read error, replace the file with one that had lost every password, and now refuses to; the token and the address change in one rewrite, not two; a token left in the shell from an earlier run no longer wins over the one in the file; the range the edge trusts forwarded addresses from must be one small private range; and a start whose address does not answer says so instead of claiming Robis is online. The guide now says that whoever can change the tunnel’s route in Cloudflare can point it elsewhere, so the account wants two-factor sign-in.',
+    checked:
+      'On the live copy, http://robis.me/login now answers 308 to https://robis.me/login and https answers 200. Caddy validates the new configuration; the rewrite was run on a scratch file (values kept literally, mode 600) and on an unreadable file and one without passwords, both left untouched; new tests refuse a wide or listed trusted range and let a small one through. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-01',
+    area: 'Security',
     title: 'A fixed address for the copy on your computer',
     brief:
       'The copy of Robis that runs from your own computer can now keep one address of your own through every restart, through a named tunnel on a free Cloudflare account, with its accounts and data carried over.',

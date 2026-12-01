@@ -363,21 +363,33 @@ through a named tunnel on a free Cloudflare account.
    the same command starts one, given the mail settings. If the tunnel does
    not connect within 90 seconds (a token Cloudflare refuses, say), it
    stops and shows cloudflared's last words rather than saying it is
-   online.
+   online, and if the address does not answer within a minute once
+   everything is up, it says so rather than claiming it is online.
 
 What changes and what does not:
 
 - **The token is the tunnel's only credential.** It stays in
-  `deploy/.env.tunnel`, which only you can read, and reaches cloudflared
-  through its environment, not its command line. Anyone holding it can
-  run the tunnel, so treat it like a password: Cloudflare's dashboard can
-  replace it.
+  `deploy/.env.tunnel`, readable only by your user account while the file
+  keeps its mode, and reaches cloudflared through its environment, not its
+  command line; anyone who can run Docker commands on this computer can
+  still read it there. Anyone holding it can run the tunnel, so treat it
+  like a password: Cloudflare's dashboard can replace it.
+- **Where requests go is set in Cloudflare, not here.** Whoever can change
+  the tunnel's public hostname in the dashboard can point it at something
+  else this computer runs, beyond Robis, so turn on two-factor sign-in for
+  the Cloudflare account.
 - **The lock moves to Cloudflare Access.** `TUNNEL_ALLOWED_MAIL` belongs to
   quick tunnels and does nothing here; an Access application on the
-  hostname, free for a small team, does the same with one-time codes.
+  hostname, free for a small team, should do the same with one-time codes;
+  that has not been tried with Robis yet.
 - **Still online only while the computer is awake,** and the same layer
   underneath: production settings, no port published, the ingress network.
 - **Tried and not tried.** The layer, the switch from a quick tunnel and
   the refusals of a bad domain or token were tried with a stand-in token,
-  which cloudflared rejects; a real named tunnel end to end has not been
-  tried yet, so check the address answers after the first switch.
+  which cloudflared rejects, and then the real switch: a running copy moved
+  from a quick tunnel to its own domain, keeping its data, and answered
+  there over HTTPS once Cloudflare had issued the domain's certificate
+  (which took a while on a domain added minutes before).
+- **Plain http goes to https.** Cloudflare answers `http://` on the domain
+  too; the edge sends any request that came that way to the same address
+  over HTTPS before serving anything.

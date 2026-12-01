@@ -63,6 +63,12 @@ describe('the tunnel layer', () => {
     const caddyfile = read('deploy/Caddyfile.tunnel');
     expect(caddyfile).toContain(`trusted_proxies static {$TUNNEL_INGRESS_SUBNET:${range}}`);
     expect(caddyfile).toContain('admin off');
+    // Plain http, as Cloudflare reports it, goes to https before any route.
+    const site = caddyfile.slice(caddyfile.indexOf(':8080 {'));
+    expect(site).toMatch(
+      /@plain header X-Forwarded-Proto http\s+redir @plain https:\/\/\{host\}\{uri\} 308/,
+    );
+    expect(site.indexOf('redir @plain')).toBeLessThan(site.indexOf('import /etc/caddy/routes'));
     expect(caddyfile).toContain('import /etc/caddy/routes');
     expect(tunnel.tunnel?.networks).toEqual(['ingress']);
     expect(tunnel.edge?.networks).toEqual(['default', 'ingress']);
@@ -129,5 +135,34 @@ describe('the visitor’s address behind the tunnel', () => {
     // added by the edge proxy: the chain the probe through a real tunnel showed.
     expect(await clientAddress('6.6.6.6, 203.0.113.9, 172.20.0.4')).toBe('203.0.113.9');
     expect(await clientAddress('203.0.113.9, 172.20.0.4')).toBe('203.0.113.9');
+  });
+});
+
+describe('the script refuses a trusted range it should not have', () => {
+  /** `tunnel.sh address` with one ingress range: it checks the range first. */
+  function withRange(range: string) {
+    return Bun.spawnSync(['sh', 'scripts/deploy/tunnel.sh', 'address'], {
+      cwd: ROOT,
+      env: {
+        PATH: process.env.PATH ?? '',
+        TUNNEL_INGRESS_SUBNET: range,
+        TUNNEL_ENV_FILE: '/nonexistent/robis-tunnel-test.env',
+      },
+      stderr: 'pipe',
+    });
+  }
+
+  test('a wide range or a list is refused before anything runs', () => {
+    for (const range of ['10.0.0.0/8', '0.0.0.0/0', '10.213.48.0/29 0.0.0.0/0', '192.168.1.0/24']) {
+      const run = withRange(range);
+      expect(run.exitCode).toBe(2);
+      expect(run.stderr.toString()).toContain('TUNNEL_INGRESS_SUBNET must be one range');
+    }
+  });
+
+  test('one small private range is let through to the next check', () => {
+    const run = withRange('10.213.48.0/29');
+    expect(run.exitCode).toBe(1);
+    expect(run.stderr.toString()).toContain('Not started yet.');
   });
 });

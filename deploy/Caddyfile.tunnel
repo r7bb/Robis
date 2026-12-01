@@ -21,5 +21,10 @@
 }
 
 :8080 {
+	# Cloudflare answers plain http too and says so in X-Forwarded-Proto: send
+	# anyone who came that way to https before anything is served. (Sessions
+	# never cross http either way; their cookies are Secure.)
+	@plain header X-Forwarded-Proto http
+	redir @plain https://{host}{uri} 308
 	import /etc/caddy/routes
 }
