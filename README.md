@@ -204,15 +204,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A dependency moved past a new advisory.** The dependency scan found a
+  newly published critical advisory in cross-spawn, which the MCP server’s
+  library brings in; it is now held at the fixed release.
+- **Every running cycle on Insights.** Insights now shows the cycle running
+  on every board side by side: done of planned, days left, what was added
+  and what was carried over.
 - **Export a board’s time as CSV.** Export time on a board saves the time
   logged on it as a CSV file, for this month, last month or the last 30
   days, ready for a spreadsheet or an invoice.
-- **Logged time in the week’s summaries.** The Monday email now says how
-  much time you logged in each workspace, and Sapha’s "how was the week"
-  says how much was logged on each board.
-- **Log time on issues.** An issue’s page now has Time spent: +15m, +30m or
-  +1h in one press, or typed as 1h 30m with a note and a day, with the total
-  and your part.
 
 <!-- latest:end -->
 

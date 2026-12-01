@@ -6,6 +6,12 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A dependency moved past a new advisory** (2026-12-01). The dependency
+  scan found a newly published critical advisory in cross-spawn, which the
+  MCP server’s library brings in; it is now held at the fixed release.
+- **Every running cycle on Insights** (2026-12-01). Insights now shows the
+  cycle running on every board side by side: done of planned, days left,
+  what was added and what was carried over.
 - **Export a board’s time as CSV** (2026-12-01). Export time on a board
   saves the time logged on it as a CSV file, for this month, last month or
   the last 30 days, ready for a spreadsheet or an invoice.

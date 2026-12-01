@@ -45,6 +45,28 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-01',
+    area: 'Security',
+    title: 'A dependency moved past a new advisory',
+    brief:
+      'The dependency scan found a newly published critical advisory in cross-spawn, which the MCP server’s library brings in; it is now held at the fixed release.',
+    summary:
+      'Every push is scanned for known critical advisories in the project’s dependencies, and the scan stopped a push when one was published for cross-spawn 7.0.6 (CVE-2026-137199, command injection when spawning batch files on Windows). Robis does not run on Windows, and the library came in through the MCP server’s SDK, but a known advisory is not left standing: the lockfile now holds cross-spawn 7.1.0, the release that fixes it, pinned in package.json’s overrides with the reason beside it.',
+    checked:
+      'The same scan run locally on the new lockfile: no critical findings. The full suite, the stack smoke test with its MCP step, lint and typecheck.',
+  },
+  {
+    date: '2026-12-01',
+    area: 'Product',
+    title: 'Every running cycle on Insights',
+    brief:
+      'Insights now shows the cycle running on every board side by side: done of planned, days left, what was added and what was carried over.',
+    summary:
+      'A team with several boards had to open each to see how its cycle was going. Insights now has Cycles running now: every board’s running cycle side by side, each with a bar for done of planned, the days left, how much was added mid-cycle and how much was carried on from earlier cycles, and each opening its board filtered to that cycle. It shows nothing while no board has a cycle running.',
+    checked:
+      'New tests: done of planned with canceled work left out, a cycle of only canceled work none done; the line with days left, added and carried, and on its last day. Seen in Chrome with two boards’ cycles. The full suite, lint, typecheck, knip and docs:links.',
+  },
+  {
+    date: '2026-12-01',
     area: 'Product',
     title: 'Export a board’s time as CSV',
     brief:
