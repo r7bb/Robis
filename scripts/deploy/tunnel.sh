@@ -8,6 +8,9 @@
 #
 #   sh scripts/deploy/tunnel.sh address   the address and the invite code
 #   sh scripts/deploy/tunnel.sh stop      take it offline; the data stays
+#   sh scripts/deploy/tunnel.sh watch     keep it online: restart a stuck tunnel
+#   sh scripts/deploy/tunnel.sh install-watch | uninstall-watch
+#                                         the same, from login, kept running
 #
 # A fixed address instead, through a named tunnel on a free Cloudflare
 # account (docs/DEPLOY.md, "A fixed address"); the token is asked for
@@ -307,7 +310,80 @@ use_domain() {
   start
 }
 
+# Seconds between looks at the tunnel's health, and the login item's name.
+WATCH_EVERY_S=30
+WATCH_LABEL=me.robis.tunnel-watch
+
+# Keep Robis reachable: while the tunnel's health check says Cloudflare holds
+# no live connection (after the computer slept, say), restart it. A fixed
+# address survives that; a quick tunnel gets a new one, so it starts again.
+# The computer is kept from idle sleep while this runs.
+watch() {
+  [ -f "$ENV_FILE" ] || {
+    echo "Not started yet: run start first." >&2
+    exit 1
+  }
+  if [ -z "${ROBIS_WATCH_AWAKE:-}" ] && command -v caffeinate >/dev/null 2>&1; then
+    ROBIS_WATCH_AWAKE=1 exec caffeinate -is sh "$0" watch
+  fi
+  echo "$(date -u +%FT%TZ) watching the tunnel every ${WATCH_EVERY_S}s"
+  while :; do
+    container="$(compose ps -q tunnel 2>/dev/null || true)"
+    health=''
+    if [ -n "$container" ]; then
+      health="$(docker inspect -f '{{.State.Health.Status}}' "$container" 2>/dev/null || true)"
+    fi
+    if [ "$health" = unhealthy ]; then
+      echo "$(date -u +%FT%TZ) the tunnel lost Cloudflare; restarting it"
+      if named_mode; then docker restart "$container" > /dev/null || true; else start || true; fi
+    fi
+    sleep "$WATCH_EVERY_S"
+  done
+}
+
+# The watch as a login item (launchd), started at login and restarted if it
+# stops; its log is ~/Library/Logs/robis-tunnel-watch.log.
+watch_plist() {
+  echo "$HOME/Library/LaunchAgents/$WATCH_LABEL.plist"
+}
+
+install_watch() {
+  repo="$(pwd)"
+  log="$HOME/Library/Logs/robis-tunnel-watch.log"
+  mkdir -p "$HOME/Library/LaunchAgents" "$HOME/Library/Logs"
+  cat > "$(watch_plist)" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>$WATCH_LABEL</string>
+  <key>ProgramArguments</key>
+  <array><string>/bin/sh</string><string>scripts/deploy/tunnel.sh</string><string>watch</string></array>
+  <key>WorkingDirectory</key><string>$repo</string>
+  <key>EnvironmentVariables</key>
+  <dict><key>PATH</key><string>$PATH</string></dict>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>StandardOutPath</key><string>$log</string>
+  <key>StandardErrorPath</key><string>$log</string>
+</dict>
+</plist>
+PLIST
+  launchctl bootout "gui/$(id -u)/$WATCH_LABEL" 2>/dev/null || true
+  launchctl bootstrap "gui/$(id -u)" "$(watch_plist)"
+  echo "Watching from login on; its log: $log"
+}
+
+uninstall_watch() {
+  launchctl bootout "gui/$(id -u)/$WATCH_LABEL" 2>/dev/null || true
+  rm -f "$(watch_plist)"
+  echo "Watching from login off."
+}
+
 case "${1:-}" in
+  watch) watch ;;
+  install-watch) install_watch ;;
+  uninstall-watch) uninstall_watch ;;
   start) start ;;
   stop) compose stop ;;
   use-domain) use_domain "${2:?the domain, such as robis.example.org}" ;;
@@ -320,7 +396,7 @@ case "${1:-}" in
     echo "Invite code: $(env_value "$ENV_FILE" SIGNUP_INVITE_CODES)"
     ;;
   *)
-    echo "Usage: sh scripts/deploy/tunnel.sh start|stop|address|use-domain <domain>" >&2
+    echo "Usage: sh scripts/deploy/tunnel.sh start|stop|address|use-domain <domain>|watch|install-watch|uninstall-watch" >&2
     exit 2
     ;;
 esac

@@ -321,7 +321,14 @@ What it sets up (`deploy/compose.tunnel.yaml`, on top of the server layer):
 What it does not do, so plan for it:
 
 - **It is online only while the computer is awake** and Docker is running.
-  `caffeinate -is` in a terminal keeps a plugged-in Mac awake.
+  After a sleep, cloudflared can stay up holding no connection and never
+  retry, which Cloudflare's dashboard shows as the tunnel being down. Its
+  health check notices, and `sh scripts/deploy/tunnel.sh watch` restarts
+  it whenever that happens while keeping the Mac from idle sleep (closing
+  the lid still sleeps it). `install-watch` runs the same from login as a
+  launchd item, its log in `~/Library/Logs/robis-tunnel-watch.log`, and
+  `uninstall-watch` removes it. Tried: a tunnel that could not connect
+  turned unhealthy and the watch restarted it.
 - **The address changes** whenever the tunnel restarts, the computer's own
   restarts included. Run `tunnel.sh start` again afterwards: it reads the
   new address and restarts the services with it. Passkeys and sessions

@@ -204,6 +204,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **The tunnel comes back by itself after the computer sleeps.** After the
+  computer slept, the tunnel could stay up with no connection to Cloudflare
+  and never try again; it now reports itself unhealthy, and a watch restarts
+  it.
 - **Plain http goes to https, and the tunnel script fails safe.** Robis at
   its own domain now sends anyone who arrives over plain http to https
   first, and the tunnel script can no longer lose its passwords to a failed
@@ -212,9 +216,6 @@ no write lost and nothing done twice.
   runs from your own computer can now keep one address of your own through
   every restart, through a named tunnel on a free Cloudflare account, with
   its accounts and data carried over.
-- **The mail library moved past five advisories.** Dependency alerts are now
-  on for the repository, and the first five they raised, all in the library
-  that sends Robis’s mail, are fixed by moving it to 10.1.7.
 
 <!-- latest:end -->
 

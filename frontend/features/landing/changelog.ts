@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-01',
     area: 'Security',
+    title: 'The tunnel comes back by itself after the computer sleeps',
+    brief:
+      'After the computer slept, the tunnel could stay up with no connection to Cloudflare and never try again; it now reports itself unhealthy, and a watch restarts it.',
+    summary:
+      'robis.me went down after the computer it runs on slept for a minute: cloudflared kept running but held no connection to Cloudflare and stopped retrying, so Cloudflare showed the tunnel as down until it was restarted by hand. The tunnel now has a health check, cloudflared’s own readiness command, so Docker marks it unhealthy within about a minute and a half of losing Cloudflare. A new watch mode of the tunnel script looks every half minute and restarts a tunnel that has gone unhealthy, keeping the computer from idle sleep while it runs, and can be installed as a login item so it starts again after a restart. A fixed address survives that restart; a quick tunnel starts again with a new one.',
+    checked:
+      'The live tunnel reports healthy with its check; a trial tunnel that could not connect turned unhealthy and the watch restarted it; robis.me answered again after the restart. New tests check the health check and the watch’s use of it. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-01',
+    area: 'Security',
     title: 'Plain http goes to https, and the tunnel script fails safe',
     brief:
       'Robis at its own domain now sends anyone who arrives over plain http to https first, and the tunnel script can no longer lose its passwords to a failed rewrite or trust a wider range than its own.',

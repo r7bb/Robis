@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The tunnel comes back by itself after the computer sleeps**
+  (2026-12-01). After the computer slept, the tunnel could stay up with no
+  connection to Cloudflare and never try again; it now reports itself
+  unhealthy, and a watch restarts it.
 - **Plain http goes to https, and the tunnel script fails safe**
   (2026-12-01). Robis at its own domain now sends anyone who arrives over
   plain http to https first, and the tunnel script can no longer lose its

@@ -50,6 +50,21 @@ describe('the tunnel layer', () => {
     expect(cloudflared?.command).toContain('--url http://edge:8080');
   });
 
+  test('cloudflared reports unhealthy without a live connection, for the watch to restart', () => {
+    const check = (tunnel.tunnel as { healthcheck?: { test?: string[] } }).healthcheck?.test;
+    expect(check).toEqual([
+      'CMD',
+      'cloudflared',
+      'tunnel',
+      '--metrics',
+      '127.0.0.1:20241',
+      'ready',
+    ]);
+    const script = read('scripts/deploy/tunnel.sh');
+    expect(script).toContain("'{{.State.Health.Status}}'");
+    expect(script).toMatch(/watch\) watch ;;/);
+  });
+
   test('the edge trusts a forwarded address only from the network it shares with the tunnel', () => {
     expect(tunnel.edge?.volumes).toContain('./Caddyfile.tunnel:/etc/caddy/Caddyfile:ro');
     const layer = Bun.YAML.parse(read('deploy/compose.tunnel.yaml')) as {
