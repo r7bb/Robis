@@ -251,6 +251,7 @@ JavaScript.
 | Traces across every service with OpenTelemetry: a request, the jobs it queued and the mail they sent are one trace, through the realtime fan-out and the ML service too | `backend/telemetry/`, `backend/api/src/plugins/tracing.ts`, `robis-ml/robis_ml/telemetry.py` |
 | Structured JSON logs in every service, each line naming its trace | `backend/telemetry/src/log.ts` |
 | Security checks in CI: Trivy over the repository and every image, an OWASP ZAP baseline scan of the stack with its findings triaged, a strict nonce policy with a deny-all fallback at the proxy, and cross-origin isolation headers | `.github/workflows/ci.yml`, `deploy/zap/baseline.conf`, `deploy/caddy-routes`, `docs/SECURITY_CHECKS.md` |
+| Online for free: one server (`server-setup.sh`), or this computer through a Cloudflare quick tunnel as a separate production copy with fresh keys, invite-only sign-up, no port published on the computer, rate limits on the visitor's own address and an optional email lock | `scripts/deploy/`, `deploy/compose.server.yaml`, `deploy/compose.tunnel.yaml`, `deploy/Caddyfile.tunnel`, `docs/DEPLOY.md` |
 | Alert rules with promtool tests in CI, and a runbook for each | `deploy/prometheus/`, `docs/RUNBOOK.md` |
 | Route-pattern labels (cardinality-safe) | `backend/api/src/metrics.ts` |
 | Health endpoints | `backend/api/src/app.ts` |

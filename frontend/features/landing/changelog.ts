@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-01',
+    area: 'Security',
+    title: 'Online from your own computer, through a tunnel',
+    brief:
+      'Robis can now go online for free from the computer it is built on, through a Cloudflare quick tunnel: a separate production copy with fresh keys, invite-only sign-up and no port open on the computer.',
+    summary:
+      'With no free server to be had, one command now puts Robis online from your own computer. It starts a separate production copy, with its own database and fresh random passwords and keys in a file git ignores, so the demo stack’s accounts and data are never behind the tunnel; sign-up is by invite code and there is no demo data. Nothing is published on the computer, on any interface: cloudflared, pinned by digest and with its remote diagnostics off, opens the tunnel outwards, and Cloudflare holds the HTTPS certificate. Rate limits key on the visitor’s own address, which Cloudflare appends and visitors cannot forge, rather than on the tunnel’s, and Cloudflare can also be told to let only listed email addresses reach Robis at all; a visitor without one is sent to Cloudflare’s sign-in and never reaches it. The guide is plain about what it is not: online only while the computer is awake, a new address whenever the tunnel restarts, and no uptime promise from Cloudflare.',
+    checked:
+      'A full trial through a real tunnel: the page and API answered over HTTPS with HSTS, CSP and frame refusal; metrics, docs and the gateway’s own health were not reachable; sign-up without the code or with a wrong one queued no mail; mail to a sink without TLS was refused, and with TLS the link it carried named the tunnel’s address; registering, signing in with __Host- Secure cookies and opening the live connection all worked. Probing the tunnel showed the header chain the rate limits rely on, and a new test pins it with the hop count; the forwarded address is trusted only from a network the tunnel and the edge share alone. A protected tunnel turned a visitor without a code away to Cloudflare’s sign-in. Hostile mail settings (a password with $, # and quotes) reach the services literally, and the address is read only from Cloudflare’s own banner line. New tests check that the layer publishes no port and keeps the production settings. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-01',
     area: 'Product',
     title: 'Chat stays on its latest message, and push off fails nothing',
     brief:

@@ -11,6 +11,7 @@
 # it again keeps them), and starts the stack. It prints the address and the
 # invite code to share; it never prints any other secret.
 set -eu
+. scripts/deploy/secrets.sh
 
 : "${ROBIS_HOST:?ROBIS_HOST, the address: a domain, or the IP as 1-2-3-4.sslip.io}"
 : "${ACME_EMAIL:?ACME_EMAIL, where the certificate authority may write}"
@@ -24,31 +25,17 @@ if ! command -v docker >/dev/null 2>&1; then
 fi
 
 ENV_FILE=deploy/.env.server
+server_settings() {
+  {
+    setting ROBIS_HOST "$ROBIS_HOST"
+    setting ACME_EMAIL "$ACME_EMAIL"
+    setting HEALTH_OPERATORS "$ACME_EMAIL"
+  } >> "$1"
+  write_mail "$1"
+  write_secrets "$1"
+}
 if [ ! -f "$ENV_FILE" ]; then
-  random() { openssl rand -base64 32 | tr -d '\n'; }
-  hexed() { openssl rand -hex 24; }
-  code="$(openssl rand -base64 18 | tr '+/' '-_' | tr -d '=\n')"
-  umask 077
-  cat > "$ENV_FILE" <<SECRETS
-ROBIS_HOST=$ROBIS_HOST
-ACME_EMAIL=$ACME_EMAIL
-DB_OWNER_PASSWORD=$(hexed)
-APP_DB_PASSWORD=$(hexed)
-ML_DB_PASSWORD=$(hexed)
-GATEWAY_DB_PASSWORD=$(hexed)
-WORKER_DB_PASSWORD=$(hexed)
-ERASER_DB_PASSWORD=$(hexed)
-AUDIT_HMAC_KEYS=server1:$(random)
-TWO_FACTOR_KEY=$(random)
-ML_TOKEN=$(hexed)
-SMTP_HOST=$SMTP_HOST
-SMTP_PORT=${SMTP_PORT:-587}
-SMTP_USER=${SMTP_USER:-}
-SMTP_PASS=${SMTP_PASS:-}
-MAIL_FROM=$MAIL_FROM
-SIGNUP_INVITE_CODES=$code
-HEALTH_OPERATORS=$ACME_EMAIL
-SECRETS
+  write_env_file_with server_settings "$ENV_FILE"
   echo "Wrote $ENV_FILE (kept on this server only)."
 fi
 
@@ -56,5 +43,5 @@ sudo docker compose --env-file "$ENV_FILE" \
   -f deploy/compose.yaml -f deploy/compose.server.yaml up -d --build --wait
 
 echo
-echo "Robis is up at https://$(grep '^ROBIS_HOST=' "$ENV_FILE" | cut -d= -f2)"
-echo "Invite code to share: $(grep '^SIGNUP_INVITE_CODES=' "$ENV_FILE" | cut -d= -f2)"
+echo "Robis is up at https://$(env_value "$ENV_FILE" ROBIS_HOST)"
+echo "Invite code to share: $(env_value "$ENV_FILE" SIGNUP_INVITE_CODES)"

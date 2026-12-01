@@ -1,0 +1,57 @@
+# Robis from this computer, through a Cloudflare quick tunnel (docs/DEPLOY.md,
+# "From your own computer"), layered on compose.yaml and compose.server.yaml:
+#
+#   sh scripts/deploy/tunnel.sh start
+#
+# Everything compose.server.yaml sets (production mode, fresh secrets from
+# deploy/.env.tunnel, no demo data, sign-up by invite code), as its own
+# compose project with its own volumes, so the demo stack's data is never
+# behind the tunnel. Nothing is published on this computer, on any interface:
+# cloudflared opens the tunnel outwards to Cloudflare, which holds the HTTPS
+# certificate, and passes requests to the edge proxy on the private network.
+
+services:
+  # Mail goes to the provider; the sink's page is not published either.
+  mail:
+    ports: !reset []
+
+  api:
+    environment:
+      # Two hops: cloudflared, then the edge proxy (see Caddyfile.tunnel).
+      TRUST_PROXY: '2'
+
+  edge:
+    volumes:
+      - './Caddyfile.tunnel:/etc/caddy/Caddyfile:ro'
+    ports: !reset []
+    networks: [default, ingress]
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:8080/api/health > /dev/null']
+
+  # The tunnel (cloudflared, Apache-2.0), pinned. No account: Cloudflare
+  # gives a random https://<words>.trycloudflare.com that lasts as long as
+  # this container; tunnel.sh reads it and starts the rest with it. HTTP/2
+  # rather than QUIC, which some networks block. Cloudflare's remote
+  # diagnostics are off and its metrics stay inside the container. With
+  # TUNNEL_ALLOWED_MAIL set, Cloudflare asks each visitor for a one-time code
+  # sent to one of those addresses before letting them reach Robis at all.
+  tunnel:
+    image: cloudflare/cloudflared:2026.11.0@sha256:b94b96edf2c9c4360f8879c8580cfaa99077f19c849ec595ca2f711b27d4f344
+    command: >-
+      tunnel --no-autoupdate --protocol http2 --management-diagnostics=false
+      --metrics 127.0.0.1:20241 --url http://edge:8080
+      ${TUNNEL_ALLOWED_MAIL:+--allowed-mail ${TUNNEL_ALLOWED_MAIL}}
+    networks: [ingress]
+    security_opt: ['no-new-privileges:true']
+    cap_drop: [ALL]
+    read_only: true
+    restart: unless-stopped
+
+networks:
+  # The tunnel and the edge proxy, and nothing else: the one network a
+  # forwarded address is trusted from (Caddyfile.tunnel names this subnet).
+  # The other services share only the default network with the edge, so a
+  # request one of them makes cannot name a visitor's address.
+  ingress:
+    ipam:
+      config: [{ subnet: 10.213.47.0/29 }]

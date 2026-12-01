@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Online from your own computer, through a tunnel** (2026-12-01). Robis
+  can now go online for free from the computer it is built on, through a
+  Cloudflare quick tunnel: a separate production copy with fresh keys,
+  invite-only sign-up and no port open on the computer.
 - **Chat stays on its latest message, and push off fails nothing**
   (2026-12-01). A chat room now stays on its newest message while pictures
   and avatars load in; and with web push turned off, notifications for

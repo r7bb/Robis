@@ -1,0 +1,23 @@
+# The edge proxy behind a Cloudflare quick tunnel (deploy/compose.tunnel.yaml).
+# Cloudflare holds the HTTPS certificate; cloudflared hands requests to this
+# proxy in plain HTTP on 8080 over the stack's ingress network, which only
+# the two of them are on. The port is published nowhere.
+#
+# The visitor's address: Cloudflare appends it to X-Forwarded-For (and puts it
+# in Cf-Connecting-Ip, a header it refuses from visitors). Trusted from the
+# ingress subnet only, that header is kept and cloudflared's own address is
+# added after it, so the API, trusting two hops (TRUST_PROXY=2), reads the
+# address Cloudflare appended, not one a visitor wrote in front of it. From
+# anywhere else (another service on the default network) the header is
+# replaced with the sender's own address.
+{
+	admin off
+	auto_https off
+	servers {
+		trusted_proxies static 10.213.47.0/29
+	}
+}
+
+:8080 {
+	import /etc/caddy/routes
+}

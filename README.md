@@ -204,6 +204,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Online from your own computer, through a tunnel.** Robis can now go
+  online for free from the computer it is built on, through a Cloudflare
+  quick tunnel: a separate production copy with fresh keys, invite-only
+  sign-up and no port open on the computer.
 - **Chat stays on its latest message, and push off fails nothing.** A chat
   room now stays on its newest message while pictures and avatars load in;
   and with web push turned off, notifications for anyone who once subscribed
@@ -211,9 +215,6 @@ no write lost and nothing done twice.
 - **A dependency moved past a new advisory.** The dependency scan found a
   newly published critical advisory in cross-spawn, which the MCP server’s
   library brings in; it is now held at the fixed release.
-- **Every running cycle on Insights.** Insights now shows the cycle running
-  on every board side by side: done of planned, days left, what was added
-  and what was carried over.
 
 <!-- latest:end -->
 

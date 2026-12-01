@@ -256,8 +256,8 @@ so check each one's current terms before relying on it.
    database and uploads in volumes, no demo data, and sign-up by invite
    code. Without a domain, `1-2-3-4.sslip.io` (the machine's address with
    dashes) is a name that works and gets a certificate.
-   For a demo only, the same stack on your own computer behind a free
-   Cloudflare Tunnel works too, while the computer is awake.
+   Without a free machine, the same stack runs on your own computer behind
+   a Cloudflare quick tunnel: see "From your own computer" below.
 2. **The address.** A domain you already have, or a free subdomain, pointed
    at the machine; the edge proxy (Caddy) gets its HTTPS certificate on its
    own.
@@ -274,3 +274,62 @@ so check each one's current terms before relying on it.
 7. **Watching it.** The Prometheus rules and runbook already in the
    repository; a free uptime check on `/health` for when the machine is
    down.
+
+### From your own computer
+
+When there is no free machine to be had, Robis can go online from the
+computer it is built on, through a Cloudflare quick tunnel. No Cloudflare
+account and no domain are needed, and nothing is paid for.
+
+```sh
+SMTP_HOST=smtp-relay.brevo.com SMTP_USER=... SMTP_PASS=... \
+MAIL_FROM='Robis <you@example.com>' sh scripts/deploy/tunnel.sh start
+sh scripts/deploy/tunnel.sh address   # the address and the invite code again
+sh scripts/deploy/tunnel.sh stop      # offline; the data stays
+```
+
+What it sets up (`deploy/compose.tunnel.yaml`, on top of the server layer):
+
+- **The server's settings, unchanged.** Production mode everywhere, fresh
+  random passwords and keys in `deploy/.env.tunnel` (git ignores it, and
+  only its owner can read it; it is written whole or not at all, and what
+  you type for mail is kept literally), no demo data, and sign-up by
+  invite code.
+- **A separate copy.** Its own compose project, `robis-public`, with its own
+  database and uploads. The demo stack's accounts and data are never behind
+  the tunnel, and both can run at once.
+- **Nothing published on the computer.** No port on any interface, loopback
+  included. `cloudflared` opens the tunnel outwards to Cloudflare, which
+  holds the HTTPS certificate and passes requests to the edge proxy on the
+  stack's private network. Its remote diagnostics are off, it never updates
+  itself, and its image is pinned by digest.
+- **The visitor's own address for rate limits.** Cloudflare appends it to
+  `X-Forwarded-For`. The edge keeps that header only from an `ingress`
+  network that holds nothing but the tunnel and the edge, and the API
+  trusts exactly two hops (`TRUST_PROXY=2`), so a header a visitor writes
+  cannot move them past a limit, and neither can a request another of the
+  stack's services makes to the edge.
+- **Optionally, a lock in front of it.** With `TUNNEL_ALLOWED_MAIL` set on
+  the first start (addresses or `*@domain`, comma-separated), Cloudflare
+  sends each visitor a one-time code and lets only those addresses reach
+  Robis at all; tried, a visitor without one is sent to Cloudflare's
+  sign-in page and Robis never sees the request. The addresses go to
+  Cloudflare. Live updates once a visitor is through the lock have not been
+  tried yet. To change the list later, edit it in `deploy/.env.tunnel` and
+  start again.
+
+What it does not do, so plan for it:
+
+- **It is online only while the computer is awake** and Docker is running.
+  `caffeinate -is` in a terminal keeps a plugged-in Mac awake.
+- **The address changes** whenever the tunnel restarts, the computer's own
+  restarts included. Run `tunnel.sh start` again afterwards: it reads the
+  new address and restarts the services with it. Passkeys and sessions
+  belong to an address, so people sign in again with their password after
+  a change. A permanent address needs a domain and a named tunnel on a free
+  Cloudflare account.
+- **Quick tunnels are meant for testing:** Cloudflare gives no uptime
+  guarantee and allows 200 requests in flight at once (more get a 429).
+  Fine for a portfolio and a few invited people, not for a launch.
+- **Mail needs a real provider.** Production refuses to send mail without
+  TLS, so the start asks for one (Brevo's free tier sends 300 a day).
