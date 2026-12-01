@@ -89,6 +89,7 @@ import { searchRoutes } from './routes/search.ts';
 import { inviteCodesFrom, signupRoutes } from './routes/signup.ts';
 import { spaceRoutes } from './routes/spaces.ts';
 import { storyRoutes } from './routes/stories.ts';
+import { timeEntryRoutes } from './routes/time-entries.ts';
 import { todayRoutes } from './routes/today.ts';
 import { triageRoutes } from './routes/triage.ts';
 import { twoFactorRoutes } from './routes/two-factor.ts';
@@ -378,6 +379,7 @@ export function buildApp({
   app.register(askedForRoutes, { db });
   app.register(boardWeekRoutes, { db });
   app.register(boardTemplateRoutes, { db });
+  app.register(timeEntryRoutes, { db });
   app.register(triageInsightRoutes, { db });
   app.register(projectUpdateRoutes, { db });
   app.register(repeatRoutes, { db });

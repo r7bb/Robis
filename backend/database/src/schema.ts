@@ -957,6 +957,37 @@ export const issueTemplates = pgTable(
 );
 
 /**
+ * Time spent on an issue, as the person who spent it logged it: how long,
+ * on which day, and a short note. Seen by the workspace, as the issue is;
+ * removed by whoever logged it or an admin.
+ */
+export const timeEntries = pgTable(
+  'time_entries',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    issueId: uuid('issue_id')
+      .notNull()
+      .references(() => issues.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    minutes: integer('minutes').notNull(),
+    spentOn: date('spent_on', { mode: 'string' }).notNull(),
+    note: text('note'),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index('time_entries_issue_idx').on(t.issueId, t.spentOn),
+    index('time_entries_person_idx').on(t.workspaceId, t.userId, t.spentOn),
+    check('time_entries_minutes', sql`${t.minutes} between 1 and 1440`),
+    check('time_entries_note_length', sql`char_length(${t.note}) <= 200`),
+  ],
+);
+
+/**
  * A board saved as a starting point: the open issues it had (title,
  * description, priority, labels) and whether it used triage, for the
  * workspace to make new boards from. A snapshot: later changes to the board

@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-282 routes.
+285 routes.
 
 ## activity
 
@@ -1093,6 +1093,21 @@ The pull requests that name this issue's key, with each one's state.
 - Answers: 200
 - Name: `issues.pullRequests`
 
+### `GET /workspaces/{workspaceId}/issues/{issueId}/time`
+
+The time logged on an issue: the latest entries, the total, and the asker’s part.
+
+- Answers: 200
+- Name: `time.forIssue`
+
+### `POST /workspaces/{workspaceId}/issues/{issueId}/time`
+
+Log time spent on an issue: minutes (a day at most), the day, and a short note.
+
+- Body: `minutes` (required), `spentOn` (required), `note`
+- Answers: 201
+- Name: `time.log`
+
 ### `POST /workspaces/{workspaceId}/issues/{issueId}/triage/accept`
 
 Take an issue from triage onto its board, at the top, optionally with a priority, an assignee and a cycle.
@@ -2100,6 +2115,15 @@ How often this workspace's people used each kind of hint, beside the offline eva
 
 - Answers: 200
 - Name: `suggestions.stats`
+
+## time
+
+### `DELETE /workspaces/{workspaceId}/time/{entryId}`
+
+Remove a time entry: whoever logged it, or an admin.
+
+- Answers: 204
+- Name: `time.remove`
 
 ## today
 

@@ -204,15 +204,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Log time on issues.** An issue’s page now has Time spent: +15m, +30m or
+  +1h in one press, or typed as 1h 30m with a note and a day, with the total
+  and your part.
 - **Filter a board by due day.** A board’s filters now include Due: overdue,
   due today, due this week, or no due day, on your own calendar, in the
   board’s link and its saved views.
 - **Save a board as a template.** Save as template on a board keeps its open
   issues and its triage setting; New board then offers it beside Software,
   Event planning and Coursework.
-- **Ask Sapha how the week went.** Ask Sapha "how was the week on Web" or
-  "weekly summary" for each board’s last seven days: what shipped, what
-  slipped past its day, what is blocked, and how much was filed.
 
 <!-- latest:end -->
 

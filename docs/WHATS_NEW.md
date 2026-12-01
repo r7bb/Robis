@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Log time on issues** (2026-12-01). An issue’s page now has Time spent:
+  +15m, +30m or +1h in one press, or typed as 1h 30m with a note and a day,
+  with the total and your part.
 - **Filter a board by due day** (2026-12-01). A board’s filters now include
   Due: overdue, due today, due this week, or no due day, on your own
   calendar, in the board’s link and its saved views.

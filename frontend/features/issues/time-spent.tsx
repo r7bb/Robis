@@ -1,0 +1,222 @@
+'use client';
+
+import {
+  can,
+  contracts,
+  durationText,
+  parseDuration,
+  type ResponseOf,
+  type Role,
+} from '@robis/shared';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { type FormEvent, useState } from 'react';
+import { call } from '../../lib/api.ts';
+import { localToday } from '../../lib/due-date.ts';
+import { dateFormat } from '../../lib/i18n/format.ts';
+import { may } from '../../lib/permissions.ts';
+import { useMyId } from '../../lib/use-people.ts';
+
+type IssueTime = ResponseOf<(typeof contracts)['time.forIssue']>;
+
+/** One press logs this much, today. */
+const QUICK = [15, 30, 60] as const;
+const FIELD =
+  'rounded-md border border-line bg-surface px-2 py-1 text-xs text-content outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60';
+const QUIET =
+  'rounded px-1.5 py-0.5 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft disabled:opacity-50';
+
+const dayName = (day: string) =>
+  dateFormat({ weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(
+    new Date(`${day}T00:00:00Z`),
+  );
+
+/** "2h 15m logged · 45m by you", or that there is none yet. */
+function totalLine(data: IssueTime): string {
+  if (data.totalMinutes === 0) return 'None logged yet.';
+  const mine =
+    data.mineMinutes > 0 && data.mineMinutes < data.totalMinutes
+      ? ` · ${durationText(data.mineMinutes)} by you`
+      : '';
+  return `${durationText(data.totalMinutes)} logged${mine}`;
+}
+
+/**
+ * Time spent on an issue: the total and your part, the latest entries with
+ * who and when, and a quick way to log more (15m, 30m, 1h, or typed as
+ * "1h 30m"), today unless another day is picked. Removed by whoever logged
+ * it or an admin.
+ */
+export function TimeSpent({
+  workspaceId,
+  issueId,
+  role,
+}: {
+  workspaceId: string;
+  issueId: string;
+  role: Role | undefined;
+}) {
+  const queryClient = useQueryClient();
+  const me = useMyId();
+  const key = ['issue-time', workspaceId, issueId];
+  const time = useQuery({
+    queryKey: key,
+    queryFn: () => call(contracts['time.forIssue'], { params: { workspaceId, issueId } }),
+  });
+  const [typed, setTyped] = useState('');
+  const [note, setNote] = useState('');
+  const [day, setDay] = useState(localToday());
+  const log = useMutation({
+    // The quick buttons are for today, always; a typed entry takes the day picked.
+    mutationFn: ({ minutes, spentOn }: { minutes: number; spentOn: string }) =>
+      call(contracts['time.log'], {
+        params: { workspaceId, issueId },
+        body: { minutes, spentOn, ...(note.trim() ? { note: note.trim() } : {}) },
+      }),
+    onSuccess: (next: IssueTime) => {
+      queryClient.setQueryData(key, next);
+      setTyped('');
+      setNote('');
+      setDay(localToday());
+    },
+  });
+  const remove = useMutation({
+    mutationFn: (entryId: string) =>
+      call(contracts['time.remove'], { params: { workspaceId, entryId } }),
+    // Removed or not (gone already, say), the list is read again.
+    onSettled: () => queryClient.invalidateQueries({ queryKey: key }),
+  });
+  const canLog = may(role, 'editIssue');
+  const typedMinutes = typed.trim() ? parseDuration(typed) : null;
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (typedMinutes !== null && !log.isPending)
+      log.mutate({ minutes: typedMinutes, spentOn: day });
+  };
+
+  const data = time.data;
+  if (!data) return null;
+  if (data.totalMinutes === 0 && !canLog) return null;
+
+  return (
+    <section aria-label="Time spent" className="mt-6">
+      <p className="mb-1 text-xs font-medium uppercase tracking-wide text-faint">Time spent</p>
+      <p className="text-sm text-content">{totalLine(data)}</p>
+
+      <Entries
+        entries={data.entries}
+        mayRemove={(userId) => userId === me || (role !== undefined && can(role, 'project:delete'))}
+        removing={remove.isPending}
+        onRemove={(entryId) => remove.mutate(entryId)}
+      />
+      <Older hidden={data.entryCount - data.entries.length} />
+
+      {canLog ? (
+        <form onSubmit={submit} className="mt-2 flex flex-wrap items-center gap-1.5">
+          {QUICK.map((minutes) => (
+            <button
+              key={minutes}
+              type="button"
+              disabled={log.isPending}
+              onClick={() => log.mutate({ minutes, spentOn: localToday() })}
+              className="rounded-full border border-line px-2 py-0.5 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50"
+            >
+              +{durationText(minutes)}
+            </button>
+          ))}
+          <input
+            value={typed}
+            onChange={(event) => setTyped(event.target.value)}
+            placeholder="1h 30m"
+            maxLength={32}
+            aria-label="Time spent, such as 1h 30m"
+            aria-invalid={typed.trim() !== '' && typedMinutes === null}
+            className={`${FIELD} w-20`}
+          />
+          <input
+            value={note}
+            onChange={(event) => setNote(event.target.value)}
+            placeholder="What on (optional)"
+            aria-label="What the time went on"
+            maxLength={200}
+            className={`${FIELD} min-w-0 flex-1`}
+          />
+          <input
+            type="date"
+            value={day}
+            max={localToday()}
+            onChange={(event) => setDay(event.target.value || localToday())}
+            aria-label="Day spent"
+            className={FIELD}
+          />
+          <button
+            type="submit"
+            disabled={typedMinutes === null || log.isPending}
+            className="rounded-md bg-accent px-2.5 py-1 text-xs font-medium text-accent-contrast hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:opacity-50"
+          >
+            Log
+          </button>
+        </form>
+      ) : null}
+      {log.isError || remove.isError ? (
+        <p role="alert" className="mt-1 text-xs text-danger-soft">
+          {((log.error ?? remove.error) as Error).message}
+        </p>
+      ) : typed.trim() !== '' && typedMinutes === null ? (
+        <p className="mt-1 text-xs text-faint">Say it like 45m, 1h or 1h 30m, a day at most.</p>
+      ) : null}
+    </section>
+  );
+}
+
+/** The latest entries, each with who and when, and Remove where it is yours to remove. */
+function Entries({
+  entries,
+  mayRemove,
+  removing,
+  onRemove,
+}: {
+  entries: IssueTime['entries'];
+  mayRemove: (userId: string) => boolean;
+  removing: boolean;
+  onRemove: (entryId: string) => void;
+}) {
+  if (entries.length === 0) return null;
+  return (
+    <ul className="mt-2 divide-y divide-line rounded-md border border-line bg-raised text-xs">
+      {entries.map((entry) => (
+        <li key={entry.id} className="flex items-center justify-between gap-3 px-3 py-1.5">
+          <span className="min-w-0">
+            <span className="text-content">{durationText(entry.minutes)}</span>
+            <span className="text-faint">
+              {' '}
+              · {entry.userName} · {dayName(entry.spentOn)}
+            </span>
+            {entry.note ? <span className="block truncate text-muted">{entry.note}</span> : null}
+          </span>
+          {mayRemove(entry.userId) ? (
+            <button
+              type="button"
+              onClick={() => onRemove(entry.id)}
+              disabled={removing}
+              aria-label={`Remove ${durationText(entry.minutes)} by ${entry.userName}`}
+              className={QUIET}
+            >
+              Remove
+            </button>
+          ) : null}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Past the latest few: how many older entries the total also counts. */
+function Older({ hidden }: { hidden: number }) {
+  if (hidden <= 0) return null;
+  return (
+    <p className="mt-1 text-xs text-faint">
+      And {hidden} older {hidden === 1 ? 'entry' : 'entries'}, in the total.
+    </p>
+  );
+}

@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-01',
     area: 'Product',
+    title: 'Log time on issues',
+    brief:
+      'An issue’s page now has Time spent: +15m, +30m or +1h in one press, or typed as 1h 30m with a note and a day, with the total and your part.',
+    summary:
+      'Time tracking was among the most discussed requests on a public feature forum for a tool like Robis. Each issue’s page now has Time spent: the total logged and your part of it, the latest entries with who, how long, which day and a short note, and a way to log more. One press logs 15 minutes, 30 or an hour for today; or type it the way people say it (45m, 1h, 1.5h, 1h 30m, or a bare number of minutes), pick another day, and add what it went on. An entry is a day at most, for today or a day gone by. Whoever may edit issues logs time; everyone in the workspace sees it, as they see the issue; whoever logged an entry, or an admin, removes it; a deleted account’s entries stay as the record, without their notes. The privacy page says so.',
+    checked:
+      'New tests: durations read as typed (minutes, hours, halves, both together, a day at most, nonsense refused) and shown short; entries logged and listed newest day first with the total and the asker’s part; a guest reads but logs none; over a day, nothing, or a long note refused; another workspace’s issue not found; removal by whoever logged it or an admin, not another member. Logged in Chrome. The full suite, lint, typecheck, knip, docs:links and the journeys.',
+    feature: {
+      name: 'Time spent',
+      where: 'An issue’s page: Time spent',
+      layers: [
+        'Screen: the total and your part, the latest entries, quick +15m, +30m and +1h, a typed duration with a note and a day.',
+        'API: GET and POST /workspaces/:ws/issues/:id/time, DELETE /workspaces/:ws/time/:entryId, each audited.',
+        'Database: time_entries, a day at most an entry and a note of 200 characters, checked by the database too (migration 0109).',
+      ],
+    },
+  },
+  {
+    date: '2026-12-01',
+    area: 'Product',
     title: 'Filter a board by due day',
     brief:
       'A board’s filters now include Due: overdue, due today, due this week, or no due day, on your own calendar, in the board’s link and its saved views.',

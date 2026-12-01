@@ -23,6 +23,7 @@ import {
   sessions,
   stories,
   type Tx,
+  timeEntries,
   users,
   workspaceInvitations,
   workspaceMembers,
@@ -120,6 +121,9 @@ async function emptyAccount(tx: Tx, userId: string) {
   await tx.delete(notifications).where(eq(notifications.userId, userId));
   await tx.delete(mutations).where(eq(mutations.userId, userId));
   await tx.delete(meetingAttendees).where(eq(meetingAttendees.userId, userId));
+  // Time they logged stays as the workspace's record of the work, under
+  // "Deleted user"; the notes on it are their own words and go.
+  await tx.update(timeEntries).set({ note: null }).where(eq(timeEntries.userId, userId));
 
   const tag = userId.replace(/-/g, '');
   await tx

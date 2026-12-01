@@ -46,6 +46,7 @@ import { saphaChatContracts } from './sapha-chat.ts';
 import { savedViewContracts } from './saved-views.ts';
 import { spaceContracts } from './spaces.ts';
 import { storyContracts } from './stories.ts';
+import { timeEntryContracts } from './time-entries.ts';
 import { todayContracts } from './today.ts';
 import { triageContracts } from './triage.ts';
 import { twoFactorContracts } from './two-factor.ts';
@@ -129,6 +130,7 @@ export {
 } from './project-updates.ts';
 export { REMINDER_SUBJECTS } from './reminders.ts';
 export { SAVED_VIEWS_PER_PROJECT } from './saved-views.ts';
+export { TIME_ENTRIES_SHOWN } from './time-entries.ts';
 export {
   TRIAGE_MATCHES_MAX,
   TRIAGE_REASON_MAX,
@@ -175,6 +177,7 @@ export const contracts = {
   ...issueTemplateContracts,
   ...releaseContracts,
   ...triageContracts,
+  ...timeEntryContracts,
   ...notificationSettingContracts,
   ...unsubscribeContracts,
   ...pushContracts,

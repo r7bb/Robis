@@ -49,7 +49,9 @@ export default function PrivacyPage() {
         Only members of a workspace see its contents. Teammates see each other's name and username;
         email addresses are shown only to the workspace's admins and owners. If you choose to show
         your local time in Account, your time zone is stored and shown to people in your workspaces;
-        it is off until you turn it on, and turning it off clears it.
+        it is off until you turn it on, and turning it off clears it. Time you log on an issue (how
+        long, the day and a note) is seen by the issue's workspace, and can be removed by you or an
+        admin; if you delete your account, it stays under "Deleted user" without its notes.
       </p>
       <h2>Sent elsewhere</h2>
       <p>

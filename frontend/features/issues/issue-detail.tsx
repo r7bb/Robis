@@ -31,6 +31,7 @@ import { IssueInChat } from './issue-in-chat.tsx';
 import { ParentPicker, SubIssues } from './issue-tree.tsx';
 import { LabelPicker } from './label-picker.tsx';
 import { PullRequests } from './pull-requests.tsx';
+import { TimeSpent } from './time-spent.tsx';
 
 const STATUS_LABELS: Record<IssueStatus, string> = {
   TODO: 'Todo',
@@ -291,6 +292,8 @@ export function IssueDetail({
           />
 
           <AlsoAskedFor workspaceId={workspaceId} copies={data.copies} />
+
+          <TimeSpent workspaceId={workspaceId} issueId={issueId} role={role} />
 
           <IssueAttachments workspaceId={workspaceId} issueId={issueId} role={role} />
 
