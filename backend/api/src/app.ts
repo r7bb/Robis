@@ -36,6 +36,7 @@ import { authRoutes } from './routes/auth.ts';
 import { authRecoveryRoutes } from './routes/auth-recovery.ts';
 import { automationRoutes } from './routes/automations.ts';
 import { avatarRoutes } from './routes/avatars.ts';
+import { boardWeekRoutes } from './routes/board-week.ts';
 import { calendarRoutes } from './routes/calendar.ts';
 import { calendarImportRoutes } from './routes/calendar-import.ts';
 import { channelRoutes } from './routes/channels.ts';
@@ -374,6 +375,7 @@ export function buildApp({
   app.register(releasePublicationRoutes, { db });
   app.register(triageRoutes, { db, suggestions: suggest });
   app.register(askedForRoutes, { db });
+  app.register(boardWeekRoutes, { db });
   app.register(triageInsightRoutes, { db });
   app.register(projectUpdateRoutes, { db });
   app.register(repeatRoutes, { db });

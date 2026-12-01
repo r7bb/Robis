@@ -21,7 +21,18 @@ export type Done = { said: string; href: string | null };
 
 type Change = Exclude<
   SaphaIntent,
-  { kind: 'open' | 'search' | 'go' | 'blockers' | 'about' | 'cycle' | 'release' | 'standup' }
+  {
+    kind:
+      | 'open'
+      | 'search'
+      | 'go'
+      | 'blockers'
+      | 'about'
+      | 'cycle'
+      | 'release'
+      | 'standup'
+      | 'week';
+  }
 >;
 
 async function issueByKey(workspaceId: string, key: string) {

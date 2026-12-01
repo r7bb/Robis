@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Ask Sapha how the week went** (2026-11-30). Ask Sapha "how was the week
+  on Web" or "weekly summary" for each board’s last seven days: what
+  shipped, what slipped past its day, what is blocked, and how much was
+  filed.
 - **Cards say how often they were asked for** (2026-11-30). A card on the
   board now shows +2 asked when two issues from triage, on any board, were
   marked a copy of it, so the work people keep asking for stands out.

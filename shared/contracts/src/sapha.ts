@@ -52,7 +52,9 @@ export type SaphaIntent =
   | { kind: 'search'; query: string }
   | { kind: 'go'; place: SaphaPlace }
   /** A question: what the person did, is doing and is held up by, as a standup to share. */
-  | { kind: 'standup' };
+  | { kind: 'standup' }
+  /** A question: each board's last seven days, or one board's when named. */
+  | { kind: 'week'; board: string | null };
 
 /** Intents that only look or go somewhere; every other kind needs a yes. */
 export const LOOKING_INTENTS: ReadonlySet<SaphaIntent['kind']> = new Set([
@@ -64,6 +66,7 @@ export const LOOKING_INTENTS: ReadonlySet<SaphaIntent['kind']> = new Set([
   'cycle',
   'release',
   'standup',
+  'week',
 ]);
 
 const KEY = '([a-z][a-z0-9]{0,9}-\\d{1,9})';
@@ -426,6 +429,33 @@ const EVERY_BOARD = /^(?:me|us|my team|our team|the team|everyone)$/;
 const SLIPPING_QUESTION =
   /^what(?:'s| is| has)? (?:keeps |been |kept )?(?:slipping|stuck|carried(?: over| on)?)(?: (?:on|in|for) (?:the )?(.+?)(?: board)?)?$/;
 
+/** Where a weekly question names its board: "on Web", "for the Help desk board". */
+const WEEK_BOARD = '(?: (?:on|in|for) (?:the )?(.+?)(?: board)?)?';
+
+/**
+ * A board's week: "how was the week on Web", "what shipped this week",
+ * "weekly summary for Help desk", "summarise the week".
+ */
+const WEEK_QUESTION = new RegExp(
+  [
+    `^how(?:'s| is| was) (?:the |our |this )?week(?: going| looking| been)?${WEEK_BOARD}$`,
+    // The week said outright, so "what happened on Friday" is not this.
+    `^what (?:happened|shipped|got done|did we (?:ship|get done|finish))(?: (?:this|last|the) week| in the last week)${WEEK_BOARD}$`,
+    `^(?:the |a |our |this )?(?:weekly|week'?s) (?:summary|recap|review|round-?up)${WEEK_BOARD}$`,
+    `^(?:summari[sz]e|recap|sum up) (?:the |this |our |last )?week${WEEK_BOARD}$`,
+  ].join('|'),
+);
+
+function weekQuestion(text: string, request: string): SaphaIntent | null {
+  const week = WEEK_QUESTION.exec(text);
+  if (!week) return null;
+  const named = week.slice(1).find((part) => part !== undefined);
+  // "for the team": the board's "the" was taken off before the words were read.
+  const everyone = named && (EVERY_BOARD.test(named) || EVERY_BOARD.test(`the ${named}`));
+  const board = named && !everyone ? asTyped(request, named) : null;
+  return { kind: 'week', board };
+}
+
 /** A question about how a release or the cycle is going, or null. */
 function planQuestion(text: string, request: string): SaphaIntent | null {
   const slipping = SLIPPING_QUESTION.exec(text);
@@ -445,7 +475,7 @@ function planQuestion(text: string, request: string): SaphaIntent | null {
 }
 
 function looking(text: string, request: string): SaphaIntent | null {
-  const plan = planQuestion(text, request);
+  const plan = planQuestion(text, request) ?? weekQuestion(text, request);
   if (plan) return plan;
   let m = new RegExp(
     `^(?:what(?:'s| is| are)|who(?:'s| is)) (?:blocking|holding up|in the way of) ${KEY}$`,
@@ -605,6 +635,8 @@ export function describeIntent(intent: SaphaIntent, _now: Date = new Date()): st
       return PLACE_LINES[intent.place];
     case 'standup':
       return 'Draft your standup';
+    case 'week':
+      return intent.board ? `How the week went on ${intent.board}` : 'How the week went';
   }
 }
 
@@ -634,6 +666,7 @@ export const SAPHA_KINDS = [
   'search',
   'go',
   'standup',
+  'week',
   'none',
 ] as const;
 const SAPHA_PLACES = ['day', 'calendar', 'feed', 'spaces', 'meetings'] as const;
@@ -808,6 +841,8 @@ function elsewhereFromParts(parts: SaphaParts, now: Date): SaphaIntent | null {
       return { kind: 'release', name: words(parts.title, 80) };
     case 'standup':
       return { kind: 'standup' };
+    case 'week':
+      return { kind: 'week', board: words(parts.board, 80) };
     default:
       return null;
   }

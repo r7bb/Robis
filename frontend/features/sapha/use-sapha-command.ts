@@ -14,13 +14,24 @@ const ASK_FROM = 8;
 /** A question answered in the palette: about an issue, or how the cycle is going. */
 export type Question = Extract<
   SaphaIntent,
-  { kind: 'blockers' | 'about' | 'cycle' | 'release' | 'standup' }
+  { kind: 'blockers' | 'about' | 'cycle' | 'release' | 'standup' | 'week' }
 >;
 
 /** A change Sapha read, shown in the palette to be confirmed. */
 export type Proposal = Exclude<
   SaphaIntent,
-  { kind: 'open' | 'search' | 'go' | 'blockers' | 'about' | 'cycle' | 'release' | 'standup' }
+  {
+    kind:
+      | 'open'
+      | 'search'
+      | 'go'
+      | 'blockers'
+      | 'about'
+      | 'cycle'
+      | 'release'
+      | 'standup'
+      | 'week';
+  }
 >;
 
 /** The intent as a question to answer here, or null when it is not one. */
@@ -29,7 +40,8 @@ function questionOf(intent: SaphaIntent): Question | null {
     intent.kind === 'about' ||
     intent.kind === 'cycle' ||
     intent.kind === 'release' ||
-    intent.kind === 'standup'
+    intent.kind === 'standup' ||
+    intent.kind === 'week'
     ? intent
     : null;
 }

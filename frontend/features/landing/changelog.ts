@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-11-30',
     area: 'Product',
+    title: 'Ask Sapha how the week went',
+    brief:
+      'Ask Sapha "how was the week on Web" or "weekly summary" for each board’s last seven days: what shipped, what slipped past its day, what is blocked, and how much was filed.',
+    summary:
+      'Sapha could say how a cycle or a release is going, but not how the week went. Now "how was the week", "what shipped this week on Web", "weekly recap for Help desk" or "summarise the week" answers in the palette with each board’s last seven days, or one board’s when named: how many issues shipped, how many are still open past a due day that fell in the week, how many wait on unfinished work, and how many were filed, with the first five of each listed and linked and a link to the board. Boards with nothing to say are left out, issues still in triage are not counted, and it names no one. It is read from the boards’ own data; nothing is sent to any model.',
+    checked:
+      'New tests: the plain ways of asking, for every board or one named, "for the team" meaning every board; the provider’s parts; the one-line summary; the week’s shipped, slipped and blocked work by board, with work due long ago or due today not counted as slipped, issues filed long ago not counted, and quiet boards left out; members only. The full suite, lint, typecheck, knip, docs:links and the journeys.',
+    feature: {
+      name: 'Sapha on the week',
+      where: 'The command palette: “how was the week on Web”',
+      layers: [
+        'Screen: the answer in the palette, a line per board and the first few issues of each list, linked.',
+        'Sapha: the week question read in the browser, a board named or not; the provider may read it too.',
+        'API: GET /workspaces/:ws/week counts and lists each board’s last seven days, on the asker’s calendar day.',
+      ],
+    },
+  },
+  {
+    date: '2026-11-30',
+    area: 'Product',
     title: 'Cards say how often they were asked for',
     brief:
       'A card on the board now shows +2 asked when two issues from triage, on any board, were marked a copy of it, so the work people keep asking for stands out.',

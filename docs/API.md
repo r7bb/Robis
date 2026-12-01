@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-278 routes.
+279 routes.
 
 ## activity
 
@@ -2161,6 +2161,16 @@ A webhook's latest deliveries, with each one's attempts and last answer. Admins 
 
 - Answers: 200
 - Name: `webhooks.deliveries`
+
+## week
+
+### `GET /workspaces/{workspaceId}/week`
+
+Each board’s last seven days, for Sapha’s weekly summary: what shipped, what slipped past its due day, what is blocked, and how much was filed. Boards with nothing to say are left out.
+
+- Query: `today`
+- Answers: 200
+- Name: `boards.week`
 
 ## workspaces
 

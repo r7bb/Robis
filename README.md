@@ -204,15 +204,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Ask Sapha how the week went.** Ask Sapha "how was the week on Web" or
+  "weekly summary" for each board’s last seven days: what shipped, what
+  slipped past its day, what is blocked, and how much was filed.
 - **Cards say how often they were asked for.** A card on the board now shows
   +2 asked when two issues from triage, on any board, were marked a copy of
   it, so the work people keep asking for stands out.
 - **Go anywhere with G.** Press G, then a letter, to jump between workspace
   pages: F for Feed, R for Releases, P for People and more. A small note
   lists the choices while G waits.
-- **A weekly summary by email.** Turn on Account > Weekly summary for a
-  Monday email: what you finished last week, what is due or overdue, and any
-  board whose triage is yours that week.
 
 <!-- latest:end -->
 

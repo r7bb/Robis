@@ -9,6 +9,7 @@ import { issueHref } from '../../lib/links.ts';
 import { CycleAnswer } from './sapha-cycle-answer.tsx';
 import { ReleaseAnswer } from './sapha-release-answer.tsx';
 import { StandupAnswer } from './sapha-standup-answer.tsx';
+import { WeekAnswer } from './sapha-week-answer.tsx';
 import type { Question } from './use-sapha-command.ts';
 
 const FINISHED = new Set(['DONE', 'CANCELED']);
@@ -91,6 +92,8 @@ export function SaphaAnswer({
         <ReleaseAnswer workspaceId={workspaceId} name={question.name} onClose={onClose} />
       ) : question.kind === 'standup' ? (
         <StandupAnswer workspaceId={workspaceId} />
+      ) : question.kind === 'week' ? (
+        <WeekAnswer workspaceId={workspaceId} board={question.board} onClose={onClose} />
       ) : (
         <IssueAnswer workspaceId={workspaceId} question={question} onClose={onClose} />
       )}
@@ -108,7 +111,7 @@ function IssueAnswer({
   onClose,
 }: {
   workspaceId: string;
-  question: Exclude<Question, { kind: 'cycle' | 'release' | 'standup' }>;
+  question: Exclude<Question, { kind: 'cycle' | 'release' | 'standup' | 'week' }>;
   onClose: () => void;
 }) {
   const { issueKey } = question;
