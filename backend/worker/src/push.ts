@@ -187,6 +187,16 @@ async function pushToDevices(
   return retry;
 }
 
+/**
+ * With push off (no keys), a push job still arrives for anyone who subscribed
+ * while it was on: their subscription stays until the browser says it is
+ * gone. Each is taken and dropped, as there is nothing to send it with,
+ * rather than left to fail into the dead letters on every notification.
+ */
+export function pushOffHandlers(): Handlers {
+  return { [PUSH_NOTIFICATION_JOB]: async () => {} };
+}
+
 export function pushHandlers(deps: {
   keys: VapidKeys;
   subject: string;

@@ -1,11 +1,12 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
-import { notifications, pushSubscriptions } from '@robis/database';
+import { jobs, notifications, PUSH_NOTIFICATION_JOB, pushSubscriptions } from '@robis/database';
 import { isAllowedPushEndpoint, PUSH_DEVICES_PER_USER } from '@robis/shared';
 import { handlers } from '@robis/worker/handlers';
 import {
   checkVapidKeys,
   generateVapidKeys,
   pushHandlers,
+  pushOffHandlers,
   vapidAuthorization,
 } from '@robis/worker/push';
 import { Runner } from '@robis/worker/runner';
@@ -222,6 +223,19 @@ describe('sending', () => {
       payload: { title: 'Fix the export', assigneeId: bob.id },
       actor: alice,
     });
+
+  test('with push turned off since, a subscriber’s push job is dropped, not failed', async () => {
+    const { alice, bob, workspace, project, sent } = await setUp();
+    await give(alice, bob, workspace.id, project.id);
+    const { workerDb: db } = await getHarness();
+    const pushJobs = () =>
+      db.select({ status: jobs.status }).from(jobs).where(eq(jobs.kind, PUSH_NOTIFICATION_JOB));
+    // The notify job queues the push job; the run takes both.
+    await run(pushOffHandlers());
+    expect(sent).toEqual([]);
+    // Taken and finished: nothing waiting, nothing failed.
+    expect(await pushJobs()).toEqual([]);
+  });
 
   test('a notification pings each device, with nothing in it', async () => {
     const { alice, bob, workspace, project, sent, push } = await setUp();

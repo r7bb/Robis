@@ -28,7 +28,7 @@ import { DEFAULT_HEARTBEAT_FILE, heartbeat } from './heartbeat.ts';
 import { mailHandlers } from './mail.ts';
 import { serveWorkerMetrics, workerMetrics } from './metrics.ts';
 import { PICTURES_INTERVAL_MS, PICTURES_JOB, picturesHandler } from './pictures/job.ts';
-import { checkVapidKeys, pushHandlers, vapidFromEnv } from './push.ts';
+import { checkVapidKeys, pushHandlers, pushOffHandlers, vapidFromEnv } from './push.ts';
 import { RELEASE_DUE_JOB } from './release-due.ts';
 import { Runner } from './runner.ts';
 import { saphaReplyHandler, saphaRetentionHandler } from './sapha-reply.ts';
@@ -141,13 +141,17 @@ const reschedule = <T extends keyof typeof handlers>(
  */
 Object.assign(handlers, mailHandlers({ mailer: mailerFromEnv(process.env), webOrigin }));
 
-// Web push (C3), when keys are set. Without them nobody can subscribe (the
-// API offers no key), so no push job is ever queued.
+// Web push (C3), when keys are set. Without them nobody new can subscribe
+// (the API offers no key); a push job for someone who subscribed while it
+// was on is dropped rather than failed.
 const vapid = vapidFromEnv(process.env);
 if (vapid) {
   await checkVapidKeys(vapid.keys);
   Object.assign(handlers, pushHandlers(vapid));
-} else log.warn('VAPID keys are not set: web push is off.');
+} else {
+  Object.assign(handlers, pushOffHandlers());
+  log.warn('VAPID keys are not set: web push is off.');
+}
 
 // Files left behind by deleted issues, comments and workspaces.
 handlers[STORAGE_PURGE_JOB] = storagePurgeHandler(workerStorage(process.env));
