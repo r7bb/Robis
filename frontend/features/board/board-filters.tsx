@@ -113,6 +113,13 @@ export function BoardFilters({
         options={labelOptions}
         onChange={(v) => onChange(withField(filter, 'labelId', v))}
       />
+      <FilterSelect
+        label="Due"
+        any="Any due day"
+        value={filter.due}
+        options={DUE_OPTIONS}
+        onChange={(v) => onChange(withField(filter, 'due', v))}
+      />
       {cycleOptions.length > 0 ? (
         <FilterSelect
           label="Cycle"
@@ -148,6 +155,14 @@ export function BoardFilters({
     </fieldset>
   );
 }
+
+/** By due day, on your own calendar; overdue counts only work still open. */
+const DUE_OPTIONS: Option[] = [
+  { value: 'overdue', label: 'Overdue' },
+  { value: 'today', label: 'Due today' },
+  { value: 'week', label: 'Due this week' },
+  { value: 'none', label: 'No due day' },
+];
 
 /** Work moved on from an earlier cycle unfinished: what keeps slipping. */
 const CARRIED_OPTIONS: Option[] = [{ value: 'yes', label: 'Carried over' }];

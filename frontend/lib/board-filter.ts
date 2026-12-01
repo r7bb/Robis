@@ -3,7 +3,9 @@ import {
   boardFilterSchema,
   type IssuePriority,
   type IssueStatus,
+  matchesDue,
 } from '@robis/shared';
+import { localToday } from './due-date.ts';
 
 /**
  * The board's filter (C1) as it lives in the URL, so a filtered board can be
@@ -21,6 +23,7 @@ const URL_KEYS = {
   cycleId: 'cycle',
   releaseId: 'release',
   carried: 'carried',
+  due: 'due',
 } as const satisfies Record<keyof BoardFilter, string>;
 
 type Field = keyof typeof URL_KEYS;
@@ -69,6 +72,7 @@ export function sameFilter(a: BoardFilter, b: BoardFilter): boolean {
 
 type Card = {
   status: IssueStatus;
+  dueOn?: string | null;
   priority: IssuePriority;
   assigneeId: string | null;
   labelIds?: readonly string[];
@@ -77,8 +81,10 @@ type Card = {
   carriedOver?: number;
 };
 
-/** Each field's test of a card, for a filter that sets it. */
-const TESTS: { [F in Field]: (card: Card, value: NonNullable<BoardFilter[F]>) => boolean } = {
+/** Each field's test of a card, for a filter that sets it, on the asker's day. */
+const TESTS: {
+  [F in Field]: (card: Card, value: NonNullable<BoardFilter[F]>, today: string) => boolean;
+} = {
   status: (card, value) => card.status === value,
   priority: (card, value) => card.priority === value,
   assigneeId: (card, value) => card.assigneeId === value,
@@ -86,12 +92,17 @@ const TESTS: { [F in Field]: (card: Card, value: NonNullable<BoardFilter[F]>) =>
   cycleId: (card, value) => card.cycleId === value,
   releaseId: (card, value) => card.releaseId === value,
   carried: (card) => (card.carriedOver ?? 0) > 0,
+  due: (card, value, today) =>
+    matchesDue({ dueOn: card.dueOn ?? null, status: card.status }, value, today),
 };
 
-/** Whether a card passes the filter; every set field must match. */
-export function matchesFilter(card: Card, filter: BoardFilter): boolean {
+/** Whether a card passes the filter on `today` (the asker's day); every set field must match. */
+export function matchesFilter(card: Card, filter: BoardFilter, today = localToday()): boolean {
   return FIELDS.every((field) => {
     const value = filter[field];
-    return value === undefined || (TESTS[field] as (c: Card, v: string) => boolean)(card, value);
+    return (
+      value === undefined ||
+      (TESTS[field] as (c: Card, v: string, t: string) => boolean)(card, value, today)
+    );
   });
 }

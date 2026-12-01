@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-01',
     area: 'Product',
+    title: 'Filter a board by due day',
+    brief:
+      'A board’s filters now include Due: overdue, due today, due this week, or no due day, on your own calendar, in the board’s link and its saved views.',
+    summary:
+      'Finding what is late, or what is due before Friday, meant reading every card’s due chip. The board’s filters now have Due, with Overdue (a day gone by on work still open), Due today, Due this week (today and the six days after) and No due day. Like the other filters it narrows the board on the device, so it works offline, lives in the board’s link, and can be kept in a saved view, where it keeps its meaning as the days go by. The days are read on your own calendar, and the issue list in the API reads them the same way from a today it is given.',
+    checked:
+      'New tests: overdue counts only open work past its day; today; this week, from today to six days on and no further; none; the filter in the board’s link, a value it does not know dropped; cards let through on the device; and the API’s issue list filtering the same issues on the day it is given. The full suite, lint, typecheck, knip, docs:links and the journeys.',
+  },
+  {
+    date: '2026-12-01',
+    area: 'Product',
     title: 'Save a board as a template',
     brief:
       'Save as template on a board keeps its open issues and its triage setting; New board then offers it beside Software, Event planning and Coursework.',

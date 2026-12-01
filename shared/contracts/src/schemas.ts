@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { canonicalZone, MEETING_REPEAT_MAX } from './calendar.ts';
 import { signupTermsVersion } from './consent.ts';
 import { ISSUE_PRIORITIES, ISSUE_STATUSES } from './domain.ts';
+import { DUE_FILTERS } from './due-filter.ts';
 import {
   CHANNEL_NAME_MAX_LENGTH,
   MEETING_MAX_MINUTES,
@@ -298,10 +299,14 @@ export const boardFilterSchema = z.object({
   releaseId: uuid.optional(),
   /** Only unfinished-then-moved work: issues carried on from an earlier cycle. */
   carried: z.enum(['yes']).optional(),
+  /** By due day, on the asker's calendar: overdue, today, this week, or none set. */
+  due: z.enum(DUE_FILTERS).optional(),
 });
 export type BoardFilter = z.infer<typeof boardFilterSchema>;
 
 export const listIssuesQuerySchema = boardFilterSchema.extend({
+  /** The asker's calendar day, for the due filter; the server's own (UTC) if left out. */
+  today: dueDateSchema.optional(),
   limit: z.coerce.number().int().min(1).max(100).default(50),
   /**
    * Opaque keyset cursor, echoed back from a previous page.

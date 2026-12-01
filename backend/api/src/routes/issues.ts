@@ -24,13 +24,29 @@ import {
   type CreateIssueInput,
   can,
   contracts,
+  type DueFilter,
   isUuid,
   positionBetween,
   TRIAGE_JOB,
   type TriageJob,
   type UpdateIssueInput,
+  weekEnd,
 } from '@robis/shared';
-import { and, asc, desc, eq, gt, inArray, isNull, type SQL, sql } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  gt,
+  gte,
+  inArray,
+  isNull,
+  lt,
+  lte,
+  notInArray,
+  type SQL,
+  sql,
+} from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { serve, shape } from '../contract.ts';
 import { ApiError } from '../errors.ts';
@@ -246,12 +262,22 @@ function guestSuggestion(body: CreateIssueInput): CreateIssueInput {
   };
 }
 
+/** The due filter as a condition, as `matchesDue` reads it on the device. */
+function dueCondition(due: DueFilter, today: string): SQL {
+  if (due === 'none') return isNull(issues.dueOn);
+  if (due === 'today') return eq(issues.dueOn, today);
+  if (due === 'week')
+    return and(gte(issues.dueOn, today), lte(issues.dueOn, weekEnd(today))) as SQL;
+  return and(lt(issues.dueOn, today), notInArray(issues.status, ['DONE', 'CANCELED'])) as SQL;
+}
+
 /** What the board's filter asks of the list, as conditions on the issues. */
 function listFilters(
   db: Database,
   workspaceId: string,
   projectId: string,
   query: BoardFilter,
+  today: string = new Date().toISOString().slice(0, 10),
 ): SQL[] {
   const filters: SQL[] = [
     eq(issues.projectId, projectId),
@@ -265,6 +291,7 @@ function listFilters(
   if (query.cycleId) filters.push(eq(issues.cycleId, query.cycleId));
   if (query.releaseId) filters.push(eq(issues.releaseId, query.releaseId));
   if (query.carried) filters.push(gt(issues.carriedOver, 0));
+  if (query.due) filters.push(dueCondition(query.due, today));
   if (query.labelId) {
     filters.push(
       inArray(
@@ -341,7 +368,7 @@ export async function issueRoutes(
 
       const project = await loadProject(db, workspaceId, projectId);
 
-      const filters = listFilters(db, workspaceId, projectId, query);
+      const filters = listFilters(db, workspaceId, projectId, query, query.today);
 
       /*
        * Keyset paging: take rows strictly "after" the cursor in the sort

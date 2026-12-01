@@ -112,6 +112,7 @@ they need rather than in the matrix.
 | Issues: status, priority, assignee, description | `backend/api/src/routes/issues.ts` |
 | Per-project issue numbering | same |
 | Board view by status | `frontend/features/board/project-board.tsx` |
+| Due filter on the board: overdue (open work only), today, this week (today and six days on) or none, on the asker's calendar, in the link and saved views, the API's list reading it the same way | `shared/contracts/src/due-filter.ts`, `frontend/lib/board-filter.ts`, `backend/api/src/routes/issues.ts` |
 | Comment threads with `@mentions` | `backend/api/src/routes/comments.ts` |
 | Images on issues and comments: upload, camera, paste, members only | `backend/api/src/routes/attachments.ts`, `frontend/features/issues/attachments.tsx` |
 | Images added offline wait on the device and upload exactly once | `shared/sync/src/engine.ts` |

@@ -204,15 +204,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Filter a board by due day.** A board’s filters now include Due: overdue,
+  due today, due this week, or no due day, on your own calendar, in the
+  board’s link and its saved views.
 - **Save a board as a template.** Save as template on a board keeps its open
   issues and its triage setting; New board then offers it beside Software,
   Event planning and Coursework.
 - **Ask Sapha how the week went.** Ask Sapha "how was the week on Web" or
   "weekly summary" for each board’s last seven days: what shipped, what
   slipped past its day, what is blocked, and how much was filed.
-- **Cards say how often they were asked for.** A card on the board now shows
-  +2 asked when two issues from triage, on any board, were marked a copy of
-  it, so the work people keep asking for stands out.
 
 <!-- latest:end -->
 

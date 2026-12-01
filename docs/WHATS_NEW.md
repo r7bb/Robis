@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Filter a board by due day** (2026-12-01). A board’s filters now include
+  Due: overdue, due today, due this week, or no due day, on your own
+  calendar, in the board’s link and its saved views.
 - **Save a board as a template** (2026-12-01). Save as template on a board
   keeps its open issues and its triage setting; New board then offers it
   beside Software, Event planning and Coursework.
