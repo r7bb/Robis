@@ -204,6 +204,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A weekly summary by email.** Turn on Account > Weekly summary for a
+  Monday email: what you finished last week, what is due or overdue, and any
+  board whose triage is yours that week.
 - **Chat scrolls again, and opens on the latest message.** A long
   conversation in the chat panel could not be scrolled: earlier messages
   were cut off above the top. Now it scrolls all the way back, and a room
@@ -211,9 +214,6 @@ no write lost and nothing done twice.
 - **A public changelog.** An admin can turn on one public page listing every
   release whose notes the workspace published, newest first, from the
   Releases page.
-- **Triage targets by priority.** In triage, urgent work is marked as past
-  its target after four hours, high after a day, and the rest after two
-  days, with the count at the top.
 
 <!-- latest:end -->
 

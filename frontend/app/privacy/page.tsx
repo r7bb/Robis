@@ -54,8 +54,10 @@ export default function PrivacyPage() {
       <h2>Sent elsewhere</h2>
       <p>
         Issue titles and descriptions are sent to the project's own ML service for duplicate and
-        priority hints. If an operator configures a SIEM stream, the audit trail is sent to it.
-        Nothing is sold or shared with advertisers.
+        priority hints. If an operator configures a SIEM stream, the audit trail is sent to it. If
+        you turn on the weekly summary in Account, the keys, titles and due days of your issues are
+        emailed to your own address on Mondays, through the operator's mail provider; it is off
+        until you turn it on. Nothing is sold or shared with advertisers.
       </p>
     </DraftLegalPage>
   );

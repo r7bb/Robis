@@ -17,8 +17,10 @@ import {
   pruneIdempotencyLedger,
   pruneReadings,
   pruneReadNotifications,
+  pruneWeeklySummaries,
   STORY_EXPIRY_JOB,
   scanDigests,
+  scanWeeklySummaries,
 } from '@robis/database';
 import { CYCLE_ENDING_JOB, runCycleEndingScan } from './cycle-ending.ts';
 import { notifyHandlers } from './notify.ts';
@@ -59,6 +61,7 @@ export const cleanupSessions = async (_payload: unknown, { db }: { db: Database 
   await pruneReadNotifications(db);
   // Unsubscribe links past their 60 days, and digests long sent (C3).
   await pruneEmailRecords(db);
+  await pruneWeeklySummaries(db);
   // And the triage agent's run tokens, a day after they expired (B5).
   await pruneExpiredAgentTokens(db);
   // Agents' runs and judged changes after 90 days, hint feedback after a year (B6).
@@ -77,9 +80,13 @@ export const runNudgeScan = async (_payload: unknown, { db }: { db: Database }) 
   await scanNudges(db);
 };
 
-/** Queue the day's digests for whoever has news waiting (C3). Runs hourly. */
+/**
+ * Queue the day's digests for whoever has news waiting (C3), and on Mondays
+ * the weekly summaries asked for. Runs hourly.
+ */
 export const runDigestScan = async (_payload: unknown, { db }: { db: Database }) => {
   await scanDigests(db);
+  await scanWeeklySummaries(db);
 };
 
 /** Tell people with work open in a cycle that ends tomorrow. Runs hourly. */

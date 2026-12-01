@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-276 routes.
+277 routes.
 
 ## activity
 
@@ -304,6 +304,14 @@ Keep the username an account was given, once asked.
 
 - Answers: 200
 - Name: `auth.confirmUsername`
+
+### `PUT /auth/me/weekly-summary`
+
+Turn the Monday summary email on or off: what you finished, what is due, and any triage week. Off until you choose it.
+
+- Body: `enabled` (required)
+- Answers: 200
+- Name: `auth.setWeeklySummary`
 
 ### `POST /auth/not-me`
 
@@ -2085,7 +2093,7 @@ Require two-factor sign-in of everyone in the workspace, or stop; turning it on 
 
 ### `POST /unsubscribe`
 
-Use an unsubscribe link: email off for the kinds it names. Works once.
+Use an unsubscribe link: email off for the kinds it names (or the weekly summary). Works once.
 
 - Body: `token` (required)
 - Answers: 200

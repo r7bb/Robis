@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { NOTIFICATION_CHANNELS, NOTIFICATION_KINDS } from '../domain.ts';
+import { NOTIFICATION_CHANNELS, NOTIFICATION_KINDS, UNSUBSCRIBE_KINDS } from '../domain.ts';
 import { contract } from './contract.ts';
 
 /**
@@ -35,7 +35,7 @@ export const notificationSettingContracts = {
 
 /** An unsubscribe link's secret, as it came in the email: 32 random bytes, base64url. */
 const unsubscribeBody = z.object({ token: z.string().min(16).max(128) });
-const stopped = z.object({ kinds: z.array(z.enum(NOTIFICATION_KINDS)) });
+const stopped = z.object({ kinds: z.array(z.enum(UNSUBSCRIBE_KINDS)) });
 
 /** The links in notification emails (C3): no session, only the token. */
 export const unsubscribeContracts = {
@@ -49,7 +49,8 @@ export const unsubscribeContracts = {
   'unsubscribe.confirm': contract({
     method: 'POST',
     path: '/unsubscribe',
-    summary: 'Use an unsubscribe link: email off for the kinds it names. Works once.',
+    summary:
+      'Use an unsubscribe link: email off for the kinds it names (or the weekly summary). Works once.',
     body: unsubscribeBody,
     response: stopped,
   }),

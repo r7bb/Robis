@@ -1,4 +1,4 @@
-import type { NotificationKind } from '@robis/shared';
+import type { NotificationKind, UnsubscribeKind } from '@robis/shared';
 
 /** Each kind of notification as people read it (C3): the account page and the unsubscribe page. */
 export const NOTIFICATION_KIND_NAMES: Record<NotificationKind, { name: string; when: string }> = {
@@ -36,5 +36,14 @@ export const NOTIFICATION_KIND_NAMES: Record<NotificationKind, { name: string; w
   triage_arrival: {
     name: 'Triage arrivals',
     when: 'In your week on a board’s triage rota, something new arrives in its triage.',
+  },
+};
+
+/** What an unsubscribe link can stop: each notification kind, and the Monday summary. */
+export const UNSUBSCRIBE_KIND_NAMES: Record<UnsubscribeKind, { name: string; when: string }> = {
+  ...NOTIFICATION_KIND_NAMES,
+  weekly_summary: {
+    name: 'Weekly summary',
+    when: 'On Mondays: what you finished, what is due, and any week of yours on triage.',
   },
 };

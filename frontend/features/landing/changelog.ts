@@ -46,6 +46,27 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-11-30',
     area: 'Product',
+    title: 'A weekly summary by email',
+    brief:
+      'Turn on Account > Weekly summary for a Monday email: what you finished last week, what is due or overdue, and any board whose triage is yours that week.',
+    summary:
+      'Someone who wants the week at a glance, without opening the app, can now ask for it by email. Once a week, on Monday morning (UTC), the summary lists, for each workspace, what they finished in the last seven days, their open issues due in the coming seven or already overdue (overdue first), and any board whose triage rota makes it their week, with how much waits there. Each line has its key, its title and a link, and a long list says how many more there are. It is off until the person turns it on, goes only to a confirmed address, says nothing about a workspace that requires two-factor while they have none, sends nothing in a week with nothing to say, and every email carries a link that turns it off without signing in. Written from the work as it stands; nothing is sent to any model.',
+    checked:
+      'New tests: off until turned on, and only by the person; the scan runs only on Mondays from the digest hour and only for confirmed addresses; the email lists finished, due and overdue work with links, and a triage week with what waits; one email however often the scan or job runs; none once turned off, none from a two-factor workspace, none in an empty week; its link turns it off once; and the text counts what it does not list. The full suite, lint, typecheck, knip and docs:links.',
+    feature: {
+      name: 'Weekly summary',
+      where: 'Account > Weekly summary',
+      layers: [
+        'Screen: a switch on the account page, saying where the email goes, or that it waits for a confirmed address.',
+        'API: PUT /auth/me/weekly-summary turns it on or off, and /auth/me says which.',
+        'Worker: an hourly scan queues Monday summaries; each job claims its week, reads the work and sends one plain-text email with an unsubscribe link.',
+        'Database: users.weekly_summary, off by default, and weekly_summaries, one row per person per week, so a summary goes once (migration 0106).',
+      ],
+    },
+  },
+  {
+    date: '2026-11-30',
+    area: 'Product',
     title: 'Chat scrolls again, and opens on the latest message',
     brief:
       'A long conversation in the chat panel could not be scrolled: earlier messages were cut off above the top. Now it scrolls all the way back, and a room opens on its newest message.',

@@ -29,6 +29,7 @@ import {
 import { eq } from 'drizzle-orm';
 import { notificationMailHandlers } from './notification-mail.ts';
 import type { Handlers } from './runner.ts';
+import { weeklySummaryHandlers } from './weekly-summary-mail.ts';
 
 /** How long a link to finish signing up works. */
 export const SIGNUP_LINK_MINUTES = 24 * 60;
@@ -52,6 +53,7 @@ export function mailHandlers(deps: { mailer: Mailer; webOrigin: string }): Handl
   return {
     // Mentions at once and the daily digests (C3).
     ...notificationMailHandlers(deps),
+    ...weeklySummaryHandlers(deps),
 
     [MAIL_PASSWORD_RESET_JOB]: async (payload, { db }) => {
       const { userId } = payload as AccountMailPayload;

@@ -15,6 +15,7 @@ import { NotificationSettings } from '../../features/account/notification-settin
 import { PasskeySettings } from '../../features/account/passkeys.tsx';
 import { TwoFactorSettings } from '../../features/account/two-factor.tsx';
 import { UsernameField } from '../../features/account/username-field.tsx';
+import { WeeklySummarySetting } from '../../features/account/weekly-summary.tsx';
 import { ApiError, call, type Me } from '../../lib/api.ts';
 import { formatDateTime } from '../../lib/i18n/format.ts';
 import { lastTheme, useApplyTheme } from '../../lib/theme.ts';
@@ -85,6 +86,9 @@ export default function AccountPage() {
       </Section>
       <Section title="Notifications">
         <NotificationSettings />
+      </Section>
+      <Section title="Weekly summary" id="weekly-summary">
+        <WeeklySummarySetting />
       </Section>
       <Section title="Sign-in history">
         <AccountActivity />

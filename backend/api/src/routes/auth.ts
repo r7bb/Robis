@@ -97,7 +97,7 @@ async function admitSignInTry(request: FastifyRequest, email: string, reply: Fas
   );
 }
 
-/** Times a person may change their shared time zone in a minute: a few is plenty. */
+/** Times a person may change a setting of theirs (time zone, weekly summary) in a minute: a few is plenty. */
 const LOCAL_TIME_PER_MINUTE = 10;
 
 export async function authRoutes(
@@ -409,6 +409,7 @@ export async function authRoutes(
         termsVersion: users.termsVersion,
         usernameConfirmedAt: users.usernameConfirmedAt,
         localTimeZone: users.localTimeZone,
+        weeklySummary: users.weeklySummary,
       })
       .from(users)
       .where(eq(users.id, user.id))
@@ -432,6 +433,7 @@ export async function authRoutes(
         // step checks before letting someone in.
         avatar: row ? avatarOf({ id: user.id, ...row }) : null,
         localTimeZone: row?.localTimeZone ?? null,
+        weeklySummary: row?.weeklySummary ?? false,
       },
     };
   });
@@ -461,6 +463,30 @@ export async function authRoutes(
         .set({ localTimeZone: zone, updatedAt: new Date() })
         .where(eq(users.id, user.id));
       return { localTimeZone: zone };
+    },
+  );
+
+  /*
+   * The Monday summary: on or off, by the person only. It is mail they
+   * asked for, so nothing turns it on for them, and its emails carry a link
+   * that turns it off without signing in.
+   */
+  serve(
+    app,
+    contracts['auth.setWeeklySummary'],
+    {
+      preHandler: [
+        requireAuth,
+        rateLimit({ name: 'weekly-summary', limit: LOCAL_TIME_PER_MINUTE, windowMs: 60_000 }),
+      ],
+    },
+    async (request, { body }) => {
+      const user = currentUser(request);
+      await db
+        .update(users)
+        .set({ weeklySummary: body.enabled, updatedAt: new Date() })
+        .where(eq(users.id, user.id));
+      return { weeklySummary: body.enabled };
     },
   );
 

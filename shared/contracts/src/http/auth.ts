@@ -24,6 +24,8 @@ const me = publicUser.extend({
   avatar,
   /** The time zone you share with teammates, or null for none (the default). */
   localTimeZone: z.string().nullable().default(null),
+  /** Whether the Monday summary email is on; off until asked for. */
+  weeklySummary: z.boolean().default(false),
   /**
    * Whether the current terms are agreed to. When `needed`, the app asks
    * before anything else and the server refuses workspace use.
@@ -106,6 +108,14 @@ export const authContracts = {
       'Share your time zone, so people in your workspaces see your local time, or stop with null. Off until you choose it.',
     body: z.object({ timeZone: z.string().max(64).nullable() }),
     response: z.object({ localTimeZone: z.string().nullable() }),
+  }),
+  'auth.setWeeklySummary': contract({
+    method: 'PUT',
+    path: '/auth/me/weekly-summary',
+    summary:
+      'Turn the Monday summary email on or off: what you finished, what is due, and any triage week. Off until you choose it.',
+    body: z.object({ enabled: z.boolean() }),
+    response: z.object({ weeklySummary: z.boolean() }),
   }),
   'auth.usernameAvailable': contract({
     method: 'GET',

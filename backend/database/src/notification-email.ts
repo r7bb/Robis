@@ -1,10 +1,10 @@
 import { createHash, randomBytes } from 'node:crypto';
-import type { NotificationKind } from '@robis/shared';
+import type { UnsubscribeKind } from '@robis/shared';
 import { and, eq, gt, inArray, isNull, lt, sql } from 'drizzle-orm';
 import type { Executor } from './index.ts';
 import { queueDigestMail } from './mail-jobs.ts';
 import { setSetting } from './notify.ts';
-import { emailDigests, notifications, unsubscribeTokens } from './schema.ts';
+import { emailDigests, notifications, unsubscribeTokens, users } from './schema.ts';
 
 /**
  * Notifications by email (C3): the day's summary, and the links that stop
@@ -119,7 +119,7 @@ const hashToken = (token: string) => createHash('sha256').update(token).digest('
 export async function issueUnsubscribeToken(
   db: Executor,
   userId: string,
-  kinds: readonly NotificationKind[],
+  kinds: readonly UnsubscribeKind[],
   now = new Date(),
 ): Promise<string> {
   const token = randomBytes(32).toString('base64url');
@@ -137,18 +137,18 @@ export async function previewUnsubscribe(
   db: Executor,
   token: string,
   now = new Date(),
-): Promise<NotificationKind[] | null> {
+): Promise<UnsubscribeKind[] | null> {
   const [row] = await db
     .select({ kinds: unsubscribeTokens.kinds })
     .from(unsubscribeTokens)
     .where(
       and(eq(unsubscribeTokens.tokenHash, hashToken(token)), gt(unsubscribeTokens.expiresAt, now)),
     );
-  return row ? (JSON.parse(row.kinds) as NotificationKind[]) : null;
+  return row ? (JSON.parse(row.kinds) as UnsubscribeKind[]) : null;
 }
 
 /**
- * Use a link: email off for its kinds, and the link gone, in one step (the
+ * Use a link: email off for its kinds (or the weekly summary off), and the link gone, in one step (the
  * delete is the claim, so two clicks at once turn things off once). Null
  * for one that is gone or never was.
  */
@@ -156,7 +156,7 @@ export async function redeemUnsubscribe(
   db: Executor,
   token: string,
   now = new Date(),
-): Promise<NotificationKind[] | null> {
+): Promise<UnsubscribeKind[] | null> {
   return db.transaction(async (tx) => {
     const [row] = await tx
       .delete(unsubscribeTokens)
@@ -168,8 +168,14 @@ export async function redeemUnsubscribe(
       )
       .returning({ userId: unsubscribeTokens.userId, kinds: unsubscribeTokens.kinds });
     if (!row) return null;
-    const kinds = JSON.parse(row.kinds) as NotificationKind[];
-    for (const kind of kinds) await setSetting(tx, row.userId, kind, 'email', false);
+    const kinds = JSON.parse(row.kinds) as UnsubscribeKind[];
+    for (const kind of kinds) {
+      if (kind === 'weekly_summary') {
+        await tx.update(users).set({ weeklySummary: false }).where(eq(users.id, row.userId));
+      } else {
+        await setSetting(tx, row.userId, kind, 'email', false);
+      }
+    }
     return kinds;
   });
 }

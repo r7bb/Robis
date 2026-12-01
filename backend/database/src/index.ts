@@ -37,6 +37,7 @@ export * from './signups.ts';
 export * from './stories.ts';
 export * from './triage-rota.ts';
 export * from './usernames.ts';
+export * from './weekly-summary.ts';
 export { schema };
 
 export type Database = ReturnType<typeof createDatabase>['db'];

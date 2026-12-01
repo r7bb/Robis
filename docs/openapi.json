@@ -15810,7 +15810,8 @@
                           "cycle_ending",
                           "release_due",
                           "triage_outcome",
-                          "triage_arrival"
+                          "triage_arrival",
+                          "weekly_summary"
                         ]
                       }
                     }
@@ -15829,7 +15830,7 @@
     "/unsubscribe": {
       "post": {
         "operationId": "unsubscribe.confirm",
-        "summary": "Use an unsubscribe link: email off for the kinds it names. Works once.",
+        "summary": "Use an unsubscribe link: email off for the kinds it names (or the weekly summary). Works once.",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -15876,7 +15877,8 @@
                           "cycle_ending",
                           "release_due",
                           "triage_outcome",
-                          "triage_arrival"
+                          "triage_arrival",
+                          "weekly_summary"
                         ]
                       }
                     }
@@ -17613,6 +17615,10 @@
                             "null"
                           ]
                         },
+                        "weeklySummary": {
+                          "default": false,
+                          "type": "boolean"
+                        },
                         "consent": {
                           "type": "object",
                           "properties": {
@@ -17673,6 +17679,7 @@
                         "username",
                         "avatar",
                         "localTimeZone",
+                        "weeklySummary",
                         "consent",
                         "usernameConfirmed",
                         "emailVerified",
@@ -17896,6 +17903,54 @@
                   },
                   "required": [
                     "localTimeZone"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/me/weekly-summary": {
+      "put": {
+        "operationId": "auth.setWeeklySummary",
+        "summary": "Turn the Monday summary email on or off: what you finished, what is due, and any triage week. Off until you choose it.",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "enabled"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "weeklySummary": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "weeklySummary"
                   ],
                   "additionalProperties": false
                 }

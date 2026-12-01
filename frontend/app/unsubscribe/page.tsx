@@ -1,6 +1,6 @@
 'use client';
 
-import { contracts, type NotificationKind } from '@robis/shared';
+import { contracts, type UnsubscribeKind } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
@@ -12,7 +12,7 @@ import {
   AuthShell,
 } from '../../components/auth-shell.tsx';
 import { ApiError, call } from '../../lib/api.ts';
-import { NOTIFICATION_KIND_NAMES } from '../../lib/notification-kinds.ts';
+import { UNSUBSCRIBE_KIND_NAMES } from '../../lib/notification-kinds.ts';
 
 /**
  * Stop notification emails from a link in one (C3), without signing in.
@@ -43,13 +43,13 @@ function Shell({ children, footer }: { children: React.ReactNode; footer?: React
 }
 
 /** The kinds a link is about, each with what it covers. */
-function Kinds({ kinds }: { kinds: readonly NotificationKind[] }) {
+function Kinds({ kinds }: { kinds: readonly UnsubscribeKind[] }) {
   return (
     <ul className="divide-y divide-line rounded-md border border-line bg-raised text-sm">
       {kinds.map((kind) => (
         <li key={kind} className="px-3 py-2">
-          <span className="block text-content">{NOTIFICATION_KIND_NAMES[kind].name}</span>
-          <span className="block text-xs text-faint">{NOTIFICATION_KIND_NAMES[kind].when}</span>
+          <span className="block text-content">{UNSUBSCRIBE_KIND_NAMES[kind].name}</span>
+          <span className="block text-xs text-faint">{UNSUBSCRIBE_KIND_NAMES[kind].when}</span>
         </li>
       ))}
     </ul>
@@ -59,7 +59,7 @@ function Kinds({ kinds }: { kinds: readonly NotificationKind[] }) {
 function Unsubscribe() {
   // Read on every render: see the reset page for why a captured copy breaks.
   const token = useSearchParams().get('token') ?? '';
-  const [stopped, setStopped] = useState<NotificationKind[] | null>(null);
+  const [stopped, setStopped] = useState<UnsubscribeKind[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -76,7 +76,7 @@ function Unsubscribe() {
     return (
       <Shell>
         <AuthNotice>
-          Done. No more emails for these. They still show in the app, and you can turn their email
+          Done. No more emails for these. Anything in the app stays there, and you can turn email
           back on from your account.
         </AuthNotice>
         <Kinds kinds={stopped} />
@@ -132,7 +132,7 @@ function Unsubscribe() {
 
   return (
     <Shell>
-      <p className="text-sm text-muted">Stop emails for these? They will still show in the app.</p>
+      <p className="text-sm text-muted">Stop emails for these? Anything in the app stays there.</p>
       <Kinds kinds={preview.data.kinds} />
       {error && <AuthError message={error} />}
       <AuthButton type="button" onClick={stop} disabled={busy}>

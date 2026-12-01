@@ -114,6 +114,11 @@ export const users = pgTable(
      * is, so it is only ever set by the person, and cleared by them.
      */
     localTimeZone: text('local_time_zone'),
+    /**
+     * Whether the Monday summary email is wanted: what was finished, what is
+     * due, and any triage week. Off (the default) until the person asks.
+     */
+    weeklySummary: boolean('weekly_summary').notNull().default(false),
     passwordHash: text('password_hash').notNull(),
     /**
      * When the account was deleted (stage 1, item 10). The row stays, emptied
@@ -1985,6 +1990,26 @@ export const emailDigests = pgTable(
   (t) => [
     primaryKey({ columns: [t.userId, t.day] }),
     index('email_digests_created_idx').on(t.createdAt),
+  ],
+);
+
+/**
+ * Monday summaries sent, one per person per week (the week's Monday, UTC):
+ * the row is the claim, so a retry or a second scan never sends two.
+ */
+export const weeklySummaries = pgTable(
+  'weekly_summaries',
+  {
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    week: date('week', { mode: 'string' }).notNull(),
+    sentAt: timestamp('sent_at', { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.week] }),
+    index('weekly_summaries_created_idx').on(t.createdAt),
   ],
 );
 

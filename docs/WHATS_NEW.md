@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A weekly summary by email** (2026-11-30). Turn on Account > Weekly
+  summary for a Monday email: what you finished last week, what is due or
+  overdue, and any board whose triage is yours that week.
 - **Chat scrolls again, and opens on the latest message** (2026-11-30). A
   long conversation in the chat panel could not be scrolled: earlier
   messages were cut off above the top. Now it scrolls all the way back, and

@@ -743,6 +743,13 @@
       "when": 1796060253954,
       "tag": "0105_public_changelog",
       "breakpoints": true
+    },
+    {
+      "idx": 106,
+      "version": "7",
+      "when": 1796094542891,
+      "tag": "0106_weekly_summary",
+      "breakpoints": true
     }
   ]
 }

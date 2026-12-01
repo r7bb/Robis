@@ -48,6 +48,13 @@ export const NOTIFICATION_KINDS = [
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
+/**
+ * What an email's unsubscribe link can stop: a notification kind's email,
+ * or the Monday summary, which is email only and off until asked for.
+ */
+export const UNSUBSCRIBE_KINDS = [...NOTIFICATION_KINDS, 'weekly_summary'] as const;
+export type UnsubscribeKind = (typeof UNSUBSCRIBE_KINDS)[number];
+
 /** Where a notification can reach someone (C3). */
 export const NOTIFICATION_CHANNELS = ['in_app', 'email', 'push'] as const;
 export type NotificationChannel = (typeof NOTIFICATION_CHANNELS)[number];

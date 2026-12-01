@@ -326,7 +326,7 @@ function triageLine(c: ReturnType<typeof cleaned>, issue: string): string {
 }
 
 /** The end of every notification email: how to stop it, and where to choose. */
-function footer(links: { unsubscribe: string; settings: string }, what: string): string[] {
+export function footer(links: { unsubscribe: string; settings: string }, what: string): string[] {
   return [
     '',
     '',
@@ -338,7 +338,7 @@ function footer(links: { unsubscribe: string; settings: string }, what: string):
 }
 
 /** The header that lets a mail client offer its own unsubscribe button. */
-function unsubscribeHeaders(link: string): Record<string, string> {
+export function unsubscribeHeaders(link: string): Record<string, string> {
   return { 'List-Unsubscribe': `<${link}>` };
 }
 

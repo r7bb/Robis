@@ -29,6 +29,8 @@ export const MAIL_NOTIFICATION_JOB = 'mail.notification';
 export const MAIL_DIGEST_JOB = 'mail.digest';
 /** A sign-in from a browser the account had not used (C4). */
 export const MAIL_NEW_DEVICE_JOB = 'mail.new_device';
+/** One person's Monday summary, if they asked for it. */
+export const MAIL_WEEKLY_SUMMARY_JOB = 'mail.weekly_summary';
 
 export const MAIL_JOBS = [
   MAIL_PASSWORD_RESET_JOB,
@@ -39,6 +41,7 @@ export const MAIL_JOBS = [
   MAIL_NOTIFICATION_JOB,
   MAIL_DIGEST_JOB,
   MAIL_NEW_DEVICE_JOB,
+  MAIL_WEEKLY_SUMMARY_JOB,
 ] as const;
 
 /** A sign-up waiting for its link: the job names the row, never the address. */
@@ -54,6 +57,8 @@ export type NotificationMailPayload = { notificationId: string };
 
 /** A day's summary for one person: the day is a UTC date, `YYYY-MM-DD`. */
 export type DigestMailPayload = { userId: string; day: string };
+/** A week's summary for one person: the week is its Monday, a UTC date. */
+export type WeeklySummaryMailPayload = { userId: string; week: string };
 /** The session the new browser started: its browser and time are read from it. */
 export type NewDeviceMailPayload = { sessionId: string };
 
@@ -166,6 +171,12 @@ export function queueNotificationMail(db: Executor, notificationId: string) {
 export function queueDigestMail(db: Executor, userId: string, day: string) {
   const payload: DigestMailPayload = { userId, day };
   return queueMail(db, MAIL_DIGEST_JOB, payload);
+}
+
+/** Send one person their summary for a week. */
+export function queueWeeklySummaryMail(db: Executor, userId: string, week: string) {
+  const payload: WeeklySummaryMailPayload = { userId, week };
+  return queueMail(db, MAIL_WEEKLY_SUMMARY_JOB, payload);
 }
 
 /** Tell an account holder someone tried to sign up with their address. */
