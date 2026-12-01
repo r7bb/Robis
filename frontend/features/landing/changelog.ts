@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-01',
     area: 'Security',
+    title: 'The mail library moved past five advisories',
+    brief:
+      'Dependency alerts are now on for the repository, and the first five they raised, all in the library that sends Robis’s mail, are fixed by moving it to 10.1.7.',
+    summary:
+      'Before putting Robis online, the repository’s dependency alerts were turned on, and force pushes and deletion of the main branch turned off. The alerts found five moderate advisories in nodemailer 10.0.12, which the worker sends every email with: a slow regular expression a mail server could use to stall a send, and four ways a crafted address could be read as a different recipient than the one it names. Robis builds its own addresses rather than taking them from strangers, but a known advisory is not left standing: nodemailer is now 10.1.7 everywhere, the copy the local test inbox brings in included, held there in package.json’s overrides with the reason beside it.',
+    checked:
+      'The lockfile holds one nodemailer, 10.1.7, still licensed MIT-0. The full suite, the stack smoke test (which signs up through real SMTP), lint and typecheck.',
+  },
+  {
+    date: '2026-12-01',
+    area: 'Security',
     title: 'Online from your own computer, through a tunnel',
     brief:
       'Robis can now go online for free from the computer it is built on, through a Cloudflare quick tunnel: a separate production copy with fresh keys, invite-only sign-up and no port open on the computer.',

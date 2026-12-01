@@ -59,7 +59,7 @@
       "name": "@robis/mailer",
       "version": "0.0.0",
       "dependencies": {
-        "nodemailer": "10.0.12",
+        "nodemailer": "10.1.7",
       },
       "devDependencies": {
         "@types/nodemailer": "8.0.2",
@@ -216,6 +216,7 @@
   },
   "overrides": {
     "cross-spawn": "7.1.0",
+    "nodemailer": "10.1.7",
     "sharp": "0.35.5",
   },
   "packages": {
@@ -911,7 +912,7 @@
 
     "node-releases": ["node-releases@2.0.54", "", {}, "sha512-YHs7BmmcsdAI5Ozuf8JZo6PT0mv2GIWC9vMfvUC3dp65M8hn7Ux8CPL+2oBI7juNuj9d0ndhTcznq2ODBps9cQ=="],
 
-    "nodemailer": ["nodemailer@10.0.12", "", {}, "sha512-PQ46oNbNMuH/Sno7B5IWIU9etytwrO0xdTFvWXpIQFRXhBAXtzD48243AS+BCbQQTPD8y3fqUrgLn0tSo77gvg=="],
+    "nodemailer": ["nodemailer@10.1.7", "", {}, "sha512-OQa6FDln5fLttmqSbjDiRYvFDOFNrBqfiOwHPlEbURil3b+vPB1v8xpi+Sp46drzNDlsTnNsS502vthmz56r4w=="],
 
     "normalize-path": ["normalize-path@3.0.0", "", {}, "sha512-6eZs5Ls3WtCisHWp9S2GUy8dqkpGi4BVSz3GaqiE6ezub0512ESztXUwUB6C6IKbQkY2Pnb/mD4WYojCRwcwLA=="],
 

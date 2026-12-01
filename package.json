@@ -53,9 +53,10 @@
     "smoke:images": "bun run scripts/smoke/image-contents.ts",
     "capture:motion": "bun run scripts/capture/motion.ts"
   },
-  "//overrides": "Next brings its own sharp for image optimisation, which the app does not use (images.unoptimized); pinned to the API's so the lockfile holds one. cross-spawn (through the MCP SDK) is held at 7.1.0, the fix for CVE-2026-137199.",
+  "//overrides": "Next brings its own sharp for image optimisation, which the app does not use (images.unoptimized); pinned to the API's so the lockfile holds one. cross-spawn (through the MCP SDK) is held at 7.1.0, the fix for CVE-2026-137199. nodemailer is one version everywhere, smtp-server's copy included, at 10.1.7, past the address-parsing and SMTP AUTH advisories fixed in 10.1.4.",
   "overrides": {
     "cross-spawn": "7.1.0",
+    "nodemailer": "10.1.7",
     "sharp": "0.35.5"
   },
   "devDependencies": {

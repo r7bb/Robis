@@ -204,6 +204,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **The mail library moved past five advisories.** Dependency alerts are now
+  on for the repository, and the first five they raised, all in the library
+  that sends Robis’s mail, are fixed by moving it to 10.1.7.
 - **Online from your own computer, through a tunnel.** Robis can now go
   online for free from the computer it is built on, through a Cloudflare
   quick tunnel: a separate production copy with fresh keys, invite-only
@@ -212,9 +215,6 @@ no write lost and nothing done twice.
   room now stays on its newest message while pictures and avatars load in;
   and with web push turned off, notifications for anyone who once subscribed
   no longer pile up as failed jobs.
-- **A dependency moved past a new advisory.** The dependency scan found a
-  newly published critical advisory in cross-spawn, which the MCP server’s
-  library brings in; it is now held at the fixed release.
 
 <!-- latest:end -->
 

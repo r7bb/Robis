@@ -109,7 +109,7 @@ to be kept with a copy that is passed on.
 
 ## Mail
 
-`nodemailer` 10.0.12 sends mail over SMTP from the worker, and `smtp-server`
+`nodemailer` 10.1.7 sends mail over SMTP from the worker, and `smtp-server`
 3.19.15 runs the local development inbox and the mail tests. Both are
 licensed MIT-0, which asks for no attribution; they are recorded here so the
 licence of everything added is written down. `smtp-server` brings

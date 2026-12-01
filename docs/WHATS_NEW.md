@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The mail library moved past five advisories** (2026-12-01). Dependency
+  alerts are now on for the repository, and the first five they raised, all
+  in the library that sends Robis’s mail, are fixed by moving it to 10.1.7.
 - **Online from your own computer, through a tunnel** (2026-12-01). Robis
   can now go online for free from the computer it is built on, through a
   Cloudflare quick tunnel: a separate production copy with fresh keys,
