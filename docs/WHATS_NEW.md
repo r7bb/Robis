@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Save a board as a template** (2026-12-01). Save as template on a board
+  keeps its open issues and its triage setting; New board then offers it
+  beside Software, Event planning and Coursework.
 - **Ask Sapha how the week went** (2026-11-30). Ask Sapha "how was the week
   on Web" or "weekly summary" for each board’s last seven days: what
   shipped, what slipped past its day, what is blocked, and how much was

@@ -1,6 +1,6 @@
 'use client';
 
-import { can, contracts, type Role, TEMPLATE_DETAILS, type ThemeId } from '@robis/shared';
+import { can, contracts, type Role, type ThemeId } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -12,14 +12,10 @@ import { ApiError, call } from '../../lib/api.ts';
 import { keyshortcutFor } from '../../lib/go-to-keys.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { boardHref } from '../../lib/links.ts';
-import {
-  BOARD_STARTS,
-  type BoardStart,
-  boardStartLabel,
-  newBoardBody,
-} from '../../lib/new-board.ts';
+import { type BoardStart, newBoardBody } from '../../lib/new-board.ts';
 import { useOverlay } from '../../lib/use-overlay.ts';
 import { useMyId } from '../../lib/use-people.ts';
+import { BoardStartChoice } from './board-start-choice.tsx';
 import { HereStack } from './here-stack.tsx';
 
 /**
@@ -186,7 +182,15 @@ function Boards({
       pending={create.isPending}
       onAdd={(name) => create.mutateAsync(name)}
       onOpen={() => setStart('blank')}
-      extra={<BoardStartChoice value={start} onChange={setStart} disabled={create.isPending} />}
+      extra={
+        <BoardStartChoice
+          workspaceId={workspaceId}
+          role={role}
+          value={start}
+          onChange={setStart}
+          disabled={create.isPending}
+        />
+      }
     >
       <ul className="space-y-px">
         {rows.map((project) => (
@@ -216,50 +220,6 @@ function Boards({
         <p className="px-2 text-xs text-faint">{t('nav.noBoards')}</p>
       ) : null}
     </AddableSection>
-  );
-}
-
-/**
- * How a new board begins: empty, or with a built-in template's starter
- * issues. Native radios, so arrow keys move between them; the one chosen
- * says what it brings.
- */
-function BoardStartChoice({
-  value,
-  onChange,
-  disabled,
-}: {
-  value: BoardStart;
-  onChange: (start: BoardStart) => void;
-  disabled: boolean;
-}) {
-  return (
-    <fieldset disabled={disabled} className="space-y-1 px-0.5 disabled:opacity-60">
-      <legend className="sr-only">Start it with</legend>
-      <div className="flex flex-wrap gap-1">
-        {BOARD_STARTS.map((start) => (
-          <label
-            key={start}
-            className="cursor-pointer rounded-full border border-line px-2 py-1 text-[11px] text-muted transition-colors hover:text-content has-[:checked]:border-accent-soft has-[:checked]:bg-accent/15 has-[:checked]:text-content has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent-soft"
-          >
-            <input
-              type="radio"
-              name="board-start"
-              value={start}
-              checked={value === start}
-              onChange={() => onChange(start)}
-              className="sr-only"
-            />
-            {boardStartLabel(start)}
-          </label>
-        ))}
-      </div>
-      <p className="px-1 text-[11px] text-faint">
-        {value === 'blank'
-          ? 'An empty board.'
-          : `${TEMPLATE_DETAILS[value].description} ${TEMPLATE_DETAILS[value].issues.length} starter issues.`}
-      </p>
-    </fieldset>
   );
 }
 

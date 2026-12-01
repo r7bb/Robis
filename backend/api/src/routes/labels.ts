@@ -1,6 +1,7 @@
 import {
   type AuditActor,
   type Database,
+  type Executor,
   issueLabels,
   issues,
   labels,
@@ -30,6 +31,26 @@ import { withIdempotency } from '../plugins/idempotency.ts';
  */
 
 const UNIQUE_VIOLATION = '23505';
+
+/**
+ * Of these label ids, those still the workspace's, in the order given. In a
+ * transaction, `hold` keeps them from being removed until it commits.
+ */
+export async function labelsStillHere(
+  db: Executor,
+  workspaceId: string,
+  ids: readonly string[],
+  hold = false,
+) {
+  if (ids.length === 0) return [];
+  const query = db
+    .select({ id: labels.id })
+    .from(labels)
+    .where(and(eq(labels.workspaceId, workspaceId), inArray(labels.id, [...ids])));
+  const rows = hold ? await query.for('share') : await query;
+  const here = new Set(rows.map((row) => row.id));
+  return ids.filter((id) => here.has(id));
+}
 
 /**
  * Give an issue exactly `wanted` labels, in the caller's transaction, and

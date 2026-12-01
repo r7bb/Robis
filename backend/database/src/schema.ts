@@ -957,6 +957,36 @@ export const issueTemplates = pgTable(
 );
 
 /**
+ * A board saved as a starting point: the open issues it had (title,
+ * description, priority, labels) and whether it used triage, for the
+ * workspace to make new boards from. A snapshot: later changes to the board
+ * do not reach it.
+ */
+export const boardTemplates = pgTable(
+  'board_templates',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    description: text('description'),
+    /** The issues, oldest first: `{ title, description, priority, labelIds }`. */
+    issues: jsonb('issues')
+      .$type<
+        { title: string; description: string | null; priority: string; labelIds: string[] }[]
+      >()
+      .notNull(),
+    triageEnabled: boolean('triage_enabled').notNull().default(false),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex('board_templates_workspace_name_key').on(t.workspaceId, sql`lower(${t.name})`),
+  ],
+);
+
+/**
  * An issue filed on a schedule (Repeats): a title and its settings, a
  * cadence and an hour on the clock of whoever set it up, and when it is
  * next due. The API files it then, as that person would, and works out the

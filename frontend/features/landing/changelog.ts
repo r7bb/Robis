@@ -44,6 +44,26 @@ export type Entry = {
 
 export const CHANGELOG: readonly Entry[] = [
   {
+    date: '2026-12-01',
+    area: 'Product',
+    title: 'Save a board as a template',
+    brief:
+      'Save as template on a board keeps its open issues and its triage setting; New board then offers it beside Software, Event planning and Coursework.',
+    summary:
+      'A team that runs the same kind of board again and again (a conference, a launch, a term) had to rebuild it each time or start from a built-in template. Now Save as template on any board keeps its open issues, each with its title, description, priority and labels, and whether the board uses triage, under a name of the workspace’s choosing. New board offers it with the built-in ones, and a board made from it starts with those issues, all to do, in the order they were saved, the labels the workspace still has and triage as it was. It is a snapshot: the board saved stays as it is, later changes to it do not reach the template, and boards made from one stay when it is removed. Whoever may make boards saves and uses them; whoever saved one, or an admin, removes it, asked twice. A workspace keeps up to 20, each of up to 50 issues.',
+    checked:
+      'New tests: saving keeps open work only (not done, canceled or waiting in triage) and the triage setting, and leaves the board alone; a name used already is refused in any case, and a board with more than 50 open issues is refused; a board from it starts with the issues in order, to do, with their priorities, descriptions and labels, and triage on; a label removed since is left off; another workspace’s template, or two templates at once, is refused; removal by whoever saved it or an admin, never another member, and boards made from it stay. Saved and used in Chrome. The full suite, lint, typecheck, knip, docs:links and the journeys.',
+    feature: {
+      name: 'Board templates',
+      where: 'A board: Save as template; the sidebar: New board',
+      layers: [
+        'Screen: Save as template on the board, with a name and what it is for; saved ones among New board’s choices, removable by whoever saved them or an admin.',
+        'API: POST /workspaces/:ws/projects/:id/board-template saves, GET /workspaces/:ws/board-templates lists, DELETE removes; creating a project takes boardTemplateId.',
+        'Database: board_templates, the saved issues as JSON and the triage setting, a name unique in the workspace in any case (migration 0108).',
+      ],
+    },
+  },
+  {
     date: '2026-11-30',
     area: 'Product',
     title: 'Ask Sapha how the week went',

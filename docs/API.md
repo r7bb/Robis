@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-279 routes.
+282 routes.
 
 ## activity
 
@@ -512,6 +512,22 @@ A rule's last fifty runs, newest first, with any note (a chain stopped, an actio
 
 - Answers: 200
 - Name: `automations.runs`
+
+## board-templates
+
+### `GET /workspaces/{workspaceId}/board-templates`
+
+The workspace’s saved board templates, by name.
+
+- Answers: 200
+- Name: `boardTemplates.list`
+
+### `DELETE /workspaces/{workspaceId}/board-templates/{templateId}`
+
+Remove a board template; boards made from it stay as they are.
+
+- Answers: 204
+- Name: `boardTemplates.remove`
 
 ## calendar
 
@@ -1562,7 +1578,7 @@ A workspace's projects, oldest first, each with its count of open issues.
 
 Make a project; its key is derived from the name unless given.
 
-- Body: `name` (required), `key`, `description`, `template`
+- Body: `name` (required), `key`, `description`, `template`, `boardTemplateId`
 - Answers: 201
 - Name: `projects.create`
 
@@ -1601,6 +1617,14 @@ The issues on a board that still wait on an issue not yet done or canceled.
 
 - Answers: 200
 - Name: `projects.blocked`
+
+### `POST /workspaces/{workspaceId}/projects/{projectId}/board-template`
+
+Save a board as a template: its open issues (title, description, priority, labels) and whether it uses triage. A snapshot; the board is not changed.
+
+- Body: `name` (required), `description`
+- Answers: 201
+- Name: `boardTemplates.save`
 
 ### `GET /workspaces/{workspaceId}/projects/{projectId}/cycles`
 

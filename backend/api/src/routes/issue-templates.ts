@@ -1,13 +1,6 @@
-import {
-  type Database,
-  type Executor,
-  issueTemplates,
-  labels,
-  publishEvent,
-  recordAudit,
-} from '@robis/database';
+import { type Database, issueTemplates, publishEvent, recordAudit } from '@robis/database';
 import { can, contracts, ISSUE_TEMPLATES_MAX, isUuid } from '@robis/shared';
-import { and, asc, count, eq, inArray } from 'drizzle-orm';
+import { and, asc, count, eq } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
@@ -20,28 +13,8 @@ import {
 } from '../plugins/authz.ts';
 import { withIdempotency } from '../plugins/idempotency.ts';
 import { fileIssue } from './issues.ts';
-import { replaceLabels } from './labels.ts';
+import { labelsStillHere, replaceLabels } from './labels.ts';
 import { loadProject } from './projects.ts';
-
-/**
- * Of these label ids, those still the workspace's, in the order given. In a
- * transaction, `hold` keeps them from being removed until it commits.
- */
-async function labelsStillHere(
-  db: Executor,
-  workspaceId: string,
-  ids: readonly string[],
-  hold = false,
-) {
-  if (ids.length === 0) return [];
-  const query = db
-    .select({ id: labels.id })
-    .from(labels)
-    .where(and(eq(labels.workspaceId, workspaceId), inArray(labels.id, [...ids])));
-  const rows = hold ? await query.for('share') : await query;
-  const here = new Set(rows.map((row) => row.id));
-  return ids.filter((id) => here.has(id));
-}
 
 /**
  * Issue templates: kept for the workspace, filed onto any of its boards by

@@ -189,18 +189,25 @@ export const setMemberRoleSchema = z.object({
   role: z.enum(ROLES),
 });
 
-export const createProjectSchema = z.object({
-  name: z.string().trim().min(1).max(80),
-  key: z
-    .string()
-    .min(2)
-    .max(6)
-    .regex(/^[A-Z][A-Z0-9]*$/, 'Key must be uppercase letters and digits, starting with a letter')
-    .optional(),
-  description: z.string().max(2000).trim().optional(),
-  /** Start it with a template's issues (C5). */
-  template: z.enum(PROJECT_TEMPLATES).optional(),
-});
+export const createProjectSchema = z
+  .object({
+    name: z.string().trim().min(1).max(80),
+    key: z
+      .string()
+      .min(2)
+      .max(6)
+      .regex(/^[A-Z][A-Z0-9]*$/, 'Key must be uppercase letters and digits, starting with a letter')
+      .optional(),
+    description: z.string().max(2000).trim().optional(),
+    /** Start it with a template's issues (C5). */
+    template: z.enum(PROJECT_TEMPLATES).optional(),
+    /** Or with a board template the workspace saved: its issues, and triage if it used it. */
+    boardTemplateId: uuid.optional(),
+  })
+  .refine((input) => !(input.template && input.boardTemplateId), {
+    message: 'Start a board from one template, not two',
+    path: ['boardTemplateId'],
+  });
 export type CreateProjectInput = z.infer<typeof createProjectSchema>;
 
 export const updateProjectSchema = z

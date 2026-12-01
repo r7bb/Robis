@@ -6,6 +6,7 @@ import { attachmentContracts } from './attachments.ts';
 import { auditContracts } from './audit.ts';
 import { authContracts } from './auth.ts';
 import { automationContracts } from './automation.ts';
+import { boardTemplateContracts } from './board-templates.ts';
 import { boardWeekContracts } from './board-week.ts';
 import { calendarContracts } from './calendar.ts';
 import { channelContracts } from './channels.ts';
@@ -71,6 +72,7 @@ export {
   CONDITION_FIELDS,
   CONDITION_OPS,
 } from './automation.ts';
+export { BOARD_TEMPLATE_ISSUES_MAX, BOARD_TEMPLATES_MAX } from './board-templates.ts';
 export { UNREAD_SHOWN_MAX } from './chat-reads.ts';
 export * from './contract.ts';
 export { CYCLE_DAYS_MAX } from './cycles.ts';
@@ -164,6 +166,7 @@ export const contracts = {
   ...channelContracts,
   ...cycleContracts,
   ...boardWeekContracts,
+  ...boardTemplateContracts,
   ...chatReadContracts,
   ...meetingContracts,
   ...notificationContracts,

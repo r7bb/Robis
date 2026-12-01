@@ -50,6 +50,7 @@ import { BoardFilters } from './board-filters.tsx';
 import { BulkBar } from './bulk-bar.tsx';
 import { DeleteBoard } from './delete-board.tsx';
 import { RepeatsPanel } from './repeats-panel.tsx';
+import { SaveBoardTemplate } from './save-board-template.tsx';
 import { ShortcutHelp } from './shortcut-help.tsx';
 import { useAskedFor } from './use-asked-for.ts';
 import { useBlocked } from './use-blocked.ts';
@@ -339,6 +340,12 @@ export function ProjectBoard({
           <>
             <TemplatesPanel workspaceId={workspaceId} projectId={projectId} role={role} />
             <RepeatsPanel workspaceId={workspaceId} projectId={projectId} allowed={canCreate} />
+            <SaveBoardTemplate
+              workspaceId={workspaceId}
+              projectId={projectId}
+              boardName={projectName}
+              allowed={may(role, 'newBoard')}
+            />
           </>
         }
       />

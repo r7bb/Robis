@@ -1,6 +1,7 @@
 import {
   type AuditActor,
   attachments,
+  boardTemplates,
   type Database,
   type Executor,
   issues,
@@ -16,6 +17,8 @@ import {
   type CreateProjectInput,
   contracts,
   deriveProjectKey,
+  ISSUE_PRIORITIES,
+  type IssuePriority,
   isUuid,
   TEMPLATE_DETAILS,
 } from '@robis/shared';
@@ -31,6 +34,7 @@ import {
   requireMembership,
 } from '../plugins/authz.ts';
 import { fileIssue } from './issues.ts';
+import { labelsStillHere, replaceLabels } from './labels.ts';
 import { decidesTriage } from './triage-rules.ts';
 
 /**
@@ -118,6 +122,9 @@ export async function insertProject(
   },
 ) {
   const key = input.key ?? (await availableKey(tx, workspaceId, deriveProjectKey(input.name)));
+  const saved = input.boardTemplateId
+    ? await savedTemplate(tx, workspaceId, input.boardTemplateId)
+    : null;
 
   const [created] = await tx
     .insert(projects)
@@ -127,6 +134,8 @@ export async function insertProject(
       name: input.name,
       description: input.description ?? null,
       createdBy: user.id,
+      // Only a person sets up triage, here as on the board's own settings.
+      ...(saved && decidesTriage(user) ? { triageEnabled: saved.triageEnabled } : {}),
     })
     .onConflictDoNothing({ target: [projects.workspaceId, projects.key] })
     .returning();
@@ -144,8 +153,11 @@ export async function insertProject(
       key: created.key,
       name: created.name,
       ...(input.template ? { template: input.template } : {}),
+      ...(saved ? { boardTemplate: saved.name } : {}),
     },
   });
+
+  if (saved) await fileSaved(tx, actor, { user, workspaceId, projectId: created.id, saved });
 
   // A template's starter issues, filed as the creator, last first so the
   // board reads them in order from the top.
@@ -161,6 +173,72 @@ export async function insertProject(
   }
 
   return created;
+}
+
+/** A board template of this workspace, held until the board made from it commits. */
+async function savedTemplate(tx: Tx, workspaceId: string, templateId: string) {
+  const [row] = await tx
+    .select()
+    .from(boardTemplates)
+    .where(and(eq(boardTemplates.id, templateId), eq(boardTemplates.workspaceId, workspaceId)))
+    .for('share');
+  if (!row) {
+    throw ApiError.badRequest(
+      'That board template is not one of this workspace’s',
+      'bad_board_template',
+    );
+  }
+  return row;
+}
+
+/**
+ * A saved template's issues on the new board, filed as its creator, all to
+ * do, last first so the board reads them in the order they were saved; each
+ * with the labels it had that the workspace still has.
+ */
+async function fileSaved(
+  tx: Tx,
+  actor: AuditActor,
+  {
+    user,
+    workspaceId,
+    projectId,
+    saved,
+  }: {
+    user: { id: string; kind: string };
+    workspaceId: string;
+    projectId: string;
+    saved: typeof boardTemplates.$inferSelect;
+  },
+) {
+  // The labels the workspace still has, looked up once for the whole board.
+  const still = new Set(
+    await labelsStillHere(
+      tx,
+      workspaceId,
+      [...new Set(saved.issues.flatMap((i) => i.labelIds))],
+      true,
+    ),
+  );
+  for (const issue of [...saved.issues].reverse()) {
+    const filed = await fileIssue(tx, actor, {
+      user,
+      workspaceId,
+      projectId,
+      input: {
+        title: issue.title,
+        ...(issue.description ? { description: issue.description } : {}),
+        priority: (ISSUE_PRIORITIES as readonly string[]).includes(issue.priority)
+          ? (issue.priority as IssuePriority)
+          : 'NONE',
+        status: 'TODO',
+      },
+    });
+    const wanted = issue.labelIds.filter((id) => still.has(id));
+    if (wanted.length > 0) {
+      await replaceLabels(tx, actor, { workspaceId, issueId: filed.id, wanted });
+    }
+  }
 }
 
 export async function projectRoutes(app: FastifyInstance, opts: { db: Database }) {
