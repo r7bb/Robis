@@ -16,6 +16,7 @@ import { PasskeySettings } from '../../features/account/passkeys.tsx';
 import { TwoFactorSettings } from '../../features/account/two-factor.tsx';
 import { UsernameField } from '../../features/account/username-field.tsx';
 import { WeeklySummarySetting } from '../../features/account/weekly-summary.tsx';
+import { AvatarPicker } from '../../features/welcome/avatar-picker.tsx';
 import { ApiError, call, type Me } from '../../lib/api.ts';
 import { formatDateTime } from '../../lib/i18n/format.ts';
 import { lastTheme, useApplyTheme } from '../../lib/theme.ts';
@@ -64,6 +65,11 @@ export default function AccountPage() {
       <h1 className="mt-4 text-2xl font-semibold tracking-tight text-content">Account</h1>
 
       <ProfileSection user={me.data.user} onSaved={() => queryClient.invalidateQueries()} />
+      <Section title="Profile picture" id="picture">
+        <div className="max-w-md">
+          <AvatarPicker user={me.data.user} />
+        </div>
+      </Section>
       <PasswordSection />
       <Section title="Two-factor sign-in" id="two-factor">
         <TwoFactorSettings />

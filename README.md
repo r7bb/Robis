@@ -204,18 +204,18 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Change your picture in Account, and choose your own password.** Account
+  now has a Profile picture section with the same three ways in as the
+  welcome step, and an account whose password an operator set asks its owner
+  for their own at sign-in.
+- **Signing out, pictures and the delete dialog work at robis.me.** Three
+  faults the public copy showed: signing out did nothing behind Cloudflare,
+  uploaded pictures failed to save, and the delete dialog was cut off inside
+  the card it came from.
 - **The tunnel comes back by itself after the computer sleeps.** After the
   computer slept, the tunnel could stay up with no connection to Cloudflare
   and never try again; it now reports itself unhealthy, and a watch restarts
   it.
-- **Plain http goes to https, and the tunnel script fails safe.** Robis at
-  its own domain now sends anyone who arrives over plain http to https
-  first, and the tunnel script can no longer lose its passwords to a failed
-  rewrite or trust a wider range than its own.
-- **A fixed address for the copy on your computer.** The copy of Robis that
-  runs from your own computer can now keep one address of your own through
-  every restart, through a named tunnel on a free Cloudflare account, with
-  its accounts and data carried over.
 
 <!-- latest:end -->
 

@@ -408,6 +408,7 @@ export async function authRoutes(
         avatarUpdatedAt: users.avatarUpdatedAt,
         termsVersion: users.termsVersion,
         usernameConfirmedAt: users.usernameConfirmedAt,
+        passwordGivenAt: users.passwordGivenAt,
         localTimeZone: users.localTimeZone,
         weeklySummary: users.weeklySummary,
       })
@@ -426,6 +427,7 @@ export async function authRoutes(
           current: TERMS_VERSION,
         },
         usernameConfirmed: Boolean(row?.usernameConfirmedAt),
+        passwordChosen: !row?.passwordGivenAt,
         emailVerified: Boolean(row?.emailVerifiedAt),
         emailVerifiedAt: row?.emailVerifiedAt ?? null,
         twoFactorEnabled: user.hasTwoFactor,
@@ -637,7 +639,8 @@ export async function authRoutes(
 
       await db
         .update(users)
-        .set({ passwordHash: await hashPassword(input.newPassword) })
+        // Their own now, whoever set the last one.
+        .set({ passwordHash: await hashPassword(input.newPassword), passwordGivenAt: null })
         .where(eq(users.id, user.id));
 
       await revokeAllSessions(db, user.id);

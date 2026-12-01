@@ -45,6 +45,37 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-01',
+    area: 'Product',
+    title: 'Change your picture in Account, and choose your own password',
+    brief:
+      'Account now has a Profile picture section with the same three ways in as the welcome step, and an account whose password an operator set asks its owner for their own at sign-in.',
+    summary:
+      'A picture could only be chosen in the welcome step, and nowhere after it. Account now has a Profile picture section: upload a photo (or paste one), take one with the camera, or pick a pattern, with the same preview, built from the same picker the welcome step uses so the two cannot drift apart. And an account made by an operator for its first admin, with a password the operator set, now asks its owner to choose their own before anything else, giving the one they were given as well so a session someone else has hold of cannot quietly take the account over; the given one then stops working, and every other session ends.',
+    checked:
+      'New tests: an account with a given password is reported as such until its owner changes it, a wrong given password is refused, and someone who chose their own is never asked. Lint, typecheck, knip, the full suite and the journeys.',
+    feature: {
+      name: 'Profile picture and your own password',
+      where: 'Account: Profile picture; the first sign-in after an operator set your password',
+      layers: [
+        'Screen: a Profile picture section in Account (upload, camera or pattern), and a Your password step before the terms at sign-in.',
+        'API: auth.me says passwordChosen; changing or resetting the password clears it.',
+        'Database: users.password_given_at, set by grant:owner (migration 0110).',
+      ],
+    },
+  },
+  {
+    date: '2026-12-01',
+    area: 'Security',
+    title: 'Signing out, pictures and the delete dialog work at robis.me',
+    brief:
+      'Three faults the public copy showed: signing out did nothing behind Cloudflare, uploaded pictures failed to save, and the delete dialog was cut off inside the card it came from.',
+    summary:
+      'Signing out did nothing at robis.me. Cloudflare forwards a write that carries no body marked as chunked and with no content type, and the API refused every such request as an unsupported media type; it now takes a request with no content type when its body turns out to be empty, and still refuses one that carries anything, without keeping it. Every action with no body had the same fault behind Cloudflare. Uploaded pictures failed to save because the server layer kept the file store in a folder owned by root while the store runs as its own user; it now keeps it in that user’s home, which Docker gives the right owner. And the delete dialog drew inside the workspace card, whose transform made it fixed to the card and clipped it; it is now drawn at the end of the page, with clicks inside kept from reaching the card behind it.',
+    checked:
+      'New tests send an empty chunked sign-out with no content type (taken, and the session gone) and a chunked body with no type (refused, 415). On the live copy, a file written to and deleted from the store, and robis.me answering after the change. Lint, typecheck, knip and the full suite.',
+  },
+  {
+    date: '2026-12-01',
     area: 'Security',
     title: 'The tunnel comes back by itself after the computer sleeps',
     brief:

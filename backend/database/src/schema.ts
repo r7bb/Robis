@@ -151,6 +151,12 @@ export const users = pgTable(
      * asked once to keep it or pick another.
      */
     usernameConfirmedAt: timestamp('username_confirmed_at', { withTimezone: true }),
+    /**
+     * When an operator set this password (`grant:owner`) rather than the
+     * person choosing it. Until they choose their own it stays set, and the
+     * app asks for one at sign-in; changing or resetting it clears this.
+     */
+    passwordGivenAt: timestamp('password_given_at', { withTimezone: true }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

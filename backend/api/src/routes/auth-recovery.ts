@@ -161,7 +161,11 @@ export async function authRecoveryRoutes(app: FastifyInstance, opts: RecoveryDep
         const userId = await consumeAuthToken(tx, input.token, 'password_reset');
         if (!userId) return null;
 
-        await tx.update(users).set({ passwordHash }).where(eq(users.id, userId));
+        // Chosen by the person, from their own mailbox.
+        await tx
+          .update(users)
+          .set({ passwordHash, passwordGivenAt: null })
+          .where(eq(users.id, userId));
 
         // Whoever did this may be recovering from a compromise, so every session
         // goes, including one an attacker is holding.

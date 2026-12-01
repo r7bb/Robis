@@ -43,7 +43,8 @@ Written to be checkable. Every row names a file you can open.
 | Age confirmation at sign-up, enforced by the API (threshold is a placeholder for legal review) | `shared/contracts/src/schemas.ts` |
 | What each account agreed to and when, asked again when the terms change; given usernames confirmed once | `shared/contracts/src/consent.ts`, `backend/api/src/routes/consent.ts`, `frontend/features/account/consent-flow.tsx` |
 | Draft terms and privacy pages, marked for legal review | `frontend/app/terms/`, `frontend/app/privacy/` |
-| A picture before anything else: upload, camera, or a generated pattern | `frontend/app/welcome/`, `backend/api/src/routes/avatars.ts` |
+| A picture before anything else: upload, camera, or a generated pattern, and the same picker in Account to change it later | `frontend/app/welcome/`, `frontend/features/welcome/avatar-picker.tsx`, `backend/api/src/routes/avatars.ts` |
+| An operator-set password (`grant:owner`) replaced by the owner's own at their first sign-in | `scripts/db/grant-owner.ts`, `frontend/features/account/password-step.tsx`, `backend/api/src/routes/auth.ts` |
 | Photos re-encoded to 512 px WebP with all metadata removed, location included | `backend/api/src/media/images.ts` |
 | Photos served only to people who share a workspace (404 otherwise) | `backend/api/src/routes/avatars.ts` |
 

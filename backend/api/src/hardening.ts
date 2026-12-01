@@ -111,3 +111,52 @@ export function apiSecurityHeaders(production: boolean): Record<string, string> 
     ...(production ? { 'strict-transport-security': `max-age=${HSTS_MAX_AGE_S}` } : {}),
   };
 }
+
+/** What a body with no content type gets when it carries anything at all. */
+class UntypedBodyError extends Error {
+  readonly statusCode = 415;
+  readonly code = 'unsupported_media_type';
+  constructor() {
+    super('A request with a body must say what type it is');
+  }
+}
+
+/**
+ * The parser for a request whose content type has no parser of its own,
+ * none at all included: taken only if its body is empty.
+ *
+ * Behind Cloudflare a write that carries nothing (signing out, say) can
+ * arrive marked as chunked with no content type, and Fastify refused every
+ * one as an unsupported media type. Reading it to the end costs nothing
+ * when it is empty; the first byte of anything else is refused as before,
+ * without being kept.
+ */
+export function emptyBodyOnly(
+  request: { headers: Record<string, string | string[] | undefined> },
+  payload: NodeJS.ReadableStream,
+  done: (error: Error | null, body?: undefined) => void,
+): void {
+  const { headers } = request;
+  // A browser always says where a write came from; one with cookies that
+  // says neither is not the web app, so it gets no way past the type check
+  // that used to stop it (an old browser's cross-site form, say).
+  const unplaced = headers.cookie && !headers.origin && !headers['sec-fetch-site'];
+  if (unplaced || Number(headers['content-length'] ?? 0) > 0) {
+    done(new UntypedBodyError(), undefined);
+    return;
+  }
+  let settled = false;
+  const settle = (error: Error | null) => {
+    if (settled) return;
+    settled = true;
+    done(error, undefined);
+  };
+  payload.on('data', (chunk: Buffer | string) => {
+    if (chunk.length === 0) return;
+    settle(new UntypedBodyError());
+    // The rest is read and dropped, never kept.
+    payload.resume();
+  });
+  payload.on('end', () => settle(null));
+  payload.on('error', (error: Error) => settle(error));
+}

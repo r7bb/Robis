@@ -22,9 +22,13 @@ services:
   s3:
     environment:
       # Kept on disk, in a volume, rather than dropped when the container stops.
-      COM_ADOBE_TESTING_S3MOCK_STORE_ROOT: /s3
+      COM_ADOBE_TESTING_S3MOCK_STORE_ROOT: /home/cnb/store
       COM_ADOBE_TESTING_S3MOCK_STORE_RETAIN_FILES_ON_EXIT: 'true'
-    volumes: ['robis-uploads:/s3']
+    # S3Mock runs as its image's user (cnb, uid 1000), not root. A volume
+    # mounted where the image has no directory is made owned by root, and
+    # every upload then fails; mounted on the user's own home, which the
+    # image has, Docker gives the empty volume that directory's owner.
+    volumes: ['robis-uploads:/home/cnb']
     restart: unless-stopped
 
   mail:

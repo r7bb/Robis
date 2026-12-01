@@ -7,11 +7,13 @@ import { useRouter } from 'next/navigation';
 import { type FormEvent, useEffect, useState } from 'react';
 import { AuthButton, AuthError, AuthNotice, AuthShell } from '../../components/auth-shell.tsx';
 import { ApiError, call, type Me } from '../../lib/api.ts';
+import { PasswordStep } from './password-step.tsx';
 import { UsernameField } from './username-field.tsx';
 
 /**
  * What an account settles before anything else, asked only when it is
- * needed: agreeing to the current terms (after they change, or for an
+ * needed: its own password, for an account whose password was set for it;
+ * agreeing to the current terms (after they change, or for an
  * account from before agreement was kept), then keeping or changing a
  * username that was given rather than chosen. Then on to `next`.
  *
@@ -129,7 +131,8 @@ export function ConsentFlow({ next }: { next: string }) {
   });
 
   const unauthenticated = me.isError;
-  const settled = me.data && !me.data.user.consent.needed && me.data.user.usernameConfirmed;
+  const user = me.data?.user;
+  const settled = Boolean(user?.passwordChosen && !user.consent.needed && user.usernameConfirmed);
 
   useEffect(() => {
     if (unauthenticated) router.replace('/login');
@@ -139,6 +142,14 @@ export function ConsentFlow({ next }: { next: string }) {
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['me'] });
 
   if (!me.data || settled) return <main className="min-h-[100dvh]" />;
+
+  if (!me.data.user.passwordChosen) {
+    return (
+      <AuthShell title="Your password" subtitle="Your own, before anything else.">
+        <PasswordStep username={me.data.user.email} onDone={refresh} />
+      </AuthShell>
+    );
+  }
 
   return me.data.user.consent.needed ? (
     <AuthShell title="The terms" subtitle="Before you go on.">

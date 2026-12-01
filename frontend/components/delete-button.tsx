@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { type SyntheticEvent, useEffect, useId, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useOverlay } from '../lib/use-overlay.ts';
 
 /**
@@ -16,7 +17,23 @@ import { useOverlay } from '../lib/use-overlay.ts';
  * cannot say what will cascade, cannot be styled to match the theme, and
  * blocks the event loop while it is open, which would stall the sync flush
  * and the WebSocket in the background.
+ *
+ * It is drawn at the end of the page, not where the button is: a card with
+ * a transform or a filter (a workspace tile, a board card) makes `fixed`
+ * mean "fixed to the card", which clipped the dialog to the tile.
  */
+
+/**
+ * React still passes events up from a portal to the button's ancestors,
+ * which here are often a link or a draggable card: a click in the dialog
+ * must not open the tile it came from or start a drag. Keys are left to
+ * travel: stopping them here would also stop the document listener that
+ * closes the dialog on Escape and keeps Tab inside it, and the cards
+ * ignore keys that start anywhere but on themselves.
+ */
+function keepInside(event: SyntheticEvent) {
+  event.stopPropagation();
+}
 
 function TrashIcon() {
   return (
@@ -135,93 +152,102 @@ export function DeleteButton({
         <TrashIcon />
       </button>
 
-      {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          {/* The dismiss-on-click-outside target is a real button rather than
+      {open &&
+        createPortal(
+          // biome-ignore lint/a11y/noStaticElementInteractions: a boundary that keeps the dialog's events from the card behind it (see `keepInside`), not a control.
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center p-4"
+            role="presentation"
+            onClick={keepInside}
+            onPointerDown={keepInside}
+            onMouseDown={keepInside}
+          >
+            {/* The dismiss-on-click-outside target is a real button rather than
               a handler on a plain div, so it is announced and reachable
               instead of being a click trap for anyone not using a mouse. It
               is out of the tab order because Cancel already does this. */}
-          <button
-            type="button"
-            aria-label="Cancel deletion"
-            tabIndex={-1}
-            onClick={close}
-            className="absolute inset-0 h-full w-full cursor-default bg-black/60"
-          />
+            <button
+              type="button"
+              aria-label="Cancel deletion"
+              tabIndex={-1}
+              onClick={close}
+              className="absolute inset-0 h-full w-full cursor-default bg-black/60"
+            />
 
-          <div
-            ref={dialogRef}
-            role="alertdialog"
-            aria-modal="true"
-            aria-labelledby={titleId}
-            className="relative w-full max-w-sm rounded-xl border border-line bg-raised p-5 shadow-2xl"
-          >
-            <h2 id={titleId} className="text-sm font-semibold text-content">
-              Delete {kind}
-            </h2>
+            <div
+              ref={dialogRef}
+              role="alertdialog"
+              aria-modal="true"
+              aria-labelledby={titleId}
+              className="relative w-full max-w-sm rounded-xl border border-line bg-raised p-5 shadow-2xl"
+            >
+              <h2 id={titleId} className="text-sm font-semibold text-content">
+                Delete {kind}
+              </h2>
 
-            <p className="mt-2 text-sm text-muted">
-              <span className="font-medium text-content">{name}</span> will be permanently deleted.
-              This cannot be undone.
-            </p>
-
-            {cascade && (
-              <p className="mt-2 rounded-md border border-danger/30 bg-danger/10 px-3 py-2 text-xs text-danger-soft">
-                {cascade}
+              <p className="mt-2 text-sm text-muted">
+                <span className="font-medium text-content">{name}</span> will be permanently
+                deleted. This cannot be undone.
               </p>
-            )}
 
-            {requiresPassword && (
-              <div className="mt-3">
-                <label htmlFor={passwordId} className="block text-xs text-muted">
-                  Your password, to confirm
-                </label>
-                <input
-                  id={passwordId}
-                  type="password"
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter' && password) {
-                      event.preventDefault();
-                      void confirm();
-                    }
-                  }}
-                  className="mt-1 w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-content outline-none transition focus-visible:border-danger focus-visible:ring-2 focus-visible:ring-danger/40"
-                />
+              {cascade && (
+                <p className="mt-2 rounded-md border border-danger/30 bg-danger/10 px-3 py-2 text-xs text-danger-soft">
+                  {cascade}
+                </p>
+              )}
+
+              {requiresPassword && (
+                <div className="mt-3">
+                  <label htmlFor={passwordId} className="block text-xs text-muted">
+                    Your password, to confirm
+                  </label>
+                  <input
+                    id={passwordId}
+                    type="password"
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' && password) {
+                        event.preventDefault();
+                        void confirm();
+                      }
+                    }}
+                    className="mt-1 w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-content outline-none transition focus-visible:border-danger focus-visible:ring-2 focus-visible:ring-danger/40"
+                  />
+                </div>
+              )}
+
+              {error && (
+                <p role="alert" className="mt-3 text-sm text-danger-soft">
+                  {error}
+                </p>
+              )}
+
+              <div className="mt-5 flex justify-end gap-2">
+                <button
+                  ref={cancelRef}
+                  type="button"
+                  onClick={close}
+                  disabled={busy}
+                  className="rounded-md border border-line px-3 py-1.5 text-sm text-muted hover:text-content disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="button"
+                  onClick={confirm}
+                  disabled={busy || (requiresPassword && !password)}
+                  className="rounded-md bg-danger px-3 py-1.5 text-sm font-medium text-danger-contrast hover:bg-danger-hover disabled:opacity-50"
+                >
+                  {busy ? 'Deleting…' : 'Delete'}
+                </button>
               </div>
-            )}
-
-            {error && (
-              <p role="alert" className="mt-3 text-sm text-danger-soft">
-                {error}
-              </p>
-            )}
-
-            <div className="mt-5 flex justify-end gap-2">
-              <button
-                ref={cancelRef}
-                type="button"
-                onClick={close}
-                disabled={busy}
-                className="rounded-md border border-line px-3 py-1.5 text-sm text-muted hover:text-content disabled:opacity-50"
-              >
-                Cancel
-              </button>
-
-              <button
-                type="button"
-                onClick={confirm}
-                disabled={busy || (requiresPassword && !password)}
-                className="rounded-md bg-danger px-3 py-1.5 text-sm font-medium text-danger-contrast hover:bg-danger-hover disabled:opacity-50"
-              >
-                {busy ? 'Deleting…' : 'Delete'}
-              </button>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body,
+        )}
     </>
   );
 }

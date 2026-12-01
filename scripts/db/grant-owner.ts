@@ -72,8 +72,13 @@ try {
     .insert(users)
     // No consent is recorded here: an operator cannot agree on someone's
     // behalf, so the account is asked at its first sign-in.
-    .values({ email, name, username, passwordHash })
-    .onConflictDoUpdate({ target: users.email, set: { name, passwordHash, updatedAt: new Date() } })
+    // The password is given, not chosen: the app asks for the person's own
+    // at their next sign-in (`passwordGivenAt`).
+    .values({ email, name, username, passwordHash, passwordGivenAt: new Date() })
+    .onConflictDoUpdate({
+      target: users.email,
+      set: { name, passwordHash, passwordGivenAt: new Date(), updatedAt: new Date() },
+    })
     .returning({ id: users.id, email: users.email, name: users.name });
 
   const allWorkspaces = await db

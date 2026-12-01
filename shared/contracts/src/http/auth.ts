@@ -37,6 +37,11 @@ const me = publicUser.extend({
   }),
   /** False for an account whose username was given to it; asked once. */
   usernameConfirmed: z.boolean(),
+  /**
+   * False while the password is one an operator set (`grant:owner`): the
+   * app asks for the person's own at sign-in, before anything else.
+   */
+  passwordChosen: z.boolean(),
   /** Whether the address has been confirmed. Joining a workspace needs it. */
   emailVerified: z.boolean(),
   emailVerifiedAt: timestamp.nullable(),

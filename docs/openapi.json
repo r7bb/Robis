@@ -18674,6 +18674,9 @@
                         "usernameConfirmed": {
                           "type": "boolean"
                         },
+                        "passwordChosen": {
+                          "type": "boolean"
+                        },
                         "emailVerified": {
                           "type": "boolean"
                         },
@@ -18711,6 +18714,7 @@
                         "weeklySummary",
                         "consent",
                         "usernameConfirmed",
+                        "passwordChosen",
                         "emailVerified",
                         "emailVerifiedAt",
                         "twoFactorEnabled"

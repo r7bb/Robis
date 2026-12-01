@@ -10,6 +10,7 @@ import { ApiError } from './errors.ts';
 import { teamWeekRoutes } from './feed/team-week.ts';
 import {
   apiSecurityHeaders,
+  emptyBodyOnly,
   isForeignWrite,
   requestIdFrom,
   trustProxySetting,
@@ -243,6 +244,9 @@ export function buildApp({
   });
 
   app.register(cookie);
+  // A write with no content type is taken only with an empty body: see
+  // `emptyBodyOnly`. Routes that take other types register their own parsers.
+  app.addContentTypeParser('*', emptyBodyOnly);
   // No CORS: the web app reaches the API on its own origin, at /api behind
   // the edge proxy (and through a rewrite in development), so no response
   // needs to be readable by another site, and none says it may be.
