@@ -94,6 +94,14 @@ export async function chatJourney(checks: Checks, ports: readonly [number, numbe
     }
     await ben.page.goto(home);
     await ben.page.waitFor(`document.body.innerText.includes('Catching up, part 30')`);
+    // Settled at the end: what loads in after the messages are drawn may
+    // still grow the column for a moment, and the panel keeps up with it.
+    const list = `[...document.querySelectorAll('div')].find((el) =>
+      getComputedStyle(el).overflowY === 'auto' && el.querySelector('[id^="message-"]'))`;
+    const settled = await waitUntil(
+      ben.page,
+      `(() => { const l = ${list}; return !!l && l.scrollHeight - l.scrollTop - l.clientHeight < 4; })()`,
+    );
     const scroll = await ben.page.eval<{
       room: number;
       atEnd: boolean;
@@ -106,7 +114,7 @@ export async function chatJourney(checks: Checks, ports: readonly [number, numbe
       return { room: list.scrollHeight - list.clientHeight, atEnd, backToStart: list.scrollTop === 0 };
     })()`);
     checks.check('a long conversation can be scrolled', scroll.room > 0, JSON.stringify(scroll));
-    checks.check('and opens at its newest message', scroll.atEnd);
+    checks.check('and opens at its newest message', settled && scroll.atEnd);
     checks.check('and scrolls back to its first', scroll.backToStart);
   } finally {
     leave([ada, ben]);

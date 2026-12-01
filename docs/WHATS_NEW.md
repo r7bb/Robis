@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Chat stays on its latest message, and push off fails nothing**
+  (2026-12-01). A chat room now stays on its newest message while pictures
+  and avatars load in; and with web push turned off, notifications for
+  anyone who once subscribed no longer pile up as failed jobs.
 - **A dependency moved past a new advisory** (2026-12-01). The dependency
   scan found a newly published critical advisory in cross-spawn, which the
   MCP server’s library brings in; it is now held at the fixed release.

@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-01',
+    area: 'Product',
+    title: 'Chat stays on its latest message, and push off fails nothing',
+    brief:
+      'A chat room now stays on its newest message while pictures and avatars load in; and with web push turned off, notifications for anyone who once subscribed no longer pile up as failed jobs.',
+    summary:
+      'Two fixes found by the checks. A chat room jumped to its newest message once, when the messages were first drawn; whatever loaded in after that (a picture, an avatar, the unread line) grew the conversation and could push the newest message below the bottom on a slower machine. The panel now stays at the end while the reader is there, however the conversation grows, and still never pulls someone back down who has scrolled up to read. And with web push turned off on a server, anyone who subscribed while it was on still had a push job queued with every notification, which nothing took and each one failed into the dead letters, where the alert on them would see it. The worker now takes those and drops them, as there is nothing to send them with.',
+    checked:
+      'The chat journey, which posts thirty messages and checks the room opens at the newest and scrolls back to the first, now waits for the room to settle and passes three runs in three; a new test queues a push job for a subscriber with push off and finds it taken, not left or failed. The full suite, lint, typecheck, knip and the journeys.',
+  },
+  {
+    date: '2026-12-01',
     area: 'Security',
     title: 'A dependency moved past a new advisory',
     brief:

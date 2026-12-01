@@ -204,15 +204,16 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Chat stays on its latest message, and push off fails nothing.** A chat
+  room now stays on its newest message while pictures and avatars load in;
+  and with web push turned off, notifications for anyone who once subscribed
+  no longer pile up as failed jobs.
 - **A dependency moved past a new advisory.** The dependency scan found a
   newly published critical advisory in cross-spawn, which the MCP server’s
   library brings in; it is now held at the fixed release.
 - **Every running cycle on Insights.** Insights now shows the cycle running
   on every board side by side: done of planned, days left, what was added
   and what was carried over.
-- **Export a board’s time as CSV.** Export time on a board saves the time
-  logged on it as a CSV file, for this month, last month or the last 30
-  days, ready for a spreadsheet or an invoice.
 
 <!-- latest:end -->
 

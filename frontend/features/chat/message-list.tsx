@@ -38,6 +38,9 @@ function groupsWith(message: ChatMessage, previous: ChatMessage | undefined): bo
   return gap < GROUP_WINDOW_MS;
 }
 
+/** Within this of the end, the reader is reading the latest and stays with it. */
+const PINNED_WITHIN_PX = 40;
+
 export function MessageList({
   workspaceId,
   messages,
@@ -65,6 +68,8 @@ export function MessageList({
   loadingOlder: boolean;
 }) {
   const scroller = useRef<HTMLDivElement>(null);
+  /** The column of messages, watched for growth while the reader is at the end. */
+  const messagesColumn = useRef<HTMLDivElement>(null);
   const firstNewId = firstUnread(messages, newSince, currentUserId);
   const bottomAnchor = useRef<HTMLDivElement>(null);
 
@@ -102,6 +107,31 @@ export function MessageList({
     bottomAnchor.current?.scrollIntoView({ block: 'end' });
   }, [lastId]);
 
+  // Pinned while the reader is at the end: what loads in after a message is
+  // drawn (a picture, an avatar, the unread line) grows the column, and the
+  // newest message must stay in view, not slip under the composer.
+  const pinned = useRef(true);
+  useEffect(() => {
+    const element = scroller.current;
+    const column = messagesColumn.current;
+    if (!element || !column) return;
+    const onScroll = () => {
+      pinned.current =
+        element.scrollHeight - element.scrollTop - element.clientHeight < PINNED_WITHIN_PX;
+    };
+    const keep = new ResizeObserver(() => {
+      if (pinned.current && !window.location.hash.startsWith('#message-')) {
+        element.scrollTop = element.scrollHeight;
+      }
+    });
+    element.addEventListener('scroll', onScroll, { passive: true });
+    keep.observe(column);
+    return () => {
+      element.removeEventListener('scroll', onScroll);
+      keep.disconnect();
+    };
+  }, []);
+
   // A link to one message (from search) opens at it.
   useScrollToHash(messages.length > 0);
 
@@ -116,7 +146,7 @@ export function MessageList({
     // would overflow upward, past the top, where no scrolling reaches; and
     // `min-h-0` lets the scroller itself be shorter than its content.
     <div ref={scroller} className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-3">
-      <div className="flex min-h-full shrink-0 flex-col justify-end">
+      <div ref={messagesColumn} className="flex min-h-full shrink-0 flex-col justify-end">
         {hasOlder ? (
           <div className="mb-3 text-center">
             <button
