@@ -204,6 +204,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Ask Sapha how many hours are left in the cycle.** How many hours are
+  left in the sprint, or how much work is left on Web, now has Sapha say the
+  estimated hours still to do in each running cycle, what is done of them,
+  the days to go, and how much open work has no estimate yet.
 - **Filter a board by estimate.** A board’s filters gain Estimate: the
   issues with one, the issues without one, and the issues over theirs, with
   more time logged than estimated.
@@ -211,10 +215,6 @@ no write lost and nothing done twice.
   home stops moving a minute in, the landing page and /start draw half as
   often (a quarter on a 120 Hz screen), and the site’s watch lets the
   computer sleep when it is on the battery.
-- **A list in a description becomes sub-issues in one press.** Type a list
-  into an issue’s description ("- Book the room", "1. Send invites", "[ ]
-  Test the projector") and Sub-issues offers to make each item a sub-issue
-  at once; anything already a sub-issue is skipped.
 
 <!-- latest:end -->
 

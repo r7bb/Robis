@@ -25,4 +25,6 @@ export const CYCLE_COUNTS = {
   // The hours planned, where issues carry estimates: all but the cancelled, and those done.
   estimatedMinutes: sql<number>`(coalesce(sum(${issues.estimateMinutes}) filter (where ${issues.status} <> 'CANCELED'), 0))::int`,
   estimatedDoneMinutes: sql<number>`(coalesce(sum(${issues.estimateMinutes}) filter (where ${issues.status} = 'DONE'), 0))::int`,
+  // Still open with no estimate: work the hours do not count yet.
+  unestimatedOpen: sql<number>`(count(${issues.id}) filter (where ${issues.estimateMinutes} is null and ${issues.status} not in ('DONE', 'CANCELED')))::int`,
 };

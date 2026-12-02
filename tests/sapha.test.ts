@@ -441,6 +441,47 @@ describe('asking what keeps slipping', () => {
   });
 });
 
+describe('asking how many hours are left in the cycle', () => {
+  test('in the ways people ask, on one board when named', () => {
+    for (const text of [
+      'how many hours are left in the cycle?',
+      'how many hours left in this sprint',
+      'how much work is left in the cycle',
+      'how much time is remaining in our current sprint',
+      'hours left in the cycle',
+      'estimated hours remaining',
+    ]) {
+      expect(read(text)).toEqual({ kind: 'cycle', board: null, hours: true });
+    }
+    expect(read('how many hours are left in the cycle on Web Relaunch')).toEqual({
+      kind: 'cycle',
+      board: 'Web Relaunch',
+      hours: true,
+    });
+    expect(read('how much work is left on the App board')).toEqual({
+      kind: 'cycle',
+      board: 'App',
+      hours: true,
+    });
+    expect(read('how many hours are left for us')).toEqual({
+      kind: 'cycle',
+      board: null,
+      hours: true,
+    });
+  });
+
+  test('said back plainly, and still only a question', () => {
+    expect(describeIntent({ kind: 'cycle', board: 'Web', hours: true }, NOW)).toBe(
+      'How many estimated hours are left in the cycle on Web',
+    );
+    expect(describeIntent({ kind: 'cycle', board: null, hours: true }, NOW)).toBe(
+      'How many estimated hours are left in the cycles',
+    );
+    // Days and hours are different questions: "what is left in the cycle" stays as it was.
+    expect(read('what is left in the cycle')).toEqual({ kind: 'cycle', board: null });
+  });
+});
+
 describe('asking how the cycle is going', () => {
   test('in the ways people ask, on one board when named, as typed', () => {
     for (const text of [
@@ -711,6 +752,14 @@ describe('tier 1: parts from the provider', () => {
     expect(intentFromParts({ ...none, kind: 'cycle', slipping: false }, NOW)).toEqual({
       kind: 'cycle',
       board: null,
+    });
+  });
+
+  test('the hours left in the cycle, from the provider’s parts', () => {
+    expect(intentFromParts({ ...none, kind: 'cycle', hours: true, board: 'Web' }, NOW)).toEqual({
+      kind: 'cycle',
+      board: 'Web',
+      hours: true,
     });
   });
 });

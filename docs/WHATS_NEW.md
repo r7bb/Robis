@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Ask Sapha how many hours are left in the cycle** (2026-12-02). How many
+  hours are left in the sprint, or how much work is left on Web, now has
+  Sapha say the estimated hours still to do in each running cycle, what is
+  done of them, the days to go, and how much open work has no estimate yet.
 - **Filter a board by estimate** (2026-12-02). A board’s filters gain
   Estimate: the issues with one, the issues without one, and the issues over
   theirs, with more time logged than estimated.

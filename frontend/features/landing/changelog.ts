@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-02',
     area: 'Product',
+    title: 'Ask Sapha how many hours are left in the cycle',
+    brief:
+      'How many hours are left in the sprint, or how much work is left on Web, now has Sapha say the estimated hours still to do in each running cycle, what is done of them, the days to go, and how much open work has no estimate yet.',
+    summary:
+      'Asking how the cycle was going counted issues, which says little when one is a morning and another a week. Sapha now also answers how many hours are left in the cycle, how much work or time is left, and hours remaining, on every board with a cycle running or on the one named: “10h of estimated work left in Sprint 9 on Relaunch”, then “6h of 16h done · 6 days left”. Open issues with no estimate are said plainly, “1 open issue has no estimate yet, so it is likely more”, with a link to the board filtered to that cycle’s unestimated work, so it can be sized; a cycle with nothing estimated says there are no hours to count rather than zero. With the workspace assistant on, other wordings reach the same answer, which is still worked out here. What is left in the cycle, asked without hours, is the same answer as before.',
+    checked:
+      'New tests: six wordings read as the hours question, with a board named or for us; said back as a question; read from the assistant’s parts; the hours left, done and unsized said for a cycle part done, none done, all done and nothing estimated; and the running cycles counting open issues with no estimate, done or cancelled ones left out. In Chrome: asked in the palette on a board with 10h open, 6h done and one unestimated issue, Sapha answered as above, with the link set to that cycle and estimate=none. The full suite, lint, typecheck and knip. No paid model was called.',
+  },
+  {
+    date: '2026-12-02',
+    area: 'Product',
     title: 'Filter a board by estimate',
     brief:
       'A board’s filters gain Estimate: the issues with one, the issues without one, and the issues over theirs, with more time logged than estimated.',

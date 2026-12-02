@@ -9757,6 +9757,12 @@
                             "minimum": 0,
                             "maximum": 9007199254740991
                           },
+                          "unestimatedOpen": {
+                            "default": 0,
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
                           "projectName": {
                             "type": "string"
                           },
@@ -9821,6 +9827,7 @@
                           "added",
                           "estimatedMinutes",
                           "estimatedDoneMinutes",
+                          "unestimatedOpen",
                           "projectName",
                           "projectKey",
                           "open"
@@ -9939,6 +9946,12 @@
                             "type": "integer",
                             "minimum": 0,
                             "maximum": 9007199254740991
+                          },
+                          "unestimatedOpen": {
+                            "default": 0,
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
                           }
                         },
                         "required": [
@@ -9954,7 +9967,8 @@
                           "carried",
                           "added",
                           "estimatedMinutes",
-                          "estimatedDoneMinutes"
+                          "estimatedDoneMinutes",
+                          "unestimatedOpen"
                         ],
                         "additionalProperties": false
                       }
@@ -10103,6 +10117,12 @@
                           "type": "integer",
                           "minimum": 0,
                           "maximum": 9007199254740991
+                        },
+                        "unestimatedOpen": {
+                          "default": 0,
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
                         }
                       },
                       "required": [
@@ -10118,7 +10138,8 @@
                         "carried",
                         "added",
                         "estimatedMinutes",
-                        "estimatedDoneMinutes"
+                        "estimatedDoneMinutes",
+                        "unestimatedOpen"
                       ],
                       "additionalProperties": false
                     }
@@ -10259,6 +10280,12 @@
                           "type": "integer",
                           "minimum": 0,
                           "maximum": 9007199254740991
+                        },
+                        "unestimatedOpen": {
+                          "default": 0,
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
                         }
                       },
                       "required": [
@@ -10274,7 +10301,8 @@
                         "carried",
                         "added",
                         "estimatedMinutes",
-                        "estimatedDoneMinutes"
+                        "estimatedDoneMinutes",
+                        "unestimatedOpen"
                       ],
                       "additionalProperties": false
                     }
@@ -10442,6 +10470,12 @@
                           "type": "integer",
                           "minimum": 0,
                           "maximum": 9007199254740991
+                        },
+                        "unestimatedOpen": {
+                          "default": 0,
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
                         }
                       },
                       "required": [
@@ -10457,7 +10491,8 @@
                         "carried",
                         "added",
                         "estimatedMinutes",
-                        "estimatedDoneMinutes"
+                        "estimatedDoneMinutes",
+                        "unestimatedOpen"
                       ],
                       "additionalProperties": false
                     }
@@ -26722,6 +26757,12 @@
                                         "null"
                                       ]
                                     },
+                                    "hours": {
+                                      "type": [
+                                        "boolean",
+                                        "null"
+                                      ]
+                                    },
                                     "reason": {
                                       "type": [
                                         "string",
@@ -27275,6 +27316,12 @@
                                   ]
                                 },
                                 "slipping": {
+                                  "type": [
+                                    "boolean",
+                                    "null"
+                                  ]
+                                },
+                                "hours": {
                                   "type": [
                                     "boolean",
                                     "null"

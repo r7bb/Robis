@@ -31,6 +31,8 @@ const cycle = z.object({
   estimatedMinutes: z.number().int().nonnegative().default(0),
   /** The estimates on those of them done. */
   estimatedDoneMinutes: z.number().int().nonnegative().default(0),
+  /** How many of its open issues have no estimate, so the hours leave them out. */
+  unestimatedOpen: z.number().int().nonnegative().default(0),
 });
 
 const fields = {

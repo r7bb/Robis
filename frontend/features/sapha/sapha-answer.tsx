@@ -86,6 +86,7 @@ export function SaphaAnswer({
           workspaceId={workspaceId}
           board={question.board}
           slipping={question.slipping === true}
+          hours={question.hours === true}
           onClose={onClose}
         />
       ) : question.kind === 'release' ? (

@@ -46,7 +46,7 @@ export type SaphaIntent =
   /** A question: who has an issue and how it stands, answered in the palette. */
   | { kind: 'about'; issueKey: string }
   /** How the cycle running now is going, on one board when named. */
-  | { kind: 'cycle'; board: string | null; slipping?: true }
+  | { kind: 'cycle'; board: string | null; slipping?: true; hours?: true }
   /** How a release is going: the one named, else the next to ship. */
   | { kind: 'release'; name: string | null }
   | { kind: 'search'; query: string }
@@ -429,6 +429,15 @@ const EVERY_BOARD = /^(?:me|us|my team|our team|the team|everyone)$/;
 const SLIPPING_QUESTION =
   /^what(?:'s| is| has)? (?:keeps |been |kept )?(?:slipping|stuck|carried(?: over| on)?)(?: (?:on|in|for) (?:the )?(.+?)(?: board)?)?$/;
 
+/**
+ * The estimated hours left in the cycle: "how many hours are left in the
+ * sprint", "how much work is left on Web", "hours remaining". Days left is
+ * the cycle question's; this one is about the work.
+ */
+const HOURS_QUESTION = new RegExp(
+  `^(?:how many (?:estimated )?hours|how much (?:estimated )?(?:work|time)|(?:the )?(?:estimated )?hours) (?:is |are )?(?:left|remaining|to go)(?: (?:in|on|for) (?:the |this |our )?(?:current )?${CYCLE})?(?: (?:on|in|for) (?:the )?(.+?))?(?: board)?$`,
+);
+
 /** Where a weekly question names its board: "on Web", "for the Help desk board". */
 const WEEK_BOARD = '(?: (?:on|in|for) (?:the )?(.+?)(?: board)?)?';
 
@@ -456,22 +465,29 @@ function weekQuestion(text: string, request: string): SaphaIntent | null {
   return { kind: 'week', board };
 }
 
+/** The board a question named, as typed; none when it named the asker's own ("for us"). */
+function boardNamed(named: string | undefined, request: string): string | null {
+  return named && !EVERY_BOARD.test(named) ? asTyped(request, named) : null;
+}
+
+/** A question about the running cycle: how it goes, what keeps slipping, or its hours left. */
+function cycleQuestion(text: string, request: string): SaphaIntent | null {
+  const slipping = SLIPPING_QUESTION.exec(text);
+  if (slipping) return { kind: 'cycle', board: boardNamed(slipping[1], request), slipping: true };
+  const hours = HOURS_QUESTION.exec(text);
+  if (hours) return { kind: 'cycle', board: boardNamed(hours[1], request), hours: true };
+  const cycle = CYCLE_QUESTION.exec(text);
+  return cycle ? { kind: 'cycle', board: boardNamed(cycle[1], request) } : null;
+}
+
 /** A question about how a release or the cycle is going, or null. */
 function planQuestion(text: string, request: string): SaphaIntent | null {
-  const slipping = SLIPPING_QUESTION.exec(text);
-  if (slipping) {
-    const named = slipping[1] && !EVERY_BOARD.test(slipping[1]) ? slipping[1] : null;
-    return { kind: 'cycle', board: named ? asTyped(request, named) : null, slipping: true };
-  }
   const release = RELEASE_QUESTION.exec(text);
   if (release) {
     const named = release[1] ?? release[2] ?? release[3];
     return { kind: 'release', name: named ? asTyped(request, named) : null };
   }
-  const cycle = CYCLE_QUESTION.exec(text);
-  if (!cycle) return null;
-  const board = cycle[1] && !EVERY_BOARD.test(cycle[1]) ? asTyped(request, cycle[1]) : null;
-  return { kind: 'cycle', board };
+  return cycleQuestion(text, request);
 }
 
 function looking(text: string, request: string): SaphaIntent | null {
@@ -575,10 +591,15 @@ function describeMaking(
   }
 }
 
-/** A question about the cycle, or about what keeps slipping in it, in a sentence. */
+/** A question about the cycle, what keeps slipping in it or its hours left, in a sentence. */
 function cycleQuestionLine(intent: Extract<SaphaIntent, { kind: 'cycle' }>): string {
   if (intent.slipping) {
     return intent.board ? `What keeps slipping on ${intent.board}` : 'What keeps slipping';
+  }
+  if (intent.hours) {
+    return intent.board
+      ? `How many estimated hours are left in the cycle on ${intent.board}`
+      : 'How many estimated hours are left in the cycles';
   }
   return intent.board ? `How the cycle on ${intent.board} is going` : 'How the cycles are going';
 }
@@ -700,6 +721,8 @@ export const saphaPartsSchema = z.object({
   days: z.number().nullable().optional(),
   /** Asked what keeps slipping in the cycle, rather than how it is going. */
   slipping: z.boolean().nullable().optional(),
+  /** Asked how many estimated hours are left in the cycle. */
+  hours: z.boolean().nullable().optional(),
   /** Why an issue in triage is declined, as its filer will read it. */
   reason: z.string().nullable().optional(),
 });
@@ -835,7 +858,8 @@ function elsewhereFromParts(parts: SaphaParts, now: Date): SaphaIntent | null {
       return parts.place ? { kind: 'go', place: parts.place } : null;
     case 'cycle': {
       const board = words(parts.board, 80);
-      return parts.slipping ? { kind: 'cycle', board, slipping: true } : { kind: 'cycle', board };
+      if (parts.slipping) return { kind: 'cycle', board, slipping: true };
+      return parts.hours ? { kind: 'cycle', board, hours: true } : { kind: 'cycle', board };
     }
     case 'release':
       return { kind: 'release', name: words(parts.title, 80) };

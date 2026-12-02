@@ -118,8 +118,15 @@ describe('the cycles running today', () => {
     await estimate(await file(web.id, 'Shipped', running.id, 'DONE'), 360);
     await estimate(await file(web.id, 'Dropped', running.id, 'CANCELED'), 240);
     await file(web.id, 'Unestimated', running.id);
+    // Done or dropped without an estimate is not work left unsized.
+    await file(web.id, 'Done unsized', running.id, 'DONE');
+    await file(web.id, 'Dropped unsized', running.id, 'CANCELED');
     const [cycle] = (await current(TODAY)).json().cycles;
-    expect(cycle).toMatchObject({ estimatedMinutes: 960, estimatedDoneMinutes: 360 });
+    expect(cycle).toMatchObject({
+      estimatedMinutes: 960,
+      estimatedDoneMinutes: 360,
+      unestimatedOpen: 1,
+    });
   });
 
   test('today is the asker’s: the next cycle once it has started', async () => {

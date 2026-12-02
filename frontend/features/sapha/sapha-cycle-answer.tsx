@@ -7,7 +7,7 @@ import { call } from '../../lib/api.ts';
 import { localToday } from '../../lib/due-date.ts';
 import { boardHref, issueHref } from '../../lib/links.ts';
 import { addedLine, carriedChip, daysLeftLine } from '../cycles/cycle-days.ts';
-import { cyclesOn } from './cycle-answer-model.ts';
+import { cyclesOn, hoursLeft } from './cycle-answer-model.ts';
 
 const UNDER_WAY = new Set(['IN_PROGRESS', 'IN_REVIEW']);
 
@@ -15,17 +15,20 @@ const UNDER_WAY = new Set(['IN_PROGRESS', 'IN_REVIEW']);
  * How the cycle running now is going, on the board named or on each board
  * with one: done of planned, the days left, and the first few issues still
  * open, work under way marked, each a link. Asked what keeps slipping, it
- * says instead how much was carried on from earlier cycles.
+ * says instead how much was carried on from earlier cycles; asked how many
+ * hours are left, the estimated work still to do.
  */
 export function CycleAnswer({
   workspaceId,
   board,
   slipping = false,
+  hours = false,
   onClose,
 }: {
   workspaceId: string;
   board: string | null;
   slipping?: boolean;
+  hours?: boolean;
   onClose: () => void;
 }) {
   const today = localToday();
@@ -45,6 +48,9 @@ export function CycleAnswer({
   const found = cyclesOn(answer.data.cycles, board);
   if (slipping && found.length > 0) {
     return <SlippingAnswer workspaceId={workspaceId} cycles={found} onClose={onClose} />;
+  }
+  if (hours && found.length > 0) {
+    return <HoursAnswer workspaceId={workspaceId} cycles={found} onClose={onClose} />;
   }
   if (found.length === 0) {
     return (
@@ -175,6 +181,57 @@ function SlippingAnswer({
             </Link>
           </div>
         ))}
+    </div>
+  );
+}
+
+/**
+ * The estimated hours left in each running cycle, what is done of them and
+ * the days to go, with how much open work has no estimate yet and a link to
+ * the board showing just that work, to size it.
+ */
+function HoursAnswer({
+  workspaceId,
+  cycles,
+  onClose,
+}: {
+  workspaceId: string;
+  cycles: readonly RunningCycle[];
+  onClose: () => void;
+}) {
+  const today = localToday();
+  return (
+    <div role="status" className="space-y-4">
+      {cycles.map((cycle) => {
+        const said = hoursLeft(cycle);
+        return (
+          <div key={cycle.id} className="space-y-1.5">
+            <p className="text-base text-content">
+              {said.left}
+              <span className="text-sm text-faint">
+                {' '}
+                in {cycle.name} on {cycle.projectName}
+              </span>
+            </p>
+            <p className="text-sm text-muted">
+              {said.done ? `${said.done} · ` : ''}
+              {daysLeftLine(today, cycle.endsOn)}
+            </p>
+            {said.unsized ? <p className="text-sm text-muted">{said.unsized}.</p> : null}
+            {cycle.unestimatedOpen > 0 ? (
+              <Link
+                href={boardHref(workspaceId, cycle.projectId, {
+                  filter: { cycleId: cycle.id, estimate: 'none' },
+                })}
+                onClick={onClose}
+                className="inline-block text-sm text-accent-soft hover:underline"
+              >
+                Show the work with no estimate
+              </Link>
+            ) : null}
+          </div>
+        );
+      })}
     </div>
   );
 }
