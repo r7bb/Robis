@@ -4,6 +4,7 @@ import { contracts, STORY_TEXT_MAX_LENGTH, STORY_TONES } from '@robis/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { ApiError, call } from '../../lib/api.ts';
+import { segmentedStyle } from '../../lib/segmented.ts';
 import { getSyncEngine } from '../../lib/sync.ts';
 import { uploadable } from '../issues/attachments.tsx';
 import { PhotoEditor } from '../photo-editor/photo-editor.tsx';
@@ -130,7 +131,10 @@ export function StoryComposer({
       </div>
 
       <div className="px-5 pt-4">
-        <div className="grid grid-cols-2 gap-1 rounded-lg bg-surface p-1">
+        <div
+          className="segmented grid grid-cols-2 gap-1 rounded-lg bg-surface p-1"
+          style={segmentedStyle(2, mode === 'photo' ? 0 : 1)}
+        >
           {(['photo', 'text'] as const).map((kind) => (
             <button
               key={kind}
@@ -141,7 +145,7 @@ export function StoryComposer({
                 setStatus(null);
               }}
               className={`rounded-md py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
-                mode === kind ? 'bg-raised text-content shadow-sm' : 'text-muted hover:text-content'
+                mode === kind ? 'text-content' : 'text-muted hover:text-content'
               }`}
             >
               {kind === 'photo' ? 'Photo' : 'Words'}

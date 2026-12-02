@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-02',
     area: 'Product',
+    title: 'Small motions that say something happened',
+    brief:
+      'A reaction you add pops once, the chosen tab’s pill slides to the one you pick, and a board card you drop settles where it lands. Each is a fraction of a second, plays only on your own action, and does nothing under reduced motion.',
+    summary:
+      'A few moments were silent that should answer back. Adding a reaction, on a post or a chat message, now springs its mark up and sends a ring out once; it plays on your own press only, never as a page loads or when someone else reacts, and is ready again for the next. On the feed’s Following and Everyone, a profile picture’s three ways to add one, a story’s Photo and Words and the photo editor’s Looks and Adjust, the chosen option’s pill slides across to the one you pick instead of jumping. A card dropped on a board, by pointer or from the keyboard, lifts a touch and settles where it lands. All of it is transform and opacity for at most four tenths of a second, so it costs next to nothing, and every one of them ends: nothing keeps the screen redrawing afterwards.',
+    checked:
+      'In Chrome: a reaction added ran its two pop animations and, 0.7 seconds later, nothing was running and it was ready to pop again; the profile picture tabs’ pill moved 295 px to the third option; a card dropped from the keyboard took and then lost its settle. The keyboard journey, lint, typecheck, knip and the full suite.',
+  },
+  {
+    date: '2026-12-02',
+    area: 'Product',
     title: 'Face filters on the camera: puppy, kitten, bunny and more',
     brief:
       'The camera, for a profile picture or a story, now has face filters that follow your face: Puppy, Kitten, Bunny, Shades, Blush and Crown, drawn into the photo when it is taken. The tracking runs on the device.',

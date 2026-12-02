@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Small motions that say something happened** (2026-12-02). A reaction you
+  add pops once, the chosen tab’s pill slides to the one you pick, and a
+  board card you drop settles where it lands. Each is a fraction of a
+  second, plays only on your own action, and does nothing under reduced
+  motion.
 - **Face filters on the camera: puppy, kitten, bunny and more**
   (2026-12-02). The camera, for a profile picture or a story, now has face
   filters that follow your face: Puppy, Kitten, Bunny, Shades, Blush and

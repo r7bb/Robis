@@ -2,6 +2,7 @@
 
 import { Avatar } from '../../components/ui/avatar.tsx';
 import type { Member } from '../../lib/api.ts';
+import { popEnded, popOnPress } from '../../lib/press-pop.ts';
 import { REACTION_MARKS, REACTION_NAMES, type Reaction, reactedBy } from './feed-model.ts';
 
 /**
@@ -45,14 +46,18 @@ export function ReactionBar({
             aria-pressed={mine}
             title={who || undefined}
             disabled={pending}
-            onClick={() => onToggle(reaction, !mine)}
-            className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-[background-color,border-color,color,transform] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
+            onClick={(event) => {
+              if (!mine) popOnPress(event);
+              onToggle(reaction, !mine);
+            }}
+            onAnimationEnd={popEnded}
+            className={`pop relative flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-[background-color,border-color,color,transform] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
               mine
                 ? 'border-accent-soft bg-accent/15 text-content'
                 : 'border-line text-muted hover:bg-surface hover:text-content'
             }`}
           >
-            <span aria-hidden="true" className="text-[13px] leading-none">
+            <span aria-hidden="true" data-pop-target="" className="text-[13px] leading-none">
               {REACTION_MARKS[reaction]}
             </span>
             {REACTION_NAMES[reaction]}

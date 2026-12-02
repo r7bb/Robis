@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { NEUTRAL } from '../../lib/photo-edit/color.ts';
 import { panBy, zoomTo } from '../../lib/photo-edit/crop.ts';
 import { drawEdit, EDIT_START, type Edit, exportEdit } from '../../lib/photo-edit/render.ts';
+import { segmentedStyle } from '../../lib/segmented.ts';
 import { AdjustSliders } from './adjust-sliders.tsx';
 import { LookStrip } from './look-strip.tsx';
 import { usePhoto } from './use-photo.ts';
@@ -129,7 +130,8 @@ export function PhotoEditor({
       <div
         role="tablist"
         aria-label="Edit"
-        className="grid grid-cols-2 gap-1 rounded-lg bg-surface p-1"
+        className="segmented grid grid-cols-2 gap-1 rounded-lg bg-surface p-1"
+        style={segmentedStyle(2, tab === 'looks' ? 0 : 1)}
       >
         {(['looks', 'adjust'] as const).map((name) => (
           <button
@@ -149,7 +151,7 @@ export function PhotoEditor({
               document.getElementById(`${tabsId}-${other}`)?.focus();
             }}
             className={`rounded-md py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
-              tab === name ? 'bg-raised text-content shadow-sm' : 'text-muted hover:text-content'
+              tab === name ? 'text-content' : 'text-muted hover:text-content'
             }`}
           >
             {name === 'looks' ? 'Looks' : 'Adjust'}

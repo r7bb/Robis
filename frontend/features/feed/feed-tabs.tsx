@@ -1,6 +1,7 @@
 'use client';
 
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
+import { segmentedStyle } from '../../lib/segmented.ts';
 
 /**
  * The feed's two tabs: Following, only the people and spaces you follow,
@@ -76,7 +77,11 @@ export function FeedTabs({
       role="tablist"
       aria-label="What the feed shows"
       onKeyDown={keys}
-      className="mt-6 grid grid-cols-2 rounded-xl border border-line bg-raised p-1"
+      className="segmented mt-6 grid grid-cols-2 gap-1 rounded-xl border border-line bg-raised p-1"
+      style={segmentedStyle(FEED_TABS.length, FEED_TABS.indexOf(tab), {
+        radius: '8px',
+        pill: 'surface',
+      })}
     >
       {FEED_TABS.map((id) => (
         <button
@@ -92,9 +97,7 @@ export function FeedTabs({
           tabIndex={tab === id ? 0 : -1}
           onClick={() => onChange(id)}
           className={`relative rounded-lg px-3 py-1.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
-            tab === id
-              ? 'bg-surface font-medium text-content shadow-sm'
-              : 'text-muted hover:text-content'
+            tab === id ? 'font-medium text-content' : 'text-muted hover:text-content'
           }`}
         >
           {LABELS[id]}

@@ -4,6 +4,7 @@ import { contracts, MESSAGE_REACTIONS, type MessageReaction } from '@robis/share
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { call } from '../../lib/api.ts';
+import { popEnded, popOnPress } from '../../lib/press-pop.ts';
 import { MESSAGE_REACTION_FACES } from './chat-place.ts';
 import type { ChatMessage } from './types.ts';
 
@@ -41,15 +42,21 @@ export function MessageReactions({
           type="button"
           aria-pressed={mine}
           disabled={!canReact || toggle.isPending}
-          onClick={() => toggle.mutate({ reaction, on: !mine })}
+          onClick={(event) => {
+            if (!mine) popOnPress(event);
+            toggle.mutate({ reaction, on: !mine });
+          }}
+          onAnimationEnd={popEnded}
           aria-label={`${MESSAGE_REACTION_FACES[reaction].name}, ${count}`}
-          className={`flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-xs transition-colors ${
+          className={`pop relative flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-xs transition-colors ${
             mine
               ? 'border-accent/60 bg-accent/10 text-content'
               : 'border-line text-muted hover:border-accent/40'
           }`}
         >
-          <span aria-hidden="true">{MESSAGE_REACTION_FACES[reaction].glyph}</span>
+          <span aria-hidden="true" data-pop-target="">
+            {MESSAGE_REACTION_FACES[reaction].glyph}
+          </span>
           <span className="tabular-nums">{count}</span>
         </button>
       ))}

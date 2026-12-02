@@ -18,6 +18,20 @@ import { dropPosition } from '../../lib/board-order.ts';
 type Card = { id: string; key: string; status: IssueStatus; position: string | null };
 type Update = (id: string, input: { status?: IssueStatus; position: string }) => Promise<void>;
 
+/**
+ * A small settle on a card where it lands, so a drop reads as placed rather
+ * than teleported (`[data-landed]` in globals.css). Set on the element, so
+ * nothing re-renders; under reduced motion it plays nothing.
+ */
+function settle(id: string) {
+  requestAnimationFrame(() => {
+    const card = document.querySelector<HTMLElement>(`[data-card="${CSS.escape(id)}"]`);
+    if (!card) return;
+    card.dataset.landed = '';
+    card.addEventListener('animationend', () => delete card.dataset.landed, { once: true });
+  });
+}
+
 export function useBoardDrag(
   cards: readonly Card[],
   columns: readonly IssueStatus[],
@@ -36,6 +50,7 @@ export function useBoardDrag(
     if (!card) return;
     const position = dropPosition(column(status), id, index);
     await update(id, status === card.status ? { position } : { status, position });
+    settle(id);
   }
 
   /** Pointer: where in `status` the card was dropped, from the card it was dropped on. */

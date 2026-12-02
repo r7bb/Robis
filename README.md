@@ -204,6 +204,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Small motions that say something happened.** A reaction you add pops
+  once, the chosen tab’s pill slides to the one you pick, and a board card
+  you drop settles where it lands. Each is a fraction of a second, plays
+  only on your own action, and does nothing under reduced motion.
 - **Face filters on the camera: puppy, kitten, bunny and more.** The camera,
   for a profile picture or a story, now has face filters that follow your
   face: Puppy, Kitten, Bunny, Shades, Blush and Crown, drawn into the photo
@@ -213,10 +217,6 @@ no write lost and nothing done twice.
   its frame, turn it, pick one of ten looks or a cartoon drawing of it, and
   adjust brightness, contrast, saturation, warmth and fade. A saved picture
   can be edited again.
-- **What’s new is less than half the JavaScript.** The What’s new page now
-  writes its entries on the server instead of shipping the whole changelog
-  as JavaScript: 107 KB compressed instead of 230 KB, its own part 9 KB
-  instead of 407 KB.
 
 <!-- latest:end -->
 

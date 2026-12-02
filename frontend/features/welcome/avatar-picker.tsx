@@ -14,6 +14,7 @@ import {
 } from 'react';
 import { Avatar, orbStyle } from '../../components/ui/avatar.tsx';
 import { ApiError, BASE_URL, call, type Me } from '../../lib/api.ts';
+import { segmentedStyle } from '../../lib/segmented.ts';
 import { PhotoEditor } from '../photo-editor/photo-editor.tsx';
 import { CameraCapture } from './camera-capture.tsx';
 import { preparePhoto } from './prepare-photo.ts';
@@ -205,7 +206,15 @@ export function AvatarPicker({ user, onBusyChange }: Props) {
         hidden={editing !== null}
         role="tablist"
         aria-label="How to add a picture"
-        className="mt-6 grid grid-cols-3 [&[hidden]]:hidden gap-1 rounded-full border border-line bg-raised p-1"
+        className="segmented mt-6 grid grid-cols-3 [&[hidden]]:hidden gap-1 rounded-full border border-line bg-raised p-1"
+        style={segmentedStyle(
+          MODES.length,
+          MODES.findIndex((option) => option.id === mode),
+          {
+            radius: '9999px',
+            pill: 'surface',
+          },
+        )}
       >
         {MODES.map((option) => (
           <button
@@ -220,9 +229,7 @@ export function AvatarPicker({ user, onBusyChange }: Props) {
               setError(null);
             }}
             className={`rounded-full px-2 py-2 text-xs font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft sm:text-sm ${
-              mode === option.id
-                ? 'bg-surface text-content shadow-sm'
-                : 'text-muted hover:text-content'
+              mode === option.id ? 'text-content' : 'text-muted hover:text-content'
             }`}
           >
             {option.label}
