@@ -41,6 +41,12 @@ async function picture(checks: Checks, page: Page) {
   if (!checks.check('Account has a Profile picture section', ready)) return;
 
   await chooseFile(page, '#picture input[type=file]', PHOTO);
+  // A chosen photo opens in the editor first; using it saves it.
+  checks.check(
+    'a chosen photo opens in the editor',
+    await waitUntil(page, `!!document.querySelector('#picture .photo-editor canvas[role="img"]')`),
+  );
+  await page.clickText('#picture .photo-editor button', 'Use this picture');
   const photo = await waitUntil(
     page,
     `!!document.querySelector('#picture img') && !document.body.innerText.includes('Saving…')`,
