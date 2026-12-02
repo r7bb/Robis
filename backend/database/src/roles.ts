@@ -246,6 +246,10 @@ export const WORKER_GRANTS: TableGrants = {
   passkey_challenges: ['select', 'delete'],
   // Stories past their 24 hours are removed; their files go by key (B2).
   stories: ['select', 'delete'],
+  // Their replies and reactions go at the end of the day, even on a story
+  // its author keeps as a highlight.
+  story_replies: ['select', 'delete'],
+  story_reactions: ['select', 'delete'],
   // The pictures agent looks for today's post before making one (Phase 2c).
   posts: ['select'],
   workspaces: ['select'],

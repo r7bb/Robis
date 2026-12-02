@@ -32,6 +32,7 @@ function story(id: string, authorId: string, minutesAgo: number): Story {
     expiresAt: new Date(created.getTime() + 86_400_000).toISOString(),
     reactions: [],
     replies: [],
+    highlighted: false,
   };
 }
 

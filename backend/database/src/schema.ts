@@ -1233,6 +1233,12 @@ export const stories = pgTable(
     tryLabel: text('try_label'),
     createdAt: createdAt(),
     expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    /**
+     * Kept on its author's profile past its day, from when; null for an
+     * ordinary story. The expiry pass leaves it, but still clears its
+     * replies and reactions at the end of the day.
+     */
+    highlightedAt: timestamp('highlighted_at', { withTimezone: true }),
   },
   (t) => [
     uniqueIndex('stories_storage_key_key').on(t.storageKey),

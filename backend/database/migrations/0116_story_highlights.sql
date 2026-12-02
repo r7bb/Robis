@@ -1,0 +1,1 @@
+ALTER TABLE "stories" ADD COLUMN "highlighted_at" timestamp with time zone;

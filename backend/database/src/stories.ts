@@ -1,8 +1,8 @@
-import { lte, type SQL, sql } from 'drizzle-orm';
+import { and, isNull, lte, type SQL, sql } from 'drizzle-orm';
 import { publishEvent } from './events.ts';
 import { queueKeysPurge } from './files.ts';
 import type { Database, Executor } from './index.ts';
-import { stories } from './schema.ts';
+import { stories, storyReactions, storyReplies } from './schema.ts';
 
 /** How long a story is seen for (B2). */
 export const STORY_TTL_MS = 24 * 60 * 60 * 1000;
@@ -56,13 +56,22 @@ export async function deleteStories(tx: Executor, where: SQL): Promise<number> {
  * Returns how many stories went.
  */
 export async function expireStories(db: Database): Promise<number> {
+  // A highlight keeps the picture, not the conversation: replies and
+  // reactions go at the end of the day whatever happens to the story.
+  const spent = db
+    .select({ id: stories.id })
+    .from(stories)
+    .where(lte(stories.expiresAt, sql`now()`));
+  await db.delete(storyReplies).where(sql`${storyReplies.storyId} in ${spent}`);
+  await db.delete(storyReactions).where(sql`${storyReactions.storyId} in ${spent}`);
   let total = 0;
   for (;;) {
     const gone = await db.transaction(async (tx) => {
+      // A story past its day goes, unless its author keeps it as a highlight.
       const due = tx
         .select({ id: stories.id })
         .from(stories)
-        .where(lte(stories.expiresAt, sql`now()`))
+        .where(and(lte(stories.expiresAt, sql`now()`), isNull(stories.highlightedAt)))
         .limit(EXPIRY_BATCH);
       const deleted = await tx
         .delete(stories)

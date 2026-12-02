@@ -16,12 +16,13 @@ import {
   can,
   contracts,
   isUuid,
+  MAX_HIGHLIGHTS,
   MAX_LIVE_STORIES,
   type STORY_TONES,
   type StoryReaction,
 } from '@robis/shared';
 import type { MediaStorage } from '@robis/storage';
-import { and, asc, count, eq, gt, inArray, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gt, inArray, isNotNull, or, sql } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve, shape } from '../contract.ts';
 import { ApiError } from '../errors.ts';
@@ -67,6 +68,7 @@ function toWire(row: StoryRow) {
     tryLabel: row.tryLabel,
     createdAt: row.createdAt,
     expiresAt: row.expiresAt,
+    highlighted: row.highlightedAt !== null,
   };
 }
 
@@ -117,6 +119,24 @@ export async function storyRoutes(
     if (!(await storiesEnabled(workspaceId))) {
       throw ApiError.conflict('Stories are turned off in this workspace.', 'stories_off');
     }
+  }
+
+  /** A story still up, or one past its day that its author keeps as a highlight. */
+  async function shownStory(workspaceId: string, storyId: string) {
+    if (!isUuid(storyId)) throw ApiError.notFound('Story not found');
+    const [row] = await db
+      .select()
+      .from(stories)
+      .where(
+        and(
+          eq(stories.id, storyId),
+          eq(stories.workspaceId, workspaceId),
+          or(live(), isNotNull(stories.highlightedAt)),
+        ),
+      )
+      .limit(1);
+    if (!row) throw ApiError.notFound('Story not found');
+    return row;
   }
 
   async function liveStory(workspaceId: string, storyId: string) {
@@ -380,7 +400,8 @@ export async function storyRoutes(
       const { workspaceId } = currentMembership(request);
       const { storyId } = request.params as { storyId: string };
       if (!(await storiesEnabled(workspaceId))) throw ApiError.notFound('Story not found');
-      const row = await liveStory(workspaceId, storyId);
+      // A highlight's photo is shown past its day, as the highlight is.
+      const row = await shownStory(workspaceId, storyId);
       if (!row.storageKey || !row.contentType) throw ApiError.notFound('Story not found');
 
       // The id never changes what it shows, so it is the tag; but every view
@@ -419,8 +440,9 @@ export async function storyRoutes(
     async (request, { params: { storyId } }) => {
       const user = currentUser(request);
       const { workspaceId, role } = currentMembership(request);
-      // Allowed with stories off too: taking one down never has to wait.
-      const row = await liveStory(workspaceId, storyId);
+      // Allowed with stories off too: taking one down never has to wait. A
+      // highlight past its day can be taken down too, by its author or an admin.
+      const row = await shownStory(workspaceId, storyId);
 
       const own = row.authorId === user.id;
       if (!can(role, own ? 'story:delete_own' : 'story:delete_any')) throw ApiError.forbidden();
@@ -572,6 +594,80 @@ export async function storyRoutes(
           createdAt: reply!.createdAt,
         },
       };
+    },
+  );
+
+  serve(
+    app,
+    contracts['stories.highlight'],
+    { preHandler: [requireAuth, requireMembership(db, 'workspace:read'), reactLimit] },
+    async (request, { params: { storyId } }) => {
+      const { workspaceId } = currentMembership(request);
+      await assertStoriesOn(workspaceId);
+      const user = currentUser(request);
+      const story = await liveStory(workspaceId, storyId);
+      if (story.authorId !== user.id) throw ApiError.forbidden();
+      if (story.highlightedAt) return undefined;
+      // One at a time per person, so two at once cannot both slip under the cap.
+      await db.transaction(async (tx) => {
+        await tx.execute(
+          sql`select pg_advisory_xact_lock(hashtext(${`story-highlights:${workspaceId}:${user.id}`}))`,
+        );
+        const [kept] = await tx
+          .select({ n: count() })
+          .from(stories)
+          .where(
+            and(
+              eq(stories.workspaceId, workspaceId),
+              eq(stories.authorId, user.id),
+              isNotNull(stories.highlightedAt),
+            ),
+          );
+        if ((kept?.n ?? 0) >= MAX_HIGHLIGHTS) {
+          throw ApiError.conflict(
+            `You keep ${MAX_HIGHLIGHTS} highlights. Take one off to keep another.`,
+            'too_many_highlights',
+          );
+        }
+        await tx.update(stories).set({ highlightedAt: sql`now()` }).where(eq(stories.id, story.id));
+      });
+      return undefined;
+    },
+  );
+
+  serve(
+    app,
+    contracts['stories.unhighlight'],
+    { preHandler: [requireAuth, requireMembership(db, 'workspace:read'), reactLimit] },
+    async (request, { params: { storyId } }) => {
+      const { workspaceId } = currentMembership(request);
+      const story = await shownStory(workspaceId, storyId);
+      if (story.authorId !== currentUser(request).id) throw ApiError.forbidden();
+      await db.update(stories).set({ highlightedAt: null }).where(eq(stories.id, story.id));
+      return undefined;
+    },
+  );
+
+  serve(
+    app,
+    contracts['stories.highlights'],
+    { preHandler: [requireAuth, requireMembership(db, 'workspace:read')] },
+    async (request, { params: { userId } }) => {
+      const { workspaceId } = currentMembership(request);
+      await assertStoriesOn(workspaceId);
+      if (!isUuid(userId)) return { stories: [] };
+      const rows = await db
+        .select()
+        .from(stories)
+        .where(
+          and(
+            eq(stories.workspaceId, workspaceId),
+            eq(stories.authorId, userId),
+            isNotNull(stories.highlightedAt),
+          ),
+        )
+        .orderBy(desc(stories.highlightedAt));
+      return { stories: rows.map(toWire) };
     },
   );
 }

@@ -813,6 +813,13 @@
       "when": 1796248268259,
       "tag": "0115_post_saves",
       "breakpoints": true
+    },
+    {
+      "idx": 116,
+      "version": "7",
+      "when": 1796248722731,
+      "tag": "0116_story_highlights",
+      "breakpoints": true
     }
   ]
 }

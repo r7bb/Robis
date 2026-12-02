@@ -204,16 +204,16 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Keep a story on your profile.** On your own story, Keep puts it on your
+  profile under Highlights, where teammates can see it after its day is up.
+  Its replies and reactions still go at the end of the day: a highlight
+  keeps the picture, not the conversation.
 - **Save posts for later.** Every post has a Save button now, and the feed a
   Saved tab listing what you kept, newest first. Only you see what you
   saved.
 - **Cards glide to where they belong.** When a board redraws, because
   someone moved a card, a filter changed or an issue came in, each card that
   moved glides from where it was to where it now is, instead of jumping.
-- **Mention people on the feed.** Type @ in a post and Robis suggests
-  teammates; the one you pick is told, as a mention on an issue is, and
-  their handle in the post links to their profile. Comments on posts mention
-  people too.
 
 <!-- latest:end -->
 

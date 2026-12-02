@@ -258,6 +258,8 @@ describe('no hardcoded colours outside the palette', () => {
     'frontend/features/stories/story-viewer.tsx',
     'frontend/features/stories/story-reactions.tsx',
     'frontend/features/stories/story-replies.tsx',
+    'frontend/features/stories/story-keep.tsx',
+    'frontend/features/stories/highlights-row.tsx',
     'frontend/features/stories/story-composer.tsx',
     // The Different shots stack: the same fixed dark gradients as a words story.
     'frontend/features/feed/shots-stack.tsx',

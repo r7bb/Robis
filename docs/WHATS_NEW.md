@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Keep a story on your profile** (2026-12-02). On your own story, Keep
+  puts it on your profile under Highlights, where teammates can see it after
+  its day is up. Its replies and reactions still go at the end of the day: a
+  highlight keeps the picture, not the conversation.
 - **Save posts for later** (2026-12-02). Every post has a Save button now,
   and the feed a Saved tab listing what you kept, newest first. Only you see
   what you saved.

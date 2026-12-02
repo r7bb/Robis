@@ -13,6 +13,7 @@ import { channelHref, issueHref } from '../../lib/links.ts';
 import { localTimeLine } from '../../lib/local-time.ts';
 import { ago } from '../../lib/time.ts';
 import { FollowButton, MuteButton } from '../feed/follow-button.tsx';
+import { HighlightsRow } from '../stories/highlights-row.tsx';
 import { StoryRing } from '../stories/story-ring.tsx';
 import { ProfileEditor } from './profile-editor.tsx';
 import { type ProfileData, profileKey } from './profile-model.ts';
@@ -103,6 +104,8 @@ export function ProfileView({ workspaceId, userId }: { workspaceId: string; user
           />
         </div>
       ) : null}
+
+      <HighlightsRow workspaceId={workspaceId} userId={userId} />
 
       <div className="mt-10 grid gap-10 px-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <Activity events={activity} mine={mine} />

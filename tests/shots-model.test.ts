@@ -30,6 +30,7 @@ function story(
     expiresAt: new Date(created.getTime() + 86_400_000).toISOString(),
     reactions: [],
     replies: [],
+    highlighted: false,
   };
 }
 

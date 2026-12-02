@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-294 routes.
+297 routes.
 
 ## activity
 
@@ -1478,6 +1478,13 @@ A member's profile here: title, what they are working on, recent activity the vi
 - Answers: 200
 - Name: `profiles.get`
 
+### `GET /workspaces/{workspaceId}/people/{userId}/highlights`
+
+The stories someone keeps on their profile, newest kept first.
+
+- Answers: 200
+- Name: `stories.highlights`
+
 ### `PATCH /workspaces/{workspaceId}/people/me`
 
 Change your title, what you are working on, or whether the Feed may celebrate you, in this workspace.
@@ -2125,6 +2132,20 @@ Take down a story you posted, or as an admin, any.
 
 - Answers: 204
 - Name: `stories.delete`
+
+### `DELETE /workspaces/{workspaceId}/stories/{storyId}/highlight`
+
+Stop keeping a story; past its day, it then goes as any story does.
+
+- Answers: 204
+- Name: `stories.unhighlight`
+
+### `PUT /workspaces/{workspaceId}/stories/{storyId}/highlight`
+
+Keep a story of yours on your profile past its day, while it is still up.
+
+- Answers: 204
+- Name: `stories.highlight`
 
 ### `DELETE /workspaces/{workspaceId}/stories/{storyId}/reaction`
 

@@ -10,6 +10,9 @@ export type StoryTone = (typeof STORY_TONES)[number];
 
 /** The cache key of a workspace's stories, as the realtime events name it. */
 export const storiesKey = (workspaceId: string) => ['stories', workspaceId] as const;
+/** Someone's highlights, kept on their profile. */
+export const highlightsKey = (workspaceId: string, userId: string) =>
+  ['story-highlights', workspaceId, userId] as const;
 
 /** How long one story shows before the next, when it plays on its own. */
 export const STORY_SHOW_MS = 6000;

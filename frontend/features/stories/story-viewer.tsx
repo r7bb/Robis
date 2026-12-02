@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { ApiError, BASE_URL, call, type Member } from '../../lib/api.ts';
+import { KeepButton } from './story-keep.tsx';
 import {
   ageOf,
   type Place,
@@ -55,6 +56,7 @@ export function StoryViewer({
   role,
   onSeen,
   onClose,
+  archive = false,
 }: {
   workspaceId: string;
   startAuthor: string;
@@ -66,6 +68,8 @@ export function StoryViewer({
   role: Role | undefined;
   onSeen: (storyId: string) => void;
   onClose: () => void;
+  /** Highlights, kept past their day: shown, but not replied to, reacted to or taken down. */
+  archive?: boolean;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -199,6 +203,7 @@ export function StoryViewer({
             author={people.get(authorId)}
             mine={authorId === me}
             role={role}
+            archive={archive}
             paused={paused}
             onPause={() => setPaused((was) => !was)}
             onClose={onClose}
@@ -206,7 +211,7 @@ export function StoryViewer({
         </div>
 
         <div className="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-black/55 to-transparent px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-10 text-xs text-white/60">
-          <div className="mb-2">
+          <div className={archive ? 'hidden' : 'mb-2'}>
             <StoryReplies
               workspaceId={workspaceId}
               story={story}
@@ -219,7 +224,9 @@ export function StoryViewer({
             <button type="button" onClick={previous} className={CHROME}>
               Back
             </button>
-            <div className="relative z-30 min-w-0 flex-1 text-center">
+            <div
+              className={`relative z-30 min-w-0 flex-1 text-center ${archive ? 'invisible' : ''}`}
+            >
               <StoryReactions
                 workspaceId={workspaceId}
                 story={story}
@@ -332,6 +339,7 @@ function ViewerHeader({
   author,
   mine,
   role,
+  archive,
   paused,
   onPause,
   onClose,
@@ -342,6 +350,7 @@ function ViewerHeader({
   author: Member | undefined;
   mine: boolean;
   role: Role | undefined;
+  archive: boolean;
   paused: boolean;
   onPause: () => void;
   onClose: () => void;
@@ -365,7 +374,7 @@ function ViewerHeader({
           </h2>
           <p className="text-xs text-white/70">{ageOf(story.createdAt, Date.now())}</p>
         </div>
-        {mayRemove ? (
+        {mayRemove && !archive ? (
           <RemoveButton
             mine={mine}
             pending={remove.isPending}
@@ -373,6 +382,7 @@ function ViewerHeader({
             onRemove={remove.mutate}
           />
         ) : null}
+        {mine ? <KeepButton workspaceId={workspaceId} story={story} /> : null}
         <button type="button" onClick={onPause} className={CHROME}>
           {paused ? 'Play' : 'Pause'}
         </button>

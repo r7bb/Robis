@@ -46,6 +46,8 @@ const story = z.object({
   reactions: z.array(z.object({ userId: uuid, reaction: z.enum(STORY_REACTIONS) })).default([]),
   /** Replies to it: every one for its author, only your own for anyone else. */
   replies: z.array(storyReply).default([]),
+  /** Kept on its author's profile past its day. */
+  highlighted: z.boolean().default(false),
 });
 
 /**
@@ -121,6 +123,29 @@ export const storyContracts = {
     body: z.object({ body: z.string().trim().min(1).max(STORY_REPLY_MAX_LENGTH) }),
     status: 201,
     response: z.object({ reply: storyReply }),
+  }),
+  'stories.highlight': contract({
+    method: 'PUT',
+    path: '/workspaces/:workspaceId/stories/:storyId/highlight',
+    summary: 'Keep a story of yours on your profile past its day, while it is still up.',
+    params: workspaceParams.extend({ storyId: z.string() }),
+    status: 204,
+    response: null,
+  }),
+  'stories.unhighlight': contract({
+    method: 'DELETE',
+    path: '/workspaces/:workspaceId/stories/:storyId/highlight',
+    summary: 'Stop keeping a story; past its day, it then goes as any story does.',
+    params: workspaceParams.extend({ storyId: z.string() }),
+    status: 204,
+    response: null,
+  }),
+  'stories.highlights': contract({
+    method: 'GET',
+    path: '/workspaces/:workspaceId/people/:userId/highlights',
+    summary: 'The stories someone keeps on their profile, newest kept first.',
+    params: workspaceParams.extend({ userId: z.string() }),
+    response: z.object({ stories: z.array(story) }),
   }),
   'stories.unreact': contract({
     method: 'DELETE',

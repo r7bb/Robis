@@ -34,6 +34,8 @@ export const STORY_TEXT_MAX_LENGTH = 280;
 
 /** Stories one person may have showing in a workspace at once (B2). */
 export const MAX_LIVE_STORIES = 20;
+/** Stories kept on a profile past their day, at most, per person and workspace. */
+export const MAX_HIGHLIGHTS = 12;
 
 /** The backgrounds a text story may have, by name; the web app colours them. */
 export const STORY_TONES = ['dusk', 'sea', 'forest', 'ember', 'ink'] as const;

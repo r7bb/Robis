@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-02',
     area: 'Product',
+    title: 'Keep a story on your profile',
+    brief:
+      'On your own story, Keep puts it on your profile under Highlights, where teammates can see it after its day is up. Its replies and reactions still go at the end of the day: a highlight keeps the picture, not the conversation.',
+    summary:
+      'A good story vanished after a day like any other. Now, while your story is up, Keep makes it a highlight: past its day it stays on your profile under Highlights, a row of small cards that open in the story viewer, to look at rather than to answer, with no reply box, reactions or Delete. Kept stays as long as you keep it; press Kept to stop, and a story past its day then goes at the next pass, as any story does. What a highlight does not keep is its conversation: replies and reactions still go at the end of the story’s day, so the promise that a reply lasts only as long as the story’s day still holds. Twelve highlights each at most.',
+    checked:
+      'New tests: the author keeps a story and members see it on the profile; past its day a kept story stays while one not kept goes, and its replies and reactions are gone, and it is off the stories bar; taken off past its day, it goes at the next pass; only its author may keep it, twelve at most, and a stranger is not found. The worker’s database role gained the deletes it needs for replies and reactions, and the service role tests pass. In Chrome with two people: Keep marked the story kept, the teammate saw it under Highlights on the profile and it opened in the viewer with no reply box or reactions. The full suite, lint, typecheck and knip.',
+    feature: {
+      name: 'Highlights',
+      where: 'Your story: Keep; a profile: Highlights',
+      layers: [
+        'Screen: Keep and Kept on your own story; a Highlights row on profiles, opening in the viewer to look at.',
+        'API: PUT and DELETE /workspaces/:ws/stories/:id/highlight, the author only, twelve at most; GET /workspaces/:ws/people/:id/highlights.',
+        'Worker: the expiry pass keeps highlights, and clears every spent story’s replies and reactions.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-02',
+    area: 'Product',
     title: 'Save posts for later',
     brief:
       'Every post has a Save button now, and the feed a Saved tab listing what you kept, newest first. Only you see what you saved.',
