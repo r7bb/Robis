@@ -36,6 +36,8 @@ const issue = z.object({
   position: z.string(),
   /** The day it is due, `2026-11-24`, or null (C1). */
   dueOn: z.string().nullable(),
+  /** How long it is expected to take, in minutes, or null for no estimate. */
+  estimateMinutes: z.number().int().nullable().default(null),
   /** The issue it is part of, or null (C1). */
   parentId: uuid.nullable(),
   /** The cycle it is planned for, or null. */
@@ -112,6 +114,7 @@ export const issueContracts = {
             assigneeId: true,
             position: true,
             dueOn: true,
+            estimateMinutes: true,
             parentId: true,
             cycleId: true,
             releaseId: true,
@@ -119,7 +122,12 @@ export const issueContracts = {
             createdAt: true,
             updatedAt: true,
           })
-          .extend({ assigneeName: z.string().nullable(), labelIds: z.array(uuid) }),
+          .extend({
+            assigneeName: z.string().nullable(),
+            labelIds: z.array(uuid),
+            /** Every entry of time logged on it, in minutes, for the card beside the estimate. */
+            loggedMinutes: z.number().int().default(0),
+          }),
       ),
       nextCursor: z.string().nullable(),
     }),

@@ -6,6 +6,13 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Estimates, set against the time logged** (2026-12-02). An issue can now
+  carry an estimate, typed as time is logged ("3h", "1h 30m"), and the board
+  card shows the time logged against it, amber once it runs over.
+- **Daily backups of robis.me, restored to prove them** (2026-12-02). The
+  copy at robis.me is now backed up once a day, database and files, into a
+  folder only its owner can open, and a check restores the newest into a
+  throwaway Postgres to show it works. Making boards is limited per minute.
 - **Change your picture in Account, and choose your own password**
   (2026-12-01). Account now has a Profile picture section with the same
   three ways in as the welcome step, and an account whose password an

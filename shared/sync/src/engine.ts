@@ -37,6 +37,9 @@ export type LocalIssue = {
   labelIds?: string[];
   /** The day it is due (C1), as the server last said; absent for a card made offline. */
   dueOn?: string | null;
+  /** Its estimate in minutes, and the time logged on it, as the server last said. */
+  estimateMinutes?: number | null;
+  loggedMinutes?: number;
   /** The issue it is part of (C1); absent for a card made offline. */
   parentId?: string | null;
   updatedAt: string | null;

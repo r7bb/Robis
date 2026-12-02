@@ -26,6 +26,7 @@ export const ISSUE_FIELDS = [
   'status',
   'priority',
   'dueOn',
+  'estimateMinutes',
   'parentId',
 ] as const;
 type IssueField = (typeof ISSUE_FIELDS)[number];
@@ -94,6 +95,7 @@ export async function judgeAgentChanges(db: Executor, now = new Date()): Promise
           status: issues.status,
           priority: issues.priority,
           dueOn: issues.dueOn,
+          estimateMinutes: issues.estimateMinutes,
           parentId: issues.parentId,
         })
         .from(issues)

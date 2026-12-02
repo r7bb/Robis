@@ -33,9 +33,13 @@ import {
   requireAuth,
   requireMembership,
 } from '../plugins/authz.ts';
+import { rateLimit } from '../plugins/rate-limit.ts';
 import { fileIssue } from './issues.ts';
 import { labelsStillHere, replaceLabels } from './labels.ts';
 import { decidesTriage } from './triage-rules.ts';
+
+/** New boards a person may make in a minute, templates' issues and all. */
+const BOARDS_PER_MINUTE = 20;
 
 /**
  * Load a project, scoped to the workspace from the path.
@@ -307,7 +311,15 @@ export async function projectRoutes(app: FastifyInstance, opts: { db: Database }
   serve(
     app,
     contracts['projects.create'],
-    { preHandler: [requireAuth, requireMembership(db, 'project:create')] },
+    {
+      preHandler: [
+        requireAuth,
+        requireMembership(db, 'project:create'),
+        // A board can bring up to fifty issues with it (a template), so
+        // making them is a write worth a limit of its own.
+        rateLimit({ name: 'project-create', limit: BOARDS_PER_MINUTE, windowMs: 60_000 }),
+      ],
+    },
     async (request, { body: input }) => {
       const user = currentUser(request);
       const { workspaceId } = currentMembership(request);

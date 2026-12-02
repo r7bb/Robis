@@ -3,6 +3,7 @@ import { canonicalZone, MEETING_REPEAT_MAX } from './calendar.ts';
 import { signupTermsVersion } from './consent.ts';
 import { ISSUE_PRIORITIES, ISSUE_STATUSES } from './domain.ts';
 import { DUE_FILTERS } from './due-filter.ts';
+import { ESTIMATE_MINUTES_MAX } from './durations.ts';
 import {
   CHANNEL_NAME_MAX_LENGTH,
   MEETING_MAX_MINUTES,
@@ -232,6 +233,9 @@ export const dueDateSchema = z.iso.date().refine((day) => {
   return year >= DUE_YEAR_MIN && year <= DUE_YEAR_MAX;
 }, 'Pick a day between the years 2000 and 2999');
 
+/** An estimate in whole minutes, up to 500 hours. */
+const estimateSchema = z.number().int().min(1).max(ESTIMATE_MINUTES_MAX);
+
 export const createIssueSchema = z.object({
   /**
    * Optional client-generated id. An offline client must be able to name an
@@ -247,6 +251,7 @@ export const createIssueSchema = z.object({
   priority: z.enum(ISSUE_PRIORITIES).default('NONE'),
   assigneeId: uuid.nullable().optional(),
   dueOn: dueDateSchema.nullable().optional(),
+  estimateMinutes: estimateSchema.nullable().optional(),
   /** Filed as a sub-issue of this one, in the same project (C1). */
   parentId: uuid.nullable().optional(),
   /**
@@ -272,6 +277,8 @@ export const updateIssueSchema = z
     position: positionSchema,
     /** The day it is due, or null for none (C1). */
     dueOn: dueDateSchema.nullable(),
+    /** How long it is expected to take, in minutes, or null for none. */
+    estimateMinutes: estimateSchema.nullable(),
     /** The issue it is part of, or null to stand alone (C1). */
     parentId: uuid.nullable(),
     /** The cycle it is planned for, one of its board's, or null for none. */

@@ -242,3 +242,18 @@ describe('removing one', () => {
     expect(missing.statusCode).toBe(404);
   });
 });
+
+describe('making boards', () => {
+  test('is limited per minute, like the other writes that bring many rows', async () => {
+    const me = await createActor('Maker');
+    const workspace = await createWorkspace(me);
+    const make = (n: number) =>
+      request(`/workspaces/${workspace.id}/projects`, {
+        method: 'POST',
+        actor: me,
+        payload: { name: `Board ${n}` },
+      });
+    for (let n = 0; n < 20; n++) expect((await make(n)).statusCode).toBe(201);
+    expect((await make(20)).statusCode).toBe(429);
+  });
+});

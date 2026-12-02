@@ -12,6 +12,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { call } from '../../lib/api.ts';
 import { localToday } from '../../lib/due-date.ts';
+import { estimateShare } from '../../lib/estimate.ts';
 import { dateFormat } from '../../lib/i18n/format.ts';
 import { may } from '../../lib/permissions.ts';
 import { useMyId } from '../../lib/use-people.ts';
@@ -31,13 +32,37 @@ const dayName = (day: string) =>
   );
 
 /** "2h 15m logged · 45m by you", or that there is none yet. */
-function totalLine(data: IssueTime): string {
-  if (data.totalMinutes === 0) return 'None logged yet.';
+function totalLine(data: IssueTime, estimate: number | null): string {
+  const of = estimate ? ` of ${durationText(estimate)} estimated` : '';
+  if (data.totalMinutes === 0) return estimate ? `None logged yet${of}.` : 'None logged yet.';
   const mine =
     data.mineMinutes > 0 && data.mineMinutes < data.totalMinutes
       ? ` · ${durationText(data.mineMinutes)} by you`
       : '';
-  return `${durationText(data.totalMinutes)} logged${mine}`;
+  return `${durationText(data.totalMinutes)} logged${of}${mine}`;
+}
+
+/** A bar for how much of the estimate is logged, amber once past it. */
+function EstimateBar({ estimate, logged }: { estimate: number | null; logged: number }) {
+  const share = estimateShare(estimate, logged);
+  if (share === null || estimate === null) return null;
+  const over = logged > estimate;
+  return (
+    <div
+      role="img"
+      aria-label={
+        over
+          ? `${durationText(logged - estimate)} over the estimate`
+          : `${share}% of the estimate logged`
+      }
+      className="mt-2 h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-line"
+    >
+      <div
+        className={`h-full rounded-full transition-[width] duration-500 ${over ? 'bg-amber-400' : 'bg-accent'}`}
+        style={{ width: `${share}%` }}
+      />
+    </div>
+  );
 }
 
 /**
@@ -50,10 +75,13 @@ export function TimeSpent({
   workspaceId,
   issueId,
   role,
+  estimateMinutes = null,
 }: {
   workspaceId: string;
   issueId: string;
   role: Role | undefined;
+  /** The issue's estimate, set against what is logged. */
+  estimateMinutes?: number | null;
 }) {
   const queryClient = useQueryClient();
   const me = useMyId();
@@ -101,7 +129,8 @@ export function TimeSpent({
   return (
     <section aria-label="Time spent" className="mt-6">
       <p className="mb-1 text-xs font-medium uppercase tracking-wide text-faint">Time spent</p>
-      <p className="text-sm text-content">{totalLine(data)}</p>
+      <p className="text-sm text-content">{totalLine(data, estimateMinutes)}</p>
+      <EstimateBar estimate={estimateMinutes} logged={data.totalMinutes} />
 
       <Entries
         entries={data.entries}

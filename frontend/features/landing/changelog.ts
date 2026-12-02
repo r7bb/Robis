@@ -44,6 +44,37 @@ export type Entry = {
 
 export const CHANGELOG: readonly Entry[] = [
   {
+    date: '2026-12-02',
+    area: 'Product',
+    title: 'Estimates, set against the time logged',
+    brief:
+      'An issue can now carry an estimate, typed as time is logged ("3h", "1h 30m"), and the board card shows the time logged against it, amber once it runs over.',
+    summary:
+      'Time could be logged on an issue, but there was nothing to hold it against. An issue now has an Estimate field beside its due day, typed the way time is logged, from a few minutes to 500 hours, saved when the field is left and cleared on its own; something it cannot read stays in the field with the reason beside it. Time spent on the issue reads "1h 30m logged of 3h estimated" with a bar for how far through the estimate it is, amber once past it. On the board each card shows logged against estimated ("1h 30m / 3h"), the estimate alone ("~3h") or the time alone, amber when over, with the full sentence read aloud. Agents that set an estimate have it tracked like their other changes, so it can be undone.',
+    checked:
+      'New tests: estimates read past a day up to 500 hours while one entry of logged time still stops at a day; the card’s words for every case, over included; an estimate filed, listed with the time logged on the issue (two entries summed), changed, refused at zero, below it, over 500 hours, as a fraction or as text, and cleared. The agent change and undo tests, the full suite, lint, typecheck, knip and the journeys.',
+    feature: {
+      name: 'Estimates',
+      where: 'An issue: Estimate; a board card: logged / estimated',
+      layers: [
+        'Screen: an Estimate field on the issue, the estimate in Time spent with a bar, and logged / estimated on each card.',
+        'API: estimateMinutes on create, update and every issue read; the board list adds loggedMinutes, summed in one query a page.',
+        'Database: issues.estimate_minutes, 1 to 30000 minutes (migration 0111).',
+      ],
+    },
+  },
+  {
+    date: '2026-12-02',
+    area: 'Security',
+    title: 'Daily backups of robis.me, restored to prove them',
+    brief:
+      'The copy at robis.me is now backed up once a day, database and files, into a folder only its owner can open, and a check restores the newest into a throwaway Postgres to show it works. Making boards is limited per minute.',
+    summary:
+      'robis.me’s data lived in one database on one computer, with no copy. A new backup script takes the database in pg_dump’s own format and the uploaded files, writing each beside its final name and moving it there only when whole, into a folder only the owner’s account can open, keeping the newest fourteen; the tunnel’s watch runs it once a day. Its check starts the Postgres image the stack runs, restores the newest dump into it without the running copy’s roles and grants, counts the accounts, workspaces, issues and tables that came back, and removes it, because a backup nobody has restored is a hope. The backups hold everything the copy holds, personal data included, and stay on the computer unless pointed at a folder synced elsewhere; the guide says so. And making a board, which can bring up to fifty issues from a template, is now limited to twenty a minute per person, like the other writes that bring many rows.',
+    checked:
+      'robis.me backed up and the backup restored: one account and all 89 tables came back. New tests: the backups are private, written whole or not at all, fourteen kept, restored into the stack’s own Postgres image, and taken daily by the watch; the twenty-first board in a minute is refused. The full suite, lint, typecheck and knip.',
+  },
+  {
     date: '2026-12-01',
     area: 'Product',
     title: 'Change your picture in Account, and choose your own password',

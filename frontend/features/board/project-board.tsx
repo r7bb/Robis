@@ -27,6 +27,7 @@ import {
   matchesFilter,
   withField,
 } from '../../lib/board-filter.ts';
+import { type EstimateLine, estimateLine } from '../../lib/estimate.ts';
 import { COMPOSE_PARAM } from '../../lib/links.ts';
 import { boardCommands } from '../../lib/page-commands.ts';
 import { may } from '../../lib/permissions.ts';
@@ -614,6 +615,8 @@ function CardFooter({
   issue: {
     labelIds?: readonly string[];
     dueOn?: string | null;
+    estimateMinutes?: number | null;
+    loggedMinutes?: number;
     status: string;
     assigneeName?: string | null;
     assigneeId?: string | null;
@@ -632,16 +635,9 @@ function CardFooter({
   });
   const finished = issue.status === 'DONE' || issue.status === 'CANCELED';
   const carried = carriedChip(issue.carriedOver ?? 0, finished);
-  if (
-    shown.length === 0 &&
-    !issue.dueOn &&
-    !issue.assigneeName &&
-    !blocked &&
-    !carried &&
-    askedFor === 0
-  ) {
-    return null;
-  }
+  const time = estimateLine(issue.estimateMinutes, issue.loggedMinutes);
+  const quiet = !issue.dueOn && !carried && !time && askedFor === 0 && !blocked;
+  if (shown.length === 0 && !issue.assigneeName && quiet) return null;
 
   return (
     <div className="mt-2 flex min-h-6 items-center justify-between gap-2">
@@ -655,6 +651,7 @@ function CardFooter({
         ) : null}
         <CardChips
           dueOn={issue.dueOn ?? null}
+          time={time}
           finished={finished}
           carriedOver={issue.carriedOver ?? 0}
           blocked={blocked}
@@ -676,15 +673,33 @@ function CardFooter({
   );
 }
 
+/** Logged against estimated, amber once past the estimate. */
+function TimeChip({ time }: { time: EstimateLine }) {
+  return (
+    <span
+      title={time.title}
+      className={`rounded-full px-1.5 py-0.5 text-[10px] font-medium tabular-nums ${
+        time.over ? 'bg-amber-400/10 text-amber-200' : 'text-faint'
+      }`}
+    >
+      <span aria-hidden="true">{time.text}</span>
+      <span className="sr-only">{time.title}</span>
+    </span>
+  );
+}
+
 /** The small words on a card: when it is due, how long it has been carried, how often it was asked for, and whether it waits. */
 function CardChips({
   dueOn,
+  time,
   finished,
   carriedOver,
   blocked,
   askedFor,
 }: {
   dueOn: string | null;
+  /** Logged against estimated, when either is set. */
+  time: EstimateLine | null;
   finished: boolean;
   carriedOver: number;
   blocked: boolean;
@@ -694,6 +709,7 @@ function CardChips({
   return (
     <>
       {dueOn ? <DueChip dueOn={dueOn} finished={finished} /> : null}
+      {time ? <TimeChip time={time} /> : null}
       {carried ? (
         <span
           title={`Carried on unfinished from ${carriedOver} earlier ${carriedOver === 1 ? 'cycle' : 'cycles'}`}

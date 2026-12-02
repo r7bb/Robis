@@ -27,6 +27,7 @@ import { SaveAsTemplate } from '../templates/save-as-template.tsx';
 import { IssueAttachments } from './attachments.tsx';
 import { BlockedBy } from './blocked-by.tsx';
 import { DueField } from './due-field.tsx';
+import { EstimateField } from './estimate-field.tsx';
 import { IssueInChat } from './issue-in-chat.tsx';
 import { ParentPicker, SubIssues } from './issue-tree.tsx';
 import { LabelPicker } from './label-picker.tsx';
@@ -204,6 +205,14 @@ export function IssueDetail({
               />
             </Field>
 
+            <Field label="Estimate">
+              <EstimateField
+                estimateMinutes={data.estimateMinutes}
+                canEdit={canEdit}
+                onChange={(estimateMinutes) => update.mutate({ estimateMinutes })}
+              />
+            </Field>
+
             <Field label="Cycle">
               <CyclePicker
                 workspaceId={workspaceId}
@@ -293,7 +302,12 @@ export function IssueDetail({
 
           <AlsoAskedFor workspaceId={workspaceId} copies={data.copies} />
 
-          <TimeSpent workspaceId={workspaceId} issueId={issueId} role={role} />
+          <TimeSpent
+            workspaceId={workspaceId}
+            issueId={issueId}
+            role={role}
+            estimateMinutes={data.estimateMinutes}
+          />
 
           <IssueAttachments workspaceId={workspaceId} issueId={issueId} role={role} />
 

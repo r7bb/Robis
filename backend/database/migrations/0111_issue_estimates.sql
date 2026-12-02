@@ -1,0 +1,2 @@
+ALTER TABLE "issues" ADD COLUMN "estimate_minutes" integer;--> statement-breakpoint
+ALTER TABLE "issues" ADD CONSTRAINT "issues_estimate_range" CHECK ("issues"."estimate_minutes" is null or "issues"."estimate_minutes" between 1 and 30000);

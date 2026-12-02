@@ -16,6 +16,7 @@ import {
   recordAudit,
   type TriageArrivalJob,
   type Tx,
+  timeEntries,
   users,
   workspaces,
 } from '@robis/database';
@@ -196,6 +197,7 @@ export async function fileIssue(
       assigneeId: waits ? null : (input.assigneeId ?? null),
       triageEnteredAt: waits ? new Date() : null,
       dueOn: input.dueOn ?? null,
+      estimateMinutes: input.estimateMinutes ?? null,
       parentId: input.parentId ?? null,
       delegateId: delegateOf(user),
       position: positionBetween(null, first?.position ?? null),
@@ -401,6 +403,7 @@ export async function issueRoutes(
           assigneeId: issues.assigneeId,
           position: issues.position,
           dueOn: issues.dueOn,
+          estimateMinutes: issues.estimateMinutes,
           parentId: issues.parentId,
           cycleId: issues.cycleId,
           releaseId: issues.releaseId,
@@ -431,12 +434,30 @@ export async function issueRoutes(
               ),
             )
         : [];
+      // And the time logged on each, for the card beside its estimate.
+      const logged = rows.length
+        ? await db
+            .select({
+              issueId: timeEntries.issueId,
+              minutes: sql<number>`sum(${timeEntries.minutes})::int`,
+            })
+            .from(timeEntries)
+            .where(
+              inArray(
+                timeEntries.issueId,
+                rows.map((r) => r.id),
+              ),
+            )
+            .groupBy(timeEntries.issueId)
+        : [];
+      const loggedOn = new Map(logged.map((l) => [l.issueId, l.minutes]));
 
       return {
         issues: rows.map((r) => ({
           ...r,
           key: `${project.key}-${r.number}`,
           labelIds: tagged.filter((t) => t.issueId === r.id).map((t) => t.labelId),
+          loggedMinutes: loggedOn.get(r.id) ?? 0,
         })),
         // A full page implies there may be more; a short page is the end.
         nextCursor: rows.length === query.limit && last ? encodeCursor(last.id) : null,

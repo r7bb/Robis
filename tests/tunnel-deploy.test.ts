@@ -181,3 +181,24 @@ describe('the script refuses a trusted range it should not have', () => {
     expect(run.stderr.toString()).toContain('Not started yet.');
   });
 });
+
+describe('the backups', () => {
+  const script = read('scripts/deploy/backup.sh');
+
+  test('are private, whole or not at all, and few', () => {
+    expect(script).toContain('umask 077');
+    expect(script).toContain('chmod 700 "$DIR"');
+    expect(script).toMatch(/> "\$db\.part"\n\s+mv "\$db\.part" "\$db"/);
+    expect(script).toMatch(/KEEP=14/);
+  });
+
+  test('are restored by check into the same Postgres the stack runs', () => {
+    const stackImage = (base.postgres as { image?: string } | undefined)?.image;
+    expect(script).toContain(`POSTGRES_IMAGE='${stackImage}'`);
+    expect(script).toContain('--no-owner --no-privileges --exit-on-error');
+  });
+
+  test('are taken daily by the watch', () => {
+    expect(read('scripts/deploy/tunnel.sh')).toContain('scripts/deploy/backup.sh due');
+  });
+});

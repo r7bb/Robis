@@ -780,6 +780,9 @@ export const issues = pgTable(
     /** The day it is due (C1): a calendar date, not a moment, so it is the
      * same day wherever it is read. */
     dueOn: date('due_on', { mode: 'string' }),
+    /** How long it is expected to take, in minutes: set against the time
+     * logged on it. Null for no estimate. */
+    estimateMinutes: integer('estimate_minutes'),
     /** The issue this is a part of (C1): one in the same project, never
      * itself or its own descendant. Deleting the parent leaves its
      * sub-issues standing on their own. */
@@ -859,6 +862,11 @@ export const issues = pgTable(
     check('issues_parent_not_self', sql`${t.parentId} <> ${t.id}`),
     check('issues_duplicate_not_self', sql`${t.duplicateOfId} <> ${t.id}`),
     check('issues_triage_reason_length', sql`char_length(${t.triageDeclinedReason}) <= 280`),
+    // Whole minutes, up to 500 hours, as ESTIMATE_MINUTES_MAX.
+    check(
+      'issues_estimate_range',
+      sql`${t.estimateMinutes} is null or ${t.estimateMinutes} between 1 and 30000`,
+    ),
     check(
       'issues_triage_unplanned',
       sql`${t.triageEnteredAt} is null or (${t.assigneeId} is null and ${t.cycleId} is null and ${t.releaseId} is null)`,

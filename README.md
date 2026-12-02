@@ -204,19 +204,17 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Estimates, set against the time logged.** An issue can now carry an
+  estimate, typed as time is logged ("3h", "1h 30m"), and the board card
+  shows the time logged against it, amber once it runs over.
+- **Daily backups of robis.me, restored to prove them.** The copy at
+  robis.me is now backed up once a day, database and files, into a folder
+  only its owner can open, and a check restores the newest into a throwaway
+  Postgres to show it works. Making boards is limited per minute.
 - **Change your picture in Account, and choose your own password.** Account
   now has a Profile picture section with the same three ways in as the
   welcome step, and an account whose password an operator set asks its owner
   for their own at sign-in.
-- **Signing out, pictures, importing and the delete dialog work at
-  robis.me.** Faults the public copy showed: signing out did nothing behind
-  Cloudflare, uploaded pictures failed to save, the delete dialog was cut
-  off inside its card, and an import kept its button busy until every list
-  had reloaded.
-- **The tunnel comes back by itself after the computer sleeps.** After the
-  computer slept, the tunnel could stay up with no connection to Cloudflare
-  and never try again; it now reports itself unhealthy, and a watch restarts
-  it.
 
 <!-- latest:end -->
 

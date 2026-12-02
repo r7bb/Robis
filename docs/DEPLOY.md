@@ -400,3 +400,28 @@ What changes and what does not:
 - **Plain http goes to https.** Cloudflare answers `http://` on the domain
   too; the edge sends any request that came that way to the same address
   over HTTPS before serving anything.
+
+#### Backups from your own computer
+
+`scripts/deploy/backup.sh` copies the database (pg_dump's own format) and
+the uploaded files into `~/Backups/Robis`, a folder only your user can
+open, keeping the newest 14. `tunnel.sh watch` runs it once a day.
+
+```sh
+sh scripts/deploy/backup.sh          # back up now
+sh scripts/deploy/backup.sh check    # restore the newest into a throwaway Postgres and count it
+```
+
+- **Restored, not only written.** `check` starts the same Postgres image the
+  stack runs, restores the newest dump into it without roles or grants
+  (those belong to the running copy), says how many accounts, workspaces,
+  issues and tables came back, and removes it. Tried on robis.me's first
+  backup: every table came back.
+- **What is in them:** everything the copy holds, names, email addresses,
+  password hashes, messages and files. Treat the folder like the database.
+- **Kept on this computer by default,** which covers a mistake, a bad
+  migration or a damaged volume, not losing the computer. Point
+  `ROBIS_BACKUP_DIR` at a folder another service syncs elsewhere for that.
+- **To restore for real:** stop the copy, then `pg_restore --clean` the dump
+  into its database as the owner and untar the files into the store's
+  volume. Not tried on the live copy yet.

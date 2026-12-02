@@ -19,6 +19,7 @@ const FIELD_NAMES: Record<string, string> = {
   status: 'the status',
   priority: 'the priority',
   dueOn: 'the due date',
+  estimateMinutes: 'the estimate',
   parentId: 'the parent issue',
 };
 

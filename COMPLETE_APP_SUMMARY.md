@@ -114,6 +114,7 @@ they need rather than in the matrix.
 | Per-project issue numbering | same |
 | Board view by status | `frontend/features/board/project-board.tsx` |
 | Time spent on issues: quick +15m/+30m/+1h or typed ("1h 30m") with a day and note, a day at most an entry; the total and the asker's part; logged by whoever may edit, removed by its logger or an admin; Export time on a board saves a CSV for this month, last month or 30 days, formula-looking cells kept as text | `backend/api/src/routes/time-entries.ts`, `frontend/lib/time-csv.ts`, `shared/contracts/src/durations.ts`, `frontend/features/issues/time-spent.tsx` |
+| Estimates: typed like logged time, up to 500 hours, on the issue with a logged-of-estimate bar, and logged / estimated on each card, amber once over | `frontend/features/issues/estimate-field.tsx`, `frontend/lib/estimate.ts`, `backend/api/src/routes/issues.ts` |
 | Due filter on the board: overdue (open work only), today, this week (today and six days on) or none, on the asker's calendar, in the link and saved views, the API's list reading it the same way | `shared/contracts/src/due-filter.ts`, `frontend/lib/board-filter.ts`, `backend/api/src/routes/issues.ts` |
 | Comment threads with `@mentions` | `backend/api/src/routes/comments.ts` |
 | Images on issues and comments: upload, camera, paste, members only | `backend/api/src/routes/attachments.ts`, `frontend/features/issues/attachments.tsx` |
@@ -252,6 +253,7 @@ JavaScript.
 | Traces across every service with OpenTelemetry: a request, the jobs it queued and the mail they sent are one trace, through the realtime fan-out and the ML service too | `backend/telemetry/`, `backend/api/src/plugins/tracing.ts`, `robis-ml/robis_ml/telemetry.py` |
 | Structured JSON logs in every service, each line naming its trace | `backend/telemetry/src/log.ts` |
 | Security checks in CI: Trivy over the repository and every image, an OWASP ZAP baseline scan of the stack with its findings triaged, a strict nonce policy with a deny-all fallback at the proxy, and cross-origin isolation headers | `.github/workflows/ci.yml`, `deploy/zap/baseline.conf`, `deploy/caddy-routes`, `docs/SECURITY_CHECKS.md` |
+| Daily backups of a copy on this computer (database and files, private, fourteen kept) with a restore check into the stack's own Postgres | `scripts/deploy/backup.sh`, `docs/DEPLOY.md` |
 | Online for free: one server (`server-setup.sh`), or this computer through a Cloudflare quick tunnel as a separate production copy with fresh keys, invite-only sign-up, no port published on the computer, rate limits on the visitor's own address and an optional email lock, and a fixed address of your own through a named tunnel (`use-domain`) | `scripts/deploy/`, `deploy/compose.server.yaml`, `deploy/compose.tunnel.yaml`, `deploy/compose.tunnel-named.yaml`, `deploy/Caddyfile.tunnel`, `docs/DEPLOY.md` |
 | Alert rules with promtool tests in CI, and a runbook for each | `deploy/prometheus/`, `docs/RUNBOOK.md` |
 | Route-pattern labels (cardinality-safe) | `backend/api/src/metrics.ts` |

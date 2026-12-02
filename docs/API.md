@@ -1014,7 +1014,7 @@ One issue, with its labels, the issue it is part of, and its sub-issues.
 
 Change an issue: its title, description, status, priority, assignee, place on the board, due day or parent.
 
-- Body: `title`, `description`, `status`, `priority`, `assigneeId`, `position`, `dueOn`, `parentId`, `cycleId`, `releaseId`
+- Body: `title`, `description`, `status`, `priority`, `assigneeId`, `position`, `dueOn`, `estimateMinutes`, `parentId`, `cycleId`, `releaseId`
 - Answers: 200
 - Name: `issues.update`
 
@@ -1692,7 +1692,7 @@ A page of a project's issues, newest first, with a cursor for the next.
 
 File an issue; it takes the next number in its project.
 
-- Body: `id`, `title` (required), `description`, `status`, `priority`, `assigneeId`, `dueOn`, `parentId`, `triage`
+- Body: `id`, `title` (required), `description`, `status`, `priority`, `assigneeId`, `dueOn`, `estimateMinutes`, `parentId`, `triage`
 - Answers: 201
 - Name: `issues.create`
 

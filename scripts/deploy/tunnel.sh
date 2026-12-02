@@ -315,7 +315,8 @@ WATCH_EVERY_S=30
 WATCH_LABEL=me.robis.tunnel-watch
 
 # Keep Robis reachable: while the tunnel's health check says Cloudflare holds
-# no live connection (after the computer slept, say), restart it. A fixed
+# no live connection (after the computer slept, say), restart it; and back
+# it up once a day. A fixed
 # address survives that; a quick tunnel gets a new one, so it starts again.
 # The computer is kept from idle sleep while this runs.
 watch() {
@@ -336,6 +337,12 @@ watch() {
     if [ "$health" = unhealthy ]; then
       echo "$(date -u +%FT%TZ) the tunnel lost Cloudflare; restarting it"
       if named_mode; then docker restart "$container" > /dev/null || true; else start || true; fi
+    fi
+    # Once a day, the database and the uploads (scripts/deploy/backup.sh);
+    # a failed one is said in the log and tried again next time round.
+    if [ -n "$container" ]; then
+      BACKUP_PROJECT="$PROJECT" sh scripts/deploy/backup.sh due ||
+        echo "$(date -u +%FT%TZ) the daily backup failed; see above"
     fi
     sleep "$WATCH_EVERY_S"
   done

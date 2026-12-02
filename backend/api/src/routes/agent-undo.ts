@@ -83,6 +83,7 @@ async function issuesFor(db: Database | Tx, workspaceId: string, rows: ChangeRow
           status: issues.status,
           priority: issues.priority,
           dueOn: issues.dueOn,
+          estimateMinutes: issues.estimateMinutes,
           parentId: issues.parentId,
         })
         .from(issues)
