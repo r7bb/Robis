@@ -147,6 +147,8 @@ export type ServerMessage =
   | { type: 'event'; event: ServerEvent }
   | { type: 'presence'; workspaceId: string; users: PresenceUser[] }
   | { type: 'error'; message: string }
+  /** Someone in the workspace is typing in a channel; never stored. */
+  | { type: 'typing'; workspaceId: string; channelId: string; userId: string; name: string }
   | DocumentServerMessage;
 
 /** Messages the client sends up the socket. */
@@ -156,6 +158,8 @@ export type ClientMessage =
   | { type: 'scopes'; scopes: Scope[] }
   | { type: 'location'; location: string | null }
   | { type: 'ping' }
+  /** This client is typing in a channel (passed on, at most every couple of seconds). */
+  | { type: 'typing'; channelId: string }
   | DocumentClientMessage;
 
 /**
@@ -176,7 +180,16 @@ export type PresenceMessage =
       location: string | null;
     }
   | { kind: 'remove'; instanceId: string; connectionId: string; workspaceId: string }
-  | { kind: 'bye'; instanceId: string };
+  | { kind: 'bye'; instanceId: string }
+  /** Someone typing in a channel, passed between instances; not presence, never kept. */
+  | {
+      kind: 'typing';
+      instanceId: string;
+      workspaceId: string;
+      channelId: string;
+      userId: string;
+      name: string;
+    };
 
 /**
  * Postgres NOTIFY truncates payloads above 8000 bytes. Every event above is a

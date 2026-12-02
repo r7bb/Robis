@@ -46,6 +46,25 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-02',
     area: 'Product',
+    title: 'See who is typing in chat',
+    brief:
+      'In a channel, “Sam is typing…” now shows while someone writes, and goes a few seconds after they stop. Nothing about it is stored, and guests are never told.',
+    summary:
+      'A chat felt quiet until a message landed. Now, while someone writes in the channel you have open, a line under the messages says so: “Sam is typing…”, “Sam and Alex are typing…”, or “Several people are typing…”, fading in when it appears and gone four seconds after their last keystroke. You never see yourself. The signal is passed on and forgotten: the gateway hears a page say it is typing at most every couple of seconds, sends it to the others in the workspace who may read channels (so never to a guest), and to the other gateway instances over the channel presence already uses; no database row, no log line, no history. Nothing ticks or redraws while nobody is typing.',
+    checked:
+      'New tests: typing reaches the workspace’s readers and the other instances but not the typist, a guest or another workspace; at most once every couple of seconds per person and channel; nothing from a guest, a socket not in a workspace, or for an id that is not a channel; a peer’s typing reaches this instance while its own gossip is ignored; the line reads right for one, two and several. The realtime tests pass. In Chrome with two people: nothing showed while nobody typed, the other person saw “Browser Test is typing…”, the typist did not, and it went a few seconds after they stopped. A security review, every browser journey, the full suite, lint, typecheck and knip.',
+    feature: {
+      name: 'Typing in chat',
+      where: 'Chat: under the messages',
+      layers: [
+        'Screen: “Sam is typing…” under the messages, gone four seconds after the last keystroke.',
+        'Gateway: a typing message passed to the workspace’s channel readers and other instances, at most every couple of seconds, never stored.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-02',
+    area: 'Product',
     title: 'Sort a board',
     brief:
       'A board’s columns can now be ordered by priority, estimate, due day or newest as well as by hand; the order is kept in the address with the filter, and while sorted, cards are not dragged into place.',

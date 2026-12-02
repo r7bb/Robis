@@ -9,6 +9,7 @@ import type { ChatDraft } from '../workspace/chat-controls.tsx';
 import { Composer } from './composer.tsx';
 import { MessageList } from './message-list.tsx';
 import type { ChannelSummary } from './types.ts';
+import { typingLine } from './typing-line.ts';
 import {
   flattenMessages,
   useDeleteMessage,
@@ -17,6 +18,7 @@ import {
   useSendPicture,
 } from './use-chat.ts';
 import { useReadPlace } from './use-reads.ts';
+import { useTyping } from './use-typing.ts';
 
 /** A channel this busy is worth a summary (D3), where assistance is on. */
 const CHANNEL_SUMMARY_FROM = 10;
@@ -61,6 +63,7 @@ export function ChatView({
   const channelId = channel?.id ?? null;
 
   const history = useMessages(workspaceId, channelId);
+  const typing = useTyping(channelId);
   // Chat is online only (C8): nothing typed here is kept for later.
   const online = useOnline();
   const send = useSendMessage(workspaceId, channelId);
@@ -118,7 +121,9 @@ export function ChatView({
         />
       )}
 
+      <TypingLine names={typing.names} />
       <Composer
+        onTyping={typing.typed}
         channelName={channel?.name ?? ''}
         disabled={!channel || !can(role, 'message:create') || !online}
         offline={!online}
@@ -131,5 +136,15 @@ export function ChatView({
         onDraftUsed={onDraftUsed}
       />
     </section>
+  );
+}
+
+/** Who else is typing here, said once and quietly; nothing shows when nobody is. */
+function TypingLine({ names }: { names: readonly string[] }) {
+  const line = typingLine(names);
+  return (
+    <p aria-live="polite" className="h-5 px-4 text-xs text-faint">
+      {line ? <span className="typing-line">{line}</span> : null}
+    </p>
   );
 }

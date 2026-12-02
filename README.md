@@ -204,6 +204,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **See who is typing in chat.** In a channel, “Sam is typing…” now shows
+  while someone writes, and goes a few seconds after they stop. Nothing
+  about it is stored, and guests are never told.
 - **Sort a board.** A board’s columns can now be ordered by priority,
   estimate, due day or newest as well as by hand; the order is kept in the
   address with the filter, and while sorted, cards are not dragged into
@@ -212,9 +215,6 @@ no write lost and nothing done twice.
   profile under Highlights, where teammates can see it after its day is up.
   Its replies and reactions still go at the end of the day: a highlight
   keeps the picture, not the conversation.
-- **Save posts for later.** Every post has a Save button now, and the feed a
-  Saved tab listing what you kept, newest first. Only you see what you
-  saved.
 
 <!-- latest:end -->
 

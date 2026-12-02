@@ -2,7 +2,7 @@
 
 import type { PresenceUser, ServerEvent } from '@robis/shared';
 import { createContext, type ReactNode, useContext, useEffect, useRef } from 'react';
-import type { ConnectionState } from '../../lib/realtime.ts';
+import type { ConnectionState, Typing } from '../../lib/realtime.ts';
 
 /**
  * The workspace's one live connection, shared by everything in the frame:
@@ -15,6 +15,10 @@ export type Live = {
   state: ConnectionState;
   /** Hear every event; the returned function stops. */
   subscribe: (listener: (event: ServerEvent) => void) => () => void;
+  /** Hear who is typing in a channel; the returned function stops. */
+  subscribeTyping: (listener: (typing: Typing) => void) => () => void;
+  /** Say this person is typing in a channel. */
+  sendTyping: (channelId: string) => void;
 };
 
 const LiveContext = createContext<Live | null>(null);

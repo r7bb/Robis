@@ -42,7 +42,16 @@ export function useRealtime(
    * that (stage 3, item 24). Left out, the socket hears everything in the
    * workspace, which is what the home's tiles want.
    */
-  { refetchOnReady = true, scopes }: { refetchOnReady?: boolean; scopes?: Scope[] } = {},
+  {
+    refetchOnReady = true,
+    scopes,
+    onTyping,
+  }: {
+    refetchOnReady?: boolean;
+    scopes?: Scope[];
+    /** Someone else in the workspace is typing in a channel. */
+    onTyping?: (typing: Typing) => void;
+  } = {},
 ) {
   const queryClient = useQueryClient();
   const [presence, setPresence] = useState<PresenceUser[]>([]);
@@ -54,6 +63,8 @@ export function useRealtime(
   // rebuild the socket on every render.
   const onEventRef = useRef(onEvent);
   onEventRef.current = onEvent;
+  const onTypingRef = useRef(onTyping);
+  onTypingRef.current = onTyping;
   // Held in a ref so the reconnect loop can read the current location without
   // being torn down and rebuilt every time the user navigates.
   const locationRef = useRef(location);
@@ -122,6 +133,10 @@ export function useRealtime(
             handleEvent(message.event);
             return;
 
+          case 'typing':
+            if (message.workspaceId === workspaceId) onTypingRef.current?.(message);
+            return;
+
           case 'error':
             console.warn('realtime:', message.message);
             return;
@@ -177,8 +192,18 @@ export function useRealtime(
     }
   }, [location]);
 
-  return { presence, state };
+  /** Says this person is typing in a channel; the gateway passes it on at most every couple of seconds. */
+  const sendTyping = useCallback((channelId: string) => {
+    if (socketRef.current?.readyState === WebSocket.OPEN) {
+      socketRef.current.send(JSON.stringify({ type: 'typing', channelId } satisfies ClientMessage));
+    }
+  }, []);
+
+  return { presence, state, sendTyping };
 }
+
+/** Someone typing in a channel, as the gateway passes it on. */
+export type Typing = { channelId: string; userId: string; name: string };
 
 /**
  * A function that runs `pull` once per burst: calls within 150 ms of the

@@ -7,7 +7,7 @@ import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } fro
 import { ErrorState } from '../../components/ui/primitives.tsx';
 import { ApiError, call, type Member } from '../../lib/api.ts';
 import { PEEK_PARAM } from '../../lib/links.ts';
-import { useRealtime } from '../../lib/realtime.ts';
+import { type Typing, useRealtime } from '../../lib/realtime.ts';
 import { lastTheme, rememberTheme, useApplyTheme } from '../../lib/theme.ts';
 import { useRequireAvatar } from '../../lib/use-require-avatar.ts';
 import { useChannels } from '../chat/use-chat.ts';
@@ -61,13 +61,19 @@ function useFrameLive(
   location: string | null,
 ) {
   const listeners = useRef(new Set<(event: ServerEvent) => void>());
-  const { presence, state } = useRealtime(
+  const typists = useRef(new Set<(typing: Typing) => void>());
+  const { presence, state, sendTyping } = useRealtime(
     workspaceId,
     location,
     (event) => {
       for (const listener of listeners.current) listener(event);
     },
-    { scopes: frameScopes(projectId, channelId, issueId) },
+    {
+      scopes: frameScopes(projectId, channelId, issueId),
+      onTyping: (typing) => {
+        for (const listener of typists.current) listener(typing);
+      },
+    },
   );
   const subscribe = useCallback((listener: (event: ServerEvent) => void) => {
     listeners.current.add(listener);
@@ -75,7 +81,16 @@ function useFrameLive(
       listeners.current.delete(listener);
     };
   }, []);
-  return useMemo<Live>(() => ({ presence, state, subscribe }), [presence, state, subscribe]);
+  const subscribeTyping = useCallback((listener: (typing: Typing) => void) => {
+    typists.current.add(listener);
+    return () => {
+      typists.current.delete(listener);
+    };
+  }, []);
+  return useMemo<Live>(
+    () => ({ presence, state, subscribe, subscribeTyping, sendTyping }),
+    [presence, state, subscribe, subscribeTyping, sendTyping],
+  );
 }
 
 /** The workspace would not open: two-factor owed (C4), or anything else. */

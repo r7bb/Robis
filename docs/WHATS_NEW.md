@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **See who is typing in chat** (2026-12-02). In a channel, “Sam is typing…”
+  now shows while someone writes, and goes a few seconds after they stop.
+  Nothing about it is stored, and guests are never told.
 - **Sort a board** (2026-12-02). A board’s columns can now be ordered by
   priority, estimate, due day or newest as well as by hand; the order is
   kept in the address with the filter, and while sorted, cards are not

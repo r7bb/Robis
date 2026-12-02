@@ -26,6 +26,7 @@ import {
 import { Registry } from '@robis/metrics';
 import {
   type ClientMessage,
+  can,
   type DocumentAwareness,
   hears,
   INSTRUMENT_BOUNDS_MS,
@@ -44,6 +45,7 @@ import type postgres from 'postgres';
 import * as Y from 'yjs';
 import { DocumentRooms, documentInWorkspace } from './documents.ts';
 import { PresenceRegistry } from './presence.ts';
+import { typingRelay } from './typing.ts';
 
 /**
  * WebSocket gateway.
@@ -68,6 +70,7 @@ const CLIENT_MESSAGE_TYPES: ReadonlySet<string> = new Set<ClientMessage['type']>
   'scopes',
   'location',
   'ping',
+  'typing',
   'doc.open',
   'doc.close',
   'doc.update',
@@ -142,6 +145,8 @@ type SocketData = {
   scopes: Set<string> | null;
   /** Documents this connection has open, so close can release all of them. */
   openDocuments: Set<string>;
+  /** May read the workspace's channels, so may hear who is typing in them; not a guest. */
+  readsChannels: boolean;
   /**
    * For an agent's socket: the token it came with and that token's
    * workspace. The socket joins only that workspace, and closes once the
@@ -192,6 +197,12 @@ export async function createGateway(options: GatewayOptions) {
     publishDocumentUpdate(db, { documentId, seq, instanceId }),
   );
   const sockets = new Set<Bun.ServerWebSocket<SocketData>>();
+  // Who is typing in a channel: passed on to the workspace, never kept (typing.ts).
+  const typing = typingRelay({
+    instanceId,
+    sockets: () => sockets,
+    publish: (message) => publishPresence(db, message),
+  });
 
   /*
    * Gateway metrics.
@@ -395,6 +406,7 @@ export async function createGateway(options: GatewayOptions) {
           location: null,
           scopes: null,
           openDocuments: new Set<string>(),
+          readsChannels: false,
           agentToken,
         } satisfies SocketData,
       });
@@ -437,6 +449,7 @@ export async function createGateway(options: GatewayOptions) {
 
       async close(socket) {
         sockets.delete(socket);
+        typing.forget(socket.data.connectionId);
 
         // Let queued handlers finish before releasing rooms, so an update still
         // being applied is not dropped on the floor.
@@ -550,6 +563,8 @@ export async function createGateway(options: GatewayOptions) {
         return handleLocation(socket, message.location);
       case 'ping':
         return handlePing(socket);
+      case 'typing':
+        return typing.heardFrom(socket, message.channelId);
       case 'doc.open':
         return handleDocOpen(socket, message.documentId);
       case 'doc.close':
@@ -589,6 +604,7 @@ export async function createGateway(options: GatewayOptions) {
 
     const previous = socket.data.workspaceId;
     socket.data.workspaceId = workspaceId;
+    socket.data.readsChannels = can(membership.role, 'channel:read');
     socket.data.location = null;
     // A new workspace starts with everything; the client narrows it again.
     socket.data.scopes = null;
@@ -800,6 +816,8 @@ export async function createGateway(options: GatewayOptions) {
   function applyPresenceGossip(message: PresenceMessage) {
     // Our own gossip is already applied locally.
     if (message.instanceId === instanceId) return;
+    // Typing rides the same channel, but is not presence: it is passed on, not kept.
+    if (message.kind === 'typing') return typing.fromPeer(message);
 
     for (const workspaceId of presence.apply(message)) broadcastPresence(workspaceId);
   }

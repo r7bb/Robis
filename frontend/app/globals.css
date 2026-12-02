@@ -1030,3 +1030,11 @@ body {
     transform: scaleX(0);
   }
 }
+
+/* "Sam is typing…" fades in when it appears (features/chat/chat-view.tsx); it never loops. */
+@media (prefers-reduced-motion: no-preference) {
+  .typing-line {
+    display: inline-block;
+    animation: arrive 260ms var(--ease) both;
+  }
+}

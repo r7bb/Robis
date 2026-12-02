@@ -88,6 +88,10 @@ export class PresenceRegistry {
 
       case 'upsert':
         return this.upsert({ ...message, lastSeenAt: now }) ? [message.workspaceId] : [];
+
+      // Typing shares the channel but is not presence (typing.ts): no roster changes.
+      case 'typing':
+        return [];
     }
   }
 

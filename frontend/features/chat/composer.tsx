@@ -30,6 +30,7 @@ export function Composer({
   onPicture,
   sendingPicture = false,
   offline = false,
+  onTyping,
 }: {
   channelName: string;
   disabled: boolean;
@@ -45,6 +46,8 @@ export function Composer({
   /** A picture to post (B2): chosen, taken, or pasted into the box. */
   onPicture?: (image: Blob) => void;
   sendingPicture?: boolean;
+  /** Each keystroke of words (not a clear), so others see "typing…". */
+  onTyping?: () => void;
 }) {
   const [body, setBody] = useState('');
   const textarea = useRef<HTMLTextAreaElement>(null);
@@ -119,6 +122,7 @@ export function Composer({
           value={body}
           onChange={(event) => {
             setBody(event.target.value);
+            if (event.target.value.trim()) onTyping?.();
             resize();
           }}
           onKeyDown={onKeyDown}
