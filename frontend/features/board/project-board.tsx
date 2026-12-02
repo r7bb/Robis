@@ -27,6 +27,13 @@ import {
   matchesFilter,
   withField,
 } from '../../lib/board-filter.ts';
+import {
+  BOARD_SORTS,
+  type BoardSort,
+  SORT_NAMES,
+  sortCards,
+  sortFromParams,
+} from '../../lib/board-sort.ts';
 import { type EstimateLine, estimateLine } from '../../lib/estimate.ts';
 import { COMPOSE_PARAM } from '../../lib/links.ts';
 import { boardCommands } from '../../lib/page-commands.ts';
@@ -95,11 +102,20 @@ export function ProjectBoard({
   const pathname = usePathname();
   const params = useSearchParams();
   const filter = filterFromParams(params);
-  const setFilter = (next: BoardFilter) => {
-    const query = filterToQuery(next);
-    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  const sort = sortFromParams(params);
+  const go = (next: BoardFilter, nextSort: BoardSort) => {
+    const query = new URLSearchParams(filterToQuery(next));
+    if (nextSort !== 'manual') query.set('sort', nextSort);
+    const text = query.toString();
+    router.replace(text ? `${pathname}?${text}` : pathname, { scroll: false });
   };
-  const shown = board.issues.filter((issue) => matchesFilter(issue, filter));
+  const setFilter = (next: BoardFilter) => go(next, sort);
+  // Sorted, a column's order is the sort's, so cards are not dragged into place.
+  const manual = sort === 'manual';
+  const shown = sortCards(
+    board.issues.filter((issue) => matchesFilter(issue, filter)),
+    sort,
+  );
   const columns = BOARD_COLUMNS.filter((column) => !filter.status || column === filter.status);
   const drag = useBoardDrag(shown, columns, board.updateIssue);
   // Cards glide to where they now belong when the board redraws.
@@ -299,6 +315,7 @@ export function ProjectBoard({
         canEdit={may(role, 'saveView')}
         labels={labels.data?.labels ?? []}
       />
+      <SortChoice sort={sort} onChange={(next) => go(filter, next)} />
 
       <CycleBar
         workspaceId={workspaceId}
@@ -416,7 +433,7 @@ export function ProjectBoard({
                 {columnIssues.map((issue, index) => (
                   <li
                     key={issue.id}
-                    {...drag.cardProps(issue.id, index, canEdit)}
+                    {...drag.cardProps(issue.id, index, canEdit && manual)}
                     // Focused whole by the J, K, H and L keys (C2); Enter on it opens it.
                     data-card={issue.id}
                     data-status={issue.status}
@@ -436,7 +453,7 @@ export function ProjectBoard({
                   >
                     <CardHeader
                       issue={issue}
-                      canEdit={canEdit}
+                      canEdit={canEdit && manual}
                       canDelete={canDelete}
                       lifted={drag.lifted?.id === issue.id}
                       onMoveKey={(event) => {
@@ -758,4 +775,31 @@ function filterSummary(filter: BoardFilter, shown: number, total: number): strin
   if (!isFiltered(filter)) return '';
   if (shown === 0) return 'No issues match these filters.';
   return `Showing ${shown} of ${total} issues.`;
+}
+
+/** How the columns are ordered, and, when sorted, why cards cannot be dragged. */
+function SortChoice({ sort, onChange }: { sort: BoardSort; onChange: (next: BoardSort) => void }) {
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted">
+      <label className="flex items-center gap-2">
+        <span>Order</span>
+        <select
+          value={sort}
+          onChange={(event) => onChange(event.target.value as BoardSort)}
+          className="rounded-md border border-line bg-surface px-2 py-1 text-xs text-content focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+        >
+          {BOARD_SORTS.map((option) => (
+            <option key={option} value={option}>
+              {SORT_NAMES[option]}
+            </option>
+          ))}
+        </select>
+      </label>
+      {sort === 'manual' ? null : (
+        <span className="text-faint">
+          Sorted by {SORT_NAMES[sort].toLowerCase()}. Order by hand to drag cards into place.
+        </span>
+      )}
+    </div>
+  );
 }

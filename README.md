@@ -204,6 +204,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Sort a board.** A board’s columns can now be ordered by priority,
+  estimate, due day or newest as well as by hand; the order is kept in the
+  address with the filter, and while sorted, cards are not dragged into
+  place.
 - **Keep a story on your profile.** On your own story, Keep puts it on your
   profile under Highlights, where teammates can see it after its day is up.
   Its replies and reactions still go at the end of the day: a highlight
@@ -211,9 +215,6 @@ no write lost and nothing done twice.
 - **Save posts for later.** Every post has a Save button now, and the feed a
   Saved tab listing what you kept, newest first. Only you see what you
   saved.
-- **Cards glide to where they belong.** When a board redraws, because
-  someone moved a card, a filter changed or an issue came in, each card that
-  moved glides from where it was to where it now is, instead of jumping.
 
 <!-- latest:end -->
 

@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Sort a board** (2026-12-02). A board’s columns can now be ordered by
+  priority, estimate, due day or newest as well as by hand; the order is
+  kept in the address with the filter, and while sorted, cards are not
+  dragged into place.
 - **Keep a story on your profile** (2026-12-02). On your own story, Keep
   puts it on your profile under Highlights, where teammates can see it after
   its day is up. Its replies and reactions still go at the end of the day: a

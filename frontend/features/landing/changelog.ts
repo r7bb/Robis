@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-02',
     area: 'Product',
+    title: 'Sort a board',
+    brief:
+      'A board’s columns can now be ordered by priority, estimate, due day or newest as well as by hand; the order is kept in the address with the filter, and while sorted, cards are not dragged into place.',
+    summary:
+      'A board kept its cards in the order they were dragged into, which is right for planning and wrong for “what is most urgent?”. Under the filters, Order now offers By hand (as before), Priority (urgent first), Estimate (the biggest first, unestimated last), Due day (the soonest first, none last) and Newest. Ties keep their hand order. The choice is kept in the address beside the filter, so a sorted board is a link and changing a filter keeps it. While a board is sorted, a card’s place in its column is the sort’s, so dragging and the Move button are put away, and a line says to order by hand to drag; moving a card to another status still works as always.',
+    checked:
+      'New tests: by hand is the order given, untouched and copied; priority puts urgent first with ties in hand order; estimate the biggest first, unestimated last; due the soonest first, none last; newest by number; an unknown sort in the address is by hand. In Chrome: by hand the three cards had Move; Priority put Urgent, High, Low; the address had sort=priority; sorted, no card could be dragged and the line said why; a filter kept the sort. The keyboard and accessibility journeys, lint, typecheck and the full suite.',
+  },
+  {
+    date: '2026-12-02',
+    area: 'Product',
     title: 'Keep a story on your profile',
     brief:
       'On your own story, Keep puts it on your profile under Highlights, where teammates can see it after its day is up. Its replies and reactions still go at the end of the day: a highlight keeps the picture, not the conversation.',
