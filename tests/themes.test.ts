@@ -259,6 +259,8 @@ describe('no hardcoded colours outside the palette', () => {
     'frontend/features/stories/story-composer.tsx',
     // The Different shots stack: the same fixed dark gradients as a words story.
     'frontend/features/feed/shots-stack.tsx',
+    // The photo editor: a photo framed on black whatever the theme, with a white hairline.
+    'frontend/features/photo-editor/photo-editor.tsx',
   ]);
 
   function sourceFiles(): string[] {

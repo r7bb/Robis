@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Edit a photo before it goes up: crop, looks, a cartoon** (2026-12-02). A
+  profile picture or a story photo now opens in an editor first: move and
+  zoom it in its frame, turn it, pick one of ten looks or a cartoon drawing
+  of it, and adjust brightness, contrast, saturation, warmth and fade. A
+  saved picture can be edited again.
 - **What’s new is less than half the JavaScript** (2026-12-02). The What’s
   new page now writes its entries on the server instead of shipping the
   whole changelog as JavaScript: 107 KB compressed instead of 230 KB, its

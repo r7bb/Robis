@@ -698,3 +698,83 @@ body {
 :root[data-scheme="light"] :is(.text-violet-200, .text-violet-300) {
   color: rgb(109 40 217);
 }
+
+/*
+ * The photo editor (features/photo-editor). Sliders drawn to match the app
+ * rather than the browser's own, and the thirds grid shown while a photo is
+ * moved in its frame.
+ */
+.photo-slider {
+  appearance: none;
+  height: 1.25rem;
+  background: transparent;
+  cursor: pointer;
+}
+
+.photo-slider::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 9999px;
+  background: rgb(var(--border));
+}
+
+.photo-slider::-moz-range-track {
+  height: 3px;
+  border-radius: 9999px;
+  background: rgb(var(--border));
+}
+
+.photo-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5.5px;
+  border-radius: 9999px;
+  background: rgb(var(--content));
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+  transition: transform var(--micro) var(--ease);
+}
+
+.photo-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 9999px;
+  background: rgb(var(--content));
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+}
+
+.photo-slider:active::-webkit-slider-thumb {
+  transform: scale(1.2);
+}
+
+.photo-slider:focus-visible {
+  outline: 2px solid rgb(var(--accent-soft));
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.photo-thirds {
+  background-image:
+    linear-gradient(
+      to right,
+      transparent calc(33.33% - 0.5px),
+      rgb(255 255 255 / 0.35) calc(33.33% - 0.5px),
+      rgb(255 255 255 / 0.35) calc(33.33% + 0.5px),
+      transparent calc(33.33% + 0.5px),
+      transparent calc(66.66% - 0.5px),
+      rgb(255 255 255 / 0.35) calc(66.66% - 0.5px),
+      rgb(255 255 255 / 0.35) calc(66.66% + 0.5px),
+      transparent calc(66.66% + 0.5px)
+    ),
+    linear-gradient(
+      to bottom,
+      transparent calc(33.33% - 0.5px),
+      rgb(255 255 255 / 0.35) calc(33.33% - 0.5px),
+      rgb(255 255 255 / 0.35) calc(33.33% + 0.5px),
+      transparent calc(33.33% + 0.5px),
+      transparent calc(66.66% - 0.5px),
+      rgb(255 255 255 / 0.35) calc(66.66% - 0.5px),
+      rgb(255 255 255 / 0.35) calc(66.66% + 0.5px),
+      transparent calc(66.66% + 0.5px)
+    );
+}

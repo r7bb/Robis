@@ -2,10 +2,11 @@
 
 import { contracts, STORY_TEXT_MAX_LENGTH, STORY_TONES } from '@robis/shared';
 import { useQueryClient } from '@tanstack/react-query';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { ApiError, call } from '../../lib/api.ts';
 import { getSyncEngine } from '../../lib/sync.ts';
 import { uploadable } from '../issues/attachments.tsx';
+import { PhotoEditor } from '../photo-editor/photo-editor.tsx';
 import { CameraCapture } from '../welcome/camera-capture.tsx';
 import { type StoryTone, storiesKey, TONE_BACKGROUNDS, TONE_NAMES } from './story-model.ts';
 
@@ -177,9 +178,20 @@ function PhotoStep({ busy, onPost }: { busy: boolean; onPost: (image: Blob) => v
   const coarse = useCoarsePointer();
   const fileInput = useRef<HTMLInputElement>(null);
   const cameraInput = useRef<HTMLInputElement>(null);
+  // The photo as chosen, kept so editing again starts from it, and as edited.
+  const [original, setOriginal] = useState<Blob | null>(null);
   const [image, setImage] = useState<Blob | null>(null);
+  const [editing, setEditing] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
   const [camera, setCamera] = useState(false);
+
+  /** A photo chosen, taken or pasted: straight into the editor. */
+  const chosen = useCallback((photo: Blob) => {
+    setCamera(false);
+    setOriginal(photo);
+    setImage(photo);
+    setEditing(true);
+  }, []);
 
   useEffect(() => {
     if (!image) return setPreview(null);
@@ -196,35 +208,41 @@ function PhotoStep({ busy, onPost }: { busy: boolean; onPost: (image: Blob) => v
         ?.getAsFile();
       if (!file) return;
       event.preventDefault();
-      setCamera(false);
-      setImage(file);
+      chosen(file);
     }
     window.addEventListener('paste', onPaste);
     return () => window.removeEventListener('paste', onPaste);
-  }, []);
+  }, [chosen]);
 
   function picked(files: FileList | null) {
     const file = files?.[0];
-    if (file) {
-      setCamera(false);
-      setImage(file);
-    }
+    if (file) chosen(file);
   }
 
   const quiet =
     'rounded-lg border border-line px-3 py-2 text-sm text-content transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50';
 
+  if (editing && original) {
+    return (
+      <PhotoEditor
+        source={original}
+        aspect={9 / 16}
+        output={{ width: 1080, height: 1920 }}
+        doneLabel="Use this"
+        onDone={(edited) => {
+          setImage(edited);
+          setEditing(false);
+        }}
+        // Cancelled, the photo stays as it last was: as chosen, or as last edited.
+        onCancel={() => setEditing(false)}
+      />
+    );
+  }
+
   return (
     <div>
       {camera ? (
-        <CameraCapture
-          shape="portrait"
-          busy={busy}
-          onCapture={(frame) => {
-            setCamera(false);
-            setImage(frame);
-          }}
-        />
+        <CameraCapture shape="portrait" busy={busy} onCapture={chosen} />
       ) : preview ? (
         // biome-ignore lint/performance/noImgElement: a local object URL, never fetched
         <img
@@ -277,6 +295,11 @@ function PhotoStep({ busy, onPost }: { busy: boolean; onPost: (image: Blob) => v
         >
           {camera ? 'Put the camera away' : 'Take one'}
         </button>
+        {original && !camera ? (
+          <button type="button" className={quiet} disabled={busy} onClick={() => setEditing(true)}>
+            Edit
+          </button>
+        ) : null}
         <span className="flex-1" />
         <button
           type="button"

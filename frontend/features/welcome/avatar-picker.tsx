@@ -14,6 +14,7 @@ import {
 } from 'react';
 import { Avatar, orbStyle } from '../../components/ui/avatar.tsx';
 import { ApiError, BASE_URL, call, type Me } from '../../lib/api.ts';
+import { PhotoEditor } from '../photo-editor/photo-editor.tsx';
 import { CameraCapture } from './camera-capture.tsx';
 import { preparePhoto } from './prepare-photo.ts';
 
@@ -78,6 +79,8 @@ export function AvatarPicker({ user, onBusyChange }: Props) {
   const [seeds, setSeeds] = useState<string[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // A photo chosen and being edited before it is saved.
+  const [editing, setEditing] = useState<Blob | null>(null);
 
   const chosen = user?.avatar ?? null;
   // Built once per account, not per render: a fresh random set on every
@@ -113,7 +116,26 @@ export function AvatarPicker({ user, onBusyChange }: Props) {
     [queryClient],
   );
 
-  const choosePhoto = (blob: Blob) => save(() => uploadPhoto(blob));
+  // A photo is edited (cropped, a look, adjusted) before it is saved.
+  const choosePhoto = (blob: Blob) => {
+    setError(null);
+    setEditing(blob);
+  };
+  const saveEdited = async (edited: Blob) => {
+    await save(() => uploadPhoto(edited));
+    setEditing(null);
+  };
+  // The picture already saved, opened in the editor to change its crop or look.
+  const editCurrent = async () => {
+    if (chosen?.kind !== 'photo') return;
+    try {
+      const response = await fetch(`${BASE_URL}${chosen.url}`, { credentials: 'include' });
+      if (!response.ok) throw new Error('not found');
+      setEditing(await response.blob());
+    } catch {
+      setError('That picture could not be opened to edit. Upload it again instead.');
+    }
+  };
   const choosePattern = (seed: string) =>
     save(async () => {
       const response = await call(contracts['auth.generatedAvatar'], { body: { seed } });
@@ -123,7 +145,7 @@ export function AvatarPicker({ user, onBusyChange }: Props) {
   function onPaste(event: ClipboardEvent<HTMLElement>) {
     // One picture at a time: a second paste while the first is saving would
     // race it and leave one of the two files orphaned.
-    if (busy) return;
+    if (busy || editing) return;
     const item = [...event.clipboardData.items].find((entry) => entry.type.startsWith('image/'));
     const file = item?.getAsFile();
     if (file) {
@@ -150,12 +172,38 @@ export function AvatarPicker({ user, onBusyChange }: Props) {
         <p aria-live="polite" className="mt-3 h-5 text-xs text-faint">
           {busy ? 'Saving…' : chosen ? `This is you, @${user?.username}.` : 'No picture yet.'}
         </p>
+        {chosen?.kind === 'photo' && !editing ? (
+          <button
+            type="button"
+            onClick={() => void editCurrent()}
+            disabled={busy}
+            className="mt-1 text-xs text-accent-soft underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50"
+          >
+            Edit this picture
+          </button>
+        ) : null}
       </div>
 
+      {editing ? (
+        <div className="mt-6">
+          <PhotoEditor
+            source={editing}
+            aspect={1}
+            round
+            output={{ width: 1024, height: 1024 }}
+            doneLabel="Use this picture"
+            busy={busy}
+            onDone={(edited) => void saveEdited(edited)}
+            onCancel={() => setEditing(null)}
+          />
+        </div>
+      ) : null}
+
       <div
+        hidden={editing !== null}
         role="tablist"
         aria-label="How to add a picture"
-        className="mt-6 grid grid-cols-3 gap-1 rounded-full border border-line bg-raised p-1"
+        className="mt-6 grid grid-cols-3 [&[hidden]]:hidden gap-1 rounded-full border border-line bg-raised p-1"
       >
         {MODES.map((option) => (
           <button
@@ -181,6 +229,7 @@ export function AvatarPicker({ user, onBusyChange }: Props) {
       </div>
 
       <div
+        hidden={editing !== null}
         id={`${tabsId}-panel`}
         role="tabpanel"
         aria-labelledby={`${tabsId}-${mode}`}

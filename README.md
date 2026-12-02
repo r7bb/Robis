@@ -204,6 +204,11 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Edit a photo before it goes up: crop, looks, a cartoon.** A profile
+  picture or a story photo now opens in an editor first: move and zoom it in
+  its frame, turn it, pick one of ten looks or a cartoon drawing of it, and
+  adjust brightness, contrast, saturation, warmth and fade. A saved picture
+  can be edited again.
 - **What’s new is less than half the JavaScript.** The What’s new page now
   writes its entries on the server instead of shipping the whole changelog
   as JavaScript: 107 KB compressed instead of 230 KB, its own part 9 KB
@@ -212,9 +217,6 @@ no write lost and nothing done twice.
   left in the sprint, or how much work is left on Web, now has Sapha say the
   estimated hours still to do in each running cycle, what is done of them,
   the days to go, and how much open work has no estimate yet.
-- **Filter a board by estimate.** A board’s filters gain Estimate: the
-  issues with one, the issues without one, and the issues over theirs, with
-  more time logged than estimated.
 
 <!-- latest:end -->
 

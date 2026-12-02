@@ -45,6 +45,25 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-02',
+    area: 'Product',
+    title: 'Edit a photo before it goes up: crop, looks, a cartoon',
+    brief:
+      'A profile picture or a story photo now opens in an editor first: move and zoom it in its frame, turn it, pick one of ten looks or a cartoon drawing of it, and adjust brightness, contrast, saturation, warmth and fade. A saved picture can be edited again.',
+    summary:
+      'A picture went up exactly as it was chosen, off-centre or dark as it might be. Now a photo chosen, taken with the camera or pasted, for a profile picture or a story, opens in an editor first. Drag it to place it in its frame (a circle for a picture of you, a tall frame for a story), zoom with the slider, the wheel or the keys, and turn it a quarter at a time; a thirds grid shows while it moves. Looks are shown as small pictures of the photo itself: Bright, Vivid, Warm, Golden, Cool, Soft, Film, Mono, Noir and Cartoon, which smooths the photo, sets its colours in flat bands and inks its edges. Adjust adds five sliders on top of any look, each put back by a double-click. Everything runs on the device; nothing is sent anywhere until the finished picture is saved, and the cartoon is plain image arithmetic, not a model. On Account, Edit this picture opens the saved picture again, and a story keeps the photo as chosen, so editing it again starts from the original.',
+    checked:
+      'New tests on plain pixels: the original look leaves a photo exactly as it was and never edits in place; each slider moves the colour the way its name says; a look and the sliders add up within each range; the cartoon keeps flat colour flat in a few bands, inks a sharp edge and keeps the sides’ colours, and draws a 720px photo in good time; the crop takes the largest centred frame, shrinks it about its centre when zoomed, moves it within the photo when dragged and never past an edge, and crops from the photo turned. In Chrome: a photo chosen on Account opened the editor with eleven looks drawn from it, Cartoon chose and showed, Adjust had five sliders, the saved picture became the profile picture and opened again in the editor; a story photo opened in the tall frame, Golden applied, and Use this showed it as it will post with Edit to go back. The full suite, lint, typecheck and knip.',
+    feature: {
+      name: 'Photo editor',
+      where: 'Account: Profile picture, or a new story’s photo',
+      layers: [
+        'Screen: the photo in its frame to drag, zoom and turn; Looks as pictures of the photo; Adjust as five sliders; Use this picture or Use this.',
+        'Device: the crop drawn by the browser, the colour and the cartoon worked out per pixel, the same steps for the preview and the saved picture.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-02',
     area: 'Site',
     title: 'What’s new is less than half the JavaScript',
     brief:
