@@ -10,12 +10,16 @@ import { KeepButton } from './story-keep.tsx';
 import {
   ageOf,
   type Place,
+  personAfter,
+  personBefore,
   placeAfter,
   placeBefore,
   STORY_SHOW_MS,
   type Story,
+  type Swipe,
   startAt,
   storiesKey,
+  swipeOf,
   TONE_BACKGROUNDS,
 } from './story-model.ts';
 import { StoryReactions } from './story-reactions.tsx';
@@ -128,15 +132,51 @@ export function StoryViewer({
   }, [place, order, grouped]);
 
   // Holding pauses; a short press is a tap that moves on or back.
+  // A swipe moves a person at a time, or puts the stories away (story-model.ts).
+  const swiped = useCallback(
+    (swipe: Swipe) => {
+      if (swipe === 'close') return onClose();
+      if (swipe === 'previous-person') return setPlace(personBefore(place, order, grouped));
+      const target = personAfter(place, order, grouped, seen);
+      if (target) setPlace(target);
+      else onClose();
+    },
+    [place, order, grouped, seen, onClose],
+  );
+
+  // Holding pauses; a short press is a tap that moves on or back; a swipe is
+  // a swipe, and not a tap as well.
   const pressedAt = useRef(0);
+  const startedAt = useRef<{ x: number; y: number } | null>(null);
+  const wasSwipe = useRef(false);
   const press = (go: () => void) => ({
-    onPointerDown: () => {
+    onPointerDown: (event: React.PointerEvent<HTMLButtonElement>) => {
       pressedAt.current = Date.now();
+      startedAt.current = { x: event.clientX, y: event.clientY };
+      wasSwipe.current = false;
+      // Kept, so a swipe that ends outside the zone still ends here.
+      event.currentTarget.setPointerCapture?.(event.pointerId);
       setHeld(true);
     },
-    onPointerUp: () => setHeld(false),
-    onPointerLeave: () => setHeld(false),
+    onPointerUp: (event: React.PointerEvent<HTMLButtonElement>) => {
+      setHeld(false);
+      const from = startedAt.current;
+      startedAt.current = null;
+      if (!from) return;
+      const swipe = swipeOf(event.clientX - from.x, event.clientY - from.y);
+      if (!swipe) return;
+      wasSwipe.current = true;
+      swiped(swipe);
+    },
+    onPointerCancel: () => {
+      startedAt.current = null;
+      setHeld(false);
+    },
     onClick: () => {
+      if (wasSwipe.current) {
+        wasSwipe.current = false;
+        return;
+      }
       if (Date.now() - pressedAt.current < HOLD_MS) go();
     },
   });
@@ -178,14 +218,14 @@ export function StoryViewer({
           tabIndex={-1}
           aria-hidden="true"
           {...press(previous)}
-          className="absolute inset-y-0 left-0 z-10 w-1/3 cursor-w-resize touch-manipulation"
+          className="absolute inset-y-0 left-0 z-10 w-1/3 cursor-w-resize touch-none"
         />
         <button
           type="button"
           tabIndex={-1}
           aria-hidden="true"
           {...press(next)}
-          className="absolute inset-y-0 right-0 z-10 w-2/3 cursor-e-resize touch-manipulation"
+          className="absolute inset-y-0 right-0 z-10 w-2/3 cursor-e-resize touch-none"
         />
 
         <div className="absolute inset-x-0 top-0 z-20 bg-gradient-to-b from-black/60 to-transparent px-3 pb-8 pt-[max(0.75rem,env(safe-area-inset-top))]">

@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Swipe through stories** (2026-12-02). In the story viewer, swipe left
+  for the next person, right for the one before, and down to put the stories
+  away; a tap still moves one story.
 - **See who is typing in chat** (2026-12-02). In a channel, “Sam is typing…”
   now shows while someone writes, and goes a few seconds after they stop.
   Nothing about it is stored, and guests are never told.

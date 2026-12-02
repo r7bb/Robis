@@ -204,6 +204,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Swipe through stories.** In the story viewer, swipe left for the next
+  person, right for the one before, and down to put the stories away; a tap
+  still moves one story.
 - **See who is typing in chat.** In a channel, “Sam is typing…” now shows
   while someone writes, and goes a few seconds after they stop. Nothing
   about it is stored, and guests are never told.
@@ -211,10 +214,6 @@ no write lost and nothing done twice.
   estimate, due day or newest as well as by hand; the order is kept in the
   address with the filter, and while sorted, cards are not dragged into
   place.
-- **Keep a story on your profile.** On your own story, Keep puts it on your
-  profile under Highlights, where teammates can see it after its day is up.
-  Its replies and reactions still go at the end of the day: a highlight
-  keeps the picture, not the conversation.
 
 <!-- latest:end -->
 

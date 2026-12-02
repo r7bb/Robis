@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-02',
     area: 'Product',
+    title: 'Swipe through stories',
+    brief:
+      'In the story viewer, swipe left for the next person, right for the one before, and down to put the stories away; a tap still moves one story.',
+    summary:
+      'On a phone, tapping through someone’s every story to reach the next person was slow. Now the viewer takes the swipes story apps have taught everyone: left skips the rest of this person’s stories to the next person’s, from where they start; right goes back to the person before, from their first; down puts the stories away. A tap still moves one story on or back, and holding still pauses. A swipe has to travel a fair way and mostly in one direction, so a wobbly tap stays a tap, and a swipe is never also taken as a tap; the browser does not scroll or go back mid-swipe. It works the same with a mouse dragged across.',
+    checked:
+      'New tests: left is the next person, right the one before, down closes; a short, crooked or upward travel is no swipe; a person at a time, the next from where they start and the one before from their first, staying put at the first. In Chrome with three people: a drag left went from the first person to the next, right came back, and down closed the viewer. The keyboard journey, the full suite, lint and typecheck.',
+  },
+  {
+    date: '2026-12-02',
+    area: 'Product',
     title: 'See who is typing in chat',
     brief:
       'In a channel, “Sam is typing…” now shows while someone writes, and goes a few seconds after they stop. Nothing about it is stored, and guests are never told.',

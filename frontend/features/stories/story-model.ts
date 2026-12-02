@@ -143,3 +143,45 @@ export function placeBefore(
   }
   return { ...at, story: 0 };
 }
+
+/** A swipe has to travel this far, and mostly one way, to count. */
+const SWIPE_PX = 60;
+const CLOSE_PX = 90;
+const MOSTLY = 1.5;
+
+export type Swipe = 'next-person' | 'previous-person' | 'close' | null;
+
+/**
+ * What a finger's travel means in the viewer, as story apps have taught
+ * people: left for the next person, right for the one before, down to put
+ * the stories away. Short or crooked travel is a tap, and means nothing here.
+ */
+export function swipeOf(dx: number, dy: number): Swipe {
+  if (Math.abs(dx) >= SWIPE_PX && Math.abs(dx) > Math.abs(dy) * MOSTLY) {
+    return dx < 0 ? 'next-person' : 'previous-person';
+  }
+  if (dy >= CLOSE_PX && dy > Math.abs(dx) * MOSTLY) return 'close';
+  return null;
+}
+
+/** The next person's stories, from where they start; null after the last. */
+export function personAfter(
+  at: Place,
+  order: readonly string[],
+  grouped: ReadonlyMap<string, readonly Story[]>,
+  seen: ReadonlySet<string>,
+): Place | null {
+  return placeAfter({ ...at, story: Number.MAX_SAFE_INTEGER }, order, grouped, seen);
+}
+
+/** The previous person's stories, from their first; stays put at the first person. */
+export function personBefore(
+  at: Place,
+  order: readonly string[],
+  grouped: ReadonlyMap<string, readonly Story[]>,
+): Place {
+  for (let author = at.author - 1; author >= 0; author--) {
+    if ((grouped.get(order[author]!) ?? []).length > 0) return { author, story: 0 };
+  }
+  return at;
+}

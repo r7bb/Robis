@@ -3,11 +3,14 @@ import {
   ageOf,
   byAuthor,
   hasUnseen,
+  personAfter,
+  personBefore,
   placeAfter,
   placeBefore,
   type Story,
   startAt,
   stripOrder,
+  swipeOf,
 } from '@robis/web/features/stories/story-model.ts';
 
 /**
@@ -94,5 +97,30 @@ describe('the viewer', () => {
     expect(ageOf(new Date(now - 20_000).toISOString(), now)).toBe('Just now');
     expect(ageOf(new Date(now - 12 * 60_000).toISOString(), now)).toBe('12 min ago');
     expect(ageOf(new Date(now - 5 * 3_600_000).toISOString(), now)).toBe('5 h ago');
+  });
+});
+
+describe('swiping in the viewer', () => {
+  test('left for the next person, right for the one before, down to close', () => {
+    expect(swipeOf(-120, 10)).toBe('next-person');
+    expect(swipeOf(120, -10)).toBe('previous-person');
+    expect(swipeOf(5, 140)).toBe('close');
+  });
+
+  test('a short, crooked or upward travel is no swipe', () => {
+    expect(swipeOf(-30, 0)).toBeNull();
+    expect(swipeOf(-80, 70)).toBeNull();
+    expect(swipeOf(0, -140)).toBeNull();
+  });
+
+  test('a person at a time: the next from where they start, the one before from their first', () => {
+    const order = [...grouped.keys()];
+    const next = personAfter({ author: 0, story: 0 }, order, grouped, new Set());
+    expect(next?.author).toBe(1);
+    expect(
+      personAfter({ author: order.length - 1, story: 0 }, order, grouped, new Set()),
+    ).toBeNull();
+    expect(personBefore({ author: 1, story: 1 }, order, grouped)).toEqual({ author: 0, story: 0 });
+    expect(personBefore({ author: 0, story: 1 }, order, grouped)).toEqual({ author: 0, story: 1 });
   });
 });
