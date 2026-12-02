@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { call } from '../../lib/api.ts';
 import { localToday } from '../../lib/due-date.ts';
+import { cycleHoursLine } from '../../lib/estimate.ts';
 import { dayLine } from '../../lib/i18n/format.ts';
 import { BurnUpChart } from './burn-up-chart.tsx';
 import {
@@ -115,6 +116,7 @@ function CycleProgress({
           {running ? daysLeftLine(today, cycle.endsOn) : `starts ${dayLine(cycle.startsOn)}`}
           {' · '}
           {cycle.done} of {counted} done
+          {cycleHoursLine(cycle)}
           {running ? addedLine(cycle.added) : ''}
         </span>
         <span className="flex gap-1">

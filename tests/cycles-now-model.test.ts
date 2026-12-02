@@ -18,5 +18,17 @@ describe('cycles running now', () => {
     expect(cycleLine({ ...cycle, added: 0, carried: 0 }, '2026-12-05')).toBe(
       '3 of 8 done · ends today',
     );
+    expect(
+      cycleLine(
+        { ...cycle, added: 0, carried: 0, estimatedMinutes: 1200, estimatedDoneMinutes: 360 },
+        '2026-12-05',
+      ),
+    ).toBe('3 of 8 done · 6h of 20h estimated done · ends today');
+    expect(
+      cycleLine(
+        { ...cycle, added: 0, carried: 0, estimatedMinutes: 600, estimatedDoneMinutes: 0 },
+        '2026-12-05',
+      ),
+    ).toBe('3 of 8 done · 0h of 10h estimated done · ends today');
   });
 });

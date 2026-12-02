@@ -20,6 +20,8 @@ const cycle = (id: string, startsOn: string, endsOn: string, counts: Partial<Cyc
     inProgress: 0,
     added: 0,
     carried: 0,
+    estimatedMinutes: 0,
+    estimatedDoneMinutes: 0,
     ...counts,
   }) satisfies Cycle;
 

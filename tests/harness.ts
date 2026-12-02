@@ -479,7 +479,7 @@ export async function resetDatabaseWithin(lockTimeout: string): Promise<void> {
   // guard is lifted for this one statement, inside the same transaction, and
   // is back in place before anything else can see the table.
   try {
-    await emptyTables(db, lockTimeout);
+    await emptyTablesPastDeadlocks(db, lockTimeout);
   } catch (error) {
     if (pgErrorCode(error) !== LOCK_NOT_AVAILABLE) throw error;
     const open = (await db.execute(sql`
@@ -495,6 +495,28 @@ export async function resetDatabaseWithin(lockTimeout: string): Promise<void> {
         .join('\n')}`,
       { cause: error },
     );
+  }
+}
+
+/** Postgres's code for a deadlock it broke by cancelling one side. */
+const DEADLOCK_DETECTED = '40P01';
+const RESET_DEADLOCK_TRIES = 3;
+const RESET_DEADLOCK_PAUSE_MS = 50;
+
+/**
+ * The reset, tried again when Postgres breaks a deadlock by cancelling it:
+ * a query the last test left finishing (a share lock on a row, waiting on
+ * one of the tables) and the TRUNCATE can each wait on the other. The other
+ * side goes on once this one is cancelled, so a moment later it is clear.
+ */
+async function emptyTablesPastDeadlocks(db: Database, lockTimeout: string): Promise<void> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await emptyTables(db, lockTimeout);
+    } catch (error) {
+      if (pgErrorCode(error) !== DEADLOCK_DETECTED || attempt >= RESET_DEADLOCK_TRIES) throw error;
+      await Bun.sleep(RESET_DEADLOCK_PAUSE_MS * attempt);
+    }
   }
 }
 

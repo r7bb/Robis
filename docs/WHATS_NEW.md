@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Cycles count the hours too** (2026-12-02). A cycle whose issues carry
+  estimates now says how many of its estimated hours are done, on the
+  board’s cycle bar and on Insights, beside how many issues are.
 - **Workload counts the hours, where the team estimates** (2026-12-02).
   Workload on Insights now says how many hours each person’s open issues are
   estimated at and how much is logged on them, and how many of those issues

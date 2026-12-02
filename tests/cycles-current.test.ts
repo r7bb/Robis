@@ -104,6 +104,24 @@ describe('the cycles running today', () => {
     expect(listed[1].open[0].key).toMatch(/^[A-Z0-9]+-\d+$/);
   });
 
+  test('the hours planned where issues carry estimates, the cancelled left out', async () => {
+    const { owner, workspace, ws, plan, file, current } = await setUp();
+    const web = await createProject(owner, workspace.id, 'Web');
+    const running = await plan(web.id, 'Relaunch', '2026-11-16', '2026-11-29');
+    const estimate = async (issue: { id: string }, estimateMinutes: number) =>
+      request(`${ws}/issues/${issue.id}`, {
+        method: 'PATCH',
+        actor: owner,
+        payload: { estimateMinutes },
+      });
+    await estimate(await file(web.id, 'Open', running.id), 600);
+    await estimate(await file(web.id, 'Shipped', running.id, 'DONE'), 360);
+    await estimate(await file(web.id, 'Dropped', running.id, 'CANCELED'), 240);
+    await file(web.id, 'Unestimated', running.id);
+    const [cycle] = (await current(TODAY)).json().cycles;
+    expect(cycle).toMatchObject({ estimatedMinutes: 960, estimatedDoneMinutes: 360 });
+  });
+
   test('today is the asker’s: the next cycle once it has started', async () => {
     const { owner, workspace, plan, current } = await setUp();
     const web = await createProject(owner, workspace.id, 'Web');

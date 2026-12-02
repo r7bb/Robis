@@ -9606,6 +9606,18 @@
                             "minimum": 0,
                             "maximum": 9007199254740991
                           },
+                          "estimatedMinutes": {
+                            "default": 0,
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "estimatedDoneMinutes": {
+                            "default": 0,
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
                           "projectName": {
                             "type": "string"
                           },
@@ -9668,6 +9680,8 @@
                           "inProgress",
                           "carried",
                           "added",
+                          "estimatedMinutes",
+                          "estimatedDoneMinutes",
                           "projectName",
                           "projectKey",
                           "open"
@@ -9774,6 +9788,18 @@
                             "type": "integer",
                             "minimum": 0,
                             "maximum": 9007199254740991
+                          },
+                          "estimatedMinutes": {
+                            "default": 0,
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "estimatedDoneMinutes": {
+                            "default": 0,
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
                           }
                         },
                         "required": [
@@ -9787,7 +9813,9 @@
                           "canceled",
                           "inProgress",
                           "carried",
-                          "added"
+                          "added",
+                          "estimatedMinutes",
+                          "estimatedDoneMinutes"
                         ],
                         "additionalProperties": false
                       }
@@ -9924,6 +9952,18 @@
                           "type": "integer",
                           "minimum": 0,
                           "maximum": 9007199254740991
+                        },
+                        "estimatedMinutes": {
+                          "default": 0,
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "estimatedDoneMinutes": {
+                          "default": 0,
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
                         }
                       },
                       "required": [
@@ -9937,7 +9977,9 @@
                         "canceled",
                         "inProgress",
                         "carried",
-                        "added"
+                        "added",
+                        "estimatedMinutes",
+                        "estimatedDoneMinutes"
                       ],
                       "additionalProperties": false
                     }
@@ -10066,6 +10108,18 @@
                           "type": "integer",
                           "minimum": 0,
                           "maximum": 9007199254740991
+                        },
+                        "estimatedMinutes": {
+                          "default": 0,
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "estimatedDoneMinutes": {
+                          "default": 0,
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
                         }
                       },
                       "required": [
@@ -10079,7 +10133,9 @@
                         "canceled",
                         "inProgress",
                         "carried",
-                        "added"
+                        "added",
+                        "estimatedMinutes",
+                        "estimatedDoneMinutes"
                       ],
                       "additionalProperties": false
                     }
@@ -10235,6 +10291,18 @@
                           "type": "integer",
                           "minimum": 0,
                           "maximum": 9007199254740991
+                        },
+                        "estimatedMinutes": {
+                          "default": 0,
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "estimatedDoneMinutes": {
+                          "default": 0,
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
                         }
                       },
                       "required": [
@@ -10248,7 +10316,9 @@
                         "canceled",
                         "inProgress",
                         "carried",
-                        "added"
+                        "added",
+                        "estimatedMinutes",
+                        "estimatedDoneMinutes"
                       ],
                       "additionalProperties": false
                     }

@@ -27,6 +27,10 @@ const cycle = z.object({
   carried: z.number().int().nonnegative().default(0),
   /** How many of its issues were put in after its first day: work added mid-cycle. */
   added: z.number().int().nonnegative(),
+  /** The estimates on its issues, the cancelled left out, in minutes. */
+  estimatedMinutes: z.number().int().nonnegative().default(0),
+  /** The estimates on those of them done. */
+  estimatedDoneMinutes: z.number().int().nonnegative().default(0),
 });
 
 const fields = {

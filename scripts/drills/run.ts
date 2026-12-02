@@ -27,6 +27,9 @@ const MAIL = process.env.SMOKE_MAIL_URL ?? 'http://127.0.0.1:8025';
 const API = `${process.env.SMOKE_WEB_URL ?? 'http://127.0.0.1:3000'}/api`;
 const ORIGIN = 'http://localhost:3000';
 const RECOVER_MS = 90_000;
+/** The sign-up limit's window and a moment more, and how often to wait it out. */
+const SIGNUP_WINDOW_MS = 61_000;
+const SIGNUP_TRIES = 3;
 const FIRST_PORT = Number(process.env.DRILL_CDP_PORT ?? 9520);
 const WRITES_MAX = 90;
 const WRITE_GAP_MS = 100;
@@ -52,16 +55,31 @@ async function workerDrill(checks: Checks) {
   process.stdout.write('Worker killed mid-burst\n');
   const run = Date.now().toString(36);
   const emails = Array.from({ length: 6 }, (_, i) => `drill-${run}-${i}@robis.test`);
-  // Each sign-up queues one mail job for the worker.
-  await Promise.all(
-    emails.map((email) =>
-      fetch(`${API}/auth/signup`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', origin: ORIGIN },
-        body: JSON.stringify({ email }),
-      }),
-    ),
-  );
+  // Each sign-up queues one mail job for the worker. The journeys before
+  // the drills sign up from this address too, so the per-network limit may
+  // be spent: a sign-up refused for it queues nothing, and is sent again
+  // once the window has passed rather than counted as a lost email.
+  const signUp = (email: string) =>
+    fetch(`${API}/auth/signup`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', origin: ORIGIN },
+      body: JSON.stringify({ email }),
+    }).then((response) => response.status);
+  let waiting = emails;
+  for (let attempt = 1; waiting.length > 0; attempt++) {
+    const statuses = await Promise.all(waiting.map(signUp));
+    const refused = waiting.filter((_, i) => statuses[i] === 429);
+    const other = statuses.find((status) => status !== 202 && status !== 429);
+    if (other) throw new Error(`sign-up answered ${other}`);
+    if (refused.length > 0 && attempt >= SIGNUP_TRIES) {
+      throw new Error(`sign-up still limited after ${SIGNUP_TRIES} tries`);
+    }
+    if (refused.length > 0) {
+      process.stdout.write('  (sign-up limit reached; waiting a minute)\n');
+      await Bun.sleep(SIGNUP_WINDOW_MS);
+    }
+    waiting = refused;
+  }
   compose('kill', '-s', 'SIGKILL', 'worker');
   await Bun.sleep(1_000);
   compose('start', 'worker');

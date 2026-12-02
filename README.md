@@ -204,6 +204,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Cycles count the hours too.** A cycle whose issues carry estimates now
+  says how many of its estimated hours are done, on the board’s cycle bar
+  and on Insights, beside how many issues are.
 - **Workload counts the hours, where the team estimates.** Workload on
   Insights now says how many hours each person’s open issues are estimated
   at and how much is logged on them, and how many of those issues have no
@@ -212,9 +215,6 @@ no write lost and nothing done twice.
   Escape in an empty field now closes the peek, and in a field with
   something typed it first leaves the field, keeping the words, then closes
   on the next press.
-- **Logged time reaches open boards as it is logged.** Logging or removing
-  time on an issue now tells every open board and issue page, so the card’s
-  logged / estimated follows at once instead of at the next reload.
 
 <!-- latest:end -->
 

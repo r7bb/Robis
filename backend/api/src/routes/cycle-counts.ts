@@ -22,4 +22,7 @@ export const CYCLE_COUNTS = {
   carried: sql<number>`(count(${issues.id}) filter (where ${issues.carriedOver} > 0 and ${issues.status} not in ('DONE', 'CANCELED')))::int`,
   // Put in after the cycle's first day, on its own calendar: planning on day one is not scope added.
   added: sql<number>`(count(${issues.id}) filter (where ${issues.cycleAddedAt} >= ((${cycles.startsOn} + 1)::timestamp at time zone ${cycles.timeZone})))::int`,
+  // The hours planned, where issues carry estimates: all but the cancelled, and those done.
+  estimatedMinutes: sql<number>`(coalesce(sum(${issues.estimateMinutes}) filter (where ${issues.status} <> 'CANCELED'), 0))::int`,
+  estimatedDoneMinutes: sql<number>`(coalesce(sum(${issues.estimateMinutes}) filter (where ${issues.status} = 'DONE'), 0))::int`,
 };

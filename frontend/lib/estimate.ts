@@ -40,6 +40,17 @@ export function estimateLine(
   };
 }
 
+/** " · 6h of 20h estimated done" for a cycle whose issues carry estimates; nothing otherwise. */
+export function cycleHoursLine(cycle: {
+  estimatedMinutes?: number;
+  estimatedDoneMinutes?: number;
+}): string {
+  const planned = cycle.estimatedMinutes ?? 0;
+  if (planned === 0) return '';
+  const done = cycle.estimatedDoneMinutes ?? 0;
+  return ` · ${done === 0 ? '0h' : durationText(done)} of ${durationText(planned)} estimated done`;
+}
+
 /** How much of the estimate is logged, 0 to 100, capped; null with no estimate. */
 export function estimateShare(estimate: number | null | undefined, logged: number): number | null {
   if (!estimate) return null;

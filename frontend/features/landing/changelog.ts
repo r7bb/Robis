@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-02',
     area: 'Product',
+    title: 'Cycles count the hours too',
+    brief:
+      'A cycle whose issues carry estimates now says how many of its estimated hours are done, on the board’s cycle bar and on Insights, beside how many issues are.',
+    summary:
+      'A cycle said how many of its issues were done, which weighs a one-line fix the same as a week of work. Where its issues carry estimates, the board’s cycle bar and the running cycles on Insights now add the hours: "3 of 8 done · 6h of 20h estimated done". Cancelled issues leave the planned hours as they leave the count, and a cycle with no estimates says nothing about hours at all. Behind it the test reset is tried again when Postgres breaks a deadlock with a query the last test left finishing, which once failed a full run; and the worker drill, which signs up from the same address as the journeys before it, now waits out the sign-up limit instead of counting a refused sign-up as a lost email.',
+    checked:
+      'New tests: a running cycle with issues estimated at 10h open, 6h done and 4h cancelled, and one unestimated, plans 16h with 6h done; the Insights line with hours, and with none done yet. The cycle tests, the full suite, lint and typecheck.',
+  },
+  {
+    date: '2026-12-02',
+    area: 'Product',
     title: 'Workload counts the hours, where the team estimates',
     brief:
       'Workload on Insights now says how many hours each person’s open issues are estimated at and how much is logged on them, and how many of those issues have no estimate, wherever the team uses estimates at all.',

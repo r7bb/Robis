@@ -1,3 +1,4 @@
+import { cycleHoursLine } from '../../lib/estimate.ts';
 import { addedLine, daysLeftLine } from '../cycles/cycle-days.ts';
 
 type RunningCycle = {
@@ -7,6 +8,8 @@ type RunningCycle = {
   added: number;
   carried: number;
   endsOn: string;
+  estimatedMinutes?: number;
+  estimatedDoneMinutes?: number;
 };
 
 /** How much of what is planned is done, 0 to 1; a cycle of canceled work only is none done. */
@@ -19,5 +22,5 @@ export function doneShare(cycle: RunningCycle): number {
 export function cycleLine(cycle: RunningCycle, today: string): string {
   const planned = cycle.total - cycle.canceled;
   const carried = cycle.carried > 0 ? ` · ${cycle.carried} carried over` : '';
-  return `${cycle.done} of ${planned} done · ${daysLeftLine(today, cycle.endsOn)}${addedLine(cycle.added)}${carried}`;
+  return `${cycle.done} of ${planned} done${cycleHoursLine(cycle)} · ${daysLeftLine(today, cycle.endsOn)}${addedLine(cycle.added)}${carried}`;
 }
