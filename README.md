@@ -204,6 +204,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **React to a story.** Under someone’s story there are now six quick
+  reactions: love, fire, laugh, wow, clap and sad. One each, changed or
+  taken back with a press. Only the story’s author sees who reacted, under
+  their own story.
 - **Words and stickers on a story, and the editor for posts.** A story photo
   can now carry words, in six colours, bare or on a box, and stickers, each
   dragged into place and sized. A photo for a feed post opens in the editor
@@ -213,10 +217,6 @@ no write lost and nothing done twice.
   once, the chosen tab’s pill slides to the one you pick, and a board card
   you drop settles where it lands. Each is a fraction of a second, plays
   only on your own action, and does nothing under reduced motion.
-- **Face filters on the camera: puppy, kitten, bunny and more.** The camera,
-  for a profile picture or a story, now has face filters that follow your
-  face: Puppy, Kitten, Bunny, Shades, Blush and Crown, drawn into the photo
-  when it is taken. The tracking runs on the device.
 
 <!-- latest:end -->
 

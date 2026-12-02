@@ -7,11 +7,19 @@ import {
   recordAudit,
   STORY_TTL_MS,
   stories,
+  storyReactions,
   workspaces,
 } from '@robis/database';
-import { can, contracts, isUuid, MAX_LIVE_STORIES, type STORY_TONES } from '@robis/shared';
+import {
+  can,
+  contracts,
+  isUuid,
+  MAX_LIVE_STORIES,
+  type STORY_TONES,
+  type StoryReaction,
+} from '@robis/shared';
 import type { MediaStorage } from '@robis/storage';
-import { and, asc, count, eq, gt, sql } from 'drizzle-orm';
+import { and, asc, count, eq, gt, inArray, sql } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve, shape } from '../contract.ts';
 import { ApiError } from '../errors.ts';
@@ -34,6 +42,8 @@ import { rateLimit } from '../plugins/rate-limit.ts';
 
 /** Stories a person may post in an hour, photos and text together. */
 const STORIES_PER_HOUR = 30;
+/** Reactions a person may make in an hour, changes and take-backs included. */
+const STORY_REACTIONS_PER_HOUR = 120;
 const HOUR_MS = 60 * 60 * 1000;
 
 type StoryRow = typeof stories.$inferSelect;
@@ -114,6 +124,34 @@ export async function storyRoutes(
       .limit(1);
     if (!row) throw ApiError.notFound('Story not found');
     return row;
+  }
+
+  /**
+   * The reactions each story shows `me`: all of them on my own stories,
+   * only my own on anyone else's. Who reacted is the author's to see.
+   */
+  async function reactionsSeenBy(
+    me: string,
+    shown: readonly { id: string; authorId: string }[],
+  ): Promise<Map<string, { userId: string; reaction: StoryReaction }[]>> {
+    const byStory = new Map<string, { userId: string; reaction: StoryReaction }[]>();
+    if (shown.length === 0) return byStory;
+    const authorOf = new Map(shown.map((story) => [story.id, story.authorId]));
+    const rows = await db
+      .select({
+        storyId: storyReactions.storyId,
+        userId: storyReactions.userId,
+        reaction: storyReactions.reaction,
+      })
+      .from(storyReactions)
+      .where(inArray(storyReactions.storyId, [...authorOf.keys()]))
+      .orderBy(asc(storyReactions.createdAt));
+    for (const row of rows) {
+      if (authorOf.get(row.storyId) !== me && row.userId !== me) continue;
+      const list = byStory.get(row.storyId) ?? [];
+      byStory.set(row.storyId, [...list, { userId: row.userId, reaction: row.reaction }]);
+    }
+    return byStory;
   }
 
   /** How many stories a person has showing in a workspace now. */
@@ -205,7 +243,14 @@ export async function storyRoutes(
         .from(stories)
         .where(and(eq(stories.workspaceId, workspaceId), live()))
         .orderBy(asc(stories.createdAt));
-      return { stories: rows.map(toWire) };
+      const me = currentUser(request).id;
+      const reactions = await reactionsSeenBy(
+        me,
+        rows.map((row) => ({ id: row.id, authorId: row.authorId })),
+      );
+      return {
+        stories: rows.map((row) => ({ ...toWire(row), reactions: reactions.get(row.id) ?? [] })),
+      };
     },
   );
 
@@ -394,6 +439,57 @@ export async function storyRoutes(
       });
       await notifyChanged(workspaceId, null, currentUser(request).id);
       return { storiesEnabled: enabled };
+    },
+  );
+
+  const reactLimit = rateLimit({
+    name: 'story-react',
+    limit: STORY_REACTIONS_PER_HOUR,
+    windowMs: HOUR_MS,
+  });
+
+  serve(
+    app,
+    contracts['stories.react'],
+    { preHandler: [requireAuth, requireMembership(db, 'workspace:read'), reactLimit] },
+    async (request, { params: { storyId }, body: { reaction } }) => {
+      const { workspaceId } = currentMembership(request);
+      await assertStoriesOn(workspaceId);
+      const user = currentUser(request);
+      const story = await liveStory(workspaceId, storyId);
+      if (story.authorId === user.id) {
+        throw ApiError.badRequest('That is your own story', 'own_story');
+      }
+      // One each: reacting again changes it. No event goes out: who
+      // reacted is the author's to see, on their next look.
+      await db
+        .insert(storyReactions)
+        .values({ storyId: story.id, userId: user.id, workspaceId, reaction })
+        .onConflictDoUpdate({
+          target: [storyReactions.storyId, storyReactions.userId],
+          set: { reaction, createdAt: sql`now()` },
+        });
+      return { reaction };
+    },
+  );
+
+  serve(
+    app,
+    contracts['stories.unreact'],
+    { preHandler: [requireAuth, requireMembership(db, 'workspace:read'), reactLimit] },
+    async (request, { params: { storyId } }) => {
+      const { workspaceId } = currentMembership(request);
+      await assertStoriesOn(workspaceId);
+      const story = await liveStory(workspaceId, storyId);
+      await db
+        .delete(storyReactions)
+        .where(
+          and(
+            eq(storyReactions.storyId, story.id),
+            eq(storyReactions.userId, currentUser(request).id),
+          ),
+        );
+      return undefined;
     },
   );
 }

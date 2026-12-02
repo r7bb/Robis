@@ -256,6 +256,7 @@ describe('no hardcoded colours outside the palette', () => {
      * theme, so their text and controls are white on purpose.
      */
     'frontend/features/stories/story-viewer.tsx',
+    'frontend/features/stories/story-reactions.tsx',
     'frontend/features/stories/story-composer.tsx',
     // The Different shots stack: the same fixed dark gradients as a words story.
     'frontend/features/feed/shots-stack.tsx',

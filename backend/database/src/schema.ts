@@ -8,6 +8,7 @@ import {
   REPEAT_CADENCES,
   ROLES,
   SPACE_THREAD_KINDS,
+  STORY_REACTIONS,
   SUGGESTION_ACTIONS,
   SUGGESTION_KINDS,
   USER_KINDS,
@@ -1242,6 +1243,31 @@ export const stories = pgTable(
       'stories_kind_fields',
       sql`(${t.kind} = 'photo' and ${t.storageKey} is not null and ${t.body} is null) or (${t.kind} = 'text' and ${t.storageKey} is null and ${t.body} is not null)`,
     ),
+  ],
+);
+
+/**
+ * Reactions to a story: one per person per story, replaced when they react
+ * again, gone with the story. Only the story's author is shown who reacted.
+ */
+export const storyReactions = pgTable(
+  'story_reactions',
+  {
+    storyId: uuid('story_id')
+      .notNull()
+      .references(() => stories.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    reaction: text('reaction', { enum: STORY_REACTIONS }).notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.storyId, table.userId] }),
+    index('story_reactions_user_idx').on(table.userId),
   ],
 );
 

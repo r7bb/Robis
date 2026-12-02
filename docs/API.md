@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-287 routes.
+289 routes.
 
 ## activity
 
@@ -2096,6 +2096,21 @@ Take down a story you posted, or as an admin, any.
 
 - Answers: 204
 - Name: `stories.delete`
+
+### `DELETE /workspaces/{workspaceId}/stories/{storyId}/reaction`
+
+Take back your reaction to a story; nothing to take back is the same.
+
+- Answers: 204
+- Name: `stories.unreact`
+
+### `PUT /workspaces/{workspaceId}/stories/{storyId}/reaction`
+
+React to someone else’s story, or change your reaction; one each, seen only by its author.
+
+- Body: `reaction` (required)
+- Answers: 200
+- Name: `stories.react`
 
 ### `POST /workspaces/{workspaceId}/stories/photo`
 

@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-02',
     area: 'Product',
+    title: 'React to a story',
+    brief:
+      'Under someone’s story there are now six quick reactions: love, fire, laugh, wow, clap and sad. One each, changed or taken back with a press. Only the story’s author sees who reacted, under their own story.',
+    summary:
+      'A story could be watched but not answered. Now the bottom of someone else’s story has six quick reactions; press one and it pops and is marked as yours, press another to change it, or yours again to take it back. Under your own story the same place says who reacted and with what (“🔥 Sam · ❤️ Alex”, then how many more). Who reacted is the author’s alone: the stories list gives everyone else only their own reaction, and no live event goes out when someone reacts, so nobody else’s screen learns of it; the author sees new ones on the list’s next look. A reaction goes with its story when the story’s day is up, nobody can react to their own story or to one that has gone, and it is kept to 120 an hour.',
+    checked:
+      'New tests: one reaction each, changed by reacting again and taken back by deleting, a second take-back the same as one; the author sees both reactions while each fan sees only their own; your own story, a made-up reaction and an expired story refused; a stranger to the workspace not found. In Chrome with two people: the fan’s viewer offered six reactions, Fire took and showed as theirs, and the author’s own story said who reacted with fire. A security review. The story tests, the full suite, lint, typecheck and knip.',
+    feature: {
+      name: 'Story reactions',
+      where: 'Someone’s story: the bottom of the viewer',
+      layers: [
+        'Screen: six reactions under someone else’s story, yours marked; under yours, who reacted with what.',
+        'API: PUT and DELETE /workspaces/:ws/stories/:id/reaction, one each, 120 an hour; the list shows each person what they may see.',
+        'Database: story_reactions, one row per person per story, gone with the story.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-02',
+    area: 'Product',
     title: 'Words and stickers on a story, and the editor for posts',
     brief:
       'A story photo can now carry words, in six colours, bare or on a box, and stickers, each dragged into place and sized. A photo for a feed post opens in the editor too, in a 4:5 frame, and Edit carries on from where the last edit left off.',

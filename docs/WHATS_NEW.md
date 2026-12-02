@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **React to a story** (2026-12-02). Under someone’s story there are now six
+  quick reactions: love, fire, laugh, wow, clap and sad. One each, changed
+  or taken back with a press. Only the story’s author sees who reacted,
+  under their own story.
 - **Words and stickers on a story, and the editor for posts** (2026-12-02).
   A story photo can now carry words, in six colours, bare or on a box, and
   stickers, each dragged into place and sized. A photo for a feed post opens

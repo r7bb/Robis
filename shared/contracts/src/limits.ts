@@ -38,6 +38,13 @@ export const MAX_LIVE_STORIES = 20;
 /** The backgrounds a text story may have, by name; the web app colours them. */
 export const STORY_TONES = ['dusk', 'sea', 'forest', 'ember', 'ink'] as const;
 
+/**
+ * Quick reactions to a story, kept by name (each screen draws its own
+ * mark). One per person per story, seen only by the story's author.
+ */
+export const STORY_REACTIONS = ['love', 'fire', 'laugh', 'wow', 'clap', 'sad'] as const;
+export type StoryReaction = (typeof STORY_REACTIONS)[number];
+
 /** A profile's title in a workspace (B2): "Design lead", "Backend". */
 export const PROFILE_TITLE_MAX_LENGTH = 60;
 

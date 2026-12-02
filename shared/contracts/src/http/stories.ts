@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { STORY_TEXT_MAX_LENGTH, STORY_TONES } from '../limits.ts';
+import { STORY_REACTIONS, STORY_TEXT_MAX_LENGTH, STORY_TONES } from '../limits.ts';
 import { uuid } from '../schemas.ts';
 import { workspaceParams } from './common.ts';
 import { contract, timestamp } from './contract.ts';
@@ -27,6 +27,11 @@ const story = z.object({
   tryLabel: z.string().nullable().default(null),
   createdAt: timestamp,
   expiresAt: timestamp,
+  /**
+   * Reactions to it: everyone's for its author, only your own for anyone
+   * else (so an empty list, or one entry).
+   */
+  reactions: z.array(z.object({ userId: uuid, reaction: z.enum(STORY_REACTIONS) })).default([]),
 });
 
 /**
@@ -81,6 +86,23 @@ export const storyContracts = {
     method: 'DELETE',
     path: '/workspaces/:workspaceId/stories/:storyId',
     summary: 'Take down a story you posted, or as an admin, any.',
+    params: workspaceParams.extend({ storyId: z.string() }),
+    status: 204,
+    response: null,
+  }),
+  'stories.react': contract({
+    method: 'PUT',
+    path: '/workspaces/:workspaceId/stories/:storyId/reaction',
+    summary:
+      'React to someone else’s story, or change your reaction; one each, seen only by its author.',
+    params: workspaceParams.extend({ storyId: z.string() }),
+    body: z.object({ reaction: z.enum(STORY_REACTIONS) }),
+    response: z.object({ reaction: z.enum(STORY_REACTIONS) }),
+  }),
+  'stories.unreact': contract({
+    method: 'DELETE',
+    path: '/workspaces/:workspaceId/stories/:storyId/reaction',
+    summary: 'Take back your reaction to a story; nothing to take back is the same.',
     params: workspaceParams.extend({ storyId: z.string() }),
     status: 204,
     response: null,

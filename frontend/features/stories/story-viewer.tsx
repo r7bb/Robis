@@ -17,6 +17,7 @@ import {
   storiesKey,
   TONE_BACKGROUNDS,
 } from './story-model.ts';
+import { StoryReactions } from './story-reactions.tsx';
 
 /**
  * A person's stories, full screen (B2), then the next person's.
@@ -199,10 +200,19 @@ export function StoryViewer({
           />
         </div>
 
-        <div className="absolute inset-x-0 bottom-0 z-20 flex justify-between px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-xs text-white/60">
+        <div className="absolute inset-x-0 bottom-0 z-20 flex items-center justify-between gap-2 bg-gradient-to-t from-black/50 to-transparent px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-8 text-xs text-white/60">
           <button type="button" onClick={previous} className={CHROME}>
             Back
           </button>
+          <div className="relative z-30 min-w-0 flex-1 text-center">
+            <StoryReactions
+              workspaceId={workspaceId}
+              story={story}
+              me={me}
+              mine={authorId === me}
+              people={people}
+            />
+          </div>
           <button type="button" onClick={next} className={CHROME}>
             Next
           </button>
