@@ -1,0 +1,131 @@
+/**
+ * The account, end to end, as the faults found at robis.me showed it
+ * needed: a photo uploaded as a picture (not a pattern), the picture then
+ * changed from Account, a workspace deleted through its dialog (seen whole,
+ * closed with Escape, then confirmed with the password) and signing out.
+ *
+ * Runs against the local stack like the rest, and against a production
+ * copy behind a Cloudflare tunnel with SMOKE_WEB_URL, SMOKE_API_URL,
+ * SMOKE_MAIL_URL and SMOKE_INVITE_CODE set, which is where the faults were.
+ */
+
+import { join } from 'node:path';
+import type { Page } from '../capture/cdp.ts';
+import { press, WAIT_MS, waitUntil } from '../smoke/browser-input.ts';
+import { passwordOf, WEB } from '../smoke/browser-session.ts';
+import type { Checks } from './checks.ts';
+import { chooseFile } from './import.ts';
+import { api, leave, type Person, person, statusOf } from './people.ts';
+
+/** A real PNG the app ships, so the upload is a photo the server decodes. */
+const PHOTO = join(import.meta.dir, '../../frontend/public/icons/icon-192.png');
+
+type Me = { user: { avatar: { kind: 'photo' | 'generated' } | null; username: string } };
+
+const avatarKind = async (page: Page) =>
+  (await api<Me>(page, '/auth/me')).user.avatar?.kind ?? 'none';
+
+/** The dialog drawn whole in the window, and on top where its middle is. */
+const dialogInView = `(() => {
+  const dialog = document.querySelector('[role=alertdialog]');
+  if (!dialog) return false;
+  const box = dialog.getBoundingClientRect();
+  const inside = box.top >= 0 && box.left >= 0 && box.bottom <= innerHeight && box.right <= innerWidth;
+  const top = document.elementFromPoint(box.left + box.width / 2, box.top + 12);
+  return inside && dialog.contains(top);
+})()`;
+
+async function picture(checks: Checks, page: Page) {
+  await page.goto(`${WEB}/account#picture`);
+  const ready = await waitUntil(page, `!!document.querySelector('#picture input[type=file]')`);
+  if (!checks.check('Account has a Profile picture section', ready)) return;
+
+  await chooseFile(page, '#picture input[type=file]', PHOTO);
+  const photo = await waitUntil(
+    page,
+    `!!document.querySelector('#picture img') && !document.body.innerText.includes('Saving…')`,
+  );
+  checks.check(
+    'a photo uploads as the picture',
+    photo && (await avatarKind(page)) === 'photo',
+    await page.eval(`document.querySelector('#picture [role=alert]')?.textContent ?? ''`),
+  );
+
+  await page.clickText('#picture [role=tab]', 'Pick a pattern');
+  await page.click('#picture button[aria-label="Use this pattern"]');
+  checks.check(
+    'then changed to a pattern from Account',
+    await waitUntil(
+      page,
+      `!!document.querySelector('#picture button[aria-label="Use this pattern"][aria-pressed=true]')`,
+    ),
+  );
+  checks.check('the change is saved', (await avatarKind(page)) === 'generated');
+}
+
+async function deleteWorkspace(checks: Checks, me: Person) {
+  const { page } = me;
+  await page.goto(`${WEB}/workspaces`);
+  const trash = 'button[aria-label^="Delete workspace"]';
+  if (
+    !checks.check(
+      'the workspace tile offers delete',
+      await waitUntil(page, `!!document.querySelector('${trash}')`),
+    )
+  )
+    return;
+
+  await page.click(trash);
+  checks.check(
+    'the delete dialog is seen whole, above the tile',
+    await waitUntil(page, dialogInView),
+  );
+  await press(page, 'Escape');
+  checks.check(
+    'Escape closes it',
+    await waitUntil(page, `!document.querySelector('[role=alertdialog]')`),
+  );
+  checks.check(
+    'and the tile is still there, not opened',
+    (await page.eval<string>('location.pathname')) === '/workspaces',
+  );
+
+  await page.click(trash);
+  await page.waitFor(
+    `!!document.querySelector('[role=alertdialog] input[type=password]')`,
+    WAIT_MS,
+  );
+  await page.fill('[role=alertdialog] input[type=password]', passwordOf(me.username));
+  await page.clickText('[role=alertdialog] button', 'Delete');
+  checks.check(
+    'the workspace is deleted with the password',
+    await waitUntil(
+      page,
+      `!document.querySelector('${trash}') && !document.querySelector('[role=alertdialog]')`,
+    ),
+  );
+  const { workspaces } = await api<{ workspaces: unknown[] }>(page, '/workspaces');
+  checks.check('and the server has none left', workspaces.length === 0);
+}
+
+async function signOut(checks: Checks, page: Page) {
+  await page.clickText('button', 'Sign out');
+  checks.check(
+    'signing out goes to the sign-in page',
+    await waitUntil(page, `location.pathname === '/login'`),
+  );
+  checks.check('and the session is gone', (await statusOf(page, '/auth/me')) === 401);
+}
+
+export async function accountJourney(checks: Checks, port: number) {
+  process.stdout.write('Account: a photo, a changed picture, a deleted workspace, signing out\n');
+  let me: Person | undefined;
+  try {
+    me = await person(port, 'account');
+    await picture(checks, me.page);
+    await deleteWorkspace(checks, me);
+    await signOut(checks, me.page);
+  } finally {
+    leave([me]);
+  }
+}

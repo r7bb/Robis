@@ -13,7 +13,7 @@ import type { Checks } from './checks.ts';
 import { api, leave, type Person, person, project } from './people.ts';
 
 /** Choose `path` in the file input `selector`, as a person picking a file would. */
-async function chooseFile(page: Page, selector: string, path: string) {
+export async function chooseFile(page: Page, selector: string, path: string) {
   const { root } = await page.send<{ root: { nodeId: number } }>('DOM.getDocument', {});
   const { nodeId } = await page.send<{ nodeId: number }>('DOM.querySelector', {
     nodeId: root.nodeId,

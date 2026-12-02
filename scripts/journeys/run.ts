@@ -11,7 +11,10 @@
  * downloaded once and a CSV imported once (C6), every page fitting a
  * phone's width, an issue read and commented on offline, and a photo and
  * link shared to Robis (C8), and axe on every captured page and every
- * dialog by keyboard (C9).
+ * dialog by keyboard (C9), and the account: a photo uploaded, the picture
+ * changed from Account, a workspace deleted through its dialog, signing out.
+ * Against a production copy (a Cloudflare tunnel, say), SMOKE_WEB_URL,
+ * SMOKE_API_URL and SMOKE_INVITE_CODE point them at it.
  * Each journey's people get Chromes of their own and fresh accounts, never
  * the demo ones. Run in CI on every push and pull request.
  *
@@ -21,6 +24,7 @@
 
 import { WEB } from '../smoke/browser-session.ts';
 import { a11yJourney } from './a11y.ts';
+import { accountJourney } from './account.ts';
 import { Checks } from './checks.ts';
 import { demoWorkspaceJourney, emptyViewsJourney } from './empty-views.ts';
 import { exportJourney } from './export.ts';
@@ -58,6 +62,7 @@ const JOURNEYS: Record<string, (checks: Checks) => Promise<void>> = {
   share: (checks) => shareJourney(checks, FIRST_PORT + 18),
   a11y: (checks) => a11yJourney(checks, [FIRST_PORT + 19, FIRST_PORT + 20, FIRST_PORT + 21]),
   keyboard: (checks) => keyboardDialogsJourney(checks, FIRST_PORT + 22),
+  account: (checks) => accountJourney(checks, FIRST_PORT + 28),
   spaces: (checks) => spacesJourney(checks, [FIRST_PORT + 23, FIRST_PORT + 24]),
   languages: (checks) => languagesJourney(checks, FIRST_PORT + 25),
   following: (checks) => followingJourney(checks, [FIRST_PORT + 26, FIRST_PORT + 27]),

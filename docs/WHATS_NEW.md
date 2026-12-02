@@ -10,10 +10,11 @@ what each layer does. Back to the [README](../README.md).
   (2026-12-01). Account now has a Profile picture section with the same
   three ways in as the welcome step, and an account whose password an
   operator set asks its owner for their own at sign-in.
-- **Signing out, pictures and the delete dialog work at robis.me**
-  (2026-12-01). Three faults the public copy showed: signing out did nothing
-  behind Cloudflare, uploaded pictures failed to save, and the delete dialog
-  was cut off inside the card it came from.
+- **Signing out, pictures, importing and the delete dialog work at
+  robis.me** (2026-12-01). Faults the public copy showed: signing out did
+  nothing behind Cloudflare, uploaded pictures failed to save, the delete
+  dialog was cut off inside its card, and an import kept its button busy
+  until every list had reloaded.
 - **The tunnel comes back by itself after the computer sleeps**
   (2026-12-01). After the computer slept, the tunnel could stay up with no
   connection to Cloudflare and never try again; it now reports itself

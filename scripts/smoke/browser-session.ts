@@ -91,6 +91,15 @@ export function pageCall(page: Page, path: string, method: string, body?: unknow
             (e) => 'failed: ' + e.message)`);
 }
 
+/** The password `signUpInBrowser` gave the account with this username. */
+export function passwordOf(username: string): string {
+  const [label, run] = username.split(/_(?=[^_]*$)/);
+  return `${label}-password-${run}`;
+}
+
+/** A copy that takes sign-ups by invitation (a production one) is given its code. */
+const INVITE = process.env.SMOKE_INVITE_CODE;
+
 /**
  * Sign up through the API, from the page, so the session cookie is the
  * browser's; then a workspace of its own. Returns the workspace id.
@@ -101,7 +110,7 @@ export async function signUpInBrowser(page: Page, label: string): Promise<string
   const started = await fetch(`${API}/auth/signup`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ email }),
+    body: JSON.stringify({ email, ...(INVITE ? { inviteCode: INVITE } : {}) }),
   });
   if (started.status !== 202) throw new Error(`sign-up start: ${started.status}`);
   const token = new URL(await mailedLink(email)).searchParams.get('token');

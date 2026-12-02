@@ -192,6 +192,8 @@ export function AvatarPicker({ user, onBusyChange }: Props) {
               ref={fileInput}
               type="file"
               accept="image/*"
+              // Opened by the button below; named for anyone who reaches it.
+              aria-label="Choose a photo"
               className="sr-only"
               tabIndex={-1}
               onChange={(event) => {

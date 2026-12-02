@@ -89,7 +89,10 @@ function SourceForm({
       const payload = await response.json().catch(() => null);
       if (!response.ok) throw new Error(payload?.message ?? 'The import did not work.');
       setResult(payload as Result);
-      await client.invalidateQueries();
+      // Not waited for: the import is done, and the button comes back now
+      // rather than once every list has reloaded, which over a real network
+      // can take seconds.
+      void client.invalidateQueries();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'The import did not work.');
     } finally {
@@ -167,7 +170,10 @@ function GitHubForm({ workspaceId, projectId }: { workspaceId: string; projectId
       });
       setResult(done);
       setToken('');
-      await client.invalidateQueries();
+      // Not waited for: the import is done, and the button comes back now
+      // rather than once every list has reloaded, which over a real network
+      // can take seconds.
+      void client.invalidateQueries();
     } catch (cause) {
       setError(cause instanceof ApiError ? cause.message : 'The import did not work.');
     } finally {

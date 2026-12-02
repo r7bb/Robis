@@ -50,6 +50,13 @@ export async function signupJourney(checks: Checks, port: number) {
 
     await page.goto(`${WEB}/login?mode=register`);
     await page.fill('input[type=email]', email);
+    // A copy that takes sign-ups by invitation (a production one) asks for
+    // its code on the same form; typing is not a click.
+    const invite = process.env.SMOKE_INVITE_CODE;
+    if (invite) {
+      await page.waitFor(`!!document.querySelector('input[id$="-invite"]')`, WAIT_MS);
+      await page.fill('input[id$="-invite"]', invite);
+    }
     await click('button[type=submit]', 'Send me a link');
     checks.check(
       'the form says a link was sent',
