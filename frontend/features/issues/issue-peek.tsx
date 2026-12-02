@@ -57,6 +57,14 @@ function dialogAbove(target: HTMLElement | null): boolean {
   return document.querySelector('[aria-modal="true"], dialog[open]') !== null;
 }
 
+/** Whether a field holds anything: a value, or an editor's words. */
+function hasText(field: HTMLElement): boolean {
+  if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) {
+    return field.value !== '';
+  }
+  return (field.textContent ?? '').trim() !== '';
+}
+
 /** The card the peek came from, to give focus back to. */
 function cardOf(issueId: string) {
   return document.querySelector<HTMLElement>(`[data-card="${CSS.escape(issueId)}"]`);
@@ -100,9 +108,17 @@ export function IssuePeek() {
     function onKey(event: KeyboardEvent) {
       if (event.key !== 'Escape' || event.defaultPrevented) return;
       const target = event.target as HTMLElement | null;
-      // A field being typed in, or a dialog above, uses Escape first.
-      if (target?.closest('input, textarea, [contenteditable="true"]')) return;
       if (dialogAbove(target)) return;
+      // In a field with something typed, the first Escape only leaves the
+      // field, keeping what is in it, and the next shuts the sheet; in an
+      // empty one it shuts at once, rather than doing nothing at all.
+      const field = target?.closest<HTMLElement>('input, textarea, [contenteditable="true"]');
+      if (field && hasText(field)) {
+        event.preventDefault();
+        field.blur();
+        sheet.current?.focus();
+        return;
+      }
       event.preventDefault();
       shut();
     }

@@ -38,6 +38,12 @@ export const workloadContracts = {
           overdue: z.number().int().nonnegative(),
           dueSoon: z.number().int().nonnegative(),
           urgent: z.number().int().nonnegative(),
+          /** The estimates on those open issues, in minutes, where they have one. */
+          estimatedMinutes: z.number().int().nonnegative().default(0),
+          /** Time already logged on those open issues, in minutes, by anyone. */
+          loggedMinutes: z.number().int().nonnegative().default(0),
+          /** Of those open issues, how many carry no estimate. */
+          unestimated: z.number().int().nonnegative().default(0),
           /** Well above the team's typical load: worth sharing out. */
           heavy: z.boolean(),
         }),

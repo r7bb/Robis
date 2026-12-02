@@ -1,6 +1,6 @@
 'use client';
 
-import { contracts } from '@robis/shared';
+import { contracts, durationText } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -35,6 +35,8 @@ export function WorkloadSection({ workspaceId }: { workspaceId: string }) {
   const { people, medianOpen } = load.data;
   if (shown === 'all' && people.every((person) => person.open === 0)) return null;
   const most = Math.max(...people.map((person) => person.open), 1);
+  // Estimates are spoken of only where the team uses them at all.
+  const estimating = people.some((person) => person.estimatedMinutes > 0);
 
   return (
     <section aria-labelledby="workload-heading" className="mt-10">
@@ -63,6 +65,7 @@ export function WorkloadSection({ workspaceId }: { workspaceId: string }) {
               <span className="shrink-0 text-xs tabular-nums text-muted">
                 {person.open} open
                 {person.inProgress > 0 ? ` · ${person.inProgress} in progress` : ''}
+                {estimating ? estimatedText(person) : ''}
               </span>
             </div>
             <div aria-hidden="true" className="mt-1.5 h-1.5 rounded-full bg-surface">
@@ -71,7 +74,7 @@ export function WorkloadSection({ workspaceId }: { workspaceId: string }) {
                 style={{ width: `${(person.open / most) * 100}%` }}
               />
             </div>
-            <Notes person={person} />
+            <Notes person={person} estimating={estimating} />
           </li>
         ))}
       </ul>
@@ -109,6 +112,13 @@ function ScopeSwitch({ scope, onChange }: { scope: Scope; onChange: (scope: Scop
   );
 }
 
+/** " · ~12h estimated, 3h logged", or nothing when none of it is estimated. */
+function estimatedText(person: { estimatedMinutes: number; loggedMinutes: number }): string {
+  if (person.estimatedMinutes === 0) return '';
+  const logged = person.loggedMinutes > 0 ? `, ${durationText(person.loggedMinutes)} logged` : '';
+  return ` · ~${durationText(person.estimatedMinutes)} estimated${logged}`;
+}
+
 function formatCount(n: number): string {
   return Number.isInteger(n) ? String(n) : n.toFixed(1);
 }
@@ -116,13 +126,25 @@ function formatCount(n: number): string {
 /** What needs a look in someone's load, in words; nothing when nothing does. */
 function Notes({
   person,
+  estimating,
 }: {
-  person: { overdue: number; dueSoon: number; urgent: number; heavy: boolean };
+  person: {
+    overdue: number;
+    dueSoon: number;
+    urgent: number;
+    heavy: boolean;
+    open: number;
+    unestimated: number;
+  };
+  /** Whether the team estimates at all: only then is a missing one worth a word. */
+  estimating: boolean;
 }) {
+  const unestimated = estimating && person.open > 0 ? person.unestimated : 0;
   const said = [
     person.overdue > 0 ? `${person.overdue} overdue` : '',
     person.dueSoon > 0 ? `${person.dueSoon} due this week` : '',
     person.urgent > 0 ? `${person.urgent} urgent` : '',
+    unestimated > 0 ? `${unestimated} without an estimate` : '',
   ].filter(Boolean);
   if (said.length === 0 && !person.heavy) return null;
   return (

@@ -6,6 +6,14 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Workload counts the hours, where the team estimates** (2026-12-02).
+  Workload on Insights now says how many hours each person’s open issues are
+  estimated at and how much is logged on them, and how many of those issues
+  have no estimate, wherever the team uses estimates at all.
+- **Escape in an issue’s field no longer goes dead** (2026-12-02). In the
+  issue peek, Escape in an empty field now closes the peek, and in a field
+  with something typed it first leaves the field, keeping the words, then
+  closes on the next press.
 - **Logged time reaches open boards as it is logged** (2026-12-02). Logging
   or removing time on an issue now tells every open board and issue page, so
   the card’s logged / estimated follows at once instead of at the next

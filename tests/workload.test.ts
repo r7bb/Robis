@@ -74,7 +74,8 @@ describe('the workload', () => {
 
     const load = (await request(`${ws}/insights/workload?today=${today}`, { actor: cy })).json();
     expect(load.medianOpen).toBe(1);
-    expect(load.people).toEqual([
+    // The fields this test is about; the estimate ones have their own test below.
+    expect(load.people).toMatchObject([
       {
         userId: bo.id,
         name: 'Bo',
@@ -161,6 +162,47 @@ describe('the workload', () => {
       ['Ana', 2],
       ['Bo', 1],
     ]);
+  });
+
+  test('the estimates on what is open, the time logged on it, and how much is unestimated', async () => {
+    const ana = await createActor('Ana');
+    const workspace = await createWorkspace(ana);
+    const ws = `/workspaces/${workspace.id}`;
+    const project = await createProject(ana, workspace.id);
+    const file = async (payload: Record<string, unknown>) =>
+      (
+        await request(`${ws}/projects/${project.id}/issues`, {
+          method: 'POST',
+          actor: ana,
+          payload: { assigneeId: ana.id, ...payload },
+        })
+      ).json().issue as { id: string };
+    const menu = await file({ title: 'Menu', estimateMinutes: 180 });
+    await file({ title: 'Notes', estimateMinutes: 60 });
+    await file({ title: 'No estimate' });
+    const shipped = await file({ title: 'Shipped', estimateMinutes: 600 });
+    await request(`${ws}/issues/${shipped.id}`, {
+      method: 'PATCH',
+      actor: ana,
+      payload: { status: 'DONE' },
+    });
+    // Two entries on one issue count once in the other columns.
+    for (const minutes of [30, 45]) {
+      await request(`${ws}/issues/${menu.id}/time`, {
+        method: 'POST',
+        actor: ana,
+        payload: { minutes, spentOn: day(0) },
+      });
+    }
+    const response = await request(`${ws}/insights/workload?today=${day(0)}`, { actor: ana });
+    const [me] = response.json().people as {
+      open: number;
+      estimatedMinutes: number;
+      loggedMinutes: number;
+      unestimated: number;
+    }[];
+    // The finished issue's estimate is not open work.
+    expect(me).toMatchObject({ open: 3, estimatedMinutes: 240, loggedMinutes: 75, unestimated: 1 });
   });
 
   test('another workspace’s is not found', async () => {

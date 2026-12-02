@@ -46,6 +46,36 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-02',
     area: 'Product',
+    title: 'Workload counts the hours, where the team estimates',
+    brief:
+      'Workload on Insights now says how many hours each person’s open issues are estimated at and how much is logged on them, and how many of those issues have no estimate, wherever the team uses estimates at all.',
+    summary:
+      'Workload counted open issues, so ten small fixes looked like ten weeks of work. Beside each person’s open count it now gives the estimates on those issues and the time already logged on them ("~12h estimated, 3h logged"), in the same two scopes as before: every open issue, or only what is in the cycles running now. Where some of someone’s open issues carry no estimate, the note under their bar says how many. A team that does not estimate sees none of it: no hours, and no nagging about missing estimates. It is still for sharing work out, not for ranking anyone.',
+    checked:
+      'A new test: three open issues with estimates of 3h, 1h and none, a finished one estimated at 10h, and two entries logged on one, give 3 open, 4h estimated, 1h 15m logged and 1 unestimated, the finished one left out and the two entries counted once. The workload tests, the full suite, lint and typecheck.',
+    feature: {
+      name: 'Estimated workload',
+      where: 'Insights: Workload',
+      layers: [
+        'Screen: estimated and logged hours beside each person’s open count, and how many have no estimate.',
+        'API: insights.workload adds estimatedMinutes, loggedMinutes and unestimated per person.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-02',
+    area: 'Product',
+    title: 'Escape in an issue’s field no longer goes dead',
+    brief:
+      'In the issue peek, Escape in an empty field now closes the peek, and in a field with something typed it first leaves the field, keeping the words, then closes on the next press.',
+    summary:
+      'The issue peek gave Escape to a text field first, so a typing field could cancel its own edit; but the fields that do nothing with Escape left the key dead, and someone tabbing to the "waits on" box could not close the peek from there at all. The keyboard journey found it when the new Estimate field moved where Tab landed. Now Escape in an empty field shuts the peek, as it does anywhere else in it, and in a field with something typed the first press leaves the field with the words kept and the next shuts the peek. A dialog above the peek still takes Escape first.',
+    checked:
+      'The keyboard journey passes again for every dialog, with a new check that types into the peek’s waits-on box, sees the first Escape leave the field with the text kept and the peek open, and the second shut it. The journey also says, when the check fails, whether the dialog stayed open or where focus went. The full suite and every journey.',
+  },
+  {
+    date: '2026-12-02',
+    area: 'Product',
     title: 'Logged time reaches open boards as it is logged',
     brief:
       'Logging or removing time on an issue now tells every open board and issue page, so the card’s logged / estimated follows at once instead of at the next reload.',

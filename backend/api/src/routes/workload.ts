@@ -58,6 +58,9 @@ export async function workloadRoutes(app: FastifyInstance, opts: { db: Database 
         overdue: number;
         due_soon: number;
         urgent: number;
+        estimated: number;
+        logged: number;
+        unestimated: number;
       }>(sql`
         select u.id as user_id, u.name,
                count(i.id)::int as open,
@@ -65,12 +68,20 @@ export async function workloadRoutes(app: FastifyInstance, opts: { db: Database 
                count(i.id) filter (where i.due_on < ${today}::date)::int as overdue,
                count(i.id) filter (where i.due_on >= ${today}::date
                  and i.due_on < ${today}::date + ${DUE_SOON_DAYS}::int)::int as due_soon,
-               count(i.id) filter (where i.priority = 'URGENT')::int as urgent
+               count(i.id) filter (where i.priority = 'URGENT')::int as urgent,
+               coalesce(sum(i.estimate_minutes), 0)::int as estimated,
+               coalesce(sum(spent.minutes), 0)::int as logged,
+               count(i.id) filter (where i.estimate_minutes is null)::int as unestimated
           from workspace_members m
           join users u on u.id = m.user_id and u.kind = 'human'
           left join issues i on i.assignee_id = u.id and i.workspace_id = m.workspace_id
                and i.status not in ('DONE', 'CANCELED')
                ${inRunningCycle}
+          -- Each issue's logged time summed on its own first, so an issue
+          -- with many entries still counts once in the other columns.
+          left join lateral (
+            select sum(t.minutes) as minutes from time_entries t where t.issue_id = i.id
+          ) spent on true
          where m.workspace_id = ${workspaceId}
          group by u.id, u.name
          order by open desc, u.name
@@ -83,6 +94,9 @@ export async function workloadRoutes(app: FastifyInstance, opts: { db: Database 
         overdue: row.overdue,
         dueSoon: row.due_soon,
         urgent: row.urgent,
+        estimatedMinutes: row.estimated,
+        loggedMinutes: row.logged,
+        unestimated: row.unestimated,
       }));
       const median = medianOpen(people);
       return {

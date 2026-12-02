@@ -67,7 +67,14 @@ async function dialog(
   const back = await page.eval<boolean>(
     `document.activeElement?.hasAttribute('data-opener') ?? false`,
   );
-  checks.check(`${name}: Escape closes it and focus goes back`, closed && back);
+  const focused = back
+    ? ''
+    : await page.eval<string>(`(document.activeElement?.outerHTML ?? 'nothing').slice(0, 120)`);
+  checks.check(
+    `${name}: Escape closes it and focus goes back`,
+    closed && back,
+    closed ? `focus is on ${focused}` : 'still open',
+  );
   await page.eval(
     `document.querySelectorAll('[data-opener]').forEach((e) => e.removeAttribute('data-opener'))`,
   );
@@ -115,6 +122,24 @@ export async function keyboardDialogsJourney(checks: Checks, port: number) {
       await waitUntil(page, `document.activeElement?.hasAttribute('data-card') ?? false`),
     );
     await dialog(checks, page, 'the issue peek', '[data-card]', () => press(page, 'Enter'));
+    // Escape in a field with words in it leaves the field first, keeping
+    // them; the next Escape shuts the peek.
+    await focus(page, '[data-card]');
+    await press(page, 'Enter');
+    const waits = 'input[aria-label^="Add an issue this waits on"]';
+    if (await waitUntil(page, `!!document.querySelector('${waits}')`)) {
+      await focus(page, waits);
+      await typeText(page, 'KEY');
+      await press(page, 'Escape');
+      const kept = await page.eval<boolean>(
+        `!!document.querySelector('[data-peek]') && document.activeElement !== document.querySelector('${waits}') && document.querySelector('${waits}').value === 'KEY'`,
+      );
+      await press(page, 'Escape');
+      checks.check(
+        'the issue peek: Escape in a field with words leaves it first, then shuts the peek',
+        kept && (await waitUntil(page, `!document.querySelector('[data-peek]')`)),
+      );
+    }
     await page.eval('document.activeElement?.blur(); document.body.focus()');
     await dialog(checks, page, 'the shortcut help', 'body', () => press(page, '?'));
     await dialog(checks, page, 'the command palette', 'body', async () => {

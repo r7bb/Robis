@@ -204,16 +204,17 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Workload counts the hours, where the team estimates.** Workload on
+  Insights now says how many hours each person’s open issues are estimated
+  at and how much is logged on them, and how many of those issues have no
+  estimate, wherever the team uses estimates at all.
+- **Escape in an issue’s field no longer goes dead.** In the issue peek,
+  Escape in an empty field now closes the peek, and in a field with
+  something typed it first leaves the field, keeping the words, then closes
+  on the next press.
 - **Logged time reaches open boards as it is logged.** Logging or removing
   time on an issue now tells every open board and issue page, so the card’s
   logged / estimated follows at once instead of at the next reload.
-- **Estimates, set against the time logged.** An issue can now carry an
-  estimate, typed as time is logged ("3h", "1h 30m"), and the board card
-  shows the time logged against it, amber once it runs over.
-- **Daily backups of robis.me, restored to prove them.** The copy at
-  robis.me is now backed up once a day, database and files, into a folder
-  only its owner can open, and a check restores the newest into a throwaway
-  Postgres to show it works. Making boards is limited per minute.
 
 <!-- latest:end -->
 
