@@ -3,15 +3,16 @@
 import { can, contracts, type Role } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { ApiError, BASE_URL, call, type Member } from '../../lib/api.ts';
 import { formatDateTime } from '../../lib/i18n/format.ts';
 import { personHref } from '../../lib/links.ts';
 import { ago } from '../../lib/time.ts';
 import { StoryRing } from '../stories/story-ring.tsx';
-import { feedKey, type Post, type Reaction } from './feed-model.ts';
+import { feedKey, type Post, REACTION_MARKS, type Reaction } from './feed-model.ts';
 import { FollowButton } from './follow-button.tsx';
+import { PollView } from './poll-view.tsx';
 import { ReactionBar } from './reaction-bar.tsx';
 
 /**
@@ -39,6 +40,7 @@ export function PostCard({
   const author = people.get(post.authorId);
   const name = author?.name ?? 'Someone';
   const [open, setOpen] = useState(false);
+  const react = usePostReaction(workspaceId, post.id);
 
   return (
     <article className="rounded-xl border border-line bg-raised" aria-label={`Post by ${name}`}>
@@ -72,28 +74,37 @@ export function PostCard({
           {post.body}
         </p>
       ) : null}
+      {post.poll ? (
+        <PollView
+          workspaceId={workspaceId}
+          postId={post.id}
+          poll={post.poll}
+          me={me}
+          mine={post.authorId === me}
+          people={people}
+        />
+      ) : null}
       {post.photo ? (
-        <a
-          href={`${BASE_URL}${post.photo.url}`}
-          target="_blank"
-          rel="noreferrer"
-          className="mt-3 block bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
-        >
-          {/* biome-ignore lint/performance/noImgElement: members-only bytes with the session cookie */}
-          <img
-            src={`${BASE_URL}${post.photo.url}`}
-            alt={`Shared by ${name}`}
-            width={post.photo.width}
-            height={post.photo.height}
-            loading="lazy"
-            decoding="async"
-            className="mx-auto block h-auto max-h-[28rem] w-auto max-w-full object-contain"
-          />
-        </a>
+        <PostPhoto
+          url={`${BASE_URL}${post.photo.url}`}
+          width={post.photo.width}
+          height={post.photo.height}
+          alt={`Shared by ${name}`}
+          onDoubleTap={() => {
+            const celebrated = me !== null && (post.reactions.celebrate ?? []).includes(me);
+            if (!celebrated) react.mutate({ reaction: 'celebrate', on: true });
+          }}
+        />
       ) : null}
 
       <footer className="flex flex-wrap items-center gap-2 px-4 py-3">
-        <Reactions workspaceId={workspaceId} post={post} people={people} me={me} />
+        <ReactionBar
+          reactions={post.reactions}
+          people={people}
+          me={me}
+          pending={react.isPending}
+          onToggle={(reaction, on) => react.mutate({ reaction, on })}
+        />
         <span className="flex-1" />
         <button
           type="button"
@@ -113,34 +124,93 @@ export function PostCard({
   );
 }
 
-/** The reactions on a post, through the shared bar. */
-function Reactions({
-  workspaceId,
-  post,
-  people,
-  me,
-}: {
-  workspaceId: string;
-  post: Post;
-  people: ReadonlyMap<string, Member>;
-  me: string | null;
-}) {
+/** Reacting to a post, or taking a reaction back; the feed is read again after. */
+function usePostReaction(workspaceId: string, postId: string) {
   const queryClient = useQueryClient();
-  const toggle = useMutation({
+  return useMutation({
     mutationFn: ({ reaction, on }: { reaction: Reaction; on: boolean }) =>
       call(contracts[on ? 'posts.react' : 'posts.unreact'], {
-        params: { workspaceId, postId: post.id, reaction },
+        params: { workspaceId, postId, reaction },
       }),
     onSettled: () => queryClient.invalidateQueries({ queryKey: feedKey(workspaceId) }),
   });
+}
+
+/** How long a first tap waits for a second before it opens the photo. */
+const DOUBLE_TAP_MS = 260;
+
+/**
+ * A post's photo. One tap opens it full size; two in quick succession
+ * celebrate the post instead, with a burst over the photo, as a photo feed
+ * does. Enter opens it from the keyboard.
+ */
+function PostPhoto({
+  url,
+  width,
+  height,
+  alt,
+  onDoubleTap,
+}: {
+  url: string;
+  width: number;
+  height: number;
+  alt: string;
+  onDoubleTap: () => void;
+}) {
+  const waiting = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [bursts, setBursts] = useState<number[]>([]);
+  useEffect(
+    () => () => {
+      if (waiting.current) clearTimeout(waiting.current);
+    },
+    [],
+  );
   return (
-    <ReactionBar
-      reactions={post.reactions}
-      people={people}
-      me={me}
-      pending={toggle.isPending}
-      onToggle={(reaction, on) => toggle.mutate({ reaction, on })}
-    />
+    <a
+      href={url}
+      target="_blank"
+      rel="noreferrer"
+      onClick={(event) => {
+        // Keyboard and middle clicks open at once; a tap waits a moment for a second.
+        if (event.detail === 0 || event.button !== 0 || event.metaKey || event.ctrlKey) return;
+        event.preventDefault();
+        if (waiting.current) return;
+        waiting.current = setTimeout(() => {
+          waiting.current = null;
+          window.open(url, '_blank', 'noreferrer');
+        }, DOUBLE_TAP_MS);
+      }}
+      onDoubleClick={(event) => {
+        event.preventDefault();
+        if (waiting.current) clearTimeout(waiting.current);
+        waiting.current = null;
+        onDoubleTap();
+        setBursts((all) => [...all, Date.now()]);
+      }}
+      className="relative mt-3 block select-none bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+    >
+      {/* biome-ignore lint/performance/noImgElement: members-only bytes with the session cookie */}
+      <img
+        src={url}
+        alt={alt}
+        width={width}
+        height={height}
+        loading="lazy"
+        decoding="async"
+        draggable={false}
+        className="mx-auto block h-auto max-h-[28rem] w-auto max-w-full object-contain"
+      />
+      {bursts.map((at) => (
+        <span
+          key={at}
+          aria-hidden="true"
+          className="tap-burst pointer-events-none absolute inset-0 grid place-items-center text-6xl"
+          onAnimationEnd={() => setBursts((all) => all.filter((t) => t !== at))}
+        >
+          {REACTION_MARKS.celebrate}
+        </span>
+      ))}
+    </a>
   );
 }
 

@@ -46,6 +46,37 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-02',
     area: 'Product',
+    title: 'Polls on the feed',
+    brief:
+      'A post can ask a question with two to four answers. Everyone votes once, can change their vote or take it back, and sees the results as bars once they have voted; who chose what shows on hover.',
+    summary:
+      'Settling a name or a lunch place meant a thread of replies to count. Now the post box has a Poll button: write the question, then two to four answers, and post. Before you vote, the answers are buttons, so earlier votes do not sway you; once you vote (or if the poll is yours) each answer shows its share as a bar that grows into place, yours marked, with how many voted and, on hover, who chose it, as the feed shows who reacted. Press another answer to change your vote, or take it back. Answers are trimmed, kept to 80 characters, and none may repeat; a poll comes with a post or not at all, and goes when the post does.',
+    checked:
+      'New tests: a poll of three answers in order and trimmed; one answer, five, a blank, a repeat and an over-long answer refused; a post without a poll has none; one vote each, changed by voting again and taken back by deleting; an answer from another poll, or a vote on a post with no poll, refused; a stranger not found. In Chrome with two people: Post waited for two answers, the poll posted with its author seeing the results at once, the voter saw no results until voting, then Tessera at 100% marked as theirs with its bar grown in, the vote moved to Robis, and was taken back. The full suite, every browser journey, lint, typecheck and knip.',
+    feature: {
+      name: 'Polls',
+      where: 'Feed: the post box, Poll',
+      layers: [
+        'Screen: two to four answers to write; on the post, buttons until you vote, then bars with each answer’s share.',
+        'API: posts.create takes a poll; PUT and DELETE /workspaces/:ws/posts/:id/vote, one vote each.',
+        'Database: post_poll_options and post_poll_votes, gone with the post.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-02',
+    area: 'Product',
+    title: 'A livelier feed, chat and board',
+    brief:
+      'What happens while you watch now shows itself: a new post or message slides in with a glow, a card someone else changes glows on the board, the Inbox count bumps as it rises, and a double-tap on a photo post celebrates it with a burst.',
+    summary:
+      'Robis was live but quiet about it: things changed in place and were easy to miss. Now a post that comes in while you are on the feed slides in at the top and its outline glows once, and the same for a message in the open channel; what was there when the page loaded, or older posts and messages paged in, never move. On a board, a card someone else creates or changes glows once when it is redrawn, so you see what moved without hunting for it. The Inbox count gives a small bump when it goes up, never on load or as it falls. And on a photo post, a double-tap celebrates it with a burst over the photo, as a photo feed does; one tap still opens the photo full size, after a moment to see whether a second tap follows. Every one of these plays once, for under two seconds, in answer to something happening; nothing loops, so a page left open costs nothing, and under reduced motion they are left out or kept to a fade.',
+    checked:
+      'New tests: arrivals are none of the first load, only what appears afterwards on the newest end, never older items paged in at the far end, nothing before the list has loaded, and the same list seen twice changes nothing. In Chrome with two people: posts there on load stayed still while one made by the other slid in; a double-tap on the other’s photo post burst over it, celebrated it, opened no new tab, and the burst went; a card the other changed glowed once and stopped; chat history stayed still and a new message slid in. Every browser journey, lint, typecheck, knip and the full suite.',
+  },
+  {
+    date: '2026-12-02',
+    area: 'Product',
     title: 'React to a story',
     brief:
       'Under someone’s story there are now six quick reactions: love, fire, laugh, wow, clap and sad. One each, changed or taken back with a press. Only the story’s author sees who reacted, under their own story.',

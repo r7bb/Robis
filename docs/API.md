@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-289 routes.
+291 routes.
 
 ## activity
 
@@ -1514,9 +1514,9 @@ Take down your comment, or as an admin, any.
 
 ### `POST /workspaces/{workspaceId}/posts`
 
-Post a few words to the feed.
+Post a few words to the feed, with a poll of two to four answers if you like.
 
-- Body: `body` (required)
+- Body: `body` (required), `poll`
 - Answers: 201
 - Name: `posts.create`
 
@@ -1563,6 +1563,21 @@ React to a post: celebrate, helpful, support, thanks or insightful.
 
 - Answers: 204
 - Name: `posts.react`
+
+### `DELETE /workspaces/{workspaceId}/posts/{postId}/vote`
+
+Take back your vote in a post’s poll; nothing to take back is the same.
+
+- Answers: 204
+- Name: `posts.unvote`
+
+### `PUT /workspaces/{workspaceId}/posts/{postId}/vote`
+
+Vote in a post’s poll, or change your vote; one each.
+
+- Body: `optionId` (required)
+- Answers: 200
+- Name: `posts.vote`
 
 ### `POST /workspaces/{workspaceId}/posts/photo`
 

@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto';
 import {
   type Database,
   postComments,
+  postPollOptions,
+  postPollVotes,
   postReactions,
   posts,
   publishEvent,
@@ -11,7 +13,7 @@ import {
 } from '@robis/database';
 import { can, contracts, isUuid, WORKING_ON_MAX_LENGTH } from '@robis/shared';
 import type { MediaStorage } from '@robis/storage';
-import { and, asc, eq } from 'drizzle-orm';
+import { and, asc, eq, sql } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve, shape } from '../contract.ts';
 import { ApiError } from '../errors.ts';
@@ -100,6 +102,8 @@ export async function postRoutes(
   async function createPost(
     request: FastifyRequest,
     values: Omit<typeof posts.$inferInsert, 'workspaceId' | 'authorId'>,
+    /** A poll's answers, in order, made with the post or not at all. */
+    pollOptions: readonly string[] = [],
   ) {
     const { workspaceId } = currentMembership(request);
     const user = currentUser(request);
@@ -108,6 +112,11 @@ export async function postRoutes(
         .insert(posts)
         .values({ ...values, workspaceId, authorId: user.id })
         .returning();
+      if (pollOptions.length > 0) {
+        await tx
+          .insert(postPollOptions)
+          .values(pollOptions.map((label, position) => ({ postId: created!.id, position, label })));
+      }
       await recordAudit(tx, auditActor(request), {
         workspaceId,
         entityType: 'post',
@@ -127,7 +136,11 @@ export async function postRoutes(
     { preHandler: [requireAuth, requireMembership(db, 'post:create'), writeLimit] },
     async (request, { body: input }, reply) =>
       withIdempotency(db, request, reply, 201, async () => {
-        const row = await createPost(request, { kind: 'text', body: input.body });
+        const row = await createPost(
+          request,
+          { kind: 'text', body: input.body },
+          input.poll?.options ?? [],
+        );
         return shape(contracts['posts.create'], { post: await postWire(db, row) });
       }),
   );
@@ -423,6 +436,50 @@ export async function postRoutes(
           ),
         )
         .returning({ postId: postReactions.postId });
+      if (taken.length > 0) await notifyChanged(workspaceId, row.id, user.id);
+      return undefined;
+    },
+  );
+
+  serve(
+    app,
+    contracts['posts.vote'],
+    { preHandler: [requireAuth, requireMembership(db, 'workspace:read'), reactLimit] },
+    async (request, { params: { postId }, body: { optionId } }) => {
+      const { workspaceId } = currentMembership(request);
+      const user = currentUser(request);
+      const row = await postIn(db, workspaceId, postId);
+      // The answer must be one of this post's own.
+      const [option] = await db
+        .select({ id: postPollOptions.id })
+        .from(postPollOptions)
+        .where(and(eq(postPollOptions.id, optionId), eq(postPollOptions.postId, row.id)))
+        .limit(1);
+      if (!option) throw ApiError.badRequest('That is not an answer in this poll', 'not_an_answer');
+      await db
+        .insert(postPollVotes)
+        .values({ postId: row.id, userId: user.id, optionId: option.id })
+        .onConflictDoUpdate({
+          target: [postPollVotes.postId, postPollVotes.userId],
+          set: { optionId: option.id, createdAt: sql`now()` },
+        });
+      await notifyChanged(workspaceId, row.id, user.id);
+      return { optionId: option.id };
+    },
+  );
+
+  serve(
+    app,
+    contracts['posts.unvote'],
+    { preHandler: [requireAuth, requireMembership(db, 'workspace:read'), reactLimit] },
+    async (request, { params: { postId } }) => {
+      const { workspaceId } = currentMembership(request);
+      const user = currentUser(request);
+      const row = await postIn(db, workspaceId, postId);
+      const taken = await db
+        .delete(postPollVotes)
+        .where(and(eq(postPollVotes.postId, row.id), eq(postPollVotes.userId, user.id)))
+        .returning({ postId: postPollVotes.postId });
       if (taken.length > 0) await notifyChanged(workspaceId, row.id, user.id);
       return undefined;
     },

@@ -6,6 +6,14 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Polls on the feed** (2026-12-02). A post can ask a question with two to
+  four answers. Everyone votes once, can change their vote or take it back,
+  and sees the results as bars once they have voted; who chose what shows on
+  hover.
+- **A livelier feed, chat and board** (2026-12-02). What happens while you
+  watch now shows itself: a new post or message slides in with a glow, a
+  card someone else changes glows on the board, the Inbox count bumps as it
+  rises, and a double-tap on a photo post celebrates it with a burst.
 - **React to a story** (2026-12-02). Under someone’s story there are now six
   quick reactions: love, fire, laugh, wow, clap and sad. One each, changed
   or taken back with a press. Only the story’s author sees who reacted,

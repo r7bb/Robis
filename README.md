@@ -204,19 +204,17 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Polls on the feed.** A post can ask a question with two to four answers.
+  Everyone votes once, can change their vote or take it back, and sees the
+  results as bars once they have voted; who chose what shows on hover.
+- **A livelier feed, chat and board.** What happens while you watch now
+  shows itself: a new post or message slides in with a glow, a card someone
+  else changes glows on the board, the Inbox count bumps as it rises, and a
+  double-tap on a photo post celebrates it with a burst.
 - **React to a story.** Under someone’s story there are now six quick
   reactions: love, fire, laugh, wow, clap and sad. One each, changed or
   taken back with a press. Only the story’s author sees who reacted, under
   their own story.
-- **Words and stickers on a story, and the editor for posts.** A story photo
-  can now carry words, in six colours, bare or on a box, and stickers, each
-  dragged into place and sized. A photo for a feed post opens in the editor
-  too, in a 4:5 frame, and Edit carries on from where the last edit left
-  off.
-- **Small motions that say something happened.** A reaction you add pops
-  once, the chosen tab’s pill slides to the one you pick, and a board card
-  you drop settles where it lands. Each is a fraction of a second, plays
-  only on your own action, and does nothing under reduced motion.
 
 <!-- latest:end -->
 

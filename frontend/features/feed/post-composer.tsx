@@ -1,6 +1,12 @@
 'use client';
 
-import { contracts, POST_MAX_LENGTH } from '@robis/shared';
+import {
+  contracts,
+  POLL_OPTION_MAX_LENGTH,
+  POLL_OPTIONS_MAX,
+  POLL_OPTIONS_MIN,
+  POST_MAX_LENGTH,
+} from '@robis/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 import { ApiError, call } from '../../lib/api.ts';
@@ -40,6 +46,8 @@ export function PostComposer({
     requestAnimationFrame(() => box.setSelectionRange(box.value.length, box.value.length));
   }, [draft]);
   const [photo, setPhoto] = useState<Blob | null>(null);
+  // A poll's answers while one is being written, or null for none.
+  const [answers, setAnswers] = useState<string[] | null>(null);
   // The photo as chosen, kept so editing again starts from it; set while editing.
   const [original, setOriginal] = useState<Blob | null>(null);
   const [editing, setEditing] = useState(false);
@@ -79,7 +87,11 @@ export function PostComposer({
       }
       return;
     }
-    await call(contracts['posts.create'], { params: { workspaceId }, body: { body: words } });
+    const options = (answers ?? []).map((answer) => answer.trim()).filter(Boolean);
+    await call(contracts['posts.create'], {
+      params: { workspaceId },
+      body: answers ? { body: words, poll: { options } } : { body: words },
+    });
   }
 
   async function onSubmit(event: FormEvent) {
@@ -92,6 +104,7 @@ export function PostComposer({
       setBody('');
       setPhoto(null);
       setOriginal(null);
+      setAnswers(null);
       await queryClient.invalidateQueries({ queryKey: feedKey(workspaceId) });
     } catch (cause) {
       setError(cause instanceof ApiError ? cause.message : 'That did not post. Try again.');
@@ -183,6 +196,7 @@ export function PostComposer({
           e.target.value = '';
         }}
       />
+      {answers ? <PollAnswers answers={answers} onChange={setAnswers} /> : null}
       <div className="mt-3 flex items-center gap-2 border-t border-line pt-3">
         <button
           type="button"
@@ -191,17 +205,82 @@ export function PostComposer({
         >
           Photo
         </button>
+        <button
+          type="button"
+          aria-pressed={answers !== null}
+          disabled={photo !== null || editing}
+          onClick={() => setAnswers((now) => (now ? null : ['', '']))}
+          className="rounded-md border border-line px-2.5 py-1 text-xs text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-40 aria-pressed:border-accent-soft/60 aria-pressed:text-content"
+        >
+          Poll
+        </button>
         <div aria-live="polite" className="min-w-0 flex-1">
           {error ? <p className="text-xs text-danger-soft">{error}</p> : null}
         </div>
         <button
           type="submit"
-          disabled={busy || (!photo && !body.trim())}
+          disabled={
+            busy ||
+            (!photo && !body.trim()) ||
+            (answers !== null &&
+              answers.filter((answer) => answer.trim()).length < POLL_OPTIONS_MIN)
+          }
           className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-accent-contrast transition-[background-color,transform] hover:bg-accent-hover active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:opacity-50"
         >
           {busy ? 'Posting…' : 'Post'}
         </button>
       </div>
     </form>
+  );
+}
+
+/** A poll's answers being written: two to start, up to four, each removable past two. */
+function PollAnswers({
+  answers,
+  onChange,
+}: {
+  answers: string[];
+  onChange: (next: string[]) => void;
+}) {
+  return (
+    <fieldset className="mt-3 space-y-1.5">
+      <legend className="mb-1.5 text-xs text-faint">
+        Ask your question above, then the answers people can choose.
+      </legend>
+      {answers.map((answer, index) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: answers are positional while written
+        <div key={index} className="flex gap-1.5">
+          <input
+            value={answer}
+            maxLength={POLL_OPTION_MAX_LENGTH}
+            onChange={(event) =>
+              onChange(answers.map((old, at) => (at === index ? event.target.value : old)))
+            }
+            placeholder={`Answer ${index + 1}`}
+            aria-label={`Answer ${index + 1}`}
+            className="min-w-0 flex-1 rounded-md border border-line bg-surface px-2.5 py-1.5 text-sm text-content placeholder:text-faint focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+          />
+          {answers.length > POLL_OPTIONS_MIN ? (
+            <button
+              type="button"
+              aria-label={`Remove answer ${index + 1}`}
+              onClick={() => onChange(answers.filter((_, at) => at !== index))}
+              className="rounded-md px-2 text-xs text-muted hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+            >
+              Remove
+            </button>
+          ) : null}
+        </div>
+      ))}
+      {answers.length < POLL_OPTIONS_MAX ? (
+        <button
+          type="button"
+          onClick={() => onChange([...answers, ''])}
+          className="text-xs text-accent-soft underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+        >
+          Add an answer
+        </button>
+      ) : null}
+    </fieldset>
   );
 }

@@ -1,6 +1,13 @@
-import { type Database, postComments, postReactions, posts } from '@robis/database';
+import {
+  type Database,
+  postComments,
+  postPollOptions,
+  postPollVotes,
+  postReactions,
+  posts,
+} from '@robis/database';
 import { isUuid, noReactions, type PostReaction } from '@robis/shared';
-import { and, count, eq, inArray } from 'drizzle-orm';
+import { and, asc, count, eq, inArray } from 'drizzle-orm';
 import { ApiError } from '../errors.ts';
 
 /**
@@ -11,6 +18,7 @@ import { ApiError } from '../errors.ts';
 
 export type PostRow = typeof posts.$inferSelect;
 type Reactions = Record<PostReaction, string[]>;
+type Poll = { options: { id: string; label: string; voters: string[] }[] };
 
 /** A post in this workspace, or 404: never another workspace's, never a 403. */
 export async function postIn(db: Database, workspaceId: string, postId: string): Promise<PostRow> {
@@ -22,6 +30,38 @@ export async function postIn(db: Database, workspaceId: string, postId: string):
     .limit(1);
   if (!row) throw ApiError.notFound('Post not found');
   return row;
+}
+
+/** Each post's poll, if it has one: its answers in order, each with who chose it. */
+async function pollsOf(db: Database, postIds: string[]): Promise<Map<string, Poll>> {
+  const polls = new Map<string, Poll>();
+  if (postIds.length === 0) return polls;
+  const [options, votes] = await Promise.all([
+    db
+      .select()
+      .from(postPollOptions)
+      .where(inArray(postPollOptions.postId, postIds))
+      .orderBy(asc(postPollOptions.position)),
+    db
+      .select({ optionId: postPollVotes.optionId, userId: postPollVotes.userId })
+      .from(postPollVotes)
+      .where(inArray(postPollVotes.postId, postIds))
+      .orderBy(asc(postPollVotes.createdAt)),
+  ]);
+  const votersOf = new Map<string, string[]>();
+  for (const vote of votes) {
+    votersOf.set(vote.optionId, [...(votersOf.get(vote.optionId) ?? []), vote.userId]);
+  }
+  for (const option of options) {
+    const poll = polls.get(option.postId) ?? { options: [] };
+    polls.set(option.postId, {
+      options: [
+        ...poll.options,
+        { id: option.id, label: option.label, voters: votersOf.get(option.id) ?? [] },
+      ],
+    });
+  }
+  return polls;
 }
 
 /** Each post's reactions and comment count, for a page of them. */
@@ -53,7 +93,7 @@ async function extrasOf(db: Database, postIds: string[]) {
   return { reactions, comments };
 }
 
-function wireOf(row: PostRow, reactions: Reactions, commentCount: number) {
+function wireOf(row: PostRow, reactions: Reactions, commentCount: number, poll: Poll | null) {
   return {
     id: row.id,
     authorId: row.authorId,
@@ -71,17 +111,21 @@ function wireOf(row: PostRow, reactions: Reactions, commentCount: number) {
     editedAt: row.editedAt,
     commentCount,
     reactions,
+    poll,
   };
 }
 
 /** A page of posts as the API shows them, in the order given. */
 export async function postsWire(db: Database, rows: PostRow[]) {
-  const { reactions, comments } = await extrasOf(
-    db,
-    rows.map((row) => row.id),
-  );
+  const ids = rows.map((row) => row.id);
+  const [{ reactions, comments }, polls] = await Promise.all([extrasOf(db, ids), pollsOf(db, ids)]);
   return rows.map((row) =>
-    wireOf(row, reactions.get(row.id) ?? noReactions(), comments.get(row.id) ?? 0),
+    wireOf(
+      row,
+      reactions.get(row.id) ?? noReactions(),
+      comments.get(row.id) ?? 0,
+      polls.get(row.id) ?? null,
+    ),
   );
 }
 

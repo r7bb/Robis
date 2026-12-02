@@ -35,6 +35,7 @@ import { useCoalesced } from '../../lib/realtime.ts';
 import { concernsBoard } from '../../lib/realtime-events.ts';
 import { useMemberAvatars } from '../../lib/use-member-avatars.ts';
 import { useOfflineBoard } from '../../lib/use-offline-board.ts';
+import { useMyId } from '../../lib/use-people.ts';
 import { useCommands, useOpenPalette } from '../command/command-provider.tsx';
 import { CycleBar } from '../cycles/cycle-bar.tsx';
 import { carriedChip } from '../cycles/cycle-days.ts';
@@ -49,6 +50,7 @@ import { useLive, useLiveEvents } from '../workspace/live.tsx';
 import { useBoardDrag } from './board-drag.ts';
 import { BoardFilters } from './board-filters.tsx';
 import { BulkBar } from './bulk-bar.tsx';
+import { flashChanged } from './card-motion.ts';
 import { DeleteBoard } from './delete-board.tsx';
 import { ExportTime } from './export-time.tsx';
 import { RepeatsPanel } from './repeats-panel.tsx';
@@ -121,8 +123,17 @@ export function ProjectBoard({
   // The frame's one connection (it reports this board as where we are, and
   // hears this project's issues); a burst of events is one pull.
   const { state: realtimeState } = useLive();
+  const myId = useMyId();
   useLiveEvents((event) => {
-    if (concernsBoard(event, projectId)) pullBoard();
+    if (!concernsBoard(event, projectId)) return;
+    pullBoard();
+    // Someone else's change to a card on this board: it glows once when redrawn.
+    if (
+      (event.type === 'issue.created' || event.type === 'issue.updated') &&
+      event.actorId !== myId
+    ) {
+      flashChanged(event.issueId);
+    }
   });
   // Events sent while the connection was down are not replayed, so the board
   // is read again whenever it comes back.

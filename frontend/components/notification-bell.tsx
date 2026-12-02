@@ -65,6 +65,8 @@ export function NotificationBell() {
     };
   }, [open]);
 
+  // A small bump when the count goes up, never on load and never as it falls.
+  const bump = useBumpOnRise(inbox.data ? inbox.data.unreadCount : null);
   // Signed out, or the API is unreachable: show nothing rather than an error.
   if (inbox.isError) return null;
 
@@ -83,7 +85,11 @@ export function NotificationBell() {
         {/* Named by its own words, the count read as "N unread" (C9). */}
         Inbox
         {unread > 0 && (
-          <span className="ml-1.5 rounded-full bg-accent px-1.5 py-0.5 text-[10px] font-semibold text-accent-contrast">
+          <span
+            data-bump={bump.on || undefined}
+            onAnimationEnd={bump.done}
+            className="ml-1.5 inline-block rounded-full bg-accent px-1.5 py-0.5 text-[10px] font-semibold text-accent-contrast"
+          >
             {unread}
             <span className="sr-only"> unread</span>
           </span>
@@ -196,4 +202,16 @@ function InboxTabs({
       })}
     </div>
   );
+}
+
+/** True for one bump each time `count` rises, after the first value it is given. */
+function useBumpOnRise(count: number | null): { on: boolean; done: () => void } {
+  const last = useRef<number | null>(null);
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    if (count === null) return;
+    if (last.current !== null && count > last.current) setOn(true);
+    last.current = count;
+  }, [count]);
+  return { on, done: () => setOn(false) };
 }

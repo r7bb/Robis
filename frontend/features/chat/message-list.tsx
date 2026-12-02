@@ -8,6 +8,7 @@ import { Avatar } from '../../components/ui/avatar.tsx';
 import { BASE_URL } from '../../lib/api.ts';
 import { personHref } from '../../lib/links.ts';
 import { formatDaySeparator, formatExact, formatTime, isSameDay } from '../../lib/time.ts';
+import { useArrivals } from '../../lib/use-arrivals.ts';
 import { useScrollToHash } from '../../lib/use-scroll-to-hash.ts';
 import { IssueFromMessage } from '../assist/issue-from-message.tsx';
 import { RemindMe } from '../reminders/remind-me.tsx';
@@ -53,6 +54,7 @@ export function MessageList({
   onLoadOlder,
   hasOlder,
   loadingOlder,
+  loaded = true,
 }: {
   workspaceId: string;
   messages: ChatMessage[];
@@ -66,12 +68,20 @@ export function MessageList({
   onLoadOlder: () => void;
   hasOlder: boolean;
   loadingOlder: boolean;
+  /** Its history has come, so what turns up from now on arrived live. */
+  loaded?: boolean;
 }) {
   const scroller = useRef<HTMLDivElement>(null);
   /** The column of messages, watched for growth while the reader is at the end. */
   const messagesColumn = useRef<HTMLDivElement>(null);
   const firstNewId = firstUnread(messages, newSince, currentUserId);
   const bottomAnchor = useRef<HTMLDivElement>(null);
+  // Messages that come in while the channel is open slide in; older ones paged in do not.
+  const arrived = useArrivals(
+    messages.map((message) => message.id),
+    loaded,
+    'last',
+  );
 
   /*
    * Follow the conversation, but only if the reader is already at the end.
@@ -173,7 +183,12 @@ export function MessageList({
             const newDay = !previous || !isSameDay(previous.createdAt, message.createdAt);
 
             return (
-              <li key={message.id} id={`message-${message.id}`} className="scroll-mt-16">
+              <li
+                key={message.id}
+                id={`message-${message.id}`}
+                data-arrived={arrived(message.id) || undefined}
+                className="scroll-mt-16"
+              >
                 {newDay ? <DaySeparator at={message.createdAt} /> : null}
                 {message.id === firstNewId ? <NewSeparator /> : null}
 

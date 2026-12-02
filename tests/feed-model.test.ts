@@ -16,6 +16,7 @@ function postAt(id: string, createdAt: string): FeedItem {
       editedAt: null,
       commentCount: 0,
       reactions: { celebrate: [], helpful: [], support: [], thanks: [], insightful: [] },
+      poll: null,
     },
   };
 }

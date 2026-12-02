@@ -62,6 +62,11 @@ export const POST_COMMENT_MAX_LENGTH = 1000;
  * never totals (Phase 2c). Thanks and Insightful joined the first three.
  */
 export const POST_REACTIONS = ['celebrate', 'helpful', 'support', 'thanks', 'insightful'] as const;
+
+/** A poll on a post: two to four answers, each short enough for a button. */
+export const POLL_OPTIONS_MIN = 2;
+export const POLL_OPTIONS_MAX = 4;
+export const POLL_OPTION_MAX_LENGTH = 80;
 export type PostReaction = (typeof POST_REACTIONS)[number];
 
 /**

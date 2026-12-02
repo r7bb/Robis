@@ -1344,6 +1344,41 @@ export const postReactions = pgTable(
   (t) => [primaryKey({ columns: [t.postId, t.userId, t.reaction] })],
 );
 
+/** A poll's answers on a post, in the order asked. Gone with the post. */
+export const postPollOptions = pgTable(
+  'post_poll_options',
+  {
+    id: id(),
+    postId: uuid('post_id')
+      .notNull()
+      .references(() => posts.id, { onDelete: 'cascade' }),
+    position: integer('position').notNull(),
+    label: text('label').notNull(),
+  },
+  (t) => [uniqueIndex('post_poll_options_post_position_idx').on(t.postId, t.position)],
+);
+
+/** Who chose which answer: one vote per person per poll, changed in place. */
+export const postPollVotes = pgTable(
+  'post_poll_votes',
+  {
+    postId: uuid('post_id')
+      .notNull()
+      .references(() => posts.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    optionId: uuid('option_id')
+      .notNull()
+      .references(() => postPollOptions.id, { onDelete: 'cascade' }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.postId, t.userId] }),
+    index('post_poll_votes_option_idx').on(t.optionId),
+  ],
+);
+
 /**
  * Reactions on a celebration (the feed's well dones). A celebration is worked
  * out from the work rather than stored, under an id that stays the same for

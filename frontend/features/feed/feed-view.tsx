@@ -8,6 +8,7 @@ import { Avatar } from '../../components/ui/avatar.tsx';
 import { BASE_URL, call, type Member } from '../../lib/api.ts';
 import { channelHref } from '../../lib/links.ts';
 import { ago } from '../../lib/time.ts';
+import { useArrivals } from '../../lib/use-arrivals.ts';
 import { useMyId, usePeople } from '../../lib/use-people.ts';
 import { useStories } from '../stories/stories-context.tsx';
 import { StoriesStrip } from '../stories/stories-strip.tsx';
@@ -106,8 +107,14 @@ function FeedList({
   const [showEarlier, setShowEarlier] = useState(false);
   useEffect(() => onCheckedIn(checkedIn), [checkedIn, onCheckedIn]);
   const more = earlier.length > 0 || feed.hasNextPage;
+  // Posts that come in while the feed is open slide in; what was there stays still.
+  const arrived = useArrivals(
+    (feed.data?.pages[0]?.items ?? []).map(itemKey),
+    !feed.isPending,
+    'first',
+  );
   const card = (item: FeedItem) => (
-    <li key={itemKey(item)}>
+    <li key={itemKey(item)} data-arrived={arrived(itemKey(item)) || undefined}>
       {item.kind === 'post' ? (
         <PostCard workspaceId={workspaceId} post={item.post} people={people} me={me} role={role} />
       ) : item.kind === 'thread' ? (

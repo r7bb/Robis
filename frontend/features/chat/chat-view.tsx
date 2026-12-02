@@ -101,8 +101,11 @@ export function ChatView({
         </div>
       ) : (
         <MessageList
+          // A channel of its own each time, so another's messages never count as arriving.
+          key={channelId}
           workspaceId={workspaceId}
           messages={messages}
+          loaded={history.isSuccess}
           currentUserId={currentUserId}
           avatars={avatars}
           canModerate={can(role, 'message:delete_any')}

@@ -1,6 +1,9 @@
 import { z } from 'zod';
 import {
   CHECK_IN_MAX_LENGTH,
+  POLL_OPTION_MAX_LENGTH,
+  POLL_OPTIONS_MAX,
+  POLL_OPTIONS_MIN,
   POST_COMMENT_MAX_LENGTH,
   POST_MAX_LENGTH,
   POST_REACTIONS,
@@ -42,6 +45,25 @@ const post = z.object({
   editedAt: timestamp.nullable(),
   commentCount: z.number().int(),
   reactions,
+  /** Its poll, if it asks one: each answer, in order, with who chose it. */
+  poll: z
+    .object({
+      options: z.array(z.object({ id: uuid, label: z.string(), voters: z.array(uuid) })),
+    })
+    .nullable()
+    .default(null),
+});
+
+/** A poll's answers as written: two to four, trimmed, none blank, none twice. */
+const pollInput = z.object({
+  options: z
+    .array(z.string().trim().min(1).max(POLL_OPTION_MAX_LENGTH))
+    .min(POLL_OPTIONS_MIN)
+    .max(POLL_OPTIONS_MAX)
+    .refine(
+      (options) => new Set(options.map((o) => o.toLowerCase())).size === options.length,
+      'Each answer once',
+    ),
 });
 
 /** A picture from a room, linking back to its message there. */
@@ -122,11 +144,27 @@ export const feedContracts = {
   'posts.create': contract({
     method: 'POST',
     path: '/workspaces/:workspaceId/posts',
-    summary: 'Post a few words to the feed.',
+    summary: 'Post a few words to the feed, with a poll of two to four answers if you like.',
     params: workspaceParams,
-    body: z.object({ body: words(POST_MAX_LENGTH) }),
+    body: z.object({ body: words(POST_MAX_LENGTH), poll: pollInput.optional() }),
     status: 201,
     response: z.object({ post }),
+  }),
+  'posts.vote': contract({
+    method: 'PUT',
+    path: '/workspaces/:workspaceId/posts/:postId/vote',
+    summary: 'Vote in a post’s poll, or change your vote; one each.',
+    params: workspaceParams.extend({ postId: z.string() }),
+    body: z.object({ optionId: uuid }),
+    response: z.object({ optionId: uuid }),
+  }),
+  'posts.unvote': contract({
+    method: 'DELETE',
+    path: '/workspaces/:workspaceId/posts/:postId/vote',
+    summary: 'Take back your vote in a post’s poll; nothing to take back is the same.',
+    params: workspaceParams.extend({ postId: z.string() }),
+    status: 204,
+    response: null,
   }),
   'posts.createPhoto': contract({
     method: 'POST',
