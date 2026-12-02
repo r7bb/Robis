@@ -6,6 +6,14 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Cards glide to where they belong** (2026-12-02). When a board redraws,
+  because someone moved a card, a filter changed or an issue came in, each
+  card that moved glides from where it was to where it now is, instead of
+  jumping.
+- **Mention people on the feed** (2026-12-02). Type @ in a post and Robis
+  suggests teammates; the one you pick is told, as a mention on an issue is,
+  and their handle in the post links to their profile. Comments on posts
+  mention people too.
 - **Reply to a story, just to its author** (2026-12-02). Under someone
   else’s story there is now a box to reply. The reply is seen only by the
   story’s author and you, and goes when the story does; the author is told

@@ -104,7 +104,8 @@ export function describeNotification(item: Item): {
       return {
         actor,
         did: 'mentioned you',
-        subject: payload.issueKey ?? null,
+        // A mention on the feed names its place ("a post"); one on an issue, the issue.
+        subject: payload.issueKey ?? payload.title ?? null,
         body: payload.excerpt,
       };
   }

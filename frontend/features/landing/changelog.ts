@@ -46,6 +46,36 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-02',
     area: 'Product',
+    title: 'Cards glide to where they belong',
+    brief:
+      'When a board redraws, because someone moved a card, a filter changed or an issue came in, each card that moved glides from where it was to where it now is, instead of jumping.',
+    summary:
+      'A card someone else moved used to vanish from one column and appear in another, so the change was easy to miss even with its glow. Now every card that moves when the board redraws plays from its old place to its new one, a quarter of a second on the graphics card, then stays put. Positions are measured within the board rather than on the screen, so scrolling the board or a column is never taken for a move; nothing plays on the board’s first draw, for a card that has only just appeared, while you are dragging one yourself, or under reduced motion.',
+    checked:
+      'In Chrome with two people: a still board played nothing; a card the other person moved to In progress glided there and its glide ended; scrolling and resizing played nothing. The keyboard and offline board journeys, lint, typecheck and the full suite.',
+  },
+  {
+    date: '2026-12-02',
+    area: 'Product',
+    title: 'Mention people on the feed',
+    brief:
+      'Type @ in a post and Robis suggests teammates; the one you pick is told, as a mention on an issue is, and their handle in the post links to their profile. Comments on posts mention people too.',
+    summary:
+      'Mentions worked on issues but not on the feed. Now an @username in a post, a weekly check-in or a comment on a post tells that member, through the same Mentions setting, mail and push as an issue mention, and the Inbox says it was on a post. Writing a post, type @ and a few letters of a username or a name and a short list of teammates appears under the box: pick one with the arrow keys and Enter or Tab, or a click, and their handle goes in; Escape puts the list away, and an address like me@robis.test is never mistaken for a mention. In a post or comment, each handle that is a member is marked and links to their profile. Only members are told, never the writer, and each person once per post or comment: an edit tells only whoever it newly names. A mention’s mail and its Inbox entry open the post itself.',
+    checked:
+      'New tests: a post with @username tells that member with the post linked; not the writer, nor someone outside the workspace; a comment mention tells its person; editing a post to name someone tells them once however often it is edited again; the @word at the caret is found at the start, after a space or a line break but not in an address or once the word has ended; teammates are matched by username or any part of their name, never yourself; the chosen handle goes in with one space. In Chrome: four letters after @ suggested the teammate, Enter put in their handle, the post marked it as a link to their profile, and the teammate’s Inbox had the mention, on a post. Every browser journey, the full suite, lint, typecheck and knip.',
+    feature: {
+      name: 'Feed mentions',
+      where: 'Feed: the post box, and comments on posts',
+      layers: [
+        'Screen: @ suggests teammates as you write; handles in posts and comments link to profiles.',
+        'API: posts, check-ins, edits and comments tell whoever they mention, once each, as a mention notification.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-02',
+    area: 'Product',
     title: 'Reply to a story, just to its author',
     brief:
       'Under someone else’s story there is now a box to reply. The reply is seen only by the story’s author and you, and goes when the story does; the author is told in the Inbox, without the words.',

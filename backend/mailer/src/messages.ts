@@ -309,7 +309,8 @@ export function notificationLine(item: NotificationLine): string {
     case 'triage_arrival':
       return `${issue} arrived in triage, and it is your week to decide${said(c.issueTitle)}`;
     default:
-      return `${c.actor} mentioned you on ${issue}${said(c.excerpt)}`;
+      // A mention on the feed names its place ("a post"); one in a comment, its issue.
+      return `${c.actor} mentioned you on ${c.issueKey ? issue : c.title || issue}${said(c.excerpt)}`;
   }
 }
 
@@ -351,7 +352,7 @@ export function mentionMail(
   links: { unsubscribe: string; settings: string },
 ): Mail {
   const c = cleaned(item);
-  const on = c.issueKey ? ` on ${c.issueKey}` : '';
+  const on = c.issueKey ? ` on ${c.issueKey}` : c.title ? ` on ${c.title}` : '';
   return {
     to,
     subject: `${c.actor} mentioned you${on}`,

@@ -62,6 +62,19 @@ async function rowsOf(db: Executor, ids: readonly string[]): Promise<Row[]> {
     .where(inArray(notifications.id, [...ids]));
 }
 
+/** A post, a comment on one, or a reply to a story: all on the feed, a post by its anchor. */
+function feedLinkOf(
+  webOrigin: string,
+  workspaceId: string,
+  payload: Record<string, unknown>,
+): string | null {
+  if (typeof payload.postId === 'string') {
+    return `${webOrigin}/workspaces/${workspaceId}/feed#post-${payload.postId}`;
+  }
+  if (typeof payload.storyId === 'string') return `${webOrigin}/workspaces/${workspaceId}/feed`;
+  return null;
+}
+
 /** Where a notification leads, from the web origin and its own ids. */
 function linkOf(webOrigin: string, row: Row, payload: Record<string, unknown>): string {
   if (row.workspaceId && typeof payload.issueId === 'string') {
@@ -81,6 +94,8 @@ function linkOf(webOrigin: string, row: Row, payload: Record<string, unknown>): 
   if (row.workspaceId && typeof payload.releaseId === 'string') {
     return `${webOrigin}/workspaces/${row.workspaceId}/releases`;
   }
+  const feed = row.workspaceId ? feedLinkOf(webOrigin, row.workspaceId, payload) : null;
+  if (feed) return feed;
   if (row.kind === 'nudge' && typeof payload.nudge === 'string') {
     return `${webOrigin}/guide/${payload.nudge}`;
   }

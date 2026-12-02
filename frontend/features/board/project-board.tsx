@@ -59,6 +59,7 @@ import { ShortcutHelp } from './shortcut-help.tsx';
 import { useAskedFor } from './use-asked-for.ts';
 import { useBlocked } from './use-blocked.ts';
 import { useBoardKeyboard } from './use-board-keyboard.ts';
+import { useCardFlip } from './use-card-flip.ts';
 import { useSelection } from './use-selection.ts';
 
 /**
@@ -101,6 +102,9 @@ export function ProjectBoard({
   const shown = board.issues.filter((issue) => matchesFilter(issue, filter));
   const columns = BOARD_COLUMNS.filter((column) => !filter.status || column === filter.status);
   const drag = useBoardDrag(shown, columns, board.updateIssue);
+  // Cards glide to where they now belong when the board redraws.
+  const boardRoot = useRef<HTMLDivElement>(null);
+  useCardFlip(boardRoot, drag.dragging !== null);
   const selection = useSelection();
   const peek = usePeek();
   // Where focus goes once a bulk change is done and its picks are gone.
@@ -221,7 +225,7 @@ export function ProjectBoard({
   }
 
   return (
-    <div className="px-6 py-6">
+    <div ref={boardRoot} className="relative px-6 py-6">
       {/* Said aloud as a card is lifted, moved and dropped by keyboard. */}
       <p className="sr-only" aria-live="assertive">
         {drag.said}

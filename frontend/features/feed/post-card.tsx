@@ -12,6 +12,7 @@ import { ago } from '../../lib/time.ts';
 import { StoryRing } from '../stories/story-ring.tsx';
 import { feedKey, type Post, REACTION_MARKS, type Reaction } from './feed-model.ts';
 import { FollowButton } from './follow-button.tsx';
+import { MentionText } from './mention-text.tsx';
 import { PollView } from './poll-view.tsx';
 import { ReactionBar } from './reaction-bar.tsx';
 
@@ -43,7 +44,11 @@ export function PostCard({
   const react = usePostReaction(workspaceId, post.id);
 
   return (
-    <article className="rounded-xl border border-line bg-raised" aria-label={`Post by ${name}`}>
+    <article
+      id={`post-${post.id}`}
+      className="rounded-xl border border-line bg-raised"
+      aria-label={`Post by ${name}`}
+    >
       <header className="flex items-center gap-3 px-4 pt-4">
         <StoryRing userId={post.authorId} name={name}>
           <Avatar name={name} seed={post.authorId} avatar={author?.avatar ?? null} size="md" />
@@ -71,7 +76,7 @@ export function PostCard({
 
       {post.body ? (
         <p className="whitespace-pre-wrap break-words px-4 pt-3 text-sm leading-relaxed text-content">
-          {post.body}
+          <MentionText text={post.body} workspaceId={workspaceId} people={people} />
         </p>
       ) : null}
       {post.poll ? (
@@ -315,7 +320,9 @@ function Comments({
                   <span className="font-medium text-content">{by?.name ?? 'Someone'}</span>{' '}
                   <span className="text-faint">{ago(comment.createdAt)}</span>
                 </p>
-                <p className="whitespace-pre-wrap break-words text-sm text-muted">{comment.body}</p>
+                <p className="whitespace-pre-wrap break-words text-sm text-muted">
+                  <MentionText text={comment.body} workspaceId={workspaceId} people={people} />
+                </p>
               </div>
               {removable ? (
                 <button

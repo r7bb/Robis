@@ -17,6 +17,7 @@ import { and, asc, eq, sql } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve, shape } from '../contract.ts';
 import { ApiError } from '../errors.ts';
+import { notifyFeedMentions } from '../feed/post-mentions.ts';
 import { postIn, postWire } from '../feed/post-wire.ts';
 import {
   acceptImageBodies,
@@ -127,6 +128,12 @@ export async function postRoutes(
       return created!;
     });
     await notifyChanged(workspaceId, row.id, user.id);
+    await notifyFeedMentions(db, {
+      workspaceId,
+      actorId: user.id,
+      postId: row.id,
+      text: row.body,
+    });
     return row;
   }
 
@@ -254,6 +261,13 @@ export async function postRoutes(
         return changed!;
       });
       await notifyChanged(workspaceId, row.id, user.id);
+      // Whoever the edit newly mentions is told; anyone told before is not again.
+      await notifyFeedMentions(db, {
+        workspaceId,
+        actorId: user.id,
+        postId: row.id,
+        text: updated.body,
+      });
       return { post: await postWire(db, updated) };
     },
   );
@@ -354,6 +368,13 @@ export async function postRoutes(
           return created!;
         });
         await notifyChanged(workspaceId, row.id, user.id);
+        await notifyFeedMentions(db, {
+          workspaceId,
+          actorId: user.id,
+          postId: row.id,
+          commentId: comment.id,
+          text: comment.body,
+        });
         return shape(contracts['posts.comment'], {
           comment: {
             id: comment.id,

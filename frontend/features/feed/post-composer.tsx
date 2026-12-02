@@ -11,9 +11,11 @@ import { useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 import { ApiError, call } from '../../lib/api.ts';
 import { sendImage } from '../../lib/upload.ts';
+import { useMyId, usePeople } from '../../lib/use-people.ts';
 import { uploadable } from '../issues/attachments.tsx';
 import { type EditorState, PhotoEditor } from '../photo-editor/photo-editor.tsx';
 import { feedKey, type Post } from './feed-model.ts';
+import { useMentionSuggest } from './mention-suggest.tsx';
 
 /**
  * Post to the feed (Phase 2c): a few words, a photo, or both. A photo goes
@@ -33,6 +35,9 @@ export function PostComposer({
   const fileInput = useRef<HTMLInputElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
   const [body, setBody] = useState('');
+  const { list: members } = usePeople(workspaceId);
+  const me = useMyId();
+  const mention = useMentionSuggest({ field, value: body, onChange: setBody, members, me });
 
   useEffect(() => {
     if (!draft) return;
@@ -114,7 +119,7 @@ export function PostComposer({
   }
 
   return (
-    <form onSubmit={onSubmit} className="rounded-xl border border-line bg-raised p-4">
+    <form onSubmit={onSubmit} className="relative rounded-xl border border-line bg-raised p-4">
       <label htmlFor={fieldId} className="sr-only">
         Share something with the team
       </label>
@@ -124,7 +129,22 @@ export function PostComposer({
         name="post"
         autoComplete="off"
         value={body}
-        onChange={(e) => setBody(e.target.value)}
+        onChange={(e) => {
+          setBody(e.target.value);
+          mention.track();
+        }}
+        onKeyDown={(event) => {
+          mention.onKeyDown(event);
+        }}
+        onKeyUp={(event) => {
+          if (event.key.startsWith('Arrow') || event.key === 'Home' || event.key === 'End') {
+            mention.track();
+          }
+        }}
+        onClick={mention.track}
+        onBlur={() => requestAnimationFrame(mention.track)}
+        aria-autocomplete="list"
+        {...mention.field}
         onPaste={(event) => {
           const image = [...event.clipboardData.items]
             .find((item) => item.type.startsWith('image/'))
@@ -138,6 +158,7 @@ export function PostComposer({
         placeholder="Share something with the team…"
         className="w-full resize-none bg-transparent text-sm text-content placeholder:text-faint focus:outline-none"
       />
+      {mention.menu}
       {editing && original ? (
         <div className="mt-3">
           <PhotoEditor

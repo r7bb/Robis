@@ -204,17 +204,17 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Cards glide to where they belong.** When a board redraws, because
+  someone moved a card, a filter changed or an issue came in, each card that
+  moved glides from where it was to where it now is, instead of jumping.
+- **Mention people on the feed.** Type @ in a post and Robis suggests
+  teammates; the one you pick is told, as a mention on an issue is, and
+  their handle in the post links to their profile. Comments on posts mention
+  people too.
 - **Reply to a story, just to its author.** Under someone else’s story there
   is now a box to reply. The reply is seen only by the story’s author and
   you, and goes when the story does; the author is told in the Inbox,
   without the words.
-- **Polls on the feed.** A post can ask a question with two to four answers.
-  Everyone votes once, can change their vote or take it back, and sees the
-  results as bars once they have voted; who chose what shows on hover.
-- **A livelier feed, chat and board.** What happens while you watch now
-  shows itself: a new post or message slides in with a glow, a card someone
-  else changes glows on the board, the Inbox count bumps as it rises, and a
-  double-tap on a photo post celebrates it with a burst.
 
 <!-- latest:end -->
 
