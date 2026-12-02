@@ -10,6 +10,7 @@ export * from './demo-workspace.ts';
 export * from './domain.ts';
 export * from './due-filter.ts';
 export * from './durations.ts';
+export * from './estimate-filter.ts';
 export * from './events.ts';
 export * from './follow-ups.ts';
 export * from './http/index.ts';

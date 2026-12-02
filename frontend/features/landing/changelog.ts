@@ -45,6 +45,26 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-02',
+    area: 'Product',
+    title: 'Filter a board by estimate',
+    brief:
+      'A board’s filters gain Estimate: the issues with one, the issues without one, and the issues over theirs, with more time logged than estimated.',
+    summary:
+      'Estimates and logged time were on every card, but finding the work running over, or the issues nobody had sized yet, meant reading each card. The board’s filters now have Estimate: Estimated, No estimate, or Over its estimate, which is more time logged than the issue was estimated to take; exactly on the estimate is not over it, and time logged on an issue with no estimate is over nothing. Like the other filters it lives in the address, so a filtered board can be shared as a link or kept as a saved view, works offline on the board the device already holds, and the issue list on the server filters the same way.',
+    checked:
+      'New tests: estimated, not estimated and over, with exactly-on and no-estimate cases; the filter kept in the address and an unknown value dropped; the cards it lets through, a card made offline counting as having none; and the server list over four issues with time logged, an unknown value refused. The filter, due-filter and saved-view tests, the full suite, lint, typecheck and knip.',
+    feature: {
+      name: 'Estimate filter',
+      where: 'A board: the filters above it, Estimate',
+      layers: [
+        'Screen: an Estimate choice beside Due: Estimated, No estimate, Over its estimate.',
+        'Device: the same test the server makes, on the issues the board already holds, kept in the address as estimate=.',
+        'API: GET /workspaces/:ws/projects/:id/issues?estimate=set|none|over, over read against the time logged on each issue.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-02',
     area: 'Site',
     title: 'Lighter on a laptop’s battery',
     brief:

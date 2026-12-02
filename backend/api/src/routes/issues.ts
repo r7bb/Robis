@@ -26,6 +26,7 @@ import {
   can,
   contracts,
   type DueFilter,
+  type EstimateFilter,
   isUuid,
   positionBetween,
   TRIAGE_JOB,
@@ -41,6 +42,7 @@ import {
   gt,
   gte,
   inArray,
+  isNotNull,
   isNull,
   lt,
   lte,
@@ -273,6 +275,17 @@ function dueCondition(due: DueFilter, today: string): SQL {
   return and(lt(issues.dueOn, today), notInArray(issues.status, ['DONE', 'CANCELED'])) as SQL;
 }
 
+/** The estimate filter as a condition, as `matchesEstimate` reads it on the device. */
+function estimateCondition(estimate: EstimateFilter): SQL {
+  if (estimate === 'none') return isNull(issues.estimateMinutes);
+  if (estimate === 'set') return isNotNull(issues.estimateMinutes);
+  // Over it: more logged against the issue than it was estimated to take.
+  return sql`${issues.estimateMinutes} < (
+    select coalesce(sum(${timeEntries.minutes}), 0) from ${timeEntries}
+    where ${timeEntries.issueId} = ${issues.id}
+  )`;
+}
+
 /** What the board's filter asks of the list, as conditions on the issues. */
 function listFilters(
   db: Database,
@@ -294,6 +307,7 @@ function listFilters(
   if (query.releaseId) filters.push(eq(issues.releaseId, query.releaseId));
   if (query.carried) filters.push(gt(issues.carriedOver, 0));
   if (query.due) filters.push(dueCondition(query.due, today));
+  if (query.estimate) filters.push(estimateCondition(query.estimate));
   if (query.labelId) {
     filters.push(
       inArray(

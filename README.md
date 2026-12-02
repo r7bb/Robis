@@ -204,6 +204,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Filter a board by estimate.** A board’s filters gain Estimate: the
+  issues with one, the issues without one, and the issues over theirs, with
+  more time logged than estimated.
 - **Lighter on a laptop’s battery.** Robis now comes to rest: the workspace
   home stops moving a minute in, the landing page and /start draw half as
   often (a quarter on a 120 Hz screen), and the site’s watch lets the
@@ -212,9 +215,6 @@ no write lost and nothing done twice.
   into an issue’s description ("- Book the room", "1. Send invites", "[ ]
   Test the projector") and Sub-issues offers to make each item a sub-issue
   at once; anything already a sub-issue is skipped.
-- **Cycles count the hours too.** A cycle whose issues carry estimates now
-  says how many of its estimated hours are done, on the board’s cycle bar
-  and on Insights, beside how many issues are.
 
 <!-- latest:end -->
 

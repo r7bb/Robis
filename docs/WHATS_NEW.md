@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Filter a board by estimate** (2026-12-02). A board’s filters gain
+  Estimate: the issues with one, the issues without one, and the issues over
+  theirs, with more time logged than estimated.
 - **Lighter on a laptop’s battery** (2026-12-02). Robis now comes to rest:
   the workspace home stops moving a minute in, the landing page and /start
   draw half as often (a quarter on a 120 Hz screen), and the site’s watch

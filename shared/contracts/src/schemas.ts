@@ -4,6 +4,7 @@ import { signupTermsVersion } from './consent.ts';
 import { ISSUE_PRIORITIES, ISSUE_STATUSES } from './domain.ts';
 import { DUE_FILTERS } from './due-filter.ts';
 import { ESTIMATE_MINUTES_MAX } from './durations.ts';
+import { ESTIMATE_FILTERS } from './estimate-filter.ts';
 import {
   CHANNEL_NAME_MAX_LENGTH,
   MEETING_MAX_MINUTES,
@@ -308,6 +309,8 @@ export const boardFilterSchema = z.object({
   carried: z.enum(['yes']).optional(),
   /** By due day, on the asker's calendar: overdue, today, this week, or none set. */
   due: z.enum(DUE_FILTERS).optional(),
+  /** By estimate: with one, without one, or over it (more logged than estimated). */
+  estimate: z.enum(ESTIMATE_FILTERS).optional(),
 });
 export type BoardFilter = z.infer<typeof boardFilterSchema>;
 

@@ -4638,6 +4638,14 @@
                                   "week",
                                   "none"
                                 ]
+                              },
+                              "estimate": {
+                                "type": "string",
+                                "enum": [
+                                  "set",
+                                  "none",
+                                  "over"
+                                ]
                               }
                             },
                             "additionalProperties": false
@@ -4783,6 +4791,14 @@
                           "week",
                           "none"
                         ]
+                      },
+                      "estimate": {
+                        "type": "string",
+                        "enum": [
+                          "set",
+                          "none",
+                          "over"
+                        ]
                       }
                     }
                   }
@@ -4876,6 +4892,14 @@
                                 "today",
                                 "week",
                                 "none"
+                              ]
+                            },
+                            "estimate": {
+                              "type": "string",
+                              "enum": [
+                                "set",
+                                "none",
+                                "over"
                               ]
                             }
                           },
@@ -5215,6 +5239,19 @@
                 "today",
                 "week",
                 "none"
+              ]
+            }
+          },
+          {
+            "name": "estimate",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "set",
+                "none",
+                "over"
               ]
             }
           },

@@ -4,6 +4,7 @@ import {
   type IssuePriority,
   type IssueStatus,
   matchesDue,
+  matchesEstimate,
 } from '@robis/shared';
 import { localToday } from './due-date.ts';
 
@@ -24,6 +25,7 @@ const URL_KEYS = {
   releaseId: 'release',
   carried: 'carried',
   due: 'due',
+  estimate: 'estimate',
 } as const satisfies Record<keyof BoardFilter, string>;
 
 type Field = keyof typeof URL_KEYS;
@@ -79,6 +81,8 @@ type Card = {
   cycleId?: string | null;
   releaseId?: string | null;
   carriedOver?: number;
+  estimateMinutes?: number | null;
+  loggedMinutes?: number;
 };
 
 /** Each field's test of a card, for a filter that sets it, on the asker's day. */
@@ -94,6 +98,11 @@ const TESTS: {
   carried: (card) => (card.carriedOver ?? 0) > 0,
   due: (card, value, today) =>
     matchesDue({ dueOn: card.dueOn ?? null, status: card.status }, value, today),
+  estimate: (card, value) =>
+    matchesEstimate(
+      { estimateMinutes: card.estimateMinutes ?? null, loggedMinutes: card.loggedMinutes ?? 0 },
+      value,
+    ),
 };
 
 /** Whether a card passes the filter on `today` (the asker's day); every set field must match. */

@@ -120,6 +120,13 @@ export function BoardFilters({
         options={DUE_OPTIONS}
         onChange={(v) => onChange(withField(filter, 'due', v))}
       />
+      <FilterSelect
+        label="Estimate"
+        any="Any estimate"
+        value={filter.estimate}
+        options={ESTIMATE_OPTIONS}
+        onChange={(v) => onChange(withField(filter, 'estimate', v))}
+      />
       {cycleOptions.length > 0 ? (
         <FilterSelect
           label="Cycle"
@@ -165,6 +172,13 @@ const DUE_OPTIONS: Option[] = [
 ];
 
 /** Work moved on from an earlier cycle unfinished: what keeps slipping. */
+/** By estimate; over it means more time logged than it was estimated to take. */
+const ESTIMATE_OPTIONS: Option[] = [
+  { value: 'set', label: 'Estimated' },
+  { value: 'none', label: 'No estimate' },
+  { value: 'over', label: 'Over its estimate' },
+];
+
 const CARRIED_OPTIONS: Option[] = [{ value: 'yes', label: 'Carried over' }];
 
 function FilterSelect({
