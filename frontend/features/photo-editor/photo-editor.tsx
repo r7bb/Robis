@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { NEUTRAL } from '../../lib/photo-edit/color.ts';
 import { panBy, zoomTo } from '../../lib/photo-edit/crop.ts';
 import { drawEdit, EDIT_START, type Edit, exportEdit } from '../../lib/photo-edit/render.ts';
@@ -12,6 +12,7 @@ import { usePhoto } from './use-photo.ts';
 const KEY_PAN_PX = 12;
 const KEY_ZOOM = 0.1;
 const WHEEL_ZOOM = 0.0015;
+const LINE_PX = 16;
 const MAX_DPR = 2;
 
 type Tab = 'looks' | 'adjust';
@@ -48,6 +49,7 @@ export function PhotoEditor({
   const [tab, setTab] = useState<Tab>('looks');
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
+  const tabsId = useId();
 
   if (decoded.state === 'failed') {
     return (
@@ -75,6 +77,8 @@ export function PhotoEditor({
     setSaving(true);
     setFailed(false);
     try {
+      // One frame first, so "Saving…" shows before the drawing takes the thread.
+      await new Promise((resolve) => setTimeout(resolve, 0));
       onDone(await exportEdit(photo, edit, aspect, output));
     } catch {
       setFailed(true);
@@ -132,8 +136,18 @@ export function PhotoEditor({
             key={name}
             type="button"
             role="tab"
+            id={`${tabsId}-${name}`}
             aria-selected={tab === name}
+            aria-controls={`${tabsId}-panel`}
+            tabIndex={tab === name ? 0 : -1}
             onClick={() => setTab(name)}
+            onKeyDown={(event) => {
+              if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+              event.preventDefault();
+              const other = name === 'looks' ? 'adjust' : 'looks';
+              setTab(other);
+              document.getElementById(`${tabsId}-${other}`)?.focus();
+            }}
             className={`rounded-md py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
               tab === name ? 'bg-raised text-content shadow-sm' : 'text-muted hover:text-content'
             }`}
@@ -145,7 +159,8 @@ export function PhotoEditor({
 
       <div
         role="tabpanel"
-        aria-label={tab === 'looks' ? 'Looks' : 'Adjust'}
+        id={`${tabsId}-panel`}
+        aria-labelledby={`${tabsId}-${tab}`}
         className="min-h-[6.5rem]"
       >
         {tab === 'looks' ? (
@@ -241,10 +256,9 @@ function Preview({
     if (!element) return;
     const onWheel = (event: WheelEvent) => {
       event.preventDefault();
-      onEdit((e) => ({
-        ...e,
-        framing: zoomTo(e.framing, e.framing.zoom - event.deltaY * WHEEL_ZOOM),
-      }));
+      // A wheel that scrolls by lines (Firefox's mouse) moves about 16 pixels a line.
+      const delta = event.deltaMode === 1 ? event.deltaY * LINE_PX : event.deltaY;
+      onEdit((e) => ({ ...e, framing: zoomTo(e.framing, e.framing.zoom - delta * WHEEL_ZOOM) }));
     };
     element.addEventListener('wheel', onWheel, { passive: false });
     return () => element.removeEventListener('wheel', onWheel);
@@ -285,12 +299,14 @@ function Preview({
           act();
         }}
         onPointerDown={(event) => {
+          // One finger moves it; a second is ignored rather than making it jump.
+          if (!event.isPrimary) return;
           event.currentTarget.setPointerCapture(event.pointerId);
           drag.current = { x: event.clientX, y: event.clientY };
           setMoving(true);
         }}
         onPointerMove={(event) => {
-          if (!drag.current) return;
+          if (!drag.current || !event.isPrimary) return;
           pan(event.clientX - drag.current.x, event.clientY - drag.current.y);
           drag.current = { x: event.clientX, y: event.clientY };
         }}

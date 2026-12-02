@@ -182,6 +182,8 @@ function PhotoStep({ busy, onPost }: { busy: boolean; onPost: (image: Blob) => v
   const [original, setOriginal] = useState<Blob | null>(null);
   const [image, setImage] = useState<Blob | null>(null);
   const [editing, setEditing] = useState(false);
+  const editingNow = useRef(false);
+  editingNow.current = editing;
   const [preview, setPreview] = useState<string | null>(null);
   const [camera, setCamera] = useState(false);
 
@@ -206,7 +208,8 @@ function PhotoStep({ busy, onPost }: { busy: boolean; onPost: (image: Blob) => v
       const file = [...(event.clipboardData?.items ?? [])]
         .find((item) => item.type.startsWith('image/'))
         ?.getAsFile();
-      if (!file) return;
+      // Not while a photo is being edited: the paste would throw that edit away.
+      if (!file || editingNow.current) return;
       event.preventDefault();
       chosen(file);
     }

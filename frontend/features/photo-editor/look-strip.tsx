@@ -6,6 +6,8 @@ import { drawEdit, type Edit } from '../../lib/photo-edit/render.ts';
 
 /** A look's thumbnail side, in pixels drawn (shown at half that). */
 const THUMB_PX = 128;
+/** How each arrow key moves along the strip. */
+const STEPS: Record<string, number> = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 };
 
 /**
  * Each look as a small picture of this photo, framed as it is now, so the
@@ -30,7 +32,7 @@ export function LookStrip({
       aria-label="Looks"
       className="photo-strip -mx-1 flex gap-2 overflow-x-auto px-1 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [mask-image:linear-gradient(to_right,transparent,black_10px,black_calc(100%-24px),transparent)]"
     >
-      {LOOKS.map((look) => {
+      {LOOKS.map((look, index) => {
         const chosen = edit.lookId === look.id;
         return (
           // biome-ignore lint/a11y/useSemanticElements: a strip of picture buttons, each a radio by role
@@ -39,7 +41,19 @@ export function LookStrip({
             type="button"
             role="radio"
             aria-checked={chosen}
+            data-look={look.id}
+            // One stop in the tab order; the arrow keys move between looks.
+            tabIndex={chosen ? 0 : -1}
             onClick={() => onChoose(look.id)}
+            onKeyDown={(event) => {
+              const step = STEPS[event.key];
+              if (!step) return;
+              event.preventDefault();
+              const next = LOOKS[(index + step + LOOKS.length) % LOOKS.length]!;
+              onChoose(next.id);
+              const strip = event.currentTarget.parentElement;
+              strip?.querySelector<HTMLElement>(`[data-look="${next.id}"]`)?.focus();
+            }}
             className="group flex w-16 shrink-0 flex-col items-center gap-1.5 rounded-lg p-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           >
             <span
@@ -89,7 +103,7 @@ function useThumbs(photo: ImageBitmap, edit: Edit, aspect: number): Record<strin
     let gone = false;
     // After the preview has had its frame, so choosing stays quick.
     const timer = setTimeout(async () => {
-      const made = await makeThumbs(photo, { framing, sliders }, aspect);
+      const made = await makeThumbs(photo, { framing, sliders }, aspect, () => gone);
       if (gone) {
         for (const url of Object.values(made)) URL.revokeObjectURL(url);
         return;
@@ -111,9 +125,12 @@ async function makeThumbs(
   photo: ImageBitmap,
   { framing, sliders }: Pick<Edit, 'framing' | 'sliders'>,
   aspect: number,
+  /** True once the strip is gone: the photo may be closed, so stop drawing. */
+  stopped: () => boolean,
 ): Promise<Record<string, string>> {
   const made: Record<string, string> = {};
   for (const look of LOOKS) {
+    if (stopped()) break;
     const canvas = document.createElement('canvas');
     canvas.width = THUMB_PX;
     canvas.height = Math.round(THUMB_PX / aspect);

@@ -97,7 +97,7 @@ export function AvatarPicker({ user, onBusyChange }: Props) {
   }, [busy]);
 
   const save = useCallback(
-    async (work: () => Promise<AvatarRef>) => {
+    async (work: () => Promise<AvatarRef>): Promise<boolean> => {
       setBusy(true);
       setError(null);
       try {
@@ -107,8 +107,10 @@ export function AvatarPicker({ user, onBusyChange }: Props) {
         );
         // Every list that shows this person's picture is now stale.
         await queryClient.invalidateQueries({ queryKey: ['members'] });
+        return true;
       } catch (cause) {
         setError(cause instanceof ApiError ? cause.message : 'That picture could not be saved');
+        return false;
       } finally {
         setBusy(false);
       }
@@ -121,9 +123,9 @@ export function AvatarPicker({ user, onBusyChange }: Props) {
     setError(null);
     setEditing(blob);
   };
+  // The editor closes only once the picture is saved, so a failed save keeps the edit.
   const saveEdited = async (edited: Blob) => {
-    await save(() => uploadPhoto(edited));
-    setEditing(null);
+    if (await save(() => uploadPhoto(edited))) setEditing(null);
   };
   // The picture already saved, opened in the editor to change its crop or look.
   const editCurrent = async () => {
@@ -235,7 +237,7 @@ export function AvatarPicker({ user, onBusyChange }: Props) {
         aria-labelledby={`${tabsId}-${mode}`}
         className="mt-5 min-h-[17rem]"
       >
-        {mode === 'upload' ? (
+        {mode === 'upload' && !editing ? (
           <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-line px-6 py-10 text-center">
             <input
               ref={fileInput}
@@ -265,7 +267,9 @@ export function AvatarPicker({ user, onBusyChange }: Props) {
           </div>
         ) : null}
 
-        {mode === 'camera' ? <CameraCapture onCapture={choosePhoto} busy={busy} /> : null}
+        {mode === 'camera' && !editing ? (
+          <CameraCapture onCapture={choosePhoto} busy={busy} />
+        ) : null}
 
         {mode === 'pattern' ? (
           <div>
