@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-292 routes.
+294 routes.
 
 ## activity
 
@@ -1563,6 +1563,20 @@ React to a post: celebrate, helpful, support, thanks or insightful.
 
 - Answers: 204
 - Name: `posts.react`
+
+### `DELETE /workspaces/{workspaceId}/posts/{postId}/save`
+
+Take a post off your saved ones; one never saved is the same.
+
+- Answers: 204
+- Name: `posts.unsave`
+
+### `PUT /workspaces/{workspaceId}/posts/{postId}/save`
+
+Save a post for later, under the feed’s Saved tab; only you see it.
+
+- Answers: 204
+- Name: `posts.save`
 
 ### `DELETE /workspaces/{workspaceId}/posts/{postId}/vote`
 

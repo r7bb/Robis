@@ -5,6 +5,7 @@ import {
   postPollOptions,
   postPollVotes,
   postReactions,
+  postSaves,
   posts,
   publishEvent,
   queuePostPhotoPurge,
@@ -502,6 +503,36 @@ export async function postRoutes(
         .where(and(eq(postPollVotes.postId, row.id), eq(postPollVotes.userId, user.id)))
         .returning({ postId: postPollVotes.postId });
       if (taken.length > 0) await notifyChanged(workspaceId, row.id, user.id);
+      return undefined;
+    },
+  );
+
+  // Saving is the saver's business alone: no event goes out, nobody else is told.
+  serve(
+    app,
+    contracts['posts.save'],
+    { preHandler: [requireAuth, requireMembership(db, 'workspace:read'), reactLimit] },
+    async (request, { params: { postId } }) => {
+      const { workspaceId } = currentMembership(request);
+      const row = await postIn(db, workspaceId, postId);
+      await db
+        .insert(postSaves)
+        .values({ postId: row.id, userId: currentUser(request).id })
+        .onConflictDoNothing();
+      return undefined;
+    },
+  );
+
+  serve(
+    app,
+    contracts['posts.unsave'],
+    { preHandler: [requireAuth, requireMembership(db, 'workspace:read'), reactLimit] },
+    async (request, { params: { postId } }) => {
+      const { workspaceId } = currentMembership(request);
+      const row = await postIn(db, workspaceId, postId);
+      await db
+        .delete(postSaves)
+        .where(and(eq(postSaves.postId, row.id), eq(postSaves.userId, currentUser(request).id)));
       return undefined;
     },
   );

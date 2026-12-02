@@ -77,7 +77,7 @@ function useFeed(workspaceId: string, me: string | null, scope: FeedScope) {
     checkedIn: firstPage ? firstPage.checkedInThisWeek : true,
     // Following is a short list you chose, so all of it shows, newest first:
     // someone just followed should not arrive already behind Show earlier.
-    ...(scope === 'following'
+    ...(scope !== 'everyone'
       ? { fresh: items, earlier: [] }
       : splitAtSeen(items, seenOnArrival.current ?? null, me, arrivedAt.current)),
   };
@@ -140,10 +140,20 @@ function FeedList({
             />
           </li>
         ) : null}
+        {scope === 'saved' && items.length === 0 ? (
+          <li className="rounded-xl border border-dashed border-line px-6 py-10 text-center">
+            <p className="text-sm text-content">Nothing saved yet</p>
+            <p className="mt-1 text-xs text-faint">
+              Press Save on a post to keep it here for later. Only you see what you save.
+            </p>
+          </li>
+        ) : null}
         {fresh.map(card)}
-        <li>
-          <CaughtUp first={neverSeen && items.length === 0} />
-        </li>
+        {scope === 'saved' ? null : (
+          <li>
+            <CaughtUp first={neverSeen && items.length === 0} />
+          </li>
+        )}
         {showEarlier ? earlier.map(card) : null}
       </ul>
       {more ? (

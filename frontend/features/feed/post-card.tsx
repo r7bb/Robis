@@ -8,6 +8,7 @@ import { Avatar } from '../../components/ui/avatar.tsx';
 import { ApiError, BASE_URL, call, type Member } from '../../lib/api.ts';
 import { formatDateTime } from '../../lib/i18n/format.ts';
 import { personHref } from '../../lib/links.ts';
+import { popEnded, popOnPress } from '../../lib/press-pop.ts';
 import { ago } from '../../lib/time.ts';
 import { StoryRing } from '../stories/story-ring.tsx';
 import { feedKey, type Post, REACTION_MARKS, type Reaction } from './feed-model.ts';
@@ -111,6 +112,7 @@ export function PostCard({
           onToggle={(reaction, on) => react.mutate({ reaction, on })}
         />
         <span className="flex-1" />
+        <SaveButton workspaceId={workspaceId} post={post} />
         <button
           type="button"
           className={QUIET}
@@ -126,6 +128,34 @@ export function PostCard({
         <Comments workspaceId={workspaceId} post={post} people={people} me={me} role={role} />
       ) : null}
     </article>
+  );
+}
+
+/** Save for later, or take it off; only you see what you saved, on the feed's Saved tab. */
+function SaveButton({ workspaceId, post }: { workspaceId: string; post: Post }) {
+  const queryClient = useQueryClient();
+  const toggle = useMutation({
+    mutationFn: (save: boolean) =>
+      call(contracts[save ? 'posts.save' : 'posts.unsave'], {
+        params: { workspaceId, postId: post.id },
+      }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: feedKey(workspaceId) }),
+  });
+  const saved = toggle.isPending ? toggle.variables === true : post.saved;
+  return (
+    <button
+      type="button"
+      aria-pressed={saved}
+      disabled={toggle.isPending}
+      onClick={(event) => {
+        if (!saved) popOnPress(event);
+        toggle.mutate(!saved);
+      }}
+      onAnimationEnd={popEnded}
+      className={`pop relative ${QUIET} ${saved ? 'text-accent-soft' : ''}`}
+    >
+      <span data-pop-target="">{saved ? 'Saved' : 'Save'}</span>
+    </button>
   );
 }
 

@@ -1,6 +1,7 @@
 import {
   type Database,
   messages,
+  postSaves,
   posts,
   spaceFollows,
   spaces,
@@ -71,6 +72,20 @@ function byAuthors(author: AnyColumn, authors: Authors | undefined) {
   return authors.except.length > 0 ? notInArray(author, authors.except) : undefined;
 }
 
+/**
+ * Whose posts a tab shows: Following, you and those you follow; Saved,
+ * whatever you kept, whoever wrote it; Everyone, all but those you muted.
+ */
+function authorsFor(
+  scope: 'everyone' | 'following' | 'saved',
+  userId: string,
+  choices: { following: readonly string[]; muted: readonly string[] },
+): Authors {
+  if (scope === 'following') return { only: [userId, ...choices.following] };
+  if (scope === 'saved') return { except: [] };
+  return { except: [...choices.muted] };
+}
+
 /** Newest first, by exact time then id, as the database orders them. */
 function newestFirst(a: { at: string; id: string }, b: { at: string; id: string }): number {
   const left = BigInt(a.at);
@@ -89,7 +104,13 @@ function newestFirst(a: { at: string; id: string }, b: { at: string; id: string 
 export async function feedRoutes(app: FastifyInstance, opts: { db: Database }) {
   const { db } = opts;
 
-  async function postsBefore(workspaceId: string, cursor: Cursor | null, authors?: Authors) {
+  async function postsBefore(
+    workspaceId: string,
+    cursor: Cursor | null,
+    authors?: Authors,
+    /** Only the posts this person saved (the Saved tab). */
+    savedBy?: string,
+  ) {
     return db
       .select({ row: posts, at: micros(posts.createdAt) })
       .from(posts)
@@ -98,6 +119,15 @@ export async function feedRoutes(app: FastifyInstance, opts: { db: Database }) {
           eq(posts.workspaceId, workspaceId),
           before(posts.createdAt, posts.id, cursor),
           byAuthors(posts.authorId, authors),
+          savedBy
+            ? inArray(
+                posts.id,
+                db
+                  .select({ id: postSaves.postId })
+                  .from(postSaves)
+                  .where(eq(postSaves.userId, savedBy)),
+              )
+            : undefined,
         ),
       )
       .orderBy(desc(posts.createdAt), desc(posts.id))
@@ -168,14 +198,13 @@ export async function feedRoutes(app: FastifyInstance, opts: { db: Database }) {
       const user = currentUser(request);
       const cursor = decodeCursor(cursorParam);
       const choices = await feedChoices(db, workspaceId, user.id);
-      const authors: Authors =
-        scope === 'following'
-          ? { only: [user.id, ...choices.following] }
-          : { except: choices.muted };
+      const authors = authorsFor(scope, user.id, choices);
+      // The Saved tab is posts alone: what you kept, nothing from rooms or spaces.
+      const saved = scope === 'saved';
       // Pictures come from rooms: shown to those who may read the rooms.
       const [postRows, pictureRows, threadRows, [membership], [checkedIn]] = await Promise.all([
-        postsBefore(workspaceId, cursor, authors),
-        can(role, 'channel:read') ? picturesBefore(workspaceId, cursor, authors) : [],
+        postsBefore(workspaceId, cursor, authors, saved ? user.id : undefined),
+        can(role, 'channel:read') && !saved ? picturesBefore(workspaceId, cursor, authors) : [],
         scope === 'following' ? threadsBefore(workspaceId, user.id, cursor) : [],
         db
           .select({ seenAt: workspaceMembers.feedSeenAt })
@@ -204,6 +233,7 @@ export async function feedRoutes(app: FastifyInstance, opts: { db: Database }) {
           await postsWire(
             db,
             postRows.map((entry) => entry.row),
+            user.id,
           )
         ).map((post) => [post.id, post]),
       );

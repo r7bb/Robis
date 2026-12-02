@@ -11,12 +11,13 @@ import { segmentedStyle } from '../../lib/segmented.ts';
  * in this browser.
  */
 
-const FEED_TABS = ['following', 'everyone'] as const;
+const FEED_TABS = ['following', 'everyone', 'saved'] as const;
 export type FeedTab = (typeof FEED_TABS)[number];
 
 const LABELS: Record<FeedTab, string> = {
   following: 'Following',
   everyone: 'Everyone',
+  saved: 'Saved',
 };
 
 const tabKey = (workspaceId: string) => `robis-feed-tab:${workspaceId}`;
@@ -60,6 +61,7 @@ export function FeedTabs({
   const buttons = useRef<Record<FeedTab, HTMLButtonElement | null>>({
     following: null,
     everyone: null,
+    saved: null,
   });
 
   // Arrow keys move between tabs, as a tab list does (WAI-ARIA).
@@ -77,7 +79,7 @@ export function FeedTabs({
       role="tablist"
       aria-label="What the feed shows"
       onKeyDown={keys}
-      className="segmented mt-6 grid grid-cols-2 gap-1 rounded-xl border border-line bg-raised p-1"
+      className="segmented mt-6 grid grid-cols-3 gap-1 rounded-xl border border-line bg-raised p-1"
       style={segmentedStyle(FEED_TABS.length, FEED_TABS.indexOf(tab), {
         radius: '8px',
         pill: 'surface',

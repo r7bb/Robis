@@ -1368,6 +1368,24 @@ export const postReactions = pgTable(
   (t) => [primaryKey({ columns: [t.postId, t.userId, t.reaction] })],
 );
 
+/** Posts someone saved for later: theirs alone to see, gone with the post. */
+export const postSaves = pgTable(
+  'post_saves',
+  {
+    postId: uuid('post_id')
+      .notNull()
+      .references(() => posts.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.postId, t.userId] }),
+    index('post_saves_user_idx').on(t.userId, t.createdAt),
+  ],
+);
+
 /** A poll's answers on a post, in the order asked. Gone with the post. */
 export const postPollOptions = pgTable(
   'post_poll_options',

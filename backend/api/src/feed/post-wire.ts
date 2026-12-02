@@ -4,6 +4,7 @@ import {
   postPollOptions,
   postPollVotes,
   postReactions,
+  postSaves,
   posts,
 } from '@robis/database';
 import { isUuid, noReactions, type PostReaction } from '@robis/shared';
@@ -93,7 +94,27 @@ async function extrasOf(db: Database, postIds: string[]) {
   return { reactions, comments };
 }
 
-function wireOf(row: PostRow, reactions: Reactions, commentCount: number, poll: Poll | null) {
+/** Which of these posts `viewer` saved: theirs alone to know. */
+async function savedBy(
+  db: Database,
+  postIds: string[],
+  viewer: string | null,
+): Promise<Set<string>> {
+  if (!viewer || postIds.length === 0) return new Set();
+  const rows = await db
+    .select({ postId: postSaves.postId })
+    .from(postSaves)
+    .where(and(eq(postSaves.userId, viewer), inArray(postSaves.postId, postIds)));
+  return new Set(rows.map((row) => row.postId));
+}
+
+function wireOf(
+  row: PostRow,
+  reactions: Reactions,
+  commentCount: number,
+  poll: Poll | null,
+  saved: boolean,
+) {
   return {
     id: row.id,
     authorId: row.authorId,
@@ -112,19 +133,25 @@ function wireOf(row: PostRow, reactions: Reactions, commentCount: number, poll: 
     commentCount,
     reactions,
     poll,
+    saved,
   };
 }
 
-/** A page of posts as the API shows them, in the order given. */
-export async function postsWire(db: Database, rows: PostRow[]) {
+/** A page of posts as the API shows them to `viewer`, in the order given. */
+export async function postsWire(db: Database, rows: PostRow[], viewer: string | null = null) {
   const ids = rows.map((row) => row.id);
-  const [{ reactions, comments }, polls] = await Promise.all([extrasOf(db, ids), pollsOf(db, ids)]);
+  const [{ reactions, comments }, polls, saved] = await Promise.all([
+    extrasOf(db, ids),
+    pollsOf(db, ids),
+    savedBy(db, ids, viewer),
+  ]);
   return rows.map((row) =>
     wireOf(
       row,
       reactions.get(row.id) ?? noReactions(),
       comments.get(row.id) ?? 0,
       polls.get(row.id) ?? null,
+      saved.has(row.id),
     ),
   );
 }

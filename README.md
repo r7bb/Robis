@@ -204,6 +204,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Save posts for later.** Every post has a Save button now, and the feed a
+  Saved tab listing what you kept, newest first. Only you see what you
+  saved.
 - **Cards glide to where they belong.** When a board redraws, because
   someone moved a card, a filter changed or an issue came in, each card that
   moved glides from where it was to where it now is, instead of jumping.
@@ -211,10 +214,6 @@ no write lost and nothing done twice.
   teammates; the one you pick is told, as a mention on an issue is, and
   their handle in the post links to their profile. Comments on posts mention
   people too.
-- **Reply to a story, just to its author.** Under someone else’s story there
-  is now a box to reply. The reply is seen only by the story’s author and
-  you, and goes when the story does; the author is told in the Inbox,
-  without the words.
 
 <!-- latest:end -->
 

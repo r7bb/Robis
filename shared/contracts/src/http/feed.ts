@@ -22,7 +22,7 @@ import { contract, timestamp } from './contract.ts';
 const postParams = workspaceParams.extend({ postId: z.string() });
 const personParams = workspaceParams.extend({ userId: z.string() });
 
-const FEED_SCOPES = ['everyone', 'following'] as const;
+const FEED_SCOPES = ['everyone', 'following', 'saved'] as const;
 export const reaction = z.enum(POST_REACTIONS);
 
 const image = z.object({ url: z.string(), width: z.number().int(), height: z.number().int() });
@@ -45,6 +45,8 @@ const post = z.object({
   editedAt: timestamp.nullable(),
   commentCount: z.number().int(),
   reactions,
+  /** Saved for later by whoever is asking; nobody else's saves are ever shown. */
+  saved: z.boolean().default(false),
   /** Its poll, if it asks one: each answer, in order, with who chose it. */
   poll: z
     .object({
@@ -149,6 +151,22 @@ export const feedContracts = {
     body: z.object({ body: words(POST_MAX_LENGTH), poll: pollInput.optional() }),
     status: 201,
     response: z.object({ post }),
+  }),
+  'posts.save': contract({
+    method: 'PUT',
+    path: '/workspaces/:workspaceId/posts/:postId/save',
+    summary: 'Save a post for later, under the feed’s Saved tab; only you see it.',
+    params: workspaceParams.extend({ postId: z.string() }),
+    status: 204,
+    response: null,
+  }),
+  'posts.unsave': contract({
+    method: 'DELETE',
+    path: '/workspaces/:workspaceId/posts/:postId/save',
+    summary: 'Take a post off your saved ones; one never saved is the same.',
+    params: workspaceParams.extend({ postId: z.string() }),
+    status: 204,
+    response: null,
   }),
   'posts.vote': contract({
     method: 'PUT',

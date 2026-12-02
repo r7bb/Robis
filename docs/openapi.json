@@ -22110,7 +22110,8 @@
               "type": "string",
               "enum": [
                 "everyone",
-                "following"
+                "following",
+                "saved"
               ]
             }
           }
@@ -22281,6 +22282,10 @@
                                     ],
                                     "additionalProperties": false
                                   },
+                                  "saved": {
+                                    "default": false,
+                                    "type": "boolean"
+                                  },
                                   "poll": {
                                     "default": null,
                                     "anyOf": [
@@ -22339,6 +22344,7 @@
                                   "editedAt",
                                   "commentCount",
                                   "reactions",
+                                  "saved",
                                   "poll"
                                 ],
                                 "additionalProperties": false
@@ -22732,6 +22738,10 @@
                           ],
                           "additionalProperties": false
                         },
+                        "saved": {
+                          "default": false,
+                          "type": "boolean"
+                        },
                         "poll": {
                           "default": null,
                           "anyOf": [
@@ -22790,6 +22800,7 @@
                         "editedAt",
                         "commentCount",
                         "reactions",
+                        "saved",
                         "poll"
                       ],
                       "additionalProperties": false
@@ -23066,6 +23077,10 @@
                           ],
                           "additionalProperties": false
                         },
+                        "saved": {
+                          "default": false,
+                          "type": "boolean"
+                        },
                         "poll": {
                           "default": null,
                           "anyOf": [
@@ -23124,6 +23139,7 @@
                         "editedAt",
                         "commentCount",
                         "reactions",
+                        "saved",
                         "poll"
                       ],
                       "additionalProperties": false
@@ -23136,6 +23152,66 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/posts/{postId}/save": {
+      "put": {
+        "operationId": "posts.save",
+        "summary": "Save a post for later, under the feed’s Saved tab; only you see it.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "postId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "posts.unsave",
+        "summary": "Take a post off your saved ones; one never saved is the same.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "postId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
           }
         }
       }
@@ -23422,6 +23498,10 @@
                           ],
                           "additionalProperties": false
                         },
+                        "saved": {
+                          "default": false,
+                          "type": "boolean"
+                        },
                         "poll": {
                           "default": null,
                           "anyOf": [
@@ -23480,6 +23560,7 @@
                         "editedAt",
                         "commentCount",
                         "reactions",
+                        "saved",
                         "poll"
                       ],
                       "additionalProperties": false
@@ -23695,6 +23776,10 @@
                           ],
                           "additionalProperties": false
                         },
+                        "saved": {
+                          "default": false,
+                          "type": "boolean"
+                        },
                         "poll": {
                           "default": null,
                           "anyOf": [
@@ -23753,6 +23838,7 @@
                         "editedAt",
                         "commentCount",
                         "reactions",
+                        "saved",
                         "poll"
                       ],
                       "additionalProperties": false

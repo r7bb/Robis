@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-02',
     area: 'Product',
+    title: 'Save posts for later',
+    brief:
+      'Every post has a Save button now, and the feed a Saved tab listing what you kept, newest first. Only you see what you saved.',
+    summary:
+      'A post worth coming back to (a checklist, a link, an announcement) scrolled away with the rest. Now Save on any post keeps it, with a small pop, and the feed’s new Saved tab lists your saved posts newest first, beside Following and Everyone, the chosen tab’s pill sliding to it. Press Saved to take one off. What you save is yours alone: the post shows as saved only to you, no event goes out when you save, and nobody, the post’s author included, can see who saved what. A saved post goes when the post does.',
+    checked:
+      'New tests: saved shows to the one who saved it and not to the author, and saving twice is the same as once; the Saved tab lists only your saved posts, newest first, and unsaving takes one off, twice the same as once; a stranger not found. In Chrome with two people: the feed had a Saved tab, empty it said how to save, Save marked the post saved, it was under Saved, unsaving took it off, and the author’s feed never showed it as saved. Every browser journey, the full suite, lint, typecheck and knip.',
+    feature: {
+      name: 'Saved posts',
+      where: 'Feed: Save on a post, and the Saved tab',
+      layers: [
+        'Screen: Save on each post; a Saved tab beside Following and Everyone.',
+        'API: PUT and DELETE /workspaces/:ws/posts/:id/save; the feed’s saved scope; each post’s saved, for its viewer alone.',
+        'Database: post_saves, one row per person per post, gone with the post.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-02',
+    area: 'Product',
     title: 'Cards glide to where they belong',
     brief:
       'When a board redraws, because someone moved a card, a filter changed or an issue came in, each card that moved glides from where it was to where it now is, instead of jumping.',

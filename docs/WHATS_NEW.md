@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Save posts for later** (2026-12-02). Every post has a Save button now,
+  and the feed a Saved tab listing what you kept, newest first. Only you see
+  what you saved.
 - **Cards glide to where they belong** (2026-12-02). When a board redraws,
   because someone moved a card, a filter changed or an issue came in, each
   card that moved glides from where it was to where it now is, instead of
