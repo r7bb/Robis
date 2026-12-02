@@ -1,39 +1,29 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useState } from 'react';
 import { NEUTRAL } from '../../lib/photo-edit/color.ts';
-import { panBy, zoomTo } from '../../lib/photo-edit/crop.ts';
-import { drawEdit, EDIT_START, type Edit, exportEdit } from '../../lib/photo-edit/render.ts';
+import { zoomTo } from '../../lib/photo-edit/crop.ts';
+import { changed, type Overlay } from '../../lib/photo-edit/overlays.ts';
+import { EDIT_START, type Edit, exportEdit } from '../../lib/photo-edit/render.ts';
 import { segmentedStyle } from '../../lib/segmented.ts';
 import { AdjustSliders } from './adjust-sliders.tsx';
 import { LookStrip } from './look-strip.tsx';
+import { Preview } from './preview.tsx';
+import { TextPanel } from './text-panel.tsx';
 import { usePhoto } from './use-photo.ts';
 
-/** How far an arrow key moves the picture, and a key or a wheel notch zooms it. */
-const KEY_PAN_PX = 12;
-const KEY_ZOOM = 0.1;
-const WHEEL_ZOOM = 0.0015;
-const LINE_PX = 16;
-const MAX_DPR = 2;
+type Tab = 'looks' | 'adjust' | 'text';
 
-type Tab = 'looks' | 'adjust';
+const TAB_NAMES: Record<Tab, string> = { looks: 'Looks', adjust: 'Adjust', text: 'Text' };
 
 /**
  * Edit a photo before it is used: move and zoom it in its frame, turn it,
  * give it a look (one of them a cartoon), and adjust it. All on the device;
  * the photo leaves only as the finished picture. Used for a picture of you
- * (a circle) and for a story (a tall frame).
+ * (a circle), a post (4:5) and a story (a tall frame), where words and
+ * stickers can go on it too.
  */
-export function PhotoEditor({
-  source,
-  aspect,
-  round = false,
-  output,
-  doneLabel,
-  busy = false,
-  onDone,
-  onCancel,
-}: {
+type EditorProps = {
   source: Blob;
   /** The frame's width over its height. */
   aspect: number;
@@ -42,23 +32,31 @@ export function PhotoEditor({
   output: { width: number; height: number };
   doneLabel: string;
   busy?: boolean;
-  onDone: (edited: Blob) => void;
+  /** Offer words and stickers on the photo, as a story does. */
+  withText?: boolean;
+  /** Where a previous edit of the same photo left off, to carry on from it. */
+  initial?: EditorState;
+  /** The finished picture, and the settings that made it, for editing again. */
+  onDone: (edited: Blob, state: EditorState) => void;
   onCancel: () => void;
-}) {
-  const decoded = usePhoto(source);
-  const [edit, setEdit] = useState<Edit>(EDIT_START);
-  const [tab, setTab] = useState<Tab>('looks');
-  const [saving, setSaving] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const tabsId = useId();
+};
 
+/** An edit in progress: the crop, look and sliders, and the words and stickers. */
+export type EditorState = { edit: Edit; overlays: Overlay[] };
+
+export function PhotoEditor(props: EditorProps) {
+  const decoded = usePhoto(props.source);
   if (decoded.state === 'failed') {
     return (
       <div className="space-y-3 text-center">
         <p role="alert" className="text-sm text-danger-soft">
           This browser could not open that picture. Try a JPEG or PNG.
         </p>
-        <button type="button" onClick={onCancel} className="text-sm text-muted hover:text-content">
+        <button
+          type="button"
+          onClick={props.onCancel}
+          className="text-sm text-muted hover:text-content"
+        >
           Choose another
         </button>
       </div>
@@ -68,19 +66,47 @@ export function PhotoEditor({
     return (
       <div
         aria-busy="true"
-        className={`mx-auto animate-pulse bg-surface motion-reduce:animate-none ${round ? 'h-64 w-64 rounded-full' : 'aspect-[9/16] h-[min(46dvh,24rem)] rounded-2xl'}`}
+        style={
+          props.round
+            ? undefined
+            : { height: 'min(46dvh, 24rem)', aspectRatio: String(props.aspect) }
+        }
+        className={`mx-auto animate-pulse bg-surface motion-reduce:animate-none ${props.round ? 'h-64 w-64 rounded-full' : 'rounded-2xl'}`}
       />
     );
   }
+  return <EditorBody {...props} photo={decoded.photo} />;
+}
 
-  const { photo } = decoded;
+/** The editor itself, once the photo is ready. */
+function EditorBody({
+  photo,
+  aspect,
+  round = false,
+  output,
+  doneLabel,
+  busy = false,
+  withText = false,
+  initial,
+  onDone,
+  onCancel,
+}: EditorProps & { photo: ImageBitmap }) {
+  const [edit, setEdit] = useState<Edit>(initial?.edit ?? EDIT_START);
+  const [tab, setTab] = useState<Tab>('looks');
+  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [overlays, setOverlays] = useState<Overlay[]>(initial?.overlays ?? []);
+  const [picked, setPicked] = useState<string | null>(null);
+  const tabsId = useId();
+  const tabs: Tab[] = withText ? ['looks', 'adjust', 'text'] : ['looks', 'adjust'];
+
   async function finish() {
     setSaving(true);
     setFailed(false);
     try {
       // One frame first, so "Saving…" shows before the drawing takes the thread.
       await new Promise((resolve) => setTimeout(resolve, 0));
-      onDone(await exportEdit(photo, edit, aspect, output));
+      onDone(await exportEdit(photo, edit, aspect, output, overlays), { edit, overlays });
     } catch {
       setFailed(true);
     } finally {
@@ -89,13 +115,34 @@ export function PhotoEditor({
   }
 
   const edited =
-    edit.lookId !== 'original' || edit.framing !== EDIT_START.framing || edit.sliders !== NEUTRAL;
+    edit.lookId !== 'original' ||
+    edit.framing !== EDIT_START.framing ||
+    edit.sliders !== NEUTRAL ||
+    overlays.length > 0;
   const quiet =
     'rounded-lg px-3 py-2 text-sm text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-40';
 
   return (
     <div className="photo-editor space-y-4">
-      <Preview photo={photo} edit={edit} aspect={aspect} round={round} onEdit={setEdit} />
+      <Preview
+        photo={photo}
+        edit={edit}
+        aspect={aspect}
+        round={round}
+        overlays={overlays}
+        picked={tab === 'text' ? picked : null}
+        onEdit={setEdit}
+        onPick={(id) => {
+          setPicked(id);
+          if (id) setTab('text');
+        }}
+        onMoveOverlay={(id, dx, dy) =>
+          setOverlays((all) => {
+            const overlay = all.find((o) => o.id === id);
+            return overlay ? changed(all, id, { x: overlay.x + dx, y: overlay.y + dy }) : all;
+          })
+        }
+      />
 
       <div className="flex items-center gap-3">
         <label className="flex flex-1 items-center gap-3 text-xs text-muted">
@@ -127,37 +174,7 @@ export function PhotoEditor({
         </button>
       </div>
 
-      <div
-        role="tablist"
-        aria-label="Edit"
-        className="segmented grid grid-cols-2 gap-1 rounded-lg bg-surface p-1"
-        style={segmentedStyle(2, tab === 'looks' ? 0 : 1)}
-      >
-        {(['looks', 'adjust'] as const).map((name) => (
-          <button
-            key={name}
-            type="button"
-            role="tab"
-            id={`${tabsId}-${name}`}
-            aria-selected={tab === name}
-            aria-controls={`${tabsId}-panel`}
-            tabIndex={tab === name ? 0 : -1}
-            onClick={() => setTab(name)}
-            onKeyDown={(event) => {
-              if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-              event.preventDefault();
-              const other = name === 'looks' ? 'adjust' : 'looks';
-              setTab(other);
-              document.getElementById(`${tabsId}-${other}`)?.focus();
-            }}
-            className={`rounded-md py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
-              tab === name ? 'text-content' : 'text-muted hover:text-content'
-            }`}
-          >
-            {name === 'looks' ? 'Looks' : 'Adjust'}
-          </button>
-        ))}
-      </div>
+      <EditTabs tabs={tabs} tab={tab} baseId={tabsId} onChange={setTab} />
 
       <div
         role="tabpanel"
@@ -172,12 +189,21 @@ export function PhotoEditor({
             aspect={aspect}
             onChoose={(lookId) => setEdit((e) => ({ ...e, lookId }))}
           />
-        ) : (
+        ) : null}
+        {tab === 'adjust' ? (
           <AdjustSliders
             value={edit.sliders}
             onChange={(sliders) => setEdit((e) => ({ ...e, sliders }))}
           />
-        )}
+        ) : null}
+        {tab === 'text' ? (
+          <TextPanel
+            overlays={overlays}
+            picked={picked}
+            onChange={setOverlays}
+            onPick={setPicked}
+          />
+        ) : null}
       </div>
 
       {failed ? (
@@ -193,7 +219,11 @@ export function PhotoEditor({
         <button
           type="button"
           disabled={!edited}
-          onClick={() => setEdit(EDIT_START)}
+          onClick={() => {
+            setEdit(EDIT_START);
+            setOverlays([]);
+            setPicked(null);
+          }}
           className={quiet}
         >
           Start again
@@ -212,126 +242,50 @@ export function PhotoEditor({
   );
 }
 
-/**
- * The photo in its frame, drawn as it will be saved. Drag it (or use the
- * arrow keys) to move it, and the wheel or + and - to zoom; a grid shows
- * while it moves.
- */
-function Preview({
-  photo,
-  edit,
-  aspect,
-  round,
-  onEdit,
+/** The editor's tabs, as a segmented choice whose pill slides; the arrow keys move along them. */
+function EditTabs({
+  tabs,
+  tab,
+  baseId,
+  onChange,
 }: {
-  photo: ImageBitmap;
-  edit: Edit;
-  aspect: number;
-  round: boolean;
-  onEdit: (change: (current: Edit) => Edit) => void;
+  tabs: readonly Tab[];
+  tab: Tab;
+  baseId: string;
+  onChange: (next: Tab) => void;
 }) {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const [moving, setMoving] = useState(false);
-  const drag = useRef<{ x: number; y: number } | null>(null);
-  const photoSize = { width: photo.width, height: photo.height };
-
-  // Drawn on the next frame after a change, never more than once a frame.
-  useEffect(() => {
-    const element = canvas.current;
-    if (!element) return;
-    const frame = requestAnimationFrame(() => {
-      const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
-      const width = Math.round(element.clientWidth * dpr);
-      const height = Math.round(element.clientHeight * dpr);
-      if (element.width !== width || element.height !== height) {
-        element.width = width;
-        element.height = height;
-      }
-      drawEdit(element, photo, edit, aspect);
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [photo, edit, aspect]);
-
-  // The wheel zooms the picture rather than scrolling the page under it.
-  useEffect(() => {
-    const element = canvas.current;
-    if (!element) return;
-    const onWheel = (event: WheelEvent) => {
-      event.preventDefault();
-      // A wheel that scrolls by lines (Firefox's mouse) moves about 16 pixels a line.
-      const delta = event.deltaMode === 1 ? event.deltaY * LINE_PX : event.deltaY;
-      onEdit((e) => ({ ...e, framing: zoomTo(e.framing, e.framing.zoom - delta * WHEEL_ZOOM) }));
-    };
-    element.addEventListener('wheel', onWheel, { passive: false });
-    return () => element.removeEventListener('wheel', onWheel);
-  }, [onEdit]);
-
-  const view = () => ({
-    width: canvas.current?.clientWidth || 1,
-    height: canvas.current?.clientHeight || 1,
-  });
-  const pan = (dx: number, dy: number) =>
-    onEdit((e) => ({ ...e, framing: panBy(e.framing, dx, dy, view(), photoSize, aspect) }));
-
-  const keys: Record<string, () => void> = {
-    ArrowLeft: () => pan(KEY_PAN_PX, 0),
-    ArrowRight: () => pan(-KEY_PAN_PX, 0),
-    ArrowUp: () => pan(0, KEY_PAN_PX),
-    ArrowDown: () => pan(0, -KEY_PAN_PX),
-    '+': () => onEdit((e) => ({ ...e, framing: zoomTo(e.framing, e.framing.zoom + KEY_ZOOM) })),
-    '=': () => onEdit((e) => ({ ...e, framing: zoomTo(e.framing, e.framing.zoom + KEY_ZOOM) })),
-    '-': () => onEdit((e) => ({ ...e, framing: zoomTo(e.framing, e.framing.zoom - KEY_ZOOM) })),
-  };
-
   return (
     <div
-      className={`relative mx-auto overflow-hidden bg-black ring-1 ring-line ${
-        round ? 'h-64 w-64 rounded-full' : 'aspect-[9/16] h-[min(46dvh,24rem)] rounded-2xl'
-      }`}
+      role="tablist"
+      aria-label="Edit"
+      className={`segmented grid gap-1 rounded-lg bg-surface p-1 ${tabs.length === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}
+      style={segmentedStyle(tabs.length, tabs.indexOf(tab))}
     >
-      <canvas
-        ref={canvas}
-        tabIndex={0}
-        role="img"
-        aria-label="Your photo. Drag or use the arrow keys to move it, the wheel or + and - to zoom."
-        onKeyDown={(event) => {
-          const act = keys[event.key];
-          if (!act) return;
-          event.preventDefault();
-          act();
-        }}
-        onPointerDown={(event) => {
-          // One finger moves it; a second is ignored rather than making it jump.
-          if (!event.isPrimary) return;
-          event.currentTarget.setPointerCapture(event.pointerId);
-          drag.current = { x: event.clientX, y: event.clientY };
-          setMoving(true);
-        }}
-        onPointerMove={(event) => {
-          if (!drag.current || !event.isPrimary) return;
-          pan(event.clientX - drag.current.x, event.clientY - drag.current.y);
-          drag.current = { x: event.clientX, y: event.clientY };
-        }}
-        onPointerUp={() => {
-          drag.current = null;
-          setMoving(false);
-        }}
-        onPointerCancel={() => {
-          drag.current = null;
-          setMoving(false);
-        }}
-        className="h-full w-full cursor-grab touch-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-soft active:cursor-grabbing"
-      />
-      {/* Thirds, while it moves: where to put an eye or a horizon. */}
-      <div
-        aria-hidden="true"
-        data-moving={moving}
-        className="photo-thirds pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-200 data-[moving=true]:opacity-100"
-      />
-      <div
-        aria-hidden="true"
-        className={`pointer-events-none absolute inset-0 ring-1 ring-inset ring-white/10 ${round ? 'rounded-full' : 'rounded-2xl'}`}
-      />
+      {tabs.map((name) => (
+        <button
+          key={name}
+          type="button"
+          role="tab"
+          id={`${baseId}-${name}`}
+          aria-selected={tab === name}
+          aria-controls={`${baseId}-panel`}
+          tabIndex={tab === name ? 0 : -1}
+          onClick={() => onChange(name)}
+          onKeyDown={(event) => {
+            if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+            event.preventDefault();
+            const step = event.key === 'ArrowLeft' ? -1 : 1;
+            const other = tabs[(tabs.indexOf(name) + step + tabs.length) % tabs.length]!;
+            onChange(other);
+            document.getElementById(`${baseId}-${other}`)?.focus();
+          }}
+          className={`rounded-md py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
+            tab === name ? 'text-content' : 'text-muted hover:text-content'
+          }`}
+        >
+          {TAB_NAMES[name]}
+        </button>
+      ))}
     </div>
   );
 }

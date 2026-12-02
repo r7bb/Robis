@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-02',
     area: 'Product',
+    title: 'Words and stickers on a story, and the editor for posts',
+    brief:
+      'A story photo can now carry words, in six colours, bare or on a box, and stickers, each dragged into place and sized. A photo for a feed post opens in the editor too, in a 4:5 frame, and Edit carries on from where the last edit left off.',
+    summary:
+      'The photo editor gains a Text tab for stories. Write something and add it, or tap one of twelve stickers, and it appears on the photo; drag it where it goes, and with it picked choose its colour, put it on a box, resize it or take it off. Words have a soft shadow so they read on any photo. They are drawn into the picture when it is used, at the same place and size as in the preview. A photo for a feed post now opens in the editor as well, in a 4:5 frame, the shape a feed shows best, without the Text tab. On a story or a post, Edit goes back to the photo as chosen with everything as it was left: the crop, the look, the sliders and the words, so nothing has to be done twice.',
+    checked:
+      'New tests: words start in the middle, trimmed to their longest, a sticker a little higher; a move or resize stays within the frame and a size range, leaves the others and the old list untouched; a press picks the topmost one under it. In Chrome: a feed photo opened in a 0.8 frame without a Text tab and waited in the post with Edit; a story photo took “Launch day” in yellow on a box and a rocket, the chosen one offered Take off, Use this showed the story with both drawn on, and Edit carried on with them still there. The account journey, lint, typecheck, knip and the full suite.',
+  },
+  {
+    date: '2026-12-02',
+    area: 'Product',
     title: 'Small motions that say something happened',
     brief:
       'A reaction you add pops once, the chosen tab’s pill slides to the one you pick, and a board card you drop settles where it lands. Each is a fraction of a second, plays only on your own action, and does nothing under reduced motion.',

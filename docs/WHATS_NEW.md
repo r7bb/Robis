@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Words and stickers on a story, and the editor for posts** (2026-12-02).
+  A story photo can now carry words, in six colours, bare or on a box, and
+  stickers, each dragged into place and sized. A photo for a feed post opens
+  in the editor too, in a 4:5 frame, and Edit carries on from where the last
+  edit left off.
 - **Small motions that say something happened** (2026-12-02). A reaction you
   add pops once, the chosen tab’s pill slides to the one you pick, and a
   board card you drop settles where it lands. Each is a fraction of a

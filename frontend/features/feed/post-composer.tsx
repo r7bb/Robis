@@ -6,6 +6,7 @@ import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 import { ApiError, call } from '../../lib/api.ts';
 import { sendImage } from '../../lib/upload.ts';
 import { uploadable } from '../issues/attachments.tsx';
+import { type EditorState, PhotoEditor } from '../photo-editor/photo-editor.tsx';
 import { feedKey, type Post } from './feed-model.ts';
 
 /**
@@ -39,6 +40,17 @@ export function PostComposer({
     requestAnimationFrame(() => box.setSelectionRange(box.value.length, box.value.length));
   }, [draft]);
   const [photo, setPhoto] = useState<Blob | null>(null);
+  // The photo as chosen, kept so editing again starts from it; set while editing.
+  const [original, setOriginal] = useState<Blob | null>(null);
+  const [editing, setEditing] = useState(false);
+  // Where the last edit of this photo left off, so Edit carries on from it.
+  const [editState, setEditState] = useState<EditorState | null>(null);
+  /** A photo chosen or pasted goes into the editor before it is attached. */
+  const choose = (image: Blob) => {
+    setOriginal(image);
+    setEditState(null);
+    setEditing(true);
+  };
   const [preview, setPreview] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -79,6 +91,7 @@ export function PostComposer({
       await post();
       setBody('');
       setPhoto(null);
+      setOriginal(null);
       await queryClient.invalidateQueries({ queryKey: feedKey(workspaceId) });
     } catch (cause) {
       setError(cause instanceof ApiError ? cause.message : 'That did not post. Try again.');
@@ -103,16 +116,32 @@ export function PostComposer({
           const image = [...event.clipboardData.items]
             .find((item) => item.type.startsWith('image/'))
             ?.getAsFile();
-          if (!image) return;
+          if (!image || editing) return;
           event.preventDefault();
-          setPhoto(image);
+          choose(image);
         }}
         maxLength={POST_MAX_LENGTH}
         rows={2}
         placeholder="Share something with the team…"
         className="w-full resize-none bg-transparent text-sm text-content placeholder:text-faint focus:outline-none"
       />
-      {preview ? (
+      {editing && original ? (
+        <div className="mt-3">
+          <PhotoEditor
+            source={original}
+            initial={editState ?? undefined}
+            aspect={4 / 5}
+            output={{ width: 1080, height: 1350 }}
+            doneLabel="Use this"
+            onDone={(edited, state) => {
+              setPhoto(edited);
+              setEditing(false);
+              setEditState(state);
+            }}
+            onCancel={() => setEditing(false)}
+          />
+        </div>
+      ) : preview ? (
         <div className="relative mt-2 inline-block">
           {/* biome-ignore lint/performance/noImgElement: a local object URL, never fetched */}
           <img
@@ -124,7 +153,17 @@ export function PostComposer({
           />
           <button
             type="button"
-            onClick={() => setPhoto(null)}
+            onClick={() => setEditing(true)}
+            className="absolute left-2 top-2 rounded-full border border-line bg-raised/90 px-2 py-0.5 text-xs text-content transition-colors hover:bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+          >
+            Edit
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setPhoto(null);
+              setOriginal(null);
+            }}
             className="absolute right-2 top-2 rounded-full border border-line bg-raised/90 px-2 py-0.5 text-xs text-content transition-colors hover:bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           >
             Remove
@@ -140,7 +179,7 @@ export function PostComposer({
         tabIndex={-1}
         onChange={(e) => {
           const file = e.target.files?.[0];
-          if (file) setPhoto(file);
+          if (file) choose(file);
           e.target.value = '';
         }}
       />

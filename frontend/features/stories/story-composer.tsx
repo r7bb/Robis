@@ -7,7 +7,7 @@ import { ApiError, call } from '../../lib/api.ts';
 import { segmentedStyle } from '../../lib/segmented.ts';
 import { getSyncEngine } from '../../lib/sync.ts';
 import { uploadable } from '../issues/attachments.tsx';
-import { PhotoEditor } from '../photo-editor/photo-editor.tsx';
+import { type EditorState, PhotoEditor } from '../photo-editor/photo-editor.tsx';
 import { CameraCapture } from '../welcome/camera-capture.tsx';
 import { type StoryTone, storiesKey, TONE_BACKGROUNDS, TONE_NAMES } from './story-model.ts';
 
@@ -186,6 +186,8 @@ function PhotoStep({ busy, onPost }: { busy: boolean; onPost: (image: Blob) => v
   const [original, setOriginal] = useState<Blob | null>(null);
   const [image, setImage] = useState<Blob | null>(null);
   const [editing, setEditing] = useState(false);
+  // Where the last edit of this photo left off, so Edit carries on from it.
+  const [editState, setEditState] = useState<EditorState | null>(null);
   const editingNow = useRef(false);
   editingNow.current = editing;
   const [preview, setPreview] = useState<string | null>(null);
@@ -196,6 +198,7 @@ function PhotoStep({ busy, onPost }: { busy: boolean; onPost: (image: Blob) => v
     setCamera(false);
     setOriginal(photo);
     setImage(photo);
+    setEditState(null);
     setEditing(true);
   }, []);
 
@@ -233,12 +236,15 @@ function PhotoStep({ busy, onPost }: { busy: boolean; onPost: (image: Blob) => v
     return (
       <PhotoEditor
         source={original}
+        initial={editState ?? undefined}
         aspect={9 / 16}
         output={{ width: 1080, height: 1920 }}
+        withText
         doneLabel="Use this"
-        onDone={(edited) => {
+        onDone={(edited, state) => {
           setImage(edited);
           setEditing(false);
+          setEditState(state);
         }}
         // Cancelled, the photo stays as it last was: as chosen, or as last edited.
         onCancel={() => setEditing(false)}

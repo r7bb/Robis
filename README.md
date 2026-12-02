@@ -204,6 +204,11 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Words and stickers on a story, and the editor for posts.** A story photo
+  can now carry words, in six colours, bare or on a box, and stickers, each
+  dragged into place and sized. A photo for a feed post opens in the editor
+  too, in a 4:5 frame, and Edit carries on from where the last edit left
+  off.
 - **Small motions that say something happened.** A reaction you add pops
   once, the chosen tab’s pill slides to the one you pick, and a board card
   you drop settles where it lands. Each is a fraction of a second, plays
@@ -212,11 +217,6 @@ no write lost and nothing done twice.
   for a profile picture or a story, now has face filters that follow your
   face: Puppy, Kitten, Bunny, Shades, Blush and Crown, drawn into the photo
   when it is taken. The tracking runs on the device.
-- **Edit a photo before it goes up: crop, looks, a cartoon.** A profile
-  picture or a story photo now opens in an editor first: move and zoom it in
-  its frame, turn it, pick one of ten looks or a cartoon drawing of it, and
-  adjust brightness, contrast, saturation, warmth and fade. A saved picture
-  can be edited again.
 
 <!-- latest:end -->
 

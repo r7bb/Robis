@@ -1,6 +1,7 @@
 import { cartoonize } from './cartoon.ts';
 import { type Adjustments, adjust, combined, lookById, NEUTRAL } from './color.ts';
 import { FRAMING_START, type Framing, sourceRect, turnedSize } from './crop.ts';
+import { drawOverlays, type Overlay } from './overlays.ts';
 
 /**
  * The photo editor's drawing: the crop drawn by the browser, the colour and
@@ -98,6 +99,8 @@ export async function exportEdit(
   edit: Edit,
   aspect: number,
   size: { width: number; height: number },
+  /** Words and stickers to draw on top, where they were placed. */
+  overlays: readonly Overlay[] = [],
 ): Promise<Blob> {
   const rect = sourceRect(photo.width, photo.height, aspect, edit.framing);
   const scale = Math.min(1, rect.width / size.width, rect.height / size.height);
@@ -105,6 +108,8 @@ export async function exportEdit(
   canvas.width = Math.max(1, Math.round(size.width * scale));
   canvas.height = Math.max(1, Math.round(size.height * scale));
   drawEdit(canvas, photo, edit, aspect);
+  const context = canvas.getContext('2d');
+  if (context && overlays.length > 0) drawOverlays(context, overlays, canvas.width, canvas.height);
   return new Promise((resolve, reject) => {
     canvas.toBlob(
       (blob) => (blob ? resolve(blob) : reject(new Error('The photo could not be saved'))),
