@@ -33,6 +33,9 @@ export function contentSecurityPolicy(options: PolicyOptions): string {
       "'self'",
       `'nonce-${nonce}'`,
       "'strict-dynamic'",
+      // The camera's face tracker is WebAssembly (lib/face/tracker.ts). This
+      // lets a script compile it and nothing more: eval and its kin stay off.
+      "'wasm-unsafe-eval'",
       ...(dev ? ["'unsafe-eval'"] : []),
     ],
     'style-src': ["'self'", "'unsafe-inline'"],

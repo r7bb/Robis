@@ -46,6 +46,25 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-02',
     area: 'Product',
+    title: 'Face filters on the camera: puppy, kitten, bunny and more',
+    brief:
+      'The camera, for a profile picture or a story, now has face filters that follow your face: Puppy, Kitten, Bunny, Shades, Blush and Crown, drawn into the photo when it is taken. The tracking runs on the device.',
+    summary:
+      'Taking a picture of yourself now offers face filters under the preview. Choose one and it sits on your face and moves with it: floppy ears and a nose (and a tongue when you open your mouth) for Puppy, pointed ears, a nose and whiskers for Kitten, long ears and front teeth for Bunny, sunglasses, a blush with sparkles, or a crown. Up to two faces at once. The picture taken carries the filter, and then opens in the photo editor like any other. The tracking is MediaPipe’s Face Landmarker, served from Robis itself and loaded the first time a filter is chosen (about 18 MB, once); it follows the face at most 30 times a second and stops when no filter is chosen or the tab is hidden. The camera’s picture never leaves the device. MediaPipe’s own notice says it sends usage metrics to Google; Robis’s security policy lets the page connect only to Robis, so the browser blocks them. The drawings are our own.',
+    checked:
+      'New tests: a face worked out from the tracker’s points (its eyes’ middle and span in pixels, tilt, up, an opened mouth, and no face from a partial mesh), and placing on a face in eye spans that turns with it; the security policy compiling WebAssembly while still refusing eval, and allowing no connection to googleapis. In Chrome, with a public-domain portrait standing in for the camera: the tracker loaded from this site (three files), found the face, each of the six filters drew on it in place, nothing was blocked, and a picture taken with a filter opened in the editor. A security review. The full suite, lint, typecheck and knip.',
+    feature: {
+      name: 'Face filters',
+      where: 'Account: Profile picture, Take one now; or a new story, Take one',
+      layers: [
+        'Screen: the filters under the camera’s preview, drawn on the face as it moves, and into the picture taken.',
+        'Device: MediaPipe Face Landmarker in WebAssembly, loaded on first use from this site, at most 30 looks a second.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-02',
+    area: 'Product',
     title: 'Edit a photo before it goes up: crop, looks, a cartoon',
     brief:
       'A profile picture or a story photo now opens in an editor first: move and zoom it in its frame, turn it, pick one of ten looks or a cartoon drawing of it, and adjust brightness, contrast, saturation, warmth and fade. A saved picture can be edited again.',

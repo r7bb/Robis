@@ -39,6 +39,15 @@ describe('the content security policy', () => {
     expect(scripts).not.toContain("'unsafe-eval'");
   });
 
+  test('compiles WebAssembly for the face filters, and lets it reach only this site', () => {
+    // WebAssembly only; JavaScript from a string is still refused.
+    expect(production.get('script-src')).toContain("'wasm-unsafe-eval'");
+    expect(production.get('script-src')).not.toContain("'unsafe-eval'");
+    // MediaPipe tries to send usage metrics to Google; nothing outside the
+    // site's own origins is allowed to connect, so none are sent.
+    expect(production.get('connect-src')!.join(' ')).not.toContain('googleapis');
+  });
+
   test('lets nothing frame the app, embed plugins or move its base', () => {
     expect(production.get('frame-ancestors')).toEqual(["'none'"]);
     expect(production.get('object-src')).toEqual(["'none'"]);

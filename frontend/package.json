@@ -7,11 +7,12 @@
     "./*": "./*"
   },
   "scripts": {
-    "dev": "NEXT_DIST_DIR=.next-dev NEXT_PUBLIC_REALTIME_URL=ws://localhost:4001/ws next dev",
-    "build": "next build",
+    "dev": "bun scripts/mediapipe-wasm.ts && NEXT_DIST_DIR=.next-dev NEXT_PUBLIC_REALTIME_URL=ws://localhost:4001/ws next dev",
+    "build": "bun scripts/mediapipe-wasm.ts && next build",
     "start": "next start"
   },
   "dependencies": {
+    "@mediapipe/tasks-vision": "1.2.3",
     "@robis/shared": "workspace:*",
     "@robis/sync": "workspace:*",
     "@simplewebauthn/browser": "14.0.0",

@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Face filters on the camera: puppy, kitten, bunny and more**
+  (2026-12-02). The camera, for a profile picture or a story, now has face
+  filters that follow your face: Puppy, Kitten, Bunny, Shades, Blush and
+  Crown, drawn into the photo when it is taken. The tracking runs on the
+  device.
 - **Edit a photo before it goes up: crop, looks, a cartoon** (2026-12-02). A
   profile picture or a story photo now opens in an editor first: move and
   zoom it in its frame, turn it, pick one of ten looks or a cartoon drawing

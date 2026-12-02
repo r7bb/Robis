@@ -47,3 +47,4 @@ deploy/.env.server.new
 deploy/.env.tunnel
 deploy/.env.tunnel.new
 deploy/.env.tunnel.tmp
+frontend/public/vendor/mediapipe/wasm/

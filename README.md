@@ -204,6 +204,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Face filters on the camera: puppy, kitten, bunny and more.** The camera,
+  for a profile picture or a story, now has face filters that follow your
+  face: Puppy, Kitten, Bunny, Shades, Blush and Crown, drawn into the photo
+  when it is taken. The tracking runs on the device.
 - **Edit a photo before it goes up: crop, looks, a cartoon.** A profile
   picture or a story photo now opens in an editor first: move and zoom it in
   its frame, turn it, pick one of ten looks or a cartoon drawing of it, and
@@ -213,10 +217,6 @@ no write lost and nothing done twice.
   writes its entries on the server instead of shipping the whole changelog
   as JavaScript: 107 KB compressed instead of 230 KB, its own part 9 KB
   instead of 407 KB.
-- **Ask Sapha how many hours are left in the cycle.** How many hours are
-  left in the sprint, or how much work is left on Web, now has Sapha say the
-  estimated hours still to do in each running cycle, what is done of them,
-  the days to go, and how much open work has no estimate yet.
 
 <!-- latest:end -->
 

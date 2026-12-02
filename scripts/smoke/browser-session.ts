@@ -35,6 +35,14 @@ export async function startChrome(port: number, name: string) {
       ...(process.env.CI ? ['--no-sandbox'] : []),
       // The production-mode CI stack serves a throwaway certificate.
       ...(process.env.SMOKE_IGNORE_CERT_ERRORS === '1' ? ['--ignore-certificate-errors'] : []),
+      // A stand-in camera that needs no permission prompt, for the camera's journeys.
+      ...(process.env.SMOKE_FAKE_CAMERA === '1'
+        ? [
+            '--use-fake-device-for-media-stream',
+            '--use-fake-ui-for-media-stream',
+            '--auto-accept-camera-and-microphone-capture',
+          ]
+        : []),
       'about:blank',
     ],
     { stdout: 'ignore', stderr: 'pipe' },

@@ -180,3 +180,29 @@ accessibility problems in the `containers` job's browser journeys (C9). A
 development tool only: it is injected into the test browser and never shipped
 with Robis. Flagged for review: MPL 2.0 is a file-level copyleft; this
 project does not modify or redistribute axe-core's files.
+
+## Camera face filters (MediaPipe)
+
+The camera's face filters track a face with Google's MediaPipe Face
+Landmarker, on the device.
+
+- `@mediapipe/tasks-vision` 1.2.3, Apache License 2.0. Its WebAssembly
+  runtime (`vision_wasm_internal.js` and `.wasm`) is copied from the
+  installed package into `frontend/public/vendor/mediapipe/wasm/` when the
+  frontend builds (`frontend/scripts/mediapipe-wasm.ts`), so it is served
+  from this site.
+- The model, `face_landmarker.task` (float16, version 1), from
+  `storage.googleapis.com/mediapipe-models`, committed at
+  `frontend/public/vendor/mediapipe/face_landmarker.task`, SHA-256
+  `64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff`.
+  Google publishes its MediaPipe models under the Apache License 2.0; ports
+  of this model say so too. Check Google's Face Mesh V2 model card before
+  relying on that.
+- The package's privacy notice says it sends usage metrics to Google. The
+  site's Content-Security-Policy allows connections only to its own origins,
+  so the browser blocks them; the camera's frames are never sent anywhere
+  in any case.
+
+The filters' drawings (ears, noses, glasses, crown) are canvas paths of our
+own.
+
