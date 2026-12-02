@@ -28,6 +28,7 @@ function story(
     tryLabel: tryPath ? 'Try it' : null,
     createdAt: created.toISOString(),
     expiresAt: new Date(created.getTime() + 86_400_000).toISOString(),
+    reactions: [],
   };
 }
 

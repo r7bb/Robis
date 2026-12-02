@@ -30,6 +30,7 @@ function story(id: string, authorId: string, minutesAgo: number): Story {
     tryLabel: null,
     createdAt: created.toISOString(),
     expiresAt: new Date(created.getTime() + 86_400_000).toISOString(),
+    reactions: [],
   };
 }
 
