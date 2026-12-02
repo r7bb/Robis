@@ -1,9 +1,7 @@
-'use client';
-
 import { GeistSans } from 'geist/font/sans';
 import Link from 'next/link';
 import { Logo } from '../../components/brand/logo.tsx';
-import { CHAPTER_BG, CHAPTER_FRAME } from '../../features/landing/chapter.tsx';
+import { CHAPTER_BG, CHAPTER_FRAME } from '../../features/landing/chapter-frame.ts';
 import { SiteFooter } from '../../features/landing/footer.tsx';
 import { Reveal } from '../../features/landing/motion.tsx';
 import { WhatsNew } from '../../features/landing/whats-new.tsx';

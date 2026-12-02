@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-02',
+    area: 'Site',
+    title: 'What’s new is less than half the JavaScript',
+    brief:
+      'The What’s new page now writes its entries on the server instead of shipping the whole changelog as JavaScript: 107 KB compressed instead of 230 KB, its own part 9 KB instead of 407 KB.',
+    summary:
+      'Measuring what each page makes a browser load showed one outlier: What’s new carried the entire changelog inside its JavaScript, 407 KB for every visitor’s browser to download, parse and run before the page could respond, on top of the same words already in the page. The entries are now written out on the server, and only the list’s filter and which entry is open run in the browser, with each entry’s body handed in already made. Nothing changes on screen: the same filters, counts, unfolding panels and keyboard behaviour. Measured at rest, the signed-in pages (home, a board, the feed, a workspace) each did under a tenth of a second of work a minute, so there was nothing to cut there.',
+    checked:
+      'Measured from the built pages: What’s new 107 KB compressed (361 KB raw) against 230 KB (767 KB) before, its own chunk 9 KB against 407 KB. In Chrome: all 262 entries listed, the newest open with its body, another opened in its place, the Site filter showing only Site entries each with its own body, and no errors; the browser smoke over the public pages and the theme and changelog tests pass. Idle work measured over a minute on four signed-in pages: 37 to 73 ms. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-02',
     area: 'Product',
     title: 'Ask Sapha how many hours are left in the cycle',
     brief:

@@ -1,6 +1,7 @@
 'use client';
 
 import { type CSSProperties, Fragment, type ReactNode } from 'react';
+import { CHAPTER_BG, CHAPTER_FRAME } from './chapter-frame.ts';
 import { useInView } from './use-scroll.ts';
 
 /**
@@ -17,10 +18,7 @@ import { useInView } from './use-scroll.ts';
  * arrive a word at a time, the way the name's letters do.
  */
 
-export const CHAPTER_BG = 'bg-[#08090c]';
-
-/** Same width and gutters as the hero, so every edge lines up down the page. */
-export const CHAPTER_FRAME = 'mx-auto w-full max-w-[1400px] px-[clamp(1rem,3vw,2.5rem)]';
+export { CHAPTER_BG, CHAPTER_FRAME };
 
 export function Chapter({
   children,

@@ -247,6 +247,8 @@ describe('no hardcoded colours outside the palette', () => {
     'frontend/features/start/sort-desk.tsx',
     'frontend/features/start/tunnel.tsx',
     'frontend/features/landing/whats-new.tsx',
+    'frontend/features/landing/whats-new-list.tsx',
+    'frontend/features/landing/chapter-frame.ts',
     'frontend/app/whats-new/page.tsx',
     /*
      * Stories (B2): the viewer is a photo on black, and words stories sit

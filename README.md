@@ -204,6 +204,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **What’s new is less than half the JavaScript.** The What’s new page now
+  writes its entries on the server instead of shipping the whole changelog
+  as JavaScript: 107 KB compressed instead of 230 KB, its own part 9 KB
+  instead of 407 KB.
 - **Ask Sapha how many hours are left in the cycle.** How many hours are
   left in the sprint, or how much work is left on Web, now has Sapha say the
   estimated hours still to do in each running cycle, what is done of them,
@@ -211,10 +215,6 @@ no write lost and nothing done twice.
 - **Filter a board by estimate.** A board’s filters gain Estimate: the
   issues with one, the issues without one, and the issues over theirs, with
   more time logged than estimated.
-- **Lighter on a laptop’s battery.** Robis now comes to rest: the workspace
-  home stops moving a minute in, the landing page and /start draw half as
-  often (a quarter on a 120 Hz screen), and the site’s watch lets the
-  computer sleep when it is on the battery.
 
 <!-- latest:end -->
 
