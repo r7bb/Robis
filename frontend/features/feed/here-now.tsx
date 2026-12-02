@@ -52,7 +52,7 @@ export function HereNow({
         className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-faint"
       >
         <span aria-hidden="true" className="relative flex h-2 w-2">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60 motion-reduce:animate-none" />
+          <span className="absolute inline-flex h-full w-full ping-thrice rounded-full bg-emerald-400 opacity-60" />
           <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
         </span>
         Here now

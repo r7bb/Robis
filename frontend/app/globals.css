@@ -151,6 +151,35 @@ body {
   animation-play-state: paused;
 }
 
+/* Scrolled out of view it stops too: nobody sees it, and it would keep the screen redrawing. */
+[data-offscreen] .animate-marquee {
+  animation-play-state: paused;
+}
+
+/*
+ * A presence ring that goes out three times as someone arrives, then rests.
+ * Tailwind's `animate-ping` repeats forever, and an endless animation keeps
+ * the screen redrawing for as long as the page is open.
+ */
+@keyframes ping-thrice {
+  75%,
+  100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+
+.ping-thrice {
+  animation: ping-thrice 1s cubic-bezier(0, 0, 0.2, 1) 3 forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ping-thrice {
+    animation: none;
+    opacity: 0;
+  }
+}
+
 /*
  * Reduced motion removes the movement, not the content.
  *

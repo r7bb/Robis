@@ -1,5 +1,7 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
+
 /**
  * The stack, as a single scrolling queue of logos.
  *
@@ -119,9 +121,29 @@ function Lane({ hidden }: { hidden?: boolean }) {
   );
 }
 
+/**
+ * Marks the strip `data-offscreen` while it is out of view, which pauses the
+ * marquee (globals.css). Set on the element directly, so scrolling past it
+ * re-renders nothing.
+ */
+function usePausedOffscreen() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const element = ref.current;
+    if (!element || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(([entry]) => {
+      element.toggleAttribute('data-offscreen', !entry?.isIntersecting);
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  return ref;
+}
+
 export function StackMarquee() {
+  const strip = usePausedOffscreen();
   return (
-    <div className="relative mt-[clamp(2rem,5vh,3.5rem)]">
+    <div ref={strip} className="relative mt-[clamp(2rem,5vh,3.5rem)]">
       {/*
        * The strip runs full-bleed and is faded at both ends, so the logos
        * appear to come from and disappear into the page rather than being

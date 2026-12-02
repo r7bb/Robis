@@ -56,9 +56,13 @@
     animation: home-expand var(--quick) var(--ease) both;
   }
 
-  /* The connection dot breathes while connected: real state, not decoration. */
+  /*
+   * The connection dot breathes as it connects (real state, not decoration),
+   * then holds steady: an animation that never ends keeps the screen
+   * redrawing for as long as the page is open, which costs battery.
+   */
   .home-live-dot {
-    animation: home-breathe 2.4s ease-in-out infinite;
+    animation: home-breathe 2.4s ease-in-out 3;
   }
 }
 
@@ -126,7 +130,9 @@
 /*
  * The hero's aurora: three soft lights in the hour's colours and the first
  * workspace's accent, drifting slowly. Plain gradients, no blur filter, so
- * it costs almost nothing to paint.
+ * it costs almost nothing to paint. They drift out and back once, about a
+ * minute, then rest: drifting forever would keep the screen redrawing the
+ * whole time the page sits open.
  */
 .home-aurora {
   position: absolute;
@@ -162,13 +168,13 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .home-aurora-a {
-    animation: home-drift 26s ease-in-out infinite alternate;
+    animation: home-drift 26s ease-in-out 2 alternate forwards;
   }
   .home-aurora-b {
-    animation: home-drift 31s ease-in-out -9s infinite alternate-reverse;
+    animation: home-drift 31s ease-in-out -9s 2 alternate-reverse forwards;
   }
   .home-aurora-c {
-    animation: home-drift 22s ease-in-out -4s infinite alternate;
+    animation: home-drift 22s ease-in-out -4s 2 alternate forwards;
   }
 }
 

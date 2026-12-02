@@ -122,10 +122,22 @@ export function useOfflineBoard(workspaceId: string, projectId: string): BoardSt
     if (!hasInterface) return;
 
     void sync();
-    const timer = setInterval(async () => {
+    const flushWaiting = async () => {
       if ((await engine.queue.size()) > 0) void sync();
+    };
+    // A hidden tab waits, so the laptop is not woken every 5 seconds, and
+    // flushes the moment it is shown again.
+    const timer = setInterval(() => {
+      if (!document.hidden) void flushWaiting();
     }, FLUSH_INTERVAL_MS);
-    return () => clearInterval(timer);
+    const onVisibility = () => {
+      if (!document.hidden) void flushWaiting();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
   }, [hasInterface, sync, engine]);
 
   const createIssue = useCallback(

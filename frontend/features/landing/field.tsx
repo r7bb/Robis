@@ -1,6 +1,7 @@
 'use client';
 
 import { type RefObject, useEffect, useRef, useState } from 'react';
+import { frameDue } from '../../lib/frame-budget.ts';
 import { useReducedMotion } from '../../lib/use-reduced-motion.ts';
 import {
   FIELD_MODES,
@@ -27,7 +28,9 @@ import { compile, FRAGMENT, VERTEX } from './field-shaders.ts';
  * landing page for the same picture.
  *
  * Cheap by construction: it renders only while on screen and the tab is
- * visible, caps the pixel ratio, and under `prefers-reduced-motion` draws
+ * visible, at 30 frames a second at rest (60 under a moving pointer) rather
+ * than the screen's 120, caps the pixel ratio, and under
+ * `prefers-reduced-motion` draws
  * still frames only. Without WebGL it renders nothing and the band's own
  * background shows through.
  */
@@ -181,6 +184,9 @@ export function Field({
     let last = performance.now();
     let frame = 0;
     let visible = true;
+    // Drawn at 30 a second at rest, 60 while the pointer moves (frame-budget.ts).
+    let drawnAt = Number.NEGATIVE_INFINITY;
+    let pointerAt = Number.NEGATIVE_INFINITY;
 
     function draw(now: number) {
       if (!canvas || !gl) return;
@@ -214,7 +220,10 @@ export function Field({
     }
 
     function loop(now: number) {
-      draw(now);
+      if (frameDue(now, drawnAt, pointerAt)) {
+        drawnAt = now;
+        draw(now);
+      }
       frame = visible && !document.hidden ? requestAnimationFrame(loop) : 0;
     }
 
@@ -254,6 +263,7 @@ export function Field({
     // depth, so the ripple sits under the pointer rather than at its screen
     // height.
     const onPointer = (event: PointerEvent) => {
+      pointerAt = event.timeStamp;
       const box = canvas.getBoundingClientRect();
       mouse.tx = ((event.clientX - box.left) / box.width) * 2 - 1;
       const depth = ((event.clientY - box.top) / box.height - 0.35) / 0.65;

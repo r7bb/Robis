@@ -324,8 +324,11 @@ What it does not do, so plan for it:
   After a sleep, cloudflared can stay up holding no connection and never
   retry, which Cloudflare's dashboard shows as the tunnel being down. Its
   health check notices, and `sh scripts/deploy/tunnel.sh watch` restarts
-  it whenever that happens while keeping the Mac from idle sleep (closing
-  the lid still sleeps it). `install-watch` runs the same from login as a
+  it whenever that happens, looking once a minute. While charging it keeps
+  the Mac awake, lid closed included; on the battery it lets the Mac sleep
+  as usual, so Robis is offline until it wakes rather than the battery
+  draining to keep it up (`ROBIS_AWAKE_ON_BATTERY=1` keeps it awake on the
+  battery too, lid open). `install-watch` runs the same from login as a
   launchd item, its log in `~/Library/Logs/robis-tunnel-watch.log`, and
   `uninstall-watch` removes it. Tried: a tunnel that could not connect
   turned unhealthy and the watch restarted it.

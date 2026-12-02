@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Lighter on a laptop’s battery** (2026-12-02). Robis now comes to rest:
+  the workspace home stops moving a minute in, the landing page and /start
+  draw half as often (a quarter on a 120 Hz screen), and the site’s watch
+  lets the computer sleep when it is on the battery.
 - **A list in a description becomes sub-issues in one press** (2026-12-02).
   Type a list into an issue’s description ("- Book the room", "1. Send
   invites", "[ ] Test the projector") and Sub-issues offers to make each

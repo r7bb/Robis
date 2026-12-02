@@ -293,7 +293,7 @@ start() {
   elif [ -n "$allowed" ]; then
     echo "Only these may reach it: $allowed"
   fi
-  echo "It stays online while this computer is awake; 'caffeinate -is' in a terminal keeps it so."
+  echo "It stays online while this computer is awake; 'caffeinate -s' in a terminal keeps it so while charging."
 }
 
 # Move to a fixed address: the domain and the tunnel's token join the env
@@ -311,28 +311,40 @@ use_domain() {
 }
 
 # Seconds between looks at the tunnel's health, and the login item's name.
-WATCH_EVERY_S=30
+# A minute: the health check itself needs about that long to call a tunnel
+# unhealthy, and each look wakes a laptop that would rather idle.
+WATCH_EVERY_S=60
 WATCH_LABEL=me.robis.tunnel-watch
 
 # Keep Robis reachable: while the tunnel's health check says Cloudflare holds
 # no live connection (after the computer slept, say), restart it; and back
 # it up once a day. A fixed
 # address survives that; a quick tunnel gets a new one, so it starts again.
-# The computer is kept from idle sleep while this runs.
+# While this runs the computer is kept awake on mains power (`caffeinate -s`):
+# on the battery it may sleep as usual, taking Robis offline until it wakes,
+# so a laptop left open is not drained keeping the site up. To keep it up
+# on the battery as well, set ROBIS_AWAKE_ON_BATTERY=1.
 watch() {
   [ -f "$ENV_FILE" ] || {
     echo "Not started yet: run start first." >&2
     exit 1
   }
   if [ -z "${ROBIS_WATCH_AWAKE:-}" ] && command -v caffeinate >/dev/null 2>&1; then
-    ROBIS_WATCH_AWAKE=1 exec caffeinate -is sh "$0" watch
+    awake=-s
+    [ "${ROBIS_AWAKE_ON_BATTERY:-}" = 1 ] && awake=-is
+    ROBIS_WATCH_AWAKE=1 exec caffeinate "$awake" sh "$0" watch
   fi
   echo "$(date -u +%FT%TZ) watching the tunnel every ${WATCH_EVERY_S}s"
+  container=''
   while :; do
-    container="$(compose ps -q tunnel 2>/dev/null || true)"
-    health=''
-    if [ -n "$container" ]; then
-      health="$(docker inspect -f '{{.State.Health.Status}}' "$container" 2>/dev/null || true)"
+    # Asking compose for the container is the slow part of a look, so it is
+    # asked only when the container is not known yet or has gone away.
+    if [ -z "$container" ] || ! health="$(docker inspect -f '{{.State.Health.Status}}' "$container" 2>/dev/null)"; then
+      container="$(compose ps -q tunnel 2>/dev/null || true)"
+      health=''
+      if [ -n "$container" ]; then
+        health="$(docker inspect -f '{{.State.Health.Status}}' "$container" 2>/dev/null || true)"
+      fi
     fi
     if [ "$health" = unhealthy ]; then
       echo "$(date -u +%FT%TZ) the tunnel lost Cloudflare; restarting it"

@@ -204,6 +204,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Lighter on a laptop’s battery.** Robis now comes to rest: the workspace
+  home stops moving a minute in, the landing page and /start draw half as
+  often (a quarter on a 120 Hz screen), and the site’s watch lets the
+  computer sleep when it is on the battery.
 - **A list in a description becomes sub-issues in one press.** Type a list
   into an issue’s description ("- Book the room", "1. Send invites", "[ ]
   Test the projector") and Sub-issues offers to make each item a sub-issue
@@ -211,10 +215,6 @@ no write lost and nothing done twice.
 - **Cycles count the hours too.** A cycle whose issues carry estimates now
   says how many of its estimated hours are done, on the board’s cycle bar
   and on Insights, beside how many issues are.
-- **Workload counts the hours, where the team estimates.** Workload on
-  Insights now says how many hours each person’s open issues are estimated
-  at and how much is logged on them, and how many of those issues have no
-  estimate, wherever the team uses estimates at all.
 
 <!-- latest:end -->
 

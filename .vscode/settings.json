@@ -1,0 +1,20 @@
+{
+  "files.watcherExclude": {
+    "**/.git/objects/**": true,
+    "**/.git/subtree-cache/**": true,
+    "**/.pgdata/**": true,
+    "**/node_modules/**": true,
+    "**/.next/**": true,
+    "**/.next-build/**": true,
+    "**/.next-dev/**": true,
+    "**/*.tsbuildinfo": true,
+    "**/.venv/**": true,
+    "**/__pycache__/**": true,
+    "**/.pytest_cache/**": true,
+    "**/.ruff_cache/**": true,
+    "**/.models/**": true,
+    "**/.media/**": true,
+    "**/.trivy/**": true,
+    "deploy/.tls/**": true
+  }
+}

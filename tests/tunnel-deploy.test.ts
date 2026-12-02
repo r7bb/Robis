@@ -65,6 +65,19 @@ describe('the tunnel layer', () => {
     expect(script).toMatch(/watch\) watch ;;/);
   });
 
+  test('the watch is light on a laptop: awake on mains power only, a look a minute', () => {
+    const script = read('scripts/deploy/tunnel.sh');
+    // `caffeinate -s` holds the Mac awake only while it is charging; on the
+    // battery it may sleep, unless the owner asks otherwise.
+    expect(script).toContain('awake=-s');
+    expect(script).toContain('ROBIS_AWAKE_ON_BATTERY');
+    expect(script).not.toMatch(/caffeinate -is sh/);
+    expect(script).toContain('WATCH_EVERY_S=60');
+    // The container is looked up through compose (the slow part) only when
+    // it is not known yet or has gone away.
+    expect(script).toMatch(/if \[ -z "\$container" \] \|\| ! health=/);
+  });
+
   test('the edge trusts a forwarded address only from the network it shares with the tunnel', () => {
     expect(tunnel.edge?.volumes).toContain('./Caddyfile.tunnel:/etc/caddy/Caddyfile:ro');
     const layer = Bun.YAML.parse(read('deploy/compose.tunnel.yaml')) as {

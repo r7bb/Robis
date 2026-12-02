@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { frameDue } from '../../lib/frame-budget.ts';
 
 /**
  * The intro's own background: a loom of slow threads.
@@ -12,8 +13,9 @@ import { useEffect, useRef } from 'react';
  * while the tunnel slide is offline the threads slow and dim.
  *
  * 2D canvas, so nothing to compile and nothing that can fail to link. It
- * pauses when hidden or off screen, caps the pixel ratio, and under
- * reduced motion draws one still frame per change and ignores the pointer.
+ * pauses when hidden or off screen, draws 30 frames a second at rest (60
+ * under a moving pointer) rather than the screen's 120, caps the pixel
+ * ratio, and under reduced motion draws one still frame per change and ignores the pointer.
  */
 
 export type ThreadsTint = readonly [number, number, number];
@@ -112,6 +114,9 @@ export function Threads({ tint, calm }: { tint: ThreadsTint; calm: boolean }) {
     let last = performance.now();
     let frame = 0;
     let visible = true;
+    // Drawn at 30 a second at rest, 60 while the pointer moves (frame-budget.ts).
+    let drawnAt = Number.NEGATIVE_INFINITY;
+    let pointerAt = Number.NEGATIVE_INFINITY;
     // Measured on resize and scroll, not read on every frame or pointer move.
     let size = { width: canvas.clientWidth, height: canvas.clientHeight };
     let box = canvas.getBoundingClientRect();
@@ -129,7 +134,10 @@ export function Threads({ tint, calm }: { tint: ThreadsTint; calm: boolean }) {
     };
 
     const loop = (now: number) => {
-      paint(now);
+      if (frameDue(now, drawnAt, pointerAt)) {
+        drawnAt = now;
+        paint(now);
+      }
       frame = visible && !document.hidden ? requestAnimationFrame(loop) : 0;
     };
 
@@ -164,6 +172,7 @@ export function Threads({ tint, calm }: { tint: ThreadsTint; calm: boolean }) {
     seen.observe(canvas);
 
     const onPointer = (event: PointerEvent) => {
+      pointerAt = event.timeStamp;
       pointer.x = event.clientX - box.left;
       pointer.y = event.clientY - box.top;
       pointer.active = true;

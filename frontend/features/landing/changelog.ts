@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-02',
+    area: 'Site',
+    title: 'Lighter on a laptop’s battery',
+    brief:
+      'Robis now comes to rest: the workspace home stops moving a minute in, the landing page and /start draw half as often (a quarter on a 120 Hz screen), and the site’s watch lets the computer sleep when it is on the battery.',
+    summary:
+      'Left open, Robis kept a laptop busy. The workspace home’s lights drifted and its live dot breathed for as long as the page was open, and an animation that never ends keeps the screen redrawing the whole time; now the lights drift out and back once, about a minute, and hold, the dot breathes three times as it connects, and the “Here now” ring goes out three times. The landing field and the /start threads drew at the screen’s own rate, 120 times a second on a ProMotion laptop; they now draw 30 a second at rest and 60 while the pointer moves, which a slow drift does not show. The landing marquee stops while it is scrolled out of view, and an offline board in a hidden tab no longer checks its queue every five seconds. For hosting from a laptop, the watch that keeps the site up now holds the computer awake only while it is charging, so on the battery it sleeps as usual (ROBIS_AWAKE_ON_BATTERY=1 keeps the old way), and it looks once a minute instead of every 30 seconds, asking Docker Compose for the tunnel only when it has to. The repository’s VS Code settings stop the editor watching the test database, node_modules and the build folders, which a test run or a build fills with thousands of changes.',
+    checked:
+      'New tests: the frame budget draws 30 of a 120 Hz screen’s frames a second at rest, every other frame on a 60 Hz screen despite jitter, 60 a second while the pointer moves and back at rest a second and a half after; the watch holds the computer awake on mains power only and looks once a minute. Measured in Chrome: the landing field and the /start threads at 30 draws a second (60 before), the marquee paused off screen and running in view, and on the workspace home four animations running on arrival and none a minute later. Lint, typecheck, knip and the full suite.',
+  },
+  {
+    date: '2026-12-02',
     area: 'Product',
     title: 'A list in a description becomes sub-issues in one press',
     brief:
