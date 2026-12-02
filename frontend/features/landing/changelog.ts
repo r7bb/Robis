@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-02',
     area: 'Product',
+    title: 'Logged time reaches open boards as it is logged',
+    brief:
+      'Logging or removing time on an issue now tells every open board and issue page, so the card’s logged / estimated follows at once instead of at the next reload.',
+    summary:
+      'With estimates on the cards, a card showed the time logged as the board last loaded it: someone logging an hour on the issue page left everyone else’s card an hour behind until they reloaded. Logging time and removing an entry now send the same event an edit does, ids only, so open boards pull the issue again and an open issue page refreshes its Time spent.',
+    checked:
+      'A new realtime test logs time and sees issue.updated for that issue and board arrive. The time tests, the full suite, lint and typecheck.',
+  },
+  {
+    date: '2026-12-02',
+    area: 'Product',
     title: 'Estimates, set against the time logged',
     brief:
       'An issue can now carry an estimate, typed as time is logged ("3h", "1h 30m"), and the board card shows the time logged against it, amber once it runs over.',

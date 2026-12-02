@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Logged time reaches open boards as it is logged** (2026-12-02). Logging
+  or removing time on an issue now tells every open board and issue page, so
+  the card’s logged / estimated follows at once instead of at the next
+  reload.
 - **Estimates, set against the time logged** (2026-12-02). An issue can now
   carry an estimate, typed as time is logged ("3h", "1h 30m"), and the board
   card shows the time logged against it, amber once it runs over.

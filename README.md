@@ -204,6 +204,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Logged time reaches open boards as it is logged.** Logging or removing
+  time on an issue now tells every open board and issue page, so the card’s
+  logged / estimated follows at once instead of at the next reload.
 - **Estimates, set against the time logged.** An issue can now carry an
   estimate, typed as time is logged ("3h", "1h 30m"), and the board card
   shows the time logged against it, amber once it runs over.
@@ -211,10 +214,6 @@ no write lost and nothing done twice.
   robis.me is now backed up once a day, database and files, into a folder
   only its owner can open, and a check restores the newest into a throwaway
   Postgres to show it works. Making boards is limited per minute.
-- **Change your picture in Account, and choose your own password.** Account
-  now has a Profile picture section with the same three ways in as the
-  welcome step, and an account whose password an operator set asks its owner
-  for their own at sign-in.
 
 <!-- latest:end -->
 

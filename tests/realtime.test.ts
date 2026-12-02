@@ -430,6 +430,31 @@ describe('event fan-out', () => {
     client.close();
   });
 
+  test('logging time publishes issue.updated, so the card’s logged time follows', async () => {
+    const owner = await createActor('Logger');
+    const workspace = await createWorkspace(owner);
+    const project = await createProject(owner, workspace.id);
+    const issue = (
+      await request(`/workspaces/${workspace.id}/projects/${project.id}/issues`, {
+        method: 'POST',
+        payload: { title: 'Time me' },
+        actor: owner,
+      })
+    ).json().issue;
+
+    const client = await TestClient.connect(owner);
+    await client.subscribe(workspace.id);
+    await request(`/workspaces/${workspace.id}/issues/${issue.id}/time`, {
+      method: 'POST',
+      payload: { minutes: 30, spentOn: '2026-12-01' },
+      actor: owner,
+    });
+    const message = await client.waitFor(isEvent('issue.updated'));
+    expect(message.event).toMatchObject({ issueId: issue.id, projectId: project.id });
+
+    client.close();
+  });
+
   /**
    * NOTIFY is transactional: a notification emitted inside a transaction is
    * delivered only if that transaction commits. A rejected write must therefore

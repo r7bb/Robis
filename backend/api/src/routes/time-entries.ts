@@ -3,6 +3,7 @@ import {
   issues,
   pgErrorCode,
   projects,
+  publishEvent,
   recordAudit,
   timeEntries,
   users,
@@ -52,6 +53,25 @@ export async function timeEntryRoutes(app: FastifyInstance, opts: { db: Database
       .where(and(eq(issues.id, issueId), eq(issues.workspaceId, workspaceId)));
     if (!row) throw ApiError.notFound('Issue not found');
     return row.id;
+  }
+
+  /**
+   * Tell open boards the issue changed, so its card's logged time follows:
+   * the same event an edit sends, ids only.
+   */
+  async function announce(request: FastifyRequest, issueId: string) {
+    const [row] = await db
+      .select({ projectId: issues.projectId })
+      .from(issues)
+      .where(eq(issues.id, issueId));
+    if (!row) return;
+    await publishEvent(db, {
+      type: 'issue.updated',
+      workspaceId: currentMembership(request).workspaceId,
+      projectId: row.projectId,
+      issueId,
+      actorId: currentUser(request).id,
+    });
   }
 
   /** What the issue's page shows: the latest entries, the total and the asker's part. */
@@ -142,6 +162,7 @@ export async function timeEntryRoutes(app: FastifyInstance, opts: { db: Database
           payload: { entryId: row!.id, minutes: body.minutes, spentOn: body.spentOn },
         });
       });
+      await announce(request, issueId);
       return timeOn(issueId, user.id);
     },
   );
@@ -222,6 +243,7 @@ export async function timeEntryRoutes(app: FastifyInstance, opts: { db: Database
           payload: { entryId: entry.id, minutes: entry.minutes },
         });
       });
+      await announce(request, entry.issueId);
       return undefined;
     },
   );
