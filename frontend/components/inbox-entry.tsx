@@ -35,6 +35,11 @@ function hrefFor(item: NotificationItem): string {
     return `/guide/${item.payload.nudge}${workspace}`;
   }
 
+  // A story reply opens the feed, where the story and its replies are.
+  if (item.kind === 'story_reply' && item.workspaceId) {
+    return `/workspaces/${item.workspaceId}/feed`;
+  }
+
   // Not a member yet: the answer is on the workspaces page.
   if (item.kind === 'invitation') return '/workspaces';
 

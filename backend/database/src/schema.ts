@@ -1247,6 +1247,30 @@ export const stories = pgTable(
 );
 
 /**
+ * Replies to a story: a word to its author, seen only by the author and the
+ * one who wrote it, and gone with the story. Not a conversation: Robis has
+ * no direct messages (see `channels`), so nothing here outlives the story.
+ */
+export const storyReplies = pgTable(
+  'story_replies',
+  {
+    id: id(),
+    storyId: uuid('story_id')
+      .notNull()
+      .references(() => stories.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    body: text('body').notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index('story_replies_story_idx').on(t.storyId, t.createdAt)],
+);
+
+/**
  * Reactions to a story: one per person per story, replaced when they react
  * again, gone with the story. Only the story's author is shown who reacted.
  */
@@ -2195,7 +2219,7 @@ export const notificationSettings = pgTable(
     primaryKey({ columns: [t.userId, t.kind, t.channel] }),
     check(
       'notification_settings_kind',
-      sql`${t.kind} in ('mention', 'assignment', 'issue_comment', 'meeting', 'nudge', 'space_reply', 'space_answer', 'cycle_ending', 'release_due', 'triage_outcome', 'triage_arrival')`,
+      sql`${t.kind} in ('mention', 'assignment', 'issue_comment', 'meeting', 'nudge', 'space_reply', 'space_answer', 'cycle_ending', 'release_due', 'triage_outcome', 'triage_arrival', 'story_reply')`,
     ),
     check('notification_settings_channel', sql`${t.channel} in ('in_app', 'email', 'push')`),
   ],

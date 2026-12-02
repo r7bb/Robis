@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Reply to a story, just to its author** (2026-12-02). Under someone
+  else’s story there is now a box to reply. The reply is seen only by the
+  story’s author and you, and goes when the story does; the author is told
+  in the Inbox, without the words.
 - **Polls on the feed** (2026-12-02). A post can ask a question with two to
   four answers. Everyone votes once, can change their vote or take it back,
   and sees the results as bars once they have voted; who chose what shows on

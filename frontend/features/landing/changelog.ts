@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-02',
     area: 'Product',
+    title: 'Reply to a story, just to its author',
+    brief:
+      'Under someone else’s story there is now a box to reply. The reply is seen only by the story’s author and you, and goes when the story does; the author is told in the Inbox, without the words.',
+    summary:
+      'A reaction says one thing; sometimes there is a sentence to say. Under someone else’s story, write a reply and send it: only the story’s author and you ever see it, and it lives exactly as long as the story, gone with it at the end of its day. The story holds still while you write, and typing does not move it on. Under your own story, “2 replies” opens who said what. The author hears of it in the Inbox (“Sam replied to your story”), which opens the feed; the Inbox, a mail or a push never carries the words, so nothing of a reply outlives its story. Robis has no direct messages on purpose, as they need a privacy story of their own, so a reply is a word, not a conversation. Thirty an hour at most, never to your own story or to one that has gone, and Story replies can be turned off by channel in notification settings.',
+    checked:
+      'New tests: the author sees every reply while each replier sees only their own; the author is told once in the Inbox with the story but not the words; your own story, a blank or over-long reply and an expired story refused; a stranger not found. In Chrome with two people: the reply box took “Good luck tomorrow” with its spaces typed rather than pausing the story, sent and said so; the author’s story showed 1 reply, which opened to who said it; and the author’s notification held no words. The full suite, lint, typecheck and knip.',
+    feature: {
+      name: 'Story replies',
+      where: 'Someone’s story: the box at the bottom',
+      layers: [
+        'Screen: a reply box under someone else’s story; under yours, the replies by who sent them.',
+        'API: POST /workspaces/:ws/stories/:id/replies; the list shows each person only what they may see; a story_reply notification without the words.',
+        'Database: story_replies, gone with the story.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-02',
+    area: 'Product',
     title: 'Polls on the feed',
     brief:
       'A post can ask a question with two to four answers. Everyone votes once, can change their vote or take it back, and sees the results as bars once they have voted; who chose what shows on hover.',

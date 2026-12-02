@@ -45,6 +45,9 @@ export const STORY_TONES = ['dusk', 'sea', 'forest', 'ember', 'ink'] as const;
 export const STORY_REACTIONS = ['love', 'fire', 'laugh', 'wow', 'clap', 'sad'] as const;
 export type StoryReaction = (typeof STORY_REACTIONS)[number];
 
+/** A reply to a story: a word to its author, as short as a story's own words. */
+export const STORY_REPLY_MAX_LENGTH = 280;
+
 /** A profile's title in a workspace (B2): "Design lead", "Backend". */
 export const PROFILE_TITLE_MAX_LENGTH = 60;
 

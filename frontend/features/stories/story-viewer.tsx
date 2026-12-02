@@ -18,6 +18,7 @@ import {
   TONE_BACKGROUNDS,
 } from './story-model.ts';
 import { StoryReactions } from './story-reactions.tsx';
+import { StoryReplies } from './story-replies.tsx';
 
 /**
  * A person's stories, full screen (B2), then the next person's.
@@ -80,6 +81,8 @@ export function StoryViewer({
   // so letting go after a hold does not undo a pause asked for on purpose.
   const [paused, setPaused] = useState(false);
   const [held, setHeld] = useState(false);
+  // Writing a reply holds the story still.
+  const [writing, setWriting] = useState(false);
 
   const authorId = order[place.author];
   const stories = authorId ? (grouped.get(authorId) ?? []) : [];
@@ -135,8 +138,10 @@ export function StoryViewer({
   });
 
   function onKeyDown(event: React.KeyboardEvent) {
-    // Space on a focused button presses that button, as it should.
+    // Space on a focused button presses that button, as it should, and keys
+    // typed into the reply box are words, not moves.
     if (event.key === ' ' && event.target instanceof HTMLButtonElement) return;
+    if (event.target instanceof HTMLInputElement) return;
     if (event.key === 'ArrowRight') next();
     else if (event.key === 'ArrowLeft') previous();
     else if (event.key === ' ') setPaused((was) => !was);
@@ -183,7 +188,7 @@ export function StoryViewer({
           <Progress
             stories={stories}
             current={story.id}
-            playing={!reduced && !paused && !held}
+            playing={!reduced && !paused && !held && !writing}
             moving={!reduced}
             onDone={next}
           />
@@ -200,22 +205,33 @@ export function StoryViewer({
           />
         </div>
 
-        <div className="absolute inset-x-0 bottom-0 z-20 flex items-center justify-between gap-2 bg-gradient-to-t from-black/50 to-transparent px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-8 text-xs text-white/60">
-          <button type="button" onClick={previous} className={CHROME}>
-            Back
-          </button>
-          <div className="relative z-30 min-w-0 flex-1 text-center">
-            <StoryReactions
+        <div className="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-black/55 to-transparent px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-10 text-xs text-white/60">
+          <div className="mb-2">
+            <StoryReplies
               workspaceId={workspaceId}
               story={story}
-              me={me}
               mine={authorId === me}
               people={people}
+              onWriting={setWriting}
             />
           </div>
-          <button type="button" onClick={next} className={CHROME}>
-            Next
-          </button>
+          <div className="flex items-center justify-between gap-2">
+            <button type="button" onClick={previous} className={CHROME}>
+              Back
+            </button>
+            <div className="relative z-30 min-w-0 flex-1 text-center">
+              <StoryReactions
+                workspaceId={workspaceId}
+                story={story}
+                me={me}
+                mine={authorId === me}
+                people={people}
+              />
+            </div>
+            <button type="button" onClick={next} className={CHROME}>
+              Next
+            </button>
+          </div>
         </div>
       </div>
     </dialog>

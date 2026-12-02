@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-291 routes.
+292 routes.
 
 ## activity
 
@@ -2126,6 +2126,14 @@ React to someone else’s story, or change your reaction; one each, seen only by
 - Body: `reaction` (required)
 - Answers: 200
 - Name: `stories.react`
+
+### `POST /workspaces/{workspaceId}/stories/{storyId}/replies`
+
+Reply to someone else’s story: seen only by its author and you, gone with the story.
+
+- Body: `body` (required)
+- Answers: 201
+- Name: `stories.reply`
 
 ### `POST /workspaces/{workspaceId}/stories/photo`
 

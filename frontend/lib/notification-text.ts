@@ -90,6 +90,9 @@ export function describeNotification(item: Item): {
         subject: payload.issueKey ?? null,
         body: payload.issueTitle ?? undefined,
       };
+    case 'story_reply':
+      // The words are kept with the story, which shows them while it lasts.
+      return { actor, did: 'replied to your story', subject: '', body: undefined };
     case 'space_answer':
       return {
         actor,

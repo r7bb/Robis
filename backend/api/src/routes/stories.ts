@@ -2,12 +2,14 @@ import { randomUUID } from 'node:crypto';
 import {
   type Database,
   findMembership,
+  notify,
   publishEvent,
   queueStoryPurge,
   recordAudit,
   STORY_TTL_MS,
   stories,
   storyReactions,
+  storyReplies,
   workspaces,
 } from '@robis/database';
 import {
@@ -44,6 +46,8 @@ import { rateLimit } from '../plugins/rate-limit.ts';
 const STORIES_PER_HOUR = 30;
 /** Reactions a person may make in an hour, changes and take-backs included. */
 const STORY_REACTIONS_PER_HOUR = 120;
+/** Replies a person may send in an hour: a word to an author, not a chat. */
+const STORY_REPLIES_PER_HOUR = 30;
 const HOUR_MS = 60 * 60 * 1000;
 
 type StoryRow = typeof stories.$inferSelect;
@@ -154,6 +158,34 @@ export async function storyRoutes(
     return byStory;
   }
 
+  type Reply = { id: string; userId: string; body: string; createdAt: Date };
+
+  /** The replies each story shows `me`: all of them on my own, only mine on anyone else's. */
+  async function repliesSeenBy(
+    me: string,
+    shown: readonly { id: string; authorId: string }[],
+  ): Promise<Map<string, Reply[]>> {
+    const byStory = new Map<string, Reply[]>();
+    if (shown.length === 0) return byStory;
+    const authorOf = new Map(shown.map((story) => [story.id, story.authorId]));
+    const rows = await db
+      .select({
+        id: storyReplies.id,
+        storyId: storyReplies.storyId,
+        userId: storyReplies.userId,
+        body: storyReplies.body,
+        createdAt: storyReplies.createdAt,
+      })
+      .from(storyReplies)
+      .where(inArray(storyReplies.storyId, [...authorOf.keys()]))
+      .orderBy(asc(storyReplies.createdAt));
+    for (const { storyId, ...reply } of rows) {
+      if (authorOf.get(storyId) !== me && reply.userId !== me) continue;
+      byStory.set(storyId, [...(byStory.get(storyId) ?? []), reply]);
+    }
+    return byStory;
+  }
+
   /** How many stories a person has showing in a workspace now. */
   async function showingCount(tx: Pick<Database, 'select'>, workspaceId: string, userId: string) {
     const [showing] = await tx
@@ -244,12 +276,15 @@ export async function storyRoutes(
         .where(and(eq(stories.workspaceId, workspaceId), live()))
         .orderBy(asc(stories.createdAt));
       const me = currentUser(request).id;
-      const reactions = await reactionsSeenBy(
-        me,
-        rows.map((row) => ({ id: row.id, authorId: row.authorId })),
-      );
+      const shown = rows.map((row) => ({ id: row.id, authorId: row.authorId }));
+      const reactions = await reactionsSeenBy(me, shown);
+      const replies = await repliesSeenBy(me, shown);
       return {
-        stories: rows.map((row) => ({ ...toWire(row), reactions: reactions.get(row.id) ?? [] })),
+        stories: rows.map((row) => ({
+          ...toWire(row),
+          reactions: reactions.get(row.id) ?? [],
+          replies: replies.get(row.id) ?? [],
+        })),
       };
     },
   );
@@ -490,6 +525,53 @@ export async function storyRoutes(
           ),
         );
       return undefined;
+    },
+  );
+
+  const replyLimit = rateLimit({
+    name: 'story-reply',
+    limit: STORY_REPLIES_PER_HOUR,
+    windowMs: HOUR_MS,
+  });
+
+  serve(
+    app,
+    contracts['stories.reply'],
+    { preHandler: [requireAuth, requireMembership(db, 'workspace:read'), replyLimit] },
+    async (request, { params: { storyId }, body: { body } }) => {
+      const { workspaceId } = currentMembership(request);
+      await assertStoriesOn(workspaceId);
+      const user = currentUser(request);
+      const story = await liveStory(workspaceId, storyId);
+      if (story.authorId === user.id) {
+        throw ApiError.badRequest('That is your own story', 'own_story');
+      }
+      const [reply] = await db
+        .insert(storyReplies)
+        .values({ storyId: story.id, userId: user.id, workspaceId, body })
+        .returning();
+      // The author is told someone replied; the words stay with the story,
+      // so nothing of them outlives it in the Inbox or in a mail.
+      await notify(db, [
+        {
+          userId: story.authorId,
+          workspaceId,
+          actorId: user.id,
+          kind: 'story_reply',
+          entityType: 'story',
+          entityId: story.id,
+          dedupeKey: `story_reply:${reply!.id}`,
+          payload: { storyId: story.id },
+        },
+      ]);
+      return {
+        reply: {
+          id: reply!.id,
+          userId: reply!.userId,
+          body: reply!.body,
+          createdAt: reply!.createdAt,
+        },
+      };
     },
   );
 }

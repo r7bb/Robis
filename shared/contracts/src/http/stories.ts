@@ -1,5 +1,10 @@
 import { z } from 'zod';
-import { STORY_REACTIONS, STORY_TEXT_MAX_LENGTH, STORY_TONES } from '../limits.ts';
+import {
+  STORY_REACTIONS,
+  STORY_REPLY_MAX_LENGTH,
+  STORY_TEXT_MAX_LENGTH,
+  STORY_TONES,
+} from '../limits.ts';
 import { uuid } from '../schemas.ts';
 import { workspaceParams } from './common.ts';
 import { contract, timestamp } from './contract.ts';
@@ -10,6 +15,13 @@ import { contract, timestamp } from './contract.ts';
  * Past its 24 hours a story is gone from every route at once, and with
  * stories turned off they are refused (409 `stories_off`).
  */
+
+const storyReply = z.object({
+  id: uuid,
+  userId: uuid,
+  body: z.string(),
+  createdAt: timestamp,
+});
 
 const story = z.object({
   id: uuid,
@@ -32,6 +44,8 @@ const story = z.object({
    * else (so an empty list, or one entry).
    */
   reactions: z.array(z.object({ userId: uuid, reaction: z.enum(STORY_REACTIONS) })).default([]),
+  /** Replies to it: every one for its author, only your own for anyone else. */
+  replies: z.array(storyReply).default([]),
 });
 
 /**
@@ -98,6 +112,15 @@ export const storyContracts = {
     params: workspaceParams.extend({ storyId: z.string() }),
     body: z.object({ reaction: z.enum(STORY_REACTIONS) }),
     response: z.object({ reaction: z.enum(STORY_REACTIONS) }),
+  }),
+  'stories.reply': contract({
+    method: 'POST',
+    path: '/workspaces/:workspaceId/stories/:storyId/replies',
+    summary: 'Reply to someone else’s story: seen only by its author and you, gone with the story.',
+    params: workspaceParams.extend({ storyId: z.string() }),
+    body: z.object({ body: z.string().trim().min(1).max(STORY_REPLY_MAX_LENGTH) }),
+    status: 201,
+    response: z.object({ reply: storyReply }),
   }),
   'stories.unreact': contract({
     method: 'DELETE',
