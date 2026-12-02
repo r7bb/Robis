@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-286 routes.
+287 routes.
 
 ## activity
 
@@ -1092,6 +1092,14 @@ The pull requests that name this issue's key, with each one's state.
 
 - Answers: 200
 - Name: `issues.pullRequests`
+
+### `POST /workspaces/{workspaceId}/issues/{issueId}/sub-issues/from-list`
+
+Make sub-issues of an issue from the items of a list, on its board, skipping any it already has by title; at most 25 at once.
+
+- Body: `titles` (required)
+- Answers: 201
+- Name: `issues.subIssuesFromList`
 
 ### `GET /workspaces/{workspaceId}/issues/{issueId}/time`
 

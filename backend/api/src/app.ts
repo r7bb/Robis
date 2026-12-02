@@ -90,6 +90,7 @@ import { searchRoutes } from './routes/search.ts';
 import { inviteCodesFrom, signupRoutes } from './routes/signup.ts';
 import { spaceRoutes } from './routes/spaces.ts';
 import { storyRoutes } from './routes/stories.ts';
+import { subIssuesFromListRoutes } from './routes/sub-issues-from-list.ts';
 import { timeEntryRoutes } from './routes/time-entries.ts';
 import { todayRoutes } from './routes/today.ts';
 import { triageRoutes } from './routes/triage.ts';
@@ -362,6 +363,7 @@ export function buildApp({
   app.register(consentRoutes, { db });
   app.register(projectRoutes, { db });
   app.register(issueRoutes, { db, suggestions: suggest });
+  app.register(subIssuesFromListRoutes, { db });
   app.register(discussionRoutes, { db });
   app.register(agentUndoRoutes, { db });
   app.register(myMeetingRoutes, { db });

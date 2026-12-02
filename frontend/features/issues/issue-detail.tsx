@@ -298,6 +298,8 @@ export function IssueDetail({
             parent={data.parent}
             items={data.children}
             canEdit={may(role, 'newIssue')}
+            description={data.description}
+            canMakeFromList={may(role, 'newIssue')}
           />
 
           <AlsoAskedFor workspaceId={workspaceId} copies={data.copies} />

@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A list in a description becomes sub-issues in one press** (2026-12-02).
+  Type a list into an issue’s description ("- Book the room", "1. Send
+  invites", "[ ] Test the projector") and Sub-issues offers to make each
+  item a sub-issue at once; anything already a sub-issue is skipped.
 - **Cycles count the hours too** (2026-12-02). A cycle whose issues carry
   estimates now says how many of its estimated hours are done, on the
   board’s cycle bar and on Insights, beside how many issues are.

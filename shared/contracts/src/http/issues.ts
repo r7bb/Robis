@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ISSUE_PRIORITIES, ISSUE_STATUSES, USER_KINDS } from '../domain.ts';
+import { SUB_ISSUES_FROM_LIST_MAX } from '../list-items.ts';
 import {
   createCommentSchema,
   createIssueSchema,
@@ -140,6 +141,22 @@ export const issueContracts = {
     body: createIssueSchema,
     status: 201,
     response: z.object({ issue }),
+  }),
+  'issues.subIssuesFromList': contract({
+    method: 'POST',
+    path: '/workspaces/:workspaceId/issues/:issueId/sub-issues/from-list',
+    summary:
+      'Make sub-issues of an issue from the items of a list, on its board, skipping any it already has by title; at most 25 at once.',
+    params: workspaceParams.extend({ issueId: z.string() }),
+    body: z.object({
+      titles: z.array(z.string().trim().min(1).max(200)).min(1).max(SUB_ISSUES_FROM_LIST_MAX),
+    }),
+    status: 201,
+    response: z.object({
+      created: z.array(z.object({ id: uuid, key: z.string(), title: z.string() })),
+      /** Items already a sub-issue, or given twice, so not made again. */
+      skipped: z.number().int().nonnegative(),
+    }),
   }),
   'issues.get': contract({
     method: 'GET',

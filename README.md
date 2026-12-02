@@ -204,6 +204,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A list in a description becomes sub-issues in one press.** Type a list
+  into an issue’s description ("- Book the room", "1. Send invites", "[ ]
+  Test the projector") and Sub-issues offers to make each item a sub-issue
+  at once; anything already a sub-issue is skipped.
 - **Cycles count the hours too.** A cycle whose issues carry estimates now
   says how many of its estimated hours are done, on the board’s cycle bar
   and on Insights, beside how many issues are.
@@ -211,10 +215,6 @@ no write lost and nothing done twice.
   Insights now says how many hours each person’s open issues are estimated
   at and how much is logged on them, and how many of those issues have no
   estimate, wherever the team uses estimates at all.
-- **Escape in an issue’s field no longer goes dead.** In the issue peek,
-  Escape in an empty field now closes the peek, and in a field with
-  something typed it first leaves the field, keeping the words, then closes
-  on the next press.
 
 <!-- latest:end -->
 

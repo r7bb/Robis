@@ -3,9 +3,10 @@
 import { contracts, type IssueStatus } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useMemo, useState } from 'react';
 import { StatusBadge } from '../../components/ui/badges.tsx';
 import { call } from '../../lib/api.ts';
+import { SubIssuesFromList } from './sub-issues-from-list.tsx';
 
 /**
  * An issue's place in its project's tree (C1): the issue it is part of,
@@ -81,6 +82,8 @@ export function SubIssues({
   parent,
   items,
   canEdit,
+  description = null,
+  canMakeFromList = false,
 }: {
   workspaceId: string;
   projectId: string;
@@ -88,6 +91,10 @@ export function SubIssues({
   parent: Relative | null;
   items: readonly Relative[];
   canEdit: boolean;
+  /** The issue's description, whose list can be made sub-issues. */
+  description?: string | null;
+  /** Whether this person may file issues, which making them from its list takes. */
+  canMakeFromList?: boolean;
 }) {
   const queryClient = useQueryClient();
   const [title, setTitle] = useState('');
@@ -107,6 +114,9 @@ export function SubIssues({
     event.preventDefault();
     if (title.trim()) add.mutate();
   }
+
+  // One list per set of sub-issues, so the list below parses only on a change.
+  const titles = useMemo(() => items.map((item) => item.title), [items]);
 
   if (!canEdit && items.length === 0 && !parent) return null;
   const done = items.filter((i) => i.status === 'DONE' || i.status === 'CANCELED').length;
@@ -176,6 +186,14 @@ export function SubIssues({
         <p role="alert" className="mt-2 text-sm text-danger-soft">
           {(add.error as Error).message}
         </p>
+      )}
+      {canMakeFromList && (
+        <SubIssuesFromList
+          workspaceId={workspaceId}
+          issueId={issueId}
+          description={description}
+          existingTitles={titles}
+        />
       )}
     </section>
   );

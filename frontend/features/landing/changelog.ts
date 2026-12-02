@@ -46,6 +46,25 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-02',
     area: 'Product',
+    title: 'A list in a description becomes sub-issues in one press',
+    brief:
+      'Type a list into an issue’s description ("- Book the room", "1. Send invites", "[ ] Test the projector") and Sub-issues offers to make each item a sub-issue at once; anything already a sub-issue is skipped.',
+    summary:
+      'Breaking an issue down meant typing each sub-issue in again by hand, even when the plan was already written as a list in its description. Now, while the description holds list items that are not sub-issues yet, Sub-issues offers “Make 3 sub-issues from the description’s list”. It reads lines that start with a dash, an asterisk, a plus or a bullet, a number, or a checkbox, takes the marker off, and makes each one a sub-issue on the issue’s board, up to 25 at once, all in one go or none. Items already a sub-issue, by title and ignoring case, or written twice, are skipped, so pressing it again after adding to the list makes only the new ones. It takes the right to file issues, so a guest is not offered it; it is for people in the app, as an agent or a token files issues one at a time, through triage where the board has it on; and three lists a minute is the most.',
+    checked:
+      'New tests: bullets, numbers and checkboxes read with their markers off, each once, prose and a dash with no space left alone; only items not yet sub-issues offered, at most 25; making them on the issue’s board under it, a repeated item skipped, making them again adding only the new one, a guest and a token refused, a stranger not found, an empty or over-long list refused, two presses at once making each item once, and a line built to make a careless pattern backtrack read at once. Seen in Chrome; a security review’s findings fixed. The full suite, lint, typecheck and knip.',
+    feature: {
+      name: 'Sub-issues from a list',
+      where: 'An issue: Sub-issues, under a description with a list',
+      layers: [
+        'Screen: “Make N sub-issues from the description’s list”, shown only while some items are not sub-issues yet.',
+        'API: POST /workspaces/:ws/issues/:id/sub-issues/from-list, up to 25 titles in one transaction under the board’s tree lock, people only, three a minute.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-02',
+    area: 'Product',
     title: 'Cycles count the hours too',
     brief:
       'A cycle whose issues carry estimates now says how many of its estimated hours are done, on the board’s cycle bar and on Insights, beside how many issues are.',
