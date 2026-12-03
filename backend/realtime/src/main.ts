@@ -1,5 +1,5 @@
 import { sessionCookieName } from '@robis/auth';
-import { createDatabase } from '@robis/database';
+import { createDatabase, startBeats } from '@robis/database';
 import { loadConfig, portFrom } from '@robis/shared/config';
 import { startTracingFromEnv } from '@robis/telemetry';
 import { log, setLogService } from '@robis/telemetry/log';
@@ -38,12 +38,18 @@ const gateway = await createGateway({
   },
 });
 
+// The status page's record: a beat a minute while the gateway runs.
+const stopBeats = startBeats(db, 'realtime', (error) =>
+  log.warn('realtime: status beat not written', { err: error }),
+);
+
 log.info(
   `Realtime gateway listening on ws://localhost:${gateway.port}/ws (instance ${gateway.instanceId.slice(0, 8)})`,
 );
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.once(signal, async () => {
+    stopBeats();
     await gateway.close();
     await listenClient.end({ timeout: 5 });
     await close();

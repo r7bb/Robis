@@ -6,6 +6,7 @@ import {
   enqueue,
   hasPendingJob,
   listenForJobs,
+  pruneBeats,
   REPEATS_JOB,
   SAPHA_REPLY_JOB,
   SAPHA_RETENTION_JOB,
@@ -13,6 +14,7 @@ import {
   STORY_EXPIRY_INTERVAL_MS,
   STORY_EXPIRY_JOB,
   scheduleRecurring,
+  startBeats,
   WORKSPACE_EXPORT_JOB,
 } from '@robis/database';
 import { mailerFromEnv } from '@robis/mailer';
@@ -260,6 +262,17 @@ const metricsServer = serveWorkerMetrics(metrics, {
   hostname: metricsHost,
 });
 
+// The status page's record: a beat a minute while the worker runs, and
+// beats past 90 days cleared once an hour.
+const stopBeats = startBeats(db, 'worker', (error) =>
+  log.warn('worker: status beat not written', { err: error }),
+);
+const pruning = setInterval(() => {
+  pruneBeats(db).catch((error: unknown) =>
+    log.warn('worker: old status beats not cleared', { err: error }),
+  );
+}, HOUR_MS);
+
 log.info(`Worker ${runner.id} waiting for jobs (woken on each, polling every 30 s)`);
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
@@ -268,6 +281,8 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
     // Anything still claimed is reclaimed by another worker after the
     // visibility timeout.
     runner.stop();
+    stopBeats();
+    clearInterval(pruning);
     metricsServer.stop();
     await jobsListener.close();
     await close();

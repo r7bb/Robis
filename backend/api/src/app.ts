@@ -90,6 +90,7 @@ import { savedViewRoutes } from './routes/saved-views.ts';
 import { searchRoutes } from './routes/search.ts';
 import { inviteCodesFrom, signupRoutes } from './routes/signup.ts';
 import { spaceRoutes } from './routes/spaces.ts';
+import { statusRoutes } from './routes/status.ts';
 import { storyRoutes } from './routes/stories.ts';
 import { subIssuesFromListRoutes } from './routes/sub-issues-from-list.ts';
 import { timeEntryRoutes } from './routes/time-entries.ts';
@@ -402,6 +403,7 @@ export function buildApp({
   app.register(storyRoutes, { db, storage });
   app.register(profileRoutes, { db, storage });
   app.register(myYearRoutes, { db });
+  app.register(statusRoutes, { db });
   app.register(messageImageRoutes, { db, storage });
   app.register(postRoutes, { db, storage });
   app.register(feedRoutes, { db });

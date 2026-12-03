@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A public status page** (2026-12-03). robis.me/status shows, to anyone
+  and before signing in, whether each part of Robis is working now and how
+  much of each of the last 90 days it was up.
 - **Your year in review** (2026-12-03). Your own profile now has a button
   for your year: a few slides, like stories, with the days you showed up,
   the work you finished, what you had to say and your busiest month, ending

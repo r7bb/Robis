@@ -34,6 +34,7 @@ export * from './roles.ts';
 export * from './schema.ts';
 export * from './search.ts';
 export * from './signups.ts';
+export * from './status.ts';
 export * from './stories.ts';
 export * from './triage-rota.ts';
 export * from './usernames.ts';

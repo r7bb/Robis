@@ -45,6 +45,7 @@ import { repeatContracts } from './repeats.ts';
 import { saphaChatContracts } from './sapha-chat.ts';
 import { savedViewContracts } from './saved-views.ts';
 import { spaceContracts } from './spaces.ts';
+import { statusContracts } from './status.ts';
 import { storyContracts } from './stories.ts';
 import { timeEntryContracts } from './time-entries.ts';
 import { todayContracts } from './today.ts';
@@ -152,6 +153,7 @@ export { WORKLOAD_HEAVY_MIN, WORKLOAD_HEAVY_RATIO } from './workload.ts';
 /** Every route the API serves through a contract, by name. */
 export const contracts = {
   ...workspaceContracts,
+  ...statusContracts,
   ...workloadContracts,
   ...projectContracts,
   ...projectUpdateContracts,

@@ -220,6 +220,8 @@ export const GATEWAY_GRANTS: TableGrants = {
   // Live-update timings for system health (Phase 6); select and update for
   // the upsert that adds a minute's counts to what is there.
   instrument_readings: ['select', 'insert', 'update'],
+  // The status page: one beat a minute while it runs (insert, on conflict nothing).
+  status_beats: ['insert'],
 };
 
 /**
@@ -228,6 +230,8 @@ export const GATEWAY_GRANTS: TableGrants = {
  */
 export const WORKER_GRANTS: TableGrants = {
   jobs: ['select', 'insert', 'update', 'delete'],
+  // The status page: its own beat a minute, and beats past 90 days removed.
+  status_beats: ['select', 'insert', 'delete'],
   // Assistance (D3): read what to ask, write back the answer and clear the ask.
   assist_requests: ['select', 'update'],
   // Sapha, the agent: it reads a conversation, answers its pending turn, and

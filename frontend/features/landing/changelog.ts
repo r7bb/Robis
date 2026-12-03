@@ -45,6 +45,27 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-03',
+    area: 'Site',
+    title: 'A public status page',
+    brief:
+      'robis.me/status shows, to anyone and before signing in, whether each part of Robis is working now and how much of each of the last 90 days it was up.',
+    summary:
+      'When Robis seems down, the first question is whether it is you or it. The new status page answers it for anyone, signed in or not, linked from every public page’s footer: a line across the top saying everything is working or naming what is not, then the app and API, live updates and background work, each with its state now and a bar for each of the last 90 days, green, amber or red by how much of the day it was up, with the day and figure on each bar and a legend, so colour is never the only way to tell. It is honest about how robis.me runs: each part writes a note every minute while it runs, and a minute without one counts as down, so the computer it runs on sleeping shows as the outage it is, and days before the record began show as no record rather than a perfect score. A missed minute is never rounded up to 100%. The page reads again each minute while it is open; one answer is shared for half a minute, so a crowd reading it asks the database once. The notes hold no one’s data and are kept 90 days.',
+    checked:
+      'New tests: a whole day expects 1,440 minutes, the first day counts from the first note and today up to the last full minute, and none before the record began; the window is the last 90 UTC days ending today; a missing minute counts as down and days before the record have no figure; a part is down when its latest note is over three minutes old or missing; more notes than minutes never passes 100%; one row a minute however often it is written, and notes past 90 days cleared; the page open to anyone with each part up from its note; a missed minute shown as 99.99%, never 100%; shades by uptime; and the line naming what is down. The accessibility journey now checks the status page. On the local stack: all three parts writing their notes and the page showing them working. The full suite, lint, typecheck and knip.',
+    feature: {
+      name: 'Status page',
+      where: 'robis.me/status, and Status in the footer',
+      layers: [
+        'Screen: a line across the top, then each part with its state and 90 bars, read again each minute.',
+        'API: GET /status, public, one answer shared for half a minute, a limit per visitor.',
+        'Services: the API, the live gateway and the worker each write a note a minute; the worker clears notes past 90 days.',
+        'Data: status_beats, one row per part per minute, nobody’s data in it.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-03',
     area: 'Product',
     title: 'Your year in review',
     brief:

@@ -5,6 +5,7 @@ import {
   REPEATS_JOB,
   settleAgentSteps,
   settleDeferredAccountEvents,
+  startBeats,
   WORKSPACE_EXPORT_JOB,
 } from '@robis/database';
 import { mailerFromEnv } from '@robis/mailer';
@@ -63,6 +64,11 @@ const stopExports = startApiRunner(
   1,
 );
 
+// The status page's record: a beat a minute while the API runs.
+const stopBeats = startBeats(db, 'api', (error) =>
+  app.log.warn({ err: error }, 'api: status beat not written'),
+);
+
 // Repeating issues are filed here too, as the API files every issue.
 await scheduleRepeats(db);
 const stopRepeats = startApiRunner(db, app.log, 'repeats', {
@@ -73,6 +79,7 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.once(signal, async () => {
     // Stop accepting connections and let in-flight requests finish before the
     // pool goes away, so a deploy doesn't turn into a burst of 500s.
+    stopBeats();
     await app.close();
     metricsServer.stop();
     await stopAutomation();

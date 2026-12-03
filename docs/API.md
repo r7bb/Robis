@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-299 routes.
+300 routes.
 
 ## activity
 
@@ -2126,6 +2126,15 @@ Your standup here: issues of yours finished since a moment (the last working day
 - Query: `since` (required)
 - Answers: 200
 - Name: `today.standup`
+
+## status
+
+### `GET /status`
+
+Whether each part of Robis is up now, and how much of each of the last 90 days (UTC) it was, from a beat each service writes a minute. Public; nothing about anyone.
+
+- Answers: 200
+- Name: `status.get`
 
 ## stories
 

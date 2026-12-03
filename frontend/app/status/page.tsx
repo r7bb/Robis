@@ -1,0 +1,39 @@
+import { GeistSans } from 'geist/font/sans';
+import type { Metadata } from 'next';
+import { CHAPTER_BG, CHAPTER_FRAME } from '../../features/landing/chapter-frame.ts';
+import { SiteFooter } from '../../features/landing/footer.tsx';
+import { PublicHeader } from '../../features/landing/public-header.tsx';
+import { StatusBoard } from '../../features/status/status-board.tsx';
+
+export const metadata: Metadata = {
+  title: 'Status · Robis',
+  description: 'Whether Robis is working now, part by part, and how it has held up over 90 days.',
+};
+
+/**
+ * Whether Robis is working: open to anyone, before signing in, because the
+ * moment someone needs it is the moment they cannot sign in.
+ */
+export default function StatusPage() {
+  return (
+    <div className={`min-h-[100dvh] bg-surface ${GeistSans.className}`}>
+      <PublicHeader />
+      <main className={CHAPTER_BG}>
+        <div className={`${CHAPTER_FRAME} pb-[clamp(3rem,8vh,6rem)] pt-[clamp(3rem,8vh,6rem)]`}>
+          <h1 className="text-[clamp(2.5rem,5vw,4.5rem)] font-semibold leading-[1.02] tracking-[-0.045em] text-content">
+            Status
+          </h1>
+          <p className="mt-4 max-w-[60ch] text-muted">
+            robis.me runs on one computer behind Cloudflare. Each part below writes a note every
+            minute while it runs; a minute without one counts as down, so a sleeping computer shows
+            here as the outage it is. Days are in UTC.
+          </p>
+          <div className="mt-10 max-w-3xl">
+            <StatusBoard />
+          </div>
+        </div>
+      </main>
+      <SiteFooter />
+    </div>
+  );
+}

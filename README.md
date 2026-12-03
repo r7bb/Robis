@@ -202,6 +202,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A public status page.** robis.me/status shows, to anyone and before
+  signing in, whether each part of Robis is working now and how much of each
+  of the last 90 days it was up.
 - **Your year in review.** Your own profile now has a button for your year:
   a few slides, like stories, with the days you showed up, the work you
   finished, what you had to say and your busiest month, ending on a card you
@@ -210,10 +213,6 @@ no write lost and nothing done twice.
   social post now shows a picture with it: the site’s own card, the latest
   change for What’s new, and a shared release’s title and date for its
   release notes.
-- **A live whiteboard.** A document can now be a whiteboard: notes, boxes,
-  ovals, words and arrows on an endless board that everyone in it changes
-  together, with each person’s pointer and name in view. Its words are
-  searchable like any document’s.
 
 <!-- latest:end -->
 

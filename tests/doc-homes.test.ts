@@ -18,7 +18,10 @@ const STATUS_HEADING =
 const documents = Bun.spawnSync(['git', 'ls-files', '*.md'], { cwd: ROOT })
   .stdout.toString()
   .split('\n')
-  .filter((path) => path && !path.startsWith('tests/fixtures/'));
+  .filter((path) => path && !path.startsWith('tests/fixtures/'))
+  // The API reference is generated from the contracts, one heading per
+  // route group: GET /status is a route's name, not a status section.
+  .filter((path) => path !== 'docs/API.md');
 
 /** The status-like headings in `markdown`. */
 function statusHeadings(markdown: string): string[] {

@@ -24,6 +24,7 @@ const GROUPS: { title: string; links: Entry[] }[] = [
     links: [
       { label: 'Overview', href: '/' },
       { label: 'How it works', href: '/how-it-works' },
+      { label: 'Status', href: '/status' },
       { label: 'Sign in', href: '/login' },
     ],
   },

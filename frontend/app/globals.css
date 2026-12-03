@@ -1124,3 +1124,19 @@ body {
     transform: scaleY(1);
   }
 }
+
+/* The status page's live dot (features/status): a few slow pulses when it loads, then still. */
+@media (prefers-reduced-motion: no-preference) {
+  .status-live {
+    animation: status-live 1.6s var(--ease) 3;
+  }
+}
+@keyframes status-live {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(16 185 129 / 0.5);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgb(16 185 129 / 0);
+  }
+}

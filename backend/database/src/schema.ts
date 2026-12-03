@@ -3019,3 +3019,21 @@ export const issuePullRequests = pgTable(
   },
   (t) => [primaryKey({ columns: [t.issueId, t.repo, t.number] })],
 );
+
+/**
+ * The public status page: each service writes one row a minute while it is
+ * up, so a minute with no row is a minute it was not. Kept 90 days, and
+ * holds no one's data.
+ */
+export const statusBeats = pgTable(
+  'status_beats',
+  {
+    component: text('component').notNull(),
+    minute: timestamp('minute', { withTimezone: true }).notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.component, t.minute] }),
+    check('status_beats_component', sql`${t.component} in ('api', 'realtime', 'worker')`),
+    index('status_beats_minute').on(t.minute),
+  ],
+);

@@ -68,6 +68,7 @@ const TABLES = [
   'account_events',
   'rate_limits',
   'instrument_readings',
+  'status_beats',
   'auth_tokens',
   'audit_events',
   'audit_tombstones',

@@ -122,6 +122,7 @@ async function signedOut(checks: Checks, port: number) {
   try {
     await reducedMotion(checks, page);
     await check(checks, page, 'the landing page', '/');
+    await check(checks, page, 'the status page', '/status', 'main li h3');
     await check(checks, page, 'sign in', '/login', 'form');
     await check(checks, page, 'sign up', '/signup');
     await check(checks, page, 'a forgotten password', '/forgot-password');
