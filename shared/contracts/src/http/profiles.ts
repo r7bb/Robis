@@ -55,6 +55,17 @@ const sharedImage = z.object({
 });
 
 export const profileContracts = {
+  'profiles.activityDays': contract({
+    method: 'GET',
+    path: '/workspaces/:workspaceId/people/:userId/activity-days',
+    summary:
+      'How much someone did here each day of the last year, of the kinds the viewer may read, on the viewer’s calendar (an IANA time zone, UTC if left out). Only days with something in them.',
+    params: workspaceParams.extend({ userId: z.string() }),
+    query: z.object({ tz: z.string().max(64).optional() }),
+    response: z.object({
+      days: z.array(z.object({ day: z.string(), count: z.number().int().positive() })),
+    }),
+  }),
   'profiles.get': contract({
     method: 'GET',
     path: '/workspaces/:workspaceId/people/:userId',

@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-297 routes.
+298 routes.
 
 ## activity
 
@@ -1477,6 +1477,14 @@ A member's profile here: title, what they are working on, recent activity the vi
 
 - Answers: 200
 - Name: `profiles.get`
+
+### `GET /workspaces/{workspaceId}/people/{userId}/activity-days`
+
+How much someone did here each day of the last year, of the kinds the viewer may read, on the viewer’s calendar (an IANA time zone, UTC if left out). Only days with something in them.
+
+- Query: `tz`
+- Answers: 200
+- Name: `profiles.activityDays`
 
 ### `GET /workspaces/{workspaceId}/people/{userId}/highlights`
 

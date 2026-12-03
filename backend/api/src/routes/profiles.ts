@@ -14,7 +14,7 @@ import {
 } from '@robis/database';
 import { contracts, isUuid } from '@robis/shared';
 import type { MediaStorage } from '@robis/storage';
-import { and, desc, eq, isNotNull, like, notInArray, or } from 'drizzle-orm';
+import { and, desc, eq, gte, isNotNull, like, notInArray, or, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
@@ -123,6 +123,16 @@ export async function profileRoutes(
     limit: COVERS_PER_HOUR,
     windowMs: 3_600_000,
   });
+
+  /** A zone the database and the browser both know, such as Europe/London. */
+  function isTimeZone(zone: string): boolean {
+    try {
+      new Intl.DateTimeFormat('en', { timeZone: zone });
+      return /^[A-Za-z_]+(?:\/[A-Za-z0-9_+-]+)*$/.test(zone);
+    } catch {
+      return false;
+    }
+  }
 
   async function personOr404(workspaceId: string, userId: string) {
     const person = await findPerson(db, workspaceId, userId);
@@ -233,6 +243,40 @@ export async function profileRoutes(
       app.log.warn({ err: error }, 'profile: change not published');
     }
   }
+
+  serve(
+    app,
+    contracts['profiles.activityDays'],
+    { preHandler: [requireAuth, requireMembership(db, 'member:read')] },
+    async (request, { params: { userId }, query: { tz } }) => {
+      const { workspaceId, role } = currentMembership(request);
+      const person = await personOr404(workspaceId, userId);
+      const zone = tz ?? 'UTC';
+      if (!isTimeZone(zone)) throw ApiError.badRequest('That is not a time zone', 'bad_time_zone');
+      const patterns = profileActivityPatterns(role, await storiesOn(workspaceId));
+      if (patterns.length === 0) return { days: [] };
+      // Their days on the viewer's calendar: an event late on Tuesday in
+      // London can be early Wednesday in Tokyo.
+      const day = sql<string>`to_char(${auditEvents.createdAt} at time zone ${zone}, 'YYYY-MM-DD')`;
+      const rows = await db
+        .select({ day, count: sql<number>`count(*)::int` })
+        .from(auditEvents)
+        .where(
+          and(
+            eq(auditEvents.workspaceId, workspaceId),
+            eq(auditEvents.actorId, person.userId),
+            gte(auditEvents.createdAt, sql`now() - interval '372 days'`),
+            or(...patterns.map((pattern) => like(auditEvents.eventType, pattern))),
+            notInArray(auditEvents.eventType, [...PROFILE_ACTIVITY_HIDDEN]),
+          ),
+        )
+        // By position: the zone is a parameter, and repeating the expression
+        // would make it a second one that Postgres will not match to the first.
+        .groupBy(sql`1`)
+        .orderBy(sql`1`);
+      return { days: rows };
+    },
+  );
 
   serve(
     app,

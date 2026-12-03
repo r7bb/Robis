@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A year of work on every profile** (2026-12-02). Profiles now show the
+  last year as a grid of days, shaded by how much the person did here, with
+  the year’s total and their longest run of days. It counts only what you
+  may read, on your own calendar.
 - **Swipe through stories** (2026-12-02). In the story viewer, swipe left
   for the next person, right for the one before, and down to put the stories
   away; a tap still moves one story.

@@ -46,6 +46,25 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-02',
     area: 'Product',
+    title: 'A year of work on every profile',
+    brief:
+      'Profiles now show the last year as a grid of days, shaded by how much the person did here, with the year’s total and their longest run of days. It counts only what you may read, on your own calendar.',
+    summary:
+      'A profile listed recent activity, which said little about the shape of someone’s work. Now under their name is The last year: a square for each day of 53 weeks, Monday at the top and this week on the right, shaded in five steps by how much they did, the busiest day darkest, with a line such as “214 things in the last year · longest run 12 days”. Hover a square for the day and the count. It counts exactly what their activity list would show you, so a guest sees only what a guest may read, and each day is your own calendar day, so a late evening in London lands on the right day for someone in Tokyo. The squares ripple in column by column when the profile opens, once, and not under reduced motion; on a narrow screen it opens on the recent weeks.',
+    checked:
+      'New tests: a count per day of what the person did here, only days with something; the same moment falling on each zone’s own day in UTC, Tokyo and Los Angeles, and a made-up zone refused; a guest seeing the same work a guest may read, a stranger not found; the grid of 53 weeks of 7 days ending this week with days after today left blank and the total counted; the longest run; five shades by share of the busiest day. In Chrome: the profile showed 371 squares, “5 things in the last year”, today shaded, the ripple finished, and the year fitting the profile without a scrollbar. The profile tests, the full suite, lint, typecheck and knip.',
+    feature: {
+      name: 'The last year',
+      where: 'A profile: The last year',
+      layers: [
+        'Screen: a grid of 53 weeks, five shades, a total and the longest run; a ripple on opening.',
+        'API: GET /workspaces/:ws/people/:id/activity-days?tz=…, counted by the activity list’s own rules on the viewer’s calendar.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-02',
+    area: 'Product',
     title: 'Swipe through stories',
     brief:
       'In the story viewer, swipe left for the next person, right for the one before, and down to put the stories away; a tap still moves one story.',
