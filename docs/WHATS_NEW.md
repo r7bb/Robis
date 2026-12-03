@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Your year in review** (2026-12-03). Your own profile now has a button
+  for your year: a few slides, like stories, with the days you showed up,
+  the work you finished, what you had to say and your busiest month, ending
+  on a card you can save as a picture.
 - **Share cards for Robis links** (2026-12-02). A Robis link pasted into a
   chat app or a social post now shows a picture with it: the site’s own
   card, the latest change for What’s new, and a shared release’s title and

@@ -261,6 +261,9 @@ describe('no hardcoded colours outside the palette', () => {
     'frontend/features/stories/story-keep.tsx',
     'frontend/features/stories/highlights-row.tsx',
     'frontend/features/stories/story-composer.tsx',
+    // The year in review: slides on fixed dark gradients like a story, whatever the theme.
+    'frontend/features/year-review/year-review.tsx',
+    'frontend/features/year-review/year-slides.tsx',
     // The Different shots stack: the same fixed dark gradients as a words story.
     'frontend/features/feed/shots-stack.tsx',
     // The photo editor: a photo framed on black whatever the theme, with a white hairline.

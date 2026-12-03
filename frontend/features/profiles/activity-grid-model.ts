@@ -17,7 +17,7 @@ const toTime = (day: string) => Date.parse(`${day}T00:00:00Z`);
 const toDay = (time: number) => new Date(time).toISOString().slice(0, 10);
 
 /** The longest run of consecutive days with something done. */
-function longestRunOf(days: readonly ActivityDay[]): number {
+export function longestRunOf(days: readonly ActivityDay[]): number {
   const times = days
     .filter((d) => d.count > 0)
     .map((d) => toTime(d.day))

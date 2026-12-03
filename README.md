@@ -202,6 +202,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Your year in review.** Your own profile now has a button for your year:
+  a few slides, like stories, with the days you showed up, the work you
+  finished, what you had to say and your busiest month, ending on a card you
+  can save as a picture.
 - **Share cards for Robis links.** A Robis link pasted into a chat app or a
   social post now shows a picture with it: the site’s own card, the latest
   change for What’s new, and a shared release’s title and date for its
@@ -210,10 +214,6 @@ no write lost and nothing done twice.
   ovals, words and arrows on an endless board that everyone in it changes
   together, with each person’s pointer and name in view. Its words are
   searchable like any document’s.
-- **A year of work on every profile.** Profiles now show the last year as a
-  grid of days, shaded by how much the person did here, with the year’s
-  total and their longest run of days. It counts only what you may read, on
-  your own calendar.
 
 <!-- latest:end -->
 

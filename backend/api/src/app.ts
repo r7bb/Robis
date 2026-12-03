@@ -70,6 +70,7 @@ import { meetingRoutes } from './routes/meetings.ts';
 import { memberRoutes } from './routes/members.ts';
 import { messageImageRoutes } from './routes/message-images.ts';
 import { myMeetingRoutes } from './routes/my-meetings.ts';
+import { myYearRoutes } from './routes/my-year.ts';
 import { notificationSettingRoutes } from './routes/notification-settings.ts';
 import { notificationRoutes } from './routes/notifications.ts';
 import { overviewRoutes } from './routes/overview.ts';
@@ -400,6 +401,7 @@ export function buildApp({
   app.register(attachmentRoutes, { db, storage });
   app.register(storyRoutes, { db, storage });
   app.register(profileRoutes, { db, storage });
+  app.register(myYearRoutes, { db });
   app.register(messageImageRoutes, { db, storage });
   app.register(postRoutes, { db, storage });
   app.register(feedRoutes, { db });

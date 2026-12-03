@@ -15,6 +15,7 @@ import { ago } from '../../lib/time.ts';
 import { FollowButton, MuteButton } from '../feed/follow-button.tsx';
 import { HighlightsRow } from '../stories/highlights-row.tsx';
 import { StoryRing } from '../stories/story-ring.tsx';
+import { YearReviewButton } from '../year-review/year-review.tsx';
 import { ActivityGrid } from './activity-grid.tsx';
 import { ProfileEditor } from './profile-editor.tsx';
 import { type ProfileData, profileKey } from './profile-model.ts';
@@ -52,13 +53,16 @@ export function ProfileView({ workspaceId, userId }: { workspaceId: string; user
           </StoryRing>
         </span>
         {mine && !editing ? (
-          <button
-            type="button"
-            onClick={() => setEditing(true)}
-            className="mb-1 rounded-md border border-line bg-raised px-3 py-1.5 text-sm text-content transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
-          >
-            Edit profile
-          </button>
+          <div className="flex gap-2">
+            <YearReviewButton workspaceId={workspaceId} />
+            <button
+              type="button"
+              onClick={() => setEditing(true)}
+              className="mb-1 rounded-md border border-line bg-raised px-3 py-1.5 text-sm text-content transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+            >
+              Edit profile
+            </button>
+          </div>
         ) : null}
         {!mine && me.data ? (
           <div className="mb-1 flex gap-2">

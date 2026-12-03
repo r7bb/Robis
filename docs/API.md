@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-298 routes.
+299 routes.
 
 ## activity
 
@@ -1429,6 +1429,16 @@ Hide someone’s posts from your Everyone feed. Nobody is told.
 
 - Answers: 204
 - Name: `follows.mute`
+
+## my-year
+
+### `GET /workspaces/{workspaceId}/my-year`
+
+Your own year here, for the year in review: each day with something done, issues finished and opened, comments, messages, documents and posts, and the projects you finished most in. Your calendar (an IANA time zone, UTC if left out); this year if no year is given. Only ever your own.
+
+- Query: `year`, `tz`
+- Answers: 200
+- Name: `profiles.myYear`
 
 ## notifications
 

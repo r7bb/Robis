@@ -66,6 +66,30 @@ export const profileContracts = {
       days: z.array(z.object({ day: z.string(), count: z.number().int().positive() })),
     }),
   }),
+  'profiles.myYear': contract({
+    method: 'GET',
+    path: '/workspaces/:workspaceId/my-year',
+    summary:
+      'Your own year here, for the year in review: each day with something done, issues finished and opened, comments, messages, documents and posts, and the projects you finished most in. Your calendar (an IANA time zone, UTC if left out); this year if no year is given. Only ever your own.',
+    params: workspaceParams,
+    query: z.object({
+      year: z.coerce.number().int().min(2000).max(2100).optional(),
+      tz: z.string().max(64).optional(),
+    }),
+    response: z.object({
+      year: z.number().int(),
+      days: z.array(z.object({ day: z.string(), count: z.number().int().positive() })),
+      finished: z.number().int().nonnegative(),
+      opened: z.number().int().nonnegative(),
+      comments: z.number().int().nonnegative(),
+      messages: z.number().int().nonnegative(),
+      documents: z.number().int().nonnegative(),
+      posts: z.number().int().nonnegative(),
+      projects: z.array(
+        z.object({ id: uuid, name: z.string(), finished: z.number().int().positive() }),
+      ),
+    }),
+  }),
   'profiles.get': contract({
     method: 'GET',
     path: '/workspaces/:workspaceId/people/:userId',

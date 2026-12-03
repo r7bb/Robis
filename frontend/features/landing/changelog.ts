@@ -44,6 +44,26 @@ export type Entry = {
 
 export const CHANGELOG: readonly Entry[] = [
   {
+    date: '2026-12-03',
+    area: 'Product',
+    title: 'Your year in review',
+    brief:
+      'Your own profile now has a button for your year: a few slides, like stories, with the days you showed up, the work you finished, what you had to say and your busiest month, ending on a card you can save as a picture.',
+    summary:
+      'A year of work deserves a look back. On your own profile, Your 2026 opens your year in this workspace as slides that move on by themselves, like stories: the days you were here, your longest run and your busiest day; the issues you finished and filed, with the projects you finished most in; the messages, comments, documents and posts you wrote; and your busiest month on a small chart, with your busiest weekday. Numbers count up once as each slide opens. Tap or use the arrows to move, Space or Pause to stop, Escape to close; with reduced motion the slides wait for you and nothing moves. The last slide puts it all on one card and can save it as a picture, drawn in your browser, with numbers only and no workspace, project or teammate name on it, so posting it says nothing about the team. A quiet year gets one kind slide instead of a row of zeros. It is only ever your own: there is no way to ask for anyone else’s, and nothing new is stored; it is counted from the trail, issues, comments, messages and posts already kept, on your own calendar.',
+    checked:
+      'New tests: your issues finished and filed, comments, messages, documents and top project counted; a teammate seeing their own quiet year, not yours; last year holding nothing from this one on another time zone; a comment late on New Year’s Eve in UTC counted in the new year in Tokyo and the old one in Los Angeles; a guest getting their own year; a zone that is not one refused, and anyone outside the workspace not found. The year worked out from its days: active days, longest run, busiest day, month and weekday, a tie going to the earlier month, and a year with nothing having no busiest anything. Only slides with something to show, and one kind slide for a quiet year. The picture’s lines, numbers only and never a project’s name. A new browser journey: your own profile opens your year, the arrows reach the work slide counting the finished issue and the card that offers the picture, each new slide takes focus so it is read out, Escape closes it and gives focus back, and a teammate’s view of your profile has no such button. The full suite, lint, typecheck and knip.',
+    feature: {
+      name: 'Year in review',
+      where: 'Your own profile, Your 2026',
+      layers: [
+        'Screen: slides with a progress bar per slide, numbers that count up once, a month chart, and a card saved as a picture in the browser.',
+        'API: GET /workspaces/:id/my-year, your own counts only, on your calendar, a few a minute.',
+        'Data: counted from the audit trail, issues, comments, messages and posts already kept; nothing new stored.',
+      ],
+    },
+  },
+  {
     date: '2026-12-02',
     area: 'Site',
     title: 'Share cards for Robis links',
