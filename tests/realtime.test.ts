@@ -773,6 +773,97 @@ describe('document collaboration', () => {
     b.close();
   });
 
+  test('awareness carries only a caret and a pointer: no borrowed names, nothing else', async () => {
+    const owner = await createActor('Owner');
+    const workspace = await createWorkspace(owner);
+    const document = await seedDocument(owner, workspace.id);
+
+    const a = await TestClient.connect(owner);
+    const b = await TestClient.connect(owner);
+    await a.subscribe(workspace.id);
+    await b.subscribe(workspace.id);
+    await a.openDocument(document.id);
+    await b.openDocument(document.id);
+
+    a.send({
+      type: 'doc.awareness',
+      documentId: document.id,
+      state: {
+        cursor: 3,
+        point: { x: 120.5, y: -40, extra: 'no' },
+        name: 'Someone else',
+        userId: '00000000-0000-0000-0000-000000000000',
+        blob: 'x'.repeat(1000),
+      } as never,
+    });
+    const roster = await b.waitFor(
+      (m): m is Extract<ServerMessage, { type: 'doc.awareness' }> =>
+        isAwareness(m) && m.users.some((u) => u.cursor === 3),
+    );
+    const sent = roster.users.find((u) => u.cursor === 3)!;
+    expect(sent.name).toBe('Owner');
+    expect(sent.userId).toBe(owner.id);
+    expect(sent.point).toEqual({ x: 120.5, y: -40 });
+    expect(Object.keys(sent).sort()).toEqual(['anchor', 'cursor', 'name', 'point', 'userId']);
+
+    // Anything that is not a number is dropped, not passed along.
+    a.send({
+      type: 'doc.awareness',
+      documentId: document.id,
+      state: { cursor: 'seven', point: { x: 'a', y: 1 } } as never,
+    });
+    const cleared = await b.waitFor(
+      (m): m is Extract<ServerMessage, { type: 'doc.awareness' }> =>
+        isAwareness(m) && m.users.every((u) => u.cursor === null),
+    );
+    expect(cleared.users[0]!.point).toBeNull();
+
+    a.close();
+    b.close();
+  });
+
+  test('a burst of pointer moves reaches the others as a few rosters, ending on the last place', async () => {
+    const owner = await createActor('Owner');
+    const workspace = await createWorkspace(owner);
+    const document = await seedDocument(owner, workspace.id);
+    const a = await TestClient.connect(owner);
+    const b = await TestClient.connect(owner);
+    await a.subscribe(workspace.id);
+    await b.subscribe(workspace.id);
+    await a.openDocument(document.id);
+    await b.openDocument(document.id);
+    const before = b.messages.length;
+
+    for (let x = 1; x <= 120; x += 1) {
+      a.send({
+        type: 'doc.awareness',
+        documentId: document.id,
+        state: { cursor: null, point: { x, y: 0 } },
+      });
+    }
+    await b.waitFor(
+      (m): m is Extract<ServerMessage, { type: 'doc.awareness' }> =>
+        isAwareness(m) && m.users.some((u) => u.point?.x === 120),
+    );
+    const rosters = b.messages.slice(before).filter(isAwareness);
+    expect(rosters.length).toBeLessThan(20);
+
+    a.close();
+    b.close();
+  });
+
+  test('a message over the size limit closes the socket rather than being read', async () => {
+    const owner = await createActor('Owner');
+    const socket = new WebSocket(wsUrl, { headers: { cookie: owner.cookie } } as never);
+    await new Promise((resolve) => socket.addEventListener('open', resolve, { once: true }));
+    const closed = new Promise<number>((resolve) =>
+      socket.addEventListener('close', (event) => resolve(event.code), { once: true }),
+    );
+    socket.send('x'.repeat(2 * 1024 * 1024));
+    // Refused unread: the gateway drops the connection ("Received too big message").
+    expect(await closed).toBe(1006);
+  });
+
   /** A document id from another workspace must not be reachable. */
   test('opening a document from another workspace is refused', async () => {
     const alice = await createActor('Alice');

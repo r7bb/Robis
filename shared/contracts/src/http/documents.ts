@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { DOCUMENT_KINDS } from '../domain.ts';
 import { createDocumentSchema, updateDocumentSchema, uuid } from '../schemas.ts';
 import { workspaceParams } from './common.ts';
 import { contract, timestamp } from './contract.ts';
@@ -14,6 +15,8 @@ const documentParams = workspaceParams.extend({ documentId: z.string() });
 const document = z.object({
   id: uuid,
   title: z.string(),
+  /** Words, or a whiteboard of shapes. */
+  kind: z.enum(DOCUMENT_KINDS).default('text'),
   projectId: uuid.nullable(),
   createdAt: timestamp,
   updatedAt: timestamp,

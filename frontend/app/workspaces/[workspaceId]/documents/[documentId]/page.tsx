@@ -8,6 +8,8 @@ import { Suspense, useEffect, useRef } from 'react';
 import { DeleteButton } from '../../../../../components/delete-button.tsx';
 import { ErrorState } from '../../../../../components/ui/primitives.tsx';
 import { DocumentHistory } from '../../../../../features/documents/document-history.tsx';
+import { LiveStatus } from '../../../../../features/documents/live-status.tsx';
+import { Whiteboard } from '../../../../../features/whiteboard/whiteboard.tsx';
 import { call } from '../../../../../lib/api.ts';
 import { lastTheme, useApplyTheme } from '../../../../../lib/theme.ts';
 import { useDocument } from '../../../../../lib/use-document.ts';
@@ -15,7 +17,6 @@ import { useDocument } from '../../../../../lib/use-document.ts';
 function DocumentView() {
   const { workspaceId, documentId } = useParams<{ workspaceId: string; documentId: string }>();
   const router = useRouter();
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const meta = useQuery({
     queryKey: ['document', workspaceId, documentId],
@@ -29,6 +30,61 @@ function DocumentView() {
 
   useApplyTheme(workspace.data?.workspace.theme ?? lastTheme());
 
+  const remove = useMutation({
+    mutationFn: () => call(contracts['documents.delete'], { params: { workspaceId, documentId } }),
+    onSuccess: () => router.replace(`/workspaces/${workspaceId}`),
+  });
+
+  const role = workspace.data?.workspace.role;
+  const canDelete = role !== undefined && can(role, 'project:delete');
+
+  if (meta.isError) return <ErrorState message={(meta.error as Error).message} />;
+
+  const isBoard = meta.data?.document.kind === 'whiteboard';
+
+  return (
+    <main className={`mx-auto px-6 ${isBoard ? 'max-w-[1400px] py-8' : 'max-w-3xl py-12'}`}>
+      <nav className="text-sm text-faint">
+        <Link href="/workspaces" className="hover:text-muted">
+          Workspaces
+        </Link>
+        <span className="mx-2">/</span>
+        <Link href={`/workspaces/${workspaceId}`} className="hover:text-muted">
+          {workspace.data?.workspace.name ?? '…'}
+        </Link>
+        <span className="mx-2">/</span>
+        <span className="text-muted">{meta.data?.document.title ?? 'Document'}</span>
+      </nav>
+
+      <header className="mt-4 flex items-center justify-between gap-4">
+        <h1 className="text-xl font-semibold tracking-tight text-content">
+          {meta.data?.document.title ?? '…'}
+        </h1>
+
+        <DeleteButton
+          allowed={canDelete}
+          kind="document"
+          name={meta.data?.document.title ?? 'this document'}
+          cascade="The document and its entire edit history are removed, for everyone currently editing it too."
+          onConfirm={() => remove.mutateAsync()}
+        />
+      </header>
+
+      {/* Which kind it is decides what opens: one live connection, never two. */}
+      {meta.isPending ? null : isBoard ? (
+        // Keyed, so moving to another document starts afresh rather than
+        // carrying over this one's connection state.
+        <Whiteboard key={documentId} workspaceId={workspaceId} documentId={documentId} />
+      ) : (
+        <TextBody key={documentId} workspaceId={workspaceId} documentId={documentId} />
+      )}
+    </main>
+  );
+}
+
+/** A text document: the shared text, its history, and who else is in it. */
+function TextBody({ workspaceId, documentId }: { workspaceId: string; documentId: string }) {
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
   const doc = useDocument(workspaceId, documentId);
 
   /*
@@ -54,16 +110,6 @@ function DocumentView() {
     doc.edit(0, 0, seed);
   }, [seed, doc.connected, doc.text, doc.edit]);
 
-  const remove = useMutation({
-    mutationFn: () => call(contracts['documents.delete'], { params: { workspaceId, documentId } }),
-    onSuccess: () => router.replace(`/workspaces/${workspaceId}`),
-  });
-
-  const role = workspace.data?.workspace.role;
-  const canDelete = role !== undefined && can(role, 'project:delete');
-
-  if (meta.isError) return <ErrorState message={(meta.error as Error).message} />;
-
   /**
    * A textarea reports its whole new value, but the CRDT needs the actual
    * change. `diffEdit` recovers it so two people typing in different paragraphs
@@ -87,47 +133,10 @@ function DocumentView() {
   const others = doc.collaborators.filter((user) => user.cursor !== null);
 
   return (
-    <main className="mx-auto max-w-3xl px-6 py-12">
-      <nav className="text-sm text-faint">
-        <Link href="/workspaces" className="hover:text-muted">
-          Workspaces
-        </Link>
-        <span className="mx-2">/</span>
-        <Link href={`/workspaces/${workspaceId}`} className="hover:text-muted">
-          {workspace.data?.workspace.name ?? '…'}
-        </Link>
-        <span className="mx-2">/</span>
-        <span className="text-muted">{meta.data?.document.title ?? 'Document'}</span>
-      </nav>
-
-      <header className="mt-4 flex items-center justify-between gap-4">
-        <h1 className="text-xl font-semibold tracking-tight text-content">
-          {meta.data?.document.title ?? '…'}
-        </h1>
-
-        <span className="flex items-center gap-1.5 text-xs text-faint">
-          <span
-            aria-hidden
-            className={[
-              'h-1.5 w-1.5 rounded-full',
-              doc.connected ? 'bg-emerald-400' : 'bg-amber-400',
-            ].join(' ')}
-          />
-          {doc.connected
-            ? others.length > 0
-              ? `${others.length} other${others.length === 1 ? '' : 's'} editing`
-              : 'Connected'
-            : 'Connecting…'}
-        </span>
-
-        <DeleteButton
-          allowed={canDelete}
-          kind="document"
-          name={meta.data?.document.title ?? 'this document'}
-          cascade="The document and its entire edit history are removed, for everyone currently editing it too."
-          onConfirm={() => remove.mutateAsync()}
-        />
-      </header>
+    <>
+      <div className="mt-2">
+        <LiveStatus connected={doc.connected} others={others.length} verb="editing" />
+      </div>
 
       <DocumentHistory
         workspaceId={workspaceId}
@@ -159,7 +168,7 @@ function DocumentView() {
       <p className="mt-3 text-xs text-faint">
         Edits merge as a CRDT: concurrent changes to the same paragraph both survive.
       </p>
-    </main>
+    </>
   );
 }
 

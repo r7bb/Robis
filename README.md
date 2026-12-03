@@ -204,6 +204,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A live whiteboard.** A document can now be a whiteboard: notes, boxes,
+  ovals, words and arrows on an endless board that everyone in it changes
+  together, with each person’s pointer and name in view. Its words are
+  searchable like any document’s.
 - **A year of work on every profile.** Profiles now show the last year as a
   grid of days, shaded by how much the person did here, with the year’s
   total and their longest run of days. It counts only what you may read, on
@@ -211,9 +215,6 @@ no write lost and nothing done twice.
 - **Swipe through stories.** In the story viewer, swipe left for the next
   person, right for the one before, and down to put the stories away; a tap
   still moves one story.
-- **See who is typing in chat.** In a channel, “Sam is typing…” now shows
-  while someone writes, and goes a few seconds after they stop. Nothing
-  about it is stored, and guests are never told.
 
 <!-- latest:end -->
 

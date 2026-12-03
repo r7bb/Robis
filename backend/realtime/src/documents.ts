@@ -171,9 +171,10 @@ export class DocumentRoom {
 
   awarenessList() {
     return [...this.participants.values()].map((participant) => ({
+      // Who it is comes last: the gateway's word, never the client's.
+      ...participant.awareness,
       userId: participant.userId,
       name: participant.name,
-      ...participant.awareness,
     }));
   }
 

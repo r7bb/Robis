@@ -707,7 +707,7 @@ A workspace's documents, most recently changed first.
 
 Start a document, in the workspace or under one of its projects.
 
-- Body: `title` (required), `projectId`
+- Body: `title` (required), `projectId`, `kind`
 - Answers: 201
 - Name: `documents.create`
 

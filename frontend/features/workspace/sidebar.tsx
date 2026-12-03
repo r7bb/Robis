@@ -1,6 +1,6 @@
 'use client';
 
-import { can, contracts, type Role, type ThemeId } from '@robis/shared';
+import { can, contracts, type DocumentKind, type Role, type ThemeId } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -16,6 +16,7 @@ import { type BoardStart, newBoardBody } from '../../lib/new-board.ts';
 import { useOverlay } from '../../lib/use-overlay.ts';
 import { useMyId } from '../../lib/use-people.ts';
 import { BoardStartChoice } from './board-start-choice.tsx';
+import { DocumentKindChoice } from './document-kind-choice.tsx';
 import { HereStack } from './here-stack.tsx';
 
 /**
@@ -231,9 +232,10 @@ function Docs({ workspaceId, role }: { workspaceId: string; role: Role | undefin
     queryKey: ['documents', workspaceId],
     queryFn: () => call(contracts['documents.list'], { params: { workspaceId } }),
   });
+  const [kind, setKind] = useState<DocumentKind>('text');
   const create = useMutation({
     mutationFn: (title: string) =>
-      call(contracts['documents.create'], { params: { workspaceId }, body: { title } }),
+      call(contracts['documents.create'], { params: { workspaceId }, body: { title, kind } }),
     onSuccess: async ({ document }) => {
       await queryClient.invalidateQueries({ queryKey: ['documents', workspaceId] });
       router.push(`/workspaces/${workspaceId}/documents/${document.id}`);
@@ -251,6 +253,8 @@ function Docs({ workspaceId, role }: { workspaceId: string; role: Role | undefin
       canAdd={role !== undefined && can(role, 'project:create')}
       pending={create.isPending}
       onAdd={(title) => create.mutateAsync(title)}
+      onOpen={() => setKind('text')}
+      extra={<DocumentKindChoice value={kind} onChange={setKind} disabled={create.isPending} />}
     >
       <ul className="space-y-px">
         {rows.map((document) => {
@@ -263,6 +267,9 @@ function Docs({ workspaceId, role }: { workspaceId: string; role: Role | undefin
                 className={`${ROW} ${rowTone(pathname === href)}`}
               >
                 <span className="min-w-0 flex-1 truncate">{document.title}</span>
+                {document.kind === 'whiteboard' ? (
+                  <span className="shrink-0 text-[11px] text-faint">board</span>
+                ) : null}
                 <HereStack location={document.id} me={me} />
               </Link>
             </li>

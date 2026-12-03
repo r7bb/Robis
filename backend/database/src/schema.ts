@@ -1,4 +1,5 @@
 import {
+  DOCUMENT_KINDS,
   ISSUE_PRIORITIES,
   ISSUE_STATUSES,
   LABEL_COLOURS,
@@ -1934,6 +1935,8 @@ export const documents = pgTable(
     /** Optional: a document can belong to the workspace rather than a project. */
     projectId: uuid('project_id').references(() => projects.id, { onDelete: 'cascade' }),
     title: text('title').notNull(),
+    /** Words, or a whiteboard of shapes; both live in the same CRDT. */
+    kind: text('kind', { enum: DOCUMENT_KINDS }).notNull().default('text'),
     /**
      * Compacted CRDT state. Reading a document means this plus every row in
      * `document_updates` recorded after it.

@@ -43,6 +43,7 @@ export async function documentRoutes(app: FastifyInstance, opts: { db: Database 
         .select({
           id: documents.id,
           title: documents.title,
+          kind: documents.kind,
           projectId: documents.projectId,
           createdAt: documents.createdAt,
           updatedAt: documents.updatedAt,
@@ -70,6 +71,7 @@ export async function documentRoutes(app: FastifyInstance, opts: { db: Database 
             workspaceId,
             projectId: input.projectId ?? null,
             title: input.title,
+            kind: input.kind ?? 'text',
             createdBy: user.id,
           })
           .returning();
@@ -190,6 +192,7 @@ export async function documentRoutes(app: FastifyInstance, opts: { db: Database 
       .select({
         id: documents.id,
         title: documents.title,
+        kind: documents.kind,
         projectId: documents.projectId,
         createdAt: documents.createdAt,
         updatedAt: documents.updatedAt,

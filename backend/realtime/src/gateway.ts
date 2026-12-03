@@ -27,7 +27,6 @@ import { Registry } from '@robis/metrics';
 import {
   type ClientMessage,
   can,
-  type DocumentAwareness,
   hears,
   INSTRUMENT_BOUNDS_MS,
   isUuid,
@@ -43,7 +42,9 @@ import { log } from '@robis/telemetry/log';
 import { and, eq, gt, isNotNull, isNull, or } from 'drizzle-orm';
 import type postgres from 'postgres';
 import * as Y from 'yjs';
+import { cleanAwareness } from './awareness.ts';
 import { DocumentRooms, documentInWorkspace } from './documents.ts';
+import { MAX_MESSAGE_BYTES, messageBudget } from './message-budget.ts';
 import { PresenceRegistry } from './presence.ts';
 import { typingRelay } from './typing.ts';
 
@@ -81,6 +82,8 @@ const CLIENT_MESSAGE_TYPES: ReadonlySet<string> = new Set<ClientMessage['type']>
  * comfortably below PRESENCE_TTL_MS so peers never expire a live connection. */
 const REANNOUNCE_INTERVAL_MS = 15_000;
 const SWEEP_INTERVAL_MS = 10_000;
+/** How often one document's cursor roster goes out at most, while pointers move. */
+const AWARENESS_EVERY_MS = 50;
 /**
  * How often every joined feed is looked at again (C4): a member removed, or
  * a workspace that has come to require two-factor of someone without it,
@@ -197,6 +200,10 @@ export async function createGateway(options: GatewayOptions) {
     publishDocumentUpdate(db, { documentId, seq, instanceId }),
   );
   const sockets = new Set<Bun.ServerWebSocket<SocketData>>();
+  // Each connection's message budget (message-budget.ts).
+  const budget = messageBudget();
+  // Documents whose cursor roster changed and is waiting to go out.
+  const awarenessDue = new Map<string, ReturnType<typeof setTimeout>>();
   // Who is typing in a channel: passed on to the workspace, never kept (typing.ts).
   const typing = typingRelay({
     instanceId,
@@ -416,11 +423,19 @@ export async function createGateway(options: GatewayOptions) {
     },
 
     websocket: {
+      // A bigger message closes the socket rather than being read.
+      maxPayloadLength: MAX_MESSAGE_BYTES,
+
       open(socket) {
         sockets.add(socket);
       },
 
       message(socket, raw) {
+        // Over its budget, a connection's messages are dropped until it slows.
+        if (!budget.take(socket.data.connectionId)) {
+          messagesIn.inc({ type: 'over_budget' });
+          return;
+        }
         let message: ClientMessage;
         try {
           message = JSON.parse(String(raw)) as ClientMessage;
@@ -450,6 +465,7 @@ export async function createGateway(options: GatewayOptions) {
       async close(socket) {
         sockets.delete(socket);
         typing.forget(socket.data.connectionId);
+        budget.forget(socket.data.connectionId);
 
         // Let queued handlers finish before releasing rooms, so an update still
         // being applied is not dropped on the floor.
@@ -645,6 +661,22 @@ export async function createGateway(options: GatewayOptions) {
     if (socket.data.workspaceId) await announce(socket);
   }
 
+  /**
+   * Send a document's cursor roster once the current burst of moves is in:
+   * however many pointers move at once, everyone gets at most one roster
+   * per AWARENESS_EVERY_MS, always with the latest places.
+   */
+  function broadcastAwarenessSoon(documentId: string) {
+    if (awarenessDue.has(documentId)) return;
+    awarenessDue.set(
+      documentId,
+      setTimeout(() => {
+        awarenessDue.delete(documentId);
+        broadcastAwareness(documentId);
+      }, AWARENESS_EVERY_MS),
+    );
+  }
+
   /** Push the current cursor roster for a document to everyone editing it. */
   function broadcastAwareness(documentId: string) {
     const room = rooms.get(documentId);
@@ -697,7 +729,7 @@ export async function createGateway(options: GatewayOptions) {
       connectionId: socket.data.connectionId,
       userId: socket.data.userId,
       name: socket.data.name,
-      awareness: { cursor: null },
+      awareness: cleanAwareness(null),
     });
 
     socket.data.openDocuments.add(documentId);
@@ -746,15 +778,15 @@ export async function createGateway(options: GatewayOptions) {
   function handleDocAwareness(
     socket: Bun.ServerWebSocket<SocketData>,
     documentId: string,
-    state: DocumentAwareness,
+    state: unknown,
   ) {
     const room = rooms.get(documentId);
     const participant = room?.participants.get(socket.data.connectionId);
     if (!participant) return;
 
     // Cursor positions are ephemeral by definition; they are never persisted.
-    participant.awareness = state;
-    broadcastAwareness(documentId);
+    participant.awareness = cleanAwareness(state);
+    broadcastAwarenessSoon(documentId);
   }
 
   /** Record a connection locally and tell peers about it. */
@@ -871,6 +903,8 @@ export async function createGateway(options: GatewayOptions) {
       clearInterval(reannounce);
       clearInterval(sweeper);
       clearInterval(recheck);
+      for (const timer of awarenessDue.values()) clearTimeout(timer);
+      awarenessDue.clear();
 
       // Tell peers to drop our entries immediately rather than waiting for TTL.
       await publishPresence(db, { kind: 'bye', instanceId }).catch(() => {});

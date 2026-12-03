@@ -8033,6 +8033,14 @@
                           "title": {
                             "type": "string"
                           },
+                          "kind": {
+                            "default": "text",
+                            "type": "string",
+                            "enum": [
+                              "text",
+                              "whiteboard"
+                            ]
+                          },
                           "projectId": {
                             "anyOf": [
                               {
@@ -8075,6 +8083,7 @@
                         "required": [
                           "id",
                           "title",
+                          "kind",
                           "projectId",
                           "createdAt",
                           "updatedAt"
@@ -8132,6 +8141,13 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "text",
+                      "whiteboard"
+                    ]
                   }
                 },
                 "required": [
@@ -8160,6 +8176,14 @@
                         },
                         "title": {
                           "type": "string"
+                        },
+                        "kind": {
+                          "default": "text",
+                          "type": "string",
+                          "enum": [
+                            "text",
+                            "whiteboard"
+                          ]
                         },
                         "projectId": {
                           "anyOf": [
@@ -8203,6 +8227,7 @@
                       "required": [
                         "id",
                         "title",
+                        "kind",
                         "projectId",
                         "createdAt",
                         "updatedAt"
@@ -8265,6 +8290,14 @@
                         "title": {
                           "type": "string"
                         },
+                        "kind": {
+                          "default": "text",
+                          "type": "string",
+                          "enum": [
+                            "text",
+                            "whiteboard"
+                          ]
+                        },
                         "projectId": {
                           "anyOf": [
                             {
@@ -8310,6 +8343,7 @@
                       "required": [
                         "id",
                         "title",
+                        "kind",
                         "projectId",
                         "createdAt",
                         "updatedAt",
@@ -8389,6 +8423,14 @@
                         "title": {
                           "type": "string"
                         },
+                        "kind": {
+                          "default": "text",
+                          "type": "string",
+                          "enum": [
+                            "text",
+                            "whiteboard"
+                          ]
+                        },
                         "projectId": {
                           "anyOf": [
                             {
@@ -8431,6 +8473,7 @@
                       "required": [
                         "id",
                         "title",
+                        "kind",
                         "projectId",
                         "createdAt",
                         "updatedAt"

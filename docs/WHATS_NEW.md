@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A live whiteboard** (2026-12-02). A document can now be a whiteboard:
+  notes, boxes, ovals, words and arrows on an endless board that everyone in
+  it changes together, with each person’s pointer and name in view. Its
+  words are searchable like any document’s.
 - **A year of work on every profile** (2026-12-02). Profiles now show the
   last year as a grid of days, shaded by how much the person did here, with
   the year’s total and their longest run of days. It counts only what you

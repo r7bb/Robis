@@ -6,6 +6,7 @@
   "exports": {
     "./gateway": "./src/gateway.ts",
     "./presence": "./src/presence.ts",
+    "./message-budget": "./src/message-budget.ts",
     "./typing": "./src/typing.ts"
   },
   "dependencies": {

@@ -40,6 +40,7 @@ import { shareJourney } from './share.ts';
 import { signupJourney } from './signup.ts';
 import { spacesJourney } from './spaces.ts';
 import { chatJourney, documentJourney } from './together.ts';
+import { whiteboardJourney } from './whiteboard.ts';
 
 /** Debugging ports, one per Chrome, clear of the smoke tests' 9487 and 9488. */
 const FIRST_PORT = Number(process.env.JOURNEY_CDP_PORT ?? 9500);
@@ -66,6 +67,7 @@ const JOURNEYS: Record<string, (checks: Checks) => Promise<void>> = {
   spaces: (checks) => spacesJourney(checks, [FIRST_PORT + 23, FIRST_PORT + 24]),
   languages: (checks) => languagesJourney(checks, FIRST_PORT + 25),
   following: (checks) => followingJourney(checks, [FIRST_PORT + 26, FIRST_PORT + 27]),
+  whiteboard: (checks) => whiteboardJourney(checks, [FIRST_PORT + 29, FIRST_PORT + 30]),
 };
 
 async function main() {

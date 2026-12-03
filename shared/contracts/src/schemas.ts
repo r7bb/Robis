@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { canonicalZone, MEETING_REPEAT_MAX } from './calendar.ts';
 import { signupTermsVersion } from './consent.ts';
-import { ISSUE_PRIORITIES, ISSUE_STATUSES } from './domain.ts';
+import { DOCUMENT_KINDS, ISSUE_PRIORITIES, ISSUE_STATUSES } from './domain.ts';
 import { DUE_FILTERS } from './due-filter.ts';
 import { ESTIMATE_MINUTES_MAX } from './durations.ts';
 import { ESTIMATE_FILTERS } from './estimate-filter.ts';
@@ -338,6 +338,8 @@ export const createDocumentSchema = z.object({
   title: z.string().trim().min(1).max(200),
   /** Optional: a document can hang off the workspace rather than a project. */
   projectId: uuid.nullable().optional(),
+  /** Words (the default) or a whiteboard. */
+  kind: z.enum(DOCUMENT_KINDS).optional(),
 });
 export type CreateDocumentInput = z.infer<typeof createDocumentSchema>;
 

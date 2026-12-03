@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-02',
     area: 'Product',
+    title: 'A live whiteboard',
+    brief:
+      'A document can now be a whiteboard: notes, boxes, ovals, words and arrows on an endless board that everyone in it changes together, with each person’s pointer and name in view. Its words are searchable like any document’s.',
+    summary:
+      'Planning often starts as boxes and arrows, and until now that meant leaving for another tool. Now the + beside Docs offers Doc or Whiteboard. A whiteboard opens on a dot grid that pans and zooms (drag the board, pinch, or Ctrl-scroll; Fit shows everything). Pick Note, Box, Oval or Text and press anywhere to place one; a note opens ready to write on. Drag a shape to move it, size it from its corner, double-click to write, and draw an Arrow from one shape to another; arrows follow their shapes as they move and go when either end is deleted. Six colours, for the next shape or the chosen one. Everyone in the board sees each move as it happens and each other person’s pointer with their name, in a colour that stays theirs. It works by keyboard too: letters pick a tool, Enter places or writes, [ and ] step through shapes, arrows nudge, Delete removes. The shapes live in the same live document as text does, so a board saves, syncs and comes back the same way, and its words are kept as the document’s text, so search and export find them. While building it, the live server was found to pass on whatever cursor details an editor sent, which would have let someone show their cursor under another person’s name; it now keeps only a caret and a pointer position and always names the sender itself. The live server also now refuses a message over 1 MB, holds each connection to a steady budget of messages, and sends a document’s pointers to everyone at most twenty times a second however fast they move. Moving or sizing a shape changes only its place or size, so it never undoes words someone else is typing on it, and a shape someone else deleted stays deleted.',
+    checked:
+      'New tests: a whiteboard made, listed and opened as one while a plain document stays text; shapes placed centred, moved and sized with a least size; a malformed or oversized shape from another editor left out; arrows whose end is gone dropped, and deleting a shape taking its arrows; the board’s words top to bottom and left to right; arrows meeting the edges of their shapes and heads pointing along them; the topmost shape under the pointer; pan, zoom about the pointer and fit; the keyboard map. The live server: a borrowed name, a user id and extra fields in cursor details dropped, numbers only, the sender named by the server; 120 pointer moves reaching the other editor as a few rosters ending on the last place; a 2 MB message closing the socket unread; the message budget’s burst, refill and per-connection buckets. A board flooded with shapes drawing only 2,000. A new browser journey with two people in two Chromes: a note and its words reaching the other, an arrow reaching them, a move shown on the other screen, each other’s named pointer, and a deleted note taking its arrow for both. The accessibility journey now checks a whiteboard too. The document journey, the full suite, lint, typecheck and knip.',
+    feature: {
+      name: 'Whiteboards',
+      where: 'Docs: + then Whiteboard',
+      layers: [
+        'Screen: a pan and zoom board with notes, boxes, ovals, text and arrows, a toolbar, live pointers and keyboard control.',
+        'Data: shapes in the document’s shared CRDT, one entry a shape, the words kept as its text; documents gain a kind, text or whiteboard.',
+        'Live server: cursor details rebuilt from a caret and a pointer position, the sender named by the server; a 1 MB message limit, a message budget per connection, pointers sent at most every 50 ms.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-02',
+    area: 'Product',
     title: 'A year of work on every profile',
     brief:
       'Profiles now show the last year as a grid of days, shaded by how much the person did here, with the year’s total and their longest run of days. It counts only what you may read, on your own calendar.',

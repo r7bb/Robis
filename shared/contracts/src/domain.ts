@@ -33,6 +33,10 @@ export type LabelColour = (typeof LABEL_COLOURS)[number];
  * What someone can be told about (C3), each switched on or off by channel.
  * An invitation is not here: it is always shown, being the way in.
  */
+/** What a document holds: words, or a whiteboard of shapes; the same live sync either way. */
+export const DOCUMENT_KINDS = ['text', 'whiteboard'] as const;
+export type DocumentKind = (typeof DOCUMENT_KINDS)[number];
+
 export const NOTIFICATION_KINDS = [
   'mention',
   'assignment',

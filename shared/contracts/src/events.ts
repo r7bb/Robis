@@ -129,6 +129,8 @@ export type DocumentAwareness = {
   cursor: number | null;
   /** Selection end, when a range is selected. */
   anchor?: number | null;
+  /** Pointer on a whiteboard, in board coordinates, or null when off it. */
+  point?: { x: number; y: number } | null;
 };
 
 export type DocumentServerMessage =

@@ -159,6 +159,12 @@ export async function a11yJourney(checks: Checks, ports: readonly [number, numbe
       'POST',
       { title: 'Notes' },
     );
+    const { document: whiteboard } = await api<{ document: { id: string } }>(
+      page,
+      `/workspaces/${workspaceId}/documents`,
+      'POST',
+      { title: 'Sketches', kind: 'whiteboard' },
+    );
     const ws = `/workspaces/${workspaceId}`;
 
     for (const theme of ['midnight', 'daylight', 'mist', 'forest']) {
@@ -174,6 +180,7 @@ export async function a11yJourney(checks: Checks, ports: readonly [number, numbe
     await click(page, 'Add a description');
     await checkHere(checks, page, 'an issue with its description being written');
     await check(checks, page, 'a document', `${ws}/documents/${document.id}`);
+    await check(checks, page, 'a whiteboard', `${ws}/documents/${whiteboard.id}`);
     await check(checks, page, 'a guide', `/guide/try_document?w=${workspaceId}`);
     await check(checks, page, 'search', `${ws}/search?q=contrast`);
     await check(checks, page, 'people', `${ws}/people`);
