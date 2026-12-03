@@ -204,6 +204,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Share cards for Robis links.** A Robis link pasted into a chat app or a
+  social post now shows a picture with it: the site’s own card, the latest
+  change for What’s new, and a shared release’s title and date for its
+  release notes.
 - **A live whiteboard.** A document can now be a whiteboard: notes, boxes,
   ovals, words and arrows on an endless board that everyone in it changes
   together, with each person’s pointer and name in view. Its words are
@@ -212,9 +216,6 @@ no write lost and nothing done twice.
   grid of days, shaded by how much the person did here, with the year’s
   total and their longest run of days. It counts only what you may read, on
   your own calendar.
-- **Swipe through stories.** In the story viewer, swipe left for the next
-  person, right for the one before, and down to put the stories away; a tap
-  still moves one story.
 
 <!-- latest:end -->
 

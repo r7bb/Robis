@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Share cards for Robis links** (2026-12-02). A Robis link pasted into a
+  chat app or a social post now shows a picture with it: the site’s own
+  card, the latest change for What’s new, and a shared release’s title and
+  date for its release notes.
 - **A live whiteboard** (2026-12-02). A document can now be a whiteboard:
   notes, boxes, ovals, words and arrows on an endless board that everyone in
   it changes together, with each person’s pointer and name in view. Its

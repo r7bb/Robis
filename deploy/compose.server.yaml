@@ -105,6 +105,9 @@ services:
   web:
     environment:
       NODE_ENV: production
+      # The public address, for share cards: links to the page and its image
+      # must be whole addresses for other sites to fetch them.
+      WEB_ORIGIN: https://${ROBIS_HOST}
     restart: unless-stopped
 
   # HTTPS on 80 and 443 for $ROBIS_HOST, with a certificate Caddy fetches and

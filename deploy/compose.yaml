@@ -234,6 +234,8 @@ services:
       # it renders from public data (published release notes); the browser
       # still reaches the API at /api through the edge.
       API_INTERNAL_URL: http://api:4000
+      # The public address, for share cards' whole links (lib/site-origin.ts).
+      WEB_ORIGIN: http://localhost:${STACK_WEB_PORT:-3000}
     depends_on:
       api: { condition: service_healthy }
 

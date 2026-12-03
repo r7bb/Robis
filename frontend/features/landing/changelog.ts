@@ -45,6 +45,25 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-02',
+    area: 'Site',
+    title: 'Share cards for Robis links',
+    brief:
+      'A Robis link pasted into a chat app or a social post now shows a picture with it: the site’s own card, the latest change for What’s new, and a shared release’s title and date for its release notes.',
+    summary:
+      'A Robis link pasted elsewhere showed as a bare address. Now each public page tells other sites what to show: a card on the dark theme with the Robis mark, a headline, a line under it and the site’s address, beside three notes joined up. The site’s card says what Robis is; What’s new shows the latest change and its date, so the link says what is new that day; a shared release’s notes show its title and the day it shipped, read fresh like the page, so a page taken down stops showing them too, and the notes themselves stay on the page. Cards are set in Geist, the landing page’s typeface, and text is cut at a word to fit rather than shrunk. The web server now knows the site’s public address, so the links in the cards are whole.',
+    checked:
+      'New tests: card text kept to one line of plain words and cut at a word with an ellipsis; dates as the card shows them, nothing for a bad one; the site’s address taken from its setting, and anything that is not a plain web address falling back to the local one. On the local stack: the home page carrying og:image, its size, alt text, site name and the large-card tag; the site card and the What’s new card drawn as 1200 by 630 PNGs in Geist; a release link that does not exist still getting a plain card while its page is not found; both cards drawn per request rather than at build, and the font files in the web image; the site cards kept for an hour by others and a release’s card not kept at all. The full suite, lint, typecheck and knip.',
+    feature: {
+      name: 'Share cards',
+      where: 'Any robis.me link, pasted into another app',
+      layers: [
+        'Screen: a 1200 by 630 card per public page, drawn on the server with next/og.',
+        'Pages: the site, What’s new and a shared release’s notes, each with its own card; the public address read from the server’s setting.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-02',
     area: 'Product',
     title: 'A live whiteboard',
     brief:

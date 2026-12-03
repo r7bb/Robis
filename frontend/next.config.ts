@@ -58,6 +58,8 @@ const config: NextConfig = {
     ? {
         output: 'standalone' as const,
         outputFileTracingRoot: fileURLToPath(new URL('..', import.meta.url)),
+        // Share cards read their two font files at request time (features/share-card).
+        outputFileTracingIncludes: { '/**': ['./assets/fonts/*.ttf'] },
       }
     : {}),
   reactStrictMode: true,

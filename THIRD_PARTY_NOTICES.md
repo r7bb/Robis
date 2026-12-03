@@ -6,7 +6,9 @@ packages and are not repeated here.
 
 ## Geist Sans
 
-Used for the landing page, through the `geist` npm package (1.3.1).
+Used for the landing page, through the `geist` npm package (1.3.1). Two of its
+files, `Geist-SemiBold.ttf` and `Geist-Bold.ttf`, are also copied unchanged into
+`frontend/assets/fonts/` with the licence beside them, for drawing share cards.
 
 Copyright (c) 2023 Vercel, in collaboration with basement.studio
 

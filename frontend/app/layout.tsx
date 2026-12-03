@@ -3,16 +3,27 @@ import { connection } from 'next/server';
 import type { ReactNode } from 'react';
 import './globals.css';
 import { ServiceWorker } from '../components/service-worker.tsx';
+import { siteOrigin } from '../lib/site-origin.ts';
 import { Providers } from './providers.tsx';
 
-export const metadata: Metadata = {
-  title: 'Robis',
-  description: 'Collaborative workspace for issues, projects and documents.',
-  // Installed on a phone (C8): the manifest at /manifest.webmanifest, and
-  // what iOS reads instead of it.
-  appleWebApp: { capable: true, title: 'Robis', statusBarStyle: 'black-translucent' },
-  icons: { apple: '/icons/apple-touch-icon.png' },
-};
+/**
+ * Read per request, so the public address comes from the server it runs on:
+ * share cards (opengraph-image.tsx) need whole links, and other sites fetch
+ * them on their own.
+ */
+export function generateMetadata(): Metadata {
+  return {
+    metadataBase: siteOrigin(),
+    title: 'Robis',
+    description: 'Collaborative workspace for issues, projects and documents.',
+    openGraph: { siteName: 'Robis', type: 'website' },
+    twitter: { card: 'summary_large_image' },
+    // Installed on a phone (C8): the manifest at /manifest.webmanifest, and
+    // what iOS reads instead of it.
+    appleWebApp: { capable: true, title: 'Robis', statusBarStyle: 'black-translucent' },
+    icons: { apple: '/icons/apple-touch-icon.png' },
+  };
+}
 
 /**
  * Matches the default theme's surface, so mobile browser chrome blends with
