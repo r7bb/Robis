@@ -234,9 +234,10 @@ figures. See **[robis-ml/README.md](../robis-ml/README.md)**.
 
 ## Built to be read
 
-A portfolio project, built to be read. It runs locally and is tested, and
+A portfolio project, built to be read. It is live at
+[robis.me](https://robis.me) on a single computer behind Cloudflare, and
 every service's container is built, started and driven end to end by CI on
-every push. It has not been deployed. Nothing here is a security or
+every push. Nothing here is a security or
 compliance claim: it describes what the code does and what was measured.
 
 What is left, the known gaps, what waits on legal review and what is

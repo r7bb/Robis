@@ -1,9 +1,11 @@
 # Deploying Robis
 
 What a deployment looks like, and what it needs. How to run it locally is in
-[GETTING_STARTED.md](GETTING_STARTED.md). Robis has not been deployed; this is
-the shape the container stack in [deploy/compose.yaml](../deploy/compose.yaml)
-already runs and CI drives on every push.
+[GETTING_STARTED.md](GETTING_STARTED.md). Robis is live at
+[robis.me](https://robis.me), run from one computer through a Cloudflare
+tunnel (see [From your own computer](#from-your-own-computer) below); this is the shape the container stack in
+[deploy/compose.yaml](../deploy/compose.yaml) runs there and CI drives on
+every push.
 
 ## One origin
 

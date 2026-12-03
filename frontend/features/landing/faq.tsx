@@ -22,7 +22,7 @@ type Question = { q: string; a: string };
 const QUESTIONS: Question[] = [
   {
     q: 'Can I use this for real work?',
-    a: 'Not yet. Robis runs locally and is covered by over 400 tests, but it has never been deployed: its container images are built and tested in CI, and there is no hosted instance yet. It is a portfolio project built to be read as much as run.',
+    a: 'You can try it: Robis is live at robis.me, with sign-up by invite code. It runs on a single computer behind Cloudflare, backed up daily, and over 2,500 tests run on every push, but there is no second server, no on-call and no legal review yet, so it is not ready to hold work you cannot afford to lose. It is a portfolio project built to be read as much as used.',
   },
   {
     q: 'Does it genuinely work offline, or is that a cache?',

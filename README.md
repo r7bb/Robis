@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="#try-it-in-two-minutes"><b>Try it</b></a>
+  <a href="https://robis.me"><b>Open robis.me</b></a>
   &nbsp;&nbsp;|&nbsp;&nbsp;
   <a href="docs/HOW_IT_WORKS.md">How it works</a>
   &nbsp;&nbsp;|&nbsp;&nbsp;
@@ -20,8 +20,6 @@
   <a href="docs/API.md">API</a>
   &nbsp;&nbsp;|&nbsp;&nbsp;
   <a href="docs/WHATS_NEW.md">What's new</a>
-  &nbsp;&nbsp;|&nbsp;&nbsp;
-  <a href="docs/GETTING_STARTED.md">Run it yourself</a>
   &nbsp;&nbsp;|&nbsp;&nbsp;
   <a href="SECURITY.md">Security</a>
 </p>
@@ -224,16 +222,12 @@ Everything else, newest first, with how each was checked:
 
 <br>
 
-## Try it in two minutes
+## Use it
 
-```bash
-docker compose -f deploy/compose.yaml up --build --wait
-```
-
-Open <http://localhost:3000> and sign in as `rohit@robis.test` with
-`robis-demo-password`. Three workspaces and a team of four are already
-there, so there is nothing to set up. Development setup, every command and
-what a deployment needs: [Run it yourself](docs/GETTING_STARTED.md).
+Robis is live at **[robis.me](https://robis.me)**. There is nothing to
+download or install: open it in a browser, on a computer or a phone, and
+add it to your home screen if you like. Sign-up is by invite code while it
+is small, so ask the owner of this repository for one.
 
 <br>
 
@@ -242,9 +236,11 @@ what a deployment needs: [Run it yourself](docs/GETTING_STARTED.md).
 <sub>
 Every picture above is captured from the running app by scripts in this
 repository (<code>bun run screenshots</code> and <code>bun run capture:motion</code>);
-none is a mockup. Robis is a portfolio project: it runs locally and in CI and
-has not been deployed. Where it stands, and what needs a legal review before
+none is a mockup. Robis is a portfolio project, live at
+<a href="https://robis.me">robis.me</a> on a single computer behind Cloudflare,
+and tested in CI on every push. Where it stands, and what needs a legal review before
 real users, is in <a href="docs/HOW_IT_WORKS.md">How it works</a>; what comes next is in
 <a href="docs/ROADMAP.md">the roadmap</a>; adding a language is in
-<a href="docs/LANGUAGES.md">Languages</a>.
+<a href="docs/LANGUAGES.md">Languages</a>; working on the code itself is in
+<a href="docs/GETTING_STARTED.md">Developing Robis</a>.
 </sub>

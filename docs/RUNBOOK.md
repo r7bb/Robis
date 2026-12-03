@@ -5,8 +5,8 @@ means, and the first three things to check. Every rule is tested with
 `promtool` in CI ([`alerts.test.yml`](../deploy/prometheus/alerts.test.yml)),
 and `tests/alert-rules.test.ts` fails if a rule has no section here.
 
-Robis has not been deployed, so none of this has been used in anger: it is
-written from how the code behaves, and should be corrected by the first
+Robis is live at robis.me on one computer, with nobody on call, so none of
+this has been used in anger yet: it is written from how the code behaves, and should be corrected by the first
 real incident. **page** wants a person now; **ticket** wants one today.
 
 Where to look, whatever the alert:

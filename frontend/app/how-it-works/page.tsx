@@ -310,23 +310,24 @@ export default function HowItWorks() {
           <Reveal>
             <Headline>What is missing.</Headline>
             <Subhead>
-              Robis has not been deployed. These are real gaps, not an oversight, and listing them
-              is the point.
+              Robis is live at robis.me, on one computer. These are real gaps, not an oversight, and
+              listing them is the point.
             </Subhead>
           </Reveal>
 
           <Reveal delay={100} className="mx-auto mt-[clamp(2rem,5vh,3rem)] max-w-2xl text-left">
             <ul className="space-y-3 text-base leading-relaxed text-muted">
               <li>
-                A real host. Every service has a container image that CI builds, starts and drives
-                end to end, but nothing runs anywhere public yet.
+                A second server. robis.me runs on one computer through a Cloudflare tunnel, so it is
+                down whenever that computer is, and nobody is on call.
               </li>
               <li>
-                A real mail provider. Mail goes out over SMTP, tested only against a local server.
+                Backups kept elsewhere. robis.me is backed up daily and the backup is restored to
+                check it, but the copies stay on the same computer.
               </li>
               <li>
-                Precision and recall for the duplicate detector. No labelled set of true duplicate
-                pairs exists yet, so it is not a validated model.
+                A legal review. Terms, privacy and data handling are drafts until a lawyer has read
+                them.
               </li>
             </ul>
           </Reveal>

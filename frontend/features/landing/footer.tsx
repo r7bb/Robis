@@ -102,9 +102,9 @@ export function SiteFooter() {
           form an impression the project cannot support.
         */}
         <p className="mt-12 border-t border-line pt-6 text-xs leading-relaxed text-faint">
-          Robis is a portfolio project. It runs locally and is tested; it has not been deployed, and
-          nothing here is a security or compliance claim. Logos belong to their respective owners
-          and are shown to say what Robis is built with.
+          Robis is a portfolio project, live at robis.me on a single computer and tested on every
+          push. Nothing here is a security or compliance claim. Logos belong to their respective
+          owners and are shown to say what Robis is built with.
         </p>
       </div>
     </footer>
