@@ -1,3 +1,4 @@
+import { randomInt } from 'node:crypto';
 import {
   type AuditActor,
   channels,
@@ -14,16 +15,29 @@ import { ApiError } from '../errors.ts';
 /** The room every new workspace is born with. */
 const DEFAULT_CHANNEL_NAME = 'general';
 
+/** Numbered slugs tried before a random ending: `name`, `name-2`, ... `name-5`. */
+const NUMBERED_TRIES = 5;
+/** Random endings tried after those; a clash among 36^6 is already unlikely. */
+const RANDOM_TRIES = 5;
+const RANDOM_LETTERS = 'abcdefghijklmnopqrstuvwxyz0123456789';
+
+const randomEnding = () =>
+  Array.from({ length: 6 }, () => RANDOM_LETTERS[randomInt(RANDOM_LETTERS.length)]).join('');
+
 /**
- * Find a free slug by appending `-2`, `-3`, ... The unique index is still the
- * real guarantee; this only avoids surfacing a conflict for the common case of
- * two workspaces sharing a display name.
+ * Find a free slug: the name, then `-2` up to `-5`, then a random ending.
+ * Counting on alone ran out once a name was common: every demo workspace
+ * is called the same, and a visitor's sandbox makes one each. The unique
+ * index is still the real guarantee; this only avoids surfacing a conflict.
  */
 async function availableSlug(db: Executor, base: string): Promise<string> {
   const root = base || 'workspace';
+  const numbered = Array.from({ length: NUMBERED_TRIES }, (_, i) =>
+    i === 0 ? root : `${root}-${i + 1}`,
+  );
+  const random = Array.from({ length: RANDOM_TRIES }, () => `${root}-${randomEnding()}`);
 
-  for (let suffix = 1; suffix <= 50; suffix++) {
-    const candidate = suffix === 1 ? root : `${root}-${suffix}`;
+  for (const candidate of [...numbered, ...random]) {
     const [taken] = await db
       .select({ id: workspaces.id })
       .from(workspaces)

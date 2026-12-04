@@ -12,6 +12,7 @@ import { lastTheme, rememberTheme, useApplyTheme } from '../../lib/theme.ts';
 import { useRequireAvatar } from '../../lib/use-require-avatar.ts';
 import { useChannels } from '../chat/use-chat.ts';
 import { IssuePeek } from '../issues/issue-peek.tsx';
+import { SandboxBanner } from '../sandbox/sandbox-banner.tsx';
 import { StoriesProvider } from '../stories/stories-context.tsx';
 import { type ChatControls, ChatControlsProvider, type ChatDraft } from './chat-controls.tsx';
 import { ChatPanel } from './chat-panel.tsx';
@@ -201,6 +202,7 @@ export function WorkspaceFrame({ children }: { children: ReactNode }) {
             >
               Skip to the main content
             </a>
+            <SandboxBanner until={me.data?.user.sandboxUntil} />
             <TopBar
               workspaceId={workspaceId}
               workspaceName={workspace.data?.workspace.name ?? '…'}

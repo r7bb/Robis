@@ -22,6 +22,7 @@ import { getSyncEngine } from '../../lib/sync.ts';
 import { useRequireAvatar } from '../../lib/use-require-avatar.ts';
 import './home.css';
 import { forgetThisDevice } from '../../features/account/push-device.tsx';
+import { SandboxBanner } from '../../features/sandbox/sandbox-banner.tsx';
 
 /**
  * Workspaces kept live on the home, each with its own gateway connection.
@@ -121,6 +122,7 @@ export default function WorkspacesPage() {
     // On a big enough screen the whole home is one screen with no page
     // scroll; the lists scroll inside their own cards instead.
     <main className="min-h-[100dvh] bg-surface pb-20 fit:flex fit:h-dvh fit:min-h-0 fit:flex-col fit:overflow-hidden fit:pb-6">
+      <SandboxBanner until={me.data?.user.sandboxUntil} />
       <HomeHero
         firstName={firstName}
         series={river}

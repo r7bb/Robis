@@ -11,7 +11,7 @@ import {
   workspaces,
 } from '@robis/database';
 import { contracts, type InviteMemberInput, MAX_PENDING_INVITATIONS } from '@robis/shared';
-import { and, asc, count, eq } from 'drizzle-orm';
+import { and, asc, count, eq, isNull } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve, shape } from '../contract.ts';
 import { ApiError } from '../errors.ts';
@@ -105,8 +105,15 @@ export async function invitationRoutes(app: FastifyInstance, opts: { db: Databas
       .select({ id: users.id, name: users.name, username: users.username })
       .from(users)
       // People only: an agent belongs to the one workspace that made it
-      // (B5), and is answered as no account at all.
-      .where(and(eq(users.username, input.username), eq(users.kind, 'human')))
+      // (B5), and is answered as no account at all. So is a visitor's
+      // sandbox, which joins nothing and is gone within a day.
+      .where(
+        and(
+          eq(users.username, input.username),
+          eq(users.kind, 'human'),
+          isNull(users.sandboxUntil),
+        ),
+      )
       .limit(1);
     if (!invitee) throw ApiError.notFound('No account has that username');
 

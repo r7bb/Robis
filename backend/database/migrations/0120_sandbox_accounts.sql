@@ -1,0 +1,2 @@
+ALTER TABLE "users" ADD COLUMN "sandbox_until" timestamp with time zone;--> statement-breakpoint
+CREATE INDEX "users_sandbox_until_idx" ON "users" USING btree ("sandbox_until") WHERE sandbox_until is not null;

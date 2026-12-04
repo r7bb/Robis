@@ -381,6 +381,8 @@ export async function getHarness() {
     SUMMARY_API_KEY: 'test-only-not-a-key',
     // The server's health is shown to these addresses only (Phase 6).
     HEALTH_OPERATORS: `ops@robis.test, @${TEST_OPERATOR_DOMAIN}`,
+    // Visitors may try Robis in a sandbox, without a code.
+    SANDBOX_ENABLED: '1',
   } as NodeJS.ProcessEnv);
 
   // Generous budgets: the other suites create hundreds of actors from one
@@ -406,6 +408,8 @@ export async function getHarness() {
     // Uploads go to a throwaway directory, never into the repository.
     storage: localDiskStorage(MEDIA_ROOT),
     signupFloorMs: 0,
+    // Sandboxes are started by the dozen from one address here.
+    sandbox: { perNetworkPerHour: 100_000, allPerHour: 100_000 },
     rateLimits: {
       authPerMinute: 100_000,
       searchPerMinute: 100_000,

@@ -1,15 +1,17 @@
 import { z } from 'zod';
 import { generatedAvatarSchema } from '../avatars.ts';
 import { consentSchema } from '../consent.ts';
+import { sandboxStartSchema } from '../sandbox.ts';
 import {
   deleteAccountSchema,
   forgotPasswordSchema,
   resetPasswordSchema,
   signupStartSchema,
+  uuid,
   verifyEmailSchema,
 } from '../schemas.ts';
 import { avatar } from './common.ts';
-import { contract } from './contract.ts';
+import { contract, timestamp } from './contract.ts';
 
 const ok = z.object({ ok: z.literal(true) });
 
@@ -28,7 +30,32 @@ export const accountContracts = {
     path: '/auth/signup-mode',
     summary:
       'Whether signing up takes an invite code for now, so the form can ask for one. An invitation to a workspace counts as one.',
-    response: z.object({ inviteOnly: z.boolean() }),
+    response: z.object({
+      inviteOnly: z.boolean(),
+      /** Whether a visitor may try Robis in a sandbox, without a code. */
+      sandbox: z.boolean().default(false),
+    }),
+  }),
+  'auth.startSandbox': contract({
+    method: 'POST',
+    path: '/auth/sandbox',
+    summary:
+      'Try Robis without an account: a sandbox with the demo workspace in it, signed in at once, removed with everything in it after 24 hours.',
+    body: sandboxStartSchema,
+    status: 201,
+    response: z.object({
+      user: z.object({ id: uuid }),
+      workspaceId: uuid,
+      projectId: uuid,
+      /** When the sandbox and everything in it is removed. */
+      until: timestamp,
+    }),
+  }),
+  'auth.endSandbox': contract({
+    method: 'POST',
+    path: '/auth/sandbox/end',
+    summary: 'Remove your sandbox and everything in it now, and sign out.',
+    response: ok,
   }),
   'auth.forgotPassword': contract({
     method: 'POST',

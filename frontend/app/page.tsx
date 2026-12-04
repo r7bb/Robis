@@ -111,7 +111,7 @@ export default function Home() {
       </header>
 
       <main>
-        <Hero href={href} label={label} sentinel={sentinel} />
+        <Hero href={href} label={label} tryIt={!signedIn} sentinel={sentinel} />
         <OfflineStory />
         <Documents />
         <Capabilities />

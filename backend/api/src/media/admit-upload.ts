@@ -2,7 +2,7 @@ import { resolveSession } from '@robis/auth';
 import {
   type Database,
   findMembership,
-  WORKSPACE_STORAGE_QUOTA_BYTES,
+  workspaceStorageQuota,
   workspaceStorageUsed,
 } from '@robis/database';
 import { isUuid } from '@robis/shared';
@@ -51,14 +51,7 @@ export function admitImageUpload(db: Database) {
     const { workspaceId } = request.params as { workspaceId?: string };
     if (!workspaceId || !isUuid(workspaceId)) return;
     if (!(await findMembership(db, workspaceId, user.id))) return;
-    const used = await workspaceStorageUsed(db, workspaceId);
-    if (used + incoming > WORKSPACE_STORAGE_QUOTA_BYTES) {
-      throw new ApiError(
-        413,
-        'storage_quota_exceeded',
-        'This workspace is out of storage. An owner can make room by deleting old images.',
-      );
-    }
+    await assertRoomFor(db, workspaceId, incoming);
   };
 }
 
@@ -68,8 +61,11 @@ export function admitImageUpload(db: Database) {
  * does not send. Refused the same way, before anything is stored.
  */
 export async function assertRoomFor(db: Database, workspaceId: string, bytes: number) {
-  const used = await workspaceStorageUsed(db, workspaceId);
-  if (used + bytes > WORKSPACE_STORAGE_QUOTA_BYTES) {
+  const [used, quota] = await Promise.all([
+    workspaceStorageUsed(db, workspaceId),
+    workspaceStorageQuota(db, workspaceId),
+  ]);
+  if (used + bytes > quota) {
     throw new ApiError(
       413,
       'storage_quota_exceeded',

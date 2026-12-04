@@ -135,6 +135,8 @@ services:
       # Sign-up by invitation only while any codes are set, from the shell;
       # empty lets anyone sign up, as the local stack always has.
       SIGNUP_INVITE_CODES: ${SIGNUP_INVITE_CODES:-}
+      # Visitors' sandboxes: on here, so the journeys can try one; `0` turns them off.
+      SANDBOX_ENABLED: ${SANDBOX_ENABLED:-1}
       # Assistance (D3), off without a key: the same one the worker uses.
       SUMMARY_API_KEY: ${SUMMARY_API_KEY:-}
       SUMMARY_MODEL: ${SUMMARY_MODEL:-}

@@ -3,6 +3,7 @@ import {
   configureAuditKeys,
   createDatabase,
   REPEATS_JOB,
+  SANDBOX_JOB,
   settleAgentSteps,
   settleDeferredAccountEvents,
   startBeats,
@@ -18,6 +19,7 @@ import { loadEnv } from './env.ts';
 import { runExportJob } from './exports/job.ts';
 import { serveMetrics } from './metrics.ts';
 import { repeatsHandler, scheduleRepeats } from './repeats/run.ts';
+import { sandboxHandler, scheduleSandboxRemoval } from './sandbox/run.ts';
 
 const env = loadEnv();
 // Spans to a collector when OTEL_EXPORTER_OTLP_ENDPOINT names one (A5).
@@ -75,6 +77,12 @@ const stopRepeats = startApiRunner(db, app.log, 'repeats', {
   [REPEATS_JOB]: repeatsHandler(db, app.log),
 });
 
+// Visitors' sandboxes past their day are removed here, with what they hold.
+await scheduleSandboxRemoval(db);
+const stopSandboxes = startApiRunner(db, app.log, 'sandboxes', {
+  [SANDBOX_JOB]: sandboxHandler(db, app.log),
+});
+
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.once(signal, async () => {
     // Stop accepting connections and let in-flight requests finish before the
@@ -85,6 +93,7 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
     await stopAutomation();
     await stopExports();
     await stopRepeats();
+    await stopSandboxes();
     // A failed sign-in is recorded just after its reply; let those land.
     await settleDeferredAccountEvents();
     await settleAgentSteps();

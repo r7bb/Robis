@@ -124,6 +124,7 @@ async function signedOut(checks: Checks, port: number) {
     await check(checks, page, 'the landing page', '/');
     await check(checks, page, 'the status page', '/status', 'main li h3');
     await check(checks, page, 'sign in', '/login', 'form');
+    await check(checks, page, 'trying it without an account', '/try', 'form');
     await check(checks, page, 'sign up', '/signup');
     await check(checks, page, 'a forgotten password', '/forgot-password');
     await check(checks, page, 'resetting a password', '/reset-password?token=not-a-real-token');

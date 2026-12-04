@@ -79,6 +79,15 @@ const envSchema = z.object({
    * anyone may sign up.
    */
   SIGNUP_INVITE_CODES: z.string().max(4000).default(''),
+  /**
+   * Whether a visitor may try Robis in a sandbox, without a code: an
+   * account made in one click with the demo workspace in it, removed after
+   * a day, refused anything that reaches outside it. Off unless `1`.
+   */
+  SANDBOX_ENABLED: z
+    .string()
+    .default('')
+    .transform((v) => v === '1' || v.toLowerCase() === 'true'),
   API_LOG: z
     .string()
     .default('1')

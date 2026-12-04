@@ -37,6 +37,15 @@ export type Mailer = {
 };
 
 /**
+ * Whether an address can never receive mail: one in the reserved `.invalid`
+ * top-level domain (RFC 2606). Robis gives such addresses to accounts no
+ * one reads mail for: agents, deleted accounts and visitors' sandboxes.
+ */
+export function isUndeliverable(address: string): boolean {
+  return /\.invalid$/i.test(address.trim());
+}
+
+/**
  * Writes mail where a developer will see it.
  *
  * The default for local work, and the whole point is the link in the body: a
@@ -51,6 +60,7 @@ export class ConsoleMailer implements Mailer {
   constructor(private readonly log: (line: string) => void = console.log) {}
 
   async send(mail: Mail): Promise<void> {
+    if (isUndeliverable(mail.to)) return;
     this.log(
       [
         '',

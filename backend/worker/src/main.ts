@@ -8,6 +8,7 @@ import {
   listenForJobs,
   pruneBeats,
   REPEATS_JOB,
+  SANDBOX_JOB,
   SAPHA_REPLY_JOB,
   SAPHA_RETENTION_JOB,
   STORAGE_PURGE_JOB,
@@ -71,7 +72,7 @@ const runner = new Runner({
   // Automation rules run in the API, which signs the trail (B9), and so do
   // exports (C6), which read tables this role is not given, and repeating
   // issues, which the API files.
-  exceptKinds: [AUTOMATION_JOB, WORKSPACE_EXPORT_JOB, REPEATS_JOB],
+  exceptKinds: [AUTOMATION_JOB, WORKSPACE_EXPORT_JOB, REPEATS_JOB, SANDBOX_JOB],
 });
 
 /**

@@ -20,6 +20,14 @@ export default function PrivacyPage() {
         its public key, the name you give it, and when it was added and last used; its private key
         stays on your device.
       </p>
+      <h2>Trying it without an account</h2>
+      <p>
+        A sandbox asks for no email address, name or password. It keeps your answer to the age and
+        terms question, the session with your browser's user agent, and whatever you add to its demo
+        workspace. Your network address is counted, briefly, to limit how many sandboxes one network
+        starts. After 24 hours, or sooner if you end it, the sandbox and everything in it is
+        deleted.
+      </p>
       <h2>Inside a workspace</h2>
       <p>
         What you create there, and an audit trail of changes. The trail names people by username and

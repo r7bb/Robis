@@ -1,4 +1,13 @@
-import { type Contract, type HandlerResult, type InputOf, statusesOf } from '@robis/shared';
+import {
+  type Contract,
+  contracts,
+  type HandlerResult,
+  type InputOf,
+  SANDBOX_REFUSED,
+  SANDBOX_REFUSED_MESSAGE,
+  SANDBOX_WRITES_PER_HOUR,
+  statusesOf,
+} from '@robis/shared';
 import type {
   FastifyInstance,
   FastifyReply,
@@ -6,6 +15,8 @@ import type {
   preHandlerHookHandler,
   RouteShorthandOptions,
 } from 'fastify';
+import { ApiError } from './errors.ts';
+import { rateGate } from './plugins/rate-limit.ts';
 import { parse } from './validate.ts';
 
 type Options = Omit<RouteShorthandOptions, 'preHandler'> & {
@@ -17,6 +28,31 @@ type Handler<C extends Contract> = (
   input: InputOf<C>,
   reply: FastifyReply,
 ) => Promise<HandlerResult<C> | FastifyReply>;
+
+/** The routes a visitor's sandbox may not use, as the contracts they are served from. */
+const REFUSED_TO_SANDBOXES: ReadonlySet<Contract> = new Set(
+  SANDBOX_REFUSED.map((key) => contracts[key]),
+);
+
+/** A sandbox's writes, counted per account across every route. */
+const sandboxWrites = rateGate({
+  name: 'sandbox-writes',
+  limit: SANDBOX_WRITES_PER_HOUR,
+  windowMs: 60 * 60_000,
+  key: (request) => `user:${request.user?.id ?? ''}`,
+});
+
+/**
+ * A visitor's sandbox: refused what it may not do, the same way everywhere,
+ * and its other writes counted, so it can try anything and fill nothing.
+ */
+async function holdSandbox(request: FastifyRequest, reply: FastifyReply, route: Contract) {
+  if (!request.user?.sandboxUntil) return;
+  if (REFUSED_TO_SANDBOXES.has(route)) {
+    throw new ApiError(403, 'sandbox_refused', SANDBOX_REFUSED_MESSAGE);
+  }
+  if (route.method !== 'GET') await sandboxWrites(request, reply);
+}
 
 /**
  * Register a route from its contract (stage 2, item 20).
@@ -38,6 +74,8 @@ export function serve<C extends Contract>(
     method: route.method,
     url: route.path,
     handler: async (request, reply) => {
+      // After the route's hooks have said who is asking, before anything is read.
+      await holdSandbox(request, reply, route);
       const input = {
         params: route.params ? parse(route.params, request.params) : undefined,
         query: route.query ? parse(route.query, request.query) : undefined,

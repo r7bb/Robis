@@ -2,7 +2,15 @@ import type { SQL } from 'drizzle-orm';
 import { and, eq, isNotNull, sql } from 'drizzle-orm';
 import type { Executor } from './index.ts';
 import { enqueue } from './queue.ts';
-import { attachments, messages, posts, stories, workspaceExports } from './schema.ts';
+import {
+  attachments,
+  messages,
+  posts,
+  stories,
+  users,
+  workspaceExports,
+  workspaces,
+} from './schema.ts';
 
 /** The job that removes stored files whose rows are gone. */
 export const STORAGE_PURGE_JOB = 'storage.purge';
@@ -79,6 +87,22 @@ export async function queuePostPhotoPurge(tx: Executor, where: SQL): Promise<num
  * before an upload is read; shown to the workspace's owners.
  */
 export const WORKSPACE_STORAGE_QUOTA_BYTES = 1024 ** 3;
+/**
+ * How much a visitor's sandbox may store: enough to try a few photos, not
+ * enough to make a throwaway account worth using as free storage.
+ */
+export const SANDBOX_STORAGE_QUOTA_BYTES = 25 * 1024 ** 2;
+
+/** How much this workspace may store: less when a visitor's sandbox made it. */
+export async function workspaceStorageQuota(db: Executor, workspaceId: string): Promise<number> {
+  const [row] = await db
+    .select({ sandbox: sql<boolean>`${users.sandboxUntil} is not null` })
+    .from(workspaces)
+    .innerJoin(users, eq(users.id, workspaces.createdBy))
+    .where(eq(workspaces.id, workspaceId))
+    .limit(1);
+  return row?.sandbox ? SANDBOX_STORAGE_QUOTA_BYTES : WORKSPACE_STORAGE_QUOTA_BYTES;
+}
 
 /** Bytes a workspace's files take, as stored: images on issues, story photos, chat pictures (B2) and feed photos. */
 export async function workspaceStorageUsed(db: Executor, workspaceId: string): Promise<number> {

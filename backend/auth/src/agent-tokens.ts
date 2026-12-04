@@ -128,6 +128,7 @@ export async function resolveAgentToken(
       hasAgreed: true,
       // Agents act with tokens, never sign in; a workspace's two-factor rule is for people.
       hasTwoFactor: false,
+      sandboxUntil: null,
     },
     role: sameWorkspace ? (row.role ?? null) : null,
     token: {

@@ -19,6 +19,9 @@ services:
     environment:
       # Two hops: cloudflared, then the edge proxy (see Caddyfile.tunnel).
       TRUST_PROXY: '2'
+      # Visitors without an invite code may try Robis in a sandbox: the demo
+      # workspace for a day, refused anything that reaches outside it.
+      SANDBOX_ENABLED: '1'
 
   edge:
     volumes:

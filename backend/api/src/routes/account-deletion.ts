@@ -1,6 +1,5 @@
 import { generateSessionToken, hashPassword } from '@robis/auth';
 import {
-  attachments,
   authTokens,
   calendarFeeds,
   type Database,
@@ -8,17 +7,13 @@ import {
   enqueue,
   erasureRequests,
   meetingAttendees,
-  messages,
   mutations,
   notifications,
   postReactions,
   posts,
-  queueAttachmentPurge,
   queueCoverPurge,
-  queueExportPurge,
-  queueMessageImagePurge,
   queuePostPhotoPurge,
-  queueStoryPurge,
+  removeWorkspace,
   STORAGE_PURGE_JOB,
   sessions,
   stories,
@@ -80,13 +75,7 @@ async function settleWorkspace(tx: Tx, userId: string, decision: Decision) {
     }
     return;
   }
-  await queueAttachmentPurge(tx, eq(attachments.workspaceId, decision.id));
-  await queueStoryPurge(tx, eq(stories.workspaceId, decision.id));
-  await queueCoverPurge(tx, eq(workspaceMembers.workspaceId, decision.id));
-  await queueMessageImagePurge(tx, eq(messages.workspaceId, decision.id));
-  await queuePostPhotoPurge(tx, eq(posts.workspaceId, decision.id));
-  await queueExportPurge(tx, decision.id);
-  await tx.delete(workspaces).where(eq(workspaces.id, decision.id));
+  await removeWorkspace(tx, decision.id);
 }
 
 /** Empty the account of everything personal; the row stays for its work. */

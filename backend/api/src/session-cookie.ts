@@ -23,14 +23,24 @@ export async function startSession(
   request: FastifyRequest,
   reply: FastifyReply,
   userId: string,
+  {
+    noteBrowser = true,
+    expiresBy,
+  }: {
+    /** Remember the browser and alert the owner when it is new; off for an account no one reads mail for. */
+    noteBrowser?: boolean;
+    /** The cookie ends by then at the latest: a sandbox's when it is removed. */
+    expiresBy?: Date;
+  } = {},
 ): Promise<void> {
   const userAgent = request.headers['user-agent'];
   const session = await createSession(db, userId, userAgent);
+  const expires = expiresBy && expiresBy < session.expiresAt ? expiresBy : session.expiresAt;
   reply.setCookie(request.server.sessionCookieName, session.token, {
     ...sessionCookieOptions(env),
-    expires: session.expiresAt,
+    expires,
   });
-  await noteThisBrowser(db, env, request, reply, userId, session.id);
+  if (noteBrowser) await noteThisBrowser(db, env, request, reply, userId, session.id);
 }
 
 /** Alert mails one account is sent in an hour at most, however often a stranger signs in. */

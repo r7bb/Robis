@@ -1,5 +1,5 @@
 import { createTransport, type Transporter } from 'nodemailer';
-import { assertSafeHeaders, type Mail, type Mailer } from './mailer.ts';
+import { assertSafeHeaders, isUndeliverable, type Mail, type Mailer } from './mailer.ts';
 
 export type SmtpOptions = {
   host: string;
@@ -81,6 +81,8 @@ export class SmtpMailer implements Mailer {
   }
 
   async send(mail: Mail): Promise<void> {
+    // Agents, deleted accounts and sandboxes: nothing sent can arrive.
+    if (isUndeliverable(mail.to)) return;
     assertSafeHeaders(mail.headers);
     let timer: ReturnType<typeof setTimeout> | undefined;
     const budget = new Promise<never>((_resolve, reject) => {

@@ -45,6 +45,27 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-03',
+    area: 'Product',
+    title: 'Try Robis without an account',
+    brief:
+      'Visitors without an invite code can try Robis in a sandbox: the demo workspace for a day, signed in with one click, then removed with everything in it.',
+    summary:
+      'Robis is invite only for now, which left anyone arriving at robis.me with nothing to try. Try it without an account, on the front page, the intro and the sign-in page, asks the same age and terms question as signing up and nothing else: no address and no password. One click makes a sandbox with the demo workspace already in use (a board with a cycle and a release, a document, a channel and a meeting) and opens its board. A banner says when it ends, offers an account of your own, and ends it at once if asked, after asking once more. Nothing a sandbox does reaches anyone else: inviting people (either way), webhooks, automations, GitHub, push, public release notes and changelogs, calendar feeds, tokens, agents, passkeys, two-factor, exports, imports, new workspaces and the paid assistant are all refused by the server, from one list; its other writes are counted, 600 an hour, and it may store 25 MB of pictures. Mail to its address is never sent. After 24 hours its session stops working and the API removes it with its workspace and files. A few an hour from one network, a few dozen an hour in all, and only so many at once.',
+    checked:
+      'New tests: starting one signs in at once on the demo board as a visitor with an undeliverable address, the cookie ending with the sandbox; the age and terms question is asked; it is off unless the server turns it on; a network may start only a few an hour, and everyone together only so many; past the number alive at once a visitor is asked to come back later; every refused action answers 403 and a real account is not refused as a sandbox; nobody can invite a sandbox; one past its time is signed out, then removed with its workspace and issues while live sandboxes and real accounts stay, and one that cannot be removed stays signed out and is given no more time; ending one now removes it and clears the cookie; mail to a .invalid address is never written. A browser journey from the sign-in page through the try page to the board, a refused invitation, and ending it. The full suite, lint, typecheck, knip and docs:links.',
+    feature: {
+      name: 'Try it without an account',
+      where:
+        'The front page, the intro’s last step and the sign-in page: Try it without an account, or robis.me/try',
+      layers: [
+        'Screen: the try page (what a sandbox holds, the age and terms question), and a banner on every workspace page with when it ends, Create an account and End it now',
+        'API: POST /auth/sandbox makes the account and the demo workspace and signs in; POST /auth/sandbox/end removes it now; SANDBOX_REFUSED is checked for every route in one place',
+        'Database: users.sandbox_until; the API removes sandboxes past their time every 15 minutes, with their workspaces and files',
+      ],
+    },
+  },
+  {
+    date: '2026-12-03',
     area: 'Site',
     title: 'A share card for the status page',
     brief:

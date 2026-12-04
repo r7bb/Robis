@@ -3,6 +3,7 @@ import {
   type Database,
   issues,
   projects,
+  SANDBOX_STORAGE_QUOTA_BYTES,
   WORKSPACE_STORAGE_QUOTA_BYTES,
   workspaceMembers,
   workspaces,
@@ -204,12 +205,9 @@ export async function overviewRoutes(app: FastifyInstance, opts: { db: Database 
               .where(inArray(attachments.workspaceId, owned))
               .groupBy(attachments.workspaceId);
       const usedBy = new Map(stored.map((row) => [row.workspaceId, Number(row.used)]));
-      const storageBy = new Map(
-        owned.map((id) => [
-          id,
-          { used: usedBy.get(id) ?? 0, quota: WORKSPACE_STORAGE_QUOTA_BYTES },
-        ]),
-      );
+      // A sandbox owns only workspaces it made, which all have its smaller allowance.
+      const quota = user.sandboxUntil ? SANDBOX_STORAGE_QUOTA_BYTES : WORKSPACE_STORAGE_QUOTA_BYTES;
+      const storageBy = new Map(owned.map((id) => [id, { used: usedBy.get(id) ?? 0, quota }]));
       const latestBy = new Map([...latest].map((row) => [row.workspaceId, row]));
 
       return {

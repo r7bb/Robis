@@ -197,6 +197,9 @@ export function SlideBody({ slide, active, onSignal }: Props) {
               <Link href="/login" className={OUTLINED}>
                 Sign in
               </Link>
+              <Link href="/try" className={`${TEXT_LINK} text-sm text-muted`}>
+                Try it without an account
+              </Link>
             </div>
           </Rise>
           <Rise order={6}>

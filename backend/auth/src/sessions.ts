@@ -36,6 +36,12 @@ export type AuthenticatedUser = {
   hasAgreed: boolean;
   /** Whether two-factor sign-in is on (C4); a workspace may require it. */
   hasTwoFactor: boolean;
+  /**
+   * When this account is a visitor's sandbox, the time it is removed; null
+   * for a real account. Anything that reaches outside the sandbox is
+   * refused while it is set (`SANDBOX_REFUSED`).
+   */
+  sandboxUntil: Date | null;
 };
 
 /** Only refresh `last_used_at` once an hour, to keep reads from becoming writes. */
@@ -100,6 +106,7 @@ async function lookUpSession(
       avatarKind: users.avatarKind,
       avatarRef: users.avatarRef,
       termsVersion: users.termsVersion,
+      sandboxUntil: users.sandboxUntil,
       hasTwoFactor: sql<boolean>`exists (select 1 from ${twoFactor} where ${twoFactor.userId} = ${users.id} and ${twoFactor.confirmedAt} is not null)`,
       role: workspaceId ? workspaceMembers.role : sql<null>`null`,
       requireTwoFactor: workspaceId ? workspaces.requireTwoFactor : sql<null>`null`,
@@ -131,6 +138,8 @@ async function lookUpSession(
     .limit(1);
 
   if (!row) return null;
+  // A sandbox past its time is over, even in the minutes before it is removed.
+  if (row.sandboxUntil && row.sandboxUntil.getTime() <= Date.now()) return null;
 
   if (Date.now() - row.lastUsedAt.getTime() > LAST_USED_REFRESH_MS) {
     await db.update(sessions).set({ lastUsedAt: new Date() }).where(eq(sessions.id, row.sessionId));
@@ -147,6 +156,7 @@ async function lookUpSession(
       hasAvatar: row.avatarKind !== null && row.avatarRef !== null,
       hasAgreed: row.termsVersion === TERMS_VERSION,
       hasTwoFactor: Boolean(row.hasTwoFactor),
+      sandboxUntil: row.sandboxUntil,
     },
     role: row.role ?? null,
     requireTwoFactor: Boolean(row.requireTwoFactor),

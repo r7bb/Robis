@@ -159,10 +159,20 @@ export const users = pgTable(
      * app asks for one at sign-in; changing or resetting it clears this.
      */
     passwordGivenAt: timestamp('password_given_at', { withTimezone: true }),
+    /**
+     * A visitor's sandbox: an account made in one click to try Robis, with
+     * no address anyone reads and only its own demo workspace, removed with
+     * everything in it at this time. Null for every real account. While it
+     * is set, anything that reaches outside the sandbox is refused (see
+     * `SANDBOX_REFUSED`).
+     */
+    sandboxUntil: timestamp('sandbox_until', { withTimezone: true }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
   (t) => [
+    // For the hourly removal of sandboxes past their time.
+    index('users_sandbox_until_idx').on(t.sandboxUntil).where(sql`sandbox_until is not null`),
     uniqueIndex('users_email_key').on(t.email),
     uniqueIndex('users_username_key').on(t.username),
     uniqueIndex('users_username_key_key').on(t.usernameKey),

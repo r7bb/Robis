@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Try Robis without an account** (2026-12-03). Visitors without an invite
+  code can try Robis in a sandbox: the demo workspace for a day, signed in
+  with one click, then removed with everything in it.
 - **A share card for the status page** (2026-12-03). A robis.me/status link
   pasted elsewhere now shows whether Robis is working and each part’s
   uptime, read when the picture is drawn.

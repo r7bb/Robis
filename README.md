@@ -202,15 +202,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Try Robis without an account.** Visitors without an invite code can try
+  Robis in a sandbox: the demo workspace for a day, signed in with one
+  click, then removed with everything in it.
 - **A share card for the status page.** A robis.me/status link pasted
   elsewhere now shows whether Robis is working and each part’s uptime, read
   when the picture is drawn.
 - **Your year, offered at the year’s turn.** In December and January the
   feed offers your year in review with a card, and in January it looks back
   on the year just finished rather than one that has barely started.
-- **Go anywhere from the command palette.** The command palette (Ctrl K) now
-  finds every place in a workspace by name, your own profile, your year in
-  review and the status page, as well as boards, issues and people.
 
 <!-- latest:end -->
 
@@ -224,7 +224,9 @@ Everything else, newest first, with how each was checked:
 Robis is live at **[robis.me](https://robis.me)**. There is nothing to
 download or install: open it in a browser, on a computer or a phone, and
 add it to your home screen if you like. Sign-up is by invite code while it
-is small, so ask the owner of this repository for one.
+is small, so ask the owner of this repository for one, or
+**[try it without an account](https://robis.me/try)**: a sandbox with a
+workspace already in use, yours for a day, then removed.
 
 <br>
 

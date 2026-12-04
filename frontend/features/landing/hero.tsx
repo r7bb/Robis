@@ -32,10 +32,13 @@ const HERO_PROOF = [
 export function Hero({
   href,
   label,
+  tryIt = false,
   sentinel,
 }: {
   href: string;
   label: string;
+  /** Offer a visitor the way in without an account: a sandbox for a day. */
+  tryIt?: boolean;
   /** Placed after the name; the page shows its header once this scrolls away. */
   sentinel: RefObject<HTMLDivElement | null>;
 }) {
@@ -97,6 +100,14 @@ export function Hero({
                   <Link href="/how-it-works" className={OUTLINED}>
                     How it works
                   </Link>
+                  {tryIt ? (
+                    <Link
+                      href="/try"
+                      className="rounded px-1 text-sm font-medium text-muted underline-offset-4 transition-colors hover:text-content hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+                    >
+                      Try it without an account
+                    </Link>
+                  ) : null}
                 </div>
               </Reveal>
             </div>

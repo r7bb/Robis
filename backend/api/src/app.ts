@@ -4,7 +4,11 @@ import type { Database } from '@robis/database';
 import { openApiDocument } from '@robis/shared';
 import { type MediaStorage, storageFromEnv } from '@robis/storage';
 import { API_LOG_FORMAT, apiLogMixin } from '@robis/telemetry/log';
-import Fastify, { type FastifyInstance, type FastifyServerOptions } from 'fastify';
+import Fastify, {
+  type FastifyInstance,
+  type FastifyReply,
+  type FastifyServerOptions,
+} from 'fastify';
 import type { Env } from './env.ts';
 import { ApiError } from './errors.ts';
 import { teamWeekRoutes } from './feed/team-week.ts';
@@ -85,6 +89,7 @@ import { releasePublicationRoutes } from './routes/release-publications.ts';
 import { releaseRoutes } from './routes/releases.ts';
 import { reminderRoutes } from './routes/reminders.ts';
 import { repeatRoutes } from './routes/repeats.ts';
+import { sandboxRoutes } from './routes/sandbox.ts';
 import { saphaChatRoutes } from './routes/sapha-chat.ts';
 import { savedViewRoutes } from './routes/saved-views.ts';
 import { searchRoutes } from './routes/search.ts';
@@ -173,6 +178,8 @@ export type AppDeps = {
   suggestions?: SuggestionClient;
   /** Uploaded files: the driver `STORAGE_DRIVER` names, unless a test supplies one. */
   storage?: MediaStorage;
+  /** Visitors' sandbox limits: tests start many from one address. */
+  sandbox?: { perNetworkPerHour?: number; allPerHour?: number; liveMax?: number };
   /**
    * The least time starting a sign-up takes to answer, so its two branches
    * cannot be told apart by timing. Tests set it to 0, having nothing to
@@ -203,6 +210,7 @@ export function buildApp({
   suggestions,
   storage = storageFromEnv(env),
   signupFloorMs,
+  sandbox,
 }: AppDeps): FastifyInstance {
   const limits: RateLimits = { ...DEFAULT_RATE_LIMITS, ...rateLimits };
   // Typed as plain HTTP/1 options so Fastify picks that overload: a union
@@ -341,20 +349,20 @@ export function buildApp({
     limits,
     floorMs: signupFloorMs,
     inviteCodes: inviteCodesFrom(env.SIGNUP_INVITE_CODES),
+    sandbox: env.SANDBOX_ENABLED,
   });
+  // The same attributes the cookie was set with, so the browser drops it.
+  const clearSession = (reply: FastifyReply) =>
+    reply.clearCookie(app.sessionCookieName, {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: env.NODE_ENV === 'production' || env.COOKIE_SECURE,
+      path: '/',
+    });
+  app.register(sandboxRoutes, { db, env, clearSession, ...sandbox });
   app.register(workspaceRoutes, { db });
   app.register(overviewRoutes, { db });
-  app.register(accountDeletionRoutes, {
-    db,
-    // The same attributes the cookie was set with, so the browser drops it.
-    clearSession: (reply) =>
-      reply.clearCookie(app.sessionCookieName, {
-        httpOnly: true,
-        sameSite: 'lax',
-        secure: env.NODE_ENV === 'production' || env.COOKIE_SECURE,
-        path: '/',
-      }),
-  });
+  app.register(accountDeletionRoutes, { db, clearSession });
   app.register(memberRoutes, { db });
   app.register(agentRoutes, { db });
   app.register(feedbackRoutes, { db });

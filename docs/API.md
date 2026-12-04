@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-300 routes.
+302 routes.
 
 ## activity
 
@@ -397,6 +397,21 @@ Make an account from a sign-up link, and sign in.
 - Body: `token` (required), `name` (required), `username` (required), `password` (required), `ageConfirmed` (required), `termsVersion`
 - Answers: 201
 - Name: `auth.register`
+
+### `POST /auth/sandbox`
+
+Try Robis without an account: a sandbox with the demo workspace in it, signed in at once, removed with everything in it after 24 hours.
+
+- Body: `termsVersion` (required), `ageConfirmed` (required), `timeZone`
+- Answers: 201
+- Name: `auth.startSandbox`
+
+### `POST /auth/sandbox/end`
+
+Remove your sandbox and everything in it now, and sign out.
+
+- Answers: 200
+- Name: `auth.endSandbox`
 
 ### `DELETE /auth/sessions`
 

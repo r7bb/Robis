@@ -84,9 +84,11 @@ export async function signupRoutes(
     floorMs?: number;
     /** While any are set, sign-up is by invitation only (`SIGNUP_INVITE_CODES`). */
     inviteCodes?: readonly string[];
+    /** Whether visitors may try Robis in a sandbox (`SANDBOX_ENABLED`). */
+    sandbox?: boolean;
   },
 ) {
-  const { db, limits, floorMs = FORGOT_FLOOR_MS, inviteCodes = [] } = opts;
+  const { db, limits, floorMs = FORGOT_FLOOR_MS, inviteCodes = [], sandbox = false } = opts;
   const inviteOnly = inviteCodes.length > 0;
 
   /**
@@ -126,7 +128,7 @@ export async function signupRoutes(
     return Boolean(invited);
   }
 
-  serve(app, contracts['auth.signupMode'], {}, async () => ({ inviteOnly }));
+  serve(app, contracts['auth.signupMode'], {}, async () => ({ inviteOnly, sandbox }));
 
   const perCaller = rateLimit({ name: 'signup', limit: limits.authPerMinute, windowMs: 60_000 });
   const perAddress = rateLimit({

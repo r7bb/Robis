@@ -36,7 +36,7 @@ export function LoginForm({ initialMode }: { initialMode: Mode }) {
   const [mode, setMode] = useState<Mode>(initialMode);
   const [email, setEmail] = useState('');
   const [inviteCode, setInviteCode] = useState('');
-  const inviteOnly = useInviteOnly(mode === 'register');
+  const { inviteOnly, sandbox } = useSignupMode(mode === 'register');
   const [password, setPassword] = useState('');
   /** The address a sign-up link went to, once one has. */
   const [sentTo, setSentTo] = useState<string | null>(null);
@@ -126,7 +126,7 @@ export function LoginForm({ initialMode }: { initialMode: Mode }) {
 
           <InviteCodeField
             id={`${ids}-invite`}
-            shown={mode === 'register' && inviteOnly}
+            shown={inviteOnly}
             value={inviteCode}
             onChange={setInviteCode}
           />
@@ -172,6 +172,8 @@ export function LoginForm({ initialMode }: { initialMode: Mode }) {
       >
         {mode === 'login' ? 'Need an account?' : 'Already have an account?'}
       </button>
+
+      <TryFirst shown={sandbox} />
     </AuthShell>
   );
 }
@@ -219,15 +221,27 @@ function InviteCodeField({
   );
 }
 
-/** Whether signing up takes an invite code for now; asked only on the sign-up form. */
-function useInviteOnly(registering: boolean): boolean {
+/** Whether signing up takes an invite code for now, and whether a visitor may try Robis first. */
+function useSignupMode(registering: boolean) {
   const mode = useQuery({
     queryKey: ['signup-mode'],
     queryFn: () => call(contracts['auth.signupMode']),
-    enabled: registering,
     staleTime: Number.POSITIVE_INFINITY,
   });
-  return mode.data?.inviteOnly === true;
+  return {
+    inviteOnly: registering && mode.data?.inviteOnly === true,
+    sandbox: mode.data?.sandbox === true,
+  };
+}
+
+/** The way in without an account, while the server offers sandboxes. */
+function TryFirst({ shown }: { shown: boolean }) {
+  if (!shown) return null;
+  return (
+    <p className="mt-6 border-t border-line pt-4 text-sm text-muted">
+      No account yet? <AuthLink href="/try">Try Robis first</AuthLink>, no sign-up needed.
+    </p>
+  );
 }
 
 /** After an address is given for a new account: where the link went, and a way back. */

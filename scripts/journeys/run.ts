@@ -36,6 +36,7 @@ import { guestJourney, meetingJourney, strangerJourney } from './meetings-access
 import { offlineBoardJourney } from './offline-board.ts';
 import { offlineIssueJourney } from './offline-issue.ts';
 import { phoneJourney } from './phone.ts';
+import { sandboxJourney } from './sandbox.ts';
 import { shareJourney } from './share.ts';
 import { signupJourney } from './signup.ts';
 import { spacesJourney } from './spaces.ts';
@@ -70,6 +71,7 @@ const JOURNEYS: Record<string, (checks: Checks) => Promise<void>> = {
   following: (checks) => followingJourney(checks, [FIRST_PORT + 26, FIRST_PORT + 27]),
   whiteboard: (checks) => whiteboardJourney(checks, [FIRST_PORT + 29, FIRST_PORT + 30]),
   'year-review': (checks) => yearReviewJourney(checks, [FIRST_PORT + 31, FIRST_PORT + 32]),
+  sandbox: (checks) => sandboxJourney(checks, FIRST_PORT + 33),
 };
 
 async function main() {

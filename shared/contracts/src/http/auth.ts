@@ -45,6 +45,8 @@ const me = publicUser.extend({
   /** Whether the address has been confirmed. Joining a workspace needs it. */
   emailVerified: z.boolean(),
   emailVerifiedAt: timestamp.nullable(),
+  /** When this account is a visitor's sandbox, the time it is removed; null for a real account. */
+  sandboxUntil: timestamp.nullable().default(null),
   /** Whether two-factor sign-in is on (C4): a workspace may require it. */
   twoFactorEnabled: z.boolean(),
 });

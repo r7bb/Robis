@@ -112,6 +112,13 @@ async function count(request: FastifyRequest, key: string, windowMs: number): Pr
 }
 
 export function rateLimit(options: RateLimitOptions): preHandlerHookHandler {
+  return rateGate(options);
+}
+
+/** The same limit as a plain check, for a handler that counts only some requests. */
+export function rateGate(
+  options: RateLimitOptions,
+): (request: FastifyRequest, reply: FastifyReply) => Promise<void> {
   const { limit, windowMs, name } = options;
 
   return async (request: FastifyRequest, reply: FastifyReply) => {

@@ -75,6 +75,7 @@ export async function resolvePersonalToken(
       avatarKind: users.avatarKind,
       avatarRef: users.avatarRef,
       termsVersion: users.termsVersion,
+      sandboxUntil: users.sandboxUntil,
       hasTwoFactor: sql<boolean>`exists (select 1 from ${twoFactor} where ${twoFactor.userId} = ${users.id} and ${twoFactor.confirmedAt} is not null)`,
       role: workspaceMembers.role,
       requireTwoFactor: workspaces.requireTwoFactor,
@@ -95,7 +96,8 @@ export async function resolvePersonalToken(
       ),
     )
     .limit(1);
-  if (!row) return null;
+  // A sandbox is refused tokens; one that somehow has one is not let in by it.
+  if (!row || row.sandboxUntil) return null;
 
   if (!row.lastUsedAt || now.getTime() - row.lastUsedAt.getTime() > LAST_USED_REFRESH_MS) {
     await db
@@ -113,6 +115,7 @@ export async function resolvePersonalToken(
       hasAvatar: row.avatarKind !== null && row.avatarRef !== null,
       hasAgreed: row.termsVersion === TERMS_VERSION,
       hasTwoFactor: Boolean(row.hasTwoFactor),
+      sandboxUntil: null,
     },
     role: row.role ?? null,
     requireTwoFactor: Boolean(row.requireTwoFactor),
