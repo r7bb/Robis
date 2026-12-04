@@ -81,3 +81,27 @@ export async function publicChangelog(token: string): Promise<PublicChangelog | 
   }
   return parsed.data;
 }
+
+const statusSchema = contracts['status.get'].response;
+export type PublicStatus = ReturnType<typeof statusSchema.parse>;
+
+/**
+ * The status page's figures, for its link picture. Null when they cannot be
+ * read: the picture then says only what the page is, rather than guessing.
+ */
+export async function publicStatus(): Promise<PublicStatus | null> {
+  const base = apiBase();
+  if (!base) return null;
+  try {
+    const response = await fetch(`${base}/status`, {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+      headers: { accept: 'application/json' },
+    });
+    if (!response.ok) return null;
+    const parsed = statusSchema.safeParse(await response.json());
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
+}

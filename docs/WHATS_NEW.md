@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A share card for the status page** (2026-12-03). A robis.me/status link
+  pasted elsewhere now shows whether Robis is working and each part’s
+  uptime, read when the picture is drawn.
 - **Your year, offered at the year’s turn** (2026-12-03). In December and
   January the feed offers your year in review with a card, and in January it
   looks back on the year just finished rather than one that has barely

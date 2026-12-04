@@ -1,7 +1,12 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
 import { beatDays, pruneBeats, recordBeat, statusBeats } from '@robis/database';
 import { expectedMinutes, STATUS_WINDOW_DAYS, statusOf, windowDays } from '@robis/shared';
-import { healthOf, percent, verdict } from '@robis/web/features/status/status-model.ts';
+import {
+  healthOf,
+  percent,
+  statusCardText,
+  verdict,
+} from '@robis/web/features/status/status-model.ts';
 import { closeHarness, getHarness, request, resetDatabase } from './harness.ts';
 
 /**
@@ -119,6 +124,27 @@ describe('how the page reads the figures', () => {
       'Live updates and Background work are down',
     );
     expect(verdict(parts([false, false, false]))).toEqual({ allUp: false, text: 'Robis is down' });
+  });
+});
+
+describe('the link picture', () => {
+  test('the line across the top, and each part’s figure where there is one', () => {
+    expect(
+      statusCardText([
+        { component: 'api', up: true, uptime: 0.9995 },
+        { component: 'realtime', up: false, uptime: 1 },
+        { component: 'worker', up: true, uptime: null },
+      ]),
+    ).toEqual({
+      title: 'Live updates is down',
+      detail: 'App and API 99.95% · Live updates 100% up over 90 days',
+    });
+  });
+
+  test('no figures before any record', () => {
+    expect(statusCardText([{ component: 'api', up: true, uptime: null }])).toEqual({
+      title: 'Everything is working',
+    });
   });
 });
 

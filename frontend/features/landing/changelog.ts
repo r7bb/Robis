@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-03',
+    area: 'Site',
+    title: 'A share card for the status page',
+    brief:
+      'A robis.me/status link pasted elsewhere now shows whether Robis is working and each part’s uptime, read when the picture is drawn.',
+    summary:
+      'The status page is the link people pass around when something seems wrong, so its picture now says what the page says: the line across its top (everything is working, or what is down) and each part’s uptime over 90 days. It is read fresh each time and never kept, so a link pasted during an outage shows the outage; if the figures cannot be read, the picture says only what the page is rather than guessing.',
+    checked:
+      'New tests: the picture’s words name what is down and give each part’s figure where there is one, and none before any record. On the local stack: the status page carrying og:image, and the picture drawn as a 1200 by 630 PNG that is not kept. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-03',
     area: 'Product',
     title: 'Your year, offered at the year’s turn',
     brief:

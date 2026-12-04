@@ -4,16 +4,10 @@ import { contracts } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import { call } from '../../lib/api.ts';
 import { ago } from '../../lib/time.ts';
-import { dayLabel, type Health, healthOf, percent, verdict } from './status-model.ts';
+import { dayLabel, type Health, healthOf, NAMES, percent, verdict } from './status-model.ts';
 
 /** Read again a minute later while the page is open and in view. */
 const REFRESH_MS = 60_000;
-
-const NAMES = {
-  api: { name: 'App and API', what: 'Signing in, boards, issues, documents and chat' },
-  realtime: { name: 'Live updates', what: 'Changes, cursors and presence as they happen' },
-  worker: { name: 'Background work', what: 'Mail, reminders, digests and agents' },
-} as const;
 
 /**
  * Green, amber and red mean the same in every theme, like the status
