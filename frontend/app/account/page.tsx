@@ -64,10 +64,49 @@ export default function AccountPage() {
 
       <h1 className="mt-4 text-2xl font-semibold tracking-tight text-content">Account</h1>
 
-      <ProfileSection user={me.data.user} onSaved={() => queryClient.invalidateQueries()} />
+      {me.data.user.sandboxUntil ? (
+        <SandboxAccount user={me.data.user} />
+      ) : (
+        <FullAccount user={me.data.user} onSaved={() => queryClient.invalidateQueries()} />
+      )}
+    </main>
+  );
+}
+
+/**
+ * A visitor's sandbox: only what it can change. Its name, password, sign-in
+ * methods, tokens and the rest need an account of its own, so they are not
+ * offered only to be refused.
+ */
+function SandboxAccount({ user }: { user: Me['user'] }) {
+  return (
+    <>
+      <p className="mt-4 max-w-prose text-sm text-muted">
+        This is a sandbox for trying Robis. Its name, sign-in and most settings need an account of
+        your own; the rest is here to try.
+      </p>
       <Section title="Profile picture" id="picture">
         <div className="max-w-md">
-          <AvatarPicker user={me.data.user} />
+          <AvatarPicker user={user} align="start" patternsOnly />
+        </div>
+      </Section>
+      <Section title="Local time" id="local-time">
+        <LocalTimeSetting />
+      </Section>
+      <Section title="Language" id="language">
+        <LanguagePicker />
+      </Section>
+    </>
+  );
+}
+
+function FullAccount({ user, onSaved }: { user: Me['user']; onSaved: () => void }) {
+  return (
+    <>
+      <ProfileSection user={user} onSaved={onSaved} />
+      <Section title="Profile picture" id="picture">
+        <div className="max-w-md">
+          <AvatarPicker user={user} align="start" />
         </div>
       </Section>
       <PasswordSection />
@@ -99,8 +138,8 @@ export default function AccountPage() {
       <Section title="Sign-in history">
         <AccountActivity />
       </Section>
-      <DeleteAccount me={me.data} />
-    </main>
+      <DeleteAccount me={{ user }} />
+    </>
   );
 }
 

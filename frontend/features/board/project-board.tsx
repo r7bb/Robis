@@ -10,7 +10,7 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from 'react';
+import { type FormEvent, Fragment, type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { DeleteButton } from '../../components/delete-button.tsx';
 import { EmptyView } from '../../components/empty-view.tsx';
 import { SyncStatus } from '../../components/sync-status.tsx';
@@ -57,6 +57,7 @@ import { useLive, useLiveEvents } from '../workspace/live.tsx';
 import { useBoardDrag } from './board-drag.ts';
 import { BoardFilters } from './board-filters.tsx';
 import { BulkBar } from './bulk-bar.tsx';
+import { cardEvents } from './card-events.ts';
 import { flashChanged } from './card-motion.ts';
 import { DeleteBoard } from './delete-board.tsx';
 import { ExportTime } from './export-time.tsx';
@@ -229,6 +230,9 @@ export function ProjectBoard({
   }, [composing, canCreate, router, pathname]);
 
   if (workspace.isError) return <ErrorState message={(workspace.error as Error).message} />;
+
+  const movable = canMoveCards(canEdit, manual);
+  const { openOnEnter, moveByKey, peekOnPlainClick } = cardEvents(peek, drag, keepFocusOn);
 
   function onCreate(event: FormEvent) {
     event.preventDefault();
@@ -416,99 +420,68 @@ export function ProjectBoard({
           const columnIssues = shown.filter((issue) => issue.status === column);
 
           return (
-            <section key={column} className="rounded-lg border border-line bg-raised/50 p-3">
+            <section
+              key={column}
+              {...drag.columnProps(column)}
+              className={columnClass(drag.isOver(column))}
+            >
               <StatusHeading status={column} count={columnIssues.length} />
 
-              <ul
-                className="mt-3 min-h-12 space-y-2"
-                onDragOver={(event) => {
-                  if (drag.dragging) event.preventDefault();
-                }}
-                onDrop={(event) => {
-                  event.preventDefault();
-                  const over = (event.target as HTMLElement).closest('[data-index]');
-                  drag.onDrop(column, over ? Number(over.getAttribute('data-index')) : null);
-                }}
-              >
+              <ul className="mt-3 min-h-12 flex-1 space-y-2">
                 {columnIssues.map((issue, index) => (
-                  <li
-                    key={issue.id}
-                    {...drag.cardProps(issue.id, index, canEdit && manual)}
-                    // Focused whole by the J, K, H and L keys (C2); Enter on it opens it.
-                    data-card={issue.id}
-                    data-status={issue.status}
-                    tabIndex={-1}
-                    aria-label={`${issue.key} ${issue.title}`}
-                    onKeyDown={(event) => {
-                      if (event.key !== 'Enter' || event.target !== event.currentTarget) return;
-                      if (issue.pending) return;
-                      event.preventDefault();
-                      peek.open(issue.id);
-                    }}
-                    className={[
-                      'group rounded-md border bg-raised p-3 outline-none transition-[opacity,box-shadow] duration-[var(--micro)] focus-visible:ring-2 focus-visible:ring-accent-soft',
-                      issue.pending ? 'border-amber-500/40' : 'border-line',
-                      drag.cardState(issue.id),
-                    ].join(' ')}
-                  >
-                    <CardHeader
-                      issue={issue}
-                      canEdit={canEdit && manual}
-                      canDelete={canDelete}
-                      lifted={drag.lifted?.id === issue.id}
-                      onMoveKey={(event) => {
-                        // Dropped into another column, the card is drawn anew; focus follows it.
-                        const lifted = drag.lifted;
-                        const dropping = event.key === ' ' || event.key === 'Enter';
-                        if (dropping && lifted?.id === issue.id && lifted.status !== issue.status) {
-                          keepFocusOn(issue.id, 'move');
-                        }
-                        drag.onKeyDown(event, issue);
-                      }}
-                      onMoveBlur={() => drag.putBack(issue)}
-                      onDelete={() => board.deleteIssue(issue.id)}
-                      selecting={selection.on}
-                      selected={selection.has(issue.id)}
-                      onSelect={() => selection.toggle(issue.id)}
-                    />
+                  <Fragment key={issue.id}>
+                    <DropSlot shown={drag.slotAt(column, index)} />
+                    <li
+                      {...drag.cardProps(issue.id, index, movable)}
+                      // Focused whole by the J, K, H and L keys (C2); Enter on it opens it.
+                      data-card={issue.id}
+                      data-status={issue.status}
+                      tabIndex={-1}
+                      aria-label={`${issue.key} ${issue.title}`}
+                      onKeyDown={(event) => openOnEnter(event, issue)}
+                      className={cardClass(issue.pending, drag.cardState(issue.id))}
+                    >
+                      <CardHeader
+                        issue={issue}
+                        canEdit={movable}
+                        canDelete={canDelete}
+                        lifted={drag.lifted?.id === issue.id}
+                        onMoveKey={(event) => moveByKey(event, issue)}
+                        onMoveBlur={() => drag.putBack(issue)}
+                        onDelete={() => board.deleteIssue(issue.id)}
+                        selecting={selection.on}
+                        selected={selection.has(issue.id)}
+                        onSelect={() => selection.toggle(issue.id)}
+                      />
 
-                    {/* Offline-created issues have no server row yet, so
+                      {/* Offline-created issues have no server row yet, so
                         there is nothing to open until they sync. */}
-                    {issue.pending ? (
-                      <p className="mt-1 text-sm text-content">{issue.title}</p>
-                    ) : (
-                      <Link
-                        href={`/workspaces/${workspaceId}/issues/${issue.id}`}
-                        // A plain click peeks; Cmd, Ctrl or a middle click
-                        // still opens the issue's own page, as a link does.
-                        onClick={(event) => {
-                          if (
-                            event.metaKey ||
-                            event.ctrlKey ||
-                            event.shiftKey ||
-                            event.button !== 0
-                          ) {
-                            return;
-                          }
-                          event.preventDefault();
-                          peek.open(issue.id);
-                        }}
-                        aria-current={peek.peeked === issue.id ? 'true' : undefined}
-                        className="mt-1 block text-sm text-content hover:text-content hover:underline"
-                      >
-                        {issue.title}
-                      </Link>
-                    )}
+                      {issue.pending ? (
+                        <p className="mt-1 text-sm text-content">{issue.title}</p>
+                      ) : (
+                        <Link
+                          href={`/workspaces/${workspaceId}/issues/${issue.id}`}
+                          // A plain click peeks; Cmd, Ctrl or a middle click
+                          // still opens the issue's own page, as a link does.
+                          onClick={(event) => peekOnPlainClick(event, issue.id)}
+                          aria-current={peek.peeked === issue.id || undefined}
+                          className="mt-1 block text-sm text-content hover:text-content hover:underline"
+                        >
+                          {issue.title}
+                        </Link>
+                      )}
 
-                    <CardFooter
-                      issue={issue}
-                      labels={labelById}
-                      avatars={avatars}
-                      blocked={blocked.has(issue.id)}
-                      askedFor={askedFor.get(issue.id) ?? 0}
-                    />
-                  </li>
+                      <CardFooter
+                        issue={issue}
+                        labels={labelById}
+                        avatars={avatars}
+                        blocked={blocked.has(issue.id)}
+                        askedFor={askedFor.get(issue.id) ?? 0}
+                      />
+                    </li>
+                  </Fragment>
                 ))}
+                <DropSlot shown={drag.slotAt(column, columnIssues.length)} />
               </ul>
             </section>
           );
@@ -802,4 +775,31 @@ function SortChoice({ sort, onChange }: { sort: BoardSort; onChange: (next: Boar
       )}
     </div>
   );
+}
+
+/** Where a dragged card will land: a slot that opens between the cards. */
+function DropSlot({ shown }: { shown: boolean }) {
+  return shown ? <li aria-hidden="true" className="drop-slot" /> : null;
+}
+
+/** A column, lit while a dragged card is over it. */
+function columnClass(lit: boolean): string {
+  return [
+    'flex flex-col rounded-lg border p-3 transition-colors duration-[var(--micro)] ease-[var(--ease)]',
+    lit ? 'border-accent/50 bg-accent/10' : 'border-line bg-raised/50',
+  ].join(' ');
+}
+
+/** A card: amber edged while it waits to sync, and as the drag has it. */
+function cardClass(pending: boolean | undefined, dragState: string): string {
+  return [
+    'group rounded-md border bg-raised p-3 outline-none transition-[opacity,box-shadow,transform] duration-[var(--micro)] ease-[var(--ease)] focus-visible:ring-2 focus-visible:ring-accent-soft',
+    pending ? 'border-amber-500/40' : 'border-line',
+    dragState,
+  ].join(' ');
+}
+
+/** Whether cards may be moved: by people who can edit, on a board ordered by hand. */
+function canMoveCards(canEdit: boolean, manual: boolean): boolean {
+  return canEdit && manual;
 }

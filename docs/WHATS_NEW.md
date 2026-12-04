@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Cards land where you drop them, and everything moves more smoothly**
+  (2026-12-04). A card dropped anywhere in a column now moves there, with a
+  slot opening where it will land; dialogs, side panels, menus and pages
+  ease in.
 - **Try Robis without an account** (2026-12-03). Visitors without an invite
   code can try Robis in a sandbox: the demo workspace for a day, signed in
   with one click, then removed with everything in it.

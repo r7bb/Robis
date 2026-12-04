@@ -48,7 +48,7 @@ export function TemplatesPanel({
       {open ? (
         <section
           aria-label="Templates"
-          className="absolute right-0 top-full z-20 mt-1 w-[min(28rem,calc(100vw-2rem))] space-y-3 rounded-lg border border-line bg-raised p-3 shadow-xl"
+          className="pop-in absolute right-0 top-full z-20 mt-1 w-[min(28rem,calc(100vw-2rem))] space-y-3 rounded-lg border border-line bg-raised p-3 shadow-xl"
         >
           {chosen ? (
             <FileFromTemplate

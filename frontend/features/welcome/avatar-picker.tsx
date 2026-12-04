@@ -65,6 +65,13 @@ type Props = {
   user: Me['user'] | undefined;
   /** Told when a save starts and ends, for a caller's own buttons. */
   onBusyChange?: (busy: boolean) => void;
+  /**
+   * `center` for a page of its own (the welcome step); `start` inside a
+   * page that reads from the left (Account), the preview beside its words.
+   */
+  align?: 'center' | 'start';
+  /** Patterns alone, for an account that may not upload: a visitor's sandbox. */
+  patternsOnly?: boolean;
 };
 
 /**
@@ -72,11 +79,16 @@ type Props = {
  * from the camera, or a pattern, with one preview. Used by the welcome step
  * and by Account, so a picture can be changed as easily as it was chosen.
  */
-export function AvatarPicker({ user, onBusyChange }: Props) {
+export function AvatarPicker({
+  user,
+  onBusyChange,
+  align = 'center',
+  patternsOnly = false,
+}: Props) {
   const queryClient = useQueryClient();
   const fileInput = useRef<HTMLInputElement>(null);
   const tabsId = useId();
-  const [mode, setMode] = useState<Mode>('upload');
+  const [mode, setMode] = useState<Mode>(patternsOnly ? 'pattern' : 'upload');
   const [seeds, setSeeds] = useState<string[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -148,7 +160,7 @@ export function AvatarPicker({ user, onBusyChange }: Props) {
   function onPaste(event: ClipboardEvent<HTMLElement>) {
     // One picture at a time: a second paste while the first is saving would
     // race it and leave one of the two files orphaned.
-    if (busy || editing) return;
+    if (busy || editing || patternsOnly) return;
     const item = [...event.clipboardData.items].find((entry) => entry.type.startsWith('image/'));
     const file = item?.getAsFile();
     if (file) {
@@ -159,33 +171,13 @@ export function AvatarPicker({ user, onBusyChange }: Props) {
 
   return (
     <div onPaste={onPaste}>
-      <div className="flex flex-col items-center">
-        <div
-          className="rounded-full p-1 ring-1 ring-line transition-shadow duration-500 data-[chosen=true]:shadow-[0_0_60px_-10px] data-[chosen=true]:shadow-accent/60"
-          data-chosen={chosen !== null}
-        >
-          <Avatar
-            name={user?.name ?? '?'}
-            seed={user?.id}
-            avatar={chosen}
-            size="2xl"
-            className="transition-transform duration-500"
-          />
-        </div>
-        <p aria-live="polite" className="mt-3 h-5 text-xs text-faint">
-          {busy ? 'Saving…' : chosen ? `This is you, @${user?.username}.` : 'No picture yet.'}
-        </p>
-        {chosen?.kind === 'photo' && !editing ? (
-          <button
-            type="button"
-            onClick={() => void editCurrent()}
-            disabled={busy}
-            className="mt-1 text-xs text-accent-soft underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50"
-          >
-            Edit this picture
-          </button>
-        ) : null}
-      </div>
+      <Preview
+        align={align}
+        user={user}
+        chosen={chosen}
+        busy={busy}
+        onEdit={chosen?.kind === 'photo' && !editing ? () => void editCurrent() : undefined}
+      />
 
       {editing ? (
         <div className="mt-6">
@@ -203,7 +195,7 @@ export function AvatarPicker({ user, onBusyChange }: Props) {
       ) : null}
 
       <div
-        hidden={editing !== null}
+        hidden={editing !== null || patternsOnly}
         role="tablist"
         aria-label="How to add a picture"
         className="segmented mt-6 grid grid-cols-3 [&[hidden]]:hidden gap-1 rounded-full border border-line bg-raised p-1"
@@ -242,7 +234,9 @@ export function AvatarPicker({ user, onBusyChange }: Props) {
         id={`${tabsId}-panel`}
         role="tabpanel"
         aria-labelledby={`${tabsId}-${mode}`}
-        className="mt-5 min-h-[17rem]"
+        // On its own page the panel keeps its height between modes, so
+        // nothing below jumps; within Account it takes only what it needs.
+        className={panelClass(align)}
       >
         {mode === 'upload' && !editing ? (
           <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-line px-6 py-10 text-center">
@@ -279,35 +273,14 @@ export function AvatarPicker({ user, onBusyChange }: Props) {
         ) : null}
 
         {mode === 'pattern' ? (
-          <div>
-            <ul className="grid grid-cols-4 gap-3">
-              {patterns.map((seed) => {
-                const selected = chosen?.kind === 'generated' && chosen.seed === seed;
-                return (
-                  <li key={seed}>
-                    <button
-                      type="button"
-                      aria-label="Use this pattern"
-                      aria-pressed={selected}
-                      onClick={() => void choosePattern(seed)}
-                      disabled={busy}
-                      style={orbStyle(seed)}
-                      className={`aspect-square w-full rounded-full transition-[transform,box-shadow] duration-200 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
-                        selected ? 'ring-2 ring-content ring-offset-2 ring-offset-surface' : ''
-                      }`}
-                    />
-                  </li>
-                );
-              })}
-            </ul>
-            <button
-              type="button"
-              onClick={() => setSeeds(seedsFor(user?.id))}
-              className="mx-auto mt-5 block text-sm text-muted underline-offset-4 hover:text-content hover:underline"
-            >
-              Show me others
-            </button>
-          </div>
+          <PatternGrid
+            patterns={patterns}
+            chosen={chosen}
+            busy={busy}
+            compact={align === 'start'}
+            onPick={(seed) => void choosePattern(seed)}
+            onMore={() => setSeeds(seedsFor(user?.id))}
+          />
         ) : null}
       </div>
 
@@ -316,6 +289,109 @@ export function AvatarPicker({ user, onBusyChange }: Props) {
           {error}
         </p>
       ) : null}
+    </div>
+  );
+}
+
+/** The picture as it stands, and a line saying whose it is. */
+function Preview({
+  align,
+  user,
+  chosen,
+  busy,
+  onEdit,
+}: {
+  align: 'center' | 'start';
+  user: Me['user'] | undefined;
+  chosen: AvatarRef | null;
+  busy: boolean;
+  onEdit: (() => void) | undefined;
+}) {
+  const start = align === 'start';
+  return (
+    <div className={start ? 'flex items-center gap-5' : 'flex flex-col items-center'}>
+      <div
+        className="shrink-0 rounded-full p-1 ring-1 ring-line transition-shadow duration-500 data-[chosen=true]:shadow-[0_0_60px_-10px] data-[chosen=true]:shadow-accent/60"
+        data-chosen={chosen !== null}
+      >
+        <Avatar
+          name={user?.name ?? '?'}
+          seed={user?.id}
+          avatar={chosen}
+          size="2xl"
+          className="transition-transform duration-500"
+        />
+      </div>
+      <div className={start ? 'flex flex-col items-start' : 'flex flex-col items-center'}>
+        <p aria-live="polite" className={`h-5 text-xs text-faint ${start ? '' : 'mt-3'}`}>
+          {busy ? 'Saving…' : chosen ? `This is you, @${user?.username}.` : 'No picture yet.'}
+        </p>
+        {onEdit ? (
+          <button
+            type="button"
+            onClick={onEdit}
+            disabled={busy}
+            className="mt-1 text-xs text-accent-soft underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50"
+          >
+            Edit this picture
+          </button>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+/** On its own page the panel keeps its height between modes, so nothing below jumps; within Account it takes only what it needs. */
+const panelClass = (align: 'center' | 'start') =>
+  align === 'center' ? 'mt-5 min-h-[17rem]' : 'mt-5';
+
+/** The patterns to choose from: four to a row on a page of their own, one row within Account. */
+function PatternGrid({
+  patterns,
+  chosen,
+  busy,
+  compact,
+  onPick,
+  onMore,
+}: {
+  patterns: readonly string[];
+  chosen: AvatarRef | null;
+  busy: boolean;
+  compact: boolean;
+  onPick: (seed: string) => void;
+  onMore: () => void;
+}) {
+  return (
+    <div>
+      <ul className={compact ? 'grid grid-cols-8 gap-2' : 'grid grid-cols-4 gap-3'}>
+        {patterns.map((seed) => {
+          const selected = chosen?.kind === 'generated' && chosen.seed === seed;
+          return (
+            <li key={seed}>
+              <button
+                type="button"
+                aria-label="Use this pattern"
+                aria-pressed={selected}
+                onClick={() => onPick(seed)}
+                disabled={busy}
+                style={orbStyle(seed)}
+                className={`aspect-square w-full rounded-full transition-[transform,box-shadow] duration-200 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
+                  selected ? 'ring-2 ring-content ring-offset-2 ring-offset-surface' : ''
+                }`}
+              />
+            </li>
+          );
+        })}
+      </ul>
+      <button
+        type="button"
+        onClick={onMore}
+        className={`mt-5 block text-sm text-muted underline-offset-4 hover:text-content hover:underline ${
+          compact ? '' : 'mx-auto'
+        }`}
+      >
+        Show me others
+      </button>
     </div>
   );
 }

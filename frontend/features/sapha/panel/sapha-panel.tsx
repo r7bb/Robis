@@ -63,6 +63,8 @@ export function SaphaPanel({
     <dialog
       ref={dialog}
       aria-label="Sapha"
+      // Slides in from its edge (globals.css) rather than rising like a dialog.
+      data-sheet=""
       onCancel={(event) => {
         event.preventDefault();
         onClose();

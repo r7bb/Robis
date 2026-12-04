@@ -44,6 +44,17 @@ export type Entry = {
 
 export const CHANGELOG: readonly Entry[] = [
   {
+    date: '2026-12-04',
+    area: 'Product',
+    title: 'Cards land where you drop them, and everything moves more smoothly',
+    brief:
+      'A card dropped anywhere in a column now moves there, with a slot opening where it will land; dialogs, side panels, menus and pages ease in.',
+    summary:
+      'Dropping a card only counted on the cards already in a column, which in a short column is a sliver at the top: let go in the space below and the card went back where it was, so moving work out of To do often seemed not to stick. The whole column now takes the drop. While dragging, the column under the card lights up and a dashed slot opens exactly where it will land, the card being moved fades back, and once dropped it settles into place. Elsewhere, dialogs rise in over a fading backdrop, Sapha’s panel and the issue peek slide in from their edge, the board’s menus open from where they hang, pages fade in as they are reached, and links and buttons ease between colours. Under reduced motion none of it plays. On Account, the profile picture now lines up with the rest of the page, and a sandbox is shown only the settings it can use.',
+    checked:
+      'A browser journey drags a card from To do into the empty space of In progress and finds it still there after a reload. The keyboard, accessibility, phone, account, demo, empty-board and sandbox journeys, a look at the slot mid-drag and at Account for a sandbox and a real account. The full suite, lint, typecheck and knip.',
+  },
+  {
     date: '2026-12-03',
     area: 'Product',
     title: 'Try Robis without an account',

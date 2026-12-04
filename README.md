@@ -202,15 +202,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Cards land where you drop them, and everything moves more smoothly.** A
+  card dropped anywhere in a column now moves there, with a slot opening
+  where it will land; dialogs, side panels, menus and pages ease in.
 - **Try Robis without an account.** Visitors without an invite code can try
   Robis in a sandbox: the demo workspace for a day, signed in with one
   click, then removed with everything in it.
 - **A share card for the status page.** A robis.me/status link pasted
   elsewhere now shows whether Robis is working and each part’s uptime, read
   when the picture is drawn.
-- **Your year, offered at the year’s turn.** In December and January the
-  feed offers your year in review with a card, and in January it looks back
-  on the year just finished rather than one that has barely started.
 
 <!-- latest:end -->
 

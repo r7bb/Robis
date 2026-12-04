@@ -22,6 +22,49 @@ async function shot(page: Page, name: string) {
 
 const path = (page: Page) => page.eval<string>('location.pathname');
 
+/**
+ * Drag the first card to do into In progress, dropped on the column's empty
+ * space below its cards rather than on a card, and check it stays there
+ * after a reload. Native drag events, dispatched as the browser would.
+ */
+async function dropIntoEmptyColumn(checks: Checks, page: Page) {
+  const id = await page.eval<string>(`(async () => {
+    const card = document.querySelector('li[data-status="TODO"]');
+    const column = [...document.querySelectorAll('section')].find((s) =>
+      s.querySelector('li[data-status="IN_PROGRESS"]'));
+    if (!card || !column) return '';
+    const data = new DataTransfer();
+    const fire = (el, type) => el.dispatchEvent(
+      new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: data }));
+    fire(card, 'dragstart');
+    await new Promise((r) => setTimeout(r, 100));
+    fire(column, 'dragover');
+    await new Promise((r) => setTimeout(r, 100));
+    fire(column, 'drop');
+    fire(card, 'dragend');
+    return card.getAttribute('data-card');
+  })()`);
+  await page
+    .waitFor(
+      `document.querySelector('li[data-card="${id}"]')?.dataset.status === 'IN_PROGRESS'`,
+      8000,
+    )
+    .catch(() => undefined);
+  await Bun.sleep(1500);
+  await page.goto(await page.eval<string>('location.href'));
+  await page
+    .waitFor(`!!document.querySelector('li[data-card="${id}"]')`, 15000)
+    .catch(() => undefined);
+  const status = await page.eval<string>(
+    `document.querySelector('li[data-card="${id}"]')?.dataset.status ?? ''`,
+  );
+  checks.check(
+    'a card dropped in a column’s empty space moves there and stays',
+    Boolean(id) && status === 'IN_PROGRESS',
+    `${id} ${status}`,
+  );
+}
+
 export async function sandboxJourney(checks: Checks, port: number) {
   const { page, stop } = await startChrome(port, 'journey-sandbox');
   try {
@@ -39,6 +82,8 @@ export async function sandboxJourney(checks: Checks, port: number) {
     await page.waitForText(DEMO_WORKSPACE.issues[0]!.title, 10000);
     checks.check('starting lands on the demo board, with the banner', true);
     await shot(page, '2-board');
+
+    await dropIntoEmptyColumn(checks, page);
 
     const workspaceId = (await path(page)).split('/')[2];
     const invited = await statusOf(page, `/workspaces/${workspaceId}/members`, 'POST', {

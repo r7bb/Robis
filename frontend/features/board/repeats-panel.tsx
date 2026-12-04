@@ -104,7 +104,7 @@ export function RepeatsPanel({
       {open ? (
         <section
           aria-label="Repeats"
-          className="absolute right-0 top-full z-20 mt-1 w-[min(36rem,calc(100vw-2rem))] space-y-3 rounded-lg border border-line bg-raised p-3 shadow-xl"
+          className="pop-in absolute right-0 top-full z-20 mt-1 w-[min(36rem,calc(100vw-2rem))] space-y-3 rounded-lg border border-line bg-raised p-3 shadow-xl"
         >
           <p className="text-xs text-faint">
             Issues filed here on a schedule, at the hour on your own clock.

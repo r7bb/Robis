@@ -1,7 +1,7 @@
 'use client';
 
 import type { IssueStatus } from '@robis/shared';
-import { type KeyboardEvent, useState } from 'react';
+import { type DragEvent, type KeyboardEvent, useState } from 'react';
 import { dropPosition } from '../../lib/board-order.ts';
 import { settle } from './card-motion.ts';
 
@@ -19,6 +19,19 @@ import { settle } from './card-motion.ts';
 type Card = { id: string; key: string; status: IssueStatus; position: string | null };
 type Update = (id: string, input: { status?: IssueStatus; position: string }) => Promise<void>;
 
+/**
+ * The place in a column a pointer at `y` points to: before the first card
+ * whose middle is below it, or after the last.
+ */
+function slotUnder(columnElement: HTMLElement, y: number): number {
+  const cards = [...columnElement.querySelectorAll<HTMLElement>('[data-index]')];
+  const below = cards.find((card) => {
+    const box = card.getBoundingClientRect();
+    return y < box.top + box.height / 2;
+  });
+  return below ? Number(below.dataset.index) : cards.length;
+}
+
 export function useBoardDrag(
   cards: readonly Card[],
   columns: readonly IssueStatus[],
@@ -29,6 +42,11 @@ export function useBoardDrag(
     null,
   );
   const [said, setSaid] = useState('');
+  /**
+   * Where a dragged card would land: its column, lit, and the place in it,
+   * where a slot opens, so it is plain before letting go.
+   */
+  const [over, setOver] = useState<{ status: IssueStatus; index: number } | null>(null);
 
   const column = (status: IssueStatus) => cards.filter((card) => card.status === status);
 
@@ -44,6 +62,7 @@ export function useBoardDrag(
   function onDrop(status: IssueStatus, overIndex: number | null) {
     const id = dragging;
     setDragging(null);
+    setOver(null);
     if (!id) return;
     void move(id, status, overIndex ?? column(status).length);
   }
@@ -114,15 +133,75 @@ export function useBoardDrag(
         event.dataTransfer.effectAllowed = 'move';
         setDragging(id);
       },
-      onDragEnd: () => setDragging(null),
+      onDragEnd: () => {
+        setDragging(null);
+        setOver(null);
+      },
     };
   }
 
+  /**
+   * What a whole column needs to take a dropped card: anywhere in it, not
+   * only on the cards already there, which in a short column is a sliver at
+   * the top and a drop below it would put the card back where it was.
+   */
+  function columnProps(status: IssueStatus) {
+    return {
+      onDragOver: (event: DragEvent<HTMLElement>) => {
+        if (!dragging) return;
+        event.preventDefault();
+        event.dataTransfer.dropEffect = 'move';
+        const index = slotUnder(event.currentTarget, event.clientY);
+        if (over?.status !== status || over.index !== index) setOver({ status, index });
+      },
+      onDragLeave: (event: DragEvent<HTMLElement>) => {
+        // Leaving for a card inside the column is not leaving the column.
+        const into = event.relatedTarget as Node | null;
+        if (!into || !event.currentTarget.contains(into)) {
+          setOver((now) => (now?.status === status ? null : now));
+        }
+      },
+      onDrop: (event: DragEvent<HTMLElement>) => {
+        event.preventDefault();
+        const index =
+          over?.status === status ? over.index : slotUnder(event.currentTarget, event.clientY);
+        onDrop(status, index);
+      },
+    };
+  }
+
+  /**
+   * Whether the slot opens before the card at `index` in `status` (or after
+   * the last, at the column's length): not beside the dragged card's own
+   * place, where dropping would leave it where it is.
+   */
+  function slotAt(status: IssueStatus, index: number): boolean {
+    if (!dragging || over?.status !== status || over.index !== index) return false;
+    const own = column(status).findIndex((card) => card.id === dragging);
+    return own === -1 || (index !== own && index !== own + 1);
+  }
+
+  /** Whether a dragged card is over this column now. */
+  const isOver = (status: IssueStatus) => over?.status === status;
+
   /** How a card looks while it is being moved. */
   function cardState(id: string) {
-    if (dragging === id) return 'opacity-50';
+    if (dragging === id) return 'scale-[0.97] opacity-40';
     return lifted?.id === id ? 'ring-2 ring-accent-soft' : '';
   }
 
-  return { dragging, lifted, said, lift, putBack, onDrop, onKeyDown, cardProps, cardState };
+  return {
+    dragging,
+    over,
+    lifted,
+    said,
+    lift,
+    putBack,
+    onKeyDown,
+    cardProps,
+    cardState,
+    columnProps,
+    slotAt,
+    isOver,
+  };
 }
