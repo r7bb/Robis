@@ -202,16 +202,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Your year, offered at the year’s turn.** In December and January the
+  feed offers your year in review with a card, and in January it looks back
+  on the year just finished rather than one that has barely started.
 - **Go anywhere from the command palette.** The command palette (Ctrl K) now
   finds every place in a workspace by name, your own profile, your year in
   review and the status page, as well as boards, issues and people.
 - **A public status page.** robis.me/status shows, to anyone and before
   signing in, whether each part of Robis is working now and how much of each
   of the last 90 days it was up.
-- **Your year in review.** Your own profile now has a button for your year:
-  a few slides, like stories, with the days you showed up, the work you
-  finished, what you had to say and your busiest month, ending on a card you
-  can save as a picture.
 
 <!-- latest:end -->
 

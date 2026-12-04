@@ -134,3 +134,16 @@ export function longDay(day: string): string {
 export function plural(count: number, one: string, many = `${one}s`): string {
   return `${count.toLocaleString('en-GB')} ${count === 1 ? one : many}`;
 }
+
+/**
+ * The year to look back on: this one, except in January, when the year
+ * worth reviewing is the one just finished.
+ */
+export function reviewYear(now: Date): number {
+  return now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear();
+}
+
+/** December and January, when the feed offers the year in review. */
+export function inReviewSeason(now: Date): boolean {
+  return now.getMonth() === 11 || now.getMonth() === 0;
+}

@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Your year, offered at the year’s turn** (2026-12-03). In December and
+  January the feed offers your year in review with a card, and in January it
+  looks back on the year just finished rather than one that has barely
+  started.
 - **Go anywhere from the command palette** (2026-12-03). The command palette
   (Ctrl K) now finds every place in a workspace by name, your own profile,
   your year in review and the status page, as well as boards, issues and

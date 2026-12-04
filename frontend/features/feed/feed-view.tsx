@@ -13,6 +13,7 @@ import { useMyId, usePeople } from '../../lib/use-people.ts';
 import { useStories } from '../stories/stories-context.tsx';
 import { StoriesStrip } from '../stories/stories-strip.tsx';
 import { useWorkspaceRole } from '../workspace/page-frame.tsx';
+import { YearReviewCard } from '../year-review/year-review-card.tsx';
 import { Celebrations } from './celebrations.tsx';
 import { CheckIn } from './check-in.tsx';
 import { type FeedItem, feedKey, itemAuthor, itemKey, splitAtSeen } from './feed-model.ts';
@@ -257,6 +258,7 @@ function Highlights({
 }) {
   return (
     <div className="mt-2">
+      <YearReviewCard workspaceId={workspaceId} me={me} />
       {mayReadWork ? <YourDay workspaceId={workspaceId} /> : null}
       {mayPost && !checkedIn ? <CheckIn workspaceId={workspaceId} /> : null}
       <ShotsStack people={people} />

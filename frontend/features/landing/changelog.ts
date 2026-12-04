@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-03',
     area: 'Product',
+    title: 'Your year, offered at the year’s turn',
+    brief:
+      'In December and January the feed offers your year in review with a card, and in January it looks back on the year just finished rather than one that has barely started.',
+    summary:
+      'The year in review lived on your profile, where nobody would think to look. Now, in December and January, a card at the top of the feed says your year is ready, and See your year opens it straight away. Not now puts it away for that year, in this browser only. In January the review, its button and the palette look back on the year just finished, so the first weeks of a new year do not show an empty one.',
+    checked:
+      'New tests: the year to look back on is this one except in January, and the feed offers it in December and January only. The year in review browser journey now opens it from the feed card. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-03',
+    area: 'Product',
     title: 'Go anywhere from the command palette',
     brief:
       'The command palette (Ctrl K) now finds every place in a workspace by name, your own profile, your year in review and the status page, as well as boards, issues and people.',

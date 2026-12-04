@@ -2,6 +2,8 @@ import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
 import { comments } from '@robis/database';
 import { pictureLines } from '@robis/web/features/year-review/year-picture.ts';
 import {
+  inReviewSeason,
+  reviewYear,
   slidesFor,
   type YearCounts,
   yearStats,
@@ -85,6 +87,23 @@ describe('the year worked out from its days', () => {
       2026,
     );
     expect(stats.busiestMonth).toBe(1);
+  });
+});
+
+describe('which year to look back on', () => {
+  test('this year, except in January: then the year just finished', () => {
+    expect(reviewYear(new Date(2026, 11, 3))).toBe(2026);
+    expect(reviewYear(new Date(2027, 0, 15))).toBe(2026);
+    expect(reviewYear(new Date(2027, 1, 1))).toBe(2027);
+  });
+
+  test('the feed offers it in December and January only', () => {
+    expect([10, 11, 0, 1].map((month) => inReviewSeason(new Date(2026, month, 10)))).toEqual([
+      false,
+      true,
+      true,
+      false,
+    ]);
   });
 });
 

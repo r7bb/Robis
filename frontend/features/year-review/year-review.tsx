@@ -6,7 +6,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { call } from '../../lib/api.ts';
 import { useReducedMotion } from '../../lib/use-reduced-motion.ts';
 import { saveYearPicture } from './year-picture.ts';
-import { type Slide, slidesFor, yearStats, yearTitle } from './year-review-model.ts';
+import { reviewYear, type Slide, slidesFor, yearStats, yearTitle } from './year-review-model.ts';
 import { CountUp, SlideBody, slideBackground } from './year-slides.tsx';
 
 /** How long each slide shows before the next, unless paused. */
@@ -24,7 +24,7 @@ export function YearReviewButton({ workspaceId }: { workspaceId: string }) {
     setOpen(true);
     history.replaceState(null, '', window.location.pathname + window.location.search);
   }, []);
-  const year = new Date().getFullYear();
+  const year = reviewYear(new Date());
   return (
     <>
       <button
@@ -34,7 +34,9 @@ export function YearReviewButton({ workspaceId }: { workspaceId: string }) {
       >
         Your {year}
       </button>
-      {open ? <YearReview workspaceId={workspaceId} onClose={() => setOpen(false)} /> : null}
+      {open ? (
+        <YearReview workspaceId={workspaceId} year={year} onClose={() => setOpen(false)} />
+      ) : null}
     </>
   );
 }
@@ -46,11 +48,20 @@ export function YearReviewButton({ workspaceId }: { workspaceId: string }) {
  * on and back, Space pauses, Escape closes; without motion the slides
  * wait for you instead of moving on by themselves.
  */
-function YearReview({ workspaceId, onClose }: { workspaceId: string; onClose: () => void }) {
+function YearReview({
+  workspaceId,
+  year,
+  onClose,
+}: {
+  workspaceId: string;
+  year: number;
+  onClose: () => void;
+}) {
   const tz = useMemo(() => Intl.DateTimeFormat().resolvedOptions().timeZone, []);
   const answer = useQuery({
-    queryKey: ['my-year', workspaceId, tz],
-    queryFn: () => call(contracts['profiles.myYear'], { params: { workspaceId }, query: { tz } }),
+    queryKey: ['my-year', workspaceId, year, tz],
+    queryFn: () =>
+      call(contracts['profiles.myYear'], { params: { workspaceId }, query: { year, tz } }),
   });
   const workspace = useQuery({
     queryKey: ['workspace', workspaceId],

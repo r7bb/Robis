@@ -1,4 +1,5 @@
 import type { SEARCH_KINDS } from '@robis/shared';
+import { reviewYear } from '../features/year-review/year-review-model.ts';
 import type { Command } from './commands.ts';
 import { boardHref, channelHref, personHref } from './links.ts';
 import { hitHref, searchHref } from './search-links.ts';
@@ -70,7 +71,7 @@ function pageCommands(s: WorkspaceSources): Command[] {
           id: 'page:year',
           title: 'Your year in review',
           group: 'Pages',
-          keywords: ['wrapped', 'recap', 'annual', String(new Date().getFullYear())],
+          keywords: ['wrapped', 'recap', 'annual', String(reviewYear(new Date()))],
           run: () => s.go(`${personHref(s.workspaceId, s.meId as string)}#year`),
         },
       ]
