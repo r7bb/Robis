@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-03',
+    area: 'Product',
+    title: 'Go anywhere from the command palette',
+    brief:
+      'The command palette (Ctrl K) now finds every place in a workspace by name, your own profile, your year in review and the status page, as well as boards, issues and people.',
+    summary:
+      'The palette found boards, channels, people, issues and documents, but not the places themselves: getting to Insights or the calendar still meant the sidebar. Now typing a page’s name, or a word people use for it (stats, schedule, changelog, team, history), offers Feed, Insights, Calendar, Meetings, Releases, Spaces, People and Activity. Your profile and Your year in review are there once it knows who you are; the year opens straight away on your profile. The status page is there for anyone. These wait for something to be typed, so the list you see before typing stays short. And the database itself now refuses a document kind the app does not know, so a write that goes around the API cannot leave a document the pages cannot open.',
+    checked:
+      'New tests: each place leads to its page; Your profile and Your year appear once the signed-in person is known and lead to the profile and the year; the status page for anyone; the database refusing an unknown document kind by its own check, even written past the API. The palette’s own tests, the whiteboard tests, the full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-03',
     area: 'Site',
     title: 'A public status page',
     brief:

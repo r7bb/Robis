@@ -1962,6 +1962,8 @@ export const documents = pgTable(
     index('documents_workspace_idx').on(t.workspaceId),
     index('documents_project_idx').on(t.projectId),
     index('documents_search_idx').using('gin', t.searchVector),
+    // The kinds the app knows (DOCUMENT_KINDS); anything else written past it is refused.
+    check('documents_kind', sql`${t.kind} in ('text', 'whiteboard')`),
   ],
 );
 

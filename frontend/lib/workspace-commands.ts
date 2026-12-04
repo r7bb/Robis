@@ -1,6 +1,6 @@
 import type { SEARCH_KINDS } from '@robis/shared';
 import type { Command } from './commands.ts';
-import { boardHref, channelHref } from './links.ts';
+import { boardHref, channelHref, personHref } from './links.ts';
 import { hitHref, searchHref } from './search-links.ts';
 
 /**
@@ -31,8 +31,60 @@ export type WorkspaceSources = {
   currentProjectId: string | null;
   /** Whether the page on screen already offers its own New issue. */
   pageFilesIssues: boolean;
+  /** Who is signed in, for Your profile and Your year; unknown while loading. */
+  meId?: string | null;
   go: (href: string) => void;
 };
+
+/** The places in a workspace, by name, with the words people use for them. */
+const PAGES = [
+  { path: 'feed', title: 'Feed', keywords: ['posts', 'stories', 'home'] },
+  { path: 'insights', title: 'Insights', keywords: ['flow', 'health', 'charts', 'stats'] },
+  { path: 'calendar', title: 'Calendar', keywords: ['dates', 'due', 'schedule'] },
+  { path: 'meetings', title: 'Meetings', keywords: ['call', 'agenda'] },
+  { path: 'releases', title: 'Releases', keywords: ['ship', 'changelog', 'version'] },
+  { path: 'spaces', title: 'Spaces', keywords: ['threads', 'discussion', 'forum'] },
+  { path: 'people', title: 'People', keywords: ['team', 'members', 'directory'] },
+  { path: 'activity', title: 'Activity', keywords: ['history', 'log', 'trail'] },
+] as const;
+
+/** Where to go: the workspace's pages, your own profile and year, and the status page. */
+function pageCommands(s: WorkspaceSources): Command[] {
+  const places = PAGES.map<Command>((page) => ({
+    id: `page:${page.path}`,
+    title: page.title,
+    group: 'Pages',
+    keywords: [...page.keywords, 'go to'],
+    run: () => s.go(`/workspaces/${s.workspaceId}/${page.path}`),
+  }));
+  const mine: Command[] = s.meId
+    ? [
+        {
+          id: 'page:profile',
+          title: 'Your profile',
+          group: 'Pages',
+          keywords: ['me', 'account', 'edit profile'],
+          run: () => s.go(personHref(s.workspaceId, s.meId as string)),
+        },
+        {
+          id: 'page:year',
+          title: 'Your year in review',
+          group: 'Pages',
+          keywords: ['wrapped', 'recap', 'annual', String(new Date().getFullYear())],
+          run: () => s.go(`${personHref(s.workspaceId, s.meId as string)}#year`),
+        },
+      ]
+    : [];
+  const status: Command = {
+    id: 'page:status',
+    title: 'Status page',
+    group: 'Pages',
+    keywords: ['uptime', 'down', 'outage', 'working'],
+    hint: 'robis.me/status',
+    run: () => s.go('/status'),
+  };
+  return [...places, ...mine, status];
+}
 
 /** How many search results of each kind the palette lists. */
 export const HITS_PER_KIND = 5;
@@ -137,6 +189,7 @@ export function workspaceCommands(s: WorkspaceSources): { local: Command[]; foun
     })),
     // With no board there is nowhere to show a person's issues.
     ...(open.length > 0 ? s.people.map((person) => personCommand(s, open, person)) : []),
+    ...pageCommands(s),
   ];
   const found = s.query.trim()
     ? [

@@ -37,6 +37,12 @@ export function usePaletteSources(
     queryKey: ['members', workspaceId],
     queryFn: () => call(contracts['members.list'], { params: { workspaceId } }),
   });
+  // Shared with the rest of the app, so this is rarely a request.
+  const me = useQuery({
+    queryKey: ['me'],
+    queryFn: () => call(contracts['auth.me']),
+    retry: false,
+  });
   const search = useQuery({
     queryKey: ['palette-search', workspaceId, typed],
     queryFn: () =>
@@ -63,6 +69,7 @@ export function usePaletteSources(
     query,
     currentProjectId: projectId ?? null,
     pageFilesIssues,
+    meId: me.data?.user.id ?? null,
     go: (href) => router.push(href),
   };
   return {

@@ -162,3 +162,32 @@ describe('what search found', () => {
     ]);
   });
 });
+
+describe('pages', () => {
+  test('each place in the workspace, by name, leads there', () => {
+    const { s, visited } = sources();
+    const { local } = workspaceCommands(s);
+    byId(local, 'page:insights').run?.();
+    byId(local, 'page:feed').run?.();
+    expect(visited).toEqual([`/workspaces/${WS}/insights`, `/workspaces/${WS}/feed`]);
+  });
+
+  test('your profile and your year once it is known who you are', () => {
+    const before = workspaceCommands(sources().s).local.map((c) => c.id);
+    expect(before).not.toContain('page:year');
+    const { s, visited } = sources({ meId: 'u-me' });
+    const { local } = workspaceCommands(s);
+    byId(local, 'page:profile').run?.();
+    byId(local, 'page:year').run?.();
+    expect(visited).toEqual([
+      `/workspaces/${WS}/people/u-me`,
+      `/workspaces/${WS}/people/u-me#year`,
+    ]);
+  });
+
+  test('the status page, for anyone', () => {
+    const { s, visited } = sources();
+    byId(workspaceCommands(s).local, 'page:status').run?.();
+    expect(visited).toEqual(['/status']);
+  });
+});

@@ -4,7 +4,7 @@
  * the slides; the right arrow moves through them, the work slide counts
  * the issue, the last slide offers the picture, and Escape closes it and
  * gives focus back to the button. Someone else's profile has no such
- * button. `YEAR_SHOTS=<dir>` also saves a screenshot of each slide.
+ * button, and the palette's link (#year) opens the year at once. `YEAR_SHOTS=<dir>` also saves a screenshot of each slide.
  */
 
 import type { Page } from '../capture/cdp.ts';
@@ -116,6 +116,17 @@ export async function yearReviewJourney(checks: Checks, ports: readonly [number,
     await page.waitFor(`!document.querySelector('${DIALOG}')`, 5000);
     const focused = await page.eval<string>('document.activeElement?.textContent ?? ""');
     checks.check('Escape closes it and focus goes back', focused.includes(`Your ${year}`), focused);
+
+    // The palette's Your year in review: the profile, asked to open the year,
+    // arrived at from elsewhere (a hash alone would not load the page again).
+    await page.goto(`${WEB}/workspaces/${ada.workspaceId}/feed`);
+    await page.goto(`${WEB}/workspaces/${ada.workspaceId}/people/${ada.userId}#year`);
+    await page.waitFor(`!!document.querySelector('${DIALOG}')`, 8000).catch(() => undefined);
+    checks.check(
+      'the palette’s link opens your year straight away',
+      await page.eval<boolean>(`!!document.querySelector('${DIALOG}')`),
+    );
+    await key(page, 'Escape');
 
     await ben.page.goto(`${WEB}/workspaces/${ada.workspaceId}/people/${ada.userId}`);
     await ben.page.waitForText(ada.username);

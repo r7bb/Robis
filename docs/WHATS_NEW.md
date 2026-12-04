@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Go anywhere from the command palette** (2026-12-03). The command palette
+  (Ctrl K) now finds every place in a workspace by name, your own profile,
+  your year in review and the status page, as well as boards, issues and
+  people.
 - **A public status page** (2026-12-03). robis.me/status shows, to anyone
   and before signing in, whether each part of Robis is working now and how
   much of each of the last 90 days it was up.

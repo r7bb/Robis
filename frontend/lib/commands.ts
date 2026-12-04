@@ -12,6 +12,8 @@ const COMMAND_GROUPS = [
   'Sapha',
   'Actions',
   'Boards',
+  // Places in the workspace, and the public status page.
+  'Pages',
   'Issues',
   'Documents',
   'Channels',

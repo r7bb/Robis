@@ -1,5 +1,14 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
-import { closeHarness, createActor, createWorkspace, request, resetDatabase } from './harness.ts';
+import { documents } from '@robis/database';
+import { eq, sql } from 'drizzle-orm';
+import {
+  closeHarness,
+  createActor,
+  createWorkspace,
+  getHarness,
+  request,
+  resetDatabase,
+} from './harness.ts';
 
 /**
  * A whiteboard is a document of its own kind: made, listed and opened like
@@ -47,5 +56,28 @@ describe('whiteboards', () => {
         })
       ).statusCode,
     ).toBe(400);
+  });
+
+  test('the database refuses a kind the app does not know, even written past the API', async () => {
+    const owner = await createActor('Owner');
+    const workspace = await createWorkspace(owner);
+    const made = await request(`/workspaces/${workspace.id}/documents`, {
+      method: 'POST',
+      actor: owner,
+      payload: { title: 'Notes' },
+    });
+    const id = made.json().document.id as string;
+    const { ownerDb: db } = await getHarness();
+    const write = async () => {
+      await db
+        .update(documents)
+        .set({ kind: sql`'spreadsheet'` as unknown as 'text' })
+        .where(eq(documents.id, id));
+    };
+    const error = await write().then(
+      () => null,
+      (caught: unknown) => caught as Error & { cause?: Error },
+    );
+    expect(`${error?.message} ${error?.cause?.message}`).toContain('documents_kind');
   });
 });

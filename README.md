@@ -202,6 +202,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Go anywhere from the command palette.** The command palette (Ctrl K) now
+  finds every place in a workspace by name, your own profile, your year in
+  review and the status page, as well as boards, issues and people.
 - **A public status page.** robis.me/status shows, to anyone and before
   signing in, whether each part of Robis is working now and how much of each
   of the last 90 days it was up.
@@ -209,10 +212,6 @@ no write lost and nothing done twice.
   a few slides, like stories, with the days you showed up, the work you
   finished, what you had to say and your busiest month, ending on a card you
   can save as a picture.
-- **Share cards for Robis links.** A Robis link pasted into a chat app or a
-  social post now shows a picture with it: the site’s own card, the latest
-  change for What’s new, and a shared release’s title and date for its
-  release notes.
 
 <!-- latest:end -->
 

@@ -18,6 +18,12 @@ const ROUND =
 /** The button on your own profile that opens your year. */
 export function YearReviewButton({ workspaceId }: { workspaceId: string }) {
   const [open, setOpen] = useState(false);
+  // Opened from the palette (Your year in review): the address asks for it.
+  useEffect(() => {
+    if (window.location.hash !== '#year') return;
+    setOpen(true);
+    history.replaceState(null, '', window.location.pathname + window.location.search);
+  }, []);
   const year = new Date().getFullYear();
   return (
     <>
