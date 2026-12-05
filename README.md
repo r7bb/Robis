@@ -202,15 +202,16 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Move cards with a finger, and dialogs that ease away.** On a phone, hold
+  a card to lift it and carry it to another column; every dialog and side
+  panel now eases away when closed, and a signed-out tab stops hearing live
+  updates.
 - **Cards land where you drop them, and everything moves more smoothly.** A
   card dropped anywhere in a column now moves there, with a slot opening
   where it will land; dialogs, side panels, menus and pages ease in.
 - **Try Robis without an account.** Visitors without an invite code can try
   Robis in a sandbox: the demo workspace for a day, signed in with one
   click, then removed with everything in it.
-- **A share card for the status page.** A robis.me/status link pasted
-  elsewhere now shows whether Robis is working and each part’s uptime, read
-  when the picture is drawn.
 
 <!-- latest:end -->
 

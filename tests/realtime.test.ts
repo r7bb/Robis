@@ -307,6 +307,47 @@ describe('feeds already open (C4)', () => {
     client.close();
   });
 
+  test('close once the session they opened it with is signed out', async () => {
+    const owner = await createActor('Owner');
+    const workspace = await createWorkspace(owner);
+    // Two tabs on the one session: both go, from one look at the session.
+    const client = await TestClient.connect(owner);
+    await client.subscribe(workspace.id);
+    const otherTab = await TestClient.connect(owner);
+    const out = await request('/auth/logout', { method: 'POST', actor: owner });
+    expect(out.statusCode).toBeLessThan(300);
+    await gateway.recheckFeeds();
+
+    const error = await client.waitFor(isError);
+    expect(error.message).toContain('signed out');
+    expect((await otherTab.waitFor(isError)).message).toContain('signed out');
+    client.close();
+    otherTab.close();
+  });
+
+  test('leave a socket open while its session still holds', async () => {
+    const owner = await createActor('Owner');
+    const client = await TestClient.connect(owner);
+    await gateway.recheckFeeds();
+    expect(client.messages.some(isError)).toBe(false);
+    client.close();
+  });
+
+  test('close a sandbox once its time is up, joined or not', async () => {
+    const visitor = await createActor('Visitor');
+    const client = await TestClient.connect(visitor);
+    const { ownerDb } = await getHarness();
+    await ownerDb
+      .update(users)
+      .set({ sandboxUntil: new Date(Date.now() - 1000) })
+      .where(eq(users.id, visitor.id));
+    await gateway.recheckFeeds();
+
+    const error = await client.waitFor(isError);
+    expect(error.message).toContain('signed out');
+    client.close();
+  });
+
   test('leave a feed that is still allowed alone', async () => {
     const owner = await createActor('Owner');
     const workspace = await createWorkspace(owner);

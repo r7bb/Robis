@@ -8,7 +8,7 @@ import {
   workspaces,
 } from '@robis/database';
 import { isUuid, type Role, TERMS_VERSION, type UserKind } from '@robis/shared';
-import { and, desc, eq, gt, isNull, lt, ne, sql } from 'drizzle-orm';
+import { and, desc, eq, gt, isNull, lt, ne, or, sql } from 'drizzle-orm';
 import {
   generateSessionToken,
   hashSessionToken,
@@ -161,6 +161,31 @@ async function lookUpSession(
     role: row.role ?? null,
     requireTwoFactor: Boolean(row.requireTwoFactor),
   };
+}
+
+/**
+ * Whether a session, by its token's hash, still lets its holder in: the
+ * same limits as `resolveSession`, a sandbox's time included, but read
+ * without counting as a use. For a socket opened with it and looked at
+ * again while it stays open, so an open tab never keeps an idle session
+ * alive, and signing out or a sandbox ending closes the tab's feed too.
+ */
+export async function sessionIsLive(db: Executor, tokenHash: string): Promise<boolean> {
+  const now = new Date();
+  const [row] = await db
+    .select({ id: sessions.id })
+    .from(sessions)
+    .innerJoin(users, and(eq(users.id, sessions.userId), eq(users.kind, 'human')))
+    .where(
+      and(
+        eq(sessions.tokenHash, tokenHash),
+        gt(sessions.expiresAt, now),
+        gt(sessions.lastUsedAt, new Date(now.getTime() - SESSION_IDLE_MS)),
+        or(isNull(users.sandboxUntil), gt(users.sandboxUntil, now)),
+      ),
+    )
+    .limit(1);
+  return Boolean(row);
 }
 
 export async function revokeSession(db: Executor, token: string): Promise<void> {

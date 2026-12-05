@@ -18,6 +18,7 @@ import {
   rankCommands,
   yieldAsk,
 } from '../../lib/commands.ts';
+import { useLeaving } from '../../lib/use-leaving.ts';
 import { useOpenSapha } from '../sapha/panel/sapha-panel-provider.tsx';
 import { SaphaAnswer } from '../sapha/sapha-answer.tsx';
 import { SaphaCard } from '../sapha/sapha-card.tsx';
@@ -45,6 +46,9 @@ export function CommandPalette({
   onClose: () => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  // Dismissed (Escape), it settles back up first; a chosen command closes
+  // it at once, so whatever the command does is not kept waiting.
+  const dismiss = useLeaving(dialogRef, onClose);
   const listRef = useRef<HTMLDivElement>(null);
   const listId = useId();
   const [query, setQuery] = useState('');
@@ -117,7 +121,7 @@ export function CommandPalette({
   /** Escape steps out of a second list before it closes the palette. */
   function back() {
     if (parent) show(stack.slice(0, -1));
-    else onClose();
+    else dismiss();
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
@@ -218,15 +222,18 @@ export function CommandPalette({
         {searching ? 'Searching' : `${items.length} ${items.length === 1 ? 'result' : 'results'}`}
       </p>
 
-      <footer className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line px-4 py-2 text-[11px] text-faint">
-        <span className="flex items-center gap-1">
+      {/* Keys a touch screen does not have are not offered there. */}
+      <footer
+        className={`flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line px-4 py-2 text-[11px] text-faint ${searching ? '' : '[@media(pointer:coarse)]:hidden'}`}
+      >
+        <span className="flex items-center gap-1 [@media(pointer:coarse)]:hidden">
           <Kbd>↑</Kbd>
           <Kbd>↓</Kbd> to move
         </span>
-        <span className="flex items-center gap-1">
+        <span className="flex items-center gap-1 [@media(pointer:coarse)]:hidden">
           <Kbd>↵</Kbd> to choose
         </span>
-        <span className="flex items-center gap-1">
+        <span className="flex items-center gap-1 [@media(pointer:coarse)]:hidden">
           <Kbd>Esc</Kbd> {parent ? 'to go back' : 'to close'}
         </span>
         {searching && items.length > 0 && <span className="ml-auto">Searching…</span>}

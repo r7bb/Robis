@@ -6,6 +6,8 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { ApiError, call } from '../../lib/api.ts';
 import { segmentedStyle } from '../../lib/segmented.ts';
 import { getSyncEngine } from '../../lib/sync.ts';
+import { useCoarsePointer } from '../../lib/use-coarse-pointer.ts';
+import { useModalDialog } from '../../lib/use-modal-dialog.ts';
 import { uploadable } from '../issues/attachments.tsx';
 import { type EditorState, PhotoEditor } from '../photo-editor/photo-editor.tsx';
 import { CameraCapture } from '../welcome/camera-capture.tsx';
@@ -20,13 +22,6 @@ import { type StoryTone, storiesKey, TONE_BACKGROUNDS, TONE_NAMES } from './stor
 type Mode = 'photo' | 'text';
 type Status = { kind: 'error' | 'note'; text: string } | null;
 
-/** A phone opens its own camera from a file input; a desktop shows a live preview. */
-function useCoarsePointer(): boolean {
-  const [coarse, setCoarse] = useState(false);
-  useEffect(() => setCoarse(window.matchMedia('(pointer: coarse)').matches), []);
-  return coarse;
-}
-
 export function StoryComposer({
   workspaceId,
   onClose,
@@ -34,22 +29,12 @@ export function StoryComposer({
   workspaceId: string;
   onClose: () => void;
 }) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
+  const { leave, dialogProps } = useModalDialog(onClose);
   const titleId = useId();
   const queryClient = useQueryClient();
   const [mode, setMode] = useState<Mode>('photo');
   const [status, setStatus] = useState<Status>(null);
   const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    if (dialog && !dialog.open) dialog.showModal();
-    return () => {
-      if (dialog?.open) dialog.close();
-      if (opener?.isConnected) opener.focus();
-    };
-  }, []);
 
   async function postPhoto(image: Blob) {
     setBusy(true);
@@ -106,15 +91,8 @@ export function StoryComposer({
 
   return (
     <dialog
-      ref={dialogRef}
+      {...dialogProps}
       aria-labelledby={titleId}
-      onCancel={(event) => {
-        event.preventDefault();
-        onClose();
-      }}
-      onClose={(event) => {
-        if (!event.currentTarget.open) onClose();
-      }}
       className="palette m-0 mx-auto mt-[4vh] max-h-[92dvh] overscroll-contain w-[min(26rem,calc(100%-2rem))] overflow-y-auto rounded-2xl border border-line bg-raised p-0 text-content shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-[2px]"
     >
       <div className="flex items-center justify-between border-b border-line px-5 py-3">
@@ -123,7 +101,7 @@ export function StoryComposer({
         </h2>
         <button
           type="button"
-          onClick={onClose}
+          onClick={leave}
           className="rounded px-1.5 py-0.5 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
         >
           Close

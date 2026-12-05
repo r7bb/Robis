@@ -62,14 +62,30 @@ async function dialog(
     if (!(await state(page)).inside) stayed = false;
   }
   checks.check(`${name}: Tab stays inside`, stayed);
+  // Every dialog and panel plays its way out before it goes (lib/leaving.ts):
+  // watched for, as the way out is over by the time the key has been pressed.
+  await page.eval(`(() => {
+    window.__left = false;
+    const seen = new MutationObserver(() => {
+      if (document.querySelector('[data-leaving]')) window.__left = true;
+    });
+    seen.observe(document.body, { attributes: true, subtree: true, attributeFilter: ['data-leaving'] });
+    setTimeout(() => seen.disconnect(), 2000);
+  })()`);
   await press(page, 'Escape');
+  const leaving = await page.eval<boolean>('window.__left === true');
+  checks.check(`${name}: plays its way out on Escape`, leaving);
   const closed = await waitUntil(page, `${OPEN}.length === 0`);
-  const back = await page.eval<boolean>(
+  // Focus goes back a frame after the dialog has gone, once its way out has played.
+  const back = await waitUntil(
+    page,
     `document.activeElement?.hasAttribute('data-opener') ?? false`,
   );
   const focused = back
     ? ''
-    : await page.eval<string>(`(document.activeElement?.outerHTML ?? 'nothing').slice(0, 120)`);
+    : await page.eval<string>(
+        `(document.querySelector('[data-opener]') ? 'the opener is there; ' : 'the opener is gone; ') + (document.activeElement?.outerHTML ?? 'nothing').slice(0, 120)`,
+      );
   checks.check(
     `${name}: Escape closes it and focus goes back`,
     closed && back,

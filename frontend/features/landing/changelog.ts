@@ -44,6 +44,26 @@ export type Entry = {
 
 export const CHANGELOG: readonly Entry[] = [
   {
+    date: '2026-12-05',
+    area: 'Product',
+    title: 'Move cards with a finger, and dialogs that ease away',
+    brief:
+      'On a phone, hold a card to lift it and carry it to another column; every dialog and side panel now eases away when closed, and a signed-out tab stops hearing live updates.',
+    summary:
+      'Phones do not drag the way a mouse does, so on a phone a card could only be moved from its Move button. Now a press held still for a moment lifts the card, with a small buzz where the phone has one, and a copy of it follows the finger, tilted and raised. The column under it lights up and the slot opens where it will land, the board scrolls itself near an edge, and letting go drops it there. A finger that moves at once is still a scroll, so the board scrolls as before. By mouse or by finger, a dropped card now glides from where it was let go into its place, and home again if let go beside it; dropping a card just below the next one moves it one place, where before it moved two. Dialogs, the issue peek, Sapha’s panel, the delete confirmation and the picture viewer used to vanish the moment they closed; they now ease back the way they came, a little quicker than they arrived. Under reduced motion they close at once. Behind the scenes, the live updates connection now checks every 30 seconds that the sign-in it was opened with still holds, so signing out elsewhere, or a sandbox reaching its time, closes it and the page finds out straight away. On a phone, the issue peek follows a finger swiped towards its edge and closes when let go far enough or flicked, springing back otherwise; a board’s filters fold behind one Filters button (showing how many are on) instead of pushing the cards three rows down, its update line no longer squeezes to a word a line beside its buttons, and the keyboard shortcuts button is not offered on a touch screen.',
+    checked:
+      'A phone journey in Chrome holds a card, carries it to In progress by touch, sees it lift and the slot open, and finds it there after a reload; a quick swipe lifts nothing; a short nudge leaves the issue peek open and a swipe to its edge closes it. The keyboard journey sees each of nine dialogs and panels play its way out on Escape and give focus back. Gateway tests close a socket once its session is signed out and once a sandbox is past its time. Unit tests for the way out, the touch thresholds, when a swipe closes the peek, where a drop between cards lands, and the glide from where a card was let go. A review of the change, whose findings (a keyboard move that would have been skipped, a second finger, a closing peek racing a new one, one session query per tab) were fixed before it shipped. The full suite, lint, typecheck and knip.',
+    feature: {
+      name: 'Moving cards by touch',
+      where: 'Any board, on a phone or tablet: press and hold a card',
+      layers: [
+        'Screen: a held press lifts the card; a copy follows the finger; the slot opens where it will land; the board scrolls near an edge',
+        'Client: touch events, not passive once lifted, so the page stays still; the same move as a mouse drop, through the offline queue',
+        'Realtime: the move reaches everyone watching the board as before',
+      ],
+    },
+  },
+  {
     date: '2026-12-04',
     area: 'Product',
     title: 'Cards land where you drop them, and everything moves more smoothly',

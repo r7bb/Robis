@@ -1,9 +1,11 @@
 import {
   type AuthenticatedUser,
+  hashSessionToken,
   isAgentToken,
   resolveAgentToken,
   resolveSession,
   SESSION_COOKIE,
+  sessionIsLive,
 } from '@robis/auth';
 import {
   agentTokens,
@@ -156,6 +158,12 @@ type SocketData = {
    * token is revoked or expires, as the API stops honouring it.
    */
   agentToken: { id: string; workspaceId: string } | null;
+  /**
+   * For a person's socket: the hash of the session cookie it opened with,
+   * so it closes once that session ends (signed out, expired, revoked, or
+   * a sandbox past its time). Null for an agent's.
+   */
+  sessionHash: string | null;
 };
 
 export type GatewayOptions = {
@@ -342,9 +350,14 @@ export async function createGateway(options: GatewayOptions) {
    * each refusal is counted at the point it is decided rather than inferred
    * later from a status code.
    */
-  async function authenticateUpgrade(
-    request: Request,
-  ): Promise<{ user: AuthenticatedUser; agentToken: SocketData['agentToken'] } | Response> {
+  async function authenticateUpgrade(request: Request): Promise<
+    | {
+        user: AuthenticatedUser;
+        agentToken: SocketData['agentToken'];
+        sessionHash: SocketData['sessionHash'];
+      }
+    | Response
+  > {
     // Browsers do not enforce same-origin on WebSockets, so the gateway has
     // to check Origin itself; otherwise any site could open an authenticated
     // socket using the visitor's cookie.
@@ -368,6 +381,7 @@ export async function createGateway(options: GatewayOptions) {
       return {
         user: resolved.user,
         agentToken: { id: resolved.token.id, workspaceId: resolved.token.workspaceId },
+        sessionHash: null,
       };
     }
 
@@ -386,7 +400,7 @@ export async function createGateway(options: GatewayOptions) {
       return new Response('Unauthorized', { status: 401 });
     }
 
-    return { user, agentToken: null };
+    return { user, agentToken: null, sessionHash: hashSessionToken(token) };
   }
 
   const server = Bun.serve<SocketData>({
@@ -402,7 +416,7 @@ export async function createGateway(options: GatewayOptions) {
 
       const authenticated = await authenticateUpgrade(request);
       if (authenticated instanceof Response) return authenticated;
-      const { user, agentToken } = authenticated;
+      const { user, agentToken, sessionHash } = authenticated;
 
       const upgraded = srv.upgrade(request, {
         data: {
@@ -415,6 +429,7 @@ export async function createGateway(options: GatewayOptions) {
           openDocuments: new Set<string>(),
           readsChannels: false,
           agentToken,
+          sessionHash,
         } satisfies SocketData,
       });
 
@@ -547,7 +562,23 @@ export async function createGateway(options: GatewayOptions) {
    * closed, so the page shows it is no longer live.
    */
   async function recheckFeeds() {
-    await Promise.all([...sockets].map((socket) => enqueue(socket, () => recheckOne(socket))));
+    const ended = await endedSessions();
+    await Promise.all(
+      [...sockets].map((socket) => enqueue(socket, () => recheckOne(socket, ended))),
+    );
+  }
+
+  /**
+   * The sessions, among those with a socket open, that no longer let their
+   * holder in: one query each, however many tabs share it.
+   */
+  async function endedSessions(): Promise<Set<string>> {
+    const hashes = new Set<string>();
+    for (const socket of sockets) if (socket.data.sessionHash) hashes.add(socket.data.sessionHash);
+    const checked = await Promise.all(
+      [...hashes].map(async (hash) => [hash, await sessionIsLive(db, hash)] as const),
+    );
+    return new Set(checked.filter(([, live]) => !live).map(([hash]) => hash));
   }
 
   /** Tell a connection why, and close it. */
@@ -557,11 +588,15 @@ export async function createGateway(options: GatewayOptions) {
     socket.close(REFUSED_CLOSE_CODE, 'Refused');
   }
 
-  async function recheckOne(socket: Bun.ServerWebSocket<SocketData>) {
-    const { userId, workspaceId, agentToken } = socket.data;
+  async function recheckOne(socket: Bun.ServerWebSocket<SocketData>, ended: Set<string>) {
+    const { userId, workspaceId, agentToken, sessionHash } = socket.data;
     // An agent's token revoked or expired: the socket goes, joined or not.
     if (agentToken && !(await tokenStillGood(agentToken.id))) {
       return cutOff(socket, 'This token is no longer valid');
+    }
+    // Likewise a person's session: signed out, expired, or a sandbox ended.
+    if (sessionHash && ended.has(sessionHash)) {
+      return cutOff(socket, 'You have been signed out');
     }
     if (!workspaceId) return;
     const reason = await refusalOf(userId, workspaceId);

@@ -1,6 +1,8 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
+import { useCoarsePointer } from '../../lib/use-coarse-pointer.ts';
+import { useModalDialog } from '../../lib/use-modal-dialog.ts';
 import { CameraCapture } from '../welcome/camera-capture.tsx';
 
 /**
@@ -12,12 +14,6 @@ import { CameraCapture } from '../welcome/camera-capture.tsx';
 
 const QUIET =
   'rounded-md border border-line px-2 py-0.5 text-[11px] text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50';
-
-function useCoarsePointer(): boolean {
-  const [coarse, setCoarse] = useState(false);
-  useEffect(() => setCoarse(window.matchMedia('(pointer: coarse)').matches), []);
-  return coarse;
-}
 
 export function PictureButtons({
   disabled,
@@ -105,29 +101,13 @@ function CameraDialog({
   onClose: () => void;
   onCapture: (frame: Blob) => void;
 }) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
+  const { leave, dialogProps } = useModalDialog(onClose);
   const titleId = useId();
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    if (dialog && !dialog.open) dialog.showModal();
-    return () => {
-      if (dialog?.open) dialog.close();
-      if (opener?.isConnected) opener.focus();
-    };
-  }, []);
 
   return (
     <dialog
-      ref={dialogRef}
+      {...dialogProps}
       aria-labelledby={titleId}
-      onCancel={(event) => {
-        event.preventDefault();
-        onClose();
-      }}
-      onClose={(event) => {
-        if (!event.currentTarget.open) onClose();
-      }}
       className="palette m-0 mx-auto mt-[8vh] w-[min(30rem,calc(100%-2rem))] overscroll-contain rounded-2xl border border-line bg-raised p-0 text-content shadow-2xl backdrop:bg-black/60"
     >
       <div className="flex items-center justify-between border-b border-line px-5 py-3">
@@ -136,7 +116,7 @@ function CameraDialog({
         </h2>
         <button
           type="button"
-          onClick={onClose}
+          onClick={leave}
           className="rounded px-1.5 py-0.5 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
         >
           Close

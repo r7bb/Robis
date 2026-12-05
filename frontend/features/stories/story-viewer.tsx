@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { ApiError, BASE_URL, call, type Member } from '../../lib/api.ts';
+import { useModalDialog } from '../../lib/use-modal-dialog.ts';
 import { KeepButton } from './story-keep.tsx';
 import {
   ageOf,
@@ -59,7 +60,7 @@ export function StoryViewer({
   me,
   role,
   onSeen,
-  onClose,
+  onClose: closeNow,
   archive = false,
 }: {
   workspaceId: string;
@@ -75,7 +76,9 @@ export function StoryViewer({
   /** Highlights, kept past their day: shown, but not replied to, reacted to or taken down. */
   archive?: boolean;
 }) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
+  // Every way out (Escape, a swipe down, past the last story) plays the
+  // viewer's fade first.
+  const { leave: onClose, dialogProps } = useModalDialog(closeNow);
   const titleId = useId();
   const reduced = useReducedMotion();
   // The order as it was when opened: seeing stories reorders the strip, and
@@ -95,16 +98,6 @@ export function StoryViewer({
   const authorId = order[place.author];
   const stories = authorId ? (grouped.get(authorId) ?? []) : [];
   const story = stories[Math.min(place.story, stories.length - 1)];
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    if (dialog && !dialog.open) dialog.showModal();
-    return () => {
-      if (dialog?.open) dialog.close();
-      if (opener?.isConnected) opener.focus();
-    };
-  }, []);
 
   // A story gone from the list (taken down, expired), or a person with none
   // left: on to whatever is next, or back, and close only with nothing left.
@@ -197,16 +190,9 @@ export function StoryViewer({
 
   return (
     <dialog
-      ref={dialogRef}
+      {...dialogProps}
       aria-labelledby={titleId}
       onKeyDown={onKeyDown}
-      onCancel={(event) => {
-        event.preventDefault();
-        onClose();
-      }}
-      onClose={(event) => {
-        if (!event.currentTarget.open) onClose();
-      }}
       className="story-viewer m-0 h-dvh max-h-none w-full max-w-none bg-transparent p-0 text-white backdrop:bg-black/90 backdrop:backdrop-blur-sm"
     >
       <div className="relative mx-auto flex h-full w-full max-w-[min(100%,calc(100dvh*9/16))] flex-col sm:max-w-[calc(96dvh*9/16)] overflow-hidden bg-black sm:my-[2vh] sm:h-[96dvh] sm:rounded-2xl">

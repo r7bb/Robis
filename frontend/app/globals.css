@@ -1237,3 +1237,112 @@ body {
     transition-timing-function: var(--ease);
   }
 }
+
+/*
+ * The way out (lib/leaving.ts): a dialog or panel marked `data-leaving`
+ * fades and sinks back the way it came, a little quicker than it arrived
+ * and easing in rather than out, then closes. Placed last, and as specific
+ * as the ways in, so it wins over them. Under reduced motion the mark is
+ * never set and everything closes at once.
+ */
+@keyframes dialog-out {
+  to {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+}
+@keyframes palette-out {
+  to {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.985);
+  }
+}
+@keyframes sheet-out {
+  to {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    --leave: 190ms;
+    --ease-leave: cubic-bezier(0.4, 0, 1, 1);
+  }
+  dialog[open][data-leaving]:not(.palette):not(.story-viewer):not([data-sheet]) {
+    animation: dialog-out var(--leave) var(--ease-leave) forwards;
+  }
+  dialog[open][data-leaving].palette {
+    animation: palette-out var(--leave) var(--ease-leave) forwards;
+  }
+  dialog[open][data-leaving][data-sheet],
+  .sheet-panel[data-leaving] {
+    animation: sheet-out var(--leave) var(--ease-leave) forwards;
+  }
+  dialog[open][data-leaving].story-viewer,
+  dialog[open][data-leaving]::backdrop {
+    animation: fade-out var(--leave) var(--ease-leave) forwards;
+  }
+  .pop-in[data-leaving] {
+    animation: palette-out var(--leave) var(--ease-leave) forwards;
+  }
+}
+
+/*
+ * A card moved by finger (features/board/touch-drag.ts). A long press on
+ * it lifts it rather than selecting its words or opening the link's menu;
+ * the copy that follows the finger sits a little larger and tilted, with
+ * a deeper shadow, so it reads as held, and fades as it is put down.
+ */
+@media (pointer: coarse) {
+  .board-card {
+    -webkit-touch-callout: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+}
+.touch-ghost {
+  z-index: 70;
+  pointer-events: none;
+  box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.45);
+  transition: opacity 140ms var(--ease);
+  will-change: translate;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .touch-ghost {
+    scale: 1.04;
+    rotate: 1.5deg;
+    animation: ghost-lift var(--micro) var(--ease);
+  }
+}
+@keyframes ghost-lift {
+  from {
+    scale: 1;
+    rotate: 0deg;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+  }
+}
+
+/*
+ * An overlay that is not a native <dialog> (a delete confirmation, a
+ * picture shown full size): the layer fades in with its panel rising, and
+ * leaves the same way back, through lib/leaving.ts like the dialogs.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .modal-layer {
+    animation: page-in var(--quick) var(--ease);
+  }
+  .modal-layer .modal-panel {
+    animation: dialog-in var(--quick) var(--ease);
+  }
+  .modal-layer[data-leaving] {
+    animation: fade-out var(--leave) var(--ease-leave) forwards;
+  }
+  .modal-layer[data-leaving] .modal-panel {
+    animation: dialog-out var(--leave) var(--ease-leave) forwards;
+  }
+}

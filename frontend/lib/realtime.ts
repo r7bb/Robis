@@ -12,6 +12,8 @@ const HEARTBEAT_MS = 15_000;
 
 const RECONNECT_BASE_MS = 500;
 const RECONNECT_MAX_MS = 15_000;
+/** The gateway closes with this when it refuses a connection: see `cutOff` there. */
+const REFUSED_CLOSE_CODE = 4403;
 
 export type ConnectionState = 'connecting' | 'live' | 'offline';
 
@@ -143,10 +145,14 @@ export function useRealtime(
         }
       };
 
-      socket.onclose = () => {
+      socket.onclose = (event) => {
         if (disposed) return;
         setState('offline');
         setPresence([]);
+        // Refused (signed out, a sandbox ended, no longer a member): asking
+        // the API again lets the page find out now and show why, rather
+        // than at its next fetch.
+        if (event.code === REFUSED_CLOSE_CODE) void queryClient.invalidateQueries();
 
         // Exponential backoff with jitter, so a gateway restart doesn't get a
         // synchronised stampede from every open tab.

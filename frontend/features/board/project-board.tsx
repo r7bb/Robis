@@ -40,6 +40,7 @@ import { boardCommands } from '../../lib/page-commands.ts';
 import { may } from '../../lib/permissions.ts';
 import { useCoalesced } from '../../lib/realtime.ts';
 import { concernsBoard } from '../../lib/realtime-events.ts';
+import { useCoarsePointer } from '../../lib/use-coarse-pointer.ts';
 import { useMemberAvatars } from '../../lib/use-member-avatars.ts';
 import { useOfflineBoard } from '../../lib/use-offline-board.ts';
 import { useMyId } from '../../lib/use-people.ts';
@@ -124,6 +125,7 @@ export function ProjectBoard({
   useCardFlip(boardRoot, drag.dragging !== null);
   const selection = useSelection();
   const peek = usePeek();
+  const touchFirst = useCoarsePointer();
   // Where focus goes once a bulk change is done and its picks are gone.
   const selectToggle = useRef<HTMLButtonElement>(null);
   // The new issue field, which the palette's New issue (C2) jumps to.
@@ -353,7 +355,8 @@ export function ProjectBoard({
           <button
             type="button"
             onClick={() => setHelpOpen(true)}
-            className="flex items-center gap-1.5 rounded px-1.5 py-0.5 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft"
+            // Keys a touch screen does not have: not offered there.
+            className="flex items-center gap-1.5 rounded [@media(pointer:coarse)]:hidden px-1.5 py-0.5 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft"
           >
             Shortcuts <Kbd>?</Kbd>
           </button>
@@ -432,7 +435,7 @@ export function ProjectBoard({
                   <Fragment key={issue.id}>
                     <DropSlot shown={drag.slotAt(column, index)} />
                     <li
-                      {...drag.cardProps(issue.id, index, movable)}
+                      {...drag.cardProps(issue.id, index, movable, touchFirst)}
                       // Focused whole by the J, K, H and L keys (C2); Enter on it opens it.
                       data-card={issue.id}
                       data-status={issue.status}
@@ -793,7 +796,7 @@ function columnClass(lit: boolean): string {
 /** A card: amber edged while it waits to sync, and as the drag has it. */
 function cardClass(pending: boolean | undefined, dragState: string): string {
   return [
-    'group rounded-md border bg-raised p-3 outline-none transition-[opacity,box-shadow,transform] duration-[var(--micro)] ease-[var(--ease)] focus-visible:ring-2 focus-visible:ring-accent-soft',
+    'board-card group rounded-md border bg-raised p-3 outline-none transition-[opacity,box-shadow,transform] duration-[var(--micro)] ease-[var(--ease)] focus-visible:ring-2 focus-visible:ring-accent-soft',
     pending ? 'border-amber-500/40' : 'border-line',
     dragState,
   ].join(' ');

@@ -39,21 +39,25 @@ export function ProjectUpdates({
 
   return (
     <div className="mt-3">
-      <div className="flex items-center gap-2 text-xs">
-        {latest ? (
-          <>
-            <UpdateHealth health={latest.health} />
-            <span className="min-w-0 flex-1 truncate text-muted">
-              {latest.body}
-              <span className="text-faint">
-                {' '}
-                · {latest.authorName}, {formatRelative(latest.createdAt)}
+      {/* On a phone the latest update has a line of its own and the
+          buttons wrap below it, rather than squeezing it a word a line. */}
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs">
+        <span className="flex min-w-0 basis-full items-center gap-2 sm:flex-1 sm:basis-0">
+          {latest ? (
+            <>
+              <UpdateHealth health={latest.health} />
+              <span className="min-w-0 flex-1 truncate text-muted">
+                {latest.body}
+                <span className="text-faint">
+                  {' '}
+                  · {latest.authorName}, {formatRelative(latest.createdAt)}
+                </span>
               </span>
-            </span>
-          </>
-        ) : (
-          <span className="flex-1 text-faint">No update yet on how this board is going.</span>
-        )}
+            </>
+          ) : (
+            <span className="text-faint">No update yet on how this board is going.</span>
+          )}
+        </span>
         <button
           type="button"
           aria-expanded={open}

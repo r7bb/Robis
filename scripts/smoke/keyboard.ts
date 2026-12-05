@@ -146,6 +146,30 @@ async function changeStatus(page: Page, id: string) {
     String(await statusOf(page, id)),
   );
   check('focus stays on it', (await focusedCard(page)) === id, String(await focusedCard(page)));
+  await moveDownOne(page, id);
+}
+
+/** Its place in Todo, from the top, as drawn. */
+const placeInTodo = (page: Page, id: string) =>
+  page.eval<number>(
+    `[...document.querySelectorAll('li[data-status="TODO"]')].findIndex((c) => c.dataset.card === ${JSON.stringify(id)})`,
+  );
+
+/** Lift, down one, drop: the card goes one place lower in its own column. */
+async function moveDownOne(page: Page, id: string) {
+  const before = await placeInTodo(page, id);
+  await press(page, 'm');
+  await press(page, 'ArrowDown');
+  await press(page, ' ');
+  const moved = await waitUntil(
+    page,
+    `[...document.querySelectorAll('li[data-status="TODO"]')].findIndex((c) => c.dataset.card === ${JSON.stringify(id)}) === ${before + 1}`,
+  );
+  check(
+    'M, down and Space move it one place lower',
+    moved,
+    `${before} to ${await placeInTodo(page, id)}`,
+  );
 }
 
 async function bulkChange(page: Page) {

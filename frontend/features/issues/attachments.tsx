@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BASE_URL, call } from '../../lib/api.ts';
 import { getSyncEngine } from '../../lib/sync.ts';
+import { useLeaving } from '../../lib/use-leaving.ts';
 import { useOverlay } from '../../lib/use-overlay.ts';
 
 /** An image on an issue or comment, as the contract describes it. */
@@ -111,7 +112,22 @@ export function IssueAttachments({
   const viewer = useRef<HTMLDivElement>(null);
   // Tab kept inside the full-size view, Escape closing it, and focus back on
   // the picture that opened it (C9).
-  useOverlay({ active: open !== null, onClose: () => setOpen(null), panel: viewer });
+  const shut = useLeaving(viewer, () => setOpen(null));
+  // Back to the picture it opened from, even when the list was drawn anew meanwhile.
+  // Kept past closing, as focus goes back after the viewer has gone.
+  const lastOpened = useRef<string | null>(null);
+  if (open) lastOpened.current = open.id;
+  useOverlay({
+    active: open !== null,
+    onClose: shut,
+    panel: viewer,
+    returnFocus: () => {
+      const id = lastOpened.current;
+      return id
+        ? document.querySelector<HTMLElement>(`[data-attachment="${CSS.escape(id)}"]`)
+        : null;
+    },
+  });
 
   const key = useMemo(() => ['attachments', workspaceId, issueId] as const, [workspaceId, issueId]);
   const list = useQuery({
@@ -270,6 +286,7 @@ export function IssueAttachments({
               <li key={item.id} className="group relative">
                 <button
                   type="button"
+                  data-attachment={item.id}
                   onClick={() => setOpen(item)}
                   className="block aspect-square w-full overflow-hidden rounded-lg border border-line bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
                   aria-label="Open image"
@@ -326,13 +343,13 @@ export function IssueAttachments({
           aria-modal="true"
           aria-label="Image, full size"
           tabIndex={-1}
-          onClick={() => setOpen(null)}
-          className="fixed inset-0 z-50 grid place-items-center bg-black/80 p-4 backdrop-blur-sm"
+          onClick={shut}
+          className="modal-layer fixed inset-0 z-50 grid place-items-center bg-black/80 p-4 backdrop-blur-sm"
         >
           {/* Something to hold focus, and a way out for anyone who does not know Escape (C9). */}
           <button
             type="button"
-            onClick={() => setOpen(null)}
+            onClick={shut}
             className="absolute right-4 top-4 rounded-md bg-raised px-3 py-1.5 text-sm text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           >
             Close
@@ -341,7 +358,7 @@ export function IssueAttachments({
           <img
             src={`${BASE_URL}${open.url}`}
             alt=""
-            className="max-h-full max-w-full rounded-lg shadow-2xl"
+            className="modal-panel max-h-full max-w-full rounded-lg shadow-2xl"
             style={{ aspectRatio: `${open.width} / ${open.height}` }}
           />
         </div>

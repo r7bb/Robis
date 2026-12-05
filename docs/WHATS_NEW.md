@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Move cards with a finger, and dialogs that ease away** (2026-12-05). On
+  a phone, hold a card to lift it and carry it to another column; every
+  dialog and side panel now eases away when closed, and a signed-out tab
+  stops hearing live updates.
 - **Cards land where you drop them, and everything moves more smoothly**
   (2026-12-04). A card dropped anywhere in a column now moves there, with a
   slot opening where it will land; dialogs, side panels, menus and pages

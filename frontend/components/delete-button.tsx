@@ -2,6 +2,7 @@
 
 import { type SyntheticEvent, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useLeaving } from '../lib/use-leaving.ts';
 import { useOverlay } from '../lib/use-overlay.ts';
 
 /**
@@ -93,6 +94,7 @@ export function DeleteButton({
   /** Where focus came from, so closing puts it back. */
   const openerRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
+  const layerRef = useRef<HTMLDivElement>(null);
 
   // Cancel is focused rather than the destructive action: a stray Enter on an
   // opened dialog should not delete anything.
@@ -105,12 +107,14 @@ export function DeleteButton({
     setError(null);
     setPassword('');
   }
+  // Escape, Cancel and the backdrop play the way out first.
+  const dismiss = useLeaving(layerRef, close);
 
   // Tab kept inside, Escape closing it, the page behind still, and focus back
   // on the button that opened it when it goes, however it goes (C9).
   useOverlay({
     active: open,
-    onClose: close,
+    onClose: dismiss,
     panel: dialogRef,
     returnFocus: () => openerRef.current,
   });
@@ -156,7 +160,8 @@ export function DeleteButton({
         createPortal(
           // biome-ignore lint/a11y/noStaticElementInteractions: a boundary that keeps the dialog's events from the card behind it (see `keepInside`), not a control.
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4"
+            ref={layerRef}
+            className="modal-layer fixed inset-0 z-50 flex items-center justify-center p-4"
             role="presentation"
             onClick={keepInside}
             onPointerDown={keepInside}
@@ -170,7 +175,7 @@ export function DeleteButton({
               type="button"
               aria-label="Cancel deletion"
               tabIndex={-1}
-              onClick={close}
+              onClick={dismiss}
               className="absolute inset-0 h-full w-full cursor-default bg-black/60"
             />
 
@@ -179,7 +184,7 @@ export function DeleteButton({
               role="alertdialog"
               aria-modal="true"
               aria-labelledby={titleId}
-              className="relative w-full max-w-sm rounded-xl border border-line bg-raised p-5 shadow-2xl"
+              className="modal-panel relative w-full max-w-sm rounded-xl border border-line bg-raised p-5 shadow-2xl"
             >
               <h2 id={titleId} className="text-sm font-semibold text-content">
                 Delete {kind}
@@ -228,7 +233,7 @@ export function DeleteButton({
                 <button
                   ref={cancelRef}
                   type="button"
-                  onClick={close}
+                  onClick={dismiss}
                   disabled={busy}
                   className="rounded-md border border-line px-3 py-1.5 text-sm text-muted hover:text-content disabled:opacity-50"
                 >

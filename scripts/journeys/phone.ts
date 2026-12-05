@@ -26,6 +26,120 @@ const overflow = (page: Page) =>
     'Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth)',
   );
 
+type Point = { x: number; y: number };
+
+const touch = (page: Page, type: string, at?: Point) =>
+  page.send('Input.dispatchTouchEvent', { type, touchPoints: at ? [at] : [] });
+
+/**
+ * A card moved by finger: held still it lifts, carried down to the next
+ * column and let go, it lands there and stays after a reload. Phones lack
+ * the browser's own drag, so this is the only way a finger moves one.
+ */
+async function dragByFinger(checks: Checks, page: Page, board: string, issueId: string) {
+  await page.goto(`${WEB}${board}`);
+  const card = `li[data-card="${issueId}"]`;
+  await page.waitFor(`!!document.querySelector('${card}')`, WAIT_MS);
+  await Bun.sleep(600);
+  const [from, to] = await page.eval<[Point, Point]>(`(() => {
+    const card = document.querySelector('${card}');
+    card.scrollIntoView({ block: 'start' });
+    const a = card.getBoundingClientRect();
+    const b = document.querySelector('[data-column="IN_PROGRESS"]').getBoundingClientRect();
+    return [
+      { x: a.left + a.width / 2, y: a.top + 20 },
+      { x: b.left + b.width / 2, y: b.top + b.height / 2 },
+    ];
+  })()`);
+  // A finger that moves at once is scrolling: nothing lifts.
+  await touch(page, 'touchStart', from);
+  await touch(page, 'touchMove', { x: from.x, y: from.y - 40 });
+  await Bun.sleep(550);
+  const swiped = await page.eval<boolean>(`!!document.querySelector('.touch-ghost')`);
+  await touch(page, 'touchEnd');
+  await page.eval(`document.querySelector('${card}').scrollIntoView({ block: 'start' })`);
+  await Bun.sleep(300);
+
+  await touch(page, 'touchStart', from);
+  await Bun.sleep(550);
+  const lifted = await page.eval<boolean>(`!!document.querySelector('.touch-ghost')`);
+  const steps = 12;
+  for (let step = 1; step <= steps; step++) {
+    const at = {
+      x: from.x + ((to.x - from.x) * step) / steps,
+      y: from.y + ((to.y - from.y) * step) / steps,
+    };
+    await touch(page, 'touchMove', at);
+    await Bun.sleep(30);
+  }
+  const shots = process.env.PHONE_SHOTS;
+  if (shots) {
+    const { data } = await page.send<{ data: string }>('Page.captureScreenshot', { format: 'png' });
+    await Bun.write(`${shots}/phone-drag.png`, Buffer.from(data, 'base64'));
+  }
+  const slot = await page.eval<boolean>(
+    `!!document.querySelector('[data-column="IN_PROGRESS"] .drop-slot')`,
+  );
+  await touch(page, 'touchEnd');
+  await page
+    .waitFor(`document.querySelector('${card}')?.dataset.status === 'IN_PROGRESS'`, 8000)
+    .catch(() => undefined);
+  await Bun.sleep(1200);
+  await page.goto(`${WEB}${board}`);
+  await page.waitFor(`!!document.querySelector('${card}')`, WAIT_MS).catch(() => undefined);
+  const status = await page.eval<string>(`document.querySelector('${card}')?.dataset.status ?? ''`);
+  checks.check('a quick swipe scrolls rather than lifting a card', !swiped);
+  checks.check('a held card lifts under the finger', lifted);
+  checks.check('carried over a column, its slot opens', slot);
+  checks.check('let go, it lands in that column and stays', status === 'IN_PROGRESS', status);
+}
+
+/**
+ * The issue peek, swiped back to its edge with a finger, closes; a short
+ * nudge springs it back instead.
+ */
+async function swipePeekAway(checks: Checks, page: Page, board: string, issueId: string) {
+  await page.goto(`${WEB}${board}?issue=${issueId}`);
+  await page.waitFor(`!!document.querySelector('[data-peek]')`, WAIT_MS);
+  await Bun.sleep(700);
+  const box = await page.eval<{ x: number; y: number; width: number }>(`(() => {
+    const b = document.querySelector('[data-peek]').getBoundingClientRect();
+    return { x: b.left + 40, y: b.top + b.height / 2, width: b.width };
+  })()`);
+  let midway = '';
+  const swipe = async (distance: number, stepMs: number) => {
+    await touch(page, 'touchStart', { x: box.x, y: box.y });
+    for (let step = 1; step <= 8; step++) {
+      await touch(page, 'touchMove', { x: box.x + (distance * step) / 8, y: box.y + step });
+      await Bun.sleep(stepMs);
+    }
+    midway = await page.eval<string>(`(() => {
+      const s = document.querySelector('[data-peek]');
+      const under = document.elementFromPoint(${box.x}, ${box.y});
+      return 'sheet at ' + (s?.style.translate || 'none') + ', under the finger ' + (under?.tagName ?? '?');
+    })()`);
+    await touch(page, 'touchEnd');
+  };
+  await swipe(40, 60);
+  const nudged = midway;
+  await Bun.sleep(500);
+  // It followed the finger, then sprang back into place.
+  const stayed = await page.eval<boolean>(
+    `document.querySelector('[data-peek]')?.style.translate === ''`,
+  );
+  await swipe(box.width * 0.6, 20);
+  const gone = await page
+    .waitFor(`!document.querySelector('[data-peek]')`, 5000)
+    .then(() => true)
+    .catch(() => false);
+  checks.check(
+    'a short nudge moves the issue peek, then springs it back open',
+    stayed && /sheet at \d/.test(nudged),
+    nudged,
+  );
+  checks.check('swiped to its edge, the issue peek closes', gone, midway);
+}
+
 export async function phoneJourney(checks: Checks, port: number) {
   process.stdout.write('Every page on a phone\n');
   let someone: Person | undefined;
@@ -89,6 +203,8 @@ export async function phoneJourney(checks: Checks, port: number) {
         );
       }
     }
+    await dragByFinger(checks, page, `${ws}/projects/${projectId}`, issue.id);
+    await swipePeekAway(checks, page, `${ws}/projects/${projectId}`, issue.id);
   } finally {
     leave([someone]);
   }

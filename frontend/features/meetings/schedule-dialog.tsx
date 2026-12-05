@@ -6,6 +6,7 @@ import { Avatar } from '../../components/ui/avatar.tsx';
 import { Button, InlineError } from '../../components/ui/primitives.tsx';
 import type { Member } from '../../lib/api.ts';
 import { toLocalInputValue } from '../../lib/time.ts';
+import { useLeaving } from '../../lib/use-leaving.ts';
 import type { NewMeeting } from './types.ts';
 
 /**
@@ -90,6 +91,8 @@ export function ScheduleDialog({
   onSubmit: (meeting: NewMeeting) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  // Escape and Cancel play the way out before the parent closes it.
+  const leave = useLeaving(dialog, onCancel);
   const fieldId = useId();
 
   const [title, setTitle] = useState('');
@@ -110,7 +113,11 @@ export function ScheduleDialog({
     const element = dialog.current;
     if (!element) return;
 
-    if (open && !element.open) element.showModal();
+    if (open && !element.open) {
+      // Kept mounted, it still carries the last way out's mark.
+      delete element.dataset.leaving;
+      element.showModal();
+    }
     if (!open && element.open) element.close();
   }, [open]);
 
@@ -174,7 +181,7 @@ export function ScheduleDialog({
       // without telling the parent, leaving `open` stuck true.
       onCancel={(event) => {
         event.preventDefault();
-        onCancel();
+        leave();
       }}
       className="w-[min(32rem,calc(100vw-2rem))] rounded-xl border border-line bg-raised p-0 text-content backdrop:bg-black/60"
     >
@@ -314,7 +321,7 @@ export function ScheduleDialog({
         {error ? <InlineError>{error}</InlineError> : null}
 
         <footer className="flex justify-end gap-2 border-t border-line pt-3">
-          <Button variant="ghost" onClick={onCancel}>
+          <Button variant="ghost" onClick={leave}>
             Cancel
           </Button>
 

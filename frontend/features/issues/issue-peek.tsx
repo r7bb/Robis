@@ -10,6 +10,8 @@ import { discussDraft } from '../../lib/issue-keys.ts';
 import { PEEK_PARAM, withParam } from '../../lib/links.ts';
 import { useCoalesced } from '../../lib/realtime.ts';
 import { concernsIssue } from '../../lib/realtime-events.ts';
+import { useLeaving } from '../../lib/use-leaving.ts';
+import { useSwipeAway } from '../../lib/use-swipe-away.ts';
 import { useChatControls } from '../workspace/chat-controls.tsx';
 import { useLiveEvents } from '../workspace/live.tsx';
 import { IssueDetail } from './issue-detail.tsx';
@@ -32,13 +34,17 @@ export function usePeek() {
     },
     [router, pathname, peeked],
   );
-  const close = useCallback(() => {
-    if (!mayLeave()) return false;
-    router.replace(withParam(pathname, window.location.search, PEEK_PARAM, null), {
-      scroll: false,
-    });
-    return true;
-  }, [router, pathname]);
+  /** `asked`: the person already said yes to leaving unsaved words. */
+  const close = useCallback(
+    (asked = false) => {
+      if (!asked && !mayLeave()) return false;
+      router.replace(withParam(pathname, window.location.search, PEEK_PARAM, null), {
+        scroll: false,
+      });
+      return true;
+    },
+    [router, pathname],
+  );
   return { peeked, open, close };
 }
 
@@ -88,10 +94,18 @@ export function IssuePeek() {
     queryClient.invalidateQueries({ queryKey: ['issue', workspaceId, peeked] });
     queryClient.invalidateQueries({ queryKey: ['comments', workspaceId, peeked] });
   });
-  const shut = useCallback(() => {
+  const finish = useCallback(() => {
     const from = peeked;
-    if (close() && from) requestAnimationFrame(() => cardOf(from)?.focus());
+    if (close(true) && from) requestAnimationFrame(() => cardOf(from)?.focus());
   }, [close, peeked]);
+  // Asked first, so a "stay" leaves the sheet where it is; then it slides
+  // back out to its edge before it goes.
+  const slideOut = useLeaving(sheet, finish, peeked);
+  const shut = useCallback(() => {
+    if (mayLeave()) slideOut();
+  }, [slideOut]);
+  // On a phone, swiped back to its edge, it goes the same way.
+  useSwipeAway(sheet, shut, peeked);
 
   useLiveEvents((event) => {
     if (!peeked || !concernsIssue(event, peeked)) return;

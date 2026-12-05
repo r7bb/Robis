@@ -3,6 +3,7 @@
 import { SAPHA_KEPT_DAYS, SAPHA_TURN_CHARS } from '@robis/shared';
 import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { ago } from '../../../lib/time.ts';
+import { useLeaving } from '../../../lib/use-leaving.ts';
 import { useAssist } from '../../assist/use-assist.ts';
 import { SaphaTurnView } from './sapha-turn.tsx';
 import {
@@ -43,6 +44,8 @@ export function SaphaPanel({
   onClose: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  // Escape and Close slide it back out to its edge first.
+  const leave = useLeaving(dialog, onClose);
   const { available, loaded } = useAssist(workspaceId);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [showingHistory, setShowingHistory] = useState(false);
@@ -67,7 +70,7 @@ export function SaphaPanel({
       data-sheet=""
       onCancel={(event) => {
         event.preventDefault();
-        onClose();
+        leave();
       }}
       className="fixed inset-y-0 right-0 m-0 ml-auto flex h-[100dvh] max-h-none w-[min(28rem,100vw)] flex-col border-l border-line bg-raised p-0 text-content shadow-2xl backdrop:bg-black/30"
     >
@@ -96,7 +99,7 @@ export function SaphaPanel({
               </button>
             </>
           ) : null}
-          <button type="button" aria-label="Close Sapha" className={QUIET} onClick={onClose}>
+          <button type="button" aria-label="Close Sapha" className={QUIET} onClick={leave}>
             ×
           </button>
         </div>

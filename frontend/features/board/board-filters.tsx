@@ -9,7 +9,7 @@ import {
   type IssueStatus,
 } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { type FormEvent, type ReactNode, useState } from 'react';
+import { type FormEvent, type ReactNode, useId, useState } from 'react';
 import { DeleteButton } from '../../components/delete-button.tsx';
 import { priorityLabel, statusLabel } from '../../components/ui/badges.tsx';
 import { call } from '../../lib/api.ts';
@@ -68,6 +68,9 @@ export function BoardFilters({
     value: c.id,
     label: c.name,
   }));
+  const [unfolded, setUnfolded] = useState(false);
+  const fieldsId = useId();
+  const active = Object.values(filter).filter(Boolean).length;
   const releases = useReleases(workspaceId);
   const releaseOptions: Option[] = (releases.data?.releases ?? []).map((r) => ({
     value: r.id,
@@ -84,76 +87,93 @@ export function BoardFilters({
         onChange={onChange}
         canEdit={canEdit}
       />
-      <FilterSelect
-        label="Status"
-        shortcut="filter"
-        any="Any status"
-        value={filter.status}
-        options={statuses}
-        onChange={(v) => onChange(withField(filter, 'status', v))}
-      />
-      <FilterSelect
-        label="Priority"
-        any="Any priority"
-        value={filter.priority}
-        options={priorities}
-        onChange={(v) => onChange(withField(filter, 'priority', v))}
-      />
-      <FilterSelect
-        label="Assignee"
-        any="Anyone"
-        value={filter.assigneeId}
-        options={people}
-        onChange={(v) => onChange(withField(filter, 'assigneeId', v))}
-      />
-      <FilterSelect
-        label="Label"
-        any="Any label"
-        value={filter.labelId}
-        options={labelOptions}
-        onChange={(v) => onChange(withField(filter, 'labelId', v))}
-      />
-      <FilterSelect
-        label="Due"
-        any="Any due day"
-        value={filter.due}
-        options={DUE_OPTIONS}
-        onChange={(v) => onChange(withField(filter, 'due', v))}
-      />
-      <FilterSelect
-        label="Estimate"
-        any="Any estimate"
-        value={filter.estimate}
-        options={ESTIMATE_OPTIONS}
-        onChange={(v) => onChange(withField(filter, 'estimate', v))}
-      />
-      {cycleOptions.length > 0 ? (
+      {/* On a phone the fields fold behind one button, so the cards are not
+          pushed three rows down the screen; wider, they are always there. */}
+      <button
+        type="button"
+        aria-expanded={unfolded}
+        aria-controls={fieldsId}
+        onClick={() => setUnfolded((was) => !was)}
+        className={[
+          FIELD_CLASS,
+          'hover:text-content sm:hidden',
+          active > 0 ? 'border-accent/60 text-content' : '',
+        ].join(' ')}
+      >
+        {unfolded ? 'Hide filters' : active > 0 ? `Filters · ${active}` : 'Filters'}
+      </button>
+      <div id={fieldsId} className={unfolded ? 'contents' : 'hidden sm:contents'}>
         <FilterSelect
-          label="Cycle"
-          any="Any cycle"
-          value={filter.cycleId}
-          options={cycleOptions}
-          onChange={(v) => onChange(withField(filter, 'cycleId', v))}
+          label="Status"
+          shortcut="filter"
+          any="Any status"
+          value={filter.status}
+          options={statuses}
+          onChange={(v) => onChange(withField(filter, 'status', v))}
         />
-      ) : null}
-      {cycleOptions.length > 0 ? (
         <FilterSelect
-          label="Carried"
-          any="Any work"
-          value={filter.carried}
-          options={CARRIED_OPTIONS}
-          onChange={(v) => onChange(withField(filter, 'carried', v))}
+          label="Priority"
+          any="Any priority"
+          value={filter.priority}
+          options={priorities}
+          onChange={(v) => onChange(withField(filter, 'priority', v))}
         />
-      ) : null}
-      {releaseOptions.length > 0 ? (
         <FilterSelect
-          label="Release"
-          any="Any release"
-          value={filter.releaseId}
-          options={releaseOptions}
-          onChange={(v) => onChange(withField(filter, 'releaseId', v))}
+          label="Assignee"
+          any="Anyone"
+          value={filter.assigneeId}
+          options={people}
+          onChange={(v) => onChange(withField(filter, 'assigneeId', v))}
         />
-      ) : null}
+        <FilterSelect
+          label="Label"
+          any="Any label"
+          value={filter.labelId}
+          options={labelOptions}
+          onChange={(v) => onChange(withField(filter, 'labelId', v))}
+        />
+        <FilterSelect
+          label="Due"
+          any="Any due day"
+          value={filter.due}
+          options={DUE_OPTIONS}
+          onChange={(v) => onChange(withField(filter, 'due', v))}
+        />
+        <FilterSelect
+          label="Estimate"
+          any="Any estimate"
+          value={filter.estimate}
+          options={ESTIMATE_OPTIONS}
+          onChange={(v) => onChange(withField(filter, 'estimate', v))}
+        />
+        {cycleOptions.length > 0 ? (
+          <FilterSelect
+            label="Cycle"
+            any="Any cycle"
+            value={filter.cycleId}
+            options={cycleOptions}
+            onChange={(v) => onChange(withField(filter, 'cycleId', v))}
+          />
+        ) : null}
+        {cycleOptions.length > 0 ? (
+          <FilterSelect
+            label="Carried"
+            any="Any work"
+            value={filter.carried}
+            options={CARRIED_OPTIONS}
+            onChange={(v) => onChange(withField(filter, 'carried', v))}
+          />
+        ) : null}
+        {releaseOptions.length > 0 ? (
+          <FilterSelect
+            label="Release"
+            any="Any release"
+            value={filter.releaseId}
+            options={releaseOptions}
+            onChange={(v) => onChange(withField(filter, 'releaseId', v))}
+          />
+        ) : null}
+      </div>
       {isFiltered(filter) && (
         <button type="button" onClick={() => onChange({})} className={QUIET_BUTTON}>
           Clear filters

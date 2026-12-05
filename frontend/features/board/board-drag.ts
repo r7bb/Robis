@@ -1,9 +1,19 @@
 'use client';
 
 import type { IssueStatus } from '@robis/shared';
-import { type DragEvent, type KeyboardEvent, useState } from 'react';
+import {
+  type DragEvent,
+  type KeyboardEvent,
+  type TouchEvent,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { dropPosition } from '../../lib/board-order.ts';
 import { settle } from './card-motion.ts';
+import { placeOfGap } from './drop-gap.ts';
+import { type LetGo, noteLetGo } from './let-go.ts';
+import { startTouchDrag } from './touch-drag.ts';
 
 /**
  * Moving cards on the board (C1), by pointer and by keyboard. A move is an
@@ -14,10 +24,23 @@ import { settle } from './card-motion.ts';
  * the arrow keys to move it (up and down within a column, left and right
  * between columns), Space or Enter to drop it, Escape to put it back. The
  * board's M key (C2) lifts the focused card the same way.
+ *
+ * By finger: press and hold a card, then move it (touch-drag.ts). Where a
+ * mouse would use the browser's own drag, which phones lack.
  */
 
 type Card = { id: string; key: string; status: IssueStatus; position: string | null };
 type Update = (id: string, input: { status?: IssueStatus; position: string }) => Promise<void>;
+type Aim = { status: IssueStatus; index: number } | null;
+
+const sameAim = (a: Aim, b: Aim) => a?.status === b?.status && a?.index === b?.index;
+
+/** The column under a point on the screen, and the place in it, if any. */
+function aimAt(x: number, y: number): Aim {
+  const column = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-column]');
+  if (!column) return null;
+  return { status: column.dataset.column as IssueStatus, index: slotUnder(column, y) };
+}
 
 /**
  * The place in a column a pointer at `y` points to: before the first card
@@ -46,25 +69,74 @@ export function useBoardDrag(
    * Where a dragged card would land: its column, lit, and the place in it,
    * where a slot opens, so it is plain before letting go.
    */
-  const [over, setOver] = useState<{ status: IssueStatus; index: number } | null>(null);
+  const [over, setOver] = useState<Aim>(null);
+  // The same, for a finger's drag, whose handlers outlive the render that
+  // made them; and the latest drop, for the same reason.
+  const aimed = useRef<Aim>(null);
+  const latestDrop = useRef(dropInGap);
+  latestDrop.current = dropInGap;
+  // Where the mouse holds the card it drags, so a drop can say where the card was.
+  const grip = useRef({ x: 0, y: 0 });
+  // A finger's drag under way, to end if the board goes first.
+  const touching = useRef<(() => void) | null>(null);
+  useEffect(() => () => touching.current?.(), []);
 
   const column = (status: IssueStatus) => cards.filter((card) => card.status === status);
+  const ownIndex = (id: string, status: IssueStatus) =>
+    column(status).findIndex((card) => card.id === id);
 
-  async function move(id: string, status: IssueStatus, index: number) {
+  /** Moves a card to `place` among the other cards of `status`, as the keyboard counts. */
+  async function move(id: string, status: IssueStatus, place: number, from?: LetGo) {
     const card = cards.find((c) => c.id === id);
     if (!card) return;
-    const position = dropPosition(column(status), id, index);
+    const position = dropPosition(column(status), id, place);
+    // Let go by a pointer or a finger, it glides in from there (use-card-flip.ts);
+    // moved by keyboard, it settles where it lands.
+    if (from) noteLetGo(id, from, true);
     await update(id, status === card.status ? { position } : { status, position });
-    settle(id);
+    if (!from) settle(id);
   }
 
-  /** Pointer: where in `status` the card was dropped, from the card it was dropped on. */
-  function onDrop(status: IssueStatus, overIndex: number | null) {
-    const id = dragging;
+  /** A pointer's or finger's drop, into a gap between the cards drawn (drop-gap.ts). */
+  function dropInGap(id: string, status: IssueStatus, gap: number, from?: LetGo) {
+    const place = placeOfGap(ownIndex(id, status), gap);
+    // Let go beside its own place, it glides back home rather than snapping.
+    if (place === null) {
+      if (from) noteLetGo(id, from, false);
+    } else void move(id, status, place, from);
+  }
+
+  function aim(next: Aim) {
+    aimed.current = next;
+    setOver((now) => (sameAim(now, next) ? now : next));
+  }
+
+  function release() {
     setDragging(null);
-    setOver(null);
-    if (!id) return;
-    void move(id, status, overIndex ?? column(status).length);
+    aim(null);
+  }
+
+  /** A finger on a card: held, it lifts and follows (touch-drag.ts). */
+  function touchStart(event: TouchEvent<HTMLElement>, id: string) {
+    touching.current?.();
+    touching.current = startTouchDrag(event, {
+      lift: () => {
+        setDragging(id);
+        aim(null);
+      },
+      aim: (x, y) => aim(aimAt(x, y)),
+      drop: (from) => {
+        const at = aimed.current;
+        release();
+        touching.current = null;
+        if (at) latestDrop.current(id, at.status, at.index, from);
+        else noteLetGo(id, from, false);
+      },
+      cancel: () => {
+        release();
+        touching.current = null;
+      },
+    });
   }
 
   function lift(card: Card) {
@@ -124,19 +196,23 @@ export function useBoardDrag(
     setSaid(`${card.key} put back.`);
   }
 
-  /** What a card needs to be dragged by pointer. */
-  function cardProps(id: string, index: number, canMove: boolean) {
+  /**
+   * What a card needs to be dragged, by mouse or by finger. On a screen
+   * mostly touched (`touchFirst`) the browser's own drag is off, so a long
+   * press is never taken by both.
+   */
+  function cardProps(id: string, index: number, canMove: boolean, touchFirst = false) {
     return {
       'data-index': index,
-      draggable: canMove,
-      onDragStart: (event: { dataTransfer: DataTransfer }) => {
+      draggable: canMove && !touchFirst,
+      onTouchStart: canMove ? (event: TouchEvent<HTMLElement>) => touchStart(event, id) : undefined,
+      onDragStart: (event: DragEvent<HTMLElement>) => {
         event.dataTransfer.effectAllowed = 'move';
+        const box = event.currentTarget.getBoundingClientRect();
+        grip.current = { x: event.clientX - box.left, y: event.clientY - box.top };
         setDragging(id);
       },
-      onDragEnd: () => {
-        setDragging(null);
-        setOver(null);
-      },
+      onDragEnd: release,
     };
   }
 
@@ -147,25 +223,31 @@ export function useBoardDrag(
    */
   function columnProps(status: IssueStatus) {
     return {
+      'data-column': status,
       onDragOver: (event: DragEvent<HTMLElement>) => {
         if (!dragging) return;
         event.preventDefault();
         event.dataTransfer.dropEffect = 'move';
         const index = slotUnder(event.currentTarget, event.clientY);
-        if (over?.status !== status || over.index !== index) setOver({ status, index });
+        aim({ status, index });
       },
       onDragLeave: (event: DragEvent<HTMLElement>) => {
         // Leaving for a card inside the column is not leaving the column.
         const into = event.relatedTarget as Node | null;
         if (!into || !event.currentTarget.contains(into)) {
-          setOver((now) => (now?.status === status ? null : now));
+          if (aimed.current?.status === status) aim(null);
         }
       },
       onDrop: (event: DragEvent<HTMLElement>) => {
         event.preventDefault();
-        const index =
+        const gap =
           over?.status === status ? over.index : slotUnder(event.currentTarget, event.clientY);
-        onDrop(status, index);
+        const id = dragging;
+        release();
+        if (!id) return;
+        // Where the card was as it was let go: it glides from there into its place.
+        const from = { left: event.clientX - grip.current.x, top: event.clientY - grip.current.y };
+        dropInGap(id, status, gap, from);
       },
     };
   }
@@ -177,8 +259,7 @@ export function useBoardDrag(
    */
   function slotAt(status: IssueStatus, index: number): boolean {
     if (!dragging || over?.status !== status || over.index !== index) return false;
-    const own = column(status).findIndex((card) => card.id === dragging);
-    return own === -1 || (index !== own && index !== own + 1);
+    return placeOfGap(ownIndex(dragging, status), index) !== null;
   }
 
   /** Whether a dragged card is over this column now. */
