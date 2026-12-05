@@ -203,8 +203,8 @@ no write lost and nothing done twice.
 <!-- latest:start -->
 
 - **A board’s columns side by side on a phone.** On a phone a board’s
-  columns now sit side by side, each nearly the screen’s width, and snap
-  into place as you swipe between them.
+  columns now sit side by side, each nearly the screen’s width, snapping
+  into place as you swipe, with their names above to jump between them.
 - **Move cards with a finger, and dialogs that ease away.** On a phone, hold
   a card to lift it and carry it to another column; every dialog and side
   panel now eases away when closed, and a signed-out tab stops hearing live

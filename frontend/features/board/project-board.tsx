@@ -55,11 +55,19 @@ import { TemplatesPanel } from '../templates/templates-panel.tsx';
 import { SuggestIssue } from '../triage/suggest-issue.tsx';
 import { TriageLink, useTriageOpener } from '../triage/triage-link.tsx';
 import { useLive, useLiveEvents } from '../workspace/live.tsx';
+import {
+  canMoveCards,
+  cardClass,
+  columnClass,
+  columnsClass,
+  countByStatus,
+} from './board-classes.ts';
 import { useBoardDrag } from './board-drag.ts';
 import { BoardFilters } from './board-filters.tsx';
 import { BulkBar } from './bulk-bar.tsx';
 import { cardEvents } from './card-events.ts';
 import { flashChanged } from './card-motion.ts';
+import { ColumnJump } from './column-jump.tsx';
 import { DeleteBoard } from './delete-board.tsx';
 import { ExportTime } from './export-time.tsx';
 import { RepeatsPanel } from './repeats-panel.tsx';
@@ -119,9 +127,12 @@ export function ProjectBoard({
     sort,
   );
   const columns = BOARD_COLUMNS.filter((column) => !filter.status || column === filter.status);
+  const columnCounts = countByStatus(shown);
   const drag = useBoardDrag(shown, columns, board.updateIssue);
   // Cards glide to where they now belong when the board redraws.
   const boardRoot = useRef<HTMLDivElement>(null);
+  // The row of columns, which a phone scrolls sideways (column-jump.tsx).
+  const strip = useRef<HTMLDivElement>(null);
   useCardFlip(boardRoot, drag.dragging !== null);
   const selection = useSelection();
   const peek = usePeek();
@@ -420,7 +431,8 @@ export function ProjectBoard({
           rail and the right one the board scrolls sideways instead. On a
           phone they sit side by side too, each nearly the screen's width
           with the next peeking in, and snap into place as they are swiped. */}
-      <div className={columnsClass(drag.dragging !== null)}>
+      <ColumnJump columns={columns} counts={columnCounts} strip={strip} />
+      <div ref={strip} className={columnsClass(drag.dragging !== null)}>
         {columns.map((column) => {
           const columnIssues = shown.filter((issue) => issue.status === column);
 
@@ -785,39 +797,4 @@ function SortChoice({ sort, onChange }: { sort: BoardSort; onChange: (next: Boar
 /** Where a dragged card will land: a slot that opens between the cards. */
 function DropSlot({ shown }: { shown: boolean }) {
   return shown ? <li aria-hidden="true" className="drop-slot" /> : null;
-}
-
-/**
- * The row of columns. On a phone it scrolls sideways within itself, from
- * the page's edge, a column at a time; while a card is carried it does not
- * snap, so the board can scroll smoothly under the finger near an edge.
- */
-function columnsClass(carrying: boolean): string {
-  return [
-    'mt-6 grid grid-flow-col auto-cols-[85%] gap-3 overflow-x-auto overscroll-x-contain -mx-6 px-6 scroll-px-6 pb-2',
-    carrying ? '' : 'snap-x snap-mandatory',
-    'md:mx-0 md:auto-cols-[minmax(11.5rem,1fr)] md:gap-4 md:overflow-visible md:px-0 md:pb-0 md:snap-none',
-  ].join(' ');
-}
-
-/** A column, lit while a dragged card is over it. */
-function columnClass(lit: boolean): string {
-  return [
-    'snap-start flex flex-col rounded-lg border p-3 transition-colors duration-[var(--micro)] ease-[var(--ease)]',
-    lit ? 'border-accent/50 bg-accent/10' : 'border-line bg-raised/50',
-  ].join(' ');
-}
-
-/** A card: amber edged while it waits to sync, and as the drag has it. */
-function cardClass(pending: boolean | undefined, dragState: string): string {
-  return [
-    'board-card group rounded-md border bg-raised p-3 outline-none transition-[opacity,box-shadow,transform] duration-[var(--micro)] ease-[var(--ease)] focus-visible:ring-2 focus-visible:ring-accent-soft',
-    pending ? 'border-amber-500/40' : 'border-line',
-    dragState,
-  ].join(' ');
-}
-
-/** Whether cards may be moved: by people who can edit, on a board ordered by hand. */
-function canMoveCards(canEdit: boolean, manual: boolean): boolean {
-  return canEdit && manual;
 }

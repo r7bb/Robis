@@ -119,6 +119,28 @@ async function dragByFinger(checks: Checks, page: Page, board: string, issueId: 
 }
 
 /**
+ * Above the columns on a phone, their names: a tap on Done scrolls the
+ * columns along to it, and it is marked as the one in view.
+ */
+async function jumpToColumn(checks: Checks, page: Page, board: string) {
+  await page.goto(`${WEB}${board}`);
+  const done = `[...document.querySelectorAll('nav[aria-label="Columns"] button')].find((b) => b.textContent.startsWith('Done'))`;
+  await page.waitFor(`!!${done}`, WAIT_MS);
+  await page.eval(`${done}.click()`);
+  const shown = await page
+    .waitFor(
+      `(() => { const b = document.querySelector('[data-column="DONE"]').getBoundingClientRect(); return b.left >= 0 && b.right <= window.innerWidth + 1; })()`,
+      5000,
+    )
+    .then(() => true)
+    .catch(() => false);
+  await Bun.sleep(300);
+  const marked = await page.eval<boolean>(`${done}.getAttribute('aria-current') === 'true'`);
+  checks.check('a tap on a column’s name scrolls the columns to it', shown);
+  checks.check('and marks it as the one in view', marked);
+}
+
+/**
  * The issue peek, swiped back to its edge with a finger, closes; a short
  * nudge springs it back instead.
  */
@@ -229,6 +251,7 @@ export async function phoneJourney(checks: Checks, port: number) {
     }
     await dragByFinger(checks, page, `${ws}/projects/${projectId}`, issue.id);
     await swipePeekAway(checks, page, `${ws}/projects/${projectId}`, issue.id);
+    await jumpToColumn(checks, page, `${ws}/projects/${projectId}`);
   } finally {
     leave([someone]);
   }

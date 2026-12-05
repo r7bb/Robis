@@ -48,11 +48,11 @@ export const CHANGELOG: readonly Entry[] = [
     area: 'Product',
     title: 'A board’s columns side by side on a phone',
     brief:
-      'On a phone a board’s columns now sit side by side, each nearly the screen’s width, and snap into place as you swipe between them.',
+      'On a phone a board’s columns now sit side by side, each nearly the screen’s width, snapping into place as you swipe, with their names above to jump between them.',
     summary:
-      'On a phone the four columns used to stack, so reaching Done meant scrolling past everything in To do. They now sit side by side as they do on a wider screen: each nearly the width of the screen with the next one peeking in, swiped through a column at a time and settling into place. Carrying a card with a finger to the edge of the screen scrolls the columns along under it, without snapping, so it can be let go over any of them. On a wider screen nothing changes.',
+      'On a phone the four columns used to stack, so reaching Done meant scrolling past everything in To do. They now sit side by side as they do on a wider screen: each nearly the width of the screen with the next one peeking in, swiped through a column at a time and settling into place. Above them, each column’s name and count, with a pill that slides along to the one in view; a tap on a name scrolls to that column. Carrying a card with a finger to the edge of the screen scrolls the columns along under it, without snapping, so it can be let go over any of them. On a wider screen nothing changes.',
     checked:
-      'The phone journey holds a card, carries it to the right edge, sees the columns scroll along and the slot open in another column, and finds the card there after a reload; every page still fits a phone. The keyboard, accessibility, empty-board, demo and sandbox journeys and the keyboard-only board test.',
+      'The phone journey holds a card, carries it to the right edge, sees the columns scroll along and the slot open in another column, and finds the card there after a reload; a tap on Done scrolls to it and marks it; every page still fits a phone. Unit tests for which column is in view. The keyboard, accessibility, empty-board, demo and sandbox journeys and the keyboard-only board test.',
   },
   {
     date: '2026-12-05',
