@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-05',
     area: 'Product',
+    title: 'An issue’s fields two to a row on a phone',
+    brief:
+      'On a phone an issue’s status, priority, assignee, due day, estimate and the rest now sit two to a row instead of one, so the description is reached sooner.',
+    summary:
+      'On a phone each of an issue’s fields took a row of its own, so the description sat far below a column of boxes. They now sit two to a row: status beside priority, assignee beside the due day, estimate beside the cycle, the release beside a reminder. Those that hold a box and a button, or a long choice (what it is blocked by, what it is part of), keep a row to themselves. On a wider screen they stay three to a row.',
+    checked:
+      'A look at the issue page on a phone; the phone journey (every page fits, the peek still swipes away), the keyboard and accessibility journeys, and the full suite.',
+  },
+  {
+    date: '2026-12-05',
+    area: 'Product',
     title: 'A board’s columns side by side on a phone',
     brief:
       'On a phone a board’s columns now sit side by side, each nearly the screen’s width, snapping into place as you swipe, with their names above to jump between them.',

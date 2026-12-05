@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **An issue’s fields two to a row on a phone** (2026-12-05). On a phone an
+  issue’s status, priority, assignee, due day, estimate and the rest now sit
+  two to a row instead of one, so the description is reached sooner.
 - **A board’s columns side by side on a phone** (2026-12-05). On a phone a
   board’s columns now sit side by side, each nearly the screen’s width,
   snapping into place as you swipe, with their names above to jump between

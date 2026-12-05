@@ -202,6 +202,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **An issue’s fields two to a row on a phone.** On a phone an issue’s
+  status, priority, assignee, due day, estimate and the rest now sit two to
+  a row instead of one, so the description is reached sooner.
 - **A board’s columns side by side on a phone.** On a phone a board’s
   columns now sit side by side, each nearly the screen’s width, snapping
   into place as you swipe, with their names above to jump between them.
@@ -209,9 +212,6 @@ no write lost and nothing done twice.
   a card to lift it and carry it to another column; every dialog and side
   panel now eases away when closed, and a signed-out tab stops hearing live
   updates.
-- **Cards land where you drop them, and everything moves more smoothly.** A
-  card dropped anywhere in a column now moves there, with a slot opening
-  where it will land; dialogs, side panels, menus and pages ease in.
 
 <!-- latest:end -->
 

@@ -153,7 +153,9 @@ export function IssueDetail({
             }}
           />
 
-          <dl className="mt-6 grid gap-4 sm:grid-cols-3">
+          {/* Two to a row on a phone, so the fields are not a long column;
+              those holding a box and a button keep a row to themselves. */}
+          <dl className="mt-6 grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3">
             <Field label="Status">
               <Select
                 label="Status"
@@ -232,21 +234,15 @@ export function IssueDetail({
               />
             </Field>
 
-            <Field label="Blocked by">
-              <BlockedBy workspaceId={workspaceId} issueId={issueId} canEdit={canEdit} />
-            </Field>
-
             <Field label="Reminder">
               <RemindMe workspaceId={workspaceId} about="issue" id={issueId} />
             </Field>
 
-            {may(role, 'newIssue') ? (
-              <Field label="Template">
-                <SaveAsTemplate workspaceId={workspaceId} issue={data} />
-              </Field>
-            ) : null}
+            <Field label="Blocked by" wide>
+              <BlockedBy workspaceId={workspaceId} issueId={issueId} canEdit={canEdit} />
+            </Field>
 
-            <Field label="Part of">
+            <Field label="Part of" wide>
               <ParentPicker
                 workspaceId={workspaceId}
                 projectId={data.projectId}
@@ -257,6 +253,12 @@ export function IssueDetail({
                 onChange={(parentId) => update.mutate({ parentId })}
               />
             </Field>
+
+            {may(role, 'newIssue') ? (
+              <Field label="Template">
+                <SaveAsTemplate workspaceId={workspaceId} issue={data} />
+              </Field>
+            ) : null}
 
             {data.delegateId && (
               <Field label="Delegate">
@@ -491,9 +493,18 @@ function Description({
   );
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+function Field({
+  label,
+  wide = false,
+  children,
+}: {
+  label: string;
+  /** A row of its own on a phone, for a field with a box and a button. */
+  wide?: boolean;
+  children: React.ReactNode;
+}) {
   return (
-    <div>
+    <div className={wide ? 'col-span-2 min-w-0 sm:col-span-1' : 'min-w-0'}>
       <dt className="mb-1 text-xs font-medium uppercase tracking-wide text-faint">{label}</dt>
       <dd>{children}</dd>
     </div>

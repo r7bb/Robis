@@ -150,7 +150,8 @@ async function swipePeekAway(checks: Checks, page: Page, board: string, issueId:
   await Bun.sleep(700);
   const box = await page.eval<{ x: number; y: number; width: number }>(`(() => {
     const b = document.querySelector('[data-peek]').getBoundingClientRect();
-    return { x: b.left + 40, y: b.top + b.height / 2, width: b.width };
+    // Near its top, by the issue's key, clear of the fields a swipe leaves alone.
+    return { x: b.left + 40, y: b.top + 30, width: b.width };
   })()`);
   let midway = '';
   const swipe = async (distance: number, stepMs: number) => {
