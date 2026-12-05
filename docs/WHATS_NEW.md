@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A release’s name has room on a phone** (2026-12-05). On a phone,
+  planning or renaming a release gives its name a row of its own instead of
+  squeezing it beside the date.
 - **A quiet week on the calendar fits a phone’s screen** (2026-12-05). On a
   phone, a day on the calendar with nothing in it is now a slim line, so a
   quiet week fits on one screen; today keeps its full card.

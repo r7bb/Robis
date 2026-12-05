@@ -320,14 +320,15 @@ function EditRelease({ workspaceId, release }: { workspaceId: string; release: R
         name="release-name"
         autoComplete="off"
         maxLength={80}
-        className={`${FIELD} min-w-0 flex-1`}
+        // A row of its own on a phone, rather than squeezed beside the date.
+        className={`${FIELD} min-w-0 basis-full sm:basis-0 sm:flex-1`}
       />
       <input
         type="date"
         value={targetOn}
         onChange={(event) => setTargetOn(event.target.value)}
         aria-label="Aimed at"
-        className={FIELD}
+        className={`${FIELD} min-w-0 flex-1 sm:flex-none`}
       />
       <button
         type="button"
@@ -418,14 +419,15 @@ function NewRelease({ workspaceId }: { workspaceId: string }) {
         autoComplete="off"
         placeholder="Version 2.0"
         maxLength={80}
-        className={`${FIELD} min-w-0 flex-1`}
+        // A row of its own on a phone, rather than squeezed beside the date.
+        className={`${FIELD} min-w-0 basis-full sm:basis-0 sm:flex-1`}
       />
       <input
         type="date"
         value={targetOn}
         onChange={(event) => setTargetOn(event.target.value)}
         aria-label="Aimed at"
-        className={FIELD}
+        className={`${FIELD} min-w-0 flex-1 sm:flex-none`}
       />
       <button
         type="submit"

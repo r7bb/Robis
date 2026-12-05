@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-05',
     area: 'Product',
+    title: 'A release’s name has room on a phone',
+    brief:
+      'On a phone, planning or renaming a release gives its name a row of its own instead of squeezing it beside the date.',
+    summary:
+      'On a phone the box for a release’s name sat between the date and the button, squeezed so narrow that even its example, Version 2.0, was cut short. Planning a release, and renaming one, now give the name a row of its own, with the date and the button below it. A wider screen keeps them on one line.',
+    checked:
+      'A look at Releases on a phone; the phone journey (every page fits a phone), and the full suite.',
+  },
+  {
+    date: '2026-12-05',
+    area: 'Product',
     title: 'A quiet week on the calendar fits a phone’s screen',
     brief:
       'On a phone, a day on the calendar with nothing in it is now a slim line, so a quiet week fits on one screen; today keeps its full card.',
