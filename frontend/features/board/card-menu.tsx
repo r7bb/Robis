@@ -4,6 +4,7 @@ import type { IssueStatus } from '@robis/shared';
 import { useId, useRef } from 'react';
 import { statusDot, statusLabel } from '../../components/ui/badges.tsx';
 import { useModalDialog } from '../../lib/use-modal-dialog.ts';
+import { useSwipeAway } from '../../lib/use-swipe-away.ts';
 import { moveChoices } from './held-card.ts';
 
 type HeldIssue = {
@@ -32,6 +33,7 @@ const FOOT =
  * The menu of a board card held still on a phone and let go (held-card.ts):
  * it rises from the bottom, in reach of the thumb that held the card, with
  * the board's columns to move it to in one tap, and the card to open.
+ * Swiped down, tapped above, Cancel or Escape put it away.
  * Shown while `issue` is set.
  */
 export function HeldCardMenu({ issue, ...props }: MenuProps & { issue: HeldIssue | undefined }) {
@@ -41,10 +43,12 @@ export function HeldCardMenu({ issue, ...props }: MenuProps & { issue: HeldIssue
 function CardMenu({ issue, columns, onMove, onOpen, onClose }: MenuProps & { issue: HeldIssue }) {
   // What to do once it has gone: opening the card waits for the menu to leave.
   const then = useRef<(() => void) | null>(null);
-  const { leave, dialogProps } = useModalDialog(() => {
+  const { ref, leave, dialogProps } = useModalDialog(() => {
     onClose();
     then.current?.();
   });
+  // Its handle is a promise: a finger swipes it back down out of the way.
+  useSwipeAway(ref, leave, 'open', 'bottom');
   const titleId = useId();
 
   function moveTo(status: IssueStatus, here: boolean) {

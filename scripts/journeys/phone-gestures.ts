@@ -8,7 +8,7 @@ import type { Page } from '../capture/cdp.ts';
 import { WAIT_MS } from '../smoke/browser-input.ts';
 import { WEB } from '../smoke/browser-session.ts';
 import type { Checks } from './checks.ts';
-import { type Point, swipe, tap, touch } from './phone-touch.ts';
+import { carry, type Point, swipe, tap, touch } from './phone-touch.ts';
 
 const MENU = 'dialog.action-sheet[open]';
 const PHONE = { width: 390, height: 844, deviceScaleFactor: 3, mobile: true };
@@ -122,6 +122,18 @@ export async function holdForMenu(checks: Checks, page: Page, board: string, iss
   const tappedAway = await shows(page, `!document.querySelector('${MENU}')`);
   await Bun.sleep(100);
   const refocused = await page.eval<boolean>(`document.activeElement?.matches('${card}') ?? false`);
+  await Bun.sleep(400);
+  await hold(page, card);
+  await shows(page, `!!document.querySelector('${MENU}')`);
+  await Bun.sleep(350);
+  const handle = await page.eval<Point>(`(() => {
+    const b = document.querySelector('${MENU}').getBoundingClientRect();
+    return { x: b.left + b.width / 2, y: b.top + 12 };
+  })()`);
+  await touch(page, 'touchStart', handle);
+  await carry(page, handle, { x: handle.x + 3, y: handle.y + 220 }, 15);
+  await touch(page, 'touchEnd');
+  const swipedDown = await shows(page, `!document.querySelector('${MENU}')`);
   checks.check('a card held still and let go opens its menu', opened && !peeked);
   checks.check(
     'held still by the edge, the board does not scroll itself',
@@ -136,6 +148,7 @@ export async function holdForMenu(checks: Checks, page: Page, board: string, iss
     still,
   );
   checks.check('a tap above the menu puts it away', tappedAway);
+  checks.check('swiped down by its handle, the menu goes', swipedDown);
   checks.check('and focus goes back to the card', refocused);
 }
 

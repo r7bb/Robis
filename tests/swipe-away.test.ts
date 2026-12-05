@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import {
   AWAY_SHARE,
+  alongEdge,
   DECIDE_PX,
   FLICK_SPEED,
   swipeCloses,
   swipeIntent,
-  towardsEdge,
 } from '@robis/web/lib/swipe-away.ts';
 
 /*
@@ -50,15 +50,24 @@ describe('swipeCloses', () => {
   });
 });
 
-describe('towardsEdge', () => {
+describe('alongEdge', () => {
   test('a sheet on the right counts a move to the right as towards its edge', () => {
-    expect(towardsEdge(30, 'right')).toBe(30);
-    expect(towardsEdge(-30, 'right')).toBe(-30);
+    expect(alongEdge(30, 4, 'right')).toEqual({ along: 30, across: 4 });
+    expect(alongEdge(-30, 4, 'right').along).toBe(-30);
   });
 
   test('a drawer on the left counts a move to the left as towards its edge', () => {
-    expect(towardsEdge(-30, 'left')).toBe(30);
-    expect(swipeIntent(towardsEdge(-30, 'left'), 5)).toBe('swipe');
-    expect(swipeIntent(towardsEdge(30, 'left'), 5)).toBe('other');
+    expect(alongEdge(-30, 4, 'left')).toEqual({ along: 30, across: 4 });
+    const { along, across } = alongEdge(-30, 5, 'left');
+    expect(swipeIntent(along, across)).toBe('swipe');
+    expect(swipeIntent(alongEdge(30, 5, 'left').along, 5)).toBe('other');
+  });
+
+  test('a menu at the bottom counts a move down as towards its edge, and across as across', () => {
+    expect(alongEdge(4, 30, 'bottom')).toEqual({ along: 30, across: 4 });
+    const down = alongEdge(3, 40, 'bottom');
+    expect(swipeIntent(down.along, down.across)).toBe('swipe');
+    const sideways = alongEdge(40, 3, 'bottom');
+    expect(swipeIntent(sideways.along, sideways.across)).toBe('other');
   });
 });
