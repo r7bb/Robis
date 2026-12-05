@@ -82,6 +82,8 @@ function DayHeading({ day, today }: { day: Day; today: boolean }) {
   );
 }
 
+type DueItem = { id: string; key: string; title: string };
+
 function PhoneList({
   days,
   today,
@@ -91,58 +93,84 @@ function PhoneList({
   days: Day[];
   today: Day;
   meetingsOn: (day: Day) => Occurrence[];
-  dueOn: (day: Day) => { id: string; key: string; title: string }[];
+  dueOn: (day: Day) => DueItem[];
+}) {
+  return (
+    <ol className="space-y-2 sm:hidden">
+      {days.map((day) => (
+        <PhoneDay
+          key={dateKey(day)}
+          day={day}
+          isToday={sameDay(day, today)}
+          meetings={meetingsOn(day)}
+          due={dueOn(day)}
+        />
+      ))}
+    </ol>
+  );
+}
+
+/**
+ * One day on a phone. A day with nothing in it is a slim line, so a quiet
+ * week is not seven tall boxes to scroll past; today keeps its full card,
+ * so it is always easy to find.
+ */
+function PhoneDay({
+  day,
+  isToday,
+  meetings,
+  due,
+}: {
+  day: Day;
+  isToday: boolean;
+  meetings: Occurrence[];
+  due: DueItem[];
 }) {
   const { t } = useT();
+  if (!isToday && meetings.length + due.length === 0) {
+    return (
+      <li className="flex items-baseline gap-3 rounded-lg border border-line/60 px-3 py-2 text-sm">
+        <span className="w-12 shrink-0 whitespace-nowrap text-center text-[10px] font-medium uppercase text-faint">
+          {shortDay(day)}{' '}
+          <span className="text-sm font-semibold normal-case tabular-nums text-muted">
+            {day.day}
+          </span>
+        </span>
+        <span className="text-faint">{t('calendar.nothing')}</span>
+      </li>
+    );
+  }
   return (
-    <ol className="space-y-2.5 sm:hidden">
-      {days.map((day) => {
-        const isToday = sameDay(day, today);
-        const meetings = meetingsOn(day);
-        const due = dueOn(day);
-        return (
-          <li
-            key={dateKey(day)}
-            className={`flex gap-3 rounded-xl border p-3 ${isToday ? 'border-accent-soft/50 bg-accent/[0.06]' : 'border-line bg-raised'}`}
-          >
-            <div className="w-10 shrink-0 text-center">
-              <p
-                className={`text-[10px] font-medium uppercase ${isToday ? 'text-accent-soft' : 'text-faint'}`}
-              >
-                {shortDay(day)}
-              </p>
-              <p className="text-xl font-semibold tabular-nums text-content">{day.day}</p>
-            </div>
-            <ul className="min-w-0 flex-1 space-y-1.5 text-sm">
-              {meetings.map((m) => (
-                <li
-                  key={`${m.meetingId}-${m.week}`}
-                  className="flex items-center gap-2 text-content"
-                >
-                  <span
-                    aria-hidden="true"
-                    className={`h-2 w-2 shrink-0 rounded-full ${toneOf(m).dot}`}
-                  />
-                  <span className="tabular-nums text-faint">
-                    {time.format(new Date(m.startsAt))}
-                  </span>
-                  <span className="truncate">{m.title}</span>
-                </li>
-              ))}
-              {due.map((issue) => (
-                <li key={issue.id} className="truncate text-muted">
-                  {t('calendar.dueItem')} <span className="font-mono text-faint">{issue.key}</span>{' '}
-                  {issue.title}
-                </li>
-              ))}
-              {meetings.length + due.length === 0 ? (
-                <li className="text-faint">{t('calendar.nothing')}</li>
-              ) : null}
-            </ul>
+    <li
+      className={`flex gap-3 rounded-xl border p-3 ${isToday ? 'border-accent-soft/50 bg-accent/[0.06]' : 'border-line bg-raised'}`}
+    >
+      <div className="w-12 shrink-0 text-center">
+        <p
+          className={`text-[10px] font-medium uppercase ${isToday ? 'text-accent-soft' : 'text-faint'}`}
+        >
+          {shortDay(day)}
+        </p>
+        <p className="text-xl font-semibold tabular-nums text-content">{day.day}</p>
+      </div>
+      <ul className="min-w-0 flex-1 space-y-1.5 text-sm">
+        {meetings.map((m) => (
+          <li key={`${m.meetingId}-${m.week}`} className="flex items-center gap-2 text-content">
+            <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${toneOf(m).dot}`} />
+            <span className="tabular-nums text-faint">{time.format(new Date(m.startsAt))}</span>
+            <span className="truncate">{m.title}</span>
           </li>
-        );
-      })}
-    </ol>
+        ))}
+        {due.map((issue) => (
+          <li key={issue.id} className="truncate text-muted">
+            {t('calendar.dueItem')} <span className="font-mono text-faint">{issue.key}</span>{' '}
+            {issue.title}
+          </li>
+        ))}
+        {meetings.length + due.length === 0 ? (
+          <li className="text-faint">{t('calendar.nothing')}</li>
+        ) : null}
+      </ul>
+    </li>
   );
 }
 

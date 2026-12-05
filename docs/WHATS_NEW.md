@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A quiet week on the calendar fits a phone’s screen** (2026-12-05). On a
+  phone, a day on the calendar with nothing in it is now a slim line, so a
+  quiet week fits on one screen; today keeps its full card.
 - **Work queued during a deploy is no longer lost** (2026-12-05). The worker
   now takes only the jobs it knows how to do, so one queued by a newer API
   in the minutes before the worker restarts waits for it instead of being

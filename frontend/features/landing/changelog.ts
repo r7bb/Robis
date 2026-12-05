@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-05',
+    area: 'Product',
+    title: 'A quiet week on the calendar fits a phone’s screen',
+    brief:
+      'On a phone, a day on the calendar with nothing in it is now a slim line, so a quiet week fits on one screen; today keeps its full card.',
+    summary:
+      'On a phone each day of the week was a tall card, so a week with little in it was seven boxes saying nothing was planned. A day with nothing in it is now a slim line with its date beside it, and a day with meetings or work due keeps its card, as today always does, so it is easy to find. A wider screen shows the week as before.',
+    checked:
+      'A look at a quiet week on a phone; the phone, accessibility and languages journeys, and the full suite.',
+  },
+  {
+    date: '2026-12-05',
     area: 'Security',
     title: 'Work queued during a deploy is no longer lost',
     brief:
