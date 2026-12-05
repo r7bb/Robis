@@ -202,16 +202,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Work queued during a deploy is no longer lost.** The worker now takes
+  only the jobs it knows how to do, so one queued by a newer API in the
+  minutes before the worker restarts waits for it instead of being given up.
 - **An issue’s fields two to a row on a phone.** On a phone an issue’s
   status, priority, assignee, due day, estimate and the rest now sit two to
   a row instead of one, so the description is reached sooner.
 - **A board’s columns side by side on a phone.** On a phone a board’s
   columns now sit side by side, each nearly the screen’s width, snapping
   into place as you swipe, with their names above to jump between them.
-- **Move cards with a finger, and dialogs that ease away.** On a phone, hold
-  a card to lift it and carry it to another column; every dialog and side
-  panel now eases away when closed, and a signed-out tab stops hearing live
-  updates.
 
 <!-- latest:end -->
 

@@ -69,9 +69,15 @@ const runner = new Runner({
   idleDelayMs: FALLBACK_POLL_MS,
   onPoll: heartbeat(process.env.WORKER_HEARTBEAT_FILE ?? DEFAULT_HEARTBEAT_FILE),
   observe: metrics.observe,
-  // Automation rules run in the API, which signs the trail (B9), and so do
-  // exports (C6), which read tables this role is not given, and repeating
-  // issues, which the API files.
+  // Only the kinds it has handlers for. A job queued for newer code (an API
+  // restarted before this worker) waits for the worker that knows it rather
+  // than being dead-lettered here; one nothing handles shows as waiting on
+  // Insights. Automation rules run in the API, which signs the trail (B9),
+  // and so do exports (C6), which read tables this role is not given,
+  // repeating issues, which the API files, and sandbox removal: none of
+  // them is among these handlers, and they stay named here as well.
+  // Read at each claim: mail, push and the rest are added below.
+  ownKinds: true,
   exceptKinds: [AUTOMATION_JOB, WORKSPACE_EXPORT_JOB, REPEATS_JOB, SANDBOX_JOB],
 });
 

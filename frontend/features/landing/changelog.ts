@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-05',
+    area: 'Security',
+    title: 'Work queued during a deploy is no longer lost',
+    brief:
+      'The worker now takes only the jobs it knows how to do, so one queued by a newer API in the minutes before the worker restarts waits for it instead of being given up.',
+    summary:
+      'A deploy restarts the API before the worker. In between, a new kind of job the API queued (a push notification, the day push arrived) could be taken by the old worker, which did not know it and gave it up at once, so the notification was never sent. The worker now takes only the kinds of job it has a handler for, read each time it looks, so such a job waits a moment and the new worker does it. A kind that nothing handles still shows, as a job waiting, on Insights.',
+    checked:
+      'Queue tests: a worker taking its own kinds leaves a newer kind waiting, untouched, and takes kinds whose handlers were added after it started (as mail and push are). The stack smoke test and the sign-up journey deliver mail through the worker. The full suite.',
+  },
+  {
+    date: '2026-12-05',
     area: 'Product',
     title: 'An issue’s fields two to a row on a phone',
     brief:

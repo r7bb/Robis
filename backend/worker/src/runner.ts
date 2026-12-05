@@ -21,6 +21,12 @@ export type RunnerOptions = {
   batchSize?: number;
   /** Claim only these kinds. Defaults to every kind. */
   kinds?: readonly string[];
+  /**
+   * Claim only the kinds in `handlers`, read at each claim, so handlers
+   * added after the runner is made count too. A job for a kind it does not
+   * know waits for a runner that does, rather than being dead-lettered.
+   */
+  ownKinds?: boolean;
   /** Never claim these kinds: another process runs them. */
   exceptKinds?: readonly string[];
   /**
@@ -55,6 +61,7 @@ export class Runner {
   private readonly batchSize: number;
   private readonly idleDelayMs: number;
   private readonly kinds: readonly string[] | undefined;
+  private readonly ownKinds: boolean;
   private readonly exceptKinds: readonly string[] | undefined;
   private readonly onPoll: (() => void) | undefined;
   private readonly beatMs: number;
@@ -72,6 +79,7 @@ export class Runner {
     this.batchSize = options.batchSize ?? 5;
     this.idleDelayMs = options.idleDelayMs ?? 1000;
     this.kinds = options.kinds;
+    this.ownKinds = options.ownKinds ?? false;
     this.exceptKinds = options.exceptKinds;
     this.onPoll = options.onPoll;
     this.beatMs = Math.min(options.beatMs ?? BEAT_MS, this.idleDelayMs);
@@ -120,7 +128,7 @@ export class Runner {
       this.workerId,
       this.batchSize,
       new Date(),
-      this.kinds,
+      this.ownKinds ? Object.keys(this.handlers) : this.kinds,
       this.exceptKinds,
     );
     result.claimed = batch.length;

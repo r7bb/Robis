@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Work queued during a deploy is no longer lost** (2026-12-05). The worker
+  now takes only the jobs it knows how to do, so one queued by a newer API
+  in the minutes before the worker restarts waits for it instead of being
+  given up.
 - **An issue’s fields two to a row on a phone** (2026-12-05). On a phone an
   issue’s status, priority, assignee, due day, estimate and the rest now sit
   two to a row instead of one, so the description is reached sooner.

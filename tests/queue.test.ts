@@ -216,6 +216,43 @@ describe('the runner', () => {
     const [row] = await db.select().from(jobs);
     expect(row!.lastError).toContain('No handler');
   });
+
+  /**
+   * The worker claims only the kinds it has handlers for: a job the API
+   * queued for code newer than this worker waits for a worker that knows
+   * it (the next deploy's), rather than being lost to the dead letters, as
+   * a push was once in the minutes between an API and a worker restart.
+   */
+  test('a worker that claims its own kinds leaves a newer kind waiting', async () => {
+    const { workerDb: db } = await getHarness();
+    await enqueue(db, 'test.newer', {});
+
+    const runner = new Runner({ db, handlers: { ...noopHandlers }, ownKinds: true });
+    const result = await runner.tick();
+
+    expect(result.claimed).toBe(0);
+    expect(await deadLetterCount(db)).toBe(0);
+    const [row] = await db.select().from(jobs);
+    expect(row!.status).toBe('pending');
+    expect(row!.attempts).toBe(0);
+  });
+
+  test('handlers added after the worker is made are claimed too', async () => {
+    // As the worker's own: mail, push and the rest join after it is made.
+    const { workerDb: db } = await getHarness();
+    const handlers: Record<string, () => Promise<void>> = { ...noopHandlers };
+    const runner = new Runner({ db, handlers, ownKinds: true });
+    let ran = 0;
+    handlers['test.later'] = async () => {
+      ran++;
+    };
+    await enqueue(db, 'test.later', {});
+
+    const result = await runner.tick();
+
+    expect(result.completed).toBe(1);
+    expect(ran).toBe(1);
+  });
 });
 
 describe('mention notifications end to end', () => {
