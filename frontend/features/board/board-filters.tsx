@@ -98,6 +98,7 @@ export function BoardFilters({
           pushed three rows down the screen; wider, they are always there. */}
         <button
           type="button"
+          data-filters-toggle
           aria-expanded={unfolded}
           aria-controls={fieldsId}
           onClick={() => setUnfolded((was) => !was)}

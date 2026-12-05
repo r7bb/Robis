@@ -35,6 +35,20 @@ function focus(el: HTMLElement | null | undefined) {
   el?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 
+/**
+ * Focus a filter field, unfolding the filters first where a narrow screen
+ * keeps them behind their button (board-filters.tsx): a folded field is not
+ * drawn, so focusing it would do nothing.
+ */
+function focusField(selector: string) {
+  const field = document.querySelector<HTMLElement>(selector);
+  if (field && field.getClientRects().length === 0) {
+    const toggle = document.querySelector<HTMLElement>('[data-filters-toggle]');
+    if (toggle?.getAttribute('aria-expanded') === 'false') toggle.click();
+  }
+  focus(document.querySelector<HTMLElement>(selector));
+}
+
 /** How long a card that changed column is followed with focus. */
 const REFOCUS_MS = 2_000;
 
@@ -119,11 +133,12 @@ export function useBoardKeyboard({
     delete: onCard((c) =>
       card(c.id)?.querySelector<HTMLElement>('button[aria-label^="Delete issue"]')?.click(),
     ),
-    filter: () => focus(document.querySelector<HTMLElement>('[data-shortcut="filter"]')),
+    filter: () => focusField('[data-shortcut="filter"]'),
     views: () =>
-      focus(
-        document.querySelector<HTMLElement>('[data-shortcut="views"]') ??
-          document.querySelector<HTMLElement>('[data-shortcut="filter"]'),
+      focusField(
+        document.querySelector('[data-shortcut="views"]')
+          ? '[data-shortcut="views"]'
+          : '[data-shortcut="filter"]',
       ),
     palette: openPalette ?? undefined,
     help: openHelp,

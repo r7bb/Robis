@@ -11,6 +11,13 @@ export type Point = { x: number; y: number };
 export const touch = (page: Page, type: string, at?: Point) =>
   page.send('Input.dispatchTouchEvent', { type, touchPoints: at ? [at] : [] });
 
+/** Several fingers at once: each point a finger down, with its own id. */
+export const fingers = (page: Page, type: string, points: Point[]) =>
+  page.send('Input.dispatchTouchEvent', {
+    type,
+    touchPoints: points.map((point, id) => ({ ...point, id })),
+  });
+
 /** A finger carried from one point to another, a step at a time. */
 export async function carry(page: Page, from: Point, to: Point, stepMs = 25) {
   const steps = 10;

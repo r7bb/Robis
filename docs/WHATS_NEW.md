@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Fixes from a sweep for bugs** (2026-12-05). A second finger no longer
+  leaves a lifted card or a half-swiped panel stuck; F on a narrow board
+  opens its filters; What’s new no longer stumbles as it loads; and the site
+  has its icon in the tab.
 - **Hold a card on a phone to move it in one tap** (2026-12-05). On a phone,
   a board card held for a moment and let go opens a menu of the board’s
   columns, so moving it to Done is one tap rather than a carry across the
@@ -929,9 +933,9 @@ what each layer does. Back to the [README](../README.md).
   missing database or web address, or a plain-http one, stops it at start-up
   instead of falling back to localhost.
 - **The demo account is ready in the container stack** (2026-10-23). The
-  stack now seeds `rohit@robis.test` (password `robis-demo-password`) as
-  owner of a populated workspace, with a confirmed address and a picture, so
-  it can be tried without signing up.
+  stack now seeds a demo account (its sign-in is in docs/GETTING_STARTED.md)
+  as owner of a populated workspace, with a confirmed address and a picture,
+  so it can be tried without signing up.
 - **A strict security policy for every page** (2026-10-23). Pages run only
   scripts the server stamped for that response, so injected script cannot
   run; nothing may frame Robis; HTTPS is pinned in production; and only the

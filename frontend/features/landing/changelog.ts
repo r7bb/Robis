@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-05',
     area: 'Product',
+    title: 'Fixes from a sweep for bugs',
+    brief:
+      'A second finger no longer leaves a lifted card or a half-swiped panel stuck; F on a narrow board opens its filters; What’s new no longer stumbles as it loads; and the site has its icon in the tab.',
+    summary:
+      'A sweep of the last week’s phone work, and of the live site, turned up five things. A second finger landing while a card was lifted ended the drag without putting the card back, leaving it faded and its column lit; the first finger now stays in charge. A second finger part way through swiping a panel away left it hanging half off the screen; it now goes back where it was. On a narrow board, where the filters fold behind their button, F and the palette’s filter command focused a field that was not drawn, so nothing happened; they now unfold the filters first. What’s new named example email addresses, which the site’s content delivery network rewrites in the page it serves, so the page no longer matched what it drew and React had to start it again; the addresses are gone, and a test keeps them out. And the site named no icon of its own, so browsers asked for one that is not there; the tab now shows Robis’s.',
+    checked:
+      'An independent review of the week’s commits, and every public page of robis.me loaded at a phone’s size in headless Chrome, its console and failed requests read. A changelog test that fails on any email address, seen failing on the old wording. The phone journey adds a second finger on a lifted card and part way through a swipe. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-05',
+    area: 'Product',
     title: 'Hold a card on a phone to move it in one tap',
     brief:
       'On a phone, a board card held for a moment and let go opens a menu of the board’s columns, so moving it to Done is one tap rather than a carry across the screen.',
@@ -403,7 +414,7 @@ export const CHANGELOG: readonly Entry[] = [
     brief:
       'Type @ in a post and Robis suggests teammates; the one you pick is told, as a mention on an issue is, and their handle in the post links to their profile. Comments on posts mention people too.',
     summary:
-      'Mentions worked on issues but not on the feed. Now an @username in a post, a weekly check-in or a comment on a post tells that member, through the same Mentions setting, mail and push as an issue mention, and the Inbox says it was on a post. Writing a post, type @ and a few letters of a username or a name and a short list of teammates appears under the box: pick one with the arrow keys and Enter or Tab, or a click, and their handle goes in; Escape puts the list away, and an address like me@robis.test is never mistaken for a mention. In a post or comment, each handle that is a member is marked and links to their profile. Only members are told, never the writer, and each person once per post or comment: an edit tells only whoever it newly names. A mention’s mail and its Inbox entry open the post itself.',
+      'Mentions worked on issues but not on the feed. Now an @username in a post, a weekly check-in or a comment on a post tells that member, through the same Mentions setting, mail and push as an issue mention, and the Inbox says it was on a post. Writing a post, type @ and a few letters of a username or a name and a short list of teammates appears under the box: pick one with the arrow keys and Enter or Tab, or a click, and their handle goes in; Escape puts the list away, and an email address, with its @ in the middle, is never mistaken for a mention. In a post or comment, each handle that is a member is marked and links to their profile. Only members are told, never the writer, and each person once per post or comment: an edit tells only whoever it newly names. A mention’s mail and its Inbox entry open the post itself.',
     checked:
       'New tests: a post with @username tells that member with the post linked; not the writer, nor someone outside the workspace; a comment mention tells its person; editing a post to name someone tells them once however often it is edited again; the @word at the caret is found at the start, after a space or a line break but not in an address or once the word has ended; teammates are matched by username or any part of their name, never yourself; the chosen handle goes in with one space. In Chrome: four letters after @ suggested the teammate, Enter put in their handle, the post marked it as a link to their profile, and the teammate’s Inbox had the mention, on a post. Every browser journey, the full suite, lint, typecheck and knip.',
     feature: {
@@ -3865,11 +3876,11 @@ export const CHANGELOG: readonly Entry[] = [
     area: 'Site',
     title: 'The demo account is ready in the container stack',
     brief:
-      'The stack now seeds `rohit@robis.test` (password `robis-demo-password`) as owner of a populated workspace, with a confirmed address and a picture, so it can be tried without signing up.',
+      'The stack now seeds a demo account (its sign-in is in docs/GETTING_STARTED.md) as owner of a populated workspace, with a confirmed address and a picture, so it can be tried without signing up.',
     summary:
-      'Starting the container stack now creates the demo accounts, so it can be tried without signing up: rohit@robis.test, password robis-demo-password, owner of an Engineering workspace with projects, issues, channels and a team of three. The demo people start with a confirmed address and a picture, so signing in goes straight to the workspace. It happens once: later starts leave the accounts and anything changed in them alone. The demo password is refused in production, as before.',
+      'Starting the container stack now creates the demo accounts, so it can be tried without signing up: a demo account, whose sign-in is in docs/GETTING_STARTED.md, owner of an Engineering workspace with projects, issues, channels and a team of three. The demo people start with a confirmed address and a picture, so signing in goes straight to the workspace. It happens once: later starts leave the accounts and anything changed in them alone. The demo password is refused in production, as before.',
     checked:
-      'On the rebuilt stack, the seed ran on first start and reported four people, two projects and ten issues; a second start reported the owner already there and changed nothing; and in headless Chrome, signing in through the form as rohit@robis.test landed in the Engineering workspace as owner, with no welcome screen. The stack and browser smoke tests and the CI health check, which now expects the seed to have exited cleanly, all pass.',
+      'On the rebuilt stack, the seed ran on first start and reported four people, two projects and ten issues; a second start reported the owner already there and changed nothing; and in headless Chrome, signing in through the form as the demo account landed in the Engineering workspace as owner, with no welcome screen. The stack and browser smoke tests and the CI health check, which now expects the seed to have exited cleanly, all pass.',
   },
   {
     date: '2026-10-23',

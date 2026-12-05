@@ -8,7 +8,7 @@ import type { Page } from '../capture/cdp.ts';
 import { WAIT_MS } from '../smoke/browser-input.ts';
 import { WEB } from '../smoke/browser-session.ts';
 import type { Checks } from './checks.ts';
-import { carry, type Point, swipe, tap, touch } from './phone-touch.ts';
+import { carry, fingers, type Point, swipe, tap, touch } from './phone-touch.ts';
 
 const MENU = 'dialog.action-sheet[open]';
 const PHONE = { width: 390, height: 844, deviceScaleFactor: 3, mobile: true };
@@ -134,6 +134,25 @@ export async function holdForMenu(checks: Checks, page: Page, board: string, iss
   await carry(page, handle, { x: handle.x + 3, y: handle.y + 220 }, 15);
   await touch(page, 'touchEnd');
   const swipedDown = await shows(page, `!document.querySelector('${MENU}')`);
+
+  // A second finger on another card while one is lifted leaves the first in charge:
+  // let go, the card is not left faded as if still being carried.
+  await Bun.sleep(400);
+  const at = await page.eval<Point>(`(() => {
+    const b = document.querySelector('${card}').getBoundingClientRect();
+    return { x: b.left + b.width / 2, y: b.top + 12 };
+  })()`);
+  await fingers(page, 'touchStart', [at]);
+  await Bun.sleep(700);
+  await fingers(page, 'touchStart', [at, { x: at.x, y: at.y + 160 }]);
+  await Bun.sleep(150);
+  await fingers(page, 'touchEnd', []);
+  await shows(page, `!!document.querySelector('${MENU}')`, 1500);
+  await page.eval(`document.querySelector('${MENU}')?.close()`);
+  await Bun.sleep(400);
+  const unstuck = await page.eval<boolean>(
+    `!document.querySelector('${card}').className.includes('opacity-40')`,
+  );
   checks.check('a card held still and let go opens its menu', opened && !peeked);
   checks.check(
     'held still by the edge, the board does not scroll itself',
@@ -149,6 +168,7 @@ export async function holdForMenu(checks: Checks, page: Page, board: string, iss
   );
   checks.check('a tap above the menu puts it away', tappedAway);
   checks.check('swiped down by its handle, the menu goes', swipedDown);
+  checks.check('a second finger never leaves a lifted card stuck', unstuck);
   checks.check('and focus goes back to the card', refocused);
 }
 
@@ -172,6 +192,20 @@ export async function swipeSheetsAway(checks: Checks, page: Page, board: string)
   const chat = 'aside[aria-label="Chat"]';
   await shows(page, `!!document.querySelector('${chat}')`);
   await Bun.sleep(500);
+  const halfway = await page.eval<Point>(`(() => {
+    const b = document.querySelector('${chat}').getBoundingClientRect();
+    return { x: b.left + b.width * 0.3, y: b.top + 24 };
+  })()`);
+  // A second finger part way through a swipe: the chat goes back where it was, still open.
+  await touch(page, 'touchStart', halfway);
+  await carry(page, halfway, { x: halfway.x + 90, y: halfway.y + 2 }, 15);
+  const moved = { x: halfway.x + 90, y: halfway.y + 2 };
+  await fingers(page, 'touchStart', [moved, { x: moved.x - 60, y: moved.y + 300 }]);
+  await fingers(page, 'touchEnd', []);
+  await Bun.sleep(500);
+  const sprangBack = await page.eval<boolean>(
+    `document.querySelector('${chat}')?.style.translate === ''`,
+  );
   const chatShut = await swipedShut(page, chat, 0.55, 'top');
 
   await page.eval(`document.querySelector('[data-menu-toggle]').click()`);
@@ -187,6 +221,7 @@ export async function swipeSheetsAway(checks: Checks, page: Page, board: string)
   await shows(page, `!!document.querySelector('${sapha}')`);
   await Bun.sleep(500);
   const saphaShut = await swipedShut(page, sapha, 0.55, 'top');
+  checks.check('a second finger mid-swipe puts the chat back, open', sprangBack);
   checks.check('swiped back to its edge, the chat closes', chatShut);
   checks.check('swiped back to the left, the menu closes', drawerShut);
   checks.check('swiped back to its edge, Sapha closes', saphaShut);

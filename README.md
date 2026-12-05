@@ -202,6 +202,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Fixes from a sweep for bugs.** A second finger no longer leaves a lifted
+  card or a half-swiped panel stuck; F on a narrow board opens its filters;
+  What’s new no longer stumbles as it loads; and the site has its icon in
+  the tab.
 - **Hold a card on a phone to move it in one tap.** On a phone, a board card
   held for a moment and let go opens a menu of the board’s columns, so
   moving it to Done is one tap rather than a carry across the screen.
@@ -209,9 +213,6 @@ no write lost and nothing done twice.
   chat and Sapha swipe back to the right to close, and the menu back to the
   left, as the issue peek already did; each slides away rather than
   vanishing.
-- **A release’s name has room on a phone.** On a phone, planning or renaming
-  a release gives its name a row of its own instead of squeezing it beside
-  the date.
 
 <!-- latest:end -->
 

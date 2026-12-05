@@ -64,6 +64,16 @@ describe('the changelog', () => {
     for (const entry of CHANGELOG) expect(entry.brief.length).toBeGreaterThan(20);
   });
 
+  test('names no email address, which the site’s CDN rewrites and so breaks the page', () => {
+    // Cloudflare swaps an address in served HTML for a link of its own, so the
+    // page React wakes up no longer matches what it drew (hydration error 418).
+    const address = /[\w.+-]+@[\w-]+\.[\w.]+/;
+    const named = CHANGELOG.filter((entry) =>
+      [entry.title, entry.brief, entry.summary, entry.checked].some((text) => address.test(text)),
+    );
+    expect(named.map((entry) => entry.title)).toEqual([]);
+  });
+
   test('says how every entry was checked', () => {
     for (const entry of CHANGELOG) expect(entry.checked.length).toBeGreaterThan(20);
   });

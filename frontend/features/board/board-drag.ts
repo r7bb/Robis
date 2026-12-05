@@ -126,6 +126,8 @@ export function useBoardDrag(
 
   /** A finger on a card: held, it lifts and follows (touch-drag.ts). */
   function touchStart(event: TouchEvent<HTMLElement>, id: string) {
+    // A second finger while one is down is not a new drag: the first goes on.
+    if (touching.current && event.touches.length > 1) return;
     touching.current?.();
     touching.current = startTouchDrag(event, {
       lift: () => {

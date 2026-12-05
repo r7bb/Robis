@@ -79,10 +79,17 @@ export function useSwipeAway(
       return null;
     }
 
+    /** A swipe given up part way (a second finger): the sheet goes back where it was. */
+    function abandon() {
+      if (mode === 'swipe') place(0, true);
+      mode = 'undecided';
+      start = null;
+    }
+
     function onStart(event: TouchEvent) {
       const touch = event.touches[0];
       if (event.touches.length !== 1 || !touch || busyAt(event.target, sheet, edge)) {
-        start = null;
+        abandon();
         return;
       }
       start = {
@@ -118,21 +125,16 @@ export function useSwipeAway(
       if (sheet.dataset.leaving === undefined) place(0, true);
     }
 
-    function onCancel() {
-      if (mode === 'swipe') place(0, true);
-      start = null;
-    }
-
     sheet.addEventListener('touchstart', onStart, { passive: true });
     // Not passive: a swipe towards the edge has to be able to keep the page still.
     sheet.addEventListener('touchmove', onMove, { passive: false });
     sheet.addEventListener('touchend', onEnd);
-    sheet.addEventListener('touchcancel', onCancel);
+    sheet.addEventListener('touchcancel', abandon);
     return () => {
       sheet.removeEventListener('touchstart', onStart);
       sheet.removeEventListener('touchmove', onMove);
       sheet.removeEventListener('touchend', onEnd);
-      sheet.removeEventListener('touchcancel', onCancel);
+      sheet.removeEventListener('touchcancel', abandon);
       sheet.style.transition = '';
       sheet.style.translate = '';
     };
