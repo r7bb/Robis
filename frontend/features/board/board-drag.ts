@@ -26,7 +26,8 @@ import { startTouchDrag } from './touch-drag.ts';
  * board's M key (C2) lifts the focused card the same way.
  *
  * By finger: press and hold a card, then move it (touch-drag.ts). Where a
- * mouse would use the browser's own drag, which phones lack.
+ * mouse would use the browser's own drag, which phones lack. Held and let
+ * go without moving, it opens a menu of columns instead (`held`).
  */
 
 type Card = { id: string; key: string; status: IssueStatus; position: string | null };
@@ -77,9 +78,16 @@ export function useBoardDrag(
   latestDrop.current = dropInGap;
   // Where the mouse holds the card it drags, so a drop can say where the card was.
   const grip = useRef({ x: 0, y: 0 });
+  // The card held still and let go, whose menu is open (held-card.ts).
+  const [held, setHeld] = useState<string | null>(null);
   // A finger's drag under way, to end if the board goes first.
   const touching = useRef<(() => void) | null>(null);
   useEffect(() => () => touching.current?.(), []);
+  // A held card gone from the board (deleted elsewhere) has no menu to come back to.
+  const heldGone = held !== null && !cards.some((card) => card.id === held);
+  useEffect(() => {
+    if (heldGone) setHeld(null);
+  }, [heldGone]);
 
   const column = (status: IssueStatus) => cards.filter((card) => card.status === status);
   const ownIndex = (id: string, status: IssueStatus) =>
@@ -131,6 +139,11 @@ export function useBoardDrag(
         touching.current = null;
         if (at) latestDrop.current(id, at.status, at.index, from);
         else noteLetGo(id, from, false);
+      },
+      hold: () => {
+        release();
+        touching.current = null;
+        setHeld(id);
       },
       cancel: () => {
         release();
@@ -271,7 +284,22 @@ export function useBoardDrag(
     return lifted?.id === id ? 'ring-2 ring-accent-soft' : '';
   }
 
+  /** The held card's menu has gone: focus goes back to the card, not the top of the page. */
+  function letGoOfHeld() {
+    const id = held;
+    setHeld(null);
+    requestAnimationFrame(() =>
+      document.querySelector<HTMLElement>(`[data-card="${id}"]`)?.focus({ preventScroll: true }),
+    );
+  }
+
+  /** From the held card's menu: to the top of another column, as the keyboard moves it. */
+  const moveHeld = (id: string, status: IssueStatus) => void move(id, status, 0);
+
   return {
+    held,
+    letGoOfHeld,
+    moveHeld,
     dragging,
     over,
     lifted,

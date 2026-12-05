@@ -66,6 +66,7 @@ import { useBoardDrag } from './board-drag.ts';
 import { BoardFilters } from './board-filters.tsx';
 import { BulkBar } from './bulk-bar.tsx';
 import { cardEvents } from './card-events.ts';
+import { HeldCardMenu } from './card-menu.tsx';
 import { flashChanged } from './card-motion.ts';
 import { ColumnJump } from './column-jump.tsx';
 import { DeleteBoard } from './delete-board.tsx';
@@ -92,14 +93,12 @@ export function ProjectBoard({
 }) {
   const avatars = useMemberAvatars();
   const [title, setTitle] = useState('');
-  // Picked from the priority hint, or not at all; never guessed silently.
-  // Kept with the title it was picked for: a suggestion is about that text,
-  // so rewriting the title drops it rather than filing a stale priority.
+  // Picked from the priority hint, never guessed; kept with the title it was
+  // picked for, so rewriting the title drops it rather than filing it stale.
   const [chosen, setChosen] = useState<{ priority: IssuePriority; forTitle: string } | null>(null);
   const priority = chosen && chosen.forTitle === title ? chosen.priority : null;
 
-  // The board reads from IndexedDB rather than the network, so it renders with
-  // no connection and survives a reload mid-edit.
+  // Read from IndexedDB: it renders offline and survives a reload mid-edit.
   const board = useOfflineBoard(workspaceId, projectId);
   // Which cards still wait on an issue not yet done (Blocked by).
   const blocked = useBlocked(workspaceId, projectId);
@@ -147,12 +146,6 @@ export function ProjectBoard({
   });
   const labelById = new Map((labels.data?.labels ?? []).map((label) => [label.id, label]));
 
-  // Reporting the project as our location is what lets other people see who
-  // else is looking at this board. An issue event for this project pulls
-  // through to a reconcile, so someone else's change lands immediately
-  // instead of waiting for the next scheduled sync; anything else (a chat
-  // message, another project's issue) does not touch the board, and a burst
-  // is one pull.
   const pullBoard = useCoalesced(board.refresh);
   // The frame's one connection (it reports this board as where we are, and
   // hears this project's issues); a burst of events is one pull.
@@ -405,6 +398,13 @@ export function ProjectBoard({
         }
       />
       {helpOpen && <ShortcutHelp role={role} onClose={() => setHelpOpen(false)} />}
+      <HeldCardMenu
+        issue={shown.find((issue) => issue.id === drag.held)}
+        columns={BOARD_COLUMNS}
+        onMove={drag.moveHeld}
+        onOpen={peek.open}
+        onClose={drag.letGoOfHeld}
+      />
 
       {selection.on && (
         <BulkBar

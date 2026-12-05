@@ -1,7 +1,7 @@
 'use client';
 
 import { type RefObject, useEffect, useRef } from 'react';
-import { swipeCloses, swipeIntent } from './swipe-away.ts';
+import { type SwipeEdge, swipeCloses, swipeIntent, towardsEdge } from './swipe-away.ts';
 
 /** A spring back, when a swipe let go was not far enough to close the sheet. */
 const SPRING_MS = 220;
@@ -23,7 +23,8 @@ function busyAt(target: EventTarget | null, sheet: HTMLElement): boolean {
 }
 
 /**
- * A side sheet that a finger swipes back to its right edge (swipe-away.ts):
+ * A side sheet that a finger swipes back to its edge (swipe-away.ts), the
+ * right one unless it came in from the `left`:
  * it follows the finger, closes through `onAway` when let go far enough or
  * flicked, and springs back otherwise. `showing` names what it shows, so a
  * new one starts where it belongs. A scroll, a field, or a sideways strip
@@ -33,6 +34,7 @@ export function useSwipeAway(
   ref: RefObject<HTMLElement | null>,
   onAway: () => void,
   showing: string | null,
+  edge: SwipeEdge = 'right',
 ) {
   const latest = useRef(onAway);
   latest.current = onAway;
@@ -47,7 +49,7 @@ export function useSwipeAway(
 
     const place = (offset: number, eased: boolean) => {
       sheet.style.transition = eased ? `translate ${SPRING_MS}ms var(--ease)` : 'none';
-      sheet.style.translate = offset ? `${offset}px 0` : '';
+      sheet.style.translate = offset ? `${towardsEdge(offset, edge)}px 0` : '';
     };
 
     function fingerOf(event: TouchEvent): Touch | null {
@@ -77,7 +79,7 @@ export function useSwipeAway(
     function onMove(event: TouchEvent) {
       const touch = start && fingerOf(event);
       if (!start || !touch) return;
-      const moved = touch.clientX - start.x;
+      const moved = towardsEdge(touch.clientX - start.x, edge);
       if (mode === 'undecided') mode = swipeIntent(moved, touch.clientY - start.y);
       if (mode !== 'swipe') return;
       // Across: the sheet follows the finger, and the page under it stays put.
@@ -114,5 +116,5 @@ export function useSwipeAway(
       sheet.style.transition = '';
       sheet.style.translate = '';
     };
-  }, [ref, showing]);
+  }, [ref, showing, edge]);
 }

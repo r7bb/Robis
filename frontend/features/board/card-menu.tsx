@@ -1,0 +1,109 @@
+'use client';
+
+import type { IssueStatus } from '@robis/shared';
+import { useId, useRef } from 'react';
+import { statusDot, statusLabel } from '../../components/ui/badges.tsx';
+import { useModalDialog } from '../../lib/use-modal-dialog.ts';
+import { moveChoices } from './held-card.ts';
+
+type HeldIssue = {
+  id: string;
+  key: string;
+  title: string;
+  status: IssueStatus;
+  pending?: boolean;
+};
+
+type MenuProps = {
+  columns: readonly IssueStatus[];
+  /** Move the card to another column. */
+  onMove: (id: string, status: IssueStatus) => void;
+  /** Peek at the card, once the menu has gone. */
+  onOpen: (id: string) => void;
+  onClose: () => void;
+};
+
+const ROW =
+  'flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-left text-sm transition-colors active:bg-surface hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-soft';
+const FOOT =
+  'min-h-11 flex-1 rounded-lg border border-line text-sm transition-colors active:bg-surface hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';
+
+/**
+ * The menu of a board card held still on a phone and let go (held-card.ts):
+ * it rises from the bottom, in reach of the thumb that held the card, with
+ * the board's columns to move it to in one tap, and the card to open.
+ * Shown while `issue` is set.
+ */
+export function HeldCardMenu({ issue, ...props }: MenuProps & { issue: HeldIssue | undefined }) {
+  return issue ? <CardMenu issue={issue} {...props} /> : null;
+}
+
+function CardMenu({ issue, columns, onMove, onOpen, onClose }: MenuProps & { issue: HeldIssue }) {
+  // What to do once it has gone: opening the card waits for the menu to leave.
+  const then = useRef<(() => void) | null>(null);
+  const { leave, dialogProps } = useModalDialog(() => {
+    onClose();
+    then.current?.();
+  });
+  const titleId = useId();
+
+  function moveTo(status: IssueStatus, here: boolean) {
+    if (!here) onMove(issue.id, status);
+    leave();
+  }
+
+  return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: a tap on the dimmed page above it (the dialog itself, not its contents) puts it away; from the keyboard, Escape and Cancel do
+    <dialog
+      {...dialogProps}
+      aria-labelledby={titleId}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) leave();
+      }}
+      className="action-sheet m-0 mx-auto mt-auto max-h-[85dvh] w-full max-w-md overflow-y-auto rounded-t-2xl border border-b-0 border-line bg-raised p-0 pb-[env(safe-area-inset-bottom)] text-content shadow-2xl backdrop:bg-black/45"
+    >
+      <div aria-hidden="true" className="mx-auto mt-2.5 h-1 w-9 rounded-full bg-line" />
+      <h2 id={titleId} className="line-clamp-2 px-5 pt-3 text-sm font-medium">
+        <span className="mr-1.5 font-mono text-xs font-normal text-faint">{issue.key}</span>
+        {issue.title}
+      </h2>
+      <p className="px-5 pb-1 pt-4 text-[11px] font-medium uppercase tracking-wide text-faint">
+        Move to
+      </p>
+      <ul className="px-2 pb-2">
+        {moveChoices(columns, issue.status).map(({ status, here }) => (
+          <li key={status}>
+            <button
+              type="button"
+              aria-current={here || undefined}
+              onClick={() => moveTo(status, here)}
+              className={ROW}
+            >
+              <span aria-hidden="true" className={`h-2 w-2 rounded-full ${statusDot(status)}`} />
+              <span className="flex-1">{statusLabel(status)}</span>
+              {here ? <span className="text-xs text-faint">Here now</span> : null}
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div className="flex gap-2 border-t border-line px-4 py-3">
+        {/* Made offline, it has nothing to open until it syncs. */}
+        {issue.pending ? null : (
+          <button
+            type="button"
+            onClick={() => {
+              then.current = () => onOpen(issue.id);
+              leave();
+            }}
+            className={FOOT}
+          >
+            Open
+          </button>
+        )}
+        <button type="button" onClick={leave} className={`${FOOT} text-muted`}>
+          Cancel
+        </button>
+      </div>
+    </dialog>
+  );
+}

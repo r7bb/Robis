@@ -46,6 +46,28 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-05',
     area: 'Product',
+    title: 'Hold a card on a phone to move it in one tap',
+    brief:
+      'On a phone, a board card held for a moment and let go opens a menu of the board’s columns, so moving it to Done is one tap rather than a carry across the screen.',
+    summary:
+      'Carrying a card with a finger works, but on a phone the board shows one column at a time, so moving a card from To do to Done meant dragging it past every column between. Now a card held until it lifts and let go without moving opens a menu that rises from the bottom of the screen, within reach of the same thumb: the card’s key and title, the board’s columns with the one it is in marked, and Open and Cancel. A tap on a column moves the card to the top of it, as the keyboard does, offline too; a tap above the menu puts it away, and focus goes back to the card. Carried instead, the card drops where it is let go, as before. A lifted card held still near the screen’s edge no longer scrolls the board under it; the board scrolls itself only once the card is being carried.',
+    checked:
+      'Unit tests for what letting go does (nothing after a tap, the menu after a hold, a drop after a carry) and for the menu’s columns. A phone journey in Chrome holds a card still and lets go: the menu opens and the card does not, a tap on Done moves it there and it stays after a reload, Cancel and a tap above the menu leave it be and give focus back to the card, and held still just above the screen’s bottom edge, with room to scroll, the board stays put. A review of the change, whose findings (a move that kept the card’s old place in the column, a status filter that left one column to choose, focus left at the top of the page) were fixed before it shipped. The keyboard, accessibility, chat and offline journeys, the keyboard board test, and the full suite.',
+  },
+  {
+    date: '2026-12-05',
+    area: 'Product',
+    title: 'Swipe the chat, Sapha and the menu away on a phone',
+    brief:
+      'On a phone the chat and Sapha swipe back to the right to close, and the menu back to the left, as the issue peek already did; each slides away rather than vanishing.',
+    summary:
+      'On a phone the issue peek could be swiped away, but the chat, Sapha’s panel and the menu that opens from the top bar each needed a reach for their close button. Now each follows a finger swiped back towards the edge it came from, closes when let go far enough or flicked, and springs back otherwise; a scroll, a field being typed in, or a strip that scrolls sideways keep their own touches. The chat and the menu also slide in from their edges and back out again, over a dimmed page that fades with them, where before they appeared and vanished at once. Beside the board on a wide screen, the chat still simply opens and closes. Under reduced motion nothing slides.',
+    checked:
+      'Unit tests for which way counts as towards a sheet’s edge, left or right. The phone journey swipes the chat and Sapha to the right and the menu to the left and sees each close, alongside its earlier swipe of the issue peek. The keyboard journey (Escape still closes each panel and gives focus back), the accessibility and chat journeys, and the full suite.',
+  },
+  {
+    date: '2026-12-05',
+    area: 'Product',
     title: 'A release’s name has room on a phone',
     brief:
       'On a phone, planning or renaming a release gives its name a row of its own instead of squeezing it beside the date.',

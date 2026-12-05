@@ -202,15 +202,16 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Hold a card on a phone to move it in one tap.** On a phone, a board card
+  held for a moment and let go opens a menu of the board’s columns, so
+  moving it to Done is one tap rather than a carry across the screen.
+- **Swipe the chat, Sapha and the menu away on a phone.** On a phone the
+  chat and Sapha swipe back to the right to close, and the menu back to the
+  left, as the issue peek already did; each slides away rather than
+  vanishing.
 - **A release’s name has room on a phone.** On a phone, planning or renaming
   a release gives its name a row of its own instead of squeezing it beside
   the date.
-- **A quiet week on the calendar fits a phone’s screen.** On a phone, a day
-  on the calendar with nothing in it is now a slim line, so a quiet week
-  fits on one screen; today keeps its full card.
-- **Work queued during a deploy is no longer lost.** The worker now takes
-  only the jobs it knows how to do, so one queued by a newer API in the
-  minutes before the worker restarts waits for it instead of being given up.
 
 <!-- latest:end -->
 

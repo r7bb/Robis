@@ -5,7 +5,9 @@ import { can } from '@robis/shared';
 import { type KeyboardEvent, type PointerEvent, type RefObject, useEffect, useRef } from 'react';
 import { Kbd } from '../../components/ui/kbd.tsx';
 import { ApiError, type Member } from '../../lib/api.ts';
+import { useLeaving } from '../../lib/use-leaving.ts';
 import { useOverlay } from '../../lib/use-overlay.ts';
+import { useSwipeAway } from '../../lib/use-swipe-away.ts';
 import { ChatView } from '../chat/chat-view.tsx';
 import { PeopleStack } from '../chat/people-stack.tsx';
 import { RoomPicker } from '../chat/room-picker.tsx';
@@ -27,16 +29,16 @@ function closeChat(panel: Panel) {
   requestAnimationFrame(() => chatToggle()?.focus());
 }
 
-/** Ctrl `: open with the cursor in the message box, or close. */
-function useChatShortcut(panel: Panel, body: RefObject<HTMLDivElement | null>) {
-  const latest = useRef(panel);
-  latest.current = panel;
+/** Ctrl `: open with the cursor in the message box, or close through `shut`. */
+function useChatShortcut(panel: Panel, body: RefObject<HTMLDivElement | null>, shut: () => void) {
+  const latest = useRef({ panel, shut });
+  latest.current = { panel, shut };
   useEffect(() => {
     function onKey(event: globalThis.KeyboardEvent) {
       if (!isChatShortcut(event) || event.defaultPrevented) return;
       event.preventDefault();
-      if (latest.current.open) return closeChat(latest.current);
-      latest.current.setOpen(true);
+      if (latest.current.panel.open) return latest.current.shut();
+      latest.current.panel.setOpen(true);
       requestAnimationFrame(() => body.current?.querySelector('textarea')?.focus());
     }
     window.addEventListener('keydown', onKey);
@@ -95,8 +97,9 @@ function ResizeEdge({ panel }: { panel: Panel }) {
 /**
  * Chat, on the right: the open room (chosen at its top, the one place
  * rooms are listed), the people in the workspace, and the conversation.
- * Beside the board on a wide screen, over it on a narrow one. Ctrl `
- * opens and closes it from anywhere.
+ * Beside the board on a wide screen, over it on a narrow one, where it
+ * slides back out to its edge as it closes and a finger can swipe it
+ * there. Ctrl ` opens and closes it from anywhere.
  */
 export function ChatPanel({
   workspaceId,
@@ -129,10 +132,15 @@ export function ChatPanel({
   const aside = useRef<HTMLElement>(null);
   const createRoom = useCreateChannel(workspaceId);
   const unread = useUnread(workspaceId);
-  useChatShortcut(panel, body);
+  const overlaid = panel.open && panel.overlay;
+  const slideOut = useLeaving(aside, () => closeChat(panel), overlaid ? 'chat' : null);
+  // Over the page it slides away; beside the board it simply goes.
+  const shut = overlaid ? slideOut : () => closeChat(panel);
+  useSwipeAway(aside, shut, overlaid ? 'chat' : null);
+  useChatShortcut(panel, body, shut);
   useOverlay({
-    active: panel.open && panel.overlay,
-    onClose: () => panel.setOpen(false),
+    active: overlaid,
+    onClose: shut,
     panel: aside,
     returnFocus: chatToggle,
   });
@@ -158,7 +166,7 @@ export function ChatPanel({
       style={panel.overlay ? undefined : { width: panel.width }}
       className={`flex shrink-0 flex-col border-l border-line bg-raised ${
         panel.overlay
-          ? 'fixed inset-y-0 right-0 z-30 w-full max-w-md overscroll-contain pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] shadow-2xl shadow-black/30'
+          ? 'sheet-panel fixed inset-y-0 right-0 z-30 w-full max-w-md overscroll-contain pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] shadow-2xl shadow-black/30'
           : 'relative'
       }`}
     >
@@ -182,7 +190,7 @@ export function ChatPanel({
         <PeopleStack workspaceId={workspaceId} members={members} onlineIds={onlineIds} />
         <button
           type="button"
-          onClick={() => closeChat(panel)}
+          onClick={shut}
           title="Hide chat (Ctrl `)"
           className="flex shrink-0 items-center gap-1 rounded-md px-1.5 py-1 text-xs text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
         >
@@ -227,8 +235,8 @@ export function ChatPanel({
       <button
         type="button"
         aria-label="Close chat"
-        onClick={() => panel.setOpen(false)}
-        className="fixed inset-0 z-20 bg-black/40"
+        onClick={shut}
+        className="sheet-backdrop fixed inset-0 z-20 bg-black/40"
         tabIndex={-1}
       />
       {content}

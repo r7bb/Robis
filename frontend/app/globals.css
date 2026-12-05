@@ -1195,6 +1195,17 @@ body {
     opacity: 0;
   }
 }
+@keyframes rise-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes drawer-in {
+  from {
+    transform: translateX(-24px);
+    opacity: 0;
+  }
+}
 @keyframes pop-in {
   from {
     opacity: 0;
@@ -1207,8 +1218,12 @@ body {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  dialog[open]:not(.palette):not(.story-viewer):not([data-sheet]) {
+  dialog[open]:not(.palette):not(.story-viewer):not([data-sheet]):not(.action-sheet) {
     animation: dialog-in var(--quick) var(--ease);
+  }
+  /* A menu that rises from the bottom of a phone (a held card's). */
+  dialog[open].action-sheet {
+    animation: rise-in var(--quick) var(--ease);
   }
   dialog[open][data-sheet] {
     animation: sheet-in var(--quick) var(--ease);
@@ -1219,9 +1234,16 @@ body {
   .page-in {
     animation: page-in var(--micro) var(--ease);
   }
-  /* A side panel (the issue peek) slides in from its edge. */
+  /* A side panel (the issue peek, the chat) slides in from its edge, the
+     phone's menu from the left, over a dimmed page that fades in. */
   .sheet-panel {
     animation: sheet-in var(--quick) var(--ease);
+  }
+  .drawer-panel {
+    animation: drawer-in var(--quick) var(--ease);
+  }
+  .sheet-backdrop {
+    animation: page-in var(--quick) var(--ease);
   }
   /* A dropdown opens from just above where it hangs. */
   .pop-in {
@@ -1263,6 +1285,17 @@ body {
     transform: translateX(20px);
   }
 }
+@keyframes sink-out {
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes drawer-out {
+  to {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+}
 @keyframes fade-out {
   to {
     opacity: 0;
@@ -1273,8 +1306,11 @@ body {
     --leave: 190ms;
     --ease-leave: cubic-bezier(0.4, 0, 1, 1);
   }
-  dialog[open][data-leaving]:not(.palette):not(.story-viewer):not([data-sheet]) {
+  dialog[open][data-leaving]:not(.palette):not(.story-viewer):not([data-sheet]):not(.action-sheet) {
     animation: dialog-out var(--leave) var(--ease-leave) forwards;
+  }
+  dialog[open][data-leaving].action-sheet {
+    animation: sink-out var(--leave) var(--ease-leave) forwards;
   }
   dialog[open][data-leaving].palette {
     animation: palette-out var(--leave) var(--ease-leave) forwards;
@@ -1289,6 +1325,13 @@ body {
   }
   .pop-in[data-leaving] {
     animation: palette-out var(--leave) var(--ease-leave) forwards;
+  }
+  .drawer-panel[data-leaving] {
+    animation: drawer-out var(--leave) var(--ease-leave) forwards;
+  }
+  /* The dimmed page behind a sheet or drawer fades as the panel goes. */
+  .sheet-backdrop:has(+ [data-leaving]) {
+    animation: fade-out var(--leave) var(--ease-leave) forwards;
   }
 }
 

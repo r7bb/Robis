@@ -1,0 +1,180 @@
+/**
+ * More of a phone in the hand (phone.ts): a board card held still and let
+ * go opens a menu that moves it in one tap, and the panels that come in
+ * from an edge (the chat, Sapha, the menu) swipe back to it.
+ */
+
+import type { Page } from '../capture/cdp.ts';
+import { WAIT_MS } from '../smoke/browser-input.ts';
+import { WEB } from '../smoke/browser-session.ts';
+import type { Checks } from './checks.ts';
+import { type Point, swipe, tap, touch } from './phone-touch.ts';
+
+const MENU = 'dialog.action-sheet[open]';
+const PHONE = { width: 390, height: 844, deviceScaleFactor: 3, mobile: true };
+/** How far above the screen's bottom edge the held finger rests: inside its scrolling band. */
+const EDGE_GAP = 28;
+
+/** How far everything above a card has scrolled, so any of it moving shows. */
+const scrolledAbove = (page: Page, card: string) =>
+  page.eval<number>(`(() => {
+    let sum = window.scrollY;
+    for (let n = document.querySelector('${card}')?.parentElement; n; n = n.parentElement) sum += n.scrollTop;
+    return sum;
+  })()`);
+
+/** Whether anything above a card still has room to scroll down. */
+const roomBelow = (page: Page, card: string) =>
+  page.eval<boolean>(`(() => {
+    const room = (n) => n.scrollHeight - n.clientHeight - n.scrollTop > 4;
+    for (let n = document.querySelector('${card}')?.parentElement; n; n = n.parentElement) {
+      const o = getComputedStyle(n).overflowY;
+      if ((o === 'auto' || o === 'scroll') && room(n)) return true;
+    }
+    return room(document.scrollingElement);
+  })()`);
+
+/**
+ * Hold a card still past the lift, then let go where it was. `byEdge`
+ * first shortens the screen so the finger rests just above its bottom
+ * edge, where a carried card would scroll the board.
+ */
+async function hold(page: Page, card: string, byEdge = false) {
+  const at = await page.eval<Point>(`(() => {
+    const card = document.querySelector('${card}');
+    card.scrollIntoView({ block: 'start', inline: 'start' });
+    const b = card.getBoundingClientRect();
+    return { x: b.left + b.width / 2, y: b.top + 12 };
+  })()`);
+  if (byEdge) {
+    await page.send('Emulation.setDeviceMetricsOverride', {
+      ...PHONE,
+      height: Math.round(at.y + EDGE_GAP),
+    });
+  }
+  await Bun.sleep(300);
+  const room = await roomBelow(page, card);
+  const before = await scrolledAbove(page, card);
+  await touch(page, 'touchStart', at);
+  await Bun.sleep(700);
+  const scrolled = (await scrolledAbove(page, card)) !== before;
+  await touch(page, 'touchEnd');
+  if (byEdge) await page.send('Emulation.setDeviceMetricsOverride', PHONE);
+  return { at, scrolled, room };
+}
+
+/** The middle of the menu's row that starts with `label`. */
+const rowAt = (page: Page, label: string) =>
+  page.eval<Point | null>(`(() => {
+    const row = [...document.querySelectorAll('${MENU} button')].find((b) => b.textContent.trim().startsWith('${label}'));
+    if (!row) return null;
+    const b = row.getBoundingClientRect();
+    return { x: b.left + b.width / 2, y: b.top + b.height / 2 };
+  })()`);
+
+const shows = (page: Page, test: string, ms = 4000) =>
+  page
+    .waitFor(test, ms)
+    .then(() => true)
+    .catch(() => false);
+
+/**
+ * Held still and let go, a card opens its menu rather than dropping or
+ * opening; a tap on Done moves it there, and it stays after a reload;
+ * Cancel leaves it be.
+ */
+export async function holdForMenu(checks: Checks, page: Page, board: string, issueId: string) {
+  await page.goto(`${WEB}${board}`);
+  const card = `li[data-card="${issueId}"]`;
+  await page.waitFor(`!!document.querySelector('${card}')`, WAIT_MS);
+  await Bun.sleep(600);
+  const { scrolled, room } = await hold(page, card, true);
+  const opened = await shows(page, `!!document.querySelector('${MENU}')`);
+  await Bun.sleep(350);
+  const peeked = await page.eval<boolean>(`location.search.includes('issue=')`);
+  const shots = process.env.PHONE_SHOTS;
+  if (shots) {
+    const { data } = await page.send<{ data: string }>('Page.captureScreenshot', { format: 'png' });
+    await Bun.write(`${shots}/phone-card-menu.png`, Buffer.from(data, 'base64'));
+  }
+  const done = await rowAt(page, 'Done');
+  if (done) await tap(page, done);
+  const shut = await shows(page, `!document.querySelector('${MENU}')`);
+  const moved = await shows(page, `document.querySelector('${card}')?.dataset.status === 'DONE'`);
+  await Bun.sleep(1200);
+  await page.goto(`${WEB}${board}`);
+  await page.waitFor(`!!document.querySelector('${card}')`, WAIT_MS).catch(() => undefined);
+  const kept = await page.eval<string>(`document.querySelector('${card}')?.dataset.status ?? ''`);
+  await Bun.sleep(600);
+  await hold(page, card);
+  await shows(page, `!!document.querySelector('${MENU}')`);
+  await Bun.sleep(350);
+  const cancel = await rowAt(page, 'Cancel');
+  if (cancel) await tap(page, cancel);
+  const cancelled = await shows(page, `!document.querySelector('${MENU}')`);
+  const still = await page.eval<string>(`document.querySelector('${card}')?.dataset.status ?? ''`);
+  await Bun.sleep(400);
+  await hold(page, card);
+  await shows(page, `!!document.querySelector('${MENU}')`);
+  await Bun.sleep(350);
+  // A tap on the dimmed page above the menu puts it away.
+  await tap(page, { x: 195, y: 80 });
+  const tappedAway = await shows(page, `!document.querySelector('${MENU}')`);
+  await Bun.sleep(100);
+  const refocused = await page.eval<boolean>(`document.activeElement?.matches('${card}') ?? false`);
+  checks.check('a card held still and let go opens its menu', opened && !peeked);
+  checks.check(
+    'held still by the edge, the board does not scroll itself',
+    room && !scrolled,
+    room ? 'it scrolled' : 'nothing had room to scroll, so this proved nothing',
+  );
+  checks.check('a tap on Done in the menu moves the card there', shut && moved);
+  checks.check('and it stays there after a reload', kept === 'DONE', kept);
+  checks.check(
+    'Cancel shuts the menu and leaves the card be',
+    cancelled && still === 'DONE',
+    still,
+  );
+  checks.check('a tap above the menu puts it away', tappedAway);
+  checks.check('and focus goes back to the card', refocused);
+}
+
+/** Swiped back towards its edge, a panel that came in from there closes. */
+async function swipedShut(page: Page, panel: string, share: number, from: 'top' | 'middle') {
+  const start = await page.eval<{ at: Point; width: number }>(`(() => {
+    const b = document.querySelector('${panel}').getBoundingClientRect();
+    const y = ${from === 'top' ? 'b.top + 24' : 'b.top + b.height / 3'};
+    return { at: { x: b.left + b.width * ${share < 0 ? 0.8 : 0.3}, y }, width: b.width };
+  })()`);
+  await swipe(page, start.at, start.width * share);
+  return shows(page, `!document.querySelector('${panel}')`);
+}
+
+/** The chat, the menu and Sapha, each swiped back to its edge on a phone. */
+export async function swipeSheetsAway(checks: Checks, page: Page, board: string) {
+  await page.goto(`${WEB}${board}`);
+  await page.waitFor(`!!document.querySelector('[data-chat-toggle]')`, WAIT_MS);
+  await Bun.sleep(500);
+  await page.eval(`document.querySelector('[data-chat-toggle]').click()`);
+  const chat = 'aside[aria-label="Chat"]';
+  await shows(page, `!!document.querySelector('${chat}')`);
+  await Bun.sleep(500);
+  const chatShut = await swipedShut(page, chat, 0.55, 'top');
+
+  await page.eval(`document.querySelector('[data-menu-toggle]').click()`);
+  const drawer = '#workspace-menu.drawer-panel';
+  await shows(page, `!!document.querySelector('${drawer}')`);
+  await Bun.sleep(500);
+  const drawerShut = await swipedShut(page, drawer, -0.6, 'middle');
+
+  await page.eval(
+    `window.dispatchEvent(new KeyboardEvent('keydown', { key: 'j', ctrlKey: true, bubbles: true }))`,
+  );
+  const sapha = 'dialog[aria-label="Sapha"]';
+  await shows(page, `!!document.querySelector('${sapha}')`);
+  await Bun.sleep(500);
+  const saphaShut = await swipedShut(page, sapha, 0.55, 'top');
+  checks.check('swiped back to its edge, the chat closes', chatShut);
+  checks.check('swiped back to the left, the menu closes', drawerShut);
+  checks.check('swiped back to its edge, Sapha closes', saphaShut);
+}

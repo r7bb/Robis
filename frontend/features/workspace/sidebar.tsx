@@ -13,8 +13,10 @@ import { keyshortcutFor } from '../../lib/go-to-keys.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { boardHref } from '../../lib/links.ts';
 import { type BoardStart, newBoardBody } from '../../lib/new-board.ts';
+import { useLeaving } from '../../lib/use-leaving.ts';
 import { useOverlay } from '../../lib/use-overlay.ts';
 import { useMyId } from '../../lib/use-people.ts';
+import { useSwipeAway } from '../../lib/use-swipe-away.ts';
 import { BoardStartChoice } from './board-start-choice.tsx';
 import { DocumentKindChoice } from './document-kind-choice.tsx';
 import { HereStack } from './here-stack.tsx';
@@ -345,9 +347,13 @@ export function Sidebar({
   onClose: () => void;
 }) {
   const drawer = useRef<HTMLElement>(null);
+  // On a phone the drawer slides back to the left as it closes, and a finger
+  // can swipe it there; `showing` clears the way out once it has gone.
+  const shut = useLeaving(drawer, onClose, open ? 'menu' : null);
+  useSwipeAway(drawer, shut, open ? 'menu' : null, 'left');
   useOverlay({
     active: open,
-    onClose,
+    onClose: shut,
     panel: drawer,
     returnFocus: () => document.querySelector<HTMLElement>('[data-menu-toggle]'),
   });
@@ -359,14 +365,14 @@ export function Sidebar({
       aria-label="Workspace"
       className={`w-56 shrink-0 flex-col gap-5 overflow-y-auto bg-surface px-3 py-4 ${
         open
-          ? 'fixed inset-y-0 left-0 z-30 flex overscroll-contain border-r border-line pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] shadow-2xl shadow-black/30 md:static md:z-auto md:border-r-0 md:shadow-none'
+          ? 'drawer-panel fixed inset-y-0 left-0 z-30 flex overscroll-contain border-r border-line pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] shadow-2xl shadow-black/30 md:static md:z-auto md:border-r-0 md:shadow-none'
           : 'hidden md:flex'
       }`}
     >
       {open ? (
         <button
           type="button"
-          onClick={onClose}
+          onClick={shut}
           className="self-end rounded-md px-1.5 py-0.5 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft md:hidden"
         >
           Close
@@ -402,9 +408,9 @@ export function Sidebar({
       <button
         type="button"
         aria-label="Close the menu"
-        onClick={onClose}
+        onClick={shut}
         tabIndex={-1}
-        className="fixed inset-0 z-20 bg-black/40 md:hidden"
+        className="sheet-backdrop fixed inset-0 z-20 bg-black/40 md:hidden"
       />
       {rail}
     </>

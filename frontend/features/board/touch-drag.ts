@@ -7,11 +7,13 @@ import type { TouchEvent as ReactTouchEvent } from 'react';
  * - press a card and hold it still for `LIFT_MS`: it lifts, with a small
  *   buzz where the phone has one, and a copy of it follows the finger;
  * - a finger that moves before then is scrolling, and is left alone;
- * - while lifted, the board stops scrolling under the finger, the slot
- *   where it would land opens as it does for a mouse, and near an edge
- *   the board scrolls itself, faster the closer the finger is;
- * - letting go drops it there; the system taking the touch away (a call
- *   coming in) puts it back.
+ * - while lifted, the board stops scrolling under the finger and the slot
+ *   where it would land opens as it does for a mouse; once the finger
+ *   carries it, near an edge the board scrolls itself, faster the closer
+ *   the finger is (held still by an edge, it stays put);
+ * - letting go drops it there, or, never carried, opens its menu
+ *   (held-card.ts); the system taking the touch away (a call coming in)
+ *   puts it back.
  *
  * Nothing re-renders as the finger moves: the copy is moved directly, and
  * the board hears only where it would land, which changes far less often.
@@ -31,6 +33,16 @@ const GHOST_FADE_MS = 140;
 const SWALLOW_CLICK_MS = 400;
 /** A small buzz on lifting and on setting down, where the phone has one. */
 const LIFT_BUZZ_MS = 8;
+
+/**
+ * What a finger letting go does: nothing here if the card never lifted (a
+ * tap, or a scroll); its menu if it lifted but was never carried; and a
+ * drop where it was carried otherwise.
+ */
+export function letGoAs(lifted: boolean, carried: boolean): 'nothing' | 'menu' | 'drop' {
+  if (!lifted) return 'nothing';
+  return carried ? 'drop' : 'menu';
+}
 
 /** Whether a finger that has moved by (dx, dy) since it went down is scrolling. */
 export function isScroll(dx: number, dy: number): boolean {
@@ -57,6 +69,8 @@ export type TouchDragHandlers = {
   aim: (x: number, y: number) => void;
   /** Let go: drop it where it was last aimed; `from` is where the copy was. */
   drop: (from: { left: number; top: number }) => void;
+  /** Let go where it lifted, never carried: open its menu. */
+  hold: () => void;
   /** Taken away: put it back. */
   cancel: () => void;
 };
@@ -152,6 +166,8 @@ export function startTouchDrag(
   let x = startX;
   let y = startY;
   let ghost: HTMLElement | null = null;
+  // Moved past the slop since it lifted: carried, rather than held still.
+  let carried = false;
   let frame = 0;
   const across = scrollerOf(card, 'x');
   const down = scrollerOf(card, 'y');
@@ -180,7 +196,6 @@ export function startTouchDrag(
     handlers.lift();
     navigator.vibrate?.(LIFT_BUZZ_MS);
     handlers.aim(x, y);
-    frame = requestAnimationFrame(tick);
   }
   const timer = setTimeout(lift, LIFT_MS);
 
@@ -195,6 +210,10 @@ export function startTouchDrag(
     }
     // Lifted: the finger moves the card, not the page.
     moved.preventDefault();
+    if (!carried && isScroll(x - startX, y - startY)) {
+      carried = true;
+      frame = requestAnimationFrame(tick);
+    }
     follow();
     handlers.aim(x, y);
   }
@@ -202,7 +221,14 @@ export function startTouchDrag(
   function onEnd(ended: TouchEvent) {
     // Another finger lifting is not this one letting go.
     if (!find(ended.changedTouches, finger)) return;
-    if (ghost) {
+    const does = letGoAs(ghost !== null, carried);
+    if (does === 'menu') {
+      // The copy fades where it is (finish), and the tap the browser sends
+      // after a long press does not land on the menu as it opens.
+      handlers.hold();
+      swallowNextClick();
+    }
+    if (does === 'drop' && ghost) {
       const box = ghost.getBoundingClientRect();
       // The card glides into place from where its copy was (let-go.ts),
       // so the copy goes at once rather than fading over it.

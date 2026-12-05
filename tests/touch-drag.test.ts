@@ -4,6 +4,7 @@ import {
   edgeStep,
   isScroll,
   LIFT_MS,
+  letGoAs,
   MAX_STEP_PX,
   SLOP_PX,
 } from '@robis/web/features/board/touch-drag.ts';
@@ -55,4 +56,18 @@ describe('edgeStep', () => {
 test('a lift waits long enough to tell a press from a tap, not so long it drags', () => {
   expect(LIFT_MS).toBeGreaterThanOrEqual(300);
   expect(LIFT_MS).toBeLessThanOrEqual(450);
+});
+
+describe('letGoAs', () => {
+  test('a finger lifted before the card did was a tap, and does nothing here', () => {
+    expect(letGoAs(false, false)).toBe('nothing');
+  });
+
+  test('a card lifted and let go where it was opens its menu', () => {
+    expect(letGoAs(true, false)).toBe('menu');
+  });
+
+  test('a card lifted and carried is dropped where it was carried', () => {
+    expect(letGoAs(true, true)).toBe('drop');
+  });
 });

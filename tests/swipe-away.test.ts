@@ -5,6 +5,7 @@ import {
   FLICK_SPEED,
   swipeCloses,
   swipeIntent,
+  towardsEdge,
 } from '@robis/web/lib/swipe-away.ts';
 
 /*
@@ -46,5 +47,18 @@ describe('swipeCloses', () => {
   test('back where it started never closes it', () => {
     expect(swipeCloses(0, 10, 390)).toBe(false);
     expect(swipeCloses(-50, 10, 390)).toBe(false);
+  });
+});
+
+describe('towardsEdge', () => {
+  test('a sheet on the right counts a move to the right as towards its edge', () => {
+    expect(towardsEdge(30, 'right')).toBe(30);
+    expect(towardsEdge(-30, 'right')).toBe(-30);
+  });
+
+  test('a drawer on the left counts a move to the left as towards its edge', () => {
+    expect(towardsEdge(-30, 'left')).toBe(30);
+    expect(swipeIntent(towardsEdge(-30, 'left'), 5)).toBe('swipe');
+    expect(swipeIntent(towardsEdge(30, 'left'), 5)).toBe('other');
   });
 });

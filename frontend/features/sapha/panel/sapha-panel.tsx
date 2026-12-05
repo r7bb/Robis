@@ -4,6 +4,7 @@ import { SAPHA_KEPT_DAYS, SAPHA_TURN_CHARS } from '@robis/shared';
 import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { ago } from '../../../lib/time.ts';
 import { useLeaving } from '../../../lib/use-leaving.ts';
+import { useSwipeAway } from '../../../lib/use-swipe-away.ts';
 import { useAssist } from '../../assist/use-assist.ts';
 import { SaphaTurnView } from './sapha-turn.tsx';
 import {
@@ -46,6 +47,8 @@ export function SaphaPanel({
   const dialog = useRef<HTMLDialogElement>(null);
   // Escape and Close slide it back out to its edge first.
   const leave = useLeaving(dialog, onClose);
+  // On a phone a finger swipes it back to its edge, as it does the issue peek.
+  useSwipeAway(dialog, leave, 'open');
   const { available, loaded } = useAssist(workspaceId);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [showingHistory, setShowingHistory] = useState(false);

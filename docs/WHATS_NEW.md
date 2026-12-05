@@ -6,6 +6,14 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Hold a card on a phone to move it in one tap** (2026-12-05). On a phone,
+  a board card held for a moment and let go opens a menu of the board’s
+  columns, so moving it to Done is one tap rather than a carry across the
+  screen.
+- **Swipe the chat, Sapha and the menu away on a phone** (2026-12-05). On a
+  phone the chat and Sapha swipe back to the right to close, and the menu
+  back to the left, as the issue peek already did; each slides away rather
+  than vanishing.
 - **A release’s name has room on a phone** (2026-12-05). On a phone,
   planning or renaming a release gives its name a row of its own instead of
   squeezing it beside the date.

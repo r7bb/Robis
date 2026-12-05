@@ -38,6 +38,9 @@ const STATUS_STYLES: Record<IssueStatus, { label: string; dot: string; text: str
 /** A status's name, as its column heading says it. */
 export const statusLabel = (status: IssueStatus) => STATUS_STYLES[status].label;
 
+/** A status's dot colour, for a list that names it beside the dot. */
+export const statusDot = (status: IssueStatus) => STATUS_STYLES[status].dot;
+
 /** A priority's name; the untriaged one, which has no badge, is "None". */
 export const priorityLabel = (priority: IssuePriority) =>
   PRIORITY_STYLES[priority]?.label ?? 'None';
