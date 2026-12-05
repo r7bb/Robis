@@ -29,7 +29,7 @@ export const MAX_STEP_PX = 16;
 const GHOST_FADE_MS = 140;
 /** How long after a drop a stray click (the browser's tap) is swallowed. */
 const SWALLOW_CLICK_MS = 400;
-/** A small buzz on lifting, where the phone has one. */
+/** A small buzz on lifting and on setting down, where the phone has one. */
 const LIFT_BUZZ_MS = 8;
 
 /** Whether a finger that has moved by (dx, dy) since it went down is scrolling. */
@@ -204,11 +204,13 @@ export function startTouchDrag(
     if (!find(ended.changedTouches, finger)) return;
     if (ghost) {
       const box = ghost.getBoundingClientRect();
-      // The card glides into place from where its copy was (card-motion.ts),
+      // The card glides into place from where its copy was (let-go.ts),
       // so the copy goes at once rather than fading over it.
       ghost.remove();
       ghost = null;
       handlers.drop({ left: box.left, top: box.top });
+      // And a buzz as it is set down, to match the one it was lifted with.
+      navigator.vibrate?.(LIFT_BUZZ_MS);
       swallowNextClick();
     }
     finish();

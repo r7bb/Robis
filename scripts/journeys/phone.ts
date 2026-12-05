@@ -31,9 +31,22 @@ type Point = { x: number; y: number };
 const touch = (page: Page, type: string, at?: Point) =>
   page.send('Input.dispatchTouchEvent', { type, touchPoints: at ? [at] : [] });
 
+/** A finger carried from one point to another, a step at a time. */
+async function carry(page: Page, from: Point, to: Point) {
+  const steps = 10;
+  for (let step = 1; step <= steps; step++) {
+    await touch(page, 'touchMove', {
+      x: from.x + ((to.x - from.x) * step) / steps,
+      y: from.y + ((to.y - from.y) * step) / steps,
+    });
+    await Bun.sleep(25);
+  }
+}
+
 /**
- * A card moved by finger: held still it lifts, carried down to the next
- * column and let go, it lands there and stays after a reload. Phones lack
+ * A card moved by finger: held still it lifts, carried to the screen's
+ * edge the columns scroll by, and let go over another column it lands
+ * there and stays after a reload. Phones lack
  * the browser's own drag, so this is the only way a finger moves one.
  */
 async function dragByFinger(checks: Checks, page: Page, board: string, issueId: string) {
@@ -41,14 +54,13 @@ async function dragByFinger(checks: Checks, page: Page, board: string, issueId: 
   const card = `li[data-card="${issueId}"]`;
   await page.waitFor(`!!document.querySelector('${card}')`, WAIT_MS);
   await Bun.sleep(600);
-  const [from, to] = await page.eval<[Point, Point]>(`(() => {
+  const [from, edge] = await page.eval<[Point, Point]>(`(() => {
     const card = document.querySelector('${card}');
     card.scrollIntoView({ block: 'start' });
     const a = card.getBoundingClientRect();
-    const b = document.querySelector('[data-column="IN_PROGRESS"]').getBoundingClientRect();
     return [
       { x: a.left + a.width / 2, y: a.top + 20 },
-      { x: b.left + b.width / 2, y: b.top + b.height / 2 },
+      { x: window.innerWidth - 8, y: a.top + 20 },
     ];
   })()`);
   // A finger that moves at once is scrolling: nothing lifts.
@@ -60,29 +72,32 @@ async function dragByFinger(checks: Checks, page: Page, board: string, issueId: 
   await page.eval(`document.querySelector('${card}').scrollIntoView({ block: 'start' })`);
   await Bun.sleep(300);
 
+  // Held, carried to the right edge, where the columns scroll by under it,
+  // then back to the middle of the screen, over whichever column is there.
   await touch(page, 'touchStart', from);
   await Bun.sleep(550);
   const lifted = await page.eval<boolean>(`!!document.querySelector('.touch-ghost')`);
-  const steps = 12;
-  for (let step = 1; step <= steps; step++) {
-    const at = {
-      x: from.x + ((to.x - from.x) * step) / steps,
-      y: from.y + ((to.y - from.y) * step) / steps,
-    };
-    await touch(page, 'touchMove', at);
-    await Bun.sleep(30);
-  }
+  const scrolledBefore = await page.eval<number>(
+    `document.querySelector('[data-column]').parentElement.scrollLeft`,
+  );
+  await carry(page, from, edge);
+  await Bun.sleep(350);
+  await carry(page, edge, { x: from.x, y: from.y + 30 });
+  await Bun.sleep(250);
+  const scrolled =
+    (await page.eval<number>(`document.querySelector('[data-column]').parentElement.scrollLeft`)) >
+    scrolledBefore;
   const shots = process.env.PHONE_SHOTS;
   if (shots) {
     const { data } = await page.send<{ data: string }>('Page.captureScreenshot', { format: 'png' });
     await Bun.write(`${shots}/phone-drag.png`, Buffer.from(data, 'base64'));
   }
-  const slot = await page.eval<boolean>(
-    `!!document.querySelector('[data-column="IN_PROGRESS"] .drop-slot')`,
+  const target = await page.eval<string>(
+    `document.querySelector('.drop-slot')?.closest('[data-column]')?.dataset.column ?? ''`,
   );
   await touch(page, 'touchEnd');
   await page
-    .waitFor(`document.querySelector('${card}')?.dataset.status === 'IN_PROGRESS'`, 8000)
+    .waitFor(`document.querySelector('${card}')?.dataset.status === '${target}'`, 8000)
     .catch(() => undefined);
   await Bun.sleep(1200);
   await page.goto(`${WEB}${board}`);
@@ -90,8 +105,17 @@ async function dragByFinger(checks: Checks, page: Page, board: string, issueId: 
   const status = await page.eval<string>(`document.querySelector('${card}')?.dataset.status ?? ''`);
   checks.check('a quick swipe scrolls rather than lifting a card', !swiped);
   checks.check('a held card lifts under the finger', lifted);
-  checks.check('carried over a column, its slot opens', slot);
-  checks.check('let go, it lands in that column and stays', status === 'IN_PROGRESS', status);
+  checks.check('carried to the edge, the columns scroll along', scrolled);
+  checks.check(
+    'over another column, its slot opens',
+    target !== '' && target !== 'TODO',
+    target || 'no slot',
+  );
+  checks.check(
+    'let go, it lands in that column and stays',
+    status === target,
+    `${status} ${target}`,
+  );
 }
 
 /**

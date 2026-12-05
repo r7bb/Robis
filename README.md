@@ -202,6 +202,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A board’s columns side by side on a phone.** On a phone a board’s
+  columns now sit side by side, each nearly the screen’s width, and snap
+  into place as you swipe between them.
 - **Move cards with a finger, and dialogs that ease away.** On a phone, hold
   a card to lift it and carry it to another column; every dialog and side
   panel now eases away when closed, and a signed-out tab stops hearing live
@@ -209,9 +212,6 @@ no write lost and nothing done twice.
 - **Cards land where you drop them, and everything moves more smoothly.** A
   card dropped anywhere in a column now moves there, with a slot opening
   where it will land; dialogs, side panels, menus and pages ease in.
-- **Try Robis without an account.** Visitors without an invite code can try
-  Robis in a sandbox: the demo workspace for a day, signed in with one
-  click, then removed with everything in it.
 
 <!-- latest:end -->
 

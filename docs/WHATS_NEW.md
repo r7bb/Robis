@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A board’s columns side by side on a phone** (2026-12-05). On a phone a
+  board’s columns now sit side by side, each nearly the screen’s width, and
+  snap into place as you swipe between them.
 - **Move cards with a finger, and dialogs that ease away** (2026-12-05). On
   a phone, hold a card to lift it and carry it to another column; every
   dialog and side panel now eases away when closed, and a signed-out tab

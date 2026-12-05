@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-05',
     area: 'Product',
+    title: 'A board’s columns side by side on a phone',
+    brief:
+      'On a phone a board’s columns now sit side by side, each nearly the screen’s width, and snap into place as you swipe between them.',
+    summary:
+      'On a phone the four columns used to stack, so reaching Done meant scrolling past everything in To do. They now sit side by side as they do on a wider screen: each nearly the width of the screen with the next one peeking in, swiped through a column at a time and settling into place. Carrying a card with a finger to the edge of the screen scrolls the columns along under it, without snapping, so it can be let go over any of them. On a wider screen nothing changes.',
+    checked:
+      'The phone journey holds a card, carries it to the right edge, sees the columns scroll along and the slot open in another column, and finds the card there after a reload; every page still fits a phone. The keyboard, accessibility, empty-board, demo and sandbox journeys and the keyboard-only board test.',
+  },
+  {
+    date: '2026-12-05',
+    area: 'Product',
     title: 'Move cards with a finger, and dialogs that ease away',
     brief:
       'On a phone, hold a card to lift it and carry it to another column; every dialog and side panel now eases away when closed, and a signed-out tab stops hearing live updates.',

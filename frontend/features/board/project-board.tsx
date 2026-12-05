@@ -417,8 +417,10 @@ export function ProjectBoard({
       ) : null}
 
       {/* Columns never narrower than a card's title needs: between the left
-          rail and the right one the board scrolls sideways instead. */}
-      <div className="mt-6 grid gap-4 md:auto-cols-[minmax(11.5rem,1fr)] md:grid-flow-col">
+          rail and the right one the board scrolls sideways instead. On a
+          phone they sit side by side too, each nearly the screen's width
+          with the next peeking in, and snap into place as they are swiped. */}
+      <div className={columnsClass(drag.dragging !== null)}>
         {columns.map((column) => {
           const columnIssues = shown.filter((issue) => issue.status === column);
 
@@ -785,10 +787,23 @@ function DropSlot({ shown }: { shown: boolean }) {
   return shown ? <li aria-hidden="true" className="drop-slot" /> : null;
 }
 
+/**
+ * The row of columns. On a phone it scrolls sideways within itself, from
+ * the page's edge, a column at a time; while a card is carried it does not
+ * snap, so the board can scroll smoothly under the finger near an edge.
+ */
+function columnsClass(carrying: boolean): string {
+  return [
+    'mt-6 grid grid-flow-col auto-cols-[85%] gap-3 overflow-x-auto overscroll-x-contain -mx-6 px-6 scroll-px-6 pb-2',
+    carrying ? '' : 'snap-x snap-mandatory',
+    'md:mx-0 md:auto-cols-[minmax(11.5rem,1fr)] md:gap-4 md:overflow-visible md:px-0 md:pb-0 md:snap-none',
+  ].join(' ');
+}
+
 /** A column, lit while a dragged card is over it. */
 function columnClass(lit: boolean): string {
   return [
-    'flex flex-col rounded-lg border p-3 transition-colors duration-[var(--micro)] ease-[var(--ease)]',
+    'snap-start flex flex-col rounded-lg border p-3 transition-colors duration-[var(--micro)] ease-[var(--ease)]',
     lit ? 'border-accent/50 bg-accent/10' : 'border-line bg-raised/50',
   ].join(' ');
 }
