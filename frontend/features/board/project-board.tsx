@@ -331,8 +331,10 @@ export function ProjectBoard({
         onChange={setFilter}
         canEdit={may(role, 'saveView')}
         labels={labels.data?.labels ?? []}
-      />
-      <SortChoice sort={sort} onChange={(next) => go(filter, next)} />
+        alsoOn={Number(!manual)}
+      >
+        <SortChoice sort={sort} onChange={(next) => go(filter, next)} />
+      </BoardFilters>
 
       <CycleBar
         workspaceId={workspaceId}
@@ -427,10 +429,8 @@ export function ProjectBoard({
         </div>
       ) : null}
 
-      {/* Columns never narrower than a card's title needs: between the left
-          rail and the right one the board scrolls sideways instead. On a
-          phone they sit side by side too, each nearly the screen's width
-          with the next peeking in, and snap into place as they are swiped. */}
+      {/* Columns never narrower than a card's title needs, the board scrolling
+          sideways instead; on a phone, a column at a time (columnsClass). */}
       <ColumnJump columns={columns} counts={columnCounts} strip={strip} />
       <div ref={strip} className={columnsClass(drag.dragging !== null)}>
         {columns.map((column) => {

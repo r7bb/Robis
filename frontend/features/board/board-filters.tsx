@@ -37,6 +37,8 @@ export function BoardFilters({
   onChange,
   canEdit,
   labels,
+  children,
+  alsoOn = 0,
 }: {
   workspaceId: string;
   projectId: string;
@@ -44,6 +46,10 @@ export function BoardFilters({
   onChange: (next: BoardFilter) => void;
   canEdit: boolean;
   labels: readonly { id: string; name: string }[];
+  /** Shown below the filters and folded with them on a phone: the board's order. */
+  children?: ReactNode;
+  /** Choices among `children` that are on (a sort), counted on the Filters button. */
+  alsoOn?: number;
 }) {
   const members = useQuery({
     queryKey: ['members', workspaceId],
@@ -70,7 +76,7 @@ export function BoardFilters({
   }));
   const [unfolded, setUnfolded] = useState(false);
   const fieldsId = useId();
-  const active = Object.values(filter).filter(Boolean).length;
+  const active = Object.values(filter).filter(Boolean).length + alsoOn;
   const releases = useReleases(workspaceId);
   const releaseOptions: Option[] = (releases.data?.releases ?? []).map((r) => ({
     value: r.id,
@@ -78,108 +84,111 @@ export function BoardFilters({
   }));
 
   return (
-    <fieldset className="mt-6 flex flex-wrap items-center gap-2">
-      <legend className="sr-only">Filter the board</legend>
-      <SavedViews
-        workspaceId={workspaceId}
-        projectId={projectId}
-        filter={filter}
-        onChange={onChange}
-        canEdit={canEdit}
-      />
-      {/* On a phone the fields fold behind one button, so the cards are not
+    <>
+      <fieldset className="mt-6 flex flex-wrap items-center gap-2">
+        <legend className="sr-only">Filter the board</legend>
+        <SavedViews
+          workspaceId={workspaceId}
+          projectId={projectId}
+          filter={filter}
+          onChange={onChange}
+          canEdit={canEdit}
+        />
+        {/* On a phone the fields fold behind one button, so the cards are not
           pushed three rows down the screen; wider, they are always there. */}
-      <button
-        type="button"
-        aria-expanded={unfolded}
-        aria-controls={fieldsId}
-        onClick={() => setUnfolded((was) => !was)}
-        className={[
-          FIELD_CLASS,
-          'hover:text-content sm:hidden',
-          active > 0 ? 'border-accent/60 text-content' : '',
-        ].join(' ')}
-      >
-        {unfolded ? 'Hide filters' : active > 0 ? `Filters · ${active}` : 'Filters'}
-      </button>
-      <div id={fieldsId} className={unfolded ? 'contents' : 'hidden sm:contents'}>
-        <FilterSelect
-          label="Status"
-          shortcut="filter"
-          any="Any status"
-          value={filter.status}
-          options={statuses}
-          onChange={(v) => onChange(withField(filter, 'status', v))}
-        />
-        <FilterSelect
-          label="Priority"
-          any="Any priority"
-          value={filter.priority}
-          options={priorities}
-          onChange={(v) => onChange(withField(filter, 'priority', v))}
-        />
-        <FilterSelect
-          label="Assignee"
-          any="Anyone"
-          value={filter.assigneeId}
-          options={people}
-          onChange={(v) => onChange(withField(filter, 'assigneeId', v))}
-        />
-        <FilterSelect
-          label="Label"
-          any="Any label"
-          value={filter.labelId}
-          options={labelOptions}
-          onChange={(v) => onChange(withField(filter, 'labelId', v))}
-        />
-        <FilterSelect
-          label="Due"
-          any="Any due day"
-          value={filter.due}
-          options={DUE_OPTIONS}
-          onChange={(v) => onChange(withField(filter, 'due', v))}
-        />
-        <FilterSelect
-          label="Estimate"
-          any="Any estimate"
-          value={filter.estimate}
-          options={ESTIMATE_OPTIONS}
-          onChange={(v) => onChange(withField(filter, 'estimate', v))}
-        />
-        {cycleOptions.length > 0 ? (
-          <FilterSelect
-            label="Cycle"
-            any="Any cycle"
-            value={filter.cycleId}
-            options={cycleOptions}
-            onChange={(v) => onChange(withField(filter, 'cycleId', v))}
-          />
-        ) : null}
-        {cycleOptions.length > 0 ? (
-          <FilterSelect
-            label="Carried"
-            any="Any work"
-            value={filter.carried}
-            options={CARRIED_OPTIONS}
-            onChange={(v) => onChange(withField(filter, 'carried', v))}
-          />
-        ) : null}
-        {releaseOptions.length > 0 ? (
-          <FilterSelect
-            label="Release"
-            any="Any release"
-            value={filter.releaseId}
-            options={releaseOptions}
-            onChange={(v) => onChange(withField(filter, 'releaseId', v))}
-          />
-        ) : null}
-      </div>
-      {isFiltered(filter) && (
-        <button type="button" onClick={() => onChange({})} className={QUIET_BUTTON}>
-          Clear filters
+        <button
+          type="button"
+          aria-expanded={unfolded}
+          aria-controls={fieldsId}
+          onClick={() => setUnfolded((was) => !was)}
+          className={[
+            FIELD_CLASS,
+            'hover:text-content sm:hidden',
+            active > 0 ? 'border-accent/60 text-content' : '',
+          ].join(' ')}
+        >
+          {unfolded ? 'Hide filters' : active > 0 ? `Filters · ${active}` : 'Filters'}
         </button>
-      )}
-    </fieldset>
+        <div id={fieldsId} className={unfolded ? 'contents' : 'hidden sm:contents'}>
+          <FilterSelect
+            label="Status"
+            shortcut="filter"
+            any="Any status"
+            value={filter.status}
+            options={statuses}
+            onChange={(v) => onChange(withField(filter, 'status', v))}
+          />
+          <FilterSelect
+            label="Priority"
+            any="Any priority"
+            value={filter.priority}
+            options={priorities}
+            onChange={(v) => onChange(withField(filter, 'priority', v))}
+          />
+          <FilterSelect
+            label="Assignee"
+            any="Anyone"
+            value={filter.assigneeId}
+            options={people}
+            onChange={(v) => onChange(withField(filter, 'assigneeId', v))}
+          />
+          <FilterSelect
+            label="Label"
+            any="Any label"
+            value={filter.labelId}
+            options={labelOptions}
+            onChange={(v) => onChange(withField(filter, 'labelId', v))}
+          />
+          <FilterSelect
+            label="Due"
+            any="Any due day"
+            value={filter.due}
+            options={DUE_OPTIONS}
+            onChange={(v) => onChange(withField(filter, 'due', v))}
+          />
+          <FilterSelect
+            label="Estimate"
+            any="Any estimate"
+            value={filter.estimate}
+            options={ESTIMATE_OPTIONS}
+            onChange={(v) => onChange(withField(filter, 'estimate', v))}
+          />
+          {cycleOptions.length > 0 ? (
+            <FilterSelect
+              label="Cycle"
+              any="Any cycle"
+              value={filter.cycleId}
+              options={cycleOptions}
+              onChange={(v) => onChange(withField(filter, 'cycleId', v))}
+            />
+          ) : null}
+          {cycleOptions.length > 0 ? (
+            <FilterSelect
+              label="Carried"
+              any="Any work"
+              value={filter.carried}
+              options={CARRIED_OPTIONS}
+              onChange={(v) => onChange(withField(filter, 'carried', v))}
+            />
+          ) : null}
+          {releaseOptions.length > 0 ? (
+            <FilterSelect
+              label="Release"
+              any="Any release"
+              value={filter.releaseId}
+              options={releaseOptions}
+              onChange={(v) => onChange(withField(filter, 'releaseId', v))}
+            />
+          ) : null}
+        </div>
+        {isFiltered(filter) && (
+          <button type="button" onClick={() => onChange({})} className={QUIET_BUTTON}>
+            Clear filters
+          </button>
+        )}
+      </fieldset>
+      {children ? <div className={unfolded ? '' : 'hidden sm:block'}>{children}</div> : null}
+    </>
   );
 }
 
