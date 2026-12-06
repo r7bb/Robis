@@ -178,7 +178,14 @@ export async function profileRoutes(
       db
         .select()
         .from(attachments)
-        .where(and(eq(attachments.workspaceId, workspaceId), eq(attachments.uploaderId, userId)))
+        .where(
+          and(
+            eq(attachments.workspaceId, workspaceId),
+            eq(attachments.uploaderId, userId),
+            // Images only: a PDF has no size, and is not a picture to show.
+            isNotNull(attachments.width),
+          ),
+        )
         .orderBy(desc(attachments.createdAt))
         .limit(SHARED_SHOWN),
       db
@@ -203,15 +210,21 @@ export async function profileRoutes(
         .limit(SHARED_SHOWN),
     ]);
     const images = [
-      ...onIssues.map((row) => ({
-        id: row.id,
-        issueId: row.issueId,
-        channelId: null,
-        url: `/workspaces/${workspaceId}/attachments/${row.id}`,
-        width: row.width,
-        height: row.height,
-        createdAt: row.createdAt,
-      })),
+      ...onIssues.flatMap(({ width, height, ...row }) =>
+        width === null || height === null
+          ? []
+          : [
+              {
+                id: row.id,
+                issueId: row.issueId,
+                channelId: null,
+                url: `/workspaces/${workspaceId}/attachments/${row.id}`,
+                width,
+                height,
+                createdAt: row.createdAt,
+              },
+            ],
+      ),
       ...inChat.map((row) => ({
         id: row.id,
         issueId: null,

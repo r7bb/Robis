@@ -57,6 +57,9 @@ export type IssueAnswer = Omit<LocalIssue, 'assigneeName' | 'pending'>;
 /** A queued comment the server would not take, kept so its words are not lost (C8). */
 export type RefusedComment = { id: string; body: string; reason: string };
 
+/** A file on the device waiting to upload: its bytes, type, and a PDF's name. */
+export type PendingAttachment = { id: string; image: Blob; contentType: string; name?: string };
+
 /** The issue a queued edit is to, if it is one: images and stories are not. */
 function issueEditedBy(mutation: QueuedMutation): string[] {
   switch (mutation.kind) {
@@ -109,6 +112,7 @@ export interface SyncTransport {
     contentType: string,
     idempotencyKey: string,
     queuedForMs?: number,
+    name?: string,
   ): Promise<{ attachment: { id: string } }>;
 
   /** A photo story (B2), with the same replay-safe key as an attachment. */
@@ -246,17 +250,19 @@ export class SyncEngine {
   // ---------------------------------------------------------------- writes
 
   /**
-   * Attach an image to an issue, now or whenever the network returns.
+   * Attach an image or a PDF to an issue, now or whenever the network
+   * returns.
    *
    * The bytes are kept on the device until the server has them, so a photo
    * taken with no signal survives a closed tab. Returns the queued id, which
-   * the screen can use to show the picture as "waiting to upload".
+   * the screen can use to show the file as "waiting to upload".
    */
   async queueAttachment(
     workspaceId: string,
     issueId: string,
     image: Blob,
     contentType: string,
+    name?: string,
   ): Promise<string> {
     const id = this.newId();
 
@@ -267,6 +273,7 @@ export class SyncEngine {
       workspaceId,
       issueId,
       contentType,
+      ...(name === undefined ? {} : { name }),
       queuedAt: this.stamp(),
       attempts: 0,
     });
@@ -389,13 +396,19 @@ export class SyncEngine {
     return waiting;
   }
 
-  /** Images still waiting to upload for one issue, oldest first. */
-  async pendingAttachments(issueId: string): Promise<{ id: string; image: Blob }[]> {
-    const waiting: { id: string; image: Blob }[] = [];
+  /** Images and PDFs still waiting to upload for one issue, oldest first. */
+  async pendingAttachments(issueId: string): Promise<PendingAttachment[]> {
+    const waiting: PendingAttachment[] = [];
     for (const mutation of await this.queue.all()) {
       if (mutation.kind !== 'attachment.upload' || mutation.issueId !== issueId) continue;
       const image = await this.storage.get<Blob>(STORE_BLOBS, mutation.id);
-      if (image) waiting.push({ id: mutation.id, image });
+      if (!image) continue;
+      waiting.push({
+        id: mutation.id,
+        image,
+        contentType: mutation.contentType,
+        ...(mutation.name === undefined ? {} : { name: mutation.name }),
+      });
     }
     return waiting;
   }
@@ -586,6 +599,7 @@ export class SyncEngine {
         mutation.contentType,
         mutation.id,
         waited,
+        mutation.name,
       );
       await this.storage.delete(STORE_BLOBS, mutation.id);
       return;

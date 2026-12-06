@@ -148,7 +148,7 @@ they need rather than in the matrix.
 | Sub-issues from a list: the bullets, numbers or checkboxes in a description made sub-issues in one press, up to 25, those already there skipped | `shared/contracts/src/list-items.ts`, `backend/api/src/routes/sub-issues-from-list.ts`, `frontend/features/issues/sub-issues-from-list.tsx` |
 | Due filter on the board: overdue (open work only), today, this week (today and six days on) or none, on the asker's calendar, in the link and saved views, the API's list reading it the same way | `shared/contracts/src/due-filter.ts`, `frontend/lib/board-filter.ts`, `backend/api/src/routes/issues.ts` |
 | Comment threads with `@mentions` | `backend/api/src/routes/comments.ts` |
-| Images on issues and comments: upload, camera, paste, members only | `backend/api/src/routes/attachments.ts`, `frontend/features/issues/attachments.tsx` |
+| Images and PDFs on issues and comments: upload, camera, paste, members only; a PDF rewritten without its metadata and downloaded under its name | `backend/api/src/routes/attachments.ts`, `backend/api/src/media/pdf.ts`, `frontend/features/issues/attachments.tsx` |
 | Images added offline wait on the device and upload exactly once | `shared/sync/src/engine.ts` |
 | Storage port: local disk or any S3-compatible store, no public URLs | `backend/storage/src/index.ts` (`@robis/storage`) |
 | Deleting an issue, comment or workspace queues removal of its files | `backend/database/src/files.ts`, `backend/worker/src/storage-purge.ts` |

@@ -34,7 +34,7 @@ export function admitImageUpload(db: Database) {
   return async function admitUpload(request: FastifyRequest) {
     const incoming = Number(request.headers['content-length'] ?? 0);
     if (incoming > MAX_UPLOAD_BYTES) {
-      throw new ApiError(413, 'payload_too_large', 'That image is larger than 8 MB');
+      throw new ApiError(413, 'payload_too_large', 'That file is larger than 8 MB');
     }
     // A person's session, or an agent's token on a workspace route (B5):
     // an agent posting a picture passes the same checks as anyone.
@@ -69,7 +69,7 @@ export async function assertRoomFor(db: Database, workspaceId: string, bytes: nu
     throw new ApiError(
       413,
       'storage_quota_exceeded',
-      'This workspace is out of storage. An owner can make room by deleting old images.',
+      'This workspace is out of storage. An owner can make room by deleting old images and files.',
     );
   }
 }

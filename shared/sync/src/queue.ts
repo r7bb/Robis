@@ -49,15 +49,17 @@ export type QueuedMutation =
     }
   | {
       /**
-       * An image attached with no network. The bytes wait in the `blobs`
-       * store under the same id, which is also the Idempotency-Key: a replay
-       * after a lost response returns the first upload, not a second file.
+       * An image or PDF attached with no network. The bytes wait in the
+       * `blobs` store under the same id, which is also the Idempotency-Key:
+       * a replay after a lost response returns the first upload, not a
+       * second file. A PDF keeps its file `name` to download under.
        */
       kind: 'attachment.upload';
       id: string;
       workspaceId: string;
       issueId: string;
       contentType: string;
+      name?: string;
       queuedAt: number;
       attempts: number;
       lastError?: string;

@@ -1,14 +1,15 @@
 'use client';
 
-import { can, contracts, type ResponseOf, type Role, sniffImage } from '@robis/shared';
+import { can, contracts, type ResponseOf, type Role, sniffImage, sniffPdf } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BASE_URL, call } from '../../lib/api.ts';
 import { getSyncEngine } from '../../lib/sync.ts';
 import { useLeaving } from '../../lib/use-leaving.ts';
 import { useOverlay } from '../../lib/use-overlay.ts';
+import { AttachmentFiles, type FileRow } from './attachment-files.tsx';
 
-/** An image on an issue or comment, as the contract describes it. */
+/** An image or PDF on an issue or comment, as the contract describes it. */
 export type Attachment = ResponseOf<(typeof contracts)['attachments.list']>['attachments'][number];
 
 const MAX_BYTES = 8 * 1024 * 1024;
@@ -60,21 +61,90 @@ export async function uploadable(file: Blob): Promise<Blob> {
   return redraw(file);
 }
 
+/**
+ * A PDF the server will take, as it is: read by its first bytes, under the
+ * size limit. Null for anything that is not a PDF, so it can try the image
+ * path instead.
+ */
+async function pdfOf(file: File): Promise<File | null> {
+  const head = new Uint8Array(await file.slice(0, 8).arrayBuffer());
+  if (!sniffPdf(head)) return null;
+  if (file.size > MAX_BYTES) throw new Error(`${file.name} is larger than 8 MB`);
+  return file;
+}
+
+/**
+ * Put one chosen file in the offline queue: a PDF as it is, under its
+ * name, an image as something the server will take. Throws a message to
+ * show for anything else.
+ */
+async function queueFile(workspaceId: string, issueId: string, file: File) {
+  const pdf = await pdfOf(file);
+  if (pdf) {
+    await getSyncEngine().queueAttachment(workspaceId, issueId, pdf, 'application/pdf', pdf.name);
+    return;
+  }
+  if (!file.type.startsWith('image/')) throw new Error(`${file.name} is not an image or a PDF.`);
+  const image = await uploadable(file);
+  await getSyncEngine().queueAttachment(workspaceId, issueId, image, image.type);
+}
+
+/** What waits on the device: an image with a preview URL, or a PDF with its name. */
+type Pending = { id: string; src: string | null; name: string | null; bytes: number };
+
+/** Whether this person may remove this file: their own, or as an admin, anyone's. */
+function canRemove(role: Role | undefined, me: string | undefined, item: Attachment): boolean {
+  if (role === undefined) return false;
+  const mine = me === item.uploaderId;
+  return mine ? can(role, 'attachment:delete_own') : can(role, 'attachment:delete_any');
+}
+
+/** The PDFs, stored and waiting, as rows; `removal` says how to remove a stored one, if allowed. */
+function fileRows(
+  stored: Attachment[],
+  pending: Pending[],
+  removal: (item: Attachment) => (() => void) | undefined,
+): FileRow[] {
+  const rows: FileRow[] = [];
+  for (const item of stored) {
+    if (item.name === null) continue;
+    const onRemove = removal(item);
+    rows.push({
+      id: item.id,
+      name: item.name,
+      bytes: item.bytes,
+      url: item.url,
+      ...(onRemove ? { onRemove } : {}),
+    });
+  }
+  for (const item of pending) {
+    if (item.name !== null) rows.push({ id: item.id, name: item.name, bytes: item.bytes });
+  }
+  return rows;
+}
+
 /** Object URLs for queued images, revoked when they are no longer shown. */
 function usePendingPreviews(issueId: string, revision: number) {
-  const [previews, setPreviews] = useState<{ id: string; src: string }[]>([]);
+  const [previews, setPreviews] = useState<Pending[]>([]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: `revision` is the signal that the queue changed and must be read again
   useEffect(() => {
     let cancelled = false;
-    let made: string[] = [];
+    const made: string[] = [];
 
     void getSyncEngine()
       .pendingAttachments(issueId)
       .then((waiting) => {
         if (cancelled) return;
-        made = waiting.map((item) => URL.createObjectURL(item.image));
-        setPreviews(waiting.map((item, index) => ({ id: item.id, src: made[index]! })));
+        setPreviews(
+          waiting.map((item) => {
+            // A PDF has nothing to preview: it is shown by its name.
+            const isImage = item.name === undefined;
+            const src = isImage ? URL.createObjectURL(item.image) : null;
+            if (src) made.push(src);
+            return { id: item.id, src, name: item.name ?? null, bytes: item.image.size };
+          }),
+        );
       });
 
     return () => {
@@ -86,13 +156,80 @@ function usePendingPreviews(issueId: string, revision: number) {
   return previews;
 }
 
+/** The images, stored and waiting, as a grid of squares; a stored one opens full size. */
+function ImageGrid({
+  items,
+  pending,
+  deletable,
+  onOpen,
+  onRemove,
+}: {
+  items: Attachment[];
+  pending: Pending[];
+  deletable: (item: Attachment) => boolean;
+  onOpen: (item: Attachment) => void;
+  onRemove: (item: Attachment) => void;
+}) {
+  if (items.length === 0 && pending.length === 0) return null;
+  return (
+    <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+      {items.map((item) => {
+        return (
+          <li key={item.id} className="group relative">
+            <button
+              type="button"
+              data-attachment={item.id}
+              onClick={() => onOpen(item)}
+              className="block aspect-square w-full overflow-hidden rounded-lg border border-line bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+              aria-label="Open image"
+            >
+              {/* biome-ignore lint/performance/noImgElement: served by the API with the session cookie */}
+              <img
+                src={`${BASE_URL}${item.url}`}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+              />
+            </button>
+            {deletable(item) ? (
+              <button
+                type="button"
+                onClick={() => onRemove(item)}
+                aria-label="Remove image"
+                className="absolute right-1.5 top-1.5 rounded-full bg-surface/85 px-2 py-0.5 text-xs text-muted opacity-0 backdrop-blur transition-opacity hover:text-danger-soft focus-visible:opacity-100 group-hover:opacity-100"
+              >
+                Remove
+              </button>
+            ) : null}
+          </li>
+        );
+      })}
+      {pending.map((item) => (
+        <li key={item.id} className="relative">
+          {/* biome-ignore lint/performance/noImgElement: a local object URL */}
+          <img
+            src={item.src ?? undefined}
+            alt=""
+            className="aspect-square w-full rounded-lg border border-dashed border-line object-cover opacity-60"
+          />
+          <span className="absolute inset-x-1.5 bottom-1.5 rounded bg-surface/85 px-1.5 py-0.5 text-center text-[11px] text-muted backdrop-blur">
+            Waiting to upload
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /**
- * Images on an issue: add from the device or the camera, or paste a
- * screenshot anywhere on the page.
+ * Images and PDFs on an issue: add from the device or the camera, or paste
+ * a screenshot anywhere on the page.
  *
- * Every image goes through the offline queue, so one added on a train waits
+ * Every file goes through the offline queue, so one added on a train waits
  * on the device -- shown here as waiting -- and uploads exactly once when the
- * network returns. Clicking an image opens it full size.
+ * network returns. Clicking an image opens it full size; clicking a PDF
+ * downloads it.
  */
 export function IssueAttachments({
   workspaceId,
@@ -148,7 +285,7 @@ export function IssueAttachments({
     // An image the server will never take is dropped from the queue; say so
     // rather than let its "waiting" tile quietly disappear.
     const refused = result.refused.find((item) => item.kind === 'attachment.upload');
-    if (refused) setError(`An image could not be added: ${refused.message}`);
+    if (refused) setError(`A file could not be added: ${refused.message}`);
     setRevision((n) => n + 1);
     await queryClient.invalidateQueries({ queryKey: key });
   }, [queryClient, key]);
@@ -162,13 +299,8 @@ export function IssueAttachments({
   async function add(files: FileList | File[] | null) {
     setError(null);
     for (const file of files ?? []) {
-      if (!file.type.startsWith('image/')) {
-        setError('Only images can be attached for now.');
-        continue;
-      }
       try {
-        const image = await uploadable(file);
-        await getSyncEngine().queueAttachment(workspaceId, issueId, image, image.type);
+        await queueFile(workspaceId, issueId, file);
       } catch (cause) {
         setError((cause as Error).message);
       }
@@ -211,8 +343,14 @@ export function IssueAttachments({
   });
 
   // A comment's images are shown under that comment, not here.
-  const items = (list.data?.attachments ?? []).filter((item) => item.commentId === null);
-  const nothing = items.length === 0 && pending.length === 0;
+  const all = (list.data?.attachments ?? []).filter((item) => item.commentId === null);
+  const items = all.filter((item) => item.name === null);
+  const pendingImages = pending.filter((item) => item.src !== null);
+  const deletable = (item: Attachment) => canRemove(role, me.data?.user.id, item);
+  const files = fileRows(all, pending, (item) =>
+    deletable(item) ? () => remove.mutate(item) : undefined,
+  );
+  const nothing = all.length === 0 && pending.length === 0;
   if (nothing && !canAdd) return null;
 
   return (
@@ -222,7 +360,7 @@ export function IssueAttachments({
           id={`${issueId}-attachments`}
           className="text-xs font-medium uppercase tracking-wide text-faint"
         >
-          Images{items.length > 0 ? <span className="ml-2">{items.length}</span> : null}
+          Attachments{all.length > 0 ? <span className="ml-2">{all.length}</span> : null}
         </h2>
 
         {canAdd ? (
@@ -230,8 +368,8 @@ export function IssueAttachments({
             <input
               ref={fileInput}
               type="file"
-              aria-label="Choose pictures"
-              accept="image/*"
+              aria-label="Choose images or PDFs"
+              accept="image/*,application/pdf"
               multiple
               className="sr-only"
               tabIndex={-1}
@@ -265,7 +403,7 @@ export function IssueAttachments({
               onClick={() => fileInput.current?.click()}
               className="rounded-md border border-line px-2.5 py-1 text-xs text-content transition-colors hover:border-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
             >
-              Add image
+              Add file
             </button>
           </div>
         ) : null}
@@ -273,61 +411,17 @@ export function IssueAttachments({
 
       {nothing ? (
         <p className="rounded-lg border border-dashed border-line px-4 py-6 text-center text-sm text-faint">
-          No images yet. Add one, or paste a screenshot anywhere on this page.
+          Nothing attached yet. Add an image or a PDF, or paste a screenshot anywhere on this page.
         </p>
-      ) : (
-        <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-          {items.map((item) => {
-            const mine = me.data?.user.id === item.uploaderId;
-            const deletable =
-              role !== undefined &&
-              (mine ? can(role, 'attachment:delete_own') : can(role, 'attachment:delete_any'));
-            return (
-              <li key={item.id} className="group relative">
-                <button
-                  type="button"
-                  data-attachment={item.id}
-                  onClick={() => setOpen(item)}
-                  className="block aspect-square w-full overflow-hidden rounded-lg border border-line bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
-                  aria-label="Open image"
-                >
-                  {/* biome-ignore lint/performance/noImgElement: served by the API with the session cookie */}
-                  <img
-                    src={`${BASE_URL}${item.url}`}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                  />
-                </button>
-                {deletable ? (
-                  <button
-                    type="button"
-                    onClick={() => remove.mutate(item)}
-                    aria-label="Remove image"
-                    className="absolute right-1.5 top-1.5 rounded-full bg-surface/85 px-2 py-0.5 text-xs text-muted opacity-0 backdrop-blur transition-opacity hover:text-danger-soft focus-visible:opacity-100 group-hover:opacity-100"
-                  >
-                    Remove
-                  </button>
-                ) : null}
-              </li>
-            );
-          })}
-          {pending.map((item) => (
-            <li key={item.id} className="relative">
-              {/* biome-ignore lint/performance/noImgElement: a local object URL */}
-              <img
-                src={item.src}
-                alt=""
-                className="aspect-square w-full rounded-lg border border-dashed border-line object-cover opacity-60"
-              />
-              <span className="absolute inset-x-1.5 bottom-1.5 rounded bg-surface/85 px-1.5 py-0.5 text-center text-[11px] text-muted backdrop-blur">
-                Waiting to upload
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
+      ) : null}
+      <ImageGrid
+        items={items}
+        pending={pendingImages}
+        deletable={deletable}
+        onOpen={setOpen}
+        onRemove={(item) => remove.mutate(item)}
+      />
+      <AttachmentFiles rows={files} />
 
       {error ? (
         <p role="alert" className="mt-2 text-sm text-danger-soft">
@@ -359,7 +453,9 @@ export function IssueAttachments({
             src={`${BASE_URL}${open.url}`}
             alt=""
             className="modal-panel max-h-full max-w-full rounded-lg shadow-2xl"
-            style={{ aspectRatio: `${open.width} / ${open.height}` }}
+            style={
+              open.width && open.height ? { aspectRatio: `${open.width} / ${open.height}` } : {}
+            }
           />
         </div>
       ) : null}

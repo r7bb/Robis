@@ -202,6 +202,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Attach a PDF to an issue.** An issue now takes PDFs as well as images: a
+  spec, an invoice or a signed form sits beside the work it belongs to, and
+  downloads under its own name.
 - **Fixes from a sweep for bugs.** A second finger no longer leaves a lifted
   card or a half-swiped panel stuck; F on a narrow board opens its filters;
   What’s new no longer stumbles as it loads; and the site has its icon in
@@ -209,10 +212,6 @@ no write lost and nothing done twice.
 - **Hold a card on a phone to move it in one tap.** On a phone, a board card
   held for a moment and let go opens a menu of the board’s columns, so
   moving it to Done is one tap rather than a carry across the screen.
-- **Swipe the chat, Sapha and the menu away on a phone.** On a phone the
-  chat and Sapha swipe back to the right to close, and the menu back to the
-  left, as the issue peek already did; each slides away rather than
-  vanishing.
 
 <!-- latest:end -->
 

@@ -4,6 +4,7 @@ import { contracts, EXPORT_KEEP_DAYS, EXPORT_LINK_MINUTES } from '@robis/shared'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button, InlineError } from '../../components/ui/primitives.tsx';
 import { ApiError, call } from '../../lib/api.ts';
+import { fileSize } from '../../lib/file-size.ts';
 import { formatDateTime } from '../../lib/i18n/format.ts';
 
 /**
@@ -22,12 +23,6 @@ const STATUS_TEXT = {
   downloaded: 'Downloaded',
   expired: 'Expired, file removed',
 } as const;
-
-function size(bytes: number | null) {
-  if (bytes === null) return '';
-  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
-}
 
 const when = (iso: string) => formatDateTime(iso);
 
@@ -96,7 +91,7 @@ export function ExportsPanel({ workspaceId }: { workspaceId: string }) {
                 {when(row.createdAt)}
                 <span className="ml-2 text-xs text-faint">
                   {STATUS_TEXT[row.status]}
-                  {row.bytes !== null ? ` · ${size(row.bytes)}` : ''}
+                  {row.bytes !== null ? ` · ${fileSize(row.bytes)}` : ''}
                   {row.error ? ` · ${row.error}` : ''}
                 </span>
               </span>

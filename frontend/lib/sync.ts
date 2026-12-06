@@ -99,13 +99,15 @@ const transport: SyncTransport = {
   },
 
   /**
-   * A raw image body rather than JSON, so this bypasses `api()`. The queued
-   * mutation's id is the Idempotency-Key, which is what makes a replay after
-   * a lost response return the first upload instead of storing a second.
+   * A raw image or PDF body rather than JSON, so this bypasses `api()`. The
+   * queued mutation's id is the Idempotency-Key, which is what makes a
+   * replay after a lost response return the first upload instead of
+   * storing a second. A PDF's name goes in the query.
    */
-  uploadAttachment(workspaceId, issueId, body, contentType, idempotencyKey, queuedForMs) {
+  uploadAttachment(workspaceId, issueId, body, contentType, idempotencyKey, queuedForMs, name) {
+    const named = name === undefined ? '' : `?name=${encodeURIComponent(name)}`;
     return postImage<{ attachment: { id: string } }>(
-      `/workspaces/${workspaceId}/issues/${issueId}/attachments`,
+      `/workspaces/${workspaceId}/issues/${issueId}/attachments${named}`,
       body,
       contentType,
       idempotencyKey,

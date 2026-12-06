@@ -29,6 +29,16 @@ Flagged for review: LGPL code is used only server-side and dynamically linked,
 and is not modified here. Whether that is enough for a given distribution of
 Robis is a question for whoever ships it, not something this file decides.
 
+## @cantoo/pdf-lib
+
+Used by the API, in a process of its own, to read every uploaded PDF and
+write it out again without its metadata, scripts or embedded files. The
+API alone holds it.
+`@cantoo/pdf-lib` 2.11.1, pinned exactly, is a maintained fork of `pdf-lib`,
+licensed under the MIT License. Its dependencies, as installed on
+2026-12-06, are `culori`, `fflate`, `html-entities` and `node-html-better-parser` (MIT) and
+`tslib` (0BSD); none is copyleft.
+
 ## MCP server
 
 The agents' MCP server (`backend/mcp`) is built on the official Model Context

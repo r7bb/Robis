@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Attach a PDF to an issue** (2026-12-06). An issue now takes PDFs as well
+  as images: a spec, an invoice or a signed form sits beside the work it
+  belongs to, and downloads under its own name.
 - **Fixes from a sweep for bugs** (2026-12-05). A second finger no longer
   leaves a lifted card or a half-swiped panel stuck; F on a narrow board
   opens its filters; What’s new no longer stumbles as it loads; and the site

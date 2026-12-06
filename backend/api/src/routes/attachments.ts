@@ -8,14 +8,20 @@ import {
   queueAttachmentPurge,
   recordAudit,
 } from '@robis/database';
-import { can, contracts, isUuid } from '@robis/shared';
+import { can, contracts, isUuid, sniffPdf } from '@robis/shared';
 import type { MediaStorage } from '@robis/storage';
 import { and, asc, eq } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { serve, shape } from '../contract.ts';
 import { ApiError } from '../errors.ts';
-import { acceptImageBodies, admitImageUpload } from '../media/admit-upload.ts';
-import { toAttachment, UnreadableImageError } from '../media/images.ts';
+import {
+  acceptImageBodies,
+  admitImageUpload,
+  assertRoomFor,
+  IMAGE_CSP,
+} from '../media/admit-upload.ts';
+import { MAX_UPLOAD_BYTES, toAttachment, UnreadableImageError } from '../media/images.ts';
+import { downloadDisposition, pdfName, toPdf, UnreadablePdfError } from '../media/pdf.ts';
 import {
   auditActor,
   currentMembership,
@@ -42,13 +48,46 @@ function toWire(row: AttachmentRow) {
     bytes: row.bytes,
     width: row.width,
     height: row.height,
+    name: row.name,
     createdAt: row.createdAt,
     url: `/workspaces/${row.workspaceId}/attachments/${row.id}`,
   };
 }
 
+/** What an upload becomes: its bytes as stored, and the fields its row needs. */
+type Stored = {
+  bytes: Uint8Array;
+  contentType: string;
+  extension: string;
+  width: number | null;
+  height: number | null;
+  name: string | null;
+};
+
 /**
- * Images on issues and comments.
+ * Turn an upload into what is stored: a PDF (by its first bytes, whatever
+ * it was labelled) is rewritten without its metadata, anything else goes
+ * through the image path. Either kind of unreadable file is a 400.
+ */
+async function toStored(body: Uint8Array, declared: string, name?: string): Promise<Stored> {
+  try {
+    if (sniffPdf(body) || declared.startsWith('application/pdf')) {
+      const pdf = await toPdf(body, declared);
+      return { ...pdf, width: null, height: null, name: pdfName(name) };
+    }
+    const image = await toAttachment(body, declared);
+    return { ...image, name: null };
+  } catch (error) {
+    if (error instanceof UnreadableImageError || error instanceof UnreadablePdfError) {
+      const code = error instanceof UnreadableImageError ? 'unreadable_image' : 'unreadable_file';
+      throw ApiError.badRequest(error.message, code);
+    }
+    throw error;
+  }
+}
+
+/**
+ * Images and PDFs on issues and comments.
  *
  * Uploads are the raw image body, like profile pictures, through a parser
  * scoped to this plugin. Each one can carry an `Idempotency-Key`: an image
@@ -63,6 +102,12 @@ export async function attachmentRoutes(
   const { db, storage } = opts;
 
   acceptImageBodies(app);
+  // PDFs too, here only: a profile picture or a story stays an image.
+  app.addContentTypeParser(
+    ['application/pdf'],
+    { parseAs: 'buffer', bodyLimit: MAX_UPLOAD_BYTES },
+    (_request, body, done) => done(null, body),
+  );
 
   const uploadLimit = rateLimit({
     name: 'attachment-upload',
@@ -114,7 +159,7 @@ export async function attachmentRoutes(
       onRequest: [admitUpload, uploadLimit],
       preHandler: [requireAuth, requireMembership(db, 'attachment:create')],
     },
-    async (request, { params: { issueId }, query: { commentId } }, reply) => {
+    async (request, { params: { issueId }, query: { commentId, name } }, reply) => {
       const user = currentUser(request);
       const { workspaceId } = currentMembership(request);
       // Image bytes, not JSON: the route's own parser hands them over as they came.
@@ -136,19 +181,18 @@ export async function attachmentRoutes(
       }
 
       if (!(body instanceof Uint8Array) || body.byteLength === 0) {
-        throw new ApiError(415, 'unsupported_media_type', 'Upload a JPEG, PNG, WebP or AVIF image');
+        throw new ApiError(
+          415,
+          'unsupported_media_type',
+          'Upload a JPEG, PNG, WebP or AVIF image, or a PDF',
+        );
       }
 
       return withIdempotency(db, request, reply, 201, async () => {
-        let image: Awaited<ReturnType<typeof toAttachment>>;
-        try {
-          image = await toAttachment(body, request.headers['content-type'] ?? '');
-        } catch (error) {
-          if (error instanceof UnreadableImageError) {
-            throw ApiError.badRequest(error.message, 'unreadable_image');
-          }
-          throw error;
-        }
+        const image = await toStored(body, request.headers['content-type'] ?? '', name);
+        // Again with the size as stored: the early check trusts Content-Length,
+        // which a chunked upload does not send, and a rewritten PDF can grow.
+        await assertRoomFor(db, workspaceId, image.bytes.byteLength);
 
         const key = `attachments/${workspaceId}/${randomUUID()}.${image.extension}`;
         await storage.put(key, image.bytes, image.contentType);
@@ -168,6 +212,7 @@ export async function attachmentRoutes(
                 bytes: image.bytes.byteLength,
                 width: image.width,
                 height: image.height,
+                name: image.name,
               })
               .returning();
 
@@ -220,7 +265,8 @@ export async function attachmentRoutes(
   );
 
   /**
-   * The image itself, streamed, for members only.
+   * The file itself, streamed, for members only: an image shown in place,
+   * a PDF downloaded under its name rather than opened on this address.
    *
    * The membership check runs on every request, so a copied link shows
    * nothing outside the workspace, and the answer to a non-member is the
@@ -240,10 +286,14 @@ export async function attachmentRoutes(
       return reply
         .header('content-type', row.contentType)
         .header('content-length', String(object.size))
-        .header('content-disposition', `inline; filename="attachment-${row.id}"`)
+        .header(
+          'content-disposition',
+          row.name ? downloadDisposition(row.name) : `inline; filename="attachment-${row.id}"`,
+        )
         .header('cache-control', 'private, max-age=300')
         .header('vary', 'Cookie')
         .header('x-content-type-options', 'nosniff')
+        .header('content-security-policy', IMAGE_CSP)
         .header('cross-origin-resource-policy', 'same-site')
         .send(object.stream);
     },

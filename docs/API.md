@@ -158,7 +158,7 @@ A summary of an issue’s comments or a channel’s recent messages, each point 
 
 ### `DELETE /workspaces/{workspaceId}/attachments/{attachmentId}`
 
-Remove an image you added, or as an admin, any.
+Remove an image or PDF you added, or as an admin, any.
 
 - Answers: 204
 - Name: `attachments.delete`
@@ -1035,17 +1035,17 @@ Change an issue: its title, description, status, priority, assignee, place on th
 
 ### `GET /workspaces/{workspaceId}/issues/{issueId}/attachments`
 
-An issue's images, its comments' included.
+An issue's images and PDFs, its comments' included.
 
 - Answers: 200
 - Name: `attachments.list`
 
 ### `POST /workspaces/{workspaceId}/issues/{issueId}/attachments`
 
-Add an image to an issue, or to one of its comments; it is re-encoded and stripped of metadata, within the workspace's storage limit.
+Add an image or a PDF to an issue, or to one of its comments, within the workspace's storage limit. An image is re-encoded and a PDF rewritten, both without their metadata; a PDF also loses its scripts, actions other than links, and embedded files. `name` is the file name a PDF downloads under.
 
-- Body: the file itself, as `image/*`
-- Query: `commentId`
+- Body: the file itself, as `image/* or application/pdf`
+- Query: `commentId`, `name`
 - Answers: 201
 - Name: `attachments.upload`
 

@@ -34,6 +34,10 @@ function busyAt(target: EventTarget | null, sheet: HTMLElement, edge: SwipeEdge)
   return false;
 }
 
+/** How far a sheet can travel towards `edge`: its height for the bottom, else its width. */
+const sizeTowards = (sheet: HTMLElement, edge: SwipeEdge) =>
+  edge === 'bottom' ? sheet.offsetHeight : sheet.offsetWidth;
+
 /** Where a sheet sits when moved `offset` towards `edge`. */
 function translateFor(offset: number, edge: SwipeEdge): string {
   if (!offset) return '';
@@ -119,8 +123,7 @@ export function useSwipeAway(
       const quick = performance.now() - start.at;
       start = null;
       if (mode !== 'swipe') return;
-      const size = edge === 'bottom' ? sheet.offsetHeight : sheet.offsetWidth;
-      if (swipeCloses(moved, quick, size)) latest.current();
+      if (swipeCloses(moved, quick, sizeTowards(sheet, edge))) latest.current();
       // Not far enough, or asked to stay (words not saved): it comes back.
       if (sheet.dataset.leaving === undefined) place(0, true);
     }

@@ -1169,9 +1169,11 @@ export const commentMentions = pgTable(
 );
 
 /**
- * Images attached to an issue, or to one comment on it.
+ * Images and PDFs attached to an issue, or to one comment on it.
  *
- * The bytes live in object storage under `storage_key`; this row is the only
+ * An image has its size in pixels and no name; a PDF has a cleaned file
+ * name to download under and no size. The bytes live in object storage
+ * under `storage_key`; this row is the only
  * way to reach them, through a route that checks membership first. Rows go
  * with their issue, comment or workspace by cascade, and the code that
  * deletes those queues a job to remove the files, since a cascade cannot.
@@ -1191,14 +1193,22 @@ export const attachments = pgTable(
     storageKey: text('storage_key').notNull(),
     contentType: text('content_type').notNull(),
     bytes: integer('bytes').notNull(),
-    width: integer('width').notNull(),
-    height: integer('height').notNull(),
+    width: integer('width'),
+    height: integer('height'),
+    name: text('name'),
     createdAt: createdAt(),
   },
   (t) => [
     uniqueIndex('attachments_storage_key_key').on(t.storageKey),
     index('attachments_issue_created_idx').on(t.issueId, t.createdAt),
     index('attachments_workspace_idx').on(t.workspaceId),
+    // A PDF is named and has no size; an image is the other way round.
+    check(
+      'attachments_kind_fields',
+      sql`case when ${t.contentType} = 'application/pdf'
+        then ${t.name} is not null and ${t.width} is null and ${t.height} is null
+        else ${t.name} is null and ${t.width} is not null and ${t.height} is not null end`,
+    ),
   ],
 );
 

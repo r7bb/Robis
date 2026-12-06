@@ -132,7 +132,7 @@ class FakeTransport implements SyncTransport {
   }
 
   /** Uploads the server stored, by idempotency key: a replay stores nothing new. */
-  uploads = new Map<string, { issueId: string; size: number; type: string }>();
+  uploads = new Map<string, { issueId: string; size: number; type: string; name?: string }>();
 
   async uploadAttachment(
     _workspaceId: string,
@@ -140,12 +140,19 @@ class FakeTransport implements SyncTransport {
     body: Blob,
     contentType: string,
     idempotencyKey: string,
+    _queuedForMs?: number,
+    name?: string,
   ) {
     this.calls.push({ method: 'upload', key: idempotencyKey });
     if (this.failWith) throw this.failWith;
 
     if (!this.uploads.has(idempotencyKey)) {
-      this.uploads.set(idempotencyKey, { issueId, size: body.size, type: contentType });
+      this.uploads.set(idempotencyKey, {
+        issueId,
+        size: body.size,
+        type: contentType,
+        ...(name === undefined ? {} : { name }),
+      });
     }
 
     if (this.dropNextResponse) {
@@ -755,6 +762,32 @@ describe('attaching an image offline', () => {
     expect(transport.uploads.get(id)).toMatchObject({ issueId: 'issue-1', size: 2048 });
     expect(await engine.pendingAttachments('issue-1')).toEqual([]);
     expect(await storage.get(STORE_BLOBS, id)).toBeUndefined();
+  });
+
+  test('a PDF waits with its name and type, and uploads under that name', async () => {
+    transport.failWith = new SyncError('offline');
+    const pdf = new Blob(['%PDF-1.7'], { type: 'application/pdf' });
+    const id = await engine.queueAttachment(
+      WORKSPACE,
+      'issue-1',
+      pdf,
+      'application/pdf',
+      'Q3 plan.pdf',
+    );
+
+    expect(await engine.pendingAttachments('issue-1')).toEqual([
+      { id, image: expect.any(Blob), contentType: 'application/pdf', name: 'Q3 plan.pdf' },
+    ]);
+    expect((await engine.flush()).failed).toBe(1);
+
+    transport.failWith = null;
+    expect((await engine.flush()).flushed).toBe(1);
+    expect(transport.uploads.get(id)).toEqual({
+      issueId: 'issue-1',
+      size: 8,
+      type: 'application/pdf',
+      name: 'Q3 plan.pdf',
+    });
   });
 
   test('a lost response is replayed with the same key, so the server keeps one copy', async () => {

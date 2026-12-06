@@ -27,6 +27,8 @@
     "./space-replies": "./src/spaces/reply-routes.ts",
     "./hardening": "./src/hardening.ts",
     "./images": "./src/media/images.ts",
+    "./pdf": "./src/media/pdf.ts",
+    "./pdf-clean": "./src/media/pdf-clean.ts",
     "./insights-flow": "./src/insights/flow.ts",
     "./insights-health": "./src/insights/health.ts",
     "./metrics": "./src/metrics.ts",
@@ -38,6 +40,7 @@
     "./sync-lag": "./src/plugins/sync-lag.ts"
   },
   "dependencies": {
+    "@cantoo/pdf-lib": "2.11.1",
     "@fastify/cookie": "^11.0.2",
     "@robis/auth": "workspace:*",
     "@robis/database": "workspace:*",

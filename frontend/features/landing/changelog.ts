@@ -44,6 +44,27 @@ export type Entry = {
 
 export const CHANGELOG: readonly Entry[] = [
   {
+    date: '2026-12-06',
+    area: 'Product',
+    title: 'Attach a PDF to an issue',
+    brief:
+      'An issue now takes PDFs as well as images: a spec, an invoice or a signed form sits beside the work it belongs to, and downloads under its own name.',
+    summary:
+      'Until now an issue took images only, so a spec or a signed form lived somewhere else and the issue pointed at it. Add file on an issue now takes a PDF as well as an image, from the device or, offline, whenever the network returns. A PDF shows as a row with its name and size under the images, and a click downloads it under that name. Like an image, a PDF is never kept as sent. The server reads it in a process of its own, with a time limit, and writes out only what its pages reach, without its author, title and the program that made it, its XMP metadata, what earlier revisions left behind, scripts, actions other than going to a page or opening a link, embedded files, and annotations other than the ordinary kinds such as links, notes and highlights. Pictures inside it are kept as they are. A file that only claims to be a PDF, or one locked with a password, is refused with a reason. PDFs count towards the workspace’s storage like images, go into its export, and are not shown among the pictures on a person’s profile.',
+    checked:
+      'Unit tests write the cleaned file out uncompressed and search every byte: no author, title, creator, XMP, open-action script, page script, launch link, script chained after a link, file-attachment annotation or outline script is left, nor an earlier revision’s author, while the pages and an ordinary link stay; each of these tests was seen failing with the step that deletes unreached objects taken out. Words labelled as a PDF, a PDF labelled as an image, a file with no pages and a locked one are refused; names are cut to their last part, between characters, cleaned and kept ending in .pdf. An independent security review, whose findings (unreached objects still written out, parsing inside the API process, an action chained after a link, a name cut inside an emoji, the storage limit not checked again at the stored size) were fixed before it shipped. API tests upload a PDF, list it with its name, download it with an attachment disposition and find no author in it, and see it left off the profile’s pictures. A sync test queues a PDF offline and uploads it once, under its name. The full suite, lint, typecheck and knip.',
+    feature: {
+      name: 'PDFs on issues',
+      where: 'Any issue: Attachments, Add file',
+      layers: [
+        'Screen: Add file takes images and PDFs; a PDF is a row with its name and size that downloads when clicked, dimmed while it waits to upload',
+        'Client: read by its first bytes and the size limit before queueing; queued on the device with its name, and sent once',
+        'API: cleaned in a process of its own with a time limit, keeping only what its pages reach; refused if it cannot be read; served as a download under its name',
+        'Database: an attachment is an image with its size or a PDF with its name, held to that by a check',
+      ],
+    },
+  },
+  {
     date: '2026-12-05',
     area: 'Product',
     title: 'Fixes from a sweep for bugs',

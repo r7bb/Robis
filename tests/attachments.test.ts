@@ -1,6 +1,7 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { PDFDocument } from '@cantoo/pdf-lib';
 import { auditEvents, enqueue, jobs, verifyAuditChain } from '@robis/database';
 import { localDiskStorage } from '@robis/storage';
 import { Runner } from '@robis/worker/runner';
@@ -39,14 +40,16 @@ async function attach(
   workspaceId: string,
   issueId: string,
   body: Buffer,
-  options: { type?: string; key?: string; commentId?: string } = {},
+  options: { type?: string; key?: string; commentId?: string; name?: string } = {},
 ) {
   const { app } = await getHarness();
+  const query = new URLSearchParams({
+    ...(options.commentId ? { commentId: options.commentId } : {}),
+    ...(options.name ? { name: options.name } : {}),
+  }).toString();
   return app.inject({
     method: 'POST',
-    url: `/workspaces/${workspaceId}/issues/${issueId}/attachments${
-      options.commentId ? `?commentId=${options.commentId}` : ''
-    }`,
+    url: `/workspaces/${workspaceId}/issues/${issueId}/attachments${query ? `?${query}` : ''}`,
     headers: {
       cookie: actor.cookie,
       'content-type': options.type ?? 'image/jpeg',
@@ -158,6 +161,90 @@ describe('attaching an image', () => {
       payload: await photo(),
     });
     expect(anonymous.statusCode).toBe(401);
+  });
+});
+
+/** A two-page PDF that names its author. */
+async function signedPdf(): Promise<Buffer> {
+  const doc = await PDFDocument.create();
+  doc.setAuthor(SECRET);
+  doc.addPage([300, 300]);
+  doc.addPage([300, 300]);
+  return Buffer.from(await doc.save());
+}
+
+describe('attaching a PDF', () => {
+  test('stored without its author, listed with its name, and downloaded under it', async () => {
+    const { owner, workspace, issue } = await issueSetup();
+
+    const response = await attach(owner, workspace.id, issue.id, await signedPdf(), {
+      type: 'application/pdf',
+      name: 'Q3 plan.pdf',
+    });
+    expect(response.statusCode).toBe(201);
+    const { attachment } = response.json();
+    expect(attachment).toMatchObject({
+      contentType: 'application/pdf',
+      name: 'Q3 plan.pdf',
+      width: null,
+      height: null,
+    });
+    expect(filesFor(workspace.id)).toHaveLength(1);
+    expect(filesFor(workspace.id)[0]).toEndWith('.pdf');
+
+    const listed = await request(`/workspaces/${workspace.id}/issues/${issue.id}/attachments`, {
+      actor: owner,
+    });
+    expect(listed.json().attachments[0]).toMatchObject({ name: 'Q3 plan.pdf' });
+
+    const served = await request(attachment.url, { actor: owner });
+    expect(served.statusCode).toBe(200);
+    expect(served.headers['content-type']).toBe('application/pdf');
+    expect(served.headers['content-disposition']).toStartWith('attachment; filename="Q3 plan.pdf"');
+    expect(served.headers['content-security-policy']).toContain('sandbox');
+    const stored = await PDFDocument.load(served.rawPayload, { updateMetadata: false });
+    expect(stored.getPageCount()).toBe(2);
+    expect(stored.getAuthor()).toBeUndefined();
+  });
+
+  test('a PDF with no name, or a path for one, keeps only a safe file name', async () => {
+    const { owner, workspace, issue } = await issueSetup();
+    const unnamed = await attach(owner, workspace.id, issue.id, await signedPdf(), {
+      type: 'application/pdf',
+    });
+    expect(unnamed.json().attachment.name).toBe('document.pdf');
+    const pathed = await attach(owner, workspace.id, issue.id, await signedPdf(), {
+      type: 'application/pdf',
+      name: '../../secrets/plan',
+    });
+    expect(pathed.json().attachment.name).toBe('plan.pdf');
+  });
+
+  test('refused: words labelled as a PDF, and a PDF labelled as an image', async () => {
+    const { owner, workspace, issue } = await issueSetup();
+    const words = await attach(owner, workspace.id, issue.id, Buffer.from('plain words'), {
+      type: 'application/pdf',
+    });
+    expect(words.statusCode).toBe(400);
+    expect(words.json().error).toBe('unreadable_file');
+
+    const mislabelled = await attach(owner, workspace.id, issue.id, await signedPdf(), {
+      type: 'image/png',
+    });
+    expect(mislabelled.statusCode).toBe(400);
+    expect(filesFor(workspace.id)).toEqual([]);
+  });
+
+  test('a PDF is not one of the pictures on its uploader’s profile', async () => {
+    const { owner, workspace, issue } = await issueSetup();
+    await attach(owner, workspace.id, issue.id, await signedPdf(), { type: 'application/pdf' });
+    await attach(owner, workspace.id, issue.id, await photo());
+
+    const profile = await request(`/workspaces/${workspace.id}/people/${owner.id}`, {
+      actor: owner,
+    });
+    expect(profile.statusCode).toBe(200);
+    expect(profile.json().shared).toHaveLength(1);
   });
 });
 

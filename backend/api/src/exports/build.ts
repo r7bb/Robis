@@ -53,6 +53,7 @@ const EXTENSIONS: Record<string, string> = {
   'image/jpeg': 'jpg',
   'image/webp': 'webp',
   'image/gif': 'gif',
+  'application/pdf': 'pdf',
 };
 const extensionOf = (contentType: string) => EXTENSIONS[contentType] ?? 'bin';
 

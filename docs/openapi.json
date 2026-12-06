@@ -18428,7 +18428,7 @@
     "/workspaces/{workspaceId}/issues/{issueId}/attachments": {
       "post": {
         "operationId": "attachments.upload",
-        "summary": "Add an image to an issue, or to one of its comments; it is re-encoded and stripped of metadata, within the workspace's storage limit.",
+        "summary": "Add an image or a PDF to an issue, or to one of its comments, within the workspace's storage limit. An image is re-encoded and a PDF rewritten, both without their metadata; a PDF also loses its scripts, actions other than links, and embedded files. `name` is the file name a PDF downloads under.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -18455,12 +18455,21 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 500
+            }
           }
         ],
         "requestBody": {
           "required": true,
           "content": {
-            "image/*": {
+            "image/* or application/pdf": {
               "schema": {
                 "type": "string",
                 "format": "binary"
@@ -18523,14 +18532,34 @@
                           "maximum": 9007199254740991
                         },
                         "width": {
-                          "type": "integer",
-                          "minimum": -9007199254740991,
-                          "maximum": 9007199254740991
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         },
                         "height": {
-                          "type": "integer",
-                          "minimum": -9007199254740991,
-                          "maximum": 9007199254740991
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "name": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         },
                         "createdAt": {
                           "anyOf": [
@@ -18558,6 +18587,7 @@
                         "bytes",
                         "width",
                         "height",
+                        "name",
                         "createdAt",
                         "url"
                       ],
@@ -18576,7 +18606,7 @@
       },
       "get": {
         "operationId": "attachments.list",
-        "summary": "An issue's images, its comments' included.",
+        "summary": "An issue's images and PDFs, its comments' included.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -18654,14 +18684,34 @@
                             "maximum": 9007199254740991
                           },
                           "width": {
-                            "type": "integer",
-                            "minimum": -9007199254740991,
-                            "maximum": 9007199254740991
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           },
                           "height": {
-                            "type": "integer",
-                            "minimum": -9007199254740991,
-                            "maximum": 9007199254740991
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "name": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           },
                           "createdAt": {
                             "anyOf": [
@@ -18689,6 +18739,7 @@
                           "bytes",
                           "width",
                           "height",
+                          "name",
                           "createdAt",
                           "url"
                         ],
@@ -18710,7 +18761,7 @@
     "/workspaces/{workspaceId}/attachments/{attachmentId}": {
       "delete": {
         "operationId": "attachments.delete",
-        "summary": "Remove an image you added, or as an admin, any.",
+        "summary": "Remove an image or PDF you added, or as an admin, any.",
         "parameters": [
           {
             "name": "workspaceId",

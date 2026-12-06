@@ -4,6 +4,7 @@ import { contracts, splitMentions } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type ClipboardEvent, type FormEvent, useEffect, useState } from 'react';
 import { Summarise } from '../features/assist/summarise.tsx';
+import { AttachmentFiles } from '../features/issues/attachment-files.tsx';
 import { type Attachment, uploadable } from '../features/issues/attachments.tsx';
 import { BASE_URL, type CommentMention, call } from '../lib/api.ts';
 import { formatDateTime } from '../lib/i18n/format.ts';
@@ -365,28 +366,38 @@ function Mentions({ text, mentions }: { text: string; mentions: readonly Comment
 /** A comment's own images, small, each opening full size in a new tab. */
 function CommentImages({ items }: { items: Attachment[] }) {
   if (items.length === 0) return null;
+  const images = items.filter((item) => item.name === null);
+  // A PDF on a comment (one added through the API) downloads like one on the issue.
+  const files = items.flatMap((item) =>
+    item.name === null ? [] : [{ id: item.id, name: item.name, bytes: item.bytes, url: item.url }],
+  );
   return (
-    <ul className="mt-3 flex flex-wrap gap-2">
-      {items.map((item) => (
-        <li key={item.id}>
-          <a
-            href={`${BASE_URL}${item.url}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="block h-20 w-20 overflow-hidden rounded-md border border-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
-            aria-label="Open image"
-          >
-            {/* biome-ignore lint/performance/noImgElement: served by the API with the session cookie */}
-            <img
-              src={`${BASE_URL}${item.url}`}
-              alt=""
-              loading="lazy"
-              className="h-full w-full object-cover"
-            />
-          </a>
-        </li>
-      ))}
-    </ul>
+    <>
+      {images.length > 0 ? (
+        <ul className="mt-3 flex flex-wrap gap-2">
+          {images.map((item) => (
+            <li key={item.id}>
+              <a
+                href={`${BASE_URL}${item.url}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block h-20 w-20 overflow-hidden rounded-md border border-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+                aria-label="Open image"
+              >
+                {/* biome-ignore lint/performance/noImgElement: served by the API with the session cookie */}
+                <img
+                  src={`${BASE_URL}${item.url}`}
+                  alt=""
+                  loading="lazy"
+                  className="h-full w-full object-cover"
+                />
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <AttachmentFiles rows={files} />
+    </>
   );
 }
 

@@ -269,14 +269,14 @@ run on the development machine.
 
 | Gap | Why |
 | --- | --- |
-| Attachments beyond images | Only images are accepted; PDFs and other files are not, because their metadata cannot be stripped the same way |
+| Attachments beyond images and PDFs | Images and PDFs are accepted (a PDF is rewritten without its metadata, scripts or embedded files; pictures inside it are kept as they are); other files, such as office documents and archives, are not, because they cannot be read and cleaned the same way |
 | Mail deliverability | Sent over SMTP and tested against a local SMTP server only. No provider has been tried, and there is no HTML version, bounce handling or unsubscribe |
 | Object storage | The S3 driver is tested in CI against S3Mock, not against a cloud provider |
-| Deployment | Not done. The production compose file and edge proxy are smoke-tested in CI with a throwaway certificate, but nothing runs anywhere public |
+| Deployment | Live at robis.me, run from one computer through a Cloudflare tunnel (`docs/DEPLOY.md`), so it is up only while that computer is. No hosted server yet |
 | Duplicate detection, reworded intent | Finds 0 of 7 lexical-gap duplicates on the labelled set's test half |
 
-The deployment gap waits on choosing a host and accounts. Attachments and
-duplicate recall are real work that has not been done.
+A hosted server waits on choosing a host and accounts. Other attachment
+kinds and duplicate recall are real work that has not been done.
 
 ## Waiting on legal review
 

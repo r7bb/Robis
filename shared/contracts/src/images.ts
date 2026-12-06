@@ -18,3 +18,8 @@ export function sniffImage(bytes: Uint8Array): ImageType | null {
   if (ascii(4, 8) === 'ftyp' && ['avif', 'avis'].includes(ascii(8, 12))) return 'image/avif';
   return null;
 }
+
+/** Whether a file is a PDF, by its first bytes: the one kind besides images an issue holds. */
+export function sniffPdf(bytes: Uint8Array): boolean {
+  return String.fromCharCode(...bytes.subarray(0, 5)) === '%PDF-';
+}
