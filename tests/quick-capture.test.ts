@@ -3,6 +3,7 @@ import {
   CAPTURE_TITLE_MAX,
   captureTitle,
   isCaptureKey,
+  readCapture,
   startingBoard,
 } from '@robis/web/features/capture/capture.ts';
 
@@ -57,5 +58,31 @@ describe('the title filed', () => {
     expect(captureTitle('  Fix the lift  ')).toBe('Fix the lift');
     expect(captureTitle('x'.repeat(300))).toHaveLength(CAPTURE_TITLE_MAX);
     expect(captureTitle('   ')).toBe('');
+  });
+});
+
+describe('a priority typed with the title', () => {
+  test('!urgent, !high, !medium or !low, anywhere, taken out of the title', () => {
+    expect(readCapture('Fix the lift !high')).toEqual({ title: 'Fix the lift', priority: 'HIGH' });
+    expect(readCapture('!urgent server down')).toEqual({
+      title: 'server down',
+      priority: 'URGENT',
+    });
+    expect(readCapture('Tidy the  !LOW  docs')).toEqual({
+      title: 'Tidy the docs',
+      priority: 'LOW',
+    });
+    expect(readCapture('Plan !med Q3')).toEqual({ title: 'Plan Q3', priority: 'MEDIUM' });
+  });
+
+  test('without one, or with a word that only looks like one, the title is as typed', () => {
+    expect(readCapture('Fix the lift')).toEqual({ title: 'Fix the lift', priority: null });
+    expect(readCapture('Say hi!high')).toEqual({ title: 'Say hi!high', priority: null });
+    expect(readCapture('Wow! great')).toEqual({ title: 'Wow! great', priority: null });
+  });
+
+  test('the last one typed wins, and a title of nothing but the token stays empty', () => {
+    expect(readCapture('Bug !low !high')).toEqual({ title: 'Bug', priority: 'HIGH' });
+    expect(readCapture('!high')).toEqual({ title: '', priority: 'HIGH' });
   });
 });

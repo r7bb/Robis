@@ -202,15 +202,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Set a priority as you type in quick capture.** Type !urgent, !high,
+  !medium or !low anywhere in a quick capture title and the issue is filed
+  at that priority, the word taken out of its title.
 - **A deleted account takes all its reactions with it.** Deleting an account
   now removes its reactions everywhere, in chat, on comments, stories,
   celebrations and Spaces, not only on feed posts.
 - **React to a comment.** A comment on an issue takes the same quick
   reactions as chat, so agreeing or saying it is seen no longer needs a
   reply of its own.
-- **Jump back to issues you opened lately.** Open the palette and the issues
-  you opened lately are at the top, newest first, so going back to one is a
-  key and Enter.
 
 <!-- latest:end -->
 

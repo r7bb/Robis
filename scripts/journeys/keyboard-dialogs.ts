@@ -224,7 +224,7 @@ export async function keyboardDialogsJourney(checks: Checks, port: number) {
         select.dispatchEvent(new Event('change', { bubbles: true }));
         document.querySelector(${JSON.stringify(capture)}).focus();
       })()`);
-      await typeText(page, 'Captured by keyboard');
+      await typeText(page, 'Captured by keyboard !high');
       await press(page, 'Enter');
     }
     const noted = await waitUntil(
@@ -232,17 +232,17 @@ export async function keyboardDialogsJourney(checks: Checks, port: number) {
       `!document.querySelector('dialog[open]') && !!document.querySelector('section[aria-label="Issue added"]')`,
     );
     // Filed through the offline queue, so it reaches the server a moment after the note.
-    let issues: { title: string }[] = [];
+    let issues: { title: string; priority: string }[] = [];
     for (let i = 0; i < 40 && !issues.some((x) => x.title === 'Captured by keyboard'); i++) {
-      ({ issues } = await api<{ issues: { title: string }[] }>(
+      ({ issues } = await api<{ issues: { title: string; priority: string }[] }>(
         page,
         `${ws}/projects/${projectId}/issues`,
       ));
       if (!issues.some((x) => x.title === 'Captured by keyboard')) await Bun.sleep(250);
     }
     checks.check(
-      'quick capture: typed and Enter, the issue is filed on the board, with a note saying so',
-      noted && issues.some((i) => i.title === 'Captured by keyboard'),
+      'quick capture: typed and Enter, the issue is filed on the board, !high read as its priority, with a note saying so',
+      noted && issues.some((i) => i.title === 'Captured by keyboard' && i.priority === 'HIGH'),
       JSON.stringify({ noted, titles: issues.map((i) => i.title) }),
     );
 

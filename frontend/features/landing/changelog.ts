@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-06',
+    area: 'Product',
+    title: 'Set a priority as you type in quick capture',
+    brief:
+      'Type !urgent, !high, !medium or !low anywhere in a quick capture title and the issue is filed at that priority, the word taken out of its title.',
+    summary:
+      'Quick capture took a title and a board, so an urgent issue was filed with no priority and needed a second trip to set one. Now !urgent, !high, !medium (or !med) or !low anywhere in the title sets the priority, and is taken out of the title as it is filed; as soon as it is typed, the sheet says Priority: High beneath the field, so it is plain before Enter. A word that only looks like one, such as hi!high, is left as written; the last one typed wins.',
+    checked:
+      'Unit tests for reading the title: each word anywhere, in any case, taken out with its spaces; none, and look-alikes inside words, left as typed; the last one winning; a title of nothing but the word left empty, so nothing is filed. The keyboard journey files “Captured by keyboard !high” and finds the issue titled without the word, at high priority. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-06',
     area: 'Security',
     title: 'A deleted account takes all its reactions with it',
     brief:

@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { type FormEvent, useCallback, useEffect, useId, useRef, useState } from 'react';
+import { priorityLabel } from '../../components/ui/badges.tsx';
 import { Kbd } from '../../components/ui/kbd.tsx';
 import { call } from '../../lib/api.ts';
 import { announceFiled } from '../../lib/issue-filed.ts';
@@ -14,9 +15,9 @@ import { getSyncEngine } from '../../lib/sync.ts';
 import { useModalDialog } from '../../lib/use-modal-dialog.ts';
 import {
   CAPTURE_TITLE_MAX,
-  captureTitle,
   isCaptureKey,
   onCaptureAsked,
+  readCapture,
   startingBoard,
 } from './capture.ts';
 
@@ -81,14 +82,17 @@ function CaptureSheet({
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    const text = captureTitle(title);
+    const { title: text, priority } = readCapture(title);
     if (!text || !board || busy || done.current) return;
     setBusy(true);
     setError(null);
     try {
       const engine = getSyncEngine();
       // Through the offline queue: saved on the device now, sent when the network allows.
-      const issue = await engine.createIssue(workspaceId, board, { title: text });
+      const issue = await engine.createIssue(workspaceId, board, {
+        title: text,
+        ...(priority ? { priority } : {}),
+      });
       remember(workspaceId, board);
       announceFiled(board);
       // Kept on the device if the network is not there: the board's own retry sends it.
@@ -135,12 +139,13 @@ function CaptureSheet({
           ref={field}
           autoFocus
           aria-label="Title"
-          placeholder="What needs doing?"
+          placeholder="What needs doing? Add !high for priority"
           maxLength={CAPTURE_TITLE_MAX}
           value={title}
           onChange={(event) => setTitle(event.target.value)}
           className={`${FIELD} text-base sm:text-sm`}
         />
+        <PriorityRead typed={title} />
         {boards.length === 0 && projects.isSuccess ? (
           <p className="text-sm text-muted">
             Make a board first; then issues have somewhere to go.
@@ -181,7 +186,7 @@ function CaptureSheet({
             </button>
             <button
               type="submit"
-              disabled={busy || !board || !captureTitle(title)}
+              disabled={busy || !board || !readCapture(title).title}
               className="min-h-9 rounded-md bg-accent px-4 text-sm font-medium text-accent-contrast hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50"
             >
               {busy ? 'Adding…' : 'Add issue'}
@@ -195,6 +200,20 @@ function CaptureSheet({
         ) : null}
       </form>
     </dialog>
+  );
+}
+
+/** The priority read from the title as typed, said back so it is plain before filing. */
+function PriorityRead({ typed }: { typed: string }) {
+  const { priority } = readCapture(typed);
+  return (
+    <p aria-live="polite" className="min-h-4 text-xs text-faint">
+      {priority ? (
+        <>
+          Priority: <span className="font-medium text-content">{priorityLabel(priority)}</span>
+        </>
+      ) : null}
+    </p>
   );
 }
 
