@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-06',
     area: 'Product',
+    title: 'Share an issue in one tap',
+    brief:
+      'An issue has a Copy link button, and on a phone a Share button that opens the phone’s own share sheet; the palette copies the link too.',
+    summary:
+      'Sending someone an issue meant copying the address bar, which in the peek over a board points at the board, not the issue. Now an issue, on its page or in the peek, has Copy link beside Ask Sapha: the issue’s own page goes on the clipboard and the button says Copied. On a phone the same button is Share, and opens the phone’s own share sheet, so the link goes straight to a message or a mail. The palette offers Copy link to the issue on its page. Anyone who can read the issue may share it; the link shows only what its reader may already read.',
+    checked:
+      'Unit tests for the link (the issue’s own page, each id kept to one part of the path), when the share sheet is used (a phone with one) and when the link is copied, and the palette command offered to a guest too. The issue files journey clicks Copy link and reads the issue’s page from the clipboard. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-06',
+    area: 'Product',
     title: 'Quick capture: a new issue from anywhere',
     brief:
       'Press C on any page, choose New in the top bar, or New issue in the palette: a title and a board, and the issue is filed without leaving where you are.',

@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Share an issue in one tap** (2026-12-06). An issue has a Copy link
+  button, and on a phone a Share button that opens the phone’s own share
+  sheet; the palette copies the link too.
 - **Quick capture: a new issue from anywhere** (2026-12-06). Press C on any
   page, choose New in the top bar, or New issue in the palette: a title and
   a board, and the issue is filed without leaving where you are.

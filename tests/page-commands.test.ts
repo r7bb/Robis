@@ -46,6 +46,22 @@ describe("the open issue's status", () => {
     expect(allowedCommands(commands, 'MEMBER')).toHaveLength(1);
   });
 
+  test('copying the issue’s link is offered to anyone who can read it, a guest too', () => {
+    const copied: string[] = [];
+    const commands = issueCommands({
+      issueKey: 'REL-2',
+      status: 'TODO',
+      statusLabel: label,
+      setStatus: () => undefined,
+      copyLink: () => copied.push('REL-2'),
+    });
+    const [copy] = rankCommands(commands, 'copy link');
+    expect(copy?.title).toBe('Copy link to REL-2');
+    expect(allowedCommands(commands, 'GUEST').map((c) => c.id)).toEqual(['issue-copy-link']);
+    copy?.run?.();
+    expect(copied).toEqual(['REL-2']);
+  });
+
   test('where Sapha can answer, the palette asks it about the issue, a guest too', () => {
     const asked: string[] = [];
     const commands = issueCommands({

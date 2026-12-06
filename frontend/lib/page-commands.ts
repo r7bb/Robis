@@ -14,6 +14,7 @@ export function issueCommands({
   statusLabel,
   setStatus,
   askSapha,
+  copyLink,
 }: {
   issueKey: string;
   status: IssueStatus;
@@ -21,6 +22,8 @@ export function issueCommands({
   setStatus: (status: IssueStatus) => void;
   /** Opens Sapha's panel about this issue; left out where Sapha cannot answer. */
   askSapha?: () => void;
+  /** Copies the link to this issue's page. */
+  copyLink?: () => void;
 }): Command[] {
   const asking: Command[] = askSapha
     ? [
@@ -34,8 +37,21 @@ export function issueCommands({
         },
       ]
     : [];
+  const copying: Command[] = copyLink
+    ? [
+        {
+          // No action: a link shows only what its reader may already read.
+          id: 'issue-copy-link',
+          title: `Copy link to ${issueKey}`,
+          group: 'Actions',
+          keywords: ['share', 'url', 'address', issueKey],
+          run: copyLink,
+        },
+      ]
+    : [];
   return [
     ...asking,
+    ...copying,
     {
       id: 'issue-status',
       title: `Change status of ${issueKey}…`,

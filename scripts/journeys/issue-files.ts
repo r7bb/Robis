@@ -88,6 +88,24 @@ export async function issueFilesJourney(checks: Checks, port: number) {
       attachments.length === 1 && attachments[0]?.name === PDF_NAME,
       JSON.stringify(attachments.map((a) => a.name)),
     );
+
+    // Copy link: the issue's own page, on the clipboard, and Copied said on the button.
+    await page.send('Browser.grantPermissions', {
+      permissions: ['clipboardReadWrite', 'clipboardSanitizedWrite'],
+      origin: new URL(WEB).origin,
+    });
+    const copy = `[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Copy link')`;
+    await page.eval(`${copy}?.click()`);
+    const said = await waitUntil(
+      page,
+      `[...document.querySelectorAll('button')].some((b) => b.textContent.trim() === 'Copied')`,
+    );
+    const copied = await page.eval<string>('navigator.clipboard.readText().catch(() => "")');
+    checks.check(
+      'Copy link puts the issue’s own page on the clipboard, and says so',
+      said && copied.endsWith(`/workspaces/${workspaceId}/issues/${issue.id}`),
+      copied,
+    );
   } finally {
     leave([someone]);
   }

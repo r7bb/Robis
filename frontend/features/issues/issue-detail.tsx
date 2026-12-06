@@ -32,6 +32,7 @@ import { IssueInChat } from './issue-in-chat.tsx';
 import { ParentPicker, SubIssues } from './issue-tree.tsx';
 import { LabelPicker } from './label-picker.tsx';
 import { PullRequests } from './pull-requests.tsx';
+import { copyIssueLink, ShareIssue } from './share-issue.tsx';
 import { TimeSpent } from './time-spent.tsx';
 
 const STATUS_LABELS: Record<IssueStatus, string> = {
@@ -110,7 +111,9 @@ export function IssueDetail({
   // The same checks the palette makes for its commands (C2).
   const canEdit = may(role, 'editIssue');
   const canDelete = may(role, 'deleteIssue');
-  const askThis = useIssuePageCommands(workspaceId, data, (status) => update.mutate({ status }));
+  const askThis = useIssuePageCommands(workspaceId, issueId, data, (status) =>
+    update.mutate({ status }),
+  );
 
   if (issue.isError) return <ErrorState message={(issue.error as Error).message} />;
 
@@ -122,6 +125,14 @@ export function IssueDetail({
         ) : null}
         {toolbar}
 
+        {data ? (
+          <ShareIssue
+            workspaceId={workspaceId}
+            issueId={issueId}
+            issueKey={data.key}
+            title={data.title}
+          />
+        ) : null}
         {askThis ? <AskSaphaAbout onAsk={askThis} /> : null}
 
         {data && (
@@ -612,11 +623,12 @@ function AskSaphaAbout({ onAsk }: { onAsk: () => void }) {
 }
 
 /**
- * What the issue page adds to the palette: its status, and asking Sapha
- * about it where Sapha can answer. Returns that ask, for the button too.
+ * What the issue page adds to the palette: its status, copying its link,
+ * and asking Sapha about it where Sapha can answer. Returns that ask, for the button too.
  */
 function useIssuePageCommands(
   workspaceId: string,
+  issueId: string,
   data: { key: string; status: IssueStatus } | undefined,
   setStatus: (status: IssueStatus) => void,
 ): (() => void) | undefined {
@@ -630,6 +642,7 @@ function useIssuePageCommands(
           statusLabel: (status) => STATUS_LABELS[status],
           setStatus,
           askSapha: askThis,
+          copyLink: () => void copyIssueLink(workspaceId, issueId),
         })
       : [],
   );

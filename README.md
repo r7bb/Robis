@@ -202,16 +202,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Share an issue in one tap.** An issue has a Copy link button, and on a
+  phone a Share button that opens the phone’s own share sheet; the palette
+  copies the link too.
 - **Quick capture: a new issue from anywhere.** Press C on any page, choose
   New in the top bar, or New issue in the palette: a title and a board, and
   the issue is filed without leaving where you are.
 - **Undo a card’s move.** After a card moves to another column, a note at
   the bottom of the board says where it went, with Undo; Command-Z or
   Control-Z does the same.
-- **Drop files on an issue, and share PDFs to Robis.** Images and PDFs
-  dragged from the desktop can be dropped anywhere on an issue to attach
-  them, and a PDF shared from another app on a phone arrives with the photo
-  and the link.
 
 <!-- latest:end -->
 
