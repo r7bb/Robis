@@ -1,0 +1,115 @@
+import { type Database, issueStars, issues, projects } from '@robis/database';
+import { contracts, isUuid, STARS_MAX } from '@robis/shared';
+import { and, count, desc, eq } from 'drizzle-orm';
+import type { FastifyInstance } from 'fastify';
+import { serve } from '../contract.ts';
+import { ApiError } from '../errors.ts';
+import {
+  currentMembership,
+  currentUser,
+  requireAuth,
+  requireMembership,
+} from '../plugins/authz.ts';
+
+/** An issue in this workspace; not found otherwise, never forbidden. */
+async function issueIn(db: Database, workspaceId: string, issueId: string) {
+  if (!isUuid(issueId)) throw ApiError.notFound('Issue not found');
+  const [row] = await db
+    .select({ id: issues.id })
+    .from(issues)
+    .where(and(eq(issues.id, issueId), eq(issues.workspaceId, workspaceId)))
+    .limit(1);
+  if (!row) throw ApiError.notFound('Issue not found');
+  return row;
+}
+
+/**
+ * Stars: issues a person keeps within reach in their sidebar. Theirs alone,
+ * so nothing is announced to anyone else; whoever can read an issue may
+ * star it.
+ */
+export async function starRoutes(app: FastifyInstance, opts: { db: Database }) {
+  const { db } = opts;
+
+  serve(
+    app,
+    contracts['stars.list'],
+    { preHandler: [requireAuth, requireMembership(db, 'issue:read')] },
+    async (request) => {
+      const { workspaceId } = currentMembership(request);
+      const rows = await db
+        .select({
+          issueId: issues.id,
+          projectKey: projects.key,
+          number: issues.number,
+          title: issues.title,
+          status: issues.status,
+        })
+        .from(issueStars)
+        .innerJoin(issues, eq(issues.id, issueStars.issueId))
+        .innerJoin(projects, eq(projects.id, issues.projectId))
+        .where(
+          and(
+            eq(issueStars.userId, currentUser(request).id),
+            eq(issueStars.workspaceId, workspaceId),
+            eq(issues.workspaceId, workspaceId),
+          ),
+        )
+        .orderBy(desc(issueStars.createdAt))
+        .limit(STARS_MAX);
+      return {
+        stars: rows.map(({ projectKey, number, ...row }) => ({
+          ...row,
+          key: `${projectKey}-${number}`,
+        })),
+      };
+    },
+  );
+
+  serve(
+    app,
+    contracts['stars.add'],
+    { preHandler: [requireAuth, requireMembership(db, 'issue:read')] },
+    async (request, { params: { issueId } }) => {
+      const { workspaceId } = currentMembership(request);
+      const userId = currentUser(request).id;
+      const issue = await issueIn(db, workspaceId, issueId);
+      const [kept] = await db
+        .select({ n: count() })
+        .from(issueStars)
+        .where(and(eq(issueStars.userId, userId), eq(issueStars.workspaceId, workspaceId)));
+      const [already] = await db
+        .select({ issueId: issueStars.issueId })
+        .from(issueStars)
+        .where(and(eq(issueStars.userId, userId), eq(issueStars.issueId, issue.id)));
+      if (!already && (kept?.n ?? 0) >= STARS_MAX) {
+        throw new ApiError(
+          409,
+          'too_many_stars',
+          `You can star up to ${STARS_MAX} issues here. Unstar one to make room.`,
+        );
+      }
+      await db
+        .insert(issueStars)
+        .values({ userId, issueId: issue.id, workspaceId })
+        .onConflictDoNothing();
+      return undefined;
+    },
+  );
+
+  serve(
+    app,
+    contracts['stars.remove'],
+    { preHandler: [requireAuth, requireMembership(db, 'issue:read')] },
+    async (request, { params: { issueId } }) => {
+      const { workspaceId } = currentMembership(request);
+      const issue = await issueIn(db, workspaceId, issueId);
+      await db
+        .delete(issueStars)
+        .where(
+          and(eq(issueStars.userId, currentUser(request).id), eq(issueStars.issueId, issue.id)),
+        );
+      return undefined;
+    },
+  );
+}

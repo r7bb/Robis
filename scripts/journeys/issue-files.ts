@@ -147,6 +147,21 @@ export async function issueFilesJourney(checks: Checks, port: number) {
         WAIT_MS,
       ),
     );
+
+    // Star: the button says Starred, and the issue is in the sidebar under Starred.
+    await page.eval(
+      `[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Star')?.click()`,
+    );
+    checks.check(
+      'a starred issue says so, and sits in the sidebar under Starred',
+      await waitUntil(
+        page,
+        `[...document.querySelectorAll('button[aria-pressed="true"]')].some((b) => b.textContent.trim() === 'Starred') &&
+          !!document.querySelector('#starred-heading') &&
+          [...document.querySelectorAll('nav a')].some((a) => a.textContent.includes(${JSON.stringify(TITLE)}))`,
+        WAIT_MS,
+      ),
+    );
   } finally {
     leave([someone]);
   }

@@ -2407,6 +2407,31 @@ export const messages = pgTable(
 );
 
 /**
+ * An issue someone starred, to keep within reach in their sidebar. Theirs
+ * alone, never shown to anyone else; goes with the issue by cascade, and
+ * with the account when it is deleted.
+ */
+export const issueStars = pgTable(
+  'issue_stars',
+  {
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    issueId: uuid('issue_id')
+      .notNull()
+      .references(() => issues.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.issueId] }),
+    index('issue_stars_user_workspace_idx').on(t.userId, t.workspaceId, t.createdAt),
+  ],
+);
+
+/**
  * A quick reaction on a comment on an issue: one of each kind per person,
  * the same six as chat. Goes with its comment, or its person, by cascade.
  */

@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-306 routes.
+309 routes.
 
 ## activity
 
@@ -1130,6 +1130,20 @@ The pull requests that name this issue's key, with each one's state.
 - Answers: 200
 - Name: `issues.pullRequests`
 
+### `DELETE /workspaces/{workspaceId}/issues/{issueId}/star`
+
+Unstar an issue.
+
+- Answers: 204
+- Name: `stars.remove`
+
+### `PUT /workspaces/{workspaceId}/issues/{issueId}/star`
+
+Star an issue; starring it twice is once. At most 50 here.
+
+- Answers: 204
+- Name: `stars.add`
+
 ### `POST /workspaces/{workspaceId}/issues/{issueId}/sub-issues/from-list`
 
 Make sub-issues of an issue from the items of a list, on its board, skipping any it already has by title; at most 25 at once.
@@ -2171,6 +2185,15 @@ Your standup here: issues of yours finished since a moment (the last working day
 - Query: `since` (required)
 - Answers: 200
 - Name: `today.standup`
+
+## stars
+
+### `GET /workspaces/{workspaceId}/stars`
+
+The issues you starred here, newest first. Nobody else sees them.
+
+- Answers: 200
+- Name: `stars.list`
 
 ## status
 

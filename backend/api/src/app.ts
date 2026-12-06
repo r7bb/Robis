@@ -96,6 +96,7 @@ import { savedViewRoutes } from './routes/saved-views.ts';
 import { searchRoutes } from './routes/search.ts';
 import { inviteCodesFrom, signupRoutes } from './routes/signup.ts';
 import { spaceRoutes } from './routes/spaces.ts';
+import { starRoutes } from './routes/stars.ts';
 import { statusRoutes } from './routes/status.ts';
 import { storyRoutes } from './routes/stories.ts';
 import { subIssuesFromListRoutes } from './routes/sub-issues-from-list.ts';
@@ -387,6 +388,7 @@ export function buildApp({
   app.register(notificationRoutes, { db });
   app.register(chatReadRoutes, { db });
   app.register(commentReactionRoutes, { db });
+  app.register(starRoutes, { db });
   app.register(cycleRoutes, { db });
   app.register(currentCycleRoutes, { db });
   app.register(cycleBurnUpRoutes, { db });

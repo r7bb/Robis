@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-06',
     area: 'Product',
+    title: 'Star issues to keep them in your sidebar',
+    brief:
+      'Star an issue from its page or the peek and it sits at the top of your sidebar under Starred, one click away, on every device you sign in on.',
+    summary:
+      'The few issues someone keeps coming back to (the release blocker, the thing promised to a customer) lived wherever their boards put them. Now Star beside Copy link keeps an issue in a Starred list at the top of the sidebar, newest first, with its key, and a line through it once it is done. Stars are kept on the server, so they follow you to the phone; they are yours alone, never shown to anyone else, and up to 50 in a workspace. A deleted issue leaves the list, and a deleted account takes its stars with it.',
+    checked:
+      'API tests: starred issues listed newest first with key, title and status, each person’s own; starring twice is once and unstarring is harmless; a deleted issue leaves the list; the fifty-first star refused; a stranger, another workspace and a bad id all not found; a deleted account’s stars gone. The issue files journey stars an issue and finds it in the sidebar. The full suite, lint, typecheck and knip.',
+    feature: {
+      name: 'Starred issues',
+      where: 'Any issue: Star. Then the top of the sidebar',
+      layers: [
+        'Screen: Star and Starred on the issue; a Starred list at the top of the sidebar once there is one',
+        'API: list, star and unstar, for whoever can read the issue; up to 50 a workspace',
+        'Database: one row per person and issue, gone with the issue or the account',
+      ],
+    },
+  },
+  {
+    date: '2026-12-06',
+    area: 'Product',
     title: 'Edit your own comments on issues',
     brief:
       'A comment you wrote on an issue has Edit, as chat messages now do: change its words in place, and it shows as edited, live.',

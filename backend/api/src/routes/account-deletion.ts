@@ -8,6 +8,7 @@ import {
   deleteStories,
   enqueue,
   erasureRequests,
+  issueStars,
   meetingAttendees,
   messageReactions,
   mutations,
@@ -101,6 +102,8 @@ async function emptyAccount(tx: Tx, userId: string) {
   await queuePostPhotoPurge(tx, and(eq(posts.authorId, userId), isNotNull(posts.photoKey))!);
   await tx.delete(posts).where(and(eq(posts.authorId, userId), eq(posts.kind, 'photo')));
   await tx.delete(postReactions).where(eq(postReactions.userId, userId));
+  // Their stars are theirs alone, and go.
+  await tx.delete(issueStars).where(eq(issueStars.userId, userId));
   // Every kind of reaction goes: each says who reacted, and none is anyone's words.
   for (const table of [
     commentReactions,

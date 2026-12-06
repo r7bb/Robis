@@ -20,6 +20,7 @@ import { useSwipeAway } from '../../lib/use-swipe-away.ts';
 import { BoardStartChoice } from './board-start-choice.tsx';
 import { DocumentKindChoice } from './document-kind-choice.tsx';
 import { HereStack } from './here-stack.tsx';
+import { StarredIssues } from './starred-issues.tsx';
 
 /**
  * The left rail, and the only list of where things are: the boards, the
@@ -378,6 +379,7 @@ export function Sidebar({
           Close
         </button>
       ) : null}
+      <StarredIssues workspaceId={workspaceId} />
       <Boards workspaceId={workspaceId} activeId={projectId} role={role} />
       <Docs workspaceId={workspaceId} role={role} />
 

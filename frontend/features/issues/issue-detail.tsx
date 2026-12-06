@@ -34,6 +34,7 @@ import { ParentPicker, SubIssues } from './issue-tree.tsx';
 import { LabelPicker } from './label-picker.tsx';
 import { PullRequests } from './pull-requests.tsx';
 import { copyIssueLink, ShareIssue } from './share-issue.tsx';
+import { StarIssue } from './star-issue.tsx';
 import { TimeSpent } from './time-spent.tsx';
 import { useNoteVisit } from './use-note-visit.ts';
 
@@ -130,12 +131,15 @@ export function IssueDetail({
         {toolbar}
 
         {data ? (
-          <ShareIssue
-            workspaceId={workspaceId}
-            issueId={issueId}
-            issueKey={data.key}
-            title={data.title}
-          />
+          <>
+            <StarIssue workspaceId={workspaceId} issueId={issueId} />
+            <ShareIssue
+              workspaceId={workspaceId}
+              issueId={issueId}
+              issueKey={data.key}
+              title={data.title}
+            />
+          </>
         ) : null}
         {askThis ? <AskSaphaAbout onAsk={askThis} /> : null}
 
