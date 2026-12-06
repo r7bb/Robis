@@ -2,7 +2,7 @@
 
 import type { Avatar as AvatarRef } from '@robis/shared';
 import Link from 'next/link';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { EmptyView } from '../../components/empty-view.tsx';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { BASE_URL } from '../../lib/api.ts';
@@ -15,6 +15,7 @@ import { RemindMe } from '../reminders/remind-me.tsx';
 import { StoryRing } from '../stories/story-ring.tsx';
 import { firstUnread } from './chat-place.ts';
 import { MessageBody } from './message-body.tsx';
+import { EditMessage } from './message-edit.tsx';
 import { MessageReactions, ReactPicker } from './message-reactions.tsx';
 import type { ChatMessage } from './types.ts';
 
@@ -198,6 +199,7 @@ export function MessageList({
                   avatar={avatars?.get(message.authorId) ?? null}
                   grouped={grouped}
                   deletable={canModerate || message.authorId === currentUserId}
+                  editable={message.authorId === currentUserId && message.body !== ''}
                   canReact={canReact}
                   onDelete={() => onDelete(message.id)}
                 />
@@ -243,6 +245,7 @@ function MessageRow({
   avatar,
   grouped,
   deletable,
+  editable,
   canReact,
   onDelete,
 }: {
@@ -251,9 +254,12 @@ function MessageRow({
   avatar: AvatarRef;
   grouped: boolean;
   deletable: boolean;
+  /** Your own words: only their author may change them. */
+  editable: boolean;
   canReact: boolean;
   onDelete: () => void;
 }) {
+  const [editing, setEditing] = useState(false);
   return (
     <div
       className={`group relative flex flex-wrap gap-3 rounded-md px-2 hover:bg-surface/60 focus-within:bg-surface/60 ${grouped ? 'py-0.5' : 'pt-2 pb-0.5'}`}
@@ -299,9 +305,23 @@ function MessageRow({
          * breaks without parsing anything, and `break-words` stops a pasted
          * URL from widening the column past the viewport.
          */}
-        {message.body ? (
+        {editing ? (
+          <EditMessage
+            workspaceId={workspaceId}
+            message={message}
+            onDone={() => setEditing(false)}
+          />
+        ) : message.body ? (
           <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-muted">
             <MessageBody workspaceId={workspaceId} body={message.body} />
+            {message.editedAt ? (
+              <span
+                className="ml-1.5 text-[10px] text-faint"
+                title={`Edited ${formatExact(message.editedAt)}`}
+              >
+                (edited)
+              </span>
+            ) : null}
           </p>
         ) : null}
         {message.image ? <MessagePicture image={message.image} by={message.authorName} /> : null}
@@ -314,6 +334,15 @@ function MessageRow({
           silent trap. */}
       <div className="absolute right-1 top-0 z-10 flex -translate-y-1/2 items-center gap-0.5 rounded-md border border-line bg-raised px-0.5 opacity-0 shadow-sm transition-opacity focus-within:opacity-100 group-hover:opacity-100">
         {canReact ? <ReactPicker workspaceId={workspaceId} message={message} /> : null}
+        {editable && !editing ? (
+          <button
+            type="button"
+            onClick={() => setEditing(true)}
+            className="rounded px-1.5 py-0.5 text-[10px] text-faint hover:text-content"
+          >
+            Edit
+          </button>
+        ) : null}
         <RemindMe workspaceId={workspaceId} about="message" id={message.id} subtle />
         {deletable ? (
           <button

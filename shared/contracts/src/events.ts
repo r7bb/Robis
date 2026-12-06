@@ -79,6 +79,14 @@ export type ServerEvent =
       messageId: string;
       actorId: string;
     }
+  /** A message's words were changed by its author. Ids only, as above. */
+  | {
+      type: 'message.updated';
+      workspaceId: string;
+      channelId: string;
+      messageId: string;
+      actorId: string;
+    }
   /** Someone reacted to a message, or took it back. Ids only, as above. */
   | {
       type: 'message.reacted';

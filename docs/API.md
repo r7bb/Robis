@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-304 routes.
+305 routes.
 
 ## activity
 
@@ -1428,6 +1428,14 @@ Delete your own message, or as an admin, anyone's.
 
 - Answers: 204
 - Name: `messages.delete`
+
+### `PATCH /workspaces/{workspaceId}/messages/{messageId}`
+
+Change the words of your own message; it is marked as edited. Only its author may, admins included.
+
+- Body: `body` (required)
+- Answers: 200
+- Name: `messages.update`
 
 ### `DELETE /workspaces/{workspaceId}/messages/{messageId}/reactions/{reaction}`
 

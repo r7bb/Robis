@@ -83,6 +83,33 @@ export async function chatJourney(checks: Checks, ports: readonly [number, numbe
     checks.check('the message shows for its author', await waitUntil(ada.page, said));
     checks.check('and reaches the other open room, no reload', await waitUntil(ben.page, said));
 
+    // Ada changes her words: Edit on her own message, new words, Enter.
+    const fixed = `Lunch at half one? ${Date.now().toString(36)}`;
+    await ada.page.eval(`(() => {
+      const row = [...document.querySelectorAll('[id^="message-"]')].find((r) =>
+        r.innerText.includes(${JSON.stringify(words)}));
+      [...(row?.querySelectorAll('button') ?? [])].find((b) => b.textContent.trim() === 'Edit')?.click();
+    })()`);
+    const box = 'textarea[aria-label="Edit your message"]';
+    await ada.page.waitFor(`!!document.querySelector('${box}')`).catch(() => undefined);
+    await ada.page.eval(`(() => {
+      const box = document.querySelector('${box}');
+      if (!box) return;
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(box, ${JSON.stringify(fixed)});
+      box.dispatchEvent(new Event('input', { bubbles: true }));
+      box.focus();
+    })()`);
+    await press(ada.page, 'Enter');
+    const edited = `document.body.innerText.includes(${JSON.stringify(fixed)}) && document.body.innerText.includes('(edited)')`;
+    checks.check(
+      'an edited message shows its new words, marked edited',
+      await waitUntil(ada.page, edited),
+    );
+    checks.check(
+      'and reaches the other open room the same, no reload',
+      await waitUntil(ben.page, edited),
+    );
+
     // A long conversation scrolls back to its start and opens at its end: the
     // panel once pinned its column so the oldest messages sat out of reach.
     const ws = `/workspaces/${ada.workspaceId}`;

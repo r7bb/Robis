@@ -108,6 +108,15 @@ export const channelContracts = {
     status: 201,
     response: z.object({ message }),
   }),
+  'messages.update': contract({
+    method: 'PATCH',
+    path: '/workspaces/:workspaceId/messages/:messageId',
+    summary:
+      'Change the words of your own message; it is marked as edited. Only its author may, admins included.',
+    params: workspaceParams.extend({ messageId: z.string() }),
+    body: createMessageSchema,
+    response: z.object({ message }),
+  }),
   'messages.delete': contract({
     method: 'DELETE',
     path: '/workspaces/:workspaceId/messages/:messageId',

@@ -78,6 +78,7 @@ export function staleKeys(event: ServerEvent): unknown[][] {
         ['messages', event.workspaceId, event.channelId],
         ['channel-reads', event.workspaceId],
       ];
+    case 'message.updated':
     case 'message.reacted':
       return [['messages', event.workspaceId, event.channelId]];
     case 'channel.created':

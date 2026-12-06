@@ -331,6 +331,44 @@ export async function channelRoutes(app: FastifyInstance, opts: { db: Database }
 
   serve(
     app,
+    contracts['messages.update'],
+    { preHandler: [requireAuth, requireMembership(db, 'message:create')] },
+    async (request, { params: { messageId }, body: input }) => {
+      const user = currentUser(request);
+      const { workspaceId } = currentMembership(request);
+      if (!isUuid(messageId)) throw ApiError.notFound('Message not found');
+
+      const [message] = await db
+        .select({ id: messages.id, authorId: messages.authorId })
+        .from(messages)
+        .where(and(eq(messages.id, messageId), eq(messages.workspaceId, workspaceId)))
+        .limit(1);
+      if (!message) throw ApiError.notFound('Message not found');
+      // Only its author: removing a message is moderation, changing its words is not.
+      if (message.authorId !== user.id) throw ApiError.forbidden();
+
+      const [updated] = await db
+        .update(messages)
+        .set({ body: input.body, editedAt: new Date() })
+        .where(and(eq(messages.id, messageId), eq(messages.workspaceId, workspaceId)))
+        .returning();
+      if (!updated) throw ApiError.notFound('Message not found');
+
+      // Not a new message: no one is told again of mentions it already made.
+      await publishEvent(db, {
+        type: 'message.updated',
+        workspaceId,
+        channelId: updated.channelId,
+        messageId,
+        actorId: user.id,
+      });
+
+      return { message: { ...messageWire(updated), authorName: user.name } };
+    },
+  );
+
+  serve(
+    app,
     contracts['messages.delete'],
     { preHandler: [requireAuth, requireMembership(db, 'channel:read')] },
     async (request, { params: { messageId } }) => {

@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Edit your own chat messages** (2026-12-06). A message you wrote has
+  Edit: change its words in place, Enter to save, and it shows as edited for
+  everyone, live.
 - **Set a priority as you type in quick capture** (2026-12-06). Type
   !urgent, !high, !medium or !low anywhere in a quick capture title and the
   issue is filed at that priority, the word taken out of its title.

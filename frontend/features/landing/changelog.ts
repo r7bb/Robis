@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-06',
     area: 'Product',
+    title: 'Edit your own chat messages',
+    brief:
+      'A message you wrote has Edit: change its words in place, Enter to save, and it shows as edited for everyone, live.',
+    summary:
+      'A slip in a chat message could only be deleted and written again, losing its place and any reactions. Now your own messages have Edit beside React: the words open in place, Enter saves them (Shift-Enter for a new line), Escape leaves them as they were. The message then says (edited), with when on hover, and everyone in the room sees the new words as they are saved. Only a message’s author may change its words, admins included; an admin can still remove a message, as before. Editing tells no one again of an @mention it already made.',
+    checked:
+      'API tests: the new words kept, trimmed, marked edited and shown in the room; someone else’s message refused, even for the owner; nothing left, or too much, refused; a stranger, another workspace, a bad id and a deleted message all not found. The chat journey edits a message and sees the new words, marked edited, on the author’s page and arrive on another open page. The full suite, lint, typecheck and knip.',
+    feature: {
+      name: 'Editing chat messages',
+      where: 'Chat: on your own message, Edit',
+      layers: [
+        'Screen: the words open in place; Enter saves, Escape cancels; (edited) with when on hover',
+        'API: only the author may change the words, checked as a new message is; the edit time is kept',
+        'Realtime: the change announced by ids to that room, so open copies re-read it',
+      ],
+    },
+  },
+  {
+    date: '2026-12-06',
+    area: 'Product',
     title: 'Set a priority as you type in quick capture',
     brief:
       'Type !urgent, !high, !medium or !low anywhere in a quick capture title and the issue is filed at that priority, the word taken out of its title.',
