@@ -1,5 +1,12 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
-import { attachments, jobs, processErasureRequests, users } from '@robis/database';
+import {
+  attachments,
+  commentReactions,
+  jobs,
+  messageReactions,
+  processErasureRequests,
+  users,
+} from '@robis/database';
 import { eq, sql } from 'drizzle-orm';
 import {
   ACTOR_PASSWORD,
@@ -159,6 +166,59 @@ describe('deleting your account', () => {
     const [row] = await ownerDb.select().from(users).where(eq(users.id, actor.id));
     expect(row!.name).toBe('Deleted user');
     expect(row!.deletedAt).not.toBeNull();
+  });
+
+  test('takes your reactions on comments and in chat with you', async () => {
+    const owner = await createActor('Owner');
+    const actor = await createActor('Leaving');
+    const workspace = await createWorkspace(owner);
+    await addMember(owner, workspace.id, actor, 'MEMBER');
+    const base = `/workspaces/${workspace.id}`;
+    const project = await createProject(owner, workspace.id);
+    const issue = (
+      await request(`${base}/projects/${project.id}/issues`, {
+        method: 'POST',
+        actor: owner,
+        payload: { title: 'Reacted to' },
+      })
+    ).json().issue as { id: string };
+    const comment = (
+      await request(`${base}/issues/${issue.id}/comments`, {
+        method: 'POST',
+        actor: owner,
+        payload: { body: 'Done on Friday' },
+      })
+    ).json().comment as { id: string };
+    const channel = (
+      await request(`${base}/channels`, { method: 'POST', actor: owner, payload: { name: 'team' } })
+    ).json().channel as { id: string };
+    const message = (
+      await request(`${base}/channels/${channel.id}/messages`, {
+        method: 'POST',
+        actor: owner,
+        payload: { body: 'Morning' },
+      })
+    ).json().message as { id: string };
+    for (const url of [
+      `${base}/comments/${comment.id}/reactions/ok`,
+      `${base}/messages/${message.id}/reactions/ok`,
+    ]) {
+      expect((await request(url, { method: 'PUT', actor })).statusCode).toBe(200);
+    }
+
+    await deleteAccount(actor, { password: ACTOR_PASSWORD, workspaces: [] });
+    const { ownerDb } = await getHarness();
+    const left = [
+      ...(await ownerDb
+        .select()
+        .from(commentReactions)
+        .where(eq(commentReactions.userId, actor.id))),
+      ...(await ownerDb
+        .select()
+        .from(messageReactions)
+        .where(eq(messageReactions.userId, actor.id))),
+    ];
+    expect(left).toEqual([]);
   });
 
   test('leaves no table keeping your personal fields, once the erasure has run', async () => {

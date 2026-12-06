@@ -2,11 +2,14 @@ import { generateSessionToken, hashPassword } from '@robis/auth';
 import {
   authTokens,
   calendarFeeds,
+  celebrationReactions,
+  commentReactions,
   type Database,
   deleteStories,
   enqueue,
   erasureRequests,
   meetingAttendees,
+  messageReactions,
   mutations,
   notifications,
   postReactions,
@@ -16,7 +19,10 @@ import {
   removeWorkspace,
   STORAGE_PURGE_JOB,
   sessions,
+  spaceReplyReactions,
+  spaceThreadReactions,
   stories,
+  storyReactions,
   type Tx,
   timeEntries,
   users,
@@ -95,6 +101,17 @@ async function emptyAccount(tx: Tx, userId: string) {
   await queuePostPhotoPurge(tx, and(eq(posts.authorId, userId), isNotNull(posts.photoKey))!);
   await tx.delete(posts).where(and(eq(posts.authorId, userId), eq(posts.kind, 'photo')));
   await tx.delete(postReactions).where(eq(postReactions.userId, userId));
+  // Every kind of reaction goes: each says who reacted, and none is anyone's words.
+  for (const table of [
+    commentReactions,
+    messageReactions,
+    storyReactions,
+    celebrationReactions,
+    spaceThreadReactions,
+    spaceReplyReactions,
+  ]) {
+    await tx.delete(table).where(eq(table.userId, userId));
+  }
   // And the covers on their profiles, before the memberships go.
   await queueCoverPurge(tx, eq(workspaceMembers.userId, userId));
   await tx.delete(sessions).where(eq(sessions.userId, userId));
