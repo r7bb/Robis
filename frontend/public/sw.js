@@ -50,7 +50,7 @@ const OFFLINE_FALLBACK = '/offline.html';
  */
 const SHARE_CACHE = 'robis-share';
 const SHARE_PATH = '/share';
-/** At most this many pictures from one share, each at most 8 MB, as uploads are. */
+/** At most this many pictures or PDFs from one share, each at most 8 MB, as uploads are. */
 const SHARE_FILES_MAX = 4;
 const SHARE_FILE_BYTES = 8 * 1024 * 1024;
 
@@ -149,7 +149,7 @@ async function cacheFirst(request) {
 }
 
 /**
- * A share from another app (C8): the phone posts the photo, link or words
+ * A share from another app (C8): the phone posts the photo, PDF, link or words
  * here. Kept in the share cache, with or without a network, and then the
  * share page opens to say which board they go on.
  */
@@ -159,7 +159,11 @@ async function receiveShare(request) {
   for (const key of await cache.keys()) await cache.delete(key);
   const files = form
     .getAll('files')
-    .filter((file) => typeof file === 'object' && file.type.startsWith('image/'))
+    .filter(
+      (file) =>
+        typeof file === 'object' &&
+        (file.type.startsWith('image/') || file.type === 'application/pdf'),
+    )
     .filter((file) => file.size <= SHARE_FILE_BYTES)
     .slice(0, SHARE_FILES_MAX);
   const text = (name) => String(form.get(name) ?? '').slice(0, 2000);
@@ -170,6 +174,8 @@ async function receiveShare(request) {
       text: text('text'),
       url: text('url'),
       files: files.length,
+      // A PDF keeps its name, to download under and to title the issue.
+      names: files.map((file) => String(file.name ?? '').slice(0, 200)),
     }),
   );
   for (const [index, file] of files.entries()) {

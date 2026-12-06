@@ -6,14 +6,17 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { type FormEvent, useEffect, useMemo, useState } from 'react';
 import { ApiError, call } from '../../lib/api.ts';
+import { attachableKind, titleFromFileName } from '../../lib/attachable.ts';
 import { boardHref } from '../../lib/links.ts';
 import { remembered } from '../../lib/remembered.ts';
 import { getSyncEngine } from '../../lib/sync.ts';
+import { AttachmentFiles } from '../issues/attachment-files.tsx';
 
 /**
  * What another app shared to Robis (C8), waiting in the service worker's
  * share cache: pick the board, check the title, and it becomes an issue,
- * with the pictures attached and any link or words as its first comment.
+ * with the pictures and PDFs attached and any link or words as its first
+ * comment.
  * Every step goes through the offline queue, so it works with no signal and
  * lands once the phone is back online.
  */
@@ -21,7 +24,9 @@ import { getSyncEngine } from '../../lib/sync.ts';
 const SHARE_CACHE = 'robis-share';
 const TITLE_MAX = 200;
 
-type Shared = { title: string; text: string; url: string; images: Blob[] };
+/** A shared PDF, with the name it came under. */
+type SharedPdf = { blob: Blob; name: string };
+type Shared = { title: string; text: string; url: string; images: Blob[]; pdfs: SharedPdf[] };
 /** A board to share onto; with triage on, what is shared waits in its inbox first. */
 type Board = { workspaceId: string; projectId: string; label: string; triage: boolean };
 
@@ -30,8 +35,15 @@ async function readShare(): Promise<Shared | null> {
   const cache = await caches.open(SHARE_CACHE);
   const meta = await cache.match('/share/inbox/meta');
   if (!meta) return null;
-  const head = (await meta.json()) as { title: string; text: string; url: string; files: number };
+  const head = (await meta.json()) as {
+    title: string;
+    text: string;
+    url: string;
+    files: number;
+    names?: string[];
+  };
   const images: Blob[] = [];
+  const pdfs: SharedPdf[] = [];
   for (let i = 0; i < head.files; i++) {
     const file = await cache.match(`/share/inbox/file-${i}`);
     // Read whole into memory: a blob straight from the cache can be backed
@@ -39,10 +51,13 @@ async function readShare(): Promise<Shared | null> {
     // could leave the queued picture with nothing to send.
     if (file) {
       const type = file.headers.get('content-type') ?? '';
-      images.push(new Blob([await file.arrayBuffer()], { type }));
+      const blob = new Blob([await file.arrayBuffer()], { type });
+      if (attachableKind(type) === 'pdf')
+        pdfs.push({ blob, name: head.names?.[i] || 'document.pdf' });
+      else images.push(blob);
     }
   }
-  return { title: head.title, text: head.text, url: head.url, images };
+  return { title: head.title, text: head.text, url: head.url, images, pdfs };
 }
 
 async function forgetShare() {
@@ -50,7 +65,14 @@ async function forgetShare() {
 }
 
 function firstTitle(shared: Shared): string {
-  const line = [shared.title, shared.text, shared.url, shared.images.length ? 'Shared photo' : '']
+  const pdf = shared.pdfs[0] ? titleFromFileName(shared.pdfs[0].name) : '';
+  const line = [
+    shared.title,
+    shared.text,
+    pdf,
+    shared.url,
+    shared.images.length ? 'Shared photo' : '',
+  ]
     .map((value) => value.split('\n')[0]?.trim() ?? '')
     .find(Boolean);
   return (line ?? 'Shared from another app').slice(0, TITLE_MAX);
@@ -92,7 +114,7 @@ function useBoards() {
   return { boards: boards.data ?? [], ready: boards.isSuccess, signedOut };
 }
 
-/** Make the issue, attach the pictures and leave the words, all through the queue. */
+/** Make the issue, attach the pictures and PDFs and leave the words, all through the queue. */
 async function fileShare(shared: Shared, board: Board, title: string) {
   const engine = getSyncEngine();
   const { workspaceId, projectId } = board;
@@ -103,6 +125,9 @@ async function fileShare(shared: Shared, board: Board, title: string) {
   });
   for (const image of shared.images) {
     await engine.queueAttachment(workspaceId, issue.id, image, image.type);
+  }
+  for (const pdf of shared.pdfs) {
+    await engine.queueAttachment(workspaceId, issue.id, pdf.blob, 'application/pdf', pdf.name);
   }
   const words = [shared.text, shared.url].filter(Boolean).join('\n\n').trim();
   if (words) await engine.queueComment(workspaceId, issue.id, words);
@@ -173,7 +198,8 @@ export function ShareView() {
   if (shared === null) {
     return (
       <p className="text-sm text-muted">
-        Nothing is waiting. Share a photo or a link to Robis from another app, and it arrives here.
+        Nothing is waiting. Share a photo, a PDF or a link to Robis from another app, and it arrives
+        here.
       </p>
     );
   }
@@ -194,6 +220,14 @@ export function ShareView() {
           ))}
         </ul>
       ) : null}
+      <AttachmentFiles
+        rows={shared.pdfs.map((pdf, i) => ({
+          id: `shared-${i}`,
+          name: pdf.name,
+          bytes: pdf.blob.size,
+          note: 'Attached to the issue',
+        }))}
+      />
       {shared.text || shared.url ? (
         <p className="whitespace-pre-wrap break-words rounded-lg border border-line p-3 text-sm text-muted">
           {[shared.text, shared.url].filter(Boolean).join('\n')}

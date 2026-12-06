@@ -10,6 +10,8 @@ export type FileRow = {
   bytes: number;
   /** The members-only route that downloads it; none while it waits to upload. */
   url?: string;
+  /** Said beside its size instead of "Waiting to upload", for one not queued yet. */
+  note?: string;
   /** Shown with a Remove button when the person may delete it. */
   onRemove?: () => void;
 };
@@ -24,7 +26,9 @@ function Name({ row }: { row: FileRow }) {
     <span className="min-w-0 flex-1">
       <span className="block truncate text-sm text-content">{row.name}</span>
       <span className="block text-xs text-faint">
-        {row.url ? fileSize(row.bytes) : `${fileSize(row.bytes)} · Waiting to upload`}
+        {row.url
+          ? fileSize(row.bytes)
+          : `${fileSize(row.bytes)} · ${row.note ?? 'Waiting to upload'}`}
       </span>
     </span>
   );
@@ -44,7 +48,7 @@ export function AttachmentFiles({ rows }: { rows: FileRow[] }) {
         <li
           key={row.id}
           data-attachment={row.id}
-          className={row.url ? ROW : `${ROW} border-dashed opacity-60`}
+          className={row.url || row.note ? ROW : `${ROW} border-dashed opacity-60`}
         >
           <span aria-hidden className={BADGE}>
             PDF

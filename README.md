@@ -202,6 +202,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Drop files on an issue, and share PDFs to Robis.** Images and PDFs
+  dragged from the desktop can be dropped anywhere on an issue to attach
+  them, and a PDF shared from another app on a phone arrives with the photo
+  and the link.
 - **Attach a PDF to an issue.** An issue now takes PDFs as well as images: a
   spec, an invoice or a signed form sits beside the work it belongs to, and
   downloads under its own name.
@@ -209,9 +213,6 @@ no write lost and nothing done twice.
   card or a half-swiped panel stuck; F on a narrow board opens its filters;
   What’s new no longer stumbles as it loads; and the site has its icon in
   the tab.
-- **Hold a card on a phone to move it in one tap.** On a phone, a board card
-  held for a moment and let go opens a menu of the board’s columns, so
-  moving it to Done is one tap rather than a carry across the screen.
 
 <!-- latest:end -->
 

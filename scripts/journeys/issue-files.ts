@@ -1,0 +1,94 @@
+/**
+ * Files on an issue: dragged from the device and dropped anywhere on the
+ * issue's page. A drag carrying files shows where they will go; one
+ * carrying only words does not. A dropped PDF uploads, shows as a row with
+ * its name that downloads it, and the server keeps it under that name.
+ *
+ * Chrome's own drag cannot be driven over CDP, so the page is sent the
+ * same drag events a drop from the desktop makes, with the file in them.
+ */
+
+import { WAIT_MS, waitUntil } from '../smoke/browser-input.ts';
+import { WEB } from '../smoke/browser-session.ts';
+import type { Checks } from './checks.ts';
+import { api, leave, type Person, person, project } from './people.ts';
+
+const TITLE = 'Lift inspection';
+const PDF_NAME = 'Inspection report.pdf';
+/** The smallest PDF the server reads: a catalog, a page tree and one page. */
+const TINY_PDF = [
+  '%PDF-1.4',
+  '1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj',
+  '2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj',
+  '3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]>>endobj',
+  'trailer<</Root 1 0 R>>',
+  '%%EOF',
+].join('\n');
+
+const ZONE = `!!document.querySelector('.drop-zone')`;
+
+/** Send `kinds` drag events to the page, carrying a PDF or, with `words`, only text. */
+function drag(kinds: string[], words = false) {
+  return `(() => {
+    const data = new DataTransfer();
+    ${
+      words
+        ? `data.setData('text/plain', 'just words');`
+        : `data.items.add(new File([${JSON.stringify(TINY_PDF)}], ${JSON.stringify(PDF_NAME)}, { type: 'application/pdf' }));`
+    }
+    const target = document.querySelector('main') ?? document.body;
+    for (const kind of ${JSON.stringify(kinds)}) {
+      target.dispatchEvent(new DragEvent(kind, { bubbles: true, cancelable: true, dataTransfer: data }));
+    }
+    return true;
+  })()`;
+}
+
+export async function issueFilesJourney(checks: Checks, port: number) {
+  process.stdout.write('Files dropped on an issue\n');
+  let someone: Person | undefined;
+  try {
+    someone = await person(port, 'dropper');
+    const { page, workspaceId } = someone;
+    const projectId = await project(someone, 'Building');
+    const { issue } = await api<{ issue: { id: string } }>(
+      page,
+      `/workspaces/${workspaceId}/projects/${projectId}/issues`,
+      'POST',
+      { title: TITLE },
+    );
+    await page.goto(`${WEB}/workspaces/${workspaceId}/issues/${issue.id}`);
+    await page.waitFor(`document.body.textContent.includes('Nothing attached yet')`, WAIT_MS);
+
+    await page.eval(drag(['dragenter', 'dragover'], true));
+    await Bun.sleep(150);
+    checks.check('a drag of words shows no drop zone', !(await page.eval<boolean>(ZONE)));
+    await page.eval(drag(['dragleave'], true));
+
+    await page.eval(drag(['dragenter', 'dragover']));
+    checks.check('a drag carrying a file shows where it will go', await waitUntil(page, ZONE));
+    await page.eval(drag(['drop']));
+    checks.check('letting go puts the drop zone away', await waitUntil(page, `!(${ZONE})`));
+
+    const row = `a[download=${JSON.stringify(PDF_NAME)}]`;
+    checks.check(
+      'the PDF shows by its name, as a link that downloads it',
+      await waitUntil(
+        page,
+        `!!document.querySelector(${JSON.stringify(row)})?.href.includes('/attachments/')`,
+        WAIT_MS * 2,
+      ),
+    );
+    const { attachments } = await api<{ attachments: { name: string | null }[] }>(
+      page,
+      `/workspaces/${workspaceId}/issues/${issue.id}/attachments`,
+    );
+    checks.check(
+      'and the server keeps one PDF under that name',
+      attachments.length === 1 && attachments[0]?.name === PDF_NAME,
+      JSON.stringify(attachments.map((a) => a.name)),
+    );
+  } finally {
+    leave([someone]);
+  }
+}

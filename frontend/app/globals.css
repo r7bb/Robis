@@ -1389,3 +1389,19 @@ body {
     animation: dialog-out var(--leave) var(--ease-leave) forwards;
   }
 }
+
+/*
+ * Where files dragged onto an issue will go: the page dims behind a dashed
+ * frame that settles in. With reduced motion it is simply there.
+ */
+@keyframes drop-zone-in {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .drop-zone {
+    animation: drop-zone-in var(--micro) var(--ease);
+  }
+}

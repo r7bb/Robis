@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Drop files on an issue, and share PDFs to Robis** (2026-12-06). Images
+  and PDFs dragged from the desktop can be dropped anywhere on an issue to
+  attach them, and a PDF shared from another app on a phone arrives with the
+  photo and the link.
 - **Attach a PDF to an issue** (2026-12-06). An issue now takes PDFs as well
   as images: a spec, an invoice or a signed form sits beside the work it
   belongs to, and downloads under its own name.

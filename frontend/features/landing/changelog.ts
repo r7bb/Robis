@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-06',
     area: 'Product',
+    title: 'Drop files on an issue, and share PDFs to Robis',
+    brief:
+      'Images and PDFs dragged from the desktop can be dropped anywhere on an issue to attach them, and a PDF shared from another app on a phone arrives with the photo and the link.',
+    summary:
+      'An issue took files from its Add file button or a pasted screenshot. Now images and PDFs dragged from the desktop can be let go anywhere on the issue’s page: while a drag carrying files is over it, a dashed frame says they will be attached, and a drag of words or a card on the board shows nothing. On a phone, Robis was already among the apps a photo or a link can be shared to; a PDF can now be shared too. The share page lists it by its name, titles the issue after it when nothing else was shared, and attaches it with its name when the issue is made, offline too.',
+    checked:
+      'Unit tests for what can be attached, which drags carry files, and the title taken from a file’s name. A new browser journey drags a PDF onto an issue: the frame shows for a file and not for words, goes when let go, and the PDF appears as a link that downloads it, kept by the server under its name. The share journey now shares a PDF with the photo and the link, sees it named on the share page, and finds both files and the link on the server. The full suite, lint, typecheck and knip.',
+    feature: {
+      name: 'Dropping files and sharing PDFs',
+      where: 'Any issue: drag images or PDFs onto the page. On a phone: Share, then Robis',
+      layers: [
+        'Screen: a dashed frame while files are dragged over the issue; shared PDFs listed by name on the share page',
+        'Client: only drags carrying files count; dropped and shared files go through the offline queue, a PDF with its name',
+        'Service worker: a shared PDF is kept with the photo until the share page makes the issue',
+      ],
+    },
+  },
+  {
+    date: '2026-12-06',
+    area: 'Product',
     title: 'Attach a PDF to an issue',
     brief:
       'An issue now takes PDFs as well as images: a spec, an invoice or a signed form sits beside the work it belongs to, and downloads under its own name.',

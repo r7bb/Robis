@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BASE_URL, call } from '../../lib/api.ts';
 import { getSyncEngine } from '../../lib/sync.ts';
+import { useFileDrop } from '../../lib/use-file-drop.ts';
 import { useLeaving } from '../../lib/use-leaving.ts';
 import { useOverlay } from '../../lib/use-overlay.ts';
 import { AttachmentFiles, type FileRow } from './attachment-files.tsx';
@@ -222,9 +223,25 @@ function ImageGrid({
   );
 }
 
+/** Where files dragged onto the page will go: over everything, never in the way of the drop. */
+function DropZone({ shown }: { shown: boolean }) {
+  if (!shown) return null;
+  return (
+    <div
+      aria-hidden
+      className="drop-zone pointer-events-none fixed inset-3 z-50 grid place-items-center rounded-2xl border-2 border-dashed border-accent bg-surface/85 backdrop-blur-sm"
+    >
+      <div className="text-center">
+        <p className="text-base font-medium text-content">Drop to attach to this issue</p>
+        <p className="mt-1 text-sm text-muted">Images and PDFs, up to 8 MB each</p>
+      </div>
+    </div>
+  );
+}
+
 /**
- * Images and PDFs on an issue: add from the device or the camera, or paste
- * a screenshot anywhere on the page.
+ * Images and PDFs on an issue: add from the device or the camera, drop
+ * them anywhere on the page, or paste a screenshot.
  *
  * Every file goes through the offline queue, so one added on a train waits
  * on the device -- shown here as waiting -- and uploads exactly once when the
@@ -316,6 +333,8 @@ export function IssueAttachments({
       }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: key }),
   });
+
+  const dragging = useFileDrop((files) => void add(files), canAdd);
 
   // Paste a screenshot anywhere on the page, unless typing in a field.
   useEffect(() => {
@@ -411,7 +430,8 @@ export function IssueAttachments({
 
       {nothing ? (
         <p className="rounded-lg border border-dashed border-line px-4 py-6 text-center text-sm text-faint">
-          Nothing attached yet. Add an image or a PDF, or paste a screenshot anywhere on this page.
+          Nothing attached yet. Add an image or a PDF, drop one here, or paste a screenshot anywhere
+          on this page.
         </p>
       ) : null}
       <ImageGrid
@@ -422,6 +442,7 @@ export function IssueAttachments({
         onRemove={(item) => remove.mutate(item)}
       />
       <AttachmentFiles rows={files} />
+      <DropZone shown={dragging} />
 
       {error ? (
         <p role="alert" className="mt-2 text-sm text-danger-soft">

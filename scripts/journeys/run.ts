@@ -30,6 +30,7 @@ import { demoWorkspaceJourney, emptyViewsJourney } from './empty-views.ts';
 import { exportJourney } from './export.ts';
 import { followingJourney } from './following.ts';
 import { importJourney } from './import.ts';
+import { issueFilesJourney } from './issue-files.ts';
 import { keyboardDialogsJourney } from './keyboard-dialogs.ts';
 import { languagesJourney } from './languages.ts';
 import { guestJourney, meetingJourney, strangerJourney } from './meetings-access.ts';
@@ -72,6 +73,7 @@ const JOURNEYS: Record<string, (checks: Checks) => Promise<void>> = {
   whiteboard: (checks) => whiteboardJourney(checks, [FIRST_PORT + 29, FIRST_PORT + 30]),
   'year-review': (checks) => yearReviewJourney(checks, [FIRST_PORT + 31, FIRST_PORT + 32]),
   sandbox: (checks) => sandboxJourney(checks, FIRST_PORT + 33),
+  'issue-files': (checks) => issueFilesJourney(checks, FIRST_PORT + 34),
 };
 
 async function main() {
