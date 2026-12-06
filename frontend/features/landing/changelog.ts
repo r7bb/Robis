@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-06',
     area: 'Product',
+    title: 'See an issue’s history',
+    brief:
+      'Every issue has a History under its comments: who moved it, changed its priority or assignee, or commented, and when, newest first.',
+    summary:
+      'Working out how an issue got where it is (who moved it to Done, who changed its priority) meant asking around, as the audit trail that records it is for admins. Now History, folded away under an issue’s comments, lists its latest fifty changes, newest first: “Ada moved it from Todo to In Progress”, “Ben changed the priority and the assignee”, “Cal commented”, each with when. Anyone who can read the issue can read its history. It says who and what changed, never what was written: no titles, no comment words, only which fields an edit touched and, for a move, the columns either side. It is read only once opened, and keeps up as the issue changes.',
+    checked:
+      'Unit tests for each line: created, moved between columns, one field and several in a sentence, the board order alone, an unknown field, and comments. API tests: changes newest first with who made them, fields and columns; no comment words or titles anywhere in the answer; another issue’s changes left out; a stranger, another workspace and a bad id not found. The issue files journey opens History and finds the issue created, commented on and the comment edited. The full suite, lint, typecheck and knip.',
+    feature: {
+      name: 'Issue history',
+      where: 'Any issue: History, under the comments',
+      layers: [
+        'Screen: a folded list, newest first, each line who and what with when',
+        'API: the issue’s and its comments’ events from the audit trail, for whoever can read the issue; field names and columns only',
+        'Database: an index on the trail by entity, so one issue’s history is read directly',
+      ],
+    },
+  },
+  {
+    date: '2026-12-06',
+    area: 'Product',
     title: 'Star issues to keep them in your sidebar',
     brief:
       'Star an issue from its page or the peek and it sits at the top of your sidebar under Starred, one click away, on every device you sign in on.',

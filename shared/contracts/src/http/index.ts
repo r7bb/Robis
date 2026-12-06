@@ -23,6 +23,7 @@ import { githubContracts } from './github.ts';
 import { importContracts } from './imports.ts';
 import { insightContracts } from './insights.ts';
 import { issueBlockContracts } from './issue-blocks.ts';
+import { issueHistoryContracts } from './issue-history.ts';
 import { issueTemplateContracts } from './issue-templates.ts';
 import { issueContracts } from './issues.ts';
 import { bulkIssueContracts } from './issues-bulk.ts';
@@ -115,6 +116,7 @@ export {
   TRIAGE_INSIGHT_DAYS,
 } from './insights.ts';
 export { BLOCKERS_MAX } from './issue-blocks.ts';
+export { HISTORY_SHOWN } from './issue-history.ts';
 export { ISSUE_TEMPLATES_MAX } from './issue-templates.ts';
 export {
   BULK_ISSUES_MAX,
@@ -175,6 +177,7 @@ export const contracts = {
   ...boardTemplateContracts,
   ...chatReadContracts,
   ...starContracts,
+  ...issueHistoryContracts,
   ...meetingContracts,
   ...notificationContracts,
   ...reminderContracts,

@@ -1,4 +1,5 @@
 import type { IssuePriority, IssueStatus, ProjectHealthState } from '@robis/shared';
+import { STATUS_NAMES } from '../../lib/status-names.ts';
 
 /**
  * Colour that carries information.
@@ -27,16 +28,16 @@ const PRIORITY_STYLES: Record<IssuePriority, Style | null> = {
   URGENT: { label: 'Urgent', className: 'border-rose-400/40 bg-rose-400/15 text-rose-300' },
 };
 
-const STATUS_STYLES: Record<IssueStatus, { label: string; dot: string; text: string }> = {
-  TODO: { label: 'Todo', dot: 'bg-slate-400', text: 'text-slate-300' },
-  IN_PROGRESS: { label: 'In Progress', dot: 'bg-sky-400', text: 'text-sky-300' },
-  IN_REVIEW: { label: 'In Review', dot: 'bg-violet-400', text: 'text-violet-300' },
-  DONE: { label: 'Done', dot: 'bg-emerald-400', text: 'text-emerald-300' },
-  CANCELED: { label: 'Canceled', dot: 'bg-slate-600', text: 'text-faint' },
+const STATUS_STYLES: Record<IssueStatus, { dot: string; text: string }> = {
+  TODO: { dot: 'bg-slate-400', text: 'text-slate-300' },
+  IN_PROGRESS: { dot: 'bg-sky-400', text: 'text-sky-300' },
+  IN_REVIEW: { dot: 'bg-violet-400', text: 'text-violet-300' },
+  DONE: { dot: 'bg-emerald-400', text: 'text-emerald-300' },
+  CANCELED: { dot: 'bg-slate-600', text: 'text-faint' },
 };
 
 /** A status's name, as its column heading says it. */
-export const statusLabel = (status: IssueStatus) => STATUS_STYLES[status].label;
+export const statusLabel = (status: IssueStatus) => STATUS_NAMES[status];
 
 /** A status's dot colour, for a list that names it beside the dot. */
 export const statusDot = (status: IssueStatus) => STATUS_STYLES[status].dot;
@@ -67,7 +68,7 @@ export function StatusHeading({ status, count }: { status: IssueStatus; count: n
       {/* Decorative: the column name beside it already says which status
           this is, so a screen reader would only hear it twice. */}
       <span className={`h-2 w-2 rounded-full ${style.dot}`} aria-hidden="true" />
-      <span className={style.text}>{style.label}</span>
+      <span className={style.text}>{STATUS_NAMES[status]}</span>
       <span className="font-normal normal-case tracking-normal text-faint">{count}</span>
     </h2>
   );
@@ -79,7 +80,7 @@ export function StatusBadge({ status }: { status: IssueStatus }) {
   return (
     <span className="inline-flex items-center gap-1.5 text-xs font-medium">
       <span className={`h-1.5 w-1.5 rounded-full ${style.dot}`} aria-hidden="true" />
-      <span className={style.text}>{style.label}</span>
+      <span className={style.text}>{STATUS_NAMES[status]}</span>
     </span>
   );
 }

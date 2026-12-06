@@ -162,6 +162,23 @@ export async function issueFilesJourney(checks: Checks, port: number) {
         WAIT_MS,
       ),
     );
+
+    // History: opened, it says who did what, the comment and its edit among it.
+    await page.eval(
+      `[...document.querySelectorAll('summary')].find((s) => s.textContent.trim() === 'History')?.click()`,
+    );
+    checks.check(
+      'an issue’s history lists who did what, newest first',
+      await waitUntil(
+        page,
+        `(() => {
+          const list = [...document.querySelectorAll('details')].find((d) => d.open && d.querySelector('summary')?.textContent.trim() === 'History');
+          const text = list?.innerText ?? '';
+          return text.includes('created the issue') && text.includes('commented') && text.includes('edited a comment');
+        })()`,
+        WAIT_MS,
+      ),
+    );
   } finally {
     leave([someone]);
   }

@@ -1,0 +1,32 @@
+import { z } from 'zod';
+import { workspaceParams } from './common.ts';
+import { contract, timestamp } from './contract.ts';
+
+/** How many of an issue's latest changes its history shows. */
+export const HISTORY_SHOWN = 50;
+
+/** A change to an issue, or to a comment on it, as the audit trail keeps it. */
+const change = z.object({
+  seq: z.number().int(),
+  at: timestamp,
+  /** Who made it, by today's name; null for the system, "Deleted user" for an account gone. */
+  actorName: z.string().nullable(),
+  /** A person, an agent, the system, or an automation rule, as the audit trail names them. */
+  actorKind: z.enum(['human', 'agent', 'system', 'rule']),
+  eventType: z.string(),
+  /** For a move between columns: the one it left and the one it went to. */
+  from: z.string().nullable(),
+  to: z.string().nullable(),
+  /** Which fields an edit changed, never their values. */
+  fields: z.array(z.string()),
+});
+
+export const issueHistoryContracts = {
+  'issues.history': contract({
+    method: 'GET',
+    path: '/workspaces/:workspaceId/issues/:issueId/history',
+    summary: `An issue's latest ${HISTORY_SHOWN} changes, newest first, for anyone who can read it: who made each, and what it changed, never what was written.`,
+    params: workspaceParams.extend({ issueId: z.string() }),
+    response: z.object({ changes: z.array(change) }),
+  }),
+} as const;

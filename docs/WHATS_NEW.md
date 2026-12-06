@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **See an issue’s history** (2026-12-06). Every issue has a History under
+  its comments: who moved it, changed its priority or assignee, or
+  commented, and when, newest first.
 - **Star issues to keep them in your sidebar** (2026-12-06). Star an issue
   from its page or the peek and it sits at the top of your sidebar under
   Starred, one click away, on every device you sign in on.

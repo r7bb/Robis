@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-309 routes.
+310 routes.
 
 ## activity
 
@@ -1114,6 +1114,13 @@ The newest chat messages that name this issue by its key, with their rooms.
 
 - Answers: 200
 - Name: `issues.discussion`
+
+### `GET /workspaces/{workspaceId}/issues/{issueId}/history`
+
+An issue's latest 50 changes, newest first, for anyone who can read it: who made each, and what it changed, never what was written.
+
+- Answers: 200
+- Name: `issues.history`
 
 ### `PUT /workspaces/{workspaceId}/issues/{issueId}/labels`
 

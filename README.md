@@ -202,14 +202,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **See an issue’s history.** Every issue has a History under its comments:
+  who moved it, changed its priority or assignee, or commented, and when,
+  newest first.
 - **Star issues to keep them in your sidebar.** Star an issue from its page
   or the peek and it sits at the top of your sidebar under Starred, one
   click away, on every device you sign in on.
 - **Edit your own comments on issues.** A comment you wrote on an issue has
   Edit, as chat messages now do: change its words in place, and it shows as
   edited, live.
-- **Edit your own chat messages.** A message you wrote has Edit: change its
-  words in place, Enter to save, and it shows as edited for everyone, live.
 
 <!-- latest:end -->
 

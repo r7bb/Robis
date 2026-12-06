@@ -1800,6 +1800,8 @@ export const auditEvents = pgTable(
     // seen actor walks the workspace's whole chain before filling a page.
     index('audit_events_workspace_actor_seq_idx').on(t.workspaceId, t.actorId, t.seq),
     index('audit_events_workspace_entity_seq_idx').on(t.workspaceId, t.entityType, t.seq),
+    // One issue's history (issues.history): its own events, newest first.
+    index('audit_events_entity_seq_idx').on(t.entityId, t.seq),
     // Insights (Phase 6): one issue's status moves, however old the first.
     index('audit_events_status_moves_idx')
       .on(t.workspaceId, t.entityId, t.seq)

@@ -19,6 +19,7 @@ import { issueCommands } from '../../lib/page-commands.ts';
 import { may } from '../../lib/permissions.ts';
 import { forgetVisit } from '../../lib/recent-issues.ts';
 import { remembered } from '../../lib/remembered.ts';
+import { STATUS_NAMES } from '../../lib/status-names.ts';
 import { useCommands } from '../command/command-provider.tsx';
 import { CyclePicker } from '../cycles/cycle-picker.tsx';
 import { ReleasePicker } from '../releases/release-picker.tsx';
@@ -29,6 +30,7 @@ import { IssueAttachments } from './attachments.tsx';
 import { BlockedBy } from './blocked-by.tsx';
 import { DueField } from './due-field.tsx';
 import { EstimateField } from './estimate-field.tsx';
+import { IssueHistory } from './issue-history.tsx';
 import { IssueInChat } from './issue-in-chat.tsx';
 import { ParentPicker, SubIssues } from './issue-tree.tsx';
 import { LabelPicker } from './label-picker.tsx';
@@ -37,14 +39,6 @@ import { copyIssueLink, ShareIssue } from './share-issue.tsx';
 import { StarIssue } from './star-issue.tsx';
 import { TimeSpent } from './time-spent.tsx';
 import { useNoteVisit } from './use-note-visit.ts';
-
-const STATUS_LABELS: Record<IssueStatus, string> = {
-  TODO: 'Todo',
-  IN_PROGRESS: 'In Progress',
-  IN_REVIEW: 'In Review',
-  DONE: 'Done',
-  CANCELED: 'Canceled',
-};
 
 /**
  * Everything about one issue: its title, fields, labels, description,
@@ -183,7 +177,7 @@ export function IssueDetail({
                 onChange={(value) => update.mutate({ status: value as IssueStatus })}
                 options={BOARD_COLUMNS.map((status) => ({
                   value: status,
-                  label: STATUS_LABELS[status],
+                  label: STATUS_NAMES[status],
                 }))}
               />
             </Field>
@@ -343,6 +337,8 @@ export function IssueDetail({
           />
 
           <IssueInChat workspaceId={workspaceId} issueId={issueId} issueKey={data.key} />
+
+          <IssueHistory workspaceId={workspaceId} issueId={issueId} />
         </>
       )}
     </>
@@ -647,7 +643,7 @@ function useIssuePageCommands(
       ? issueCommands({
           issueKey: data.key,
           status: data.status,
-          statusLabel: (status) => STATUS_LABELS[status],
+          statusLabel: (status) => STATUS_NAMES[status],
           setStatus,
           askSapha: askThis,
           copyLink: () => void copyIssueLink(workspaceId, issueId),

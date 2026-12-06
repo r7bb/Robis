@@ -67,6 +67,7 @@ import { insightRoutes } from './routes/insights.ts';
 import { triageInsightRoutes } from './routes/insights-triage.ts';
 import { invitationRoutes } from './routes/invitations.ts';
 import { issueBlockRoutes } from './routes/issue-blocks.ts';
+import { issueHistoryRoutes } from './routes/issue-history.ts';
 import { issueTemplateRoutes } from './routes/issue-templates.ts';
 import { issueRoutes } from './routes/issues.ts';
 import { bulkIssueRoutes } from './routes/issues-bulk.ts';
@@ -389,6 +390,7 @@ export function buildApp({
   app.register(chatReadRoutes, { db });
   app.register(commentReactionRoutes, { db });
   app.register(starRoutes, { db });
+  app.register(issueHistoryRoutes, { db });
   app.register(cycleRoutes, { db });
   app.register(currentCycleRoutes, { db });
   app.register(cycleBurnUpRoutes, { db });
