@@ -186,6 +186,24 @@ describe('runs', () => {
     expect(later).not.toBe(first);
   });
 
+  test('steps written at the same moment join one run, not one each', async () => {
+    const { workspace, agentId } = await setUp();
+    const { db } = await getHarness();
+    const step = {
+      workspaceId: workspace.id,
+      agentId,
+      runKey: null,
+      source: 'calls' as const,
+      tool: 'search',
+      outcome: 'ok' as const,
+      status: 200,
+      durationMs: 5,
+    };
+    const at = new Date('2026-11-17T09:00:00Z');
+    const ids = await Promise.all(Array.from({ length: 6 }, () => recordAgentStep(db, step, at)));
+    expect(new Set(ids).size).toBe(1);
+  });
+
   test('each triage run is a run of its own, marked as triage', async () => {
     const { owner, workspace, project } = await setUp('MEMBER', true);
     const handler = triageHandler({ mcpUrl: 'http://mcp.internal', fetcher: mcpFetch });

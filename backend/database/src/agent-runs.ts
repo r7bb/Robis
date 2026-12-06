@@ -58,32 +58,39 @@ async function runFor(db: Executor, step: AgentStep, now: Date): Promise<string>
     return run!.id;
   }
 
-  const [recent] = await db
-    .select({ id: agentRuns.id })
-    .from(agentRuns)
-    .where(
-      and(
-        eq(agentRuns.agentId, step.agentId),
-        eq(agentRuns.workspaceId, step.workspaceId),
-        isNull(agentRuns.runKey),
-        gt(agentRuns.lastStepAt, new Date(now.getTime() - RUN_IDLE_MS)),
-      ),
-    )
-    .orderBy(desc(agentRuns.lastStepAt))
-    .limit(1);
-  if (recent) return recent.id;
+  // Its latest run, or a new one, found and made under a lock on the agent here:
+  // steps written at the same moment would otherwise each find none and start one.
+  return db.transaction(async (tx) => {
+    await tx.execute(
+      sql`select pg_advisory_xact_lock(hashtext(${`agent-run:${step.agentId}:${step.workspaceId}`}))`,
+    );
+    const [recent] = await tx
+      .select({ id: agentRuns.id })
+      .from(agentRuns)
+      .where(
+        and(
+          eq(agentRuns.agentId, step.agentId),
+          eq(agentRuns.workspaceId, step.workspaceId),
+          isNull(agentRuns.runKey),
+          gt(agentRuns.lastStepAt, new Date(now.getTime() - RUN_IDLE_MS)),
+        ),
+      )
+      .orderBy(desc(agentRuns.lastStepAt))
+      .limit(1);
+    if (recent) return recent.id;
 
-  const [run] = await db
-    .insert(agentRuns)
-    .values({
-      workspaceId: step.workspaceId,
-      agentId: step.agentId,
-      source: step.source,
-      startedAt: now,
-      lastStepAt: now,
-    })
-    .returning({ id: agentRuns.id });
-  return run!.id;
+    const [run] = await tx
+      .insert(agentRuns)
+      .values({
+        workspaceId: step.workspaceId,
+        agentId: step.agentId,
+        source: step.source,
+        startedAt: now,
+        lastStepAt: now,
+      })
+      .returning({ id: agentRuns.id });
+    return run!.id;
+  });
 }
 
 /** Record one call an agent made, in its run. */
