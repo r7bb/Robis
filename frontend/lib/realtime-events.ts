@@ -53,6 +53,7 @@ export function staleKeys(event: ServerEvent): unknown[][] {
         ['insights-flow', event.workspaceId],
       ];
     case 'comment.created':
+    case 'comment.reacted':
       return [['comments', event.workspaceId, event.issueId]];
     case 'member.changed':
       return [
@@ -127,6 +128,7 @@ export function concernsIssue(event: ServerEvent, issueId: string): boolean {
     case 'issue.updated':
     case 'issue.deleted':
     case 'comment.created':
+    case 'comment.reacted':
     case 'attachment.changed':
       return event.issueId === issueId;
     default:

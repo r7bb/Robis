@@ -47,6 +47,7 @@ export function scopesOf(event: ServerEvent): string[] {
     case 'issue.deleted':
       return ['workspace', `project:${event.projectId}`, `issue:${event.issueId}`];
     case 'comment.created':
+    case 'comment.reacted':
     case 'attachment.changed':
       return [`issue:${event.issueId}`];
     case 'message.created':

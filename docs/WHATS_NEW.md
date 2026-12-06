@@ -6,6 +6,12 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A deleted account takes all its reactions with it** (2026-12-06).
+  Deleting an account now removes its reactions everywhere, in chat, on
+  comments, stories, celebrations and Spaces, not only on feed posts.
+- **React to a comment** (2026-12-06). A comment on an issue takes the same
+  quick reactions as chat, so agreeing or saying it is seen no longer needs
+  a reply of its own.
 - **Jump back to issues you opened lately** (2026-12-06). Open the palette
   and the issues you opened lately are at the top, newest first, so going
   back to one is a key and Enter.

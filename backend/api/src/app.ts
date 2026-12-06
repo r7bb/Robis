@@ -47,6 +47,7 @@ import { calendarRoutes } from './routes/calendar.ts';
 import { calendarImportRoutes } from './routes/calendar-import.ts';
 import { channelRoutes } from './routes/channels.ts';
 import { chatReadRoutes } from './routes/chat-reads.ts';
+import { commentReactionRoutes } from './routes/comment-reactions.ts';
 import { commentRoutes } from './routes/comments.ts';
 import { consentRoutes } from './routes/consent.ts';
 import { cycleBurnUpRoutes } from './routes/cycle-burnup.ts';
@@ -385,6 +386,7 @@ export function buildApp({
   app.register(meetingNotesRoutes, { db });
   app.register(notificationRoutes, { db });
   app.register(chatReadRoutes, { db });
+  app.register(commentReactionRoutes, { db });
   app.register(cycleRoutes, { db });
   app.register(currentCycleRoutes, { db });
   app.register(cycleBurnUpRoutes, { db });

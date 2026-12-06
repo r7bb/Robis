@@ -26,6 +26,7 @@ import {
   requireMembership,
 } from '../plugins/authz.ts';
 import { withIdempotency } from '../plugins/idempotency.ts';
+import { commentReactionsFor } from './comment-reactions.ts';
 
 /** A mention as the client shows it: what was written, and who it meant. */
 export type CommentMention = { handle: string; userId: string; username: string };
@@ -123,13 +124,17 @@ export async function commentRoutes(app: FastifyInstance, opts: { db: Database }
         .where(and(eq(comments.issueId, issueId), eq(comments.workspaceId, workspaceId)))
         .orderBy(asc(comments.createdAt));
 
-      const mentions = await mentionsFor(
-        db,
-        workspaceId,
-        rows.map((row) => row.id),
-      );
+      const ids = rows.map((row) => row.id);
+      const [mentions, reactions] = await Promise.all([
+        mentionsFor(db, workspaceId, ids),
+        commentReactionsFor(db, ids, currentUser(request).id),
+      ]);
       return {
-        comments: rows.map((row) => ({ ...row, mentions: mentions.get(row.id) ?? [] })),
+        comments: rows.map((row) => ({
+          ...row,
+          mentions: mentions.get(row.id) ?? [],
+          reactions: reactions.get(row.id) ?? [],
+        })),
       };
     },
   );

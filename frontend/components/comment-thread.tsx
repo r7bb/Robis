@@ -11,6 +11,7 @@ import { formatDateTime } from '../lib/i18n/format.ts';
 import { remembered } from '../lib/remembered.ts';
 import { useMemberAvatars } from '../lib/use-member-avatars.ts';
 import { usePendingComments } from '../lib/use-pending-comments.ts';
+import { CommentReactions } from './comment-reactions.tsx';
 import { DeleteButton } from './delete-button.tsx';
 import { EmptyView } from './empty-view.tsx';
 import { Avatar } from './ui/avatar.tsx';
@@ -228,6 +229,13 @@ export function CommentThread({
               items={(attachments.data?.attachments ?? []).filter(
                 (a) => a.commentId === comment.id,
               )}
+            />
+            <CommentReactions
+              workspaceId={workspaceId}
+              issueId={issueId}
+              commentId={comment.id}
+              reactions={comment.reactions ?? []}
+              canReact={canComment}
             />
           </li>
         ))}

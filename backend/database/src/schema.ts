@@ -2404,6 +2404,25 @@ export const messages = pgTable(
   ],
 );
 
+/**
+ * A quick reaction on a comment on an issue: one of each kind per person,
+ * the same six as chat. Goes with its comment, or its person, by cascade.
+ */
+export const commentReactions = pgTable(
+  'comment_reactions',
+  {
+    commentId: uuid('comment_id')
+      .notNull()
+      .references(() => comments.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    reaction: text('reaction', { enum: MESSAGE_REACTIONS }).notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.commentId, t.userId, t.reaction] })],
+);
+
 /** A quick reaction on a chat message: one of each kind per person. */
 export const messageReactions = pgTable(
   'message_reactions',

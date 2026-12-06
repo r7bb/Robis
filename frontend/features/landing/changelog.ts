@@ -45,6 +45,38 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-06',
+    area: 'Security',
+    title: 'A deleted account takes all its reactions with it',
+    brief:
+      'Deleting an account now removes its reactions everywhere, in chat, on comments, stories, celebrations and Spaces, not only on feed posts.',
+    summary:
+      'Deleting an account keeps what a person wrote in shared workspaces, under Deleted user, and was meant to remove their reactions, which are no one else’s words. Only reactions on feed posts went; those in chat, on stories, on celebrations and in Spaces stayed, each still pointing at the account. Now every kind of reaction, comments’ included, goes with the account.',
+    checked:
+      'An account deletion test reacts to a comment and to a chat message, deletes the account, and finds no reaction of theirs left; seen failing before the change. The account deletion tests and the full suite.',
+  },
+  {
+    date: '2026-12-06',
+    area: 'Product',
+    title: 'React to a comment',
+    brief:
+      'A comment on an issue takes the same quick reactions as chat, so agreeing or saying it is seen no longer needs a reply of its own.',
+    summary:
+      'A comment like “engineer booked for Monday” was often answered with “thanks” or “+1”, a whole comment saying very little. Now each comment has React, with the six reactions chat uses: thumbs up, love, laugh, party, looking and done. What is on a comment shows under it, counted, yours marked, and a tap takes yours back off. Whoever may comment may react, guests included, and everyone with the issue open sees a reaction arrive as it is made.',
+    checked:
+      'API tests: a reaction shows counted and marked as yours, the same one twice is one, taking it off leaves the others, a guest may react, a new comment has none, a reaction outside the six is refused, a stranger and a comment from another workspace are both not found, and a deleted comment takes its reactions with it. The issue files journey reacts with a thumbs up and sees it counted and marked. Chat’s reactions now share the same buttons, and the chat journey still passes. The full suite, lint, typecheck and knip.',
+    feature: {
+      name: 'Comment reactions',
+      where: 'Any issue: under a comment, React',
+      layers: [
+        'Screen: what is on a comment, counted, yours marked and a toggle; React offers the six',
+        'API: add or take off a reaction, refused outside the six, checked as commenting is',
+        'Realtime: a change announced by ids to that issue only, so open copies re-read it',
+        'Database: one row per comment, person and reaction, gone with its comment or person',
+      ],
+    },
+  },
+  {
+    date: '2026-12-06',
     area: 'Product',
     title: 'Jump back to issues you opened lately',
     brief:

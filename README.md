@@ -202,15 +202,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A deleted account takes all its reactions with it.** Deleting an account
+  now removes its reactions everywhere, in chat, on comments, stories,
+  celebrations and Spaces, not only on feed posts.
+- **React to a comment.** A comment on an issue takes the same quick
+  reactions as chat, so agreeing or saying it is seen no longer needs a
+  reply of its own.
 - **Jump back to issues you opened lately.** Open the palette and the issues
   you opened lately are at the top, newest first, so going back to one is a
   key and Enter.
-- **Share an issue in one tap.** An issue has a Copy link button, and on a
-  phone a Share button that opens the phone’s own share sheet; the palette
-  copies the link too.
-- **Quick capture: a new issue from anywhere.** Press C on any page, choose
-  New in the top bar, or New issue in the palette: a title and a board, and
-  the issue is filed without leaving where you are.
 
 <!-- latest:end -->
 

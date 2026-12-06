@@ -46,6 +46,14 @@ export type ServerEvent =
   | { type: 'project.created'; workspaceId: string; projectId: string; actorId: string }
   | { type: 'project.deleted'; workspaceId: string; projectId: string; actorId: string }
   | { type: 'comment.created'; workspaceId: string; issueId: string; actorId: string }
+  /** Someone reacted to a comment on an issue, or took it back. Ids only. */
+  | {
+      type: 'comment.reacted';
+      workspaceId: string;
+      issueId: string;
+      commentId: string;
+      actorId: string;
+    }
   | { type: 'member.changed'; workspaceId: string; actorId: string }
   | { type: 'document.created'; workspaceId: string; documentId: string; actorId: string }
   /*

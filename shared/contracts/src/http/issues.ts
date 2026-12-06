@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ISSUE_PRIORITIES, ISSUE_STATUSES, USER_KINDS } from '../domain.ts';
+import { MESSAGE_REACTIONS } from '../limits.ts';
 import { SUB_ISSUES_FROM_LIST_MAX } from '../list-items.ts';
 import {
   createCommentSchema,
@@ -73,6 +74,21 @@ const comment = z.object({
   /** An agent's comment is marked as one (B5). */
   authorKind: z.enum(USER_KINDS),
   mentions: z.array(mention),
+  /** The quick reactions on it, the same six as chat, `mine` for whoever asks. */
+  reactions: z
+    .array(
+      z.object({
+        reaction: z.enum(MESSAGE_REACTIONS),
+        count: z.number().int().positive(),
+        mine: z.boolean(),
+      }),
+    )
+    .default([]),
+});
+
+const commentReactionParams = workspaceParams.extend({
+  commentId: z.string(),
+  reaction: z.enum(MESSAGE_REACTIONS),
 });
 
 export const issueContracts = {
@@ -205,6 +221,20 @@ export const issueContracts = {
     body: createCommentSchema,
     status: 201,
     response: z.object({ comment }),
+  }),
+  'comments.react': contract({
+    method: 'PUT',
+    path: '/workspaces/:workspaceId/comments/:commentId/reactions/:reaction',
+    summary: 'Add your reaction to a comment on an issue; adding it twice is one.',
+    params: commentReactionParams,
+    response: z.object({ reactions: comment.shape.reactions }),
+  }),
+  'comments.unreact': contract({
+    method: 'DELETE',
+    path: '/workspaces/:workspaceId/comments/:commentId/reactions/:reaction',
+    summary: 'Take your reaction off a comment on an issue.',
+    params: commentReactionParams,
+    response: z.object({ reactions: comment.shape.reactions }),
   }),
   'comments.delete': contract({
     method: 'DELETE',

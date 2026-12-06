@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-302 routes.
+304 routes.
 
 ## activity
 
@@ -667,6 +667,20 @@ Delete your own comment, or as an admin, anyone's.
 
 - Answers: 204
 - Name: `comments.delete`
+
+### `DELETE /workspaces/{workspaceId}/comments/{commentId}/reactions/{reaction}`
+
+Take your reaction off a comment on an issue.
+
+- Answers: 200
+- Name: `comments.unreact`
+
+### `PUT /workspaces/{workspaceId}/comments/{commentId}/reactions/{reaction}`
+
+Add your reaction to a comment on an issue; adding it twice is one.
+
+- Answers: 200
+- Name: `comments.react`
 
 ## cycles
 
