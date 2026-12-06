@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Quick capture: a new issue from anywhere** (2026-12-06). Press C on any
+  page, choose New in the top bar, or New issue in the palette: a title and
+  a board, and the issue is filed without leaving where you are.
 - **Undo a card’s move** (2026-12-06). After a card moves to another column,
   a note at the bottom of the board says where it went, with Undo; Command-Z
   or Control-Z does the same.

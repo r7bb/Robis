@@ -86,6 +86,27 @@ describe('boards and new issues', () => {
     expect(command.children).toBeUndefined();
   });
 
+  test('with quick capture, new issue opens it, one command, on the board on screen', () => {
+    const captured: (string | null)[] = [];
+    const { s, visited } = sources({
+      currentProjectId: 'p-web',
+      capture: (projectId) => captured.push(projectId),
+    });
+    const command = byId(workspaceCommands(s).local, 'new-issue');
+    expect(command.title).toBe('New issue');
+    expect(command.children).toBeUndefined();
+    command.run?.();
+    expect(captured).toEqual(['p-web']);
+    expect(visited).toEqual([]);
+  });
+
+  test('with quick capture off any board, it opens with no board chosen', () => {
+    const captured: (string | null)[] = [];
+    const { s } = sources({ capture: (projectId) => captured.push(projectId) });
+    byId(workspaceCommands(s).local, 'new-issue').run?.();
+    expect(captured).toEqual([null]);
+  });
+
   test('not when the page already offers its own', () => {
     const { local } = workspaceCommands(sources({ pageFilesIssues: true }).s);
     expect(local.some((c) => c.id === 'new-issue')).toBe(false);

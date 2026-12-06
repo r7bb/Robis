@@ -34,6 +34,12 @@ export type WorkspaceSources = {
   pageFilesIssues: boolean;
   /** Who is signed in, for Your profile and Your year; unknown while loading. */
   meId?: string | null;
+  /**
+   * Quick capture, where the page has it: a new issue from wherever one is,
+   * starting on the board on screen, if any. Without it, New issue opens a
+   * board ready to type.
+   */
+  capture?: (projectId: string | null) => void;
   go: (href: string) => void;
 };
 
@@ -92,6 +98,20 @@ export const HITS_PER_KIND = 5;
 
 function newIssueCommand(s: WorkspaceSources, open: readonly Project[]): Command[] {
   if (s.pageFilesIssues || open.length === 0) return [];
+  const { capture } = s;
+  if (capture) {
+    return [
+      {
+        id: 'new-issue',
+        title: 'New issue',
+        group: 'Actions',
+        action: 'newIssue',
+        keywords: ['create', 'add', 'capture', 'file'],
+        hint: 'C',
+        run: () => capture(s.currentProjectId),
+      },
+    ];
+  }
   const file = (project: Project) => () =>
     s.go(boardHref(s.workspaceId, project.id, { compose: true }));
   const only = open.length === 1 ? open[0] : undefined;

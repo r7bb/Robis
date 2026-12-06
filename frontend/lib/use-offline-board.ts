@@ -3,6 +3,7 @@
 import type { IssuePriority, IssueStatus } from '@robis/shared';
 import type { LocalIssue } from '@robis/sync';
 import { useCallback, useEffect, useState } from 'react';
+import { onIssueFiled } from './issue-filed.ts';
 import { getSyncEngine } from './sync.ts';
 
 /**
@@ -139,6 +140,15 @@ export function useOfflineBoard(workspaceId: string, projectId: string): BoardSt
       document.removeEventListener('visibilitychange', onVisibility);
     };
   }, [hasInterface, sync, engine]);
+
+  // An issue filed on this board from elsewhere (quick capture) shows at once, not on the next poll.
+  useEffect(
+    () =>
+      onIssueFiled((filed) => {
+        if (filed === projectId) void readLocal().then(() => sync());
+      }),
+    [projectId, readLocal, sync],
+  );
 
   const createIssue = useCallback(
     async (input: { title: string; priority?: IssuePriority }) => {

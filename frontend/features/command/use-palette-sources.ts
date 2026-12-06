@@ -6,6 +6,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { call } from '../../lib/api.ts';
 import { useDebounced } from '../../lib/use-debounced.ts';
 import { type WorkspaceSources, workspaceCommands } from '../../lib/workspace-commands.ts';
+import { openCapture } from '../capture/capture.ts';
 import { useChannels } from '../chat/use-chat.ts';
 
 /** Wait this long after typing stops before searching, as the search box does: searches are rate limited. */
@@ -71,6 +72,7 @@ export function usePaletteSources(
     pageFilesIssues,
     meId: me.data?.user.id ?? null,
     go: (href) => router.push(href),
+    capture: openCapture,
   };
   return {
     ...workspaceCommands(sources),

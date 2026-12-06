@@ -205,6 +205,47 @@ export async function keyboardDialogsJourney(checks: Checks, port: number) {
     const ring = 'button[aria-label*="story"]:not([aria-label="Add a story"])';
     await dialog(checks, page, 'watching a story', ring, () => keysOn(page, ring, 'Enter'));
 
+    // Anywhere but a board, C opens quick capture; a title and Enter file the issue there.
+    await dialog(checks, page, 'quick capture', 'body', async () => {
+      await page.eval('document.activeElement?.blur(); document.body.focus()');
+      await press(page, 'C');
+    });
+    await page.eval('document.activeElement?.blur(); document.body.focus()');
+    await press(page, 'C');
+    const capture = 'dialog[open] input[aria-label="Title"]';
+    if (
+      await waitUntil(page, `document.activeElement?.matches(${JSON.stringify(capture)}) ?? false`)
+    ) {
+      // The board chosen, as a person would, so the check does not hang on which comes first.
+      await page.eval(`(() => {
+        const select = document.querySelector('dialog[open] select');
+        if (!select) return;
+        Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(select, ${JSON.stringify(projectId)});
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+        document.querySelector(${JSON.stringify(capture)}).focus();
+      })()`);
+      await typeText(page, 'Captured by keyboard');
+      await press(page, 'Enter');
+    }
+    const noted = await waitUntil(
+      page,
+      `!document.querySelector('dialog[open]') && !!document.querySelector('section[aria-label="Issue added"]')`,
+    );
+    // Filed through the offline queue, so it reaches the server a moment after the note.
+    let issues: { title: string }[] = [];
+    for (let i = 0; i < 40 && !issues.some((x) => x.title === 'Captured by keyboard'); i++) {
+      ({ issues } = await api<{ issues: { title: string }[] }>(
+        page,
+        `${ws}/projects/${projectId}/issues`,
+      ));
+      if (!issues.some((x) => x.title === 'Captured by keyboard')) await Bun.sleep(250);
+    }
+    checks.check(
+      'quick capture: typed and Enter, the issue is filed on the board, with a note saying so',
+      noted && issues.some((i) => i.title === 'Captured by keyboard'),
+      JSON.stringify({ noted, titles: issues.map((i) => i.title) }),
+    );
+
     // The document editor: reached and written in with the keyboard alone.
     const { document } = await api<{ document: { id: string } }>(page, `${ws}/documents`, 'POST', {
       title: 'Typed',

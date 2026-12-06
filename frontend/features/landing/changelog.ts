@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-06',
     area: 'Product',
+    title: 'Quick capture: a new issue from anywhere',
+    brief:
+      'Press C on any page, choose New in the top bar, or New issue in the palette: a title and a board, and the issue is filed without leaving where you are.',
+    summary:
+      'Filing an issue meant going to its board first, so a thought had in the middle of the feed, a meeting or a document waited for a trip there. Now C on any page without a new issue field of its own, the New button in the top bar, or New issue in the palette opens a small sheet: a title and a board, starting on the board on screen, else the last one used on this device. Enter files it through the offline queue, so it works with no signal, and a note at the bottom says which board it went to, with Open. Add another after this keeps the sheet open, cleared, for a run of them. On a phone the sheet rises from the bottom, within reach of the thumb. Only people who may file issues see it.',
+    checked:
+      'Unit tests for the board the sheet starts on (asked for, last used, first, never archived), the key (C alone, not copy, not held), the title kept, and the palette’s New issue opening the sheet on the board on screen. The keyboard journey opens the sheet with C, checks it takes focus, keeps Tab inside and plays its way out on Escape, then types a title, presses Enter, and finds the note and the issue on the server. A review of the change, whose findings (a quick second Enter filing the issue twice as the sheet left, an open board not showing the new card until its next poll, the New button not starting on the board on screen, the board picker zooming the page on an iPhone) were fixed before it shipped. The full suite, lint, typecheck and knip.',
+    feature: {
+      name: 'Quick capture',
+      where: 'Any workspace page: C, the New button in the top bar, or New issue in the palette',
+      layers: [
+        'Screen: a sheet with a title and a board, Add another after this, and a note with Open once filed',
+        'Client: the starting board remembered on this device; the issue saved through the offline queue and sent when the network allows',
+        'API: the same create as the board’s own, with its permission check',
+      ],
+    },
+  },
+  {
+    date: '2026-12-06',
+    area: 'Product',
     title: 'Undo a card’s move',
     brief:
       'After a card moves to another column, a note at the bottom of the board says where it went, with Undo; Command-Z or Control-Z does the same.',

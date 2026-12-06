@@ -2,12 +2,15 @@
 
 import type { Role } from '@robis/shared';
 import Link from 'next/link';
+import { useParams } from 'next/navigation';
 import { NotificationBell } from '../../components/notification-bell.tsx';
 import { SearchBox } from '../../components/search-box.tsx';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { Kbd } from '../../components/ui/kbd.tsx';
 import { DemoBadge, RoleBadge } from '../../components/ui/primitives.tsx';
 import type { Me } from '../../lib/api.ts';
+import { may } from '../../lib/permissions.ts';
+import { openCapture } from '../capture/capture.ts';
 import { PaletteButton } from '../command/palette-button.tsx';
 
 /** Breadcrumb, search, notifications, and the way out to /account. */
@@ -44,6 +47,8 @@ export function TopBar({
   focusOn: boolean;
   onToggleFocus: () => void;
 }) {
+  // The New button starts on the board on screen, as C and the palette do.
+  const { projectId } = useParams<{ projectId?: string }>();
   return (
     /*
      * Three columns with equal outer tracks, so the search box sits on the
@@ -127,6 +132,19 @@ export function TopBar({
             Chat
           </button>
         )}
+        {may(role, 'newIssue') ? (
+          <button
+            type="button"
+            onClick={() => openCapture(projectId ?? null)}
+            title="New issue (C)"
+            className="inline-flex min-h-8 items-center gap-1.5 rounded-md border border-line px-2.5 text-xs text-content transition-colors hover:border-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+          >
+            New
+            <span className="hidden md:inline">
+              <Kbd>C</Kbd>
+            </span>
+          </button>
+        ) : null}
         <NotificationBell />
 
         <Link
