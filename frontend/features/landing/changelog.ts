@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-06',
     area: 'Product',
+    title: 'Comment on an issue and hear the replies',
+    brief:
+      'Commenting on an issue now watches it, so the answer to your question reaches you; Watching on the issue turns it off.',
+    summary:
+      'Someone who asked a question in a comment had to come back to see whether anyone answered, as only the issue’s filer and assignee were told of new comments. Now commenting on an issue watches it, as if Watch had been pressed: each later comment reaches you, once, and never your own. Watching on the issue stops it whenever you have heard enough. An agent’s comments do not make it watch: they are its work, not a conversation it follows.',
+    checked:
+      'An API test: a guest who comments then watches, hears of the next comment, and after turning Watching off hears of no more. The issue files journey, having commented, finds the issue watched, turns it off and finds it still off after a reload. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-06',
+    area: 'Product',
     title: 'Watch an issue to hear of every comment',
     brief:
       'Watch on an issue tells you of each new comment on it, as its filer and assignee are told, so the issues you care about but do not own no longer need checking.',

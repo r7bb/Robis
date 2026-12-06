@@ -5,6 +5,7 @@ import {
   type Database,
   enqueue,
   issues,
+  issueWatchers,
   publishEvent,
   queueAttachmentPurge,
   recordAgentChanges,
@@ -174,6 +175,14 @@ export async function commentRoutes(app: FastifyInstance, opts: { db: Database }
 
           const mentions = await recordMentions(tx, workspaceId, row!.id, input.body);
           await enqueue(tx, 'notify.mentions', { commentId: row!.id });
+          // Whoever comments watches from then on, to hear the replies; Watching undoes it.
+          // An agent does not: its comments are its work, not a conversation it follows.
+          if (user.kind !== 'agent') {
+            await tx
+              .insert(issueWatchers)
+              .values({ userId: user.id, issueId, workspaceId })
+              .onConflictDoNothing();
+          }
           // An agent's comment, to see later whether people kept it (B6).
           if (user.kind === 'agent') {
             await recordAgentChanges(tx, [

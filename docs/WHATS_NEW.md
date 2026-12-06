@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Comment on an issue and hear the replies** (2026-12-06). Commenting on
+  an issue now watches it, so the answer to your question reaches you;
+  Watching on the issue turns it off.
 - **Watch an issue to hear of every comment** (2026-12-06). Watch on an
   issue tells you of each new comment on it, as its filer and assignee are
   told, so the issues you care about but do not own no longer need checking.

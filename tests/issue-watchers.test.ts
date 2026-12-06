@@ -110,6 +110,23 @@ describe('watching an issue', () => {
   });
 });
 
+describe('commenting starts watching', () => {
+  test('whoever comments hears of the replies, and can still stop', async () => {
+    const { owner, guest, base, issue } = await setup();
+    await comment(guest, base, issue.id, 'Still stuck on floor 3');
+    expect(await watchState(request(`${base}/issues/${issue.id}/watch`, { actor: guest }))).toEqual(
+      { watching: true },
+    );
+
+    await comment(owner, base, issue.id, 'Engineer on the way');
+    expect(await toldOf(guest)).toHaveLength(1);
+
+    await watch(guest, base, issue.id, false);
+    await comment(owner, base, issue.id, 'Fixed');
+    expect(await toldOf(guest)).toHaveLength(1);
+  });
+});
+
 describe('what is refused', () => {
   test('a stranger, another workspace and a bad id are all not found', async () => {
     const { base, issue } = await setup();

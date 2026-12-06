@@ -148,16 +148,19 @@ export async function issueFilesJourney(checks: Checks, port: number) {
       ),
     );
 
-    // Watch: the button says Watching, and still does after a reload.
+    // Having commented, they watch it; Watching turns that off, still off after a reload.
+    const pressedWatching = `[...document.querySelectorAll('button[aria-pressed="true"]')].some((b) => b.textContent.trim() === 'Watching')`;
+    const already = await waitUntil(page, pressedWatching, WAIT_MS);
     await page.eval(
-      `[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Watch')?.click()`,
+      `[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Watching')?.click()`,
     );
-    const watchingNow = `[...document.querySelectorAll('button[aria-pressed="true"]')].some((b) => b.textContent.trim() === 'Watching')`;
-    const watched = await waitUntil(page, watchingNow, WAIT_MS);
+    const offNow = `[...document.querySelectorAll('button[aria-pressed="false"]')].some((b) => b.textContent.trim() === 'Watch')`;
+    const stopped = await waitUntil(page, offNow, WAIT_MS);
     await page.goto(`${WEB}/workspaces/${workspaceId}/issues/${issue.id}`);
     checks.check(
-      'a watched issue says Watching, and still does after a reload',
-      watched && (await waitUntil(page, watchingNow, WAIT_MS)),
+      'having commented, they watch the issue; Watching stops it, after a reload too',
+      already && stopped && (await waitUntil(page, offNow, WAIT_MS)),
+      JSON.stringify({ already, stopped }),
     );
 
     // Star: the button says Starred (this page has no sidebar; the board's is checked last).
