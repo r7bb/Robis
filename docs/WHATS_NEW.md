@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Fold a board column out of the way** (2026-12-06). Fold a column, a long
+  Done say, into a slim strip with its count, so the columns you work in get
+  the room; it stays folded on this device until opened again.
 - **Board cards say how much an issue is talked about** (2026-12-06). A card
   on the board now says how many comments its issue has, so the issues
   people are discussing stand out without opening each.

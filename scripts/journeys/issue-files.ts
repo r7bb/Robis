@@ -197,6 +197,23 @@ export async function issueFilesJourney(checks: Checks, port: number) {
         WAIT_MS,
       ),
     );
+
+    // Fold the Done column: a slim strip in its place, kept after a reload, and back on a click.
+    await page.eval(`document.querySelector('button[aria-label="Fold the Done column"]')?.click()`);
+    const strip = `button[aria-label^="Show the Done column"]`;
+    const folded = await waitUntil(page, `!!document.querySelector('${strip}')`);
+    await page.goto(`${WEB}/workspaces/${workspaceId}/projects/${projectId}`);
+    const kept = await waitUntil(page, `!!document.querySelector('${strip}')`, WAIT_MS);
+    await page.eval(`document.querySelector('${strip}')?.click()`);
+    const opened = await waitUntil(
+      page,
+      `!document.querySelector('${strip}') && !!document.querySelector('button[aria-label="Fold the Done column"]')`,
+    );
+    checks.check(
+      'a folded column becomes a strip, stays folded after a reload, and opens again',
+      folded && kept && opened,
+      JSON.stringify({ folded, kept, opened }),
+    );
   } finally {
     leave([someone]);
   }

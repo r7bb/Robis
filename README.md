@@ -202,15 +202,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Fold a board column out of the way.** Fold a column, a long Done say,
+  into a slim strip with its count, so the columns you work in get the room;
+  it stays folded on this device until opened again.
 - **Board cards say how much an issue is talked about.** A card on the board
   now says how many comments its issue has, so the issues people are
   discussing stand out without opening each.
 - **See an issue’s history.** Every issue has a History under its comments:
   who moved it, changed its priority or assignee, or commented, and when,
   newest first.
-- **Star issues to keep them in your sidebar.** Star an issue from its page
-  or the peek and it sits at the top of your sidebar under Starred, one
-  click away, on every device you sign in on.
 
 <!-- latest:end -->
 

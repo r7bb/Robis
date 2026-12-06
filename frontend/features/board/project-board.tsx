@@ -4,7 +4,15 @@ import { BOARD_COLUMNS, type BoardFilter, contracts, type IssuePriority } from '
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { type FormEvent, Fragment, type KeyboardEvent, useEffect, useRef, useState } from 'react';
+import {
+  type CSSProperties,
+  type FormEvent,
+  Fragment,
+  type KeyboardEvent,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { DeleteButton } from '../../components/delete-button.tsx';
 import { EmptyView } from '../../components/empty-view.tsx';
 import { SyncStatus } from '../../components/sync-status.tsx';
@@ -62,6 +70,8 @@ import { flashChanged } from './card-motion.ts';
 import { ColumnJump } from './column-jump.tsx';
 import { DeleteBoard } from './delete-board.tsx';
 import { ExportTime } from './export-time.tsx';
+import { FoldButton, FoldedStrip } from './folded-column.tsx';
+import { columnTemplate, useFoldedColumns } from './folded-columns.ts';
 import { MoveUndo } from './move-undo-toast.tsx';
 import { RepeatsPanel } from './repeats-panel.tsx';
 import { SaveBoardTemplate } from './save-board-template.tsx';
@@ -118,6 +128,7 @@ export function ProjectBoard({
     sort,
   );
   const columns = BOARD_COLUMNS.filter((column) => !filter.status || column === filter.status);
+  const fold = useFoldedColumns(projectId);
   const columnCounts = countByStatus(shown);
   const drag = useBoardDrag(shown, columns, board.updateIssue);
   // Cards glide to where they now belong when the board redraws.
@@ -198,7 +209,10 @@ export function ProjectBoard({
   // The board's single keys (C2), each gated as its button is.
   const { keepFocusOn } = useBoardKeyboard({
     role,
-    columns: columns.map((column) => shown.filter((i) => i.status === column).map((i) => i.id)),
+    // A folded column's cards are out of the way of the keys too.
+    columns: columns.map((column) =>
+      fold.folded.includes(column) ? [] : shown.filter((i) => i.status === column).map((i) => i.id),
+    ),
     cards: shown,
     compose,
     setStatus: (id, status) => void board.updateIssue(id, { status }),
@@ -423,74 +437,92 @@ export function ProjectBoard({
       {/* Columns never narrower than a card's title needs, the board scrolling
           sideways instead; on a phone, a column at a time (columnsClass). */}
       <ColumnJump columns={columns} counts={columnCounts} strip={strip} />
-      <div ref={strip} className={columnsClass(drag.dragging !== null)}>
+      <div
+        ref={strip}
+        className={`${columnsClass(drag.dragging !== null)} md:[grid-template-columns:var(--columns)]`}
+        style={{ '--columns': columnTemplate(columns, fold.folded) } as CSSProperties}
+      >
         {columns.map((column) => {
           const columnIssues = shown.filter((issue) => issue.status === column);
+          const folded = fold.folded.includes(column);
 
           return (
             <section
               key={column}
               {...drag.columnProps(column)}
-              className={columnClass(drag.isOver(column))}
+              className={`${columnClass(drag.isOver(column))} ${folded ? 'md:px-1' : ''}`}
             >
-              <StatusHeading status={column} count={columnIssues.length} />
+              {folded ? (
+                <FoldedStrip
+                  status={column}
+                  count={columnIssues.length}
+                  onShow={() => fold.toggle(column)}
+                />
+              ) : null}
+              {/* Folded, from a wide screen up only its strip shows; on a phone it is as ever. */}
+              <div className={folded ? 'contents md:hidden' : 'contents'}>
+                <div className="flex items-center justify-between gap-2">
+                  <StatusHeading status={column} count={columnIssues.length} />
+                  <FoldButton status={column} onFold={() => fold.toggle(column)} />
+                </div>
 
-              <ul className="mt-3 min-h-12 flex-1 space-y-2">
-                {columnIssues.map((issue, index) => (
-                  <Fragment key={issue.id}>
-                    <DropSlot shown={drag.slotAt(column, index)} />
-                    <li
-                      {...drag.cardProps(issue.id, index, movable, touchFirst)}
-                      // Focused whole by the J, K, H and L keys (C2); Enter on it opens it.
-                      data-card={issue.id}
-                      data-status={issue.status}
-                      tabIndex={-1}
-                      aria-label={`${issue.key} ${issue.title}`}
-                      onKeyDown={(event) => openOnEnter(event, issue)}
-                      className={cardClass(issue.pending, drag.cardState(issue.id))}
-                    >
-                      <CardHeader
-                        issue={issue}
-                        canEdit={movable}
-                        canDelete={canDelete}
-                        lifted={drag.lifted?.id === issue.id}
-                        onMoveKey={(event) => moveByKey(event, issue)}
-                        onMoveBlur={() => drag.putBack(issue)}
-                        onDelete={() => board.deleteIssue(issue.id)}
-                        selecting={selection.on}
-                        selected={selection.has(issue.id)}
-                        onSelect={() => selection.toggle(issue.id)}
-                      />
+                <ul className="mt-3 min-h-12 flex-1 space-y-2">
+                  {columnIssues.map((issue, index) => (
+                    <Fragment key={issue.id}>
+                      <DropSlot shown={drag.slotAt(column, index)} />
+                      <li
+                        {...drag.cardProps(issue.id, index, movable, touchFirst)}
+                        // Focused whole by the J, K, H and L keys (C2); Enter on it opens it.
+                        data-card={issue.id}
+                        data-status={issue.status}
+                        tabIndex={-1}
+                        aria-label={`${issue.key} ${issue.title}`}
+                        onKeyDown={(event) => openOnEnter(event, issue)}
+                        className={cardClass(issue.pending, drag.cardState(issue.id))}
+                      >
+                        <CardHeader
+                          issue={issue}
+                          canEdit={movable}
+                          canDelete={canDelete}
+                          lifted={drag.lifted?.id === issue.id}
+                          onMoveKey={(event) => moveByKey(event, issue)}
+                          onMoveBlur={() => drag.putBack(issue)}
+                          onDelete={() => board.deleteIssue(issue.id)}
+                          selecting={selection.on}
+                          selected={selection.has(issue.id)}
+                          onSelect={() => selection.toggle(issue.id)}
+                        />
 
-                      {/* Offline-created issues have no server row yet, so
+                        {/* Offline-created issues have no server row yet, so
                         there is nothing to open until they sync. */}
-                      {issue.pending ? (
-                        <p className="mt-1 text-sm text-content">{issue.title}</p>
-                      ) : (
-                        <Link
-                          href={`/workspaces/${workspaceId}/issues/${issue.id}`}
-                          // A plain click peeks; Cmd, Ctrl or a middle click
-                          // still opens the issue's own page, as a link does.
-                          onClick={(event) => peekOnPlainClick(event, issue.id)}
-                          aria-current={peek.peeked === issue.id || undefined}
-                          className="mt-1 block text-sm text-content hover:text-content hover:underline"
-                        >
-                          {issue.title}
-                        </Link>
-                      )}
+                        {issue.pending ? (
+                          <p className="mt-1 text-sm text-content">{issue.title}</p>
+                        ) : (
+                          <Link
+                            href={`/workspaces/${workspaceId}/issues/${issue.id}`}
+                            // A plain click peeks; Cmd, Ctrl or a middle click
+                            // still opens the issue's own page, as a link does.
+                            onClick={(event) => peekOnPlainClick(event, issue.id)}
+                            aria-current={peek.peeked === issue.id || undefined}
+                            className="mt-1 block text-sm text-content hover:text-content hover:underline"
+                          >
+                            {issue.title}
+                          </Link>
+                        )}
 
-                      <CardFooter
-                        issue={issue}
-                        labels={labelById}
-                        avatars={avatars}
-                        blocked={blocked.has(issue.id)}
-                        askedFor={askedFor.get(issue.id) ?? 0}
-                      />
-                    </li>
-                  </Fragment>
-                ))}
-                <DropSlot shown={drag.slotAt(column, columnIssues.length)} />
-              </ul>
+                        <CardFooter
+                          issue={issue}
+                          labels={labelById}
+                          avatars={avatars}
+                          blocked={blocked.has(issue.id)}
+                          askedFor={askedFor.get(issue.id) ?? 0}
+                        />
+                      </li>
+                    </Fragment>
+                  ))}
+                  <DropSlot shown={drag.slotAt(column, columnIssues.length)} />
+                </ul>
+              </div>
             </section>
           );
         })}

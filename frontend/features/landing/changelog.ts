@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-06',
     area: 'Product',
+    title: 'Fold a board column out of the way',
+    brief:
+      'Fold a column, a long Done say, into a slim strip with its count, so the columns you work in get the room; it stays folded on this device until opened again.',
+    summary:
+      'A board’s Done column grows all week and takes as much room as the work still to do. Now each column’s heading has Fold, from a laptop’s width up: the column becomes a slim strip with its name down it and its count, and the other columns share the room. A card can still be dropped on the strip. A click on the strip opens the column again. What is folded is kept per board on this device, and a folded column’s cards are skipped by the J and K keys. On a phone, where columns show one at a time, nothing is folded.',
+    checked:
+      'Unit tests for folding and unfolding, the columns’ widths with one folded, and reading back only known columns from what was kept. The issue files journey folds Done, finds the strip, reloads and finds it still folded, and opens it again. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-06',
+    area: 'Product',
     title: 'Board cards say how much an issue is talked about',
     brief:
       'A card on the board now says how many comments its issue has, so the issues people are discussing stand out without opening each.',
