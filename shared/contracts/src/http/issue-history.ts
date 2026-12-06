@@ -22,6 +22,15 @@ const change = z.object({
 });
 
 export const issueHistoryContracts = {
+  'issues.duplicate': contract({
+    method: 'POST',
+    path: '/workspaces/:workspaceId/issues/:issueId/duplicate',
+    summary:
+      'File a copy of an issue on its board, as new work: its title marked a copy, its description, priority, labels, estimate and parent; in Todo, with no one assigned and no due date.',
+    params: workspaceParams.extend({ issueId: z.string() }),
+    status: 201,
+    response: z.object({ issue: z.object({ id: z.string(), key: z.string() }) }),
+  }),
   'issues.history': contract({
     method: 'GET',
     path: '/workspaces/:workspaceId/issues/:issueId/history',

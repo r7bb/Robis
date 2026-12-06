@@ -202,6 +202,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Duplicate an issue.** Duplicate on an issue files a copy as new work,
+  with its words, priority, labels, estimate and parent, and opens it; the
+  palette offers it too.
 - **A parent issue’s card shows how far its sub-issues have got.** A card
   with sub-issues on the board now says how many are done, of how many, as
   2/5, and turns green once they all are.
@@ -209,9 +212,6 @@ no write lost and nothing done twice.
   made at almost the same moment could each start a run of their own,
   splitting one piece of its work in two on its page; they now join the same
   run.
-- **Limit how much work each column holds.** A board’s column can have a
-  work-in-progress limit: its heading says 3 / 4, and turns amber once there
-  are more cards than the limit, so the team finishes before it starts more.
 
 <!-- latest:end -->
 

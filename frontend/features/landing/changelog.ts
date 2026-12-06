@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-06',
     area: 'Product',
+    title: 'Duplicate an issue',
+    brief:
+      'Duplicate on an issue files a copy as new work, with its words, priority, labels, estimate and parent, and opens it; the palette offers it too.',
+    summary:
+      'Work that comes round again without a schedule (the same check for a new building, the same fix in another place) meant filing it again from nothing, or copying it field by field. Now Duplicate on an issue files a copy on the same board and opens it: its title marked as a copy, its description, priority, labels, estimate and parent issue. What says where the old one stood stays behind, so the copy starts in Todo with nobody on it and no day due. Whoever may change the board’s issues may duplicate one; a guest, who suggests issues into triage, may not.',
+    checked:
+      'API tests: the copy is a new issue with the description, priority, estimate, parent and label, in Todo with no assignee or due date; a long title is cut to fit with its mark kept; a guest is refused; a stranger, another workspace and a bad id are not found. The issue files journey duplicates an issue and lands on the copy. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-06',
+    area: 'Product',
     title: 'A parent issue’s card shows how far its sub-issues have got',
     brief:
       'A card with sub-issues on the board now says how many are done, of how many, as 2/5, and turns green once they all are.',

@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-313 routes.
+314 routes.
 
 ## activity
 
@@ -1114,6 +1114,13 @@ The newest chat messages that name this issue by its key, with their rooms.
 
 - Answers: 200
 - Name: `issues.discussion`
+
+### `POST /workspaces/{workspaceId}/issues/{issueId}/duplicate`
+
+File a copy of an issue on its board, as new work: its title marked a copy, its description, priority, labels, estimate and parent; in Todo, with no one assigned and no due date.
+
+- Answers: 201
+- Name: `issues.duplicate`
 
 ### `GET /workspaces/{workspaceId}/issues/{issueId}/history`
 

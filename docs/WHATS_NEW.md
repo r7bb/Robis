@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Duplicate an issue** (2026-12-06). Duplicate on an issue files a copy as
+  new work, with its words, priority, labels, estimate and parent, and opens
+  it; the palette offers it too.
 - **A parent issue’s card shows how far its sub-issues have got**
   (2026-12-06). A card with sub-issues on the board now says how many are
   done, of how many, as 2/5, and turns green once they all are.

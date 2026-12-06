@@ -29,6 +29,7 @@ import { SaveAsTemplate } from '../templates/save-as-template.tsx';
 import { IssueAttachments } from './attachments.tsx';
 import { BlockedBy } from './blocked-by.tsx';
 import { DueField } from './due-field.tsx';
+import { DuplicateIssue, useDuplicateIssue } from './duplicate-issue.tsx';
 import { EstimateField } from './estimate-field.tsx';
 import { IssueHistory } from './issue-history.tsx';
 import { IssueInChat } from './issue-in-chat.tsx';
@@ -129,6 +130,7 @@ export function IssueDetail({
           <>
             <WatchIssue workspaceId={workspaceId} issueId={issueId} />
             <StarIssue workspaceId={workspaceId} issueId={issueId} />
+            <DuplicateIssue workspaceId={workspaceId} issueId={issueId} allowed={canEdit} />
             <ShareIssue
               workspaceId={workspaceId}
               issueId={issueId}
@@ -640,6 +642,7 @@ function useIssuePageCommands(
 ): (() => void) | undefined {
   const askAbout = useAskSaphaAbout(workspaceId);
   const askThis = askAbout && data ? () => askAbout(data.key) : undefined;
+  const duplicate = useDuplicateIssue(workspaceId, issueId);
   useCommands(
     data
       ? issueCommands({
@@ -649,6 +652,7 @@ function useIssuePageCommands(
           setStatus,
           askSapha: askThis,
           copyLink: () => void copyIssueLink(workspaceId, issueId),
+          duplicate: () => duplicate.mutate(),
         })
       : [],
   );

@@ -15,6 +15,7 @@ export function issueCommands({
   setStatus,
   askSapha,
   copyLink,
+  duplicate,
 }: {
   issueKey: string;
   status: IssueStatus;
@@ -24,6 +25,8 @@ export function issueCommands({
   askSapha?: () => void;
   /** Copies the link to this issue's page. */
   copyLink?: () => void;
+  /** Files a copy of this issue as new work. */
+  duplicate?: () => void;
 }): Command[] {
   const asking: Command[] = askSapha
     ? [
@@ -49,9 +52,22 @@ export function issueCommands({
         },
       ]
     : [];
+  const duplicating: Command[] = duplicate
+    ? [
+        {
+          id: 'issue-duplicate',
+          title: `Duplicate ${issueKey}`,
+          group: 'Actions',
+          action: 'editIssue',
+          keywords: ['copy', 'clone', issueKey],
+          run: duplicate,
+        },
+      ]
+    : [];
   return [
     ...asking,
     ...copying,
+    ...duplicating,
     {
       id: 'issue-status',
       title: `Change status of ${issueKey}…`,

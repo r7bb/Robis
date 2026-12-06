@@ -277,6 +277,20 @@ export async function issueFilesJourney(checks: Checks, port: number) {
         WAIT_MS * 2,
       ),
     );
+
+    // Duplicate: a copy filed as new work, opened once made.
+    await page.goto(`${WEB}/workspaces/${workspaceId}/issues/${issue.id}`);
+    const duplicateButton = `[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Duplicate')`;
+    await waitUntil(page, `!!${duplicateButton}`, WAIT_MS);
+    await page.eval(`${duplicateButton}?.click()`);
+    checks.check(
+      'Duplicate files a copy and opens it, marked a copy',
+      await waitUntil(
+        page,
+        `!location.pathname.endsWith(${JSON.stringify(issue.id)}) && (document.querySelector('h1')?.textContent ?? '').includes(${JSON.stringify(`${TITLE} (copy)`)})`,
+        WAIT_MS * 2,
+      ),
+    );
   } finally {
     leave([someone]);
   }
