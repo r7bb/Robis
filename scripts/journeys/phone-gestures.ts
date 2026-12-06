@@ -249,6 +249,9 @@ export async function undoAMove(checks: Checks, page: Page, board: string, issue
     `document.querySelector('${card}')?.dataset.status === 'IN_PROGRESS'`,
   );
   const noted = await shows(page, `!!(${UNDO_NOTE})?.textContent.includes('In Progress')`);
+  // The menu plays its way out first; until it has gone the page under it takes no taps.
+  await shows(page, `!document.querySelector('${MENU}')`);
+  await Bun.sleep(150);
   const undo = await page.eval<Point | null>(`(() => {
     const button = (${UNDO_NOTE})?.querySelector('button');
     if (!button) return null;
