@@ -1,0 +1,177 @@
+'use client';
+
+import type { Avatar as AvatarRef } from '@robis/shared';
+import { Avatar } from '../../components/ui/avatar.tsx';
+import { LabelDot } from '../../components/ui/badges.tsx';
+import { DueChip } from '../../components/ui/due-chip.tsx';
+import { type EstimateLine, estimateLine } from '../../lib/estimate.ts';
+import { carriedChip } from '../cycles/cycle-days.ts';
+
+/**
+ * A card's last line, the same height on every card: a dot for each label
+ * and the due date on the left, the assignee's face on the right. The names
+ * are in the dots' and the face's titles and read aloud, and written out in
+ * full in the issue itself.
+ */
+export function CardFooter({
+  issue,
+  labels,
+  avatars,
+  blocked,
+  askedFor,
+}: {
+  issue: {
+    labelIds?: readonly string[];
+    dueOn?: string | null;
+    estimateMinutes?: number | null;
+    loggedMinutes?: number;
+    /** How many comments it has, as the server last said; absent for a card made offline. */
+    commentCount?: number;
+    status: string;
+    assigneeName?: string | null;
+    assigneeId?: string | null;
+    carriedOver?: number;
+  };
+  labels: ReadonlyMap<string, { name: string; colour: string }>;
+  avatars: ReadonlyMap<string, AvatarRef>;
+  /** Still waiting on an issue not yet done. */
+  blocked: boolean;
+  /** Issues from triage marked a copy of this one. */
+  askedFor: number;
+}) {
+  const shown = (issue.labelIds ?? []).flatMap((id) => {
+    const label = labels.get(id);
+    return label ? [{ id, ...label }] : [];
+  });
+  const finished = issue.status === 'DONE' || issue.status === 'CANCELED';
+  const carried = carriedChip(issue.carriedOver ?? 0, finished);
+  const time = estimateLine(issue.estimateMinutes, issue.loggedMinutes);
+  const comments = issue.commentCount ?? 0;
+  const quiet = !issue.dueOn && !carried && !time && askedFor === 0 && !blocked && comments === 0;
+  if (shown.length === 0 && !issue.assigneeName && quiet) return null;
+
+  return (
+    <div className="mt-2 flex min-h-6 items-center justify-between gap-2">
+      <span className="flex min-w-0 items-center gap-2">
+        {shown.length > 0 ? (
+          <span className="flex items-center gap-1">
+            {shown.map((label) => (
+              <LabelDot key={label.id} name={label.name} colour={label.colour} />
+            ))}
+          </span>
+        ) : null}
+        <CardChips
+          dueOn={issue.dueOn ?? null}
+          time={time}
+          finished={finished}
+          carriedOver={issue.carriedOver ?? 0}
+          blocked={blocked}
+          askedFor={askedFor}
+          comments={comments}
+        />
+      </span>
+      {issue.assigneeName ? (
+        <span title={issue.assigneeName} className="shrink-0">
+          <Avatar
+            name={issue.assigneeName}
+            seed={issue.assigneeId ?? undefined}
+            avatar={issue.assigneeId ? (avatars.get(issue.assigneeId) ?? null) : null}
+            size="sm"
+          />
+          <span className="sr-only">Assigned to {issue.assigneeName}</span>
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
+/** Logged against estimated, amber once past the estimate. */
+function TimeChip({ time }: { time: EstimateLine }) {
+  return (
+    <span
+      title={time.title}
+      className={`rounded-full px-1.5 py-0.5 text-[10px] font-medium tabular-nums ${
+        time.over ? 'bg-amber-400/10 text-amber-200' : 'text-faint'
+      }`}
+    >
+      <span aria-hidden="true">{time.text}</span>
+      <span className="sr-only">{time.title}</span>
+    </span>
+  );
+}
+
+/** The small words on a card: when it is due, how long it has been carried, how often it was asked for, how much it is talked about, and whether it waits. */
+function CardChips({
+  dueOn,
+  time,
+  finished,
+  carriedOver,
+  blocked,
+  askedFor,
+  comments,
+}: {
+  dueOn: string | null;
+  /** Logged against estimated, when either is set. */
+  time: EstimateLine | null;
+  finished: boolean;
+  carriedOver: number;
+  blocked: boolean;
+  askedFor: number;
+  /** How many comments it has. */
+  comments: number;
+}) {
+  return (
+    <>
+      {dueOn ? <DueChip dueOn={dueOn} finished={finished} /> : null}
+      {time ? <TimeChip time={time} /> : null}
+      <CarriedChip carriedOver={carriedOver} finished={finished} />
+      <AskedChip askedFor={askedFor} />
+      <CommentChip comments={comments} />
+      {blocked && !finished ? (
+        <span className="rounded-full border border-rose-400/40 bg-rose-400/10 px-1.5 py-0.5 text-[10px] font-medium text-rose-300">
+          Blocked
+        </span>
+      ) : null}
+    </>
+  );
+}
+
+/** How many cycles it has been carried on from unfinished; nothing once done or never carried. */
+function CarriedChip({ carriedOver, finished }: { carriedOver: number; finished: boolean }) {
+  const carried = carriedChip(carriedOver, finished);
+  if (!carried) return null;
+  return (
+    <span
+      title={`Carried on unfinished from ${carriedOver} earlier ${carriedOver === 1 ? 'cycle' : 'cycles'}`}
+      className="rounded-full border border-amber-400/40 bg-amber-400/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-200"
+    >
+      {carried}
+    </span>
+  );
+}
+
+/** How often triage marked something a copy of it. */
+function AskedChip({ askedFor }: { askedFor: number }) {
+  if (askedFor === 0) return null;
+  return (
+    <span
+      title={`Asked for ${askedFor} more ${askedFor === 1 ? 'time' : 'times'}: ${askedFor === 1 ? 'an issue' : 'issues'} from triage marked a copy of this one`}
+      className="rounded-full border border-sky-400/40 bg-sky-400/10 px-1.5 py-0.5 text-[10px] font-medium text-sky-200"
+    >
+      <span aria-hidden="true">+{askedFor} asked</span>
+      <span className="sr-only">
+        Asked for {askedFor} more {askedFor === 1 ? 'time' : 'times'}
+      </span>
+    </span>
+  );
+}
+
+/** How much it is talked about: its comments, counted. */
+function CommentChip({ comments }: { comments: number }) {
+  if (comments === 0) return null;
+  return (
+    <span className="px-0.5 text-[10px] font-medium tabular-nums text-faint">
+      {comments} {comments === 1 ? 'comment' : 'comments'}
+    </span>
+  );
+}

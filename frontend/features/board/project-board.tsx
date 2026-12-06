@@ -1,12 +1,6 @@
 'use client';
 
-import {
-  type Avatar as AvatarRef,
-  BOARD_COLUMNS,
-  type BoardFilter,
-  contracts,
-  type IssuePriority,
-} from '@robis/shared';
+import { BOARD_COLUMNS, type BoardFilter, contracts, type IssuePriority } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -14,9 +8,7 @@ import { type FormEvent, Fragment, type KeyboardEvent, useEffect, useRef, useSta
 import { DeleteButton } from '../../components/delete-button.tsx';
 import { EmptyView } from '../../components/empty-view.tsx';
 import { SyncStatus } from '../../components/sync-status.tsx';
-import { Avatar } from '../../components/ui/avatar.tsx';
-import { LabelDot, PriorityBadge, StatusHeading } from '../../components/ui/badges.tsx';
-import { DueChip } from '../../components/ui/due-chip.tsx';
+import { PriorityBadge, StatusHeading } from '../../components/ui/badges.tsx';
 import { Kbd } from '../../components/ui/kbd.tsx';
 import { ErrorState } from '../../components/ui/primitives.tsx';
 import { call } from '../../lib/api.ts';
@@ -34,7 +26,6 @@ import {
   sortCards,
   sortFromParams,
 } from '../../lib/board-sort.ts';
-import { type EstimateLine, estimateLine } from '../../lib/estimate.ts';
 import { COMPOSE_PARAM } from '../../lib/links.ts';
 import { boardCommands } from '../../lib/page-commands.ts';
 import { may } from '../../lib/permissions.ts';
@@ -46,7 +37,6 @@ import { useOfflineBoard } from '../../lib/use-offline-board.ts';
 import { useMyId } from '../../lib/use-people.ts';
 import { useCommands, useOpenPalette } from '../command/command-provider.tsx';
 import { CycleBar } from '../cycles/cycle-bar.tsx';
-import { carriedChip } from '../cycles/cycle-days.ts';
 import { DuplicateHints } from '../issues/duplicate-hints.tsx';
 import { usePeek } from '../issues/issue-peek.tsx';
 import { PriorityHint } from '../issues/priority-hint.tsx';
@@ -66,6 +56,7 @@ import { useBoardDrag } from './board-drag.ts';
 import { BoardFilters } from './board-filters.tsx';
 import { BulkBar } from './bulk-bar.tsx';
 import { cardEvents } from './card-events.ts';
+import { CardFooter } from './card-footer.tsx';
 import { HeldCardMenu } from './card-menu.tsx';
 import { flashChanged } from './card-motion.ts';
 import { ColumnJump } from './column-jump.tsx';
@@ -618,145 +609,6 @@ function MoveButton({
     >
       Move
     </button>
-  );
-}
-
-/**
- * A card's last line, the same height on every card: a dot for each label
- * and the due date on the left, the assignee's face on the right. The names
- * are in the dots' and the face's titles and read aloud, and written out in
- * full in the issue itself.
- */
-function CardFooter({
-  issue,
-  labels,
-  avatars,
-  blocked,
-  askedFor,
-}: {
-  issue: {
-    labelIds?: readonly string[];
-    dueOn?: string | null;
-    estimateMinutes?: number | null;
-    loggedMinutes?: number;
-    status: string;
-    assigneeName?: string | null;
-    assigneeId?: string | null;
-    carriedOver?: number;
-  };
-  labels: ReadonlyMap<string, { name: string; colour: string }>;
-  avatars: ReadonlyMap<string, AvatarRef>;
-  /** Still waiting on an issue not yet done. */
-  blocked: boolean;
-  /** Issues from triage marked a copy of this one. */
-  askedFor: number;
-}) {
-  const shown = (issue.labelIds ?? []).flatMap((id) => {
-    const label = labels.get(id);
-    return label ? [{ id, ...label }] : [];
-  });
-  const finished = issue.status === 'DONE' || issue.status === 'CANCELED';
-  const carried = carriedChip(issue.carriedOver ?? 0, finished);
-  const time = estimateLine(issue.estimateMinutes, issue.loggedMinutes);
-  const quiet = !issue.dueOn && !carried && !time && askedFor === 0 && !blocked;
-  if (shown.length === 0 && !issue.assigneeName && quiet) return null;
-
-  return (
-    <div className="mt-2 flex min-h-6 items-center justify-between gap-2">
-      <span className="flex min-w-0 items-center gap-2">
-        {shown.length > 0 ? (
-          <span className="flex items-center gap-1">
-            {shown.map((label) => (
-              <LabelDot key={label.id} name={label.name} colour={label.colour} />
-            ))}
-          </span>
-        ) : null}
-        <CardChips
-          dueOn={issue.dueOn ?? null}
-          time={time}
-          finished={finished}
-          carriedOver={issue.carriedOver ?? 0}
-          blocked={blocked}
-          askedFor={askedFor}
-        />
-      </span>
-      {issue.assigneeName ? (
-        <span title={issue.assigneeName} className="shrink-0">
-          <Avatar
-            name={issue.assigneeName}
-            seed={issue.assigneeId ?? undefined}
-            avatar={issue.assigneeId ? (avatars.get(issue.assigneeId) ?? null) : null}
-            size="sm"
-          />
-          <span className="sr-only">Assigned to {issue.assigneeName}</span>
-        </span>
-      ) : null}
-    </div>
-  );
-}
-
-/** Logged against estimated, amber once past the estimate. */
-function TimeChip({ time }: { time: EstimateLine }) {
-  return (
-    <span
-      title={time.title}
-      className={`rounded-full px-1.5 py-0.5 text-[10px] font-medium tabular-nums ${
-        time.over ? 'bg-amber-400/10 text-amber-200' : 'text-faint'
-      }`}
-    >
-      <span aria-hidden="true">{time.text}</span>
-      <span className="sr-only">{time.title}</span>
-    </span>
-  );
-}
-
-/** The small words on a card: when it is due, how long it has been carried, how often it was asked for, and whether it waits. */
-function CardChips({
-  dueOn,
-  time,
-  finished,
-  carriedOver,
-  blocked,
-  askedFor,
-}: {
-  dueOn: string | null;
-  /** Logged against estimated, when either is set. */
-  time: EstimateLine | null;
-  finished: boolean;
-  carriedOver: number;
-  blocked: boolean;
-  askedFor: number;
-}) {
-  const carried = carriedChip(carriedOver, finished);
-  return (
-    <>
-      {dueOn ? <DueChip dueOn={dueOn} finished={finished} /> : null}
-      {time ? <TimeChip time={time} /> : null}
-      {carried ? (
-        <span
-          title={`Carried on unfinished from ${carriedOver} earlier ${carriedOver === 1 ? 'cycle' : 'cycles'}`}
-          className="rounded-full border border-amber-400/40 bg-amber-400/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-200"
-        >
-          {carried}
-        </span>
-      ) : null}
-      {askedFor > 0 ? (
-        <span
-          title={`Asked for ${askedFor} more ${askedFor === 1 ? 'time' : 'times'}: ${askedFor === 1 ? 'an issue' : 'issues'} from triage marked a copy of this one`}
-          className="rounded-full border border-sky-400/40 bg-sky-400/10 px-1.5 py-0.5 text-[10px] font-medium text-sky-200"
-        >
-          <span aria-hidden="true">+{askedFor} asked</span>
-          <span className="sr-only">
-            Asked for {askedFor} more {askedFor === 1 ? 'time' : 'times'}
-          </span>
-        </span>
-      ) : null}
-      {blocked && !finished ? (
-        <span className="rounded-full border border-rose-400/40 bg-rose-400/10 px-1.5 py-0.5 text-[10px] font-medium text-rose-300">
-          Blocked
-        </span>
-      ) : null}
-    </>
   );
 }
 

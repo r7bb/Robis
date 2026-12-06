@@ -189,6 +189,14 @@ export async function issueFilesJourney(checks: Checks, port: number) {
         WAIT_MS,
       ),
     );
+    checks.check(
+      'and its card on the board says how many comments it has',
+      await waitUntil(
+        page,
+        `document.querySelector('li[data-card="${issue.id}"]')?.innerText.includes('1 comment') ?? false`,
+        WAIT_MS,
+      ),
+    );
   } finally {
     leave([someone]);
   }

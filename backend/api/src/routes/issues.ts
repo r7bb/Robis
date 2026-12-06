@@ -1,5 +1,6 @@
 import {
   type AuditActor,
+  comments,
   type Database,
   decodeCursor,
   type Executor,
@@ -37,6 +38,7 @@ import {
 import {
   and,
   asc,
+  count,
   desc,
   eq,
   gt,
@@ -465,6 +467,23 @@ export async function issueRoutes(
             .groupBy(timeEntries.issueId)
         : [];
       const loggedOn = new Map(logged.map((l) => [l.issueId, l.minutes]));
+      // And how many comments each has, for the card.
+      const talked = rows.length
+        ? await db
+            .select({ issueId: comments.issueId, n: count() })
+            .from(comments)
+            .where(
+              and(
+                eq(comments.workspaceId, workspaceId),
+                inArray(
+                  comments.issueId,
+                  rows.map((r) => r.id),
+                ),
+              ),
+            )
+            .groupBy(comments.issueId)
+        : [];
+      const commentsOn = new Map(talked.map((t) => [t.issueId, t.n]));
 
       return {
         issues: rows.map((r) => ({
@@ -472,6 +491,7 @@ export async function issueRoutes(
           key: `${project.key}-${r.number}`,
           labelIds: tagged.filter((t) => t.issueId === r.id).map((t) => t.labelId),
           loggedMinutes: loggedOn.get(r.id) ?? 0,
+          commentCount: commentsOn.get(r.id) ?? 0,
         })),
         // A full page implies there may be more; a short page is the end.
         nextCursor: rows.length === query.limit && last ? encodeCursor(last.id) : null,

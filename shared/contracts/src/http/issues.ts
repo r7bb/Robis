@@ -146,6 +146,8 @@ export const issueContracts = {
             labelIds: z.array(uuid),
             /** Every entry of time logged on it, in minutes, for the card beside the estimate. */
             loggedMinutes: z.number().int().default(0),
+            /** How many comments it has, for the card. */
+            commentCount: z.number().int().default(0),
           }),
       ),
       nextCursor: z.string().nullable(),

@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Board cards say how much an issue is talked about** (2026-12-06). A card
+  on the board now says how many comments its issue has, so the issues
+  people are discussing stand out without opening each.
 - **See an issue’s history** (2026-12-06). Every issue has a History under
   its comments: who moved it, changed its priority or assignee, or
   commented, and when, newest first.

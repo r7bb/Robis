@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-06',
     area: 'Product',
+    title: 'Board cards say how much an issue is talked about',
+    brief:
+      'A card on the board now says how many comments its issue has, so the issues people are discussing stand out without opening each.',
+    summary:
+      'A board showed each issue’s due date, estimate and assignee, but not whether anyone was talking about it, so the busy issue looked like the quiet one. Now a card with comments says so on its last line, as “3 comments”, beside the other small facts; a card with none says nothing. The count comes with the board as it loads, in the same request, and keeps up as comments arrive.',
+    checked:
+      'An API test: the board’s list counts each issue’s comments, and an issue with none counts zero. The issue files journey finds “1 comment” on the card of the issue it commented on. The card’s footer moved into a file of its own, its chips each a small component. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-06',
+    area: 'Product',
     title: 'See an issue’s history',
     brief:
       'Every issue has a History under its comments: who moved it, changed its priority or assignee, or commented, and when, newest first.',
