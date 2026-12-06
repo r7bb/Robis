@@ -10,7 +10,7 @@ import { WAIT_MS } from '../smoke/browser-input.ts';
 import { WEB } from '../smoke/browser-session.ts';
 import type { Checks } from './checks.ts';
 import { api, leave, type Person, person, project } from './people.ts';
-import { holdForMenu, swipeSheetsAway } from './phone-gestures.ts';
+import { holdForMenu, swipeSheetsAway, undoAMove } from './phone-gestures.ts';
 import { carry, type Point, touch } from './phone-touch.ts';
 
 const PHONE = { width: 390, height: 844, deviceScaleFactor: 3, mobile: true };
@@ -239,6 +239,7 @@ export async function phoneJourney(checks: Checks, port: number) {
     await swipePeekAway(checks, page, `${ws}/projects/${projectId}`, issue.id);
     await jumpToColumn(checks, page, `${ws}/projects/${projectId}`);
     await holdForMenu(checks, page, `${ws}/projects/${projectId}`, issue.id);
+    await undoAMove(checks, page, `${ws}/projects/${projectId}`, issue.id);
     await swipeSheetsAway(checks, page, `${ws}/projects/${projectId}`);
   } finally {
     leave([someone]);

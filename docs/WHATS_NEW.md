@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Undo a card’s move** (2026-12-06). After a card moves to another column,
+  a note at the bottom of the board says where it went, with Undo; Command-Z
+  or Control-Z does the same.
 - **Drop files on an issue, and share PDFs to Robis** (2026-12-06). Images
   and PDFs dragged from the desktop can be dropped anywhere on an issue to
   attach them, and a PDF shared from another app on a phone arrives with the

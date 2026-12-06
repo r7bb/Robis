@@ -71,6 +71,7 @@ import { flashChanged } from './card-motion.ts';
 import { ColumnJump } from './column-jump.tsx';
 import { DeleteBoard } from './delete-board.tsx';
 import { ExportTime } from './export-time.tsx';
+import { MoveUndo } from './move-undo-toast.tsx';
 import { RepeatsPanel } from './repeats-panel.tsx';
 import { SaveBoardTemplate } from './save-board-template.tsx';
 import { ShortcutHelp } from './shortcut-help.tsx';
@@ -162,8 +163,7 @@ export function ProjectBoard({
       flashChanged(event.issueId);
     }
   });
-  // Events sent while the connection was down are not replayed, so the board
-  // is read again whenever it comes back.
+  // Events missed while the connection was down are not replayed: read again on return.
   useEffect(() => {
     if (realtimeState === 'live') pullBoard();
   }, [realtimeState, pullBoard]);
@@ -405,7 +405,7 @@ export function ProjectBoard({
         onOpen={peek.open}
         onClose={drag.letGoOfHeld}
       />
-
+      <MoveUndo move={drag.lastMove} onUndo={drag.undoMove} onDismiss={drag.dismissMove} />
       {selection.on && (
         <BulkBar
           workspaceId={workspaceId}

@@ -226,3 +226,43 @@ export async function swipeSheetsAway(checks: Checks, page: Page, board: string)
   checks.check('swiped back to the left, the menu closes', drawerShut);
   checks.check('swiped back to its edge, Sapha closes', saphaShut);
 }
+
+const UNDO_NOTE = `document.querySelector('.move-undo')`;
+
+/**
+ * A card moved from its menu can be taken back: the note at the bottom says
+ * where it went, and a tap on Undo puts it back in its old column, which
+ * holds after a reload. Starts with the card in Done, as `holdForMenu` leaves it.
+ */
+export async function undoAMove(checks: Checks, page: Page, board: string, issueId: string) {
+  await page.goto(`${WEB}${board}`);
+  const card = `li[data-card="${issueId}"]`;
+  await page.waitFor(`!!document.querySelector('${card}')`, WAIT_MS);
+  await Bun.sleep(600);
+  await hold(page, card);
+  await shows(page, `!!document.querySelector('${MENU}')`);
+  await Bun.sleep(350);
+  const row = await rowAt(page, 'In Progress');
+  if (row) await tap(page, row);
+  const moved = await shows(
+    page,
+    `document.querySelector('${card}')?.dataset.status === 'IN_PROGRESS'`,
+  );
+  const noted = await shows(page, `!!(${UNDO_NOTE})?.textContent.includes('In Progress')`);
+  const undo = await page.eval<Point | null>(`(() => {
+    const button = (${UNDO_NOTE})?.querySelector('button');
+    if (!button) return null;
+    const b = button.getBoundingClientRect();
+    return { x: b.left + b.width / 2, y: b.top + b.height / 2 };
+  })()`);
+  if (undo) await tap(page, undo);
+  const back = await shows(page, `document.querySelector('${card}')?.dataset.status === 'DONE'`);
+  const gone = await shows(page, `!(${UNDO_NOTE})`);
+  await Bun.sleep(1200);
+  await page.goto(`${WEB}${board}`);
+  await page.waitFor(`!!document.querySelector('${card}')`, WAIT_MS).catch(() => undefined);
+  const kept = await page.eval<string>(`document.querySelector('${card}')?.dataset.status ?? ''`);
+  checks.check('moved from its menu, a note says where the card went', moved && noted);
+  checks.check('a tap on Undo puts it back in its old column', back && gone);
+  checks.check('and it stays back after a reload', kept === 'DONE', kept);
+}

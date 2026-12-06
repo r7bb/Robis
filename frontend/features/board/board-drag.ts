@@ -5,6 +5,7 @@ import {
   type DragEvent,
   type KeyboardEvent,
   type TouchEvent,
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -13,6 +14,7 @@ import { dropPosition } from '../../lib/board-order.ts';
 import { settle } from './card-motion.ts';
 import { placeOfGap } from './drop-gap.ts';
 import { type LetGo, noteLetGo } from './let-go.ts';
+import { type LastMove, undoable } from './move-undo.ts';
 import { startTouchDrag } from './touch-drag.ts';
 
 /**
@@ -78,6 +80,10 @@ export function useBoardDrag(
   latestDrop.current = dropInGap;
   // Where the mouse holds the card it drags, so a drop can say where the card was.
   const grip = useRef({ x: 0, y: 0 });
+  // The last card moved to another column, offered back (move-undo.ts).
+  const [lastMove, setLastMove] = useState<LastMove | null>(null);
+  // Kept the same across renders, so the note's countdown is not restarted by each one.
+  const dismissMove = useCallback(() => setLastMove(null), []);
   // The card held still and let go, whose menu is open (held-card.ts).
   const [held, setHeld] = useState<string | null>(null);
   // A finger's drag under way, to end if the board goes first.
@@ -97,12 +103,39 @@ export function useBoardDrag(
   async function move(id: string, status: IssueStatus, place: number, from?: LetGo) {
     const card = cards.find((c) => c.id === id);
     if (!card) return;
-    const position = dropPosition(column(status), id, place);
+    // Where it is now, kept so the move can be undone; a card never placed gets its place's position.
+    const here = dropPosition(column(card.status), id, ownIndex(id, card.status));
+    const back = { status: card.status, position: card.position ?? here };
+    const next = dropPosition(column(status), id, place);
     // Let go by a pointer or a finger, it glides in from there (use-card-flip.ts);
     // moved by keyboard, it settles where it lands.
     if (from) noteLetGo(id, from, true);
-    await update(id, status === card.status ? { position } : { status, position });
+    // Offered before the write, so a slower earlier move cannot replace a newer one's offer.
+    const offer = undoable(card.status, status) ? { id, key: card.key, to: status, back } : null;
+    setLastMove(offer);
+    try {
+      await update(id, status === card.status ? { position: next } : { status, position: next });
+    } catch (error) {
+      // Nothing moved, so there is nothing to take back.
+      setLastMove((now) => (now === offer ? null : now));
+      throw error;
+    }
     if (!from) settle(id);
+  }
+
+  /**
+   * Take the last move back: the card goes to its old column, at its old
+   * place. Not if it has gone, or someone has moved it on since: their
+   * move is newer, and undoing ours would quietly undo theirs.
+   */
+  async function undoMove() {
+    const last = lastMove;
+    if (!last) return;
+    setLastMove(null);
+    const card = cards.find((c) => c.id === last.id);
+    if (card?.status !== last.to) return;
+    await update(last.id, last.back);
+    settle(last.id);
   }
 
   /** A pointer's or finger's drop, into a gap between the cards drawn (drop-gap.ts). */
@@ -299,6 +332,9 @@ export function useBoardDrag(
   const moveHeld = (id: string, status: IssueStatus) => void move(id, status, 0);
 
   return {
+    lastMove,
+    undoMove,
+    dismissMove,
     held,
     letGoOfHeld,
     moveHeld,

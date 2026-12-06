@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-06',
     area: 'Product',
+    title: 'Undo a card’s move',
+    brief:
+      'After a card moves to another column, a note at the bottom of the board says where it went, with Undo; Command-Z or Control-Z does the same.',
+    summary:
+      'A card dropped in the wrong column, or moved with a slip of the thumb from its menu on a phone, had to be found and carried back. Now each move to another column, by mouse, finger, keyboard or the card’s menu, brings up a note at the bottom of the board: Moved ABC-12 to Done, and Undo. Undo, or Command-Z (Control-Z) when no field or dialog has the key, puts the card back in its old column at its old place, through the offline queue like any move. If someone else has moved the card on since, Undo leaves their move be. The note goes after six seconds, but waits while a pointer or focus is on it, and is read out politely by a screen reader without taking focus from the board. A move within one column brings no note, as the card is still in sight.',
+    checked:
+      'Unit tests for the undo key (Command-Z and Control-Z, not with Shift or Alt, never in a field) and for which moves are offered back. The phone journey moves a card from its menu, sees the note name the new column, taps Undo, and finds the card back in its old column, there after a reload. A review of the change, whose findings (Command-Z reaching past an open dialog, a note left unable to go after Undo was clicked, two quick moves leaving the older one to undo, an undo over someone else’s newer move) were fixed before it shipped. The full suite, lint, typecheck and knip.',
+    feature: {
+      name: 'Undo a move',
+      where: 'Any board: move a card to another column, then Undo at the bottom, or Command-Z',
+      layers: [
+        'Screen: a note rising from the bottom of the board with the card’s key, its new column and Undo',
+        'Client: the card’s old column and place kept with the move; Undo is an ordinary move back, through the offline queue',
+        'Realtime: the move back reaches everyone watching the board as any move does',
+      ],
+    },
+  },
+  {
+    date: '2026-12-06',
+    area: 'Product',
     title: 'Drop files on an issue, and share PDFs to Robis',
     brief:
       'Images and PDFs dragged from the desktop can be dropped anywhere on an issue to attach them, and a PDF shared from another app on a phone arrives with the photo and the link.',

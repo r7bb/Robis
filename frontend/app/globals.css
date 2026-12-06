@@ -1405,3 +1405,19 @@ body {
     animation: drop-zone-in var(--micro) var(--ease);
   }
 }
+
+/*
+ * The offer to undo a card's move rises from the bottom of the board.
+ * With reduced motion it is simply there.
+ */
+@keyframes move-undo-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .move-undo {
+    animation: move-undo-in var(--micro) var(--ease);
+  }
+}

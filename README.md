@@ -202,6 +202,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Undo a card’s move.** After a card moves to another column, a note at
+  the bottom of the board says where it went, with Undo; Command-Z or
+  Control-Z does the same.
 - **Drop files on an issue, and share PDFs to Robis.** Images and PDFs
   dragged from the desktop can be dropped anywhere on an issue to attach
   them, and a PDF shared from another app on a phone arrives with the photo
@@ -209,10 +212,6 @@ no write lost and nothing done twice.
 - **Attach a PDF to an issue.** An issue now takes PDFs as well as images: a
   spec, an invoice or a signed form sits beside the work it belongs to, and
   downloads under its own name.
-- **Fixes from a sweep for bugs.** A second finger no longer leaves a lifted
-  card or a half-swiped panel stuck; F on a narrow board opens its filters;
-  What’s new no longer stumbles as it loads; and the site has its icon in
-  the tab.
 
 <!-- latest:end -->
 
