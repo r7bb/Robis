@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-06',
+    area: 'Security',
+    title: 'Limits on how fast the newest actions can be repeated',
+    brief:
+      'Duplicating issues, starring and watching them, and editing comments each now have a per-person limit a minute, as reactions do, so none can be run in a loop.',
+    summary:
+      'A review of the week’s new actions found no way round who may do what, but noted that a few could be repeated as fast as a script could call them. Duplicating an issue is one cheap call that files a whole issue, with its number, its event and any automations; starring, watching and editing a comment are lighter, but no less repeatable. Each now has a limit for one person a minute (twenty copies, sixty stars or watches, thirty comment edits), past which the answer is to wait a moment. The same review confirmed that editing a comment cannot tell anyone of a mention twice: each person hears of a comment once, whatever is added, taken out and put back.',
+    checked:
+      'An API test duplicates an issue twenty times and is refused the twenty-first. The star, watch and comment edit tests still pass under their limits, the fifty-star limit test among them. An independent security review of the week’s new routes, whose two medium findings (no per-person limit on these actions; whether an edit could repeat a mention) this answers. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-06',
     area: 'Product',
     title: 'Duplicate an issue',
     brief:

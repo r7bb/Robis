@@ -202,16 +202,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Limits on how fast the newest actions can be repeated.** Duplicating
+  issues, starring and watching them, and editing comments each now have a
+  per-person limit a minute, as reactions do, so none can be run in a loop.
 - **Duplicate an issue.** Duplicate on an issue files a copy as new work,
   with its words, priority, labels, estimate and parent, and opens it; the
   palette offers it too.
 - **A parent issue’s card shows how far its sub-issues have got.** A card
   with sub-issues on the board now says how many are done, of how many, as
   2/5, and turns green once they all are.
-- **An agent’s calls made together stay in one run.** Two calls an agent
-  made at almost the same moment could each start a run of their own,
-  splitting one piece of its work in two on its page; they now join the same
-  run.
 
 <!-- latest:end -->
 

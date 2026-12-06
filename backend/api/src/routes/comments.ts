@@ -27,6 +27,7 @@ import {
   requireMembership,
 } from '../plugins/authz.ts';
 import { withIdempotency } from '../plugins/idempotency.ts';
+import { rateLimit } from '../plugins/rate-limit.ts';
 import { commentReactionsFor } from './comment-reactions.ts';
 
 /** A mention as the client shows it: what was written, and who it meant. */
@@ -99,8 +100,12 @@ async function mentionsFor(db: Database, workspaceId: string, commentIds: string
   return byComment;
 }
 
+/** Comment edits one person may make in a minute: each reads its mentions again. */
+const EDITS_PER_MINUTE = 30;
+
 export async function commentRoutes(app: FastifyInstance, opts: { db: Database }) {
   const { db } = opts;
+  const editLimit = rateLimit({ name: 'comment-edits', limit: EDITS_PER_MINUTE, windowMs: 60_000 });
 
   serve(
     app,
@@ -234,7 +239,7 @@ export async function commentRoutes(app: FastifyInstance, opts: { db: Database }
   serve(
     app,
     contracts['comments.update'],
-    { preHandler: [requireAuth, requireMembership(db, 'comment:create')] },
+    { preHandler: [requireAuth, requireMembership(db, 'comment:create'), editLimit] },
     async (request, { params: { commentId }, body: input }) => {
       const user = currentUser(request);
       const { workspaceId } = currentMembership(request);

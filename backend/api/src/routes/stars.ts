@@ -10,6 +10,7 @@ import {
   requireAuth,
   requireMembership,
 } from '../plugins/authz.ts';
+import { rateLimit } from '../plugins/rate-limit.ts';
 
 /** An issue in this workspace; not found otherwise, never forbidden. */
 async function issueIn(db: Database, workspaceId: string, issueId: string) {
@@ -28,8 +29,12 @@ async function issueIn(db: Database, workspaceId: string, issueId: string) {
  * so nothing is announced to anyone else; whoever can read an issue may
  * star it.
  */
+/** Stars and watches one person may set or take off in a minute. */
+const MARKS_PER_MINUTE = 60;
+
 export async function starRoutes(app: FastifyInstance, opts: { db: Database }) {
   const { db } = opts;
+  const markLimit = rateLimit({ name: 'issue-marks', limit: MARKS_PER_MINUTE, windowMs: 60_000 });
 
   serve(
     app,
@@ -69,7 +74,7 @@ export async function starRoutes(app: FastifyInstance, opts: { db: Database }) {
   serve(
     app,
     contracts['stars.add'],
-    { preHandler: [requireAuth, requireMembership(db, 'issue:read')] },
+    { preHandler: [requireAuth, requireMembership(db, 'issue:read'), markLimit] },
     async (request, { params: { issueId } }) => {
       const { workspaceId } = currentMembership(request);
       const userId = currentUser(request).id;
@@ -120,7 +125,7 @@ export async function starRoutes(app: FastifyInstance, opts: { db: Database }) {
   serve(
     app,
     contracts['issues.watch'],
-    { preHandler: [requireAuth, requireMembership(db, 'issue:read')] },
+    { preHandler: [requireAuth, requireMembership(db, 'issue:read'), markLimit] },
     async (request, { params: { issueId } }) => {
       const { workspaceId } = currentMembership(request);
       const userId = currentUser(request).id;
@@ -136,7 +141,7 @@ export async function starRoutes(app: FastifyInstance, opts: { db: Database }) {
   serve(
     app,
     contracts['issues.unwatch'],
-    { preHandler: [requireAuth, requireMembership(db, 'issue:read')] },
+    { preHandler: [requireAuth, requireMembership(db, 'issue:read'), markLimit] },
     async (request, { params: { issueId } }) => {
       const { workspaceId } = currentMembership(request);
       const userId = currentUser(request).id;
@@ -151,7 +156,7 @@ export async function starRoutes(app: FastifyInstance, opts: { db: Database }) {
   serve(
     app,
     contracts['stars.remove'],
-    { preHandler: [requireAuth, requireMembership(db, 'issue:read')] },
+    { preHandler: [requireAuth, requireMembership(db, 'issue:read'), markLimit] },
     async (request, { params: { issueId } }) => {
       const { workspaceId } = currentMembership(request);
       const issue = await issueIn(db, workspaceId, issueId);

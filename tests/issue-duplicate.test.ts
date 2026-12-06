@@ -112,6 +112,14 @@ describe('what is refused', () => {
     expect((await duplicate(guest, base, issue.id)).statusCode).toBe(403);
   });
 
+  test('at most twenty copies a minute from one person', async () => {
+    const { owner, base, issue } = await setup();
+    const answers: number[] = [];
+    for (let n = 0; n < 21; n++) answers.push((await duplicate(owner, base, issue.id)).statusCode);
+    expect(answers.slice(0, 20).every((code) => code === 201)).toBe(true);
+    expect(answers[20]).toBe(429);
+  });
+
   test('a stranger, another workspace and a bad id are all not found', async () => {
     const { base, issue } = await setup();
     const stranger = await createActor('Stranger');

@@ -11,11 +11,14 @@ import {
   requireAuth,
   requireMembership,
 } from '../plugins/authz.ts';
+import { rateLimit } from '../plugins/rate-limit.ts';
 import { fileIssue } from './issues.ts';
 
 /** The longest title the API takes, and what marks a copy at its end. */
 const TITLE_MAX = 200;
 const COPY_MARK = ' (copy)';
+/** Copies one person may make in a minute: a copy is one cheap call that files a whole issue. */
+const COPIES_PER_MINUTE = 20;
 
 /** A copy's title: the original's, cut to leave room for its mark. */
 function copyTitle(title: string): string {
@@ -32,11 +35,12 @@ function copyTitle(title: string): string {
  */
 export async function issueDuplicateRoutes(app: FastifyInstance, opts: { db: Database }) {
   const { db } = opts;
+  const copyLimit = rateLimit({ name: 'issue-copies', limit: COPIES_PER_MINUTE, windowMs: 60_000 });
 
   serve(
     app,
     contracts['issues.duplicate'],
-    { preHandler: [requireAuth, requireMembership(db, 'issue:update')] },
+    { preHandler: [requireAuth, requireMembership(db, 'issue:update'), copyLimit] },
     async (request, { params: { issueId } }, reply) => {
       const { workspaceId } = currentMembership(request);
       const user = currentUser(request);
