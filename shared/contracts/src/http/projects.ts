@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { createProjectSchema, updateProjectSchema, uuid } from '../schemas.ts';
+import { createProjectSchema, updateProjectSchema, uuid, wipLimitsSchema } from '../schemas.ts';
 import { contract, timestamp } from './contract.ts';
 
 const workspaceParams = z.object({ workspaceId: uuid });
@@ -24,6 +24,8 @@ const project = z.object({
   triageRota: z.array(uuid).default([]),
   /** The day the rota was set; its first week is the one this falls in. */
   triageRotaFrom: z.string().nullable().default(null),
+  /** How many cards each column should hold at most, by status; a column not named has none. */
+  wipLimits: wipLimitsSchema.default({}),
   createdBy: uuid,
   createdAt: timestamp,
   updatedAt: timestamp,
@@ -46,6 +48,7 @@ export const projectContracts = {
             archived: true,
             triageEnabled: true,
             triageRota: true,
+            wipLimits: true,
             createdAt: true,
           })
           .extend({
@@ -76,7 +79,7 @@ export const projectContracts = {
     method: 'PATCH',
     path: '/workspaces/:workspaceId/projects/:projectId',
     summary:
-      'Rename a project, change its description, archive it, or turn its triage inbox on or off.',
+      'Rename a project, change its description, archive it, turn its triage inbox on or off, or set how many cards each column should hold.',
     params: projectParams,
     body: updateProjectSchema,
     response: z.object({ project }),

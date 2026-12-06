@@ -46,6 +46,37 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-06',
     area: 'Product',
+    title: 'An agent’s calls made together stay in one run',
+    brief:
+      'Two calls an agent made at almost the same moment could each start a run of their own, splitting one piece of its work in two on its page; they now join the same run.',
+    summary:
+      'An agent’s work is grouped into runs on its page, each call joining its latest run unless it has been quiet for half an hour. The calls are written down just after they are answered, so two made at almost the same moment could each look for the latest run, find none yet, and start one each, splitting the work in two. Finding or starting the run now happens under a lock on that agent in that workspace, so the second waits a moment and joins the first.',
+    checked:
+      'A test records six steps at the same moment and finds them in one run; it failed every time before the change. The agent run tests three times over, the CI failure that showed it (two MCP calls in two runs), and the full suite.',
+  },
+  {
+    date: '2026-12-06',
+    area: 'Product',
+    title: 'Limit how much work each column holds',
+    brief:
+      'A board’s column can have a work-in-progress limit: its heading says 3 / 4, and turns amber once there are more cards than the limit, so the team finishes before it starts more.',
+    summary:
+      'A board showed how many cards each column held, but not how many it should, so In Progress could fill with half-done work and nobody noticed. Now Limit, beside a column’s name, sets how many cards it should hold at most. The heading then says the count against it, 3 / 4, counting every card in the column even while a filter shows fewer, and turns amber with “over its limit” read out once it is passed. A limit is for the whole board, so everyone sees the same one, and is set by whoever may change the board; an empty box takes it away. Nothing stops a card going over: the limit says so, it does not refuse.',
+    checked:
+      'API tests: a new board has none; limits set, replaced and cleared, and shown on the board and in the list; refused when not a whole number from 1, past 99, or for a column that is not one; a member may set them, a guest may not. Unit tests for where a column stands (none, within, at, over), setting one column’s limit, and reading what was typed. The issue files journey sets Todo to one card, sees 1 / 1, files a second and sees 2 / 1 said to be over. The full suite, lint, typecheck and knip.',
+    feature: {
+      name: 'Column limits',
+      where: 'Any board, from a laptop’s width up: Limit beside a column’s name',
+      layers: [
+        'Screen: count / limit in the heading, amber and read out once past it; Limit to set or clear',
+        'API: the board’s limits set with its other settings, checked as whole numbers from 1 to 99',
+        'Database: the limits kept on the board as one small map',
+      ],
+    },
+  },
+  {
+    date: '2026-12-06',
+    area: 'Product',
     title: 'Teammates suggested as you @mention them in a comment',
     brief:
       'Typing @ in a comment on an issue now suggests teammates by name, as a feed post does, so a mention no longer needs someone’s exact username.',

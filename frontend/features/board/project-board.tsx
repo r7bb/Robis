@@ -81,6 +81,7 @@ import { useBlocked } from './use-blocked.ts';
 import { useBoardKeyboard } from './use-board-keyboard.ts';
 import { useCardFlip } from './use-card-flip.ts';
 import { useSelection } from './use-selection.ts';
+import { useColumnLimits, WipLimitControl } from './wip-limit-control.tsx';
 
 /**
  * A project's board: the middle of the workspace (see `WorkspaceFrame`),
@@ -187,6 +188,8 @@ export function ProjectBoard({
   });
   const thisProject = projects.data?.projects.find((p) => p.id === projectId);
   const projectName = thisProject?.name ?? 'this board';
+  const wip = useColumnLimits(thisProject?.wipLimits, board.issues);
+  const canLimit = may(role, 'saveView');
   const compose = () => {
     titleField.current?.scrollIntoView({ block: 'nearest' });
     titleField.current?.focus();
@@ -462,8 +465,22 @@ export function ProjectBoard({
               {/* Folded, from a wide screen up only its strip shows; on a phone it is as ever. */}
               <div className={folded ? 'contents md:hidden' : 'contents'}>
                 <div className="flex items-center justify-between gap-2">
-                  <StatusHeading status={column} count={columnIssues.length} />
-                  <FoldButton status={column} onFold={() => fold.toggle(column)} />
+                  <StatusHeading
+                    status={column}
+                    count={wip.count(column, columnIssues.length)}
+                    limit={wip.of(column)}
+                  />
+                  <span className="flex items-center">
+                    {canLimit ? (
+                      <WipLimitControl
+                        workspaceId={workspaceId}
+                        projectId={projectId}
+                        status={column}
+                        limits={wip.limits}
+                      />
+                    ) : null}
+                    <FoldButton status={column} onFold={() => fold.toggle(column)} />
+                  </span>
                 </div>
 
                 <ul className="mt-3 min-h-12 flex-1 space-y-2">

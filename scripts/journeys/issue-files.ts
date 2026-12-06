@@ -229,6 +229,40 @@ export async function issueFilesJourney(checks: Checks, port: number) {
       folded && kept && opened,
       JSON.stringify({ folded, kept, opened }),
     );
+
+    // A limit on Todo of one card: set from the column's Limit, then passed by a second card.
+    await page.eval(`(() => {
+      const heading = [...document.querySelectorAll('h2')].find((h) => h.textContent.startsWith('Todo'));
+      const row = heading?.parentElement;
+      [...(row?.querySelectorAll('button') ?? [])].find((b) => b.textContent.trim() === 'Limit')?.click();
+    })()`);
+    const limitBox = `input[placeholder="No limit"]`;
+    await waitUntil(page, `!!document.querySelector('${limitBox}')`);
+    await page.eval(`(() => {
+      const box = document.querySelector('${limitBox}');
+      if (!box) return;
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(box, '1');
+      box.dispatchEvent(new Event('input', { bubbles: true }));
+      box.form?.requestSubmit();
+    })()`);
+    const limited = await waitUntil(
+      page,
+      `[...document.querySelectorAll('h2')].some((h) => h.textContent.startsWith('Todo') && h.textContent.includes('1 / 1'))`,
+      WAIT_MS,
+    );
+    await api(page, `/workspaces/${workspaceId}/projects/${projectId}/issues`, 'POST', {
+      title: 'A second card',
+    });
+    checks.check(
+      'a column with a limit says count and limit, and says when it is past it',
+      limited &&
+        (await waitUntil(
+          page,
+          `[...document.querySelectorAll('h2')].some((h) => h.textContent.startsWith('Todo') && h.textContent.includes('2 / 1') && h.textContent.includes('over its limit of 1'))`,
+          WAIT_MS * 2,
+        )),
+      JSON.stringify({ limited }),
+    );
   } finally {
     leave([someone]);
   }

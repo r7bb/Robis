@@ -2,6 +2,7 @@ import {
   DOCUMENT_KINDS,
   ISSUE_PRIORITIES,
   ISSUE_STATUSES,
+  type IssueStatus,
   LABEL_COLOURS,
   MESSAGE_REACTIONS,
   POST_REACTIONS,
@@ -687,6 +688,11 @@ export const projects = pgTable(
      * but would leave gaps and is not per-project.
      */
     issueCounter: integer('issue_counter').notNull().default(0),
+    /** How many cards each column should hold at most, by status; a column not named has none. */
+    wipLimits: jsonb('wip_limits')
+      .$type<Partial<Record<IssueStatus, number>>>()
+      .notNull()
+      .default({}),
     createdBy: uuid('created_by')
       .notNull()
       .references(() => users.id, { onDelete: 'restrict' }),

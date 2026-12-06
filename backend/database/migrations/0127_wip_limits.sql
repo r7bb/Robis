@@ -1,0 +1,1 @@
+ALTER TABLE "projects" ADD COLUMN "wip_limits" jsonb DEFAULT '{}'::jsonb NOT NULL;

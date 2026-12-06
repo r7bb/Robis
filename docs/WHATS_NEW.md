@@ -6,6 +6,14 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **An agent’s calls made together stay in one run** (2026-12-06). Two calls
+  an agent made at almost the same moment could each start a run of their
+  own, splitting one piece of its work in two on its page; they now join the
+  same run.
+- **Limit how much work each column holds** (2026-12-06). A board’s column
+  can have a work-in-progress limit: its heading says 3 / 4, and turns amber
+  once there are more cards than the limit, so the team finishes before it
+  starts more.
 - **Teammates suggested as you @mention them in a comment** (2026-12-06).
   Typing @ in a comment on an issue now suggests teammates by name, as a
   feed post does, so a mention no longer needs someone’s exact username.

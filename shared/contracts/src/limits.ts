@@ -111,3 +111,6 @@ export const SPACE_REPLIES_SHOWN_MAX = 500;
 
 /** A weekly check-in answer (Phase 2c): what you are working on, in a few lines. */
 export const CHECK_IN_MAX_LENGTH = 500;
+
+/** The most cards a column's work-in-progress limit can name. */
+export const WIP_LIMIT_MAX = 99;

@@ -14,6 +14,7 @@ import {
   MESSAGE_PAGE_SIZE,
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
+  WIP_LIMIT_MAX,
 } from './limits.ts';
 import { positionSchema } from './ordering.ts';
 import { PROJECT_TEMPLATES } from './project-templates.ts';
@@ -214,6 +215,12 @@ export const createProjectSchema = z
   });
 export type CreateProjectInput = z.infer<typeof createProjectSchema>;
 
+/** Each column's work-in-progress limit, by status: a whole number of cards from 1. */
+export const wipLimitsSchema = z.partialRecord(
+  z.enum(ISSUE_STATUSES),
+  z.number().int().min(1).max(WIP_LIMIT_MAX),
+);
+
 export const updateProjectSchema = z
   .object({
     name: z.string().trim().min(1).max(80),
@@ -223,6 +230,8 @@ export const updateProjectSchema = z
     triageEnabled: z.boolean(),
     /** Who watches its triage, a week each in this order, starting this week; [] for nobody. */
     triageRota: z.array(uuid).max(TRIAGE_ROTA_MAX),
+    /** How many cards each column should hold at most; a column left out has no limit. */
+    wipLimits: wipLimitsSchema,
   })
   .partial();
 

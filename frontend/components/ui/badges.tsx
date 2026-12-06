@@ -60,7 +60,16 @@ export function PriorityBadge({ priority }: { priority: IssuePriority }) {
 }
 
 /** The heading of a board column: a coloured dot, a name, and a count. */
-export function StatusHeading({ status, count }: { status: IssueStatus; count: number }) {
+export function StatusHeading({
+  status,
+  count,
+  limit,
+}: {
+  status: IssueStatus;
+  count: number;
+  /** Its work-in-progress limit, if it has one: shown as count / limit, amber once past it. */
+  limit?: { most: number; over: boolean };
+}) {
   const style = STATUS_STYLES[status];
 
   return (
@@ -69,7 +78,15 @@ export function StatusHeading({ status, count }: { status: IssueStatus; count: n
           this is, so a screen reader would only hear it twice. */}
       <span className={`h-2 w-2 rounded-full ${style.dot}`} aria-hidden="true" />
       <span className={style.text}>{STATUS_NAMES[status]}</span>
-      <span className="font-normal normal-case tracking-normal text-faint">{count}</span>
+      <span
+        className={`font-normal normal-case tracking-normal tabular-nums ${
+          limit?.over ? 'rounded bg-amber-400/15 px-1 font-medium text-amber-200' : 'text-faint'
+        }`}
+      >
+        {count}
+        {limit ? ` / ${limit.most}` : null}
+        {limit?.over ? <span className="sr-only">, over its limit of {limit.most}</span> : null}
+      </span>
     </h2>
   );
 }

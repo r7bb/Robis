@@ -1219,6 +1219,25 @@
                               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                             }
                           },
+                          "wipLimits": {
+                            "default": {},
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string",
+                              "enum": [
+                                "TODO",
+                                "IN_PROGRESS",
+                                "IN_REVIEW",
+                                "DONE",
+                                "CANCELED"
+                              ]
+                            },
+                            "additionalProperties": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 99
+                            }
+                          },
                           "createdAt": {
                             "anyOf": [
                               {
@@ -1252,6 +1271,7 @@
                           "archived",
                           "triageEnabled",
                           "triageRota",
+                          "wipLimits",
                           "createdAt",
                           "openIssues",
                           "triagePending"
@@ -1386,6 +1406,25 @@
                             "null"
                           ]
                         },
+                        "wipLimits": {
+                          "default": {},
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string",
+                            "enum": [
+                              "TODO",
+                              "IN_PROGRESS",
+                              "IN_REVIEW",
+                              "DONE",
+                              "CANCELED"
+                            ]
+                          },
+                          "additionalProperties": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 99
+                          }
+                        },
                         "createdBy": {
                           "type": "string",
                           "format": "uuid",
@@ -1428,6 +1467,7 @@
                         "triageEnabled",
                         "triageRota",
                         "triageRotaFrom",
+                        "wipLimits",
                         "createdBy",
                         "createdAt",
                         "updatedAt"
@@ -1527,6 +1567,25 @@
                             "null"
                           ]
                         },
+                        "wipLimits": {
+                          "default": {},
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string",
+                            "enum": [
+                              "TODO",
+                              "IN_PROGRESS",
+                              "IN_REVIEW",
+                              "DONE",
+                              "CANCELED"
+                            ]
+                          },
+                          "additionalProperties": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 99
+                          }
+                        },
                         "createdBy": {
                           "type": "string",
                           "format": "uuid",
@@ -1569,6 +1628,7 @@
                         "triageEnabled",
                         "triageRota",
                         "triageRotaFrom",
+                        "wipLimits",
                         "createdBy",
                         "createdAt",
                         "updatedAt"
@@ -1588,7 +1648,7 @@
       },
       "patch": {
         "operationId": "projects.update",
-        "summary": "Rename a project, change its description, archive it, or turn its triage inbox on or off.",
+        "summary": "Rename a project, change its description, archive it, turn its triage inbox on or off, or set how many cards each column should hold.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -1646,6 +1706,24 @@
                       "type": "string",
                       "format": "uuid",
                       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "wipLimits": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string",
+                      "enum": [
+                        "TODO",
+                        "IN_PROGRESS",
+                        "IN_REVIEW",
+                        "DONE",
+                        "CANCELED"
+                      ]
+                    },
+                    "additionalProperties": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 99
                     }
                   }
                 }
@@ -1710,6 +1788,25 @@
                             "null"
                           ]
                         },
+                        "wipLimits": {
+                          "default": {},
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string",
+                            "enum": [
+                              "TODO",
+                              "IN_PROGRESS",
+                              "IN_REVIEW",
+                              "DONE",
+                              "CANCELED"
+                            ]
+                          },
+                          "additionalProperties": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 99
+                          }
+                        },
                         "createdBy": {
                           "type": "string",
                           "format": "uuid",
@@ -1752,6 +1849,7 @@
                         "triageEnabled",
                         "triageRota",
                         "triageRotaFrom",
+                        "wipLimits",
                         "createdBy",
                         "createdAt",
                         "updatedAt"
