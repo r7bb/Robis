@@ -1,5 +1,6 @@
 import { join } from 'node:path';
 import { sniffPdf } from '@robis/shared';
+import { cleanName } from './file-names.ts';
 import { withDecodeSlot } from './images.ts';
 import { EXIT_LOCKED } from './pdf-clean.ts';
 
@@ -29,9 +30,6 @@ const CLEAN_TIMEOUT_MS = 10_000;
 
 /** A cleaned file larger than this is refused: well past what an 8 MB upload rewrites to. */
 const MAX_CLEANED_BYTES = 32 * 1024 * 1024;
-
-/** The longest name kept, in characters; a longer one is cut, keeping `.pdf`. */
-const MAX_NAME_LENGTH = 120;
 
 const CLEANER = join(import.meta.dir, 'pdf-clean.ts');
 
@@ -82,46 +80,10 @@ export async function toPdf(input: Uint8Array, declaredType = ''): Promise<Proce
   return { bytes, contentType: 'application/pdf', extension: 'pdf' };
 }
 
-/** Without half a character: a surrogate with no partner, which no header can carry. */
-const wellFormed = (value: string) =>
-  value.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '');
-
 /**
- * A name fit to show and to download under: the last part of a path, with
- * no control characters or quotes, at most `MAX_NAME_LENGTH` characters
- * (cut between characters, never inside one), ending in `.pdf`. Nothing
- * usable left gives `document.pdf`.
+ * A PDF's name, fit to show and to download under, ending in `.pdf`
+ * (see `cleanName`). Nothing usable left gives `document.pdf`.
  */
-export function pdfName(raw: string | undefined): string {
-  const base =
-    wellFormed(raw ?? '')
-      .split(/[\\/]/)
-      .pop() ?? '';
-  const cleaned = base
-    // biome-ignore lint/suspicious/noControlCharactersInRegex: control characters are what this removes
-    .replace(/[\u0000-\u001f\u007f"<>]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-  const stem = cleaned.replace(/\.pdf$/i, '').trim();
-  if (!stem) return 'document.pdf';
-  return `${Array.from(stem)
-    .slice(0, MAX_NAME_LENGTH - 4)
-    .join('')
-    .trim()}.pdf`;
-}
+export const pdfName = (raw: string | undefined): string => cleanName(raw, ['pdf']);
 
-/** Percent-encoded as RFC 5987 asks: `encodeURIComponent` leaves `'()*!` as they are. */
-const rfc5987 = (value: string) =>
-  encodeURIComponent(value).replace(
-    /['()*!]/g,
-    (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`,
-  );
-
-/**
- * A `Content-Disposition` that downloads the file under its name: a plain
- * ASCII fallback, and the full name in UTF-8 for browsers that read it.
- */
-export function downloadDisposition(fileName: string): string {
-  const ascii = fileName.replace(/[^\w .()-]/g, '_');
-  return `attachment; filename="${ascii}"; filename*=UTF-8''${rfc5987(fileName)}`;
-}
+export { downloadDisposition } from './file-names.ts';

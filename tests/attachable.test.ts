@@ -1,5 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { attachableKind, carriesFiles, titleFromFileName } from '@robis/web/lib/attachable.ts';
+import {
+  attachableKind,
+  carriesFiles,
+  fileBadge,
+  textTypeOf,
+  titleFromFileName,
+} from '@robis/web/lib/attachable.ts';
 
 describe('what can be attached to an issue', () => {
   test('images and PDFs, by type, whatever the case or parameters', () => {
@@ -35,5 +41,27 @@ describe('a title from a shared file’s name', () => {
     expect(titleFromFileName('Q3_launch_plan.pdf')).toBe('Q3 launch plan');
     expect(titleFromFileName('  invoice   2026-11.PDF ')).toBe('invoice 2026-11');
     expect(titleFromFileName('notes')).toBe('notes');
+  });
+});
+
+describe('text files', () => {
+  test('known by type, else by name: plain text and logs, CSV, Markdown', () => {
+    expect(textTypeOf('text/plain', 'x')).toBe('text/plain');
+    expect(textTypeOf('', 'server.LOG')).toBe('text/plain');
+    expect(textTypeOf('application/octet-stream', 'sales.csv')).toBe('text/csv');
+    expect(textTypeOf('', 'readme.md')).toBe('text/markdown');
+  });
+
+  test('nothing else is one', () => {
+    expect(textTypeOf('text/html', 'page.html')).toBeNull();
+    expect(textTypeOf('', 'archive.zip')).toBeNull();
+    expect(textTypeOf('', 'no-extension')).toBeNull();
+  });
+
+  test('each named file shows its kind in a word', () => {
+    expect(fileBadge('application/pdf')).toBe('PDF');
+    expect(fileBadge('text/csv')).toBe('CSV');
+    expect(fileBadge('text/markdown')).toBe('MD');
+    expect(fileBadge('text/plain')).toBe('TXT');
   });
 });

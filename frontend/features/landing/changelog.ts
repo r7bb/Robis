@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-06',
+    area: 'Product',
+    title: 'Attach logs, CSVs and notes to an issue',
+    brief:
+      'An issue now takes text files as well as images and PDFs: a crash log, a CSV export or Markdown notes sit with the work and download by their names.',
+    summary:
+      'The file most often wanted beside a bug report is a log, and an issue took only images and PDFs, so logs were pasted into comments or kept somewhere else. Now Add file, a drop onto the issue, or a queued upload offline takes .txt, .log, .csv and .md files too. Text holds no hidden metadata to strip, so a text file is kept exactly as it came, once the server has seen it is text: UTF-8 all the way through, with no NUL byte, which a binary file renamed .txt nearly always has. It shows as a row with its name, size and kind (TXT, CSV or MD), downloads by its name as UTF-8 text, and is never opened in place.',
+    checked:
+      'Unit tests for what is taken (by type or by name, and nothing else: no web pages or scripts), the name kept (its own extension when it fits), and the checks (accents and emoji are text; bytes that are not UTF-8, a NUL byte and an empty file are not). API tests: a log kept byte for byte, named, and served as UTF-8 text to download, never sniffed; a CSV known by its name; a binary file named .txt and Latin-1 text refused. The PDF and image attachment tests still pass. The issue files journey drops a log and finds it shown as TXT, downloadable by its name. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-06',
     area: 'Security',
     title: 'Limits on how fast the newest actions can be repeated',
     brief:

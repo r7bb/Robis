@@ -23,6 +23,13 @@ import {
 import { MAX_UPLOAD_BYTES, toAttachment, UnreadableImageError } from '../media/images.ts';
 import { downloadDisposition, pdfName, toPdf, UnreadablePdfError } from '../media/pdf.ts';
 import {
+  TEXT_TYPES,
+  textKind,
+  textName,
+  toTextFile,
+  UnreadableTextError,
+} from '../media/text-file.ts';
+import {
   auditActor,
   currentMembership,
   currentUser,
@@ -64,23 +71,43 @@ type Stored = {
   name: string | null;
 };
 
+/** What an upload is, by its first bytes, then its type and name. */
+function kindOf(body: Uint8Array, declared: string, name?: string): 'pdf' | 'text' | 'image' {
+  if (sniffPdf(body) || declared.startsWith('application/pdf')) return 'pdf';
+  if (!declared.startsWith('image/') && textKind(declared, name ?? '')) return 'text';
+  return 'image';
+}
+
+/** Rewritten as each kind is (see their modules), with the fields its row needs. */
+async function storedAs(body: Uint8Array, declared: string, name?: string): Promise<Stored> {
+  const kind = kindOf(body, declared, name);
+  if (kind === 'pdf') {
+    const pdf = await toPdf(body, declared);
+    return { ...pdf, width: null, height: null, name: pdfName(name) };
+  }
+  if (kind === 'text') {
+    const text = await toTextFile(body, declared, name);
+    return { ...text, width: null, height: null, name: textName(name, text.contentType) };
+  }
+  const image = await toAttachment(body, declared);
+  return { ...image, name: null };
+}
+
 /**
  * Turn an upload into what is stored: a PDF (by its first bytes, whatever
- * it was labelled) is rewritten without its metadata, anything else goes
- * through the image path. Either kind of unreadable file is a 400.
+ * it was labelled) is rewritten without its metadata, a text file is kept
+ * as it came once it is shown to be text, anything else goes through the
+ * image path. Any kind of unreadable file is a 400.
  */
 async function toStored(body: Uint8Array, declared: string, name?: string): Promise<Stored> {
   try {
-    if (sniffPdf(body) || declared.startsWith('application/pdf')) {
-      const pdf = await toPdf(body, declared);
-      return { ...pdf, width: null, height: null, name: pdfName(name) };
-    }
-    const image = await toAttachment(body, declared);
-    return { ...image, name: null };
+    return await storedAs(body, declared, name);
   } catch (error) {
-    if (error instanceof UnreadableImageError || error instanceof UnreadablePdfError) {
-      const code = error instanceof UnreadableImageError ? 'unreadable_image' : 'unreadable_file';
-      throw ApiError.badRequest(error.message, code);
+    if (error instanceof UnreadableImageError) {
+      throw ApiError.badRequest(error.message, 'unreadable_image');
+    }
+    if (error instanceof UnreadablePdfError || error instanceof UnreadableTextError) {
+      throw ApiError.badRequest(error.message, 'unreadable_file');
     }
     throw error;
   }
@@ -102,9 +129,11 @@ export async function attachmentRoutes(
   const { db, storage } = opts;
 
   acceptImageBodies(app);
-  // PDFs too, here only: a profile picture or a story stays an image.
+  // PDFs and text files too, here only: a profile picture or a story stays an image.
+  // Plain text has a parser of Fastify's own, for words; here it is taken as it came.
+  app.removeContentTypeParser('text/plain');
   app.addContentTypeParser(
-    ['application/pdf'],
+    ['application/pdf', ...TEXT_TYPES],
     { parseAs: 'buffer', bodyLimit: MAX_UPLOAD_BYTES },
     (_request, body, done) => done(null, body),
   );
@@ -184,7 +213,7 @@ export async function attachmentRoutes(
         throw new ApiError(
           415,
           'unsupported_media_type',
-          'Upload a JPEG, PNG, WebP or AVIF image, or a PDF',
+          'Upload a JPEG, PNG, WebP or AVIF image, a PDF, or a .txt, .log, .csv or .md file',
         );
       }
 
@@ -283,19 +312,27 @@ export async function attachmentRoutes(
       const object = await storage.open(row.storageKey);
       if (!object) throw ApiError.notFound('Attachment not found');
 
-      return reply
-        .header('content-type', row.contentType)
-        .header('content-length', String(object.size))
-        .header(
-          'content-disposition',
-          row.name ? downloadDisposition(row.name) : `inline; filename="attachment-${row.id}"`,
-        )
-        .header('cache-control', 'private, max-age=300')
-        .header('vary', 'Cookie')
-        .header('x-content-type-options', 'nosniff')
-        .header('content-security-policy', IMAGE_CSP)
-        .header('cross-origin-resource-policy', 'same-site')
-        .send(object.stream);
+      return (
+        reply
+          // Text is said to be UTF-8, which is all that is taken, so no browser guesses otherwise.
+          .header(
+            'content-type',
+            row.contentType.startsWith('text/')
+              ? `${row.contentType}; charset=utf-8`
+              : row.contentType,
+          )
+          .header('content-length', String(object.size))
+          .header(
+            'content-disposition',
+            row.name ? downloadDisposition(row.name) : `inline; filename="attachment-${row.id}"`,
+          )
+          .header('cache-control', 'private, max-age=300')
+          .header('vary', 'Cookie')
+          .header('x-content-type-options', 'nosniff')
+          .header('content-security-policy', IMAGE_CSP)
+          .header('cross-origin-resource-policy', 'same-site')
+          .send(object.stream)
+      );
     },
   );
 

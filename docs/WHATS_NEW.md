@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Attach logs, CSVs and notes to an issue** (2026-12-06). An issue now
+  takes text files as well as images and PDFs: a crash log, a CSV export or
+  Markdown notes sit with the work and download by their names.
 - **Limits on how fast the newest actions can be repeated** (2026-12-06).
   Duplicating issues, starring and watching them, and editing comments each
   now have a per-person limit a minute, as reactions do, so none can be run

@@ -92,6 +92,27 @@ export async function issueFilesJourney(checks: Checks, port: number) {
       JSON.stringify(attachments.map((a) => a.name)),
     );
 
+    // A log dropped the same way: a text file, kept by its name and shown as TXT.
+    await page.eval(`(() => {
+      const data = new DataTransfer();
+      data.items.add(new File(['12:00 started\\n12:01 failed\\n'], 'crash.log', { type: 'text/plain' }));
+      const target = document.querySelector('main') ?? document.body;
+      for (const kind of ['dragenter', 'dragover', 'drop']) {
+        target.dispatchEvent(new DragEvent(kind, { bubbles: true, cancelable: true, dataTransfer: data }));
+      }
+    })()`);
+    checks.check(
+      'a dropped log becomes a text file, shown as TXT, that downloads by its name',
+      await waitUntil(
+        page,
+        `(() => {
+          const link = document.querySelector('a[download="crash.log"]');
+          return !!link?.href.includes('/attachments/') && link.closest('li')?.innerText.includes('TXT');
+        })()`,
+        WAIT_MS * 2,
+      ),
+    );
+
     // Copy link: the issue's own page handed to the clipboard, and Copied said on the button.
     // What is written is caught on its way, as a headless browser's own clipboard needs
     // window focus that CI does not reliably give.

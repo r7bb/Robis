@@ -3,7 +3,7 @@
 import { BASE_URL } from '../../lib/api.ts';
 import { fileSize } from '../../lib/file-size.ts';
 
-/** A PDF on an issue, stored or still on the device. */
+/** A PDF or text file on an issue, stored or still on the device. */
 export type FileRow = {
   id: string;
   name: string;
@@ -12,6 +12,8 @@ export type FileRow = {
   url?: string;
   /** Said beside its size instead of "Waiting to upload", for one not queued yet. */
   note?: string;
+  /** Its kind in a word (PDF, TXT, CSV, MD); PDF when not said. */
+  badge?: string;
   /** Shown with a Remove button when the person may delete it. */
   onRemove?: () => void;
 };
@@ -51,7 +53,7 @@ export function AttachmentFiles({ rows }: { rows: FileRow[] }) {
           className={row.url || row.note ? ROW : `${ROW} border-dashed opacity-60`}
         >
           <span aria-hidden className={BADGE}>
-            PDF
+            {row.badge ?? 'PDF'}
           </span>
           {row.url ? (
             <a

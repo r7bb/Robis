@@ -30,10 +30,10 @@ export const attachmentContracts = {
     method: 'POST',
     path: '/workspaces/:workspaceId/issues/:issueId/attachments',
     summary:
-      "Add an image or a PDF to an issue, or to one of its comments, within the workspace's storage limit. An image is re-encoded and a PDF rewritten, both without their metadata; a PDF also loses its scripts, actions other than links, and embedded files. `name` is the file name a PDF downloads under.",
+      "Add an image, a PDF or a text file (.txt, .log, .csv, .md) to an issue, or to one of its comments, within the workspace's storage limit. An image is re-encoded and a PDF rewritten, both without their metadata; a PDF also loses its scripts, actions other than links, and embedded files; a text file is kept as it came once it is shown to be UTF-8 text. `name` is the file name a PDF or text file downloads under.",
     params: issueParams,
     query: z.object({ commentId: z.string().optional(), name: z.string().max(500).optional() }),
-    rawBody: 'image/* or application/pdf',
+    rawBody: 'image/*, application/pdf, text/plain, text/csv or text/markdown',
     status: 201,
     response: z.object({ attachment }),
   }),

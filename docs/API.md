@@ -1064,9 +1064,9 @@ An issue's images and PDFs, its comments' included.
 
 ### `POST /workspaces/{workspaceId}/issues/{issueId}/attachments`
 
-Add an image or a PDF to an issue, or to one of its comments, within the workspace's storage limit. An image is re-encoded and a PDF rewritten, both without their metadata; a PDF also loses its scripts, actions other than links, and embedded files. `name` is the file name a PDF downloads under.
+Add an image, a PDF or a text file (.txt, .log, .csv, .md) to an issue, or to one of its comments, within the workspace's storage limit. An image is re-encoded and a PDF rewritten, both without their metadata; a PDF also loses its scripts, actions other than links, and embedded files; a text file is kept as it came once it is shown to be UTF-8 text. `name` is the file name a PDF or text file downloads under.
 
-- Body: the file itself, as `image/* or application/pdf`
+- Body: the file itself, as `image/*, application/pdf, text/plain, text/csv or text/markdown`
 - Query: `commentId`, `name`
 - Answers: 201
 - Name: `attachments.upload`

@@ -34,3 +34,31 @@ export function titleFromFileName(name: string): string {
     .replace(/\s+/g, ' ')
     .trim();
 }
+
+/** The text files taken, by type, each with the extensions it goes by (as the API reads them). */
+const TEXT_EXTENSIONS: Record<string, readonly string[]> = {
+  'text/plain': ['txt', 'log'],
+  'text/csv': ['csv'],
+  'text/markdown': ['md', 'markdown'],
+};
+
+/** The text kind a file is, by its type, else by its name's extension; null if not one taken. */
+export function textTypeOf(type: string, name: string): string | null {
+  const base = type.split(';')[0]!.trim().toLowerCase();
+  if (base in TEXT_EXTENSIONS) return base;
+  const extension = /\.([a-z0-9]{1,8})$/i.exec(name)?.[1]?.toLowerCase();
+  if (!extension) return null;
+  return Object.keys(TEXT_EXTENSIONS).find((t) => TEXT_EXTENSIONS[t]!.includes(extension)) ?? null;
+}
+
+/** The short word a named file shows by its kind: PDF, TXT, CSV or MD. */
+export function fileBadge(contentType: string): string {
+  if (contentType === 'application/pdf') return 'PDF';
+  if (contentType === 'text/csv') return 'CSV';
+  if (contentType === 'text/markdown') return 'MD';
+  return 'TXT';
+}
+
+/** What the file picker on an issue offers. */
+export const ATTACHABLE_ACCEPT =
+  'image/*,application/pdf,text/plain,text/csv,text/markdown,.txt,.log,.csv,.md,.markdown';

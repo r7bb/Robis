@@ -29,6 +29,7 @@
     "./images": "./src/media/images.ts",
     "./pdf": "./src/media/pdf.ts",
     "./pdf-clean": "./src/media/pdf-clean.ts",
+    "./text-file": "./src/media/text-file.ts",
     "./insights-flow": "./src/insights/flow.ts",
     "./insights-health": "./src/insights/health.ts",
     "./metrics": "./src/metrics.ts",

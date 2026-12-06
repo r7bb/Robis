@@ -8,6 +8,7 @@ import { useMentionSuggest } from '../features/feed/mention-suggest.tsx';
 import { AttachmentFiles } from '../features/issues/attachment-files.tsx';
 import { type Attachment, uploadable } from '../features/issues/attachments.tsx';
 import { BASE_URL, type CommentMention, call } from '../lib/api.ts';
+import { fileBadge } from '../lib/attachable.ts';
 import { formatDateTime } from '../lib/i18n/format.ts';
 import { remembered } from '../lib/remembered.ts';
 import { useMemberAvatars } from '../lib/use-member-avatars.ts';
@@ -444,9 +445,19 @@ function Mentions({ text, mentions }: { text: string; mentions: readonly Comment
 function CommentImages({ items }: { items: Attachment[] }) {
   if (items.length === 0) return null;
   const images = items.filter((item) => item.name === null);
-  // A PDF on a comment (one added through the API) downloads like one on the issue.
+  // A PDF or text file on a comment (one added through the API) downloads like one on the issue.
   const files = items.flatMap((item) =>
-    item.name === null ? [] : [{ id: item.id, name: item.name, bytes: item.bytes, url: item.url }],
+    item.name === null
+      ? []
+      : [
+          {
+            id: item.id,
+            name: item.name,
+            bytes: item.bytes,
+            url: item.url,
+            badge: fileBadge(item.contentType),
+          },
+        ],
   );
   return (
     <>

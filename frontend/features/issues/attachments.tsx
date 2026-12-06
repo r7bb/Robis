@@ -4,6 +4,7 @@ import { can, contracts, type ResponseOf, type Role, sniffImage, sniffPdf } from
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BASE_URL, call } from '../../lib/api.ts';
+import { ATTACHABLE_ACCEPT, fileBadge, textTypeOf } from '../../lib/attachable.ts';
 import { getSyncEngine } from '../../lib/sync.ts';
 import { useFileDrop } from '../../lib/use-file-drop.ts';
 import { useLeaving } from '../../lib/use-leaving.ts';
@@ -75,9 +76,9 @@ async function pdfOf(file: File): Promise<File | null> {
 }
 
 /**
- * Put one chosen file in the offline queue: a PDF as it is, under its
- * name, an image as something the server will take. Throws a message to
- * show for anything else.
+ * Put one chosen file in the offline queue: a PDF or a text file as it is,
+ * under its name, an image as something the server will take. Throws a
+ * message to show for anything else.
  */
 async function queueFile(workspaceId: string, issueId: string, file: File) {
   const pdf = await pdfOf(file);
@@ -85,13 +86,27 @@ async function queueFile(workspaceId: string, issueId: string, file: File) {
     await getSyncEngine().queueAttachment(workspaceId, issueId, pdf, 'application/pdf', pdf.name);
     return;
   }
-  if (!file.type.startsWith('image/')) throw new Error(`${file.name} is not an image or a PDF.`);
+  const text = file.type.startsWith('image/') ? null : textTypeOf(file.type, file.name);
+  if (text) {
+    if (file.size > MAX_BYTES) throw new Error(`${file.name} is larger than 8 MB`);
+    await getSyncEngine().queueAttachment(workspaceId, issueId, file, text, file.name);
+    return;
+  }
+  if (!file.type.startsWith('image/')) {
+    throw new Error(`${file.name} is not an image, a PDF or a text file.`);
+  }
   const image = await uploadable(file);
   await getSyncEngine().queueAttachment(workspaceId, issueId, image, image.type);
 }
 
-/** What waits on the device: an image with a preview URL, or a PDF with its name. */
-type Pending = { id: string; src: string | null; name: string | null; bytes: number };
+/** What waits on the device: an image with a preview URL, or a PDF or text file with its name. */
+type Pending = {
+  id: string;
+  src: string | null;
+  name: string | null;
+  bytes: number;
+  contentType: string;
+};
 
 /** Whether this person may remove this file: their own, or as an admin, anyone's. */
 function canRemove(role: Role | undefined, me: string | undefined, item: Attachment): boolean {
@@ -115,11 +130,19 @@ function fileRows(
       name: item.name,
       bytes: item.bytes,
       url: item.url,
+      badge: fileBadge(item.contentType),
       ...(onRemove ? { onRemove } : {}),
     });
   }
   for (const item of pending) {
-    if (item.name !== null) rows.push({ id: item.id, name: item.name, bytes: item.bytes });
+    if (item.name !== null) {
+      rows.push({
+        id: item.id,
+        name: item.name,
+        bytes: item.bytes,
+        badge: fileBadge(item.contentType),
+      });
+    }
   }
   return rows;
 }
@@ -143,7 +166,13 @@ function usePendingPreviews(issueId: string, revision: number) {
             const isImage = item.name === undefined;
             const src = isImage ? URL.createObjectURL(item.image) : null;
             if (src) made.push(src);
-            return { id: item.id, src, name: item.name ?? null, bytes: item.image.size };
+            return {
+              id: item.id,
+              src,
+              name: item.name ?? null,
+              bytes: item.image.size,
+              contentType: item.contentType,
+            };
           }),
         );
       });
@@ -233,7 +262,7 @@ function DropZone({ shown }: { shown: boolean }) {
     >
       <div className="text-center">
         <p className="text-base font-medium text-content">Drop to attach to this issue</p>
-        <p className="mt-1 text-sm text-muted">Images and PDFs, up to 8 MB each</p>
+        <p className="mt-1 text-sm text-muted">Images, PDFs and text files, up to 8 MB each</p>
       </div>
     </div>
   );
@@ -387,8 +416,8 @@ export function IssueAttachments({
             <input
               ref={fileInput}
               type="file"
-              aria-label="Choose images or PDFs"
-              accept="image/*,application/pdf"
+              aria-label="Choose images, PDFs or text files"
+              accept={ATTACHABLE_ACCEPT}
               multiple
               className="sr-only"
               tabIndex={-1}
@@ -430,8 +459,8 @@ export function IssueAttachments({
 
       {nothing ? (
         <p className="rounded-lg border border-dashed border-line px-4 py-6 text-center text-sm text-faint">
-          Nothing attached yet. Add an image or a PDF, drop one here, or paste a screenshot anywhere
-          on this page.
+          Nothing attached yet. Add an image, a PDF or a text file, drop one here, or paste a
+          screenshot anywhere on this page.
         </p>
       ) : null}
       <ImageGrid
