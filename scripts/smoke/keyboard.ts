@@ -173,6 +173,9 @@ async function moveDownOne(page: Page, id: string) {
 }
 
 async function bulkChange(page: Page) {
+  // A move just made redraws the board as it syncs, and focus comes back to the card a
+  // moment later: wait for it, or X lands on nothing.
+  await waitUntil(page, `!!document.activeElement?.closest('[data-card]')`);
   await press(page, 'x');
   const first = await focusedCard(page);
   await press(page, 'j');
