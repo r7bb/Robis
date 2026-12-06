@@ -57,6 +57,9 @@ export async function issueFilesJourney(checks: Checks, port: number) {
       'POST',
       { title: TITLE },
     );
+    await api(page, `/workspaces/${workspaceId}/issues/${issue.id}/comments`, 'POST', {
+      body: 'Booked for Monday',
+    });
     await page.goto(`${WEB}/workspaces/${workspaceId}/issues/${issue.id}`);
     await page.waitFor(`document.body.textContent.includes('Nothing attached yet')`, WAIT_MS);
 
@@ -89,22 +92,39 @@ export async function issueFilesJourney(checks: Checks, port: number) {
       JSON.stringify(attachments.map((a) => a.name)),
     );
 
-    // Copy link: the issue's own page, on the clipboard, and Copied said on the button.
-    await page.send('Browser.grantPermissions', {
-      permissions: ['clipboardReadWrite', 'clipboardSanitizedWrite'],
-      origin: new URL(WEB).origin,
-    });
+    // Copy link: the issue's own page handed to the clipboard, and Copied said on the button.
+    // What is written is caught on its way, as a headless browser's own clipboard needs
+    // window focus that CI does not reliably give.
+    await page.eval(`(() => {
+      window.__copied = '';
+      navigator.clipboard.writeText = (text) => { window.__copied = text; return Promise.resolve(); };
+    })()`);
     const copy = `[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Copy link')`;
     await page.eval(`${copy}?.click()`);
     const said = await waitUntil(
       page,
       `[...document.querySelectorAll('button')].some((b) => b.textContent.trim() === 'Copied')`,
     );
-    const copied = await page.eval<string>('navigator.clipboard.readText().catch(() => "")');
+    const copied = await page.eval<string>('window.__copied ?? ""');
     checks.check(
       'Copy link puts the issue’s own page on the clipboard, and says so',
       said && copied.endsWith(`/workspaces/${workspaceId}/issues/${issue.id}`),
-      copied,
+      JSON.stringify({ said, copied }),
+    );
+
+    // A thumbs up on the comment: React, then the choice; it shows, counted, as mine.
+    await page.eval(
+      `[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'React')?.click()`,
+    );
+    await waitUntil(page, `!!document.querySelector('button[aria-label="Thumbs up"]')`);
+    await page.eval(`document.querySelector('button[aria-label="Thumbs up"]')?.click()`);
+    checks.check(
+      'a thumbs up on a comment shows, counted, marked as mine',
+      await waitUntil(
+        page,
+        `document.querySelector('button[aria-label="Thumbs up, 1"]')?.getAttribute('aria-pressed') === 'true'`,
+        WAIT_MS,
+      ),
     );
   } finally {
     leave([someone]);
