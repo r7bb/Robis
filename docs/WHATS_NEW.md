@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Jump back to issues you opened lately** (2026-12-06). Open the palette
+  and the issues you opened lately are at the top, newest first, so going
+  back to one is a key and Enter.
 - **Share an issue in one tap** (2026-12-06). An issue has a Copy link
   button, and on a phone a Share button that opens the phone’s own share
   sheet; the palette copies the link too.

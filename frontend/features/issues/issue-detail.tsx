@@ -17,6 +17,7 @@ import { AgentBadge, ErrorState } from '../../components/ui/primitives.tsx';
 import { call } from '../../lib/api.ts';
 import { issueCommands } from '../../lib/page-commands.ts';
 import { may } from '../../lib/permissions.ts';
+import { forgetVisit } from '../../lib/recent-issues.ts';
 import { remembered } from '../../lib/remembered.ts';
 import { useCommands } from '../command/command-provider.tsx';
 import { CyclePicker } from '../cycles/cycle-picker.tsx';
@@ -34,6 +35,7 @@ import { LabelPicker } from './label-picker.tsx';
 import { PullRequests } from './pull-requests.tsx';
 import { copyIssueLink, ShareIssue } from './share-issue.tsx';
 import { TimeSpent } from './time-spent.tsx';
+import { useNoteVisit } from './use-note-visit.ts';
 
 const STATUS_LABELS: Record<IssueStatus, string> = {
   TODO: 'Todo',
@@ -100,6 +102,7 @@ export function IssueDetail({
   const remove = useMutation({
     mutationFn: () => call(contracts['issues.delete'], { params: { workspaceId, issueId } }),
     onSuccess: () => {
+      forgetVisit(workspaceId, issueId);
       // The view is about to 404, so leave before invalidating.
       onDeleted(issue.data?.issue.projectId ?? null);
       queryClient.invalidateQueries({ queryKey: ['issue', workspaceId] });
@@ -109,6 +112,7 @@ export function IssueDetail({
   const data = issue.data?.issue;
   const role = workspace.data?.workspace.role;
   // The same checks the palette makes for its commands (C2).
+  useNoteVisit(workspaceId, issueId, data?.key, data?.title);
   const canEdit = may(role, 'editIssue');
   const canDelete = may(role, 'deleteIssue');
   const askThis = useIssuePageCommands(workspaceId, issueId, data, (status) =>

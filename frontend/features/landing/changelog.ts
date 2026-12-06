@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-06',
     area: 'Product',
+    title: 'Jump back to issues you opened lately',
+    brief:
+      'Open the palette and the issues you opened lately are at the top, newest first, so going back to one is a key and Enter.',
+    summary:
+      'Going back to an issue looked at a minute ago meant finding its board again, or searching for it. Now the palette, opened with Command-K (Control-K), lists the last eight issues opened in the workspace, on their page or in the peek, under Recent, before anything is typed; typing finds them too, by key or title. An issue opened again moves to the top, a renamed one shows its new title, and a deleted one leaves the list. The list is kept on this device only, and holds no more than the key and title the person already saw.',
+    checked:
+      'Unit tests for the list (newest first, an issue opened again moved up and not listed twice, a new title kept, only eight kept, the list given left as it was), for the palette’s Recent group opening each issue’s page, and for Recent leading the palette before anything is typed. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-06',
+    area: 'Product',
     title: 'Share an issue in one tap',
     brief:
       'An issue has a Copy link button, and on a phone a Share button that opens the phone’s own share sheet; the palette copies the link too.',

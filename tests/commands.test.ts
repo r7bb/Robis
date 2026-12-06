@@ -116,6 +116,15 @@ describe('laying the list out', () => {
       'Boards',
     ]);
   });
+  test('before anything is typed, issues opened lately come first, above actions and boards', () => {
+    const withRecent = [...list, command('recent:i1', 'REL-4 Fix the lift', { group: 'Recent' })];
+    expect(arrangeCommands(withRecent, { browsing: true }).map((s) => s.group)).toEqual([
+      'Recent',
+      'Actions',
+      'Boards',
+    ]);
+  });
+
   test('asking Sapha in words waits below a command that matched, and leads when none did', () => {
     const ask = command('sapha-ask', 'Ask Sapha: “ask sapha”', { group: 'Sapha' });
     const read = command('sapha', 'Move REL-2 to Done', { group: 'Sapha' });

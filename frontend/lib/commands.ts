@@ -10,6 +10,8 @@ import { type Action, may } from './permissions.ts';
 const COMMAND_GROUPS = [
   // A request Sapha read from what was typed, first when there is one.
   'Sapha',
+  // Issues opened lately on this device, to jump back to.
+  'Recent',
   'Actions',
   'Boards',
   // Places in the workspace, and the public status page.
@@ -113,7 +115,7 @@ export function rankCommands(commands: readonly Command[], query: string): Comma
 /** At most this many of one group, so one long list cannot push out the rest. */
 export const GROUP_CAP = 6;
 /** What shows before anything is typed: things to do and places to go. */
-const BROWSING_GROUPS: readonly CommandGroup[] = ['Actions', 'Boards'];
+const BROWSING_GROUPS: readonly CommandGroup[] = ['Recent', 'Actions', 'Boards'];
 
 /**
  * The list as shown: in fixed group order, each group capped, keeping the

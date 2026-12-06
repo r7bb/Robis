@@ -3,7 +3,9 @@
 import { contracts } from '@robis/shared';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useParams, useRouter } from 'next/navigation';
+import { useState } from 'react';
 import { call } from '../../lib/api.ts';
+import { recentIssues } from '../../lib/recent-issues.ts';
 import { useDebounced } from '../../lib/use-debounced.ts';
 import { type WorkspaceSources, workspaceCommands } from '../../lib/workspace-commands.ts';
 import { openCapture } from '../capture/capture.ts';
@@ -28,6 +30,8 @@ export function usePaletteSources(
   const router = useRouter();
   const { projectId } = useParams<{ projectId?: string }>();
   const typed = useDebounced(query.trim(), SEARCH_DEBOUNCE_MS);
+  // Read once each time the palette opens (it is drawn only while open), not per key.
+  const [recent] = useState(() => recentIssues(workspaceId));
 
   const projects = useQuery({
     queryKey: ['projects', workspaceId],
@@ -73,6 +77,7 @@ export function usePaletteSources(
     meId: me.data?.user.id ?? null,
     go: (href) => router.push(href),
     capture: openCapture,
+    recent,
   };
   return {
     ...workspaceCommands(sources),

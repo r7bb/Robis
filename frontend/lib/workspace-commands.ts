@@ -2,6 +2,7 @@ import type { SEARCH_KINDS } from '@robis/shared';
 import { reviewYear } from '../features/year-review/year-review-model.ts';
 import type { Command } from './commands.ts';
 import { boardHref, channelHref, personHref } from './links.ts';
+import type { RecentIssue } from './recent-issues.ts';
 import { hitHref, searchHref } from './search-links.ts';
 
 /**
@@ -40,6 +41,8 @@ export type WorkspaceSources = {
    * board ready to type.
    */
   capture?: (projectId: string | null) => void;
+  /** Issues opened lately on this device, newest first (recent-issues.ts). */
+  recent?: readonly RecentIssue[];
   go: (href: string) => void;
 };
 
@@ -191,6 +194,13 @@ function hitCommands(s: WorkspaceSources): Command[] {
 export function workspaceCommands(s: WorkspaceSources): { local: Command[]; found: Command[] } {
   const open = s.projects.filter((project) => !project.archived);
   const local: Command[] = [
+    ...(s.recent ?? []).map<Command>((issue) => ({
+      id: `recent:${issue.id}`,
+      title: `${issue.key} ${issue.title}`,
+      group: 'Recent',
+      keywords: ['recent', 'last', 'opened'],
+      run: () => s.go(`/workspaces/${s.workspaceId}/issues/${issue.id}`),
+    })),
     ...newIssueCommand(s, open),
     ...open.map<Command>((project) => ({
       id: `board:${project.id}`,

@@ -202,15 +202,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Jump back to issues you opened lately.** Open the palette and the issues
+  you opened lately are at the top, newest first, so going back to one is a
+  key and Enter.
 - **Share an issue in one tap.** An issue has a Copy link button, and on a
   phone a Share button that opens the phone’s own share sheet; the palette
   copies the link too.
 - **Quick capture: a new issue from anywhere.** Press C on any page, choose
   New in the top bar, or New issue in the palette: a title and a board, and
   the issue is filed without leaving where you are.
-- **Undo a card’s move.** After a card moves to another column, a note at
-  the bottom of the board says where it went, with Undo; Command-Z or
-  Control-Z does the same.
 
 <!-- latest:end -->
 
