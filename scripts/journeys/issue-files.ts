@@ -148,6 +148,18 @@ export async function issueFilesJourney(checks: Checks, port: number) {
       ),
     );
 
+    // Watch: the button says Watching, and still does after a reload.
+    await page.eval(
+      `[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Watch')?.click()`,
+    );
+    const watchingNow = `[...document.querySelectorAll('button[aria-pressed="true"]')].some((b) => b.textContent.trim() === 'Watching')`;
+    const watched = await waitUntil(page, watchingNow, WAIT_MS);
+    await page.goto(`${WEB}/workspaces/${workspaceId}/issues/${issue.id}`);
+    checks.check(
+      'a watched issue says Watching, and still does after a reload',
+      watched && (await waitUntil(page, watchingNow, WAIT_MS)),
+    );
+
     // Star: the button says Starred (this page has no sidebar; the board's is checked last).
     await page.eval(
       `[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Star')?.click()`,

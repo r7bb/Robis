@@ -202,6 +202,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Watch an issue to hear of every comment.** Watch on an issue tells you
+  of each new comment on it, as its filer and assignee are told, so the
+  issues you care about but do not own no longer need checking.
 - **Every page lists its keyboard shortcuts on ?.** Press ? on any page, or
   choose Keyboard shortcuts in the palette, for the keys that work
   everywhere: the palette, a new issue, focus mode, the chat and going to
@@ -209,9 +212,6 @@ no write lost and nothing done twice.
 - **Fold a board column out of the way.** Fold a column, a long Done say,
   into a slim strip with its count, so the columns you work in get the room;
   it stays folded on this device until opened again.
-- **Board cards say how much an issue is talked about.** A card on the board
-  now says how many comments its issue has, so the issues people are
-  discussing stand out without opening each.
 
 <!-- latest:end -->
 

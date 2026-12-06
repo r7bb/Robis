@@ -17,8 +17,29 @@ const starred = z.object({
   status: z.enum(ISSUE_STATUSES),
 });
 
-/** Issues a person starred, to keep within reach in their sidebar; theirs alone. */
+/** Issues a person starred, to keep within reach in their sidebar, and issues they watch; theirs alone. */
 export const starContracts = {
+  'issues.watching': contract({
+    method: 'GET',
+    path: '/workspaces/:workspaceId/issues/:issueId/watch',
+    summary: 'Whether you watch this issue: told of each new comment on it.',
+    params: starParams,
+    response: z.object({ watching: z.boolean() }),
+  }),
+  'issues.watch': contract({
+    method: 'PUT',
+    path: '/workspaces/:workspaceId/issues/:issueId/watch',
+    summary: 'Watch an issue: be told of each new comment on it, as its filer and assignee are.',
+    params: starParams,
+    response: z.object({ watching: z.boolean() }),
+  }),
+  'issues.unwatch': contract({
+    method: 'DELETE',
+    path: '/workspaces/:workspaceId/issues/:issueId/watch',
+    summary: 'Stop watching an issue.',
+    params: starParams,
+    response: z.object({ watching: z.boolean() }),
+  }),
   'stars.list': contract({
     method: 'GET',
     path: '/workspaces/:workspaceId/stars',

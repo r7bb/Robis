@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-310 routes.
+313 routes.
 
 ## activity
 
@@ -1220,6 +1220,27 @@ Hide an issue in triage until a moment up to 90 days ahead.
 - Body: `until` (required)
 - Answers: 200
 - Name: `triage.snooze`
+
+### `DELETE /workspaces/{workspaceId}/issues/{issueId}/watch`
+
+Stop watching an issue.
+
+- Answers: 200
+- Name: `issues.unwatch`
+
+### `GET /workspaces/{workspaceId}/issues/{issueId}/watch`
+
+Whether you watch this issue: told of each new comment on it.
+
+- Answers: 200
+- Name: `issues.watching`
+
+### `PUT /workspaces/{workspaceId}/issues/{issueId}/watch`
+
+Watch an issue: be told of each new comment on it, as its filer and assignee are.
+
+- Answers: 200
+- Name: `issues.watch`
 
 ### `POST /workspaces/{workspaceId}/issues/bulk`
 

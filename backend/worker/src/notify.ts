@@ -5,6 +5,7 @@ import {
   comments,
   type Database,
   issues,
+  issueWatchers,
   type MeetingJob,
   meetingAttendees,
   meetings,
@@ -120,12 +121,19 @@ const notifyComment = async (payload: unknown, { db }: { db: Database }) => {
     .where(eq(users.id, comment.authorId))
     .limit(1);
   const byAgent = author?.kind === 'agent';
+  // Whoever watches the issue asked to hear of every comment, an agent's too.
+  const watchers = await db
+    .select({ id: issueWatchers.userId })
+    .from(issueWatchers)
+    .where(eq(issueWatchers.issueId, comment.issueId));
   const owners = await peopleIn(
     db,
     comment.workspaceId,
-    [byAgent ? null : issue?.createdBy, byAgent ? null : issue?.assigneeId].filter(
-      (id): id is string => !!id && id !== comment.authorId && !hearsMention(id),
-    ),
+    [
+      byAgent ? null : issue?.createdBy,
+      byAgent ? null : issue?.assigneeId,
+      ...watchers.map((w) => w.id),
+    ].filter((id): id is string => !!id && id !== comment.authorId && !hearsMention(id)),
   );
 
   const about = {

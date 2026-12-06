@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Watch an issue to hear of every comment** (2026-12-06). Watch on an
+  issue tells you of each new comment on it, as its filer and assignee are
+  told, so the issues you care about but do not own no longer need checking.
 - **Every page lists its keyboard shortcuts on ?** (2026-12-06). Press ? on
   any page, or choose Keyboard shortcuts in the palette, for the keys that
   work everywhere: the palette, a new issue, focus mode, the chat and going

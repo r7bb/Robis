@@ -1,4 +1,4 @@
-import { type Database, issueStars, issues, projects } from '@robis/database';
+import { type Database, issueStars, issues, issueWatchers, projects } from '@robis/database';
 import { contracts, isUuid, STARS_MAX } from '@robis/shared';
 import { and, count, desc, eq } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
@@ -94,6 +94,57 @@ export async function starRoutes(app: FastifyInstance, opts: { db: Database }) {
         .values({ userId, issueId: issue.id, workspaceId })
         .onConflictDoNothing();
       return undefined;
+    },
+  );
+
+  /** Whether this person watches the issue now. */
+  async function watching(userId: string, issueId: string) {
+    const [row] = await db
+      .select({ issueId: issueWatchers.issueId })
+      .from(issueWatchers)
+      .where(and(eq(issueWatchers.userId, userId), eq(issueWatchers.issueId, issueId)));
+    return { watching: !!row };
+  }
+
+  serve(
+    app,
+    contracts['issues.watching'],
+    { preHandler: [requireAuth, requireMembership(db, 'issue:read')] },
+    async (request, { params: { issueId } }) => {
+      const { workspaceId } = currentMembership(request);
+      const issue = await issueIn(db, workspaceId, issueId);
+      return watching(currentUser(request).id, issue.id);
+    },
+  );
+
+  serve(
+    app,
+    contracts['issues.watch'],
+    { preHandler: [requireAuth, requireMembership(db, 'issue:read')] },
+    async (request, { params: { issueId } }) => {
+      const { workspaceId } = currentMembership(request);
+      const userId = currentUser(request).id;
+      const issue = await issueIn(db, workspaceId, issueId);
+      await db
+        .insert(issueWatchers)
+        .values({ userId, issueId: issue.id, workspaceId })
+        .onConflictDoNothing();
+      return watching(userId, issue.id);
+    },
+  );
+
+  serve(
+    app,
+    contracts['issues.unwatch'],
+    { preHandler: [requireAuth, requireMembership(db, 'issue:read')] },
+    async (request, { params: { issueId } }) => {
+      const { workspaceId } = currentMembership(request);
+      const userId = currentUser(request).id;
+      const issue = await issueIn(db, workspaceId, issueId);
+      await db
+        .delete(issueWatchers)
+        .where(and(eq(issueWatchers.userId, userId), eq(issueWatchers.issueId, issue.id)));
+      return watching(userId, issue.id);
     },
   );
 

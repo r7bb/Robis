@@ -46,13 +46,33 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-06',
     area: 'Product',
+    title: 'Watch an issue to hear of every comment',
+    brief:
+      'Watch on an issue tells you of each new comment on it, as its filer and assignee are told, so the issues you care about but do not own no longer need checking.',
+    summary:
+      'Only an issue’s filer and its assignee heard of new comments on it, so anyone else following along (the person who reported it to support, a reviewer waiting on it) had to keep looking. Now Watch beside Star makes you one of those told: each new comment arrives in your inbox, and by email or push as you have chosen for comments on your issues. Nobody is told of their own comment, someone mentioned in it hears once as the mention, and a watcher who leaves the workspace is no longer told. Watching is yours alone, a guest may watch, and Watching stops it.',
+    checked:
+      'API tests: a watcher told of each new comment; nobody told of their own, and unwatching stopping it; watching twice is once and a guest may; someone who left the workspace not told; a stranger, another workspace and a bad id not found; a deleted account’s watching gone. The queue tests, after the worker was given read access to who watches. The issue files journey watches an issue and finds it still watched after a reload. The full suite, lint, typecheck and knip.',
+    feature: {
+      name: 'Watching issues',
+      where: 'Any issue: Watch',
+      layers: [
+        'Screen: Watch and Watching on the issue',
+        'Worker: watchers told of each new comment, as the filer and assignee are, once each',
+        'Database: one row per person and issue, gone with the issue or the account',
+      ],
+    },
+  },
+  {
+    date: '2026-12-06',
+    area: 'Product',
     title: 'Every page lists its keyboard shortcuts on ?',
     brief:
       'Press ? on any page, or choose Keyboard shortcuts in the palette, for the keys that work everywhere: the palette, a new issue, focus mode, the chat and going to each page.',
     summary:
       'A board answered ? with its shortcuts, but every other page answered nothing, so C for a new issue, the backslash for focus mode or Ctrl ` for the chat were found by luck. Now ? on any page opens the shortcuts that work everywhere, with each page G then a letter goes to, and the palette has Keyboard shortcuts too. It lists only what this person may do, so nobody is shown a key for something they cannot. A board still opens its own fuller list, and its palette offers that one only.',
     checked:
-      'Unit tests for the list (what a member is told, and no new issue for someone who may not file one), the key (? alone, not with Command, Control or Alt, not held), and the palette command opening it. The keyboard journey opens it with ? on the feed: it takes focus, keeps Tab inside and plays its way out on Escape. The full suite, lint, typecheck and knip.',
+      'Unit tests for the list (what a member is told, and no new issue for someone who may not file one), the key (? alone, not with Command, Control or Alt, not held), the palette command opening it, and a board named Keys still found first when its name is typed: the first version answered to “keys” and outranked it, which the keyboard test caught in CI. The keyboard journey opens it with ? on the feed: it takes focus, keeps Tab inside and plays its way out on Escape. The full suite, lint, typecheck and knip.',
   },
   {
     date: '2026-12-06',

@@ -883,6 +883,13 @@
       "when": 1796589553740,
       "tag": "0125_audit_entity_index",
       "breakpoints": true
+    },
+    {
+      "idx": 126,
+      "version": "7",
+      "when": 1796593599992,
+      "tag": "0126_issue_watchers",
+      "breakpoints": true
     }
   ]
 }

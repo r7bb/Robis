@@ -2409,6 +2409,31 @@ export const messages = pgTable(
 );
 
 /**
+ * Someone watching an issue: told of each new comment on it, as its filer
+ * and assignee are. Theirs alone; goes with the issue by cascade, and with
+ * the account when it is deleted.
+ */
+export const issueWatchers = pgTable(
+  'issue_watchers',
+  {
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    issueId: uuid('issue_id')
+      .notNull()
+      .references(() => issues.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.issueId] }),
+    index('issue_watchers_issue_idx').on(t.issueId),
+  ],
+);
+
+/**
  * An issue someone starred, to keep within reach in their sidebar. Theirs
  * alone, never shown to anyone else; goes with the issue by cascade, and
  * with the account when it is deleted.

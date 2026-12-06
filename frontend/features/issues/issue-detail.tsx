@@ -39,6 +39,7 @@ import { copyIssueLink, ShareIssue } from './share-issue.tsx';
 import { StarIssue } from './star-issue.tsx';
 import { TimeSpent } from './time-spent.tsx';
 import { useNoteVisit } from './use-note-visit.ts';
+import { WatchIssue } from './watch-issue.tsx';
 
 /**
  * Everything about one issue: its title, fields, labels, description,
@@ -126,6 +127,7 @@ export function IssueDetail({
 
         {data ? (
           <>
+            <WatchIssue workspaceId={workspaceId} issueId={issueId} />
             <StarIssue workspaceId={workspaceId} issueId={issueId} />
             <ShareIssue
               workspaceId={workspaceId}
