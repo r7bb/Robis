@@ -202,16 +202,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Teammates suggested as you @mention them in a comment.** Typing @ in a
+  comment on an issue now suggests teammates by name, as a feed post does,
+  so a mention no longer needs someone’s exact username.
 - **Comment on an issue and hear the replies.** Commenting on an issue now
   watches it, so the answer to your question reaches you; Watching on the
   issue turns it off.
 - **Watch an issue to hear of every comment.** Watch on an issue tells you
   of each new comment on it, as its filer and assignee are told, so the
   issues you care about but do not own no longer need checking.
-- **Every page lists its keyboard shortcuts on ?.** Press ? on any page, or
-  choose Keyboard shortcuts in the palette, for the keys that work
-  everywhere: the palette, a new issue, focus mode, the chat and going to
-  each page.
 
 <!-- latest:end -->
 

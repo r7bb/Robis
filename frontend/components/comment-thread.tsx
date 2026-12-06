@@ -2,8 +2,9 @@
 
 import { COMMENT_MAX_LENGTH, contracts, splitMentions } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { type ClipboardEvent, type FormEvent, useEffect, useState } from 'react';
+import { type ClipboardEvent, type FormEvent, useEffect, useRef, useState } from 'react';
 import { Summarise } from '../features/assist/summarise.tsx';
+import { useMentionSuggest } from '../features/feed/mention-suggest.tsx';
 import { AttachmentFiles } from '../features/issues/attachment-files.tsx';
 import { type Attachment, uploadable } from '../features/issues/attachments.tsx';
 import { BASE_URL, type CommentMention, call } from '../lib/api.ts';
@@ -11,6 +12,7 @@ import { formatDateTime } from '../lib/i18n/format.ts';
 import { remembered } from '../lib/remembered.ts';
 import { useMemberAvatars } from '../lib/use-member-avatars.ts';
 import { usePendingComments } from '../lib/use-pending-comments.ts';
+import { useMyId, usePeople } from '../lib/use-people.ts';
 import { CommentReactions } from './comment-reactions.tsx';
 import { DeleteButton } from './delete-button.tsx';
 import { EmptyView } from './empty-view.tsx';
@@ -47,6 +49,17 @@ export function CommentThread({
 }) {
   const queryClient = useQueryClient();
   const [body, setBody] = useState('');
+  // Teammates suggested while an @name is being written, as in a feed post.
+  const field = useRef<HTMLTextAreaElement>(null);
+  const { list: people } = usePeople(workspaceId);
+  const myId = useMyId();
+  const mention = useMentionSuggest({
+    field,
+    value: body,
+    onChange: setBody,
+    members: people,
+    me: myId,
+  });
   // The comment of yours whose words are open to change, if any.
   const [editing, setEditing] = useState<string | null>(null);
   // Images pasted into the comment box, attached once the comment exists.
@@ -335,16 +348,35 @@ export function CommentThread({
 
       {canComment && (
         <form onSubmit={onSubmit} className="mt-4">
-          <textarea
-            value={body}
-            data-unsaved={body.trim() ? 'true' : undefined}
-            onChange={(event) => setBody(event.target.value)}
-            onPaste={onPasteImage}
-            placeholder="Leave a comment. Use @name to notify someone, or paste a screenshot."
-            rows={3}
-            aria-label="New comment"
-            className="w-full resize-none rounded-md border border-line bg-raised px-3 py-2 text-sm text-content outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
-          />
+          <div className="relative">
+            <textarea
+              ref={field}
+              value={body}
+              data-unsaved={body.trim() ? 'true' : undefined}
+              onChange={(event) => {
+                setBody(event.target.value);
+                mention.track();
+              }}
+              onKeyDown={(event) => {
+                mention.onKeyDown(event);
+              }}
+              onKeyUp={(event) => {
+                if (event.key.startsWith('Arrow') || event.key === 'Home' || event.key === 'End') {
+                  mention.track();
+                }
+              }}
+              onClick={mention.track}
+              onBlur={() => requestAnimationFrame(mention.track)}
+              aria-autocomplete="list"
+              {...mention.field}
+              onPaste={onPasteImage}
+              placeholder="Leave a comment. Use @name to notify someone, or paste a screenshot."
+              rows={3}
+              aria-label="New comment"
+              className="w-full resize-none rounded-md border border-line bg-raised px-3 py-2 text-sm text-content outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
+            />
+            {mention.menu}
+          </div>
 
           {drafts.length > 0 ? (
             <DraftImages
@@ -355,7 +387,7 @@ export function CommentThread({
 
           <div className="mt-2 flex items-center justify-between">
             <span className="text-xs text-faint">
-              Mention a teammate by @username to notify them.
+              Type @ to mention a teammate and notify them.
             </span>
 
             <button

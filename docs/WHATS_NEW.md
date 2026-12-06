@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Teammates suggested as you @mention them in a comment** (2026-12-06).
+  Typing @ in a comment on an issue now suggests teammates by name, as a
+  feed post does, so a mention no longer needs someone’s exact username.
 - **Comment on an issue and hear the replies** (2026-12-06). Commenting on
   an issue now watches it, so the answer to your question reaches you;
   Watching on the issue turns it off.

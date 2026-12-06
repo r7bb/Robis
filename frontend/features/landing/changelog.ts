@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-06',
     area: 'Product',
+    title: 'Teammates suggested as you @mention them in a comment',
+    brief:
+      'Typing @ in a comment on an issue now suggests teammates by name, as a feed post does, so a mention no longer needs someone’s exact username.',
+    summary:
+      'A comment could notify someone by @username, but only by knowing it exactly: one letter out, and nobody was told. Now typing @ in a comment suggests the workspace’s people as you write, by name or username, under the box. The arrow keys and Enter or Tab choose one, or a click; Escape puts the list away, and writing on past the word does too. It is the same list a feed post has had, now in comments.',
+    checked:
+      'The suggestion list’s own tests (which word is being written, who matches, how the choice is put in), which comments now share with the feed. Lint, typecheck, knip and the full suite.',
+  },
+  {
+    date: '2026-12-06',
+    area: 'Product',
     title: 'Comment on an issue and hear the replies',
     brief:
       'Commenting on an issue now watches it, so the answer to your question reaches you; Watching on the issue turns it off.',
