@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A parent issue’s card shows how far its sub-issues have got**
+  (2026-12-06). A card with sub-issues on the board now says how many are
+  done, of how many, as 2/5, and turns green once they all are.
 - **An agent’s calls made together stay in one run** (2026-12-06). Two calls
   an agent made at almost the same moment could each start a run of their
   own, splitting one piece of its work in two on its page; they now join the

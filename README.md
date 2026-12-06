@@ -202,6 +202,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A parent issue’s card shows how far its sub-issues have got.** A card
+  with sub-issues on the board now says how many are done, of how many, as
+  2/5, and turns green once they all are.
 - **An agent’s calls made together stay in one run.** Two calls an agent
   made at almost the same moment could each start a run of their own,
   splitting one piece of its work in two on its page; they now join the same
@@ -209,9 +212,6 @@ no write lost and nothing done twice.
 - **Limit how much work each column holds.** A board’s column can have a
   work-in-progress limit: its heading says 3 / 4, and turns amber once there
   are more cards than the limit, so the team finishes before it starts more.
-- **Teammates suggested as you @mention them in a comment.** Typing @ in a
-  comment on an issue now suggests teammates by name, as a feed post does,
-  so a mention no longer needs someone’s exact username.
 
 <!-- latest:end -->
 

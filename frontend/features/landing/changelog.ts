@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-06',
     area: 'Product',
+    title: 'A parent issue’s card shows how far its sub-issues have got',
+    brief:
+      'A card with sub-issues on the board now says how many are done, of how many, as 2/5, and turns green once they all are.',
+    summary:
+      'An issue broken into sub-issues looked on the board like any other, so how far along it was meant opening it. Now its card counts the sub-issues on this board that are done, of all of them, as 2/5, read out as “2 of 5 sub-issues done”, and turns green when the last one is. A cancelled sub-issue counts for nothing either way, as it is no longer work to do. The count comes from the cards already on the board, so it needs no new request and keeps up as they move.',
+    checked:
+      'Unit tests for the count: done of total per parent, cards without a parent left out, and a cancelled sub-issue counted neither way. The issue files journey files a sub-issue and finds 0/1 on its parent’s card. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-06',
+    area: 'Product',
     title: 'An agent’s calls made together stay in one run',
     brief:
       'Two calls an agent made at almost the same moment could each start a run of their own, splitting one piece of its work in two on its page; they now join the same run.',

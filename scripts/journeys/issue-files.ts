@@ -263,6 +263,20 @@ export async function issueFilesJourney(checks: Checks, port: number) {
         )),
       JSON.stringify({ limited }),
     );
+
+    // A sub-issue of it: its card counts the sub-issues done, of all.
+    await api(page, `/workspaces/${workspaceId}/projects/${projectId}/issues`, 'POST', {
+      title: 'Check the doors',
+      parentId: issue.id,
+    });
+    checks.check(
+      'a parent’s card counts its sub-issues done, of all',
+      await waitUntil(
+        page,
+        `document.querySelector('li[data-card="${issue.id}"]')?.innerText.includes('0/1') ?? false`,
+        WAIT_MS * 2,
+      ),
+    );
   } finally {
     leave([someone]);
   }

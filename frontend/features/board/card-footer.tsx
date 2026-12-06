@@ -6,6 +6,7 @@ import { LabelDot } from '../../components/ui/badges.tsx';
 import { DueChip } from '../../components/ui/due-chip.tsx';
 import { type EstimateLine, estimateLine } from '../../lib/estimate.ts';
 import { carriedChip } from '../cycles/cycle-days.ts';
+import type { Progress } from './sub-issue-progress.ts';
 
 /**
  * A card's last line, the same height on every card: a dot for each label
@@ -19,6 +20,7 @@ export function CardFooter({
   avatars,
   blocked,
   askedFor,
+  progress,
 }: {
   issue: {
     labelIds?: readonly string[];
@@ -38,6 +40,8 @@ export function CardFooter({
   blocked: boolean;
   /** Issues from triage marked a copy of this one. */
   askedFor: number;
+  /** How many of its sub-issues on this board are done, of how many; none without any. */
+  progress?: Progress;
 }) {
   const shown = (issue.labelIds ?? []).flatMap((id) => {
     const label = labels.get(id);
@@ -47,7 +51,8 @@ export function CardFooter({
   const carried = carriedChip(issue.carriedOver ?? 0, finished);
   const time = estimateLine(issue.estimateMinutes, issue.loggedMinutes);
   const comments = issue.commentCount ?? 0;
-  const quiet = !issue.dueOn && !carried && !time && askedFor === 0 && !blocked && comments === 0;
+  const quiet =
+    !issue.dueOn && !carried && !time && askedFor === 0 && !blocked && comments === 0 && !progress;
   if (shown.length === 0 && !issue.assigneeName && quiet) return null;
 
   return (
@@ -60,6 +65,7 @@ export function CardFooter({
             ))}
           </span>
         ) : null}
+        <ProgressChip progress={progress} />
         <CardChips
           dueOn={issue.dueOn ?? null}
           time={time}
@@ -161,6 +167,27 @@ function AskedChip({ askedFor }: { askedFor: number }) {
       <span aria-hidden="true">+{askedFor} asked</span>
       <span className="sr-only">
         Asked for {askedFor} more {askedFor === 1 ? 'time' : 'times'}
+      </span>
+    </span>
+  );
+}
+
+/** Its sub-issues on this board, done of all, quiet until they are all done. */
+function ProgressChip({ progress }: { progress: Progress | undefined }) {
+  if (!progress) return null;
+  const all = progress.done === progress.total;
+  return (
+    <span
+      title={`${progress.done} of ${progress.total} sub-issues done`}
+      className={`rounded-full px-1.5 py-0.5 text-[10px] font-medium tabular-nums ${
+        all ? 'bg-emerald-400/10 text-emerald-300' : 'text-faint'
+      }`}
+    >
+      <span aria-hidden="true">
+        {progress.done}/{progress.total}
+      </span>
+      <span className="sr-only">
+        {progress.done} of {progress.total} sub-issues done
       </span>
     </span>
   );

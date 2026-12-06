@@ -76,6 +76,7 @@ import { MoveUndo } from './move-undo-toast.tsx';
 import { RepeatsPanel } from './repeats-panel.tsx';
 import { SaveBoardTemplate } from './save-board-template.tsx';
 import { ShortcutHelp } from './shortcut-help.tsx';
+import { subIssueProgress } from './sub-issue-progress.ts';
 import { useAskedFor } from './use-asked-for.ts';
 import { useBlocked } from './use-blocked.ts';
 import { useBoardKeyboard } from './use-board-keyboard.ts';
@@ -189,6 +190,8 @@ export function ProjectBoard({
   const thisProject = projects.data?.projects.find((p) => p.id === projectId);
   const projectName = thisProject?.name ?? 'this board';
   const wip = useColumnLimits(thisProject?.wipLimits, board.issues);
+  // Each parent's sub-issues on this board, done of all, for its card.
+  const progress = subIssueProgress(board.issues);
   const canLimit = may(role, 'saveView');
   const compose = () => {
     titleField.current?.scrollIntoView({ block: 'nearest' });
@@ -533,6 +536,7 @@ export function ProjectBoard({
                           avatars={avatars}
                           blocked={blocked.has(issue.id)}
                           askedFor={askedFor.get(issue.id) ?? 0}
+                          progress={progress.get(issue.id)}
                         />
                       </li>
                     </Fragment>
