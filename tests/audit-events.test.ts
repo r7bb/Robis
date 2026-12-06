@@ -13,6 +13,7 @@ const WRITTEN = [
   'issue.updated',
   'issue.deleted',
   'comment.created',
+  'comment.edited',
   'comment.deleted',
   'document.created',
   'document.updated',

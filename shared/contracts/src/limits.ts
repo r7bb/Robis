@@ -19,6 +19,9 @@ export const EMAIL_VERIFICATION_TTL_MINUTES = 24 * 60;
 /** Longest a single chat message may be. Generous: chat is where people paste. */
 export const MESSAGE_MAX_LENGTH = 4000;
 
+/** The longest comment on an issue. */
+export const COMMENT_MAX_LENGTH = 10_000;
+
 /** Channel names are short because they are read as `#name` in a sidebar. */
 export const CHANNEL_NAME_MAX_LENGTH = 48;
 

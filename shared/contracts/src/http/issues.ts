@@ -74,6 +74,8 @@ const comment = z.object({
   /** An agent's comment is marked as one (B5). */
   authorKind: z.enum(USER_KINDS),
   mentions: z.array(mention),
+  /** When its author last changed its words, or null. */
+  editedAt: timestamp.nullable().default(null),
   /** The quick reactions on it, the same six as chat, `mine` for whoever asks. */
   reactions: z
     .array(
@@ -220,6 +222,15 @@ export const issueContracts = {
     params: issueParams,
     body: createCommentSchema,
     status: 201,
+    response: z.object({ comment }),
+  }),
+  'comments.update': contract({
+    method: 'PATCH',
+    path: '/workspaces/:workspaceId/comments/:commentId',
+    summary:
+      'Change the words of your own comment; it is marked as edited. Anyone it newly @mentions is told; only its author may, admins included.',
+    params: workspaceParams.extend({ commentId: z.string() }),
+    body: createCommentSchema,
     response: z.object({ comment }),
   }),
   'comments.react': contract({

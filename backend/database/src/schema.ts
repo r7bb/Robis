@@ -1129,6 +1129,8 @@ export const comments = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: 'restrict' }),
     body: text('body').notNull(),
+    /** Null until its author changes its words, so "(edited)" is a fact about the row. */
+    editedAt: timestamp('edited_at', { withTimezone: true }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
     searchVector: tsvector('search_vector').generatedAlwaysAs(

@@ -1,6 +1,6 @@
 'use client';
 
-import { contracts, splitMentions } from '@robis/shared';
+import { COMMENT_MAX_LENGTH, contracts, splitMentions } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type ClipboardEvent, type FormEvent, useEffect, useState } from 'react';
 import { Summarise } from '../features/assist/summarise.tsx';
@@ -14,6 +14,7 @@ import { usePendingComments } from '../lib/use-pending-comments.ts';
 import { CommentReactions } from './comment-reactions.tsx';
 import { DeleteButton } from './delete-button.tsx';
 import { EmptyView } from './empty-view.tsx';
+import { InlineEdit } from './inline-edit.tsx';
 import { Avatar } from './ui/avatar.tsx';
 import { AgentBadge } from './ui/primitives.tsx';
 
@@ -46,6 +47,8 @@ export function CommentThread({
 }) {
   const queryClient = useQueryClient();
   const [body, setBody] = useState('');
+  // The comment of yours whose words are open to change, if any.
+  const [editing, setEditing] = useState<string | null>(null);
   // Images pasted into the comment box, attached once the comment exists.
   const [drafts, setDrafts] = useState<File[]>([]);
 
@@ -209,6 +212,16 @@ export function CommentThread({
                     are an admin, so this just avoids offering a dead control.
                     The slot stays when the button does not, so every time
                     ends in the same place. */}
+                {me.data?.user.id === comment.authorId && editing !== comment.id ? (
+                  <button
+                    type="button"
+                    onClick={() => setEditing(comment.id)}
+                    className="-my-1 rounded px-1.5 py-0.5 text-xs text-faint transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+                    aria-label="Edit your comment"
+                  >
+                    Edit
+                  </button>
+                ) : null}
                 <span className="flex w-6 justify-end">
                   <DeleteButton
                     allowed={me.data?.user.id === comment.authorId}
@@ -221,9 +234,33 @@ export function CommentThread({
               </span>
             </div>
 
-            <p className="mt-2 whitespace-pre-wrap text-sm text-muted">
-              <Mentions text={comment.body} mentions={comment.mentions ?? []} />
-            </p>
+            {editing === comment.id ? (
+              <InlineEdit
+                initial={comment.body}
+                label="Edit your comment"
+                maxLength={COMMENT_MAX_LENGTH}
+                onDone={() => setEditing(null)}
+                onSave={async (words) => {
+                  await call(contracts['comments.update'], {
+                    params: { workspaceId, commentId: comment.id },
+                    body: { body: words },
+                  });
+                  await queryClient.invalidateQueries({ queryKey: key });
+                }}
+              />
+            ) : (
+              <p className="mt-2 whitespace-pre-wrap text-sm text-muted">
+                <Mentions text={comment.body} mentions={comment.mentions ?? []} />
+                {comment.editedAt ? (
+                  <span
+                    className="ml-1.5 text-xs text-faint"
+                    title={`Edited ${formatDateTime(comment.editedAt)}`}
+                  >
+                    (edited)
+                  </span>
+                ) : null}
+              </p>
+            )}
 
             <CommentImages
               items={(attachments.data?.attachments ?? []).filter(

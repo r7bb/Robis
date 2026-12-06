@@ -202,14 +202,14 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Edit your own comments on issues.** A comment you wrote on an issue has
+  Edit, as chat messages now do: change its words in place, and it shows as
+  edited, live.
 - **Edit your own chat messages.** A message you wrote has Edit: change its
   words in place, Enter to save, and it shows as edited for everyone, live.
 - **Set a priority as you type in quick capture.** Type !urgent, !high,
   !medium or !low anywhere in a quick capture title and the issue is filed
   at that priority, the word taken out of its title.
-- **A deleted account takes all its reactions with it.** Deleting an account
-  now removes its reactions everywhere, in chat, on comments, stories,
-  celebrations and Spaces, not only on feed posts.
 
 <!-- latest:end -->
 

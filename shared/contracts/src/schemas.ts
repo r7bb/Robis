@@ -7,6 +7,7 @@ import { ESTIMATE_MINUTES_MAX } from './durations.ts';
 import { ESTIMATE_FILTERS } from './estimate-filter.ts';
 import {
   CHANNEL_NAME_MAX_LENGTH,
+  COMMENT_MAX_LENGTH,
   MEETING_MAX_MINUTES,
   MEETING_MIN_MINUTES,
   MESSAGE_MAX_LENGTH,
@@ -330,7 +331,7 @@ export const listIssuesQuerySchema = boardFilterSchema.extend({
 });
 
 export const createCommentSchema = z.object({
-  body: z.string().trim().min(1).max(10_000),
+  body: z.string().trim().min(1).max(COMMENT_MAX_LENGTH),
 });
 export type CreateCommentInput = z.infer<typeof createCommentSchema>;
 

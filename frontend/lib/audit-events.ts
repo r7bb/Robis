@@ -114,6 +114,7 @@ const PHRASES: Record<string, (payload: Payload) => string> = {
   'member.left': () => 'left the workspace',
   'member.role_changed': (p) => `changed ${who(p)} ${moved(p)}`,
   'comment.created': () => 'commented on an issue',
+  'comment.edited': () => 'edited a comment',
   'comment.deleted': (p) => removal(p, 'comment'),
   'message.deleted': (p) => removal(p, 'message'),
   'document.created': (p) => named('created the document', text(p, 'title')),

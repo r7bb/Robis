@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-06',
     area: 'Product',
+    title: 'Edit your own comments on issues',
+    brief:
+      'A comment you wrote on an issue has Edit, as chat messages now do: change its words in place, and it shows as edited, live.',
+    summary:
+      'Like chat, a comment on an issue could only be deleted and written again, losing its reactions and its place in the thread. Now your own comments have Edit: the words open in place, Enter saves, Escape leaves them be, and the comment then says (edited), with when on hover. Anyone the new words @mention who was not mentioned before is told, once; nobody already mentioned hears of it again. Only a comment’s author may change its words, admins included. The edit is in the audit trail, which records which issue, not what was said.',
+    checked:
+      'API tests: the new words kept, marked edited and listed so; someone newly mentioned told once across two edits; someone else’s comment refused, even for the owner; nothing left, or too much, refused; a stranger, a bad id and a deleted comment all not found. The audit test sees comment.edited in its place in the trail. The issue files journey edits a comment in place. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-06',
+    area: 'Product',
     title: 'Edit your own chat messages',
     brief:
       'A message you wrote has Edit: change its words in place, Enter to save, and it shows as edited for everyone, live.',

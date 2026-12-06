@@ -114,6 +114,7 @@ export async function commentRoutes(app: FastifyInstance, opts: { db: Database }
         .select({
           id: comments.id,
           body: comments.body,
+          editedAt: comments.editedAt,
           createdAt: comments.createdAt,
           authorId: comments.authorId,
           authorName: users.name,
@@ -212,6 +213,74 @@ export async function commentRoutes(app: FastifyInstance, opts: { db: Database }
           comment: { ...created, authorName: user.name, authorKind: user.kind },
         });
       });
+    },
+  );
+
+  /**
+   * Changing your own comment's words. Only its author: removing a comment
+   * is moderation, rewriting someone's words is not. Its mentions are read
+   * again and the notification job runs again; that job tells each person
+   * once per comment, so only someone newly mentioned hears of it.
+   */
+  serve(
+    app,
+    contracts['comments.update'],
+    { preHandler: [requireAuth, requireMembership(db, 'comment:create')] },
+    async (request, { params: { commentId }, body: input }) => {
+      const user = currentUser(request);
+      const { workspaceId } = currentMembership(request);
+      if (!isUuid(commentId)) throw ApiError.notFound('Comment not found');
+
+      const [comment] = await db
+        .select({ id: comments.id, authorId: comments.authorId, issueId: comments.issueId })
+        .from(comments)
+        .where(and(eq(comments.id, commentId), eq(comments.workspaceId, workspaceId)))
+        .limit(1);
+      if (!comment) throw ApiError.notFound('Comment not found');
+      if (comment.authorId !== user.id) throw ApiError.forbidden();
+
+      const updated = await db.transaction(async (tx) => {
+        const [row] = await tx
+          .update(comments)
+          .set({ body: input.body, editedAt: new Date() })
+          .where(and(eq(comments.id, commentId), eq(comments.workspaceId, workspaceId)))
+          .returning();
+        if (!row) throw ApiError.notFound('Comment not found');
+        await tx.delete(commentMentions).where(eq(commentMentions.commentId, commentId));
+        const mentions = await recordMentions(tx, workspaceId, commentId, input.body);
+        await enqueue(tx, 'notify.mentions', { commentId });
+        // Which issue, not what was said, as for a new comment.
+        await recordAudit(tx, auditActor(request), {
+          workspaceId,
+          entityType: 'comment',
+          entityId: commentId,
+          eventType: 'comment.edited',
+          payload: { issueId: comment.issueId },
+        });
+        return { ...row, mentions };
+      });
+
+      await publishEvent(db, {
+        type: 'comment.updated',
+        workspaceId,
+        issueId: comment.issueId,
+        actorId: user.id,
+      });
+
+      const reactions = await commentReactionsFor(db, [commentId], user.id);
+      return {
+        comment: {
+          id: updated.id,
+          body: updated.body,
+          editedAt: updated.editedAt,
+          createdAt: updated.createdAt,
+          authorId: updated.authorId,
+          authorName: user.name,
+          authorKind: user.kind,
+          mentions: updated.mentions,
+          reactions: reactions.get(commentId) ?? [],
+        },
+      };
     },
   );
 

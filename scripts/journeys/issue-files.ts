@@ -8,7 +8,7 @@
  * same drag events a drop from the desktop makes, with the file in them.
  */
 
-import { WAIT_MS, waitUntil } from '../smoke/browser-input.ts';
+import { press, WAIT_MS, waitUntil } from '../smoke/browser-input.ts';
 import { WEB } from '../smoke/browser-session.ts';
 import type { Checks } from './checks.ts';
 import { api, leave, type Person, person, project } from './people.ts';
@@ -123,6 +123,27 @@ export async function issueFilesJourney(checks: Checks, port: number) {
       await waitUntil(
         page,
         `document.querySelector('button[aria-label="Thumbs up, 1"]')?.getAttribute('aria-pressed') === 'true'`,
+        WAIT_MS,
+      ),
+    );
+
+    // Their own comment's words changed in place: Edit, new words, Enter.
+    await page.eval(`document.querySelector('button[aria-label="Edit your comment"]')?.click()`);
+    const box = 'textarea[aria-label="Edit your comment"]';
+    await waitUntil(page, `!!document.querySelector('${box}')`);
+    await page.eval(`(() => {
+      const box = document.querySelector('${box}');
+      if (!box) return;
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(box, 'Booked for Tuesday');
+      box.dispatchEvent(new Event('input', { bubbles: true }));
+      box.focus();
+    })()`);
+    await press(page, 'Enter');
+    checks.check(
+      'a comment edited in place shows its new words, marked edited',
+      await waitUntil(
+        page,
+        `document.body.innerText.includes('Booked for Tuesday') && document.body.innerText.includes('(edited)')`,
         WAIT_MS,
       ),
     );

@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-305 routes.
+306 routes.
 
 ## activity
 
@@ -667,6 +667,14 @@ Delete your own comment, or as an admin, anyone's.
 
 - Answers: 204
 - Name: `comments.delete`
+
+### `PATCH /workspaces/{workspaceId}/comments/{commentId}`
+
+Change the words of your own comment; it is marked as edited. Anyone it newly @mentions is told; only its author may, admins included.
+
+- Body: `body` (required)
+- Answers: 200
+- Name: `comments.update`
 
 ### `DELETE /workspaces/{workspaceId}/comments/{commentId}/reactions/{reaction}`
 

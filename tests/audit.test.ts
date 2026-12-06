@@ -100,6 +100,9 @@ describe('every change leaves an event', () => {
     const { comment } = await send(owner, 'POST', `${base}/issues/${issue.id}/comments`, {
       body: 'Seen it too',
     });
+    await send(owner, 'PATCH', `${base}/comments/${comment.id}`, {
+      body: 'Seen it too, on Safari',
+    });
     await send(owner, 'DELETE', `${base}/comments/${comment.id}`);
 
     const { document } = await send(owner, 'POST', `${base}/documents`, { title: 'Spec' });
@@ -144,6 +147,7 @@ describe('every change leaves an event', () => {
       'issue.status_changed',
       'issue.updated',
       'comment.created',
+      'comment.edited',
       'comment.deleted',
       'document.created',
       'document.updated',

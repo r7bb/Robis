@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Edit your own comments on issues** (2026-12-06). A comment you wrote on
+  an issue has Edit, as chat messages now do: change its words in place, and
+  it shows as edited, live.
 - **Edit your own chat messages** (2026-12-06). A message you wrote has
   Edit: change its words in place, Enter to save, and it shows as edited for
   everyone, live.
