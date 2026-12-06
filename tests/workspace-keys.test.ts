@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { rankCommands } from '@robis/web/lib/commands.ts';
 import { type WorkspaceSources, workspaceCommands } from '@robis/web/lib/workspace-commands.ts';
 import { anywhereShortcuts, isHelpKey } from '@robis/web/lib/workspace-keys.ts';
 
@@ -58,5 +59,25 @@ describe('the palette’s way to them', () => {
     expect(command?.title).toBe('Keyboard shortcuts');
     command?.run?.();
     expect(opened).toBe(1);
+  });
+});
+
+describe('a board named like the shortcuts', () => {
+  test('typing the board’s name finds the board, not Keyboard shortcuts or a recent issue', () => {
+    const s: WorkspaceSources = {
+      workspaceId: 'ws-1',
+      projects: [{ id: 'p-keys', key: 'KEY', name: 'Keys', archived: false }],
+      channels: [],
+      people: [],
+      hits: [],
+      query: 'Keys board',
+      currentProjectId: null,
+      pageFilesIssues: false,
+      go: () => undefined,
+      help: () => undefined,
+      recent: [{ id: 'i1', key: 'KEY-1', title: 'First by keyboard' }],
+    };
+    const ranked = rankCommands(workspaceCommands(s).local, 'Keys board');
+    expect(ranked.map((c) => c.id)).toEqual(['board:p-keys']);
   });
 });

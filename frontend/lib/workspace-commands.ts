@@ -210,7 +210,8 @@ export function workspaceCommands(s: WorkspaceSources): { local: Command[]; foun
             id: 'shortcuts',
             title: 'Keyboard shortcuts',
             group: 'Actions' as const,
-            keywords: ['keys', 'help', 'hotkeys'],
+            // Not "keys": a board called Keys would find this before itself.
+            keywords: ['help', 'hotkey', 'cheat sheet'],
             hint: '?',
             run: s.help,
           },
