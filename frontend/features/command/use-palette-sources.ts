@@ -10,6 +10,7 @@ import { useDebounced } from '../../lib/use-debounced.ts';
 import { type WorkspaceSources, workspaceCommands } from '../../lib/workspace-commands.ts';
 import { openCapture } from '../capture/capture.ts';
 import { useChannels } from '../chat/use-chat.ts';
+import { openShortcuts } from '../workspace/workspace-shortcuts.tsx';
 
 /** Wait this long after typing stops before searching, as the search box does: searches are rate limited. */
 const SEARCH_DEBOUNCE_MS = 200;
@@ -26,6 +27,8 @@ export function usePaletteSources(
   workspaceId: string,
   query: string,
   pageFilesIssues: boolean,
+  /** A board lists its own shortcuts, these among them: then the palette offers only its. */
+  pageListsShortcuts = false,
 ): ReturnType<typeof workspaceCommands> & { searching: boolean } {
   const router = useRouter();
   const { projectId } = useParams<{ projectId?: string }>();
@@ -77,6 +80,7 @@ export function usePaletteSources(
     meId: me.data?.user.id ?? null,
     go: (href) => router.push(href),
     capture: openCapture,
+    ...(pageListsShortcuts ? {} : { help: openShortcuts }),
     recent,
   };
   return {

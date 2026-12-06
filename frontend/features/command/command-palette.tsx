@@ -78,6 +78,7 @@ export function CommandPalette({
     workspaceId,
     parent ? '' : query,
     pageCommands.some((c) => c.id === 'new-issue'),
+    pageCommands.some((c) => c.id === 'board-shortcuts'),
   );
 
   const sections = parent

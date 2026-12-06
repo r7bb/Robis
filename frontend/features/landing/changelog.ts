@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-06',
     area: 'Product',
+    title: 'Every page lists its keyboard shortcuts on ?',
+    brief:
+      'Press ? on any page, or choose Keyboard shortcuts in the palette, for the keys that work everywhere: the palette, a new issue, focus mode, the chat and going to each page.',
+    summary:
+      'A board answered ? with its shortcuts, but every other page answered nothing, so C for a new issue, the backslash for focus mode or Ctrl ` for the chat were found by luck. Now ? on any page opens the shortcuts that work everywhere, with each page G then a letter goes to, and the palette has Keyboard shortcuts too. It lists only what this person may do, so nobody is shown a key for something they cannot. A board still opens its own fuller list, and its palette offers that one only.',
+    checked:
+      'Unit tests for the list (what a member is told, and no new issue for someone who may not file one), the key (? alone, not with Command, Control or Alt, not held), and the palette command opening it. The keyboard journey opens it with ? on the feed: it takes focus, keeps Tab inside and plays its way out on Escape. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-06',
+    area: 'Product',
     title: 'Fold a board column out of the way',
     brief:
       'Fold a column, a long Done say, into a slim strip with its count, so the columns you work in get the room; it stays folded on this device until opened again.',

@@ -41,6 +41,8 @@ export type WorkspaceSources = {
    * board ready to type.
    */
   capture?: (projectId: string | null) => void;
+  /** Opens the list of keyboard shortcuts that work on any page. */
+  help?: () => void;
   /** Issues opened lately on this device, newest first (recent-issues.ts). */
   recent?: readonly RecentIssue[];
   go: (href: string) => void;
@@ -202,6 +204,18 @@ export function workspaceCommands(s: WorkspaceSources): { local: Command[]; foun
       run: () => s.go(`/workspaces/${s.workspaceId}/issues/${issue.id}`),
     })),
     ...newIssueCommand(s, open),
+    ...(s.help
+      ? [
+          {
+            id: 'shortcuts',
+            title: 'Keyboard shortcuts',
+            group: 'Actions' as const,
+            keywords: ['keys', 'help', 'hotkeys'],
+            hint: '?',
+            run: s.help,
+          },
+        ]
+      : []),
     ...open.map<Command>((project) => ({
       id: `board:${project.id}`,
       title: `${project.name} board`,

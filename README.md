@@ -202,15 +202,16 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Every page lists its keyboard shortcuts on ?.** Press ? on any page, or
+  choose Keyboard shortcuts in the palette, for the keys that work
+  everywhere: the palette, a new issue, focus mode, the chat and going to
+  each page.
 - **Fold a board column out of the way.** Fold a column, a long Done say,
   into a slim strip with its count, so the columns you work in get the room;
   it stays folded on this device until opened again.
 - **Board cards say how much an issue is talked about.** A card on the board
   now says how many comments its issue has, so the issues people are
   discussing stand out without opening each.
-- **See an issue’s history.** Every issue has a History under its comments:
-  who moved it, changed its priority or assignee, or commented, and when,
-  newest first.
 
 <!-- latest:end -->
 

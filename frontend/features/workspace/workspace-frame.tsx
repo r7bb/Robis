@@ -24,6 +24,7 @@ import { TwoFactorNeeded } from './two-factor-needed.tsx';
 import { useChatPanel } from './use-chat-panel.ts';
 import { useFocusMode } from './use-focus-mode.ts';
 import { useOpenRoom } from './use-open-room.ts';
+import { WorkspaceShortcuts } from './workspace-shortcuts.tsx';
 
 /**
  * The workspace, in three parts and each thing in one place: where things
@@ -253,6 +254,7 @@ export function WorkspaceFrame({ children }: { children: ReactNode }) {
                 <IssuePeek />
               </div>
               <QuickCapture workspaceId={workspaceId} role={role} />
+              <WorkspaceShortcuts role={role} />
 
               {role && !focus.on ? (
                 <ChatPanel

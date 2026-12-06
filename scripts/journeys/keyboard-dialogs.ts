@@ -205,6 +205,12 @@ export async function keyboardDialogsJourney(checks: Checks, port: number) {
     const ring = 'button[aria-label*="story"]:not([aria-label="Add a story"])';
     await dialog(checks, page, 'watching a story', ring, () => keysOn(page, ring, 'Enter'));
 
+    // Anywhere but a board, ? opens the shortcuts that work on any page.
+    await dialog(checks, page, 'the shortcuts on any page', 'body', async () => {
+      await page.eval('document.activeElement?.blur(); document.body.focus()');
+      await press(page, '?');
+    });
+
     // Anywhere but a board, C opens quick capture; a title and Enter file the issue there.
     await dialog(checks, page, 'quick capture', 'body', async () => {
       await page.eval('document.activeElement?.blur(); document.body.focus()');

@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Every page lists its keyboard shortcuts on ?** (2026-12-06). Press ? on
+  any page, or choose Keyboard shortcuts in the palette, for the keys that
+  work everywhere: the palette, a new issue, focus mode, the chat and going
+  to each page.
 - **Fold a board column out of the way** (2026-12-06). Fold a column, a long
   Done say, into a slim strip with its count, so the columns you work in get
   the room; it stays folded on this device until opened again.
