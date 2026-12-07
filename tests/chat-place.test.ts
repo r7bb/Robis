@@ -4,6 +4,7 @@ import {
   firstUnread,
   lastOwnMessage,
   MESSAGE_REACTION_FACES,
+  nextWaitingRoom,
   roomsWaiting,
 } from '@robis/web/features/chat/chat-place.ts';
 
@@ -80,5 +81,32 @@ describe('rooms waiting', () => {
 
   test('none waiting, none to mark', () => {
     expect(roomsWaiting(rooms, new Map(), 'general')).toEqual([]);
+  });
+});
+
+describe('the next room waiting', () => {
+  const rooms = [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }];
+  const unread = new Map([
+    ['a', 2],
+    ['c', 0],
+    ['d', 5],
+  ]);
+
+  test('the next one after the open room with messages waiting', () => {
+    expect(nextWaitingRoom(rooms, unread, 'b')).toBe('d');
+  });
+
+  test('round from the top past the last', () => {
+    expect(nextWaitingRoom(rooms, unread, 'd')).toBe('a');
+  });
+
+  test('from no open room, the first waiting', () => {
+    expect(nextWaitingRoom(rooms, unread, null)).toBe('a');
+  });
+
+  test('only the open room waiting, or none: nowhere to go', () => {
+    expect(nextWaitingRoom(rooms, new Map([['b', 3]]), 'b')).toBeNull();
+    expect(nextWaitingRoom(rooms, new Map(), 'b')).toBeNull();
+    expect(nextWaitingRoom([], unread, null)).toBeNull();
   });
 });

@@ -8,6 +8,8 @@ import { ApiError, type Member } from '../../lib/api.ts';
 import { useLeaving } from '../../lib/use-leaving.ts';
 import { useOverlay } from '../../lib/use-overlay.ts';
 import { useSwipeAway } from '../../lib/use-swipe-away.ts';
+import { isNextUnreadKey } from '../../lib/workspace-keys.ts';
+import { nextWaitingRoom } from '../chat/chat-place.ts';
 import { ChatView } from '../chat/chat-view.tsx';
 import { PinnedList } from '../chat/message-pins.tsx';
 import { PeopleStack } from '../chat/people-stack.tsx';
@@ -96,6 +98,35 @@ function ResizeEdge({ panel }: { panel: Panel }) {
 }
 
 /**
+ * Alt-Shift-Down, while the chat is open, as Slack has it: on to the next
+ * room with messages waiting, even from the message box.
+ */
+function useNextRoomKey(
+  open: boolean,
+  rooms: readonly ChannelSummary[],
+  unread: ReadonlyMap<string, number>,
+  openId: string | null,
+  onSelect: (id: string) => void,
+) {
+  const latest = useRef({ rooms, unread, openId, onSelect });
+  latest.current = { rooms, unread, openId, onSelect };
+  useEffect(() => {
+    if (!open) return;
+    // The page's own key event, not React's: this listens on the window.
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if (!isNextUnreadKey(event)) return;
+      const now = latest.current;
+      const next = nextWaitingRoom(now.rooms, now.unread, now.openId);
+      if (!next) return;
+      event.preventDefault();
+      now.onSelect(next);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
+}
+
+/**
  * Chat, on the right: the open room (chosen at its top, the one place
  * rooms are listed), the people in the workspace, and the conversation.
  * Beside the board on a wide screen, over it on a narrow one, where it
@@ -139,6 +170,7 @@ export function ChatPanel({
   const shut = overlaid ? slideOut : () => closeChat(panel);
   useSwipeAway(aside, shut, overlaid ? 'chat' : null);
   useChatShortcut(panel, body, shut);
+  useNextRoomKey(panel.open, rooms, unread, channel?.id ?? null, onSelect);
   useOverlay({
     active: overlaid,
     onClose: shut,

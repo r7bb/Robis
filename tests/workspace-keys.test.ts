@@ -1,15 +1,16 @@
 import { describe, expect, test } from 'bun:test';
 import { rankCommands } from '@robis/web/lib/commands.ts';
 import { type WorkspaceSources, workspaceCommands } from '@robis/web/lib/workspace-commands.ts';
-import { anywhereShortcuts, isHelpKey } from '@robis/web/lib/workspace-keys.ts';
+import { anywhereShortcuts, isHelpKey, isNextUnreadKey } from '@robis/web/lib/workspace-keys.ts';
 
 describe('the shortcuts that work on any page', () => {
-  test('a member is told of the palette, a new issue, focus mode, the chat and this list', () => {
+  test('a member is told of the palette, a new issue, focus mode, the chat, the next room and this list', () => {
     expect(anywhereShortcuts('MEMBER').map((s) => s.does)).toEqual([
       'The palette',
       'New issue',
       'Focus mode: hide the side panels',
       'Open or close the chat',
+      'Next chat room with messages waiting',
       'These shortcuts',
     ]);
   });
@@ -79,5 +80,35 @@ describe('a board named like the shortcuts', () => {
     };
     const ranked = rankCommands(workspaceCommands(s).local, 'Keys board');
     expect(ranked.map((c) => c.id)).toEqual(['board:p-keys']);
+  });
+});
+
+describe('the next room waiting, on Alt-Shift-Down', () => {
+  const press = (over: Partial<Parameters<typeof isNextUnreadKey>[0]>) => ({
+    key: 'ArrowDown',
+    altKey: true,
+    shiftKey: true,
+    metaKey: false,
+    ctrlKey: false,
+    repeat: false,
+    ...over,
+  });
+
+  test('Alt, Shift and the down arrow together', () => {
+    expect(isNextUnreadKey(press({}))).toBe(true);
+  });
+
+  test('without Alt or Shift, with Command or Ctrl, or another arrow: no', () => {
+    expect(isNextUnreadKey(press({ altKey: false }))).toBe(false);
+    expect(isNextUnreadKey(press({ shiftKey: false }))).toBe(false);
+    expect(isNextUnreadKey(press({ metaKey: true }))).toBe(false);
+    expect(isNextUnreadKey(press({ ctrlKey: true }))).toBe(false);
+    expect(isNextUnreadKey(press({ key: 'ArrowUp' }))).toBe(false);
+  });
+
+  test('listed among the keys on any page', () => {
+    expect(anywhereShortcuts('MEMBER').map((s) => s.does)).toContain(
+      'Next chat room with messages waiting',
+    );
   });
 });

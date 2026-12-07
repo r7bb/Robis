@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-07',
     area: 'Product',
+    title: 'Alt-Shift-Down goes to the next unread room',
+    brief:
+      'With the chat open, Alt-Shift-Down moves to the next room with messages waiting, from anywhere, even mid-message, as in Slack.',
+    summary:
+      'Catching up meant opening the list of rooms and picking the next one with a count. Now, whenever the chat is open, Alt-Shift-Down (Option-Shift-Down on a Mac) goes straight to the next room after this one with messages waiting, round from the top after the last. It works from the message box too, and does nothing when no other room has anything new. It is listed with the other keys on ?.',
+    checked:
+      'Unit tests for the key (all three together, and not without Alt or Shift, with Command or Ctrl, or another arrow) and for the room it goes to (the next waiting, round from the top, none when only the open room or no room waits), and that ? lists it. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-07',
+    area: 'Product',
     title: 'Mark every chat room read at once',
     brief:
       'When other rooms have messages waiting, the chat’s list of rooms offers Mark all read, clearing every count at once after time away.',

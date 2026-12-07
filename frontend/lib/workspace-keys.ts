@@ -19,6 +19,7 @@ const ANYWHERE: readonly AnywhereShortcut[] = [
   { does: 'New issue', keys: ['C'], action: 'newIssue' },
   { does: 'Focus mode: hide the side panels', keys: ['\\'] },
   { does: 'Open or close the chat', keys: ['Ctrl', '`'] },
+  { does: 'Next chat room with messages waiting', keys: ['Alt', 'Shift', '↓'] },
   { does: 'These shortcuts', keys: ['?'] },
 ];
 
@@ -37,4 +38,11 @@ type KeyLike = {
 /** ? alone (Shift is how it is typed), not held down. */
 export function isHelpKey(event: KeyLike): boolean {
   return event.key === '?' && !event.metaKey && !event.ctrlKey && !event.altKey && !event.repeat;
+}
+
+/** Alt-Shift-Down, as Slack has it: on to the next room with messages waiting. */
+export function isNextUnreadKey(event: KeyLike & { shiftKey: boolean }): boolean {
+  return (
+    event.key === 'ArrowDown' && event.altKey && event.shiftKey && !event.metaKey && !event.ctrlKey
+  );
 }

@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Alt-Shift-Down goes to the next unread room** (2026-12-07). With the
+  chat open, Alt-Shift-Down moves to the next room with messages waiting,
+  from anywhere, even mid-message, as in Slack.
 - **Mark every chat room read at once** (2026-12-07). When other rooms have
   messages waiting, the chat’s list of rooms offers Mark all read, clearing
   every count at once after time away.

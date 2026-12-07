@@ -53,3 +53,20 @@ export function roomsWaiting(
     .filter((room) => room.id !== openId && (unread.get(room.id) ?? 0) > 0)
     .map((r) => r.id);
 }
+
+/**
+ * The next room after the open one, in the list's order and round from
+ * the top, with messages waiting; null when no other room has any.
+ */
+export function nextWaitingRoom(
+  rooms: readonly { id: string }[],
+  unread: ReadonlyMap<string, number>,
+  openId: string | null,
+): string | null {
+  const here = rooms.findIndex((room) => room.id === openId);
+  for (let step = 1; step <= rooms.length; step++) {
+    const room = rooms[(here + step + rooms.length) % rooms.length]!;
+    if (room.id !== openId && (unread.get(room.id) ?? 0) > 0) return room.id;
+  }
+  return null;
+}
