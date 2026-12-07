@@ -189,11 +189,6 @@ export type NotificationInput = {
   payload: Record<string, unknown>;
 };
 
-/**
- * Make the notifications that the recipients' settings allow, each at most
- * once (the dedupe key). Returns the ids of the rows made, with their
- * channels, for whatever sends them on.
- */
 /** Of these people, those in their quiet hours at `at`. */
 async function inQuietHoursNow(
   db: Executor,
@@ -223,6 +218,11 @@ async function inQuietHoursNow(
   );
 }
 
+/**
+ * Make the notifications that the recipients' settings allow, each at most
+ * once (the dedupe key). Returns the ids of the rows made, with their
+ * channels, for whatever sends them on.
+ */
 export async function notify(
   db: Executor,
   items: readonly NotificationInput[],

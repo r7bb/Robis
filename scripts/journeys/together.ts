@@ -60,6 +60,23 @@ export async function documentJourney(checks: Checks, ports: readonly [number, n
   }
 }
 
+/** What the chat looks like now, for a failed check to say why. */
+function chatState(page: Person['page'], words: string): Promise<unknown> {
+  return page.eval(`(() => {
+    const rows = [...document.querySelectorAll('[id^="message-"]')];
+    const row = rows.find((r) => r.innerText.includes(${JSON.stringify(words)}));
+    const active = document.activeElement;
+    return {
+      rows: rows.length,
+      matching: rows.filter((r) => r.innerText.includes(${JSON.stringify(words)})).length,
+      rowButtons: [...(row?.querySelectorAll('button') ?? [])].map((b) => b.textContent.trim()).slice(0, 8),
+      editBox: document.querySelector('textarea[aria-label="Edit your message"]')?.value ?? null,
+      composer: document.querySelector('textarea[aria-label^="Message #"]')?.value ?? null,
+      active: active ? (active.getAttribute('aria-label') ?? active.tagName) : null,
+    };
+  })()`);
+}
+
 export async function chatJourney(checks: Checks, ports: readonly [number, number]) {
   process.stdout.write('Chat delivery\n');
   let ada: Person | undefined;
@@ -99,11 +116,13 @@ export async function chatJourney(checks: Checks, ports: readonly [number, numbe
       box.dispatchEvent(new Event('input', { bubbles: true }));
       box.focus();
     })()`);
+    const beforeEnter = await chatState(ada.page, words);
     await press(ada.page, 'Enter');
     const edited = `document.body.innerText.includes(${JSON.stringify(fixed)}) && document.body.innerText.includes('(edited)')`;
     checks.check(
       'an edited message shows its new words, marked edited',
       await waitUntil(ada.page, edited),
+      JSON.stringify({ beforeEnter, after: await chatState(ada.page, words) }),
     );
     checks.check(
       'and reaches the other open room the same, no reload',
@@ -158,7 +177,15 @@ export async function chatJourney(checks: Checks, ports: readonly [number, numbe
       return { room: list.scrollHeight - list.clientHeight, atEnd, backToStart: list.scrollTop === 0 };
     })()`);
     checks.check('a long conversation can be scrolled', scroll.room > 0, JSON.stringify(scroll));
-    checks.check('and opens at its newest message', settled && scroll.atEnd);
+    checks.check(
+      'and opens at its newest message',
+      settled && scroll.atEnd,
+      await ben.page.eval<string>(`(() => {
+        const l = ${list};
+        const box = document.querySelector('textarea[aria-label^="Message #"]');
+        return JSON.stringify({ gap: l ? l.scrollHeight - l.scrollTop - l.clientHeight : null, client: l?.clientHeight, composer: box?.value ?? null, composerHeight: box?.offsetHeight ?? null });
+      })()`),
+    );
     checks.check('and scrolls back to its first', scroll.backToStart);
   } finally {
     leave([ada, ben]);
