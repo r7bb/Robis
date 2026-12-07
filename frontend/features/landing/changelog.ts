@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-06',
     area: 'Product',
+    title: 'Drag an issue to another day on the calendar',
+    brief:
+      'On the calendar, an issue due one day can be dragged to another, and its due date moves with it; the day it is over lights up as it goes.',
+    summary:
+      'The calendar showed the week’s due issues along the top of each day, but moving one meant opening it and choosing a new date. Now, from a tablet’s width up, an issue on the calendar can be dragged onto another day: the day it would land on lights up, it moves the moment it is let go, and the change is saved as an ordinary edit. If the save is refused, it goes back where it was and the calendar says why. Only those who may change issues can drag them; anyone can still change a due date on the issue itself, from the keyboard too.',
+    checked:
+      'Unit tests for which drags a day takes (a due issue, not files, words or a board card) and for moving one issue’s day while the rest stay. The issue files journey files an issue due on one day of the week, drags it to another on the calendar, and finds it due that day on the server. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-06',
+    area: 'Product',
     title: 'Up in the chat box edits your last message',
     brief:
       'Press Up in an empty chat box and the last message you sent opens to edit, as in Slack; Escape or saving brings you back to the box.',

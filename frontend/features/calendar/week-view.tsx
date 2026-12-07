@@ -2,9 +2,13 @@
 
 import { contracts } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { type DragEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { call } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
+import { may } from '../../lib/permissions.ts';
+import { useWorkspaceRole } from '../workspace/page-frame.tsx';
+import { carriesDue, DUE_TYPE } from './due-drag.ts';
+import { useDueMove } from './use-due-move.ts';
 import {
   type Day,
   dateKey,
@@ -185,8 +189,9 @@ export function WeekView({ workspaceId }: { workspaceId: string }) {
   }, []);
   const [anchor, setAnchor] = useState(() => new Date());
   const week = useMemo(() => weekOf(anchor, zone), [anchor, zone]);
+  const weekKey = ['calendar-week', workspaceId, week.firstDay, zone];
   const data = useQuery({
-    queryKey: ['calendar-week', workspaceId, week.firstDay, zone],
+    queryKey: weekKey,
     queryFn: () =>
       call(contracts['calendar.week'], {
         params: { workspaceId },
@@ -201,6 +206,31 @@ export function WeekView({ workspaceId }: { workspaceId: string }) {
   const meetings = data.data?.meetings ?? [];
   const issues = data.data?.issues ?? [];
   const dueOn = (day: Day) => issues.filter((issue) => issue.dueOn === dateKey(day));
+  const { role } = useWorkspaceRole();
+  const canMove = may(role, 'editIssue');
+  const move = useDueMove(workspaceId, weekKey);
+  // The day a dragged issue is over, lit so it is plain where it will land.
+  const [over, setOver] = useState<string | null>(null);
+  const dropProps = (day: Day) =>
+    canMove
+      ? {
+          onDragOver: (event: DragEvent) => {
+            if (!carriesDue(event.dataTransfer.types)) return;
+            event.preventDefault();
+            event.dataTransfer.dropEffect = 'move';
+            setOver(dateKey(day));
+          },
+          onDragLeave: () => setOver((now) => (now === dateKey(day) ? null : now)),
+          onDrop: (event: DragEvent) => {
+            if (!carriesDue(event.dataTransfer.types)) return;
+            event.preventDefault();
+            setOver(null);
+            const id = event.dataTransfer.getData(DUE_TYPE);
+            const issue = issues.find((i) => i.id === id);
+            if (issue && issue.dueOn !== dateKey(day)) move.mutate({ id, dueOn: dateKey(day) });
+          },
+        }
+      : {};
   const meetingsOn = (day: Day) =>
     meetings.filter((m) => placeOn(day, new Date(m.startsAt), m.durationMinutes, zone));
   const onThisWeek = week.days.some((day) => sameDay(day, today));
@@ -250,6 +280,11 @@ export function WeekView({ workspaceId }: { workspaceId: string }) {
           </button>
         </div>
       </div>
+      {move.isError ? (
+        <p role="alert" className="mb-3 text-sm text-danger-soft">
+          That due day could not be moved: {(move.error as Error).message}
+        </p>
+      ) : null}
       {data.isError ? (
         <p role="alert" className="mb-3 text-sm text-muted">
           {t('calendar.unloaded')}
@@ -265,10 +300,18 @@ export function WeekView({ workspaceId }: { workspaceId: string }) {
           {week.days.map((day) => (
             <div
               key={dateKey(day)}
-              className={`border-l border-line ${sameDay(day, today) ? 'bg-accent/[0.06]' : ''}`}
+              {...dropProps(day)}
+              data-due-day={dateKey(day)}
+              className={`border-l border-line transition-colors ${
+                over === dateKey(day)
+                  ? 'bg-accent/15'
+                  : sameDay(day, today)
+                    ? 'bg-accent/[0.06]'
+                    : ''
+              }`}
             >
               <DayHeading day={day} today={sameDay(day, today)} />
-              <DueStrip workspaceId={workspaceId} issues={dueOn(day)} />
+              <DueStrip workspaceId={workspaceId} issues={dueOn(day)} movable={canMove} />
             </div>
           ))}
         </div>

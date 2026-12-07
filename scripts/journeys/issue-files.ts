@@ -312,6 +312,48 @@ export async function issueFilesJourney(checks: Checks, port: number) {
       ),
     );
 
+    // On the calendar, an issue due one day dragged to another changes its due day.
+    await page.goto(`${WEB}/workspaces/${workspaceId}/calendar`);
+    await waitUntil(page, `document.querySelectorAll('[data-due-day]').length === 7`, WAIT_MS);
+    const [fromDay, toDay] = await page.eval<[string, string]>(
+      `(() => { const days = [...document.querySelectorAll('[data-due-day]')].map((d) => d.dataset.dueDay); return [days[1], days[4]]; })()`,
+    );
+    const { issue: dated } = await api<{ issue: { id: string } }>(
+      page,
+      `/workspaces/${workspaceId}/projects/${projectId}/issues`,
+      'POST',
+      { title: 'Calendar move', dueOn: fromDay },
+    );
+    await page.goto(`${WEB}/workspaces/${workspaceId}/calendar`);
+    await waitUntil(
+      page,
+      `[...document.querySelectorAll('[data-due-day="${fromDay}"] li')].some((li) => li.innerText.includes('Calendar move'))`,
+      WAIT_MS,
+    );
+    await page.eval(`(() => {
+      const chip = [...document.querySelectorAll('[data-due-day="${fromDay}"] li')].find((li) => li.innerText.includes('Calendar move'));
+      const target = document.querySelector('[data-due-day="${toDay}"]');
+      const data = new DataTransfer();
+      chip.dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer: data }));
+      target.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: data }));
+      target.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: data }));
+    })()`);
+    let movedTo: string | null = null;
+    for (let i = 0; i < 40 && movedTo !== toDay; i++) {
+      ({
+        issue: { dueOn: movedTo },
+      } = await api<{ issue: { dueOn: string | null } }>(
+        page,
+        `/workspaces/${workspaceId}/issues/${dated.id}`,
+      ));
+      if (movedTo !== toDay) await Bun.sleep(250);
+    }
+    checks.check(
+      'dragged to another day on the calendar, an issue is due that day',
+      movedTo === toDay,
+      JSON.stringify({ fromDay, toDay, movedTo }),
+    );
+
     // Duplicate: a copy filed as new work, opened once made.
     await page.goto(`${WEB}/workspaces/${workspaceId}/issues/${issue.id}`);
     const duplicateButton = `[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Duplicate')`;

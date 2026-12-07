@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Drag an issue to another day on the calendar** (2026-12-06). On the
+  calendar, an issue due one day can be dragged to another, and its due date
+  moves with it; the day it is over lights up as it goes.
 - **Up in the chat box edits your last message** (2026-12-06). Press Up in
   an empty chat box and the last message you sent opens to edit, as in
   Slack; Escape or saving brings you back to the box.

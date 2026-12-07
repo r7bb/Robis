@@ -4,6 +4,7 @@ import type { contracts, ResponseOf } from '@robis/shared';
 import Link from 'next/link';
 import { formatClock } from '../../lib/i18n/format.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
+import { DUE_TYPE } from './due-drag.ts';
 import { type Day, hourAt, isWeekend, lanes, nowOn, placeOn, toneIndex } from './week-model.ts';
 
 /**
@@ -155,12 +156,29 @@ export function HourRail() {
   );
 }
 
-export function DueStrip({ workspaceId, issues }: { workspaceId: string; issues: DueIssue[] }) {
-  if (issues.length === 0) return <div className="min-h-2" />;
+export function DueStrip({
+  workspaceId,
+  issues,
+  movable = false,
+}: {
+  workspaceId: string;
+  issues: DueIssue[];
+  /** Whether each can be dragged to another day, for whoever may change issues. */
+  movable?: boolean;
+}) {
+  if (issues.length === 0) return <div className="min-h-6" />;
   return (
     <ul className="space-y-1 px-1.5 pb-1.5">
       {issues.map((issue) => (
-        <li key={issue.id}>
+        <li
+          key={issue.id}
+          draggable={movable}
+          onDragStart={(event) => {
+            event.dataTransfer.setData(DUE_TYPE, issue.id);
+            event.dataTransfer.effectAllowed = 'move';
+          }}
+          className={movable ? 'cursor-grab active:cursor-grabbing' : undefined}
+        >
           <Link
             href={`/workspaces/${workspaceId}/issues/${issue.id}`}
             className={`flex items-center gap-1 truncate rounded-md bg-surface px-1.5 py-0.5 text-[11px] text-content ring-1 ring-line transition hover:ring-accent-soft/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${issue.status === 'DONE' ? 'line-through opacity-60' : ''}`}
