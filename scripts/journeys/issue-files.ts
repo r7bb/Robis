@@ -148,6 +148,18 @@ export async function issueFilesJourney(checks: Checks, port: number) {
       JSON.stringify({ branchSaid, branch }),
     );
 
+    // Copy link on a comment: the issue's page, opened at the comment.
+    await page.eval(
+      `[...document.querySelectorAll('li[id^="comment-"] button')].find((b) => b.textContent.trim() === 'Copy link')?.click()`,
+    );
+    await waitUntil(page, `(window.__copied ?? '').includes('#comment-')`);
+    const commentHref = await page.eval<string>('window.__copied ?? ""');
+    checks.check(
+      'Copy link on a comment gives its issue’s page, opened at the comment',
+      commentHref.includes(`/workspaces/${workspaceId}/issues/${issue.id}#comment-`),
+      commentHref,
+    );
+
     // Copy Markdown: the key and title, linked to the issue's own page.
     await page.eval(
       `[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Copy Markdown')?.click()`,

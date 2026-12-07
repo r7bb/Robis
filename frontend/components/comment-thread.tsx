@@ -20,7 +20,9 @@ import { useKeptDraft } from '../lib/use-kept-draft.ts';
 import { useMemberAvatars } from '../lib/use-member-avatars.ts';
 import { usePendingComments } from '../lib/use-pending-comments.ts';
 import { useMyId, usePeople } from '../lib/use-people.ts';
+import { useScrollToHash } from '../lib/use-scroll-to-hash.ts';
 import { CommentReactions } from './comment-reactions.tsx';
+import { CopyCommentLink } from './copy-comment-link.tsx';
 import { DeleteButton } from './delete-button.tsx';
 import { EmptyView } from './empty-view.tsx';
 import { InlineEdit } from './inline-edit.tsx';
@@ -106,6 +108,8 @@ export function CommentThread({
       call(contracts['comments.list'], { params: { workspaceId, issueId } }),
     ),
   });
+  // A link to one comment opens the issue at it, once the comments are drawn.
+  useScrollToHash(comments.isSuccess);
 
   const attachmentsKey = ['attachments', workspaceId, issueId] as const;
   const attachments = useQuery({
@@ -241,9 +245,18 @@ export function CommentThread({
               </span>
 
               <span className="flex shrink-0 items-center gap-3">
-                <time className="text-xs text-faint" dateTime={comment.createdAt}>
-                  {formatDateTime(comment.createdAt)}
-                </time>
+                {/* The time is the comment's own link, as on GitHub. */}
+                <a
+                  href={`#comment-${comment.id}`}
+                  className="rounded text-xs text-faint underline-offset-2 hover:text-content hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+                >
+                  <time dateTime={comment.createdAt}>{formatDateTime(comment.createdAt)}</time>
+                </a>
+                <CopyCommentLink
+                  workspaceId={workspaceId}
+                  issueId={issueId}
+                  commentId={comment.id}
+                />
 
                 {/* Own comments only; the API also refuses others unless you
                     are an admin, so this just avoids offering a dead control.

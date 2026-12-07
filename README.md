@@ -202,15 +202,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Link straight to a comment.** Each comment on an issue now has Copy
+  link, and its time is its own link: either opens the issue scrolled to
+  that comment, marked.
 - **Alt-Shift-Down goes to the next unread room.** With the chat open,
   Alt-Shift-Down moves to the next room with messages waiting, from
   anywhere, even mid-message, as in Slack.
 - **Mark every chat room read at once.** When other rooms have messages
   waiting, the chat’s list of rooms offers Mark all read, clearing every
   count at once after time away.
-- **Assigned to you puts what is due first.** On the home page, Assigned to
-  you now lists what is due soonest first, overdue at the top, each with its
-  due day, then everything undated by what changed last.
 
 <!-- latest:end -->
 

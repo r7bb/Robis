@@ -22,3 +22,13 @@ export function markdownLink(issueKey: string, title: string, url: string): stri
   const text = `${issueKey} ${title}`.replace(/[\\[\]]/g, (c) => `\\${c}`).replace(/\s+/g, ' ');
   return `[${text.trim()}](${url.replace(/[()]/g, encodeURIComponent)})`;
 }
+
+/** A comment's own address: its issue's page, opened at the comment. */
+export function commentLink(
+  origin: string,
+  workspaceId: string,
+  issueId: string,
+  commentId: string,
+): string {
+  return `${issueLink(origin, workspaceId, issueId)}#comment-${encodeURIComponent(commentId)}`;
+}

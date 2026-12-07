@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-07',
     area: 'Product',
+    title: 'Link straight to a comment',
+    brief:
+      'Each comment on an issue now has Copy link, and its time is its own link: either opens the issue scrolled to that comment, marked.',
+    summary:
+      'Pointing someone at one comment in a long thread meant “scroll down to Tuesday’s”. Now Copy link, beside each comment’s time, puts the comment’s own address on the clipboard, and the time itself is a link to it, as on GitHub. Opening the address takes anyone who can see the issue straight to the comment, scrolled into view with a soft ring, the way chat messages and replies in spaces already open.',
+    checked:
+      'A unit test for the address. The issue journey copies a comment’s link and checks it names the issue and the comment. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-07',
+    area: 'Product',
     title: 'Alt-Shift-Down goes to the next unread room',
     brief:
       'With the chat open, Alt-Shift-Down moves to the next room with messages waiting, from anywhere, even mid-message, as in Slack.',
