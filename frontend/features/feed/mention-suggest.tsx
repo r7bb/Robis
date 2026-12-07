@@ -10,6 +10,7 @@ import {
 } from 'react';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import type { Member } from '../../lib/api.ts';
+import { StatusEmoji } from '../status/status-emoji.tsx';
 import {
   activeHandle,
   type Handle,
@@ -116,6 +117,7 @@ export function useMentionSuggest({
         >
           <Avatar name={member.name} seed={member.userId} avatar={member.avatar} size="sm" />
           <span className="truncate text-content">{member.name}</span>
+          <StatusEmoji status={member.status} />
           <span className="truncate text-xs text-faint">@{member.username}</span>
         </div>
       ))}

@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { AgentBadge } from '../../components/ui/primitives.tsx';
 import type { Member } from '../../lib/api.ts';
+import { StatusEmoji } from '../status/status-emoji.tsx';
 
 /** How many faces show before the rest are a count. */
 const FACES = 3;
@@ -110,6 +111,9 @@ export function PeopleStack({
                   <span className={`min-w-0 truncate ${online ? 'text-content' : 'text-muted'}`}>
                     {member.name}
                     <span className="sr-only">{online ? ', here now' : ''}</span>
+                  </span>
+                  <span className="shrink-0">
+                    <StatusEmoji status={member.status} />
                   </span>
                   {member.kind === 'agent' && <AgentBadge />}
                 </li>

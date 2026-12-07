@@ -8,6 +8,7 @@ const isAgentRole = (role: Role) => (AGENT_ROLES as readonly Role[]).includes(ro
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { FollowButton } from '../features/feed/follow-button.tsx';
+import { StatusEmoji } from '../features/status/status-emoji.tsx';
 import { StoryRing } from '../features/stories/story-ring.tsx';
 import { call, type Member } from '../lib/api.ts';
 import { personHref } from '../lib/links.ts';
@@ -191,6 +192,7 @@ export function MemberList({
                 >
                   {member.name}
                 </Link>
+                <StatusEmoji status={member.status} />
                 {member.kind === 'agent' && <AgentBadge />}
                 <span className="ml-2 text-xs text-faint">
                   @{member.username}
