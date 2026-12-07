@@ -102,7 +102,7 @@ async function status(checks: Checks, page: Page) {
 }
 
 /** Pushes paused for an hour from Account, said back; then resumed. */
-async function pausePushes(checks: Checks, page: Page) {
+async function pausePushes(checks: Checks, page: Page, workspaceId: string) {
   await page.goto(`${WEB}/account#quiet-hours`);
   await waitUntil(
     page,
@@ -118,6 +118,17 @@ async function pausePushes(checks: Checks, page: Page) {
     'pushes paused for an hour from Account, said back with until when',
     paused && answer.pausedUntil !== null,
   );
+  // Beside the bell on a workspace page, Paused says so until it is resumed.
+  await page.goto(`${WEB}/workspaces/${workspaceId}`);
+  checks.check(
+    'while paused, Paused shows beside the bell',
+    await waitUntil(
+      page,
+      `[...document.querySelectorAll('a[href="/account#quiet-hours"]')].some((a) => a.textContent.trim() === 'Paused')`,
+    ),
+  );
+  await page.goto(`${WEB}/account#quiet-hours`);
+  await waitUntil(page, `document.querySelector('#quiet-hours')?.innerText.includes('Resume now')`);
   await page.clickText('#quiet-hours button', 'Resume now');
   checks.check(
     'and resumed',
@@ -214,7 +225,7 @@ export async function accountJourney(checks: Checks, port: number) {
     me = await person(port, 'account');
     await picture(checks, me.page);
     await status(checks, me.page);
-    await pausePushes(checks, me.page);
+    await pausePushes(checks, me.page, me.workspaceId);
     await savedReply(checks, me.page);
     await deleteWorkspace(checks, me);
     await signOut(checks, me.page);

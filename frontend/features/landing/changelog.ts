@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-07',
     area: 'Product',
+    title: 'Paused pushes say so beside the bell',
+    brief:
+      'While your pushes are paused, a quiet “Paused” sits beside the bell with until when, so a pause is never forgotten; it opens the setting to resume.',
+    summary:
+      'A pause set before a meeting was easy to forget, and then the phone stayed quiet. Now, while pushes are paused, “Paused” shows beside the bell on every workspace page, its tooltip saying until when, and it opens Account’s quiet hours to resume. It looks again every few minutes, so it goes away by itself when the pause ends, and at once when you resume.',
+    checked:
+      'The account journey pauses pushes, finds Paused beside the bell on a workspace page, and resumes. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-07',
+    area: 'Product',
     title: 'The palette knows your status, pauses and saved things',
     brief:
       'The command palette now opens Saved messages, Set a status, Pause notifications and quiet hours, and Saved replies, found by the words people use: away, do not disturb, snippets.',

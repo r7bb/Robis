@@ -5,7 +5,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { call } from '../../lib/api.ts';
 import { untilLine } from '../status/status-line.ts';
 
-const KEY = ['push-pause'] as const;
+/** The pause's cache key, shared with the mark beside the bell. */
+export const PUSH_PAUSE_KEY = ['push-pause'] as const;
+const KEY = PUSH_PAUSE_KEY;
 
 const CHOICE =
   'rounded-md border border-line px-2.5 py-1 text-xs text-content transition-colors hover:border-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50';

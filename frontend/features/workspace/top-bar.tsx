@@ -10,6 +10,7 @@ import { Kbd } from '../../components/ui/kbd.tsx';
 import { DemoBadge, RoleBadge } from '../../components/ui/primitives.tsx';
 import type { Me } from '../../lib/api.ts';
 import { may } from '../../lib/permissions.ts';
+import { PushPausedMark } from '../account/push-paused-mark.tsx';
 import { openCapture } from '../capture/capture.ts';
 import { PaletteButton } from '../command/palette-button.tsx';
 import { StatusButton } from '../status/status-button.tsx';
@@ -147,6 +148,7 @@ export function TopBar({
           </button>
         ) : null}
         <StatusButton className="hidden sm:inline-flex sm:items-center" />
+        <PushPausedMark />
         <NotificationBell />
 
         <Link

@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Paused pushes say so beside the bell** (2026-12-07). While your pushes
+  are paused, a quiet “Paused” sits beside the bell with until when, so a
+  pause is never forgotten; it opens the setting to resume.
 - **The palette knows your status, pauses and saved things** (2026-12-07).
   The command palette now opens Saved messages, Set a status, Pause
   notifications and quiet hours, and Saved replies, found by the words
