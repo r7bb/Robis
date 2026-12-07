@@ -110,6 +110,23 @@ export async function chatJourney(checks: Checks, ports: readonly [number, numbe
       await waitUntil(ben.page, edited),
     );
 
+    // Up in the empty message box opens her last message to edit; Escape puts it back.
+    await focus(ada.page, composer);
+    await press(ada.page, 'ArrowUp');
+    const opened = await waitUntil(
+      ada.page,
+      `document.querySelector('${box}')?.value === ${JSON.stringify(fixed)}`,
+    );
+    await press(ada.page, 'Escape');
+    checks.check(
+      'Up in the empty box edits the last message sent; Escape returns to the box',
+      opened &&
+        (await waitUntil(
+          ada.page,
+          `!document.querySelector('${box}') && document.activeElement?.matches('${composer}')`,
+        )),
+    );
+
     // A long conversation scrolls back to its start and opens at its end: the
     // panel once pinned its column so the oldest messages sat out of reach.
     const ws = `/workspaces/${ada.workspaceId}`;

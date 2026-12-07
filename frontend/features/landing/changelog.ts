@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-06',
     area: 'Product',
+    title: 'Up in the chat box edits your last message',
+    brief:
+      'Press Up in an empty chat box and the last message you sent opens to edit, as in Slack; Escape or saving brings you back to the box.',
+    summary:
+      'Spotting a slip just after sending meant finding the message and its Edit. Now Up in the empty message box opens the newest message you wrote in that room with its words ready to change, passing over a picture with no words. Enter saves, Escape leaves them be, and either way the caret is back in the box for the next message. With something already typed, Up moves the caret as it always did. The box’s hint says so beside Enter and Shift-Enter.',
+    checked:
+      'Unit tests for which message Up opens: the newest of yours with words, none when you have written nothing there. The chat journey presses Up in the empty box, finds its last message open to edit, presses Escape, and is back in the box. Only one message is open to edit at a time now. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-06',
+    area: 'Product',
     title: 'Command-Enter sends a comment or a post',
     brief:
       'In a comment on an issue, or a post on the feed, Command-Enter (Control-Enter) now sends it, as replies in Spaces already did; Enter alone still starts a new line.',

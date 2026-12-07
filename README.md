@@ -202,15 +202,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Up in the chat box edits your last message.** Press Up in an empty chat
+  box and the last message you sent opens to edit, as in Slack; Escape or
+  saving brings you back to the box.
 - **Command-Enter sends a comment or a post.** In a comment on an issue, or
   a post on the feed, Command-Enter (Control-Enter) now sends it, as replies
   in Spaces already did; Enter alone still starts a new line.
 - **Attach logs, CSVs and notes to an issue.** An issue now takes text files
   as well as images and PDFs: a crash log, a CSV export or Markdown notes
   sit with the work and download by their names.
-- **Limits on how fast the newest actions can be repeated.** Duplicating
-  issues, starring and watching them, and editing comments each now have a
-  per-person limit a minute, as reactions do, so none can be run in a loop.
 
 <!-- latest:end -->
 

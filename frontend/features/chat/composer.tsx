@@ -4,6 +4,7 @@ import { MESSAGE_MAX_LENGTH } from '@robis/shared/limits';
 import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { Button, InlineError } from '../../components/ui/primitives.tsx';
 import type { ChatDraft } from '../workspace/chat-controls.tsx';
+import { EDIT_LAST_MESSAGE } from './chat-place.ts';
 import { PictureButtons } from './picture-buttons.tsx';
 
 /** Show the remaining-characters hint only when it is nearly relevant. */
@@ -97,6 +98,19 @@ export function Composer({
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    // Up in an empty box edits the last message you sent, as Slack has it.
+    if (
+      event.key === 'ArrowUp' &&
+      body === '' &&
+      !event.shiftKey &&
+      !event.metaKey &&
+      !event.ctrlKey &&
+      !event.altKey
+    ) {
+      event.preventDefault();
+      window.dispatchEvent(new Event(EDIT_LAST_MESSAGE));
+      return;
+    }
     // `isComposing` guards an IME: pressing Enter to choose a candidate in
     // Japanese or Korean input must commit the word, not send a half-typed
     // message.
@@ -168,7 +182,8 @@ export function Composer({
         <p className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap text-right text-[10px] text-faint">
           <kbd className="rounded border border-line px-1">Enter</kbd> to send,{' '}
           <kbd className="rounded border border-line px-1">Shift</kbd>+
-          <kbd className="rounded border border-line px-1">Enter</kbd> for a new line
+          <kbd className="rounded border border-line px-1">Enter</kbd> for a new line,{' '}
+          <kbd className="rounded border border-line px-1">↑</kbd> to edit your last
         </p>
 
         {body.length > COUNTER_VISIBLE_FROM ? (

@@ -1,6 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import { MESSAGE_REACTIONS } from '@robis/shared';
-import { firstUnread, MESSAGE_REACTION_FACES } from '@robis/web/features/chat/chat-place.ts';
+import {
+  firstUnread,
+  lastOwnMessage,
+  MESSAGE_REACTION_FACES,
+} from '@robis/web/features/chat/chat-place.ts';
 
 /** Where "New" goes in a room, and how each quick reaction looks. */
 
@@ -37,5 +41,25 @@ describe('quick reactions', () => {
       expect(MESSAGE_REACTION_FACES[reaction].glyph.length).toBeGreaterThan(0);
       expect(MESSAGE_REACTION_FACES[reaction].name).toMatch(/^[A-Z]/);
     }
+  });
+});
+
+describe('the message Up edits', () => {
+  const messages = [
+    { id: 'm1', authorId: 'me', body: 'First' },
+    { id: 'm2', authorId: 'ben', body: 'Hi' },
+    { id: 'm3', authorId: 'me', body: 'Second' },
+    { id: 'm4', authorId: 'me', body: '' },
+    { id: 'm5', authorId: 'ben', body: 'Later' },
+  ];
+
+  test('the newest one I wrote with words, passing over a picture alone and others’', () => {
+    expect(lastOwnMessage(messages, 'me')).toBe('m3');
+  });
+
+  test('none when I have written nothing here, or am not known yet', () => {
+    expect(lastOwnMessage(messages, 'cal')).toBeNull();
+    expect(lastOwnMessage(messages, null)).toBeNull();
+    expect(lastOwnMessage([], 'me')).toBeNull();
   });
 });

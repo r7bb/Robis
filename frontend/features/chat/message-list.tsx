@@ -2,7 +2,7 @@
 
 import type { Avatar as AvatarRef } from '@robis/shared';
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { EmptyView } from '../../components/empty-view.tsx';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { BASE_URL } from '../../lib/api.ts';
@@ -13,7 +13,7 @@ import { useScrollToHash } from '../../lib/use-scroll-to-hash.ts';
 import { IssueFromMessage } from '../assist/issue-from-message.tsx';
 import { RemindMe } from '../reminders/remind-me.tsx';
 import { StoryRing } from '../stories/story-ring.tsx';
-import { firstUnread } from './chat-place.ts';
+import { EDIT_LAST_MESSAGE, firstUnread, lastOwnMessage } from './chat-place.ts';
 import { MessageBody } from './message-body.tsx';
 import { EditMessage } from './message-edit.tsx';
 import { MessageReactions, ReactPicker } from './message-reactions.tsx';
@@ -76,6 +76,23 @@ export function MessageList({
   /** The column of messages, watched for growth while the reader is at the end. */
   const messagesColumn = useRef<HTMLDivElement>(null);
   const firstNewId = firstUnread(messages, newSince, currentUserId);
+  // The message whose words are open to change: one at a time, opened by Edit or by Up in the empty box.
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const latest = useRef({ messages, currentUserId });
+  latest.current = { messages, currentUserId };
+  useEffect(() => {
+    const editLast = () => {
+      const id = lastOwnMessage(latest.current.messages, latest.current.currentUserId);
+      if (id) setEditingId(id);
+    };
+    window.addEventListener(EDIT_LAST_MESSAGE, editLast);
+    return () => window.removeEventListener(EDIT_LAST_MESSAGE, editLast);
+  }, []);
+  const stopEditing = useCallback(() => {
+    setEditingId(null);
+    // Back to the message box, ready for the next one.
+    document.querySelector<HTMLTextAreaElement>('textarea[aria-label^="Message #"]')?.focus();
+  }, []);
   const bottomAnchor = useRef<HTMLDivElement>(null);
   // Messages that come in while the channel is open slide in; older ones paged in do not.
   const arrived = useArrivals(
@@ -200,6 +217,9 @@ export function MessageList({
                   grouped={grouped}
                   deletable={canModerate || message.authorId === currentUserId}
                   editable={message.authorId === currentUserId && message.body !== ''}
+                  editing={editingId === message.id}
+                  onEdit={() => setEditingId(message.id)}
+                  onEditDone={stopEditing}
                   canReact={canReact}
                   onDelete={() => onDelete(message.id)}
                 />
@@ -246,6 +266,9 @@ function MessageRow({
   grouped,
   deletable,
   editable,
+  editing,
+  onEdit,
+  onEditDone,
   canReact,
   onDelete,
 }: {
@@ -256,10 +279,13 @@ function MessageRow({
   deletable: boolean;
   /** Your own words: only their author may change them. */
   editable: boolean;
+  /** Its words open to change now. */
+  editing: boolean;
+  onEdit: () => void;
+  onEditDone: () => void;
   canReact: boolean;
   onDelete: () => void;
 }) {
-  const [editing, setEditing] = useState(false);
   return (
     <div
       className={`group relative flex flex-wrap gap-3 rounded-md px-2 hover:bg-surface/60 focus-within:bg-surface/60 ${grouped ? 'py-0.5' : 'pt-2 pb-0.5'}`}
@@ -306,11 +332,7 @@ function MessageRow({
          * URL from widening the column past the viewport.
          */}
         {editing ? (
-          <EditMessage
-            workspaceId={workspaceId}
-            message={message}
-            onDone={() => setEditing(false)}
-          />
+          <EditMessage workspaceId={workspaceId} message={message} onDone={onEditDone} />
         ) : message.body ? (
           <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-muted">
             <MessageBody workspaceId={workspaceId} body={message.body} />
@@ -337,7 +359,7 @@ function MessageRow({
         {editable && !editing ? (
           <button
             type="button"
-            onClick={() => setEditing(true)}
+            onClick={onEdit}
             className="rounded px-1.5 py-0.5 text-[10px] text-faint hover:text-content"
           >
             Edit

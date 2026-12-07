@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Up in the chat box edits your last message** (2026-12-06). Press Up in
+  an empty chat box and the last message you sent opens to edit, as in
+  Slack; Escape or saving brings you back to the box.
 - **Command-Enter sends a comment or a post** (2026-12-06). In a comment on
   an issue, or a post on the feed, Command-Enter (Control-Enter) now sends
   it, as replies in Spaces already did; Enter alone still starts a new line.

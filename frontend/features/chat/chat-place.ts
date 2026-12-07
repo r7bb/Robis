@@ -22,3 +22,23 @@ export function firstUnread(
   const after = Date.parse(since);
   return messages.find((m) => m.authorId !== me && Date.parse(m.createdAt) > after)?.id ?? null;
 }
+
+/** Asked by the message box when Up is pressed in it empty: edit my newest message. */
+export const EDIT_LAST_MESSAGE = 'robis:edit-last-message';
+
+/**
+ * The newest message `me` wrote that has words to change, for Up in an
+ * empty message box (as Slack has it); null when there is none. A picture
+ * alone has no words, so it is passed over. `messages` is oldest first.
+ */
+export function lastOwnMessage(
+  messages: readonly { id: string; authorId: string; body: string }[],
+  me: string | null,
+): string | null {
+  if (!me) return null;
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const message = messages[i]!;
+    if (message.authorId === me && message.body !== '') return message.id;
+  }
+  return null;
+}
