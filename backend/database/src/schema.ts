@@ -31,6 +31,7 @@ import {
   pgEnum,
   pgTable,
   primaryKey,
+  smallint,
   text,
   timestamp,
   uniqueIndex,
@@ -117,6 +118,15 @@ export const users = pgTable(
      * is, so it is only ever set by the person, and cleared by them.
      */
     localTimeZone: text('local_time_zone'),
+    /**
+     * Quiet hours: from and until (minutes after midnight) on the clock in
+     * `quietZone`, when nothing pings their phone; all three or none. The
+     * zone is the one their browser gave when they were set, kept for this
+     * alone and never shown to anyone.
+     */
+    quietFrom: smallint('quiet_from'),
+    quietUntil: smallint('quiet_until'),
+    quietZone: text('quiet_zone'),
     /**
      * Whether the Monday summary email is wanted: what was finished, what is
      * due, and any triage week. Off (the default) until the person asks.

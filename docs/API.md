@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-314 routes.
+317 routes.
 
 ## activity
 
@@ -1350,6 +1350,28 @@ Take pushes on this device; a device someone else had moves to you.
 - Body: `endpoint` (required)
 - Answers: 204
 - Name: `pushSubscriptions.add`
+
+### `DELETE /me/quiet-hours`
+
+No quiet hours: pushes arrive at any time again.
+
+- Answers: 200
+- Name: `quietHours.clear`
+
+### `GET /me/quiet-hours`
+
+Your quiet hours, when nothing pings your phone, or null for none.
+
+- Answers: 200
+- Name: `quietHours.get`
+
+### `PUT /me/quiet-hours`
+
+Set your quiet hours: from and until as clock times in your time zone; a stretch may run past midnight. Notifications still reach your inbox; only pushes are held back.
+
+- Body: `from` (required), `until` (required), `zone` (required)
+- Answers: 200
+- Name: `quietHours.set`
 
 ### `GET /me/tokens`
 

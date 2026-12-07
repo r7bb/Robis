@@ -1,4 +1,5 @@
 import {
+  inQuietHours,
   NOTIFICATION_CHANNELS,
   NOTIFICATION_KINDS,
   type NotificationChannel,
@@ -9,7 +10,13 @@ import type { Executor } from './index.ts';
 import { queueNotificationMail } from './mail-jobs.ts';
 import { withTwoFactor } from './queries.ts';
 import { enqueue } from './queue.ts';
-import { notificationSettings, notifications, pushSubscriptions, workspaces } from './schema.ts';
+import {
+  notificationSettings,
+  notifications,
+  pushSubscriptions,
+  users,
+  workspaces,
+} from './schema.ts';
 
 /**
  * Telling people things (C3), through one door. Every kind of notification
@@ -187,6 +194,35 @@ export type NotificationInput = {
  * once (the dedupe key). Returns the ids of the rows made, with their
  * channels, for whatever sends them on.
  */
+/** Of these people, those in their quiet hours at `at`. */
+async function inQuietHoursNow(
+  db: Executor,
+  userIds: readonly string[],
+  at: Date,
+): Promise<Set<string>> {
+  if (userIds.length === 0) return new Set();
+  const rows = await db
+    .select({
+      id: users.id,
+      from: users.quietFrom,
+      until: users.quietUntil,
+      zone: users.quietZone,
+    })
+    .from(users)
+    .where(inArray(users.id, [...new Set(userIds)]));
+  return new Set(
+    rows
+      .filter(
+        (row) =>
+          row.from !== null &&
+          row.until !== null &&
+          row.zone !== null &&
+          inQuietHours(at, row.from, row.until, row.zone),
+      )
+      .map((row) => row.id),
+  );
+}
+
 export async function notify(
   db: Executor,
   items: readonly NotificationInput[],
@@ -218,9 +254,14 @@ export async function notify(
         )
       : new Map<string, number>();
   const held = await heldBack(db, wanted);
+  const pushable = wanted
+    .filter((w) => channels.get(w.userId)?.push && !held.has(w))
+    .map((w) => w.userId);
+  // In their quiet hours, nothing pings a phone: the notice waits in the inbox.
+  const quiet = await inQuietHoursNow(db, pushable, new Date());
   const subscribed = await withDevices(
     db,
-    wanted.filter((w) => channels.get(w.userId)?.push && !held.has(w)).map((w) => w.userId),
+    pushable.filter((id) => !quiet.has(id)),
   );
   return db.transaction(async (tx) => {
     const made = await tx

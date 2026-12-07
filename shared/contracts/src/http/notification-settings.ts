@@ -13,6 +13,13 @@ const settings = z.object({
   settings: z.array(z.object({ kind: z.enum(NOTIFICATION_KINDS), channels })),
 });
 
+/** A clock time, `22:00`. */
+const clock = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'A time such as 22:00');
+
+const quietHoursAnswer = z.object({
+  quietHours: z.object({ from: clock, until: clock, zone: z.string() }).nullable(),
+});
+
 export const notificationSettingContracts = {
   'notificationSettings.get': contract({
     method: 'GET',
@@ -39,6 +46,26 @@ const stopped = z.object({ kinds: z.array(z.enum(UNSUBSCRIBE_KINDS)) });
 
 /** The links in notification emails (C3): no session, only the token. */
 export const unsubscribeContracts = {
+  'quietHours.get': contract({
+    method: 'GET',
+    path: '/me/quiet-hours',
+    summary: 'Your quiet hours, when nothing pings your phone, or null for none.',
+    response: quietHoursAnswer,
+  }),
+  'quietHours.set': contract({
+    method: 'PUT',
+    path: '/me/quiet-hours',
+    summary:
+      'Set your quiet hours: from and until as clock times in your time zone; a stretch may run past midnight. Notifications still reach your inbox; only pushes are held back.',
+    body: z.object({ from: clock, until: clock, zone: z.string().max(64) }),
+    response: quietHoursAnswer,
+  }),
+  'quietHours.clear': contract({
+    method: 'DELETE',
+    path: '/me/quiet-hours',
+    summary: 'No quiet hours: pushes arrive at any time again.',
+    response: quietHoursAnswer,
+  }),
   'unsubscribe.preview': contract({
     method: 'POST',
     path: '/unsubscribe/preview',

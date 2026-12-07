@@ -46,6 +46,27 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-06',
     area: 'Product',
+    title: 'Quiet hours: nothing pings your phone overnight',
+    brief:
+      'Set quiet hours on your account and Robis stops sending push notifications in that window. Everything still waits in your inbox for the morning.',
+    summary:
+      'A mention at midnight should not wake anyone. Under Account, Quiet hours takes a start and an end time, kept in the time zone of the device that set them, so a window from 22:00 to 07:00 runs overnight as you would expect. In that window no push notification is sent to any of your devices; the notification itself is still made and waits in your inbox, and email works as before. Turning it off brings pushes back straight away.',
+    checked:
+      'Unit tests for the window (same day, overnight, the edges, time zones, an empty window). API tests for saving, reading, clearing and refusing a bad zone or an empty window. Push tests that a phone is not pinged in quiet hours while the inbox still gets the notice, and is pinged outside them. The full suite, lint, typecheck and knip.',
+    feature: {
+      name: 'Quiet hours',
+      where: 'Account, Quiet hours',
+      layers: [
+        'Screen: two time inputs, saved with the device time zone, and a button to turn it off.',
+        'API: GET, PUT and DELETE /me/quiet-hours, signed in only, checking the zone and the times.',
+        'Notifications: push sending skips anyone inside their window; the inbox notice is made as ever.',
+        'Database: three nullable columns on users, the start and end in minutes and the zone.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-06',
+    area: 'Product',
     title: 'A document says how long it is',
     brief:
       'Under a document, a quiet line now gives its word count and about how long it takes to read, kept up as anyone types.',

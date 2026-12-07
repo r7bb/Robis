@@ -237,6 +237,44 @@ describe('sending', () => {
     expect(await pushJobs()).toEqual([]);
   });
 
+  /** Quiet hours for `who` around now, or well away from it, on the UTC clock. */
+  async function quietHours(who: Actor, aroundNow: boolean) {
+    const minutes = new Date().getUTCHours() * 60 + new Date().getUTCMinutes();
+    const shift = (by: number) => {
+      const m = (((minutes + by) % 1440) + 1440) % 1440;
+      return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+    };
+    const [from, until] = aroundNow ? [shift(-60), shift(60)] : [shift(120), shift(180)];
+    const set = await request('/me/quiet-hours', {
+      method: 'PUT',
+      payload: { from, until, zone: 'UTC' },
+      actor: who,
+    });
+    expect(set.statusCode).toBe(200);
+  }
+
+  test('in quiet hours, nothing pings a phone; the notice still waits in the inbox', async () => {
+    const { alice, bob, workspace, project, sent, push } = await setUp();
+    await quietHours(bob, true);
+    await give(alice, bob, workspace.id, project.id);
+    await run(push);
+    expect(sent).toEqual([]);
+    const { ownerDb } = await getHarness();
+    const inbox = await ownerDb
+      .select()
+      .from(notifications)
+      .where(eq(notifications.userId, bob.id));
+    expect(inbox).toHaveLength(1);
+  });
+
+  test('outside quiet hours, the phone is pinged as ever', async () => {
+    const { alice, bob, workspace, project, sent, push } = await setUp();
+    await quietHours(bob, false);
+    await give(alice, bob, workspace.id, project.id);
+    await run(push);
+    expect(sent).toHaveLength(1);
+  });
+
   test('a notification pings each device, with nothing in it', async () => {
     const { alice, bob, workspace, project, sent, push } = await setUp();
     await give(alice, bob, workspace.id, project.id);

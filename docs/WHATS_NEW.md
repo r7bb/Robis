@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Quiet hours: nothing pings your phone overnight** (2026-12-06). Set
+  quiet hours on your account and Robis stops sending push notifications in
+  that window. Everything still waits in your inbox for the morning.
 - **A document says how long it is** (2026-12-06). Under a document, a quiet
   line now gives its word count and about how long it takes to read, kept up
   as anyone types.

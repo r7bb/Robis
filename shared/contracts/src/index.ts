@@ -24,6 +24,7 @@ export * from './ordering.ts';
 export * from './origin.ts';
 export * from './project-templates.ts';
 export * from './push.ts';
+export * from './quiet-hours.ts';
 export * from './rbac.ts';
 export * from './releases.ts';
 export * from './repeats.ts';

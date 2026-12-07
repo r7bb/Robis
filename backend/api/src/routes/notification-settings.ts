@@ -5,8 +5,10 @@ import {
   redeemUnsubscribe,
   setSetting,
   settingsOf,
+  users,
 } from '@robis/database';
-import { contracts } from '@robis/shared';
+import { canonicalZone, clockOf, contracts, minutesOf } from '@robis/shared';
+import { eq } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import type { RateLimits } from '../app.ts';
 import { serve } from '../contract.ts';
@@ -27,6 +29,16 @@ async function shown(db: Executor, userId: string) {
       channels: { inApp: channels.in_app, email: channels.email, push: channels.push },
     })),
   };
+}
+
+/** Someone's quiet hours as the API says them, or null for none. */
+async function quietHoursOf(db: Executor, userId: string) {
+  const [row] = await db
+    .select({ from: users.quietFrom, until: users.quietUntil, zone: users.quietZone })
+    .from(users)
+    .where(eq(users.id, userId));
+  if (!row || row.from === null || row.until === null || !row.zone) return { quietHours: null };
+  return { quietHours: { from: clockOf(row.from), until: clockOf(row.until), zone: row.zone } };
 }
 
 export async function notificationSettingRoutes(
@@ -78,4 +90,38 @@ export async function notificationSettingRoutes(
       return shown(db, user.id);
     },
   );
+
+  serve(app, contracts['quietHours.get'], { preHandler: [requireAuth] }, async (request) =>
+    quietHoursOf(db, currentUser(request).id),
+  );
+
+  serve(
+    app,
+    contracts['quietHours.set'],
+    { preHandler: [requireAuth] },
+    async (request, { body }) => {
+      const userId = currentUser(request).id;
+      const zone = canonicalZone(body.zone);
+      if (!zone) throw ApiError.badRequest('That is not a time zone', 'invalid_zone');
+      const from = minutesOf(body.from)!;
+      const until = minutesOf(body.until)!;
+      if (from === until) {
+        throw ApiError.badRequest('Quiet hours need to start and end at different times');
+      }
+      await db
+        .update(users)
+        .set({ quietFrom: from, quietUntil: until, quietZone: zone })
+        .where(eq(users.id, userId));
+      return quietHoursOf(db, userId);
+    },
+  );
+
+  serve(app, contracts['quietHours.clear'], { preHandler: [requireAuth] }, async (request) => {
+    const userId = currentUser(request).id;
+    await db
+      .update(users)
+      .set({ quietFrom: null, quietUntil: null, quietZone: null })
+      .where(eq(users.id, userId));
+    return { quietHours: null };
+  });
 }
