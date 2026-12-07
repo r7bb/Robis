@@ -101,6 +101,33 @@ async function status(checks: Checks, page: Page) {
   );
 }
 
+/** Pushes paused for an hour from Account, said back; then resumed. */
+async function pausePushes(checks: Checks, page: Page) {
+  await page.goto(`${WEB}/account#quiet-hours`);
+  await waitUntil(
+    page,
+    `document.querySelector('#quiet-hours')?.innerText.includes('Pause pushes for now')`,
+  );
+  await page.clickText('#quiet-hours button', '1 hour');
+  const paused = await waitUntil(
+    page,
+    `document.querySelector('#quiet-hours')?.innerText.includes('Pushes paused until')`,
+  );
+  const answer = await api<{ pausedUntil: string | null }>(page, '/me/push-pause');
+  checks.check(
+    'pushes paused for an hour from Account, said back with until when',
+    paused && answer.pausedUntil !== null,
+  );
+  await page.clickText('#quiet-hours button', 'Resume now');
+  checks.check(
+    'and resumed',
+    await waitUntil(
+      page,
+      `document.querySelector('#quiet-hours')?.innerText.includes('Pause pushes for now')`,
+    ),
+  );
+}
+
 async function deleteWorkspace(checks: Checks, me: Person) {
   const { page } = me;
   await page.goto(`${WEB}/workspaces`);
@@ -157,13 +184,14 @@ async function signOut(checks: Checks, page: Page) {
 
 export async function accountJourney(checks: Checks, port: number) {
   process.stdout.write(
-    'Account: a photo, a changed picture, a status, a deleted workspace, signing out\n',
+    'Account: a photo, a changed picture, a status, paused pushes, a deleted workspace, signing out\n',
   );
   let me: Person | undefined;
   try {
     me = await person(port, 'account');
     await picture(checks, me.page);
     await status(checks, me.page);
+    await pausePushes(checks, me.page);
     await deleteWorkspace(checks, me);
     await signOut(checks, me.page);
   } finally {

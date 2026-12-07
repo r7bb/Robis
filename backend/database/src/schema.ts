@@ -127,6 +127,8 @@ export const users = pgTable(
     quietFrom: smallint('quiet_from'),
     quietUntil: smallint('quiet_until'),
     quietZone: text('quiet_zone'),
+    /** Pushes paused until this moment ("pause notifications"); past it, no pause. */
+    pushPausedUntil: timestamp('push_paused_until', { withTimezone: true }),
     /**
      * Their status, beside their name for teammates: an emoji, a few words,
      * and when it clears by itself (null: when they clear it). Past that

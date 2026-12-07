@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Pause pushes for now** (2026-12-07). Pause push notifications for an
+  hour, four hours or until morning from Account; they start again by
+  themselves, and the inbox fills as ever meanwhile.
 - **Pin messages in a chat room** (2026-12-07). Pin the messages a room
   keeps coming back to, a link, a decision, a date; everyone in the room
   sees them marked and listed under Pinned.

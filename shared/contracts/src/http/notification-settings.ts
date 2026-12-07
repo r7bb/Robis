@@ -20,6 +20,11 @@ const quietHoursAnswer = z.object({
   quietHours: z.object({ from: clock, until: clock, zone: z.string() }).nullable(),
 });
 
+const pushPauseAnswer = z.object({
+  /** When pushes start again, or null when they are not paused. */
+  pausedUntil: z.string().nullable(),
+});
+
 export const notificationSettingContracts = {
   'notificationSettings.get': contract({
     method: 'GET',
@@ -65,6 +70,26 @@ export const unsubscribeContracts = {
     path: '/me/quiet-hours',
     summary: 'No quiet hours: pushes arrive at any time again.',
     response: quietHoursAnswer,
+  }),
+  'pushPause.get': contract({
+    method: 'GET',
+    path: '/me/push-pause',
+    summary: 'Whether your pushes are paused for now, and until when.',
+    response: pushPauseAnswer,
+  }),
+  'pushPause.set': contract({
+    method: 'PUT',
+    path: '/me/push-pause',
+    summary:
+      'Pause pushes until a moment at most a week ahead. Notifications still reach your inbox; pushes start again by themselves.',
+    body: z.object({ until: z.iso.datetime({ offset: true }) }),
+    response: pushPauseAnswer,
+  }),
+  'pushPause.clear': contract({
+    method: 'DELETE',
+    path: '/me/push-pause',
+    summary: 'Resume pushes now.',
+    response: pushPauseAnswer,
   }),
   'unsubscribe.preview': contract({
     method: 'POST',

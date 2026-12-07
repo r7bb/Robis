@@ -52,3 +52,41 @@ describe('your quiet hours', () => {
     expect((await request('/me/quiet-hours')).statusCode).toBe(401);
   });
 });
+
+type PauseAnswer = { pausedUntil: string | null };
+const pauseAnswer = async (response: ReturnType<typeof request>) =>
+  (await response).json() as PauseAnswer;
+
+describe('pausing your pushes', () => {
+  const ahead = (ms: number) => new Date(Date.now() + ms).toISOString();
+
+  test('not paused at first; paused until a time, read back; resumed, not paused', async () => {
+    const me = await createActor('Me');
+    expect(await pauseAnswer(request('/me/push-pause', { actor: me }))).toEqual({
+      pausedUntil: null,
+    });
+    const until = ahead(3_600_000);
+    const set = await request('/me/push-pause', {
+      method: 'PUT',
+      actor: me,
+      payload: { until },
+    });
+    expect(set.statusCode).toBe(200);
+    expect(set.json() as PauseAnswer).toEqual({ pausedUntil: until });
+    expect(await pauseAnswer(request('/me/push-pause', { actor: me }))).toEqual({
+      pausedUntil: until,
+    });
+    const resumed = await request('/me/push-pause', { method: 'DELETE', actor: me });
+    expect(resumed.json() as PauseAnswer).toEqual({ pausedUntil: null });
+  });
+
+  test('refused: a time passed, more than a week ahead, not a time, signed out', async () => {
+    const me = await createActor('Me');
+    const put = (until: unknown) =>
+      request('/me/push-pause', { method: 'PUT', actor: me, payload: { until } });
+    expect((await put(ahead(-1000))).statusCode).toBe(400);
+    expect((await put(ahead(8 * 24 * 3_600_000))).statusCode).toBe(400);
+    expect((await put('tonight')).statusCode).toBe(400);
+    expect((await request('/me/push-pause')).statusCode).toBe(401);
+  });
+});

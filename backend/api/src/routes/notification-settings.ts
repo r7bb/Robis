@@ -7,7 +7,14 @@ import {
   settingsOf,
   users,
 } from '@robis/database';
-import { canonicalZone, clockOf, contracts, minutesOf } from '@robis/shared';
+import {
+  canonicalZone,
+  clockOf,
+  contracts,
+  isPaused,
+  minutesOf,
+  PUSH_PAUSE_MAX_DAYS,
+} from '@robis/shared';
 import { eq } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import type { RateLimits } from '../app.ts';
@@ -40,6 +47,10 @@ async function quietHoursOf(db: Executor, userId: string) {
   if (!row || row.from === null || row.until === null || !row.zone) return { quietHours: null };
   return { quietHours: { from: clockOf(row.from), until: clockOf(row.until), zone: row.zone } };
 }
+
+/** Pause changes a minute: a person tapping, not a script. */
+const PUSH_PAUSE_PER_MINUTE = 20;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 export async function notificationSettingRoutes(
   app: FastifyInstance,
@@ -124,4 +135,58 @@ export async function notificationSettingRoutes(
       .where(eq(users.id, userId));
     return { quietHours: null };
   });
+
+  const pausing = rateLimit({ name: 'push-pause', limit: PUSH_PAUSE_PER_MINUTE, windowMs: 60_000 });
+
+  serve(app, contracts['pushPause.get'], { preHandler: [requireAuth] }, async (request) => ({
+    pausedUntil: await pausedUntilOf(db, currentUser(request).id),
+  }));
+
+  serve(
+    app,
+    contracts['pushPause.set'],
+    { preHandler: [requireAuth, pausing] },
+    async (request, { body }) => {
+      const until = new Date(body.until);
+      const now = Date.now();
+      if (until.getTime() <= now) {
+        throw ApiError.badRequest('That time has already passed', 'bad_pause');
+      }
+      if (until.getTime() > now + PUSH_PAUSE_MAX_DAYS * DAY_MS) {
+        throw ApiError.badRequest(
+          `Pushes pause for ${PUSH_PAUSE_MAX_DAYS} days at most; quiet hours cover every night`,
+          'bad_pause',
+        );
+      }
+      await db
+        .update(users)
+        .set({ pushPausedUntil: until })
+        .where(eq(users.id, currentUser(request).id));
+      return { pausedUntil: until.toISOString() };
+    },
+  );
+
+  serve(
+    app,
+    contracts['pushPause.clear'],
+    { preHandler: [requireAuth, pausing] },
+    async (request) => {
+      await db
+        .update(users)
+        .set({ pushPausedUntil: null })
+        .where(eq(users.id, currentUser(request).id));
+      return { pausedUntil: null };
+    },
+  );
+}
+
+/** When this person's pushes start again, or null when they are not paused now. */
+async function pausedUntilOf(db: Database, userId: string): Promise<string | null> {
+  const [row] = await db
+    .select({ until: users.pushPausedUntil })
+    .from(users)
+    .where(eq(users.id, userId))
+    .limit(1);
+  const until = row?.until ?? null;
+  return until && isPaused(until, new Date()) ? until.toISOString() : null;
 }

@@ -41,3 +41,37 @@ export function inQuietHours(at: Date, from: number, until: number, zone: string
   const now = minutesIn(at, zone);
   return from < until ? now >= from && now < until : now >= from || now < until;
 }
+
+/**
+ * Pausing pushes for now, as Slack's "pause notifications": a moment's
+ * quiet beside the daily quiet hours. Kept as the time it ends, so it ends
+ * by itself; past that time it is no pause at all.
+ */
+export type PauseFor = '1h' | '4h' | 'morning';
+
+/** The furthest ahead a pause may run: longer is quiet hours, or turning pushes off. */
+export const PUSH_PAUSE_MAX_DAYS = 7;
+
+/** The hour "until tomorrow morning" ends at, on the device's clock. */
+const MORNING_HOUR = 9;
+
+export const PAUSE_CHOICES: readonly { value: PauseFor; label: string }[] = [
+  { value: '1h', label: '1 hour' },
+  { value: '4h', label: '4 hours' },
+  { value: 'morning', label: 'Until morning' },
+];
+
+/** When a pause chosen at `now` ends: the next 09:00 for morning, on the local clock. */
+export function pauseUntil(choice: PauseFor, now: Date): Date {
+  if (choice === '1h') return new Date(now.getTime() + 60 * 60_000);
+  if (choice === '4h') return new Date(now.getTime() + 4 * 60 * 60_000);
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate(), MORNING_HOUR);
+  return today.getTime() > now.getTime()
+    ? today
+    : new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, MORNING_HOUR);
+}
+
+/** Whether pushes are paused at `now`. */
+export function isPaused(pausedUntil: Date | null, now: Date): boolean {
+  return pausedUntil !== null && pausedUntil.getTime() > now.getTime();
+}

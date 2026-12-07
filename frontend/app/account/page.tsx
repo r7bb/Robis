@@ -13,6 +13,7 @@ import { LanguagePicker } from '../../features/account/language-picker.tsx';
 import { LocalTimeSetting } from '../../features/account/local-time.tsx';
 import { NotificationSettings } from '../../features/account/notification-settings.tsx';
 import { PasskeySettings } from '../../features/account/passkeys.tsx';
+import { PushPauseSetting } from '../../features/account/push-pause-setting.tsx';
 import { QuietHoursSetting } from '../../features/account/quiet-hours-setting.tsx';
 import { TwoFactorSettings } from '../../features/account/two-factor.tsx';
 import { UsernameField } from '../../features/account/username-field.tsx';
@@ -138,7 +139,10 @@ function FullAccount({ user, onSaved }: { user: Me['user']; onSaved: () => void 
         <NotificationSettings />
       </Section>
       <Section title="Quiet hours" id="quiet-hours">
-        <QuietHoursSetting />
+        <div className="space-y-4">
+          <PushPauseSetting />
+          <QuietHoursSetting />
+        </div>
       </Section>
       <Section title="Weekly summary" id="weekly-summary">
         <WeeklySummarySetting />

@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-322 routes.
+325 routes.
 
 ## activity
 
@@ -1356,6 +1356,28 @@ Turn one kind on or off in one channel; returns every setting.
 - Body: `kind` (required), `channel` (required), `enabled` (required)
 - Answers: 200
 - Name: `notificationSettings.set`
+
+### `DELETE /me/push-pause`
+
+Resume pushes now.
+
+- Answers: 200
+- Name: `pushPause.clear`
+
+### `GET /me/push-pause`
+
+Whether your pushes are paused for now, and until when.
+
+- Answers: 200
+- Name: `pushPause.get`
+
+### `PUT /me/push-pause`
+
+Pause pushes until a moment at most a week ahead. Notifications still reach your inbox; pushes start again by themselves.
+
+- Body: `until` (required)
+- Answers: 200
+- Name: `pushPause.set`
 
 ### `DELETE /me/push-subscriptions`
 

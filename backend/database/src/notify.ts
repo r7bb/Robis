@@ -1,5 +1,6 @@
 import {
   inQuietHours,
+  isPaused,
   NOTIFICATION_CHANNELS,
   NOTIFICATION_KINDS,
   type NotificationChannel,
@@ -189,8 +190,8 @@ export type NotificationInput = {
   payload: Record<string, unknown>;
 };
 
-/** Of these people, those in their quiet hours at `at`. */
-async function inQuietHoursNow(
+/** Of these people, those whose pushes wait at `at`: in quiet hours, or paused for now. */
+async function holdingPushes(
   db: Executor,
   userIds: readonly string[],
   at: Date,
@@ -202,19 +203,17 @@ async function inQuietHoursNow(
       from: users.quietFrom,
       until: users.quietUntil,
       zone: users.quietZone,
+      pausedUntil: users.pushPausedUntil,
     })
     .from(users)
     .where(inArray(users.id, [...new Set(userIds)]));
+  const quiet = (row: (typeof rows)[number]) =>
+    row.from !== null &&
+    row.until !== null &&
+    row.zone !== null &&
+    inQuietHours(at, row.from, row.until, row.zone);
   return new Set(
-    rows
-      .filter(
-        (row) =>
-          row.from !== null &&
-          row.until !== null &&
-          row.zone !== null &&
-          inQuietHours(at, row.from, row.until, row.zone),
-      )
-      .map((row) => row.id),
+    rows.filter((row) => quiet(row) || isPaused(row.pausedUntil, at)).map((row) => row.id),
   );
 }
 
@@ -257,8 +256,8 @@ export async function notify(
   const pushable = wanted
     .filter((w) => channels.get(w.userId)?.push && !held.has(w))
     .map((w) => w.userId);
-  // In their quiet hours, nothing pings a phone: the notice waits in the inbox.
-  const quiet = await inQuietHoursNow(db, pushable, new Date());
+  // In quiet hours or paused, nothing pings a phone: the notice waits in the inbox.
+  const quiet = await holdingPushes(db, pushable, new Date());
   const subscribed = await withDevices(
     db,
     pushable.filter((id) => !quiet.has(id)),

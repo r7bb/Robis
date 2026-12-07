@@ -1,5 +1,11 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
-import { jobs, notifications, PUSH_NOTIFICATION_JOB, pushSubscriptions } from '@robis/database';
+import {
+  jobs,
+  notifications,
+  PUSH_NOTIFICATION_JOB,
+  pushSubscriptions,
+  users,
+} from '@robis/database';
 import { isAllowedPushEndpoint, PUSH_DEVICES_PER_USER } from '@robis/shared';
 import { handlers } from '@robis/worker/handlers';
 import {
@@ -270,6 +276,30 @@ describe('sending', () => {
   test('outside quiet hours, the phone is pinged as ever', async () => {
     const { alice, bob, workspace, project, sent, push } = await setUp();
     await quietHours(bob, false);
+    await give(alice, bob, workspace.id, project.id);
+    await run(push);
+    expect(sent).toHaveLength(1);
+  });
+
+  test('paused for now, nothing pings a phone; once the pause is over, it does', async () => {
+    const { alice, bob, workspace, project, sent, push } = await setUp();
+    const pause = (until: Date) =>
+      request('/me/push-pause', {
+        method: 'PUT',
+        actor: bob,
+        payload: { until: until.toISOString() },
+      });
+    expect((await pause(new Date(Date.now() + 3_600_000))).statusCode).toBe(200);
+    await give(alice, bob, workspace.id, project.id);
+    await run(push);
+    expect(sent).toEqual([]);
+
+    // The pause ends by itself: set it in the past, as time would.
+    const { ownerDb } = await getHarness();
+    await ownerDb
+      .update(users)
+      .set({ pushPausedUntil: new Date(Date.now() - 1000) })
+      .where(eq(users.id, bob.id));
     await give(alice, bob, workspace.id, project.id);
     await run(push);
     expect(sent).toHaveLength(1);

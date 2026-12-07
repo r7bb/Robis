@@ -46,6 +46,27 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-07',
     area: 'Product',
+    title: 'Pause pushes for now',
+    brief:
+      'Pause push notifications for an hour, four hours or until morning from Account; they start again by themselves, and the inbox fills as ever meanwhile.',
+    summary:
+      'Quiet hours cover every night, but a talk, a long lunch or a deep hour of work needs quiet once. Now Account, Quiet hours starts with Pause pushes for now: 1 hour, 4 hours or Until morning (the next 09:00 on your clock). While paused, no push reaches any of your devices; every notification is still made and waits in your inbox, and email is unchanged. It says until when, offers Resume now, and ends by itself, so a forgotten pause never silences tomorrow. A pause runs a week at most.',
+    checked:
+      'Unit tests for when each pause ends (an hour, four, and the next 09:00 from before and after nine) and whether a pause is on at its very end. API tests for pausing, reading it back, resuming, and refusing a time passed, more than a week ahead, not a time, or a signed-out caller. Push tests that a paused person’s phone is not pinged, and is once the pause is over. The account journey pauses for an hour and resumes. The full suite, lint, typecheck and knip.',
+    feature: {
+      name: 'Pause pushes',
+      where: 'Account, Quiet hours: Pause pushes for now',
+      layers: [
+        'Screen: three choices, then until when it is paused and Resume now.',
+        'API: GET, PUT and DELETE /me/push-pause, signed in only, a week ahead at most.',
+        'Notifications: push sending skips anyone paused, as it does anyone in quiet hours; the inbox notice is made as ever.',
+        'Database: one nullable time on users, when pushes start again.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-07',
+    area: 'Product',
     title: 'Pin messages in a chat room',
     brief:
       'Pin the messages a room keeps coming back to, a link, a decision, a date; everyone in the room sees them marked and listed under Pinned.',
