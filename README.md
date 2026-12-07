@@ -202,15 +202,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Contents for long documents.** A document with headings written the
+  Markdown way (# Plan, ## Risks) now shows its contents above the text;
+  choosing one jumps straight to it.
 - **Saved replies for comments and chat.** Keep words you write again and
   again under a name on Account, then put one into any comment or chat
   message from Replies beside the box.
 - **Save chat messages to come back to.** Save, among a chat message’s
   actions, keeps it on your own Saved page, a link away from the
   conversation it came from. Nobody else sees your list.
-- **Schedule a chat message for later.** Write a message now and send it
-  later: Later, beside Send, offers in an hour, tomorrow at nine, Monday at
-  nine or a time you pick, and the message waits above the box until then.
 
 <!-- latest:end -->
 

@@ -4,10 +4,11 @@ import { can, contracts, diffEdit } from '@robis/shared';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
-import { Suspense, useEffect, useRef } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { DeleteButton } from '../../../../../components/delete-button.tsx';
 import { ErrorState } from '../../../../../components/ui/primitives.tsx';
 import { DocumentHistory } from '../../../../../features/documents/document-history.tsx';
+import { DocumentOutline } from '../../../../../features/documents/document-outline.tsx';
 import { LiveStatus } from '../../../../../features/documents/live-status.tsx';
 import { textStats } from '../../../../../features/documents/text-stats.ts';
 import { Whiteboard } from '../../../../../features/whiteboard/whiteboard.tsx';
@@ -87,6 +88,8 @@ function DocumentView() {
 function TextBody({ workspaceId, documentId }: { workspaceId: string; documentId: string }) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const doc = useDocument(workspaceId, documentId);
+  // Where the caret is, so the contents can mark the section being read.
+  const [caret, setCaret] = useState<number | null>(null);
 
   /*
    * Starter text for a document created from a guide.
@@ -154,11 +157,16 @@ function TextBody({ workspaceId, documentId }: { workspaceId: string; documentId
         </p>
       )}
 
+      <DocumentOutline text={doc.text} caret={caret} box={textareaRef} />
+
       <textarea
         ref={textareaRef}
         value={doc.text}
         onChange={onChange}
-        onSelect={(event) => doc.reportCursor(event.currentTarget.selectionStart)}
+        onSelect={(event) => {
+          doc.reportCursor(event.currentTarget.selectionStart);
+          setCaret(event.currentTarget.selectionStart);
+        }}
         onBlur={() => doc.reportCursor(null)}
         spellCheck={false}
         placeholder="Start typing. Open this page in another window to see edits merge."
@@ -168,7 +176,9 @@ function TextBody({ workspaceId, documentId }: { workspaceId: string; documentId
 
       <p className="mt-3 flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs text-faint">
         <span>{textStats(doc.text)}</span>
-        <span>Edits merge as a CRDT: concurrent changes to the same paragraph both survive.</span>
+        <span>
+          Lines starting with # become the contents. Edits from everyone merge as you type.
+        </span>
       </p>
     </>
   );

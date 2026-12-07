@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-07',
     area: 'Product',
+    title: 'Contents for long documents',
+    brief:
+      'A document with headings written the Markdown way (# Plan, ## Risks) now shows its contents above the text; choosing one jumps straight to it.',
+    summary:
+      'A long spec meant scrolling to find the section you wanted. Now lines starting with #, ## or ### become a Contents list above the document once it has two or more, indented by level. Choosing one puts the caret at that heading and scrolls the text so it sits near the top, measured against the text as it actually wraps, not by counting lines. The section you are in is marked as you move through the text, and lines inside a fenced code block are left as code. It keeps up as anyone in the document types.',
+    checked:
+      'Unit tests for the outline (three levels, where each starts, a hash without a space or on its own, closing hashes, code blocks, no headings) and for the section the caret is in. The keyboard journey types two headings, finds them in the contents, and lands the caret on one from its entry. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-07',
+    area: 'Product',
     title: 'Saved replies for comments and chat',
     brief:
       'Keep words you write again and again under a name on Account, then put one into any comment or chat message from Replies beside the box.',

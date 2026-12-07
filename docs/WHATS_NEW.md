@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Contents for long documents** (2026-12-07). A document with headings
+  written the Markdown way (# Plan, ## Risks) now shows its contents above
+  the text; choosing one jumps straight to it.
 - **Saved replies for comments and chat** (2026-12-07). Keep words you write
   again and again under a name on Account, then put one into any comment or
   chat message from Replies beside the box.

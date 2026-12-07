@@ -275,6 +275,23 @@ export async function keyboardDialogsJourney(checks: Checks, port: number) {
       'the document says how many words it has',
       await waitUntil(page, `document.body.innerText.includes('4 words')`),
     );
+
+    // Headings become contents; choosing one puts the caret at it.
+    await typeText(page, '\n# Plan\nFirst steps\n## Risks\nWhat could go wrong');
+    const listed = await waitUntil(
+      page,
+      `document.querySelectorAll('nav[aria-label="Contents"] button').length === 2`,
+    );
+    await page.clickText('nav[aria-label="Contents"] button', 'Risks');
+    const caretAtRisks = await waitUntil(
+      page,
+      `(() => { const t = document.querySelector('textarea'); return t.selectionStart === t.value.indexOf('## Risks') && document.activeElement === t; })()`,
+    );
+    checks.check(
+      'a document’s # headings become its contents, and one opens its place',
+      listed && caretAtRisks,
+      JSON.stringify({ listed, caretAtRisks }),
+    );
   } finally {
     leave([owner]);
   }
