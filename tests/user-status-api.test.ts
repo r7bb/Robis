@@ -95,6 +95,8 @@ describe('your status', () => {
       request('/auth/me/status', { method: 'PUT', actor: me, payload });
     expect((await put({ emoji: '', text: '   ', until: null })).statusCode).toBe(400);
     expect((await put({ emoji: 'hi', text: 'Hello', until: null })).statusCode).toBe(400);
+    expect((await put({ emoji: '😀 any text', text: 'Hi', until: null })).statusCode).toBe(400);
+    expect((await put({ emoji: '🎧🎧', text: 'Hi', until: null })).statusCode).toBe(400);
     expect((await put({ emoji: '🎧', text: 'x'.repeat(81), until: null })).statusCode).toBe(400);
     expect((await put({ emoji: '🎧', text: 'Focus', until: inHours(-1) })).statusCode).toBe(400);
     expect((await put({ emoji: '🎧', text: 'Focus', until: inHours(24 * 61) })).statusCode).toBe(
@@ -111,7 +113,7 @@ describe('your status', () => {
     ).toBe(401);
   });
 
-  test('words alone, a flag, or a keycap are fine', async () => {
+  test('words alone, a flag, a keycap, a skin tone or a joined family are fine', async () => {
     const me = await createActor('Me');
     const put = (payload: unknown) =>
       request('/auth/me/status', { method: 'PUT', actor: me, payload });
@@ -120,5 +122,7 @@ describe('your status', () => {
       200,
     );
     expect((await put({ emoji: '1️⃣', text: 'First day', until: null })).statusCode).toBe(200);
+    expect((await put({ emoji: '👍🏽', text: 'On it', until: null })).statusCode).toBe(200);
+    expect((await put({ emoji: '👨‍👩‍👧', text: 'Family day', until: null })).statusCode).toBe(200);
   });
 });

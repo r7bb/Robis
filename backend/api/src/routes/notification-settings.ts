@@ -106,10 +106,13 @@ export async function notificationSettingRoutes(
     quietHoursOf(db, currentUser(request).id),
   );
 
+  // Quiet hours and pauses change only your own row, but a script should not spin on them.
+  const pausing = rateLimit({ name: 'push-pause', limit: PUSH_PAUSE_PER_MINUTE, windowMs: 60_000 });
+
   serve(
     app,
     contracts['quietHours.set'],
-    { preHandler: [requireAuth] },
+    { preHandler: [requireAuth, pausing] },
     async (request, { body }) => {
       const userId = currentUser(request).id;
       const zone = canonicalZone(body.zone);
@@ -127,16 +130,19 @@ export async function notificationSettingRoutes(
     },
   );
 
-  serve(app, contracts['quietHours.clear'], { preHandler: [requireAuth] }, async (request) => {
-    const userId = currentUser(request).id;
-    await db
-      .update(users)
-      .set({ quietFrom: null, quietUntil: null, quietZone: null })
-      .where(eq(users.id, userId));
-    return { quietHours: null };
-  });
-
-  const pausing = rateLimit({ name: 'push-pause', limit: PUSH_PAUSE_PER_MINUTE, windowMs: 60_000 });
+  serve(
+    app,
+    contracts['quietHours.clear'],
+    { preHandler: [requireAuth, pausing] },
+    async (request) => {
+      const userId = currentUser(request).id;
+      await db
+        .update(users)
+        .set({ quietFrom: null, quietUntil: null, quietZone: null })
+        .where(eq(users.id, userId));
+      return { quietHours: null };
+    },
+  );
 
   serve(app, contracts['pushPause.get'], { preHandler: [requireAuth] }, async (request) => ({
     pausedUntil: await pausedUntilOf(db, currentUser(request).id),
