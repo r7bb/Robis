@@ -123,7 +123,9 @@ export function ChatView({
 
       <TypingLine names={typing.names} />
       <Composer
-        key={channel?.id ?? 'none'}
+        // Its own key: MessageList beside it is keyed by the channel id, and two
+        // siblings sharing a key make React draw children twice.
+        key={`composer:${channel?.id ?? 'none'}`}
         draftBox={channel ? `chat:${channel.id}` : null}
         onTyping={typing.typed}
         channelName={channel?.name ?? ''}
