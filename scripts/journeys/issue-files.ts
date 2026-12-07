@@ -133,6 +133,21 @@ export async function issueFilesJourney(checks: Checks, port: number) {
       JSON.stringify({ said, copied }),
     );
 
+    // Copy branch: the issue's key, lower case, leads the name handed to the clipboard.
+    await page.eval(
+      `[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Copy branch')?.click()`,
+    );
+    const branchSaid = await waitUntil(
+      page,
+      `[...document.querySelectorAll('button')].some((b) => b.textContent.trim() === 'Branch copied')`,
+    );
+    const branch = await page.eval<string>('window.__copied ?? ""');
+    checks.check(
+      'Copy branch puts a branch name led by the issue’s key on the clipboard',
+      branchSaid && /^[a-z][a-z0-9]*-\d+(-[a-z0-9-]+)?$/.test(branch),
+      JSON.stringify({ branchSaid, branch }),
+    );
+
     // A thumbs up on the comment: React, then the choice; it shows, counted, as mine.
     await page.eval(
       `[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'React')?.click()`,

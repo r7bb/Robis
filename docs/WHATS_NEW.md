@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Copy a git branch name from an issue** (2026-12-06). An issue now offers
+  Copy branch: a git branch name led by its key, so a pull request from that
+  branch links itself to the issue.
 - **Half-written words are kept** (2026-12-06). A comment, a chat message or
   a post you have started is kept on your device, so a reload or a look at
   another page no longer loses it.

@@ -46,6 +46,25 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-06',
     area: 'Product',
+    title: 'Copy a git branch name from an issue',
+    brief:
+      'An issue now offers Copy branch: a git branch name led by its key, so a pull request from that branch links itself to the issue.',
+    summary:
+      'Starting work on an issue meant making up a branch name and remembering to put the key in it so GitHub would link the pull request. Now, beside Copy link, Copy branch puts a name like web-12-fix-the-login-redirect on the clipboard: the key, then the title in plain words, accents dropped and cut between words at a sensible length. A pull request from that branch links to the issue as one naming the key always has. It is shown from a laptop’s width up, where the code is.',
+    checked:
+      'Unit tests for the name (key first, punctuation and accents, cut between words, titles with no Latin words, only git-safe characters) and that the server reads the key back out of it. The issue journey copies a branch name and checks its shape. The full suite, lint, typecheck and knip.',
+    feature: {
+      name: 'Copy branch',
+      where: 'Any issue’s page, beside Copy link, from a laptop’s width up',
+      layers: [
+        'Screen: Copy branch puts the name on the clipboard and says Branch copied.',
+        'GitHub: a pull request from the branch links to the issue through the key it leads with.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-06',
+    area: 'Product',
     title: 'Half-written words are kept',
     brief:
       'A comment, a chat message or a post you have started is kept on your device, so a reload or a look at another page no longer loses it.',

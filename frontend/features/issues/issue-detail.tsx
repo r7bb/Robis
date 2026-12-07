@@ -28,6 +28,7 @@ import { useAskSaphaAbout } from '../sapha/panel/sapha-panel-provider.tsx';
 import { SaveAsTemplate } from '../templates/save-as-template.tsx';
 import { IssueAttachments } from './attachments.tsx';
 import { BlockedBy } from './blocked-by.tsx';
+import { CopyBranch } from './copy-branch.tsx';
 import { DueField } from './due-field.tsx';
 import { DuplicateIssue, useDuplicateIssue } from './duplicate-issue.tsx';
 import { EstimateField } from './estimate-field.tsx';
@@ -137,6 +138,7 @@ export function IssueDetail({
               issueKey={data.key}
               title={data.title}
             />
+            <CopyBranch issueKey={data.key} title={data.title} />
           </>
         ) : null}
         {askThis ? <AskSaphaAbout onAsk={askThis} /> : null}
