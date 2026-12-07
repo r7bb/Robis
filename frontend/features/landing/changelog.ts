@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-07',
     area: 'Product',
+    title: 'Rooms with a message started say Draft',
+    brief:
+      'In the chat’s list of rooms, a room where you started a message and did not send it now says Draft, so half a thought is never forgotten.',
+    summary:
+      'Words typed in one room and left for another were kept, but nothing said where. Now the list of rooms marks each room holding unsent words with Draft, as it marks unread messages with a count. It keeps up as you type, clears once the message is sent, and leaves the open room unmarked, since its words are right there in the box. Like the drafts themselves, it reads only what is kept on this device and goes on sign-out.',
+    checked:
+      'Unit tests for the room’s box name, shared by the message box and the list of rooms, and for what counts as a draft (recent, not blank, well formed). The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-07',
+    area: 'Product',
     title: 'Copy a link to a chat message',
     brief:
       'Copy link, among a chat message’s actions, gives a link that opens its room scrolled to the message and marked, to paste into an issue, a doc or another room.',

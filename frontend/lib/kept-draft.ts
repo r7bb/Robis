@@ -15,6 +15,14 @@ export const DRAFT_SAVE_DELAY_MS = 400;
 
 export type KeptDraft = { text: string; at: number };
 
+/** Said on the window when a box's draft is written down, with the box's name. */
+export const DRAFT_KEPT = 'robis:draft-kept';
+
+/** A chat room's box, named the one way the composer and the room list both use. */
+export function chatDraftBox(channelId: string): string {
+  return `chat:${channelId}`;
+}
+
 /** The snapshot key for one box's draft. */
 export function draftKey(box: string): string {
   return `draft:${box}`;

@@ -1,7 +1,13 @@
 'use client';
 
 import { type RefObject, useEffect, useRef, useState } from 'react';
-import { DRAFT_SAVE_DELAY_MS, draftKey, draftToKeep, draftToRestore } from './kept-draft.ts';
+import {
+  DRAFT_KEPT,
+  DRAFT_SAVE_DELAY_MS,
+  draftKey,
+  draftToKeep,
+  draftToRestore,
+} from './kept-draft.ts';
 import { getSyncEngine } from './sync.ts';
 
 type Pending = { box: string; text: string } | null;
@@ -16,7 +22,36 @@ function keep(pending: RefObject<Pending>): void {
   pending.current = null;
   void getSyncEngine()
     .remember(draftKey(waiting.box), draftToKeep(waiting.text, Date.now()))
+    .then(() => window.dispatchEvent(new CustomEvent(DRAFT_KEPT, { detail: waiting.box })))
     .catch(() => undefined);
+}
+
+/**
+ * Which of these boxes hold unsent words, kept up as drafts are written,
+ * so a list of rooms can say which have a message waiting to be finished.
+ */
+export function useKeptDraftBoxes(boxes: readonly string[]): ReadonlySet<string> {
+  const [held, setHeld] = useState<ReadonlySet<string>>(new Set());
+  const wanted = boxes.join('|');
+  useEffect(() => {
+    const names = wanted ? wanted.split('|') : [];
+    let live = true;
+    const look = async () => {
+      const engine = getSyncEngine();
+      const kept = await Promise.all(
+        names.map((box) => engine.recall<unknown>(draftKey(box)).catch(() => undefined)),
+      );
+      const now = Date.now();
+      if (live) setHeld(new Set(names.filter((_, at) => draftToRestore(kept[at], now) !== null)));
+    };
+    void look();
+    window.addEventListener(DRAFT_KEPT, look);
+    return () => {
+      live = false;
+      window.removeEventListener(DRAFT_KEPT, look);
+    };
+  }, [wanted]);
+  return held;
 }
 
 /**

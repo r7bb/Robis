@@ -4,6 +4,8 @@ import { UNREAD_SHOWN_MAX } from '@robis/shared';
 import { CHANNEL_NAME_MAX_LENGTH } from '@robis/shared/limits';
 import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 import { InlineError } from '../../components/ui/primitives.tsx';
+import { chatDraftBox } from '../../lib/kept-draft.ts';
+import { useKeptDraftBoxes } from '../../lib/use-kept-draft.ts';
 import type { ChannelSummary } from './types.ts';
 
 /**
@@ -42,6 +44,8 @@ export function RoomPicker({
     room.id === active?.id ? 0 : (unread.get(room.id) ?? 0);
   // Waiting in another room: shown on the name, so it is seen with the list closed.
   const elsewhere = rooms.reduce((sum, room) => sum + waiting(room), 0);
+  // Rooms with a message started and not sent, said beside their names.
+  const drafts = useKeptDraftBoxes(rooms.map((room) => chatDraftBox(room.id)));
 
   useEffect(() => {
     if (!open) return;
@@ -134,6 +138,9 @@ export function RoomPicker({
                     <span className="ml-auto min-w-0 truncate pl-3 text-xs text-faint">
                       {room.topic}
                     </span>
+                  ) : null}
+                  {room.id !== active?.id && drafts.has(chatDraftBox(room.id)) ? (
+                    <span className="ml-1 shrink-0 text-[10px] text-accent-soft">Draft</span>
                   ) : null}
                   <UnreadCount count={waiting(room)} />
                 </button>

@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  chatDraftBox,
   DRAFT_KEPT_FOR_MS,
   draftKey,
   draftToKeep,
@@ -16,6 +17,11 @@ describe('kept drafts', () => {
   test('each box has its own key among the kept snapshots', () => {
     expect(draftKey('comment:abc')).toBe('draft:comment:abc');
     expect(draftKey('chat:1')).not.toBe(draftKey('chat:2'));
+  });
+
+  test('a chat room has one box name, shared by its composer and the room list', () => {
+    expect(chatDraftBox('room-1')).toBe('chat:room-1');
+    expect(draftKey(chatDraftBox('room-1'))).toBe('draft:chat:room-1');
   });
 
   test('words are kept as typed, with when; a blank box keeps nothing', () => {

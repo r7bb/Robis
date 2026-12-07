@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Rooms with a message started say Draft** (2026-12-07). In the chat’s
+  list of rooms, a room where you started a message and did not send it now
+  says Draft, so half a thought is never forgotten.
 - **Copy a link to a chat message** (2026-12-07). Copy link, among a chat
   message’s actions, gives a link that opens its room scrolled to the
   message and marked, to paste into an issue, a doc or another room.

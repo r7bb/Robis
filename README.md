@@ -202,15 +202,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Rooms with a message started say Draft.** In the chat’s list of rooms, a
+  room where you started a message and did not send it now says Draft, so
+  half a thought is never forgotten.
 - **Copy a link to a chat message.** Copy link, among a chat message’s
   actions, gives a link that opens its room scrolled to the message and
   marked, to paste into an issue, a doc or another room.
 - **Pause pushes for now.** Pause push notifications for an hour, four hours
   or until morning from Account; they start again by themselves, and the
   inbox fills as ever meanwhile.
-- **Pin messages in a chat room.** Pin the messages a room keeps coming back
-  to, a link, a decision, a date; everyone in the room sees them marked and
-  listed under Pinned.
 
 <!-- latest:end -->
 

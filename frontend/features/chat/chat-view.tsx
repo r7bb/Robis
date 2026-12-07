@@ -3,6 +3,7 @@
 import type { Avatar as AvatarRef } from '@robis/shared';
 import { can, type Role } from '@robis/shared';
 import { ApiError } from '../../lib/api.ts';
+import { chatDraftBox } from '../../lib/kept-draft.ts';
 import { useOnline } from '../../lib/use-online.ts';
 import { Summarise } from '../assist/summarise.tsx';
 import type { ChatDraft } from '../workspace/chat-controls.tsx';
@@ -127,7 +128,7 @@ export function ChatView({
         // Its own key: MessageList beside it is keyed by the channel id, and two
         // siblings sharing a key make React draw children twice.
         key={`composer:${channel?.id ?? 'none'}`}
-        draftBox={channel ? `chat:${channel.id}` : null}
+        draftBox={channel ? chatDraftBox(channel.id) : null}
         onTyping={typing.typed}
         channelName={channel?.name ?? ''}
         disabled={!channel || !can(role, 'message:create') || !online}
