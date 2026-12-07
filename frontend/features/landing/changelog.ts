@@ -46,6 +46,25 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-06',
     area: 'Product',
+    title: 'Half-written words are kept',
+    brief:
+      'A comment, a chat message or a post you have started is kept on your device, so a reload or a look at another page no longer loses it.',
+    summary:
+      'Starting a comment, checking something on another issue and coming back to an empty box is a small loss that happens every day. Now each box keeps its own unsent words on the device: a comment per issue, a message per channel, and a post for the feed. They come back after a reload or a switch away and back, go once the words are sent, and are let go after two weeks untouched. They are kept with the rest of what Robis keeps offline, so signing out clears them and the next person at a shared computer never sees them.',
+    checked:
+      'Unit tests for what is kept (words as typed, nothing for a blank box) and what comes back (recent drafts only, nothing malformed). The issue journey types half a comment, reloads, and finds it still in the box. The full suite, lint, typecheck and knip.',
+    feature: {
+      name: 'Kept drafts',
+      where: 'Any issue’s comment box, the chat composer and the feed’s post box',
+      layers: [
+        'Screen: unsent words go back into the box when it comes again, never over new typing.',
+        'Device: kept per box with the offline snapshots, owned by who is signed in and cleared on sign-out.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-06',
+    area: 'Product',
     title: 'Quiet hours: nothing pings your phone overnight',
     brief:
       'Set quiet hours on your account and Robis stops sending push notifications in that window. Everything still waits in your inbox for the morning.',

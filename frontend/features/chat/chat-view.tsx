@@ -123,6 +123,8 @@ export function ChatView({
 
       <TypingLine names={typing.names} />
       <Composer
+        key={channel?.id ?? 'none'}
+        draftBox={channel ? `chat:${channel.id}` : null}
         onTyping={typing.typed}
         channelName={channel?.name ?? ''}
         disabled={!channel || !can(role, 'message:create') || !online}

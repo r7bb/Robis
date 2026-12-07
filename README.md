@@ -202,15 +202,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Half-written words are kept.** A comment, a chat message or a post you
+  have started is kept on your device, so a reload or a look at another page
+  no longer loses it.
 - **Quiet hours: nothing pings your phone overnight.** Set quiet hours on
   your account and Robis stops sending push notifications in that window.
   Everything still waits in your inbox for the morning.
 - **A document says how long it is.** Under a document, a quiet line now
   gives its word count and about how long it takes to read, kept up as
   anyone types.
-- **Drag an issue to another day on the calendar.** On the calendar, an
-  issue due one day can be dragged to another, and its due date moves with
-  it; the day it is over lights up as it goes.
 
 <!-- latest:end -->
 

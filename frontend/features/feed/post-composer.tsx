@@ -12,6 +12,7 @@ import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 import { ApiError, call } from '../../lib/api.ts';
 import { isSubmitKey } from '../../lib/submit-key.ts';
 import { sendImage } from '../../lib/upload.ts';
+import { useKeptDraft } from '../../lib/use-kept-draft.ts';
 import { useMyId, usePeople } from '../../lib/use-people.ts';
 import { uploadable } from '../issues/attachments.tsx';
 import { type EditorState, PhotoEditor } from '../photo-editor/photo-editor.tsx';
@@ -36,6 +37,7 @@ export function PostComposer({
   const fileInput = useRef<HTMLInputElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
   const [body, setBody] = useState('');
+  useKeptDraft(`post:${workspaceId}`, body, setBody);
   const { list: members } = usePeople(workspaceId);
   const me = useMyId();
   const mention = useMentionSuggest({ field, value: body, onChange: setBody, members, me });

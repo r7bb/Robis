@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Half-written words are kept** (2026-12-06). A comment, a chat message or
+  a post you have started is kept on your device, so a reload or a look at
+  another page no longer loses it.
 - **Quiet hours: nothing pings your phone overnight** (2026-12-06). Set
   quiet hours on your account and Robis stops sending push notifications in
   that window. Everything still waits in your inbox for the morning.

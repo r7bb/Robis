@@ -1,0 +1,47 @@
+import { describe, expect, test } from 'bun:test';
+import {
+  DRAFT_KEPT_FOR_MS,
+  draftKey,
+  draftToKeep,
+  draftToRestore,
+} from '@robis/web/lib/kept-draft.ts';
+
+/**
+ * Unsent words kept on the device: what is written down, and what is put
+ * back into the box when it comes again.
+ */
+describe('kept drafts', () => {
+  const now = Date.UTC(2026, 11, 6, 12);
+
+  test('each box has its own key among the kept snapshots', () => {
+    expect(draftKey('comment:abc')).toBe('draft:comment:abc');
+    expect(draftKey('chat:1')).not.toBe(draftKey('chat:2'));
+  });
+
+  test('words are kept as typed, with when; a blank box keeps nothing', () => {
+    expect(draftToKeep('  Half a thought\n', now)).toEqual({ text: '  Half a thought\n', at: now });
+    expect(draftToKeep('', now)).toBeNull();
+    expect(draftToKeep('  \n\t ', now)).toBeNull();
+  });
+
+  test('a recent draft comes back word for word', () => {
+    const kept = draftToKeep('Ship it on Tuesday', now - 60_000);
+    expect(draftToRestore(kept, now)).toBe('Ship it on Tuesday');
+    expect(draftToRestore({ text: 'Two weeks', at: now - DRAFT_KEPT_FOR_MS }, now)).toBe(
+      'Two weeks',
+    );
+  });
+
+  test('an old draft is let go rather than put back', () => {
+    expect(draftToRestore({ text: 'Stale', at: now - DRAFT_KEPT_FOR_MS - 1 }, now)).toBeNull();
+  });
+
+  test('nothing, a forgotten draft, or anything malformed puts back nothing', () => {
+    expect(draftToRestore(undefined, now)).toBeNull();
+    expect(draftToRestore(null, now)).toBeNull();
+    expect(draftToRestore('words', now)).toBeNull();
+    expect(draftToRestore({ text: '   ', at: now }, now)).toBeNull();
+    expect(draftToRestore({ text: 'No date' }, now)).toBeNull();
+    expect(draftToRestore({ text: 42, at: now }, now)).toBeNull();
+  });
+});

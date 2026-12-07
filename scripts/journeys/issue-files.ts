@@ -197,6 +197,30 @@ export async function issueFilesJourney(checks: Checks, port: number) {
       JSON.stringify({ already, stopped }),
     );
 
+    // Half a comment, then a reload: the words are back in the box, then cleared.
+    const commentBox = 'textarea[aria-label="New comment"]';
+    await waitUntil(page, `!!document.querySelector('${commentBox}')`, WAIT_MS);
+    await Bun.sleep(500);
+    await focus(page, commentBox);
+    await typeText(page, 'Half a thought');
+    await Bun.sleep(1000);
+    await page.goto(`${WEB}/workspaces/${workspaceId}/issues/${issue.id}`);
+    checks.check(
+      'half a comment is still in the box after a reload',
+      await waitUntil(
+        page,
+        `document.querySelector('${commentBox}')?.value === 'Half a thought'`,
+        WAIT_MS,
+      ),
+    );
+    await page.eval(`(() => {
+      const box = document.querySelector('${commentBox}');
+      if (!box) return;
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(box, '');
+      box.dispatchEvent(new Event('input', { bubbles: true }));
+    })()`);
+    await Bun.sleep(1000);
+
     // Star: the button says Starred (this page has no sidebar; the board's is checked last).
     await page.eval(
       `[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Star')?.click()`,

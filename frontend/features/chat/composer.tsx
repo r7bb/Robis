@@ -3,6 +3,7 @@
 import { MESSAGE_MAX_LENGTH } from '@robis/shared/limits';
 import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { Button, InlineError } from '../../components/ui/primitives.tsx';
+import { useKeptDraft } from '../../lib/use-kept-draft.ts';
 import type { ChatDraft } from '../workspace/chat-controls.tsx';
 import { EDIT_LAST_MESSAGE } from './chat-place.ts';
 import { PictureButtons } from './picture-buttons.tsx';
@@ -32,8 +33,11 @@ export function Composer({
   sendingPicture = false,
   offline = false,
   onTyping,
+  draftBox = null,
 }: {
   channelName: string;
+  /** Names this channel's box, so its unsent words are kept for it alone. */
+  draftBox?: string | null;
   disabled: boolean;
   /** No network: chat is online only, and says so rather than losing words (C8). */
   offline?: boolean;
@@ -51,6 +55,7 @@ export function Composer({
   onTyping?: () => void;
 }) {
   const [body, setBody] = useState('');
+  useKeptDraft(draftBox, body, setBody);
   const textarea = useRef<HTMLTextAreaElement>(null);
 
   // Asked to start a message: the text goes in, ahead of anything typed,
