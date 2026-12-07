@@ -7,9 +7,10 @@ import { EmptyView } from '../../components/empty-view.tsx';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { BASE_URL } from '../../lib/api.ts';
 import { personHref } from '../../lib/links.ts';
+import { localTimeLine } from '../../lib/local-time.ts';
 import { formatDaySeparator, formatExact, formatTime, isSameDay } from '../../lib/time.ts';
 import { useArrivals } from '../../lib/use-arrivals.ts';
-import { useMemberStatuses } from '../../lib/use-member-avatars.ts';
+import { useMemberStatuses, useMemberZones } from '../../lib/use-member-avatars.ts';
 import { useScrollToHash } from '../../lib/use-scroll-to-hash.ts';
 import { IssueFromMessage } from '../assist/issue-from-message.tsx';
 import { RemindMe } from '../reminders/remind-me.tsx';
@@ -87,6 +88,7 @@ export function MessageList({
   // The message whose words are open to change: one at a time, opened by Edit or by Up in the empty box.
   const [editingId, setEditingId] = useState<string | null>(null);
   const statuses = useMemberStatuses();
+  const zones = useMemberZones();
   const latest = useRef({ messages, currentUserId });
   latest.current = { messages, currentUserId };
   useEffect(() => {
@@ -224,6 +226,7 @@ export function MessageList({
                   message={message}
                   avatar={avatars?.get(message.authorId) ?? null}
                   status={statuses.get(message.authorId) ?? null}
+                  zone={zones.get(message.authorId) ?? null}
                   grouped={grouped}
                   deletable={canModerate || message.authorId === currentUserId}
                   editable={message.authorId === currentUserId && message.body !== ''}
@@ -284,6 +287,7 @@ function MessageRow({
   canPin,
   onDelete,
   status,
+  zone,
 }: {
   workspaceId: string;
   message: ChatMessage;
@@ -301,6 +305,8 @@ function MessageRow({
   onDelete: () => void;
   /** The author's status, beside their name. */
   status: UserStatus | null;
+  /** The time zone the author shares, for their local time on their name. */
+  zone: string | null;
 }) {
   return (
     <div
@@ -322,22 +328,7 @@ function MessageRow({
 
       <div className="min-w-0 flex-1">
         {grouped ? null : (
-          <p className="flex items-baseline gap-2">
-            <Link
-              href={personHref(workspaceId, message.authorId)}
-              className="rounded text-sm font-medium text-content underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
-            >
-              {message.authorName}
-            </Link>
-            <StatusEmoji status={status} />
-            <time
-              dateTime={message.createdAt}
-              title={formatExact(message.createdAt)}
-              className="text-[10px] text-faint"
-            >
-              {formatTime(message.createdAt)}
-            </time>
-          </p>
+          <AuthorLine workspaceId={workspaceId} message={message} status={status} zone={zone} />
         )}
 
         {/*
@@ -380,6 +371,40 @@ function MessageRow({
         onDelete={onDelete}
       />
     </div>
+  );
+}
+
+/** Who wrote a message and when: their name (their local time on a hover), status and the time. */
+function AuthorLine({
+  workspaceId,
+  message,
+  status,
+  zone,
+}: {
+  workspaceId: string;
+  message: ChatMessage;
+  status: UserStatus | null;
+  zone: string | null;
+}) {
+  return (
+    <p className="flex items-baseline gap-2">
+      <Link
+        href={personHref(workspaceId, message.authorId)}
+        // Their local time on a hover, so a late message is seen as one.
+        title={zone ? `${message.authorName} · ${localTimeLine(zone, new Date())}` : undefined}
+        className="rounded text-sm font-medium text-content underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+      >
+        {message.authorName}
+      </Link>
+      <StatusEmoji status={status} />
+      <time
+        dateTime={message.createdAt}
+        title={formatExact(message.createdAt)}
+        className="text-[10px] text-faint"
+      >
+        {formatTime(message.createdAt)}
+      </time>
+    </p>
   );
 }
 

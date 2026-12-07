@@ -202,15 +202,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A teammate’s local time on their name in chat.** Hover a name in chat to
+  see what time it is for them, “22:40 for them”, when they share their time
+  zone, so a late message is seen for what it is.
 - **Link straight to a comment.** Each comment on an issue now has Copy
   link, and its time is its own link: either opens the issue scrolled to
   that comment, marked.
 - **Alt-Shift-Down goes to the next unread room.** With the chat open,
   Alt-Shift-Down moves to the next room with messages waiting, from
   anywhere, even mid-message, as in Slack.
-- **Mark every chat room read at once.** When other rooms have messages
-  waiting, the chat’s list of rooms offers Mark all read, clearing every
-  count at once after time away.
 
 <!-- latest:end -->
 

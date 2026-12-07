@@ -54,3 +54,17 @@ export function useMemberStatuses(): ReadonlyMap<string, UserStatus> {
     [members.data],
   );
 }
+
+/** The time zone each member chose to share, by user id; only those who share one. */
+export function useMemberZones(): ReadonlyMap<string, string> {
+  const members = useMembersHere();
+  return useMemo(
+    () =>
+      new Map(
+        (members.data?.members ?? []).flatMap((member) =>
+          member.localTimeZone ? [[member.userId, member.localTimeZone] as const] : [],
+        ),
+      ),
+    [members.data],
+  );
+}

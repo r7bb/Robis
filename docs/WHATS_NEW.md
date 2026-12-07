@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A teammate’s local time on their name in chat** (2026-12-07). Hover a
+  name in chat to see what time it is for them, “22:40 for them”, when they
+  share their time zone, so a late message is seen for what it is.
 - **Link straight to a comment** (2026-12-07). Each comment on an issue now
   has Copy link, and its time is its own link: either opens the issue
   scrolled to that comment, marked.
