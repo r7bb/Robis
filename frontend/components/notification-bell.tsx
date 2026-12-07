@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { call } from '../lib/api.ts';
 import { INBOX_TAB_NAMES, INBOX_TABS, type InboxTab, splitInbox } from '../lib/inbox-tabs.ts';
+import { useUnreadInTitle } from '../lib/unread-title.ts';
 import { useInbox } from '../lib/use-inbox.ts';
 import { InboxEntry } from './inbox-entry.tsx';
 
@@ -67,6 +68,8 @@ export function NotificationBell() {
 
   // A small bump when the count goes up, never on load and never as it falls.
   const bump = useBumpOnRise(inbox.data ? inbox.data.unreadCount : null);
+  // The same count in the tab's title, and on the installed app's icon.
+  useUnreadInTitle(inbox.data ? inbox.data.unreadCount : null);
   // Signed out, or the API is unreachable: show nothing rather than an error.
   if (inbox.isError) return null;
 

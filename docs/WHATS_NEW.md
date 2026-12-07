@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Unread notifications in the tab title** (2026-12-07). The browser tab
+  now says how many notifications wait, “(3) Robis”, so a glance at another
+  tab is enough; on an installed app, the icon shows it too.
 - **Download a document as Markdown** (2026-12-07). Download .md, under a
   document, saves its text as a Markdown file named after its title, to
   keep, send or open in another editor.

@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-07',
     area: 'Product',
+    title: 'Unread notifications in the tab title',
+    brief:
+      'The browser tab now says how many notifications wait, “(3) Robis”, so a glance at another tab is enough; on an installed app, the icon shows it too.',
+    summary:
+      'New notifications were only seen by looking at the bell. Now the tab’s title starts with the unread count, as Slack and Gmail do, reading 99+ past 99 and dropping away once everything is read. It stays as pages change their own titles while you move around. Where Robis is installed as an app and the system allows it, the same count shows as a badge on its icon; where it does not, the title still says it.',
+    checked:
+      'Unit tests for the title (the count in front, replaced rather than stacked, taken off at none, 99+, brackets that belong to the title left alone). The meeting journey reschedules a meeting and finds the invitee’s tab title counting the notification. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-07',
+    area: 'Product',
     title: 'Download a document as Markdown',
     brief:
       'Download .md, under a document, saves its text as a Markdown file named after its title, to keep, send or open in another editor.',

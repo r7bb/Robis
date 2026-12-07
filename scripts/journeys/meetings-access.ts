@@ -4,7 +4,7 @@
  * someone outside the workspace gets not found, from the page and the API.
  */
 
-import { waitUntil } from '../smoke/browser-input.ts';
+import { WAIT_MS, waitUntil } from '../smoke/browser-input.ts';
 import { WEB } from '../smoke/browser-session.ts';
 import type { Checks } from './checks.ts';
 import { api, join, leave, type Person, person, project, statusOf } from './people.ts';
@@ -57,6 +57,12 @@ export async function meetingJourney(checks: Checks, ports: readonly [number, nu
     );
     await page.goto(`${WEB}/workspaces/${ada.workspaceId}/meetings`);
     checks.check('and after a reload, still cleared', await waitUntil(page, cleared));
+    // Told the meeting moved: the unread count shows in the tab's title.
+    checks.check(
+      'an unread notification puts its count in the tab’s title',
+      await waitUntil(page, `/^\\(\\d+\\+?\\) /.test(document.title)`, WAIT_MS * 2),
+      await page.eval<string>('document.title'),
+    );
   } finally {
     leave([ada, ben]);
   }
