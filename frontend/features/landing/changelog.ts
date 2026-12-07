@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-06',
     area: 'Product',
+    title: 'Command-Enter sends a comment or a post',
+    brief:
+      'In a comment on an issue, or a post on the feed, Command-Enter (Control-Enter) now sends it, as replies in Spaces already did; Enter alone still starts a new line.',
+    summary:
+      'A comment or a post was sent with its button, so finishing one meant reaching for the mouse, while a reply in Spaces and an issue’s description already took Command-Enter. Now a comment on an issue and a post on the feed do too (Control-Enter off a Mac), and the comment box says so beneath it. Enter alone still starts a new line, a teammate being picked from the @ list takes Enter first, and an input method composing a character keeps its own Enter.',
+    checked:
+      'Unit tests for the key: Command-Enter and Control-Enter send; Enter alone, another key, or a key mid-composition do not. The issue files journey types a comment and sends it with Control-Enter. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-06',
+    area: 'Product',
     title: 'Attach logs, CSVs and notes to an issue',
     brief:
       'An issue now takes text files as well as images and PDFs: a crash log, a CSV export or Markdown notes sit with the work and download by their names.',

@@ -11,6 +11,7 @@ import { BASE_URL, type CommentMention, call } from '../lib/api.ts';
 import { fileBadge } from '../lib/attachable.ts';
 import { formatDateTime } from '../lib/i18n/format.ts';
 import { remembered } from '../lib/remembered.ts';
+import { isSubmitKey } from '../lib/submit-key.ts';
 import { useMemberAvatars } from '../lib/use-member-avatars.ts';
 import { usePendingComments } from '../lib/use-pending-comments.ts';
 import { useMyId, usePeople } from '../lib/use-people.ts';
@@ -19,6 +20,7 @@ import { DeleteButton } from './delete-button.tsx';
 import { EmptyView } from './empty-view.tsx';
 import { InlineEdit } from './inline-edit.tsx';
 import { Avatar } from './ui/avatar.tsx';
+import { Kbd, useModKey } from './ui/kbd.tsx';
 import { AgentBadge } from './ui/primitives.tsx';
 
 /** A thread this long is worth a summary (D3), where assistance is on. */
@@ -54,6 +56,7 @@ export function CommentThread({
   const field = useRef<HTMLTextAreaElement>(null);
   const { list: people } = usePeople(workspaceId);
   const myId = useMyId();
+  const mod = useModKey();
   const mention = useMentionSuggest({
     field,
     value: body,
@@ -359,7 +362,11 @@ export function CommentThread({
                 mention.track();
               }}
               onKeyDown={(event) => {
-                mention.onKeyDown(event);
+                if (mention.onKeyDown(event)) return;
+                if (isSubmitKey(event.nativeEvent)) {
+                  event.preventDefault();
+                  event.currentTarget.form?.requestSubmit();
+                }
               }}
               onKeyUp={(event) => {
                 if (event.key.startsWith('Arrow') || event.key === 'Home' || event.key === 'End') {
@@ -388,7 +395,7 @@ export function CommentThread({
 
           <div className="mt-2 flex items-center justify-between">
             <span className="text-xs text-faint">
-              Type @ to mention a teammate and notify them.
+              Type @ to mention a teammate. <Kbd>{mod}</Kbd> <Kbd>Enter</Kbd> to comment.
             </span>
 
             <button

@@ -10,6 +10,7 @@ import {
 import { useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 import { ApiError, call } from '../../lib/api.ts';
+import { isSubmitKey } from '../../lib/submit-key.ts';
 import { sendImage } from '../../lib/upload.ts';
 import { useMyId, usePeople } from '../../lib/use-people.ts';
 import { uploadable } from '../issues/attachments.tsx';
@@ -134,7 +135,11 @@ export function PostComposer({
           mention.track();
         }}
         onKeyDown={(event) => {
-          mention.onKeyDown(event);
+          if (mention.onKeyDown(event)) return;
+          if (isSubmitKey(event.nativeEvent)) {
+            event.preventDefault();
+            event.currentTarget.form?.requestSubmit();
+          }
         }}
         onKeyUp={(event) => {
           if (event.key.startsWith('Arrow') || event.key === 'Home' || event.key === 'End') {

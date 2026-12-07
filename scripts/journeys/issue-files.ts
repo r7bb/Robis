@@ -8,7 +8,7 @@
  * same drag events a drop from the desktop makes, with the file in them.
  */
 
-import { press, WAIT_MS, waitUntil } from '../smoke/browser-input.ts';
+import { CTRL, focus, press, typeText, WAIT_MS, waitUntil } from '../smoke/browser-input.ts';
 import { WEB } from '../smoke/browser-session.ts';
 import type { Checks } from './checks.ts';
 import { api, leave, type Person, person, project } from './people.ts';
@@ -148,6 +148,19 @@ export async function issueFilesJourney(checks: Checks, port: number) {
       ),
     );
 
+    // A comment sent from the keyboard: words, then Control-Enter.
+    await focus(page, 'textarea[aria-label="New comment"]');
+    await typeText(page, 'Sent with the keyboard');
+    await press(page, 'Enter', CTRL);
+    checks.check(
+      'Control-Enter in the comment box sends the comment',
+      await waitUntil(
+        page,
+        `[...document.querySelectorAll('li')].some((li) => li.innerText.includes('Sent with the keyboard') && !li.hasAttribute('data-pending-comment'))`,
+        WAIT_MS * 2,
+      ),
+    );
+
     // Their own comment's words changed in place: Edit, new words, Enter.
     await page.eval(`document.querySelector('button[aria-label="Edit your comment"]')?.click()`);
     const box = 'textarea[aria-label="Edit your comment"]';
@@ -229,7 +242,7 @@ export async function issueFilesJourney(checks: Checks, port: number) {
       'and its card on the board says how many comments it has',
       await waitUntil(
         page,
-        `document.querySelector('li[data-card="${issue.id}"]')?.innerText.includes('1 comment') ?? false`,
+        `document.querySelector('li[data-card="${issue.id}"]')?.innerText.includes('2 comments') ?? false`,
         WAIT_MS,
       ),
     );

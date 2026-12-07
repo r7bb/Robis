@@ -202,15 +202,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Command-Enter sends a comment or a post.** In a comment on an issue, or
+  a post on the feed, Command-Enter (Control-Enter) now sends it, as replies
+  in Spaces already did; Enter alone still starts a new line.
 - **Attach logs, CSVs and notes to an issue.** An issue now takes text files
   as well as images and PDFs: a crash log, a CSV export or Markdown notes
   sit with the work and download by their names.
 - **Limits on how fast the newest actions can be repeated.** Duplicating
   issues, starring and watching them, and editing comments each now have a
   per-person limit a minute, as reactions do, so none can be run in a loop.
-- **Duplicate an issue.** Duplicate on an issue files a copy as new work,
-  with its words, priority, labels, estimate and parent, and opens it; the
-  palette offers it too.
 
 <!-- latest:end -->
 
