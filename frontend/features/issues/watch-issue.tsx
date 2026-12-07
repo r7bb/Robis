@@ -3,6 +3,7 @@
 import { contracts } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { call } from '../../lib/api.ts';
+import { useOnIssueKey } from './use-issue-keys.ts';
 
 /**
  * Watch an issue to hear of each new comment on it, as its filer and
@@ -24,6 +25,9 @@ export function WatchIssue({ workspaceId, issueId }: { workspaceId: string; issu
       }),
     onSuccess: (answer) => queryClient.setQueryData(key, answer),
   });
+  useOnIssueKey('watch', () => {
+    if (state.isSuccess && !toggle.isPending) toggle.mutate(!watching);
+  });
   return (
     <>
       <button
@@ -33,8 +37,8 @@ export function WatchIssue({ workspaceId, issueId }: { workspaceId: string; issu
         onClick={() => toggle.mutate(!watching)}
         title={
           watching
-            ? 'Watching: you hear of every new comment'
-            : 'Watch: hear of every new comment on it'
+            ? 'Watching: you hear of every new comment (W)'
+            : 'Watch: hear of every new comment on it (W)'
         }
         className={`rounded px-2 py-1 text-xs transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-60 ${
           watching ? 'text-accent-soft' : 'text-muted hover:text-content'

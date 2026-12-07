@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Keys on an issue’s page: S, W and Y** (2026-12-07). On an issue’s own
+  page, S stars it, W watches it, Y copies its link and Shift-Y its branch
+  name, as in Linear and GitHub.
 - **A teammate’s local time on their name in chat** (2026-12-07). Hover a
   name in chat to see what time it is for them, “22:40 for them”, when they
   share their time zone, so a late message is seen for what it is.

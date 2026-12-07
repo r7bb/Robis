@@ -177,6 +177,20 @@ export async function issueFilesJourney(checks: Checks, port: number) {
       JSON.stringify({ markdownSaid, markdown }),
     );
 
+    // W on the issue page watches it, and again stops.
+    const watchState = `[...document.querySelectorAll('button')].find((b) => ['Watch', 'Watching'].includes(b.textContent.trim()))?.getAttribute('aria-pressed')`;
+    await page.eval('document.activeElement?.blur()');
+    const before = await page.eval<string | null>(watchState);
+    await press(page, 'w');
+    const toggled = await waitUntil(page, `${watchState} !== ${JSON.stringify(before)}`);
+    await press(page, 'w');
+    const back = await waitUntil(page, `${watchState} === ${JSON.stringify(before)}`);
+    checks.check(
+      'W on an issue’s page watches it, and again stops',
+      toggled && back,
+      JSON.stringify({ before, toggled, back }),
+    );
+
     // A thumbs up on the comment: React, then the choice; it shows, counted, as mine.
     await page.eval(
       `[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'React')?.click()`,

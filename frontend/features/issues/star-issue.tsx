@@ -3,6 +3,7 @@
 import { contracts } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { call } from '../../lib/api.ts';
+import { useOnIssueKey } from './use-issue-keys.ts';
 
 /** The starred issues of whoever is signed in, here; shared with the sidebar's list. */
 export function useStars(workspaceId: string) {
@@ -25,6 +26,9 @@ export function StarIssue({ workspaceId, issueId }: { workspaceId: string; issue
       call(contracts[on ? 'stars.add' : 'stars.remove'], { params: { workspaceId, issueId } }),
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['stars', workspaceId] }),
   });
+  useOnIssueKey('star', () => {
+    if (stars.isSuccess && !toggle.isPending) toggle.mutate(!starred);
+  });
   return (
     <>
       <button
@@ -32,7 +36,7 @@ export function StarIssue({ workspaceId, issueId }: { workspaceId: string; issue
         aria-pressed={starred}
         disabled={!stars.isSuccess || toggle.isPending}
         onClick={() => toggle.mutate(!starred)}
-        title={starred ? 'Starred: in your sidebar' : 'Star: keep it in your sidebar'}
+        title={starred ? 'Starred: in your sidebar (S)' : 'Star: keep it in your sidebar (S)'}
         className={`rounded px-2 py-1 text-xs transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-60 ${
           starred ? 'text-accent-soft' : 'text-muted hover:text-content'
         }`}

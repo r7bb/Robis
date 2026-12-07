@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { issueLink, shareWay } from './share-link.ts';
+import { useOnIssueKey } from './use-issue-keys.ts';
 
 /** How long "Copied" stays on the button. */
 const SAID_MS = 2000;
@@ -51,6 +52,11 @@ export function ShareIssue({
     const timer = window.setTimeout(() => setSaid(null), SAID_MS);
     return () => window.clearTimeout(timer);
   }, [said]);
+
+  // Y copies the link from anywhere on the page, a phone's share sheet aside.
+  useOnIssueKey('copy-link', () => {
+    void copyIssueLink(workspaceId, issueId).then(setSaid);
+  });
 
   async function share() {
     if (way === 'share') {

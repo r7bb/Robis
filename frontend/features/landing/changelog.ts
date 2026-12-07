@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-07',
     area: 'Product',
+    title: 'Keys on an issue’s page: S, W and Y',
+    brief:
+      'On an issue’s own page, S stars it, W watches it, Y copies its link and Shift-Y its branch name, as in Linear and GitHub.',
+    summary:
+      'An issue’s page had its buttons but no keys. Now, with nothing being typed and no dialog open, S stars or unstars it, W watches or stops watching it, Y copies its link, and Shift-Y copies its git branch name. Each does exactly what its button does, saying Copied or showing the change the same way, and each button’s tooltip names its key so the keys can be found.',
+    checked:
+      'Unit tests for the keys (S, W, Y and Shift-Y, and nothing with Command, Ctrl or Alt, held down, or another key). The issue journey presses W twice on an issue’s page and sees it watched and then not. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-07',
+    area: 'Product',
     title: 'A teammate’s local time on their name in chat',
     brief:
       'Hover a name in chat to see what time it is for them, “22:40 for them”, when they share their time zone, so a late message is seen for what it is.',

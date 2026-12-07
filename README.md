@@ -202,15 +202,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Keys on an issue’s page: S, W and Y.** On an issue’s own page, S stars
+  it, W watches it, Y copies its link and Shift-Y its branch name, as in
+  Linear and GitHub.
 - **A teammate’s local time on their name in chat.** Hover a name in chat to
   see what time it is for them, “22:40 for them”, when they share their time
   zone, so a late message is seen for what it is.
 - **Link straight to a comment.** Each comment on an issue now has Copy
   link, and its time is its own link: either opens the issue scrolled to
   that comment, marked.
-- **Alt-Shift-Down goes to the next unread room.** With the chat open,
-  Alt-Shift-Down moves to the next room with messages waiting, from
-  anywhere, even mid-message, as in Slack.
 
 <!-- latest:end -->
 

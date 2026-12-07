@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { PresenceBar } from '../../../../../components/presence.tsx';
 import { IssueDetail } from '../../../../../features/issues/issue-detail.tsx';
+import { useIssueKeys } from '../../../../../features/issues/use-issue-keys.ts';
 import { call } from '../../../../../lib/api.ts';
 import { useCoalesced, useRealtime } from '../../../../../lib/realtime.ts';
 import { concernsIssue } from '../../../../../lib/realtime-events.ts';
@@ -19,6 +20,8 @@ import { lastTheme, useApplyTheme } from '../../../../../lib/theme.ts';
 export default function IssuePage() {
   const { workspaceId, issueId } = useParams<{ workspaceId: string; issueId: string }>();
   const router = useRouter();
+  // S stars, W watches, Y copies the link, Shift-Y the branch.
+  useIssueKeys();
   const queryClient = useQueryClient();
 
   // Refresh when something happens to this issue (an edit, a comment, an
