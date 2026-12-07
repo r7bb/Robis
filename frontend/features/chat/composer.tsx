@@ -8,6 +8,7 @@ import { useKeptDraft } from '../../lib/use-kept-draft.ts';
 import type { ChatDraft } from '../workspace/chat-controls.tsx';
 import { EDIT_LAST_MESSAGE } from './chat-place.ts';
 import { PictureButtons } from './picture-buttons.tsx';
+import { ScheduleMenu } from './scheduled.tsx';
 
 /** Show the remaining-characters hint only when it is nearly relevant. */
 const COUNTER_VISIBLE_FROM = MESSAGE_MAX_LENGTH - 200;
@@ -35,10 +36,13 @@ export function Composer({
   offline = false,
   onTyping,
   draftBox = null,
+  onSchedule,
 }: {
   channelName: string;
   /** Names this channel's box, so its unsent words are kept for it alone. */
   draftBox?: string | null;
+  /** Send later: keeps the words to send at `at`; settles once they are kept. */
+  onSchedule?: (body: string, at: Date) => Promise<unknown>;
   disabled: boolean;
   /** No network: chat is online only, and says so rather than losing words (C8). */
   offline?: boolean;
@@ -186,6 +190,22 @@ export function Composer({
           {emoji.menu}
         </div>
 
+        {onSchedule ? (
+          <ScheduleMenu
+            disabled={disabled || body.trim().length === 0}
+            onPick={(at) => {
+              const words = body.trim();
+              if (!words) return;
+              // Emptied only once it is kept: a refusal leaves the words to try again.
+              void onSchedule(words, at)
+                .then(() => {
+                  setBody('');
+                  requestAnimationFrame(resize);
+                })
+                .catch(() => undefined);
+            }}
+          />
+        ) : null}
         <Button
           type="submit"
           variant="primary"

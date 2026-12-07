@@ -32,6 +32,7 @@ export * from './release-publications.ts';
 export * from './retention.ts';
 export * from './roles.ts';
 export * from './sandbox.ts';
+export * from './scheduled-messages.ts';
 export * from './schema.ts';
 export * from './search.ts';
 export * from './signups.ts';

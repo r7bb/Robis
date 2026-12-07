@@ -96,6 +96,7 @@ import { repeatRoutes } from './routes/repeats.ts';
 import { sandboxRoutes } from './routes/sandbox.ts';
 import { saphaChatRoutes } from './routes/sapha-chat.ts';
 import { savedViewRoutes } from './routes/saved-views.ts';
+import { scheduledMessageRoutes } from './routes/scheduled-messages.ts';
 import { searchRoutes } from './routes/search.ts';
 import { inviteCodesFrom, signupRoutes } from './routes/signup.ts';
 import { spaceRoutes } from './routes/spaces.ts';
@@ -388,6 +389,7 @@ export function buildApp({
   app.register(documentVersionRoutes, { db });
   app.register(channelRoutes, { db });
   app.register(messagePinRoutes, { db });
+  app.register(scheduledMessageRoutes, { db });
   app.register(meetingRoutes, { db });
   app.register(meetingNotesRoutes, { db });
   app.register(notificationRoutes, { db });

@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-325 routes.
+329 routes.
 
 ## activity
 
@@ -670,6 +670,14 @@ Mark a room read up to its newest message.
 
 - Answers: 200
 - Name: `channels.markRead`
+
+### `POST /workspaces/{workspaceId}/channels/{channelId}/scheduled`
+
+Write a message now and send it later: at `sendAt`, between a minute and 60 days ahead. Only you see it until then.
+
+- Body: `body` (required), `sendAt` (required)
+- Answers: 200
+- Name: `scheduledMessages.create`
 
 ## check-in
 
@@ -2158,6 +2166,29 @@ Say more in a conversation; Sapha answers with what was said before in mind.
 - Body: `text` (required)
 - Answers: 201
 - Name: `sapha.say`
+
+## scheduled
+
+### `GET /workspaces/{workspaceId}/scheduled`
+
+Your messages waiting to be sent in this workspace, soonest first.
+
+- Answers: 200
+- Name: `scheduledMessages.list`
+
+### `DELETE /workspaces/{workspaceId}/scheduled/{scheduledId}`
+
+Cancel one of your scheduled messages; it is never sent.
+
+- Answers: 200
+- Name: `scheduledMessages.delete`
+
+### `POST /workspaces/{workspaceId}/scheduled/{scheduledId}/send`
+
+Send one of your scheduled messages now instead of later.
+
+- Answers: 200
+- Name: `scheduledMessages.sendNow`
 
 ## search
 

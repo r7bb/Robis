@@ -120,3 +120,9 @@ export const WIP_LIMIT_MAX = 99;
  * come back to, few enough that the list stays worth reading.
  */
 export const PINS_PER_CHANNEL = 50;
+
+/** Messages one person may have waiting to send at once, across a workspace's rooms. */
+export const SCHEDULED_PER_USER = 25;
+
+/** The furthest ahead a message may be scheduled. */
+export const SCHEDULE_MAX_DAYS = 60;

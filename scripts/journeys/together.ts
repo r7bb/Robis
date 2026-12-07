@@ -209,6 +209,29 @@ export async function chatJourney(checks: Checks, ports: readonly [number, numbe
       /\/workspaces\/[^/?#]+\?[a-z]+=[0-9a-f-]+#message-[0-9a-f-]+$/.test(copiedLink),
       copiedLink,
     );
+    // Send later: words, Later, In 1 hour; it waits above the box, then Send now posts it.
+    const laterWords = `Notes after lunch ${Date.now().toString(36)}`;
+    await focus(ada.page, composer);
+    await typeText(ada.page, laterWords);
+    await ada.page.click('button[title="Send later"]');
+    await waitUntil(ada.page, `!!document.querySelector('[data-schedule-menu]')`);
+    await ada.page.clickText('[data-schedule-menu] button', 'In 1 hour');
+    const waitingStrip = `document.querySelector('ul[aria-label="Scheduled messages"]')?.innerText.includes(${JSON.stringify(laterWords)})`;
+    const queued = await waitUntil(ada.page, waitingStrip);
+    const boxEmptied = await ada.page.eval<boolean>(
+      `document.querySelector('${composer}')?.value === ''`,
+    );
+    await ada.page.clickText('ul[aria-label="Scheduled messages"] button', 'Send now');
+    const posted = await waitUntil(
+      ben.page,
+      `[...document.querySelectorAll('[id^="message-"]')].some((r) => r.innerText.includes(${JSON.stringify(laterWords)}))`,
+    );
+    checks.check(
+      'a message scheduled for later waits above the box, and Send now posts it to the room',
+      queued && boxEmptied && posted,
+      JSON.stringify({ queued, boxEmptied, posted }),
+    );
+
     checks.check(
       'a pinned message is marked, and the other open room counts and lists it, no reload',
       pinnedHere && counted && listed,

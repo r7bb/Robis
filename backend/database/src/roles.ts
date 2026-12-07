@@ -254,6 +254,10 @@ export const WORKER_GRANTS: TableGrants = {
   // its author keeps as a highlight.
   story_replies: ['select', 'delete'],
   story_reactions: ['select', 'delete'],
+  // A scheduled chat message is claimed by deleting its row, then posted
+  // with an id made beforehand, so the insert reads nothing back.
+  scheduled_messages: ['select', 'delete'],
+  messages: ['insert'],
   // The pictures agent looks for today's post before making one (Phase 2c).
   posts: ['select'],
   workspaces: ['select'],

@@ -18,9 +18,12 @@ import {
   pruneReadings,
   pruneReadNotifications,
   pruneWeeklySummaries,
+  SCHEDULED_MESSAGE_JOB,
+  type ScheduledMessageJob,
   STORY_EXPIRY_JOB,
   scanDigests,
   scanWeeklySummaries,
+  sendScheduledMessage,
 } from '@robis/database';
 import { CYCLE_ENDING_JOB, runCycleEndingScan } from './cycle-ending.ts';
 import { notifyHandlers } from './notify.ts';
@@ -104,6 +107,12 @@ export const runStoryExpiry = async (_payload: unknown, { db }: { db: Database }
   await expireStories(db);
 };
 
+/** Post a chat message at the moment its author chose (it may be gone, or moved). */
+export const runScheduledMessage = async (payload: unknown, { db }: { db: Database }) => {
+  const { id } = payload as ScheduledMessageJob;
+  if (typeof id === 'string') await sendScheduledMessage(db, id);
+};
+
 export const handlers: Handlers = {
   // Mentions, comments on your issue, assignments, meeting changes (C3).
   ...notifyHandlers,
@@ -115,6 +124,7 @@ export const handlers: Handlers = {
   'agents.judge': judgeAgentWork,
   'digests.scan': runDigestScan,
   [STORY_EXPIRY_JOB]: runStoryExpiry,
+  [SCHEDULED_MESSAGE_JOB]: runScheduledMessage,
   [CYCLE_ENDING_JOB]: runCycleEnding,
   [RELEASE_DUE_JOB]: runReleaseDue,
 };

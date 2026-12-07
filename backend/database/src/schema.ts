@@ -2513,6 +2513,35 @@ export const commentReactions = pgTable(
   (t) => [primaryKey({ columns: [t.commentId, t.userId, t.reaction] })],
 );
 
+/**
+ * A chat message written now and sent later, as Slack's "schedule message":
+ * its author's alone until then. The worker sends it at `sendAt` (a job
+ * delayed to that moment), deleting this row as it posts the message, so
+ * cancelling is deleting it and nothing is ever sent twice.
+ */
+export const scheduledMessages = pgTable(
+  'scheduled_messages',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    channelId: uuid('channel_id')
+      .notNull()
+      .references(() => channels.id, { onDelete: 'cascade' }),
+    authorId: uuid('author_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    body: text('body').notNull(),
+    sendAt: timestamp('send_at', { withTimezone: true }).notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    // One person's scheduled messages in a workspace, soonest first.
+    index('scheduled_messages_author_send_idx').on(t.workspaceId, t.authorId, t.sendAt),
+  ],
+);
+
 /** A quick reaction on a chat message: one of each kind per person. */
 export const messageReactions = pgTable(
   'message_reactions',

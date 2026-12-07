@@ -46,6 +46,27 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-07',
     area: 'Product',
+    title: 'Schedule a chat message for later',
+    brief:
+      'Write a message now and send it later: Later, beside Send, offers in an hour, tomorrow at nine, Monday at nine or a time you pick, and the message waits above the box until then.',
+    summary:
+      'A thought at eleven at night is better read at nine in the morning. Now Later, beside Send, keeps the message to send at a time: in an hour, tomorrow at 9:00, Monday at 9:00, or any time you pick, up to 60 days ahead. Until then only you see it, in a line above the message box saying when it goes, with Send now and Cancel. At its time the worker posts it to the room as yours, exactly once, even if Send now and the timer meet. If you have left the workspace by then, it is dropped rather than posted. Each person can have 25 waiting at once.',
+    checked:
+      'Unit tests for the offered times (an hour, tomorrow at nine, Monday at nine, never Monday twice, next week from a Monday) and how a time reads. API and worker tests, the worker on its own database role: a message seen only by its author, left alone before its time and posted once at it, cancelled and never sent, sent now with the timer finding nothing after, someone else’s refused, dropped when its author has left, and refusals for under a minute away, over 60 days, empty words, an unknown room and the limit of 25. The chat journey schedules a message, finds it waiting, sends it now and sees it reach the other open room. The full suite, lint, typecheck and knip.',
+    feature: {
+      name: 'Send later',
+      where: 'Chat: Later, beside Send',
+      layers: [
+        'Screen: the times menu, a line per waiting message with Send now and Cancel, and the box emptied only once it is kept.',
+        'API: schedule, list your own, cancel and send now; a minute to 60 days ahead, 25 waiting each, counted under a lock.',
+        'Worker: a job delayed to the moment claims the message by deleting it, checks its author may still post, and posts it.',
+        'Database: a table of waiting messages, theirs alone, gone with the room, the workspace or the account.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-07',
+    area: 'Product',
     title: 'Rooms with a message started say Draft',
     brief:
       'In the chat’s list of rooms, a room where you started a message and did not send it now says Draft, so half a thought is never forgotten.',

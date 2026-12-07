@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Schedule a chat message for later** (2026-12-07). Write a message now
+  and send it later: Later, beside Send, offers in an hour, tomorrow at
+  nine, Monday at nine or a time you pick, and the message waits above the
+  box until then.
 - **Rooms with a message started say Draft** (2026-12-07). In the chat’s
   list of rooms, a room where you started a message and did not send it now
   says Draft, so half a thought is never forgotten.

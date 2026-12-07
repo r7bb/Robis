@@ -45,6 +45,7 @@ import { reminderContracts } from './reminders.ts';
 import { repeatContracts } from './repeats.ts';
 import { saphaChatContracts } from './sapha-chat.ts';
 import { savedViewContracts } from './saved-views.ts';
+import { scheduledMessageContracts } from './scheduled-messages.ts';
 import { spaceContracts } from './spaces.ts';
 import { starContracts } from './stars.ts';
 import { statusContracts } from './status.ts';
@@ -172,6 +173,7 @@ export const contracts = {
   ...issueBlockContracts,
   ...documentContracts,
   ...channelContracts,
+  ...scheduledMessageContracts,
   ...cycleContracts,
   ...boardWeekContracts,
   ...boardTemplateContracts,

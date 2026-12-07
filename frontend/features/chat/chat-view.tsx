@@ -9,6 +9,7 @@ import { Summarise } from '../assist/summarise.tsx';
 import type { ChatDraft } from '../workspace/chat-controls.tsx';
 import { Composer } from './composer.tsx';
 import { MessageList } from './message-list.tsx';
+import { ScheduledStrip, useScheduleMessage } from './scheduled.tsx';
 import type { ChannelSummary } from './types.ts';
 import { typingLine } from './typing-line.ts';
 import {
@@ -70,6 +71,7 @@ export function ChatView({
   const send = useSendMessage(workspaceId, channelId);
   const picture = useSendPicture(workspaceId, channelId);
   const remove = useDeleteMessage(workspaceId, channelId);
+  const schedule = useScheduleMessage(workspaceId, channelId);
 
   const messages = flattenMessages(history.data?.pages);
   const newSince = useReadPlace(workspaceId, channelId, messages.at(-1)?.id);
@@ -124,6 +126,7 @@ export function ChatView({
       )}
 
       <TypingLine names={typing.names} />
+      <ScheduledStrip workspaceId={workspaceId} channelId={channelId} />
       <Composer
         // Its own key: MessageList beside it is keyed by the channel id, and two
         // siblings sharing a key make React draw children twice.
@@ -134,7 +137,8 @@ export function ChatView({
         disabled={!channel || !can(role, 'message:create') || !online}
         offline={!online}
         sending={send.isPending}
-        error={messageFor(send.error ?? picture.error)}
+        error={messageFor(send.error ?? picture.error ?? schedule.error)}
+        onSchedule={(body, at) => schedule.mutateAsync({ body, at })}
         onSend={(body) => send.mutate(body)}
         onPicture={(image) => picture.mutate(image)}
         sendingPicture={picture.isPending}
