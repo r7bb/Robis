@@ -47,7 +47,11 @@ export function ReplyPicker({
         disabled={disabled}
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
-        onClick={() => setOpen((was) => !was)}
+        onClick={() => {
+          // Read again on opening: one added on Account in another tab shows at once.
+          if (!open) void replies.refetch();
+          setOpen(!open);
+        }}
         title="Saved replies"
         className="rounded px-1.5 py-0.5 text-xs text-faint transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50"
       >

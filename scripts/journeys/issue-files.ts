@@ -269,7 +269,10 @@ export async function issueFilesJourney(checks: Checks, port: number) {
     await page.eval(
       `[...document.querySelectorAll('form button')].find((b) => b.textContent.trim() === 'Replies')?.click()`,
     );
-    await waitUntil(page, `!!document.querySelector('[data-reply-picker]')`);
+    await waitUntil(
+      page,
+      `document.querySelector('[data-reply-picker]')?.innerText.includes('Fixed') ?? false`,
+    );
     await page.clickText('[data-reply-picker] button', 'Fixed');
     checks.check(
       'a saved reply is put into the comment box from Replies',
