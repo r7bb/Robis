@@ -44,6 +44,11 @@ export function channelHref(workspaceId: string, channelId: string): string {
   return `/workspaces/${workspaceId}?${CHANNEL_PARAM}=${encodeURIComponent(channelId)}`;
 }
 
+/** A chat message, in its room, scrolled to and marked when the page opens there. */
+export function messageHref(workspaceId: string, channelId: string, messageId: string): string {
+  return `${channelHref(workspaceId, channelId)}#message-${messageId}`;
+}
+
 /** A member's profile in this workspace (B2). */
 export function personHref(workspaceId: string, userId: string): string {
   return `/workspaces/${workspaceId}/people/${userId}`;

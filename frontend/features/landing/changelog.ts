@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-07',
     area: 'Product',
+    title: 'Copy a link to a chat message',
+    brief:
+      'Copy link, among a chat message’s actions, gives a link that opens its room scrolled to the message and marked, to paste into an issue, a doc or another room.',
+    summary:
+      'Pointing someone at what was said meant “scroll up to yesterday afternoon”. Now Copy link, among a message’s actions, puts a link to it on the clipboard and says Copied. Opening it takes anyone in the workspace to the room, scrolled to the message with a soft ring around it, the same way a search result or a notification about a message lands. Search, notifications and the new links now share one way of writing a message’s address.',
+    checked:
+      'Link tests for search results and notifications, which now go through the same address. The chat journey copies a message’s link and checks it names the room and the message. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-07',
+    area: 'Product',
     title: 'Pause pushes for now',
     brief:
       'Pause push notifications for an hour, four hours or until morning from Account; they start again by themselves, and the inbox fills as ever meanwhile.',

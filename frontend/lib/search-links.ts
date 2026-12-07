@@ -1,5 +1,5 @@
 import { SEARCH_KINDS } from '@robis/shared';
-import { channelHref, threadHref } from './links.ts';
+import { messageHref, threadHref } from './links.ts';
 
 /**
  * Where search results lead, and the results page's own address (C1), kept
@@ -27,7 +27,7 @@ export function hitHref(workspaceId: string, hit: Hit): string {
     case 'document':
       return `${base}/documents/${hit.id}`;
     case 'message':
-      return hit.channelId ? `${channelHref(workspaceId, hit.channelId)}#message-${hit.id}` : base;
+      return hit.channelId ? messageHref(workspaceId, hit.channelId, hit.id) : base;
     case 'thread':
       return `${threadHref(workspaceId, hit.id)}`;
     case 'reply':

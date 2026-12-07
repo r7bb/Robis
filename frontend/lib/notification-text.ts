@@ -1,4 +1,4 @@
-import { boardHref, channelHref } from './links.ts';
+import { boardHref, messageHref } from './links.ts';
 
 /**
  * What an inbox entry says about something done to you (C3): who did it,
@@ -138,7 +138,7 @@ export function notificationHref(item: Item): string {
     return `/workspaces/${workspaceId}/issues/${payload.issueId}`;
   }
   if (payload.channelId && payload.messageId && workspaceId) {
-    return `${channelHref(workspaceId, payload.channelId)}#message-${payload.messageId}`;
+    return messageHref(workspaceId, payload.channelId, payload.messageId);
   }
   if (payload.threadId && workspaceId) {
     const reply = payload.replyId ? `#reply-${payload.replyId}` : '';

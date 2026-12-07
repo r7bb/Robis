@@ -193,6 +193,22 @@ export async function chatJourney(checks: Checks, ports: readonly [number, numbe
       `document.querySelector('dialog[open]')?.innerText.includes(${JSON.stringify(fixed)})`,
     );
     await press(ben.page, 'Escape');
+    // Copy link on her message: its room and the message itself, caught on its way to the
+    // clipboard, as a headless browser's own needs focus that CI does not reliably give.
+    await ada.page.eval(`(() => {
+      window.__copied = '';
+      navigator.clipboard.writeText = (text) => { window.__copied = text; return Promise.resolve(); };
+      const row = [...document.querySelectorAll('[id^="message-"]')].find((r) =>
+        r.innerText.includes(${JSON.stringify(fixed)}));
+      [...(row?.querySelectorAll('button') ?? [])].find((b) => b.textContent.trim() === 'Copy link')?.click();
+    })()`);
+    await waitUntil(ada.page, `!!window.__copied`);
+    const copiedLink = await ada.page.eval<string>('window.__copied ?? ""');
+    checks.check(
+      'Copy link on a message gives its room, opened at the message',
+      /\/workspaces\/[^/?#]+\?[a-z]+=[0-9a-f-]+#message-[0-9a-f-]+$/.test(copiedLink),
+      copiedLink,
+    );
     checks.check(
       'a pinned message is marked, and the other open room counts and lists it, no reload',
       pinnedHere && counted && listed,

@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Copy a link to a chat message** (2026-12-07). Copy link, among a chat
+  message’s actions, gives a link that opens its room scrolled to the
+  message and marked, to paste into an issue, a doc or another room.
 - **Pause pushes for now** (2026-12-07). Pause push notifications for an
   hour, four hours or until morning from Account; they start again by
   themselves, and the inbox fills as ever meanwhile.

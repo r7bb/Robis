@@ -202,15 +202,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Copy a link to a chat message.** Copy link, among a chat message’s
+  actions, gives a link that opens its room scrolled to the message and
+  marked, to paste into an issue, a doc or another room.
 - **Pause pushes for now.** Pause push notifications for an hour, four hours
   or until morning from Account; they start again by themselves, and the
   inbox fills as ever meanwhile.
 - **Pin messages in a chat room.** Pin the messages a room keeps coming back
   to, a link, a decision, a date; everyone in the room sees them marked and
   listed under Pinned.
-- **Set a status that clears itself.** Set an emoji and a few words, “🗓️ In
-  a meeting”, that teammates see beside your name in chat and on your
-  profile, gone by itself when the time you chose passes.
 
 <!-- latest:end -->
 
