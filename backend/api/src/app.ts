@@ -76,6 +76,7 @@ import { labelRoutes } from './routes/labels.ts';
 import { meetingRoutes } from './routes/meetings.ts';
 import { memberRoutes } from './routes/members.ts';
 import { messageImageRoutes } from './routes/message-images.ts';
+import { messagePinRoutes } from './routes/message-pins.ts';
 import { myMeetingRoutes } from './routes/my-meetings.ts';
 import { myYearRoutes } from './routes/my-year.ts';
 import { notificationSettingRoutes } from './routes/notification-settings.ts';
@@ -386,6 +387,7 @@ export function buildApp({
   app.register(documentRoutes, { db });
   app.register(documentVersionRoutes, { db });
   app.register(channelRoutes, { db });
+  app.register(messagePinRoutes, { db });
   app.register(meetingRoutes, { db });
   app.register(meetingNotesRoutes, { db });
   app.register(notificationRoutes, { db });

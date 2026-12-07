@@ -18,6 +18,7 @@ import { StoryRing } from '../stories/story-ring.tsx';
 import { EDIT_LAST_MESSAGE, firstUnread, lastOwnMessage } from './chat-place.ts';
 import { MessageBody } from './message-body.tsx';
 import { EditMessage } from './message-edit.tsx';
+import { PinButton, PinnedMark } from './message-pins.tsx';
 import { MessageReactions, ReactPicker } from './message-reactions.tsx';
 import type { ChatMessage } from './types.ts';
 
@@ -52,6 +53,7 @@ export function MessageList({
   avatars,
   canModerate,
   canReact,
+  canPin = false,
   newSince,
   onDelete,
   onLoadOlder,
@@ -65,6 +67,8 @@ export function MessageList({
   avatars?: ReadonlyMap<string, AvatarRef>;
   canModerate: boolean;
   canReact: boolean;
+  /** May pin and unpin messages here: members and up. */
+  canPin?: boolean;
   /** How far the reader had read on opening the room; null when nothing was new. */
   newSince: string | null;
   onDelete: (messageId: string) => void;
@@ -225,6 +229,7 @@ export function MessageList({
                   onEdit={() => setEditingId(message.id)}
                   onEditDone={stopEditing}
                   canReact={canReact}
+                  canPin={canPin}
                   onDelete={() => onDelete(message.id)}
                 />
               </li>
@@ -274,6 +279,7 @@ function MessageRow({
   onEdit,
   onEditDone,
   canReact,
+  canPin,
   onDelete,
   status,
 }: {
@@ -289,6 +295,7 @@ function MessageRow({
   onEdit: () => void;
   onEditDone: () => void;
   canReact: boolean;
+  canPin: boolean;
   onDelete: () => void;
   /** The author's status, beside their name. */
   status: UserStatus | null;
@@ -352,6 +359,7 @@ function MessageRow({
                 (edited)
               </span>
             ) : null}
+            {message.pinnedAt ? <PinnedMark at={message.pinnedAt} /> : null}
           </p>
         ) : null}
         {message.image ? <MessagePicture image={message.image} by={message.authorName} /> : null}
@@ -359,32 +367,66 @@ function MessageRow({
       </div>
 
       {message.body ? <IssueFromMessage workspaceId={workspaceId} messageId={message.id} /> : null}
-      {/* Floats over the row's corner rather than taking its width, shown on
-          hover for a mouse and on focus for a keyboard, so it is never a
-          silent trap. */}
-      <div className="absolute right-1 top-0 z-10 flex -translate-y-1/2 items-center gap-0.5 rounded-md border border-line bg-raised px-0.5 opacity-0 shadow-sm transition-opacity focus-within:opacity-100 group-hover:opacity-100">
-        {canReact ? <ReactPicker workspaceId={workspaceId} message={message} /> : null}
-        {editable && !editing ? (
-          <button
-            type="button"
-            onClick={onEdit}
-            className="rounded px-1.5 py-0.5 text-[10px] text-faint hover:text-content"
-          >
-            Edit
-          </button>
-        ) : null}
-        <RemindMe workspaceId={workspaceId} about="message" id={message.id} subtle />
-        {deletable ? (
-          <button
-            type="button"
-            onClick={onDelete}
-            className="rounded px-1.5 py-0.5 text-[10px] text-faint hover:text-danger-soft"
-            aria-label={`Delete message from ${message.authorName}`}
-          >
-            Delete
-          </button>
-        ) : null}
-      </div>
+      <MessageActions
+        workspaceId={workspaceId}
+        message={message}
+        canReact={canReact}
+        canEdit={editable && !editing}
+        canPin={canPin}
+        deletable={deletable}
+        onEdit={onEdit}
+        onDelete={onDelete}
+      />
+    </div>
+  );
+}
+
+/** A message's actions, floating over the row's corner. */
+function MessageActions({
+  workspaceId,
+  message,
+  canReact,
+  canEdit,
+  canPin,
+  deletable,
+  onEdit,
+  onDelete,
+}: {
+  workspaceId: string;
+  message: ChatMessage;
+  canReact: boolean;
+  canEdit: boolean;
+  canPin: boolean;
+  deletable: boolean;
+  onEdit: () => void;
+  onDelete: () => void;
+}) {
+  // Floats over the row's corner rather than taking its width, shown on
+  // hover for a mouse and on focus for a keyboard, so it is never a silent trap.
+  return (
+    <div className="absolute right-1 top-0 z-10 flex -translate-y-1/2 items-center gap-0.5 rounded-md border border-line bg-raised px-0.5 opacity-0 shadow-sm transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+      {canReact ? <ReactPicker workspaceId={workspaceId} message={message} /> : null}
+      {canEdit ? (
+        <button
+          type="button"
+          onClick={onEdit}
+          className="rounded px-1.5 py-0.5 text-[10px] text-faint hover:text-content"
+        >
+          Edit
+        </button>
+      ) : null}
+      <RemindMe workspaceId={workspaceId} about="message" id={message.id} subtle />
+      {canPin ? <PinButton workspaceId={workspaceId} message={message} /> : null}
+      {deletable ? (
+        <button
+          type="button"
+          onClick={onDelete}
+          className="rounded px-1.5 py-0.5 text-[10px] text-faint hover:text-danger-soft"
+          aria-label={`Delete message from ${message.authorName}`}
+        >
+          Delete
+        </button>
+      ) : null}
     </div>
   );
 }

@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-07',
     area: 'Product',
+    title: 'Pin messages in a chat room',
+    brief:
+      'Pin the messages a room keeps coming back to, a link, a decision, a date; everyone in the room sees them marked and listed under Pinned.',
+    summary:
+      'The message with the release checklist link or the decision everyone agreed was always somewhere up the scroll. Now Pin, among a message’s actions, keeps it for the whole room: the message is marked Pinned, and a Pinned count in the chat’s header opens the list, the latest pinned first, saying who wrote each and who pinned it. Choosing one goes to it in the conversation. Pins show up for everyone in the room straight away, with no reload. Members and up pin and unpin; guests can read the pins but not change them. A room holds 50 pins at most, so the list stays worth reading, and pinning something already pinned keeps the first pin as it was.',
+    checked:
+      'API tests for pinning (marked, listed with author and who pinned it, shown in the history), pinning twice, unpinning, the latest first, a guest refused but able to read, another workspace’s message or a made-up id not found, the 50 pin limit and room again after one comes off, and a deleted message leaving the list. The chat journey pins a message and finds it marked, then counted and listed in the other person’s open room. The full suite, lint, typecheck and knip.',
+    feature: {
+      name: 'Pinned messages',
+      where: 'Chat: Pin among a message’s actions; Pinned in the chat’s header',
+      layers: [
+        'Screen: Pin and Unpin on a message, a Pinned mark, and the list from the header that goes to a message.',
+        'API: PUT and DELETE a message’s pin for members and up, and a room’s pins for everyone in it, with the room told at once.',
+        'Database: when and by whom on each message, with an index over pinned rows only and the limit counted under a lock on the room.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-07',
+    area: 'Product',
     title: 'Set a status that clears itself',
     brief:
       'Set an emoji and a few words, “🗓️ In a meeting”, that teammates see beside your name in chat and on your profile, gone by itself when the time you chose passes.',

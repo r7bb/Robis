@@ -202,15 +202,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Pin messages in a chat room.** Pin the messages a room keeps coming back
+  to, a link, a decision, a date; everyone in the room sees them marked and
+  listed under Pinned.
 - **Set a status that clears itself.** Set an emoji and a few words, “🗓️ In
   a meeting”, that teammates see beside your name in chat and on your
   profile, gone by itself when the time you chose passes.
 - **Emoji by name, as you type.** Type a colon and a couple of letters in a
   comment, a chat message or a post, and Robis offers emoji by name; a whole
   :tada: turns into 🎉 on its own.
-- **Copy a git branch name from an issue.** An issue now offers Copy branch:
-  a git branch name led by its key, so a pull request from that branch links
-  itself to the issue.
 
 <!-- latest:end -->
 

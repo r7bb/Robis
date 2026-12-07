@@ -175,6 +175,30 @@ export async function chatJourney(checks: Checks, ports: readonly [number, numbe
         )),
     );
 
+    // Ada pins her message: the row says Pinned, and Ben's open room counts it, no reload.
+    await ada.page.eval(`(() => {
+      const row = [...document.querySelectorAll('[id^="message-"]')].find((r) =>
+        r.innerText.includes(${JSON.stringify(fixed)}));
+      [...(row?.querySelectorAll('button') ?? [])].find((b) => b.textContent.trim() === 'Pin')?.click();
+    })()`);
+    const pinnedHere = await waitUntil(
+      ada.page,
+      `[...document.querySelectorAll('[id^="message-"]')].some((r) => r.innerText.includes(${JSON.stringify(fixed)}) && r.innerText.includes('Pinned'))`,
+    );
+    const pinsButton = `[...document.querySelectorAll('aside[aria-label="Chat"] button')].find((b) => b.textContent.trim() === 'Pinned 1')`;
+    const counted = await waitUntil(ben.page, `!!${pinsButton}`);
+    await ben.page.eval(`${pinsButton}?.click()`);
+    const listed = await waitUntil(
+      ben.page,
+      `document.querySelector('dialog[open]')?.innerText.includes(${JSON.stringify(fixed)})`,
+    );
+    await press(ben.page, 'Escape');
+    checks.check(
+      'a pinned message is marked, and the other open room counts and lists it, no reload',
+      pinnedHere && counted && listed,
+      JSON.stringify({ pinnedHere, counted, listed }),
+    );
+
     // A long conversation scrolls back to its start and opens at its end: the
     // panel once pinned its column so the oldest messages sat out of reach.
     const ws = `/workspaces/${ada.workspaceId}`;

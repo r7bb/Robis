@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Pin messages in a chat room** (2026-12-07). Pin the messages a room
+  keeps coming back to, a link, a decision, a date; everyone in the room
+  sees them marked and listed under Pinned.
 - **Set a status that clears itself** (2026-12-07). Set an emoji and a few
   words, “🗓️ In a meeting”, that teammates see beside your name in chat and
   on your profile, gone by itself when the time you chose passes.

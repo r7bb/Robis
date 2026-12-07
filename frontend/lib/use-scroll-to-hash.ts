@@ -21,10 +21,15 @@ export function useScrollToHash(ready: boolean) {
     const target = document.getElementById(decodeURIComponent(hash));
     if (!target) return;
     done.current = hash;
-    target.scrollIntoView({ block: 'center' });
-    target.classList.add(...LINKED);
-    // Focus too, so keyboards and screen readers start where the link pointed.
-    if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
-    target.focus({ preventScroll: true });
+    reveal(target);
   });
+}
+
+/** Bring an element into view, marked with the soft ring and given focus. */
+export function reveal(target: HTMLElement) {
+  target.scrollIntoView({ block: 'center' });
+  target.classList.add(...LINKED);
+  // Focus too, so keyboards and screen readers start where the link pointed.
+  if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+  target.focus({ preventScroll: true });
 }

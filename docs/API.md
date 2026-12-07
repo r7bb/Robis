@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-319 routes.
+322 routes.
 
 ## activity
 
@@ -656,6 +656,13 @@ Post a message to a channel.
 - Body: `body` (required)
 - Answers: 201
 - Name: `messages.create`
+
+### `GET /workspaces/{workspaceId}/channels/{channelId}/pins`
+
+A room's pinned messages, the latest pinned first.
+
+- Answers: 200
+- Name: `channels.pins`
 
 ### `PUT /workspaces/{workspaceId}/channels/{channelId}/read`
 
@@ -1530,6 +1537,20 @@ Change the words of your own message; it is marked as edited. Only its author ma
 - Body: `body` (required)
 - Answers: 200
 - Name: `messages.update`
+
+### `DELETE /workspaces/{workspaceId}/messages/{messageId}/pin`
+
+Take a pin off a message; members and up may, guests may not.
+
+- Answers: 200
+- Name: `messages.unpin`
+
+### `PUT /workspaces/{workspaceId}/messages/{messageId}/pin`
+
+Pin a message to its room for everyone in it; members and up may, guests may not.
+
+- Answers: 200
+- Name: `messages.pin`
 
 ### `DELETE /workspaces/{workspaceId}/messages/{messageId}/reactions/{reaction}`
 

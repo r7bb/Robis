@@ -9,6 +9,7 @@ import { useLeaving } from '../../lib/use-leaving.ts';
 import { useOverlay } from '../../lib/use-overlay.ts';
 import { useSwipeAway } from '../../lib/use-swipe-away.ts';
 import { ChatView } from '../chat/chat-view.tsx';
+import { PinnedList } from '../chat/message-pins.tsx';
 import { PeopleStack } from '../chat/people-stack.tsx';
 import { RoomPicker } from '../chat/room-picker.tsx';
 import type { ChannelSummary } from '../chat/types.ts';
@@ -187,6 +188,7 @@ export function ChatPanel({
           }}
         />
         <span className="flex-1" />
+        <PinnedList workspaceId={workspaceId} channelId={channel?.id ?? null} />
         <PeopleStack workspaceId={workspaceId} members={members} onlineIds={onlineIds} />
         <button
           type="button"

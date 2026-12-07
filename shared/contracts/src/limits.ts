@@ -114,3 +114,9 @@ export const CHECK_IN_MAX_LENGTH = 500;
 
 /** The most cards a column's work-in-progress limit can name. */
 export const WIP_LIMIT_MAX = 99;
+
+/**
+ * Pins a room may hold at once: enough for the links and decisions people
+ * come back to, few enough that the list stays worth reading.
+ */
+export const PINS_PER_CHANNEL = 50;

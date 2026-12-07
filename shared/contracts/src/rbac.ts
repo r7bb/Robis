@@ -53,6 +53,8 @@ export const PERMISSIONS = [
   'channel:delete',
 
   'message:create',
+  /** Pin a message to its room, or take a pin off, for everyone in it. */
+  'message:pin',
   /** Delete a message you wrote. */
   'message:delete_own',
   /** Delete anyone's message (moderation). */
@@ -159,6 +161,8 @@ const MEMBER: readonly Permission[] = [
   'issue:update',
   'issue:delete',
   'channel:create',
+  // Pins change the room for everyone, so they are a member's, not a guest's.
+  'message:pin',
   'meeting:create',
   'meeting:manage_own',
   // Guests see stories but do not post them: a contractor's window into a

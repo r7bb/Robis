@@ -46,6 +46,17 @@ const message = z.object({
   image: messageImage.nullable().default(null),
   /** Each reaction on it with anyone on it: how many, and whether one is yours. */
   reactions: z.array(messageReactionSummary).default([]),
+  /** When it was pinned to the room, or null for not pinned. */
+  pinnedAt: timestamp.nullable().default(null),
+});
+
+const messageParams = workspaceParams.extend({ messageId: z.string() });
+
+/** A pinned message as the room's list of pins shows it. */
+const pin = message.extend({
+  pinnedAt: timestamp,
+  /** Who pinned it; null once their account is gone. */
+  pinnedByName: z.string().nullable(),
 });
 
 export const channelContracts = {
@@ -116,6 +127,27 @@ export const channelContracts = {
     params: workspaceParams.extend({ messageId: z.string() }),
     body: createMessageSchema,
     response: z.object({ message }),
+  }),
+  'messages.pin': contract({
+    method: 'PUT',
+    path: '/workspaces/:workspaceId/messages/:messageId/pin',
+    summary: 'Pin a message to its room for everyone in it; members and up may, guests may not.',
+    params: messageParams,
+    response: z.object({ message }),
+  }),
+  'messages.unpin': contract({
+    method: 'DELETE',
+    path: '/workspaces/:workspaceId/messages/:messageId/pin',
+    summary: 'Take a pin off a message; members and up may, guests may not.',
+    params: messageParams,
+    response: z.object({ message }),
+  }),
+  'channels.pins': contract({
+    method: 'GET',
+    path: '/workspaces/:workspaceId/channels/:channelId/pins',
+    summary: "A room's pinned messages, the latest pinned first.",
+    params: channelParams,
+    response: z.object({ pins: z.array(pin) }),
   }),
   'messages.delete': contract({
     method: 'DELETE',

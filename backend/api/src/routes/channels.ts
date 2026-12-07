@@ -73,6 +73,7 @@ export function messageWire(row: typeof messages.$inferSelect) {
     body: row.body,
     createdAt: row.createdAt,
     editedAt: row.editedAt,
+    pinnedAt: row.pinnedAt,
     authorId: row.authorId,
     image: imageOf(row.workspaceId, row.id, row.imageKey, row.imageWidth, row.imageHeight),
   };
@@ -270,6 +271,7 @@ export async function channelRoutes(app: FastifyInstance, opts: { db: Database }
           body: messages.body,
           createdAt: messages.createdAt,
           editedAt: messages.editedAt,
+          pinnedAt: messages.pinnedAt,
           authorId: messages.authorId,
           authorName: users.name,
           imageKey: messages.imageKey,

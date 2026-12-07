@@ -2402,6 +2402,12 @@ export const messages = pgTable(
     /** Null until edited, so "(edited)" is a fact about the row, not a guess. */
     editedAt: timestamp('edited_at', { withTimezone: true }),
     /**
+     * Pinned to its room for everyone, as Slack has it: when, and by whom
+     * (null once that account is gone; the pin stays, it was the room's).
+     */
+    pinnedAt: timestamp('pinned_at', { withTimezone: true }),
+    pinnedBy: uuid('pinned_by').references(() => users.id, { onDelete: 'set null' }),
+    /**
      * A picture posted to the room (B2): a pasted screenshot or a photo, one
      * per message, in the storage port and served to members only. The
      * code that deletes a message, its room or its workspace queues the
@@ -2429,6 +2435,10 @@ export const messages = pgTable(
     // looked for (its In chat list), so the scan never leaves the workspace.
     index('messages_workspace_created_idx').on(t.workspaceId, t.createdAt.desc(), t.id.desc()),
     uniqueIndex('messages_image_key_key').on(t.imageKey),
+    // A room's pins, newest first: only pinned rows are in it, so it stays small.
+    index('messages_channel_pinned_idx')
+      .on(t.channelId, t.pinnedAt.desc())
+      .where(sql`${t.pinnedAt} is not null`),
   ],
 );
 

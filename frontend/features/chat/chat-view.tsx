@@ -113,6 +113,7 @@ export function ChatView({
           avatars={avatars}
           canModerate={can(role, 'message:delete_any')}
           canReact={can(role, 'message:create')}
+          canPin={can(role, 'message:pin')}
           newSince={newSince}
           onDelete={(messageId) => remove.mutate(messageId)}
           onLoadOlder={() => history.fetchNextPage()}
