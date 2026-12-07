@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-07',
     area: 'Product',
+    title: 'Mark every chat room read at once',
+    brief:
+      'When other rooms have messages waiting, the chat’s list of rooms offers Mark all read, clearing every count at once after time away.',
+    summary:
+      'Coming back after a day off meant opening each room in turn to clear its count. Now, whenever other rooms have messages waiting, the list of rooms starts with Mark all read: every room with a count is marked read up to its newest message, as opening it would, and the counts go. The room you have open is already read and is left as it is.',
+    checked:
+      'Unit tests for which rooms are marked (those with messages waiting, the open one left out, none when nothing waits). The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-07',
+    area: 'Product',
     title: 'Assigned to you puts what is due first',
     brief:
       'On the home page, Assigned to you now lists what is due soonest first, overdue at the top, each with its due day, then everything undated by what changed last.',

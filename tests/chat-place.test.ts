@@ -4,6 +4,7 @@ import {
   firstUnread,
   lastOwnMessage,
   MESSAGE_REACTION_FACES,
+  roomsWaiting,
 } from '@robis/web/features/chat/chat-place.ts';
 
 /** Where "New" goes in a room, and how each quick reaction looks. */
@@ -61,5 +62,23 @@ describe('the message Up edits', () => {
     expect(lastOwnMessage(messages, 'cal')).toBeNull();
     expect(lastOwnMessage(messages, null)).toBeNull();
     expect(lastOwnMessage([], 'me')).toBeNull();
+  });
+});
+
+describe('rooms waiting', () => {
+  const rooms = [{ id: 'general' }, { id: 'random' }, { id: 'design' }];
+
+  test('the rooms with messages waiting, the open one left out', () => {
+    const unread = new Map([
+      ['general', 3],
+      ['random', 0],
+      ['design', 12],
+    ]);
+    expect(roomsWaiting(rooms, unread, 'general')).toEqual(['design']);
+    expect(roomsWaiting(rooms, unread, null)).toEqual(['general', 'design']);
+  });
+
+  test('none waiting, none to mark', () => {
+    expect(roomsWaiting(rooms, new Map(), 'general')).toEqual([]);
   });
 });

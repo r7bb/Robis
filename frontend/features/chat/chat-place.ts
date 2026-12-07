@@ -42,3 +42,14 @@ export function lastOwnMessage(
   }
   return null;
 }
+
+/** The rooms other than the open one with messages waiting: what Mark all read marks. */
+export function roomsWaiting(
+  rooms: readonly { id: string }[],
+  unread: ReadonlyMap<string, number>,
+  openId: string | null,
+): string[] {
+  return rooms
+    .filter((room) => room.id !== openId && (unread.get(room.id) ?? 0) > 0)
+    .map((r) => r.id);
+}

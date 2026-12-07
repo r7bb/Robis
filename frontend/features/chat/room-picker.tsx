@@ -6,6 +6,7 @@ import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 import { InlineError } from '../../components/ui/primitives.tsx';
 import { chatDraftBox } from '../../lib/kept-draft.ts';
 import { useKeptDraftBoxes } from '../../lib/use-kept-draft.ts';
+import { roomsWaiting } from './chat-place.ts';
 import type { ChannelSummary } from './types.ts';
 
 /**
@@ -23,6 +24,7 @@ export function RoomPicker({
   creating,
   createError,
   onCreate,
+  onMarkAllRead,
 }: {
   rooms: ChannelSummary[];
   /** Messages waiting in each room, by id. */
@@ -34,6 +36,8 @@ export function RoomPicker({
   createError: string | null;
   /** Resolves once made; a refusal keeps the list open with its reason. */
   onCreate: (name: string) => Promise<unknown>;
+  /** Mark every other room with messages waiting as read. */
+  onMarkAllRead?: (channelIds: string[]) => void;
 }) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
@@ -114,6 +118,17 @@ export function RoomPicker({
           id={listId}
           className="absolute left-0 top-full z-20 mt-1 w-72 rounded-lg border border-line bg-raised p-1.5 shadow-lg shadow-black/20"
         >
+          {elsewhere > 0 && onMarkAllRead ? (
+            <div className="flex justify-end px-1 pb-1">
+              <button
+                type="button"
+                onClick={() => onMarkAllRead(roomsWaiting(rooms, unread, active?.id ?? null))}
+                className="rounded px-1.5 py-0.5 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+              >
+                Mark all read
+              </button>
+            </div>
+          ) : null}
           <ul className="max-h-64 space-y-px overflow-y-auto overscroll-contain">
             {rooms.map((room) => (
               <li key={room.id}>

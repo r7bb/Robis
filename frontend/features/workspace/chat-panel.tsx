@@ -14,7 +14,7 @@ import { PeopleStack } from '../chat/people-stack.tsx';
 import { RoomPicker } from '../chat/room-picker.tsx';
 import type { ChannelSummary } from '../chat/types.ts';
 import { useCreateChannel } from '../chat/use-chat.ts';
-import { useUnread } from '../chat/use-reads.ts';
+import { useMarkAllRead, useUnread } from '../chat/use-reads.ts';
 import { StoriesStrip } from '../stories/stories-strip.tsx';
 import type { ChatDraft } from './chat-controls.tsx';
 import { CHAT_MIN_WIDTH, CHAT_STEP, isChatShortcut, type useChatPanel } from './use-chat-panel.ts';
@@ -148,6 +148,7 @@ export function ChatPanel({
 
   // Until the saved state is read, a wide screen keeps the panel's room, so
   // the board does not jump sideways when it arrives.
+  const markAllRead = useMarkAllRead(workspaceId);
   if (!panel.ready) {
     return (
       <div
@@ -186,6 +187,7 @@ export function ChatPanel({
             const made = await createRoom.mutateAsync(name);
             onSelect(made.channel.id);
           }}
+          onMarkAllRead={(ids) => markAllRead.mutate(ids)}
         />
         <span className="flex-1" />
         <PinnedList workspaceId={workspaceId} channelId={channel?.id ?? null} />

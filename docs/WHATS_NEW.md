@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Mark every chat room read at once** (2026-12-07). When other rooms have
+  messages waiting, the chat’s list of rooms offers Mark all read, clearing
+  every count at once after time away.
 - **Assigned to you puts what is due first** (2026-12-07). On the home page,
   Assigned to you now lists what is due soonest first, overdue at the top,
   each with its due day, then everything undated by what changed last.

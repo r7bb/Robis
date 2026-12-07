@@ -63,3 +63,17 @@ export function useReadPlace(
 
   return since && since.channelId === channelId ? since.at : null;
 }
+
+/** Mark these rooms read at once, as opening each would, then count again. */
+export function useMarkAllRead(workspaceId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (channelIds: readonly string[]) =>
+      Promise.all(
+        channelIds.map((channelId) =>
+          call(contracts['channels.markRead'], { params: { workspaceId, channelId } }),
+        ),
+      ),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['channel-reads', workspaceId] }),
+  });
+}
