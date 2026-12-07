@@ -35,12 +35,39 @@ const MEETING_DID: Record<string, string> = {
   canceled: 'called off',
 };
 
+/**
+ * What Robis says itself, with nobody as the actor: a reminder you set,
+ * and an issue of yours due tomorrow. Null for anything someone did.
+ */
+function robisSays(item: Item): ReturnType<typeof describeNotification> | null {
+  const { payload } = item;
+  if (item.kind === 'reminder') {
+    return {
+      actor: 'Reminder',
+      did: 'about',
+      subject: payload.issueKey ?? payload.title ?? null,
+      body: payload.issueTitle ?? payload.excerpt,
+    };
+  }
+  if (item.kind === 'issue_due') {
+    return {
+      actor: 'Due tomorrow:',
+      did: '',
+      subject: payload.issueKey ?? null,
+      body: payload.issueTitle ?? undefined,
+    };
+  }
+  return null;
+}
+
 export function describeNotification(item: Item): {
   actor: string;
   did: string;
   subject: string | null;
   body: string | undefined;
 } {
+  const own = robisSays(item);
+  if (own) return own;
   const actor = item.actorName ?? 'Someone';
   const { payload } = item;
   switch (item.kind) {
@@ -71,14 +98,6 @@ export function describeNotification(item: Item): {
         did: 'replied in',
         subject: payload.title ?? 'a thread',
         body: payload.excerpt,
-      };
-    case 'reminder':
-      // Set by the reader for themselves: no actor, only the subject.
-      return {
-        actor: 'Reminder',
-        did: 'about',
-        subject: payload.issueKey ?? payload.title ?? null,
-        body: payload.issueTitle ?? payload.excerpt,
       };
     case 'triage_outcome':
       return { actor, ...triageOutcome(payload) };

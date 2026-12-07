@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-07',
     area: 'Product',
+    title: 'A reminder the day before an issue is due',
+    brief:
+      'The morning before an issue given to you is due, Robis tells you, in the inbox, by email or on your phone as you have chosen, so a due date is never a surprise.',
+    summary:
+      'Due dates were only seen by looking. Now, from nine in the morning the day before, on your own clock (the local time you share, or your quiet hours’ zone, else UTC), the assignee of each open issue due tomorrow hears that it is due, with its key and title, opening the issue. Done and cancelled issues, unassigned ones and agents are told nothing; each issue is told once for its day, and again if it is moved to a later one. Like every other notice it can be turned off per channel on Account, and quiet hours and pauses hold back its push.',
+    checked:
+      'Worker tests on its own database role: the assignee told once with the issue named and linked, not before nine on their own clock, nobody told for done, cancelled, unassigned or later work, and told again after a move to a later day. The settings, inbox and email text tests include the new kind. The full suite, lint, typecheck and knip.',
+    feature: {
+      name: 'Due tomorrow reminders',
+      where: 'Inbox, email and push; Account, Notifications, Issues due',
+      layers: [
+        'Screen: “Due tomorrow:” and the issue key in the inbox, opening the issue; its own switches on Account.',
+        'Worker: an hourly scan finds open issues due tomorrow on each assignee’s clock and tells each once for that day.',
+        'Database: the new kind allowed in notification settings.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-07',
+    area: 'Product',
     title: 'Unread notifications in the tab title',
     brief:
       'The browser tab now says how many notifications wait, “(3) Robis”, so a glance at another tab is enough; on an installed app, the icon shows it too.',

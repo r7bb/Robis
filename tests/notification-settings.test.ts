@@ -38,6 +38,7 @@ const KINDS = [
   'triage_outcome',
   'triage_arrival',
   'story_reply',
+  'issue_due',
 ];
 
 async function settingsOf(actor: Actor) {

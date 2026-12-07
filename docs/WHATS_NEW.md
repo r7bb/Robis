@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A reminder the day before an issue is due** (2026-12-07). The morning
+  before an issue given to you is due, Robis tells you, in the inbox, by
+  email or on your phone as you have chosen, so a due date is never a
+  surprise.
 - **Unread notifications in the tab title** (2026-12-07). The browser tab
   now says how many notifications wait, “(3) Robis”, so a glance at another
   tab is enough; on an installed app, the icon shows it too.

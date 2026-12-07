@@ -19968,7 +19968,8 @@
                               "release_due",
                               "triage_outcome",
                               "triage_arrival",
-                              "story_reply"
+                              "story_reply",
+                              "issue_due"
                             ]
                           },
                           "channels": {
@@ -20036,7 +20037,8 @@
                       "release_due",
                       "triage_outcome",
                       "triage_arrival",
-                      "story_reply"
+                      "story_reply",
+                      "issue_due"
                     ]
                   },
                   "channel": {
@@ -20088,7 +20090,8 @@
                               "release_due",
                               "triage_outcome",
                               "triage_arrival",
-                              "story_reply"
+                              "story_reply",
+                              "issue_due"
                             ]
                           },
                           "channels": {
@@ -20487,6 +20490,7 @@
                           "triage_outcome",
                           "triage_arrival",
                           "story_reply",
+                          "issue_due",
                           "weekly_summary"
                         ]
                       }
@@ -20555,6 +20559,7 @@
                           "triage_outcome",
                           "triage_arrival",
                           "story_reply",
+                          "issue_due",
                           "weekly_summary"
                         ]
                       }

@@ -50,6 +50,7 @@ export const NOTIFICATION_KINDS = [
   'triage_outcome',
   'triage_arrival',
   'story_reply',
+  'issue_due',
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 

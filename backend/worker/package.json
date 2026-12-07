@@ -16,6 +16,7 @@
     "./metrics": "./src/metrics.ts",
     "./cycle-ending": "./src/cycle-ending.ts",
     "./release-due": "./src/release-due.ts",
+    "./issue-due": "./src/issue-due.ts",
     "./nudges": "./src/nudges.ts",
     "./webhook": "./src/webhook.ts",
     "./workspace-webhook": "./src/workspace-webhook.ts",

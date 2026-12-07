@@ -28,6 +28,7 @@ import { auditStreamConfig, httpSink, streamAuditEvents } from './audit-stream.t
 import { CYCLE_ENDING_JOB } from './cycle-ending.ts';
 import { handlers } from './handlers.ts';
 import { DEFAULT_HEARTBEAT_FILE, heartbeat } from './heartbeat.ts';
+import { ISSUE_DUE_JOB } from './issue-due.ts';
 import { mailHandlers } from './mail.ts';
 import { serveWorkerMetrics, workerMetrics } from './metrics.ts';
 import { PICTURES_INTERVAL_MS, PICTURES_JOB, picturesHandler } from './pictures/job.ts';
@@ -121,6 +122,8 @@ async function scheduleMaintenance() {
     { kind: CYCLE_ENDING_JOB, delayMs: HOUR_MS },
     // And a release's, the day before its day.
     { kind: RELEASE_DUE_JOB, delayMs: HOUR_MS },
+    // And an issue's, to its assignee, the morning before it is due.
+    { kind: ISSUE_DUE_JOB, delayMs: HOUR_MS },
     // Conversations with Sapha past their 30 days.
     { kind: SAPHA_RETENTION_JOB, delayMs: HOUR_MS },
   ]);
@@ -227,6 +230,7 @@ reschedule('digests.scan', HOUR_MS);
 reschedule(STORY_EXPIRY_JOB, STORY_EXPIRY_INTERVAL_MS);
 reschedule(CYCLE_ENDING_JOB, HOUR_MS);
 reschedule(RELEASE_DUE_JOB, HOUR_MS);
+reschedule(ISSUE_DUE_JOB, HOUR_MS);
 reschedule(SAPHA_RETENTION_JOB, HOUR_MS);
 
 await scheduleMaintenance();

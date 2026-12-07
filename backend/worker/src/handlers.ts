@@ -26,6 +26,7 @@ import {
   sendScheduledMessage,
 } from '@robis/database';
 import { CYCLE_ENDING_JOB, runCycleEndingScan } from './cycle-ending.ts';
+import { ISSUE_DUE_JOB, runIssueDueScan } from './issue-due.ts';
 import { notifyHandlers } from './notify.ts';
 import { scanNudges } from './nudges.ts';
 import { RELEASE_DUE_JOB, runReleaseDueScan } from './release-due.ts';
@@ -102,6 +103,11 @@ export const runReleaseDue = async (_payload: unknown, { db }: { db: Database })
   await runReleaseDueScan(db);
 };
 
+/** Tell each assignee the morning before an issue of theirs is due. */
+export const runIssueDue = async (_payload: unknown, { db }: { db: Database }) => {
+  await runIssueDueScan(db);
+};
+
 /** Delete stories past their 24 hours, and queue their files (B2). */
 export const runStoryExpiry = async (_payload: unknown, { db }: { db: Database }) => {
   await expireStories(db);
@@ -127,4 +133,5 @@ export const handlers: Handlers = {
   [SCHEDULED_MESSAGE_JOB]: runScheduledMessage,
   [CYCLE_ENDING_JOB]: runCycleEnding,
   [RELEASE_DUE_JOB]: runReleaseDue,
+  [ISSUE_DUE_JOB]: runIssueDue,
 };

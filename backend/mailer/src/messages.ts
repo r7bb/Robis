@@ -302,6 +302,8 @@ export function notificationLine(item: NotificationLine): string {
       return `${c.actor} replied to your story`;
     case 'cycle_ending':
       return `${c.title || 'A cycle'} ends tomorrow${said(c.body)}`;
+    case 'issue_due':
+      return `${issue} is due tomorrow${said(c.issueTitle)}`;
     case 'release_due':
       return `${c.title || 'A release'} is due tomorrow${said(c.body)}`;
     case 'triage_outcome':
