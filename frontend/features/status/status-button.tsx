@@ -28,7 +28,8 @@ export function StatusButton({ className = '' }: { className?: string }) {
         type="button"
         onClick={() => setOpen(true)}
         title={said ? `Your status: ${said}` : 'Set a status'}
-        aria-label={said ? `Your status: ${said}. Change it` : 'Set a status'}
+        // Named by its visible words when there is no status, so the two never disagree.
+        aria-label={said ? `Your status: ${said}. Change it` : undefined}
         className={`min-h-8 rounded-md px-2 text-xs text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${className}`}
       >
         {status ? (

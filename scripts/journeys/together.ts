@@ -60,6 +60,30 @@ export async function documentJourney(checks: Checks, ports: readonly [number, n
   }
 }
 
+/** Records the page's requests and console errors, for a failed check to report. */
+const RECORD_CALLS = `(() => {
+  window.__calls = [];
+  window.__errs = [];
+  const original = window.fetch;
+  window.fetch = async (...args) => {
+    const request = args[0];
+    const url = typeof request === 'string' ? request : request.url;
+    const method = args[1]?.method ?? request.method ?? 'GET';
+    const short = String(url).replace(/^.*\\/workspaces\\/[^/]+/, '');
+    try {
+      const response = await original(...args);
+      window.__calls.push(method + ' ' + short + ' ' + response.status);
+      return response;
+    } catch (error) {
+      window.__calls.push(method + ' ' + short + ' threw');
+      throw error;
+    }
+  };
+  const error = console.error;
+  console.error = (...args) => { window.__errs.push(String(args[0]).slice(0, 240)); error(...args); };
+  window.addEventListener('error', (event) => window.__errs.push('E ' + event.message));
+})()`;
+
 /** What the chat looks like now, for a failed check to say why. */
 function chatState(page: Person['page'], words: string): Promise<unknown> {
   return page.eval(`(() => {
@@ -73,6 +97,10 @@ function chatState(page: Person['page'], words: string): Promise<unknown> {
       editBox: document.querySelector('textarea[aria-label="Edit your message"]')?.value ?? null,
       composer: document.querySelector('textarea[aria-label^="Message #"]')?.value ?? null,
       active: active ? (active.getAttribute('aria-label') ?? active.tagName) : null,
+      panels: document.querySelectorAll('aside[aria-label="Chat"]').length,
+      composers: document.querySelectorAll('textarea[aria-label^="Message #"]').length,
+      calls: (window.__calls ?? []).slice(-14),
+      errors: (window.__errs ?? []).slice(0, 5),
     };
   })()`);
 }
@@ -91,6 +119,7 @@ export async function chatJourney(checks: Checks, ports: readonly [number, numbe
     await ben.page.goto(home);
     await ada.page.waitFor(`!!document.querySelector('${composer}')`);
     await ben.page.waitFor(`!!document.querySelector('${composer}')`);
+    await ada.page.eval(RECORD_CALLS);
 
     const words = `Lunch at one? ${Date.now().toString(36)}`;
     await focus(ada.page, composer);
@@ -183,7 +212,7 @@ export async function chatJourney(checks: Checks, ports: readonly [number, numbe
       await ben.page.eval<string>(`(() => {
         const l = ${list};
         const box = document.querySelector('textarea[aria-label^="Message #"]');
-        return JSON.stringify({ gap: l ? l.scrollHeight - l.scrollTop - l.clientHeight : null, client: l?.clientHeight, composer: box?.value ?? null, composerHeight: box?.offsetHeight ?? null });
+        const aside = document.querySelector('aside[aria-label="Chat"]'); const parts = aside ? [...aside.querySelectorAll(':scope > *, :scope > div > section > *')].map((el) => el.tagName.toLowerCase() + ':' + el.offsetHeight) : []; return JSON.stringify({ gap: l ? l.scrollHeight - l.scrollTop - l.clientHeight : null, client: l?.clientHeight, composer: box?.value ?? null, composerHeight: box?.offsetHeight ?? null, viewport: innerHeight, panels: document.querySelectorAll('aside[aria-label="Chat"]').length, lists: document.querySelectorAll('[id^="message-"]').length, parts });
       })()`),
     );
     checks.check('and scrolls back to its first', scroll.backToStart);
