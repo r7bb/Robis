@@ -176,13 +176,15 @@ export async function overviewRoutes(app: FastifyInstance, opts: { db: Database 
             title: issues.title,
             status: issues.status,
             updatedAt: issues.updatedAt,
+            dueOn: issues.dueOn,
           })
           .from(issues)
           .innerJoin(projects, eq(projects.id, issues.projectId))
           .innerJoin(workspaces, eq(workspaces.id, issues.workspaceId))
           .where(assignedToMe)
-          // Created in the same millisecond, the later number is the newer.
-          .orderBy(desc(issues.updatedAt), desc(issues.number))
+          // Due soonest first, overdue at the top; the undated after, newest
+          // first. Created in the same millisecond, the later number is the newer.
+          .orderBy(sql`${issues.dueOn} asc nulls last`, desc(issues.updatedAt), desc(issues.number))
           .limit(ASSIGNED_SHOWN),
 
         // The list stops at five; the count the home says out loud does not.

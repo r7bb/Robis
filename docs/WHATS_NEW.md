@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Assigned to you puts what is due first** (2026-12-07). On the home page,
+  Assigned to you now lists what is due soonest first, overdue at the top,
+  each with its due day, then everything undated by what changed last.
 - **Mine: your issues on a board in one tap** (2026-12-07). Mine, at the
   start of a board’s filters, narrows the board to the issues given to you,
   and a second tap shows everyone’s again; on a phone too.

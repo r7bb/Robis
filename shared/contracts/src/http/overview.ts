@@ -33,6 +33,8 @@ const assignedIssue = z.object({
   title: z.string(),
   status: z.enum(ISSUE_STATUSES),
   updatedAt: timestamp,
+  /** The day it is due, `2026-11-24`, or null: what is due soonest is listed first. */
+  dueOn: z.string().nullable().default(null),
 });
 
 export const overviewContracts = {

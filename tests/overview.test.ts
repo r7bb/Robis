@@ -28,7 +28,7 @@ async function createIssue(
   actor: Actor,
   workspaceId: string,
   projectId: string,
-  fields: { title: string; status?: string; assigneeId?: string },
+  fields: { title: string; status?: string; assigneeId?: string; dueOn?: string },
 ) {
   const response = await request(`/workspaces/${workspaceId}/projects/${projectId}/issues`, {
     method: 'POST',
@@ -74,6 +74,34 @@ describe('the workspace overview', () => {
       key: expect.stringMatching(/^[A-Z]+-\d+$/),
       status: 'TODO',
     });
+  });
+
+  test('what is due soonest comes first, overdue at the top; the undated after, newest first', async () => {
+    const owner = await createActor('Owner');
+    const workspace = await createWorkspace(owner);
+    const project = await createProject(owner, workspace.id);
+    const mine = (title: string, dueOn?: string) =>
+      createIssue(owner, workspace.id, project.id, {
+        title,
+        assigneeId: owner.id,
+        ...(dueOn ? { dueOn } : {}),
+      });
+    await mine('Undated, older');
+    await mine('Next month', '2030-02-01');
+    await mine('Overdue', '2020-01-01');
+    await mine('Undated, newer');
+    await mine('Next week', '2030-01-08');
+
+    const body = (await overview(owner)).json();
+    expect(body.assigned.map((issue: { title: string }) => issue.title)).toEqual([
+      'Overdue',
+      'Next week',
+      'Next month',
+      'Undated, newer',
+      'Undated, older',
+    ]);
+    expect(body.assigned[0].dueOn).toBe('2020-01-01');
+    expect(body.assigned[3].dueOn).toBeNull();
   });
 
   test('shows a few members with their pictures, and how many there are', async () => {

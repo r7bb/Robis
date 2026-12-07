@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-07',
     area: 'Product',
+    title: 'Assigned to you puts what is due first',
+    brief:
+      'On the home page, Assigned to you now lists what is due soonest first, overdue at the top, each with its due day, then everything undated by what changed last.',
+    summary:
+      'The home’s list of your issues was in order of what changed last, so something due tomorrow could sit below a quiet issue someone had just touched. Now it lists issues with a due day first, soonest first, so anything overdue is at the top, each showing its due day in the same chip the board uses (overdue, today, tomorrow, or the date). Issues with no due day follow, most recently changed first, as before.',
+    checked:
+      'An API test that the list orders overdue, then nearer, then later due days, then undated issues newest first, and says each one’s due day. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-07',
+    area: 'Product',
     title: 'Mine: your issues on a board in one tap',
     brief:
       'Mine, at the start of a board’s filters, narrows the board to the issues given to you, and a second tap shows everyone’s again; on a phone too.',

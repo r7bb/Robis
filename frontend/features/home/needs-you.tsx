@@ -2,11 +2,13 @@
 
 import Link from 'next/link';
 import { StatusBadge } from '../../components/ui/badges.tsx';
+import { DueChip } from '../../components/ui/due-chip.tsx';
 import type { AssignedIssue } from './use-overview.ts';
 
 /**
- * The open issues assigned to you, across every workspace, most recently
- * touched first: the home's answer to "what should I do next".
+ * The open issues assigned to you, across every workspace, what is due
+ * soonest first (overdue at the top) and the rest most recently touched:
+ * the home's answer to "what should I do next".
  */
 export function NeedsYou({
   issues,
@@ -48,6 +50,11 @@ export function NeedsYou({
               >
                 <span className="w-16 shrink-0 font-mono text-xs text-faint">{issue.key}</span>
                 <span className="min-w-0 flex-1 truncate text-content">{issue.title}</span>
+                {issue.dueOn ? (
+                  <span className="shrink-0">
+                    <DueChip dueOn={issue.dueOn} finished={false} />
+                  </span>
+                ) : null}
                 <span className="hidden shrink-0 text-xs text-muted sm:inline">
                   {issue.workspaceName}
                 </span>
