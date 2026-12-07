@@ -8,7 +8,7 @@ import {
   users,
   workspaceMembers,
 } from '@robis/database';
-import { can, contracts, outranks, type Role, rankOf } from '@robis/shared';
+import { can, contracts, liveStatus, outranks, type Role, rankOf } from '@robis/shared';
 import { and, count, eq } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { serve } from '../contract.ts';
@@ -97,6 +97,9 @@ export async function memberRoutes(app: FastifyInstance, opts: { db: Database })
           avatarRef: users.avatarRef,
           avatarUpdatedAt: users.avatarUpdatedAt,
           localTimeZone: users.localTimeZone,
+          statusEmoji: users.statusEmoji,
+          statusText: users.statusText,
+          statusUntil: users.statusUntil,
         })
         .from(workspaceMembers)
         .innerJoin(users, eq(users.id, workspaceMembers.userId))
@@ -109,13 +112,25 @@ export async function memberRoutes(app: FastifyInstance, opts: { db: Database })
        * is not handed to every guest in the room.
        */
       const seesEmail = can(role, 'member:invite');
+      const now = new Date();
       return {
-        members: members.map(({ avatarKind, avatarRef, avatarUpdatedAt, ...member }) => ({
-          ...member,
-          // An agent's address is a placeholder nobody reads (B5).
-          email: seesEmail && member.kind === 'human' ? member.email : null,
-          avatar: avatarOf({ id: member.userId, avatarKind, avatarRef, avatarUpdatedAt }),
-        })),
+        members: members.map(
+          ({
+            avatarKind,
+            avatarRef,
+            avatarUpdatedAt,
+            statusEmoji,
+            statusText,
+            statusUntil,
+            ...member
+          }) => ({
+            ...member,
+            status: liveStatus({ statusEmoji, statusText, statusUntil }, now),
+            // An agent's address is a placeholder nobody reads (B5).
+            email: seesEmail && member.kind === 'human' ? member.email : null,
+            avatar: avatarOf({ id: member.userId, avatarKind, avatarRef, avatarUpdatedAt }),
+          }),
+        ),
       };
     },
   );

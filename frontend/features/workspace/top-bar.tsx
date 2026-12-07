@@ -12,6 +12,7 @@ import type { Me } from '../../lib/api.ts';
 import { may } from '../../lib/permissions.ts';
 import { openCapture } from '../capture/capture.ts';
 import { PaletteButton } from '../command/palette-button.tsx';
+import { StatusButton } from '../status/status-button.tsx';
 
 /** Breadcrumb, search, notifications, and the way out to /account. */
 export function TopBar({
@@ -145,6 +146,7 @@ export function TopBar({
             </span>
           </button>
         ) : null}
+        <StatusButton className="hidden sm:inline-flex sm:items-center" />
         <NotificationBell />
 
         <Link

@@ -69,6 +69,38 @@ async function picture(checks: Checks, page: Page) {
   checks.check('the change is saved', (await avatarKind(page)) === 'generated');
 }
 
+/** A status from the ready-made list, said back on Account; then cleared. */
+async function status(checks: Checks, page: Page) {
+  await page.goto(`${WEB}/account#status`);
+  await waitUntil(page, `document.querySelector('#status')?.innerText.includes('Set a status')`);
+  await page.clickText('#status button', 'Set a status');
+  await waitUntil(page, `!!document.querySelector('dialog[open]')`);
+  await page.clickText('dialog[open] button', 'In a meeting');
+  await page.clickText('dialog[open] button', 'Save status');
+  const said = await waitUntil(
+    page,
+    `!document.querySelector('dialog[open]') && document.querySelector('#status')?.innerText.includes('🗓️ In a meeting, until')`,
+    WAIT_MS * 2,
+  );
+  const mine = await api<{ user: { status: { text: string } | null } }>(page, '/auth/me');
+  checks.check(
+    'a ready-made status is set from Account, said back with when it clears',
+    said && mine.user.status?.text === 'In a meeting',
+  );
+
+  await page.clickText('#status button', 'Change status');
+  await waitUntil(page, `!!document.querySelector('dialog[open]')`);
+  await page.clickText('dialog[open] button', 'Clear status');
+  checks.check(
+    'and cleared again',
+    await waitUntil(
+      page,
+      `!document.querySelector('dialog[open]') && document.querySelector('#status')?.innerText.includes('Set a status')`,
+      WAIT_MS * 2,
+    ),
+  );
+}
+
 async function deleteWorkspace(checks: Checks, me: Person) {
   const { page } = me;
   await page.goto(`${WEB}/workspaces`);
@@ -124,11 +156,14 @@ async function signOut(checks: Checks, page: Page) {
 }
 
 export async function accountJourney(checks: Checks, port: number) {
-  process.stdout.write('Account: a photo, a changed picture, a deleted workspace, signing out\n');
+  process.stdout.write(
+    'Account: a photo, a changed picture, a status, a deleted workspace, signing out\n',
+  );
   let me: Person | undefined;
   try {
     me = await person(port, 'account');
     await picture(checks, me.page);
+    await status(checks, me.page);
     await deleteWorkspace(checks, me);
     await signOut(checks, me.page);
   } finally {

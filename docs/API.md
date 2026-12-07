@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-317 routes.
+319 routes.
 
 ## activity
 
@@ -297,6 +297,21 @@ Share your time zone, so people in your workspaces see your local time, or stop 
 - Body: `timeZone` (required)
 - Answers: 200
 - Name: `auth.setLocalTime`
+
+### `DELETE /auth/me/status`
+
+Clear your status.
+
+- Answers: 200
+- Name: `auth.clearStatus`
+
+### `PUT /auth/me/status`
+
+Set your status: an emoji and a few words shown beside your name, clearing by itself at `until`, or never with null.
+
+- Body: `emoji` (required), `text` (required), `until` (required)
+- Answers: 200
+- Name: `auth.setStatus`
 
 ### `POST /auth/me/username/confirm`
 

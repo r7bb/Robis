@@ -106,6 +106,7 @@ import { timeEntryRoutes } from './routes/time-entries.ts';
 import { todayRoutes } from './routes/today.ts';
 import { triageRoutes } from './routes/triage.ts';
 import { twoFactorRoutes } from './routes/two-factor.ts';
+import { userStatusRoutes } from './routes/user-status.ts';
 import { webhookRoutes } from './routes/webhooks.ts';
 import { weekRoutes } from './routes/week.ts';
 import { workloadRoutes } from './routes/workload.ts';
@@ -411,6 +412,7 @@ export function buildApp({
   app.register(issueBlockRoutes, { db });
   app.register(reminderRoutes, { db });
   app.register(notificationSettingRoutes, { db, limits });
+  app.register(userStatusRoutes, { db });
   app.register(pushRoutes, { db, limits, publicKey: pushKey(env.VAPID_PUBLIC_KEY) });
   app.register(auditRoutes, { db, limits });
   app.register(accountEventRoutes, { db, limits });

@@ -6,7 +6,8 @@ import {
   updateProfileSchema,
   uuid,
 } from '../schemas.ts';
-import { avatar } from './common.ts';
+import { STATUS_EMOJI_MAX, STATUS_TEXT_MAX } from '../user-status.ts';
+import { avatar, userStatus } from './common.ts';
 import { contract, timestamp } from './contract.ts';
 
 /** Who an account is, as it is shown back to its owner. */
@@ -24,6 +25,8 @@ const me = publicUser.extend({
   avatar,
   /** The time zone you share with teammates, or null for none (the default). */
   localTimeZone: z.string().nullable().default(null),
+  /** Your status, as teammates see it beside your name; null for none or one past its time. */
+  status: userStatus,
   /** Whether the Monday summary email is on; off until asked for. */
   weeklySummary: z.boolean().default(false),
   /**
@@ -115,6 +118,24 @@ export const authContracts = {
       'Share your time zone, so people in your workspaces see your local time, or stop with null. Off until you choose it.',
     body: z.object({ timeZone: z.string().max(64).nullable() }),
     response: z.object({ localTimeZone: z.string().nullable() }),
+  }),
+  'auth.setStatus': contract({
+    method: 'PUT',
+    path: '/auth/me/status',
+    summary:
+      'Set your status: an emoji and a few words shown beside your name, clearing by itself at `until`, or never with null.',
+    body: z.object({
+      emoji: z.string().trim().max(STATUS_EMOJI_MAX),
+      text: z.string().trim().max(STATUS_TEXT_MAX),
+      until: z.iso.datetime({ offset: true }).nullable(),
+    }),
+    response: z.object({ status: userStatus }),
+  }),
+  'auth.clearStatus': contract({
+    method: 'DELETE',
+    path: '/auth/me/status',
+    summary: 'Clear your status.',
+    response: z.object({ status: userStatus }),
   }),
   'auth.setWeeklySummary': contract({
     method: 'PUT',

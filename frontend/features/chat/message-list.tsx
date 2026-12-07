@@ -1,6 +1,6 @@
 'use client';
 
-import type { Avatar as AvatarRef } from '@robis/shared';
+import type { Avatar as AvatarRef, UserStatus } from '@robis/shared';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { EmptyView } from '../../components/empty-view.tsx';
@@ -9,9 +9,11 @@ import { BASE_URL } from '../../lib/api.ts';
 import { personHref } from '../../lib/links.ts';
 import { formatDaySeparator, formatExact, formatTime, isSameDay } from '../../lib/time.ts';
 import { useArrivals } from '../../lib/use-arrivals.ts';
+import { useMemberStatuses } from '../../lib/use-member-avatars.ts';
 import { useScrollToHash } from '../../lib/use-scroll-to-hash.ts';
 import { IssueFromMessage } from '../assist/issue-from-message.tsx';
 import { RemindMe } from '../reminders/remind-me.tsx';
+import { StatusEmoji } from '../status/status-emoji.tsx';
 import { StoryRing } from '../stories/story-ring.tsx';
 import { EDIT_LAST_MESSAGE, firstUnread, lastOwnMessage } from './chat-place.ts';
 import { MessageBody } from './message-body.tsx';
@@ -78,6 +80,7 @@ export function MessageList({
   const firstNewId = firstUnread(messages, newSince, currentUserId);
   // The message whose words are open to change: one at a time, opened by Edit or by Up in the empty box.
   const [editingId, setEditingId] = useState<string | null>(null);
+  const statuses = useMemberStatuses();
   const latest = useRef({ messages, currentUserId });
   latest.current = { messages, currentUserId };
   useEffect(() => {
@@ -214,6 +217,7 @@ export function MessageList({
                   workspaceId={workspaceId}
                   message={message}
                   avatar={avatars?.get(message.authorId) ?? null}
+                  status={statuses.get(message.authorId) ?? null}
                   grouped={grouped}
                   deletable={canModerate || message.authorId === currentUserId}
                   editable={message.authorId === currentUserId && message.body !== ''}
@@ -271,6 +275,7 @@ function MessageRow({
   onEditDone,
   canReact,
   onDelete,
+  status,
 }: {
   workspaceId: string;
   message: ChatMessage;
@@ -285,6 +290,8 @@ function MessageRow({
   onEditDone: () => void;
   canReact: boolean;
   onDelete: () => void;
+  /** The author's status, beside their name. */
+  status: UserStatus | null;
 }) {
   return (
     <div
@@ -313,6 +320,7 @@ function MessageRow({
             >
               {message.authorName}
             </Link>
+            <StatusEmoji status={status} />
             <time
               dateTime={message.createdAt}
               title={formatExact(message.createdAt)}

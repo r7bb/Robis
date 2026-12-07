@@ -13,6 +13,7 @@ import { channelHref, issueHref } from '../../lib/links.ts';
 import { localTimeLine } from '../../lib/local-time.ts';
 import { ago } from '../../lib/time.ts';
 import { FollowButton, MuteButton } from '../feed/follow-button.tsx';
+import { statusLine } from '../status/status-line.ts';
 import { HighlightsRow } from '../stories/highlights-row.tsx';
 import { StoryRing } from '../stories/story-ring.tsx';
 import { YearReviewButton } from '../year-review/year-review.tsx';
@@ -89,6 +90,11 @@ export function ProfileView({ workspaceId, userId }: { workspaceId: string; user
           @{person.username}
           {person.title ? <span className="text-muted"> · {person.title}</span> : null}
         </p>
+        {person.status ? (
+          <p className="mt-2 text-sm text-muted" data-status>
+            {statusLine(person.status, new Date())}
+          </p>
+        ) : null}
         {person.localTimeZone ? <LocalTime zone={person.localTimeZone} /> : null}
         {person.workingOn ? (
           <p className="mt-3 inline-flex max-w-full items-baseline gap-2 rounded-full border border-line bg-raised px-3 py-1 text-sm">

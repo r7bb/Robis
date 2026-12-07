@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Set a status that clears itself** (2026-12-07). Set an emoji and a few
+  words, “🗓️ In a meeting”, that teammates see beside your name in chat and
+  on your profile, gone by itself when the time you chose passes.
 - **Emoji by name, as you type** (2026-12-06). Type a colon and a couple of
   letters in a comment, a chat message or a post, and Robis offers emoji by
   name; a whole :tada: turns into 🎉 on its own.

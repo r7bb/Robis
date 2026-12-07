@@ -12,7 +12,7 @@ import {
   workspaceMembers,
   workspaces,
 } from '@robis/database';
-import { contracts, isUuid } from '@robis/shared';
+import { contracts, isUuid, liveStatus } from '@robis/shared';
 import type { MediaStorage } from '@robis/storage';
 import { and, desc, eq, gte, isNotNull, like, notInArray, or, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
@@ -66,6 +66,9 @@ async function findPerson(db: Database, workspaceId: string, userId: string) {
       avatarRef: users.avatarRef,
       avatarUpdatedAt: users.avatarUpdatedAt,
       localTimeZone: users.localTimeZone,
+      statusEmoji: users.statusEmoji,
+      statusText: users.statusText,
+      statusUntil: users.statusUntil,
       role: workspaceMembers.role,
       title: workspaceMembers.title,
       workingOn: workspaceMembers.workingOn,
@@ -100,6 +103,7 @@ function toWire(workspaceId: string, person: Person, viewerId: string) {
       : null,
     joinedAt: person.joinedAt,
     localTimeZone: person.localTimeZone,
+    status: liveStatus(person, new Date()),
     // Their own choice: whether someone opted out is not for others to see.
     celebrate: person.userId === viewerId ? person.celebrate : null,
   };

@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { USER_KINDS } from '../domain.ts';
 import { ROLES } from '../rbac.ts';
 import { inviteMemberSchema, setMemberRoleSchema, uuid } from '../schemas.ts';
-import { avatar, workspaceParams } from './common.ts';
+import { avatar, userStatus, workspaceParams } from './common.ts';
 import { contract, timestamp } from './contract.ts';
 
 const role = z.enum(ROLES);
@@ -24,6 +24,8 @@ const member = z.object({
   avatar,
   /** The time zone they chose to share, for their local time; null when they share none. */
   localTimeZone: z.string().nullable().default(null),
+  /** Their status beside their name; null for none or one past its time. */
+  status: userStatus,
 });
 
 /** An invitation as the workspace that sent it sees it. */

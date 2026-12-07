@@ -128,6 +128,14 @@ export const users = pgTable(
     quietUntil: smallint('quiet_until'),
     quietZone: text('quiet_zone'),
     /**
+     * Their status, beside their name for teammates: an emoji, a few words,
+     * and when it clears by itself (null: when they clear it). Past that
+     * time it is not shown, so nothing has to sweep it away.
+     */
+    statusEmoji: text('status_emoji'),
+    statusText: text('status_text'),
+    statusUntil: timestamp('status_until', { withTimezone: true }),
+    /**
      * Whether the Monday summary email is wanted: what was finished, what is
      * due, and any triage week. Off (the default) until the person asks.
      */

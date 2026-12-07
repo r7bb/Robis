@@ -33,6 +33,7 @@ import {
 import {
   canonicalZone,
   contracts,
+  liveStatus,
   MAX_USERNAME_HOLDS,
   TERMS_VERSION,
   usernameProblem,
@@ -411,6 +412,9 @@ export async function authRoutes(
         passwordGivenAt: users.passwordGivenAt,
         localTimeZone: users.localTimeZone,
         weeklySummary: users.weeklySummary,
+        statusEmoji: users.statusEmoji,
+        statusText: users.statusText,
+        statusUntil: users.statusUntil,
       })
       .from(users)
       .where(eq(users.id, user.id))
@@ -435,6 +439,7 @@ export async function authRoutes(
         // step checks before letting someone in.
         avatar: row ? avatarOf({ id: user.id, ...row }) : null,
         localTimeZone: row?.localTimeZone ?? null,
+        status: row ? liveStatus(row, new Date()) : null,
         weeklySummary: row?.weeklySummary ?? false,
       },
     };

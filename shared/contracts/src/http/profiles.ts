@@ -3,7 +3,7 @@ import { USER_KINDS } from '../domain.ts';
 import { PROFILE_TITLE_MAX_LENGTH, WORKING_ON_MAX_LENGTH } from '../limits.ts';
 import { ROLES } from '../rbac.ts';
 import { uuid } from '../schemas.ts';
-import { avatar, workspaceParams } from './common.ts';
+import { avatar, userStatus, workspaceParams } from './common.ts';
 import { contract, timestamp } from './contract.ts';
 import { activityEvent } from './workspaces.ts';
 
@@ -38,6 +38,8 @@ const profile = z.object({
   joinedAt: timestamp,
   /** The time zone they chose to share, for their local time; null when they share none. */
   localTimeZone: z.string().nullable().default(null),
+  /** Their status beside their name; null for none or one past its time. */
+  status: userStatus,
   /** Whether the Feed may celebrate them (Phase 2c): shown to them alone, null to anyone else. */
   celebrate: z.boolean().nullable(),
 });
