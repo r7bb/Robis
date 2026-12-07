@@ -20,6 +20,7 @@ export const GO_TO: readonly GoTo[] = [
   { key: 'm', name: 'Meetings', path: 'meetings' },
   { key: 'c', name: 'Calendar', path: 'calendar' },
   { key: 'a', name: 'Activity', path: 'activity' },
+  { key: 'v', name: 'Saved', path: 'saved' },
   { key: 'i', name: 'Insights', path: 'insights' },
   { key: 'r', name: 'Releases', path: 'releases' },
   { key: 'o', name: 'Automations', path: 'automations' },

@@ -126,3 +126,6 @@ export const SCHEDULED_PER_USER = 25;
 
 /** The furthest ahead a message may be scheduled. */
 export const SCHEDULE_MAX_DAYS = 60;
+
+/** The most chat messages one person keeps saved in a workspace. */
+export const SAVED_MESSAGES_MAX = 200;

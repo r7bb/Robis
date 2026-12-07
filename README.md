@@ -202,15 +202,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Save chat messages to come back to.** Save, among a chat message’s
+  actions, keeps it on your own Saved page, a link away from the
+  conversation it came from. Nobody else sees your list.
 - **Schedule a chat message for later.** Write a message now and send it
   later: Later, beside Send, offers in an hour, tomorrow at nine, Monday at
   nine or a time you pick, and the message waits above the box until then.
 - **Rooms with a message started say Draft.** In the chat’s list of rooms, a
   room where you started a message and did not send it now says Draft, so
   half a thought is never forgotten.
-- **Copy a link to a chat message.** Copy link, among a chat message’s
-  actions, gives a link that opens its room scrolled to the message and
-  marked, to paste into an issue, a doc or another room.
 
 <!-- latest:end -->
 

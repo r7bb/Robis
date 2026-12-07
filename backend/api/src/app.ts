@@ -95,6 +95,7 @@ import { reminderRoutes } from './routes/reminders.ts';
 import { repeatRoutes } from './routes/repeats.ts';
 import { sandboxRoutes } from './routes/sandbox.ts';
 import { saphaChatRoutes } from './routes/sapha-chat.ts';
+import { savedMessageRoutes } from './routes/saved-messages.ts';
 import { savedViewRoutes } from './routes/saved-views.ts';
 import { scheduledMessageRoutes } from './routes/scheduled-messages.ts';
 import { searchRoutes } from './routes/search.ts';
@@ -390,6 +391,7 @@ export function buildApp({
   app.register(channelRoutes, { db });
   app.register(messagePinRoutes, { db });
   app.register(scheduledMessageRoutes, { db });
+  app.register(savedMessageRoutes, { db });
   app.register(meetingRoutes, { db });
   app.register(meetingNotesRoutes, { db });
   app.register(notificationRoutes, { db });

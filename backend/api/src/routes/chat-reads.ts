@@ -5,6 +5,7 @@ import {
   messageReactions,
   messages,
   publishEvent,
+  savedMessages,
 } from '@robis/database';
 import {
   contracts,
@@ -35,6 +36,20 @@ const REACTIONS_PER_MINUTE = 60;
 const NEVER_READ_WINDOW = sql`interval '1 day'`;
 
 export type ReactionSummary = { reaction: MessageReaction; count: number; mine: boolean };
+
+/** Of these messages, the ones this person saved. */
+export async function savedAmong(
+  db: Database,
+  messageIds: readonly string[],
+  me: string,
+): Promise<Set<string>> {
+  if (messageIds.length === 0) return new Set();
+  const rows = await db
+    .select({ messageId: savedMessages.messageId })
+    .from(savedMessages)
+    .where(and(eq(savedMessages.userId, me), inArray(savedMessages.messageId, [...messageIds])));
+  return new Set(rows.map((row) => row.messageId));
+}
 
 /** Each message's reactions with anyone on them, in the fixed order, `mine` for this person. */
 export async function reactionsFor(

@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Save chat messages to come back to** (2026-12-07). Save, among a chat
+  message’s actions, keeps it on your own Saved page, a link away from the
+  conversation it came from. Nobody else sees your list.
 - **Schedule a chat message for later** (2026-12-07). Write a message now
   and send it later: Later, beside Send, offers in an hour, tomorrow at
   nine, Monday at nine or a time you pick, and the message waits above the

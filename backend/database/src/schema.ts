@@ -2514,6 +2514,31 @@ export const commentReactions = pgTable(
 );
 
 /**
+ * A chat message someone saved to come back to, as Slack's "Saved": theirs
+ * alone, gone with the message, the account or the workspace.
+ */
+export const savedMessages = pgTable(
+  'saved_messages',
+  {
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    messageId: uuid('message_id')
+      .notNull()
+      .references(() => messages.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.messageId] }),
+    // One person's saved messages in a workspace, newest first.
+    index('saved_messages_user_workspace_idx').on(t.userId, t.workspaceId, t.createdAt),
+  ],
+);
+
+/**
  * A chat message written now and sent later, as Slack's "schedule message":
  * its author's alone until then. The worker sends it at `sendAt` (a job
  * delayed to that moment), deleting this row as it posts the message, so

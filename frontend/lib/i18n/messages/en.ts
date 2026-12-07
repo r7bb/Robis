@@ -13,6 +13,7 @@ export const en = {
   'nav.meetings': 'Meetings',
   'nav.calendar': 'Calendar',
   'nav.activity': 'Activity',
+  'nav.saved': 'Saved',
   'nav.insights': 'Insights',
   'nav.releases': 'Releases',
   'nav.automations': 'Automations',

@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-07',
     area: 'Product',
+    title: 'Save chat messages to come back to',
+    brief:
+      'Save, among a chat message’s actions, keeps it on your own Saved page, a link away from the conversation it came from. Nobody else sees your list.',
+    summary:
+      'Reminders are for things to do; some messages are just worth keeping, a recipe for a deploy, a link someone shared, an answer you will need again. Now Save, among a message’s actions, puts it on Saved (in the sidebar, or G then V), the latest saved first, each saying who said it and in which room, and opening the conversation at the message. The button says Saved on messages you kept, and Remove takes one off the list. Saving is private: nobody else sees what you saved, or that you saved it. A deleted message leaves every list, and each person keeps up to 200 in a workspace.',
+    checked:
+      'API tests for saving (listed with its room and author, read as saved by the saver alone), saving twice, unsaving, the latest first, a guest saving, a deleted message leaving the list, another workspace’s message or a made-up id not found, and the limit of 200. The chat journey saves a message and finds it marked and on the list. The full suite, lint, typecheck and knip.',
+    feature: {
+      name: 'Saved messages',
+      where: 'Chat: Save among a message’s actions; Saved in the sidebar (G then V)',
+      layers: [
+        'Screen: Save and Saved on a message, and the Saved page that opens each at its place.',
+        'API: PUT and DELETE a message’s save, your list, and whether each message in a room is saved by you.',
+        'Database: one row per person and message, gone with the message, the account or the workspace.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-07',
+    area: 'Product',
     title: 'Schedule a chat message for later',
     brief:
       'Write a message now and send it later: Later, beside Send, offers in an hour, tomorrow at nine, Monday at nine or a time you pick, and the message waits above the box until then.',

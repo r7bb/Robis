@@ -21,6 +21,7 @@ import { MessageBody } from './message-body.tsx';
 import { EditMessage } from './message-edit.tsx';
 import { PinButton, PinnedMark } from './message-pins.tsx';
 import { MessageReactions, ReactPicker } from './message-reactions.tsx';
+import { SaveButton } from './message-save.tsx';
 import type { ChatMessage } from './types.ts';
 
 /**
@@ -418,6 +419,7 @@ function MessageActions({
       ) : null}
       <RemindMe workspaceId={workspaceId} about="message" id={message.id} subtle />
       {canPin ? <PinButton workspaceId={workspaceId} message={message} /> : null}
+      <SaveButton workspaceId={workspaceId} message={message} />
       <CopyMessageLink workspaceId={workspaceId} message={message} />
       {deletable ? (
         <button

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { MESSAGE_REACTIONS } from '../limits.ts';
+import { MESSAGE_REACTIONS, SAVED_MESSAGES_MAX } from '../limits.ts';
 import {
   createChannelSchema,
   createMessageSchema,
@@ -48,9 +48,17 @@ const message = z.object({
   reactions: z.array(messageReactionSummary).default([]),
   /** When it was pinned to the room, or null for not pinned. */
   pinnedAt: timestamp.nullable().default(null),
+  /** Whether you saved it to come back to; nobody else's saving shows. */
+  saved: z.boolean().default(false),
 });
 
 const messageParams = workspaceParams.extend({ messageId: z.string() });
+
+/** A message you saved, with where it was said and when you saved it. */
+const savedMessage = message.extend({
+  channelName: z.string(),
+  savedAt: timestamp,
+});
 
 /** A pinned message as the room's list of pins shows it. */
 const pin = message.extend({
@@ -148,6 +156,29 @@ export const channelContracts = {
     summary: "A room's pinned messages, the latest pinned first.",
     params: channelParams,
     response: z.object({ pins: z.array(pin) }),
+  }),
+  'messages.save': contract({
+    method: 'PUT',
+    path: '/workspaces/:workspaceId/messages/:messageId/save',
+    summary: `Save a message to come back to; saving it twice is once. At most ${SAVED_MESSAGES_MAX} here. Nobody else sees it.`,
+    params: messageParams,
+    status: 204,
+    response: null,
+  }),
+  'messages.unsave': contract({
+    method: 'DELETE',
+    path: '/workspaces/:workspaceId/messages/:messageId/save',
+    summary: 'Take a message off your saved list.',
+    params: messageParams,
+    status: 204,
+    response: null,
+  }),
+  'savedMessages.list': contract({
+    method: 'GET',
+    path: '/workspaces/:workspaceId/saved-messages',
+    summary: 'The messages you saved here, the latest saved first.',
+    params: workspaceParams,
+    response: z.object({ saved: z.array(savedMessage) }),
   }),
   'messages.delete': contract({
     method: 'DELETE',

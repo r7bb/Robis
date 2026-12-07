@@ -232,6 +232,26 @@ export async function chatJourney(checks: Checks, ports: readonly [number, numbe
       JSON.stringify({ queued, boxEmptied, posted }),
     );
 
+    // Save her message: the button says Saved, and it is on her own Saved list.
+    await ada.page.eval(`(() => {
+      const row = [...document.querySelectorAll('[id^="message-"]')].find((r) =>
+        r.innerText.includes(${JSON.stringify(fixed)}));
+      [...(row?.querySelectorAll('button') ?? [])].find((b) => b.textContent.trim() === 'Save')?.click();
+    })()`);
+    const savedHere = await waitUntil(
+      ada.page,
+      `[...document.querySelectorAll('[id^="message-"]')].some((r) => r.innerText.includes(${JSON.stringify(fixed)}) && [...r.querySelectorAll('button[aria-pressed="true"]')].some((b) => b.textContent.trim() === 'Saved'))`,
+    );
+    const savedList = await api<{ saved: { body: string }[] }>(
+      ada.page,
+      `/workspaces/${ada.workspaceId}/saved-messages`,
+    );
+    checks.check(
+      'a saved message says Saved and is on its saver’s list',
+      savedHere && savedList.saved.some((m) => m.body === fixed),
+      JSON.stringify({ savedHere, saved: savedList.saved.length }),
+    );
+
     checks.check(
       'a pinned message is marked, and the other open room counts and lists it, no reload',
       pinnedHere && counted && listed,

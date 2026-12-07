@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-329 routes.
+332 routes.
 
 ## activity
 
@@ -1596,6 +1596,20 @@ Add your reaction to a chat message; adding it twice is one.
 - Answers: 200
 - Name: `messages.react`
 
+### `DELETE /workspaces/{workspaceId}/messages/{messageId}/save`
+
+Take a message off your saved list.
+
+- Answers: 204
+- Name: `messages.unsave`
+
+### `PUT /workspaces/{workspaceId}/messages/{messageId}/save`
+
+Save a message to come back to; saving it twice is once. At most 200 here. Nobody else sees it.
+
+- Answers: 204
+- Name: `messages.save`
+
 ## mutes
 
 ### `DELETE /workspaces/{workspaceId}/mutes/{userId}`
@@ -2166,6 +2180,15 @@ Say more in a conversation; Sapha answers with what was said before in mind.
 - Body: `text` (required)
 - Answers: 201
 - Name: `sapha.say`
+
+## saved-messages
+
+### `GET /workspaces/{workspaceId}/saved-messages`
+
+The messages you saved here, the latest saved first.
+
+- Answers: 200
+- Name: `savedMessages.list`
 
 ## scheduled
 
