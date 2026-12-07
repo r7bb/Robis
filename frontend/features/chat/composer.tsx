@@ -3,6 +3,7 @@
 import { MESSAGE_MAX_LENGTH } from '@robis/shared/limits';
 import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { Button, InlineError } from '../../components/ui/primitives.tsx';
+import { useEmojiSuggest } from '../../lib/emoji/use-emoji-suggest.tsx';
 import { useKeptDraft } from '../../lib/use-kept-draft.ts';
 import type { ChatDraft } from '../workspace/chat-controls.tsx';
 import { EDIT_LAST_MESSAGE } from './chat-place.ts';
@@ -57,6 +58,8 @@ export function Composer({
   const [body, setBody] = useState('');
   useKeptDraft(draftBox, body, setBody);
   const textarea = useRef<HTMLTextAreaElement>(null);
+  // Emoji by :name, the list opening upwards from the foot of the chat.
+  const emoji = useEmojiSuggest({ field: textarea, value: body, onChange: setBody, above: true });
 
   // Asked to start a message: the text goes in, ahead of anything typed,
   // and the cursor at its end, ready to finish. Each ask is used once: the
@@ -103,6 +106,7 @@ export function Composer({
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (emoji.onKeyDown(event)) return;
     // Up in an empty box edits the last message you sent, as Slack has it.
     if (
       event.key === 'ArrowUp' &&
@@ -136,38 +140,51 @@ export function Composer({
         </p>
       ) : null}
       <div className="flex items-end gap-2">
-        <textarea
-          ref={textarea}
-          value={body}
-          onChange={(event) => {
-            setBody(event.target.value);
-            if (event.target.value.trim()) onTyping?.();
-            resize();
-          }}
-          onKeyDown={onKeyDown}
-          onPaste={(event) => {
-            // A screenshot pasted into the box goes up as a picture; text
-            // pastes as text, as ever.
-            const images = [...event.clipboardData.items]
-              .filter((item) => item.type.startsWith('image/'))
-              .flatMap((item) => item.getAsFile() ?? []);
-            if (images.length === 0 || !onPicture) return;
-            event.preventDefault();
-            for (const image of images) onPicture(image);
-          }}
-          disabled={disabled}
-          rows={1}
-          maxLength={MESSAGE_MAX_LENGTH}
-          placeholder={
-            offline
-              ? 'Chat needs a connection'
-              : disabled
-                ? 'Pick a channel to start talking'
-                : `Message #${channelName}`
-          }
-          aria-label={`Message #${channelName}`}
-          className="max-h-40 flex-1 resize-none rounded-md border border-line bg-surface px-3 py-2 text-sm text-content placeholder:text-faint focus:border-accent-soft focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft disabled:opacity-50"
-        />
+        <div className="relative flex min-w-0 flex-1">
+          <textarea
+            ref={textarea}
+            value={body}
+            onChange={(event) => {
+              setBody(event.target.value);
+              if (event.target.value.trim()) onTyping?.();
+              resize();
+              emoji.track();
+            }}
+            onKeyDown={onKeyDown}
+            onKeyUp={(event) => {
+              if (event.key.startsWith('Arrow') || event.key === 'Home' || event.key === 'End') {
+                emoji.track();
+              }
+            }}
+            onClick={emoji.track}
+            onBlur={() => requestAnimationFrame(emoji.track)}
+            aria-autocomplete="list"
+            {...emoji.field}
+            onPaste={(event) => {
+              // A screenshot pasted into the box goes up as a picture; text
+              // pastes as text, as ever.
+              const images = [...event.clipboardData.items]
+                .filter((item) => item.type.startsWith('image/'))
+                .flatMap((item) => item.getAsFile() ?? []);
+              if (images.length === 0 || !onPicture) return;
+              event.preventDefault();
+              for (const image of images) onPicture(image);
+            }}
+            disabled={disabled}
+            rows={1}
+            maxLength={MESSAGE_MAX_LENGTH}
+            placeholder={
+              offline
+                ? 'Chat needs a connection'
+                : disabled
+                  ? 'Pick a channel to start talking'
+                  : `Message #${channelName}`
+            }
+            aria-label={`Message #${channelName}`}
+            className="max-h-40 flex-1 resize-none rounded-md border border-line bg-surface px-3 py-2 text-sm text-content placeholder:text-faint focus:border-accent-soft focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft disabled:opacity-50"
+          />
+          {emoji.menu}
+        </div>
 
         <Button
           type="submit"

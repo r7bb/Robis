@@ -202,15 +202,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Emoji by name, as you type.** Type a colon and a couple of letters in a
+  comment, a chat message or a post, and Robis offers emoji by name; a whole
+  :tada: turns into 🎉 on its own.
 - **Copy a git branch name from an issue.** An issue now offers Copy branch:
   a git branch name led by its key, so a pull request from that branch links
   itself to the issue.
 - **Half-written words are kept.** A comment, a chat message or a post you
   have started is kept on your device, so a reload or a look at another page
   no longer loses it.
-- **Quiet hours: nothing pings your phone overnight.** Set quiet hours on
-  your account and Robis stops sending push notifications in that window.
-  Everything still waits in your inbox for the morning.
 
 <!-- latest:end -->
 

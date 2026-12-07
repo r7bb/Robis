@@ -228,12 +228,40 @@ export async function issueFilesJourney(checks: Checks, port: number) {
         WAIT_MS,
       ),
     );
-    await page.eval(`(() => {
+    const emptyCommentBox = `(() => {
       const box = document.querySelector('${commentBox}');
       if (!box) return;
       Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(box, '');
       box.dispatchEvent(new Event('input', { bubbles: true }));
-    })()`);
+    })()`;
+    await page.eval(emptyCommentBox);
+
+    // Emoji by name: a whole :tada: turns into one; :roc offers the rocket, taken with Enter.
+    await focus(page, commentBox);
+    await typeText(page, 'Shipped :tada:');
+    const closed = await waitUntil(
+      page,
+      `document.querySelector('${commentBox}')?.value === 'Shipped 🎉'`,
+      WAIT_MS,
+    );
+    await typeText(page, ' :roc');
+    const offered = await waitUntil(
+      page,
+      `!!document.querySelector('[role="listbox"][aria-label="Emoji"] [role="option"]')?.textContent.includes('🚀')`,
+      WAIT_MS,
+    );
+    await press(page, 'Enter');
+    const chosen = await waitUntil(
+      page,
+      `document.querySelector('${commentBox}')?.value === 'Shipped 🎉 🚀'`,
+      WAIT_MS,
+    );
+    checks.check(
+      'emoji by name: :tada: becomes 🎉, and :roc offers 🚀 to take with Enter',
+      closed && offered && chosen,
+      JSON.stringify({ closed, offered, chosen }),
+    );
+    await page.eval(emptyCommentBox);
     await Bun.sleep(1000);
 
     // Star: the button says Starred (this page has no sidebar; the board's is checked last).

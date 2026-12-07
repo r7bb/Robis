@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Emoji by name, as you type** (2026-12-06). Type a colon and a couple of
+  letters in a comment, a chat message or a post, and Robis offers emoji by
+  name; a whole :tada: turns into 🎉 on its own.
 - **Copy a git branch name from an issue** (2026-12-06). An issue now offers
   Copy branch: a git branch name led by its key, so a pull request from that
   branch links itself to the issue.

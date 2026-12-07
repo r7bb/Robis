@@ -10,6 +10,8 @@ import {
 import { useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 import { ApiError, call } from '../../lib/api.ts';
+import { combineSuggest } from '../../lib/emoji/combine-suggest.tsx';
+import { useEmojiSuggest } from '../../lib/emoji/use-emoji-suggest.tsx';
 import { isSubmitKey } from '../../lib/submit-key.ts';
 import { sendImage } from '../../lib/upload.ts';
 import { useKeptDraft } from '../../lib/use-kept-draft.ts';
@@ -40,7 +42,10 @@ export function PostComposer({
   useKeptDraft(`post:${workspaceId}`, body, setBody);
   const { list: members } = usePeople(workspaceId);
   const me = useMyId();
-  const mention = useMentionSuggest({ field, value: body, onChange: setBody, members, me });
+  const mentions = useMentionSuggest({ field, value: body, onChange: setBody, members, me });
+  const emoji = useEmojiSuggest({ field, value: body, onChange: setBody });
+  // People by @name and emoji by :name, on the one box.
+  const mention = combineSuggest(mentions, emoji);
 
   useEffect(() => {
     if (!draft) return;

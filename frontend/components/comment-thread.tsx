@@ -9,6 +9,8 @@ import { AttachmentFiles } from '../features/issues/attachment-files.tsx';
 import { type Attachment, uploadable } from '../features/issues/attachments.tsx';
 import { BASE_URL, type CommentMention, call } from '../lib/api.ts';
 import { fileBadge } from '../lib/attachable.ts';
+import { combineSuggest } from '../lib/emoji/combine-suggest.tsx';
+import { useEmojiSuggest } from '../lib/emoji/use-emoji-suggest.tsx';
 import { formatDateTime } from '../lib/i18n/format.ts';
 import { remembered } from '../lib/remembered.ts';
 import { isSubmitKey } from '../lib/submit-key.ts';
@@ -60,13 +62,16 @@ export function CommentThread({
   const { list: people } = usePeople(workspaceId);
   const myId = useMyId();
   const mod = useModKey();
-  const mention = useMentionSuggest({
+  const mentions = useMentionSuggest({
     field,
     value: body,
     onChange: setBody,
     members: people,
     me: myId,
   });
+  const emoji = useEmojiSuggest({ field, value: body, onChange: setBody });
+  // People by @name and emoji by :name, on the one box.
+  const mention = combineSuggest(mentions, emoji);
   // The comment of yours whose words are open to change, if any.
   const [editing, setEditing] = useState<string | null>(null);
   // Images pasted into the comment box, attached once the comment exists.
