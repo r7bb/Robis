@@ -215,7 +215,8 @@ export const CHANGELOG: readonly Entry[] = [
       'Unit tests for putting a reply in (an empty box, after words, between words, a caret past the end). API tests for keeping, listing by name, changing and removing, someone else’s replies neither listed nor changed, refusals for an empty or over-long reply, a made-up id and a signed-out caller, and the limit of 50. The account journey adds a saved reply; the issue journey puts one into a comment. The full suite, lint, typecheck and knip.',
     feature: {
       name: 'Saved replies',
-      where: 'Account, Saved replies; Replies beside a comment box, the chat’s message box or the feed’s post box',
+      where:
+        'Account, Saved replies; Replies beside a comment box, the chat’s message box or the feed’s post box',
       layers: [
         'Screen: add, edit and remove on Account; the picker beside each box, putting a reply in at the caret.',
         'API: list, create, change and delete your own under /me/saved-replies, up to 50, counted under a lock.',
