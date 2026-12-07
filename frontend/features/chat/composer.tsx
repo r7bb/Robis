@@ -5,8 +5,8 @@ import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from 
 import { Button, InlineError } from '../../components/ui/primitives.tsx';
 import { useEmojiSuggest } from '../../lib/emoji/use-emoji-suggest.tsx';
 import { useKeptDraft } from '../../lib/use-kept-draft.ts';
-import { insertReply } from '../replies/insert-reply.ts';
 import { ReplyPicker } from '../replies/reply-picker.tsx';
+import { usePutReply } from '../replies/use-put-reply.ts';
 import type { ChatDraft } from '../workspace/chat-controls.tsx';
 import { EDIT_LAST_MESSAGE } from './chat-place.ts';
 import { PictureButtons } from './picture-buttons.tsx';
@@ -135,17 +135,8 @@ export function Composer({
     submit();
   }
 
-  /** A saved reply, put in where the caret is. */
-  function putReply(words: string) {
-    const box = textarea.current;
-    const next = insertReply(body, box?.selectionStart ?? body.length, words);
-    setBody(next.text);
-    requestAnimationFrame(() => {
-      box?.focus();
-      box?.setSelectionRange(next.caret, next.caret);
-      resize();
-    });
-  }
+  /** A saved reply, put in where the caret is; the box measures itself again. */
+  const putReply = usePutReply(textarea, body, setBody, resize);
 
   const remaining = MESSAGE_MAX_LENGTH - body.length;
 

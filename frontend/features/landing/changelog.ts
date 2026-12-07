@@ -210,12 +210,12 @@ export const CHANGELOG: readonly Entry[] = [
     brief:
       'Keep words you write again and again under a name on Account, then put one into any comment or chat message from Replies beside the box.',
     summary:
-      'Triage means writing the same few sentences all day: thanks, could you share the steps, fixed in the next release. Now Account, Saved replies keeps them under a name, in every workspace. Replies, beside a comment box and the chat’s message box, lists them by name with the start of each, and choosing one puts it in where the caret is, kept apart from the words around it. They can be changed or removed at any time, nobody else sees them, and each person keeps up to 50.',
+      'Triage means writing the same few sentences all day: thanks, could you share the steps, fixed in the next release. Now Account, Saved replies keeps them under a name, in every workspace. Replies, beside a comment box, the chat’s message box and the feed’s post box, lists them by name with the start of each, and choosing one puts it in where the caret is, kept apart from the words around it. They can be changed or removed at any time, nobody else sees them, and each person keeps up to 50.',
     checked:
       'Unit tests for putting a reply in (an empty box, after words, between words, a caret past the end). API tests for keeping, listing by name, changing and removing, someone else’s replies neither listed nor changed, refusals for an empty or over-long reply, a made-up id and a signed-out caller, and the limit of 50. The account journey adds a saved reply; the issue journey puts one into a comment. The full suite, lint, typecheck and knip.',
     feature: {
       name: 'Saved replies',
-      where: 'Account, Saved replies; Replies beside a comment box or the chat’s message box',
+      where: 'Account, Saved replies; Replies beside a comment box, the chat’s message box or the feed’s post box',
       layers: [
         'Screen: add, edit and remove on Account; the picker beside each box, putting a reply in at the caret.',
         'API: list, create, change and delete your own under /me/saved-replies, up to 50, counted under a lock.',

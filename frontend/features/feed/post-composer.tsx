@@ -18,6 +18,8 @@ import { useKeptDraft } from '../../lib/use-kept-draft.ts';
 import { useMyId, usePeople } from '../../lib/use-people.ts';
 import { uploadable } from '../issues/attachments.tsx';
 import { type EditorState, PhotoEditor } from '../photo-editor/photo-editor.tsx';
+import { ReplyPicker } from '../replies/reply-picker.tsx';
+import { usePutReply } from '../replies/use-put-reply.ts';
 import { feedKey, type Post } from './feed-model.ts';
 import { useMentionSuggest } from './mention-suggest.tsx';
 
@@ -46,6 +48,8 @@ export function PostComposer({
   const emoji = useEmojiSuggest({ field, value: body, onChange: setBody });
   // People by @name and emoji by :name, on the one box.
   const mention = combineSuggest(mentions, emoji);
+  /** A saved reply, put in where the caret is. */
+  const putReply = usePutReply(field, body, setBody);
 
   useEffect(() => {
     if (!draft) return;
@@ -247,6 +251,7 @@ export function PostComposer({
         >
           Poll
         </button>
+        <ReplyPicker onPick={putReply} />
         <div aria-live="polite" className="min-w-0 flex-1">
           {error ? <p className="text-xs text-danger-soft">{error}</p> : null}
         </div>
