@@ -40,7 +40,7 @@ import { may } from '../../lib/permissions.ts';
 import { useCoalesced } from '../../lib/realtime.ts';
 import { concernsBoard } from '../../lib/realtime-events.ts';
 import { useCoarsePointer } from '../../lib/use-coarse-pointer.ts';
-import { useMemberAvatars } from '../../lib/use-member-avatars.ts';
+import { useMemberAvatars, useMemberStatuses } from '../../lib/use-member-avatars.ts';
 import { useOfflineBoard } from '../../lib/use-offline-board.ts';
 import { useMyId } from '../../lib/use-people.ts';
 import { useCommands, useOpenPalette } from '../command/command-provider.tsx';
@@ -96,6 +96,7 @@ export function ProjectBoard({
   projectId: string;
 }) {
   const avatars = useMemberAvatars();
+  const statuses = useMemberStatuses();
   const [title, setTitle] = useState('');
   // Picked from the priority hint, never guessed; kept with the title it was
   // picked for, so rewriting the title drops it rather than filing it stale.
@@ -534,6 +535,7 @@ export function ProjectBoard({
                           issue={issue}
                           labels={labelById}
                           avatars={avatars}
+                          statuses={statuses}
                           blocked={blocked.has(issue.id)}
                           askedFor={askedFor.get(issue.id) ?? 0}
                           progress={progress.get(issue.id)}

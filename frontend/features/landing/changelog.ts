@@ -279,14 +279,14 @@ export const CHANGELOG: readonly Entry[] = [
     brief:
       'Set an emoji and a few words, “🗓️ In a meeting”, that teammates see beside your name in chat and on your profile, gone by itself when the time you chose passes.',
     summary:
-      'Saying you were in a meeting, off sick or on holiday meant a message nobody would see later. Now Set status in the top bar (or Status on Account, on a phone) takes an emoji, a few words and when it should clear: 30 minutes, an hour, four hours, today, this week, or not at all. Ready-made ones (In a meeting, Focusing, Commuting, Off sick, On holiday) fill all three in a tap. Teammates see the emoji beside your name in chat, on the People page, in the chat’s list of who is here and in @mention suggestions, with the whole status as its tooltip, and the status in words on your profile. When its time passes it is simply not shown any more, so a forgotten “In a meeting” never lingers into the evening.',
+      'Saying you were in a meeting, off sick or on holiday meant a message nobody would see later. Now Set status in the top bar (or Status on Account, on a phone) takes an emoji, a few words and when it should clear: 30 minutes, an hour, four hours, today, this week, or not at all. Ready-made ones (In a meeting, Focusing, Commuting, Off sick, On holiday) fill all three in a tap. Teammates see the emoji beside your name in chat, on the People page, in the chat’s list of who is here, in @mention suggestions and beside your picture on the board cards you are given, with the whole status as its tooltip, and the status in words on your profile. When its time passes it is simply not shown any more, so a forgotten “In a meeting” never lingers into the evening.',
     checked:
       'Unit tests for what shows (emoji or words, nothing blank, nothing past its time), when each choice clears (to the coming midnight and the coming Monday), and how it reads (later today, tonight, tomorrow, a later day). API tests for setting, reading in the member list, on the profile and as yours, clearing, a status past its time shown to nobody, and refusing an empty status, words passed off as an emoji, too many words, a time passed or too far ahead, and a signed-out caller. The account journey sets a ready-made status and clears it. The full suite, lint, typecheck and knip.',
     feature: {
       name: 'Status',
       where: 'Set status in the top bar, or Account, Status',
       layers: [
-        'Screen: a dialog with ready-made statuses, an emoji, words and when it clears; the emoji beside names in chat, People and @mention suggestions, and the words on profiles.',
+        'Screen: a dialog with ready-made statuses, an emoji, words and when it clears; the emoji beside names in chat, People, @mention suggestions and assignees on cards, and the words on profiles.',
         'API: PUT and DELETE /auth/me/status, signed in only; the member list, profiles and your own account carry it.',
         'Database: three nullable columns on users, the emoji, the words and when it clears; a status past its time reads as none.',
       ],

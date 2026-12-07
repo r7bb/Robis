@@ -1,12 +1,13 @@
 'use client';
 
-import type { Avatar as AvatarRef } from '@robis/shared';
+import type { Avatar as AvatarRef, UserStatus } from '@robis/shared';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { LabelDot } from '../../components/ui/badges.tsx';
 import { DueChip } from '../../components/ui/due-chip.tsx';
 import { type EstimateLine, estimateLine } from '../../lib/estimate.ts';
 import { carriedChip } from '../cycles/cycle-days.ts';
 import { checklistProgress } from '../issues/checklist.ts';
+import { StatusEmoji } from '../status/status-emoji.tsx';
 import type { Progress } from './sub-issue-progress.ts';
 
 /**
@@ -22,6 +23,7 @@ export function CardFooter({
   blocked,
   askedFor,
   progress,
+  statuses,
 }: {
   issue: {
     labelIds?: readonly string[];
@@ -45,6 +47,8 @@ export function CardFooter({
   askedFor: number;
   /** How many of its sub-issues on this board are done, of how many; none without any. */
   progress?: Progress;
+  /** Members' statuses, to show the assignee's beside their picture. */
+  statuses?: ReadonlyMap<string, UserStatus>;
 }) {
   const shown = (issue.labelIds ?? []).flatMap((id) => {
     const label = labels.get(id);
@@ -89,17 +93,12 @@ export function CardFooter({
           comments={comments}
         />
       </span>
-      {issue.assigneeName ? (
-        <span title={issue.assigneeName} className="shrink-0">
-          <Avatar
-            name={issue.assigneeName}
-            seed={issue.assigneeId ?? undefined}
-            avatar={issue.assigneeId ? (avatars.get(issue.assigneeId) ?? null) : null}
-            size="sm"
-          />
-          <span className="sr-only">Assigned to {issue.assigneeName}</span>
-        </span>
-      ) : null}
+      <Assignee
+        name={issue.assigneeName}
+        id={issue.assigneeId}
+        avatars={avatars}
+        status={issue.assigneeId ? statuses?.get(issue.assigneeId) : undefined}
+      />
     </div>
   );
 }
@@ -181,6 +180,33 @@ function AskedChip({ askedFor }: { askedFor: number }) {
       <span className="sr-only">
         Asked for {askedFor} more {askedFor === 1 ? 'time' : 'times'}
       </span>
+    </span>
+  );
+}
+
+/** Who it is given to: their picture, and their status (off sick, on holiday) beside it. */
+function Assignee({
+  name,
+  id,
+  avatars,
+  status,
+}: {
+  name: string | null | undefined;
+  id: string | null | undefined;
+  avatars: ReadonlyMap<string, AvatarRef>;
+  status: UserStatus | undefined;
+}) {
+  if (!name) return null;
+  return (
+    <span title={name} className="flex shrink-0 items-center gap-1">
+      <StatusEmoji status={status} />
+      <Avatar
+        name={name}
+        seed={id ?? undefined}
+        avatar={id ? (avatars.get(id) ?? null) : null}
+        size="sm"
+      />
+      <span className="sr-only">Assigned to {name}</span>
     </span>
   );
 }
