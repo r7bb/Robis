@@ -9,6 +9,7 @@ import { DeleteButton } from '../../../../../components/delete-button.tsx';
 import { ErrorState } from '../../../../../components/ui/primitives.tsx';
 import { DocumentHistory } from '../../../../../features/documents/document-history.tsx';
 import { LiveStatus } from '../../../../../features/documents/live-status.tsx';
+import { textStats } from '../../../../../features/documents/text-stats.ts';
 import { Whiteboard } from '../../../../../features/whiteboard/whiteboard.tsx';
 import { call } from '../../../../../lib/api.ts';
 import { lastTheme, useApplyTheme } from '../../../../../lib/theme.ts';
@@ -149,7 +150,7 @@ function TextBody({ workspaceId, documentId }: { workspaceId: string; documentId
 
       {others.length > 0 && (
         <p className="mt-2 text-xs text-faint">
-          {others.map((user) => user.name).join(', ')} — editing now
+          Editing now: {others.map((user) => user.name).join(', ')}
         </p>
       )}
 
@@ -165,8 +166,9 @@ function TextBody({ workspaceId, documentId }: { workspaceId: string; documentId
         className="mt-6 h-[28rem] w-full resize-none rounded-lg border border-line bg-raised p-4 font-mono text-sm leading-relaxed text-content outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
       />
 
-      <p className="mt-3 text-xs text-faint">
-        Edits merge as a CRDT: concurrent changes to the same paragraph both survive.
+      <p className="mt-3 flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs text-faint">
+        <span>{textStats(doc.text)}</span>
+        <span>Edits merge as a CRDT: concurrent changes to the same paragraph both survive.</span>
       </p>
     </>
   );

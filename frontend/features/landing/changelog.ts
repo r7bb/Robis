@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-06',
     area: 'Product',
+    title: 'A document says how long it is',
+    brief:
+      'Under a document, a quiet line now gives its word count and about how long it takes to read, kept up as anyone types.',
+    summary:
+      'Writing to a length (a summary for a manager, notes kept to a page) meant pasting the text somewhere that counted. Now a document says under its text how many words it has and about how long it takes to read, at a common reading pace: under a minute for a short note, then in minutes. It counts words in any script and keeps up as whoever is in the document types, as the text itself does. The line naming who else is editing now reads “Editing now:” followed by their names.',
+    checked:
+      'Unit tests for the count (runs between spaces, any spacing and script) and the line (nothing yet, one word, under a minute, minutes, thousands grouped). The keyboard journey types into a document and finds “4 words”. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-06',
+    area: 'Product',
     title: 'Drag an issue to another day on the calendar',
     brief:
       'On the calendar, an issue due one day can be dragged to another, and its due date moves with it; the day it is over lights up as it goes.',

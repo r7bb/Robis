@@ -271,6 +271,10 @@ export async function keyboardDialogsJourney(checks: Checks, port: number) {
           `document.querySelector('textarea').value.includes('Written without a mouse')`,
         )),
     );
+    checks.check(
+      'the document says how many words it has',
+      await waitUntil(page, `document.body.innerText.includes('4 words')`),
+    );
   } finally {
     leave([owner]);
   }

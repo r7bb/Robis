@@ -202,15 +202,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A document says how long it is.** Under a document, a quiet line now
+  gives its word count and about how long it takes to read, kept up as
+  anyone types.
 - **Drag an issue to another day on the calendar.** On the calendar, an
   issue due one day can be dragged to another, and its due date moves with
   it; the day it is over lights up as it goes.
 - **Up in the chat box edits your last message.** Press Up in an empty chat
   box and the last message you sent opens to edit, as in Slack; Escape or
   saving brings you back to the box.
-- **Command-Enter sends a comment or a post.** In a comment on an issue, or
-  a post on the feed, Command-Enter (Control-Enter) now sends it, as replies
-  in Spaces already did; Enter alone still starts a new line.
 
 <!-- latest:end -->
 

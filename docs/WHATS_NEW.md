@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A document says how long it is** (2026-12-06). Under a document, a quiet
+  line now gives its word count and about how long it takes to read, kept up
+  as anyone types.
 - **Drag an issue to another day on the calendar** (2026-12-06). On the
   calendar, an issue due one day can be dragged to another, and its due date
   moves with it; the day it is over lights up as it goes.
