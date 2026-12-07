@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Copy an issue as a Markdown link** (2026-12-07). Copy Markdown, beside
+  Copy branch on an issue, gives a Markdown link with the issue’s key and
+  title as its words, ready for a doc, a pull request or any chat that shows
+  Markdown.
 - **A reminder the day before an issue is due** (2026-12-07). The morning
   before an issue given to you is due, Robis tells you, in the inbox, by
   email or on your phone as you have chosen, so a due date is never a

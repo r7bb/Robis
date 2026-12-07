@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-07',
     area: 'Product',
+    title: 'Copy an issue as a Markdown link',
+    brief:
+      'Copy Markdown, beside Copy branch on an issue, gives a Markdown link with the issue’s key and title as its words, ready for a doc, a pull request or any chat that shows Markdown.',
+    summary:
+      'Pointing at an issue from a pull request or a doc meant pasting a bare link and typing its name beside it. Now Copy Markdown, on an issue from a laptop’s width up, puts a Markdown link on the clipboard: the issue’s key and title as the words, its own page as the link. Brackets in a title are escaped so they cannot break the link, and a title over several lines is kept to one.',
+    checked:
+      'Unit tests for the link (key and title, brackets and backslashes escaped, one line). The issue journey copies an issue as Markdown and checks it links to the issue. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-07',
+    area: 'Product',
     title: 'A reminder the day before an issue is due',
     brief:
       'The morning before an issue given to you is due, Robis tells you, in the inbox, by email or on your phone as you have chosen, so a due date is never a surprise.',

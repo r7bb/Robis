@@ -12,3 +12,13 @@ export function issueLink(origin: string, workspaceId: string, issueId: string):
 export function shareWay(device: { canShare: boolean; coarsePointer: boolean }): 'share' | 'copy' {
   return device.canShare && device.coarsePointer ? 'share' : 'copy';
 }
+
+/**
+ * The issue as a Markdown link, `[WEB-12 Fix the login](https://…)`, for a
+ * doc, a pull request or a chat that renders Markdown. Brackets and
+ * backslashes in the title are escaped so they cannot end the link early.
+ */
+export function markdownLink(issueKey: string, title: string, url: string): string {
+  const text = `${issueKey} ${title}`.replace(/[\\[\]]/g, (c) => `\\${c}`).replace(/\s+/g, ' ');
+  return `[${text.trim()}](${url.replace(/[()]/g, encodeURIComponent)})`;
+}

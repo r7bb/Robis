@@ -148,6 +148,23 @@ export async function issueFilesJourney(checks: Checks, port: number) {
       JSON.stringify({ branchSaid, branch }),
     );
 
+    // Copy Markdown: the key and title, linked to the issue's own page.
+    await page.eval(
+      `[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Copy Markdown')?.click()`,
+    );
+    const markdownSaid = await waitUntil(
+      page,
+      `[...document.querySelectorAll('button')].some((b) => b.textContent.trim() === 'Markdown copied')`,
+    );
+    const markdown = await page.eval<string>('window.__copied ?? ""');
+    checks.check(
+      'Copy Markdown puts the issue’s key and title, linked, on the clipboard',
+      markdownSaid &&
+        markdown.startsWith('[') &&
+        markdown.endsWith(`/workspaces/${workspaceId}/issues/${issue.id})`),
+      JSON.stringify({ markdownSaid, markdown }),
+    );
+
     // A thumbs up on the comment: React, then the choice; it shows, counted, as mine.
     await page.eval(
       `[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'React')?.click()`,

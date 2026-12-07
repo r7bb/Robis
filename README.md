@@ -202,15 +202,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Copy an issue as a Markdown link.** Copy Markdown, beside Copy branch on
+  an issue, gives a Markdown link with the issue’s key and title as its
+  words, ready for a doc, a pull request or any chat that shows Markdown.
 - **A reminder the day before an issue is due.** The morning before an issue
   given to you is due, Robis tells you, in the inbox, by email or on your
   phone as you have chosen, so a due date is never a surprise.
 - **Unread notifications in the tab title.** The browser tab now says how
   many notifications wait, “(3) Robis”, so a glance at another tab is
   enough; on an installed app, the icon shows it too.
-- **Download a document as Markdown.** Download .md, under a document, saves
-  its text as a Markdown file named after its title, to keep, send or open
-  in another editor.
 
 <!-- latest:end -->
 

@@ -30,6 +30,7 @@ import { IssueAttachments } from './attachments.tsx';
 import { BlockedBy } from './blocked-by.tsx';
 import { checklistProgress } from './checklist.ts';
 import { CopyBranch } from './copy-branch.tsx';
+import { CopyMarkdown } from './copy-markdown.tsx';
 import { ChecklistDescription } from './description-checklist.tsx';
 import { DueField } from './due-field.tsx';
 import { DuplicateIssue, useDuplicateIssue } from './duplicate-issue.tsx';
@@ -141,6 +142,12 @@ export function IssueDetail({
               title={data.title}
             />
             <CopyBranch issueKey={data.key} title={data.title} />
+            <CopyMarkdown
+              workspaceId={workspaceId}
+              issueId={issueId}
+              issueKey={data.key}
+              title={data.title}
+            />
           </>
         ) : null}
         {askThis ? <AskSaphaAbout onAsk={askThis} /> : null}

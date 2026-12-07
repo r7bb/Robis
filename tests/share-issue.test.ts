@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { issueLink, shareWay } from '@robis/web/features/issues/share-link.ts';
+import { issueLink, markdownLink, shareWay } from '@robis/web/features/issues/share-link.ts';
 
 describe('the link to an issue', () => {
   test('its own page, on the address the app is served from', () => {
@@ -23,5 +23,25 @@ describe('how an issue is shared', () => {
   test('copied otherwise: no share sheet, or a mouse, where copying is what people expect', () => {
     expect(shareWay({ canShare: false, coarsePointer: true })).toBe('copy');
     expect(shareWay({ canShare: true, coarsePointer: false })).toBe('copy');
+  });
+});
+
+describe('an issue as a Markdown link', () => {
+  const url = 'https://robis.me/workspaces/w/issues/i';
+
+  test('its key and title, linked', () => {
+    expect(markdownLink('WEB-12', 'Fix the login redirect', url)).toBe(
+      `[WEB-12 Fix the login redirect](${url})`,
+    );
+  });
+
+  test('brackets and backslashes in the title cannot end the link early', () => {
+    expect(markdownLink('WEB-3', 'Handle [draft] a\\b', url)).toBe(
+      `[WEB-3 Handle \\[draft\\] a\\\\b](${url})`,
+    );
+  });
+
+  test('a title over several lines stays on one', () => {
+    expect(markdownLink('WEB-4', 'One\n two', url)).toBe(`[WEB-4 One two](${url})`);
   });
 });
