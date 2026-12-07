@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-07',
     area: 'Product',
+    title: 'Download a document as Markdown',
+    brief:
+      'Download .md, under a document, saves its text as a Markdown file named after its title, to keep, send or open in another editor.',
+    summary:
+      'Taking a document elsewhere meant selecting all and pasting. Now Download .md, beside its word count, saves the text as it stands as a Markdown file named after the title (“Launch plan: Q1” becomes launch-plan-q1.md), made in the browser with no trip to the server. The time export and the audit trail download now share the same way of handing over a file, which also stops the time export’s file being cancelled by browsers that drop a download whose link is let go too soon.',
+    checked:
+      'Unit tests for the file name (punctuation and accents, no usable title). The keyboard journey downloads a document and checks the file’s name, kind and size. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-07',
+    area: 'Product',
     title: 'Checklists in issue descriptions',
     brief:
       'Write “- [ ] item” in an issue’s description and it becomes a box to tick in place; the issue shows how many are done, and its card on the board does too.',

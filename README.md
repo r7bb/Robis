@@ -202,15 +202,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Download a document as Markdown.** Download .md, under a document, saves
+  its text as a Markdown file named after its title, to keep, send or open
+  in another editor.
 - **Checklists in issue descriptions.** Write “- [ ] item” in an issue’s
   description and it becomes a box to tick in place; the issue shows how
   many are done, and its card on the board does too.
 - **Contents for long documents.** A document with headings written the
   Markdown way (# Plan, ## Risks) now shows its contents above the text;
   choosing one jumps straight to it.
-- **Saved replies for comments and chat.** Keep words you write again and
-  again under a name on Account, then put one into any comment or chat
-  message from Replies beside the box.
 
 <!-- latest:end -->
 

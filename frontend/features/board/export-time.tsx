@@ -4,6 +4,7 @@ import { contracts, slugify } from '@robis/shared';
 import { useMutation } from '@tanstack/react-query';
 import { call } from '../../lib/api.ts';
 import { localToday } from '../../lib/due-date.ts';
+import { saveFile } from '../../lib/save-file.ts';
 import { exportRange, timeCsv } from '../../lib/time-csv.ts';
 import { useDropdown } from '../../lib/use-dropdown.ts';
 
@@ -20,16 +21,6 @@ function resultLine(time: { entries: readonly unknown[]; truncated: boolean }): 
   if (n === 0) return 'No time was logged here in those days.';
   if (time.truncated) return `Saved the first ${n} entries; pick a shorter span for the rest.`;
   return `Saved ${n} ${n === 1 ? 'entry' : 'entries'}.`;
-}
-
-/** Hand the browser a file to save, without a trip back to the server. */
-function save(name: string, text: string) {
-  const url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = name;
-  link.click();
-  URL.revokeObjectURL(url);
 }
 
 /**
@@ -54,9 +45,10 @@ export function ExportTime({
         query: range,
       });
       if (time.entries.length > 0) {
-        save(
+        saveFile(
           `time-${slugify(boardName) || 'board'}-${range.from}-to-${range.to}.csv`,
           timeCsv(time.entries),
+          'text/csv;charset=utf-8',
         );
       }
       return time;

@@ -9,10 +9,12 @@ import { DeleteButton } from '../../../../../components/delete-button.tsx';
 import { ErrorState } from '../../../../../components/ui/primitives.tsx';
 import { DocumentHistory } from '../../../../../features/documents/document-history.tsx';
 import { DocumentOutline } from '../../../../../features/documents/document-outline.tsx';
+import { documentFileName } from '../../../../../features/documents/download-name.ts';
 import { LiveStatus } from '../../../../../features/documents/live-status.tsx';
 import { textStats } from '../../../../../features/documents/text-stats.ts';
 import { Whiteboard } from '../../../../../features/whiteboard/whiteboard.tsx';
 import { call } from '../../../../../lib/api.ts';
+import { saveFile } from '../../../../../lib/save-file.ts';
 import { lastTheme, useApplyTheme } from '../../../../../lib/theme.ts';
 import { useDocument } from '../../../../../lib/use-document.ts';
 
@@ -78,14 +80,27 @@ function DocumentView() {
         // carrying over this one's connection state.
         <Whiteboard key={documentId} workspaceId={workspaceId} documentId={documentId} />
       ) : (
-        <TextBody key={documentId} workspaceId={workspaceId} documentId={documentId} />
+        <TextBody
+          key={documentId}
+          workspaceId={workspaceId}
+          documentId={documentId}
+          title={meta.data?.document.title ?? null}
+        />
       )}
     </main>
   );
 }
 
 /** A text document: the shared text, its history, and who else is in it. */
-function TextBody({ workspaceId, documentId }: { workspaceId: string; documentId: string }) {
+function TextBody({
+  workspaceId,
+  documentId,
+  title,
+}: {
+  workspaceId: string;
+  documentId: string;
+  title: string | null;
+}) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const doc = useDocument(workspaceId, documentId);
   // Where the caret is, so the contents can mark the section being read.
@@ -175,7 +190,20 @@ function TextBody({ workspaceId, documentId }: { workspaceId: string; documentId
       />
 
       <p className="mt-3 flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs text-faint">
-        <span>{textStats(doc.text)}</span>
+        <span className="flex items-center gap-3">
+          {textStats(doc.text)}
+          {doc.text ? (
+            <button
+              type="button"
+              onClick={() =>
+                saveFile(documentFileName(title), doc.text, 'text/markdown;charset=utf-8')
+              }
+              className="rounded text-accent-soft underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+            >
+              Download .md
+            </button>
+          ) : null}
+        </span>
         <span>
           Lines starting with # become the contents. Edits from everyone merge as you type.
         </span>

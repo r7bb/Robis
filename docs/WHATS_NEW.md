@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Download a document as Markdown** (2026-12-07). Download .md, under a
+  document, saves its text as a Markdown file named after its title, to
+  keep, send or open in another editor.
 - **Checklists in issue descriptions** (2026-12-07). Write “- [ ] item” in
   an issue’s description and it becomes a box to tick in place; the issue
   shows how many are done, and its card on the board does too.

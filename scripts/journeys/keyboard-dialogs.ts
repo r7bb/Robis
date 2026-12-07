@@ -287,6 +287,25 @@ export async function keyboardDialogsJourney(checks: Checks, port: number) {
       page,
       `(() => { const t = document.querySelector('textarea'); return t.selectionStart === t.value.indexOf('## Risks') && document.activeElement === t; })()`,
     );
+    // Download .md: the browser is handed a Markdown file named after the title.
+    await page.eval(`(() => {
+      window.__saved = null;
+      const made = URL.createObjectURL;
+      URL.createObjectURL = (blob) => { window.__savedType = blob.type; window.__savedSize = blob.size; return made(blob); };
+      HTMLAnchorElement.prototype.click = function () { window.__saved = this.download; };
+    })()`);
+    await page.clickText('button', 'Download .md');
+    await waitUntil(page, '!!window.__saved');
+    const download = await page.eval<{ name: string; type: string; size: number }>(
+      `({ name: window.__saved, type: window.__savedType, size: window.__savedSize })`,
+    );
+    checks.check(
+      'a document downloads as a Markdown file named after its title',
+      download.name === 'typed.md' &&
+        download.type.startsWith('text/markdown') &&
+        download.size > 20,
+      JSON.stringify(download),
+    );
     checks.check(
       'a document’s # headings become its contents, and one opens its place',
       listed && caretAtRisks,

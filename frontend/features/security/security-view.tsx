@@ -7,6 +7,7 @@ import { Button, InlineError } from '../../components/ui/primitives.tsx';
 import { type AuditEvent, call } from '../../lib/api.ts';
 import { describeEvent } from '../../lib/audit-events.ts';
 import { formatDateTime } from '../../lib/i18n/format.ts';
+import { saveFile } from '../../lib/save-file.ts';
 import { ago } from '../../lib/time.ts';
 import { ChainStatus } from './chain-status.tsx';
 
@@ -75,15 +76,7 @@ async function exportTrail(workspaceId: string, filters: Filters) {
     after = page.nextCursor;
   }
 
-  const blob = new Blob([`${lines.join('\n')}\n`], { type: 'application/x-ndjson' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = `robis-audit-${workspaceId}.jsonl`;
-  link.click();
-  // Revoked on the next turn: some browsers cancel a download whose URL is
-  // revoked in the same tick as the click.
-  setTimeout(() => URL.revokeObjectURL(url), 0);
+  saveFile(`robis-audit-${workspaceId}.jsonl`, `${lines.join('\n')}\n`, 'application/x-ndjson');
 
   return lines.length;
 }
