@@ -128,6 +128,29 @@ async function pausePushes(checks: Checks, page: Page) {
   );
 }
 
+/** A saved reply added on Account: a name and words, then listed. */
+async function savedReply(checks: Checks, page: Page) {
+  await page.goto(`${WEB}/account#saved-replies`);
+  await waitUntil(
+    page,
+    `document.querySelector('#saved-replies')?.innerText.includes('Add a saved reply')`,
+  );
+  await page.clickText('#saved-replies button', 'Add a saved reply');
+  await waitUntil(page, `!!document.querySelector('#saved-replies textarea')`);
+  await page.fill('#saved-replies input', 'Repro steps');
+  await page.fill('#saved-replies textarea', 'Could you share the steps to reproduce?');
+  await page.clickText('#saved-replies button', 'Keep this reply');
+  const listed = await waitUntil(
+    page,
+    `document.querySelector('#saved-replies')?.innerText.includes('Could you share the steps to reproduce?') && !document.querySelector('#saved-replies textarea')`,
+  );
+  const mine = await api<{ replies: { title: string }[] }>(page, '/me/saved-replies');
+  checks.check(
+    'a saved reply is added on Account and listed',
+    listed && mine.replies.some((reply) => reply.title === 'Repro steps'),
+  );
+}
+
 async function deleteWorkspace(checks: Checks, me: Person) {
   const { page } = me;
   await page.goto(`${WEB}/workspaces`);
@@ -184,7 +207,7 @@ async function signOut(checks: Checks, page: Page) {
 
 export async function accountJourney(checks: Checks, port: number) {
   process.stdout.write(
-    'Account: a photo, a changed picture, a status, paused pushes, a deleted workspace, signing out\n',
+    'Account: a photo, a changed picture, a status, paused pushes, a saved reply, a deleted workspace, signing out\n',
   );
   let me: Person | undefined;
   try {
@@ -192,6 +215,7 @@ export async function accountJourney(checks: Checks, port: number) {
     await picture(checks, me.page);
     await status(checks, me.page);
     await pausePushes(checks, me.page);
+    await savedReply(checks, me.page);
     await deleteWorkspace(checks, me);
     await signOut(checks, me.page);
   } finally {

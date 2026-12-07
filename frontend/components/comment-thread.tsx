@@ -7,6 +7,8 @@ import { Summarise } from '../features/assist/summarise.tsx';
 import { useMentionSuggest } from '../features/feed/mention-suggest.tsx';
 import { AttachmentFiles } from '../features/issues/attachment-files.tsx';
 import { type Attachment, uploadable } from '../features/issues/attachments.tsx';
+import { insertReply } from '../features/replies/insert-reply.ts';
+import { ReplyPicker } from '../features/replies/reply-picker.tsx';
 import { BASE_URL, type CommentMention, call } from '../lib/api.ts';
 import { fileBadge } from '../lib/attachable.ts';
 import { combineSuggest } from '../lib/emoji/combine-suggest.tsx';
@@ -72,6 +74,16 @@ export function CommentThread({
   const emoji = useEmojiSuggest({ field, value: body, onChange: setBody });
   // People by @name and emoji by :name, on the one box.
   const mention = combineSuggest(mentions, emoji);
+  /** A saved reply, put in where the caret is. */
+  const putReply = (words: string) => {
+    const box = field.current;
+    const next = insertReply(body, box?.selectionStart ?? body.length, words);
+    setBody(next.text);
+    requestAnimationFrame(() => {
+      box?.focus();
+      box?.setSelectionRange(next.caret, next.caret);
+    });
+  };
   // The comment of yours whose words are open to change, if any.
   const [editing, setEditing] = useState<string | null>(null);
   // Images pasted into the comment box, attached once the comment exists.
@@ -401,9 +413,12 @@ export function CommentThread({
             />
           ) : null}
 
-          <div className="mt-2 flex items-center justify-between">
-            <span className="text-xs text-faint">
-              Type @ to mention a teammate. <Kbd>{mod}</Kbd> <Kbd>Enter</Kbd> to comment.
+          <div className="mt-2 flex items-center justify-between gap-2">
+            <span className="flex min-w-0 items-center gap-2 text-xs text-faint">
+              <ReplyPicker onPick={putReply} />
+              <span className="min-w-0">
+                Type @ to mention a teammate. <Kbd>{mod}</Kbd> <Kbd>Enter</Kbd> to comment.
+              </span>
             </span>
 
             <button

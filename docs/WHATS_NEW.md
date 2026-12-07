@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Saved replies for comments and chat** (2026-12-07). Keep words you write
+  again and again under a name on Account, then put one into any comment or
+  chat message from Replies beside the box.
 - **Save chat messages to come back to** (2026-12-07). Save, among a chat
   message’s actions, keeps it on your own Saved page, a link away from the
   conversation it came from. Nobody else sees your list.

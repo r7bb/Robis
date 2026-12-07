@@ -2514,6 +2514,26 @@ export const commentReactions = pgTable(
 );
 
 /**
+ * Words someone uses again and again ("Thanks, fixed in the next release"),
+ * kept to drop into a comment or a message, as GitHub's saved replies:
+ * theirs alone, in every workspace, gone with the account.
+ */
+export const savedReplies = pgTable(
+  'saved_replies',
+  {
+    id: id(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    title: text('title').notNull(),
+    body: text('body').notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index('saved_replies_user_idx').on(t.userId, t.title)],
+);
+
+/**
  * A chat message someone saved to come back to, as Slack's "Saved": theirs
  * alone, gone with the message, the account or the workspace.
  */

@@ -5,6 +5,8 @@ import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from 
 import { Button, InlineError } from '../../components/ui/primitives.tsx';
 import { useEmojiSuggest } from '../../lib/emoji/use-emoji-suggest.tsx';
 import { useKeptDraft } from '../../lib/use-kept-draft.ts';
+import { insertReply } from '../replies/insert-reply.ts';
+import { ReplyPicker } from '../replies/reply-picker.tsx';
 import type { ChatDraft } from '../workspace/chat-controls.tsx';
 import { EDIT_LAST_MESSAGE } from './chat-place.ts';
 import { PictureButtons } from './picture-buttons.tsx';
@@ -133,6 +135,18 @@ export function Composer({
     submit();
   }
 
+  /** A saved reply, put in where the caret is. */
+  function putReply(words: string) {
+    const box = textarea.current;
+    const next = insertReply(body, box?.selectionStart ?? body.length, words);
+    setBody(next.text);
+    requestAnimationFrame(() => {
+      box?.focus();
+      box?.setSelectionRange(next.caret, next.caret);
+      resize();
+    });
+  }
+
   const remaining = MESSAGE_MAX_LENGTH - body.length;
 
   return (
@@ -216,11 +230,12 @@ export function Composer({
       </div>
 
       <div className="mt-1.5 flex items-center justify-between gap-3">
-        {onPicture ? (
-          <div className="flex shrink-0 gap-1.5">
+        <div className="flex shrink-0 items-center gap-1.5">
+          {onPicture ? (
             <PictureButtons disabled={disabled} sending={sendingPicture} onPicture={onPicture} />
-          </div>
-        ) : null}
+          ) : null}
+          <ReplyPicker above disabled={disabled} onPick={putReply} />
+        </div>
         <p className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap text-right text-[10px] text-faint">
           <kbd className="rounded border border-line px-1">Enter</kbd> to send,{' '}
           <kbd className="rounded border border-line px-1">Shift</kbd>+

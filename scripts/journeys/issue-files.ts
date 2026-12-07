@@ -262,6 +262,23 @@ export async function issueFilesJourney(checks: Checks, port: number) {
       JSON.stringify({ closed, offered, chosen }),
     );
     await page.eval(emptyCommentBox);
+
+    // A saved reply, kept by API, put into the comment box from Replies beside it.
+    const replyWords = 'Thanks, this is fixed in the next release.';
+    await api(page, '/me/saved-replies', 'POST', { title: 'Fixed', body: replyWords });
+    await page.eval(
+      `[...document.querySelectorAll('form button')].find((b) => b.textContent.trim() === 'Replies')?.click()`,
+    );
+    await waitUntil(page, `!!document.querySelector('[data-reply-picker]')`);
+    await page.clickText('[data-reply-picker] button', 'Fixed');
+    checks.check(
+      'a saved reply is put into the comment box from Replies',
+      await waitUntil(
+        page,
+        `document.querySelector('${commentBox}')?.value === ${JSON.stringify(replyWords)}`,
+      ),
+    );
+    await page.eval(emptyCommentBox);
     await Bun.sleep(1000);
 
     // Star: the button says Starred (this page has no sidebar; the board's is checked last).

@@ -129,3 +129,10 @@ export const SCHEDULE_MAX_DAYS = 60;
 
 /** The most chat messages one person keeps saved in a workspace. */
 export const SAVED_MESSAGES_MAX = 200;
+
+/** Saved replies one person keeps: a short list to pick from, not a library. */
+export const SAVED_REPLIES_MAX = 50;
+/** A saved reply's name, as the picker lists it. */
+export const SAVED_REPLY_TITLE_MAX = 60;
+/** A saved reply's words: as long as a comment may be. */
+export const SAVED_REPLY_BODY_MAX = 4000;

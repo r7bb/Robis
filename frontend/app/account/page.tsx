@@ -18,6 +18,7 @@ import { QuietHoursSetting } from '../../features/account/quiet-hours-setting.ts
 import { TwoFactorSettings } from '../../features/account/two-factor.tsx';
 import { UsernameField } from '../../features/account/username-field.tsx';
 import { WeeklySummarySetting } from '../../features/account/weekly-summary.tsx';
+import { SavedRepliesSetting } from '../../features/replies/saved-replies-setting.tsx';
 import { StatusSetting } from '../../features/status/status-setting.tsx';
 import { AvatarPicker } from '../../features/welcome/avatar-picker.tsx';
 import { ApiError, call, type Me } from '../../lib/api.ts';
@@ -114,6 +115,9 @@ function FullAccount({ user, onSaved }: { user: Me['user']; onSaved: () => void 
       </Section>
       <Section title="Status" id="status">
         <StatusSetting />
+      </Section>
+      <Section title="Saved replies" id="saved-replies">
+        <SavedRepliesSetting />
       </Section>
       <PasswordSection />
       <Section title="Two-factor sign-in" id="two-factor">

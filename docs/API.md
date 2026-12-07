@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-332 routes.
+336 routes.
 
 ## activity
 
@@ -1424,6 +1424,36 @@ Set your quiet hours: from and until as clock times in your time zone; a stretch
 - Body: `from` (required), `until` (required), `zone` (required)
 - Answers: 200
 - Name: `quietHours.set`
+
+### `GET /me/saved-replies`
+
+Your saved replies, by name.
+
+- Answers: 200
+- Name: `savedReplies.list`
+
+### `POST /me/saved-replies`
+
+Keep words to use again, under a name. At most 50.
+
+- Body: `title` (required), `body` (required)
+- Answers: 200
+- Name: `savedReplies.create`
+
+### `DELETE /me/saved-replies/{replyId}`
+
+Forget a saved reply.
+
+- Answers: 204
+- Name: `savedReplies.delete`
+
+### `PATCH /me/saved-replies/{replyId}`
+
+Change a saved reply’s name or words.
+
+- Body: `title`, `body`
+- Answers: 200
+- Name: `savedReplies.update`
 
 ### `GET /me/tokens`
 

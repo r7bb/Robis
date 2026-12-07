@@ -44,6 +44,7 @@ import { releaseContracts } from './releases.ts';
 import { reminderContracts } from './reminders.ts';
 import { repeatContracts } from './repeats.ts';
 import { saphaChatContracts } from './sapha-chat.ts';
+import { savedReplyContracts } from './saved-replies.ts';
 import { savedViewContracts } from './saved-views.ts';
 import { scheduledMessageContracts } from './scheduled-messages.ts';
 import { spaceContracts } from './spaces.ts';
@@ -174,6 +175,7 @@ export const contracts = {
   ...documentContracts,
   ...channelContracts,
   ...scheduledMessageContracts,
+  ...savedReplyContracts,
   ...cycleContracts,
   ...boardWeekContracts,
   ...boardTemplateContracts,
