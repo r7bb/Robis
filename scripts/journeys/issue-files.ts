@@ -395,6 +395,25 @@ export async function issueFilesJourney(checks: Checks, port: number) {
       JSON.stringify({ folded, kept, opened }),
     );
 
+    // Mine: one tap narrows the board to my issues, in the address; again, back to all.
+    const mine = `[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Mine')`;
+    await waitUntil(page, `!!${mine}`, WAIT_MS);
+    await page.eval(`${mine}?.click()`);
+    const narrowed = await waitUntil(
+      page,
+      `${mine}?.getAttribute('aria-pressed') === 'true' && location.search.includes('assignee=')`,
+    );
+    await page.eval(`${mine}?.click()`);
+    const widened = await waitUntil(
+      page,
+      `${mine}?.getAttribute('aria-pressed') === 'false' && !location.search.includes('assignee=')`,
+    );
+    checks.check(
+      'Mine narrows the board to my issues, and back again',
+      narrowed && widened,
+      JSON.stringify({ narrowed, widened }),
+    );
+
     // A limit on Todo of one card: set from the column's Limit, then passed by a second card.
     await page.eval(`(() => {
       const heading = [...document.querySelectorAll('h2')].find((h) => h.textContent.startsWith('Todo'));

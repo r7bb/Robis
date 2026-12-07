@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Mine: your issues on a board in one tap** (2026-12-07). Mine, at the
+  start of a board’s filters, narrows the board to the issues given to you,
+  and a second tap shows everyone’s again; on a phone too.
 - **Paused pushes say so beside the bell** (2026-12-07). While your pushes
   are paused, a quiet “Paused” sits beside the bell with until when, so a
   pause is never forgotten; it opens the setting to resume.

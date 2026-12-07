@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-07',
     area: 'Product',
+    title: 'Mine: your issues on a board in one tap',
+    brief:
+      'Mine, at the start of a board’s filters, narrows the board to the issues given to you, and a second tap shows everyone’s again; on a phone too.',
+    summary:
+      'Finding your own cards meant opening the Assignee filter and choosing yourself. Now Mine sits first among a board’s filters, even on a phone where the rest fold away: one tap shows only the issues given to you, keeping any other filter you set, and another shows everyone’s again. It is the same filter as choosing yourself as assignee, so it lives in the address, can be kept as a saved view, and Clear filters clears it.',
+    checked:
+      'Unit tests for the toggle (narrowing while keeping other filters, widening again, moving from someone else’s issues to yours). The issue journey taps Mine on a board, sees it pressed and in the address, and taps it off. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-07',
+    area: 'Product',
     title: 'Paused pushes say so beside the bell',
     brief:
       'While your pushes are paused, a quiet “Paused” sits beside the bell with until when, so a pause is never forgotten; it opens the setting to resume.',

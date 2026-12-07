@@ -13,7 +13,8 @@ import { type FormEvent, type ReactNode, useId, useState } from 'react';
 import { DeleteButton } from '../../components/delete-button.tsx';
 import { priorityLabel, statusLabel } from '../../components/ui/badges.tsx';
 import { call } from '../../lib/api.ts';
-import { isFiltered, sameFilter, withField } from '../../lib/board-filter.ts';
+import { isFiltered, sameFilter, toggleMine, withField } from '../../lib/board-filter.ts';
+import { useMyId } from '../../lib/use-people.ts';
 import { useCycles } from '../cycles/use-cycles.ts';
 import { useReleases } from '../releases/use-releases.ts';
 
@@ -29,6 +30,30 @@ const QUIET_BUTTON =
   'rounded px-1.5 py-0.5 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft disabled:opacity-50';
 
 type Option = { value: string; label: string };
+
+/** Mine: one tap to the issues given to you, and again to everyone's. */
+function MineButton({
+  filter,
+  onChange,
+}: {
+  filter: BoardFilter;
+  onChange: (next: BoardFilter) => void;
+}) {
+  const me = useMyId();
+  if (!me) return null;
+  const on = filter.assigneeId === me;
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={() => onChange(toggleMine(filter, me))}
+      title="Only issues given to you"
+      className={`${FIELD_CLASS} hover:text-content ${on ? 'border-accent/60 text-content' : ''}`}
+    >
+      Mine
+    </button>
+  );
+}
 
 export function BoardFilters({
   workspaceId,
@@ -94,6 +119,7 @@ export function BoardFilters({
           onChange={onChange}
           canEdit={canEdit}
         />
+        <MineButton filter={filter} onChange={onChange} />
         {/* On a phone the fields fold behind one button, so the cards are not
           pushed three rows down the screen; wider, they are always there. */}
         <button

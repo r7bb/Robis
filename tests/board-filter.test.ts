@@ -5,6 +5,7 @@ import {
   isFiltered,
   matchesFilter,
   sameFilter,
+  toggleMine,
   withField,
 } from '@robis/web/lib/board-filter.ts';
 
@@ -94,5 +95,19 @@ describe('the carried-over filter', () => {
     expect(matchesFilter({ ...card, carriedOver: 2 }, filter)).toBe(true);
     expect(matchesFilter({ ...card, carriedOver: 0 }, filter)).toBe(false);
     expect(matchesFilter(card, filter)).toBe(false);
+  });
+});
+
+describe('Mine', () => {
+  test('narrows to issues given to me, keeping the other filters', () => {
+    expect(toggleMine({ status: 'TODO' }, 'u-me')).toEqual({ status: 'TODO', assigneeId: 'u-me' });
+  });
+
+  test('pressed again, widens again', () => {
+    expect(toggleMine({ status: 'TODO', assigneeId: 'u-me' }, 'u-me')).toEqual({ status: 'TODO' });
+  });
+
+  test('from someone else’s issues, it moves to mine', () => {
+    expect(toggleMine({ assigneeId: 'u-zoe' }, 'u-me')).toEqual({ assigneeId: 'u-me' });
   });
 });

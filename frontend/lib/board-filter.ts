@@ -115,3 +115,11 @@ export function matchesFilter(card: Card, filter: BoardFilter, today = localToda
     );
   });
 }
+
+/**
+ * Mine, one tap: the board narrowed to issues given to `me`, or, when it
+ * already is, widened again. Every other filter is left as it was.
+ */
+export function toggleMine(filter: BoardFilter, me: string): BoardFilter {
+  return withField(filter, 'assigneeId', filter.assigneeId === me ? '' : me);
+}

@@ -202,6 +202,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Mine: your issues on a board in one tap.** Mine, at the start of a
+  board’s filters, narrows the board to the issues given to you, and a
+  second tap shows everyone’s again; on a phone too.
 - **Paused pushes say so beside the bell.** While your pushes are paused, a
   quiet “Paused” sits beside the bell with until when, so a pause is never
   forgotten; it opens the setting to resume.
@@ -209,9 +212,6 @@ no write lost and nothing done twice.
   palette now opens Saved messages, Set a status, Pause notifications and
   quiet hours, and Saved replies, found by the words people use: away, do
   not disturb, snippets.
-- **Copy an issue as a Markdown link.** Copy Markdown, beside Copy branch on
-  an issue, gives a Markdown link with the issue’s key and title as its
-  words, ready for a doc, a pull request or any chat that shows Markdown.
 
 <!-- latest:end -->
 
