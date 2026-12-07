@@ -19,8 +19,8 @@ export function SyncStatus({ online, pending }: { online: boolean; pending: numb
 
   const message = !online
     ? pending > 0
-      ? `Offline — ${pending} change${pending === 1 ? '' : 's'} saved on this device`
-      : 'Offline — changes will be saved locally'
+      ? `Offline: ${pending} change${pending === 1 ? '' : 's'} saved on this device`
+      : 'Offline: changes are kept on this device'
     : `Syncing ${pending} change${pending === 1 ? '' : 's'}…`;
 
   return (
