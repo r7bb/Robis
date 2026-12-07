@@ -206,6 +206,22 @@ describe('pages', () => {
     ]);
   });
 
+  test('saved messages, and your status, pauses and saved replies on Account', () => {
+    const { s, visited } = sources();
+    const { local } = workspaceCommands(s);
+    byId(local, 'page:saved').run?.();
+    byId(local, 'account:status').run?.();
+    byId(local, 'account:quiet-hours').run?.();
+    byId(local, 'account:saved-replies').run?.();
+    expect(visited).toEqual([
+      `/workspaces/${WS}/saved`,
+      '/account#status',
+      '/account#quiet-hours',
+      '/account#saved-replies',
+    ]);
+    expect(byId(local, 'account:quiet-hours').keywords).toContain('do not disturb');
+  });
+
   test('the status page, for anyone', () => {
     const { s, visited } = sources();
     byId(workspaceCommands(s).local, 'page:status').run?.();

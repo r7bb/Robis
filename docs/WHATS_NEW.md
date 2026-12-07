@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The palette knows your status, pauses and saved things** (2026-12-07).
+  The command palette now opens Saved messages, Set a status, Pause
+  notifications and quiet hours, and Saved replies, found by the words
+  people use: away, do not disturb, snippets.
 - **Copy an issue as a Markdown link** (2026-12-07). Copy Markdown, beside
   Copy branch on an issue, gives a Markdown link with the issue’s key and
   title as its words, ready for a doc, a pull request or any chat that shows

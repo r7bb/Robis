@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-07',
     area: 'Product',
+    title: 'The palette knows your status, pauses and saved things',
+    brief:
+      'The command palette now opens Saved messages, Set a status, Pause notifications and quiet hours, and Saved replies, found by the words people use: away, do not disturb, snippets.',
+    summary:
+      'Today’s new places were a click or two away but not a keystroke. Now Ctrl-K or Cmd-K finds them by name and by the words people reach for: Saved messages (bookmarks, kept), Set a status (away, busy, in a meeting), Pause notifications and quiet hours (do not disturb, mute, silence) and Saved replies (snippets, canned, templates), each opening its place on Account or in the workspace.',
+    checked:
+      'Unit tests that each new entry opens its place and is found by its words, alongside the palette’s other tests. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-07',
+    area: 'Product',
     title: 'Copy an issue as a Markdown link',
     brief:
       'Copy Markdown, beside Copy branch on an issue, gives a Markdown link with the issue’s key and title as its words, ready for a doc, a pull request or any chat that shows Markdown.',

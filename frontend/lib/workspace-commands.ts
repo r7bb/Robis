@@ -58,6 +58,18 @@ const PAGES = [
   { path: 'spaces', title: 'Spaces', keywords: ['threads', 'discussion', 'forum'] },
   { path: 'people', title: 'People', keywords: ['team', 'members', 'directory'] },
   { path: 'activity', title: 'Activity', keywords: ['history', 'log', 'trail'] },
+  { path: 'saved', title: 'Saved messages', keywords: ['bookmarks', 'kept', 'later'] },
+] as const;
+
+/** Your own settings people look for by name, each a section of Account. */
+const ACCOUNT = [
+  { id: 'status', title: 'Set a status', keywords: ['away', 'busy', 'in a meeting', 'emoji'] },
+  {
+    id: 'quiet-hours',
+    title: 'Pause notifications and quiet hours',
+    keywords: ['do not disturb', 'dnd', 'mute', 'silence', 'snooze pushes'],
+  },
+  { id: 'saved-replies', title: 'Saved replies', keywords: ['snippets', 'canned', 'templates'] },
 ] as const;
 
 /** Where to go: the workspace's pages, your own profile and year, and the status page. */
@@ -95,7 +107,14 @@ function pageCommands(s: WorkspaceSources): Command[] {
     hint: 'robis.me/status',
     run: () => s.go('/status'),
   };
-  return [...places, ...mine, status];
+  const account = ACCOUNT.map<Command>((section) => ({
+    id: `account:${section.id}`,
+    title: section.title,
+    group: 'Pages',
+    keywords: [...section.keywords, 'account', 'settings'],
+    run: () => s.go(`/account#${section.id}`),
+  }));
+  return [...places, ...mine, ...account, status];
 }
 
 /** How many search results of each kind the palette lists. */
