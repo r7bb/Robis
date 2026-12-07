@@ -73,9 +73,9 @@ describe('telling an assignee their issue is due tomorrow', () => {
       actorName: null,
       payload: { issueId: issue.id, issueKey: issue.key, issueTitle: 'Ship the banner' },
     });
-    expect(notificationLine({ kind: 'issue_due', ...notices[0]!.payload })).toBe(
-      `${issue.key} is due tomorrow: Ship the banner`,
-    );
+    expect(
+      notificationLine({ kind: 'issue_due', actor: null, link: 'x', ...notices[0]!.payload }),
+    ).toBe(`${issue.key} is due tomorrow: Ship the banner`);
     expect(notificationHref(notices[0]!)).toBe(`/workspaces/${workspace.id}/issues/${issue.id}`);
   });
 
