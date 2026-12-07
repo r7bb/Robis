@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Checklists in issue descriptions** (2026-12-07). Write “- [ ] item” in
+  an issue’s description and it becomes a box to tick in place; the issue
+  shows how many are done, and its card on the board does too.
 - **Contents for long documents** (2026-12-07). A document with headings
   written the Markdown way (# Plan, ## Risks) now shows its contents above
   the text; choosing one jumps straight to it.

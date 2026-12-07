@@ -46,6 +46,25 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-07',
     area: 'Product',
+    title: 'Checklists in issue descriptions',
+    brief:
+      'Write “- [ ] item” in an issue’s description and it becomes a box to tick in place; the issue shows how many are done, and its card on the board does too.',
+    summary:
+      'Small steps inside one issue (write the notes, tag the build) did not deserve sub-issues, but a plain list could not be ticked. Now lines written as GitHub writes them, “- [ ] item” and “- [x] item”, show as checkboxes in the description. Ticking one saves straight away, the description says how many are done with a small bar, and the card on the board shows ☑ 2/5 beside the sub-issue count. Two quick ticks never undo each other while the first is saving. Edit still opens the words as written, everything but the checklist stays plain text as before, and guests see the boxes without being able to tick them.',
+    checked:
+      'Unit tests for reading items (ticked and unticked, starred and indented, an empty item left as text), progress, and ticking one item while every other character stays as written. The issue journey writes a two-item checklist, ticks one, sees “1 of 2 done”, and reads the saved description back. The full suite, lint, typecheck and knip.',
+    feature: {
+      name: 'Description checklists',
+      where: 'Any issue’s description; the ☑ count on its board card',
+      layers: [
+        'Screen: boxes to tick, a done count and bar, Edit for the words, and a chip on the card.',
+        'Text: only “- [ ]” and “- [x]” lines are read; a tick changes one character and saves the description as ever.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-07',
+    area: 'Product',
     title: 'Contents for long documents',
     brief:
       'A document with headings written the Markdown way (# Plan, ## Risks) now shows its contents above the text; choosing one jumps straight to it.',

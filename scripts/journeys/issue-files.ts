@@ -282,6 +282,33 @@ export async function issueFilesJourney(checks: Checks, port: number) {
       ),
     );
     await page.eval(emptyCommentBox);
+
+    // A checklist in the description: ticked in place, counted, and saved.
+    await api(page, `/workspaces/${workspaceId}/issues/${issue.id}`, 'PATCH', {
+      description: 'Before release:\n- [ ] Write the notes\n- [ ] Tag the build',
+    });
+    await page.goto(`${WEB}/workspaces/${workspaceId}/issues/${issue.id}`);
+    await waitUntil(
+      page,
+      `document.querySelectorAll('input[type="checkbox"]').length >= 2`,
+      WAIT_MS,
+    );
+    await page.clickText('label', 'Write the notes');
+    const counted = await waitUntil(page, `document.body.innerText.includes('1 of 2 done')`);
+    let savedTick = false;
+    for (let tries = 0; tries < 20 && !savedTick; tries++) {
+      const read = await api<{ issue: { description: string | null } }>(
+        page,
+        `/workspaces/${workspaceId}/issues/${issue.id}`,
+      );
+      savedTick = (read.issue.description ?? '').includes('- [x] Write the notes');
+      if (!savedTick) await Bun.sleep(300);
+    }
+    checks.check(
+      'a checklist in a description is ticked in place, counted, and saved',
+      counted && savedTick,
+      JSON.stringify({ counted, savedTick }),
+    );
     await Bun.sleep(1000);
 
     // Star: the button says Starred (this page has no sidebar; the board's is checked last).

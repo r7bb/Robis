@@ -6,6 +6,7 @@ import { LabelDot } from '../../components/ui/badges.tsx';
 import { DueChip } from '../../components/ui/due-chip.tsx';
 import { type EstimateLine, estimateLine } from '../../lib/estimate.ts';
 import { carriedChip } from '../cycles/cycle-days.ts';
+import { checklistProgress } from '../issues/checklist.ts';
 import type { Progress } from './sub-issue-progress.ts';
 
 /**
@@ -33,6 +34,8 @@ export function CardFooter({
     assigneeName?: string | null;
     assigneeId?: string | null;
     carriedOver?: number;
+    /** Its description, for the checklist in it, if any. */
+    description?: string | null;
   };
   labels: ReadonlyMap<string, { name: string; colour: string }>;
   avatars: ReadonlyMap<string, AvatarRef>;
@@ -51,8 +54,17 @@ export function CardFooter({
   const carried = carriedChip(issue.carriedOver ?? 0, finished);
   const time = estimateLine(issue.estimateMinutes, issue.loggedMinutes);
   const comments = issue.commentCount ?? 0;
-  const quiet =
-    !issue.dueOn && !carried && !time && askedFor === 0 && !blocked && comments === 0 && !progress;
+  const checklist = checklistProgress(issue.description);
+  const quiet = nothingToSay([
+    issue.dueOn,
+    carried,
+    time,
+    askedFor,
+    blocked,
+    comments,
+    progress,
+    checklist,
+  ]);
   if (shown.length === 0 && !issue.assigneeName && quiet) return null;
 
   return (
@@ -65,7 +77,8 @@ export function CardFooter({
             ))}
           </span>
         ) : null}
-        <ProgressChip progress={progress} />
+        <ProgressChip progress={progress} noun="sub-issues" />
+        <ProgressChip progress={checklist} noun="checklist items" mark="☑" />
         <CardChips
           dueOn={issue.dueOn ?? null}
           time={time}
@@ -172,22 +185,36 @@ function AskedChip({ askedFor }: { askedFor: number }) {
   );
 }
 
-/** Its sub-issues on this board, done of all, quiet until they are all done. */
-function ProgressChip({ progress }: { progress: Progress | undefined }) {
+/** Whether every part a footer could show is empty: no date, chip, count or progress. */
+function nothingToSay(parts: readonly unknown[]): boolean {
+  return parts.every((part) => !part);
+}
+
+/** Its sub-issues on this board, or its checklist, done of all; quiet until they are all done. */
+function ProgressChip({
+  progress,
+  noun,
+  mark,
+}: {
+  progress: Progress | null | undefined;
+  noun: string;
+  mark?: string;
+}) {
   if (!progress) return null;
   const all = progress.done === progress.total;
   return (
     <span
-      title={`${progress.done} of ${progress.total} sub-issues done`}
+      title={`${progress.done} of ${progress.total} ${noun} done`}
       className={`rounded-full px-1.5 py-0.5 text-[10px] font-medium tabular-nums ${
         all ? 'bg-emerald-400/10 text-emerald-300' : 'text-faint'
       }`}
     >
       <span aria-hidden="true">
+        {mark ? `${mark} ` : ''}
         {progress.done}/{progress.total}
       </span>
       <span className="sr-only">
-        {progress.done} of {progress.total} sub-issues done
+        {progress.done} of {progress.total} {noun} done
       </span>
     </span>
   );

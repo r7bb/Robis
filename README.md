@@ -202,15 +202,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Checklists in issue descriptions.** Write “- [ ] item” in an issue’s
+  description and it becomes a box to tick in place; the issue shows how
+  many are done, and its card on the board does too.
 - **Contents for long documents.** A document with headings written the
   Markdown way (# Plan, ## Risks) now shows its contents above the text;
   choosing one jumps straight to it.
 - **Saved replies for comments and chat.** Keep words you write again and
   again under a name on Account, then put one into any comment or chat
   message from Replies beside the box.
-- **Save chat messages to come back to.** Save, among a chat message’s
-  actions, keeps it on your own Saved page, a link away from the
-  conversation it came from. Nobody else sees your list.
 
 <!-- latest:end -->
 

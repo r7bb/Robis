@@ -28,7 +28,9 @@ import { useAskSaphaAbout } from '../sapha/panel/sapha-panel-provider.tsx';
 import { SaveAsTemplate } from '../templates/save-as-template.tsx';
 import { IssueAttachments } from './attachments.tsx';
 import { BlockedBy } from './blocked-by.tsx';
+import { checklistProgress } from './checklist.ts';
 import { CopyBranch } from './copy-branch.tsx';
+import { ChecklistDescription } from './description-checklist.tsx';
 import { DueField } from './due-field.tsx';
 import { DuplicateIssue, useDuplicateIssue } from './duplicate-issue.tsx';
 import { EstimateField } from './estimate-field.tsx';
@@ -424,6 +426,8 @@ function EditableTitle({
  * Text is stored and rendered verbatim -- no Markdown. Claiming to render
  * Markdown and then only handling some of it is worse than plainly not doing
  * it, and the one thing people actually rely on, line breaks, is preserved.
+ * The one exception is a checklist (`- [ ] item`), shown as boxes to tick,
+ * as GitHub and Linear do, since ticking is what such a list is for.
  */
 function Description({
   value,
@@ -442,6 +446,17 @@ function Description({
     // Nothing to show and no right to add it: render nothing rather than an
     // empty box a guest cannot act on.
     if (empty && !canEdit) return null;
+    // A checklist in it: boxes to tick in place, and Edit for the words.
+    if (value && checklistProgress(value)) {
+      return (
+        <ChecklistDescription
+          value={value}
+          canEdit={canEdit}
+          onToggle={onSave}
+          onEdit={() => setDraft(value)}
+        />
+      );
+    }
 
     return (
       <section className="mt-8">
