@@ -10,6 +10,7 @@ import { formatDateTime } from '../../lib/i18n/format.ts';
 import { personHref } from '../../lib/links.ts';
 import { popEnded, popOnPress } from '../../lib/press-pop.ts';
 import { ago } from '../../lib/time.ts';
+import { StatusEmoji } from '../status/status-emoji.tsx';
 import { StoryRing } from '../stories/story-ring.tsx';
 import { feedKey, type Post, REACTION_MARKS, type Reaction } from './feed-model.ts';
 import { FollowButton } from './follow-button.tsx';
@@ -60,7 +61,8 @@ export function PostCard({
             className="rounded text-sm font-medium text-content underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           >
             {name}
-          </Link>
+          </Link>{' '}
+          <StatusEmoji status={author?.status} />
           <p className="text-xs text-faint">
             <time dateTime={post.createdAt} title={formatDateTime(post.createdAt)}>
               {ago(post.createdAt)}
