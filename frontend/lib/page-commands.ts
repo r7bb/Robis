@@ -1,4 +1,4 @@
-import { BOARD_COLUMNS, type IssueStatus } from '@robis/shared';
+import { BOARD_COLUMNS, type IssueStatus, NO_ASSIGNEE } from '@robis/shared';
 import type { Command } from './commands.ts';
 
 /**
@@ -99,6 +99,8 @@ export function boardCommands({
   clearFilters,
   showShortcuts,
   openTriage,
+  me = null,
+  narrowToAssignee,
 }: {
   projectName: string;
   compose: () => void;
@@ -109,6 +111,10 @@ export function boardCommands({
   showShortcuts: () => void;
   /** Where the board has triage on: its inbox, for those who decide. */
   openTriage?: () => void;
+  /** Who is signed in, for Show my issues once it is known. */
+  me?: string | null;
+  /** The board narrowed to one person's issues, or to nobody's (`none`). */
+  narrowToAssignee?: (assignee: string) => void;
 }): Command[] {
   return [
     {
@@ -147,6 +153,28 @@ export function boardCommands({
             action: 'newIssue' as const,
             keywords: ['inbox', 'waiting', 'decide', 'suggestions'],
             run: openTriage,
+          },
+        ]
+      : []),
+    ...(narrowToAssignee && me
+      ? [
+          {
+            id: 'show-mine',
+            title: 'Show my issues',
+            group: 'Actions' as const,
+            keywords: ['mine', 'assigned to me', 'my work'],
+            run: () => narrowToAssignee(me),
+          },
+        ]
+      : []),
+    ...(narrowToAssignee
+      ? [
+          {
+            id: 'show-unassigned',
+            title: 'Show issues nobody has taken',
+            group: 'Actions' as const,
+            keywords: ['unassigned', 'no one', 'nobody', 'free'],
+            run: () => narrowToAssignee(NO_ASSIGNEE),
           },
         ]
       : []),

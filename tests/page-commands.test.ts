@@ -113,6 +113,19 @@ describe('the board', () => {
     expect(boardCommands(base).map((c) => c.id)).not.toContain('open-triage');
   });
 
+  test('show my issues once it is known who I am, and the issues nobody has taken', () => {
+    const narrowed: string[] = [];
+    const narrowToAssignee = (assignee: string) => narrowed.push(assignee);
+    const before = boardCommands({ ...base, narrowToAssignee }).map((c) => c.id);
+    expect(before).toContain('show-unassigned');
+    expect(before).not.toContain('show-mine');
+    const commands = boardCommands({ ...base, me: 'u-me', narrowToAssignee });
+    commands.find((c) => c.id === 'show-mine')?.run?.();
+    commands.find((c) => c.id === 'show-unassigned')?.run?.();
+    expect(narrowed).toEqual(['u-me', 'none']);
+    expect(boardCommands(base).map((c) => c.id)).not.toContain('show-unassigned');
+  });
+
   test('clearing filters only when there are some, for anyone', () => {
     const commands = boardCommands({ ...base, filtered: true, selecting: true });
     expect(allowedCommands(commands, 'GUEST').map((c) => c.title)).toEqual([

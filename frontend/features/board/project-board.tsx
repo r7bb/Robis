@@ -210,6 +210,8 @@ export function ProjectBoard({
       clearFilters: () => setFilter({}),
       showShortcuts: () => setHelpOpen(true),
       openTriage,
+      me: myId,
+      narrowToAssignee: (assignee) => setFilter(withField(filter, 'assigneeId', assignee)),
     }),
   );
 

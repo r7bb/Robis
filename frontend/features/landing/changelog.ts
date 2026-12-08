@@ -50,7 +50,7 @@ export const CHANGELOG: readonly Entry[] = [
     brief:
       'The Assignee filter now starts with No one, showing only the issues given to nobody yet, for triage and planning; it can be kept as a saved view.',
     summary:
-      'Planning who takes what meant scanning every card for a missing face. Now the Assignee filter offers No one first: the board shows only the issues nobody has been given, keeping any other filter you set. Like every filter it lives in the address, works for the board’s list in the API, and can be kept as a saved view (“Unassigned”) for the whole workspace.',
+      'Planning who takes what meant scanning every card for a missing face. Now the Assignee filter offers No one first: the board shows only the issues nobody has been given, keeping any other filter you set. Like every filter it lives in the address, works for the board’s list in the API, and can be kept as a saved view (“Unassigned”) for the whole workspace. On a board the palette has it too, as Show issues nobody has taken, beside Show my issues.',
     checked:
       'A unit test that No one matches only cards without an assignee. API tests that the issue list narrows to the issues given to nobody, that a view can keep it, and that a value that is neither a person nor none is refused. The full suite, lint, typecheck and knip.',
   },
