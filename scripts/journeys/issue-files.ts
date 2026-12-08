@@ -198,7 +198,7 @@ export async function issueFilesJourney(checks: Checks, port: number) {
       '? on an issue’s page lists its keys, under On this issue',
       await waitUntil(
         page,
-        `document.querySelector('dialog[open]')?.innerText.includes('On this issue') ?? false`,
+        `document.querySelector('dialog[open]')?.textContent.includes('On this issue') ?? false`,
       ),
     );
     await press(page, 'Escape');
