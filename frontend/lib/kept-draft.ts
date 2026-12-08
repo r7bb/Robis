@@ -23,6 +23,11 @@ export function chatDraftBox(channelId: string): string {
   return `chat:${channelId}`;
 }
 
+/** An issue's comment box, named the one way the thread and the board both use. */
+export function commentDraftBox(issueId: string): string {
+  return `comment:${issueId}`;
+}
+
 /** The snapshot key for one box's draft. */
 export function draftKey(box: string): string {
   return `draft:${box}`;

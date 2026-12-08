@@ -14,6 +14,7 @@ import { fileBadge } from '../lib/attachable.ts';
 import { combineSuggest } from '../lib/emoji/combine-suggest.tsx';
 import { useEmojiSuggest } from '../lib/emoji/use-emoji-suggest.tsx';
 import { formatDateTime } from '../lib/i18n/format.ts';
+import { commentDraftBox } from '../lib/kept-draft.ts';
 import { remembered } from '../lib/remembered.ts';
 import { isSubmitKey } from '../lib/submit-key.ts';
 import { useKeptDraft } from '../lib/use-kept-draft.ts';
@@ -60,7 +61,7 @@ export function CommentThread({
   const queryClient = useQueryClient();
   const [body, setBody] = useState('');
   // Half a comment survives a reload or a look at another issue.
-  useKeptDraft(canComment ? `comment:${issueId}` : null, body, setBody);
+  useKeptDraft(canComment ? commentDraftBox(issueId) : null, body, setBody);
   // Teammates suggested while an @name is being written, as in a feed post.
   const field = useRef<HTMLTextAreaElement>(null);
   const { list: people } = usePeople(workspaceId);

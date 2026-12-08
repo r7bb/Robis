@@ -34,12 +34,14 @@ import {
   sortCards,
   sortFromParams,
 } from '../../lib/board-sort.ts';
+import { commentDraftBox } from '../../lib/kept-draft.ts';
 import { COMPOSE_PARAM } from '../../lib/links.ts';
 import { boardCommands } from '../../lib/page-commands.ts';
 import { may } from '../../lib/permissions.ts';
 import { useCoalesced } from '../../lib/realtime.ts';
 import { concernsBoard } from '../../lib/realtime-events.ts';
 import { useCoarsePointer } from '../../lib/use-coarse-pointer.ts';
+import { useKeptDraftBoxes } from '../../lib/use-kept-draft.ts';
 import { useMemberAvatars, useMemberStatuses } from '../../lib/use-member-avatars.ts';
 import { useOfflineBoard } from '../../lib/use-offline-board.ts';
 import { useMyId } from '../../lib/use-people.ts';
@@ -193,6 +195,8 @@ export function ProjectBoard({
   const wip = useColumnLimits(thisProject?.wipLimits, board.issues);
   // Each parent's sub-issues on this board, done of all, for its card.
   const progress = subIssueProgress(board.issues);
+  // Cards with a comment started and not sent, on this device.
+  const commentDrafts = useKeptDraftBoxes(board.issues.map((issue) => commentDraftBox(issue.id)));
   const canLimit = may(role, 'saveView');
   const compose = () => {
     titleField.current?.scrollIntoView({ block: 'nearest' });
@@ -541,6 +545,7 @@ export function ProjectBoard({
                           blocked={blocked.has(issue.id)}
                           askedFor={askedFor.get(issue.id) ?? 0}
                           progress={progress.get(issue.id)}
+                          drafted={commentDrafts.has(commentDraftBox(issue.id))}
                         />
                       </li>
                     </Fragment>

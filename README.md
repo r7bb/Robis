@@ -202,15 +202,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Cards with a comment started say Draft.** A card on the board now says
+  Draft when you started a comment on its issue and did not send it, so the
+  thought is never left behind.
 - **Filter a board to the issues nobody has taken.** The Assignee filter now
   starts with No one, showing only the issues given to nobody yet, for
   triage and planning; it can be kept as a saved view.
 - **Keys on an issue’s page: S, W and Y.** On an issue’s own page, S stars
   it, W watches it, Y copies its link and Shift-Y its branch name, as in
   Linear and GitHub.
-- **A teammate’s local time on their name in chat.** Hover a name in chat to
-  see what time it is for them, “22:40 for them”, when they share their time
-  zone, so a late message is seen for what it is.
 
 <!-- latest:end -->
 

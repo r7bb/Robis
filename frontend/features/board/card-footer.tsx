@@ -24,6 +24,7 @@ export function CardFooter({
   askedFor,
   progress,
   statuses,
+  drafted = false,
 }: {
   issue: {
     labelIds?: readonly string[];
@@ -49,6 +50,8 @@ export function CardFooter({
   progress?: Progress;
   /** Members' statuses, to show the assignee's beside their picture. */
   statuses?: ReadonlyMap<string, UserStatus>;
+  /** A comment on it started here and not sent. */
+  drafted?: boolean;
 }) {
   const shown = (issue.labelIds ?? []).flatMap((id) => {
     const label = labels.get(id);
@@ -68,6 +71,7 @@ export function CardFooter({
     comments,
     progress,
     checklist,
+    drafted,
   ]);
   if (shown.length === 0 && !issue.assigneeName && quiet) return null;
 
@@ -82,6 +86,7 @@ export function CardFooter({
           </span>
         ) : null}
         <ProgressChip progress={progress} noun="sub-issues" />
+        <DraftMark on={drafted} />
         <ProgressChip progress={checklist} noun="checklist items" mark="☑" />
         <CardChips
           dueOn={issue.dueOn ?? null}
@@ -207,6 +212,16 @@ function Assignee({
         size="sm"
       />
       <span className="sr-only">Assigned to {name}</span>
+    </span>
+  );
+}
+
+/** A comment started on this card's issue and not sent, kept on this device. */
+function DraftMark({ on }: { on: boolean }) {
+  if (!on) return null;
+  return (
+    <span title="A comment you started and did not send" className="text-[10px] text-accent-soft">
+      Draft
     </span>
   );
 }

@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-08',
     area: 'Product',
+    title: 'Cards with a comment started say Draft',
+    brief:
+      'A card on the board now says Draft when you started a comment on its issue and did not send it, so the thought is never left behind.',
+    summary:
+      'A comment begun and left was kept, but only the issue itself showed it. Now its card on the board says Draft, as a chat room with a message started does in the list of rooms. It reads only what is kept on this device, goes once the comment is sent, and goes on sign-out with the rest.',
+    checked:
+      'A unit test that an issue’s comment box has one name, used by the thread that keeps the words and the board that marks the card. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-08',
+    area: 'Product',
     title: 'Filter a board to the issues nobody has taken',
     brief:
       'The Assignee filter now starts with No one, showing only the issues given to nobody yet, for triage and planning; it can be kept as a saved view.',

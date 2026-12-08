@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Cards with a comment started say Draft** (2026-12-08). A card on the
+  board now says Draft when you started a comment on its issue and did not
+  send it, so the thought is never left behind.
 - **Filter a board to the issues nobody has taken** (2026-12-08). The
   Assignee filter now starts with No one, showing only the issues given to
   nobody yet, for triage and planning; it can be kept as a saved view.
