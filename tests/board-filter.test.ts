@@ -111,3 +111,10 @@ describe('Mine', () => {
     expect(toggleMine({ assigneeId: 'u-zoe' }, 'u-me')).toEqual({ assigneeId: 'u-me' });
   });
 });
+
+describe('issues given to nobody', () => {
+  test('No one matches only cards without an assignee', () => {
+    expect(matchesFilter({ ...card, assigneeId: null }, { assigneeId: 'none' })).toBe(true);
+    expect(matchesFilter({ ...card, assigneeId: PERSON }, { assigneeId: 'none' })).toBe(false);
+  });
+});

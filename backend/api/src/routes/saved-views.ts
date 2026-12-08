@@ -11,6 +11,7 @@ import {
   boardFilterSchema,
   contracts,
   isUuid,
+  NO_ASSIGNEE,
   SAVED_VIEWS_PER_PROJECT,
 } from '@robis/shared';
 import { and, asc, eq, sql } from 'drizzle-orm';
@@ -83,7 +84,8 @@ async function assertFilterInWorkspace(db: Database, workspaceId: string, filter
     if (!label)
       throw ApiError.badRequest('That label is not one of this workspace’s', 'bad_filter');
   }
-  if (filter.assigneeId) {
+  // `none` names nobody, so there is no one to check.
+  if (filter.assigneeId && filter.assigneeId !== NO_ASSIGNEE) {
     const [member] = await db
       .select({ id: workspaceMembers.userId })
       .from(workspaceMembers)

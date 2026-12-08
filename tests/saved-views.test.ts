@@ -67,6 +67,29 @@ describe('the issue list', () => {
     expect(await list(`labelId=${bug.id}`)).toEqual([labelled.id]);
     expect(await list(`labelId=${bug.id}&priority=URGENT`)).toEqual([]);
   });
+
+  test('narrows to the issues given to nobody, and a view can keep that', async () => {
+    const { owner, project, base, file, save } = await setUp();
+    const nobodys = await file('Nobody has it', 'LOW');
+    const mine = await file('Mine', 'LOW');
+    await request(`${base}/issues/${mine.id}`, {
+      method: 'PATCH',
+      actor: owner,
+      payload: { assigneeId: owner.id },
+    });
+    const list = async (query: string) =>
+      (await request(`${base}/projects/${project.id}/issues?${query}`, { actor: owner }))
+        .json()
+        .issues.map((i: { id: string }) => i.id);
+    expect(await list('assigneeId=none')).toEqual([nobodys.id]);
+    expect(await list(`assigneeId=${owner.id}`)).toEqual([mine.id]);
+    expect((await save('Unassigned', { assigneeId: 'none' })).statusCode).toBe(201);
+    // Not a person and not none: refused, not read as nobody.
+    const bad = await request(`${base}/projects/${project.id}/issues?assigneeId=someone`, {
+      actor: owner,
+    });
+    expect(bad.statusCode).toBe(400);
+  });
 });
 
 describe('saved views', () => {

@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Filter a board to the issues nobody has taken** (2026-12-08). The
+  Assignee filter now starts with No one, showing only the issues given to
+  nobody yet, for triage and planning; it can be kept as a saved view.
 - **Keys on an issue’s page: S, W and Y** (2026-12-07). On an issue’s own
   page, S stars it, W watches it, Y copies its link and Shift-Y its branch
   name, as in Linear and GitHub.

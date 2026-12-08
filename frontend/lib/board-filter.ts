@@ -5,6 +5,7 @@ import {
   type IssueStatus,
   matchesDue,
   matchesEstimate,
+  NO_ASSIGNEE,
 } from '@robis/shared';
 import { localToday } from './due-date.ts';
 
@@ -91,7 +92,8 @@ const TESTS: {
 } = {
   status: (card, value) => card.status === value,
   priority: (card, value) => card.priority === value,
-  assigneeId: (card, value) => card.assigneeId === value,
+  assigneeId: (card, value) =>
+    value === NO_ASSIGNEE ? !card.assigneeId : card.assigneeId === value,
   labelId: (card, value) => (card.labelIds ?? []).includes(value),
   cycleId: (card, value) => card.cycleId === value,
   releaseId: (card, value) => card.releaseId === value,

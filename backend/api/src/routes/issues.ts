@@ -29,6 +29,7 @@ import {
   type DueFilter,
   type EstimateFilter,
   isUuid,
+  NO_ASSIGNEE,
   positionBetween,
   TRIAGE_JOB,
   type TriageJob,
@@ -303,7 +304,13 @@ function listFilters(
     isNull(issues.triageEnteredAt),
   ];
   if (query.status) filters.push(eq(issues.status, query.status));
-  if (query.assigneeId) filters.push(eq(issues.assigneeId, query.assigneeId));
+  if (query.assigneeId) {
+    filters.push(
+      query.assigneeId === NO_ASSIGNEE
+        ? isNull(issues.assigneeId)
+        : eq(issues.assigneeId, query.assigneeId),
+    );
+  }
   if (query.priority) filters.push(eq(issues.priority, query.priority));
   if (query.cycleId) filters.push(eq(issues.cycleId, query.cycleId));
   if (query.releaseId) filters.push(eq(issues.releaseId, query.releaseId));

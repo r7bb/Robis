@@ -7,6 +7,7 @@ import {
   ISSUE_PRIORITIES,
   type IssuePriority,
   type IssueStatus,
+  NO_ASSIGNEE,
 } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, type ReactNode, useId, useState } from 'react';
@@ -89,10 +90,11 @@ export function BoardFilters({
     value: p,
     label: priorityLabel(p),
   }));
-  const people: Option[] = (members.data?.members ?? []).map((m) => ({
-    value: m.userId,
-    label: m.name,
-  }));
+  const people: Option[] = [
+    // Work nobody has taken yet, for triage and planning.
+    { value: NO_ASSIGNEE, label: 'No one' },
+    ...(members.data?.members ?? []).map((m) => ({ value: m.userId, label: m.name })),
+  ];
   const labelOptions: Option[] = labels.map((l) => ({ value: l.id, label: l.name }));
   const cycles = useCycles(workspaceId, projectId);
   const cycleOptions: Option[] = (cycles.data?.cycles ?? []).map((c) => ({

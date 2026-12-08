@@ -305,9 +305,13 @@ export type UpdateIssueInput = z.infer<typeof updateIssueSchema>;
  * Which issues a board shows (C1): any of these left out means "all". The
  * board keeps it in the URL, and a saved view keeps it by name.
  */
+/** As an assignee filter: issues nobody has been given yet. */
+export const NO_ASSIGNEE = 'none';
+
 export const boardFilterSchema = z.object({
   status: z.enum(ISSUE_STATUSES).optional(),
-  assigneeId: uuid.optional(),
+  /** Someone's issues, or `none` for those given to nobody. */
+  assigneeId: z.union([uuid, z.literal(NO_ASSIGNEE)]).optional(),
   priority: z.enum(ISSUE_PRIORITIES).optional(),
   /** Only issues carrying this label. */
   labelId: uuid.optional(),
