@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-08',
     area: 'Product',
+    title: 'Undo send in chat',
+    brief:
+      'For a few seconds after a chat message goes, Sent · Undo takes it back from the room and puts its words back in the box, for the wrong room or the typo seen too late.',
+    summary:
+      'A message sent to the wrong room, or with the typo seen a moment too late, used to stay until deleted by hand, with its words lost. Now, for five seconds after sending, a quiet Sent · Undo sits above the message box. Undo removes the message from the room for everyone, as deleting it would, and puts its words back in the box to fix or send elsewhere. After five seconds it goes by itself.',
+    checked:
+      'The chat journey sends a message, sees it reach the other open room, undoes it, finds it gone there and its words back in the box. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-08',
+    area: 'Product',
     title: 'Cards with a comment started say Draft',
     brief:
       'A card on the board now says Draft when you started a comment on its issue and did not send it, so the thought is never left behind.',

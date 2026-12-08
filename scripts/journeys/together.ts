@@ -232,6 +232,31 @@ export async function chatJourney(checks: Checks, ports: readonly [number, numbe
       JSON.stringify({ queued, boxEmptied, posted }),
     );
 
+    // Undo send: a message just sent is taken back, gone from the other room, its words back in the box.
+    const oops = `Wrong room ${Date.now().toString(36)}`;
+    await focus(ada.page, composer);
+    await typeText(ada.page, oops);
+    await press(ada.page, 'Enter');
+    const inBen = `[...document.querySelectorAll('[id^="message-"]')].some((r) => r.innerText.includes(${JSON.stringify(oops)}))`;
+    const arrived = await waitUntil(ben.page, inBen);
+    await ada.page.clickText('p[role="status"] button', 'Undo');
+    const gone = await waitUntil(ben.page, `!${inBen}`);
+    const back = await waitUntil(
+      ada.page,
+      `document.querySelector('${composer}')?.value.includes(${JSON.stringify(oops)})`,
+    );
+    checks.check(
+      'Undo just after sending takes the message back and puts its words in the box',
+      arrived && gone && back,
+      JSON.stringify({ arrived, gone, back }),
+    );
+    await ada.page.eval(`(() => {
+      const box = document.querySelector('${composer}');
+      if (!box) return;
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(box, '');
+      box.dispatchEvent(new Event('input', { bubbles: true }));
+    })()`);
+
     // Save her message: the button says Saved, and it is on her own Saved list.
     await ada.page.eval(`(() => {
       const row = [...document.querySelectorAll('[id^="message-"]')].find((r) =>

@@ -2,6 +2,7 @@
 
 import type { Avatar as AvatarRef } from '@robis/shared';
 import { can, type Role } from '@robis/shared';
+import { useCallback, useState } from 'react';
 import { ApiError } from '../../lib/api.ts';
 import { chatDraftBox } from '../../lib/kept-draft.ts';
 import { useOnline } from '../../lib/use-online.ts';
@@ -12,6 +13,7 @@ import { MessageList } from './message-list.tsx';
 import { ScheduledStrip, useScheduleMessage } from './scheduled.tsx';
 import type { ChannelSummary } from './types.ts';
 import { typingLine } from './typing-line.ts';
+import { UndoSend } from './undo-send.tsx';
 import {
   flattenMessages,
   useDeleteMessage,
@@ -71,6 +73,10 @@ export function ChatView({
   const send = useSendMessage(workspaceId, channelId);
   const picture = useSendPicture(workspaceId, channelId);
   const remove = useDeleteMessage(workspaceId, channelId);
+  // The message just sent, while it can still be taken back, and its words put back after.
+  const [justSent, setJustSent] = useState<{ id: string; body: string } | null>(null);
+  const [restored, setRestored] = useState<ChatDraft | null>(null);
+  const forgetSent = useCallback(() => setJustSent(null), []);
   const schedule = useScheduleMessage(workspaceId, channelId);
 
   const messages = flattenMessages(history.data?.pages);
@@ -127,6 +133,16 @@ export function ChatView({
 
       <TypingLine names={typing.names} />
       <ScheduledStrip workspaceId={workspaceId} channelId={channelId} />
+      <UndoSend
+        sent={justSent}
+        onExpire={forgetSent}
+        onUndo={() => {
+          if (!justSent) return;
+          remove.mutate(justSent.id);
+          setRestored({ text: justSent.body, at: Date.now() });
+          setJustSent(null);
+        }}
+      />
       <Composer
         // Its own key: MessageList beside it is keyed by the channel id, and two
         // siblings sharing a key make React draw children twice.
@@ -139,11 +155,18 @@ export function ChatView({
         sending={send.isPending}
         error={messageFor(send.error ?? picture.error ?? schedule.error)}
         onSchedule={(body, at) => schedule.mutateAsync({ body, at })}
-        onSend={(body) => send.mutate(body)}
+        onSend={(body) =>
+          send.mutate(body, {
+            onSuccess: (answer) => setJustSent({ id: answer.message.id, body }),
+          })
+        }
         onPicture={(image) => picture.mutate(image)}
         sendingPicture={picture.isPending}
-        draft={draft}
-        onDraftUsed={onDraftUsed}
+        draft={restored ?? draft}
+        onDraftUsed={() => {
+          setRestored(null);
+          onDraftUsed?.();
+        }}
       />
     </section>
   );

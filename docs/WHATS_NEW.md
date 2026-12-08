@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Undo send in chat** (2026-12-08). For a few seconds after a chat message
+  goes, Sent · Undo takes it back from the room and puts its words back in
+  the box, for the wrong room or the typo seen too late.
 - **Cards with a comment started say Draft** (2026-12-08). A card on the
   board now says Draft when you started a comment on its issue and did not
   send it, so the thought is never left behind.
