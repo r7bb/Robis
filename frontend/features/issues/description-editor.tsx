@@ -2,10 +2,12 @@
 
 import { useRef } from 'react';
 import { useEmojiSuggest } from '../../lib/emoji/use-emoji-suggest.tsx';
+import { ReplyPicker } from '../replies/reply-picker.tsx';
+import { usePutReply } from '../replies/use-put-reply.ts';
 
 /**
- * The description being written: its box, with emoji by name as in a
- * comment, and Save and Cancel. Ctrl/Cmd+Enter saves and Escape cancels
+ * The description being written: its box, with emoji by name and saved
+ * replies as in a comment, and Save and Cancel. Ctrl/Cmd+Enter saves and Escape cancels
  * (when no emoji list is open, which Escape closes first).
  */
 export function DescriptionEditor({
@@ -23,6 +25,7 @@ export function DescriptionEditor({
 }) {
   const field = useRef<HTMLTextAreaElement>(null);
   const emoji = useEmojiSuggest({ field, value: draft, onChange });
+  const putReply = usePutReply(field, draft, onChange);
   return (
     <section className="mt-8">
       <h2 className="mb-2 text-xs font-medium uppercase tracking-wide text-faint">Description</h2>
@@ -77,6 +80,7 @@ export function DescriptionEditor({
           Cancel
         </button>
 
+        <ReplyPicker onPick={putReply} />
         <span className="text-xs text-faint">⌘↵ to save · Esc to cancel</span>
       </div>
     </section>
