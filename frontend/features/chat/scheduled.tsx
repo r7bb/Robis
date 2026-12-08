@@ -106,6 +106,7 @@ export function ScheduleMenu({
               Pick a time
               <input
                 type="datetime-local"
+                name="send-at"
                 value={custom}
                 min={localInputValue(now)}
                 onChange={(event) => setCustom(event.target.value)}

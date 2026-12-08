@@ -8,6 +8,7 @@ import {
 } from '@robis/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
+import { DeleteButton } from '../../components/delete-button.tsx';
 import { call } from '../../lib/api.ts';
 import { SAVED_REPLIES_KEY, useSavedReplies } from './use-saved-replies.ts';
 
@@ -41,21 +42,24 @@ function ReplyForm({
       <label className="block text-xs text-faint">
         Name
         <input
+          name="reply-title"
+          autoComplete="off"
           value={title}
           onChange={(event) => setTitle(event.target.value)}
           maxLength={SAVED_REPLY_TITLE_MAX}
-          placeholder="Thanks, fixed"
+          placeholder="Thanks, fixed…"
           className={`${FIELD} mt-1`}
         />
       </label>
       <label className="block text-xs text-faint">
         Words
         <textarea
+          name="reply-words"
           value={body}
           onChange={(event) => setBody(event.target.value)}
           maxLength={SAVED_REPLY_BODY_MAX}
           rows={3}
-          placeholder="Thanks for reporting this; it is fixed in the next release."
+          placeholder="Thanks for reporting this; it is fixed in the next release…"
           className={`${FIELD} mt-1 resize-y`}
         />
       </label>
@@ -152,15 +156,13 @@ export function SavedRepliesSetting() {
                   >
                     Edit
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => remove.mutate(reply.id)}
-                    disabled={remove.isPending}
-                    aria-label={`Remove saved reply ${reply.title}`}
-                    className="shrink-0 rounded px-2 py-1 text-xs text-muted hover:text-danger-soft disabled:opacity-50"
-                  >
-                    Remove
-                  </button>
+                  {/* Words they wrote: asked first, as any delete is. */}
+                  <DeleteButton
+                    kind="saved reply"
+                    name={reply.title}
+                    onConfirm={() => remove.mutateAsync(reply.id)}
+                    className="shrink-0"
+                  />
                 </div>
               )}
             </li>

@@ -131,6 +131,8 @@ export function StatusDialog({
           <label className="block text-xs text-faint">
             What’s happening
             <input
+              name="status-text"
+              autoComplete="off"
               value={text}
               onChange={(event) => setText(event.target.value)}
               maxLength={STATUS_TEXT_MAX}
