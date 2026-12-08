@@ -9,6 +9,7 @@ import { AttachmentFiles } from '../features/issues/attachment-files.tsx';
 import { type Attachment, uploadable } from '../features/issues/attachments.tsx';
 import { ReplyPicker } from '../features/replies/reply-picker.tsx';
 import { usePutReply } from '../features/replies/use-put-reply.ts';
+import { StatusEmoji } from '../features/status/status-emoji.tsx';
 import { BASE_URL, type CommentMention, call } from '../lib/api.ts';
 import { fileBadge } from '../lib/attachable.ts';
 import { combineSuggest } from '../lib/emoji/combine-suggest.tsx';
@@ -18,7 +19,7 @@ import { commentDraftBox } from '../lib/kept-draft.ts';
 import { remembered } from '../lib/remembered.ts';
 import { isSubmitKey } from '../lib/submit-key.ts';
 import { useKeptDraft } from '../lib/use-kept-draft.ts';
-import { useMemberAvatars } from '../lib/use-member-avatars.ts';
+import { useMemberAvatars, useMemberStatuses } from '../lib/use-member-avatars.ts';
 import { usePendingComments } from '../lib/use-pending-comments.ts';
 import { useMyId, usePeople } from '../lib/use-people.ts';
 import { useScrollToHash } from '../lib/use-scroll-to-hash.ts';
@@ -85,6 +86,7 @@ export function CommentThread({
   const [drafts, setDrafts] = useState<File[]>([]);
 
   const avatars = useMemberAvatars();
+  const statuses = useMemberStatuses();
   const key = ['comments', workspaceId, issueId] as const;
   const path = `/workspaces/${workspaceId}/issues/${issueId}/comments`;
 
@@ -234,6 +236,7 @@ export function CommentThread({
                 <span className="truncate text-sm font-medium text-content">
                   {comment.authorName}
                 </span>
+                <StatusEmoji status={statuses.get(comment.authorId)} />
                 {comment.authorKind === 'agent' && <AgentBadge />}
               </span>
 
