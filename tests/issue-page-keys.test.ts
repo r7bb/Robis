@@ -1,5 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { issueKeyAction } from '@robis/web/features/issues/issue-page-keys.ts';
+import {
+  ISSUE_PAGE_SHORTCUTS,
+  issueKeyAction,
+} from '@robis/web/features/issues/issue-page-keys.ts';
 
 /** Single keys on an issue's page. */
 describe('issue page keys', () => {
@@ -20,5 +23,15 @@ describe('issue page keys', () => {
     expect(press('y', { altKey: true })).toBeNull();
     expect(press('s', { repeat: true })).toBeNull();
     expect(press('x')).toBeNull();
+  });
+
+  test('the ? list names a key for each of them, and each key does what it says', () => {
+    const named = ISSUE_PAGE_SHORTCUTS.map((shortcut) => shortcut.keys.at(-1));
+    expect(named).toEqual(['S', 'W', 'Y', 'Y']);
+    expect(
+      ISSUE_PAGE_SHORTCUTS.map((s) =>
+        s.keys.includes('Shift') ? press('Y') : press(s.keys[0]!.toLowerCase()),
+      ),
+    ).toEqual(['star', 'watch', 'copy-link', 'copy-branch']);
   });
 });

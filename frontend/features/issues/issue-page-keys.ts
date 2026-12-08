@@ -35,3 +35,11 @@ export function issueKeyAction(event: KeyLike): IssueKeyAction | null {
       return null;
   }
 }
+
+/** The issue page's keys as the ? list shows them, from the same table as above. */
+export const ISSUE_PAGE_SHORTCUTS: readonly { does: string; keys: readonly string[] }[] = [
+  { does: 'Star or unstar it', keys: ['S'] },
+  { does: 'Watch it, or stop', keys: ['W'] },
+  { does: 'Copy its link', keys: ['Y'] },
+  { does: 'Copy its branch name', keys: ['Shift', 'Y'] },
+];

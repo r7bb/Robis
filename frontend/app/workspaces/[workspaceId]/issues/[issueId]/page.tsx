@@ -6,7 +6,9 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { PresenceBar } from '../../../../../components/presence.tsx';
 import { IssueDetail } from '../../../../../features/issues/issue-detail.tsx';
+import { ISSUE_PAGE_SHORTCUTS } from '../../../../../features/issues/issue-page-keys.ts';
 import { useIssueKeys } from '../../../../../features/issues/use-issue-keys.ts';
+import { WorkspaceShortcuts } from '../../../../../features/workspace/workspace-shortcuts.tsx';
 import { call } from '../../../../../lib/api.ts';
 import { useCoalesced, useRealtime } from '../../../../../lib/realtime.ts';
 import { concernsIssue } from '../../../../../lib/realtime-events.ts';
@@ -65,6 +67,11 @@ export default function IssuePage() {
 
   return (
     <main className="mx-auto max-w-4xl px-6 py-12">
+      {/* ? lists this page's keys first, then those that work everywhere. */}
+      <WorkspaceShortcuts
+        role={workspace.data?.workspace.role}
+        page={{ title: 'On this issue', shortcuts: ISSUE_PAGE_SHORTCUTS }}
+      />
       <nav className="text-sm text-faint">
         <Link href="/workspaces" className="hover:text-muted">
           Workspaces

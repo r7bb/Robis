@@ -50,9 +50,9 @@ export const CHANGELOG: readonly Entry[] = [
     brief:
       'On an issue’s own page, S stars it, W watches it, Y copies its link and Shift-Y its branch name, as in Linear and GitHub.',
     summary:
-      'An issue’s page had its buttons but no keys. Now, with nothing being typed and no dialog open, S stars or unstars it, W watches or stops watching it, Y copies its link, and Shift-Y copies its git branch name. Each does exactly what its button does, saying Copied or showing the change the same way, and each button’s tooltip names its key so the keys can be found.',
+      'An issue’s page had its buttons but no keys. Now, with nothing being typed and no dialog open, S stars or unstars it, W watches or stops watching it, Y copies its link, and Shift-Y copies its git branch name. Each does exactly what its button does, saying Copied or showing the change the same way. Each button’s tooltip names its key, and ? on an issue’s page lists them under On this issue, above the keys that work everywhere.',
     checked:
-      'Unit tests for the keys (S, W, Y and Shift-Y, and nothing with Command, Ctrl or Alt, held down, or another key). The issue journey presses W twice on an issue’s page and sees it watched and then not. The full suite, lint, typecheck and knip.',
+      'Unit tests for the keys (S, W, Y and Shift-Y, and nothing with Command, Ctrl or Alt, held down, or another key). The issue journey presses W twice on an issue’s page and sees it watched and then not, and ? lists the keys under On this issue. The full suite, lint, typecheck and knip.',
   },
   {
     date: '2026-12-07',

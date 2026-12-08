@@ -191,6 +191,19 @@ export async function issueFilesJourney(checks: Checks, port: number) {
       JSON.stringify({ before, toggled, back }),
     );
 
+    // ? on the issue's page lists its own keys first.
+    await page.eval('document.activeElement?.blur()');
+    await press(page, '?');
+    checks.check(
+      '? on an issue’s page lists its keys, under On this issue',
+      await waitUntil(
+        page,
+        `document.querySelector('dialog[open]')?.innerText.includes('On this issue') ?? false`,
+      ),
+    );
+    await press(page, 'Escape');
+    await waitUntil(page, `!document.querySelector('dialog[open]')`);
+
     // A thumbs up on the comment: React, then the choice; it shows, counted, as mine.
     await page.eval(
       `[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'React')?.click()`,

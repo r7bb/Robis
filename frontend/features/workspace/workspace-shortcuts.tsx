@@ -18,7 +18,18 @@ export function openShortcuts() {
   window.dispatchEvent(new Event(ASKED));
 }
 
-function ShortcutSheet({ role, onClose }: { role: Role | undefined; onClose: () => void }) {
+/** A page's own keys, shown first under its own heading. */
+type PageKeys = { title: string; shortcuts: readonly { does: string; keys: readonly string[] }[] };
+
+function ShortcutSheet({
+  role,
+  page,
+  onClose,
+}: {
+  role: Role | undefined;
+  page?: PageKeys;
+  onClose: () => void;
+}) {
   const { leave, dialogProps } = useModalDialog(onClose);
   const titleId = useId();
   const mod = useModKey();
@@ -41,6 +52,25 @@ function ShortcutSheet({ role, onClose }: { role: Role | undefined; onClose: () 
         </button>
       </div>
       <div className="grid gap-5 px-5 py-4">
+        {page ? (
+          <section>
+            <h3 className="text-[11px] font-medium uppercase tracking-wide text-faint">
+              {page.title}
+            </h3>
+            <dl className="mt-2 space-y-2">
+              {page.shortcuts.map((shortcut) => (
+                <div key={shortcut.does} className="flex items-start justify-between gap-3 text-sm">
+                  <dt className="text-muted">{shortcut.does}</dt>
+                  <dd className="flex shrink-0 gap-1">
+                    {shortcut.keys.map((k) => (
+                      <Kbd key={k}>{k}</Kbd>
+                    ))}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        ) : null}
         <section>
           <h3 className="text-[11px] font-medium uppercase tracking-wide text-faint">
             On any page
@@ -86,7 +116,7 @@ function ShortcutSheet({ role, onClose }: { role: Role | undefined; onClose: () 
  * The keyboard shortcuts that work on any workspace page, on ? (or from
  * the palette). A board answers ? with its own fuller list instead.
  */
-export function WorkspaceShortcuts({ role }: { role: Role | undefined }) {
+export function WorkspaceShortcuts({ role, page }: { role: Role | undefined; page?: PageKeys }) {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     const ask = () => setOpen(true);
@@ -104,5 +134,5 @@ export function WorkspaceShortcuts({ role }: { role: Role | undefined }) {
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [open]);
-  return open ? <ShortcutSheet role={role} onClose={() => setOpen(false)} /> : null;
+  return open ? <ShortcutSheet role={role} page={page} onClose={() => setOpen(false)} /> : null;
 }
