@@ -375,14 +375,14 @@ export const CHANGELOG: readonly Entry[] = [
     area: 'Product',
     title: 'Emoji by name, as you type',
     brief:
-      'Type a colon and a couple of letters in a comment, a chat message or a post, and Robis offers emoji by name; a whole :tada: turns into 🎉 on its own.',
+      'Type a colon and a couple of letters in a comment, a chat message, a post or an issue’s description, and Robis offers emoji by name; a whole :tada: turns into 🎉 on its own.',
     summary:
       'Reaching for an emoji meant leaving the keyboard for a picker, or knowing the system shortcut. Now the names people already type in other chat apps work in every box: :roc offers 🚀 and friends, chosen with the arrow keys and Enter or Tab, or a click, and Escape puts the list away. Typing a whole name with both colons, :tada: or :+1:, turns it into its emoji straight away; a name Robis does not know stays as typed. Times like 10:30 and links are never taken for one. The list is about a hundred emoji picked for work talk, so the useful ones are not buried, and in chat it opens upwards from the foot of the screen.',
     checked:
       'Unit tests for finding a :word at the caret (and not in times, links or ratios), the order of matches, any name in any case, putting the emoji in, turning a finished :name: into its emoji, and that every name is typeable and belongs to one emoji. The issue journey types :tada: and finds 🎉, then takes 🚀 from the list with Enter. The full suite, lint, typecheck and knip.',
     feature: {
       name: 'Emoji by name',
-      where: 'Any comment box, the chat composer and the feed’s post box',
+      where: 'Any comment box, an issue’s description, the chat composer and the feed’s post box',
       layers: [
         'Screen: a list under the box (over it in chat) while a :word is typed, worked by keyboard or pointer.',
         'Text: a whole :name: becomes its emoji on the closing colon; unknown names stay as typed.',

@@ -32,6 +32,7 @@ import { checklistProgress } from './checklist.ts';
 import { CopyBranch } from './copy-branch.tsx';
 import { CopyMarkdown } from './copy-markdown.tsx';
 import { ChecklistDescription } from './description-checklist.tsx';
+import { DescriptionEditor } from './description-editor.tsx';
 import { DueField } from './due-field.tsx';
 import { DuplicateIssue, useDuplicateIssue } from './duplicate-issue.tsx';
 import { EstimateField } from './estimate-field.tsx';
@@ -494,45 +495,13 @@ function Description({
   };
 
   return (
-    <section className="mt-8">
-      <h2 className="mb-2 text-xs font-medium uppercase tracking-wide text-faint">Description</h2>
-
-      <textarea
-        // biome-ignore lint/a11y/noAutofocus: the textarea exists only because the reader just clicked the description to edit it.
-        autoFocus
-        value={draft}
-        data-unsaved={draft !== (value ?? '') ? 'true' : undefined}
-        rows={6}
-        onChange={(event) => setDraft(event.target.value)}
-        onKeyDown={(event) => {
-          if (event.key === 'Escape') setDraft(null);
-          if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) commit();
-        }}
-        aria-label="Issue description"
-        placeholder="What needs doing, and what does done look like?"
-        className="w-full resize-y rounded-md border border-line bg-raised px-3 py-2 text-sm text-content outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
-      />
-
-      <div className="mt-2 flex items-center gap-2">
-        <button
-          type="button"
-          onClick={commit}
-          className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-accent-contrast hover:bg-accent-hover"
-        >
-          Save
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setDraft(null)}
-          className="rounded-md px-3 py-1.5 text-sm text-muted hover:text-content"
-        >
-          Cancel
-        </button>
-
-        <span className="text-xs text-faint">⌘↵ to save · Esc to cancel</span>
-      </div>
-    </section>
+    <DescriptionEditor
+      draft={draft}
+      changed={draft !== (value ?? '')}
+      onChange={setDraft}
+      onCommit={commit}
+      onCancel={() => setDraft(null)}
+    />
   );
 }
 

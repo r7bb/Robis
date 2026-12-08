@@ -1,0 +1,84 @@
+'use client';
+
+import { useRef } from 'react';
+import { useEmojiSuggest } from '../../lib/emoji/use-emoji-suggest.tsx';
+
+/**
+ * The description being written: its box, with emoji by name as in a
+ * comment, and Save and Cancel. Ctrl/Cmd+Enter saves and Escape cancels
+ * (when no emoji list is open, which Escape closes first).
+ */
+export function DescriptionEditor({
+  draft,
+  changed,
+  onChange,
+  onCommit,
+  onCancel,
+}: {
+  draft: string;
+  changed: boolean;
+  onChange: (next: string) => void;
+  onCommit: () => void;
+  onCancel: () => void;
+}) {
+  const field = useRef<HTMLTextAreaElement>(null);
+  const emoji = useEmojiSuggest({ field, value: draft, onChange });
+  return (
+    <section className="mt-8">
+      <h2 className="mb-2 text-xs font-medium uppercase tracking-wide text-faint">Description</h2>
+
+      <div className="relative">
+        <textarea
+          ref={field}
+          // biome-ignore lint/a11y/noAutofocus: the textarea exists only because the reader just clicked the description to edit it.
+          autoFocus
+          value={draft}
+          data-unsaved={changed ? 'true' : undefined}
+          rows={6}
+          onChange={(event) => {
+            onChange(event.target.value);
+            emoji.track();
+          }}
+          onKeyDown={(event) => {
+            if (emoji.onKeyDown(event)) return;
+            if (event.key === 'Escape') onCancel();
+            if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) onCommit();
+          }}
+          onKeyUp={(event) => {
+            if (event.key.startsWith('Arrow') || event.key === 'Home' || event.key === 'End') {
+              emoji.track();
+            }
+          }}
+          onClick={emoji.track}
+          onBlur={() => requestAnimationFrame(emoji.track)}
+          aria-autocomplete="list"
+          {...emoji.field}
+          aria-label="Issue description"
+          placeholder="What needs doing, and what does done look like?"
+          className="w-full resize-y rounded-md border border-line bg-raised px-3 py-2 text-sm text-content outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
+        />
+        {emoji.menu}
+      </div>
+
+      <div className="mt-2 flex items-center gap-2">
+        <button
+          type="button"
+          onClick={onCommit}
+          className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-accent-contrast hover:bg-accent-hover"
+        >
+          Save
+        </button>
+
+        <button
+          type="button"
+          onClick={onCancel}
+          className="rounded-md px-3 py-1.5 text-sm text-muted hover:text-content"
+        >
+          Cancel
+        </button>
+
+        <span className="text-xs text-faint">⌘↵ to save · Esc to cancel</span>
+      </div>
+    </section>
+  );
+}
