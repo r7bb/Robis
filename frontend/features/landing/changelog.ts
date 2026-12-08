@@ -83,7 +83,7 @@ export const CHANGELOG: readonly Entry[] = [
     brief:
       'Hover a name in chat to see what time it is for them, “22:40 for them”, when they share their time zone, so a late message is seen for what it is.',
     summary:
-      'Working across time zones, it was easy to expect an answer from someone whose day had ended. Now, in chat, the name over each message shows the author’s local time on a hover, for anyone who chose to share their time zone on Account, saying tomorrow or yesterday when their day is not yours. It is the same local time their profile and the People page already show.',
+      'Working across time zones, it was easy to expect an answer from someone whose day had ended. Now, in chat and on an issue’s comments, the author’s name shows their local time on a hover, for anyone who chose to share their time zone on Account, saying tomorrow or yesterday when their day is not yours. It is the same local time their profile and the People page already show.',
     checked:
       'The local time line’s own tests (time, tomorrow and yesterday) carry over unchanged. The full suite, lint, typecheck and knip.',
   },
