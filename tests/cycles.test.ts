@@ -431,3 +431,30 @@ describe('a cycle’s burn-up', () => {
     expect(refused.statusCode).toBe(404);
   });
 });
+
+describe('cycles never overlap on one board', () => {
+  test('a cycle on days another already has is refused, naming it', async () => {
+    const { owner, project, ws } = await board();
+    await plan(owner, ws, project.id, TWO_WEEKS);
+    const clash = await plan(owner, ws, project.id, {
+      name: 'Clash',
+      startsOn: '2026-12-01',
+      endsOn: '2026-12-10',
+    });
+    expect(clash.statusCode).toBe(409);
+    expect(clash.json().message).toContain('Cycle 1');
+    // Right after it is fine, as is the same days on another board.
+    expect((await plan(owner, ws, project.id, NEXT_TWO_WEEKS)).statusCode).toBe(201);
+  });
+
+  test('moving a cycle onto another’s days is refused; within its own is fine', async () => {
+    const { owner, project, ws } = await board();
+    const first = (await plan(owner, ws, project.id, TWO_WEEKS)).json().cycle;
+    const second = (await plan(owner, ws, project.id, NEXT_TWO_WEEKS)).json().cycle;
+    const move = (id: string, body: Record<string, unknown>) =>
+      request(`${ws}/cycles/${id}`, { method: 'PATCH', actor: owner, payload: body });
+    expect((await move(second.id, { startsOn: '2026-12-05' })).statusCode).toBe(409);
+    expect((await move(first.id, { endsOn: '2026-12-05' })).statusCode).toBe(200);
+    expect((await move(second.id, { startsOn: '2026-12-06' })).statusCode).toBe(200);
+  });
+});

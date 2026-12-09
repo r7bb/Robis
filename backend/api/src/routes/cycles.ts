@@ -10,7 +10,7 @@ import {
   type Tx,
 } from '@robis/database';
 import { CYCLE_DAYS_MAX, can, canonicalZone, contracts, isUuid } from '@robis/shared';
-import { and, asc, eq, notInArray } from 'drizzle-orm';
+import { and, asc, eq, gte, lte, ne, notInArray, sql } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
@@ -53,6 +53,39 @@ function daysIn(startsOn: string, endsOn: string): number {
     Math.round((Date.parse(`${endsOn}T00:00:00Z`) - Date.parse(`${startsOn}T00:00:00Z`)) / DAY_MS) +
     1
   );
+}
+
+/**
+ * A board's cycles never share a day, so "the current cycle" is always one:
+ * refused naming the one in the way. Under a lock for the board, so two
+ * planned at once cannot both slip past this look.
+ */
+async function assertNoOverlap(
+  tx: Pick<Database, 'execute' | 'select'>,
+  projectId: string,
+  startsOn: string,
+  endsOn: string,
+  exceptId?: string,
+) {
+  await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`cycles:${projectId}`}))`);
+  const [clash] = await tx
+    .select({ name: cycles.name, startsOn: cycles.startsOn, endsOn: cycles.endsOn })
+    .from(cycles)
+    .where(
+      and(
+        eq(cycles.projectId, projectId),
+        lte(cycles.startsOn, endsOn),
+        gte(cycles.endsOn, startsOn),
+        ...(exceptId ? [ne(cycles.id, exceptId)] : []),
+      ),
+    )
+    .limit(1);
+  if (clash) {
+    throw ApiError.conflict(
+      `Those days are already in ${clash.name} (${clash.startsOn} to ${clash.endsOn}): a board’s cycles never overlap`,
+      'cycle_overlap',
+    );
+  }
 }
 
 function assertSpan(startsOn: string, endsOn: string) {
@@ -174,6 +207,7 @@ export async function cycleRoutes(app: FastifyInstance, opts: { db: Database }) 
       const project = await loadProject(db, workspaceId, projectId);
       assertSpan(body.startsOn, body.endsOn);
       const made = await db.transaction(async (tx) => {
+        await assertNoOverlap(tx, project.id, body.startsOn, body.endsOn);
         const [row] = await tx
           .insert(cycles)
           .values({
@@ -209,10 +243,13 @@ export async function cycleRoutes(app: FastifyInstance, opts: { db: Database }) 
       const startsOn = body.startsOn ?? row.startsOn;
       const endsOn = body.endsOn ?? row.endsOn;
       assertSpan(startsOn, endsOn);
-      await db
-        .update(cycles)
-        .set({ name: body.name ?? row.name, startsOn, endsOn })
-        .where(eq(cycles.id, row.id));
+      await db.transaction(async (tx) => {
+        await assertNoOverlap(tx, row.projectId, startsOn, endsOn, row.id);
+        await tx
+          .update(cycles)
+          .set({ name: body.name ?? row.name, startsOn, endsOn })
+          .where(eq(cycles.id, row.id));
+      });
       const [cycle] = await withCounts(row.projectId, row.id);
       return { cycle: cycle! };
     },

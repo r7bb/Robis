@@ -148,14 +148,16 @@ describe('telling people a cycle ends tomorrow', () => {
   });
 
   test('not before nine where it was planned, and on that clock', async () => {
-    const { ana, plan, file } = await team();
+    const { ana, workspace, plan, file } = await team();
     const london = await plan('2026-11-25', 'Europe/London');
     await file(london.id, ana);
     await scan(new Date('2026-11-24T01:00:00Z'));
     expect(await inbox(ana)).toEqual([]);
 
-    const tokyo = await plan('2026-11-25', 'Asia/Tokyo');
-    await file(tokyo.id, ana);
+    // On a board of its own: a board's cycles never share a day.
+    const shop = await createProject(ana, workspace.id, 'Shop');
+    const tokyo = await plan('2026-11-25', 'Asia/Tokyo', shop.id);
+    await file(tokyo.id, ana, 'TODO', shop.id);
     await scan(new Date('2026-11-24T01:00:00Z'));
     expect((await inbox(ana)).map((item) => item.payload.cycleId)).toEqual([tokyo.id]);
   });

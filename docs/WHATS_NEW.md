@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A board’s cycles never overlap** (2026-12-09). Planning or moving a
+  cycle onto days another cycle on the same board already has is now
+  refused, naming the one in the way, so the current cycle is always one.
 - **Comments on one issue are one inbox entry** (2026-12-09). Several new
   comments on one issue now show in the inbox as one entry, the newest, with
   how many more there are; opening it reads them all, dismissing it clears

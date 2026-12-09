@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-09',
     area: 'Product',
+    title: 'A board’s cycles never overlap',
+    brief:
+      'Planning or moving a cycle onto days another cycle on the same board already has is now refused, naming the one in the way, so the current cycle is always one.',
+    summary:
+      'Two cycles on one board could cover the same days, and then “the current cycle”, its burn-up and the issues planned for now were a guess between them. Now a cycle planned or moved onto another’s days is refused with a message naming that cycle and its dates, as Linear does. Cycles back to back are fine, as are cycles on different boards on the same days. The check is made under a lock for the board, so two people planning at once cannot both slip past it.',
+    checked:
+      'API tests: a cycle on another’s days is refused naming it; right after it is fine; moving a cycle onto another’s days is refused, within its own fine. Tests that planned overlapping cycles to check celebrations and cycle-ending notices now put those cycles on boards of their own. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-09',
+    area: 'Product',
     title: 'Comments on one issue are one inbox entry',
     brief:
       'Several new comments on one issue now show in the inbox as one entry, the newest, with how many more there are; opening it reads them all, dismissing it clears them all.',

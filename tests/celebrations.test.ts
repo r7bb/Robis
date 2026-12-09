@@ -146,8 +146,8 @@ describe('a cycle cleared', () => {
   test('every planned issue done in a cycle that ended this week; not with work open, long over, or still running', async () => {
     const owner = await createActor('Owner');
     const workspace = await createWorkspace(owner);
-    const project = await createProject(owner, workspace.id, 'Web');
     const ws = `/workspaces/${workspace.id}`;
+    // Each on a board of its own: a board's cycles never share a day.
     const cycle = async (
       name: string,
       startsOn: string,
@@ -155,6 +155,7 @@ describe('a cycle cleared', () => {
       done: number,
       open = 0,
     ) => {
+      const project = await createProject(owner, workspace.id, name === 'Relaunch' ? 'Web' : name);
       const { cycle: made } = (
         await request(`${ws}/projects/${project.id}/cycles`, {
           method: 'POST',
@@ -202,18 +203,20 @@ describe('a cycle cleared', () => {
     const owner = await createActor('Owner');
     const workspace = await createWorkspace(owner);
     const project = await createProject(owner, workspace.id, 'Web');
+    // Late shares Emptied's days, so it is on a board of its own: a board's cycles never overlap.
+    const other = await createProject(owner, workspace.id, 'Shop');
     const ws = `/workspaces/${workspace.id}`;
-    const plan = async (name: string, startsOn: string, endsOn: string) =>
+    const plan = async (name: string, startsOn: string, endsOn: string, on = project.id) =>
       (
-        await request(`${ws}/projects/${project.id}/cycles`, {
+        await request(`${ws}/projects/${on}/cycles`, {
           method: 'POST',
           actor: owner,
           payload: { name, startsOn, endsOn },
         })
       ).json().cycle as { id: string };
-    const file = async (cycleId: string, status: string) => {
+    const file = async (cycleId: string, status: string, on = project.id) => {
       const { issue } = (
-        await request(`${ws}/projects/${project.id}/issues`, {
+        await request(`${ws}/projects/${on}/issues`, {
           method: 'POST',
           actor: owner,
           payload: { title: 'Piece', status },
@@ -234,11 +237,11 @@ describe('a cycle cleared', () => {
       return issue.id as string;
     };
     const emptied = await plan('Emptied', day(-10), day(-2));
-    const late = await plan('Late', day(-10), day(-2));
+    const late = await plan('Late', day(-10), day(-2), other.id);
     const next = await plan('Next', day(-1), day(12));
     for (let i = 0; i < 3; i++) {
       await file(emptied.id, 'DONE');
-      await file(late.id, 'DONE');
+      await file(late.id, 'DONE', other.id);
     }
     await file(emptied.id, 'TODO');
     await request(`${ws}/cycles/${emptied.id}/rollover`, {
@@ -246,7 +249,7 @@ describe('a cycle cleared', () => {
       actor: owner,
       payload: { toCycleId: next.id },
     });
-    const finishedLate = await file(late.id, 'DONE');
+    const finishedLate = await file(late.id, 'DONE', other.id);
     const { ownerDb } = await getHarness();
     await ownerDb
       .update(issues)
