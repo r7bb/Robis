@@ -50,7 +50,7 @@ export const CHANGELOG: readonly Entry[] = [
     brief:
       'Several new comments on one issue now show in the inbox as one entry, the newest, with how many more there are; opening it reads them all, dismissing it clears them all.',
     summary:
-      'A busy issue could fill the inbox with an entry per comment. Now comments on one issue fold under the newest, as Linear has it, which says “and 3 more comments on it”. Opening the entry marks every comment in it read, and dismissing it (or Delete on it) clears them all. Anything else stays an entry of its own, a mention or an assignment on the same issue included, so nothing that asks something of you is hidden in a fold.',
+      'A busy issue could fill the inbox with an entry per comment. Now comments on one issue fold under the newest, as Linear has it, which says “and 3 more comments on it”. Opening the entry marks every comment in it read, and dismissing it (or Delete on it) clears them all. Anything else stays an entry of its own, a mention or an assignment on the same issue included, so nothing that asks something of you is hidden in a fold. Each tab’s count counts entries as they show, a fold once.',
     checked:
       'Unit tests for the folding (comments on one issue under the newest, in the list’s order; mentions and assignments never folded; a comment that names no issue never folded). The full suite, lint, typecheck and knip.',
   },

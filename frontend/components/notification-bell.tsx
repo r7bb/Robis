@@ -10,6 +10,7 @@ import {
   INBOX_TABS,
   type InboxTab,
   splitInbox,
+  unreadEntries,
 } from '../lib/inbox-tabs.ts';
 import { isDismissKey, listStep } from '../lib/list-keys.ts';
 import { useUnreadInTitle } from '../lib/unread-title.ts';
@@ -91,6 +92,12 @@ export function NotificationBell() {
   const items = split[tab].items;
   // Comments on one issue are one entry (inbox-tabs.ts), dismissed together.
   const groups = groupInbox(items);
+  // Each tab's count, as its entries show: a fold of comments on one issue counts once.
+  const tabUnread = {
+    priority: unreadEntries(split.priority.items),
+    other: unreadEntries(split.other.items),
+    later: unreadEntries(split.later.items),
+  };
   const dismissAll = (entries: readonly { id: string }[]) => {
     for (const one of entries) dismiss.mutate(one.id);
   };
@@ -135,7 +142,7 @@ export function NotificationBell() {
             )}
           </div>
 
-          <InboxTabs current={tab} split={split} onChoose={setTab} />
+          <InboxTabs current={tab} unread={tabUnread} onChoose={setTab} />
 
           {items.length === 0 ? (
             <p className="px-4 py-6 text-center text-sm text-faint">{EMPTY_LINES[tab]}</p>
@@ -213,11 +220,12 @@ function onListKey(
  */
 function InboxTabs({
   current,
-  split,
+  unread: counts,
   onChoose,
 }: {
   current: InboxTab;
-  split: ReturnType<typeof splitInbox>;
+  /** Each tab's unread entries, as shown. */
+  unread: Record<InboxTab, number>;
   onChoose: (tab: InboxTab) => void;
 }) {
   return (
@@ -253,7 +261,7 @@ function InboxTabs({
     >
       {INBOX_TABS.map((tab) => {
         const selected = tab === current;
-        const unread = split[tab].unread;
+        const unread = counts[tab];
         return (
           <button
             key={tab}

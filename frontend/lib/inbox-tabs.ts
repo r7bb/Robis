@@ -96,3 +96,11 @@ export function groupInbox<T extends { id: string; kind: string; payload: { issu
   }
   return groups;
 }
+
+/** How many entries, as shown (a fold once), have anything unread: a tab's count. */
+export function unreadEntries<
+  T extends { id: string; kind: string; payload: { issueId?: string }; readAt: unknown },
+>(items: readonly T[]): number {
+  return groupInbox(items).filter(({ lead, rest }) => [lead, ...rest].some((one) => !one.readAt))
+    .length;
+}

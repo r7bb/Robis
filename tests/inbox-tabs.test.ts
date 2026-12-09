@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { NOTIFICATION_KINDS } from '@robis/shared';
-import { groupInbox, inboxTabOf, splitInbox } from '@robis/web/lib/inbox-tabs.ts';
+import { groupInbox, inboxTabOf, splitInbox, unreadEntries } from '@robis/web/lib/inbox-tabs.ts';
 
 describe('the inbox in two', () => {
   test('what asks something of you is Priority', () => {
@@ -94,5 +94,34 @@ describe('comments on one issue, as one entry', () => {
   test('a comment that names no issue is never folded', () => {
     const groups = groupInbox([entry('x', 'issue_comment'), entry('y', 'issue_comment')]);
     expect(groups).toHaveLength(2);
+  });
+});
+
+describe('a tab counts entries as shown', () => {
+  const entry = (id: string, kind: string, issueId: string | null, read: boolean) => ({
+    id,
+    kind,
+    payload: issueId ? { issueId } : {},
+    readAt: read ? '2026-12-09T10:00:00Z' : null,
+  });
+
+  test('a fold of unread comments is one; a read entry is none', () => {
+    expect(
+      unreadEntries([
+        entry('c3', 'issue_comment', 'A', false),
+        entry('c2', 'issue_comment', 'A', false),
+        entry('c1', 'issue_comment', 'B', true),
+        entry('m1', 'mention', 'A', false),
+      ]),
+    ).toBe(2);
+  });
+
+  test('a fold with any comment unread counts, though its newest was read', () => {
+    expect(
+      unreadEntries([
+        entry('c2', 'issue_comment', 'A', true),
+        entry('c1', 'issue_comment', 'A', false),
+      ]),
+    ).toBe(1);
   });
 });
