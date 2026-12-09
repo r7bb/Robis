@@ -11,14 +11,40 @@ import type { ChatMessage } from './types.ts';
 const UNREAD_POLL_MS = 30_000;
 const DAY_MS = 86_400_000;
 
-/** Each room's unread count, by room id. */
-export function useUnread(workspaceId: string): ReadonlyMap<string, number> {
-  const reads = useQuery({
+function useRoomReads(workspaceId: string) {
+  return useQuery({
     queryKey: ['channel-reads', workspaceId],
     queryFn: () => call(contracts['channels.unread'], { params: { workspaceId } }),
     refetchInterval: UNREAD_POLL_MS,
   });
-  return new Map((reads.data?.rooms ?? []).map((room) => [room.channelId, room.unread]));
+}
+
+/** Each room's unread count, by room id; a room you muted waits for nobody, so counts none. */
+export function useUnread(workspaceId: string): ReadonlyMap<string, number> {
+  const reads = useRoomReads(workspaceId);
+  return new Map(
+    (reads.data?.rooms ?? []).map((room) => [room.channelId, room.muted ? 0 : room.unread]),
+  );
+}
+
+/** The rooms you muted, by id. */
+export function useMutedRooms(workspaceId: string): ReadonlySet<string> {
+  const reads = useRoomReads(workspaceId);
+  return new Set(
+    (reads.data?.rooms ?? []).filter((room) => room.muted).map((room) => room.channelId),
+  );
+}
+
+/** Mute the room for yourself, or unmute it; the counts are read again after. */
+export function useMuteRoom(workspaceId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ channelId, mute }: { channelId: string; mute: boolean }) =>
+      call(contracts[mute ? 'channels.mute' : 'channels.unmute'], {
+        params: { workspaceId, channelId },
+      }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['channel-reads', workspaceId] }),
+  });
 }
 
 /**

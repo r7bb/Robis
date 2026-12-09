@@ -2544,6 +2544,32 @@ export const savedReplies = pgTable(
 );
 
 /**
+ * A chat room someone muted, as Slack has it: theirs alone. Its messages
+ * stay unread for them but are left out of what waits (the room list's
+ * counts, the next unread room); a mention there still tells them.
+ */
+export const channelMutes = pgTable(
+  'channel_mutes',
+  {
+    channelId: uuid('channel_id')
+      .notNull()
+      .references(() => channels.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.channelId, t.userId] }),
+    // One person's muted rooms in a workspace, read with the room list.
+    index('channel_mutes_user_workspace_idx').on(t.userId, t.workspaceId),
+  ],
+);
+
+/**
  * A chat message someone saved to come back to, as Slack's "Saved": theirs
  * alone, gone with the message, the account or the workspace.
  */

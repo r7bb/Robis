@@ -302,6 +302,34 @@ export async function chatJourney(checks: Checks, ports: readonly [number, numbe
       JSON.stringify({ newLine, waiting }),
     );
 
+    // Ben mutes the room from its header, and unmutes it again: his alone.
+    const bensPage = ben.page;
+    const readsPath = `/workspaces/${ada.workspaceId}/channel-reads`;
+    const mutedNow = async () => {
+      const reads = await api<{ rooms: { muted: boolean }[] }>(bensPage, readsPath);
+      return reads.rooms.some((room) => room.muted);
+    };
+    const muteButton = (label: string) =>
+      `[...document.querySelectorAll('aside[aria-label="Chat"] header button')].find((b) => b.textContent.trim() === '${label}')`;
+    await ben.page.eval(`${muteButton('Mute')}?.click()`);
+    let mutedRoom = false;
+    for (let tries = 0; tries < 20 && !mutedRoom; tries++) {
+      mutedRoom = await mutedNow();
+      if (!mutedRoom) await Bun.sleep(200);
+    }
+    const shownMuted = await waitUntil(ben.page, `!!${muteButton('Muted')}`);
+    await ben.page.eval(`${muteButton('Muted')}?.click()`);
+    let heardAgain = false;
+    for (let tries = 0; tries < 20 && !heardAgain; tries++) {
+      heardAgain = !(await mutedNow());
+      if (!heardAgain) await Bun.sleep(200);
+    }
+    checks.check(
+      'a room muted from its header is muted for that person, and unmuted again',
+      mutedRoom && shownMuted && heardAgain,
+      JSON.stringify({ mutedRoom, shownMuted, heardAgain }),
+    );
+
     // Ben replies to Ada's message: Replying to shows over his box, and his reply
     // reaches Ada quoting hers.
     await ben.page.eval(`(() => {

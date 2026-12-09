@@ -12,11 +12,12 @@ import { isNextUnreadKey } from '../../lib/workspace-keys.ts';
 import { nextWaitingRoom } from '../chat/chat-place.ts';
 import { ChatView } from '../chat/chat-view.tsx';
 import { PinnedList } from '../chat/message-pins.tsx';
+import { MuteRoom } from '../chat/mute-room.tsx';
 import { PeopleStack } from '../chat/people-stack.tsx';
 import { RoomPicker } from '../chat/room-picker.tsx';
 import type { ChannelSummary } from '../chat/types.ts';
 import { useCreateChannel } from '../chat/use-chat.ts';
-import { useMarkAllRead, useUnread } from '../chat/use-reads.ts';
+import { useMarkAllRead, useMutedRooms, useUnread } from '../chat/use-reads.ts';
 import { StoriesStrip } from '../stories/stories-strip.tsx';
 import type { ChatDraft } from './chat-controls.tsx';
 import { CHAT_MIN_WIDTH, CHAT_STEP, isChatShortcut, type useChatPanel } from './use-chat-panel.ts';
@@ -164,13 +165,15 @@ export function ChatPanel({
   const aside = useRef<HTMLElement>(null);
   const createRoom = useCreateChannel(workspaceId);
   const unread = useUnread(workspaceId);
+  const muted = useMutedRooms(workspaceId);
   const overlaid = panel.open && panel.overlay;
   const slideOut = useLeaving(aside, () => closeChat(panel), overlaid ? 'chat' : null);
   // Over the page it slides away; beside the board it simply goes.
   const shut = overlaid ? slideOut : () => closeChat(panel);
   useSwipeAway(aside, shut, overlaid ? 'chat' : null);
   useChatShortcut(panel, body, shut);
-  useNextRoomKey(panel.open, rooms, unread, channel?.id ?? null, onSelect);
+  const openId = channel?.id ?? null;
+  useNextRoomKey(panel.open, rooms, unread, openId, onSelect);
   useOverlay({
     active: overlaid,
     onClose: shut,
@@ -210,6 +213,7 @@ export function ChatPanel({
         <RoomPicker
           rooms={rooms}
           unread={unread}
+          muted={muted}
           active={channel}
           onSelect={onSelect}
           canCreate={can(role, 'channel:create')}
@@ -222,7 +226,8 @@ export function ChatPanel({
           onMarkAllRead={(ids) => markAllRead.mutate(ids)}
         />
         <span className="flex-1" />
-        <PinnedList workspaceId={workspaceId} channelId={channel?.id ?? null} />
+        <MuteRoom workspaceId={workspaceId} channelId={openId} />
+        <PinnedList workspaceId={workspaceId} channelId={openId} />
         <PeopleStack workspaceId={workspaceId} members={members} onlineIds={onlineIds} />
         <button
           type="button"

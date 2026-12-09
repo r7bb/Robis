@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Mute a chat room** (2026-12-09). Mute, in a chat room’s header, quiets a
+  busy room for you alone: its messages stop counting as waiting, and a
+  mention there still tells you.
 - **An issue’s keys work in its peek** (2026-12-09). S, W, I, Y and Shift-Y
   now work in the issue peek over the board, as on the issue’s own page:
   star it, watch it, take it, copy its link or its branch name.

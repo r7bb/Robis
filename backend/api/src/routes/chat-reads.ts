@@ -1,4 +1,5 @@
 import {
+  channelMutes,
   channelReads,
   channels,
   type Database,
@@ -114,6 +115,7 @@ export async function chatReadRoutes(app: FastifyInstance, opts: { db: Database 
         .select({
           channelId: channels.id,
           lastReadAt: channelReads.lastReadAt,
+          muted: sql<boolean>`${channelMutes.userId} is not null`,
           unread: sql<number>`(
             select count(*)::int from (
               select 1 from ${messages} m
@@ -129,9 +131,17 @@ export async function chatReadRoutes(app: FastifyInstance, opts: { db: Database 
           channelReads,
           and(eq(channelReads.channelId, channels.id), eq(channelReads.userId, me)),
         )
+        .leftJoin(
+          channelMutes,
+          and(eq(channelMutes.channelId, channels.id), eq(channelMutes.userId, me)),
+        )
         .where(eq(channels.workspaceId, workspaceId));
       return {
-        rooms: rows.map((row) => ({ ...row, unread: Math.min(row.unread, UNREAD_SHOWN_MAX) })),
+        rooms: rows.map((row) => ({
+          ...row,
+          unread: Math.min(row.unread, UNREAD_SHOWN_MAX),
+          muted: Boolean(row.muted),
+        })),
       };
     },
   );
@@ -156,6 +166,40 @@ export async function chatReadRoutes(app: FastifyInstance, opts: { db: Database 
         })
         .returning({ lastReadAt: channelReads.lastReadAt });
       return { lastReadAt: row!.lastReadAt };
+    },
+  );
+
+  serve(
+    app,
+    contracts['channels.mute'],
+    { preHandler: [requireAuth, requireMembership(db, 'channel:read')] },
+    async (request, { params: { channelId } }) => {
+      const { workspaceId } = currentMembership(request);
+      const channel = await loadChannel(db, workspaceId, channelId);
+      await db
+        .insert(channelMutes)
+        .values({ channelId: channel.id, userId: currentUser(request).id, workspaceId })
+        .onConflictDoNothing();
+      return undefined;
+    },
+  );
+
+  serve(
+    app,
+    contracts['channels.unmute'],
+    { preHandler: [requireAuth, requireMembership(db, 'channel:read')] },
+    async (request, { params: { channelId } }) => {
+      const { workspaceId } = currentMembership(request);
+      const channel = await loadChannel(db, workspaceId, channelId);
+      await db
+        .delete(channelMutes)
+        .where(
+          and(
+            eq(channelMutes.channelId, channel.id),
+            eq(channelMutes.userId, currentUser(request).id),
+          ),
+        );
+      return undefined;
     },
   );
 

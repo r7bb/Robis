@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-09',
     area: 'Product',
+    title: 'Mute a chat room',
+    brief:
+      'Mute, in a chat room’s header, quiets a busy room for you alone: its messages stop counting as waiting, and a mention there still tells you.',
+    summary:
+      'A busy room you only dip into kept its count in the list and drew Alt-Shift-Down to it. Now Mute, in the room’s header, quiets it for you alone, as Slack has it: the room is marked Muted in the list, its messages no longer count as waiting there or for the next unread room, and Mark all read passes it by. An @mention of you in it still tells you, in the inbox and by mail as you have chosen. Pressed again, the room is heard as before.',
+    checked:
+      'API tests: a muted room says so and keeps its count, muting twice is once, unmuting puts it back; yours alone; a guest may mute; another workspace’s room is not found; a mention in a muted room still tells you. The chat journey mutes a room from its header and unmutes it. The full suite, lint, typecheck and knip.',
+    feature: {
+      name: 'Mute a room',
+      where: 'Chat, in the room’s header: Mute',
+      layers: [
+        'Screen: Mute and Muted in the header; Muted in the room list, with no count',
+        'API: PUT and DELETE /channels/:channelId/mute; the room list says which are muted',
+        'Database: channel_mutes, one row per person and room (migration 0138)',
+      ],
+    },
+  },
+  {
+    date: '2026-12-09',
+    area: 'Product',
     title: 'An issue’s keys work in its peek',
     brief:
       'S, W, I, Y and Shift-Y now work in the issue peek over the board, as on the issue’s own page: star it, watch it, take it, copy its link or its branch name.',

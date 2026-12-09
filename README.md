@@ -202,6 +202,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Mute a chat room.** Mute, in a chat room’s header, quiets a busy room
+  for you alone: its messages stop counting as waiting, and a mention there
+  still tells you.
 - **An issue’s keys work in its peek.** S, W, I, Y and Shift-Y now work in
   the issue peek over the board, as on the issue’s own page: star it, watch
   it, take it, copy its link or its branch name.
@@ -209,9 +212,6 @@ no write lost and nothing done twice.
   Unread, Edit and Delete show where the keyboard is; Replying to is read
   out as it appears; and a message that names you says so, not only by its
   colour.
-- **A cleaner first visit.** The landing page no longer leaves an error in a
-  visitor’s console, and its description is in the page’s head, where link
-  previews and audits look for it.
 
 <!-- latest:end -->
 

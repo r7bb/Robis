@@ -40,6 +40,8 @@ export const chatReadContracts = {
           channelId: z.string(),
           unread: z.number().int().nonnegative(),
           lastReadAt: timestamp.nullable(),
+          /** Muted by you: its count is kept, but it is left out of what waits. */
+          muted: z.boolean(),
         }),
       ),
     }),
@@ -50,6 +52,23 @@ export const chatReadContracts = {
     summary: 'Mark a room read up to its newest message.',
     params: workspaceParams.extend({ channelId: z.string() }),
     response: z.object({ lastReadAt: timestamp }),
+  }),
+  'channels.mute': contract({
+    method: 'PUT',
+    path: '/workspaces/:workspaceId/channels/:channelId/mute',
+    summary:
+      'Mute a room for yourself: its messages stop counting as waiting; a mention there still tells you. Twice is once.',
+    params: workspaceParams.extend({ channelId: z.string() }),
+    status: 204,
+    response: null,
+  }),
+  'channels.unmute': contract({
+    method: 'DELETE',
+    path: '/workspaces/:workspaceId/channels/:channelId/mute',
+    summary: 'Unmute a room you muted.',
+    params: workspaceParams.extend({ channelId: z.string() }),
+    status: 204,
+    response: null,
   }),
   'channels.markUnread': contract({
     method: 'PUT',

@@ -18,6 +18,7 @@ import type { ChannelSummary } from './types.ts';
 export function RoomPicker({
   rooms,
   unread = NONE_WAITING,
+  muted = NONE_MUTED,
   active,
   onSelect,
   canCreate,
@@ -29,6 +30,8 @@ export function RoomPicker({
   rooms: ChannelSummary[];
   /** Messages waiting in each room, by id. */
   unread?: ReadonlyMap<string, number>;
+  /** Rooms you muted: marked, and never counted as waiting. */
+  muted?: ReadonlySet<string>;
   active: ChannelSummary | null;
   onSelect: (id: string) => void;
   canCreate: boolean;
@@ -132,33 +135,17 @@ export function RoomPicker({
           <ul className="max-h-64 space-y-px overflow-y-auto overscroll-contain">
             {rooms.map((room) => (
               <li key={room.id}>
-                <button
-                  type="button"
-                  aria-current={room.id === active?.id ? 'true' : undefined}
-                  onClick={() => {
+                <RoomRow
+                  room={room}
+                  here={room.id === active?.id}
+                  drafted={room.id !== active?.id && drafts.has(chatDraftBox(room.id))}
+                  muted={muted.has(room.id)}
+                  waiting={waiting(room)}
+                  onPick={() => {
                     onSelect(room.id);
                     close();
                   }}
-                  className={`flex w-full items-baseline gap-1 rounded-md px-2 py-1.5 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
-                    room.id === active?.id
-                      ? 'bg-accent/15 text-content'
-                      : 'text-muted hover:bg-surface hover:text-content'
-                  }`}
-                >
-                  <span aria-hidden="true" className="text-faint">
-                    #
-                  </span>
-                  <span className="max-w-[70%] shrink-0 truncate">{room.name}</span>
-                  {room.topic ? (
-                    <span className="ml-auto min-w-0 truncate pl-3 text-xs text-faint">
-                      {room.topic}
-                    </span>
-                  ) : null}
-                  {room.id !== active?.id && drafts.has(chatDraftBox(room.id)) ? (
-                    <span className="ml-1 shrink-0 text-[10px] text-accent-soft">Draft</span>
-                  ) : null}
-                  <UnreadCount count={waiting(room)} />
-                </button>
+                />
               </li>
             ))}
           </ul>
@@ -192,7 +179,47 @@ export function RoomPicker({
   );
 }
 
+/** One room in the list: its name and topic, and whether a draft, a mute or messages wait there. */
+function RoomRow({
+  room,
+  here,
+  drafted,
+  muted,
+  waiting,
+  onPick,
+}: {
+  room: ChannelSummary;
+  here: boolean;
+  drafted: boolean;
+  muted: boolean;
+  waiting: number;
+  onPick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-current={here ? 'true' : undefined}
+      onClick={onPick}
+      className={`flex w-full items-baseline gap-1 rounded-md px-2 py-1.5 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
+        here ? 'bg-accent/15 text-content' : 'text-muted hover:bg-surface hover:text-content'
+      }`}
+    >
+      <span aria-hidden="true" className="text-faint">
+        #
+      </span>
+      <span className="max-w-[70%] shrink-0 truncate">{room.name}</span>
+      {room.topic ? (
+        <span className="ml-auto min-w-0 truncate pl-3 text-xs text-faint">{room.topic}</span>
+      ) : null}
+      {drafted ? <span className="ml-1 shrink-0 text-[10px] text-accent-soft">Draft</span> : null}
+      {muted ? <span className="ml-1 shrink-0 text-[10px] text-faint">Muted</span> : null}
+      <UnreadCount count={waiting} />
+    </button>
+  );
+}
+
 const NONE_WAITING: ReadonlyMap<string, number> = new Map();
+const NONE_MUTED: ReadonlySet<string> = new Set();
 
 /** A room's waiting messages, "99+" past the most counted. */
 function UnreadCount({ count }: { count: number }) {

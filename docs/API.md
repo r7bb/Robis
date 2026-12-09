@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-338 routes.
+340 routes.
 
 ## activity
 
@@ -663,6 +663,20 @@ Post a message to a channel, optionally as a reply to one of its messages, which
 - Body: `body` (required), `replyToId`
 - Answers: 201
 - Name: `messages.create`
+
+### `DELETE /workspaces/{workspaceId}/channels/{channelId}/mute`
+
+Unmute a room you muted.
+
+- Answers: 204
+- Name: `channels.unmute`
+
+### `PUT /workspaces/{workspaceId}/channels/{channelId}/mute`
+
+Mute a room for yourself: its messages stop counting as waiting; a mention there still tells you. Twice is once.
+
+- Answers: 204
+- Name: `channels.mute`
 
 ### `GET /workspaces/{workspaceId}/channels/{channelId}/pins`
 
