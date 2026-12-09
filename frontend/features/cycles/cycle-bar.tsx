@@ -223,7 +223,8 @@ function PlanCycle({
       />
       <button
         type="submit"
-        disabled={plan.isPending || !name.trim()}
+        // Days another cycle has are refused, so they cannot be planned.
+        disabled={plan.isPending || !name.trim() || overlap !== null}
         className="rounded-md bg-accent px-2.5 py-1 text-xs font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-50"
       >
         Plan it
@@ -232,7 +233,7 @@ function PlanCycle({
         Cancel
       </button>
       {overlap ? (
-        <p role="status" className="basis-full text-xs text-amber-200">
+        <p role="alert" className="basis-full text-xs text-amber-200">
           {overlap}
         </p>
       ) : null}

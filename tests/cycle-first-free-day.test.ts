@@ -73,7 +73,7 @@ describe('days that overlap a cycle already planned', () => {
     setFormatLocale('en', ['en-GB']);
     expect(overlapLine([])).toBeNull();
     expect(overlapLine([planned[1]!])).toBe(
-      'Shares days with Two (Mon 23 Nov to Sun 6 Dec); they would run at the same time.',
+      'Shares days with Two (Mon 23 Nov to Sun 6 Dec): a board’s cycles never overlap, so choose other days.',
     );
     setFormatLocale('en', []);
   });

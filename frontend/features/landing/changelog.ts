@@ -50,7 +50,7 @@ export const CHANGELOG: readonly Entry[] = [
     brief:
       'Planning or moving a cycle onto days another cycle on the same board already has is now refused, naming the one in the way, so the current cycle is always one.',
     summary:
-      'Two cycles on one board could cover the same days, and then “the current cycle”, its burn-up and the issues planned for now were a guess between them. Now a cycle planned or moved onto another’s days is refused with a message naming that cycle and its dates, as Linear does. Cycles back to back are fine, as are cycles on different boards on the same days. The check is made under a lock for the board, so two people planning at once cannot both slip past it.',
+      'Two cycles on one board could cover the same days, and then “the current cycle”, its burn-up and the issues planned for now were a guess between them. Now a cycle planned or moved onto another’s days is refused with a message naming that cycle and its dates, as Linear does. Cycles back to back are fine, as are cycles on different boards on the same days. The check is made under a lock for the board, so two people planning at once cannot both slip past it. On the board, the form says so as soon as the days chosen share some with a cycle, and Plan it waits for other days.',
     checked:
       'API tests: a cycle on another’s days is refused naming it; right after it is fine; moving a cycle onto another’s days is refused, within its own fine. Tests that planned overlapping cycles to check celebrations and cycle-ending notices now put those cycles on boards of their own. The full suite, lint, typecheck and knip.',
   },

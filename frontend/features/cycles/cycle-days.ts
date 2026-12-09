@@ -65,11 +65,11 @@ export function overlapping<T extends Span>(
   return cycles.filter((cycle) => cycle.startsOn <= endsOn && startsOn <= cycle.endsOn);
 }
 
-/** "Shares days with Two (Mon 23 Nov to Sun 6 Dec); they would run at the same time.", or null. */
+/** "Shares days with Two (Mon 23 Nov to Sun 6 Dec): … choose other days.", or null. */
 export function overlapLine(found: readonly Span[]): string | null {
   if (found.length === 0) return null;
   const named = found
     .map((cycle) => `${cycle.name} (${dayLine(cycle.startsOn)} to ${dayLine(cycle.endsOn)})`)
     .join(' and ');
-  return `Shares days with ${named}; they would run at the same time.`;
+  return `Shares days with ${named}: a board’s cycles never overlap, so choose other days.`;
 }
