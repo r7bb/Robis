@@ -406,9 +406,11 @@ export async function chatJourney(checks: Checks, ports: readonly [number, numbe
     const tab = `[role="tab"][aria-selected="true"]`;
     await waitUntil(ben.page, `!!document.querySelector('${tab}')`);
     await ben.page.eval(`document.querySelector('${tab}')?.focus()`);
-    await press(ben.page, 'ArrowDown');
     const entries = `document.querySelectorAll('[data-entry-link]').length`;
+    // Read afresh on opening: the mention shows once the list has come back.
+    await waitUntil(ben.page, `${entries} > 0`);
     const before = await ben.page.eval<number>(entries);
+    await press(ben.page, 'ArrowDown');
     const onEntry = await waitUntil(
       ben.page,
       `document.activeElement?.hasAttribute('data-entry-link') ?? false`,

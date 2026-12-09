@@ -48,6 +48,12 @@ export function NotificationBell() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['notifications'] }),
   });
 
+  // Read afresh on opening: between polls the list could be some seconds behind.
+  const { refetch } = inbox;
+  useEffect(() => {
+    if (open) void refetch();
+  }, [open, refetch]);
+
   // Close on an outside click or Escape, the way a menu is expected to behave.
   useEffect(() => {
     if (!open) return;

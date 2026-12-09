@@ -50,7 +50,7 @@ export const CHANGELOG: readonly Entry[] = [
     brief:
       'In the inbox, the arrow keys (or J and K) move between notifications, Enter opens one, and Delete dismisses it, as Linear has it.',
     summary:
-      'The inbox could be read with the keyboard only by tabbing through each notification’s link, Snooze and Dismiss in turn. Now Down from the Priority and Other tabs goes into the list; up and down, or J and K, move from one notification to the next, Home and End to the ends; Enter opens the one in hand; and Delete (or Backspace) dismisses it, focus going on to the next. A line at the foot of the inbox says so, and each notification shows a ring when it has focus.',
+      'The inbox could be read with the keyboard only by tabbing through each notification’s link, Snooze and Dismiss in turn. Now Down from the Priority and Other tabs goes into the list; up and down, or J and K, move from one notification to the next, Home and End to the ends; Enter opens the one in hand; and Delete (or Backspace) dismisses it, focus going on to the next. A line at the foot of the inbox says so, and each notification shows a ring when it has focus. Opening the inbox now also reads it afresh, where before it could be up to twenty seconds behind.',
     checked:
       'Unit tests for each move (down and up, J and K, stopping at the ends, Home and End, in from the tabs, nothing on another key or an empty list) and the dismiss key; the chat journey opens the inbox, goes down from the tabs to the mention, and dismisses it with Delete. The full suite, lint, typecheck and knip.',
   },
