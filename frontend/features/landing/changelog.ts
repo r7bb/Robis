@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-08',
     area: 'Product',
+    title: 'Reply to a chat message',
+    brief:
+      'Reply on a chat message answers that one: Replying to sits over the box while you write, and the message sent carries a quote of the one it answers, which jumps back to it.',
+    summary:
+      'In a busy room an answer could land several messages after its question, and nobody could tell which question it answered. Now Reply, among a message’s actions, puts Replying to over the message box (Escape or × leaves it), and the message sent carries a small quote above its words: who said the original and its first line, or Picture. Pressing the quote brings the original into view with a brief mark. An edit to the original shows in the quote; a deleted original drops the quote and keeps the reply. A reply can only answer a message in the same room.',
+    checked:
+      'API tests post a reply and find the quote on posting and on the list, see an edit to the original in the quote, delete the original and keep the reply, and refuse an answer to a message in another room or workspace; unit tests for the quote’s first line, including emoji. The chat journey replies to Ada’s message as Ben and finds the quote in Ada’s room. The full suite, lint, typecheck and knip.',
+    feature: {
+      name: 'Replies in chat',
+      where: 'Chat, on a message: Reply',
+      layers: [
+        'Screen: Replying to over the box, and a quote above the reply that jumps to the original',
+        'API: POST /channels/:channelId/messages takes replyToId (same room only); messages carry replyTo',
+        'Database: messages.reply_to_id, cleared when the original is deleted (migration 0137)',
+      ],
+    },
+  },
+  {
+    date: '2026-12-08',
+    area: 'Product',
     title: 'Mark a chat room unread from a message',
     brief:
       'Unread on a chat message puts your place back to it: New moves there and the room counts as unread again, to come back to when there is time.',

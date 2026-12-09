@@ -202,15 +202,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Reply to a chat message.** Reply on a chat message answers that one:
+  Replying to sits over the box while you write, and the message sent
+  carries a quote of the one it answers, which jumps back to it.
 - **Mark a chat room unread from a message.** Unread on a chat message puts
   your place back to it: New moves there and the room counts as unread
   again, to come back to when there is time.
 - **Undo send in chat.** For a few seconds after a chat message goes, Sent ·
   Undo takes it back from the room and puts its words back in the box, for
   the wrong room or the typo seen too late.
-- **Cards with a comment started say Draft.** A card on the board now says
-  Draft when you started a comment on its issue and did not send it, so the
-  thought is never left behind.
 
 <!-- latest:end -->
 

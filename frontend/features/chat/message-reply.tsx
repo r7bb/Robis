@@ -1,0 +1,137 @@
+'use client';
+
+import { createContext, type ReactNode, useCallback, useContext, useState } from 'react';
+import { revealBriefly } from '../../lib/use-scroll-to-hash.ts';
+import type { ChannelSummary, ChatMessage } from './types.ts';
+
+/**
+ * Replies in chat, as WhatsApp and Slack have them: Reply on a message puts
+ * "Replying to …" above the message box, and the message sent carries a
+ * quote of the one it answers, which jumps back to it.
+ */
+
+type Quote = NonNullable<ChatMessage['replyTo']>;
+
+const ReplyContext = createContext<((message: ChatMessage) => void) | null>(null);
+
+/** Given by the open room when its reader may post there. */
+export const ReplyProvider = ReplyContext.Provider;
+
+/** Reply, among a message's actions: answer this one, quoted above yours. */
+export function ReplyButton({ message }: { message: ChatMessage }) {
+  const replyTo = useContext(ReplyContext);
+  if (!replyTo) return null;
+  return (
+    <button
+      type="button"
+      onClick={() => replyTo(message)}
+      aria-label={`Reply to ${message.authorName}`}
+      className="rounded px-1.5 py-0.5 text-[10px] text-faint hover:text-content"
+    >
+      Reply
+    </button>
+  );
+}
+
+/** What a quote says of the message: its first words, or that it is a picture. */
+function gist(excerpt: string, picture: boolean): string {
+  if (excerpt) return excerpt;
+  return picture ? 'Picture' : 'Message';
+}
+
+/**
+ * The message a reply answers, above the reply's words: who said it and the
+ * start of it. Pressed, it brings that message into view when it is loaded.
+ */
+export function ReplyQuote({ quote }: { quote: Quote }) {
+  function jump() {
+    const target = document.getElementById(`message-${quote.id}`);
+    if (target) revealBriefly(target);
+  }
+  return (
+    <button
+      type="button"
+      onClick={jump}
+      title="Go to the message this answers"
+      className="mb-0.5 flex max-w-full items-baseline gap-1.5 rounded border-l-2 border-accent-soft/60 bg-surface/60 py-0.5 pr-2 pl-2 text-left text-xs text-faint transition-colors hover:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+    >
+      <span className="shrink-0 font-medium text-muted">{quote.authorName}</span>
+      <span className="truncate">{gist(quote.excerpt, quote.picture)}</span>
+    </button>
+  );
+}
+
+/** Above the message box while a reply is being written: to whom, and a way out (or Escape). */
+function ReplyBar({ message, onCancel }: { message: ChatMessage; onCancel: () => void }) {
+  const firstLine = message.body.split('\n', 1)[0] ?? '';
+  return (
+    <div className="mb-2 flex items-center gap-2 rounded-md border-l-2 border-accent-soft bg-surface px-2.5 py-1.5 text-xs">
+      <p className="min-w-0 flex-1 truncate text-faint">
+        Replying to <span className="font-medium text-muted">{message.authorName}</span>
+        <span aria-hidden="true"> · </span>
+        <span className="sr-only">: </span>
+        {gist(firstLine, message.image !== null)}
+      </p>
+      <button
+        type="button"
+        onClick={onCancel}
+        aria-label="Cancel reply"
+        title="Cancel reply (Escape)"
+        className="shrink-0 rounded px-1.5 text-faint hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+      >
+        ×
+      </button>
+    </div>
+  );
+}
+
+/**
+ * The reply being written in the open room: the message it answers (for this
+ * room only, and only while that message is still there: another room, or a
+ * deleted original, starts afresh), Reply's handler (null when the reader may
+ * not post), the bar above the box, and leaving it.
+ */
+export function useReplying(
+  channel: ChannelSummary | null,
+  mayPost: boolean,
+  messages: readonly ChatMessage[],
+): {
+  to: ChatMessage | null;
+  /** What the message being written answers, for sending it. */
+  replyToId: string | undefined;
+  start: ((message: ChatMessage) => void) | null;
+  cancel: () => void;
+  /** Once a reply to this message is sent: leaves it, unless another was begun meanwhile. */
+  sent: (replyToId: string | undefined) => void;
+  /** Escape's handler in the box: only while a reply is written, so Escape is otherwise free. */
+  escape: (() => void) | undefined;
+  bar: ReactNode;
+} {
+  const [answering, setAnswering] = useState<ChatMessage | null>(null);
+  const here = channel !== null && answering?.channelId === channel.id;
+  const to = here && messages.some((m) => m.id === answering?.id) ? answering : null;
+  const name = channel?.name ?? '';
+  const start = useCallback(
+    (message: ChatMessage) => {
+      setAnswering(message);
+      // Straight to the box, to write the answer.
+      document
+        .querySelector<HTMLTextAreaElement>(`[aria-label="Message #${CSS.escape(name)}"]`)
+        ?.focus();
+    },
+    [name],
+  );
+  const cancel = useCallback(() => setAnswering(null), []);
+  const sent = useCallback((replyToId: string | undefined) => {
+    setAnswering((current) => (current && current.id === replyToId ? null : current));
+  }, []);
+  return {
+    to,
+    replyToId: to?.id,
+    start: channel && mayPost ? start : null,
+    cancel,
+    sent,
+    escape: to ? cancel : undefined,
+    bar: to ? <ReplyBar message={to} onCancel={cancel} /> : null,
+  };
+}

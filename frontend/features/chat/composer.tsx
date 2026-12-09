@@ -1,7 +1,14 @@
 'use client';
 
 import { MESSAGE_MAX_LENGTH } from '@robis/shared/limits';
-import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from 'react';
+import {
+  type FormEvent,
+  type KeyboardEvent,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { Button, InlineError } from '../../components/ui/primitives.tsx';
 import { useEmojiSuggest } from '../../lib/emoji/use-emoji-suggest.tsx';
 import { useKeptDraft } from '../../lib/use-kept-draft.ts';
@@ -39,8 +46,14 @@ export function Composer({
   onTyping,
   draftBox = null,
   onSchedule,
+  above = null,
+  onEscape,
 }: {
   channelName: string;
+  /** Shown over the box inside its frame: "Replying to …" while a reply is written. */
+  above?: ReactNode;
+  /** Escape in the box (after the emoji list has had it): leaves a reply. */
+  onEscape?: () => void;
   /** Names this channel's box, so its unsent words are kept for it alone. */
   draftBox?: string | null;
   /** Send later: keeps the words to send at `at`; settles once they are kept. */
@@ -113,6 +126,11 @@ export function Composer({
 
   function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (emoji.onKeyDown(event)) return;
+    if (event.key === 'Escape' && onEscape) {
+      event.preventDefault();
+      onEscape();
+      return;
+    }
     // Up in an empty box edits the last message you sent, as Slack has it.
     if (
       event.key === 'ArrowUp' &&
@@ -148,6 +166,7 @@ export function Composer({
           comments are kept on this device and sent when you are back.
         </p>
       ) : null}
+      {above}
       <div className="flex items-end gap-2">
         <div className="relative flex min-w-0 flex-1">
           <textarea

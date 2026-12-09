@@ -65,10 +65,10 @@ export function useSendMessage(workspaceId: string, channelId: string | null) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (body: string) =>
+    mutationFn: ({ body, replyToId }: { body: string; replyToId?: string }) =>
       call(contracts['messages.create'], {
         params: { workspaceId, channelId: channelId as string },
-        body: { body },
+        body: replyToId ? { body, replyToId } : { body },
       }),
     /*
      * No optimistic insert.

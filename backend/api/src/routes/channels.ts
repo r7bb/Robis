@@ -22,6 +22,7 @@ import {
   requireMembership,
 } from '../plugins/authz.ts';
 import { reactionsFor, savedAmong } from './chat-reads.ts';
+import { answeredIn, replyQuotes } from './message-replies.ts';
 
 /**
  * Workspace chat.
@@ -277,6 +278,7 @@ export async function channelRoutes(app: FastifyInstance, opts: { db: Database }
           imageKey: messages.imageKey,
           imageWidth: messages.imageWidth,
           imageHeight: messages.imageHeight,
+          replyToId: messages.replyToId,
         })
         .from(messages)
         .innerJoin(users, eq(users.id, messages.authorId))
@@ -287,17 +289,23 @@ export async function channelRoutes(app: FastifyInstance, opts: { db: Database }
       const last = rows.at(-1);
       const ids = rows.map((row) => row.id);
       const me = currentUser(request).id;
-      const [reactions, saved] = await Promise.all([
+      const [reactions, saved, quotes] = await Promise.all([
         reactionsFor(db, ids, me),
         savedAmong(db, ids, me),
+        replyQuotes(
+          db,
+          workspaceId,
+          rows.map((row) => row.replyToId),
+        ),
       ]);
 
       return {
-        messages: rows.map(({ imageKey, imageWidth, imageHeight, ...row }) => ({
+        messages: rows.map(({ imageKey, imageWidth, imageHeight, replyToId, ...row }) => ({
           ...row,
           image: imageOf(workspaceId, row.id, imageKey, imageWidth, imageHeight),
           reactions: reactions.get(row.id) ?? [],
           saved: saved.has(row.id),
+          replyTo: (replyToId && quotes.get(replyToId)) || null,
         })),
         nextCursor: rows.length === query.limit && last ? encodeCursor(last.id) : null,
       };
@@ -313,10 +321,14 @@ export async function channelRoutes(app: FastifyInstance, opts: { db: Database }
       const { workspaceId } = currentMembership(request);
 
       await loadChannel(db, workspaceId, channelId);
+      // A reply answers a message in this same room, never one elsewhere.
+      const replyToId = input.replyToId
+        ? await answeredIn(db, workspaceId, channelId, input.replyToId)
+        : null;
 
       const [created] = await db
         .insert(messages)
-        .values({ workspaceId, channelId, authorId: user.id, body: input.body })
+        .values({ workspaceId, channelId, authorId: user.id, body: input.body, replyToId })
         .returning();
 
       // Published after the insert commits. Fanning out first would tell
@@ -329,7 +341,14 @@ export async function channelRoutes(app: FastifyInstance, opts: { db: Database }
         actorId: user.id,
       });
 
-      return { message: { ...messageWire(created!), authorName: user.name } };
+      const quotes = await replyQuotes(db, workspaceId, [replyToId]);
+      return {
+        message: {
+          ...messageWire(created!),
+          authorName: user.name,
+          replyTo: (replyToId && quotes.get(replyToId)) || null,
+        },
+      };
     },
   );
 

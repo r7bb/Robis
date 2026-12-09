@@ -23,6 +23,7 @@ import { MessageBody } from './message-body.tsx';
 import { EditMessage } from './message-edit.tsx';
 import { PinButton, PinnedMark } from './message-pins.tsx';
 import { MessageReactions, ReactPicker } from './message-reactions.tsx';
+import { ReplyButton, ReplyQuote } from './message-reply.tsx';
 import { SaveButton } from './message-save.tsx';
 import type { ChatMessage } from './types.ts';
 
@@ -340,21 +341,11 @@ function MessageRow({
          * breaks without parsing anything, and `break-words` stops a pasted
          * URL from widening the column past the viewport.
          */}
+        {message.replyTo ? <ReplyQuote quote={message.replyTo} /> : null}
         {editing ? (
           <EditMessage workspaceId={workspaceId} message={message} onDone={onEditDone} />
         ) : message.body ? (
-          <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-muted">
-            <MessageBody workspaceId={workspaceId} body={message.body} />
-            {message.editedAt ? (
-              <span
-                className="ml-1.5 text-[10px] text-faint"
-                title={`Edited ${formatExact(message.editedAt)}`}
-              >
-                (edited)
-              </span>
-            ) : null}
-            {message.pinnedAt ? <PinnedMark at={message.pinnedAt} /> : null}
-          </p>
+          <MessageWords workspaceId={workspaceId} message={message} />
         ) : null}
         {message.image ? <MessagePicture image={message.image} by={message.authorName} /> : null}
         <MessageReactions workspaceId={workspaceId} message={message} canReact={canReact} />
@@ -372,6 +363,24 @@ function MessageRow({
         onDelete={onDelete}
       />
     </div>
+  );
+}
+
+/** A message's words, marked when edited or pinned. */
+function MessageWords({ workspaceId, message }: { workspaceId: string; message: ChatMessage }) {
+  return (
+    <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-muted">
+      <MessageBody workspaceId={workspaceId} body={message.body} />
+      {message.editedAt ? (
+        <span
+          className="ml-1.5 text-[10px] text-faint"
+          title={`Edited ${formatExact(message.editedAt)}`}
+        >
+          (edited)
+        </span>
+      ) : null}
+      {message.pinnedAt ? <PinnedMark at={message.pinnedAt} /> : null}
+    </p>
   );
 }
 
@@ -434,6 +443,7 @@ function MessageActions({
   return (
     <div className="absolute right-1 top-0 z-10 flex -translate-y-1/2 items-center gap-0.5 rounded-md border border-line bg-raised px-0.5 opacity-0 shadow-sm transition-opacity focus-within:opacity-100 group-hover:opacity-100">
       {canReact ? <ReactPicker workspaceId={workspaceId} message={message} /> : null}
+      <ReplyButton message={message} />
       {canEdit ? (
         <button
           type="button"

@@ -33,3 +33,12 @@ export function reveal(target: HTMLElement) {
   if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
   target.focus({ preventScroll: true });
 }
+
+/** How long a jump within the page keeps its mark: long enough for the eye to land. */
+const BRIEF_MARK_MS = 2500;
+
+/** Bring an element into view as `reveal` does, the mark fading after a moment (a jump within a page). */
+export function revealBriefly(target: HTMLElement) {
+  reveal(target);
+  window.setTimeout(() => target.classList.remove(...LINKED), BRIEF_MARK_MS);
+}

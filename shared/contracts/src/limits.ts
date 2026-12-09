@@ -18,6 +18,8 @@ export const EMAIL_VERIFICATION_TTL_MINUTES = 24 * 60;
 
 /** Longest a single chat message may be. Generous: chat is where people paste. */
 export const MESSAGE_MAX_LENGTH = 4000;
+/** How much of the message a reply answers is quoted above it: the gist, not the whole. */
+export const REPLY_EXCERPT_MAX = 140;
 
 /** The longest comment on an issue. */
 export const COMMENT_MAX_LENGTH = 10_000;

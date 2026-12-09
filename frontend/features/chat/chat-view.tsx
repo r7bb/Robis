@@ -11,6 +11,7 @@ import type { ChatDraft } from '../workspace/chat-controls.tsx';
 import { Composer } from './composer.tsx';
 import { MarkUnreadProvider } from './mark-unread.tsx';
 import { MessageList } from './message-list.tsx';
+import { ReplyProvider, useReplying } from './message-reply.tsx';
 import { ScheduledStrip, useScheduleMessage } from './scheduled.tsx';
 import type { ChannelSummary } from './types.ts';
 import { typingLine } from './typing-line.ts';
@@ -82,6 +83,7 @@ export function ChatView({
 
   const messages = flattenMessages(history.data?.pages);
   const place = useReadPlace(workspaceId, channelId, messages.at(-1)?.id);
+  const reply = useReplying(channel, can(role, 'message:create') && online, messages);
   const markUnread = useMemo(
     () => ({ me: currentUserId, markUnreadFrom: place.markUnreadFrom }),
     [currentUserId, place.markUnreadFrom],
@@ -90,24 +92,7 @@ export function ChatView({
   return (
     <section className="flex min-h-0 min-w-0 flex-1 flex-col bg-surface">
       {showHeader ? (
-        <header className="flex items-baseline gap-3 border-b border-line px-4 py-3">
-          <h2 className="truncate text-sm font-semibold text-content">
-            <span className="text-faint">#</span>
-            {channel?.name ?? 'no channel'}
-          </h2>
-
-          {channel?.topic ? <p className="truncate text-xs text-faint">{channel.topic}</p> : null}
-          {channel && messages.length >= CHANNEL_SUMMARY_FROM ? (
-            <span className="ml-auto shrink-0">
-              <Summarise
-                workspaceId={workspaceId}
-                kind="channel"
-                id={channel.id}
-                sourceHref={(source) => `#message-${source}`}
-              />
-            </span>
-          ) : null}
-        </header>
+        <RoomHeader workspaceId={workspaceId} channel={channel} busy={messages.length} />
       ) : null}
 
       {history.isError ? (
@@ -117,25 +102,27 @@ export function ChatView({
           </p>
         </div>
       ) : (
-        <MarkUnreadProvider value={markUnread}>
-          <MessageList
-            // A channel of its own each time, so another's messages never count as arriving.
-            key={channelId}
-            workspaceId={workspaceId}
-            messages={messages}
-            loaded={history.isSuccess}
-            currentUserId={currentUserId}
-            avatars={avatars}
-            canModerate={can(role, 'message:delete_any')}
-            canReact={can(role, 'message:create')}
-            canPin={can(role, 'message:pin')}
-            newSince={place.since}
-            onDelete={(messageId) => remove.mutate(messageId)}
-            onLoadOlder={() => history.fetchNextPage()}
-            hasOlder={Boolean(history.hasNextPage)}
-            loadingOlder={history.isFetchingNextPage}
-          />
-        </MarkUnreadProvider>
+        <ReplyProvider value={reply.start}>
+          <MarkUnreadProvider value={markUnread}>
+            <MessageList
+              // A channel of its own each time, so another's messages never count as arriving.
+              key={channelId}
+              workspaceId={workspaceId}
+              messages={messages}
+              loaded={history.isSuccess}
+              currentUserId={currentUserId}
+              avatars={avatars}
+              canModerate={can(role, 'message:delete_any')}
+              canReact={can(role, 'message:create')}
+              canPin={can(role, 'message:pin')}
+              newSince={place.since}
+              onDelete={(messageId) => remove.mutate(messageId)}
+              onLoadOlder={() => history.fetchNextPage()}
+              hasOlder={Boolean(history.hasNextPage)}
+              loadingOlder={history.isFetchingNextPage}
+            />
+          </MarkUnreadProvider>
+        </ReplyProvider>
       )}
 
       <TypingLine names={typing.names} />
@@ -163,10 +150,18 @@ export function ChatView({
         error={messageFor(send.error ?? picture.error ?? schedule.error)}
         onSchedule={(body, at) => schedule.mutateAsync({ body, at })}
         onSend={(body) =>
-          send.mutate(body, {
-            onSuccess: (answer) => setJustSent({ id: answer.message.id, body }),
-          })
+          send.mutate(
+            { body, replyToId: reply.replyToId },
+            {
+              onSuccess: (answer, asked) => {
+                setJustSent({ id: answer.message.id, body });
+                reply.sent(asked.replyToId);
+              },
+            },
+          )
         }
+        above={reply.bar}
+        onEscape={reply.escape}
         onPicture={(image) => picture.mutate(image)}
         sendingPicture={picture.isPending}
         draft={restored ?? draft}
@@ -176,6 +171,39 @@ export function ChatView({
         }}
       />
     </section>
+  );
+}
+
+/** The room's name and topic, with a summary once it is busy enough to want one. */
+function RoomHeader({
+  workspaceId,
+  channel,
+  busy,
+}: {
+  workspaceId: string;
+  channel: ChannelSummary | null;
+  /** How many messages are loaded. */
+  busy: number;
+}) {
+  return (
+    <header className="flex items-baseline gap-3 border-b border-line px-4 py-3">
+      <h2 className="truncate text-sm font-semibold text-content">
+        <span className="text-faint">#</span>
+        {channel?.name ?? 'no channel'}
+      </h2>
+
+      {channel?.topic ? <p className="truncate text-xs text-faint">{channel.topic}</p> : null}
+      {channel && busy >= CHANNEL_SUMMARY_FROM ? (
+        <span className="ml-auto shrink-0">
+          <Summarise
+            workspaceId={workspaceId}
+            kind="channel"
+            id={channel.id}
+            sourceHref={(source) => `#message-${source}`}
+          />
+        </span>
+      ) : null}
+    </header>
   );
 }
 

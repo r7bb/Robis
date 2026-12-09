@@ -10031,6 +10031,40 @@
                           "saved": {
                             "default": false,
                             "type": "boolean"
+                          },
+                          "replyTo": {
+                            "default": null,
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "authorName": {
+                                    "type": "string"
+                                  },
+                                  "excerpt": {
+                                    "type": "string"
+                                  },
+                                  "picture": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "authorName",
+                                  "excerpt",
+                                  "picture"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -10044,7 +10078,8 @@
                           "image",
                           "reactions",
                           "pinnedAt",
-                          "saved"
+                          "saved",
+                          "replyTo"
                         ],
                         "additionalProperties": false
                       }
@@ -10069,7 +10104,7 @@
       },
       "post": {
         "operationId": "messages.create",
-        "summary": "Post a message to a channel.",
+        "summary": "Post a message to a channel, optionally as a reply to one of its messages, which is quoted above it.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -10102,6 +10137,11 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 4000
+                  },
+                  "replyToId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                   }
                 },
                 "required": [
@@ -10267,6 +10307,40 @@
                         "saved": {
                           "default": false,
                           "type": "boolean"
+                        },
+                        "replyTo": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "authorName": {
+                                  "type": "string"
+                                },
+                                "excerpt": {
+                                  "type": "string"
+                                },
+                                "picture": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "authorName",
+                                "excerpt",
+                                "picture"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         }
                       },
                       "required": [
@@ -10280,7 +10354,8 @@
                         "image",
                         "reactions",
                         "pinnedAt",
-                        "saved"
+                        "saved",
+                        "replyTo"
                       ],
                       "additionalProperties": false
                     }
@@ -10487,6 +10562,40 @@
                         "saved": {
                           "default": false,
                           "type": "boolean"
+                        },
+                        "replyTo": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "authorName": {
+                                  "type": "string"
+                                },
+                                "excerpt": {
+                                  "type": "string"
+                                },
+                                "picture": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "authorName",
+                                "excerpt",
+                                "picture"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         }
                       },
                       "required": [
@@ -10500,7 +10609,8 @@
                         "image",
                         "reactions",
                         "pinnedAt",
-                        "saved"
+                        "saved",
+                        "replyTo"
                       ],
                       "additionalProperties": false
                     }
@@ -10717,6 +10827,40 @@
                         "saved": {
                           "default": false,
                           "type": "boolean"
+                        },
+                        "replyTo": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "authorName": {
+                                  "type": "string"
+                                },
+                                "excerpt": {
+                                  "type": "string"
+                                },
+                                "picture": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "authorName",
+                                "excerpt",
+                                "picture"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         }
                       },
                       "required": [
@@ -10730,7 +10874,8 @@
                         "image",
                         "reactions",
                         "pinnedAt",
-                        "saved"
+                        "saved",
+                        "replyTo"
                       ],
                       "additionalProperties": false
                     }
@@ -10955,6 +11100,40 @@
                         "saved": {
                           "default": false,
                           "type": "boolean"
+                        },
+                        "replyTo": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "authorName": {
+                                  "type": "string"
+                                },
+                                "excerpt": {
+                                  "type": "string"
+                                },
+                                "picture": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "authorName",
+                                "excerpt",
+                                "picture"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         }
                       },
                       "required": [
@@ -10968,7 +11147,8 @@
                         "image",
                         "reactions",
                         "pinnedAt",
-                        "saved"
+                        "saved",
+                        "replyTo"
                       ],
                       "additionalProperties": false
                     }
@@ -11162,6 +11342,40 @@
                         "saved": {
                           "default": false,
                           "type": "boolean"
+                        },
+                        "replyTo": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "authorName": {
+                                  "type": "string"
+                                },
+                                "excerpt": {
+                                  "type": "string"
+                                },
+                                "picture": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "authorName",
+                                "excerpt",
+                                "picture"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         }
                       },
                       "required": [
@@ -11175,7 +11389,8 @@
                         "image",
                         "reactions",
                         "pinnedAt",
-                        "saved"
+                        "saved",
+                        "replyTo"
                       ],
                       "additionalProperties": false
                     }
@@ -11366,6 +11581,40 @@
                             "default": false,
                             "type": "boolean"
                           },
+                          "replyTo": {
+                            "default": null,
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "authorName": {
+                                    "type": "string"
+                                  },
+                                  "excerpt": {
+                                    "type": "string"
+                                  },
+                                  "picture": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "authorName",
+                                  "excerpt",
+                                  "picture"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "pinnedByName": {
                             "type": [
                               "string",
@@ -11385,6 +11634,7 @@
                           "reactions",
                           "pinnedAt",
                           "saved",
+                          "replyTo",
                           "pinnedByName"
                         ],
                         "additionalProperties": false
@@ -11637,6 +11887,40 @@
                             "default": false,
                             "type": "boolean"
                           },
+                          "replyTo": {
+                            "default": null,
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "authorName": {
+                                    "type": "string"
+                                  },
+                                  "excerpt": {
+                                    "type": "string"
+                                  },
+                                  "picture": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "authorName",
+                                  "excerpt",
+                                  "picture"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "channelName": {
                             "type": "string"
                           },
@@ -11666,6 +11950,7 @@
                           "reactions",
                           "pinnedAt",
                           "saved",
+                          "replyTo",
                           "channelName",
                           "savedAt"
                         ],

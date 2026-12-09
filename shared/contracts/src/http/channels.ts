@@ -34,6 +34,21 @@ const messageImage = z.object({
   height: z.number().int(),
 });
 
+/** The message a reply answers, as quoted above it: who said it and the start of it. */
+const replyQuote = z.object({
+  id: uuid,
+  authorName: z.string(),
+  /**
+   * Its words to the first line, at most REPLY_EXCERPT_MAX characters as a
+   * reader counts them (an emoji is one, however many code units), with "…"
+   * when there is more; empty for a picture. Written by the server, so not
+   * bounded here: a length check in code units would refuse a line of emoji.
+   */
+  excerpt: z.string(),
+  /** Whether it is a picture, so an empty excerpt can say so. */
+  picture: z.boolean(),
+});
+
 const message = z.object({
   id: uuid,
   channelId: uuid,
@@ -50,6 +65,8 @@ const message = z.object({
   pinnedAt: timestamp.nullable().default(null),
   /** Whether you saved it to come back to; nobody else's saving shows. */
   saved: z.boolean().default(false),
+  /** The message this one answers, quoted above it; null when it answers none (or it was deleted). */
+  replyTo: replyQuote.nullable().default(null),
 });
 
 const messageParams = workspaceParams.extend({ messageId: z.string() });
@@ -111,9 +128,10 @@ export const channelContracts = {
   'messages.create': contract({
     method: 'POST',
     path: '/workspaces/:workspaceId/channels/:channelId/messages',
-    summary: 'Post a message to a channel.',
+    summary:
+      'Post a message to a channel, optionally as a reply to one of its messages, which is quoted above it.',
     params: channelParams,
-    body: createMessageSchema,
+    body: createMessageSchema.extend({ replyToId: uuid.optional() }),
     status: 201,
     response: z.object({ message }),
   }),

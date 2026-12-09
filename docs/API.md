@@ -651,9 +651,9 @@ A page of a channel's messages, newest first, with a cursor for the next.
 
 ### `POST /workspaces/{workspaceId}/channels/{channelId}/messages`
 
-Post a message to a channel.
+Post a message to a channel, optionally as a reply to one of its messages, which is quoted above it.
 
-- Body: `body` (required)
+- Body: `body` (required), `replyToId`
 - Answers: 201
 - Name: `messages.create`
 

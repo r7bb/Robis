@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Reply to a chat message** (2026-12-08). Reply on a chat message answers
+  that one: Replying to sits over the box while you write, and the message
+  sent carries a quote of the one it answers, which jumps back to it.
 - **Mark a chat room unread from a message** (2026-12-08). Unread on a chat
   message puts your place back to it: New moves there and the room counts as
   unread again, to come back to when there is time.

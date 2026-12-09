@@ -2420,6 +2420,14 @@ export const messages = pgTable(
     imageBytes: integer('image_bytes'),
     imageWidth: integer('image_width'),
     imageHeight: integer('image_height'),
+    /**
+     * The message this one answers, quoted above it, as WhatsApp and Slack
+     * have it. Always in the same room (the route checks); null when it
+     * answers nothing, or once the message it answered is deleted.
+     */
+    replyToId: uuid('reply_to_id').references((): AnyPgColumn => messages.id, {
+      onDelete: 'set null',
+    }),
     createdAt: createdAt(),
     searchVector: tsvector('search_vector').generatedAlwaysAs(
       sql`to_tsvector('english', coalesce(body, ''))`,
@@ -2433,6 +2441,8 @@ export const messages = pgTable(
      */
     index('messages_channel_created_idx').on(t.channelId, t.createdAt, t.id),
     index('messages_search_idx').using('gin', t.searchVector),
+    // A delete clears the replies quoting it; only replies are indexed.
+    index('messages_reply_to_idx').on(t.replyToId).where(sql`${t.replyToId} is not null`),
     // One workspace's messages, newest first: where an issue's key is
     // looked for (its In chat list), so the scan never leaves the workspace.
     index('messages_workspace_created_idx').on(t.workspaceId, t.createdAt.desc(), t.id.desc()),

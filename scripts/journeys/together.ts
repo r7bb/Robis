@@ -302,6 +302,36 @@ export async function chatJourney(checks: Checks, ports: readonly [number, numbe
       JSON.stringify({ newLine, waiting }),
     );
 
+    // Ben replies to Ada's message: Replying to shows over his box, and his reply
+    // reaches Ada quoting hers.
+    await ben.page.eval(`(() => {
+      const row = [...document.querySelectorAll('[id^="message-"]')].find((r) =>
+        r.innerText.includes(${JSON.stringify(fixed)}));
+      [...(row?.querySelectorAll('button') ?? [])].find((b) => b.textContent.trim() === 'Reply')?.click();
+    })()`);
+    const replyBar = await waitUntil(
+      ben.page,
+      `document.querySelector('${composer}')?.closest('form')?.textContent.includes('Replying to') ?? false`,
+    );
+    const answer = `Half one suits me ${Date.now().toString(36)}`;
+    await focus(ben.page, composer);
+    await typeText(ben.page, answer);
+    await press(ben.page, 'Enter');
+    const quoted = await waitUntil(
+      ada.page,
+      `[...document.querySelectorAll('[id^="message-"]')].some((r) => r.innerText.includes(${JSON.stringify(answer)}) &&
+        r.querySelector('button[title="Go to the message this answers"]')?.textContent.includes(${JSON.stringify(fixed.slice(0, 20))}))`,
+    );
+    const barGone = await waitUntil(
+      ben.page,
+      `!document.querySelector('${composer}')?.closest('form')?.textContent.includes('Replying to')`,
+    );
+    checks.check(
+      'a reply shows Replying to while written, and reaches the other room quoting what it answers',
+      replyBar && quoted && barGone,
+      JSON.stringify({ replyBar, quoted, barGone }),
+    );
+
     checks.check(
       'a pinned message is marked, and the other open room counts and lists it, no reload',
       pinnedHere && counted && listed,
