@@ -1,6 +1,6 @@
 'use client';
 
-import type { IssueStatus, Role } from '@robis/shared';
+import type { IssuePriority, IssueStatus, Role } from '@robis/shared';
 import { useEffect, useRef } from 'react';
 import { stepCard } from '../../lib/board-keys.ts';
 import { useBoardShortcuts } from './use-board-shortcuts.ts';
@@ -18,6 +18,7 @@ type Card = {
   position: string | null;
   pending: boolean;
   assigneeId: string | null;
+  priority: IssuePriority;
 };
 type Part = 'card' | 'move';
 
@@ -59,6 +60,7 @@ export function useBoardKeyboard({
   cards,
   compose,
   setStatus,
+  setPriority,
   lift,
   select,
   assignToMe,
@@ -73,6 +75,8 @@ export function useBoardKeyboard({
   cards: readonly Card[];
   compose: () => void;
   setStatus: (id: string, status: IssueStatus) => void;
+  /** P, then a number, on a card. */
+  setPriority: (id: string, priority: IssuePriority) => void;
   lift: (card: Card) => void;
   select: (id: string) => void;
   /** I on a card: it goes to you, or you come off it; null until it is known who you are. */
@@ -120,11 +124,16 @@ export function useBoardKeyboard({
     previous: step('previous'),
     left: step('left'),
     right: step('right'),
-    status: (status) =>
+    status: ({ status }) =>
       onCard((c) => {
         if (!status || c.status === status) return;
         keepFocusOn(c.id);
         setStatus(c.id, status);
+      })(),
+    priority: ({ priority }) =>
+      onCard((c) => {
+        if (!priority || c.priority === priority || c.pending) return;
+        setPriority(c.id, priority);
       })(),
     lift: onCard((c) => {
       focus(card(c.id, 'move'));

@@ -1,13 +1,19 @@
 'use client';
 
-import type { IssueStatus, Role } from '@robis/shared';
+import type { Role } from '@robis/shared';
 import { useEffect, useRef } from 'react';
-import { BOARD_SHORTCUTS, type BoardKeyId, boardKeyFor } from '../../lib/board-keys.ts';
+import {
+  BOARD_SHORTCUTS,
+  type BoardKeyId,
+  type BoardKeyPress,
+  boardKeyFor,
+  PRIORITY_WAIT_MS,
+} from '../../lib/board-keys.ts';
 import { busyElsewhere } from '../../lib/key-guard.ts';
 import { may } from '../../lib/permissions.ts';
 import { issueKeyAction } from '../issues/issue-page-keys.ts';
 
-type Handlers = Partial<Record<BoardKeyId, (status?: IssueStatus) => void>>;
+type Handlers = Partial<Record<BoardKeyId, (press: BoardKeyPress) => void>>;
 
 /** A key held down repeats; these should happen once per press. */
 const ONCE: ReadonlySet<BoardKeyId> = new Set([
@@ -16,6 +22,7 @@ const ONCE: ReadonlySet<BoardKeyId> = new Set([
   'lift',
   'select',
   'assign-me',
+  'priority',
   'delete',
   'help',
 ]);
@@ -32,6 +39,24 @@ const leftAlone = (event: KeyboardEvent) =>
   busyElsewhere(event) || (inPeek(event.target) && issueKeyAction(event) !== null);
 
 /**
+ * The shortcut a key means and this role may use, or null: never one the
+ * page leaves be, a held key repeating a change, or one whose button the
+ * role would not see.
+ */
+function allowedPress(
+  event: KeyboardEvent,
+  afterP: boolean,
+  role: Role | undefined,
+): BoardKeyPress | null {
+  if (leftAlone(event)) return null;
+  const pressed = boardKeyFor(event, afterP);
+  if (!pressed || (event.repeat && ONCE.has(pressed.id))) return null;
+  const shortcut = BOARD_SHORTCUTS.find((s) => s.id === pressed.id);
+  if (shortcut?.action && !may(role, shortcut.action)) return null;
+  return pressed;
+}
+
+/**
  * The board's single keys (C2). A key does nothing while you type, while a
  * dialog is open, with Ctrl, Cmd or Alt held, or when something on the page
  * already handled it (a lifted card's arrows); a held key does not repeat
@@ -46,16 +71,22 @@ export function useBoardShortcuts(role: Role | undefined, handlers: Handlers) {
   roleRef.current = role;
 
   useEffect(() => {
+    // Until when a number names a priority: just after P.
+    let afterPUntil = 0;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (leftAlone(event)) return;
-      const pressed = boardKeyFor(event);
-      if (!pressed || (event.repeat && ONCE.has(pressed.id))) return;
-      const shortcut = BOARD_SHORTCUTS.find((s) => s.id === pressed.id);
-      if (shortcut?.action && !may(roleRef.current, shortcut.action)) return;
+      const afterP = Date.now() < afterPUntil;
+      afterPUntil = 0;
+      const pressed = allowedPress(event, afterP, roleRef.current);
+      if (!pressed) return;
       const run = latest.current[pressed.id];
       if (!run) return;
       event.preventDefault();
-      run(pressed.status);
+      // P alone waits for the number that names the priority.
+      if (pressed.id === 'priority' && !pressed.priority) {
+        afterPUntil = Date.now() + PRIORITY_WAIT_MS;
+        return;
+      }
+      run(pressed);
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);

@@ -1,4 +1,4 @@
-import { BOARD_COLUMNS, type IssueStatus, type Role } from '@robis/shared';
+import { BOARD_COLUMNS, type IssuePriority, type IssueStatus, type Role } from '@robis/shared';
 import { type Action, may } from './permissions.ts';
 
 /**
@@ -17,6 +17,7 @@ export type BoardKeyId =
   | 'lift'
   | 'select'
   | 'assign-me'
+  | 'priority'
   | 'delete'
   | 'filter'
   | 'views'
@@ -70,6 +71,13 @@ export const BOARD_SHORTCUTS: readonly BoardShortcut[] = [
     action: 'editIssue',
   },
   {
+    id: 'priority',
+    keys: ['P', '1'],
+    does: 'Its priority: P, then 1 urgent, 2 high, 3 medium, 4 low, or 0 none',
+    section: 'Cards',
+    action: 'editIssue',
+  },
+  {
     id: 'delete',
     keys: ['Delete', '⌫'],
     does: 'Delete it, after you confirm',
@@ -97,6 +105,7 @@ const LETTERS: Record<string, BoardKeyId> = {
   m: 'lift',
   x: 'select',
   i: 'assign-me',
+  p: 'priority',
   f: 'filter',
   v: 'views',
 };
@@ -111,13 +120,33 @@ const KEYS: Record<string, BoardKeyId> = {
 
 type KeyLike = { key: string; ctrlKey: boolean; metaKey: boolean; altKey: boolean };
 
+/** After P, the number pressed: Linear's order, 1 the most urgent, 0 none. */
+const PRIORITY_KEYS: Record<string, IssuePriority> = {
+  '0': 'NONE',
+  '1': 'URGENT',
+  '2': 'HIGH',
+  '3': 'MEDIUM',
+  '4': 'LOW',
+};
+
+/** How long after P a number still means a priority, in milliseconds. */
+export const PRIORITY_WAIT_MS = 1500;
+
+export type BoardKeyPress = { id: BoardKeyId; status?: IssueStatus; priority?: IssuePriority };
+
 /**
  * The shortcut a key press means, or null. Never with Ctrl, Cmd or Alt held,
  * which belong to the browser and the palette. Enter opens a card from the
- * card itself, so it is not a board-wide key.
+ * card itself, so it is not a board-wide key. `afterP`: P was just pressed,
+ * so a number names a priority (P alone is `priority` with none yet).
  */
-export function boardKeyFor(event: KeyLike): { id: BoardKeyId; status?: IssueStatus } | null {
+export function boardKeyFor(event: KeyLike, afterP = false): BoardKeyPress | null {
   if (event.ctrlKey || event.metaKey || event.altKey) return null;
+  // Just after P a number is a priority, not a column; any other key is itself.
+  if (afterP && /^[0-9]$/.test(event.key)) {
+    const priority = PRIORITY_KEYS[event.key];
+    return priority ? { id: 'priority', priority } : null;
+  }
   const column = /^[1-9]$/.test(event.key) ? BOARD_COLUMNS[Number(event.key) - 1] : undefined;
   if (column) return { id: 'status', status: column };
   const id = LETTERS[event.key.toLowerCase()] ?? KEYS[event.key];

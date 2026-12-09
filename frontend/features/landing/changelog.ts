@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-09',
     area: 'Product',
+    title: 'P sets a card’s priority',
+    brief:
+      'On the board, P then a number sets the focused card’s priority, as Linear has it: 1 urgent, 2 high, 3 medium, 4 low, 0 none.',
+    summary:
+      'A card’s status had its keys (1 to 4) but its priority meant opening the issue. Now P on the focused card, then a number within a moment, sets it: 1 urgent, 2 high, 3 medium, 4 low, 0 none. A number without P before it is still a column, and another key after P is itself. It works offline like the status keys, kept on the device and sent when back, and is listed in the ? shortcuts for those who may change issues.',
+    checked:
+      'Unit tests for the keys (P alone, each number after it, a number without P still a column, another key after P itself) and that guests are not offered it; the keyboard journey presses P then 1 on a card and finds the issue urgent through the API. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-09',
+    area: 'Product',
     title: 'A pull request only related to an issue leaves it open',
     brief:
       'An issue a pull request’s title names as only related (“part of WEB-12”, “related to WEB-12”, “refs WEB-12”, “see WEB-12”) is linked, but merging no longer moves it to done.',

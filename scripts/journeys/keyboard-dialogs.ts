@@ -163,6 +163,20 @@ export async function keyboardDialogsJourney(checks: Checks, port: number) {
       mine && offAgain,
       JSON.stringify({ mine, offAgain }),
     );
+    // P, then a number: the focused card's priority, 1 the most urgent.
+    await focus(page, '[data-card]');
+    await press(page, 'P');
+    await press(page, '1');
+    let urgent = false;
+    for (let tries = 0; tries < 20 && !urgent; tries++) {
+      const { issue: now } = await api<{ issue: { priority: string } }>(
+        page,
+        `/workspaces/${workspaceId}/issues/${issue.id}`,
+      );
+      urgent = now.priority === 'URGENT';
+      if (!urgent) await Bun.sleep(200);
+    }
+    checks.check('the board: P then 1 makes the focused card urgent', urgent);
     await dialog(checks, page, 'the issue peek', '[data-card]', () => press(page, 'Enter'));
     // Escape in a field with words in it leaves the field first, keeping
     // them; the next Escape shuts the peek.

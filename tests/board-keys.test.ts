@@ -139,3 +139,30 @@ describe('I gives the card to you', () => {
     expect(shortcutsFor('MEMBER').some((s) => s.id === 'assign-me')).toBe(true);
   });
 });
+
+describe('P, then a number, sets the card’s priority', () => {
+  const plain = { ctrlKey: false, metaKey: false, altKey: false };
+
+  test('P starts it; then 1 urgent, 2 high, 3 medium, 4 low, 0 none', () => {
+    expect(boardKeyFor({ ...plain, key: 'p' })).toEqual({ id: 'priority' });
+    expect(boardKeyFor({ ...plain, key: '1' }, true)).toEqual({
+      id: 'priority',
+      priority: 'URGENT',
+    });
+    expect(boardKeyFor({ ...plain, key: '2' }, true)?.priority).toBe('HIGH');
+    expect(boardKeyFor({ ...plain, key: '3' }, true)?.priority).toBe('MEDIUM');
+    expect(boardKeyFor({ ...plain, key: '4' }, true)?.priority).toBe('LOW');
+    expect(boardKeyFor({ ...plain, key: '0' }, true)?.priority).toBe('NONE');
+  });
+
+  test('a number without P before it is still a column; another key after P is itself', () => {
+    expect(boardKeyFor({ ...plain, key: '1' })).toEqual({ id: 'status', status: 'TODO' });
+    expect(boardKeyFor({ ...plain, key: 'j' }, true)).toEqual({ id: 'next' });
+    expect(boardKeyFor({ ...plain, key: '5' }, true)).toBeNull();
+  });
+
+  test('only for those who may change issues', () => {
+    expect(shortcutsFor('GUEST').some((s) => s.id === 'priority')).toBe(false);
+    expect(shortcutsFor('MEMBER').some((s) => s.id === 'priority')).toBe(true);
+  });
+});

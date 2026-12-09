@@ -231,6 +231,7 @@ export function ProjectBoard({
     cards: shown,
     compose,
     setStatus: (id, status) => void board.updateIssue(id, { status }),
+    setPriority: (id, priority) => void board.updateIssue(id, { priority }),
     lift: drag.lift,
     select: (id) => {
       if (!selection.on) selection.toggleOn();

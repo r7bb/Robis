@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **P sets a card’s priority** (2026-12-09). On the board, P then a number
+  sets the focused card’s priority, as Linear has it: 1 urgent, 2 high, 3
+  medium, 4 low, 0 none.
 - **A pull request only related to an issue leaves it open** (2026-12-09).
   An issue a pull request’s title names as only related (“part of WEB-12”,
   “related to WEB-12”, “refs WEB-12”, “see WEB-12”) is linked, but merging
