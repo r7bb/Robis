@@ -140,6 +140,9 @@ function FilterChip({
   );
 }
 
+/** Longer than an entry takes to fold away, so the page above has stopped moving. */
+const SETTLE_MS = 600;
+
 /**
  * The list's place in the address, on its own page: read once on arriving
  * (the search, the area, and the entry the hash names, opened and brought
@@ -167,9 +170,11 @@ function useAddress(
     const named = rows.find((row) => entrySlug(row.title) === window.location.hash.slice(1));
     if (named) {
       set.setOpen(named.title);
-      requestAnimationFrame(() =>
-        document.getElementById(entrySlug(named.title))?.scrollIntoView({ block: 'start' }),
-      );
+      const bring = () =>
+        document.getElementById(entrySlug(named.title))?.scrollIntoView({ block: 'start' });
+      requestAnimationFrame(bring);
+      // Again once the newest, open by itself, has folded away above it.
+      window.setTimeout(bring, SETTLE_MS);
     }
     setRead(true);
   }, [linked]);
