@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
 import { createHmac } from 'node:crypto';
-import { keysIn } from '@robis/api/github-pull-requests';
+import { keysIn, relatedOnly } from '@robis/api/github-pull-requests';
 import { auditEvents } from '@robis/database';
 import { and, eq } from 'drizzle-orm';
 import {
@@ -93,6 +93,13 @@ const prsOf = async (actor: Actor, workspaceId: string, issueId: string) =>
     .pullRequests as { number: number; state: string }[];
 
 describe('a pull request from GitHub', () => {
+  test('knows which keys a title names as only related', () => {
+    expect([
+      ...relatedOnly('Fix WEB-1, related to WEB-2; part of web-3. Refs: WEB-4, see WEB-5'),
+    ]).toEqual(['WEB-2', 'WEB-3', 'WEB-4', 'WEB-5']);
+    expect([...relatedOnly('Fix WEB-1 and close WEB-2')]).toEqual([]);
+  });
+
   test('reads issue keys from a title and a branch, either case, once each', () => {
     expect(keysIn('WA-12: fix the menu', 'wa-13-and-WA-12')).toEqual([
       { key: 'WA', number: 12 },
@@ -169,6 +176,31 @@ describe('a pull request from GitHub', () => {
         and(eq(auditEvents.entityId, issue.id), eq(auditEvents.eventType, 'issue.status_changed')),
       );
     expect(moved!.actorKind).toBe('system');
+  });
+
+  test('an issue named as only related is linked, and a merge leaves it be', async () => {
+    const { owner, workspace, file } = await setUp();
+    const fixed = await file('Header broken');
+    const related = await file('Header polish');
+    const { secret } = (await connect(owner, workspace.id, true)).json();
+    const merged = await deliver(
+      workspace.id,
+      secret,
+      pullRequest({
+        number: 12,
+        title: `Fix ${fixed.key}, related to ${related.key}`,
+        branch: 'main',
+        state: 'closed',
+        merged: true,
+      }),
+    );
+    expect(merged.json() as unknown).toEqual({ linked: 2, moved: 1 });
+    const status = async (id: string) =>
+      (await request(`/workspaces/${workspace.id}/issues/${id}`, { actor: owner })).json().issue
+        .status;
+    expect(await status(fixed.id)).toBe('DONE');
+    expect(await status(related.id)).toBe('TODO');
+    expect(await prsOf(owner, workspace.id, related.id)).toMatchObject([{ state: 'merged' }]);
   });
 
   test('a replayed or late delivery changes nothing, and a merge closes an issue only once', async () => {

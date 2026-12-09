@@ -58,9 +58,10 @@ export function GitHubPanel({ workspaceId }: { workspaceId: string }) {
         </h2>
         <p className="mt-1 max-w-[65ch] text-xs leading-relaxed text-faint">
           A pull request whose title or branch names an issue key, such as WEB-12, shows on that
-          issue with its state. GitHub signs what it sends with the secret below; anything unsigned
-          is refused. Any repository given the secret can name any issue here, so give it only to
-          your own.
+          issue with its state. A key the title names as only related (“part of WEB-12”, “related to
+          WEB-12”, “refs WEB-12”) is linked but never moved to done by a merge. GitHub signs what it
+          sends with the secret below; anything unsigned is refused. Any repository given the secret
+          can name any issue here, so give it only to your own.
         </p>
       </div>
       {error ? <InlineError>{messageOf(error)}</InlineError> : null}

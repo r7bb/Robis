@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A pull request only related to an issue leaves it open** (2026-12-09).
+  An issue a pull request’s title names as only related (“part of WEB-12”,
+  “related to WEB-12”, “refs WEB-12”, “see WEB-12”) is linked, but merging
+  no longer moves it to done.
 - **A board’s cycles never overlap** (2026-12-09). Planning or moving a
   cycle onto days another cycle on the same board already has is now
   refused, naming the one in the way, so the current cycle is always one.

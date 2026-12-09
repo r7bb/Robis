@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-09',
     area: 'Product',
+    title: 'A pull request only related to an issue leaves it open',
+    brief:
+      'An issue a pull request’s title names as only related (“part of WEB-12”, “related to WEB-12”, “refs WEB-12”, “see WEB-12”) is linked, but merging no longer moves it to done.',
+    summary:
+      'With merges set to move issues to done, every issue a pull request named was closed when it merged, even one it only touched in passing (“Fix WEB-11, related to WEB-12”). Now, as Linear has it, a key just after “related to”, “relates to”, “part of”, “refs” or “see” in the title is linked to the pull request and shows its state, but the merge leaves that issue as it is. A bare key, or one after “fixes”, still closes as before, and so does a key in the branch name. The GitHub panel says so.',
+    checked:
+      'Unit tests for which keys a title names as only related; an API test delivers a merged pull request that fixes one issue and is related to another, and finds the first done, the second still to do and linked. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-09',
+    area: 'Product',
     title: 'A board’s cycles never overlap',
     brief:
       'Planning or moving a cycle onto days another cycle on the same board already has is now refused, naming the one in the way, so the current cycle is always one.',

@@ -202,15 +202,16 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A pull request only related to an issue leaves it open.** An issue a
+  pull request’s title names as only related (“part of WEB-12”, “related to
+  WEB-12”, “refs WEB-12”, “see WEB-12”) is linked, but merging no longer
+  moves it to done.
 - **A board’s cycles never overlap.** Planning or moving a cycle onto days
   another cycle on the same board already has is now refused, naming the one
   in the way, so the current cycle is always one.
 - **Comments on one issue are one inbox entry.** Several new comments on one
   issue now show in the inbox as one entry, the newest, with how many more
   there are; opening it reads them all, dismissing it clears them all.
-- **Search results by keyboard.** On the search page, Down from the field
-  goes into the results, the arrow keys (or J and K) move through them,
-  Enter opens one, and Up from the first goes back to the field.
 
 <!-- latest:end -->
 

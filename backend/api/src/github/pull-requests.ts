@@ -10,6 +10,7 @@ import { applyIssueUpdate } from '../routes/issue-writes.ts';
  * for issue keys (WEB-12, or web-12 in a branch name); each key that names
  * an issue in this workspace links the pull request to it, with its state.
  * A merge moves the issue to done when the workspace chose that, once,
+ * unless the title names it as only related ("part of WEB-12"),
  * recorded in the trail as Robis's own change. GitHub's signature carries
  * no time, so each pull request keeps GitHub's own last-changed time and
  * an event no newer than it (a replay, or a late arrival) changes nothing.
@@ -32,6 +33,24 @@ export function keysIn(...texts: string[]): { key: string; number: number }[] {
     }
   }
   return [...found.values()];
+}
+
+/**
+ * Words that name an issue as only related, as Linear reads them: "related
+ * to WEB-4", "part of WEB-4", "refs WEB-4", "see WEB-4". A key just after
+ * one is linked, but a merge leaves its issue be; "fixes" and a bare key
+ * still close.
+ */
+const RELATED =
+  /\b(?:related\s+to|relates\s+to|part\s+of|refs?|see)\s*:?\s*([A-Za-z][A-Za-z0-9]{0,9})-(\d{1,9})\b/gi;
+
+/** The keys a pull request's title names as only related, "WEB-4" each. */
+export function relatedOnly(title: string): Set<string> {
+  const found = new Set<string>();
+  for (const match of title.matchAll(RELATED)) {
+    found.add(`${match[1]!.toUpperCase()}-${Number(match[2])}`);
+  }
+  return found;
 }
 
 /** Whether `header` is GitHub's signature of `body` with `secret`, compared in constant time. */
@@ -83,6 +102,24 @@ function stateOf(pr: PullRequestEvent['pull_request']) {
 const SYSTEM = { id: null, kind: 'system' as const };
 const SETTLED: readonly IssueStatus[] = ['DONE', 'CANCELED'];
 
+/**
+ * Whether this delivery moves a named issue to done: only the first merge
+ * GitHub reports (a later delivery cannot close again an issue someone
+ * reopened), when the workspace chose it, for an issue not settled, not
+ * still waiting in triage (a person decides there), and not named as only
+ * related ("part of WEB-4").
+ */
+function closesOnMerge(on: {
+  firstMerge: boolean;
+  moveToDone: boolean;
+  status: IssueStatus;
+  inTriage: boolean;
+  related: boolean;
+}): boolean {
+  if (!on.firstMerge || !on.moveToDone || SETTLED.includes(on.status)) return false;
+  return !on.inTriage && !on.related;
+}
+
 /** Link the pull request to the issues it names; how many, and how many moved to done. */
 export async function linkPullRequest(
   db: Database,
@@ -93,6 +130,7 @@ export async function linkPullRequest(
   const pr = event.pull_request;
   const keys = keysIn(pr.title, pr.head.ref);
   if (keys.length === 0) return { linked: 0, moved: 0 };
+  const related = relatedOnly(pr.title);
   const state = stateOf(pr);
   const changedAt = new Date(pr.updated_at);
   let linked = 0;
@@ -156,10 +194,14 @@ export async function linkPullRequest(
       linked++;
       // Only the first merge GitHub reports moves the issue: a later
       // delivery cannot close again an issue someone reopened.
-      const firstMerge = state === 'merged' && before?.state !== 'merged';
-      if (!firstMerge || !moveToDone || SETTLED.includes(issue.status)) return;
-      // Still waiting in triage: the pull request is linked, and a person decides.
-      if (issue.triageEnteredAt) return;
+      const closes = closesOnMerge({
+        firstMerge: state === 'merged' && before?.state !== 'merged',
+        moveToDone,
+        status: issue.status,
+        inTriage: issue.triageEnteredAt !== null,
+        related: related.has(`${key}-${number}`),
+      });
+      if (!closes) return;
       await applyIssueUpdate(tx, SYSTEM, {
         workspaceId,
         issueId: issue.id,
