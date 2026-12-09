@@ -1,6 +1,5 @@
-import { type Database, notify, users, workspaceMembers } from '@robis/database';
-import { parseMentions, resolveMentions } from '@robis/shared';
-import { and, eq, inArray } from 'drizzle-orm';
+import { type Database, notify } from '@robis/database';
+import { mentionedMembers } from '../mentioned.ts';
 
 /**
  * Mentions on the feed: each @username in a post or in a comment on one
@@ -24,17 +23,7 @@ export async function notifyFeedMentions(
     text: string;
   },
 ): Promise<void> {
-  const handles = parseMentions(input.text);
-  if (handles.length === 0) return;
-  // Only the members a handle could mean, not the whole member list.
-  const members = await db
-    .select({ id: users.id, username: users.username })
-    .from(workspaceMembers)
-    .innerJoin(users, eq(users.id, workspaceMembers.userId))
-    .where(
-      and(eq(workspaceMembers.workspaceId, input.workspaceId), inArray(users.username, handles)),
-    );
-  const mentioned = resolveMentions(input.text, members).filter((m) => m.id !== input.actorId);
+  const mentioned = await mentionedMembers(db, input.workspaceId, input.text, input.actorId);
   if (mentioned.length === 0) return;
   const place = input.commentId ? 'a comment on a post' : 'a post';
   const key = input.commentId ? `post_comment:${input.commentId}` : `post:${input.postId}`;

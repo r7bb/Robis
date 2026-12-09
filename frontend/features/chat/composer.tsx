@@ -10,8 +10,11 @@ import {
   useState,
 } from 'react';
 import { Button, InlineError } from '../../components/ui/primitives.tsx';
+import { combineSuggest } from '../../lib/emoji/combine-suggest.tsx';
 import { useEmojiSuggest } from '../../lib/emoji/use-emoji-suggest.tsx';
 import { useKeptDraft } from '../../lib/use-kept-draft.ts';
+import { useMyId, usePeople } from '../../lib/use-people.ts';
+import { useMentionSuggest } from '../feed/mention-suggest.tsx';
 import { ReplyPicker } from '../replies/reply-picker.tsx';
 import { usePutReply } from '../replies/use-put-reply.ts';
 import type { ChatDraft } from '../workspace/chat-controls.tsx';
@@ -33,6 +36,7 @@ const COUNTER_VISIBLE_FROM = MESSAGE_MAX_LENGTH - 200;
 const MAX_ROWS_PX = 160;
 
 export function Composer({
+  workspaceId,
   channelName,
   disabled,
   sending,
@@ -49,6 +53,8 @@ export function Composer({
   above = null,
   onEscape,
 }: {
+  /** Whose members an @name suggests. */
+  workspaceId: string;
   channelName: string;
   /** Shown over the box inside its frame: "Replying to …" while a reply is written. */
   above?: ReactNode;
@@ -77,8 +83,13 @@ export function Composer({
   const [body, setBody] = useState('');
   useKeptDraft(draftBox, body, setBody);
   const textarea = useRef<HTMLTextAreaElement>(null);
-  // Emoji by :name, the list opening upwards from the foot of the chat.
-  const emoji = useEmojiSuggest({ field: textarea, value: body, onChange: setBody, above: true });
+  // People by @name and emoji by :name, the lists opening upwards from the foot of the chat.
+  const { list: members } = usePeople(workspaceId);
+  const me = useMyId();
+  const field = { field: textarea, value: body, onChange: setBody, above: true };
+  const mentions = useMentionSuggest({ ...field, members, me });
+  const emoji = useEmojiSuggest(field);
+  const suggest = combineSuggest(mentions, emoji);
 
   // Asked to start a message: the text goes in, ahead of anything typed,
   // and the cursor at its end, ready to finish. Each ask is used once: the
@@ -125,7 +136,7 @@ export function Composer({
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
-    if (emoji.onKeyDown(event)) return;
+    if (suggest.onKeyDown(event)) return;
     if (event.key === 'Escape' && onEscape) {
       event.preventDefault();
       onEscape();
@@ -176,18 +187,18 @@ export function Composer({
               setBody(event.target.value);
               if (event.target.value.trim()) onTyping?.();
               resize();
-              emoji.track();
+              suggest.track();
             }}
             onKeyDown={onKeyDown}
             onKeyUp={(event) => {
               if (event.key.startsWith('Arrow') || event.key === 'Home' || event.key === 'End') {
-                emoji.track();
+                suggest.track();
               }
             }}
-            onClick={emoji.track}
-            onBlur={() => requestAnimationFrame(emoji.track)}
+            onClick={suggest.track}
+            onBlur={() => requestAnimationFrame(suggest.track)}
             aria-autocomplete="list"
-            {...emoji.field}
+            {...suggest.field}
             onPaste={(event) => {
               // A screenshot pasted into the box goes up as a picture; text
               // pastes as text, as ever.
@@ -211,7 +222,7 @@ export function Composer({
             aria-label={`Message #${channelName}`}
             className="max-h-40 flex-1 resize-none rounded-md border border-line bg-surface px-3 py-2 text-sm text-content placeholder:text-faint focus:border-accent-soft focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft disabled:opacity-50"
           />
-          {emoji.menu}
+          {suggest.menu}
         </div>
 
         {onSchedule ? (

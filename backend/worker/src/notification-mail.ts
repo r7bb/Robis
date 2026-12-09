@@ -75,27 +75,41 @@ function feedLinkOf(
   return null;
 }
 
+/** A place in a workspace a notification names by id: an issue, a message, a thread, a cycle, a release. */
+function placeLinkOf(base: string, payload: Record<string, unknown>): string | null {
+  const id = (key: string) => (typeof payload[key] === 'string' ? (payload[key] as string) : null);
+  const issueId = id('issueId');
+  if (issueId) return `${base}/issues/${issueId}`;
+  const channelId = id('channelId');
+  const messageId = id('messageId');
+  // As the app's own link to a message (lib/links.ts): its room, scrolled to it.
+  if (channelId && messageId) {
+    return `${base}?channel=${encodeURIComponent(channelId)}#message-${messageId}`;
+  }
+  const threadId = id('threadId');
+  if (threadId) {
+    const reply = id('replyId');
+    return `${base}/spaces/threads/${threadId}${reply ? `#reply-${reply}` : ''}`;
+  }
+  const cycleId = id('cycleId');
+  const projectId = id('projectId');
+  if (cycleId && projectId) return `${base}/projects/${projectId}?cycle=${cycleId}`;
+  if (id('releaseId')) return `${base}/releases`;
+  return null;
+}
+
 /** Where a notification leads, from the web origin and its own ids. */
-function linkOf(webOrigin: string, row: Row, payload: Record<string, unknown>): string {
-  if (row.workspaceId && typeof payload.issueId === 'string') {
-    return `${webOrigin}/workspaces/${row.workspaceId}/issues/${payload.issueId}`;
+export function linkOf(
+  webOrigin: string,
+  row: Pick<Row, 'workspaceId' | 'kind'>,
+  payload: Record<string, unknown>,
+): string {
+  if (row.workspaceId) {
+    const place =
+      placeLinkOf(`${webOrigin}/workspaces/${row.workspaceId}`, payload) ??
+      feedLinkOf(webOrigin, row.workspaceId, payload);
+    if (place) return place;
   }
-  if (row.workspaceId && typeof payload.threadId === 'string') {
-    const reply = typeof payload.replyId === 'string' ? `#reply-${payload.replyId}` : '';
-    return `${webOrigin}/workspaces/${row.workspaceId}/spaces/threads/${payload.threadId}${reply}`;
-  }
-  if (
-    row.workspaceId &&
-    typeof payload.cycleId === 'string' &&
-    typeof payload.projectId === 'string'
-  ) {
-    return `${webOrigin}/workspaces/${row.workspaceId}/projects/${payload.projectId}?cycle=${payload.cycleId}`;
-  }
-  if (row.workspaceId && typeof payload.releaseId === 'string') {
-    return `${webOrigin}/workspaces/${row.workspaceId}/releases`;
-  }
-  const feed = row.workspaceId ? feedLinkOf(webOrigin, row.workspaceId, payload) : null;
-  if (feed) return feed;
   if (row.kind === 'nudge' && typeof payload.nudge === 'string') {
     return `${webOrigin}/guide/${payload.nudge}`;
   }

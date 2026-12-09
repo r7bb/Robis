@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-09',
     area: 'Product',
+    title: 'Mention someone in chat',
+    brief:
+      'An @name in a chat message now tells that person, in their inbox and by mail as they have chosen, opening at the message; the message box suggests people as you type @.',
+    summary:
+      'Writing “@ben can you look?” in a chat room used to tell Ben nothing unless he happened to read the room; mentions only worked in issue comments and on the feed. Now an @name in a chat message tells that member as any mention does, with their own settings for the inbox and mail, and the notification opens the room at the message. The message box suggests people as you type @ (arrows and Enter or Tab to choose). Never the writer, never someone outside the workspace, and once per message: editing it tells only whoever it newly names.',
+    checked:
+      'API tests: a mention tells the member with the room and message; not the writer, not an outsider; a guest can name and be named; an edit tells only the newly named, once; the inbox link and the mail link both open the message in its room. The chat journey types @ and part of a name, picks it with Tab, sends, and finds the mention in the other person’s inbox. The full suite, lint, typecheck and knip.',
+    feature: {
+      name: 'Chat mentions',
+      where: 'Chat: type @ and a name',
+      layers: [
+        'Screen: the message box suggests people as you type @; the inbox entry opens the room at the message',
+        'API: posting or editing a message tells each newly named member (POST /channels/:channelId/messages, PATCH /messages/:messageId)',
+        'Database: a mention notification keyed on the message, so it is sent once; the mail links to the message',
+      ],
+    },
+  },
+  {
+    date: '2026-12-09',
+    area: 'Product',
     title: 'Swipe a chat message left to reply',
     brief:
       'On a phone, swiping a chat message to the left answers it, as Telegram has it: the message follows the finger, is marked once far enough, and Replying to opens over the box.',

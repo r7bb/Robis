@@ -29,12 +29,15 @@ export function useMentionSuggest({
   onChange,
   members,
   me,
+  above = false,
 }: {
   field: RefObject<HTMLTextAreaElement | null>;
   value: string;
   onChange: (next: string) => void;
   members: readonly Member[];
   me: string | null;
+  /** Open upwards, for a box at the foot of the screen (chat). */
+  above?: boolean;
 }): {
   /** Call as the text or the caret moves. */
   track: () => void;
@@ -95,7 +98,7 @@ export function useMentionSuggest({
       id={listId}
       role="listbox"
       aria-label="People to mention"
-      className="absolute left-3 right-3 top-full z-30 mt-1 overflow-hidden rounded-lg border border-line bg-raised py-1 shadow-xl"
+      className={`absolute left-3 right-3 z-30 overflow-hidden rounded-lg border border-line bg-raised py-1 shadow-xl ${above ? 'bottom-full mb-1' : 'top-full mt-1'}`}
     >
       {found.map((member, at) => (
         <div

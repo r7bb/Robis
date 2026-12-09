@@ -22,6 +22,7 @@ import {
   requireMembership,
 } from '../plugins/authz.ts';
 import { reactionsFor, savedAmong } from './chat-reads.ts';
+import { tellMentioned } from './message-mentions.ts';
 import { answeredIn, quoteOf, replyQuotes } from './message-replies.ts';
 
 /**
@@ -320,7 +321,7 @@ export async function channelRoutes(app: FastifyInstance, opts: { db: Database }
       const user = currentUser(request);
       const { workspaceId } = currentMembership(request);
 
-      await loadChannel(db, workspaceId, channelId);
+      const channel = await loadChannel(db, workspaceId, channelId);
       // A reply answers a message in this same room, never one elsewhere.
       const replyToId = input.replyToId
         ? await answeredIn(db, workspaceId, channelId, input.replyToId)
@@ -340,6 +341,18 @@ export async function channelRoutes(app: FastifyInstance, opts: { db: Database }
         messageId: created!.id,
         actorId: user.id,
       });
+      await tellMentioned(
+        db,
+        {
+          workspaceId,
+          actorId: user.id,
+          channelId,
+          channelName: channel.name,
+          messageId: created!.id,
+          text: input.body,
+        },
+        request.log,
+      );
 
       const quotes = await replyQuotes(db, workspaceId, [replyToId]);
       return {
@@ -377,7 +390,6 @@ export async function channelRoutes(app: FastifyInstance, opts: { db: Database }
         .returning();
       if (!updated) throw ApiError.notFound('Message not found');
 
-      // Not a new message: no one is told again of mentions it already made.
       await publishEvent(db, {
         type: 'message.updated',
         workspaceId,
@@ -385,6 +397,20 @@ export async function channelRoutes(app: FastifyInstance, opts: { db: Database }
         messageId,
         actorId: user.id,
       });
+      // Not a new message: only someone it newly names is told, never again whoever it named.
+      const channel = await loadChannel(db, workspaceId, updated.channelId);
+      await tellMentioned(
+        db,
+        {
+          workspaceId,
+          actorId: user.id,
+          channelId: updated.channelId,
+          channelName: channel.name,
+          messageId,
+          text: updated.body,
+        },
+        request.log,
+      );
 
       return { message: { ...messageWire(updated), authorName: user.name } };
     },

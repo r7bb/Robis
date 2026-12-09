@@ -13,6 +13,7 @@
     "./handlers": "./src/handlers.ts",
     "./heartbeat": "./src/heartbeat.ts",
     "./mail": "./src/mail.ts",
+    "./notification-mail": "./src/notification-mail.ts",
     "./metrics": "./src/metrics.ts",
     "./cycle-ending": "./src/cycle-ending.ts",
     "./release-due": "./src/release-due.ts",

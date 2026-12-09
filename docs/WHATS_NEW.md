@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Mention someone in chat** (2026-12-09). An @name in a chat message now
+  tells that person, in their inbox and by mail as they have chosen, opening
+  at the message; the message box suggests people as you type @.
 - **Swipe a chat message left to reply** (2026-12-09). On a phone, swiping a
   chat message to the left answers it, as Telegram has it: the message
   follows the finger, is marked once far enough, and Replying to opens over

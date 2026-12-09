@@ -142,6 +142,7 @@ export function ChatView({
         // Its own key: MessageList beside it is keyed by the channel id, and two
         // siblings sharing a key make React draw children twice.
         key={`composer:${channel?.id ?? 'none'}`}
+        workspaceId={workspaceId}
         draftBox={channel ? chatDraftBox(channel.id) : null}
         onTyping={typing.typed}
         channelName={channel?.name ?? ''}

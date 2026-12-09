@@ -202,15 +202,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Mention someone in chat.** An @name in a chat message now tells that
+  person, in their inbox and by mail as they have chosen, opening at the
+  message; the message box suggests people as you type @.
 - **Swipe a chat message left to reply.** On a phone, swiping a chat message
   to the left answers it, as Telegram has it: the message follows the
   finger, is marked once far enough, and Replying to opens over the box.
 - **A reply’s quote finds a message further back.** Pressing the quote on a
   chat reply now finds the message it answers even when it is further back
   than what is loaded, and brings it into view.
-- **Reply to a chat message.** Reply on a chat message answers that one:
-  Replying to sits over the box while you write, and the message sent
-  carries a quote of the one it answers, which jumps back to it.
 
 <!-- latest:end -->
 

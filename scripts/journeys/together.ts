@@ -332,6 +332,36 @@ export async function chatJourney(checks: Checks, ports: readonly [number, numbe
       JSON.stringify({ replyBar, quoted, barGone }),
     );
 
+    // Ada names Ben with @: the box suggests him, Tab puts his name in, and
+    // once sent he has a mention in his inbox, leading to the message.
+    await focus(ada.page, composer);
+    await typeText(ada.page, `Over to @${ben.username.slice(0, 3)}`);
+    const suggested = await waitUntil(
+      ada.page,
+      `document.querySelector('[role="listbox"][aria-label="People to mention"]')?.textContent.includes(${JSON.stringify(ben.username)}) ?? false`,
+    );
+    await press(ada.page, 'Tab');
+    const named = await waitUntil(
+      ada.page,
+      `document.querySelector('${composer}')?.value.includes(${JSON.stringify(`@${ben.username}`)}) ?? false`,
+    );
+    await press(ada.page, 'Enter');
+    let mentioned = false;
+    for (let tries = 0; tries < 20 && !mentioned; tries++) {
+      const inbox = await api<{
+        notifications: { kind: string; payload: { channelId?: string } }[];
+      }>(ben.page, '/notifications');
+      mentioned = inbox.notifications.some(
+        (item) => item.kind === 'mention' && !!item.payload.channelId,
+      );
+      if (!mentioned) await Bun.sleep(250);
+    }
+    checks.check(
+      'an @name in chat is suggested as it is typed, and tells that person in their inbox',
+      suggested && named && mentioned,
+      JSON.stringify({ suggested, named, mentioned }),
+    );
+
     checks.check(
       'a pinned message is marked, and the other open room counts and lists it, no reload',
       pinnedHere && counted && listed,
