@@ -23,6 +23,14 @@ export function firstUnread(
   return messages.find((m) => m.authorId !== me && Date.parse(m.createdAt) > after)?.id ?? null;
 }
 
+/**
+ * The place a room is marked unread from: a millisecond before the message,
+ * as the server keeps it, so "New" lands on that message.
+ */
+export function placeBefore(createdAt: string): string {
+  return new Date(Date.parse(createdAt) - 1).toISOString();
+}
+
 /** Asked by the message box when Up is pressed in it empty: edit my newest message. */
 export const EDIT_LAST_MESSAGE = 'robis:edit-last-message';
 

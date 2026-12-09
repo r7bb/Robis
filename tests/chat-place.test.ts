@@ -5,6 +5,7 @@ import {
   lastOwnMessage,
   MESSAGE_REACTION_FACES,
   nextWaitingRoom,
+  placeBefore,
   roomsWaiting,
 } from '@robis/web/features/chat/chat-place.ts';
 
@@ -108,5 +109,17 @@ describe('the next room waiting', () => {
     expect(nextWaitingRoom(rooms, new Map([['b', 3]]), 'b')).toBeNull();
     expect(nextWaitingRoom(rooms, new Map(), 'b')).toBeNull();
     expect(nextWaitingRoom([], unread, null)).toBeNull();
+  });
+});
+
+describe('placeBefore', () => {
+  test('is a millisecond before the message, so New lands on it', () => {
+    const messages = [
+      { id: 'a', authorId: 'them', createdAt: '2026-12-08T10:00:00.000Z' },
+      { id: 'b', authorId: 'them', createdAt: '2026-12-08T10:00:05.250Z' },
+      { id: 'c', authorId: 'them', createdAt: '2026-12-08T10:00:09.000Z' },
+    ];
+    expect(placeBefore('2026-12-08T10:00:05.250Z')).toBe('2026-12-08T10:00:05.249Z');
+    expect(firstUnread(messages, placeBefore(messages[1]!.createdAt), 'me')).toBe('b');
   });
 });

@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-08',
     area: 'Product',
+    title: 'Mark a chat room unread from a message',
+    brief:
+      'Unread on a chat message puts your place back to it: New moves there and the room counts as unread again, to come back to when there is time.',
+    summary:
+      'Reading a message you cannot deal with yet used to mean remembering it, because opening a room marks it read. Now Unread, among a message’s actions, puts your place just before it: the New line moves to that message, the room’s count comes back, and the room stays unread while it is open, until you go to another room. Your own messages never count as unread, so they do not offer it. Marking a room read also now uses the database’s clock, so a message posted in the same millisecond as the read is not left behind as unread.',
+    checked:
+      'API tests mark a room unread from a message (it and what follows count, the place the app works out matches the server’s, a message from another room or workspace is not found); a unit test for the place; the chat journey marks Ada’s message unread for Ben and sees New and the count. The full suite, lint, typecheck and knip.',
+    feature: {
+      name: 'Mark unread',
+      where: 'Chat, on someone else’s message: Unread',
+      layers: [
+        'Screen: Unread among the message’s actions moves New to it and leaves the room unread while it stays open',
+        'API: PUT /channels/:channelId/unread with the message, returning the place and the count',
+        'Database: the reader’s place in channel_reads set a millisecond before the message',
+      ],
+    },
+  },
+  {
+    date: '2026-12-08',
+    area: 'Product',
     title: 'Undo send in chat',
     brief:
       'For a few seconds after a chat message goes, Sent · Undo takes it back from the room and puts its words back in the box, for the wrong room or the typo seen too late.',

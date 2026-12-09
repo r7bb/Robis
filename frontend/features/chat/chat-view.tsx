@@ -2,13 +2,14 @@
 
 import type { Avatar as AvatarRef } from '@robis/shared';
 import { can, type Role } from '@robis/shared';
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { ApiError } from '../../lib/api.ts';
 import { chatDraftBox } from '../../lib/kept-draft.ts';
 import { useOnline } from '../../lib/use-online.ts';
 import { Summarise } from '../assist/summarise.tsx';
 import type { ChatDraft } from '../workspace/chat-controls.tsx';
 import { Composer } from './composer.tsx';
+import { MarkUnreadProvider } from './mark-unread.tsx';
 import { MessageList } from './message-list.tsx';
 import { ScheduledStrip, useScheduleMessage } from './scheduled.tsx';
 import type { ChannelSummary } from './types.ts';
@@ -80,7 +81,11 @@ export function ChatView({
   const schedule = useScheduleMessage(workspaceId, channelId);
 
   const messages = flattenMessages(history.data?.pages);
-  const newSince = useReadPlace(workspaceId, channelId, messages.at(-1)?.id);
+  const place = useReadPlace(workspaceId, channelId, messages.at(-1)?.id);
+  const markUnread = useMemo(
+    () => ({ me: currentUserId, markUnreadFrom: place.markUnreadFrom }),
+    [currentUserId, place.markUnreadFrom],
+  );
 
   return (
     <section className="flex min-h-0 min-w-0 flex-1 flex-col bg-surface">
@@ -112,23 +117,25 @@ export function ChatView({
           </p>
         </div>
       ) : (
-        <MessageList
-          // A channel of its own each time, so another's messages never count as arriving.
-          key={channelId}
-          workspaceId={workspaceId}
-          messages={messages}
-          loaded={history.isSuccess}
-          currentUserId={currentUserId}
-          avatars={avatars}
-          canModerate={can(role, 'message:delete_any')}
-          canReact={can(role, 'message:create')}
-          canPin={can(role, 'message:pin')}
-          newSince={newSince}
-          onDelete={(messageId) => remove.mutate(messageId)}
-          onLoadOlder={() => history.fetchNextPage()}
-          hasOlder={Boolean(history.hasNextPage)}
-          loadingOlder={history.isFetchingNextPage}
-        />
+        <MarkUnreadProvider value={markUnread}>
+          <MessageList
+            // A channel of its own each time, so another's messages never count as arriving.
+            key={channelId}
+            workspaceId={workspaceId}
+            messages={messages}
+            loaded={history.isSuccess}
+            currentUserId={currentUserId}
+            avatars={avatars}
+            canModerate={can(role, 'message:delete_any')}
+            canReact={can(role, 'message:create')}
+            canPin={can(role, 'message:pin')}
+            newSince={place.since}
+            onDelete={(messageId) => remove.mutate(messageId)}
+            onLoadOlder={() => history.fetchNextPage()}
+            hasOlder={Boolean(history.hasNextPage)}
+            loadingOlder={history.isFetchingNextPage}
+          />
+        </MarkUnreadProvider>
       )}
 
       <TypingLine names={typing.names} />

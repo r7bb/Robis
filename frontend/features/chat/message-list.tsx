@@ -18,6 +18,7 @@ import { StatusEmoji } from '../status/status-emoji.tsx';
 import { StoryRing } from '../stories/story-ring.tsx';
 import { EDIT_LAST_MESSAGE, firstUnread, lastOwnMessage } from './chat-place.ts';
 import { CopyMessageLink } from './copy-message-link.tsx';
+import { MarkUnreadButton } from './mark-unread.tsx';
 import { MessageBody } from './message-body.tsx';
 import { EditMessage } from './message-edit.tsx';
 import { PinButton, PinnedMark } from './message-pins.tsx';
@@ -445,6 +446,7 @@ function MessageActions({
       <RemindMe workspaceId={workspaceId} about="message" id={message.id} subtle />
       {canPin ? <PinButton workspaceId={workspaceId} message={message} /> : null}
       <SaveButton workspaceId={workspaceId} message={message} />
+      <MarkUnreadButton message={message} />
       <CopyMessageLink workspaceId={workspaceId} message={message} />
       {deletable ? (
         <button

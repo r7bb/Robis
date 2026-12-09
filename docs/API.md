@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-336 routes.
+337 routes.
 
 ## activity
 
@@ -678,6 +678,14 @@ Write a message now and send it later: at `sendAt`, between a minute and 60 days
 - Body: `body` (required), `sendAt` (required)
 - Answers: 200
 - Name: `scheduledMessages.create`
+
+### `PUT /workspaces/{workspaceId}/channels/{channelId}/unread`
+
+Mark a room unread from one of its messages: it and what came after count as unread again, to come back to.
+
+- Body: `messageId` (required)
+- Answers: 200
+- Name: `channels.markUnread`
 
 ## check-in
 

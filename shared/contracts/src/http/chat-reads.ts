@@ -5,7 +5,8 @@ import { contract, timestamp } from './contract.ts';
 
 /**
  * Chat that keeps your place: how many messages wait in each room since you
- * last read it, marking a room read, and quick reactions on a message.
+ * last read it, marking a room read (or unread from a message), and quick
+ * reactions on a message.
  */
 
 /** Past this, a room shows "99+": the exact count is not the point. */
@@ -49,6 +50,18 @@ export const chatReadContracts = {
     summary: 'Mark a room read up to its newest message.',
     params: workspaceParams.extend({ channelId: z.string() }),
     response: z.object({ lastReadAt: timestamp }),
+  }),
+  'channels.markUnread': contract({
+    method: 'PUT',
+    path: '/workspaces/:workspaceId/channels/:channelId/unread',
+    summary:
+      'Mark a room unread from one of its messages: it and what came after count as unread again, to come back to.',
+    params: workspaceParams.extend({ channelId: z.string() }),
+    body: z.object({ messageId: z.string() }),
+    response: z.object({
+      lastReadAt: timestamp,
+      unread: z.number().int().nonnegative(),
+    }),
   }),
   'messages.react': contract({
     method: 'PUT',

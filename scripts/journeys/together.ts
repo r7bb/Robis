@@ -277,6 +277,31 @@ export async function chatJourney(checks: Checks, ports: readonly [number, numbe
       JSON.stringify({ savedHere, saved: savedList.saved.length }),
     );
 
+    // Ben marks the room unread from Ada's message: "New" moves to it and the room counts again.
+    await ben.page.eval(`(() => {
+      const row = [...document.querySelectorAll('[id^="message-"]')].find((r) =>
+        r.innerText.includes(${JSON.stringify(fixed)}));
+      [...(row?.querySelectorAll('button') ?? [])].find((b) => b.textContent.trim() === 'Unread')?.click();
+    })()`);
+    const newLine = await waitUntil(
+      ben.page,
+      `document.body.textContent.includes('New messages from here')`,
+    );
+    let waiting = 0;
+    for (let tries = 0; tries < 20 && waiting === 0; tries++) {
+      const reads = await api<{ rooms: { unread: number }[] }>(
+        ben.page,
+        `/workspaces/${ada.workspaceId}/channel-reads`,
+      );
+      waiting = Math.max(0, ...reads.rooms.map((room) => room.unread));
+      if (waiting === 0) await Bun.sleep(250);
+    }
+    checks.check(
+      'marking a room unread from a message shows New there and counts the room again',
+      newLine && waiting > 0,
+      JSON.stringify({ newLine, waiting }),
+    );
+
     checks.check(
       'a pinned message is marked, and the other open room counts and lists it, no reload',
       pinnedHere && counted && listed,

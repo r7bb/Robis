@@ -1,5 +1,6 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
 import { channelReads } from '@robis/database';
+import { firstUnread, placeBefore } from '@robis/web/features/chat/chat-place.ts';
 import { and, eq } from 'drizzle-orm';
 import {
   type Actor,
@@ -100,6 +101,69 @@ describe('unread', () => {
       await request(`/workspaces/${theirs.id}/channel-reads`, { actor: other })
     ).json();
     expect(listed.rooms.map((r: { channelId: string }) => r.channelId)).not.toContain(channelId);
+  });
+});
+
+describe('mark unread', () => {
+  const unreadFrom = (actor: Actor, ws: string, channelId: string, messageId: string) =>
+    request(`${ws}/channels/${channelId}/unread`, {
+      method: 'PUT',
+      actor,
+      payload: { messageId },
+    });
+
+  test('from a message, it and what came after wait as unread again', async () => {
+    const { me, them, ws, channelId } = await room();
+    await say(them, ws, channelId, 'One');
+    // Places are kept to the millisecond: messages a few apart, as people write them.
+    await Bun.sleep(3);
+    const two = await say(them, ws, channelId, 'Two');
+    await say(them, ws, channelId, 'Three');
+    await request(`${ws}/channels/${channelId}/read`, { method: 'PUT', actor: me });
+    expect((await unreadIn(me, ws, channelId)).unread).toBe(0);
+
+    const marked = await unreadFrom(me, ws, channelId, two.id);
+    expect(marked.statusCode).toBe(200);
+    expect(marked.json().unread).toBe(2);
+    // The place the app works out for itself, so "New" lands on that message.
+    const listed = (await request(`${ws}/channels/${channelId}/messages`, { actor: me })).json();
+    const shown = listed.messages.find((m: { id: string }) => m.id === two.id);
+    expect(marked.json().lastReadAt).toBe(placeBefore(shown.createdAt));
+    const oldestFirst = [...listed.messages].reverse();
+    expect(firstUnread(oldestFirst, marked.json().lastReadAt, me.id)).toBe(two.id);
+    const place = await unreadIn(me, ws, channelId);
+    expect(place).toMatchObject({ unread: 2, lastReadAt: marked.json().lastReadAt });
+  });
+
+  test('works on a room never opened, and moves the place back past a read', async () => {
+    const { me, them, ws, channelId } = await room();
+    const first = await say(them, ws, channelId, 'First');
+    await say(them, ws, channelId, 'Second');
+    expect((await unreadFrom(me, ws, channelId, first.id)).json().unread).toBe(2);
+    await request(`${ws}/channels/${channelId}/read`, { method: 'PUT', actor: me });
+    expect((await unreadFrom(me, ws, channelId, first.id)).json().unread).toBe(2);
+  });
+
+  test('a message from another room, or not a message, is not found', async () => {
+    const { me, them, ws, channelId } = await room();
+    const other = await request(`${ws}/channels`, {
+      method: 'POST',
+      actor: me,
+      payload: { name: 'elsewhere' },
+    });
+    const elsewhere = other.json().channel.id as string;
+    const there = await say(them, ws, elsewhere, 'Over here');
+    expect((await unreadFrom(me, ws, channelId, there.id)).statusCode).toBe(404);
+    expect((await unreadFrom(me, ws, channelId, 'not-a-uuid')).statusCode).toBe(404);
+    expect((await unreadFrom(me, ws, channelId, crypto.randomUUID())).statusCode).toBe(404);
+  });
+
+  test('another workspace cannot move your place', async () => {
+    const { them, ws, channelId } = await room();
+    const message = await say(them, ws, channelId, 'Hello');
+    const outsider = await createActor('Outsider');
+    await createWorkspace(outsider, 'Theirs');
+    expect((await unreadFrom(outsider, ws, channelId, message.id)).statusCode).toBe(404);
   });
 });
 

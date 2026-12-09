@@ -90,9 +90,10 @@ async function messageIn(db: Database, workspaceId: string, messageId: string) {
 }
 
 /**
- * Chat that keeps your place: unread counts per room, marking a room read,
- * and quick reactions. A reaction is announced by ids only, as messages are,
- * so whoever hears it re-reads the room through the same authorised route.
+ * Chat that keeps your place: unread counts per room, marking a room read
+ * (or unread again from a message), and quick reactions. A reaction is
+ * announced by ids only, as messages are, so whoever hears it re-reads the
+ * room through the same authorised route.
  */
 export async function chatReadRoutes(app: FastifyInstance, opts: { db: Database }) {
   const { db } = opts;
@@ -143,17 +144,59 @@ export async function chatReadRoutes(app: FastifyInstance, opts: { db: Database 
       const { workspaceId } = currentMembership(request);
       const me = currentUser(request).id;
       const channel = await loadChannel(db, workspaceId, channelId);
-      const now = new Date();
+      // The database's clock, to the microsecond as messages are stamped, so a
+      // message posted in the same millisecond is not left unread.
       // Never moved back: a stale tab marking read cannot make old news new.
       const [row] = await db
         .insert(channelReads)
-        .values({ channelId: channel.id, userId: me, workspaceId, lastReadAt: now })
+        .values({ channelId: channel.id, userId: me, workspaceId, lastReadAt: sql`now()` })
         .onConflictDoUpdate({
           target: [channelReads.channelId, channelReads.userId],
           set: { lastReadAt: sql`greatest(${channelReads.lastReadAt}, excluded.last_read_at)` },
         })
         .returning({ lastReadAt: channelReads.lastReadAt });
       return { lastReadAt: row!.lastReadAt };
+    },
+  );
+
+  serve(
+    app,
+    contracts['channels.markUnread'],
+    { preHandler: [requireAuth, requireMembership(db, 'channel:read')] },
+    async (request, { params: { channelId }, body: { messageId } }) => {
+      const { workspaceId } = currentMembership(request);
+      const me = currentUser(request).id;
+      const channel = await loadChannel(db, workspaceId, channelId);
+      const message = await messageIn(db, workspaceId, messageId);
+      if (message.channelId !== channel.id) throw ApiError.notFound('Message not found');
+      // A millisecond before the message (to the millisecond, as the app reads
+      // times), so it is the first counted; asked for, so it may move back.
+      const before = sql`(select date_trunc('milliseconds', ${messages.createdAt}) - interval '1 millisecond'
+                            from ${messages} where ${messages.id} = ${message.id})`;
+      const [row] = await db
+        .insert(channelReads)
+        .values({ channelId: channel.id, userId: me, workspaceId, lastReadAt: before })
+        .onConflictDoUpdate({
+          target: [channelReads.channelId, channelReads.userId],
+          set: { lastReadAt: sql`excluded.last_read_at` },
+        })
+        .returning({ lastReadAt: channelReads.lastReadAt });
+      const [waiting] = await db
+        .select({ unread: count() })
+        .from(messages)
+        .where(
+          and(
+            eq(messages.channelId, channel.id),
+            sql`${messages.authorId} <> ${me}`,
+            // The stored place, to the microsecond, not the rounded copy returned.
+            sql`${messages.createdAt} > (select ${channelReads.lastReadAt} from ${channelReads}
+                 where ${channelReads.channelId} = ${channel.id} and ${channelReads.userId} = ${me})`,
+          ),
+        );
+      return {
+        lastReadAt: row!.lastReadAt,
+        unread: Math.min(waiting?.unread ?? 0, UNREAD_SHOWN_MAX),
+      };
     },
   );
 

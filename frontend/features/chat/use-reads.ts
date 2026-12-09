@@ -2,8 +2,10 @@
 
 import { contracts } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { call } from '../../lib/api.ts';
+import { placeBefore } from './chat-place.ts';
+import type { ChatMessage } from './types.ts';
 
 /** Other rooms are counted again this often: their messages are not pushed to this tab. */
 const UNREAD_POLL_MS = 30_000;
@@ -22,30 +24,68 @@ export function useUnread(workspaceId: string): ReadonlyMap<string, number> {
 /**
  * Where "New" goes in the open room: how far you had read when you opened
  * it, held while you stay, and the room marked read while it is in view
- * (on opening, and as messages arrive with the tab showing).
+ * (on opening, and as messages arrive with the tab showing). Marked unread
+ * from a message, "New" moves to it and the room is left unread until you
+ * go to another room.
  */
 export function useReadPlace(
   workspaceId: string,
   channelId: string | null,
   newestId: string | undefined,
-): string | null {
+): { since: string | null; markUnreadFrom: (message: ChatMessage) => void } {
   const queryClient = useQueryClient();
   const [since, setSince] = useState<{ channelId: string; at: string | null } | null>(null);
   const held = useRef<string | null>(null);
+  // The room marked unread here: not marked read again while it stays open.
+  const leftUnread = useRef<string | null>(null);
+  const recount = () => queryClient.invalidateQueries({ queryKey: ['channel-reads', workspaceId] });
+  // The last mark read on its way, so a mark unread is never overtaken by it.
+  const marking = useRef<Promise<unknown>>(Promise.resolve());
   const mark = useMutation({
-    mutationFn: (id: string) =>
-      call(contracts['channels.markRead'], { params: { workspaceId, channelId: id } }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['channel-reads', workspaceId] }),
+    mutationFn: (id: string) => {
+      const sent = call(contracts['channels.markRead'], { params: { workspaceId, channelId: id } });
+      marking.current = sent.catch(() => undefined);
+      return sent;
+    },
+    onSuccess: recount,
   });
+  const unmark = useMutation({
+    mutationFn: async (message: ChatMessage) => {
+      await marking.current;
+      return call(contracts['channels.markUnread'], {
+        params: { workspaceId, channelId: message.channelId },
+        body: { messageId: message.id },
+      });
+    },
+    onSuccess: recount,
+    // Not kept: "New" is taken down and the room is marked read again as it would have been.
+    onError: (_error, message) => {
+      leftUnread.current = null;
+      setSince({ channelId: message.channelId, at: null });
+    },
+  });
+
+  const { mutate: unmarkFrom } = unmark;
+  const markUnreadFrom = useCallback(
+    (message: ChatMessage) => {
+      leftUnread.current = message.channelId;
+      setSince({ channelId: message.channelId, at: placeBefore(message.createdAt) });
+      unmarkFrom(message);
+    },
+    [unmarkFrom],
+  );
 
   // The place as it was on opening, read once per room.
   useEffect(() => {
     if (!channelId || held.current === channelId) return;
     held.current = channelId;
+    leftUnread.current = null;
     void call(contracts['channels.unread'], { params: { workspaceId } }).then(({ rooms }) => {
       const room = rooms.find((r) => r.channelId === channelId);
       // Never read: the last day counts as new, as the count does.
       const neverRead = new Date(Date.now() - DAY_MS).toISOString();
+      // Marked unread while this was asked: that place stands.
+      if (leftUnread.current === channelId) return;
       setSince({ channelId, at: room && room.unread > 0 ? (room.lastReadAt ?? neverRead) : null });
     });
   }, [workspaceId, channelId]);
@@ -54,6 +94,7 @@ export function useReadPlace(
   useEffect(() => {
     if (!channelId || !newestId) return;
     const markIfShown = () => {
+      if (leftUnread.current === channelId) return;
       if (document.visibilityState === 'visible') mark.mutate(channelId);
     };
     markIfShown();
@@ -61,7 +102,7 @@ export function useReadPlace(
     return () => document.removeEventListener('visibilitychange', markIfShown);
   }, [channelId, newestId]);
 
-  return since && since.channelId === channelId ? since.at : null;
+  return { since: since && since.channelId === channelId ? since.at : null, markUnreadFrom };
 }
 
 /** Mark these rooms read at once, as opening each would, then count again. */

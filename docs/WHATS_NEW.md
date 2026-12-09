@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Mark a chat room unread from a message** (2026-12-08). Unread on a chat
+  message puts your place back to it: New moves there and the room counts as
+  unread again, to come back to when there is time.
 - **Undo send in chat** (2026-12-08). For a few seconds after a chat message
   goes, Sent · Undo takes it back from the room and puts its words back in
   the box, for the wrong room or the typo seen too late.
