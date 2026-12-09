@@ -1,6 +1,7 @@
 import { AREAS, CHANGELOG, type Entry } from './changelog.ts';
 import { Chapter, ChapterTitle } from './chapter.tsx';
 import { WhatsNewList } from './whats-new-list.tsx';
+import { entrySlug } from './whats-new-search.ts';
 
 /**
  * What has shipped, newest first, and how each thing was checked.
@@ -76,6 +77,15 @@ function EntryBody({ entry }: { entry: Entry }) {
         <span className="text-muted">How it was checked. </span>
         {entry.checked}
       </p>
+      {/* A plain button: the list copies for all of them (whats-new-list.tsx). */}
+      <button
+        type="button"
+        data-copy-entry={entrySlug(entry.title)}
+        aria-label={`Copy a link to “${entry.title}”`}
+        className="mt-5 rounded-full border border-white/10 px-3 py-1 text-xs text-faint transition-colors hover:border-white/20 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft data-[copied]:border-accent-soft data-[copied]:text-accent-soft"
+      >
+        Copy link
+      </button>
     </div>
   );
 }

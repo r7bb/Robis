@@ -50,7 +50,7 @@ export const CHANGELOG: readonly Entry[] = [
     brief:
       'Each entry on the What’s new page has an anchor of its own, and the page keeps its search, its area and the open entry in the address, so a link opens just as it was shared.',
     summary:
-      'Sharing one thing from What’s new meant sending the whole page and saying where to look. Now each entry has an anchor made from its title (robis.me/whats-new#mute-a-chat-room), and a link to it opens that entry and brings it into view. The search and the area chosen are kept in the address too (?q=mute&area=Product), so a search can be shared as it stands. The address changes in place, never filling the back button.',
+      'Sharing one thing from What’s new meant sending the whole page and saying where to look. Now each entry has an anchor made from its title (robis.me/whats-new#mute-a-chat-room), and a link to it opens that entry and brings it into view. The search and the area chosen are kept in the address too (?q=mute&area=Product), so a search can be shared as it stands. The address changes in place, never filling the back button. Each entry, opened, has Copy link, which puts that link on the clipboard from the landing page or its own.',
     checked:
       'Unit tests that a title makes a short, readable anchor, and that every one of the entries has an anchor of its own; checked on robis.me after deploying, opening a link to one entry and a link with a search. The full suite, lint, typecheck and knip.',
   },

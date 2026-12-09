@@ -1,6 +1,13 @@
 'use client';
 
-import { type CSSProperties, type ReactNode, useEffect, useId, useState } from 'react';
+import {
+  type CSSProperties,
+  type MouseEvent,
+  type ReactNode,
+  useEffect,
+  useId,
+  useState,
+} from 'react';
 import type { Area, Entry } from './changelog.ts';
 import { entrySlug, matchesSearch } from './whats-new-search.ts';
 
@@ -81,12 +88,19 @@ export function WhatsNewList({
           <p aria-live="polite" className="sr-only">
             {query.trim() ? `${shown.length} found` : ''}
           </p>
+          <p data-copy-said="" aria-live="polite" className="sr-only" />
         </div>
       </div>
 
       {/* Keyed by the filter, so a change re-runs the staggered entrance
           rather than swapping rows in place. */}
-      <ol key={area ?? 'all'} data-entry-list="" className="border-t border-white/10 lg:col-span-8">
+      {/* biome-ignore lint/a11y/useKeyWithClickEvents: the clicks it catches are its entries' own Copy link buttons, which a keyboard presses as buttons */}
+      <ol
+        key={area ?? 'all'}
+        data-entry-list=""
+        onClick={copyEntryLink}
+        className="border-t border-white/10 lg:col-span-8"
+      >
         {shown.map(({ row, at }, index) => (
           <EntryRow
             key={row.title}
@@ -138,6 +152,42 @@ function FilterChip({
       </span>
     </button>
   );
+}
+
+/** How long a copied link's button says so. */
+const COPIED_MS = 2000;
+
+/**
+ * Every entry's Copy link, caught here rather than one handler each: the
+ * entries are many, and a button each would all wake up with the page. The
+ * button says it was copied for a moment (`data-copied`), and a screen
+ * reader is told.
+ */
+function copyEntryLink(event: MouseEvent<HTMLOListElement>) {
+  const button = (event.target as Element).closest<HTMLButtonElement>('[data-copy-entry]');
+  if (!button) return;
+  const link = `${window.location.origin}/whats-new#${button.dataset.copyEntry}`;
+  void navigator.clipboard
+    .writeText(link)
+    .then(() => {
+      button.dataset.copied = '';
+      button.textContent = 'Link copied';
+      say('Link copied');
+      window.setTimeout(() => {
+        delete button.dataset.copied;
+        button.textContent = 'Copy link';
+      }, COPIED_MS);
+    })
+    .catch(() => {
+      button.textContent = 'Could not copy';
+      say('Could not copy the link');
+    });
+}
+
+/** Tell a screen reader, through the list's own polite line. */
+function say(words: string) {
+  const line = document.querySelector('[data-copy-said]');
+  if (line) line.textContent = words;
 }
 
 /** Longer than an entry takes to fold away, so the page above has stopped moving. */
