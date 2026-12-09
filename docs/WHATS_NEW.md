@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Search what’s new** (2026-12-09). The What’s new page has a search:
+  every word typed is looked for in each entry’s title and summary, and the
+  area counts follow it.
 - **P sets a card’s priority** (2026-12-09). On the board, P then a number
   sets the focused card’s priority, as Linear has it: 1 urgent, 2 high, 3
   medium, 4 low, 0 none.

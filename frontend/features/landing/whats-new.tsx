@@ -5,7 +5,7 @@ import { WhatsNewList } from './whats-new-list.tsx';
 /**
  * What has shipped, newest first, and how each thing was checked.
  *
- * Interactive where it earns it: filter by area, and open an entry to see
+ * Interactive where it earns it: filter by area, search, and open an entry to see
  * the evidence behind it (`whats-new-list.tsx`). The entries themselves are
  * written out here, on the server, and handed to that list already made:
  * the changelog is long, and as part of the page's JavaScript it was 400 KB
@@ -14,7 +14,8 @@ import { WhatsNewList } from './whats-new-list.tsx';
  */
 export function WhatsNew({ standalone = false }: { standalone?: boolean }) {
   const areas = AREAS.filter((candidate) => CHANGELOG.some((entry) => entry.area === candidate));
-  const rows = CHANGELOG.map(({ title, date, area }) => ({ title, date, area }));
+  // The brief rides along for the search: short, so the page stays light.
+  const rows = CHANGELOG.map(({ title, date, area, brief }) => ({ title, date, area, brief }));
 
   return (
     <Chapter ruled={!standalone}>

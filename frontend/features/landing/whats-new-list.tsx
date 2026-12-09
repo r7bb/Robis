@@ -2,9 +2,10 @@
 
 import { type CSSProperties, type ReactNode, useId, useState } from 'react';
 import type { Area, Entry } from './changelog.ts';
+import { matchesSearch } from './whats-new-search.ts';
 
 /** What a row shows closed: the rest of an entry arrives already rendered. */
-type Row = Pick<Entry, 'title' | 'date' | 'area'>;
+type Row = Pick<Entry, 'title' | 'date' | 'area' | 'brief'>;
 
 /**
  * The changelog's list: filter by area, and open an entry to see the
@@ -31,14 +32,15 @@ export function WhatsNewList({
   intro: ReactNode;
 }) {
   const [area, setArea] = useState<Area | null>(null);
+  const [query, setQuery] = useState('');
   const [open, setOpen] = useState<string | null>(rows[0]?.title ?? null);
   const baseId = useId();
 
-  const shown = rows
-    .map((row, at) => ({ row, at }))
-    .filter(({ row }) => !area || row.area === area);
+  // The search narrows every area alike; the counts say what each holds of it.
+  const found = rows.map((row, at) => ({ row, at })).filter(({ row }) => matchesSearch(row, query));
+  const shown = found.filter(({ row }) => !area || row.area === area);
   const countFor = (candidate: Area | null) =>
-    candidate ? rows.filter((row) => row.area === candidate).length : rows.length;
+    candidate ? found.filter(({ row }) => row.area === candidate).length : found.length;
 
   return (
     <div className="grid gap-[clamp(2.5rem,5vw,5rem)] lg:grid-cols-12">
@@ -58,6 +60,20 @@ export function WhatsNewList({
               />
             ))}
           </fieldset>
+          <input
+            type="search"
+            name="q"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            autoComplete="off"
+            spellCheck={false}
+            placeholder="Search what’s new…"
+            aria-label="Search what’s new"
+            className="mt-4 w-full max-w-xs rounded-full border border-white/10 bg-transparent px-4 py-1.5 text-sm text-content placeholder:text-faint focus-visible:border-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+          />
+          <p aria-live="polite" className="sr-only">
+            {query.trim() ? `${shown.length} found` : ''}
+          </p>
         </div>
       </div>
 
@@ -76,6 +92,11 @@ export function WhatsNewList({
           />
         ))}
       </ol>
+      {shown.length === 0 ? (
+        <p className="text-sm text-faint lg:col-span-8 lg:col-start-5">
+          Nothing here matches “{query.trim()}”. Try fewer words, or Everything.
+        </p>
+      ) : null}
     </div>
   );
 }
