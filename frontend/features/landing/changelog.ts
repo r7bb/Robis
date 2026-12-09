@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-09',
     area: 'Site',
+    title: 'A first visit that does not stall',
+    brief:
+      'The offline helper now asks once more for a script that fails to arrive, where a dropped connection on a first visit could leave the page loaded but dead.',
+    summary:
+      'About one CI run in five, the landing page loaded in the smoke test but never came alive, and the check’s own record showed why: a dozen of its scripts failed at once (net::ERR_FAILED). On a first visit the offline helper takes the page over as it loads, so scripts already on their way pass through it, and when one connection dropped, every one of them failed with no second try. Now a script that fails outright is asked for once more before giving up; a script never changes, so asking again is always safe. This is a likely cause found from the evidence, not one reproduced, so the smoke test will say over the next runs whether it is the whole answer.',
+    checked:
+      'Read from the failing runs’ records, which named the failed scripts. The change is to the offline helper alone; the full suite, lint, the journeys (offline ones included) and the smoke tests in CI. Whether the one-in-five stall is gone shows over the next runs.',
+  },
+  {
+    date: '2026-12-09',
+    area: 'Site',
     title: 'Follow what’s new in a feed reader',
     brief:
       'What’s new now has an Atom feed at /whats-new/feed.xml with the newest fifty entries, each linked to its own place on the page; the page says so, and feed readers find it on their own.',

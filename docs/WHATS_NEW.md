@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A first visit that does not stall** (2026-12-09). The offline helper now
+  asks once more for a script that fails to arrive, where a dropped
+  connection on a first visit could leave the page loaded but dead.
 - **Follow what’s new in a feed reader** (2026-12-09). What’s new now has an
   Atom feed at /whats-new/feed.xml with the newest fifty entries, each
   linked to its own place on the page; the page says so, and feed readers

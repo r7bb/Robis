@@ -202,6 +202,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A first visit that does not stall.** The offline helper now asks once
+  more for a script that fails to arrive, where a dropped connection on a
+  first visit could leave the page loaded but dead.
 - **Follow what’s new in a feed reader.** What’s new now has an Atom feed at
   /whats-new/feed.xml with the newest fifty entries, each linked to its own
   place on the page; the page says so, and feed readers find it on their
@@ -209,9 +212,6 @@ no write lost and nothing done twice.
 - **Link to one entry of what’s new.** Each entry on the What’s new page has
   an anchor of its own, and the page keeps its search, its area and the open
   entry in the address, so a link opens just as it was shared.
-- **Search what’s new.** The What’s new page has a search: every word typed
-  is looked for in each entry’s title and summary, and the area counts
-  follow it.
 
 <!-- latest:end -->
 

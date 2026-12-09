@@ -143,9 +143,25 @@ async function cacheFirst(request) {
   const cached = await cache.match(request);
   if (cached) return cached;
 
-  const response = await fetch(request);
+  const response = await fetchOnceMore(request);
   if (response.ok) cache.put(request, response.clone());
   return response;
+}
+
+/**
+ * A static file from the network, asked again once if the first try fails
+ * outright. Taking a page over as it loads (`clients.claim()` on a first
+ * visit) puts its scripts already on their way through here, and a dropped
+ * connection then failed a dozen at once, leaving the page dead
+ * (net::ERR_FAILED in the smoke test, about one run in five). A static
+ * file never changes, so asking again is always safe.
+ */
+async function fetchOnceMore(request) {
+  try {
+    return await fetch(request);
+  } catch {
+    return fetch(request);
+  }
 }
 
 /**
