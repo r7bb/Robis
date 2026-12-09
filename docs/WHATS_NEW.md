@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The inbox by keyboard** (2026-12-09). In the inbox, the arrow keys (or J
+  and K) move between notifications, Enter opens one, and Delete dismisses
+  it, as Linear has it.
 - **Shift-Escape marks every room read** (2026-12-09). With the chat open,
   Shift-Escape marks every other room with messages waiting as read, as
   Slack has it; Escape alone still closes things.

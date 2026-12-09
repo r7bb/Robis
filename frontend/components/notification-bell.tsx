@@ -2,8 +2,9 @@
 
 import { contracts } from '@robis/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
+import { type KeyboardEvent as ReactKeyboardEvent, useEffect, useRef, useState } from 'react';
 import { call } from '../lib/api.ts';
+import { inboxStep, isDismissKey } from '../lib/inbox-keys.ts';
 import { INBOX_TAB_NAMES, INBOX_TABS, type InboxTab, splitInbox } from '../lib/inbox-tabs.ts';
 import { useUnreadInTitle } from '../lib/unread-title.ts';
 import { useInbox } from '../lib/use-inbox.ts';
@@ -122,7 +123,11 @@ export function NotificationBell() {
           {items.length === 0 ? (
             <p className="px-4 py-6 text-center text-sm text-faint">{EMPTY_LINES[tab]}</p>
           ) : (
-            <ul className="max-h-96 divide-y divide-line overflow-y-auto">
+            <ul
+              aria-label="Notifications: up and down to move, Delete to dismiss"
+              onKeyDown={(event) => onListKey(event, items, (id) => dismiss.mutate(id))}
+              className="max-h-96 divide-y divide-line overflow-y-auto"
+            >
               {items.map((item) => (
                 <InboxEntry
                   key={item.id}
@@ -136,10 +141,49 @@ export function NotificationBell() {
               ))}
             </ul>
           )}
+          {items.length > 0 ? (
+            <p
+              aria-hidden="true"
+              className="border-t border-line px-4 py-1.5 text-[10px] text-faint"
+            >
+              ↑ ↓ to move · Enter opens · Delete dismisses
+            </p>
+          ) : null}
         </div>
       )}
     </div>
   );
+}
+
+/** The entries' own links in the panel, in order: what the keys move between. */
+function entryLinks(within: Element | null): HTMLElement[] {
+  return [...(within?.querySelectorAll<HTMLElement>('[data-entry-link]') ?? [])];
+}
+
+/**
+ * Keys on the list (inbox-keys.ts): up and down, or J and K, between entries,
+ * Home and End to the ends, and Delete dismisses the one in hand, focus
+ * going on to the next.
+ */
+function onListKey(
+  event: ReactKeyboardEvent<HTMLUListElement>,
+  items: readonly { id: string }[],
+  dismiss: (id: string) => void,
+) {
+  if (event.metaKey || event.ctrlKey || event.altKey) return;
+  const links = entryLinks(event.currentTarget);
+  const at = links.indexOf(document.activeElement as HTMLElement);
+  if (isDismissKey(event.key) && at >= 0) {
+    event.preventDefault();
+    const item = items[at];
+    if (item) dismiss(item.id);
+    (links[at + 1] ?? links[at - 1])?.focus();
+    return;
+  }
+  const to = inboxStep(event.key, at, links.length);
+  if (to === null) return;
+  event.preventDefault();
+  links[to]?.focus();
 }
 
 /**
@@ -161,6 +205,12 @@ function InboxTabs({
       aria-label="Notifications"
       className="flex gap-1 border-b border-line px-3 pt-2"
       onKeyDown={(event) => {
+        // Down from the tabs goes on into the list below.
+        if (event.key === 'ArrowDown') {
+          event.preventDefault();
+          entryLinks(event.currentTarget.parentElement)[0]?.focus();
+          return;
+        }
         const step = { ArrowRight: 1, ArrowLeft: -1, Home: 0, End: 0 }[event.key];
         if (step === undefined) return;
         event.preventDefault();

@@ -401,6 +401,27 @@ export async function chatJourney(checks: Checks, ports: readonly [number, numbe
       markedForBen,
     );
 
+    // Ben's inbox by keyboard: Down from the tabs reaches the mention, Delete dismisses it.
+    await ben.page.clickText('button[aria-expanded]', 'Inbox');
+    const tab = `[role="tab"][aria-selected="true"]`;
+    await waitUntil(ben.page, `!!document.querySelector('${tab}')`);
+    await ben.page.eval(`document.querySelector('${tab}')?.focus()`);
+    await press(ben.page, 'ArrowDown');
+    const entries = `document.querySelectorAll('[data-entry-link]').length`;
+    const before = await ben.page.eval<number>(entries);
+    const onEntry = await waitUntil(
+      ben.page,
+      `document.activeElement?.hasAttribute('data-entry-link') ?? false`,
+    );
+    await press(ben.page, 'Delete');
+    const dismissed = await waitUntil(ben.page, `${entries} < ${before}`);
+    await press(ben.page, 'Escape');
+    checks.check(
+      'the inbox by keyboard: Down from the tabs reaches an entry, Delete dismisses it',
+      before > 0 && onEntry && dismissed,
+      JSON.stringify({ before, onEntry, dismissed }),
+    );
+
     checks.check(
       'a pinned message is marked, and the other open room counts and lists it, no reload',
       pinnedHere && counted && listed,

@@ -143,7 +143,12 @@ export function InboxEntry({
   return (
     <li className={item.readAt && !waiting ? 'opacity-60' : ''}>
       <div className="flex items-start hover:bg-surface">
-        <Link href={hrefFor(item)} onClick={onOpen} className="min-w-0 flex-1 px-4 py-3">
+        <Link
+          href={hrefFor(item)}
+          onClick={onOpen}
+          data-entry-link
+          className="min-w-0 flex-1 px-4 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-soft"
+        >
           <div className="flex items-baseline justify-between gap-2">
             <span className="text-sm text-content">{headlineFor(item)}</span>
             {!item.readAt && !waiting && (
