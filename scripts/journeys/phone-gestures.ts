@@ -8,6 +8,7 @@ import type { Page } from '../capture/cdp.ts';
 import { WAIT_MS } from '../smoke/browser-input.ts';
 import { WEB } from '../smoke/browser-session.ts';
 import type { Checks } from './checks.ts';
+import { api } from './people.ts';
 import { carry, fingers, type Point, swipe, tap, touch } from './phone-touch.ts';
 
 const MENU = 'dialog.action-sheet[open]';
@@ -185,6 +186,11 @@ async function swipedShut(page: Page, panel: string, share: number, from: 'top' 
 
 /** The chat, the menu and Sapha, each swiped back to its edge on a phone. */
 export async function swipeSheetsAway(checks: Checks, page: Page, board: string) {
+  // A message in the room, to swipe left and answer.
+  const ws = board.split('/projects/')[0]!;
+  const { channels } = await api<{ channels: { id: string }[] }>(page, `${ws}/channels`);
+  const words = `Swipe me ${Date.now().toString(36)}`;
+  await api(page, `${ws}/channels/${channels[0]!.id}/messages`, 'POST', { body: words });
   await page.goto(`${WEB}${board}`);
   await page.waitFor(`!!document.querySelector('[data-chat-toggle]')`, WAIT_MS);
   await Bun.sleep(500);
@@ -206,6 +212,25 @@ export async function swipeSheetsAway(checks: Checks, page: Page, board: string)
   const sprangBack = await page.eval<boolean>(
     `document.querySelector('${chat}')?.style.translate === ''`,
   );
+  // A message swiped left is answered (right stays the chat's swipe away).
+  const listed = await shows(
+    page,
+    `document.querySelector('${chat}')?.innerText.includes(${JSON.stringify(words)}) ?? false`,
+  );
+  const row = await page.eval<Point | null>(`(() => {
+    const row = [...document.querySelectorAll('${chat} [data-message-row]')].find((r) =>
+      r.innerText.includes(${JSON.stringify(words)}));
+    if (!row) return null;
+    const b = row.getBoundingClientRect();
+    return { x: b.right - 40, y: b.top + b.height / 2 };
+  })()`);
+  if (row) await swipe(page, row, -120);
+  const replying = await shows(
+    page,
+    `document.querySelector('${chat} textarea[aria-label^="Message #"]')?.closest('form')?.textContent.includes('Replying to') ?? false`,
+  );
+  const stillOpen = await page.eval<boolean>(`!!document.querySelector('${chat}')`);
+  await page.eval(`document.querySelector('button[aria-label="Cancel reply"]')?.click()`);
   const chatShut = await swipedShut(page, chat, 0.55, 'top');
 
   await page.eval(`document.querySelector('[data-menu-toggle]').click()`);
@@ -222,6 +247,11 @@ export async function swipeSheetsAway(checks: Checks, page: Page, board: string)
   await Bun.sleep(500);
   const saphaShut = await swipedShut(page, sapha, 0.55, 'top');
   checks.check('a second finger mid-swipe puts the chat back, open', sprangBack);
+  checks.check(
+    'a chat message swiped left is answered, and the chat stays open',
+    listed && replying && stillOpen,
+    JSON.stringify({ listed, replying, stillOpen }),
+  );
   checks.check('swiped back to its edge, the chat closes', chatShut);
   checks.check('swiped back to the left, the menu closes', drawerShut);
   checks.check('swiped back to its edge, Sapha closes', saphaShut);

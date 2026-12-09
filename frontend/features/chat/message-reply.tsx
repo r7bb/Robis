@@ -18,6 +18,11 @@ const ReplyContext = createContext<((message: ChatMessage) => void) | null>(null
 /** Given by the open room when its reader may post there. */
 export const ReplyProvider = ReplyContext.Provider;
 
+/** Reply's handler for the open room, or null when its reader may not post. */
+export function useReplyStart(): ((message: ChatMessage) => void) | null {
+  return useContext(ReplyContext);
+}
+
 /** Reply, among a message's actions: answer this one, quoted above yours. */
 export function ReplyButton({ message }: { message: ChatMessage }) {
   const replyTo = useContext(ReplyContext);

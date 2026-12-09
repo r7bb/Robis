@@ -46,6 +46,25 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-09',
     area: 'Product',
+    title: 'Swipe a chat message left to reply',
+    brief:
+      'On a phone, swiping a chat message to the left answers it, as Telegram has it: the message follows the finger, is marked once far enough, and Replying to opens over the box.',
+    summary:
+      'Replying on a phone meant finding the small Reply among a message’s actions. Now a message swiped left with a finger answers it: the row follows the finger, slows and is marked once it has gone far enough, and let go there, Replying to opens over the message box; short of it, the row springs back. Left, because right already swipes the chat away. Up and down stays a scroll, and a swipe starting in a text box is left alone.',
+    checked:
+      'Unit tests for how far counts and how the row follows (slowing past the point, never past its limit); the phone journey swipes a message left in the open chat with a real touch, sees Replying to, and the chat stays open. The full suite, lint, typecheck and knip.',
+    feature: {
+      name: 'Swipe to reply',
+      where: 'Chat on a phone: swipe a message left',
+      layers: [
+        'Screen: the row follows the finger leftwards, marked past the reply point, and Replying to opens on letting go there',
+        'API: the same reply as Reply, POST /channels/:channelId/messages with replyToId',
+      ],
+    },
+  },
+  {
+    date: '2026-12-09',
+    area: 'Product',
     title: 'A reply’s quote finds a message further back',
     brief:
       'Pressing the quote on a chat reply now finds the message it answers even when it is further back than what is loaded, and brings it into view.',

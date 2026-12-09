@@ -202,15 +202,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Swipe a chat message left to reply.** On a phone, swiping a chat message
+  to the left answers it, as Telegram has it: the message follows the
+  finger, is marked once far enough, and Replying to opens over the box.
 - **A reply’s quote finds a message further back.** Pressing the quote on a
   chat reply now finds the message it answers even when it is further back
   than what is loaded, and brings it into view.
 - **Reply to a chat message.** Reply on a chat message answers that one:
   Replying to sits over the box while you write, and the message sent
   carries a quote of the one it answers, which jumps back to it.
-- **Mark a chat room unread from a message.** Unread on a chat message puts
-  your place back to it: New moves there and the room counts as unread
-  again, to come back to when there is time.
 
 <!-- latest:end -->
 

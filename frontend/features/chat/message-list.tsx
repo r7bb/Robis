@@ -23,10 +23,11 @@ import { MessageBody } from './message-body.tsx';
 import { EditMessage } from './message-edit.tsx';
 import { PinButton, PinnedMark } from './message-pins.tsx';
 import { MessageReactions, ReactPicker } from './message-reactions.tsx';
-import { ReplyButton, ReplyQuote } from './message-reply.tsx';
+import { ReplyButton, ReplyQuote, useReplyStart } from './message-reply.tsx';
 import { SaveButton } from './message-save.tsx';
 import type { ChatMessage } from './types.ts';
 import { type OlderPage, useSeekMessage } from './use-seek-message.ts';
+import { useSwipeReply } from './use-swipe-reply.ts';
 
 /**
  * The transcript.
@@ -177,6 +178,17 @@ export function MessageList({
 
   // A link to one message (from search) opens at it.
   useScrollToHash(messages.length > 0);
+  // A message swiped left with a finger is answered, as Reply would.
+  const startReply = useReplyStart();
+  useSwipeReply(
+    scroller,
+    startReply
+      ? (id) => {
+          const message = latest.current.messages.find((m) => m.id === id);
+          if (message) startReply(message);
+        }
+      : null,
+  );
   // A reply's quote whose original is further back: older pages until it is found.
   const quotedMissing = useSeekMessage({
     loadOlder: onLoadOlder,
@@ -327,7 +339,8 @@ function MessageRow({
 }) {
   return (
     <div
-      className={`group relative flex flex-wrap gap-3 rounded-md px-2 hover:bg-surface/60 focus-within:bg-surface/60 ${grouped ? 'py-0.5' : 'pt-2 pb-0.5'}`}
+      data-message-row
+      className={`group relative flex flex-wrap gap-3 rounded-md px-2 hover:bg-surface/60 focus-within:bg-surface/60 touch-pan-y data-[reply-ready]:bg-accent/10 ${grouped ? 'py-0.5' : 'pt-2 pb-0.5'}`}
     >
       {grouped ? (
         // Keeps the text aligned with the ungrouped rows above it, and shows
