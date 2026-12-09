@@ -15,6 +15,7 @@ import { useSwipeAway } from '../../lib/use-swipe-away.ts';
 import { useChatControls } from '../workspace/chat-controls.tsx';
 import { useLiveEvents } from '../workspace/live.tsx';
 import { IssueDetail } from './issue-detail.tsx';
+import { useIssueKeys } from './use-issue-keys.ts';
 
 /**
  * Open and close the peek: an issue over the board, without leaving it.
@@ -87,6 +88,8 @@ export function IssuePeek() {
   const { peeked, close } = usePeek();
   const queryClient = useQueryClient();
   const sheet = useRef<HTMLElement>(null);
+  // S, W, I, Y and Shift-Y act on the peeked issue while focus is in it, as on its page.
+  useIssueKeys(sheet);
 
   // The frame's connection hears this issue while it is peeked.
   const refresh = useCoalesced(() => {

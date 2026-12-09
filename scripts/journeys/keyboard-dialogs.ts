@@ -182,6 +182,28 @@ export async function keyboardDialogsJourney(checks: Checks, port: number) {
         kept && (await waitUntil(page, `!document.querySelector('[data-peek]')`)),
       );
     }
+    // In the peek, the issue's own keys: W watches it, I gives it to you, as on its page.
+    await focus(page, '[data-card]');
+    await press(page, 'Enter');
+    if (await waitUntil(page, `!!document.querySelector('[data-peek]')`)) {
+      await page.eval(`document.querySelector('[data-peek]').focus()`);
+      await press(page, 'W');
+      await press(page, 'I');
+      let watched = false;
+      for (let tries = 0; tries < 20 && !watched; tries++) {
+        watched = (await api<{ watching: boolean }>(page, `${ws}/issues/${issue.id}/watch`))
+          .watching;
+        if (!watched) await Bun.sleep(200);
+      }
+      const takenInPeek = await settles(owner.userId);
+      checks.check(
+        'the issue peek: W watches the issue and I gives it to you, as on its page',
+        watched && takenInPeek,
+        JSON.stringify({ watched, takenInPeek }),
+      );
+      await press(page, 'Escape');
+      await waitUntil(page, `!document.querySelector('[data-peek]')`);
+    }
     await page.eval('document.activeElement?.blur(); document.body.focus()');
     await dialog(checks, page, 'the shortcut help', 'body', () => press(page, '?'));
     await dialog(checks, page, 'the command palette', 'body', async () => {

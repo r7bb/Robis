@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **An issue’s keys work in its peek** (2026-12-09). S, W, I, Y and Shift-Y
+  now work in the issue peek over the board, as on the issue’s own page:
+  star it, watch it, take it, copy its link or its branch name.
 - **Chat’s new parts, for keyboards and screen readers** (2026-12-09). A
   message’s Reply, Unread, Edit and Delete show where the keyboard is;
   Replying to is read out as it appears; and a message that names you says

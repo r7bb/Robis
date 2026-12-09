@@ -5,6 +5,7 @@ import { useEffect, useRef } from 'react';
 import { BOARD_SHORTCUTS, type BoardKeyId, boardKeyFor } from '../../lib/board-keys.ts';
 import { busyElsewhere } from '../../lib/key-guard.ts';
 import { may } from '../../lib/permissions.ts';
+import { issueKeyAction } from '../issues/issue-page-keys.ts';
 
 type Handlers = Partial<Record<BoardKeyId, (status?: IssueStatus) => void>>;
 
@@ -18,6 +19,17 @@ const ONCE: ReadonlySet<BoardKeyId> = new Set([
   'delete',
   'help',
 ]);
+
+/** Whether a key was pressed with focus in the issue peek over the board. */
+const inPeek = (target: EventTarget | null) =>
+  target instanceof Element && target.closest('[data-peek]') !== null;
+
+/**
+ * A key the board leaves be: something else has a use for it, or it is one
+ * of the issue's own keys (S, W, I, Y) pressed in the peek, which are the issue's.
+ */
+const leftAlone = (event: KeyboardEvent) =>
+  busyElsewhere(event) || (inPeek(event.target) && issueKeyAction(event) !== null);
 
 /**
  * The board's single keys (C2). A key does nothing while you type, while a
@@ -35,7 +47,7 @@ export function useBoardShortcuts(role: Role | undefined, handlers: Handlers) {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (busyElsewhere(event)) return;
+      if (leftAlone(event)) return;
       const pressed = boardKeyFor(event);
       if (!pressed || (event.repeat && ONCE.has(pressed.id))) return;
       const shortcut = BOARD_SHORTCUTS.find((s) => s.id === pressed.id);
