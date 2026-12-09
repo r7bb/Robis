@@ -36,6 +36,13 @@ const UNLISTED_PAGES = ['/release-notes/:path*', '/changelog/:path*'];
 
 const config: NextConfig = {
   /*
+   * Metadata in the <head> for everyone, not streamed into the body after
+   * the page: link previews, audits and readers that look only at the head
+   * all find the description. Ours is resolved in no time (layout.tsx), so
+   * holding the first byte for it costs nothing.
+   */
+  htmlLimitedBots: /.*/,
+  /*
    * Dev and production builds write to different directories.
    *
    * They shared `.next` by default, so running `bun --filter '@robis/web'

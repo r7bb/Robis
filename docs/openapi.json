@@ -22677,6 +22677,35 @@
         }
       }
     },
+    "/auth/session": {
+      "get": {
+        "operationId": "auth.session",
+        "summary": "Whether this browser is signed in, and nothing more: always 200, for pages anyone may visit.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "signedIn": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "signedIn"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/auth/me": {
       "get": {
         "operationId": "auth.me",

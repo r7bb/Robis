@@ -98,6 +98,13 @@ export const authContracts = {
     summary: 'Sign out of this browser.',
     response: ok,
   }),
+  'auth.session': contract({
+    method: 'GET',
+    path: '/auth/session',
+    summary:
+      'Whether this browser is signed in, and nothing more: always 200, for pages anyone may visit.',
+    response: z.object({ signedIn: z.boolean() }),
+  }),
   'auth.me': contract({
     method: 'GET',
     path: '/auth/me',

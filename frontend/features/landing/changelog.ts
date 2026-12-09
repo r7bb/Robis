@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-09',
+    area: 'Site',
+    title: 'A cleaner first visit',
+    brief:
+      'The landing page no longer leaves an error in a visitor’s console, and its description is in the page’s head, where link previews and audits look for it.',
+    summary:
+      'A Lighthouse audit of robis.me found two things. The landing page asked “who am I?” of every visitor and was answered with a 401, which the browser logs as an error; it now asks a new question that is always answered plainly, signed in or not, and says nothing more about an account. And the page’s description was streamed into the body after the page, so readers that look only at the head, as some link previews and the audit do, missed it; it is now in the head for everyone, which costs nothing, as it is worked out at once.',
+    checked:
+      'API tests: a visitor is told no with a 200, someone signed in is told yes and nothing more, a cookie that is no session counts as a visitor. Lighthouse on the live landing page before the change: accessibility 100, best practices 96 (the console error), SEO 92 (the description). The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-09',
     area: 'Product',
     title: 'I takes an issue',
     brief:

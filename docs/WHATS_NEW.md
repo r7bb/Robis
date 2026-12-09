@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A cleaner first visit** (2026-12-09). The landing page no longer leaves
+  an error in a visitor’s console, and its description is in the page’s
+  head, where link previews and audits look for it.
 - **I takes an issue** (2026-12-09). Press I on a board card, or on an
   issue’s page, to give it to yourself; press it again to take yourself off,
   as Linear has it.

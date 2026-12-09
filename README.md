@@ -202,6 +202,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A cleaner first visit.** The landing page no longer leaves an error in a
+  visitor’s console, and its description is in the page’s head, where link
+  previews and audits look for it.
 - **I takes an issue.** Press I on a board card, or on an issue’s page, to
   give it to yourself; press it again to take yourself off, as Linear has
   it.
@@ -209,9 +212,6 @@ no write lost and nothing done twice.
   is marked and links to their profile, and a message that names you is
   marked with an accent edge, as Slack has it, so it is not lost in a busy
   room.
-- **Mention someone in chat.** An @name in a chat message now tells that
-  person, in their inbox and by mail as they have chosen, opening at the
-  message; the message box suggests people as you type @.
 
 <!-- latest:end -->
 

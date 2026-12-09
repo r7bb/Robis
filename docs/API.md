@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-337 routes.
+338 routes.
 
 ## activity
 
@@ -427,6 +427,13 @@ Remove your sandbox and everything in it now, and sign out.
 
 - Answers: 200
 - Name: `auth.endSandbox`
+
+### `GET /auth/session`
+
+Whether this browser is signed in, and nothing more: always 200, for pages anyone may visit.
+
+- Answers: 200
+- Name: `auth.session`
 
 ### `DELETE /auth/sessions`
 

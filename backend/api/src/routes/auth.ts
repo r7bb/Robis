@@ -398,6 +398,11 @@ export async function authRoutes(
    * one rarely-hit endpoint is the wrong trade. This is one indexed lookup by
    * primary key.
    */
+  // For pages anyone may visit: a plain yes or no, so a visitor meets no 401.
+  serve(app, contracts['auth.session'], {}, async (request) => ({
+    signedIn: request.user !== undefined && request.user !== null,
+  }));
+
   serve(app, contracts['auth.me'], { preHandler: requireAuth }, async (request) => {
     const user = currentUser(request);
 

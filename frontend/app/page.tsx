@@ -34,17 +34,17 @@ import { call } from '../lib/api.ts';
  * would be the one dishonest thing on a page like this.
  */
 export default function Home() {
-  // `retry: false`: a 401 is the expected answer for a visitor, not a
-  // failure worth retrying. The page renders either way.
+  // Whether you are signed in, as a plain yes or no: a visitor's console
+  // meets no 401, and the page renders either way.
   const { data } = useQuery({
-    queryKey: ['me'],
-    queryFn: () => call(contracts['auth.me']),
+    queryKey: ['session'],
+    queryFn: () => call(contracts['auth.session']),
     retry: false,
   });
 
   const [sentinel, scrolled] = useScrolled();
 
-  const signedIn = Boolean(data?.user);
+  const signedIn = data?.signedIn === true;
   // A visitor gets the short intro first; it ends on the sign-up form.
   const href = signedIn ? '/workspaces' : '/start';
   const label = signedIn ? 'Open your workspaces' : 'Get started';
