@@ -217,9 +217,11 @@ export function Composer({
                 ? 'Chat needs a connection'
                 : disabled
                   ? 'Pick a channel to start talking'
-                  : `Message #${channelName}`
+                  : `Message #${channelName}…`
             }
             aria-label={`Message #${channelName}`}
+            name="message"
+            autoComplete="off"
             className="max-h-40 flex-1 resize-none rounded-md border border-line bg-surface px-3 py-2 text-sm text-content placeholder:text-faint focus:border-accent-soft focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft disabled:opacity-50"
           />
           {suggest.menu}

@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-09',
+    area: 'Product',
+    title: 'Chat’s new parts, for keyboards and screen readers',
+    brief:
+      'A message’s Reply, Unread, Edit and Delete show where the keyboard is; Replying to is read out as it appears; and a message that names you says so, not only by its colour.',
+    summary:
+      'An interface audit of the week’s chat changes (replies, mark unread, mentions) against the web interface guidelines found four gaps, now closed. The small actions on a message showed no ring when reached by Tab; they do now. Replying to appears over the message box while focus is already in the box, so it was not said; it is now announced as it appears. A message that names you was marked by colour alone; it now also says “Mentions you” to a screen reader. And the message box has a name, no autofill, and a placeholder that ends with an ellipsis, as the other boxes do.',
+    checked:
+      'The audit itself, line by line against the guidelines; the chat journeys, which find Replying to and the mark on a message naming you as before. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-09',
     area: 'Site',
     title: 'A cleaner first visit',
     brief:

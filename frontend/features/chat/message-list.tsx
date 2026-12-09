@@ -378,6 +378,8 @@ function MessageRow({
          * breaks without parsing anything, and `break-words` stops a pasted
          * URL from widening the column past the viewport.
          */}
+        {/* The mark is a colour; this says it. */}
+        {mentionsMe ? <span className="sr-only">Mentions you. </span> : null}
         {message.replyTo ? <ReplyQuote quote={message.replyTo} /> : null}
         {editing ? (
           <EditMessage workspaceId={workspaceId} message={message} onDone={onEditDone} />
@@ -485,7 +487,7 @@ function MessageActions({
         <button
           type="button"
           onClick={onEdit}
-          className="rounded px-1.5 py-0.5 text-[10px] text-faint hover:text-content"
+          className="rounded px-1.5 py-0.5 text-[10px] text-faint hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
         >
           Edit
         </button>
@@ -499,7 +501,7 @@ function MessageActions({
         <button
           type="button"
           onClick={onDelete}
-          className="rounded px-1.5 py-0.5 text-[10px] text-faint hover:text-danger-soft"
+          className="rounded px-1.5 py-0.5 text-[10px] text-faint hover:text-danger-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           aria-label={`Delete message from ${message.authorName}`}
         >
           Delete

@@ -29,7 +29,7 @@ export function MarkUnreadButton({ message }: { message: ChatMessage }) {
       onClick={() => context.markUnreadFrom(message)}
       title="Come back to this: it and what follows count as unread"
       aria-label={`Mark unread from ${message.authorName}’s message`}
-      className="rounded px-1.5 py-0.5 text-[10px] text-faint hover:text-content"
+      className="rounded px-1.5 py-0.5 text-[10px] text-faint hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
     >
       Unread
     </button>

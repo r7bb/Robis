@@ -202,16 +202,16 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Chat’s new parts, for keyboards and screen readers.** A message’s Reply,
+  Unread, Edit and Delete show where the keyboard is; Replying to is read
+  out as it appears; and a message that names you says so, not only by its
+  colour.
 - **A cleaner first visit.** The landing page no longer leaves an error in a
   visitor’s console, and its description is in the page’s head, where link
   previews and audits look for it.
 - **I takes an issue.** Press I on a board card, or on an issue’s page, to
   give it to yourself; press it again to take yourself off, as Linear has
   it.
-- **Chat messages that name you stand out.** In chat, each @name of a member
-  is marked and links to their profile, and a message that names you is
-  marked with an accent edge, as Slack has it, so it is not lost in a busy
-  room.
 
 <!-- latest:end -->
 

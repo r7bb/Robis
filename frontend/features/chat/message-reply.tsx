@@ -32,7 +32,7 @@ export function ReplyButton({ message }: { message: ChatMessage }) {
       type="button"
       onClick={() => replyTo(message)}
       aria-label={`Reply to ${message.authorName}`}
-      className="rounded px-1.5 py-0.5 text-[10px] text-faint hover:text-content"
+      className="rounded px-1.5 py-0.5 text-[10px] text-faint hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
     >
       Reply
     </button>
@@ -96,7 +96,8 @@ function ReplyBar({ message, onCancel }: { message: ChatMessage; onCancel: () =>
   const firstLine = message.body.split('\n', 1)[0] ?? '';
   return (
     <div className="mb-2 flex items-center gap-2 rounded-md border-l-2 border-accent-soft bg-surface px-2.5 py-1.5 text-xs">
-      <p className="min-w-0 flex-1 truncate text-faint">
+      {/* Said as it appears, as focus has gone to the box below it. */}
+      <p role="status" className="min-w-0 flex-1 truncate text-faint">
         Replying to <span className="font-medium text-muted">{message.authorName}</span>
         <span aria-hidden="true"> · </span>
         <span className="sr-only">: </span>
@@ -109,7 +110,7 @@ function ReplyBar({ message, onCancel }: { message: ChatMessage; onCancel: () =>
         title="Cancel reply (Escape)"
         className="shrink-0 rounded px-1.5 text-faint hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
       >
-        ×
+        <span aria-hidden="true">×</span>
       </button>
     </div>
   );

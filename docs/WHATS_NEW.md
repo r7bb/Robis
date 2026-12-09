@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Chat’s new parts, for keyboards and screen readers** (2026-12-09). A
+  message’s Reply, Unread, Edit and Delete show where the keyboard is;
+  Replying to is read out as it appears; and a message that names you says
+  so, not only by its colour.
 - **A cleaner first visit** (2026-12-09). The landing page no longer leaves
   an error in a visitor’s console, and its description is in the page’s
   head, where link previews and audits look for it.
