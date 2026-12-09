@@ -109,6 +109,8 @@ export function useHomeLive({
   const signals = useMemo<TileSignals>(
     () => ({
       onEvent(event) {
+        // Your own inbox's news, not the workspace's: nothing to show here.
+        if (event.type === 'notification.created') return;
         // Nobody did it (stories that reached their 24 hours): no spark, no line.
         const { actorId } = event;
         if (actorId === null) return;

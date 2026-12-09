@@ -7,6 +7,7 @@ import {
   type NotificationKind,
 } from '@robis/shared';
 import { and, eq, gt, inArray, sql } from 'drizzle-orm';
+import { publishEvent } from './events.ts';
 import type { Executor } from './index.ts';
 import { queueNotificationMail } from './mail-jobs.ts';
 import { withTwoFactor } from './queries.ts';
@@ -281,10 +282,20 @@ export async function notify(
       .returning({
         id: notifications.id,
         userId: notifications.userId,
+        workspaceId: notifications.workspaceId,
+        inApp: notifications.inApp,
         emailDue: notifications.emailDue,
       });
     for (const row of made) {
       if (row.emailDue === 'now') await queueNotificationMail(tx, row.id);
+      // Shown in the app: its inbox hears of it now, and nobody else's does.
+      if (row.inApp && row.workspaceId) {
+        await publishEvent(tx, {
+          type: 'notification.created',
+          workspaceId: row.workspaceId,
+          userId: row.userId,
+        });
+      }
       if (subscribed.has(row.userId)) {
         const job: PushJob = { notificationId: row.id };
         await enqueue(tx, PUSH_NOTIFICATION_JOB, job);

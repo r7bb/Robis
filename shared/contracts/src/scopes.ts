@@ -61,6 +61,15 @@ export function scopesOf(event: ServerEvent): string[] {
   }
 }
 
+/**
+ * The one person an event is for, or null for one the workspace shares. A
+ * personal event goes to that person's connections whatever they show, and
+ * to nobody else's.
+ */
+export function recipientOf(event: ServerEvent): string | null {
+  return event.type === 'notification.created' ? event.userId : null;
+}
+
 /** Whether a client with these scopes (null: it named none) should hear the event. */
 export function hears(scopes: ReadonlySet<string> | null, event: ServerEvent): boolean {
   return scopes === null || scopesOf(event).some((scope) => scopes.has(scope));

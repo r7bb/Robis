@@ -202,15 +202,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **The inbox hears at once.** A new notification now shows in your inbox
+  the moment it is made, not at the inbox’s next look up to twenty seconds
+  later; only you are told.
 - **The inbox by keyboard.** In the inbox, the arrow keys (or J and K) move
   between notifications, Enter opens one, and Delete dismisses it, as Linear
   has it.
 - **Shift-Escape marks every room read.** With the chat open, Shift-Escape
   marks every other room with messages waiting as read, as Slack has it;
   Escape alone still closes things.
-- **Mute a chat room.** Mute, in a chat room’s header, quiets a busy room
-  for you alone: its messages stop counting as waiting, and a mention there
-  still tells you.
 
 <!-- latest:end -->
 

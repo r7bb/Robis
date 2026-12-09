@@ -33,6 +33,7 @@ import {
   INSTRUMENT_BOUNDS_MS,
   isUuid,
   type PresenceMessage,
+  recipientOf,
   type ServerEvent,
   type ServerMessage,
   scopeKey,
@@ -292,6 +293,12 @@ export async function createGateway(options: GatewayOptions) {
     }
   }
 
+  /** A personal event to its one recipient only; any other by what the client shows. */
+  function deliversTo(data: SocketData, event: ServerEvent): boolean {
+    const recipient = recipientOf(event);
+    return recipient === null ? hears(data.scopes, event) : data.userId === recipient;
+  }
+
   function broadcastEvent(event: ServerEvent, meta: EventMeta) {
     const { traceparent, publishedAt } = meta;
     // A span per fan-out, continuing the write that caused it (A5): the
@@ -308,7 +315,7 @@ export async function createGateway(options: GatewayOptions) {
       // Membership was verified at subscribe time, and revocation closes the
       // socket, so workspace id is sufficient for access; scopes then narrow
       // it to what the client shows.
-      if (socket.data.workspaceId === event.workspaceId && hears(socket.data.scopes, event)) {
+      if (socket.data.workspaceId === event.workspaceId && deliversTo(socket.data, event)) {
         socket.send(message);
         delivered++;
       }

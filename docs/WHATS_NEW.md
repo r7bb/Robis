@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The inbox hears at once** (2026-12-09). A new notification now shows in
+  your inbox the moment it is made, not at the inbox’s next look up to
+  twenty seconds later; only you are told.
 - **The inbox by keyboard** (2026-12-09). In the inbox, the arrow keys (or J
   and K) move between notifications, Enter opens one, and Delete dismisses
   it, as Linear has it.

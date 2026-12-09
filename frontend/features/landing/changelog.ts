@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-09',
     area: 'Product',
+    title: 'The inbox hears at once',
+    brief:
+      'A new notification now shows in your inbox the moment it is made, not at the inbox’s next look up to twenty seconds later; only you are told.',
+    summary:
+      'The inbox looked for news every twenty seconds, so a mention could sit unseen for a while after it was made. Now, as a notification is made, the live connection tells its recipient alone, and their inbox and its count read themselves again at once, whatever page they are on. The message carries ids only, and the gateway sends it to that person’s own connections and nobody else’s; the twenty-second look stays as a fallback for a dropped connection.',
+    checked:
+      'A realtime test: a mention’s recipient, on a board page that hears only its project, is told at once with the workspace and their own id; the writer, hearing the whole workspace, is never told. Unit tests that a notification is for its one recipient and makes the inbox read itself again. A security review of the delivery. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-09',
+    area: 'Product',
     title: 'The inbox by keyboard',
     brief:
       'In the inbox, the arrow keys (or J and K) move between notifications, Enter opens one, and Delete dismisses it, as Linear has it.',

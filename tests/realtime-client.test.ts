@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import type { ServerEvent } from '@robis/shared';
+import { hears, recipientOf, type ServerEvent } from '@robis/shared';
 import {
   COALESCE_MS,
   coalescer,
@@ -149,5 +149,24 @@ describe('coalescing', () => {
     batch.cancel();
     clock.fire();
     expect(flushed).toEqual([]);
+  });
+});
+
+describe('your own notifications', () => {
+  const event: ServerEvent = { type: 'notification.created', workspaceId: 'w', userId: 'u' };
+
+  test('a notification is for its one recipient; anything else is the workspace’s', () => {
+    expect(recipientOf(event)).toBe('u');
+    expect(
+      recipientOf({ type: 'member.changed', workspaceId: 'w', actorId: 'a' } as ServerEvent),
+    ).toBeNull();
+  });
+
+  test('it makes the inbox read itself again', () => {
+    expect(staleKeys(event)).toEqual([['notifications']]);
+  });
+
+  test('scopes alone would let any page hear it, which is why the gateway sends it by recipient', () => {
+    expect(hears(null, event)).toBe(true);
   });
 });

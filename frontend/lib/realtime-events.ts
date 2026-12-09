@@ -103,6 +103,9 @@ export function staleKeys(event: ServerEvent): unknown[][] {
         ...(event.threadId ? [['space-thread', event.workspaceId, event.threadId]] : []),
         ['spaces-leaders', event.workspaceId],
       ];
+    case 'notification.created':
+      // Yours alone (the gateway sends it to no one else): the inbox reads itself again.
+      return [['notifications']];
     case 'story.changed':
       // With no story named, the owner turned stories on or off.
       return event.storyId

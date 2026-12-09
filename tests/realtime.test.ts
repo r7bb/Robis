@@ -536,6 +536,46 @@ describe('event fan-out', () => {
   });
 });
 
+describe('your own notifications', () => {
+  test('a new notification reaches only its recipient, whatever their page shows', async () => {
+    const owner = await createActor('Owner');
+    const workspace = await createWorkspace(owner);
+    const named = await createActor('Named');
+    await addMember(owner, workspace.id, named, 'MEMBER');
+    const project = await createProject(owner, workspace.id, 'Board');
+    const channels = await request(`/workspaces/${workspace.id}/channels`, { actor: owner });
+    const channelId = channels.json().channels[0].id as string;
+
+    // The recipient is on a board; the writer hears the whole workspace.
+    const theirs = await TestClient.connect(named);
+    await theirs.subscribe(workspace.id);
+    theirs.send({ type: 'scopes', scopes: [{ kind: 'project', projectId: project.id }] });
+    const writer = await TestClient.connect(owner);
+    await writer.subscribe(workspace.id);
+    await Bun.sleep(100);
+
+    await request(`/workspaces/${workspace.id}/channels/${channelId}/messages`, {
+      method: 'POST',
+      actor: owner,
+      payload: { body: `@${named.username} have a look` },
+    });
+
+    const heard = await theirs.waitFor(isEvent('notification.created'));
+    expect(heard.event).toEqual({
+      type: 'notification.created',
+      workspaceId: workspace.id,
+      userId: named.id,
+    });
+    await writer.waitFor(isEvent('message.created'));
+    await Bun.sleep(100);
+    expect(
+      writer.messages.some((m) => m.type === 'event' && m.event.type === 'notification.created'),
+    ).toBe(false);
+    theirs.close();
+    writer.close();
+  });
+});
+
 describe('presence', () => {
   test('subscribing announces you to the workspace', async () => {
     const actor = await createActor('Ada Lovelace');
