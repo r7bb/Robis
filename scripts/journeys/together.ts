@@ -356,10 +356,21 @@ export async function chatJourney(checks: Checks, ports: readonly [number, numbe
       );
       if (!mentioned) await Bun.sleep(250);
     }
+    // In Ben's open room the message is marked as naming him, his name a link to his profile.
+    const markedForBen = await waitUntil(
+      ben.page,
+      `[...document.querySelectorAll('[data-message-row][data-mentions-me]')].some((row) =>
+        row.textContent.includes('Over to') &&
+        !!row.querySelector('a[href$="/people/${ben.userId}"]'))`,
+    );
     checks.check(
       'an @name in chat is suggested as it is typed, and tells that person in their inbox',
       suggested && named && mentioned,
       JSON.stringify({ suggested, named, mentioned }),
+    );
+    checks.check(
+      'a chat message naming you is marked, your name linked to your profile',
+      markedForBen,
     );
 
     checks.check(

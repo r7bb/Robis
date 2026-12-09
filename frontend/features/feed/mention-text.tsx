@@ -7,18 +7,22 @@ import type { Member } from '../../lib/api.ts';
 import { personHref } from '../../lib/links.ts';
 
 /**
- * Words from the feed with each @username of a member marked and linked to
- * their profile, the way the server reads them to tell whoever is named.
- * A handle that is nobody here stays plain text.
+ * Words (the feed, chat) with each @username of a member marked and linked
+ * to their profile, the way the server reads them to tell whoever is named;
+ * the reader's own name a little stronger. A handle that is nobody here
+ * stays plain text.
  */
 export function MentionText({
   text,
   workspaceId,
   people,
+  me = null,
 }: {
   text: string;
   workspaceId: string;
   people: ReadonlyMap<string, Member>;
+  /** The reader: their own name stands out a little more. */
+  me?: string | null;
 }) {
   const byHandle = useMemo(
     () => new Map([...people.values()].map((member) => [member.username.toLowerCase(), member])),
@@ -35,7 +39,11 @@ export function MentionText({
             key={index}
             href={personHref(workspaceId, member.userId)}
             title={member.name}
-            className="rounded bg-accent/15 px-1 text-accent-soft hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+            className={`rounded px-1 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
+              member.userId === me
+                ? 'bg-accent/30 font-medium text-content'
+                : 'bg-accent/15 text-accent-soft'
+            }`}
           >
             {segment.text}
           </Link>

@@ -11,12 +11,13 @@ import { localTimeLine } from '../../lib/local-time.ts';
 import { formatDaySeparator, formatExact, formatTime, isSameDay } from '../../lib/time.ts';
 import { useArrivals } from '../../lib/use-arrivals.ts';
 import { useMemberStatuses, useMemberZones } from '../../lib/use-member-avatars.ts';
+import { usePeople } from '../../lib/use-people.ts';
 import { useScrollToHash } from '../../lib/use-scroll-to-hash.ts';
 import { IssueFromMessage } from '../assist/issue-from-message.tsx';
 import { RemindMe } from '../reminders/remind-me.tsx';
 import { StatusEmoji } from '../status/status-emoji.tsx';
 import { StoryRing } from '../stories/story-ring.tsx';
-import { EDIT_LAST_MESSAGE, firstUnread, lastOwnMessage } from './chat-place.ts';
+import { EDIT_LAST_MESSAGE, firstUnread, lastOwnMessage, namesMe } from './chat-place.ts';
 import { CopyMessageLink } from './copy-message-link.tsx';
 import { MarkUnreadButton } from './mark-unread.tsx';
 import { MessageBody } from './message-body.tsx';
@@ -93,6 +94,9 @@ export function MessageList({
   // The message whose words are open to change: one at a time, opened by Edit or by Up in the empty box.
   const [editingId, setEditingId] = useState<string | null>(null);
   const statuses = useMemberStatuses();
+  // The reader's own @name, so a message naming them is marked.
+  const { people } = usePeople(workspaceId);
+  const myHandle = (currentUserId && people.get(currentUserId)?.username) || null;
   const zones = useMemberZones();
   const latest = useRef({ messages, currentUserId });
   latest.current = { messages, currentUserId };
@@ -265,6 +269,7 @@ export function MessageList({
                   canReact={canReact}
                   canPin={canPin}
                   onDelete={() => onDelete(message.id)}
+                  mentionsMe={message.authorId !== currentUserId && namesMe(message.body, myHandle)}
                 />
               </li>
             );
@@ -317,9 +322,12 @@ function MessageRow({
   onDelete,
   status,
   zone,
+  mentionsMe = false,
 }: {
   workspaceId: string;
   message: ChatMessage;
+  /** It @names the reader: the row is marked, as Slack has it. */
+  mentionsMe?: boolean;
   avatar: AvatarRef;
   grouped: boolean;
   deletable: boolean;
@@ -340,7 +348,8 @@ function MessageRow({
   return (
     <div
       data-message-row
-      className={`group relative flex flex-wrap gap-3 rounded-md px-2 hover:bg-surface/60 focus-within:bg-surface/60 touch-pan-y data-[reply-ready]:bg-accent/10 ${grouped ? 'py-0.5' : 'pt-2 pb-0.5'}`}
+      data-mentions-me={mentionsMe || undefined}
+      className={`group relative flex flex-wrap gap-3 rounded-md px-2 hover:bg-surface/60 focus-within:bg-surface/60 touch-pan-y data-[mentions-me]:bg-accent/[0.07] data-[mentions-me]:shadow-[inset_2px_0_0_rgb(var(--accent))] data-[reply-ready]:bg-accent/10 ${grouped ? 'py-0.5' : 'pt-2 pb-0.5'}`}
     >
       {grouped ? (
         // Keeps the text aligned with the ungrouped rows above it, and shows

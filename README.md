@@ -202,15 +202,16 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Chat messages that name you stand out.** In chat, each @name of a member
+  is marked and links to their profile, and a message that names you is
+  marked with an accent edge, as Slack has it, so it is not lost in a busy
+  room.
 - **Mention someone in chat.** An @name in a chat message now tells that
   person, in their inbox and by mail as they have chosen, opening at the
   message; the message box suggests people as you type @.
 - **Swipe a chat message left to reply.** On a phone, swiping a chat message
   to the left answers it, as Telegram has it: the message follows the
   finger, is marked once far enough, and Replying to opens over the box.
-- **A reply’s quote finds a message further back.** Pressing the quote on a
-  chat reply now finds the message it answers even when it is further back
-  than what is loaded, and brings it into view.
 
 <!-- latest:end -->
 

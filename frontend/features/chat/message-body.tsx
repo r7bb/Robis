@@ -7,10 +7,12 @@ import { useMemo, useState } from 'react';
 import { call } from '../../lib/api.ts';
 import { splitIssueKeys } from '../../lib/issue-keys.ts';
 import { boardHref, PEEK_PARAM, withParam } from '../../lib/links.ts';
+import { useMyId, usePeople } from '../../lib/use-people.ts';
+import { MentionText } from '../feed/mention-text.tsx';
 
 /**
  * A message's text, with each issue key in it (REL-4) a link that opens
- * the issue over its board. Text only, never markup: a message is the most
+ * the issue over its board, and each @name of a member marked. Text only, never markup: a message is the most
  * attacker-controlled string in the product, so it is split, not parsed.
  */
 export function MessageBody({ workspaceId, body }: { workspaceId: string; body: string }) {
@@ -24,6 +26,9 @@ export function MessageBody({ workspaceId, body }: { workspaceId: string; body: 
     [projects.data],
   );
   const parts = splitIssueKeys(body, prefixes);
+  // Each @name of a member marked and linked, as on the feed.
+  const { people } = usePeople(workspaceId);
+  const me = useMyId();
 
   return (
     <>
@@ -33,7 +38,9 @@ export function MessageBody({ workspaceId, body }: { workspaceId: string; body: 
           <IssueKeyLink key={index} workspaceId={workspaceId} issueKey={part.key} />
         ) : (
           // biome-ignore lint/suspicious/noArrayIndexKey: the parts of one message never reorder
-          <span key={index}>{part.text}</span>
+          <span key={index}>
+            <MentionText text={part.text} workspaceId={workspaceId} people={people} me={me} />
+          </span>
         ),
       )}
     </>

@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Chat messages that name you stand out** (2026-12-09). In chat, each
+  @name of a member is marked and links to their profile, and a message that
+  names you is marked with an accent edge, as Slack has it, so it is not
+  lost in a busy room.
 - **Mention someone in chat** (2026-12-09). An @name in a chat message now
   tells that person, in their inbox and by mail as they have chosen, opening
   at the message; the message box suggests people as you type @.

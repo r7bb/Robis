@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-09',
     area: 'Product',
+    title: 'Chat messages that name you stand out',
+    brief:
+      'In chat, each @name of a member is marked and links to their profile, and a message that names you is marked with an accent edge, as Slack has it, so it is not lost in a busy room.',
+    summary:
+      'Mentions in chat now tell people, but in the room an @name was plain text, and a message naming you looked like any other. Now each @name of a member is marked and links to their profile, your own a little stronger, and a whole message that names you carries a soft accent background and edge. A handle that is nobody here stays plain text, as on the feed, and your own messages are never marked as naming you.',
+    checked:
+      'Unit tests for when a message names the reader (any case, punctuation after it; not a longer name that starts the same, not an email address, not when nobody is signed in); the chat journey names Ben and finds the message marked in his open room with his name linked to his profile. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-09',
+    area: 'Product',
     title: 'Mention someone in chat',
     brief:
       'An @name in a chat message now tells that person, in their inbox and by mail as they have chosen, opening at the message; the message box suggests people as you type @.',

@@ -4,6 +4,7 @@ import {
   firstUnread,
   lastOwnMessage,
   MESSAGE_REACTION_FACES,
+  namesMe,
   nextWaitingRoom,
   placeBefore,
   roomsWaiting,
@@ -143,5 +144,19 @@ describe('seekNext', () => {
     expect(seekNext({ ...base, failed: true })).toBe('give-up');
     expect(seekNext({ ...base, hasOlder: false })).toBe('give-up');
     expect(seekNext({ ...base, pagesTried: SEEK_PAGES_MAX })).toBe('give-up');
+  });
+});
+
+describe('namesMe', () => {
+  test('a message that @names the reader, however written', () => {
+    expect(namesMe('@ben can you look?', 'ben')).toBe(true);
+    expect(namesMe('Over to @Ben.', 'ben')).toBe(true);
+    expect(namesMe('thanks @ada and @ben', 'Ben')).toBe(true);
+  });
+
+  test('not another name that starts the same, an email, or nobody signed in', () => {
+    expect(namesMe('@benjamin look', 'ben')).toBe(false);
+    expect(namesMe('mail ben@example.com', 'ben')).toBe(false);
+    expect(namesMe('@ben look', null)).toBe(false);
   });
 });
