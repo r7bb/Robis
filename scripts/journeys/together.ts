@@ -379,6 +379,43 @@ export async function chatJourney(checks: Checks, ports: readonly [number, numbe
       })()`),
     );
     checks.check('and scrolls back to its first', scroll.backToStart);
+
+    // A reply to a message more than a page back: its quote finds the original,
+    // loading older messages until it is there, and brings it into view.
+    const room = `${ws}/channels/${channels[0]!.id}/messages`;
+    const oldest = await api<{ message: { id: string } }>(ada.page, room, 'POST', {
+      body: `Way back when ${Date.now().toString(36)}`,
+    });
+    for (let n = 1; n <= 55; n++) {
+      await api(ada.page, room, 'POST', { body: `Filler ${n}` });
+    }
+    const farReply = `About that old one ${Date.now().toString(36)}`;
+    await api(ada.page, room, 'POST', { body: farReply, replyToId: oldest.message.id });
+    await ben.page.goto(home);
+    await ben.page.waitFor(`document.body.innerText.includes(${JSON.stringify(farReply)})`);
+    const original = `document.getElementById('message-${oldest.message.id}')`;
+    const notYet = await ben.page.eval<boolean>(`!${original}`);
+    await ben.page.eval(`(() => {
+      const row = [...document.querySelectorAll('[id^="message-"]')].find((r) =>
+        r.innerText.includes(${JSON.stringify(farReply)}));
+      row?.querySelector('button[title="Go to the message this answers"]')?.click();
+    })()`);
+    // Focused and on screen: inside the scrolling list, not snapped back to its end.
+    const found = await waitUntil(
+      ben.page,
+      `(() => {
+        const row = ${original};
+        const box = row?.closest('.overflow-y-auto')?.getBoundingClientRect();
+        const at = row?.getBoundingClientRect();
+        return !!row && document.activeElement === row && !!box && !!at &&
+          at.bottom > box.top && at.top < box.bottom;
+      })()`,
+    );
+    checks.check(
+      'a quote of a message further back loads older messages and goes to it',
+      notYet && found,
+      JSON.stringify({ notYet, found }),
+    );
   } finally {
     leave([ada, ben]);
   }

@@ -44,6 +44,17 @@ export type Entry = {
 
 export const CHANGELOG: readonly Entry[] = [
   {
+    date: '2026-12-09',
+    area: 'Product',
+    title: 'A reply’s quote finds a message further back',
+    brief:
+      'Pressing the quote on a chat reply now finds the message it answers even when it is further back than what is loaded, and brings it into view.',
+    summary:
+      'A reply’s quote jumped to the message it answered only when that message was already on screen; one further back did nothing. Now the room loads earlier messages, a page at a time, until the original is there, then brings it into view with a brief mark. It looks back about a thousand messages; past that, or at the start of the room, it says the message is too far back to find.',
+    checked:
+      'Unit tests for each step of the search (show once loaded, load the next page, give up when a page fails, at the start or after twenty pages); each page is waited for and never asked twice, and the list stops keeping to its newest message while searching. The chat journey replies to a message more than a page back and sees the quote bring it on screen. A review of the first version found the jump could be snapped back to the end and a failed page left the search waiting; both are fixed. The full suite, lint, typecheck and knip.',
+  },
+  {
     date: '2026-12-08',
     area: 'Product',
     title: 'Reply to a chat message',

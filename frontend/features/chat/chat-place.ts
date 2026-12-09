@@ -78,3 +78,28 @@ export function nextWaitingRoom(
   }
   return null;
 }
+
+/** Asked by a reply's quote whose original is not loaded: find it further back. */
+export const SEEK_MESSAGE = 'robis:seek-message';
+
+/** How many older pages a quote looks back through before giving up (50 messages each). */
+export const SEEK_PAGES_MAX = 20;
+
+export type SeekStep = 'reveal' | 'load' | 'give-up';
+
+/**
+ * The next move in finding a message further back, after each page has
+ * finished loading: show it once loaded; give up when a page failed, at the
+ * room's start, or after looking far enough; otherwise load the next page.
+ */
+export function seekNext(state: {
+  found: boolean;
+  hasOlder: boolean;
+  pagesTried: number;
+  /** The last page asked for could not be loaded. */
+  failed: boolean;
+}): SeekStep {
+  if (state.found) return 'reveal';
+  if (state.failed || !state.hasOlder || state.pagesTried >= SEEK_PAGES_MAX) return 'give-up';
+  return 'load';
+}

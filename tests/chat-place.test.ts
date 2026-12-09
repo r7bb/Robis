@@ -7,6 +7,8 @@ import {
   nextWaitingRoom,
   placeBefore,
   roomsWaiting,
+  SEEK_PAGES_MAX,
+  seekNext,
 } from '@robis/web/features/chat/chat-place.ts';
 
 /** Where "New" goes in a room, and how each quick reaction looks. */
@@ -121,5 +123,25 @@ describe('placeBefore', () => {
     ];
     expect(placeBefore('2026-12-08T10:00:05.250Z')).toBe('2026-12-08T10:00:05.249Z');
     expect(firstUnread(messages, placeBefore(messages[1]!.createdAt), 'me')).toBe('b');
+  });
+});
+
+describe('seekNext', () => {
+  const base = { found: false, hasOlder: true, pagesTried: 0, failed: false };
+
+  test('shows the message once it is loaded', () => {
+    expect(seekNext({ ...base, found: true })).toBe('reveal');
+    expect(seekNext({ ...base, found: true, hasOlder: false })).toBe('reveal');
+  });
+
+  test('loads the next older page while there is one', () => {
+    expect(seekNext(base)).toBe('load');
+    expect(seekNext({ ...base, pagesTried: SEEK_PAGES_MAX - 1 })).toBe('load');
+  });
+
+  test('gives up when a page fails, at the start of the room, or after looking far enough back', () => {
+    expect(seekNext({ ...base, failed: true })).toBe('give-up');
+    expect(seekNext({ ...base, hasOlder: false })).toBe('give-up');
+    expect(seekNext({ ...base, pagesTried: SEEK_PAGES_MAX })).toBe('give-up');
   });
 });

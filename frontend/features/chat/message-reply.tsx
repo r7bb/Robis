@@ -2,6 +2,7 @@
 
 import { createContext, type ReactNode, useCallback, useContext, useState } from 'react';
 import { revealBriefly } from '../../lib/use-scroll-to-hash.ts';
+import { SEEK_MESSAGE } from './chat-place.ts';
 import type { ChannelSummary, ChatMessage } from './types.ts';
 
 /**
@@ -60,6 +61,8 @@ export function ReplyQuote({ quote }: { quote: Quote }) {
   function jump() {
     const target = document.getElementById(`message-${quote.id}`);
     if (target) revealBriefly(target);
+    // Further back than is loaded: the room looks for it.
+    else window.dispatchEvent(new CustomEvent(SEEK_MESSAGE, { detail: quote.id }));
   }
   return (
     <button

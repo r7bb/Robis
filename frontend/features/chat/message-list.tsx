@@ -26,6 +26,7 @@ import { MessageReactions, ReactPicker } from './message-reactions.tsx';
 import { ReplyButton, ReplyQuote } from './message-reply.tsx';
 import { SaveButton } from './message-save.tsx';
 import type { ChatMessage } from './types.ts';
+import { type OlderPage, useSeekMessage } from './use-seek-message.ts';
 
 /**
  * The transcript.
@@ -77,7 +78,8 @@ export function MessageList({
   /** How far the reader had read on opening the room; null when nothing was new. */
   newSince: string | null;
   onDelete: (messageId: string) => void;
-  onLoadOlder: () => void;
+  /** Load the next older page; settles to how it went, so a search can wait for it. */
+  onLoadOlder: () => Promise<OlderPage>;
   hasOlder: boolean;
   loadingOlder: boolean;
   /** Its history has come, so what turns up from now on arrived live. */
@@ -175,6 +177,14 @@ export function MessageList({
 
   // A link to one message (from search) opens at it.
   useScrollToHash(messages.length > 0);
+  // A reply's quote whose original is further back: older pages until it is found.
+  const quotedMissing = useSeekMessage({
+    loadOlder: onLoadOlder,
+    // Not kept at the newest while the search loads pages and jumps.
+    holdStill: () => {
+      pinned.current = false;
+    },
+  });
 
   return (
     // `justify-end` on a `min-h-full` inner column is what anchors a short
@@ -188,11 +198,16 @@ export function MessageList({
     // `min-h-0` lets the scroller itself be shorter than its content.
     <div ref={scroller} className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-3">
       <div ref={messagesColumn} className="flex min-h-full shrink-0 flex-col justify-end">
+        {quotedMissing ? (
+          <p role="status" className="mb-3 text-center text-xs text-faint">
+            That message is too far back to find here.
+          </p>
+        ) : null}
         {hasOlder ? (
           <div className="mb-3 text-center">
             <button
               type="button"
-              onClick={onLoadOlder}
+              onClick={() => void onLoadOlder()}
               disabled={loadingOlder}
               className="rounded-full border border-line px-3 py-1 text-xs text-muted transition-colors hover:border-accent-soft hover:text-content disabled:opacity-50"
             >

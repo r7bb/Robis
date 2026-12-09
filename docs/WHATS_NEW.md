@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A reply’s quote finds a message further back** (2026-12-09). Pressing
+  the quote on a chat reply now finds the message it answers even when it is
+  further back than what is loaded, and brings it into view.
 - **Reply to a chat message** (2026-12-08). Reply on a chat message answers
   that one: Replying to sits over the box while you write, and the message
   sent carries a quote of the one it answers, which jumps back to it.

@@ -117,7 +117,8 @@ export function ChatView({
               canPin={can(role, 'message:pin')}
               newSince={place.since}
               onDelete={(messageId) => remove.mutate(messageId)}
-              onLoadOlder={() => history.fetchNextPage()}
+              // Never a second request for a page already on its way.
+              onLoadOlder={() => history.fetchNextPage({ cancelRefetch: false })}
               hasOlder={Boolean(history.hasNextPage)}
               loadingOlder={history.isFetchingNextPage}
             />
