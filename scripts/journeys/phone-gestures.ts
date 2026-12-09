@@ -152,6 +152,24 @@ export async function holdForMenu(checks: Checks, page: Page, board: string, iss
   }
   checks.check('a tap on High in the menu makes the card high priority', madeHigh);
 
+  // Take it: the card is yours, as I does from the keyboard.
+  await Bun.sleep(400);
+  await hold(page, card);
+  await shows(page, `!!document.querySelector('${MENU}')`);
+  await Bun.sleep(350);
+  const take = await rowAt(page, 'Take it');
+  if (take) await tap(page, take);
+  let taken = false;
+  for (let tries = 0; tries < 20 && !taken; tries++) {
+    const { issue } = await api<{ issue: { assigneeId: string | null } }>(
+      page,
+      `${ws}/issues/${issueId}`,
+    );
+    taken = issue.assigneeId !== null;
+    if (!taken) await Bun.sleep(250);
+  }
+  checks.check('a tap on Take it in the menu gives the card to you', taken);
+
   // A second finger on another card while one is lifted leaves the first in charge:
   // let go, the card is not left faded as if still being carried.
   await Bun.sleep(400);

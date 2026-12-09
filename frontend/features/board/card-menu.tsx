@@ -13,6 +13,7 @@ type HeldIssue = {
   title: string;
   status: IssueStatus;
   priority: IssuePriority;
+  assigneeId: string | null;
   pending?: boolean;
 };
 
@@ -22,6 +23,10 @@ type MenuProps = {
   onMove: (id: string, status: IssueStatus) => void;
   /** Give the card another priority. */
   onPriority: (id: string, priority: IssuePriority) => void;
+  /** Take the card for yourself, or give it back if yours; null until it is known who you are. */
+  onTake: ((card: { id: string; assigneeId: string | null }) => void) | null;
+  /** The reader, to say whether the card is theirs. */
+  me: string | null;
   /** Peek at the card, once the menu has gone. */
   onOpen: (id: string) => void;
   onClose: () => void;
@@ -35,8 +40,8 @@ const FOOT =
 /**
  * The menu of a board card held still on a phone and let go (held-card.ts):
  * it rises from the bottom, in reach of the thumb that held the card, with
- * the board's columns to move it to in one tap, its priority, and the
- * card to open.
+ * the board's columns to move it to in one tap, its priority, taking it
+ * (or giving it back), and the card to open.
  * Swiped down, tapped above, Cancel or Escape put it away.
  * Shown while `issue` is set.
  */
@@ -49,6 +54,8 @@ function CardMenu({
   columns,
   onMove,
   onPriority,
+  onTake,
+  me,
   onOpen,
   onClose,
 }: MenuProps & { issue: HeldIssue }) {
@@ -109,6 +116,19 @@ function CardMenu({
         }}
       />
       <div className="flex gap-2 border-t border-line px-4 py-3">
+        {/* Yours in one tap, as I does from the keyboard; given back the same way. */}
+        {onTake && !issue.pending ? (
+          <button
+            type="button"
+            onClick={() => {
+              onTake(issue);
+              leave();
+            }}
+            className={FOOT}
+          >
+            {issue.assigneeId === me ? 'Give back' : 'Take it'}
+          </button>
+        ) : null}
         {/* Made offline, it has nothing to open until it syncs. */}
         {issue.pending ? null : (
           <button
