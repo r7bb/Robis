@@ -37,7 +37,14 @@ export function WhatsNew({ standalone = false }: { standalone?: boolean }) {
           standalone ? (
             <p className="max-w-[40ch] text-base leading-relaxed text-muted">
               Everything that has shipped, newest first: features, measurements, and the things
-              tried and not adopted. Each entry says how it was checked.
+              tried and not adopted. Each entry says how it was checked.{' '}
+              <a
+                href="/whats-new/feed.xml"
+                className="text-accent-soft underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+              >
+                Follow it in a feed reader
+              </a>
+              .
             </p>
           ) : (
             <ChapterTitle aside="Each entry says how it was checked, not just what it does.">

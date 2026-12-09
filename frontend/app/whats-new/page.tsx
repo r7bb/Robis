@@ -1,9 +1,15 @@
 import { GeistSans } from 'geist/font/sans';
+import type { Metadata } from 'next';
 import { CHAPTER_BG, CHAPTER_FRAME } from '../../features/landing/chapter-frame.ts';
 import { SiteFooter } from '../../features/landing/footer.tsx';
 import { Reveal } from '../../features/landing/motion.tsx';
 import { PublicHeader } from '../../features/landing/public-header.tsx';
 import { WhatsNew } from '../../features/landing/whats-new.tsx';
+
+/** Feed readers find the feed from the page itself. */
+export const metadata: Metadata = {
+  alternates: { types: { 'application/atom+xml': '/whats-new/feed.xml' } },
+};
 
 /**
  * The full changelog, on its own page.

@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Follow what’s new in a feed reader** (2026-12-09). What’s new now has an
+  Atom feed at /whats-new/feed.xml with the newest fifty entries, each
+  linked to its own place on the page; the page says so, and feed readers
+  find it on their own.
 - **Link to one entry of what’s new** (2026-12-09). Each entry on the What’s
   new page has an anchor of its own, and the page keeps its search, its area
   and the open entry in the address, so a link opens just as it was shared.

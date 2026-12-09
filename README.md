@@ -202,15 +202,16 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Follow what’s new in a feed reader.** What’s new now has an Atom feed at
+  /whats-new/feed.xml with the newest fifty entries, each linked to its own
+  place on the page; the page says so, and feed readers find it on their
+  own.
 - **Link to one entry of what’s new.** Each entry on the What’s new page has
   an anchor of its own, and the page keeps its search, its area and the open
   entry in the address, so a link opens just as it was shared.
 - **Search what’s new.** The What’s new page has a search: every word typed
   is looked for in each entry’s title and summary, and the area counts
   follow it.
-- **P sets a card’s priority.** On the board, P then a number sets the
-  focused card’s priority, as Linear has it: 1 urgent, 2 high, 3 medium, 4
-  low, 0 none.
 
 <!-- latest:end -->
 

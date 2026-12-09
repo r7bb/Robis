@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-09',
     area: 'Site',
+    title: 'Follow what’s new in a feed reader',
+    brief:
+      'What’s new now has an Atom feed at /whats-new/feed.xml with the newest fifty entries, each linked to its own place on the page; the page says so, and feed readers find it on their own.',
+    summary:
+      'Keeping up with Robis meant coming back to the page. Now /whats-new/feed.xml is an Atom feed of the newest fifty entries, newest first, each with its title, its day, its short summary and a link to its own place on the page. Every word is escaped, so an entry’s quotes or ampersands cannot break it. The What’s new page links to it, and names it in its head, so a feed reader given the page finds the feed by itself.',
+    checked:
+      'Unit tests for the feed (an Atom feed of the newest entries, each linked to its anchor, the day as its time; quotes, ampersands and angle brackets escaped; the real changelog gives at most fifty entries, every id unique); fetched from robis.me after deploying and parsed as XML. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-09',
+    area: 'Site',
     title: 'Link to one entry of what’s new',
     brief:
       'Each entry on the What’s new page has an anchor of its own, and the page keeps its search, its area and the open entry in the address, so a link opens just as it was shared.',
