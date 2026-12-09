@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-09',
     area: 'Product',
+    title: 'Comments on one issue are one inbox entry',
+    brief:
+      'Several new comments on one issue now show in the inbox as one entry, the newest, with how many more there are; opening it reads them all, dismissing it clears them all.',
+    summary:
+      'A busy issue could fill the inbox with an entry per comment. Now comments on one issue fold under the newest, as Linear has it, which says “and 3 more comments on it”. Opening the entry marks every comment in it read, and dismissing it (or Delete on it) clears them all. Anything else stays an entry of its own, a mention or an assignment on the same issue included, so nothing that asks something of you is hidden in a fold.',
+    checked:
+      'Unit tests for the folding (comments on one issue under the newest, in the list’s order; mentions and assignments never folded; a comment that names no issue never folded). The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-09',
+    area: 'Product',
     title: 'Search results by keyboard',
     brief:
       'On the search page, Down from the field goes into the results, the arrow keys (or J and K) move through them, Enter opens one, and Up from the first goes back to the field.',

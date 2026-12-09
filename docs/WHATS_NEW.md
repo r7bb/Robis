@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Comments on one issue are one inbox entry** (2026-12-09). Several new
+  comments on one issue now show in the inbox as one entry, the newest, with
+  how many more there are; opening it reads them all, dismissing it clears
+  them all.
 - **Search results by keyboard** (2026-12-09). On the search page, Down from
   the field goes into the results, the arrow keys (or J and K) move through
   them, Enter opens one, and Up from the first goes back to the field.

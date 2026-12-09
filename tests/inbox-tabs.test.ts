@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { NOTIFICATION_KINDS } from '@robis/shared';
-import { inboxTabOf, splitInbox } from '@robis/web/lib/inbox-tabs.ts';
+import { groupInbox, inboxTabOf, splitInbox } from '@robis/web/lib/inbox-tabs.ts';
 
 describe('the inbox in two', () => {
   test('what asks something of you is Priority', () => {
@@ -58,5 +58,41 @@ describe('the inbox in two', () => {
     expect(split.priority.items.map((i) => i.id)).toEqual([3]);
     expect(split.priority.unread).toBe(1);
     expect(split.other.items.map((i) => i.id)).toEqual([4]);
+  });
+});
+
+describe('comments on one issue, as one entry', () => {
+  const entry = (id: string, kind: string, issueId?: string) => ({
+    id,
+    kind,
+    payload: issueId ? { issueId } : {},
+  });
+
+  test('comments on the same issue fold under the newest, in the list’s order', () => {
+    const groups = groupInbox([
+      entry('c3', 'issue_comment', 'A'),
+      entry('m1', 'mention', 'A'),
+      entry('c2', 'issue_comment', 'B'),
+      entry('c1', 'issue_comment', 'A'),
+    ]);
+    expect(groups.map((g) => [g.lead.id, g.rest.map((r) => r.id)])).toEqual([
+      ['c3', ['c1']],
+      ['m1', []],
+      ['c2', []],
+    ]);
+  });
+
+  test('anything else stays one entry each, even about the same issue', () => {
+    const groups = groupInbox([
+      entry('a1', 'assignment', 'A'),
+      entry('a2', 'assignment', 'A'),
+      entry('n1', 'nudge'),
+    ]);
+    expect(groups.map((g) => g.rest.length)).toEqual([0, 0, 0]);
+  });
+
+  test('a comment that names no issue is never folded', () => {
+    const groups = groupInbox([entry('x', 'issue_comment'), entry('y', 'issue_comment')]);
+    expect(groups).toHaveLength(2);
   });
 });

@@ -4,7 +4,13 @@ import { contracts } from '@robis/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type KeyboardEvent as ReactKeyboardEvent, useEffect, useRef, useState } from 'react';
 import { call } from '../lib/api.ts';
-import { INBOX_TAB_NAMES, INBOX_TABS, type InboxTab, splitInbox } from '../lib/inbox-tabs.ts';
+import {
+  groupInbox,
+  INBOX_TAB_NAMES,
+  INBOX_TABS,
+  type InboxTab,
+  splitInbox,
+} from '../lib/inbox-tabs.ts';
 import { isDismissKey, listStep } from '../lib/list-keys.ts';
 import { useUnreadInTitle } from '../lib/unread-title.ts';
 import { useInbox } from '../lib/use-inbox.ts';
@@ -83,6 +89,11 @@ export function NotificationBell() {
   const unread = inbox.data?.unreadCount ?? 0;
   const split = splitInbox(inbox.data?.notifications ?? []);
   const items = split[tab].items;
+  // Comments on one issue are one entry (inbox-tabs.ts), dismissed together.
+  const groups = groupInbox(items);
+  const dismissAll = (entries: readonly { id: string }[]) => {
+    for (const one of entries) dismiss.mutate(one.id);
+  };
 
   return (
     <div ref={containerRef} className="relative">
@@ -131,18 +142,22 @@ export function NotificationBell() {
           ) : (
             <ul
               aria-label="Notifications: up and down to move, Delete to dismiss"
-              onKeyDown={(event) => onListKey(event, items, (id) => dismiss.mutate(id))}
+              onKeyDown={(event) => onListKey(event, groups, dismissAll)}
               className="max-h-96 divide-y divide-line overflow-y-auto"
             >
-              {items.map((item) => (
+              {groups.map(({ lead, rest }) => (
                 <InboxEntry
-                  key={item.id}
-                  item={item}
+                  key={lead.id}
+                  item={lead}
+                  more={rest.length}
                   onOpen={() => {
-                    if (!item.readAt) markRead.mutate(item.id);
+                    // A folded group is read as one: every comment in it.
+                    for (const one of [lead, ...rest]) {
+                      if (!one.readAt) markRead.mutate(one.id);
+                    }
                     setOpen(false);
                   }}
-                  onDismiss={() => dismiss.mutate(item.id)}
+                  onDismiss={() => dismissAll([lead, ...rest])}
                 />
               ))}
             </ul>
@@ -173,16 +188,16 @@ function entryLinks(within: Element | null): HTMLElement[] {
  */
 function onListKey(
   event: ReactKeyboardEvent<HTMLUListElement>,
-  items: readonly { id: string }[],
-  dismiss: (id: string) => void,
+  groups: readonly { lead: { id: string }; rest: readonly { id: string }[] }[],
+  dismiss: (entries: readonly { id: string }[]) => void,
 ) {
   if (event.metaKey || event.ctrlKey || event.altKey) return;
   const links = entryLinks(event.currentTarget);
   const at = links.indexOf(document.activeElement as HTMLElement);
   if (isDismissKey(event.key) && at >= 0) {
     event.preventDefault();
-    const item = items[at];
-    if (item) dismiss(item.id);
+    const group = groups[at];
+    if (group) dismiss([group.lead, ...group.rest]);
     (links[at + 1] ?? links[at - 1])?.focus();
     return;
   }

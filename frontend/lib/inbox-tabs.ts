@@ -67,3 +67,32 @@ export function splitInbox<
   );
   return split;
 }
+
+/** The kinds that fold together when about one issue: a run of comments is one piece of news. */
+const FOLDED_KINDS: ReadonlySet<string> = new Set(['issue_comment']);
+
+/**
+ * The inbox's entries with comments on one issue folded under the newest,
+ * as Linear has it, so a busy issue is one entry, not ten. Everything else
+ * (a mention, an assignment) stays an entry of its own. Order is the list's:
+ * a group sits where its newest entry does.
+ */
+export function groupInbox<T extends { id: string; kind: string; payload: { issueId?: string } }>(
+  items: readonly T[],
+): { lead: T; rest: T[] }[] {
+  const groups: { lead: T; rest: T[] }[] = [];
+  const byIssue = new Map<string, { lead: T; rest: T[] }>();
+  for (const item of items) {
+    const issueId = FOLDED_KINDS.has(item.kind) ? item.payload.issueId : undefined;
+    const key = issueId ? `${item.kind}:${issueId}` : null;
+    const open = key ? byIssue.get(key) : undefined;
+    if (open) {
+      open.rest.push(item);
+      continue;
+    }
+    const group = { lead: item, rest: [] as T[] };
+    groups.push(group);
+    if (key) byIssue.set(key, group);
+  }
+  return groups;
+}

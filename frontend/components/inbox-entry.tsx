@@ -118,10 +118,13 @@ function bodyFor(item: NotificationItem): string | undefined {
  */
 export function InboxEntry({
   item,
+  more = 0,
   onOpen,
   onDismiss,
 }: {
   item: NotificationItem;
+  /** Older comments on the same issue folded under this one. */
+  more?: number;
   onOpen: () => void;
   onDismiss: () => void;
 }) {
@@ -156,6 +159,11 @@ export function InboxEntry({
             )}
           </div>
           {bodyFor(item) && <p className="mt-1 line-clamp-2 text-xs text-faint">{bodyFor(item)}</p>}
+          {more > 0 ? (
+            <p className="mt-1 text-[11px] text-muted">
+              and {more} more {more === 1 ? 'comment' : 'comments'} on it
+            </p>
+          ) : null}
           {waiting && (
             <p className="mt-1 text-[11px] text-accent-soft">
               Back {formatWhen(item.snoozedUntil!)}
