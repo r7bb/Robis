@@ -14,8 +14,14 @@ import { WhatsNewList } from './whats-new-list.tsx';
  */
 export function WhatsNew({ standalone = false }: { standalone?: boolean }) {
   const areas = AREAS.filter((candidate) => CHANGELOG.some((entry) => entry.area === candidate));
-  // The brief rides along for the search: short, so the page stays light.
-  const rows = CHANGELOG.map(({ title, date, area, brief }) => ({ title, date, area, brief }));
+  // On its own page the brief rides along for the search; on the landing
+  // page, where every visitor's browser parses it first, titles alone do.
+  const rows = CHANGELOG.map(({ title, date, area, brief }) => ({
+    title,
+    date,
+    area,
+    brief: standalone ? brief : '',
+  }));
 
   return (
     <Chapter ruled={!standalone}>

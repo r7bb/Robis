@@ -50,7 +50,7 @@ export const CHANGELOG: readonly Entry[] = [
     brief:
       'The What’s new page has a search: every word typed is looked for in each entry’s title and summary, and the area counts follow it.',
     summary:
-      'What’s new had grown past three hundred and seventy entries, filtered only by area. Now a search box under the areas narrows the list as you type: an entry stays when every word is in its title or its short summary, in any case, with curly and straight apostrophes the same. The counts on the areas follow the search, a screen reader is told how many were found, and when nothing matches the page says so and suggests fewer words.',
+      'What’s new had grown past three hundred and seventy entries, filtered only by area. Now a search box under the areas narrows the list as you type: an entry stays when every word is in its title or its short summary, in any case, with curly and straight apostrophes the same. The counts on the areas follow the search, a screen reader is told how many were found, and when nothing matches the page says so and suggests fewer words. On the landing page, where the list is a preview, the search looks at titles only, so the first page every visitor loads stays as light as it was.',
     checked:
       'Unit tests for the matching (every word, title or summary, any case, nothing typed matches all, apostrophes alike); checked on robis.me after deploying, typing into the search and seeing the list narrow. The full suite, lint, typecheck and knip.',
   },
