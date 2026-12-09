@@ -18,16 +18,19 @@ export function Reveal({
   children,
   delay = 0,
   className = '',
+  as: Tag = 'div',
 }: {
   children: ReactNode;
   /** Milliseconds, for staggering siblings. */
   delay?: number;
   className?: string;
+  /** `li` when it is a list's item itself: a list holds items, not wrappers around them. */
+  as?: 'div' | 'li';
 }) {
-  const [ref, shown] = useInView<HTMLDivElement>();
+  const [ref, shown] = useInView<HTMLDivElement & HTMLLIElement>();
 
   return (
-    <div
+    <Tag
       ref={ref}
       data-reveal=""
       data-shown={shown}
@@ -35,7 +38,7 @@ export function Reveal({
       className={className}
     >
       {children}
-    </div>
+    </Tag>
   );
 }
 

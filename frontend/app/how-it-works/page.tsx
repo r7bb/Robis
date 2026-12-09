@@ -206,27 +206,30 @@ export default function HowItWorks() {
 
           <ol className="mx-auto mt-[clamp(2.5rem,6vh,4rem)] max-w-3xl text-left">
             {WRITE_PATH.map((step, index) => (
-              <Reveal key={step.title} delay={index * 80}>
-                <li className="relative flex gap-5 pb-9 last:pb-0">
-                  {/* The rail. Drawn behind the markers and stopped on the
+              <Reveal
+                key={step.title}
+                as="li"
+                delay={index * 80}
+                className="relative flex gap-5 pb-9 last:pb-0"
+              >
+                {/* The rail. Drawn behind the markers and stopped on the
                       last item, so the sequence reads as finished rather
                       than trailing off. */}
-                  {index < WRITE_PATH.length - 1 ? (
-                    <span
-                      aria-hidden="true"
-                      className="absolute left-[1.1rem] top-9 h-[calc(100%-2.25rem)] w-px bg-gradient-to-b from-accent/50 to-accent/10"
-                    />
-                  ) : null}
+                {index < WRITE_PATH.length - 1 ? (
+                  <span
+                    aria-hidden="true"
+                    className="absolute left-[1.1rem] top-9 h-[calc(100%-2.25rem)] w-px bg-gradient-to-b from-accent/50 to-accent/10"
+                  />
+                ) : null}
 
-                  <span className="relative z-10 grid h-9 w-9 shrink-0 place-items-center rounded-full border border-accent/40 bg-surface font-mono text-sm font-semibold text-accent-soft">
-                    {index + 1}
-                  </span>
+                <span className="relative z-10 grid h-9 w-9 shrink-0 place-items-center rounded-full border border-accent/40 bg-surface font-mono text-sm font-semibold text-accent-soft">
+                  {index + 1}
+                </span>
 
-                  <div className="pt-1">
-                    <p className="text-lg font-semibold text-content">{step.title}</p>
-                    <p className="mt-1.5 text-base leading-relaxed text-muted">{step.body}</p>
-                  </div>
-                </li>
+                <div className="pt-1">
+                  <p className="text-lg font-semibold text-content">{step.title}</p>
+                  <p className="mt-1.5 text-base leading-relaxed text-muted">{step.body}</p>
+                </div>
               </Reveal>
             ))}
           </ol>

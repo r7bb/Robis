@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **How it works and Status, read right by a screen reader** (2026-12-09).
+  An accessibility audit of the public pages found How it works’ steps not
+  read as a list and the Status page skipping a heading level; both are
+  fixed.
 - **A first visit that does not stall** (2026-12-09). The offline helper now
   asks once more for a script that fails to arrive, where a dropped
   connection on a first visit could leave the page loaded but dead.

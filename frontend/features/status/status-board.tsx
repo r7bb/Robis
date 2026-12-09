@@ -49,7 +49,7 @@ function Row({ item }: { item: Component }) {
     <li className="border-t border-line py-6 first:border-t-0">
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
         <div>
-          <h3 className="font-semibold text-content">{names.name}</h3>
+          <h2 className="font-semibold text-content">{names.name}</h2>
           <p className="text-sm text-muted">{names.what}</p>
         </div>
         <p className="flex items-center gap-2 text-sm font-medium">

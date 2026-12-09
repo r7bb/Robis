@@ -202,6 +202,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **How it works and Status, read right by a screen reader.** An
+  accessibility audit of the public pages found How it works’ steps not read
+  as a list and the Status page skipping a heading level; both are fixed.
 - **A first visit that does not stall.** The offline helper now asks once
   more for a script that fails to arrive, where a dropped connection on a
   first visit could leave the page loaded but dead.
@@ -209,9 +212,6 @@ no write lost and nothing done twice.
   /whats-new/feed.xml with the newest fifty entries, each linked to its own
   place on the page; the page says so, and feed readers find it on their
   own.
-- **Link to one entry of what’s new.** Each entry on the What’s new page has
-  an anchor of its own, and the page keeps its search, its area and the open
-  entry in the address, so a link opens just as it was shared.
 
 <!-- latest:end -->
 

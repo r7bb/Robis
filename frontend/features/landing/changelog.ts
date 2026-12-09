@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-09',
     area: 'Site',
+    title: 'How it works and Status, read right by a screen reader',
+    brief:
+      'An accessibility audit of the public pages found How it works’ steps not read as a list and the Status page skipping a heading level; both are fixed.',
+    summary:
+      'Lighthouse on the public pages gave How it works 92 and Status 98 for accessibility. On How it works, the four steps of a write were list items wrapped in the fade-in’s own boxes, so a screen reader did not hear them as a numbered list; the fade-in can now be the list item itself. On Status, each service’s name was a third-level heading straight under the page’s first, skipping a level; it is a second-level heading now, looking just as it did. The other public pages (the landing page, sign-in, Get started, What’s new, Privacy) were already at 100.',
+    checked:
+      'Lighthouse accessibility audits of the live pages before (How it works 92: list structure; Status 98: heading order) and after deploying. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-09',
+    area: 'Site',
     title: 'A first visit that does not stall',
     brief:
       'The offline helper now asks once more for a script that fails to arrive, where a dropped connection on a first visit could leave the page loaded but dead.',
