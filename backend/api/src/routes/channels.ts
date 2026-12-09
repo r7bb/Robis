@@ -22,7 +22,7 @@ import {
   requireMembership,
 } from '../plugins/authz.ts';
 import { reactionsFor, savedAmong } from './chat-reads.ts';
-import { answeredIn, replyQuotes } from './message-replies.ts';
+import { answeredIn, quoteOf, replyQuotes } from './message-replies.ts';
 
 /**
  * Workspace chat.
@@ -305,7 +305,7 @@ export async function channelRoutes(app: FastifyInstance, opts: { db: Database }
           image: imageOf(workspaceId, row.id, imageKey, imageWidth, imageHeight),
           reactions: reactions.get(row.id) ?? [],
           saved: saved.has(row.id),
-          replyTo: (replyToId && quotes.get(replyToId)) || null,
+          replyTo: quoteOf(quotes, replyToId),
         })),
         nextCursor: rows.length === query.limit && last ? encodeCursor(last.id) : null,
       };
@@ -346,7 +346,7 @@ export async function channelRoutes(app: FastifyInstance, opts: { db: Database }
         message: {
           ...messageWire(created!),
           authorName: user.name,
-          replyTo: (replyToId && quotes.get(replyToId)) || null,
+          replyTo: quoteOf(quotes, replyToId),
         },
       };
     },

@@ -39,6 +39,19 @@ function gist(excerpt: string, picture: boolean): string {
   return picture ? 'Picture' : 'Message';
 }
 
+const QUOTE_LOOK =
+  'mb-0.5 flex max-w-full items-baseline gap-1.5 rounded border-l-2 border-accent-soft/60 bg-surface/60 py-0.5 pr-2 pl-2 text-left text-xs text-faint';
+
+/** Who said the answered message and the start of it. */
+function QuoteWords({ quote }: { quote: Quote }) {
+  return (
+    <>
+      <span className="shrink-0 font-medium text-muted">{quote.authorName}</span>
+      <span className="truncate">{gist(quote.excerpt, quote.picture)}</span>
+    </>
+  );
+}
+
 /**
  * The message a reply answers, above the reply's words: who said it and the
  * start of it. Pressed, it brings that message into view when it is loaded.
@@ -53,11 +66,20 @@ export function ReplyQuote({ quote }: { quote: Quote }) {
       type="button"
       onClick={jump}
       title="Go to the message this answers"
-      className="mb-0.5 flex max-w-full items-baseline gap-1.5 rounded border-l-2 border-accent-soft/60 bg-surface/60 py-0.5 pr-2 pl-2 text-left text-xs text-faint transition-colors hover:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+      className={`${QUOTE_LOOK} transition-colors hover:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft`}
     >
-      <span className="shrink-0 font-medium text-muted">{quote.authorName}</span>
-      <span className="truncate">{gist(quote.excerpt, quote.picture)}</span>
+      <QuoteWords quote={quote} />
     </button>
+  );
+}
+
+/** The same quote as words only, in a list whose rows are already links (pins, saved). */
+export function ReplyQuoteLine({ quote }: { quote: Quote }) {
+  return (
+    <span className={`${QUOTE_LOOK} mt-0.5`}>
+      <span className="sr-only">Replying to </span>
+      <QuoteWords quote={quote} />
+    </span>
   );
 }
 

@@ -131,6 +131,23 @@ describe('replies', () => {
   });
 });
 
+describe('quotes on the lists', () => {
+  test('a pinned reply and a saved reply carry their quotes', async () => {
+    const { ada, ben, ws, channelId } = await room();
+    const asked = (await post(ada, ws, channelId, 'Lunch at one?')).json().message;
+    const answer = (await post(ben, ws, channelId, 'One works', asked.id)).json().message;
+    const quote = { id: asked.id, authorName: 'Ada', excerpt: 'Lunch at one?', picture: false };
+
+    await request(`${ws}/messages/${answer.id}/pin`, { method: 'PUT', actor: ada });
+    const pins = (await request(`${ws}/channels/${channelId}/pins`, { actor: ada })).json();
+    expect(pins.pins.map((p: { replyTo: Quote }) => p.replyTo)).toEqual([quote]);
+
+    await request(`${ws}/messages/${answer.id}/save`, { method: 'PUT', actor: ada });
+    const saved = (await request(`${ws}/saved-messages`, { actor: ada })).json();
+    expect(saved.saved.map((m: { replyTo: Quote }) => m.replyTo)).toEqual([quote]);
+  });
+});
+
 describe('excerptOf', () => {
   test('the first line, cut at the limit with an ellipsis when there is more', () => {
     expect(excerptOf('Short')).toBe('Short');

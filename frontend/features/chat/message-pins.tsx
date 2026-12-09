@@ -7,6 +7,7 @@ import { call } from '../../lib/api.ts';
 import { formatExact } from '../../lib/time.ts';
 import { useModalDialog } from '../../lib/use-modal-dialog.ts';
 import { reveal } from '../../lib/use-scroll-to-hash.ts';
+import { ReplyQuoteLine } from './message-reply.tsx';
 import type { ChatMessage } from './types.ts';
 
 /** Under the room's messages key, so every message event reads the pins again too. */
@@ -147,6 +148,7 @@ function PinsDialog({
                 <span className="font-medium text-content">{pin.authorName}</span>
                 {pin.pinnedByName ? ` · pinned by ${pin.pinnedByName}` : null}
               </span>
+              {pin.replyTo ? <ReplyQuoteLine quote={pin.replyTo} /> : null}
               <span className="mt-0.5 line-clamp-3 block whitespace-pre-wrap break-words text-sm text-muted">
                 {pin.body || 'A picture'}
               </span>

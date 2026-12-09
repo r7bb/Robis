@@ -13,6 +13,7 @@ import {
 } from '../plugins/authz.ts';
 import { rateLimit } from '../plugins/rate-limit.ts';
 import { loadChannel, messageWire } from './channels.ts';
+import { quoteOf, replyQuotes } from './message-replies.ts';
 
 /** Pins and unpins a minute: someone tidying a room, not a script. */
 const PINS_PER_MINUTE = 30;
@@ -135,12 +136,18 @@ export async function messagePinRoutes(app: FastifyInstance, opts: { db: Databas
         )
         .orderBy(desc(messages.pinnedAt))
         .limit(PINS_PER_CHANNEL);
+      const quotes = await replyQuotes(
+        db,
+        workspaceId,
+        rows.map((row) => row.message.replyToId),
+      );
       return {
         pins: rows.map(({ message, authorName, pinnedByName }) => ({
           ...messageWire(message),
           pinnedAt: message.pinnedAt as Date,
           authorName,
           pinnedByName,
+          replyTo: quoteOf(quotes, message.replyToId),
         })),
       };
     },

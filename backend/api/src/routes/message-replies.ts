@@ -55,6 +55,11 @@ export async function replyQuotes(
   );
 }
 
+/** One message's quote from those read: null when it answers none, or the original is gone. */
+export function quoteOf(quotes: ReadonlyMap<string, ReplyQuote>, replyToId: string | null) {
+  return (replyToId && quotes.get(replyToId)) || null;
+}
+
 /** The message a new one answers: in this room of this workspace, or not found. */
 export async function answeredIn(
   db: Database,

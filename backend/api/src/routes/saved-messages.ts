@@ -12,6 +12,7 @@ import {
 } from '../plugins/authz.ts';
 import { rateLimit } from '../plugins/rate-limit.ts';
 import { messageWire } from './channels.ts';
+import { quoteOf, replyQuotes } from './message-replies.ts';
 
 /** Saves and unsaves a minute: someone reading, not a script. */
 const SAVES_PER_MINUTE = 60;
@@ -119,6 +120,11 @@ export async function savedMessageRoutes(app: FastifyInstance, opts: { db: Datab
         .where(and(eq(savedMessages.userId, user.id), eq(savedMessages.workspaceId, workspaceId)))
         .orderBy(desc(savedMessages.createdAt))
         .limit(SAVED_MESSAGES_MAX);
+      const quotes = await replyQuotes(
+        db,
+        workspaceId,
+        rows.map((row) => row.message.replyToId),
+      );
       return {
         saved: rows.map(({ message, authorName, channelName, savedAt }) => ({
           ...messageWire(message),
@@ -126,6 +132,7 @@ export async function savedMessageRoutes(app: FastifyInstance, opts: { db: Datab
           channelName,
           savedAt,
           saved: true,
+          replyTo: quoteOf(quotes, message.replyToId),
         })),
       };
     },

@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { call } from '../../lib/api.ts';
 import { messageHref } from '../../lib/links.ts';
 import { formatExact } from '../../lib/time.ts';
+import { ReplyQuoteLine } from './message-reply.tsx';
 import { savedMessagesKey } from './message-save.tsx';
 
 /**
@@ -62,6 +63,7 @@ export function SavedView({ workspaceId }: { workspaceId: string }) {
                 · {formatExact(item.createdAt)}
               </span>
             </span>
+            {item.replyTo ? <ReplyQuoteLine quote={item.replyTo} /> : null}
             <span className="mt-0.5 line-clamp-3 block whitespace-pre-wrap break-words text-sm text-muted">
               {item.body || 'A picture'}
             </span>
