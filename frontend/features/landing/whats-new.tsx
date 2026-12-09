@@ -26,6 +26,7 @@ export function WhatsNew({ standalone = false }: { standalone?: boolean }) {
   return (
     <Chapter ruled={!standalone}>
       <WhatsNewList
+        linked={standalone}
         rows={rows}
         areas={areas}
         bodies={CHANGELOG.map((entry) => <EntryBody key={entry.title} entry={entry} />)}

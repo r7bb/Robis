@@ -1,8 +1,8 @@
 'use client';
 
-import { type CSSProperties, type ReactNode, useId, useState } from 'react';
+import { type CSSProperties, type ReactNode, useEffect, useId, useState } from 'react';
 import type { Area, Entry } from './changelog.ts';
-import { matchesSearch } from './whats-new-search.ts';
+import { entrySlug, matchesSearch } from './whats-new-search.ts';
 
 /** What a row shows closed: the rest of an entry arrives already rendered. */
 type Row = Pick<Entry, 'title' | 'date' | 'area' | 'brief'>;
@@ -24,16 +24,23 @@ export function WhatsNewList({
   areas,
   bodies,
   intro,
+  linked = false,
 }: {
   rows: readonly Row[];
   areas: readonly Area[];
   /** Each row's opened body, in the same order as `rows`. */
   bodies: readonly ReactNode[];
   intro: ReactNode;
+  /**
+   * On its own page: the address holds the search, the area and the open
+   * entry (`#its-title`), so any of them can be shared and opens as it was.
+   */
+  linked?: boolean;
 }) {
   const [area, setArea] = useState<Area | null>(null);
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState<string | null>(rows[0]?.title ?? null);
+  useAddress(linked, rows, areas, { query, area, open }, { setQuery, setArea, setOpen });
   const baseId = useId();
 
   // The search narrows every area alike; the counts say what each holds of it.
@@ -133,6 +140,56 @@ function FilterChip({
   );
 }
 
+/**
+ * The list's place in the address, on its own page: read once on arriving
+ * (the search, the area, and the entry the hash names, opened and brought
+ * into view), then kept as they change, without filling the history.
+ */
+function useAddress(
+  linked: boolean,
+  rows: readonly Row[],
+  areas: readonly Area[],
+  now: { query: string; area: Area | null; open: string | null },
+  set: {
+    setQuery: (query: string) => void;
+    setArea: (area: Area | null) => void;
+    setOpen: (title: string | null) => void;
+  },
+) {
+  const [read, setRead] = useState(false);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: read once, on arriving.
+  useEffect(() => {
+    if (!linked) return;
+    const params = new URLSearchParams(window.location.search);
+    set.setQuery(params.get('q') ?? '');
+    const area = params.get('area');
+    set.setArea(areas.find((candidate) => candidate === area) ?? null);
+    const named = rows.find((row) => entrySlug(row.title) === window.location.hash.slice(1));
+    if (named) {
+      set.setOpen(named.title);
+      requestAnimationFrame(() =>
+        document.getElementById(entrySlug(named.title))?.scrollIntoView({ block: 'start' }),
+      );
+    }
+    setRead(true);
+  }, [linked]);
+
+  useEffect(() => {
+    if (!linked || !read) return;
+    const params = new URLSearchParams();
+    if (now.query.trim()) params.set('q', now.query.trim());
+    if (now.area) params.set('area', now.area);
+    const search = params.toString();
+    // The newest opens by itself, so it needs no anchor to say so.
+    const hash = now.open && now.open !== rows[0]?.title ? `#${entrySlug(now.open)}` : '';
+    window.history.replaceState(
+      null,
+      '',
+      `${window.location.pathname}${search ? `?${search}` : ''}${hash}`,
+    );
+  }, [linked, read, rows, now.query, now.area, now.open]);
+}
+
 function EntryRow({
   entry,
   body,
@@ -150,10 +207,11 @@ function EntryRow({
 }) {
   return (
     <li
+      id={entrySlug(entry.title)}
       data-entry-row=""
       data-open={expanded}
       style={{ '--entry-index': index } as CSSProperties}
-      className="border-b border-white/10"
+      className="scroll-mt-28 border-b border-white/10"
     >
       <button
         type="button"

@@ -12,3 +12,12 @@ export function matchesSearch(entry: { title: string; brief: string }, query: st
   const text = fold(`${entry.title} ${entry.brief}`);
   return words.every((word) => text.includes(word));
 }
+
+/** An entry's anchor, from its title: "Mute a chat room" is `mute-a-chat-room`. */
+export function entrySlug(title: string): string {
+  return title
+    .toLowerCase()
+    .replace(/[’‘']/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}

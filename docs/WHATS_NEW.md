@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Link to one entry of what’s new** (2026-12-09). Each entry on the What’s
+  new page has an anchor of its own, and the page keeps its search, its area
+  and the open entry in the address, so a link opens just as it was shared.
 - **Search what’s new** (2026-12-09). The What’s new page has a search:
   every word typed is looked for in each entry’s title and summary, and the
   area counts follow it.
