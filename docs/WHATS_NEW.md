@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Search results by keyboard** (2026-12-09). On the search page, Down from
+  the field goes into the results, the arrow keys (or J and K) move through
+  them, Enter opens one, and Up from the first goes back to the field.
 - **The inbox hears at once** (2026-12-09). A new notification now shows in
   your inbox the moment it is made, not at the inbox’s next look up to
   twenty seconds later; only you are told.

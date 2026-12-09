@@ -1,17 +1,18 @@
 /**
- * Moving through the inbox by keyboard, as Linear has it: up and down (or
- * J and K) between entries, Home and End to the ends, Delete to dismiss the
- * one in hand. No React, so it is tested alone.
+ * Moving through a list of links by keyboard (the inbox, search results),
+ * as Linear has it: up and down (or J and K) between entries, Home and End
+ * to the ends, and in the inbox Delete to dismiss the one in hand. No React,
+ * so it is tested alone.
  */
 
 const STEPS: Record<string, 1 | -1> = { ArrowDown: 1, j: 1, ArrowUp: -1, k: -1 };
 
 /**
  * Where focus goes among `count` entries from the one at `at` (-1 when it
- * is outside the list, as on the tabs above) for `key`; null for a key that
- * does not move, or nothing to move to.
+ * is outside the list, as on the tabs or the field above) for `key`; null
+ * for a key that does not move, or nothing to move to.
  */
-export function inboxStep(key: string, at: number, count: number): number | null {
+export function listStep(key: string, at: number, count: number): number | null {
   if (count === 0) return null;
   if (key === 'Home') return 0;
   if (key === 'End') return count - 1;

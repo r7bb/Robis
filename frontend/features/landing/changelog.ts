@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-09',
     area: 'Product',
+    title: 'Search results by keyboard',
+    brief:
+      'On the search page, Down from the field goes into the results, the arrow keys (or J and K) move through them, Enter opens one, and Up from the first goes back to the field.',
+    summary:
+      'Search could be typed into but its results only reached by Tab, one at a time. Now Down from the search field goes to the first result; up and down, or J and K, move through them, Home and End to the ends; Enter opens the one in hand; and Up from the first goes back to the field to change the words. Each result shows a ring when it has focus. The moves are the inbox’s own, from one shared, tested list of keys.',
+    checked:
+      'Unit tests for the moves (shared with the inbox); the keyboard journey searches for its issue, goes down from the field to the result and back up to the field. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-09',
+    area: 'Product',
     title: 'The inbox hears at once',
     brief:
       'A new notification now shows in your inbox the moment it is made, not at the inbox’s next look up to twenty seconds later; only you are told.',

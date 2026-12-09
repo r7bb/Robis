@@ -4,10 +4,11 @@ import { contracts, type SEARCH_KINDS, SEARCH_LIMIT_MAX } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
-import { type FormEvent, Suspense, useEffect, useState } from 'react';
+import { type FormEvent, type KeyboardEvent, Suspense, useEffect, useState } from 'react';
 import { Highlight } from '../../../../components/ui/highlight.tsx';
 import { ErrorState } from '../../../../components/ui/primitives.tsx';
 import { call, type SearchHit } from '../../../../lib/api.ts';
+import { listStep } from '../../../../lib/list-keys.ts';
 import { hitHref, kindFromParam, searchHref } from '../../../../lib/search-links.ts';
 import { lastTheme, useApplyTheme } from '../../../../lib/theme.ts';
 
@@ -18,6 +19,30 @@ import { lastTheme, useApplyTheme } from '../../../../lib/theme.ts';
  */
 
 type Kind = (typeof SEARCH_KINDS)[number];
+
+/** The results' links, in order: what the keys move between. */
+function resultLinks(): HTMLElement[] {
+  return [...document.querySelectorAll<HTMLElement>('[data-result-link]')];
+}
+
+/**
+ * Keys on the results (list-keys.ts): up and down, or J and K, between
+ * them, Home and End to the ends; Up from the first goes back to the field.
+ */
+function onResultsKey(event: KeyboardEvent<HTMLUListElement>) {
+  if (event.metaKey || event.ctrlKey || event.altKey) return;
+  const links = resultLinks();
+  const at = links.indexOf(document.activeElement as HTMLElement);
+  if (at === 0 && event.key === 'ArrowUp') {
+    event.preventDefault();
+    document.querySelector<HTMLInputElement>('input[name="q"]')?.focus();
+    return;
+  }
+  const to = listStep(event.key, at, links.length);
+  if (to === null) return;
+  event.preventDefault();
+  links[to]?.focus();
+}
 
 const TABS: { kind: Kind | null; label: string }[] = [
   { kind: null, label: 'All' },
@@ -97,6 +122,14 @@ function SearchResults() {
           name="q"
           value={input}
           onChange={(event) => setInput(event.target.value)}
+          onKeyDown={(event) => {
+            // Down from the field goes on into the results.
+            if (event.key !== 'ArrowDown') return;
+            const first = resultLinks()[0];
+            if (!first) return;
+            event.preventDefault();
+            first.focus();
+          }}
           autoComplete="off"
           enterKeyHint="search"
           maxLength={200}
@@ -182,12 +215,17 @@ function ResultList({
         </p>
       )}
       {hits.length > 0 && (
-        <ul className="mt-3 divide-y divide-line rounded-lg border border-line bg-raised">
+        <ul
+          aria-label="Results: up and down to move, Enter opens"
+          onKeyDown={onResultsKey}
+          className="mt-3 divide-y divide-line rounded-lg border border-line bg-raised"
+        >
           {hits.map((hit) => (
             <li key={`${hit.kind}:${hit.id}`}>
               <Link
                 href={hitHref(workspaceId, hit)}
-                className="block px-4 py-3 transition-colors hover:bg-surface focus-visible:bg-surface focus-visible:outline-none"
+                data-result-link
+                className="block px-4 py-3 transition-colors hover:bg-surface focus-visible:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-soft"
               >
                 <span className="text-[10px] uppercase tracking-wide text-faint">
                   {KIND_LABELS[hit.kind]}

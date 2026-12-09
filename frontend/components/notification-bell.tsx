@@ -4,8 +4,8 @@ import { contracts } from '@robis/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type KeyboardEvent as ReactKeyboardEvent, useEffect, useRef, useState } from 'react';
 import { call } from '../lib/api.ts';
-import { inboxStep, isDismissKey } from '../lib/inbox-keys.ts';
 import { INBOX_TAB_NAMES, INBOX_TABS, type InboxTab, splitInbox } from '../lib/inbox-tabs.ts';
+import { isDismissKey, listStep } from '../lib/list-keys.ts';
 import { useUnreadInTitle } from '../lib/unread-title.ts';
 import { useInbox } from '../lib/use-inbox.ts';
 import { InboxEntry } from './inbox-entry.tsx';
@@ -167,7 +167,7 @@ function entryLinks(within: Element | null): HTMLElement[] {
 }
 
 /**
- * Keys on the list (inbox-keys.ts): up and down, or J and K, between entries,
+ * Keys on the list (list-keys.ts): up and down, or J and K, between entries,
  * Home and End to the ends, and Delete dismisses the one in hand, focus
  * going on to the next.
  */
@@ -186,7 +186,7 @@ function onListKey(
     (links[at + 1] ?? links[at - 1])?.focus();
     return;
   }
-  const to = inboxStep(event.key, at, links.length);
+  const to = listStep(event.key, at, links.length);
   if (to === null) return;
   event.preventDefault();
   links[to]?.focus();

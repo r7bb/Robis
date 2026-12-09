@@ -202,15 +202,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Search results by keyboard.** On the search page, Down from the field
+  goes into the results, the arrow keys (or J and K) move through them,
+  Enter opens one, and Up from the first goes back to the field.
 - **The inbox hears at once.** A new notification now shows in your inbox
   the moment it is made, not at the inbox’s next look up to twenty seconds
   later; only you are told.
 - **The inbox by keyboard.** In the inbox, the arrow keys (or J and K) move
   between notifications, Enter opens one, and Delete dismisses it, as Linear
   has it.
-- **Shift-Escape marks every room read.** With the chat open, Shift-Escape
-  marks every other room with messages waiting as read, as Slack has it;
-  Escape alone still closes things.
 
 <!-- latest:end -->
 

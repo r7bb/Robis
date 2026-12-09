@@ -359,6 +359,26 @@ export async function keyboardDialogsJourney(checks: Checks, port: number) {
       listed && caretAtRisks,
       JSON.stringify({ listed, caretAtRisks }),
     );
+
+    // Search by keyboard: Down from the field reaches the first result, Up goes back.
+    await page.goto(`${WEB}${ws}/search?q=${encodeURIComponent('Reach me')}`);
+    const resultShown = await waitUntil(page, `!!document.querySelector('[data-result-link]')`);
+    await focus(page, 'input[name="q"]');
+    await press(page, 'ArrowDown');
+    const onResult = await waitUntil(
+      page,
+      `document.activeElement?.hasAttribute('data-result-link') ?? false`,
+    );
+    await press(page, 'ArrowUp');
+    const backInField = await waitUntil(
+      page,
+      `document.activeElement?.matches('input[name="q"]') ?? false`,
+    );
+    checks.check(
+      'search by keyboard: Down from the field reaches a result, Up from the first goes back',
+      resultShown && onResult && backInField,
+      JSON.stringify({ resultShown, onResult, backInField }),
+    );
   } finally {
     leave([owner]);
   }
