@@ -50,7 +50,7 @@ export const CHANGELOG: readonly Entry[] = [
     brief:
       'On the board, P then a number sets the focused card’s priority, as Linear has it: 1 urgent, 2 high, 3 medium, 4 low, 0 none.',
     summary:
-      'A card’s status had its keys (1 to 4) but its priority meant opening the issue. Now P on the focused card, then a number within a moment, sets it: 1 urgent, 2 high, 3 medium, 4 low, 0 none. A number without P before it is still a column, and another key after P is itself. It works offline like the status keys, kept on the device and sent when back, and is listed in the ? shortcuts for those who may change issues. The same P and number work on an issue’s own page and in its peek over the board.',
+      'A card’s status had its keys (1 to 4) but its priority meant opening the issue. Now P on the focused card, then a number within a moment, sets it: 1 urgent, 2 high, 3 medium, 4 low, 0 none. A number without P before it is still a column, and another key after P is itself. It works offline like the status keys, kept on the device and sent when back, and is listed in the ? shortcuts for those who may change issues. The same P and number work on an issue’s own page and in its peek over the board, and on a phone a held card’s menu has a row for its priority, one tap each.',
     checked:
       'Unit tests for the keys (P alone, each number after it, a number without P still a column, another key after P itself) and that guests are not offered it; the keyboard journey presses P then 1 on a card and finds the issue urgent through the API. The full suite, lint, typecheck and knip.',
   },

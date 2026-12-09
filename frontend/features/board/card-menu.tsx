@@ -1,17 +1,18 @@
 'use client';
 
-import type { IssueStatus } from '@robis/shared';
+import type { IssuePriority, IssueStatus } from '@robis/shared';
 import { useId, useRef } from 'react';
-import { statusDot, statusLabel } from '../../components/ui/badges.tsx';
+import { priorityLabel, statusDot, statusLabel } from '../../components/ui/badges.tsx';
 import { useModalDialog } from '../../lib/use-modal-dialog.ts';
 import { useSwipeAway } from '../../lib/use-swipe-away.ts';
-import { moveChoices } from './held-card.ts';
+import { moveChoices, priorityChoices } from './held-card.ts';
 
 type HeldIssue = {
   id: string;
   key: string;
   title: string;
   status: IssueStatus;
+  priority: IssuePriority;
   pending?: boolean;
 };
 
@@ -19,6 +20,8 @@ type MenuProps = {
   columns: readonly IssueStatus[];
   /** Move the card to another column. */
   onMove: (id: string, status: IssueStatus) => void;
+  /** Give the card another priority. */
+  onPriority: (id: string, priority: IssuePriority) => void;
   /** Peek at the card, once the menu has gone. */
   onOpen: (id: string) => void;
   onClose: () => void;
@@ -32,7 +35,8 @@ const FOOT =
 /**
  * The menu of a board card held still on a phone and let go (held-card.ts):
  * it rises from the bottom, in reach of the thumb that held the card, with
- * the board's columns to move it to in one tap, and the card to open.
+ * the board's columns to move it to in one tap, its priority, and the
+ * card to open.
  * Swiped down, tapped above, Cancel or Escape put it away.
  * Shown while `issue` is set.
  */
@@ -40,7 +44,14 @@ export function HeldCardMenu({ issue, ...props }: MenuProps & { issue: HeldIssue
   return issue ? <CardMenu issue={issue} {...props} /> : null;
 }
 
-function CardMenu({ issue, columns, onMove, onOpen, onClose }: MenuProps & { issue: HeldIssue }) {
+function CardMenu({
+  issue,
+  columns,
+  onMove,
+  onPriority,
+  onOpen,
+  onClose,
+}: MenuProps & { issue: HeldIssue }) {
   // What to do once it has gone: opening the card waits for the menu to leave.
   const then = useRef<(() => void) | null>(null);
   const { ref, leave, dialogProps } = useModalDialog(() => {
@@ -90,6 +101,13 @@ function CardMenu({ issue, columns, onMove, onOpen, onClose }: MenuProps & { iss
           </li>
         ))}
       </ul>
+      <PriorityRow
+        current={issue.priority}
+        onPick={(priority) => {
+          if (priority !== issue.priority) onPriority(issue.id, priority);
+          leave();
+        }}
+      />
       <div className="flex gap-2 border-t border-line px-4 py-3">
         {/* Made offline, it has nothing to open until it syncs. */}
         {issue.pending ? null : (
@@ -109,5 +127,39 @@ function CardMenu({ issue, columns, onMove, onOpen, onClose }: MenuProps & { iss
         </button>
       </div>
     </dialog>
+  );
+}
+
+/** The card's priority in one tap, most urgent first, its own marked. */
+function PriorityRow({
+  current,
+  onPick,
+}: {
+  current: IssuePriority;
+  onPick: (priority: IssuePriority) => void;
+}) {
+  return (
+    <>
+      <p className="px-5 pb-1 pt-2 text-[11px] font-medium uppercase tracking-wide text-faint">
+        Priority
+      </p>
+      <div className="flex gap-1 px-3 pb-3">
+        {priorityChoices(current).map(({ priority, here }) => (
+          <button
+            key={priority}
+            type="button"
+            aria-pressed={here}
+            onClick={() => onPick(priority)}
+            className={`min-h-11 flex-1 rounded-lg border text-xs capitalize transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
+              here
+                ? 'border-accent-soft bg-accent/15 text-content'
+                : 'border-line text-muted active:bg-surface hover:bg-surface'
+            }`}
+          >
+            {priorityLabel(priority)}
+          </button>
+        ))}
+      </div>
+    </>
   );
 }

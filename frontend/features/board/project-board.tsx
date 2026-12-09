@@ -424,6 +424,7 @@ export function ProjectBoard({
         issue={shown.find((issue) => issue.id === drag.held)}
         columns={BOARD_COLUMNS}
         onMove={drag.moveHeld}
+        onPriority={(id, priority) => void board.updateIssue(id, { priority })}
         onOpen={peek.open}
         onClose={drag.letGoOfHeld}
       />

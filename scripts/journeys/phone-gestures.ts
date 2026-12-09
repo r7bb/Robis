@@ -136,6 +136,22 @@ export async function holdForMenu(checks: Checks, page: Page, board: string, iss
   await touch(page, 'touchEnd');
   const swipedDown = await shows(page, `!document.querySelector('${MENU}')`);
 
+  // Its priority in one tap: High, and the issue is high.
+  await Bun.sleep(400);
+  await hold(page, card);
+  await shows(page, `!!document.querySelector('${MENU}')`);
+  await Bun.sleep(350);
+  const high = await rowAt(page, 'High');
+  if (high) await tap(page, high);
+  const ws = board.split('/projects/')[0]!;
+  let madeHigh = false;
+  for (let tries = 0; tries < 20 && !madeHigh; tries++) {
+    const { issue } = await api<{ issue: { priority: string } }>(page, `${ws}/issues/${issueId}`);
+    madeHigh = issue.priority === 'HIGH';
+    if (!madeHigh) await Bun.sleep(250);
+  }
+  checks.check('a tap on High in the menu makes the card high priority', madeHigh);
+
   // A second finger on another card while one is lifted leaves the first in charge:
   // let go, the card is not left faded as if still being carried.
   await Bun.sleep(400);

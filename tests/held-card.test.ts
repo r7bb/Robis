@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { moveChoices } from '@robis/web/features/board/held-card.ts';
+import { moveChoices, priorityChoices } from '@robis/web/features/board/held-card.ts';
 
 /*
  * A board card held still on a phone opens a menu of the board's columns,
@@ -21,5 +21,17 @@ describe('moveChoices', () => {
 
   test('a card in a column the board hides is marked nowhere', () => {
     expect(moveChoices(columns, 'CANCELED').some((choice) => choice.here)).toBe(false);
+  });
+});
+
+describe('a held card’s priorities', () => {
+  test('most urgent first, none last, with the card’s own marked', () => {
+    expect(priorityChoices('MEDIUM')).toEqual([
+      { priority: 'URGENT', here: false },
+      { priority: 'HIGH', here: false },
+      { priority: 'MEDIUM', here: true },
+      { priority: 'LOW', here: false },
+      { priority: 'NONE', here: false },
+    ]);
   });
 });
