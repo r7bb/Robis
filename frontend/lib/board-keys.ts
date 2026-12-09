@@ -129,6 +129,11 @@ const PRIORITY_KEYS: Record<string, IssuePriority> = {
   '4': 'LOW',
 };
 
+/** The priority a number names just after P, or null for a key that names none. */
+export function priorityAfterP(key: string): IssuePriority | null {
+  return PRIORITY_KEYS[key] ?? null;
+}
+
 /** How long after P a number still means a priority, in milliseconds. */
 export const PRIORITY_WAIT_MS = 1500;
 
@@ -144,7 +149,7 @@ export function boardKeyFor(event: KeyLike, afterP = false): BoardKeyPress | nul
   if (event.ctrlKey || event.metaKey || event.altKey) return null;
   // Just after P a number is a priority, not a column; any other key is itself.
   if (afterP && /^[0-9]$/.test(event.key)) {
-    const priority = PRIORITY_KEYS[event.key];
+    const priority = priorityAfterP(event.key);
     return priority ? { id: 'priority', priority } : null;
   }
   const column = /^[1-9]$/.test(event.key) ? BOARD_COLUMNS[Number(event.key) - 1] : undefined;

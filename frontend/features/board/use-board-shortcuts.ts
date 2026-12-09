@@ -32,11 +32,13 @@ const inPeek = (target: EventTarget | null) =>
   target instanceof Element && target.closest('[data-peek]') !== null;
 
 /**
- * A key the board leaves be: something else has a use for it, or it is one
- * of the issue's own keys (S, W, I, Y) pressed in the peek, which are the issue's.
+ * A key the board leaves be: something else has a use for it, or, pressed
+ * in the peek, one of the issue's own keys (S, W, I, P, Y) or a number (the
+ * priority after P), which are the issue's.
  */
 const leftAlone = (event: KeyboardEvent) =>
-  busyElsewhere(event) || (inPeek(event.target) && issueKeyAction(event) !== null);
+  busyElsewhere(event) ||
+  (inPeek(event.target) && (issueKeyAction(event) !== null || /^[0-9]$/.test(event.key)));
 
 /**
  * The shortcut a key means and this role may use, or null: never one the

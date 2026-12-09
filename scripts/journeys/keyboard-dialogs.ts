@@ -203,6 +203,8 @@ export async function keyboardDialogsJourney(checks: Checks, port: number) {
       await page.eval(`document.querySelector('[data-peek]').focus()`);
       await press(page, 'W');
       await press(page, 'I');
+      await press(page, 'P');
+      await press(page, '2');
       let watched = false;
       for (let tries = 0; tries < 20 && !watched; tries++) {
         watched = (await api<{ watching: boolean }>(page, `${ws}/issues/${issue.id}/watch`))
@@ -210,10 +212,19 @@ export async function keyboardDialogsJourney(checks: Checks, port: number) {
         if (!watched) await Bun.sleep(200);
       }
       const takenInPeek = await settles(owner.userId);
+      let high = false;
+      for (let tries = 0; tries < 20 && !high; tries++) {
+        const { issue: now } = await api<{ issue: { priority: string } }>(
+          page,
+          `${ws}/issues/${issue.id}`,
+        );
+        high = now.priority === 'HIGH';
+        if (!high) await Bun.sleep(200);
+      }
       checks.check(
-        'the issue peek: W watches the issue and I gives it to you, as on its page',
-        watched && takenInPeek,
-        JSON.stringify({ watched, takenInPeek }),
+        'the issue peek: W watches it, I gives it to you, P then 2 makes it high, as on its page',
+        watched && takenInPeek && high,
+        JSON.stringify({ watched, takenInPeek, high }),
       );
       await press(page, 'Escape');
       await waitUntil(page, `!document.querySelector('[data-peek]')`);

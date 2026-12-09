@@ -1,14 +1,26 @@
+import type { IssuePriority } from '@robis/shared';
+import { priorityAfterP } from '../../lib/board-keys.ts';
+
 /**
  * Single keys on an issue's own page, as Linear and GitHub have them:
- * S stars it, W watches it, I gives it to you (or takes you off it), Y
- * copies its link and Shift-Y its branch name.
+ * S stars it, W watches it, I gives it to you (or takes you off it), P then
+ * a number sets its priority, Y copies its link and Shift-Y its branch name.
  * The page says which was pressed; each button listens for its own. No React.
  */
 
-export type IssueKeyAction = 'star' | 'watch' | 'assign-me' | 'copy-link' | 'copy-branch';
+export type IssueKeyAction =
+  | 'star'
+  | 'watch'
+  | 'assign-me'
+  | 'priority'
+  | 'copy-link'
+  | 'copy-branch';
 
 /** Said on the window, with the action, when an issue page's key is pressed. */
 export const ISSUE_KEY = 'robis:issue-key';
+
+/** Said on the window, with the priority, when P and then a number are pressed. */
+export const ISSUE_PRIORITY_KEY = 'robis:issue-priority-key';
 
 type KeyLike = {
   key: string;
@@ -31,6 +43,9 @@ export function issueKeyAction(event: KeyLike): IssueKeyAction | null {
     case 'i':
     case 'I':
       return 'assign-me';
+    case 'p':
+    case 'P':
+      return 'priority';
     case 'y':
       return 'copy-link';
     case 'Y':
@@ -45,6 +60,27 @@ export const ISSUE_PAGE_SHORTCUTS: readonly { does: string; keys: readonly strin
   { does: 'Star or unstar it', keys: ['S'] },
   { does: 'Watch it, or stop', keys: ['W'] },
   { does: 'Give it to yourself, or take yourself off it', keys: ['I'] },
+  { does: 'Its priority: P, then 1 urgent, 2 high, 3 medium, 4 low, or 0 none', keys: ['P', '1'] },
   { does: 'Copy its link', keys: ['Y'] },
   { does: 'Copy its branch name', keys: ['Shift', 'Y'] },
 ];
+
+/**
+ * What a key does on an issue, given whether P was just pressed: a
+ * priority (P then a number), a wait for that number (P alone), one of the
+ * other keys, or nothing.
+ */
+export function issueKeyOutcome(
+  event: KeyLike,
+  afterP: boolean,
+):
+  | { kind: 'priority'; priority: IssuePriority }
+  | { kind: 'wait' }
+  | { kind: 'action'; action: IssueKeyAction }
+  | null {
+  const priority = afterP ? priorityAfterP(event.key) : null;
+  if (priority) return { kind: 'priority', priority };
+  const action = issueKeyAction(event);
+  if (!action) return null;
+  return action === 'priority' ? { kind: 'wait' } : { kind: 'action', action };
+}

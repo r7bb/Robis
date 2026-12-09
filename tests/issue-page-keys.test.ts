@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   ISSUE_PAGE_SHORTCUTS,
   issueKeyAction,
+  issueKeyOutcome,
 } from '@robis/web/features/issues/issue-page-keys.ts';
 
 /** Single keys on an issue's page. */
@@ -32,11 +33,32 @@ describe('issue page keys', () => {
 
   test('the ? list names a key for each of them, and each key does what it says', () => {
     const named = ISSUE_PAGE_SHORTCUTS.map((shortcut) => shortcut.keys.at(-1));
-    expect(named).toEqual(['S', 'W', 'I', 'Y', 'Y']);
+    expect(named).toEqual(['S', 'W', 'I', '1', 'Y', 'Y']);
     expect(
       ISSUE_PAGE_SHORTCUTS.map((s) =>
         s.keys.includes('Shift') ? press('Y') : press(s.keys[0]!.toLowerCase()),
       ),
-    ).toEqual(['star', 'watch', 'assign-me', 'copy-link', 'copy-branch']);
+    ).toEqual(['star', 'watch', 'assign-me', 'priority', 'copy-link', 'copy-branch']);
+  });
+});
+
+describe('P, then a number, sets the issue’s priority', () => {
+  const key = (k: string) => ({
+    key: k,
+    metaKey: false,
+    ctrlKey: false,
+    altKey: false,
+    repeat: false,
+  });
+
+  test('P waits; then 1 is urgent and 0 none; a number without P is nothing', () => {
+    expect(issueKeyOutcome(key('p'), false)).toEqual({ kind: 'wait' });
+    expect(issueKeyOutcome(key('1'), true)).toEqual({ kind: 'priority', priority: 'URGENT' });
+    expect(issueKeyOutcome(key('0'), true)).toEqual({ kind: 'priority', priority: 'NONE' });
+    expect(issueKeyOutcome(key('1'), false)).toBeNull();
+  });
+
+  test('another key after P is itself', () => {
+    expect(issueKeyOutcome(key('s'), true)).toEqual({ kind: 'action', action: 'star' });
   });
 });

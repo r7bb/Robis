@@ -26,7 +26,7 @@ import { ReleasePicker } from '../releases/release-picker.tsx';
 import { RemindMe } from '../reminders/remind-me.tsx';
 import { useAskSaphaAbout } from '../sapha/panel/sapha-panel-provider.tsx';
 import { SaveAsTemplate } from '../templates/save-as-template.tsx';
-import { AssignMeKey } from './assign-me-key.tsx';
+import { AssignMeKey, PriorityKey } from './assign-me-key.tsx';
 import { IssueAttachments } from './attachments.tsx';
 import { BlockedBy } from './blocked-by.tsx';
 import { checklistProgress } from './checklist.ts';
@@ -200,6 +200,11 @@ export function IssueDetail({
             </Field>
 
             <Field label="Priority">
+              <PriorityKey
+                canEdit={canEdit}
+                priority={data.priority}
+                onPriority={(priority) => update.mutate({ priority })}
+              />
               <Select
                 label="Priority"
                 value={data.priority}
