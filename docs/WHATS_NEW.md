@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **I takes an issue** (2026-12-09). Press I on a board card, or on an
+  issue’s page, to give it to yourself; press it again to take yourself off,
+  as Linear has it.
 - **Chat messages that name you stand out** (2026-12-09). In chat, each
   @name of a member is marked and links to their profile, and a message that
   names you is marked with an accent edge, as Slack has it, so it is not

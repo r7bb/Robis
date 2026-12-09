@@ -26,6 +26,7 @@ import { ReleasePicker } from '../releases/release-picker.tsx';
 import { RemindMe } from '../reminders/remind-me.tsx';
 import { useAskSaphaAbout } from '../sapha/panel/sapha-panel-provider.tsx';
 import { SaveAsTemplate } from '../templates/save-as-template.tsx';
+import { AssignMeKey } from './assign-me-key.tsx';
 import { IssueAttachments } from './attachments.tsx';
 import { BlockedBy } from './blocked-by.tsx';
 import { checklistProgress } from './checklist.ts';
@@ -212,6 +213,11 @@ export function IssueDetail({
             </Field>
 
             <Field label="Assignee">
+              <AssignMeKey
+                canEdit={canEdit}
+                assigneeId={data.assigneeId}
+                onAssign={(assigneeId) => update.mutate({ assigneeId })}
+              />
               <Select
                 label="Assignee"
                 value={data.assigneeId ?? ''}

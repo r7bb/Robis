@@ -17,6 +17,11 @@ describe('issue page keys', () => {
     expect(press('Y')).toBe('copy-branch');
   });
 
+  test('I, either case, gives it to you or takes you off it', () => {
+    expect(press('i')).toBe('assign-me');
+    expect(press('I')).toBe('assign-me');
+  });
+
   test('with Command, Ctrl or Alt, held down, or another key: nothing', () => {
     expect(press('s', { metaKey: true })).toBeNull();
     expect(press('w', { ctrlKey: true })).toBeNull();
@@ -27,11 +32,11 @@ describe('issue page keys', () => {
 
   test('the ? list names a key for each of them, and each key does what it says', () => {
     const named = ISSUE_PAGE_SHORTCUTS.map((shortcut) => shortcut.keys.at(-1));
-    expect(named).toEqual(['S', 'W', 'Y', 'Y']);
+    expect(named).toEqual(['S', 'W', 'I', 'Y', 'Y']);
     expect(
       ISSUE_PAGE_SHORTCUTS.map((s) =>
         s.keys.includes('Shift') ? press('Y') : press(s.keys[0]!.toLowerCase()),
       ),
-    ).toEqual(['star', 'watch', 'copy-link', 'copy-branch']);
+    ).toEqual(['star', 'watch', 'assign-me', 'copy-link', 'copy-branch']);
   });
 });

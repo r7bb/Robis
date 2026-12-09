@@ -202,6 +202,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **I takes an issue.** Press I on a board card, or on an issue’s page, to
+  give it to yourself; press it again to take yourself off, as Linear has
+  it.
 - **Chat messages that name you stand out.** In chat, each @name of a member
   is marked and links to their profile, and a message that names you is
   marked with an accent edge, as Slack has it, so it is not lost in a busy
@@ -209,9 +212,6 @@ no write lost and nothing done twice.
 - **Mention someone in chat.** An @name in a chat message now tells that
   person, in their inbox and by mail as they have chosen, opening at the
   message; the message box suggests people as you type @.
-- **Swipe a chat message left to reply.** On a phone, swiping a chat message
-  to the left answers it, as Telegram has it: the message follows the
-  finger, is marked once far enough, and Replying to opens over the box.
 
 <!-- latest:end -->
 

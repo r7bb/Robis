@@ -16,6 +16,7 @@ export type BoardKeyId =
   | 'status'
   | 'lift'
   | 'select'
+  | 'assign-me'
   | 'delete'
   | 'filter'
   | 'views'
@@ -62,6 +63,13 @@ export const BOARD_SHORTCUTS: readonly BoardShortcut[] = [
     action: 'editIssue',
   },
   {
+    id: 'assign-me',
+    keys: ['I'],
+    does: 'Give it to yourself, or take yourself off it',
+    section: 'Cards',
+    action: 'editIssue',
+  },
+  {
     id: 'delete',
     keys: ['Delete', '⌫'],
     does: 'Delete it, after you confirm',
@@ -88,6 +96,7 @@ const LETTERS: Record<string, BoardKeyId> = {
   l: 'right',
   m: 'lift',
   x: 'select',
+  i: 'assign-me',
   f: 'filter',
   v: 'views',
 };
@@ -113,6 +122,11 @@ export function boardKeyFor(event: KeyLike): { id: BoardKeyId; status?: IssueSta
   if (column) return { id: 'status', status: column };
   const id = LETTERS[event.key.toLowerCase()] ?? KEYS[event.key];
   return id ? { id } : null;
+}
+
+/** Who a card goes to when you press I on it: you, unless it is yours already, then nobody. */
+export function assignMeNext(current: string | null, me: string): string | null {
+  return current === me ? null : me;
 }
 
 /** The shortcuts this role may use, in the help's order. */

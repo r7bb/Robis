@@ -80,6 +80,7 @@ import { SaveBoardTemplate } from './save-board-template.tsx';
 import { ShortcutHelp } from './shortcut-help.tsx';
 import { subIssueProgress } from './sub-issue-progress.ts';
 import { useAskedFor } from './use-asked-for.ts';
+import { useAssignToMe } from './use-assign-me.ts';
 import { useBlocked } from './use-blocked.ts';
 import { useBoardKeyboard } from './use-board-keyboard.ts';
 import { useCardFlip } from './use-card-flip.ts';
@@ -220,6 +221,7 @@ export function ProjectBoard({
   );
 
   // The board's single keys (C2), each gated as its button is.
+  const assignToMe = useAssignToMe(workspaceId, myId, board.refresh);
   const { keepFocusOn } = useBoardKeyboard({
     role,
     // A folded column's cards are out of the way of the keys too.
@@ -234,6 +236,7 @@ export function ProjectBoard({
       if (!selection.on) selection.toggleOn();
       selection.toggle(id);
     },
+    assignToMe,
     openPalette: useOpenPalette(),
     openHelp: () => setHelpOpen(true),
     selecting: selection.on,

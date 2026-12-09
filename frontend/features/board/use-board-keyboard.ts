@@ -17,6 +17,7 @@ type Card = {
   status: IssueStatus;
   position: string | null;
   pending: boolean;
+  assigneeId: string | null;
 };
 type Part = 'card' | 'move';
 
@@ -60,6 +61,7 @@ export function useBoardKeyboard({
   setStatus,
   lift,
   select,
+  assignToMe,
   openPalette,
   openHelp,
   selecting,
@@ -73,6 +75,8 @@ export function useBoardKeyboard({
   setStatus: (id: string, status: IssueStatus) => void;
   lift: (card: Card) => void;
   select: (id: string) => void;
+  /** I on a card: it goes to you, or you come off it; null until it is known who you are. */
+  assignToMe: ((card: Card) => void) | null;
   openPalette: (() => void) | null;
   openHelp: () => void;
   selecting: boolean;
@@ -129,6 +133,11 @@ export function useBoardKeyboard({
     select: onCard((c) => {
       if (!c.pending) select(c.id);
     }),
+    'assign-me': assignToMe
+      ? onCard((c) => {
+          if (!c.pending) assignToMe(c);
+        })
+      : undefined,
     // Its own button, so deleting is confirmed exactly as by pointer.
     delete: onCard((c) =>
       card(c.id)?.querySelector<HTMLElement>('button[aria-label^="Delete issue"]')?.click(),

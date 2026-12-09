@@ -14,6 +14,7 @@ const ONCE: ReadonlySet<BoardKeyId> = new Set([
   'status',
   'lift',
   'select',
+  'assign-me',
   'delete',
   'help',
 ]);

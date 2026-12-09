@@ -1,6 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 import { ROLES } from '@robis/shared';
-import { BOARD_SHORTCUTS, boardKeyFor, shortcutsFor, stepCard } from '@robis/web/lib/board-keys.ts';
+import {
+  assignMeNext,
+  BOARD_SHORTCUTS,
+  boardKeyFor,
+  shortcutsFor,
+  stepCard,
+} from '@robis/web/lib/board-keys.ts';
 import { may } from '@robis/web/lib/permissions.ts';
 
 /** The board's single keys (C2): which key does what, and where focus goes. */
@@ -110,5 +116,26 @@ describe('the help lists what you may do', () => {
       'palette',
       'help',
     ]);
+  });
+});
+
+describe('I gives the card to you', () => {
+  const plain = { ctrlKey: false, metaKey: false, altKey: false };
+
+  test('I, either case, is the key; not with Ctrl, Cmd or Alt', () => {
+    expect(boardKeyFor({ ...plain, key: 'i' })).toEqual({ id: 'assign-me' });
+    expect(boardKeyFor({ ...plain, key: 'I' })).toEqual({ id: 'assign-me' });
+    expect(boardKeyFor({ ...plain, key: 'i', metaKey: true })).toBeNull();
+  });
+
+  test('yours already: you come off it; anyone else’s or nobody’s: it is yours', () => {
+    expect(assignMeNext(null, 'me')).toBe('me');
+    expect(assignMeNext('them', 'me')).toBe('me');
+    expect(assignMeNext('me', 'me')).toBeNull();
+  });
+
+  test('only for those who may change issues, as the assignee field is', () => {
+    expect(shortcutsFor('GUEST').some((s) => s.id === 'assign-me')).toBe(false);
+    expect(shortcutsFor('MEMBER').some((s) => s.id === 'assign-me')).toBe(true);
   });
 });

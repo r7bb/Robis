@@ -137,6 +137,32 @@ export async function keyboardDialogsJourney(checks: Checks, port: number) {
       'the board: J moves to a card',
       await waitUntil(page, `document.activeElement?.hasAttribute('data-card') ?? false`),
     );
+    // I gives the focused card to you; I again takes you off it.
+    const assignee = async () =>
+      (
+        await api<{ issue: { assigneeId: string | null } }>(
+          page,
+          `/workspaces/${workspaceId}/issues/${issue.id}`,
+        )
+      ).issue.assigneeId;
+    const settles = async (want: string | null) => {
+      for (let tries = 0; tries < 20; tries++) {
+        if ((await assignee()) === want) return true;
+        await Bun.sleep(200);
+      }
+      return false;
+    };
+    await focus(page, '[data-card]');
+    await press(page, 'I');
+    const mine = await settles(owner.userId);
+    await focus(page, '[data-card]');
+    await press(page, 'I');
+    const offAgain = await settles(null);
+    checks.check(
+      'the board: I gives the card to you, and I again takes you off it',
+      mine && offAgain,
+      JSON.stringify({ mine, offAgain }),
+    );
     await dialog(checks, page, 'the issue peek', '[data-card]', () => press(page, 'Enter'));
     // Escape in a field with words in it leaves the field first, keeping
     // them; the next Escape shuts the peek.

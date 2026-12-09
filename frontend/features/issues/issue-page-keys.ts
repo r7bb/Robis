@@ -1,10 +1,11 @@
 /**
  * Single keys on an issue's own page, as Linear and GitHub have them:
- * S stars it, W watches it, Y copies its link and Shift-Y its branch name.
+ * S stars it, W watches it, I gives it to you (or takes you off it), Y
+ * copies its link and Shift-Y its branch name.
  * The page says which was pressed; each button listens for its own. No React.
  */
 
-export type IssueKeyAction = 'star' | 'watch' | 'copy-link' | 'copy-branch';
+export type IssueKeyAction = 'star' | 'watch' | 'assign-me' | 'copy-link' | 'copy-branch';
 
 /** Said on the window, with the action, when an issue page's key is pressed. */
 export const ISSUE_KEY = 'robis:issue-key';
@@ -27,6 +28,9 @@ export function issueKeyAction(event: KeyLike): IssueKeyAction | null {
     case 'w':
     case 'W':
       return 'watch';
+    case 'i':
+    case 'I':
+      return 'assign-me';
     case 'y':
       return 'copy-link';
     case 'Y':
@@ -40,6 +44,7 @@ export function issueKeyAction(event: KeyLike): IssueKeyAction | null {
 export const ISSUE_PAGE_SHORTCUTS: readonly { does: string; keys: readonly string[] }[] = [
   { does: 'Star or unstar it', keys: ['S'] },
   { does: 'Watch it, or stop', keys: ['W'] },
+  { does: 'Give it to yourself, or take yourself off it', keys: ['I'] },
   { does: 'Copy its link', keys: ['Y'] },
   { does: 'Copy its branch name', keys: ['Shift', 'Y'] },
 ];

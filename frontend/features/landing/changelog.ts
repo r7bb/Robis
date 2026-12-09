@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-09',
     area: 'Product',
+    title: 'I takes an issue',
+    brief:
+      'Press I on a board card, or on an issue’s page, to give it to yourself; press it again to take yourself off, as Linear has it.',
+    summary:
+      'Taking an issue meant opening it and choosing yourself in Assignee. Now I on the focused board card gives it to you, and on a card that is already yours takes you off it; the same key works on an issue’s own page. It is listed in the ? shortcuts, only for those who may change issues, as the Assignee field is, and goes through the issue’s own update, so everyone’s board shows the change.',
+    checked:
+      'Unit tests for the key (either case, never with Ctrl, Cmd or Alt), for who the card goes to (you, or nobody when it is yours), and that guests are not offered it; the keyboard journey presses I on a card and finds it yours, then I again and finds it unassigned. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-09',
+    area: 'Product',
     title: 'Chat messages that name you stand out',
     brief:
       'In chat, each @name of a member is marked and links to their profile, and a message that names you is marked with an accent edge, as Slack has it, so it is not lost in a busy room.',
