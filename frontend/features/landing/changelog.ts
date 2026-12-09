@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-09',
     area: 'Product',
+    title: 'Shift-Escape marks every room read',
+    brief:
+      'With the chat open, Shift-Escape marks every other room with messages waiting as read, as Slack has it; Escape alone still closes things.',
+    summary:
+      'Catching up after a day away meant opening the room list and pressing Mark all read. Now Shift-Escape does it from anywhere while the chat is open, even from the message box: every other room with messages waiting is marked read (the open one reads itself as ever). It is heard before Escape’s own uses, so it never closes the chat over the page or leaves a reply being written, and it is listed in the ? shortcuts.',
+    checked:
+      'Unit tests for the key (Shift and Escape together; not Escape alone, another modifier, or held down) and its place in the ? list; which rooms it marks is the same tested list Mark all read uses. No journey: another room’s count reaches an open tab every thirty seconds, too slow to wait for in one. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-09',
+    area: 'Product',
     title: 'Mute a chat room',
     brief:
       'Mute, in a chat room’s header, quiets a busy room for you alone: its messages stop counting as waiting, and a mention there still tells you.',

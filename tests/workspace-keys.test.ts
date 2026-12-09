@@ -1,16 +1,22 @@
 import { describe, expect, test } from 'bun:test';
 import { rankCommands } from '@robis/web/lib/commands.ts';
 import { type WorkspaceSources, workspaceCommands } from '@robis/web/lib/workspace-commands.ts';
-import { anywhereShortcuts, isHelpKey, isNextUnreadKey } from '@robis/web/lib/workspace-keys.ts';
+import {
+  anywhereShortcuts,
+  isHelpKey,
+  isMarkAllReadKey,
+  isNextUnreadKey,
+} from '@robis/web/lib/workspace-keys.ts';
 
 describe('the shortcuts that work on any page', () => {
-  test('a member is told of the palette, a new issue, focus mode, the chat, the next room and this list', () => {
+  test('a member is told of the palette, a new issue, focus mode, the chat, the next room, all read and this list', () => {
     expect(anywhereShortcuts('MEMBER').map((s) => s.does)).toEqual([
       'The palette',
       'New issue',
       'Focus mode: hide the side panels',
       'Open or close the chat',
       'Next chat room with messages waiting',
+      'Mark every chat room read',
       'These shortcuts',
     ]);
   });
@@ -110,5 +116,34 @@ describe('the next room waiting, on Alt-Shift-Down', () => {
     expect(anywhereShortcuts('MEMBER').map((s) => s.does)).toContain(
       'Next chat room with messages waiting',
     );
+  });
+});
+
+describe('every room read, on Shift-Escape', () => {
+  const press = (over: Partial<Parameters<typeof isMarkAllReadKey>[0]>) => ({
+    key: 'Escape',
+    altKey: false,
+    shiftKey: true,
+    metaKey: false,
+    ctrlKey: false,
+    repeat: false,
+    ...over,
+  });
+
+  test('Shift and Escape together, as Slack has it', () => {
+    expect(isMarkAllReadKey(press({}))).toBe(true);
+  });
+
+  test('Escape alone (which closes things), with another modifier, or held down: no', () => {
+    expect(isMarkAllReadKey(press({ shiftKey: false }))).toBe(false);
+    expect(isMarkAllReadKey(press({ altKey: true }))).toBe(false);
+    expect(isMarkAllReadKey(press({ metaKey: true }))).toBe(false);
+    expect(isMarkAllReadKey(press({ ctrlKey: true }))).toBe(false);
+    expect(isMarkAllReadKey(press({ repeat: true }))).toBe(false);
+    expect(isMarkAllReadKey(press({ key: 'Enter' }))).toBe(false);
+  });
+
+  test('listed among the keys on any page', () => {
+    expect(anywhereShortcuts('GUEST').map((s) => s.does)).toContain('Mark every chat room read');
   });
 });

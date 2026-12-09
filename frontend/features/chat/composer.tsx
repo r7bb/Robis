@@ -137,7 +137,7 @@ export function Composer({
 
   function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (suggest.onKeyDown(event)) return;
-    if (event.key === 'Escape' && onEscape) {
+    if (event.key === 'Escape' && !event.shiftKey && onEscape) {
       event.preventDefault();
       onEscape();
       return;

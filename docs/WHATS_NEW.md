@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Shift-Escape marks every room read** (2026-12-09). With the chat open,
+  Shift-Escape marks every other room with messages waiting as read, as
+  Slack has it; Escape alone still closes things.
 - **Mute a chat room** (2026-12-09). Mute, in a chat room’s header, quiets a
   busy room for you alone: its messages stop counting as waiting, and a
   mention there still tells you.

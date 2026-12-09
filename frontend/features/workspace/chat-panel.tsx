@@ -8,8 +8,8 @@ import { ApiError, type Member } from '../../lib/api.ts';
 import { useLeaving } from '../../lib/use-leaving.ts';
 import { useOverlay } from '../../lib/use-overlay.ts';
 import { useSwipeAway } from '../../lib/use-swipe-away.ts';
-import { isNextUnreadKey } from '../../lib/workspace-keys.ts';
-import { nextWaitingRoom } from '../chat/chat-place.ts';
+import { isMarkAllReadKey, isNextUnreadKey } from '../../lib/workspace-keys.ts';
+import { nextWaitingRoom, roomsWaiting } from '../chat/chat-place.ts';
 import { ChatView } from '../chat/chat-view.tsx';
 import { PinnedList } from '../chat/message-pins.tsx';
 import { MuteRoom } from '../chat/mute-room.tsx';
@@ -128,6 +128,35 @@ function useNextRoomKey(
 }
 
 /**
+ * Shift-Escape, while the chat is open, as Slack has it: every other room
+ * with messages waiting marked read at once (the open one reads itself).
+ * Heard before anything else, so Escape's own uses (closing the chat over
+ * the page) are not set off by it.
+ */
+function useMarkAllReadKey(
+  open: boolean,
+  rooms: readonly ChannelSummary[],
+  unread: ReadonlyMap<string, number>,
+  openId: string | null,
+  markAll: (channelIds: string[]) => void,
+) {
+  const latest = useRef({ rooms, unread, openId, markAll });
+  latest.current = { rooms, unread, openId, markAll };
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if (!isMarkAllReadKey(event)) return;
+      event.preventDefault();
+      const now = latest.current;
+      const waiting = roomsWaiting(now.rooms, now.unread, now.openId);
+      if (waiting.length > 0) now.markAll(waiting);
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [open]);
+}
+
+/**
  * Chat, on the right: the open room (chosen at its top, the one place
  * rooms are listed), the people in the workspace, and the conversation.
  * Beside the board on a wide screen, over it on a narrow one, where it
@@ -174,6 +203,8 @@ export function ChatPanel({
   useChatShortcut(panel, body, shut);
   const openId = channel?.id ?? null;
   useNextRoomKey(panel.open, rooms, unread, openId, onSelect);
+  const markAllRead = useMarkAllRead(workspaceId);
+  useMarkAllReadKey(panel.open, rooms, unread, openId, (ids) => markAllRead.mutate(ids));
   useOverlay({
     active: overlaid,
     onClose: shut,
@@ -183,7 +214,6 @@ export function ChatPanel({
 
   // Until the saved state is read, a wide screen keeps the panel's room, so
   // the board does not jump sideways when it arrives.
-  const markAllRead = useMarkAllRead(workspaceId);
   if (!panel.ready) {
     return (
       <div

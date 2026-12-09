@@ -20,6 +20,7 @@ const ANYWHERE: readonly AnywhereShortcut[] = [
   { does: 'Focus mode: hide the side panels', keys: ['\\'] },
   { does: 'Open or close the chat', keys: ['Ctrl', '`'] },
   { does: 'Next chat room with messages waiting', keys: ['Alt', 'Shift', '↓'] },
+  { does: 'Mark every chat room read', keys: ['Shift', 'Esc'] },
   { does: 'These shortcuts', keys: ['?'] },
 ];
 
@@ -44,5 +45,17 @@ export function isHelpKey(event: KeyLike): boolean {
 export function isNextUnreadKey(event: KeyLike & { shiftKey: boolean }): boolean {
   return (
     event.key === 'ArrowDown' && event.altKey && event.shiftKey && !event.metaKey && !event.ctrlKey
+  );
+}
+
+/** Shift-Escape, as Slack has it: every chat room read at once. Escape alone still closes things. */
+export function isMarkAllReadKey(event: KeyLike & { shiftKey: boolean }): boolean {
+  return (
+    event.key === 'Escape' &&
+    event.shiftKey &&
+    !event.altKey &&
+    !event.metaKey &&
+    !event.ctrlKey &&
+    !event.repeat
   );
 }
