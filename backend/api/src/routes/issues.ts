@@ -39,7 +39,6 @@ import {
 import {
   and,
   asc,
-  count,
   desc,
   eq,
   gt,
@@ -434,6 +433,18 @@ export async function issueRoutes(
           assigneeName: users.name,
           createdAt: issues.createdAt,
           updatedAt: issues.updatedAt,
+          /*
+           * Each card's labels, time logged and comments, read with the row:
+           * one round trip for the page rather than one for each, which
+           * every open board pays again on each change it hears. Each is an
+           * index lookup by issue (issue_labels' key, time_entries_issue_idx,
+           * comments_issue_id_idx), and an issue belongs to this workspace.
+           */
+          labelIds: sql<
+            string[]
+          >`coalesce((select array_agg(il.label_id) from ${issueLabels} il where il.issue_id = ${issues.id}), '{}')`,
+          loggedMinutes: sql<number>`coalesce((select sum(te.minutes) from ${timeEntries} te where te.issue_id = ${issues.id}), 0)::int`,
+          commentCount: sql<number>`(select count(*) from ${comments} c where c.issue_id = ${issues.id})::int`,
         })
         .from(issues)
         .leftJoin(users, eq(users.id, issues.assigneeId))
@@ -442,64 +453,8 @@ export async function issueRoutes(
         .limit(query.limit);
 
       const last = rows.at(-1);
-      // Each issue's labels, in one query for the page (C1).
-      const tagged = rows.length
-        ? await db
-            .select({ issueId: issueLabels.issueId, labelId: issueLabels.labelId })
-            .from(issueLabels)
-            .where(
-              and(
-                eq(issueLabels.workspaceId, workspaceId),
-                inArray(
-                  issueLabels.issueId,
-                  rows.map((r) => r.id),
-                ),
-              ),
-            )
-        : [];
-      // And the time logged on each, for the card beside its estimate.
-      const logged = rows.length
-        ? await db
-            .select({
-              issueId: timeEntries.issueId,
-              minutes: sql<number>`sum(${timeEntries.minutes})::int`,
-            })
-            .from(timeEntries)
-            .where(
-              inArray(
-                timeEntries.issueId,
-                rows.map((r) => r.id),
-              ),
-            )
-            .groupBy(timeEntries.issueId)
-        : [];
-      const loggedOn = new Map(logged.map((l) => [l.issueId, l.minutes]));
-      // And how many comments each has, for the card.
-      const talked = rows.length
-        ? await db
-            .select({ issueId: comments.issueId, n: count() })
-            .from(comments)
-            .where(
-              and(
-                eq(comments.workspaceId, workspaceId),
-                inArray(
-                  comments.issueId,
-                  rows.map((r) => r.id),
-                ),
-              ),
-            )
-            .groupBy(comments.issueId)
-        : [];
-      const commentsOn = new Map(talked.map((t) => [t.issueId, t.n]));
-
       return {
-        issues: rows.map((r) => ({
-          ...r,
-          key: `${project.key}-${r.number}`,
-          labelIds: tagged.filter((t) => t.issueId === r.id).map((t) => t.labelId),
-          loggedMinutes: loggedOn.get(r.id) ?? 0,
-          commentCount: commentsOn.get(r.id) ?? 0,
-        })),
+        issues: rows.map((r) => ({ ...r, key: `${project.key}-${r.number}` })),
         // A full page implies there may be more; a short page is the end.
         nextCursor: rows.length === query.limit && last ? encodeCursor(last.id) : null,
       };

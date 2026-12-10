@@ -202,6 +202,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A board loads in one trip to the database.** A board’s cards, with their
+  labels, time logged and comment counts, are now read in one query rather
+  than four in turn, so a board loads and refreshes sooner, most of all when
+  many are open at once.
 - **Print a page, or save it as a PDF.** Printing a page of Robis (or saving
   it as a PDF) now gives the page alone, without the top bar, the side rail
   or the chat, and a document prints its whole text rather than what fits in
@@ -209,9 +213,6 @@ no write lost and nothing done twice.
 - **A sitemap for search engines.** robis.me now has a sitemap of its public
   pages, What’s new dated by its newest entry, and robots.txt points to it
   on whichever address serves the site.
-- **How it works and Status, read right by a screen reader.** An
-  accessibility audit of the public pages found How it works’ steps not read
-  as a list and the Status page skipping a heading level; both are fixed.
 
 <!-- latest:end -->
 

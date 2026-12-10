@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-10',
     area: 'Product',
+    title: 'A board loads in one trip to the database',
+    brief:
+      'A board’s cards, with their labels, time logged and comment counts, are now read in one query rather than four in turn, so a board loads and refreshes sooner, most of all when many are open at once.',
+    summary:
+      'Cards had gained their time logged against estimates and how much each is talked about, and each of those was a query of its own after the cards were read: four trips to the database, one after another, for every board, every time it refreshed after a change. Now the labels, the time and the comment count come with the cards in one query, each an index lookup by issue. The weekly load test had caught realtime delivery slowing, on one week’s code; the board is cheaper either way.',
+    checked:
+      'The tests that read cards’ labels, time logged and comment counts (board filters, estimates, comment edits, the week view, templates, issues and labels) pass unchanged; the full suite, lint, typecheck and knip; the load test in CI after pushing.',
+  },
+  {
+    date: '2026-12-10',
+    area: 'Product',
     title: 'Print a page, or save it as a PDF',
     brief:
       'Printing a page of Robis (or saving it as a PDF) now gives the page alone, without the top bar, the side rail or the chat, and a document prints its whole text rather than what fits in its box.',
