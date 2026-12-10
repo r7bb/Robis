@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A sitemap for search engines** (2026-12-10). robis.me now has a sitemap
+  of its public pages, What’s new dated by its newest entry, and robots.txt
+  points to it on whichever address serves the site.
 - **How it works and Status, read right by a screen reader** (2026-12-09).
   An accessibility audit of the public pages found How it works’ steps not
   read as a list and the Status page skipping a heading level; both are

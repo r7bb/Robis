@@ -202,16 +202,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A sitemap for search engines.** robis.me now has a sitemap of its public
+  pages, What’s new dated by its newest entry, and robots.txt points to it
+  on whichever address serves the site.
 - **How it works and Status, read right by a screen reader.** An
   accessibility audit of the public pages found How it works’ steps not read
   as a list and the Status page skipping a heading level; both are fixed.
 - **A first visit that does not stall.** The offline helper now asks once
   more for a script that fails to arrive, where a dropped connection on a
   first visit could leave the page loaded but dead.
-- **Follow what’s new in a feed reader.** What’s new now has an Atom feed at
-  /whats-new/feed.xml with the newest fifty entries, each linked to its own
-  place on the page; the page says so, and feed readers find it on their
-  own.
 
 <!-- latest:end -->
 

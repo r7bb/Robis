@@ -44,6 +44,17 @@ export type Entry = {
 
 export const CHANGELOG: readonly Entry[] = [
   {
+    date: '2026-12-10',
+    area: 'Site',
+    title: 'A sitemap for search engines',
+    brief:
+      'robis.me now has a sitemap of its public pages, What’s new dated by its newest entry, and robots.txt points to it on whichever address serves the site.',
+    summary:
+      'Search engines found the public pages only by following links; /sitemap.xml was a 404. Now it lists the public pages (the landing page, How it works, What’s new, Try, Get started, sign-up and sign-in, Status, Privacy and Terms) as whole addresses, with What’s new dated by its newest entry so a crawler knows when it changed. It never lists a workspace, the API, an account page, or a page whose address is a secret someone shared. robots.txt keeps the same rules and now names the sitemap, made on whichever address serves the site rather than one written into a file.',
+    checked:
+      'Unit tests: the public pages as whole addresses on the site’s own origin, What’s new dated by its newest entry, no private or secret page listed; robots.txt with the same rules and the sitemap on the site’s address. Fetched both from robis.me after deploying. The full suite, lint, typecheck and knip.',
+  },
+  {
     date: '2026-12-09',
     area: 'Site',
     title: 'How it works and Status, read right by a screen reader',
