@@ -21,6 +21,12 @@ const PAGES: readonly { path: string; priority: number }[] = [
   { path: '/terms', priority: 0.2 },
 ];
 
+/**
+ * Made on each request, not once at build time: the address it names comes
+ * from the server it runs on (WEB_ORIGIN), which a build does not know.
+ */
+export const dynamic = 'force-dynamic';
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const origin = siteOrigin().origin;
   const newest = CHANGELOG[0]?.date;
