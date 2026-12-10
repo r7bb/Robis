@@ -8,8 +8,8 @@ what each layer does. Back to the [README](../README.md).
 
 - **A board loads in one trip to the database** (2026-12-10). A board’s
   cards, with their labels, time logged and comment counts, are now read in
-  one query rather than four in turn, so a board loads and refreshes sooner,
-  most of all when many are open at once.
+  one query rather than four in turn: fewer trips to the database for every
+  board, each time it refreshes.
 - **Print a page, or save it as a PDF** (2026-12-10). Printing a page of
   Robis (or saving it as a PDF) now gives the page alone, without the top
   bar, the side rail or the chat, and a document prints its whole text

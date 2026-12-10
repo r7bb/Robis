@@ -48,11 +48,11 @@ export const CHANGELOG: readonly Entry[] = [
     area: 'Product',
     title: 'A board loads in one trip to the database',
     brief:
-      'A board’s cards, with their labels, time logged and comment counts, are now read in one query rather than four in turn, so a board loads and refreshes sooner, most of all when many are open at once.',
+      'A board’s cards, with their labels, time logged and comment counts, are now read in one query rather than four in turn: fewer trips to the database for every board, each time it refreshes.',
     summary:
-      'Cards had gained their time logged against estimates and how much each is talked about, and each of those was a query of its own after the cards were read: four trips to the database, one after another, for every board, every time it refreshed after a change. Now the labels, the time and the comment count come with the cards in one query, each an index lookup by issue. The weekly load test had caught realtime delivery slowing, on one week’s code; the board is cheaper either way.',
+      'Cards had gained their time logged against estimates and how much each is talked about, and each of those was a query of its own after the cards were read: four trips to the database, one after another, for every board, every time it refreshed after a change. Now the labels, the time and the comment count come with the cards in one query, each an index lookup by issue. The weekly load test had caught realtime delivery slowing, on one week’s code but not on today’s; with this change, CI’s load test measured board reads, writes and delivery within their usual range (read p99 123 ms against a baseline of 84 to 137), so the gain is in the database work saved rather than a time a person would notice.',
     checked:
-      'The tests that read cards’ labels, time logged and comment counts (board filters, estimates, comment edits, the week view, templates, issues and labels) pass unchanged; the full suite, lint, typecheck and knip; the load test in CI after pushing.',
+      'The tests that read cards’ labels, time logged and comment counts (board filters, estimates, comment edits, the week view, templates, issues and labels) pass unchanged; the full suite, lint, typecheck and knip; CI’s load test after pushing: read p99 123.2 ms, write 308.8 ms, delivery 177.6 ms, each within its ceiling and its usual spread.',
   },
   {
     date: '2026-12-10',
