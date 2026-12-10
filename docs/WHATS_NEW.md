@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Print a page, or save it as a PDF** (2026-12-10). Printing a page of
+  Robis (or saving it as a PDF) now gives the page alone, without the top
+  bar, the side rail or the chat, and a document prints its whole text
+  rather than what fits in its box.
 - **A sitemap for search engines** (2026-12-10). robis.me now has a sitemap
   of its public pages, What’s new dated by its newest entry, and robots.txt
   points to it on whichever address serves the site.

@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-10',
+    area: 'Product',
+    title: 'Print a page, or save it as a PDF',
+    brief:
+      'Printing a page of Robis (or saving it as a PDF) now gives the page alone, without the top bar, the side rail or the chat, and a document prints its whole text rather than what fits in its box.',
+    summary:
+      'Printing a document gave the app around it, held to one screen, and only as much of the document as its box showed. Now, on paper or in a saved PDF, the top bar, the side rail, the chat and a document’s tools are left off, the page runs onto as many sheets as it needs, and a document prints all of its words, its # headings and line breaks as written. Nothing changes on screen.',
+    checked:
+      'The keyboard journey switches the browser to print and finds a document’s box and the app around it gone and its whole text shown, its headings included; on screen they are as before. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-10',
     area: 'Site',
     title: 'A sitemap for search engines',
     brief:

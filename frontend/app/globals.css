@@ -1421,3 +1421,29 @@ body {
     animation: move-undo-in var(--micro) var(--ease);
   }
 }
+
+/*
+ * Printing (or saving as PDF): the page, not the app around it. The top bar,
+ * the side rail, the chat and the tools are left off (`data-print-hide`),
+ * the frame lets the page run onto as many sheets as it needs instead of
+ * holding it to one screen with its own scroll, and what is shown only on
+ * paper (a document's whole text, where its box would show only what fits)
+ * comes in (`data-print-only`). No !important: these come after Tailwind's
+ * utilities, and an attribute weighs as much as a class, so they win.
+ */
+[data-print-only] {
+  display: none;
+}
+@media print {
+  [data-print-hide] {
+    display: none;
+  }
+  [data-print-only] {
+    display: block;
+  }
+  [data-app-frame],
+  [data-app-frame] main {
+    height: auto;
+    overflow: visible;
+  }
+}

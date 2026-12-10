@@ -172,9 +172,20 @@ function TextBody({
         </p>
       )}
 
-      <DocumentOutline text={doc.text} caret={caret} box={textareaRef} />
+      <div data-print-hide="" className="contents">
+        <DocumentOutline text={doc.text} caret={caret} box={textareaRef} />
+      </div>
+
+      {/* On paper, the whole text: the box below shows only what fits in it. */}
+      <div
+        data-print-only=""
+        className="mt-6 whitespace-pre-wrap break-words font-mono text-sm leading-relaxed"
+      >
+        {doc.text}
+      </div>
 
       <textarea
+        data-print-hide=""
         ref={textareaRef}
         value={doc.text}
         onChange={onChange}
@@ -189,7 +200,10 @@ function TextBody({
         className="mt-6 h-[28rem] w-full resize-none rounded-lg border border-line bg-raised p-4 font-mono text-sm leading-relaxed text-content outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
       />
 
-      <p className="mt-3 flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs text-faint">
+      <p
+        data-print-hide=""
+        className="mt-3 flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs text-faint"
+      >
         <span className="flex items-center gap-3">
           {textStats(doc.text)}
           {doc.text ? (

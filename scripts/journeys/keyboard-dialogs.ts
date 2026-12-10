@@ -385,6 +385,33 @@ export async function keyboardDialogsJourney(checks: Checks, port: number) {
       JSON.stringify({ listed, caretAtRisks }),
     );
 
+    // Printed, the document is its whole text, without the app around it.
+    await page.send('Emulation.setEmulatedMedia', { media: 'print' });
+    const printed = await page.eval<{
+      box: string;
+      text: string;
+      chrome: string;
+      words: boolean;
+    }>(`(() => {
+      const shown = (el) => (el ? getComputedStyle(el).display : 'missing');
+      const whole = document.querySelector('[data-print-only]');
+      return {
+        box: shown(document.querySelector('textarea[aria-label="Document content"]')),
+        text: shown(whole),
+        chrome: shown(document.querySelector('[data-print-hide]')),
+        words: !!whole && whole.textContent.includes('## Risks'),
+      };
+    })()`);
+    await page.send('Emulation.setEmulatedMedia', { media: '' });
+    checks.check(
+      'printed, a document is its whole text, without its box or the app around it',
+      printed.box === 'none' &&
+        printed.text === 'block' &&
+        printed.chrome === 'none' &&
+        printed.words,
+      JSON.stringify(printed),
+    );
+
     // Search by keyboard: Down from the field reaches the first result, Up goes back.
     await page.goto(`${WEB}${ws}/search?q=${encodeURIComponent('Reach me')}`);
     const resultShown = await waitUntil(page, `!!document.querySelector('[data-result-link]')`);

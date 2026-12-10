@@ -197,49 +197,54 @@ export function WorkspaceFrame({ children }: { children: ReactNode }) {
         members={members.data?.members}
       >
         <ChatControlsProvider value={controls}>
-          <div className="flex h-dvh flex-col overflow-hidden bg-surface">
+          <div data-app-frame="" className="flex h-dvh flex-col overflow-hidden bg-surface">
             <a
               href="#main"
               className="sr-only rounded-md bg-accent px-3 py-1.5 text-sm text-accent-contrast focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50"
             >
               Skip to the main content
             </a>
-            <SandboxBanner until={me.data?.user.sandboxUntil} />
-            <TopBar
-              workspaceId={workspaceId}
-              workspaceName={workspace.data?.workspace.name ?? '…'}
-              role={role}
-              demo={workspace.data?.workspace.demo === true}
-              userName={me.data?.user.name ?? null}
-              userId={me.data?.user.id ?? null}
-              userAvatar={me.data?.user.avatar ?? null}
-              chatOpen={chat.open && !focus.on}
-              onToggleChat={() => {
-                // In focus mode the chat is put away, not shut: leave it and show the chat.
-                if (focus.on) {
-                  focus.leave();
-                  chat.setOpen(true);
-                  return;
-                }
-                chat.setOpen(!chat.open);
-              }}
-              focusOn={focus.on}
-              onToggleFocus={focus.toggle}
-              menuOpen={menuOpen}
-              onOpenMenu={() => setMenuOpen(true)}
-            />
+            {/* On paper, the page alone: the app around it is left off (globals.css). */}
+            <div data-print-hide="" className="contents">
+              <SandboxBanner until={me.data?.user.sandboxUntil} />
+              <TopBar
+                workspaceId={workspaceId}
+                workspaceName={workspace.data?.workspace.name ?? '…'}
+                role={role}
+                demo={workspace.data?.workspace.demo === true}
+                userName={me.data?.user.name ?? null}
+                userId={me.data?.user.id ?? null}
+                userAvatar={me.data?.user.avatar ?? null}
+                chatOpen={chat.open && !focus.on}
+                onToggleChat={() => {
+                  // In focus mode the chat is put away, not shut: leave it and show the chat.
+                  if (focus.on) {
+                    focus.leave();
+                    chat.setOpen(true);
+                    return;
+                  }
+                  chat.setOpen(!chat.open);
+                }}
+                focusOn={focus.on}
+                onToggleFocus={focus.toggle}
+                menuOpen={menuOpen}
+                onOpenMenu={() => setMenuOpen(true)}
+              />
+            </div>
 
             <div className="flex min-h-0 flex-1">
               {/* In focus mode only the phone's drawer, if asked for, shows the rail. */}
               {focus.on && !menuOpen ? null : (
-                <Sidebar
-                  workspaceId={workspaceId}
-                  projectId={projectId}
-                  role={role}
-                  theme={theme}
-                  open={menuOpen}
-                  onClose={() => setMenuOpen(false)}
-                />
+                <div data-print-hide="" className="contents">
+                  <Sidebar
+                    workspaceId={workspaceId}
+                    projectId={projectId}
+                    role={role}
+                    theme={theme}
+                    open={menuOpen}
+                    onClose={() => setMenuOpen(false)}
+                  />
+                </div>
               )}
 
               {/* The peek sits over the right of the middle, not over the chat. */}
@@ -257,20 +262,22 @@ export function WorkspaceFrame({ children }: { children: ReactNode }) {
               <WorkspaceShortcuts role={role} />
 
               {role && !focus.on ? (
-                <ChatPanel
-                  workspaceId={workspaceId}
-                  panel={chat}
-                  rooms={rooms}
-                  channel={rooms.find((room) => room.id === channelId) ?? null}
-                  onSelect={choose}
-                  role={role}
-                  currentUserId={me.data?.user.id ?? null}
-                  avatars={avatarsById}
-                  members={members.data?.members ?? []}
-                  onlineIds={onlineIds}
-                  draft={draft}
-                  onDraftUsed={clearDraft}
-                />
+                <div data-print-hide="" className="contents">
+                  <ChatPanel
+                    workspaceId={workspaceId}
+                    panel={chat}
+                    rooms={rooms}
+                    channel={rooms.find((room) => room.id === channelId) ?? null}
+                    onSelect={choose}
+                    role={role}
+                    currentUserId={me.data?.user.id ?? null}
+                    avatars={avatarsById}
+                    members={members.data?.members ?? []}
+                    onlineIds={onlineIds}
+                    draft={draft}
+                    onDraftUsed={clearDraft}
+                  />
+                </div>
               ) : null}
             </div>
           </div>
