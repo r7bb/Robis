@@ -202,16 +202,16 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **The last words typed survive a reload.** A half-written message or
+  comment is now written down as the page is left, so words typed just
+  before a reload are not lost, and a box you emptied does not come back
+  with its old words.
 - **Up edits your last comment, as in chat.** Pressing Up in an issue’s
   empty comment box now opens the last comment you wrote there to edit, the
   way it already opens your last chat message.
 - **Press an issue’s key to copy it.** The key at the top of an issue
   (REL-4), on its page and in the peek, now copies itself when pressed, the
   shortest way to name it in chat, a commit or a call.
-- **J and K go through issues in the peek.** With an issue open in the peek
-  over a board, J and K show the next or previous issue in its column there,
-  and H and L the one beside it, so a column can be read through without
-  closing the peek.
 
 <!-- latest:end -->
 

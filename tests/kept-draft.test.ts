@@ -6,6 +6,7 @@ import {
   draftKey,
   draftToKeep,
   draftToRestore,
+  whenLeaving,
 } from '@robis/web/lib/kept-draft.ts';
 
 /**
@@ -55,5 +56,39 @@ describe('kept drafts', () => {
     expect(draftToRestore({ text: '   ', at: now }, now)).toBeNull();
     expect(draftToRestore({ text: 'No date' }, now)).toBeNull();
     expect(draftToRestore({ text: 42, at: now }, now)).toBeNull();
+  });
+});
+
+describe('a draft is written down as the page is left', () => {
+  const setUp = (visibilityState = 'visible') => {
+    const win = new EventTarget();
+    const doc = Object.assign(new EventTarget(), { visibilityState });
+    let ran = 0;
+    const stop = whenLeaving(win, doc, () => {
+      ran += 1;
+    });
+    return { win, doc, stop, ran: () => ran };
+  };
+
+  test('on a reload or closing the tab (pagehide)', () => {
+    const { win, ran } = setUp();
+    win.dispatchEvent(new Event('pagehide'));
+    expect(ran()).toBe(1);
+  });
+
+  test('when a phone puts the browser away (hidden), not when it comes back', () => {
+    const { doc, ran } = setUp();
+    doc.visibilityState = 'hidden';
+    doc.dispatchEvent(new Event('visibilitychange'));
+    doc.visibilityState = 'visible';
+    doc.dispatchEvent(new Event('visibilitychange'));
+    expect(ran()).toBe(1);
+  });
+
+  test('not once the box is gone', () => {
+    const { win, stop, ran } = setUp();
+    stop();
+    win.dispatchEvent(new Event('pagehide'));
+    expect(ran()).toBe(0);
   });
 });

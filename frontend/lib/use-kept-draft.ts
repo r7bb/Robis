@@ -7,6 +7,7 @@ import {
   draftKey,
   draftToKeep,
   draftToRestore,
+  whenLeaving,
 } from './kept-draft.ts';
 import { getSyncEngine } from './sync.ts';
 
@@ -101,4 +102,7 @@ export function useKeptDraft(
     const timer = setTimeout(() => keep(pending), DRAFT_SAVE_DELAY_MS);
     return () => clearTimeout(timer);
   }, [box, text, readyFor]);
+
+  // Leaving the page before the pause is over: what was typed is written now.
+  useEffect(() => whenLeaving(window, document, () => keep(pending)), []);
 }

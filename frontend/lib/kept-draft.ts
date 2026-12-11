@@ -46,3 +46,26 @@ export function draftToRestore(kept: unknown, now: number): string | null {
   if (now - at > DRAFT_KEPT_FOR_MS) return null;
   return text;
 }
+
+/**
+ * Run `write` as the page is left: a reload or a closed tab (pagehide), or
+ * a phone putting the browser away (hidden), which may be the last chance
+ * before it is closed. Words typed within the save delay would otherwise
+ * be lost, and a box just emptied would come back with its old draft.
+ * Returns the way to stop listening.
+ */
+export function whenLeaving(
+  win: EventTarget,
+  doc: EventTarget & { visibilityState: string },
+  write: () => void,
+): () => void {
+  const onHidden = () => {
+    if (doc.visibilityState === 'hidden') write();
+  };
+  win.addEventListener('pagehide', write);
+  doc.addEventListener('visibilitychange', onHidden);
+  return () => {
+    win.removeEventListener('pagehide', write);
+    doc.removeEventListener('visibilitychange', onHidden);
+  };
+}

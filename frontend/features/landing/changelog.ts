@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-11',
     area: 'Product',
+    title: 'The last words typed survive a reload',
+    brief:
+      'A half-written message or comment is now written down as the page is left, so words typed just before a reload are not lost, and a box you emptied does not come back with its old words.',
+    summary:
+      'Unsent words in chat, comments and the other boxes are kept on the device once typing pauses for a moment. Leave the page inside that moment, by reloading, closing the tab or a phone putting the browser away, and the last words were never written down: they were lost, and a box just emptied came back after a reload holding what it said before. Found while writing a browser test that did exactly that. Now what is in the box is written down as the page is left too, and as a phone hides the browser, which may be the last chance before it is closed. As before, drafts stay on this device only and go when you sign out.',
+    checked:
+      'Unit tests for leaving (a reload or closed tab writes the draft, a phone hiding the browser writes it but coming back does not, and nothing is written once the box is gone). The existing draft tests and the journeys that keep and restore drafts pass. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-11',
+    area: 'Product',
     title: 'Up edits your last comment, as in chat',
     brief:
       'Pressing Up in an issue’s empty comment box now opens the last comment you wrote there to edit, the way it already opens your last chat message.',

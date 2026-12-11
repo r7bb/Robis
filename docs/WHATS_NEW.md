@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The last words typed survive a reload** (2026-12-11). A half-written
+  message or comment is now written down as the page is left, so words typed
+  just before a reload are not lost, and a box you emptied does not come
+  back with its old words.
 - **Up edits your last comment, as in chat** (2026-12-11). Pressing Up in an
   issue’s empty comment box now opens the last comment you wrote there to
   edit, the way it already opens your last chat message.
