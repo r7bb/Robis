@@ -18,6 +18,7 @@ import { StoryRing } from '../stories/story-ring.tsx';
 import { YearReviewButton } from '../year-review/year-review.tsx';
 import { ActivityGrid } from './activity-grid.tsx';
 import { ActivityList } from './activity-list.tsx';
+import { CopyProfileLink } from './copy-profile-link.tsx';
 import { DayActivity } from './day-activity.tsx';
 import { AboutLine, IntroCard, IntroPrompt } from './profile-about.tsx';
 import { ProfileEditor } from './profile-editor.tsx';
@@ -61,6 +62,7 @@ export function ProfileView({ workspaceId, userId }: { workspaceId: string; user
         </span>
         {mine && !editing ? (
           <div className="flex gap-2">
+            <CopyProfileLink workspaceId={workspaceId} userId={person.userId} />
             <YearReviewButton workspaceId={workspaceId} />
             <button
               type="button"
@@ -80,6 +82,7 @@ export function ProfileView({ workspaceId, userId }: { workspaceId: string; user
               size="md"
             />
             <MuteButton workspaceId={workspaceId} userId={person.userId} name={person.name} />
+            <CopyProfileLink workspaceId={workspaceId} userId={person.userId} />
           </div>
         ) : null}
       </div>

@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Copy a link to someone’s profile** (2026-12-11). A profile now has Copy
+  link beside its buttons, for pointing a teammate at someone; the link
+  opens only for members of the workspace, as the profile does.
 - **Preview your intro before you save it** (2026-12-11). Writing your
   profile’s intro, Preview now shows it as it will read (headings, lists and
   links), as GitHub previews a README, and Write goes back to the words.

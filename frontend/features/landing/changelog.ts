@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-11',
     area: 'Product',
+    title: 'Copy a link to someone’s profile',
+    brief:
+      'A profile now has Copy link beside its buttons, for pointing a teammate at someone; the link opens only for members of the workspace, as the profile does.',
+    summary:
+      'Sending someone to a teammate’s profile meant copying it from the address bar. Now every profile has Copy link, beside Edit profile on your own and beside Follow and Mute on anyone else’s, and it says Link copied for a moment, or that it could not. The address it copies opens only for members of the workspace; anyone else sees what they would for any page that is not theirs to see.',
+    checked:
+      'The keyboard journey presses Copy link on a profile and finds that profile’s address copied. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-11',
+    area: 'Product',
     title: 'Preview your intro before you save it',
     brief:
       'Writing your profile’s intro, Preview now shows it as it will read (headings, lists and links), as GitHub previews a README, and Write goes back to the words.',

@@ -531,6 +531,16 @@ export async function keyboardDialogsJourney(checks: Checks, port: number) {
         shown.fits === true,
       profileShown,
     );
+    // Copy link on a profile copies its address.
+    await page.eval(`(() => {
+      window.__copied = null;
+      navigator.clipboard.writeText = async (text) => { window.__copied = text; };
+    })()`);
+    await page.clickText('main button', 'Copy link');
+    checks.check(
+      'Copy link on a profile copies its address',
+      await waitUntil(page, `(window.__copied ?? '').endsWith('/people/${owner.userId}')`),
+    );
     // A day picked on the year shows what was done that day, below it.
     await page.eval(`(() => {
       const days = [...document.querySelectorAll('.activity-cell')].filter((c) => !c.className.includes('bg-transparent'));
