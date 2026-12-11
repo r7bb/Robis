@@ -202,6 +202,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Web addresses you write are links.** A web address in a chat message, a
+  post, a comment, a space thread, a project update or an issue description
+  now opens in a new tab when you click it, instead of sitting there as text
+  to copy.
 - **A board loads in one trip to the database.** A board’s cards, with their
   labels, time logged and comment counts, are now read in one query rather
   than four in turn: fewer trips to the database for every board, each time
@@ -210,9 +214,6 @@ no write lost and nothing done twice.
   it as a PDF) now gives the page alone, without the top bar, the side rail
   or the chat, and a document prints its whole text rather than what fits in
   its box.
-- **A sitemap for search engines.** robis.me now has a sitemap of its public
-  pages, What’s new dated by its newest entry, and robots.txt points to it
-  on whichever address serves the site.
 
 <!-- latest:end -->
 

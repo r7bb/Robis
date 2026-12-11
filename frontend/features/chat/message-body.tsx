@@ -4,6 +4,7 @@ import { contracts } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
+import { LinkedText } from '../../components/linked-text.tsx';
 import { call } from '../../lib/api.ts';
 import { splitIssueKeys } from '../../lib/issue-keys.ts';
 import { boardHref, PEEK_PARAM, withParam } from '../../lib/links.ts';
@@ -11,8 +12,9 @@ import { useMyId, usePeople } from '../../lib/use-people.ts';
 import { MentionText } from '../feed/mention-text.tsx';
 
 /**
- * A message's text, with each issue key in it (REL-4) a link that opens
- * the issue over its board, and each @name of a member marked. Text only, never markup: a message is the most
+ * A message's text, with each web address a link, each issue key in it
+ * (REL-4) a link that opens the issue over its board, and each @name of a
+ * member marked. Text only, never markup: a message is the most
  * attacker-controlled string in the product, so it is split, not parsed.
  */
 export function MessageBody({ workspaceId, body }: { workspaceId: string; body: string }) {
@@ -25,25 +27,28 @@ export function MessageBody({ workspaceId, body }: { workspaceId: string; body: 
     () => new Set((projects.data?.projects ?? []).map((project) => project.key.toUpperCase())),
     [projects.data],
   );
-  const parts = splitIssueKeys(body, prefixes);
   // Each @name of a member marked and linked, as on the feed.
   const { people } = usePeople(workspaceId);
   const me = useMyId();
 
+  // Web addresses first, so a key or a handle inside one stays part of it.
   return (
-    <>
-      {parts.map((part, index) =>
-        'key' in part ? (
-          // biome-ignore lint/suspicious/noArrayIndexKey: the parts of one message never reorder
-          <IssueKeyLink key={index} workspaceId={workspaceId} issueKey={part.key} />
-        ) : (
-          // biome-ignore lint/suspicious/noArrayIndexKey: the parts of one message never reorder
-          <span key={index}>
-            <MentionText text={part.text} workspaceId={workspaceId} people={people} me={me} />
-          </span>
-        ),
-      )}
-    </>
+    <LinkedText
+      text={body}
+      renderText={(words) =>
+        splitIssueKeys(words, prefixes).map((part, index) =>
+          'key' in part ? (
+            // biome-ignore lint/suspicious/noArrayIndexKey: the parts of one message never reorder
+            <IssueKeyLink key={index} workspaceId={workspaceId} issueKey={part.key} />
+          ) : (
+            // biome-ignore lint/suspicious/noArrayIndexKey: the parts of one message never reorder
+            <span key={index}>
+              <MentionText text={part.text} workspaceId={workspaceId} people={people} me={me} />
+            </span>
+          ),
+        )
+      }
+    />
   );
 }
 

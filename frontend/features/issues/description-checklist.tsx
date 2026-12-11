@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { LinkedText } from '../../components/linked-text.tsx';
 import { checklistLines, checklistProgress, toggleChecklistItem } from './checklist.ts';
 
 /**
@@ -77,13 +78,13 @@ export function ChecklistDescription({
                 className="mt-0.5 h-4 w-4 shrink-0 accent-[rgb(var(--accent))]"
               />
               <span className={line.done ? 'text-faint line-through' : 'text-content'}>
-                {line.text}
+                <LinkedText text={line.text} />
               </span>
             </label>
           ) : (
             // biome-ignore lint/suspicious/noArrayIndexKey: lines have no identity beyond their place
             <p key={at} className="min-h-5 whitespace-pre-wrap break-words">
-              {line.text}
+              <LinkedText text={line.text} />
             </p>
           ),
         )}

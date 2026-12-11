@@ -8,6 +8,7 @@ import {
 } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, type ReactNode, useState } from 'react';
+import { LinkedText } from '../../components/linked-text.tsx';
 import { call } from '../../lib/api.ts';
 import { formatRelative } from '../../lib/time.ts';
 import { UPDATE_HEALTH_NAMES, UpdateHealth } from './update-health.tsx';
@@ -82,7 +83,7 @@ export function ProjectUpdates({
                   {update.authorName}, {formatRelative(update.createdAt)}
                 </div>
                 <p className="mt-1 whitespace-pre-wrap break-words text-sm text-content">
-                  {update.body}
+                  <LinkedText text={update.body} />
                 </p>
               </li>
             ))}

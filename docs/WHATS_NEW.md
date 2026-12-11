@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Web addresses you write are links** (2026-12-11). A web address in a
+  chat message, a post, a comment, a space thread, a project update or an
+  issue description now opens in a new tab when you click it, instead of
+  sitting there as text to copy.
 - **A board loads in one trip to the database** (2026-12-10). A board’s
   cards, with their labels, time logged and comment counts, are now read in
   one query rather than four in turn: fewer trips to the database for every

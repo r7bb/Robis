@@ -13,6 +13,7 @@ import Link from 'next/link';
 import { type FormEvent, type ReactNode, useState } from 'react';
 import { CommentThread } from '../../components/comment-thread.tsx';
 import { DeleteButton } from '../../components/delete-button.tsx';
+import { LinkedText } from '../../components/linked-text.tsx';
 import { AgentBadge, ErrorState } from '../../components/ui/primitives.tsx';
 import { call } from '../../lib/api.ts';
 import { issueCommands } from '../../lib/page-commands.ts';
@@ -445,6 +446,7 @@ function EditableTitle({
  * Text is stored and rendered verbatim -- no Markdown. Claiming to render
  * Markdown and then only handling some of it is worse than plainly not doing
  * it, and the one thing people actually rely on, line breaks, is preserved.
+ * Web addresses are links, found by splitting the text, never by parsing it.
  * The one exception is a checklist (`- [ ] item`), shown as boxes to tick,
  * as GitHub and Linear do, since ticking is what such a list is for.
  */
@@ -477,24 +479,24 @@ function Description({
       );
     }
 
-    return (
-      <section className="mt-8">
-        <h2 className="mb-2 text-xs font-medium uppercase tracking-wide text-faint">Description</h2>
+    if (empty) {
+      return (
+        <section className="mt-8">
+          <h2 className="mb-2 text-xs font-medium uppercase tracking-wide text-faint">
+            Description
+          </h2>
+          <button
+            type="button"
+            onClick={() => setDraft('')}
+            className="block w-full cursor-text rounded-md px-3 py-2 text-left text-sm text-faint hover:bg-raised"
+          >
+            Add a description…
+          </button>
+        </section>
+      );
+    }
 
-        <button
-          type="button"
-          disabled={!canEdit}
-          onClick={() => setDraft(value ?? '')}
-          className={[
-            'block w-full rounded-md px-3 py-2 text-left text-sm',
-            canEdit ? 'cursor-text hover:bg-raised' : 'cursor-default',
-            empty ? 'text-faint' : 'whitespace-pre-wrap text-muted',
-          ].join(' ')}
-        >
-          {empty ? 'Add a description…' : value}
-        </button>
-      </section>
-    );
+    return <DescriptionText value={value ?? ''} canEdit={canEdit} onEdit={() => setDraft(value)} />;
   }
 
   const commit = () => {
@@ -514,6 +516,54 @@ function Description({
       onCancel={() => setDraft(null)}
     />
   );
+}
+
+/**
+ * A written description, its web addresses links that open in a new tab.
+ * Edit sits by the heading, as on a checklist, because a link cannot live
+ * inside a button; a click on the words (not on a link) edits too.
+ */
+function DescriptionText({
+  value,
+  canEdit,
+  onEdit,
+}: {
+  value: string;
+  canEdit: boolean;
+  onEdit: () => void;
+}) {
+  return (
+    <section className="mt-8">
+      <div className="mb-2 flex items-center gap-3">
+        <h2 className="text-xs font-medium uppercase tracking-wide text-faint">Description</h2>
+        {canEdit ? (
+          <button
+            type="button"
+            onClick={onEdit}
+            className="ml-auto rounded px-2 py-0.5 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+          >
+            Edit
+          </button>
+        ) : null}
+      </div>
+      {/* biome-ignore lint/a11y/useKeyWithClickEvents: a mouse shortcut only; the Edit button above is the keyboard way in */}
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: as above, Edit is the control */}
+      <div
+        onClick={canEdit ? () => editUnlessSelecting(onEdit) : undefined}
+        className={`whitespace-pre-wrap break-words rounded-md px-3 py-2 text-sm text-muted ${
+          canEdit ? 'cursor-text hover:bg-raised' : ''
+        }`}
+      >
+        <LinkedText text={value} />
+      </div>
+    </section>
+  );
+}
+
+/** Picking out words to copy is not a request to edit them. */
+function editUnlessSelecting(onEdit: () => void) {
+  if (window.getSelection()?.isCollapsed === false) return;
+  onEdit();
 }
 
 function Field({

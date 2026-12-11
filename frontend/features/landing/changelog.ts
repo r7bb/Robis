@@ -44,6 +44,25 @@ export type Entry = {
 
 export const CHANGELOG: readonly Entry[] = [
   {
+    date: '2026-12-11',
+    area: 'Product',
+    title: 'Web addresses you write are links',
+    brief:
+      'A web address in a chat message, a post, a comment, a space thread, a project update or an issue description now opens in a new tab when you click it, instead of sitting there as text to copy.',
+    summary:
+      'Sharing a link meant the other person copying it into the address bar. Now an address beginning http://, https:// or www. is a link wherever people write: chat, the feed and its comments, issue comments, issue descriptions (checklists too), space threads and their replies, and project updates. A full stop, comma or closing bracket after it stays with the sentence, while a bracket the address opened itself, as on Wikipedia, stays in it. Only web addresses ever become links, so no other kind of address can be slipped in, and an address with a name and an @ before its host (one that reads as one place and opens another) stays text. The text is split, never read as markup, and links open in a new tab that cannot reach back into Robis. Found first, so a @name or an issue key inside an address stays part of it. A description with words in it now has Edit by its heading, as a checklist does, since a link cannot sit inside the button the words used to be; clicking the words still edits them, unless you were selecting some to copy.',
+    checked:
+      'Unit tests for finding addresses: the link and the words around it, www. read as https, the sentence’s full stop, comma and brackets left out but an address’s own bracket kept, queries and fragments whole, several on separate lines, no other scheme (javascript:, data:, ftp:, mailto:, file:) ever a link, a scheme alone or a host with no dot left as text, nothing taken from inside a word or an email address, no link for an address with a name before an @ (it opens somewhere other than it reads), and an address ending in fifty thousand brackets trimmed at once. A security review and a code review, whose findings were fixed. The chat journey sends an address and finds it a link opening in a new tab, with its full stop left out. The full suite, lint, typecheck and knip.',
+    feature: {
+      name: 'Links in what you write',
+      where: 'Chat, the feed, issue comments and descriptions, spaces and project updates',
+      layers: [
+        'Screen: each web address underlined in the accent colour, opening in a new tab; Edit by a written description’s heading',
+        'Text: split into words and addresses, never parsed as markup; only http and https become links, opened with noopener, noreferrer, nofollow and ugc',
+      ],
+    },
+  },
+  {
     date: '2026-12-10',
     area: 'Product',
     title: 'A board loads in one trip to the database',

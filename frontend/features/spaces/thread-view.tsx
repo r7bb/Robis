@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo } from 'react';
+import { LinkedText } from '../../components/linked-text.tsx';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { call, type Member } from '../../lib/api.ts';
 import { spaceHref, spacesHref } from '../../lib/links.ts';
@@ -87,7 +88,7 @@ function ThreadArticle({
       </div>
       {thread.body ? (
         <p className="mt-4 whitespace-pre-wrap break-words text-sm leading-relaxed text-content">
-          {thread.body}
+          <LinkedText text={thread.body} />
         </p>
       ) : null}
       <div className="mt-4 flex flex-wrap items-center gap-2">

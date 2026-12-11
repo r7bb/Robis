@@ -3,6 +3,7 @@
 import { contracts, SPACE_REPLY_MAX_LENGTH } from '@robis/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, type KeyboardEvent, useState } from 'react';
+import { LinkedText } from '../../components/linked-text.tsx';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { ApiError, call, type Member } from '../../lib/api.ts';
 import { ago } from '../../lib/time.ts';
@@ -210,7 +211,7 @@ function ReplyBody({
   return (
     <>
       <p className="mt-1.5 whitespace-pre-wrap break-words text-sm leading-relaxed text-content">
-        {node.body}
+        <LinkedText text={node.body} />
       </p>
       <div className="mt-2">
         <ReactionBar

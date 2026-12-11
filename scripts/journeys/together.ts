@@ -508,6 +508,23 @@ export async function chatJourney(checks: Checks, ports: readonly [number, numbe
       notYet && found,
       JSON.stringify({ notYet, found }),
     );
+
+    // A web address in a message is a link that opens in a new tab, without the
+    // full stop after it; nothing else in the words becomes one.
+    const linkWords = `Notes at https://example.com/notes?v=${Date.now().toString(36)}.`;
+    await api(ada.page, room, 'POST', { body: linkWords });
+    const linked = await waitUntil(
+      ben.page,
+      `(() => {
+        const a = [...document.querySelectorAll('[id^="message-"] a[href^="https://example.com/notes"]')].pop();
+        return !!a && a.target === '_blank' && a.rel.includes('noopener') && a.rel.includes('ugc') &&
+          !a.textContent.endsWith('.') && a.closest('p')?.innerText.trim().endsWith('.');
+      })()`,
+    );
+    checks.check(
+      'a web address in a message is a link that opens in a new tab, its full stop left out',
+      linked,
+    );
   } finally {
     leave([ada, ben]);
   }

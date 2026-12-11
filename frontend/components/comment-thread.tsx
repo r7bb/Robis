@@ -29,6 +29,7 @@ import { CopyCommentLink } from './copy-comment-link.tsx';
 import { DeleteButton } from './delete-button.tsx';
 import { EmptyView } from './empty-view.tsx';
 import { InlineEdit } from './inline-edit.tsx';
+import { LinkedText } from './linked-text.tsx';
 import { Avatar } from './ui/avatar.tsx';
 import { Kbd, useModKey } from './ui/kbd.tsx';
 import { AgentBadge } from './ui/primitives.tsx';
@@ -471,6 +472,11 @@ export function CommentThread({
  */
 function Mentions({ text, mentions }: { text: string; mentions: readonly CommentMention[] }) {
   const byHandle = new Map(mentions.map((mention) => [mention.handle, mention]));
+  // Web addresses first, so a handle inside one stays part of it.
+  return <LinkedText text={text} renderText={(words) => marked(words, byHandle)} />;
+}
+
+function marked(text: string, byHandle: ReadonlyMap<string, CommentMention>) {
   return (
     <>
       {splitMentions(text).map((segment, index) => {

@@ -3,6 +3,7 @@
 import { splitMentions } from '@robis/shared';
 import Link from 'next/link';
 import { useMemo } from 'react';
+import { LinkedText } from '../../components/linked-text.tsx';
 import type { Member } from '../../lib/api.ts';
 import { personHref } from '../../lib/links.ts';
 
@@ -10,7 +11,8 @@ import { personHref } from '../../lib/links.ts';
  * Words (the feed, chat) with each @username of a member marked and linked
  * to their profile, the way the server reads them to tell whoever is named;
  * the reader's own name a little stronger. A handle that is nobody here
- * stays plain text.
+ * stays plain text. Web addresses are links, found first so a handle inside
+ * one is never read as a person.
  */
 export function MentionText({
   text,
@@ -28,6 +30,17 @@ export function MentionText({
     () => new Map([...people.values()].map((member) => [member.username.toLowerCase(), member])),
     [people],
   );
+  return (
+    <LinkedText text={text} renderText={(words) => marked(words, byHandle, workspaceId, me)} />
+  );
+}
+
+function marked(
+  text: string,
+  byHandle: ReadonlyMap<string, Member>,
+  workspaceId: string,
+  me: string | null,
+) {
   return (
     <>
       {splitMentions(text).map((segment, index) => {
