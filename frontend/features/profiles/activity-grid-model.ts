@@ -33,11 +33,28 @@ export function longestRunOf(days: readonly ActivityDay[]): number {
   return best;
 }
 
+/**
+ * The run of days going now: consecutive days with something done, back
+ * from today, or from yesterday while today is still empty (a run is not
+ * over until a whole day has passed without anything).
+ */
+function currentRunOf(days: readonly ActivityDay[], today: string): number {
+  const done = new Set(days.filter((d) => d.count > 0).map((d) => d.day));
+  let time = toTime(today);
+  if (!done.has(toDay(time))) time -= DAY_MS;
+  let run = 0;
+  while (done.has(toDay(time))) {
+    run += 1;
+    time -= DAY_MS;
+  }
+  return run;
+}
+
 /** The grid for the year up to `today`, from the days with something done. */
 export function yearGrid(
   days: readonly ActivityDay[],
   today: string,
-): { weeks: Cell[][]; total: number; longestRun: number } {
+): { weeks: Cell[][]; total: number; longestRun: number; currentRun: number } {
   const counts = new Map(days.map((d) => [d.day, d.count]));
   const todayTime = toTime(today);
   // Monday of this week, then back 52 weeks.
@@ -52,7 +69,12 @@ export function yearGrid(
   );
   const shown = new Set(weeks.flat().map((cell) => cell.day));
   const total = days.filter((d) => shown.has(d.day)).reduce((sum, d) => sum + d.count, 0);
-  return { weeks, total, longestRun: longestRunOf(days) };
+  return {
+    weeks,
+    total,
+    longestRun: longestRunOf(days),
+    currentRun: currentRunOf(days, today),
+  };
 }
 
 /** Each count's shade, 0 for none and 1 to 4 by its share of the busiest day. */

@@ -137,6 +137,21 @@ describe('the year grid', () => {
     expect(grid.longestRun).toBe(3);
   });
 
+  test('the run going now: back from today, or from yesterday while today is still empty', () => {
+    const days = [
+      { day: '2026-11-29', count: 1 },
+      { day: '2026-11-30', count: 2 },
+      { day: '2026-12-01', count: 1 },
+    ];
+    // Yesterday was the last day with something: the run still stands today.
+    expect(yearGrid(days, '2026-12-02').currentRun).toBe(3);
+    // Something today too: it adds to it.
+    expect(yearGrid([...days, { day: '2026-12-02', count: 1 }], '2026-12-02').currentRun).toBe(4);
+    // A day missed: the run is over.
+    expect(yearGrid(days, '2026-12-03').currentRun).toBe(0);
+    expect(yearGrid([], '2026-12-03').currentRun).toBe(0);
+  });
+
   test('levels 0 to 4, by share of the busiest day', () => {
     expect(activityLevels([0, 1, 2, 5, 10])).toEqual([0, 1, 1, 2, 4]);
     expect(activityLevels([0, 0])).toEqual([0, 0]);

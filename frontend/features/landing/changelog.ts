@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-11',
     area: 'Product',
+    title: 'A profile’s year says the run going now',
+    brief:
+      'Beside the total and the longest run, a profile’s year now says how many days in a row someone has been at it up to now (5 days running now), the way a streak does.',
+    summary:
+      'The line over a profile’s year gave the year’s total and the longest run of days with something done, both of them about the past. Now it also says the run going now: days in a row up to today, counted from yesterday while today is still empty, so the run is not broken just because the day has not started. It shows once a run is longer than a day, and goes once a whole day passes with nothing.',
+    checked:
+      'Unit tests for the run going now (back from yesterday while today is empty, today adding to it, a missed day ending it, nothing at all). The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-11',
+    area: 'Product',
     title: 'Pick a day on a profile’s year to see what was done',
     brief:
       'Clicking or tapping a day on someone’s year of activity, or pressing Enter on it, now lists what they did that day underneath, not only how much.',

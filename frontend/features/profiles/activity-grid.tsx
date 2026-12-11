@@ -62,7 +62,7 @@ export function ActivityGrid({
       ? 'Nothing here in the last year yet.'
       : `${grid.total} ${grid.total === 1 ? 'thing' : 'things'} in the last year${
           grid.longestRun > 1 ? ` · longest run ${grid.longestRun} days` : ''
-        }`;
+        }${grid.currentRun > 1 ? ` · ${grid.currentRun} days running now` : ''}`;
 
   return (
     <section aria-labelledby="profile-year" className="mt-8 px-4">

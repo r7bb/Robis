@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A profile’s year says the run going now** (2026-12-11). Beside the total
+  and the longest run, a profile’s year now says how many days in a row
+  someone has been at it up to now (5 days running now), the way a streak
+  does.
 - **Pick a day on a profile’s year to see what was done** (2026-12-11).
   Clicking or tapping a day on someone’s year of activity, or pressing Enter
   on it, now lists what they did that day underneath, not only how much.
