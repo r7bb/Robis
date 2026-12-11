@@ -10,6 +10,7 @@ import { PEEK_PARAM } from '../../lib/links.ts';
 import { type Typing, useRealtime } from '../../lib/realtime.ts';
 import { lastTheme, rememberTheme, useApplyTheme } from '../../lib/theme.ts';
 import { useRequireAvatar } from '../../lib/use-require-avatar.ts';
+import { pageShortcutsFor } from '../calendar/calendar-keys.ts';
 import { QuickCapture } from '../capture/quick-capture.tsx';
 import { useChannels } from '../chat/use-chat.ts';
 import { IssuePeek } from '../issues/issue-peek.tsx';
@@ -259,7 +260,7 @@ export function WorkspaceFrame({ children }: { children: ReactNode }) {
                 <IssuePeek />
               </div>
               <QuickCapture workspaceId={workspaceId} role={role} />
-              <WorkspaceShortcuts role={role} />
+              <WorkspaceShortcuts role={role} page={pageShortcutsFor(pathname)} />
 
               {role && !focus.on ? (
                 <div data-print-hide="" className="contents">

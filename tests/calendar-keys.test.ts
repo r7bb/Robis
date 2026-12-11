@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { weekStepFor } from '@robis/web/features/calendar/calendar-keys.ts';
+import {
+  CALENDAR_SHORTCUTS,
+  pageShortcutsFor,
+  weekStepFor,
+} from '@robis/web/features/calendar/calendar-keys.ts';
 
 const press = (key: string, over: Partial<Parameters<typeof weekStepFor>[0]> = {}) =>
   weekStepFor({ key, metaKey: false, ctrlKey: false, altKey: false, repeat: false, ...over });
@@ -20,5 +24,17 @@ describe('the week by keyboard', () => {
     expect(press('n', { repeat: true })).toBeNull();
     expect(press('x')).toBeNull();
     expect(press('ArrowRight')).toBeNull();
+  });
+});
+
+describe('the ? list on the calendar', () => {
+  test('names each key, and each key does what it says', () => {
+    const steps = CALENDAR_SHORTCUTS.map((s) => press(s.keys[0]!.toLowerCase()));
+    expect(steps).toEqual(['next', 'previous', 'today']);
+  });
+
+  test('only on the calendar', () => {
+    expect(pageShortcutsFor('/workspaces/w1/calendar')?.title).toBe('On the calendar');
+    expect(pageShortcutsFor('/workspaces/w1/feed')).toBeUndefined();
   });
 });

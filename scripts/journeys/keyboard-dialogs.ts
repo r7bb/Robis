@@ -429,6 +429,14 @@ export async function keyboardDialogsJourney(checks: Checks, port: number) {
       nextWeek && backAgain,
       JSON.stringify({ thisWeek, now: await page.eval<string>(weekTitle) }),
     );
+    // ? on the calendar lists its own keys first.
+    await press(page, '?');
+    const calendarKeysListed = await waitUntil(
+      page,
+      `[...document.querySelectorAll('dialog[open], [role="dialog"]')].some((d) => d.textContent.includes('On the calendar') && d.textContent.includes('Back to this week'))`,
+    );
+    checks.check('the calendar: ? lists its own keys', calendarKeysListed);
+    await press(page, 'Escape');
 
     // Meetings: scheduling one.
     await page.goto(`${WEB}${ws}/meetings`);
