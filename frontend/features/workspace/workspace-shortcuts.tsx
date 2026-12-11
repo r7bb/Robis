@@ -4,12 +4,10 @@ import type { Role } from '@robis/shared';
 import { useEffect, useId, useState } from 'react';
 import { Kbd, useModKey } from '../../components/ui/kbd.tsx';
 import { GO_TO } from '../../lib/go-to-keys.ts';
-import { busyElsewhere } from '../../lib/key-guard.ts';
+import { boardIsHere, busyElsewhere } from '../../lib/key-guard.ts';
 import { useModalDialog } from '../../lib/use-modal-dialog.ts';
 import { anywhereShortcuts, isHelpKey } from '../../lib/workspace-keys.ts';
 
-/** On a board, ? opens the board's own list, which has these too. */
-const BOARD_HERE = 'input[aria-label="New issue title"]';
 /** What asks for the list from elsewhere: the palette. */
 const ASKED = 'robis:shortcuts';
 
@@ -127,7 +125,8 @@ export function WorkspaceShortcuts({ role, page }: { role: Role | undefined; pag
     if (open) return;
     function onKey(event: KeyboardEvent) {
       if (!isHelpKey(event) || busyElsewhere(event)) return;
-      if (document.querySelector(BOARD_HERE)) return;
+      // On a board, ? opens the board's own list, which has these too.
+      if (boardIsHere()) return;
       event.preventDefault();
       setOpen(true);
     }

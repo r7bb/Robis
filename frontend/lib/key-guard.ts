@@ -25,6 +25,14 @@ function modalOpen(): boolean {
   return document.querySelector('dialog[open], [aria-modal="true"]') !== null;
 }
 
+/**
+ * A board is on the page (its new-issue box is the sign): it has its own
+ * single keys, ? and / among them, so the ones that work everywhere give way.
+ */
+export function boardIsHere(): boolean {
+  return document.querySelector('input[aria-label="New issue title"]') !== null;
+}
+
 /** A key the page, a field or a dialog already has a use for. */
 export function busyElsewhere(event: KeyboardEvent): boolean {
   return (

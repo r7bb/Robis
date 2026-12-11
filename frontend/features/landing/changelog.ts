@@ -50,7 +50,7 @@ export const CHANGELOG: readonly Entry[] = [
     brief:
       'On any workspace page, / now puts the caret in the search box with what was there selected, as on GitHub, Linear and Slack; the ? list says so.',
     summary:
-      'Searching meant reaching for the mouse to click the box at the top. Now / does it from any workspace page: the caret goes into the search box, anything already in it selected so you can type straight over it. On the search page it is that page’s own box. Where no box is drawn, / opens the search page with the caret in its box. Like the other single keys it keeps out of the way while you type, when a dialog is open, and with Command, Ctrl or Alt held. It is in the ? list with the keys that work everywhere.',
+      'Searching meant reaching for the mouse to click the box at the top. Now / does it from any workspace page: the caret goes into the search box, anything already in it selected so you can type straight over it. On the search page it is that page’s own box. Where no box is drawn, / opens the search page with the caret in its box. On a board, / still opens the command palette, as it always has there. Like the other single keys it keeps out of the way while you type, when a dialog is open, and with Command, Ctrl or Alt held. It is in the ? list with the keys that work everywhere.',
     checked:
       'Unit tests for the key (/ alone; not with Command, Ctrl or Alt, held down, or ?) and for the ? list naming it. The keyboard journey presses / on the Feed and finds the caret in the search box. The full suite, lint, typecheck and knip.',
   },

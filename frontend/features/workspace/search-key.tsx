@@ -2,7 +2,7 @@
 
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
-import { busyElsewhere } from '../../lib/key-guard.ts';
+import { boardIsHere, busyElsewhere } from '../../lib/key-guard.ts';
 import { searchHref } from '../../lib/search-links.ts';
 import { isSearchKey } from '../../lib/workspace-keys.ts';
 
@@ -32,14 +32,16 @@ function focusWhenDrawn() {
 /**
  * / on any workspace page, as GitHub, Linear and Slack have it: the caret in
  * the search box, what was there selected to type over; where no box is
- * drawn (a phone's narrow top bar), the search page.
+ * drawn (a phone's narrow top bar), the search page. A board keeps / for
+ * its palette.
  */
 export function SearchKey() {
   const { workspaceId } = useParams<{ workspaceId: string }>();
   const router = useRouter();
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
-      if (!isSearchKey(event) || busyElsewhere(event)) return;
+      // On a board, / is its own: the palette.
+      if (!isSearchKey(event) || busyElsewhere(event) || boardIsHere()) return;
       event.preventDefault();
       const field = searchField();
       if (field) {
