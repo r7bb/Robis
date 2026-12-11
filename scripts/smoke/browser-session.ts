@@ -30,6 +30,12 @@ export async function startChrome(port: number, name: string) {
       `--user-data-dir=${process.env.TMPDIR ?? '/tmp'}/robis-${name}-${Date.now()}`,
       '--host-resolver-rules=MAP localhost 127.0.0.1',
       '--no-first-run',
+      // No component updates or background fetches: a fresh profile otherwise
+      // downloads Chrome's root store soon after starting, which resets the
+      // certificate verifier and fails every request then in flight
+      // (net::ERR_CERT_VERIFIER_CHANGED), leaving a first page unhydrated.
+      '--disable-component-update',
+      '--disable-background-networking',
       // WebGL in a headless runner with no GPU.
       '--enable-unsafe-swiftshader',
       ...(process.env.CI ? ['--no-sandbox'] : []),

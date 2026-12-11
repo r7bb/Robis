@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The stalled first visit in the smoke test, found** (2026-12-11). The
+  smoke test’s occasional unhydrated first page came from the test browser
+  updating its own certificate list mid-load; it no longer fetches updates
+  while testing.
 - **A profile’s year says the run going now** (2026-12-11). Beside the total
   and the longest run, a profile’s year now says how many days in a row
   someone has been at it up to now (5 days running now), the way a streak

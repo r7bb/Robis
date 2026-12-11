@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-11',
+    area: 'Site',
+    title: 'The stalled first visit in the smoke test, found',
+    brief:
+      'The smoke test’s occasional unhydrated first page came from the test browser updating its own certificate list mid-load; it no longer fetches updates while testing.',
+    summary:
+      'On 9 December a likely cause was given for the smoke test’s first page sometimes loading but never coming alive, with the next runs to say whether it was the whole answer. It was not: today it happened again, and this time Chrome named the reason. Every script failed with net::ERR_CERT_VERIFIER_CHANGED, which Chrome gives when its certificate checking is reset while requests are in flight. A browser started with a fresh profile fetches an update to its list of trusted certificate authorities soon after it starts, and applying it does exactly that. The test browser now starts without component updates or background fetches, so nothing changes under a page while it loads. Nothing about the site itself changed; the retry added on 9 December stays.',
+    checked:
+      'Read from the failing run’s record, which named the error for each failed script. The change is to the test browser’s flags alone; the smoke tests and journeys in CI.',
+  },
+  {
+    date: '2026-12-11',
     area: 'Product',
     title: 'A profile’s year says the run going now',
     brief:
