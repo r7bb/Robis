@@ -352,6 +352,20 @@ export async function keyboardDialogsJourney(checks: Checks, port: number) {
       Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(box, '');
       box.dispatchEvent(new Event('input', { bubbles: true }));
     })()`);
+    // Up in the empty comment box opens the last comment written here to edit.
+    const said = `Checked on Safari ${Date.now().toString(36)}`;
+    await api(page, `${ws}/issues/${issue.id}/comments`, 'POST', { body: said });
+    await page.goto(`${WEB}${ws}/issues/${issue.id}`);
+    await page.waitFor(`document.body.innerText.includes(${JSON.stringify(said)})`, WAIT_MS);
+    await focus(page, comment);
+    await press(page, 'ArrowUp');
+    const editingLast = await waitUntil(
+      page,
+      `document.activeElement?.matches('textarea[aria-label="Edit your comment"]') &&
+        document.activeElement.value === ${JSON.stringify(said)}`,
+    );
+    checks.check('on an issue, Up in the empty comment box edits your last comment', editingLast);
+    await press(page, 'Escape');
 
     // Meetings: scheduling one.
     await page.goto(`${WEB}${ws}/meetings`);

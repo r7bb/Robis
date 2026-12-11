@@ -4,6 +4,7 @@ import { COMMENT_MAX_LENGTH, contracts, splitMentions } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type ClipboardEvent, type FormEvent, useEffect, useRef, useState } from 'react';
 import { Summarise } from '../features/assist/summarise.tsx';
+import { isEditLastKey, lastOwnMessage } from '../features/chat/chat-place.ts';
 import { useMentionSuggest } from '../features/feed/mention-suggest.tsx';
 import { AttachmentFiles } from '../features/issues/attachment-files.tsx';
 import { type Attachment, uploadable } from '../features/issues/attachments.tsx';
@@ -419,6 +420,15 @@ export function CommentThread({
               }}
               onKeyDown={(event) => {
                 if (mention.onKeyDown(event)) return;
+                // Up in the empty box edits your last comment here, as in chat.
+                if (isEditLastKey(event, body)) {
+                  const last = lastOwnMessage(items, me.data?.user.id ?? null);
+                  if (last) {
+                    event.preventDefault();
+                    setEditing(last);
+                  }
+                  return;
+                }
                 if (isSubmitKey(event.nativeEvent)) {
                   event.preventDefault();
                   event.currentTarget.form?.requestSubmit();

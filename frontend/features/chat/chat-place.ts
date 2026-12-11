@@ -51,6 +51,25 @@ export function lastOwnMessage(
   return null;
 }
 
+/**
+ * Up, alone, in an empty box: edit the last thing you wrote there (a chat
+ * message, an issue comment), as Slack has it. With words in the box, Up
+ * moves the caret as ever.
+ */
+export function isEditLastKey(
+  event: { key: string; shiftKey: boolean; metaKey: boolean; ctrlKey: boolean; altKey: boolean },
+  body: string,
+): boolean {
+  return (
+    event.key === 'ArrowUp' &&
+    body === '' &&
+    !event.shiftKey &&
+    !event.metaKey &&
+    !event.ctrlKey &&
+    !event.altKey
+  );
+}
+
 /** The rooms other than the open one with messages waiting: what Mark all read marks. */
 export function roomsWaiting(
   rooms: readonly { id: string }[],

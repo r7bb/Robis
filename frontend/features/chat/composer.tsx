@@ -18,7 +18,7 @@ import { useMentionSuggest } from '../feed/mention-suggest.tsx';
 import { ReplyPicker } from '../replies/reply-picker.tsx';
 import { usePutReply } from '../replies/use-put-reply.ts';
 import type { ChatDraft } from '../workspace/chat-controls.tsx';
-import { EDIT_LAST_MESSAGE } from './chat-place.ts';
+import { EDIT_LAST_MESSAGE, isEditLastKey } from './chat-place.ts';
 import { PictureButtons } from './picture-buttons.tsx';
 import { ScheduleMenu } from './scheduled.tsx';
 
@@ -143,14 +143,7 @@ export function Composer({
       return;
     }
     // Up in an empty box edits the last message you sent, as Slack has it.
-    if (
-      event.key === 'ArrowUp' &&
-      body === '' &&
-      !event.shiftKey &&
-      !event.metaKey &&
-      !event.ctrlKey &&
-      !event.altKey
-    ) {
+    if (isEditLastKey(event, body)) {
       event.preventDefault();
       window.dispatchEvent(new Event(EDIT_LAST_MESSAGE));
       return;

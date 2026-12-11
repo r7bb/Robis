@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Up edits your last comment, as in chat** (2026-12-11). Pressing Up in an
+  issue’s empty comment box now opens the last comment you wrote there to
+  edit, the way it already opens your last chat message.
 - **Press an issue’s key to copy it** (2026-12-11). The key at the top of an
   issue (REL-4), on its page and in the peek, now copies itself when
   pressed, the shortest way to name it in chat, a commit or a call.

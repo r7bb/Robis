@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-11',
     area: 'Product',
+    title: 'Up edits your last comment, as in chat',
+    brief:
+      'Pressing Up in an issue’s empty comment box now opens the last comment you wrote there to edit, the way it already opens your last chat message.',
+    summary:
+      'Fixing a typo in the comment you just posted meant finding it and pressing its Edit. Now, with the comment box empty, Up opens your newest comment on that issue with its words ready to change; Enter keeps the change and Escape leaves it as it was. A comment that is only a picture is passed over, someone else’s is never offered, and with words in the box Up moves the caret as ever. The same check now serves chat and comments, so the two always agree.',
+    checked:
+      'Unit tests for the key (Up alone in an empty box; not with words in it, another key, or Shift, Command, Ctrl or Alt held). The keyboard journey posts a comment, presses Up in the empty box and finds that comment open to edit with its words. The chat tests pass unchanged. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-11',
+    area: 'Product',
     title: 'Press an issue’s key to copy it',
     brief:
       'The key at the top of an issue (REL-4), on its page and in the peek, now copies itself when pressed, the shortest way to name it in chat, a commit or a call.',

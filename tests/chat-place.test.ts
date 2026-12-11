@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { MESSAGE_REACTIONS } from '@robis/shared';
 import {
   firstUnread,
+  isEditLastKey,
   lastOwnMessage,
   MESSAGE_REACTION_FACES,
   namesMe,
@@ -67,6 +68,29 @@ describe('the message Up edits', () => {
     expect(lastOwnMessage(messages, 'cal')).toBeNull();
     expect(lastOwnMessage(messages, null)).toBeNull();
     expect(lastOwnMessage([], 'me')).toBeNull();
+  });
+});
+
+describe('Up in an empty box edits the last thing you wrote', () => {
+  const key = (over: Partial<Parameters<typeof isEditLastKey>[0]> = {}) => ({
+    key: 'ArrowUp',
+    shiftKey: false,
+    metaKey: false,
+    ctrlKey: false,
+    altKey: false,
+    ...over,
+  });
+
+  test('Up alone, in an empty box', () => {
+    expect(isEditLastKey(key(), '')).toBe(true);
+  });
+
+  test('not with words in the box, another key, or a key held with it', () => {
+    expect(isEditLastKey(key(), 'half a thought')).toBe(false);
+    expect(isEditLastKey(key({ key: 'ArrowDown' }), '')).toBe(false);
+    for (const held of ['shiftKey', 'metaKey', 'ctrlKey', 'altKey'] as const) {
+      expect(isEditLastKey(key({ [held]: true }), '')).toBe(false);
+    }
   });
 });
 
