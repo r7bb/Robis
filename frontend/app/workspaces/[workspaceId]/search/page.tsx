@@ -9,6 +9,7 @@ import { Highlight } from '../../../../components/ui/highlight.tsx';
 import { ErrorState } from '../../../../components/ui/primitives.tsx';
 import { call, type SearchHit } from '../../../../lib/api.ts';
 import { listStep } from '../../../../lib/list-keys.ts';
+import { usePageTitle } from '../../../../lib/page-title.ts';
 import { hitHref, kindFromParam, searchHref } from '../../../../lib/search-links.ts';
 import { lastTheme, useApplyTheme } from '../../../../lib/theme.ts';
 
@@ -71,6 +72,7 @@ function SearchResults() {
   const router = useRouter();
   const q = (params.get('q') ?? '').trim();
   const type = kindFromParam(params.get('type'));
+  usePageTitle(q ? `Search: ${q}` : 'Search');
 
   const [input, setInput] = useState(q);
   // Back and forward change the address; the field follows it.

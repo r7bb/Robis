@@ -7,9 +7,9 @@ what each layer does. Back to the [README](../README.md).
 <!-- whats-new:start -->
 
 - **Every tab says what it is** (2026-12-11). A browser tab on Robis now
-  names its page (an issue’s key and title, a board, a document, the
-  calendar or People) rather than only Robis, so tabs and history tell pages
-  apart.
+  names its page (an issue’s key and title, a board, a document, a search,
+  the feed or the calendar) rather than only Robis, so tabs and history tell
+  pages apart.
 - **/ goes to search** (2026-12-11). On any workspace page, / now puts the
   caret in the search box with what was there selected, as on GitHub, Linear
   and Slack; the ? list says so.

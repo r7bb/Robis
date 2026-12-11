@@ -7,10 +7,12 @@ import { useParams } from 'next/navigation';
 import { ErrorState } from '../../../../components/ui/primitives.tsx';
 import { SecurityView } from '../../../../features/security/security-view.tsx';
 import { call } from '../../../../lib/api.ts';
+import { usePageTitle } from '../../../../lib/page-title.ts';
 import { lastTheme, useApplyTheme } from '../../../../lib/theme.ts';
 
 export default function SecurityPage() {
   const { workspaceId } = useParams<{ workspaceId: string }>();
+  usePageTitle('Security');
 
   const workspace = useQuery({
     queryKey: ['workspace', workspaceId],

@@ -7,10 +7,12 @@ import { useParams } from 'next/navigation';
 import { ErrorState } from '../../../../components/ui/primitives.tsx';
 import { ActivityView } from '../../../../features/agents/activity-view.tsx';
 import { call } from '../../../../lib/api.ts';
+import { usePageTitle } from '../../../../lib/page-title.ts';
 import { lastTheme, useApplyTheme } from '../../../../lib/theme.ts';
 
 export default function AgentsPage() {
   const { workspaceId } = useParams<{ workspaceId: string }>();
+  usePageTitle('Agents at work');
 
   const workspace = useQuery({
     queryKey: ['workspace', workspaceId],

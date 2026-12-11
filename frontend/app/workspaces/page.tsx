@@ -23,6 +23,7 @@ import { useRequireAvatar } from '../../lib/use-require-avatar.ts';
 import './home.css';
 import { forgetThisDevice } from '../../features/account/push-device.tsx';
 import { SandboxBanner } from '../../features/sandbox/sandbox-banner.tsx';
+import { usePageTitle } from '../../lib/page-title.ts';
 
 /**
  * Workspaces kept live on the home, each with its own gateway connection.
@@ -39,6 +40,7 @@ const NONE: WorkspaceSummary[] = [];
  */
 export default function WorkspacesPage() {
   const router = useRouter();
+  usePageTitle('Workspaces');
   const queryClient = useQueryClient();
 
   const me = useQuery({
