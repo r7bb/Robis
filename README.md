@@ -202,15 +202,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **/ goes to search.** On any workspace page, / now puts the caret in the
+  search box with what was there selected, as on GitHub, Linear and Slack;
+  the ? list says so.
 - **H snoozes an inbox entry from the keyboard.** Moving through the inbox
   by keyboard, H now opens the snooze choices for the entry in hand, focus
   on the first, as in Linear; on one already snoozed it brings it back.
 - **Move through the calendar by keyboard.** On the calendar, J or N goes to
   the next week, K or P to the one before and T back to this week, as in
   Google Calendar; the buttons and the ? list name their keys.
-- **Copy the cards you picked as a list.** With cards picked on a board,
-  Copy in the bar now gives them as lines, each key and title, ready for a
-  stand-up note or a chat message, where every key opens its issue again.
 
 <!-- latest:end -->
 

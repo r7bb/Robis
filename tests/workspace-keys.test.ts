@@ -6,12 +6,14 @@ import {
   isHelpKey,
   isMarkAllReadKey,
   isNextUnreadKey,
+  isSearchKey,
 } from '@robis/web/lib/workspace-keys.ts';
 
 describe('the shortcuts that work on any page', () => {
-  test('a member is told of the palette, a new issue, focus mode, the chat, the next room, all read and this list', () => {
+  test('a member is told of the palette, search, a new issue, focus mode, the chat, the next room, all read and this list', () => {
     expect(anywhereShortcuts('MEMBER').map((s) => s.does)).toEqual([
       'The palette',
+      'Search',
       'New issue',
       'Focus mode: hide the side panels',
       'Open or close the chat',
@@ -23,6 +25,25 @@ describe('the shortcuts that work on any page', () => {
 
   test('nobody is promised a key that does nothing for them', () => {
     expect(anywhereShortcuts(undefined).map((s) => s.does)).not.toContain('New issue');
+  });
+});
+
+describe('/ goes to search', () => {
+  const key = (over: Partial<Parameters<typeof isSearchKey>[0]>) => ({
+    key: '/',
+    metaKey: false,
+    ctrlKey: false,
+    altKey: false,
+    repeat: false,
+    ...over,
+  });
+  test('/ alone, not with Command, Control or Alt, not held, and not ?', () => {
+    expect(isSearchKey(key({}))).toBe(true);
+    expect(isSearchKey(key({ metaKey: true }))).toBe(false);
+    expect(isSearchKey(key({ ctrlKey: true }))).toBe(false);
+    expect(isSearchKey(key({ altKey: true }))).toBe(false);
+    expect(isSearchKey(key({ repeat: true }))).toBe(false);
+    expect(isSearchKey(key({ key: '?' }))).toBe(false);
   });
 });
 

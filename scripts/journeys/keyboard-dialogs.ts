@@ -302,6 +302,15 @@ export async function keyboardDialogsJourney(checks: Checks, port: number) {
       hinted && (await waitUntil(page, `location.pathname === '${ws}/feed'`)),
     );
 
+    // / puts the caret in the search box, from any page.
+    await page.eval('document.activeElement?.blur(); document.body.focus()');
+    await press(page, '/');
+    checks.check(
+      '/ puts the caret in the search box',
+      await waitUntil(page, `document.activeElement?.matches('input[name="q"]') ?? false`),
+    );
+    await page.eval('document.activeElement?.blur(); document.body.focus()');
+
     // The issue page: the picture viewer.
     await page.goto(`${WEB}${ws}/issues/${issue.id}`);
     const picture = 'button[aria-label="Open image"]';

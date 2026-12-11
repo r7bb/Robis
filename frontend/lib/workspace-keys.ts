@@ -16,6 +16,7 @@ export type AnywhereShortcut = {
 
 const ANYWHERE: readonly AnywhereShortcut[] = [
   { does: 'The palette', keys: ['mod', 'K'] },
+  { does: 'Search', keys: ['/'] },
   { does: 'New issue', keys: ['C'], action: 'newIssue' },
   { does: 'Focus mode: hide the side panels', keys: ['\\'] },
   { does: 'Open or close the chat', keys: ['Ctrl', '`'] },
@@ -39,6 +40,11 @@ type KeyLike = {
 /** ? alone (Shift is how it is typed), not held down. */
 export function isHelpKey(event: KeyLike): boolean {
   return event.key === '?' && !event.metaKey && !event.ctrlKey && !event.altKey && !event.repeat;
+}
+
+/** / alone, as GitHub, Linear and Slack have it: to the search box. */
+export function isSearchKey(event: KeyLike): boolean {
+  return event.key === '/' && !event.metaKey && !event.ctrlKey && !event.altKey && !event.repeat;
 }
 
 /** Alt-Shift-Down, as Slack has it: on to the next room with messages waiting. */

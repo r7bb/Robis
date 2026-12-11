@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **/ goes to search** (2026-12-11). On any workspace page, / now puts the
+  caret in the search box with what was there selected, as on GitHub, Linear
+  and Slack; the ? list says so.
 - **H snoozes an inbox entry from the keyboard** (2026-12-11). Moving
   through the inbox by keyboard, H now opens the snooze choices for the
   entry in hand, focus on the first, as in Linear; on one already snoozed it
