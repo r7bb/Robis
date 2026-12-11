@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-11',
     area: 'Product',
+    title: 'The command palette forgives a typo',
+    brief:
+      'Ctrl K or Cmd K now finds what you meant through one slip of the finger, so "calender" still goes to the calendar, while anything spelt right always comes first.',
+    summary:
+      'One wrong letter in the command palette used to leave it empty. Now a word of five letters or more that is one slip from a word in a command (a letter wrong, missing, extra, or two swapped) still finds it, and so does a word that is one slip from the start of one while you are still typing. A true match always ranks above a forgiven one, and a match found only in a command’s other names ranks lowest, so spelling a word right never shows you a guess first. Shorter words must be typed right, since four letters are too few to guess at: "fees" never finds the Feed.',
+    checked:
+      'Unit tests for the slips (a letter swapped, missing, extra and wrong; two slips and other words refused; the start of a word while typing; words of four letters or fewer left alone) and for the palette (a misspelt word finding its command, two slips finding nothing, an exact match ranked above a forgiven one). The existing palette tests pass unchanged. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-11',
+    area: 'Product',
     title: 'Filter a board to the cards with no labels',
     brief:
       'The board’s Label filter now has No labels, for finding the work nobody has sorted yet; like any filter it lives in the link and a saved view can keep it.',

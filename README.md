@@ -202,6 +202,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **The command palette forgives a typo.** Ctrl K or Cmd K now finds what
+  you meant through one slip of the finger, so "calender" still goes to the
+  calendar, while anything spelt right always comes first.
 - **Filter a board to the cards with no labels.** The board’s Label filter
   now has No labels, for finding the work nobody has sorted yet; like any
   filter it lives in the link and a saved view can keep it.
@@ -209,10 +212,6 @@ no write lost and nothing done twice.
   description.** On an issue, or in its peek over the board, R takes you to
   a new comment with any words you selected quoted at its top, as on GitHub,
   and E opens the description to edit.
-- **Web addresses you write are links.** A web address in a chat message, a
-  post, a comment, a space thread, a project update or an issue description
-  now opens in a new tab when you click it, instead of sitting there as text
-  to copy.
 
 <!-- latest:end -->
 

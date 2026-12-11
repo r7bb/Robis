@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The command palette forgives a typo** (2026-12-11). Ctrl K or Cmd K now
+  finds what you meant through one slip of the finger, so "calender" still
+  goes to the calendar, while anything spelt right always comes first.
 - **Filter a board to the cards with no labels** (2026-12-11). The board’s
   Label filter now has No labels, for finding the work nobody has sorted
   yet; like any filter it lives in the link and a saved view can keep it.

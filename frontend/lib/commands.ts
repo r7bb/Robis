@@ -1,5 +1,6 @@
 import type { Role } from '@robis/shared';
 import { type Action, may } from './permissions.ts';
+import { nearWord } from './typo-match.ts';
 
 /**
  * The command palette's list (C2): what a command is, who may see it, and
@@ -53,6 +54,7 @@ function fold(text: string): string {
 const START_OF_TITLE = 3;
 const START_OF_WORD = 2;
 const INSIDE_WORD = 1;
+const NEAR_WORD = 0.4;
 /** Taken off a match found only in the keywords. */
 const KEYWORD_PENALTY = 0.5;
 
@@ -60,7 +62,9 @@ function wordScore(haystack: string, word: string): number {
   if (haystack.startsWith(word)) return START_OF_TITLE;
   const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   if (new RegExp(`[\\s\\-_/·.]${escaped}`).test(haystack)) return START_OF_WORD;
-  return haystack.includes(word) ? INSIDE_WORD : 0;
+  if (haystack.includes(word)) return INSIDE_WORD;
+  // One slip of the finger ("calender"): found, but below any true match.
+  return nearWord(haystack, word) ? NEAR_WORD : 0;
 }
 
 /** The sum over the words typed, or 0 when any one is missing. */
@@ -77,7 +81,8 @@ function scoreIn(haystack: string, words: readonly string[]): number {
 /**
  * How well a title (or its keywords) matches what was typed: 0 for no match.
  * Every word typed must appear; one at the start of the title counts most,
- * then one at the start of any word, then one inside a word.
+ * then one at the start of any word, then one inside a word, then one a
+ * single slip from a word (a typo of five letters or more).
  */
 export function matchScore(title: string, query: string, keywords: readonly string[] = []): number {
   const words = fold(query).split(/\s+/).filter(Boolean);
@@ -86,7 +91,10 @@ export function matchScore(title: string, query: string, keywords: readonly stri
   if (inTitle > 0) return inTitle;
   if (keywords.length === 0) return 0;
   const inAll = scoreIn(fold([title, ...keywords].join(' ')), words);
-  return inAll > 0 ? Math.max(inAll - KEYWORD_PENALTY, INSIDE_WORD / 2) : 0;
+  if (inAll <= 0) return 0;
+  // Only near (a typo) in the keywords: the faintest match of all.
+  if (inAll < INSIDE_WORD) return inAll / 2;
+  return Math.max(inAll - KEYWORD_PENALTY, INSIDE_WORD / 2);
 }
 
 /**
