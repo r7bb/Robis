@@ -308,13 +308,16 @@ export type UpdateIssueInput = z.infer<typeof updateIssueSchema>;
 /** As an assignee filter: issues nobody has been given yet. */
 export const NO_ASSIGNEE = 'none';
 
+/** As a label filter: issues carrying no label at all. */
+export const NO_LABEL = 'none';
+
 export const boardFilterSchema = z.object({
   status: z.enum(ISSUE_STATUSES).optional(),
   /** Someone's issues, or `none` for those given to nobody. */
   assigneeId: z.union([uuid, z.literal(NO_ASSIGNEE)]).optional(),
   priority: z.enum(ISSUE_PRIORITIES).optional(),
-  /** Only issues carrying this label. */
-  labelId: uuid.optional(),
+  /** Only issues carrying this label, or `none` for those carrying no label. */
+  labelId: z.union([uuid, z.literal(NO_LABEL)]).optional(),
   /** Only issues planned for this cycle. */
   cycleId: uuid.optional(),
   /** Only issues in this release. */

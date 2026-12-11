@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-11',
     area: 'Product',
+    title: 'Filter a board to the cards with no labels',
+    brief:
+      'The board’s Label filter now has No labels, for finding the work nobody has sorted yet; like any filter it lives in the link and a saved view can keep it.',
+    summary:
+      'Sorting a board meant scanning every card for the ones nobody had labelled. Now the Label filter starts with No labels, the way Assignee starts with No one: the board narrows to cards carrying no label at all, and widens again with Any label. It is kept in the address (label=none), so a link to it opens the same board, and a saved view keeps it by name. On the device it works offline like the other filters, and a card made offline, with no labels yet, is one of them. The server reads it as issues with no label rather than as a label called none, and any other word that is not a label is still refused.',
+    checked:
+      'An API test: the list narrowed to the issue with no label and not the labelled one, combined with another filter, kept by a saved view, and a word that is not a label refused. Unit tests for the filter on the device (no labels, an offline card, a labelled card left out, the address both ways). The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-11',
+    area: 'Product',
     title: 'R answers in a comment, quoting what you selected; E edits the description',
     brief:
       'On an issue, or in its peek over the board, R takes you to a new comment with any words you selected quoted at its top, as on GitHub, and E opens the description to edit.',

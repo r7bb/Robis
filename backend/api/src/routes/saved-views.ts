@@ -12,6 +12,7 @@ import {
   contracts,
   isUuid,
   NO_ASSIGNEE,
+  NO_LABEL,
   SAVED_VIEWS_PER_PROJECT,
 } from '@robis/shared';
 import { and, asc, eq, sql } from 'drizzle-orm';
@@ -76,7 +77,8 @@ const present = <T extends Row>(row: T) => ({ ...row, filter: readFilter(row.fil
  * view cannot be used to probe ids from elsewhere.
  */
 async function assertFilterInWorkspace(db: Database, workspaceId: string, filter: BoardFilter) {
-  if (filter.labelId) {
+  // `none` names no label, so there is none to check.
+  if (filter.labelId && filter.labelId !== NO_LABEL) {
     const [label] = await db
       .select({ id: labels.id })
       .from(labels)

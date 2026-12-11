@@ -90,6 +90,38 @@ describe('the issue list', () => {
     });
     expect(bad.statusCode).toBe(400);
   });
+
+  test('narrows to the issues with no label at all, and a view can keep that', async () => {
+    const { owner, project, base, file, save } = await setUp();
+    const bare = await file('No label yet', 'LOW');
+    const tagged = await file('Tagged', 'LOW');
+    const bug = (
+      await request(`${base}/labels`, {
+        method: 'POST',
+        actor: owner,
+        payload: { name: 'Bug', colour: 'rose' },
+      })
+    ).json().label;
+    await request(`${base}/issues/${tagged.id}/labels`, {
+      method: 'PUT',
+      actor: owner,
+      payload: { labelIds: [bug.id] },
+    });
+    const list = async (query: string) =>
+      (await request(`${base}/projects/${project.id}/issues?${query}`, { actor: owner }))
+        .json()
+        .issues.map((i: { id: string }) => i.id);
+    expect(await list('labelId=none')).toEqual([bare.id]);
+    expect(await list('labelId=none&priority=URGENT')).toEqual([]);
+    const kept = await save('Unlabelled', { labelId: 'none' });
+    expect(kept.statusCode).toBe(201);
+    expect(kept.json().view.filter).toEqual({ labelId: 'none' });
+    // Not a label and not none: refused, not read as no label.
+    const bad = await request(`${base}/projects/${project.id}/issues?labelId=something`, {
+      actor: owner,
+    });
+    expect(bad.statusCode).toBe(400);
+  });
 });
 
 describe('saved views', () => {

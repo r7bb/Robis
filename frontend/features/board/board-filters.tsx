@@ -8,6 +8,7 @@ import {
   type IssuePriority,
   type IssueStatus,
   NO_ASSIGNEE,
+  NO_LABEL,
 } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, type ReactNode, useId, useState } from 'react';
@@ -95,7 +96,11 @@ export function BoardFilters({
     { value: NO_ASSIGNEE, label: 'No one' },
     ...(members.data?.members ?? []).map((m) => ({ value: m.userId, label: m.name })),
   ];
-  const labelOptions: Option[] = labels.map((l) => ({ value: l.id, label: l.name }));
+  const labelOptions: Option[] = [
+    // Work nobody has sorted yet, for triage.
+    { value: NO_LABEL, label: 'No labels' },
+    ...labels.map((l) => ({ value: l.id, label: l.name })),
+  ];
   const cycles = useCycles(workspaceId, projectId);
   const cycleOptions: Option[] = (cycles.data?.cycles ?? []).map((c) => ({
     value: c.id,

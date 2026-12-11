@@ -118,3 +118,14 @@ describe('issues given to nobody', () => {
     expect(matchesFilter({ ...card, assigneeId: PERSON }, { assigneeId: 'none' })).toBe(false);
   });
 });
+
+describe('issues with no label', () => {
+  test('No labels matches only cards carrying none, offline ones too, and lives in the URL', () => {
+    expect(matchesFilter({ ...card, labelIds: [] }, { labelId: 'none' })).toBe(true);
+    const { labelIds: _none, ...offline } = card;
+    expect(matchesFilter(offline, { labelId: 'none' })).toBe(true);
+    expect(matchesFilter({ ...card, labelIds: [PERSON] }, { labelId: 'none' })).toBe(false);
+    expect(filterToQuery({ labelId: 'none' })).toBe('label=none');
+    expect(filterFromParams(new URLSearchParams('label=none'))).toEqual({ labelId: 'none' });
+  });
+});

@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Filter a board to the cards with no labels** (2026-12-11). The board’s
+  Label filter now has No labels, for finding the work nobody has sorted
+  yet; like any filter it lives in the link and a saved view can keep it.
 - **R answers in a comment, quoting what you selected; E edits the
   description** (2026-12-11). On an issue, or in its peek over the board, R
   takes you to a new comment with any words you selected quoted at its top,

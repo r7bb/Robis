@@ -30,6 +30,7 @@ import {
   type EstimateFilter,
   isUuid,
   NO_ASSIGNEE,
+  NO_LABEL,
   positionBetween,
   TRIAGE_JOB,
   type TriageJob,
@@ -48,6 +49,7 @@ import {
   isNull,
   lt,
   lte,
+  notExists,
   notInArray,
   type SQL,
   sql,
@@ -316,20 +318,27 @@ function listFilters(
   if (query.carried) filters.push(gt(issues.carriedOver, 0));
   if (query.due) filters.push(dueCondition(query.due, today));
   if (query.estimate) filters.push(estimateCondition(query.estimate));
-  if (query.labelId) {
-    filters.push(
-      inArray(
-        issues.id,
-        db
-          .select({ id: issueLabels.issueId })
-          .from(issueLabels)
-          .where(
-            and(eq(issueLabels.labelId, query.labelId), eq(issueLabels.workspaceId, workspaceId)),
-          ),
-      ),
+  if (query.labelId) filters.push(labelCondition(db, workspaceId, query.labelId));
+  return filters;
+}
+
+/** Issues carrying a label, or (for `none`) carrying no label at all. */
+function labelCondition(db: Database, workspaceId: string, labelId: string): SQL {
+  if (labelId === NO_LABEL) {
+    return notExists(
+      db
+        .select({ one: sql`1` })
+        .from(issueLabels)
+        .where(and(eq(issueLabels.issueId, issues.id), eq(issueLabels.workspaceId, workspaceId))),
     );
   }
-  return filters;
+  return inArray(
+    issues.id,
+    db
+      .select({ id: issueLabels.issueId })
+      .from(issueLabels)
+      .where(and(eq(issueLabels.labelId, labelId), eq(issueLabels.workspaceId, workspaceId))),
+  );
 }
 
 export async function issueRoutes(

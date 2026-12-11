@@ -202,6 +202,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Filter a board to the cards with no labels.** The board’s Label filter
+  now has No labels, for finding the work nobody has sorted yet; like any
+  filter it lives in the link and a saved view can keep it.
 - **R answers in a comment, quoting what you selected; E edits the
   description.** On an issue, or in its peek over the board, R takes you to
   a new comment with any words you selected quoted at its top, as on GitHub,
@@ -210,10 +213,6 @@ no write lost and nothing done twice.
   post, a comment, a space thread, a project update or an issue description
   now opens in a new tab when you click it, instead of sitting there as text
   to copy.
-- **A board loads in one trip to the database.** A board’s cards, with their
-  labels, time logged and comment counts, are now read in one query rather
-  than four in turn: fewer trips to the database for every board, each time
-  it refreshes.
 
 <!-- latest:end -->
 
