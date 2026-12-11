@@ -13,6 +13,8 @@ import { api, leave, type Person, person, project } from './people.ts';
 
 const OPEN = `[...document.querySelectorAll('dialog[open], [role="dialog"], [role="alertdialog"]')].filter((d) => d.open || d.getClientRects().length > 0)`;
 const TAB_PRESSES = 14;
+/** Longer than a text box takes to keep its draft (DRAFT_SAVE_DELAY_MS, 400 ms). */
+const DRAFT_SETTLE_MS = 800;
 
 /** Whether focus is inside an open dialog, and that dialog's name. */
 const state = (page: Page) =>
@@ -352,11 +354,23 @@ export async function keyboardDialogsJourney(checks: Checks, port: number) {
       Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(box, '');
       box.dispatchEvent(new Event('input', { bubbles: true }));
     })()`);
+    // The emptied box is kept as a draft after a short pause; let it be, before reloading.
+    await Bun.sleep(DRAFT_SETTLE_MS);
     // Up in the empty comment box opens the last comment written here to edit.
     const said = `Checked on Safari ${Date.now().toString(36)}`;
     await api(page, `${ws}/issues/${issue.id}/comments`, 'POST', { body: said });
     await page.goto(`${WEB}${ws}/issues/${issue.id}`);
     await page.waitFor(`document.body.innerText.includes(${JSON.stringify(said)})`, WAIT_MS);
+    // A draft kept from before the reload would put words in the box (it comes
+    // back a moment after the page); then the box is emptied.
+    await waitUntil(page, `!!document.querySelector('${comment}')?.value`, DRAFT_SETTLE_MS * 2);
+    await page.eval(`(() => {
+      const box = document.querySelector('${comment}');
+      if (!box) return;
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(box, '');
+      box.dispatchEvent(new Event('input', { bubbles: true }));
+    })()`);
+    await waitUntil(page, `document.querySelector('${comment}')?.value === ''`);
     await focus(page, comment);
     await press(page, 'ArrowUp');
     const editingLast = await waitUntil(
@@ -364,7 +378,15 @@ export async function keyboardDialogsJourney(checks: Checks, port: number) {
       `document.activeElement?.matches('textarea[aria-label="Edit your comment"]') &&
         document.activeElement.value === ${JSON.stringify(said)}`,
     );
-    checks.check('on an issue, Up in the empty comment box edits your last comment', editingLast);
+    checks.check(
+      'on an issue, Up in the empty comment box edits your last comment',
+      editingLast,
+      await page.eval<string>(`JSON.stringify({
+        box: document.querySelector('${comment}')?.value ?? null,
+        active: document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.tagName,
+        edits: document.querySelectorAll('textarea[aria-label="Edit your comment"]').length,
+      })`),
+    );
     await press(page, 'Escape');
 
     // Meetings: scheduling one.
