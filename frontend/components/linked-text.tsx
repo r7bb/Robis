@@ -34,7 +34,7 @@ export function LinkedText({
  * or learn which workspace page it came from. A click is kept to the link,
  * so a row that opens or edits on click does not also do that.
  */
-function WebLink({ href, text }: { href: string; text: string }) {
+export function WebLink({ href, text }: { href: string; text: string }) {
   return (
     <a
       href={href}

@@ -60,3 +60,33 @@ export function activityLevels(counts: readonly number[]): number[] {
   const most = Math.max(0, ...counts);
   return counts.map((count) => (count <= 0 || most === 0 ? 0 : Math.ceil((count / most) * LEVELS)));
 }
+
+/** A day on the grid: its week (column) and weekday (row, Monday 0). */
+export type GridSpot = { column: number; row: number };
+
+const STEPS: Readonly<Record<string, GridSpot>> = {
+  ArrowLeft: { column: -1, row: 0 },
+  ArrowRight: { column: 1, row: 0 },
+  ArrowUp: { column: 0, row: -1 },
+  ArrowDown: { column: 0, row: 1 },
+};
+
+/**
+ * Where an arrow key moves on the grid: a week left or right, a day up or
+ * down, Home and End to the first day and to today. Never off the grid and
+ * never onto a day still to come; null for any other key.
+ */
+export function stepSpot(weeks: readonly Cell[][], at: GridSpot, key: string): GridSpot | null {
+  const lastWeek = weeks.length - 1;
+  const todayRow = Math.max(0, (weeks[lastWeek] ?? []).findIndex((cell) => cell.future) - 1);
+  const today = weeks[lastWeek]?.some((cell) => cell.future)
+    ? { column: lastWeek, row: todayRow }
+    : { column: lastWeek, row: 6 };
+  if (key === 'Home') return { column: 0, row: 0 };
+  if (key === 'End') return today;
+  const step = STEPS[key];
+  if (!step) return null;
+  const column = Math.min(Math.max(at.column + step.column, 0), lastWeek);
+  const row = Math.min(Math.max(at.row + step.row, 0), 6);
+  return weeks[column]?.[row]?.future ? today : { column, row };
+}

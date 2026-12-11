@@ -1,6 +1,13 @@
 import { z } from 'zod';
 import { USER_KINDS } from '../domain.ts';
-import { PROFILE_TITLE_MAX_LENGTH, WORKING_ON_MAX_LENGTH } from '../limits.ts';
+import {
+  PROFILE_BIO_MAX_LENGTH,
+  PROFILE_INTRO_MAX_LENGTH,
+  PROFILE_PLACE_MAX_LENGTH,
+  PROFILE_TITLE_MAX_LENGTH,
+  PROFILE_WEBSITE_MAX_LENGTH,
+  WORKING_ON_MAX_LENGTH,
+} from '../limits.ts';
 import { ROLES } from '../rbac.ts';
 import { uuid } from '../schemas.ts';
 import { avatar, userStatus, workspaceParams } from './common.ts';
@@ -24,6 +31,59 @@ const optionalLine = (max: number) =>
     .transform((value) => (value === '' ? null : value))
     .nullable();
 
+/** One line: line breaks and runs of spaces become single spaces. */
+const oneLine = (max: number) =>
+  z
+    .string()
+    .max(max)
+    .transform((value) => value.replace(/\s+/g, ' ').trim())
+    .transform((value) => (value === '' ? null : value))
+    .nullable();
+
+/**
+ * "robis.me" or "https://robis.me": stored with its scheme. A colon before
+ * digits is a port ("example.com:8080"), not a scheme, so that gets https too.
+ */
+function withScheme(address: string): string {
+  return /^[a-z][a-z0-9+.-]*:(?!\d)/i.test(address) ? address : `https://${address}`;
+}
+
+/** A web page someone can be found at: http or https, a host with a dot in it. */
+function isWebAddress(address: string): boolean {
+  try {
+    const url = new URL(address);
+    return (
+      (url.protocol === 'http:' || url.protocol === 'https:') &&
+      url.hostname.includes('.') &&
+      !url.username &&
+      !url.password
+    );
+  } catch {
+    return false;
+  }
+}
+
+/** A website: a web address only, so a profile never links anywhere but a web page. */
+const website = z
+  .string()
+  .trim()
+  .max(PROFILE_WEBSITE_MAX_LENGTH)
+  .transform((value) => (value === '' ? null : withScheme(value)))
+  .refine((value) => value === null || isWebAddress(value), {
+    message: 'A website is a web address, such as https://example.com',
+  })
+  // Kept as the parser reads it, so what is stored is what was checked.
+  .transform((value) => (value === null ? null : new URL(value).href))
+  .nullable();
+
+/** The intro: its own line breaks kept, plain text read as a README is. */
+const intro = z
+  .string()
+  .max(PROFILE_INTRO_MAX_LENGTH)
+  .transform((value) => value.replace(/\r\n?/g, '\n').trim())
+  .transform((value) => (value === '' ? null : value))
+  .nullable();
+
 const profile = z.object({
   userId: uuid,
   name: z.string(),
@@ -33,6 +93,16 @@ const profile = z.object({
   avatar,
   title: z.string().nullable(),
   workingOn: z.string().nullable(),
+  /** A line about them, under their name. */
+  bio: z.string().nullable().default(null),
+  /** Where they work, where they study or studied, and where they are. */
+  company: z.string().nullable().default(null),
+  school: z.string().nullable().default(null),
+  location: z.string().nullable().default(null),
+  /** A web address of theirs: http or https only. */
+  website: z.string().nullable().default(null),
+  /** A longer intro, as a README is on GitHub: plain text, its line breaks kept. */
+  intro: z.string().nullable().default(null),
   /** The members-only cover route, or null for the generated band. */
   cover: z.string().nullable(),
   joinedAt: timestamp,
@@ -108,22 +178,24 @@ export const profileContracts = {
     method: 'PATCH',
     path: '/workspaces/:workspaceId/people/me',
     summary:
-      'Change your title, what you are working on, or whether the Feed may celebrate you, in this workspace.',
+      'Change your title, what you are working on, your bio, where you work, study and are, your website and intro, or whether the Feed may celebrate you, in this workspace.',
     params: workspaceParams,
     body: z
       .object({
         title: optionalLine(PROFILE_TITLE_MAX_LENGTH).optional(),
         workingOn: optionalLine(WORKING_ON_MAX_LENGTH).optional(),
+        bio: oneLine(PROFILE_BIO_MAX_LENGTH).optional(),
+        company: oneLine(PROFILE_PLACE_MAX_LENGTH).optional(),
+        school: oneLine(PROFILE_PLACE_MAX_LENGTH).optional(),
+        location: oneLine(PROFILE_PLACE_MAX_LENGTH).optional(),
+        website: website.optional(),
+        intro: intro.optional(),
         /** Off, and the Feed never celebrates you here. */
         celebrate: z.boolean().optional(),
       })
-      .refine(
-        (body) =>
-          body.title !== undefined || body.workingOn !== undefined || body.celebrate !== undefined,
-        {
-          message: 'Change at least one field',
-        },
-      ),
+      .refine((body) => Object.values(body).some((value) => value !== undefined), {
+        message: 'Change at least one field',
+      }),
     response: z.object({ profile }),
   }),
   'profiles.setCover': contract({

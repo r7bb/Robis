@@ -95,6 +95,12 @@ describe('a profile', () => {
       role: 'MEMBER',
       title: null,
       workingOn: null,
+      bio: null,
+      company: null,
+      school: null,
+      location: null,
+      website: null,
+      intro: null,
       cover: null,
     });
   });
@@ -133,6 +139,70 @@ describe('a profile', () => {
       .where(eq(auditEvents.eventType, 'member.profile_updated'));
     expect(events.length).toBe(2);
     expect(events.map((e) => e.payload).join(' ')).not.toContain('onboarding');
+  });
+
+  test('tells more, as a GitHub profile does: bio, work, school, place, website and an intro', async () => {
+    const { owner, member, workspace } = await team();
+    const edit = (payload: unknown) =>
+      request(`/workspaces/${workspace.id}/people/me`, { method: 'PATCH', actor: member, payload });
+
+    const saved = await edit({
+      bio: '  Builds the  queues\nthat keep things moving ',
+      company: 'Robis',
+      school: 'Northshore College',
+      location: 'Edinburgh',
+      website: 'example.com/me',
+      intro: '# Hello\r\n\nI work on the worker.\n- queues\n- retries\n',
+    });
+    expect(saved.statusCode).toBe(200);
+    expect(saved.json().profile).toMatchObject({
+      // One line: a line break in a bio becomes a space.
+      bio: 'Builds the queues that keep things moving',
+      company: 'Robis',
+      school: 'Northshore College',
+      location: 'Edinburgh',
+      // Stored with its scheme.
+      website: 'https://example.com/me',
+      // Its own line breaks kept, the ends trimmed.
+      intro: '# Hello\n\nI work on the worker.\n- queues\n- retries',
+    });
+    // Seen by the rest of the workspace.
+    const seen = (await profileOf(owner, workspace.id, member.id)).json().profile;
+    expect(seen.company).toBe('Robis');
+    expect(seen.intro).toContain('I work on the worker.');
+
+    // Only what is sent changes; nothing clears a field.
+    expect((await edit({ school: '' })).json().profile).toMatchObject({
+      school: null,
+      company: 'Robis',
+    });
+  });
+
+  test('a website is a web page or nothing, and each part has its length', async () => {
+    const { member, workspace } = await team();
+    const edit = (payload: unknown) =>
+      request(`/workspaces/${workspace.id}/people/me`, { method: 'PATCH', actor: member, payload });
+    for (const website of [
+      'javascript:alert(1)',
+      'data:text/html,hi',
+      'ftp://example.com',
+      'https://localhost',
+      'https://name:secret@example.com',
+    ]) {
+      expect((await edit({ website })).statusCode).toBe(400);
+    }
+    // Kept as a browser reads it.
+    expect((await edit({ website: 'http://example.org' })).json().profile.website).toBe(
+      'http://example.org/',
+    );
+    // A port is not a scheme: it gets https as well.
+    expect((await edit({ website: 'example.com:8080/me' })).json().profile.website).toBe(
+      'https://example.com:8080/me',
+    );
+    expect((await edit({ bio: 'x'.repeat(161) })).statusCode).toBe(400);
+    expect((await edit({ company: 'x'.repeat(81) })).statusCode).toBe(400);
+    expect((await edit({ intro: 'x'.repeat(4001) })).statusCode).toBe(400);
+    expect((await edit({ intro: 'x'.repeat(4000) })).statusCode).toBe(200);
   });
 
   test('is per workspace: a title in one is not a title in another', async () => {

@@ -72,6 +72,12 @@ async function findPerson(db: Database, workspaceId: string, userId: string) {
       role: workspaceMembers.role,
       title: workspaceMembers.title,
       workingOn: workspaceMembers.workingOn,
+      bio: workspaceMembers.bio,
+      company: workspaceMembers.company,
+      school: workspaceMembers.school,
+      location: workspaceMembers.location,
+      website: workspaceMembers.website,
+      intro: workspaceMembers.intro,
       coverKey: workspaceMembers.coverKey,
       coverUpdatedAt: workspaceMembers.coverUpdatedAt,
       joinedAt: workspaceMembers.createdAt,
@@ -98,6 +104,12 @@ function toWire(workspaceId: string, person: Person, viewerId: string) {
     avatar: avatarOf({ id: person.userId, ...person }),
     title: person.title,
     workingOn: person.workingOn,
+    bio: person.bio,
+    company: person.company,
+    school: person.school,
+    location: person.location,
+    website: person.website,
+    intro: person.intro,
     cover: person.coverKey
       ? `/workspaces/${workspaceId}/people/${person.userId}/cover?v=${version}`
       : null,
@@ -318,11 +330,10 @@ export async function profileRoutes(
     async (request, { body }) => {
       const { workspaceId } = currentMembership(request);
       const me = currentUser(request);
-      const fields = {
-        ...(body.title !== undefined ? { title: body.title } : {}),
-        ...(body.workingOn !== undefined ? { workingOn: body.workingOn } : {}),
-        ...(body.celebrate !== undefined ? { celebrate: body.celebrate } : {}),
-      };
+      // Only what was sent: a field left out stays as it was.
+      const fields = Object.fromEntries(
+        Object.entries(body).filter(([, value]) => value !== undefined),
+      ) as Partial<typeof body>;
       await db.transaction(async (tx) => {
         await tx
           .update(workspaceMembers)

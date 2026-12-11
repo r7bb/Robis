@@ -61,6 +61,18 @@ export const PROFILE_TITLE_MAX_LENGTH = 60;
 /** A profile's "working on" line (B2): one line, read at a glance. */
 export const WORKING_ON_MAX_LENGTH = 120;
 
+/** A profile's bio: one line about the person, under their name. */
+export const PROFILE_BIO_MAX_LENGTH = 160;
+
+/** Where someone works, studies or is: a name, not a story. */
+export const PROFILE_PLACE_MAX_LENGTH = 80;
+
+/** A profile's website: one web address. */
+export const PROFILE_WEBSITE_MAX_LENGTH = 200;
+
+/** A profile's intro, as a README is on GitHub: a few short paragraphs. */
+export const PROFILE_INTRO_MAX_LENGTH = 4000;
+
 /** A feed post's words (Phase 2c): longer than a story, shorter than a document. */
 export const POST_MAX_LENGTH = 2000;
 

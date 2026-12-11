@@ -46,6 +46,37 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-11',
     area: 'Product',
+    title: 'Say who you are: a bio, where you work and study, and an intro like a README',
+    brief:
+      'A profile can now carry a line about you, where you work, your school, where you are based, a website, and a longer intro read as a GitHub README is, with headings, lists and links.',
+    summary:
+      'A profile said your name, your title and what you were on, and little else, so a new teammate could not tell who you were. Now Edit profile has more, each part optional: a bio, a line under your name; where you work; your school or college; where you are based; a website; and an intro, as long as a README, shown in its own card under your name. The intro is plain text read the way a README is: lines starting with # are headings, lines starting with - are a list, a blank line starts a new paragraph, and web addresses are links. Nothing else in it is read as markup, so nothing written there can run as code. A website must be a web address (http or https): anything else is refused, and one typed without https:// gets it. Like your title, each part is for this workspace alone and seen only by its members; the workspace’s data export, which an admin downloads, leaves them out.',
+    checked:
+      'API tests: each part saved, trimmed and shown to the rest of the workspace, a line break in a one-line part made a space, the intro’s own line breaks kept, a part cleared alone; javascript:, data:, ftp:, a host with no dot and a name and password in the address refused as a website, one without https:// given it; each part’s length enforced; a port not taken for a scheme. A security review (no way in for markup or scripts, no field set that is not yours to set, members only), whose small findings were fixed. Unit tests for reading the intro (headings, lists, paragraphs, a hash that is not a heading, a blank line ending a list, angle brackets left as words). The keyboard journey fills in a profile and finds its bio, work and intro shown, the intro’s heading and list as such. The full suite, lint, typecheck and knip.',
+    feature: {
+      name: 'More about you on your profile',
+      where: 'Your profile in a workspace, then Edit profile',
+      layers: [
+        'Screen: a bio under your name, a row of where you work, study and are and your website, and an Intro card read as a README',
+        'API: profiles.update takes bio, company, school, location, website (http or https only) and intro, each optional and per workspace',
+        'Database: six optional columns on the workspace membership (migration 0139)',
+      ],
+    },
+  },
+  {
+    date: '2026-12-11',
+    area: 'Product',
+    title: 'The year on a profile fits, and answers when pointed at',
+    brief:
+      'A profile’s year of activity now shrinks to fit its space instead of running off the edge, says what was done on any day you point at, tap or reach with the arrow keys, and shows what its shades mean; the picture sits in front of the cover again.',
+    summary:
+      'On a narrower window, the grid of a profile’s last year ran past the edge of the page, cut off, and only a hover tooltip said what each square was. Now the grid fits whatever width it has, its squares growing or shrinking, so the whole year is always there. Point at a day, tap it on a phone, or tab to the grid and step through it with the arrow keys (Home for the first day, End for today): the day is outlined and a line below says what was done (3 things on Mon 1 Dec). A key beside it shows what the shades mean, from less to more. And the profile picture is drawn in front of the cover again: a drawn cover’s slight transparency had painted it over the top of the picture.',
+    checked:
+      'Unit tests for stepping through the year by keyboard (a week left and right, a day up and down, never off the grid or onto a day to come, Home and End). Seen in a browser at a narrow width: the grid inside its section, the day’s line, the key, and the picture in front of the cover; the keyboard journey checks the grid fits and the picture is on top. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-11',
+    area: 'Product',
     title: 'A way back to the latest message, counting what came in',
     brief:
       'Reading up through a chat room, a button now offers the way back to the newest message and counts what has come in meanwhile (2 new messages), as in Slack.',

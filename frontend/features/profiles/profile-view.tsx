@@ -19,6 +19,7 @@ import { HighlightsRow } from '../stories/highlights-row.tsx';
 import { StoryRing } from '../stories/story-ring.tsx';
 import { YearReviewButton } from '../year-review/year-review.tsx';
 import { ActivityGrid } from './activity-grid.tsx';
+import { AboutLine, IntroCard } from './profile-about.tsx';
 import { ProfileEditor } from './profile-editor.tsx';
 import { type ProfileData, profileKey } from './profile-model.ts';
 
@@ -49,7 +50,8 @@ export function ProfileView({ workspaceId, userId }: { workspaceId: string; user
   return (
     <div className="mx-auto w-full max-w-3xl px-6 py-8">
       <Cover person={person} />
-      <div className="-mt-12 flex flex-wrap items-end justify-between gap-4 px-4">
+      {/* Above the cover, which a drawn band's opacity would otherwise paint over. */}
+      <div className="relative z-10 -mt-12 flex flex-wrap items-end justify-between gap-4 px-4">
         <span className="rounded-full bg-surface p-1">
           <StoryRing userId={person.userId} name={person.name}>
             <Avatar name={person.name} seed={person.userId} avatar={person.avatar} size="2xl" />
@@ -92,6 +94,7 @@ export function ProfileView({ workspaceId, userId }: { workspaceId: string; user
           @{person.username}
           {person.title ? <span className="text-muted"> · {person.title}</span> : null}
         </p>
+        <AboutLine person={person} />
         {person.status ? (
           <p className="mt-2 text-sm text-muted" data-status>
             {statusLine(person.status, new Date())}
@@ -118,6 +121,7 @@ export function ProfileView({ workspaceId, userId }: { workspaceId: string; user
         </div>
       ) : null}
 
+      <IntroCard person={person} />
       <HighlightsRow workspaceId={workspaceId} userId={userId} />
       <ActivityGrid workspaceId={workspaceId} userId={userId} />
 

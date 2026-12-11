@@ -6,10 +6,12 @@ import { type FormEvent, useId, useRef, useState } from 'react';
 import { ApiError, call } from '../../lib/api.ts';
 import { sendImage } from '../../lib/upload.ts';
 import { uploadable } from '../issues/attachments.tsx';
+import { AboutFields, aboutOf } from './profile-about-fields.tsx';
 import { type ProfileData, profileKey } from './profile-model.ts';
 
 /**
- * Your profile here (B2): a title, what you are on now, and a cover photo.
+ * Your profile here (B2): a title, what you are on now, a line about you,
+ * where you work, study and are, a website, an intro, and a cover photo.
  * Each is optional and only for this workspace; clearing a field removes it.
  */
 
@@ -39,6 +41,7 @@ export function ProfileEditor({
   const coverInput = useRef<HTMLInputElement>(null);
   const [title, setTitle] = useState(person.title ?? '');
   const [workingOn, setWorkingOn] = useState(person.workingOn ?? '');
+  const [about, setAbout] = useState(() => aboutOf(person));
   // Yours alone: the server says it only to you, and on unless you said otherwise.
   const [celebrate, setCelebrate] = useState(person.celebrate ?? true);
   const refresh = () =>
@@ -51,7 +54,7 @@ export function ProfileEditor({
     mutationFn: () =>
       call(contracts['profiles.update'], {
         params: { workspaceId },
-        body: { title, workingOn, celebrate },
+        body: { title, workingOn, ...about, celebrate },
       }),
     onSuccess: async () => {
       await Promise.all([
@@ -115,6 +118,8 @@ export function ProfileEditor({
           />
         </div>
       </div>
+
+      <AboutFields about={about} onChange={setAbout} field={FIELD} />
 
       <div className="flex items-start gap-2.5">
         <input

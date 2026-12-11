@@ -202,16 +202,19 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Say who you are: a bio, where you work and study, and an intro like a
+  README.** A profile can now carry a line about you, where you work, your
+  school, where you are based, a website, and a longer intro read as a
+  GitHub README is, with headings, lists and links.
+- **The year on a profile fits, and answers when pointed at.** A profile’s
+  year of activity now shrinks to fit its space instead of running off the
+  edge, says what was done on any day you point at, tap or reach with the
+  arrow keys, and shows what its shades mean; the picture sits in front of
+  the cover again.
 - **A way back to the latest message, counting what came in.** Reading up
   through a chat room, a button now offers the way back to the newest
   message and counts what has come in meanwhile (2 new messages), as in
   Slack.
-- **Every tab says what it is.** A browser tab on Robis now names its page
-  (an issue’s key and title, a board, a document, a search, the feed or the
-  calendar) rather than only Robis, so tabs and history tell pages apart.
-- **/ goes to search.** On any workspace page, / now puts the caret in the
-  search box with what was there selected, as on GitHub, Linear and Slack;
-  the ? list says so.
 
 <!-- latest:end -->
 

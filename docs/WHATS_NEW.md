@@ -6,6 +6,15 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Say who you are: a bio, where you work and study, and an intro like a
+  README** (2026-12-11). A profile can now carry a line about you, where you
+  work, your school, where you are based, a website, and a longer intro read
+  as a GitHub README is, with headings, lists and links.
+- **The year on a profile fits, and answers when pointed at** (2026-12-11).
+  A profile’s year of activity now shrinks to fit its space instead of
+  running off the edge, says what was done on any day you point at, tap or
+  reach with the arrow keys, and shows what its shades mean; the picture
+  sits in front of the cover again.
 - **A way back to the latest message, counting what came in** (2026-12-11).
   Reading up through a chat room, a button now offers the way back to the
   newest message and counts what has come in meanwhile (2 new messages), as

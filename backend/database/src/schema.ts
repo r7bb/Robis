@@ -615,6 +615,17 @@ export const workspaceMembers = pgTable(
      */
     title: text('title'),
     workingOn: text('working_on'),
+    /**
+     * More of that profile, as a GitHub profile has it, each optional: a
+     * line about them, where they work, study and are, a website (http or
+     * https only), and a longer intro read as a README is.
+     */
+    bio: text('bio'),
+    company: text('company'),
+    school: text('school'),
+    location: text('location'),
+    website: text('website'),
+    intro: text('intro'),
     /** A cover photo for that profile, in the storage port; members only. */
     coverKey: text('cover_key'),
     coverUpdatedAt: timestamp('cover_updated_at', { withTimezone: true }),

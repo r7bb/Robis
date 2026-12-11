@@ -454,6 +454,43 @@ export async function keyboardDialogsJourney(checks: Checks, port: number) {
     checks.check('the calendar: ? lists its own keys', calendarKeysListed);
     await press(page, 'Escape');
 
+    // A profile: its intro read as a README, the picture in front of the cover,
+    // and the year's graph inside its section however wide the page is.
+    await api(page, `${ws}/people/me`, 'PATCH', {
+      bio: 'Keys before the mouse.',
+      company: 'Robis',
+      intro: '# Hello\n\nI test every key.\n- dialogs\n- the board',
+    });
+    await page.goto(`${WEB}${ws}/people/${owner.userId}`);
+    await page.waitFor(`!!document.querySelector('#profile-intro')`, WAIT_MS);
+    const profileShown = await page.eval<string>(`JSON.stringify((() => {
+      const intro = document.querySelector('#profile-intro')?.parentElement;
+      const avatar = document.querySelector('main .rounded-full.bg-surface');
+      const box = avatar?.getBoundingClientRect();
+      const onTop = box ? avatar.contains(document.elementFromPoint(box.left + box.width / 2, box.top + 8)) : false;
+      const grid = document.querySelector('.activity-grid');
+      const section = grid?.parentElement;
+      return {
+        heading: intro?.querySelector('h3')?.textContent ?? null,
+        items: intro?.querySelectorAll('li').length ?? 0,
+        bio: document.body.textContent.includes('Keys before the mouse.'),
+        work: document.body.textContent.includes('Works at'),
+        onTop,
+        fits: !!grid && !!section && grid.getBoundingClientRect().right <= section.getBoundingClientRect().right + 1,
+      };
+    })())`);
+    const shown = JSON.parse(profileShown) as Record<string, unknown>;
+    checks.check(
+      'a profile shows its bio, work and intro as a README, the picture in front of the cover, the year inside its section',
+      shown.heading === 'Hello' &&
+        shown.items === 2 &&
+        shown.bio === true &&
+        shown.work === true &&
+        shown.onTop === true &&
+        shown.fits === true,
+      profileShown,
+    );
+
     // Meetings: scheduling one.
     await page.goto(`${WEB}${ws}/meetings`);
     const schedule = `[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Schedule a meeting')`;

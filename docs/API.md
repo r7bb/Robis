@@ -1760,9 +1760,9 @@ The stories someone keeps on their profile, newest kept first.
 
 ### `PATCH /workspaces/{workspaceId}/people/me`
 
-Change your title, what you are working on, or whether the Feed may celebrate you, in this workspace.
+Change your title, what you are working on, your bio, where you work, study and are, your website and intro, or whether the Feed may celebrate you, in this workspace.
 
-- Body: `title`, `workingOn`, `celebrate`
+- Body: `title`, `workingOn`, `bio`, `company`, `school`, `location`, `website`, `intro`, `celebrate`
 - Answers: 200
 - Name: `profiles.update`
 

@@ -26088,6 +26088,48 @@
                             "null"
                           ]
                         },
+                        "bio": {
+                          "default": null,
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "company": {
+                          "default": null,
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "school": {
+                          "default": null,
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "location": {
+                          "default": null,
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "website": {
+                          "default": null,
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "intro": {
+                          "default": null,
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "cover": {
                           "type": [
                             "string",
@@ -26161,6 +26203,12 @@
                         "avatar",
                         "title",
                         "workingOn",
+                        "bio",
+                        "company",
+                        "school",
+                        "location",
+                        "website",
+                        "intro",
                         "cover",
                         "joinedAt",
                         "localTimeZone",
@@ -26342,7 +26390,7 @@
     "/workspaces/{workspaceId}/people/me": {
       "patch": {
         "operationId": "profiles.update",
-        "summary": "Change your title, what you are working on, or whether the Feed may celebrate you, in this workspace.",
+        "summary": "Change your title, what you are working on, your bio, where you work, study and are, your website and intro, or whether the Feed may celebrate you, in this workspace.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -26379,6 +26427,72 @@
                       {
                         "type": "string",
                         "maxLength": 120
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "bio": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 160
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "company": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 80
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "school": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 80
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "location": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 80
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "website": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "intro": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 4000
                       },
                       {
                         "type": "null"
@@ -26485,6 +26599,48 @@
                             "null"
                           ]
                         },
+                        "bio": {
+                          "default": null,
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "company": {
+                          "default": null,
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "school": {
+                          "default": null,
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "location": {
+                          "default": null,
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "website": {
+                          "default": null,
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "intro": {
+                          "default": null,
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "cover": {
                           "type": [
                             "string",
@@ -26558,6 +26714,12 @@
                         "avatar",
                         "title",
                         "workingOn",
+                        "bio",
+                        "company",
+                        "school",
+                        "location",
+                        "website",
+                        "intro",
                         "cover",
                         "joinedAt",
                         "localTimeZone",
@@ -26697,6 +26859,48 @@
                             "null"
                           ]
                         },
+                        "bio": {
+                          "default": null,
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "company": {
+                          "default": null,
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "school": {
+                          "default": null,
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "location": {
+                          "default": null,
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "website": {
+                          "default": null,
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "intro": {
+                          "default": null,
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "cover": {
                           "type": [
                             "string",
@@ -26770,6 +26974,12 @@
                         "avatar",
                         "title",
                         "workingOn",
+                        "bio",
+                        "company",
+                        "school",
+                        "location",
+                        "website",
+                        "intro",
                         "cover",
                         "joinedAt",
                         "localTimeZone",
