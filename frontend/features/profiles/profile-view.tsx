@@ -11,6 +11,7 @@ import { describeEvent } from '../../lib/audit-events.ts';
 import { formatDateTime } from '../../lib/i18n/format.ts';
 import { channelHref, issueHref } from '../../lib/links.ts';
 import { localTimeLine } from '../../lib/local-time.ts';
+import { usePageTitle } from '../../lib/page-title.ts';
 import { ago } from '../../lib/time.ts';
 import { FollowButton, MuteButton } from '../feed/follow-button.tsx';
 import { statusLine } from '../status/status-line.ts';
@@ -38,6 +39,7 @@ export function ProfileView({ workspaceId, userId }: { workspaceId: string; user
     retry: false,
   });
   const [editing, setEditing] = useState(false);
+  usePageTitle(profile.data?.profile.name);
 
   if (profile.isError) return <ErrorState message={(profile.error as Error).message} />;
   if (!profile.data) return <ProfileSkeleton />;

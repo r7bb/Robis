@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { call, type Member } from '../../lib/api.ts';
 import { spacesHref, threadHref } from '../../lib/links.ts';
+import { usePageTitle } from '../../lib/page-title.ts';
 import { ago } from '../../lib/time.ts';
 import { usePeople } from '../../lib/use-people.ts';
 import { REACTION_MARKS, type Reaction } from '../feed/feed-model.ts';
@@ -158,6 +159,7 @@ export function SpaceView({ workspaceId, spaceId }: { workspaceId: string; space
       call(contracts['spaces.threads'], { params: { workspaceId, spaceId }, query: { sort } }),
   });
   const space = page.data?.space;
+  usePageTitle(space?.name, 'Spaces');
   const threads = page.data?.threads ?? [];
   const mayAsk = role ? can(role, 'post:create') : false;
 
