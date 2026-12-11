@@ -415,13 +415,20 @@ export async function chatJourney(checks: Checks, ports: readonly [number, numbe
       ben.page,
       `document.activeElement?.hasAttribute('data-entry-link') ?? false`,
     );
+    // H opens the entry's snooze choices, focus on the first of them.
+    await press(ben.page, 'H');
+    const snoozing = await waitUntil(
+      ben.page,
+      `!!document.activeElement?.closest('[data-snooze-choices]')`,
+    );
+    await ben.page.eval(`document.querySelector('[data-entry-link]')?.focus()`);
     await press(ben.page, 'Delete');
     const dismissed = await waitUntil(ben.page, `${entries} < ${before}`);
     await press(ben.page, 'Escape');
     checks.check(
-      'the inbox by keyboard: Down from the tabs reaches an entry, Delete dismisses it',
-      before > 0 && onEntry && dismissed,
-      JSON.stringify({ before, onEntry, dismissed }),
+      'the inbox by keyboard: Down from the tabs reaches an entry, H offers to snooze it, Delete dismisses it',
+      before > 0 && onEntry && snoozing && dismissed,
+      JSON.stringify({ before, onEntry, snoozing, dismissed }),
     );
 
     checks.check(

@@ -22,6 +22,11 @@ export function listStep(key: string, at: number, count: number): number | null 
   return Math.min(Math.max(at + step, 0), count - 1);
 }
 
+/** H, as Linear has it: put the inbox entry in hand off till later. */
+export function isSnoozeKey(key: string): boolean {
+  return key === 'h' || key === 'H';
+}
+
 /** Delete, or Backspace as a Mac's delete key is: dismiss the entry in hand. */
 export function isDismissKey(key: string): boolean {
   return key === 'Delete' || key === 'Backspace';

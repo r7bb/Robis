@@ -173,6 +173,7 @@ export function InboxEntry({
         <div className="mr-2 mt-2 flex shrink-0 items-center gap-0.5">
           <button
             type="button"
+            data-snooze
             onClick={() => (waiting ? snooze.mutate(null) : setChoosing((open) => !open))}
             aria-expanded={waiting ? undefined : choosing}
             disabled={snooze.isPending}

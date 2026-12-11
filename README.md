@@ -202,16 +202,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **H snoozes an inbox entry from the keyboard.** Moving through the inbox
+  by keyboard, H now opens the snooze choices for the entry in hand, focus
+  on the first, as in Linear; on one already snoozed it brings it back.
 - **Move through the calendar by keyboard.** On the calendar, J or N goes to
   the next week, K or P to the one before and T back to this week, as in
   Google Calendar; the buttons name their keys.
 - **Copy the cards you picked as a list.** With cards picked on a board,
   Copy in the bar now gives them as lines, each key and title, ready for a
   stand-up note or a chat message, where every key opens its issue again.
-- **The last words typed survive a reload.** A half-written message or
-  comment is now written down as the page is left, so words typed just
-  before a reload are not lost, and a box you emptied does not come back
-  with its old words.
 
 <!-- latest:end -->
 

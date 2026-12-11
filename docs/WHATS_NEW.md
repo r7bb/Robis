@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **H snoozes an inbox entry from the keyboard** (2026-12-11). Moving
+  through the inbox by keyboard, H now opens the snooze choices for the
+  entry in hand, focus on the first, as in Linear; on one already snoozed it
+  brings it back.
 - **Move through the calendar by keyboard** (2026-12-11). On the calendar, J
   or N goes to the next week, K or P to the one before and T back to this
   week, as in Google Calendar; the buttons name their keys.

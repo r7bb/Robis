@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-11',
     area: 'Product',
+    title: 'H snoozes an inbox entry from the keyboard',
+    brief:
+      'Moving through the inbox by keyboard, H now opens the snooze choices for the entry in hand, focus on the first, as in Linear; on one already snoozed it brings it back.',
+    summary:
+      'The inbox could be read by keyboard (up and down, Enter to open, Delete to dismiss), but putting an entry off till later still took the mouse. Now H on the entry in hand opens its snooze choices with focus on the first, so Enter on Later today, Tomorrow or Next week, or a time typed in plain words, puts it off without leaving the keys. On an entry already waiting under Later, H brings it back. The hint under the list and its name for a screen reader say so.',
+    checked:
+      'A unit test for the key (H in either case, and not another). The chat journey moves down to an inbox entry, presses H and finds focus in its snooze choices, then dismisses it with Delete as before. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-11',
+    area: 'Product',
     title: 'Move through the calendar by keyboard',
     brief:
       'On the calendar, J or N goes to the next week, K or P to the one before and T back to this week, as in Google Calendar; the buttons name their keys.',

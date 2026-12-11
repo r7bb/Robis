@@ -46,7 +46,10 @@ export function SnoozeChoices({
   }
 
   return (
-    <div className={framed ? 'space-y-2 border-t border-line bg-surface px-4 py-3' : 'space-y-2'}>
+    <div
+      data-snooze-choices
+      className={framed ? 'space-y-2 border-t border-line bg-surface px-4 py-3' : 'space-y-2'}
+    >
       <div className="flex flex-wrap gap-1.5">
         {SNOOZE_PRESETS.map((preset) => {
           const at = preset.at(now);

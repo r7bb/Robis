@@ -12,7 +12,7 @@ import {
   splitInbox,
   unreadEntries,
 } from '../lib/inbox-tabs.ts';
-import { isDismissKey, listStep } from '../lib/list-keys.ts';
+import { isDismissKey, isSnoozeKey, listStep } from '../lib/list-keys.ts';
 import { useUnreadInTitle } from '../lib/unread-title.ts';
 import { useInbox } from '../lib/use-inbox.ts';
 import { InboxEntry } from './inbox-entry.tsx';
@@ -148,7 +148,7 @@ export function NotificationBell() {
             <p className="px-4 py-6 text-center text-sm text-faint">{EMPTY_LINES[tab]}</p>
           ) : (
             <ul
-              aria-label="Notifications: up and down to move, Delete to dismiss"
+              aria-label="Notifications: up and down to move, H to snooze, Delete to dismiss"
               onKeyDown={(event) => onListKey(event, groups, dismissAll)}
               className="max-h-96 divide-y divide-line overflow-y-auto"
             >
@@ -174,7 +174,7 @@ export function NotificationBell() {
               aria-hidden="true"
               className="border-t border-line px-4 py-1.5 text-[10px] text-faint"
             >
-              ↑ ↓ to move · Enter opens · Delete dismisses
+              ↑ ↓ to move · Enter opens · H snoozes · Delete dismisses
             </p>
           ) : null}
         </div>
@@ -190,8 +190,8 @@ function entryLinks(within: Element | null): HTMLElement[] {
 
 /**
  * Keys on the list (list-keys.ts): up and down, or J and K, between entries,
- * Home and End to the ends, and Delete dismisses the one in hand, focus
- * going on to the next.
+ * Home and End to the ends, H snoozes the one in hand, and Delete dismisses
+ * it, focus going on to the next.
  */
 function onListKey(
   event: ReactKeyboardEvent<HTMLUListElement>,
@@ -201,6 +201,16 @@ function onListKey(
   if (event.metaKey || event.ctrlKey || event.altKey) return;
   const links = entryLinks(event.currentTarget);
   const at = links.indexOf(document.activeElement as HTMLElement);
+  // H opens the entry's snooze choices (or brings it back), focus on the first.
+  if (isSnoozeKey(event.key) && at >= 0) {
+    event.preventDefault();
+    const entry = links[at]!.closest('li');
+    entry?.querySelector<HTMLElement>('[data-snooze]')?.click();
+    requestAnimationFrame(() =>
+      entry?.querySelector<HTMLElement>('[data-snooze-choices] button')?.focus(),
+    );
+    return;
+  }
   if (isDismissKey(event.key) && at >= 0) {
     event.preventDefault();
     const group = groups[at];
