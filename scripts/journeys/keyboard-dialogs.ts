@@ -413,6 +413,22 @@ export async function keyboardDialogsJourney(checks: Checks, port: number) {
     );
     await press(page, 'Escape');
 
+    // The calendar: J moves to the next week, T comes back to this one.
+    await page.goto(`${WEB}${ws}/calendar`);
+    const weekTitle = `document.querySelector('[data-week-title]')?.textContent ?? ''`;
+    await page.waitFor(`!!(${weekTitle})`, WAIT_MS);
+    const thisWeek = await page.eval<string>(weekTitle);
+    await page.eval('document.activeElement?.blur(); document.body.focus()');
+    await press(page, 'J');
+    const nextWeek = await waitUntil(page, `(${weekTitle}) !== ${JSON.stringify(thisWeek)}`);
+    await press(page, 'T');
+    const backAgain = await waitUntil(page, `(${weekTitle}) === ${JSON.stringify(thisWeek)}`);
+    checks.check(
+      'the calendar: J goes to the next week and T back to this one',
+      nextWeek && backAgain,
+      JSON.stringify({ thisWeek, now: await page.eval<string>(weekTitle) }),
+    );
+
     // Meetings: scheduling one.
     await page.goto(`${WEB}${ws}/meetings`);
     const schedule = `[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Schedule a meeting')`;

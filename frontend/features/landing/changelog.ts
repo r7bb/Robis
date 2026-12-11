@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-11',
     area: 'Product',
+    title: 'Move through the calendar by keyboard',
+    brief:
+      'On the calendar, J or N goes to the next week, K or P to the one before and T back to this week, as in Google Calendar; the buttons name their keys.',
+    summary:
+      'Looking a few weeks ahead meant clicking the arrow each time. Now the week answers to the keys people already know from Google Calendar: J or N for the next week, K or P for the one before, and T for this week again. Pointing at the arrows and This week shows each one’s key. The keys keep out of the way while you type, when a dialog is open, and with Command, Ctrl or Alt held, and a held key does not race through the year.',
+    checked:
+      'Unit tests for the keys (each in either case; nothing with Command, Ctrl or Alt, held down, or another key). The keyboard journey opens the calendar, presses J and finds the next week, then T and finds this week again. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-11',
+    area: 'Product',
     title: 'Copy the cards you picked as a list',
     brief:
       'With cards picked on a board, Copy in the bar now gives them as lines, each key and title, ready for a stand-up note or a chat message, where every key opens its issue again.',

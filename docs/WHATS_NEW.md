@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Move through the calendar by keyboard** (2026-12-11). On the calendar, J
+  or N goes to the next week, K or P to the one before and T back to this
+  week, as in Google Calendar; the buttons name their keys.
 - **Copy the cards you picked as a list** (2026-12-11). With cards picked on
   a board, Copy in the bar now gives them as lines, each key and title,
   ready for a stand-up note or a chat message, where every key opens its

@@ -202,6 +202,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Move through the calendar by keyboard.** On the calendar, J or N goes to
+  the next week, K or P to the one before and T back to this week, as in
+  Google Calendar; the buttons name their keys.
 - **Copy the cards you picked as a list.** With cards picked on a board,
   Copy in the bar now gives them as lines, each key and title, ready for a
   stand-up note or a chat message, where every key opens its issue again.
@@ -209,9 +212,6 @@ no write lost and nothing done twice.
   comment is now written down as the page is left, so words typed just
   before a reload are not lost, and a box you emptied does not come back
   with its old words.
-- **Up edits your last comment, as in chat.** Pressing Up in an issue’s
-  empty comment box now opens the last comment you wrote there to edit, the
-  way it already opens your last chat message.
 
 <!-- latest:end -->
 

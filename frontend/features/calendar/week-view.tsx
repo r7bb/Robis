@@ -5,8 +5,10 @@ import { useQuery } from '@tanstack/react-query';
 import { type DragEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { call } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
+import { busyElsewhere } from '../../lib/key-guard.ts';
 import { may } from '../../lib/permissions.ts';
 import { useWorkspaceRole } from '../workspace/page-frame.tsx';
+import { weekStepFor } from './calendar-keys.ts';
 import { carriesDue, DUE_TYPE } from './due-drag.ts';
 import { useDueMove } from './use-due-move.ts';
 import {
@@ -53,6 +55,22 @@ function useNow() {
     return () => clearInterval(timer);
   }, []);
   return now;
+}
+
+/** J or N, K or P, and T move the week, unless typing or a dialog has the key. */
+function useWeekKeys(setAnchor: (next: (anchor: Date) => Date) => void) {
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (busyElsewhere(event)) return;
+      const step = weekStepFor(event);
+      if (!step) return;
+      event.preventDefault();
+      if (step === 'today') setAnchor(() => new Date());
+      else setAnchor((anchor) => shiftWeeks(anchor, step === 'next' ? 1 : -1));
+    }
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [setAnchor]);
 }
 
 const Chevron = ({ back }: { back?: boolean }) => (
@@ -188,6 +206,7 @@ export function WeekView({ workspaceId }: { workspaceId: string }) {
     if (grid.current) grid.current.scrollTop = (DAY_PX * FIRST_HOUR_SHOWN) / 24;
   }, []);
   const [anchor, setAnchor] = useState(() => new Date());
+  useWeekKeys(setAnchor);
   const week = useMemo(() => weekOf(anchor, zone), [anchor, zone]);
   const weekKey = ['calendar-week', workspaceId, week.firstDay, zone];
   const data = useQuery({
@@ -241,7 +260,7 @@ export function WeekView({ workspaceId }: { workspaceId: string }) {
     <section aria-label={t('calendar.weekOf', { date: dayLabel(week.days[0]!) })}>
       <div className="mb-4 flex flex-wrap items-end gap-3">
         <div className="mr-auto">
-          <h2 className="text-2xl font-semibold tracking-tight text-content">
+          <h2 data-week-title className="text-2xl font-semibold tracking-tight text-content">
             {weekTitle(week.days, (start, end) => t('calendar.span', { start, end }))}
           </h2>
           <p className="mt-0.5 text-xs text-faint">
@@ -258,6 +277,7 @@ export function WeekView({ workspaceId }: { workspaceId: string }) {
             type="button"
             className={step}
             aria-label={t('calendar.previous')}
+            title={`${t('calendar.previous')} (K)`}
             onClick={() => setAnchor(shiftWeeks(anchor, -1))}
           >
             <Chevron back />
@@ -266,6 +286,7 @@ export function WeekView({ workspaceId }: { workspaceId: string }) {
             type="button"
             className={`${step} ${onThisWeek ? 'text-content' : ''}`}
             aria-pressed={onThisWeek}
+            title={`${t('calendar.thisWeek')} (T)`}
             onClick={() => setAnchor(new Date())}
           >
             {t('calendar.thisWeek')}
@@ -274,6 +295,7 @@ export function WeekView({ workspaceId }: { workspaceId: string }) {
             type="button"
             className={step}
             aria-label={t('calendar.next')}
+            title={`${t('calendar.next')} (J)`}
             onClick={() => setAnchor(shiftWeeks(anchor, 1))}
           >
             <Chevron />
