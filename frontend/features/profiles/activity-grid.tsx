@@ -8,6 +8,7 @@ import { localToday } from '../../lib/due-date.ts';
 import {
   activityLevels,
   type Cell,
+  dayName,
   type GridSpot,
   stepSpot,
   yearGrid,
@@ -22,16 +23,6 @@ const SHADES = [
   'bg-accent',
 ] as const;
 
-/** "Mon 1 Dec", for a cell's tooltip. */
-function dayName(day: string): string {
-  return new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    timeZone: 'UTC',
-  });
-}
-
 /**
  * Someone's year here at a glance: a square for each day, shaded by how
  * much they did, Monday at the top, this week on the right. It fits the
@@ -41,7 +32,16 @@ function dayName(day: string): string {
  * once, column by column; the busiest day sets the darkest shade. Counts
  * follow the same rules as their activity list, on your own calendar.
  */
-export function ActivityGrid({ workspaceId, userId }: { workspaceId: string; userId: string }) {
+export function ActivityGrid({
+  workspaceId,
+  userId,
+  onOpen,
+}: {
+  workspaceId: string;
+  userId: string;
+  /** A day chosen (clicked, tapped, or Enter on it): its activity is shown below. */
+  onOpen: (day: string) => void;
+}) {
   const tz = useMemo(() => Intl.DateTimeFormat().resolvedOptions().timeZone, []);
   const today = localToday();
   const year = useQuery({
@@ -77,8 +77,13 @@ export function ActivityGrid({ workspaceId, userId }: { workspaceId: string; use
         role="group"
         // biome-ignore lint/a11y/noNoninteractiveTabindex: one stop in the Tab order, then the arrow keys read the days one at a time, each said aloud below
         tabIndex={0}
-        aria-label={`${year.isPending ? 'Loading the last year' : label}. Arrow keys move through the days.`}
+        aria-label={`${year.isPending ? 'Loading the last year' : label}. Arrow keys move through the days, Enter shows one.`}
         onKeyDown={(event) => {
+          if (event.key === 'Enter' && cell && !cell.future) {
+            event.preventDefault();
+            onOpen(cell.day);
+            return;
+          }
           const next = stepSpot(grid.weeks, picked ?? endOf(grid.weeks), event.key);
           if (!next) return;
           event.preventDefault();
@@ -113,7 +118,14 @@ export function ActivityGrid({ workspaceId, userId }: { workspaceId: string; use
                 key={day.day}
                 aria-hidden="true"
                 onPointerEnter={day.future ? undefined : () => setPicked({ column, row })}
-                onClick={day.future ? undefined : () => setPicked({ column, row })}
+                onClick={
+                  day.future
+                    ? undefined
+                    : () => {
+                        setPicked({ column, row });
+                        onOpen(day.day);
+                      }
+                }
                 style={
                   {
                     gridColumn: column + 1,
@@ -135,6 +147,15 @@ export function ActivityGrid({ workspaceId, userId }: { workspaceId: string; use
             <>
               <span className="font-medium text-content">{countWords(cell.count)}</span> on{' '}
               {dayName(cell.day)}
+              {cell.count > 0 ? (
+                <button
+                  type="button"
+                  onClick={() => onOpen(cell.day)}
+                  className="ml-2 rounded text-accent-soft underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+                >
+                  Show them
+                </button>
+              ) : null}
             </>
           ) : (
             <span className="text-faint">Point at a day to see it.</span>

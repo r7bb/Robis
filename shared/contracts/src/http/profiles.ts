@@ -138,6 +138,18 @@ export const profileContracts = {
       days: z.array(z.object({ day: z.string(), count: z.number().int().positive() })),
     }),
   }),
+  'profiles.activityOn': contract({
+    method: 'GET',
+    path: '/workspaces/:workspaceId/people/:userId/activity-on',
+    summary:
+      'What someone did here on one day, of the kinds the viewer may read, newest first: the day picked on their year, on the viewer’s calendar (an IANA time zone, UTC if left out).',
+    params: workspaceParams.extend({ userId: z.string() }),
+    query: z.object({
+      day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'A day is YYYY-MM-DD'),
+      tz: z.string().max(64).optional(),
+    }),
+    response: z.object({ activity: z.array(activityEvent) }),
+  }),
   'profiles.myYear': contract({
     method: 'GET',
     path: '/workspaces/:workspaceId/my-year',

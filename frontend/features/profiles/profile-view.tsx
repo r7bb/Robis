@@ -7,8 +7,6 @@ import { useEffect, useState } from 'react';
 import { Avatar, orbStyle } from '../../components/ui/avatar.tsx';
 import { AgentBadge, ErrorState, RoleBadge } from '../../components/ui/primitives.tsx';
 import { BASE_URL, call } from '../../lib/api.ts';
-import { describeEvent } from '../../lib/audit-events.ts';
-import { formatDateTime } from '../../lib/i18n/format.ts';
 import { channelHref, issueHref } from '../../lib/links.ts';
 import { localTimeLine } from '../../lib/local-time.ts';
 import { usePageTitle } from '../../lib/page-title.ts';
@@ -19,6 +17,8 @@ import { HighlightsRow } from '../stories/highlights-row.tsx';
 import { StoryRing } from '../stories/story-ring.tsx';
 import { YearReviewButton } from '../year-review/year-review.tsx';
 import { ActivityGrid } from './activity-grid.tsx';
+import { ActivityList } from './activity-list.tsx';
+import { DayActivity } from './day-activity.tsx';
 import { AboutLine, IntroCard, IntroPrompt } from './profile-about.tsx';
 import { ProfileEditor } from './profile-editor.tsx';
 import { type ProfileData, profileKey } from './profile-model.ts';
@@ -40,6 +40,8 @@ export function ProfileView({ workspaceId, userId }: { workspaceId: string; user
     retry: false,
   });
   const [editing, setEditing] = useState(false);
+  // A day picked on their year, its activity shown under it.
+  const [openDay, setOpenDay] = useState<string | null>(null);
   usePageTitle(profile.data?.profile.name);
 
   if (profile.isError) return <ErrorState message={(profile.error as Error).message} />;
@@ -124,7 +126,15 @@ export function ProfileView({ workspaceId, userId }: { workspaceId: string; user
       <IntroCard person={person} />
       {mine && !editing ? <IntroPrompt person={person} onEdit={() => setEditing(true)} /> : null}
       <HighlightsRow workspaceId={workspaceId} userId={userId} />
-      <ActivityGrid workspaceId={workspaceId} userId={userId} />
+      <ActivityGrid workspaceId={workspaceId} userId={userId} onOpen={setOpenDay} />
+      {openDay ? (
+        <DayActivity
+          workspaceId={workspaceId}
+          userId={userId}
+          day={openDay}
+          onClose={() => setOpenDay(null)}
+        />
+      ) : null}
 
       <div className="mt-10 grid gap-10 px-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <Activity events={activity} mine={mine} />
@@ -169,25 +179,7 @@ function Activity({ events, mine }: { events: ProfileData['activity']; mine: boo
           {mine ? 'What you do here shows up here.' : 'Nothing here yet.'}
         </p>
       ) : (
-        <ul className="mt-3 divide-y divide-line rounded-lg border border-line bg-raised">
-          {events.map((event) => (
-            <li
-              key={event.id}
-              className="flex items-baseline justify-between gap-3 px-4 py-2.5 text-sm"
-            >
-              <span className="min-w-0 break-words text-muted">
-                {describeEvent(event.eventType, event.payload)}
-              </span>
-              <time
-                dateTime={event.createdAt}
-                title={formatDateTime(event.createdAt)}
-                className="shrink-0 text-xs text-faint"
-              >
-                {ago(event.createdAt)}
-              </time>
-            </li>
-          ))}
-        </ul>
+        <ActivityList events={events} />
       )}
     </section>
   );

@@ -46,6 +46,25 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-11',
     area: 'Product',
+    title: 'Pick a day on a profile’s year to see what was done',
+    brief:
+      'Clicking or tapping a day on someone’s year of activity, or pressing Enter on it, now lists what they did that day underneath, not only how much.',
+    summary:
+      'A profile’s year said how many things someone did on a day, and the list under it showed only their latest thirty, so a busy Tuesday in March could not be looked into. Now click or tap a day (or step to it with the arrow keys and press Enter), or press Show them beside its count: what they did that day opens under the year, newest first, in the same lines as their recent activity, with a Close to put it away. It is on your own calendar, as the year is, and holds only what your role may read there, the same rule as the rest of the profile; a day with nothing you can see says so.',
+    checked:
+      'API tests: the day picked on the viewer’s calendar (Tokyo) lists the issue made then and another day lists nothing; a day that is not a day and a zone that is not a zone refused, a stranger shown nothing. The keyboard journey clicks today on a profile’s year and finds that day’s activity listed. The full suite, lint, typecheck and knip.',
+    feature: {
+      name: 'A day of someone’s activity',
+      where: 'A profile, under The last year',
+      layers: [
+        'Screen: a day clicked, tapped or Entered on the year, or Show them, opens that day’s activity under it',
+        'API: profiles.activityOn, one day on the viewer’s calendar, only the kinds the viewer’s role may read',
+      ],
+    },
+  },
+  {
+    date: '2026-12-11',
+    area: 'Product',
     title: 'Mention someone by what they do',
     brief:
       'Typing @ to mention someone now shows what each person does beside their name, and finds people by it too, so @design offers the design lead even if you have forgotten their name.',

@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Pick a day on a profile’s year to see what was done** (2026-12-11).
+  Clicking or tapping a day on someone’s year of activity, or pressing Enter
+  on it, now lists what they did that day underneath, not only how much.
 - **Mention someone by what they do** (2026-12-11). Typing @ to mention
   someone now shows what each person does beside their name, and finds
   people by it too, so @design offers the design lead even if you have

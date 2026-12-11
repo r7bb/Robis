@@ -90,3 +90,13 @@ export function stepSpot(weeks: readonly Cell[][], at: GridSpot, key: string): G
   const row = Math.min(Math.max(at.row + step.row, 0), 6);
   return weeks[column]?.[row]?.future ? today : { column, row };
 }
+
+/** "Mon 1 Dec": a day of the year as people say it. */
+export function dayName(day: string): string {
+  return new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  });
+}

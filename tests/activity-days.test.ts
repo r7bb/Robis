@@ -142,3 +142,47 @@ describe('the year grid', () => {
     expect(activityLevels([0, 0])).toEqual([0, 0]);
   });
 });
+
+describe('one day of activity', () => {
+  test('what they did on a day picked on the year, on the viewer’s calendar; another day is empty', async () => {
+    const owner = await createActor('Owner');
+    const member = await createActor('Member');
+    const workspace = await createWorkspace(owner);
+    await addMember(owner, workspace.id, member, 'MEMBER');
+    const board = await createProject(owner, workspace.id, 'Web');
+    const ws = `/workspaces/${workspace.id}`;
+    await request(`${ws}/projects/${board.id}/issues`, {
+      method: 'POST',
+      actor: owner,
+      payload: { title: 'Picked out' },
+    });
+    const { ownerDb: db } = await getHarness();
+    const [event] = await db
+      .select({ at: auditEvents.createdAt })
+      .from(auditEvents)
+      .where(and(eq(auditEvents.workspaceId, workspace.id), eq(auditEvents.actorId, owner.id)));
+    const tokyoDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo' }).format(event!.at);
+    const on = (day: string, tz = 'Asia/Tokyo') =>
+      request(`${ws}/people/${owner.id}/activity-on?day=${day}&tz=${tz}`, { actor: member });
+
+    const that = await on(tokyoDay);
+    expect(that.statusCode).toBe(200);
+    const activity = that.json().activity as { eventType: string; payload: { title?: string } }[];
+    expect(
+      activity.some((e) => e.eventType === 'issue.created' && e.payload.title === 'Picked out'),
+    ).toBe(true);
+    expect((await on('2001-01-01')).json().activity).toEqual([]);
+  });
+
+  test('refuses a day that is not a day, or a zone that is not a zone; a stranger sees nothing', async () => {
+    const owner = await createActor('Owner');
+    const workspace = await createWorkspace(owner);
+    const ws = `/workspaces/${workspace.id}`;
+    const ask = (query: string, actor = owner) =>
+      request(`${ws}/people/${owner.id}/activity-on?${query}`, { actor });
+    expect((await ask('day=11-12-2026')).statusCode).toBe(400);
+    expect((await ask('day=2026-12-11&tz=Not/AZone')).statusCode).toBe(400);
+    const stranger = await createActor('Stranger');
+    expect((await ask('day=2026-12-11', stranger)).statusCode).toBe(404);
+  });
+});

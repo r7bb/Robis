@@ -157,7 +157,16 @@ export async function profileRoutes(
   }
 
   /** Their recent work, only of the kinds the viewer's role may read. */
-  async function activityOf(workspaceId: string, userId: string, patterns: string[]) {
+  /**
+   * Their events the viewer may read, newest first: the latest, or those of
+   * one day on the viewer's calendar (`onDay`, for a day picked on the year).
+   */
+  async function activityOf(
+    workspaceId: string,
+    userId: string,
+    patterns: string[],
+    onDay?: { day: string; zone: string },
+  ) {
     if (patterns.length === 0) return [];
     const rows = await db
       .select({
@@ -179,6 +188,9 @@ export async function profileRoutes(
           eq(auditEvents.actorId, userId),
           or(...patterns.map((pattern) => like(auditEvents.eventType, pattern))),
           notInArray(auditEvents.eventType, [...PROFILE_ACTIVITY_HIDDEN]),
+          onDay
+            ? sql`to_char(${auditEvents.createdAt} at time zone ${onDay.zone}, 'YYYY-MM-DD') = ${onDay.day}`
+            : undefined,
         ),
       )
       .orderBy(desc(auditEvents.seq))
@@ -304,6 +316,20 @@ export async function profileRoutes(
         .groupBy(sql`1`)
         .orderBy(sql`1`);
       return { days: rows };
+    },
+  );
+
+  serve(
+    app,
+    contracts['profiles.activityOn'],
+    { preHandler: [requireAuth, requireMembership(db, 'member:read')] },
+    async (request, { params: { userId }, query: { day, tz } }) => {
+      const { workspaceId, role } = currentMembership(request);
+      const person = await personOr404(workspaceId, userId);
+      const zone = tz ?? 'UTC';
+      if (!isTimeZone(zone)) throw ApiError.badRequest('That is not a time zone', 'bad_time_zone');
+      const patterns = profileActivityPatterns(role, await storiesOn(workspaceId));
+      return { activity: await activityOf(workspaceId, person.userId, patterns, { day, zone }) };
     },
   );
 

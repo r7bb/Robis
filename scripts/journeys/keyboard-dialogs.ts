@@ -504,6 +504,16 @@ export async function keyboardDialogsJourney(checks: Checks, port: number) {
         shown.fits === true,
       profileShown,
     );
+    // A day picked on the year shows what was done that day, below it.
+    await page.eval(`(() => {
+      const days = [...document.querySelectorAll('.activity-cell')].filter((c) => !c.className.includes('bg-transparent'));
+      days[days.length - 1]?.click();
+    })()`);
+    const dayListed = await waitUntil(
+      page,
+      `document.querySelectorAll('[data-day-activity] li').length > 0`,
+    );
+    checks.check('a day picked on a profile’s year lists what was done that day', dayListed);
 
     // Meetings: scheduling one.
     await page.goto(`${WEB}${ws}/meetings`);

@@ -202,6 +202,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Pick a day on a profile’s year to see what was done.** Clicking or
+  tapping a day on someone’s year of activity, or pressing Enter on it, now
+  lists what they did that day underneath, not only how much.
 - **Mention someone by what they do.** Typing @ to mention someone now shows
   what each person does beside their name, and finds people by it too, so
   @design offers the design lead even if you have forgotten their name.
@@ -209,10 +212,6 @@ no write lost and nothing done twice.
   or on a comment now says what they do here and their bio, as well as their
   local time, so you know who you are talking to without opening their
   profile.
-- **An empty profile offers to say who you are.** While your own profile has
-  no bio and no intro, it now offers Add an intro, which opens the editor at
-  the new fields; nobody else sees the offer, and it goes once either is
-  written.
 
 <!-- latest:end -->
 
