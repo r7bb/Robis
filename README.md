@@ -202,6 +202,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **An empty profile offers to say who you are.** While your own profile has
+  no bio and no intro, it now offers Add an intro, which opens the editor at
+  the new fields; nobody else sees the offer, and it goes once either is
+  written.
 - **The People page says what each person does.** Each name on the People
   page now has a quiet line under it with what that person does here and
   their bio, from their profile, so the list reads as a team rather than a
@@ -210,11 +214,6 @@ no write lost and nothing done twice.
   README.** A profile can now carry a line about you, where you work, your
   school, where you are based, a website, and a longer intro read as a
   GitHub README is, with headings, lists and links.
-- **The year on a profile fits, and answers when pointed at.** A profile’s
-  year of activity now shrinks to fit its space instead of running off the
-  edge, says what was done on any day you point at, tap or reach with the
-  arrow keys, and shows what its shades mean; the picture sits in front of
-  the cover again.
 
 <!-- latest:end -->
 

@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-11',
     area: 'Product',
+    title: 'An empty profile offers to say who you are',
+    brief:
+      'While your own profile has no bio and no intro, it now offers Add an intro, which opens the editor at the new fields; nobody else sees the offer, and it goes once either is written.',
+    summary:
+      'The new bio, work, school and intro fields were easy to miss behind Edit profile. Now, on your own profile, while it says nothing about you, a quiet card under your name says Tell your team who you are, with Add an intro to open the editor there. Only you see it, never a teammate looking at your profile, and it goes as soon as you have written a bio or an intro.',
+    checked:
+      'Unit tests for when the card shows (no bio and no intro, blank ones counting as none) and when it goes. The keyboard journey opens an empty profile of its own, finds Add an intro, presses it and finds the editor open at the bio. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-11',
+    area: 'Product',
     title: 'The People page says what each person does',
     brief:
       'Each name on the People page now has a quiet line under it with what that person does here and their bio, from their profile, so the list reads as a team rather than a column of usernames.',

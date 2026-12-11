@@ -1,6 +1,6 @@
 import { LinkedText, WebLink } from '../../components/linked-text.tsx';
 import { introBlocks } from './intro-blocks.ts';
-import type { ProfileData } from './profile-model.ts';
+import { type ProfileData, saysNothingAbout } from './profile-model.ts';
 
 type Person = ProfileData['profile'];
 
@@ -102,6 +102,35 @@ export function IntroCard({ person }: { person: Person }) {
             </p>
           );
         })}
+      </div>
+    </section>
+  );
+}
+
+/**
+ * On your own profile while it says nothing about you: a nudge to add a
+ * bio and an intro, as GitHub offers a README. Yours alone to see; gone
+ * once either is written.
+ */
+export function IntroPrompt({ person, onEdit }: { person: Person; onEdit: () => void }) {
+  if (!saysNothingAbout(person)) return null;
+  return (
+    <section className="mt-8 px-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-line px-5 py-4">
+        <div className="min-w-0">
+          <p className="text-sm font-medium text-content">Tell your team who you are</p>
+          <p className="mt-0.5 text-sm text-muted">
+            A line about you, where you work or study, and an intro like a README. Only this
+            workspace sees it.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onEdit}
+          className="rounded-md border border-line bg-raised px-3 py-1.5 text-sm text-content transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+        >
+          Add an intro
+        </button>
       </div>
     </section>
   );

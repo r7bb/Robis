@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **An empty profile offers to say who you are** (2026-12-11). While your
+  own profile has no bio and no intro, it now offers Add an intro, which
+  opens the editor at the new fields; nobody else sees the offer, and it
+  goes once either is written.
 - **The People page says what each person does** (2026-12-11). Each name on
   the People page now has a quiet line under it with what that person does
   here and their bio, from their profile, so the list reads as a team rather

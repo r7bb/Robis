@@ -456,6 +456,20 @@ export async function keyboardDialogsJourney(checks: Checks, port: number) {
 
     // A profile: its intro read as a README, the picture in front of the cover,
     // and the year's graph inside its section however wide the page is.
+    // Saying nothing about yourself yet, your own profile offers to: Add an intro opens the editor.
+    await page.goto(`${WEB}${ws}/people/${owner.userId}`);
+    const addIntro = `[...document.querySelectorAll('main button')].find((b) => b.textContent.trim() === 'Add an intro')`;
+    const nudged = await waitUntil(page, `!!${addIntro}`);
+    await page.eval(`${addIntro}?.click()`);
+    const editorOpen = await waitUntil(
+      page,
+      `[...document.querySelectorAll('main label')].some((l) => l.textContent.trim() === 'Bio')`,
+    );
+    checks.check(
+      'an empty profile of your own offers Add an intro, which opens the editor',
+      nudged && editorOpen,
+      JSON.stringify({ nudged, editorOpen }),
+    );
     await api(page, `${ws}/people/me`, 'PATCH', {
       bio: 'Keys before the mouse.',
       company: 'Robis',

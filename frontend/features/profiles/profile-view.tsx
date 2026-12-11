@@ -19,7 +19,7 @@ import { HighlightsRow } from '../stories/highlights-row.tsx';
 import { StoryRing } from '../stories/story-ring.tsx';
 import { YearReviewButton } from '../year-review/year-review.tsx';
 import { ActivityGrid } from './activity-grid.tsx';
-import { AboutLine, IntroCard } from './profile-about.tsx';
+import { AboutLine, IntroCard, IntroPrompt } from './profile-about.tsx';
 import { ProfileEditor } from './profile-editor.tsx';
 import { type ProfileData, profileKey } from './profile-model.ts';
 
@@ -122,6 +122,7 @@ export function ProfileView({ workspaceId, userId }: { workspaceId: string; user
       ) : null}
 
       <IntroCard person={person} />
+      {mine && !editing ? <IntroPrompt person={person} onEdit={() => setEditing(true)} /> : null}
       <HighlightsRow workspaceId={workspaceId} userId={userId} />
       <ActivityGrid workspaceId={workspaceId} userId={userId} />
 
