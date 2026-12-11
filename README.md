@@ -202,16 +202,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Set a due day in one tap.** Under an issue’s due day are Today,
+  Tomorrow, Friday and Monday, so the days people pick most no longer mean
+  opening a calendar; the one set now is marked.
 - **The command palette forgives a typo.** Ctrl K or Cmd K now finds what
   you meant through one slip of the finger, so "calender" still goes to the
   calendar, while anything spelt right always comes first.
 - **Filter a board to the cards with no labels.** The board’s Label filter
   now has No labels, for finding the work nobody has sorted yet; like any
   filter it lives in the link and a saved view can keep it.
-- **R answers in a comment, quoting what you selected; E edits the
-  description.** On an issue, or in its peek over the board, R takes you to
-  a new comment with any words you selected quoted at its top, as on GitHub,
-  and E opens the description to edit.
 
 <!-- latest:end -->
 

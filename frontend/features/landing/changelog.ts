@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-11',
     area: 'Product',
+    title: 'Set a due day in one tap',
+    brief:
+      'Under an issue’s due day are Today, Tomorrow, Friday and Monday, so the days people pick most no longer mean opening a calendar; the one set now is marked.',
+    summary:
+      'Giving an issue a due day meant opening the date picker and finding the day, on a phone a fiddly wheel. Now four buttons sit under the field: Today, Tomorrow, Friday for the end of this week, and Monday for the start of the next. Each sets the day at once, on your own calendar, and shows its date when you point at it; the one the issue is due on now is marked. A day is never offered twice, so on a Thursday Friday is simply Tomorrow, and on a Friday it is Today. The date field is still there for any other day, and anyone who cannot edit the issue sees only the day.',
+    checked:
+      'Unit tests for the days offered (a Wednesday, a Thursday and a Friday folding a day already named, a Sunday, a Monday meaning next week, across a month and a year). The keyboard journey taps Tomorrow on an issue and finds the issue due the next day on the browser’s calendar. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-11',
+    area: 'Product',
     title: 'The command palette forgives a typo',
     brief:
       'Ctrl K or Cmd K now finds what you meant through one slip of the finger, so "calender" still goes to the calendar, while anything spelt right always comes first.',

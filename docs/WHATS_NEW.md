@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Set a due day in one tap** (2026-12-11). Under an issue’s due day are
+  Today, Tomorrow, Friday and Monday, so the days people pick most no longer
+  mean opening a calendar; the one set now is marked.
 - **The command palette forgives a typo** (2026-12-11). Ctrl K or Cmd K now
   finds what you meant through one slip of the finger, so "calender" still
   goes to the calendar, while anything spelt right always comes first.

@@ -295,6 +295,22 @@ export async function keyboardDialogsJourney(checks: Checks, port: number) {
       JSON.stringify({ quoted, editing }),
     );
     await press(page, 'Escape');
+    // The due day in one tap: Tomorrow sets the day after today, on the browser's calendar.
+    await page.clickText('fieldset[aria-label="Quick due days"] button', 'Tomorrow');
+    const tomorrow = await page.eval<string>(`(() => {
+      const d = new Date(); d.setDate(d.getDate() + 1);
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    })()`);
+    let dueSet = false;
+    for (let tries = 0; tries < 20 && !dueSet; tries++) {
+      const { issue: now } = await api<{ issue: { dueOn: string | null } }>(
+        page,
+        `${ws}/issues/${issue.id}`,
+      );
+      dueSet = now.dueOn === tomorrow;
+      if (!dueSet) await Bun.sleep(200);
+    }
+    checks.check('on an issue, Tomorrow under the due day sets it in one tap', dueSet, tomorrow);
     // Empty the comment box again, so leaving the page asks nothing.
     await page.eval(`(() => {
       const box = document.querySelector('${comment}');

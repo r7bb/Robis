@@ -50,3 +50,37 @@ export function describeDue(
   if (days <= SOON_DAYS) return { text: `Due in ${days} days`, tone: 'soon' };
   return { text: `Due ${shortDate(dueOn)}`, tone: 'later' };
 }
+
+/** `day` moved on by `days`, both `YYYY-MM-DD`. */
+function addDays(day: string, days: number): string {
+  return new Date(Date.parse(`${day}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
+}
+
+const FRIDAY = 5;
+const MONDAY = 1;
+const WEEK = 7;
+
+/** The coming `weekday` (0 Sunday): today when it is that day, unless `after` asks for a later one. */
+function comingWeekday(today: string, weekday: number, after = false): string {
+  const now = new Date(`${today}T00:00:00Z`).getUTCDay();
+  const ahead = (weekday - now + WEEK) % WEEK;
+  return addDays(today, ahead === 0 && after ? WEEK : ahead);
+}
+
+/**
+ * The due days picked most, one tap each: today, tomorrow, the coming
+ * Friday (the end of this week) and the coming Monday (the start of the
+ * next). A day already named is not named twice, so on a Thursday Friday
+ * is just Tomorrow.
+ */
+export function quickDueDays(today: string): { label: string; day: string }[] {
+  const days = [
+    { label: 'Today', day: today },
+    { label: 'Tomorrow', day: addDays(today, 1) },
+    // This week's Friday: today, on a Friday, so not named again.
+    { label: 'Friday', day: comingWeekday(today, FRIDAY) },
+    // Next week's Monday: a week on, on a Monday.
+    { label: 'Monday', day: comingWeekday(today, MONDAY, true) },
+  ];
+  return days.filter((one, index) => days.findIndex((other) => other.day === one.day) === index);
+}
