@@ -202,6 +202,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **R answers in a comment, quoting what you selected; E edits the
+  description.** On an issue, or in its peek over the board, R takes you to
+  a new comment with any words you selected quoted at its top, as on GitHub,
+  and E opens the description to edit.
 - **Web addresses you write are links.** A web address in a chat message, a
   post, a comment, a space thread, a project update or an issue description
   now opens in a new tab when you click it, instead of sitting there as text
@@ -210,10 +214,6 @@ no write lost and nothing done twice.
   labels, time logged and comment counts, are now read in one query rather
   than four in turn: fewer trips to the database for every board, each time
   it refreshes.
-- **Print a page, or save it as a PDF.** Printing a page of Robis (or saving
-  it as a PDF) now gives the page alone, without the top bar, the side rail
-  or the chat, and a document prints its whole text rather than what fits in
-  its box.
 
 <!-- latest:end -->
 

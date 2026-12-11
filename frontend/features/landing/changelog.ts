@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-11',
     area: 'Product',
+    title: 'R answers in a comment, quoting what you selected; E edits the description',
+    brief:
+      'On an issue, or in its peek over the board, R takes you to a new comment with any words you selected quoted at its top, as on GitHub, and E opens the description to edit.',
+    summary:
+      'Answering one line of a long description or comment meant scrolling down to the box and copying the line over by hand. Now select the words and press R: the comment box opens at the bottom of the issue with them quoted, each line after "> ", and the caret on a fresh line below for your answer. Anything you had already started writing stays above the quote. Only words selected on the issue itself count, so a line left selected in the chat is not quoted by mistake; with nothing selected there, R simply takes you to the box. E opens the description, ready to change, as clicking it does. Both are in the ? list with the issue’s other keys, and neither fires while you are typing or a dialog is open. A selection over a thousand characters is cut and ends in an ellipsis, since a quote points at words rather than repeating a page.',
+    checked:
+      'Unit tests for the quote (one line, several lines with gaps folded, words already written kept above, nothing selected leaving the box alone, a long selection cut) and for the keys (R and E in either case, nothing with Command, and the ? list naming each). The keyboard journey selects words in a description, presses R and finds them quoted in a focused comment box, then presses E and finds the description open. A code review, whose finding (a selection elsewhere on the page being quoted) was fixed. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-11',
+    area: 'Product',
     title: 'Web addresses you write are links',
     brief:
       'A web address in a chat message, a post, a comment, a space thread, a project update or an issue description now opens in a new tab when you click it, instead of sitting there as text to copy.',

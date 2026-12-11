@@ -46,6 +46,7 @@ import { PullRequests } from './pull-requests.tsx';
 import { copyIssueLink, ShareIssue } from './share-issue.tsx';
 import { StarIssue } from './star-issue.tsx';
 import { TimeSpent } from './time-spent.tsx';
+import { useOnIssueKey } from './use-issue-keys.ts';
 import { useNoteVisit } from './use-note-visit.ts';
 import { WatchIssue } from './watch-issue.tsx';
 
@@ -460,6 +461,10 @@ function Description({
   onSave: (value: string | null) => void;
 }) {
   const [draft, setDraft] = useState<string | null>(null);
+  // E on the issue: straight to its words, ready to change.
+  useOnIssueKey('edit-description', () => {
+    if (canEdit && draft === null) setDraft(value ?? '');
+  });
 
   if (draft === null) {
     const empty = !value?.trim();
@@ -549,6 +554,7 @@ function DescriptionText({
       {/* biome-ignore lint/a11y/useKeyWithClickEvents: a mouse shortcut only; the Edit button above is the keyboard way in */}
       {/* biome-ignore lint/a11y/noStaticElementInteractions: as above, Edit is the control */}
       <div
+        data-description-text=""
         onClick={canEdit ? () => editUnlessSelecting(onEdit) : undefined}
         className={`whitespace-pre-wrap break-words rounded-md px-3 py-2 text-sm text-muted ${
           canEdit ? 'cursor-text hover:bg-raised' : ''

@@ -23,6 +23,14 @@ describe('issue page keys', () => {
     expect(press('I')).toBe('assign-me');
   });
 
+  test('R, either case, answers in a comment; E edits the description', () => {
+    expect(press('r')).toBe('reply');
+    expect(press('R')).toBe('reply');
+    expect(press('e')).toBe('edit-description');
+    expect(press('E')).toBe('edit-description');
+    expect(press('r', { metaKey: true })).toBeNull();
+  });
+
   test('with Command, Ctrl or Alt, held down, or another key: nothing', () => {
     expect(press('s', { metaKey: true })).toBeNull();
     expect(press('w', { ctrlKey: true })).toBeNull();
@@ -33,12 +41,21 @@ describe('issue page keys', () => {
 
   test('the ? list names a key for each of them, and each key does what it says', () => {
     const named = ISSUE_PAGE_SHORTCUTS.map((shortcut) => shortcut.keys.at(-1));
-    expect(named).toEqual(['S', 'W', 'I', '1', 'Y', 'Y']);
+    expect(named).toEqual(['S', 'W', 'I', '1', 'Y', 'Y', 'R', 'E']);
     expect(
       ISSUE_PAGE_SHORTCUTS.map((s) =>
         s.keys.includes('Shift') ? press('Y') : press(s.keys[0]!.toLowerCase()),
       ),
-    ).toEqual(['star', 'watch', 'assign-me', 'priority', 'copy-link', 'copy-branch']);
+    ).toEqual([
+      'star',
+      'watch',
+      'assign-me',
+      'priority',
+      'copy-link',
+      'copy-branch',
+      'reply',
+      'edit-description',
+    ]);
   });
 });
 

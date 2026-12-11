@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **R answers in a comment, quoting what you selected; E edits the
+  description** (2026-12-11). On an issue, or in its peek over the board, R
+  takes you to a new comment with any words you selected quoted at its top,
+  as on GitHub, and E opens the description to edit.
 - **Web addresses you write are links** (2026-12-11). A web address in a
   chat message, a post, a comment, a space thread, a project update or an
   issue description now opens in a new tab when you click it, instead of

@@ -260,6 +260,49 @@ export async function keyboardDialogsJourney(checks: Checks, port: number) {
     await page.waitFor(`!!document.querySelector(${JSON.stringify(picture)})`, WAIT_MS);
     await dialog(checks, page, 'the picture viewer', picture, () => keysOn(page, picture, 'Enter'));
 
+    // The issue page: words selected in the description, R quotes them into a new
+    // comment; E opens the description to edit.
+    await api(page, `${ws}/issues/${issue.id}`, 'PATCH', {
+      description: 'Fails on Safari after login',
+    });
+    await page.goto(`${WEB}${ws}/issues/${issue.id}`);
+    await page.waitFor(`document.body.innerText.includes('Fails on Safari after login')`, WAIT_MS);
+    await page.eval(`(() => {
+      document.activeElement?.blur();
+      const words = document.querySelector('[data-description-text]');
+      const range = document.createRange();
+      range.selectNodeContents(words);
+      const selection = getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+    })()`);
+    await press(page, 'R');
+    const comment = 'textarea[aria-label="New comment"]';
+    const quoted = await waitUntil(
+      page,
+      `document.activeElement === document.querySelector('${comment}') &&
+        document.querySelector('${comment}').value === '> Fails on Safari after login\\n\\n'`,
+    );
+    await page.eval('document.activeElement?.blur(); document.body.focus()');
+    await press(page, 'E');
+    const editing = await waitUntil(
+      page,
+      `document.activeElement === document.querySelector('textarea[aria-label="Issue description"]')`,
+    );
+    checks.check(
+      'on an issue, R quotes the selected words into a new comment and E edits the description',
+      quoted && editing,
+      JSON.stringify({ quoted, editing }),
+    );
+    await press(page, 'Escape');
+    // Empty the comment box again, so leaving the page asks nothing.
+    await page.eval(`(() => {
+      const box = document.querySelector('${comment}');
+      if (!box) return;
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(box, '');
+      box.dispatchEvent(new Event('input', { bubbles: true }));
+    })()`);
+
     // Meetings: scheduling one.
     await page.goto(`${WEB}${ws}/meetings`);
     const schedule = `[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Schedule a meeting')`;

@@ -7,6 +7,8 @@ import { Summarise } from '../features/assist/summarise.tsx';
 import { useMentionSuggest } from '../features/feed/mention-suggest.tsx';
 import { AttachmentFiles } from '../features/issues/attachment-files.tsx';
 import { type Attachment, uploadable } from '../features/issues/attachments.tsx';
+import { quoteForReply } from '../features/issues/quote-reply.ts';
+import { useOnIssueKey } from '../features/issues/use-issue-keys.ts';
 import { ReplyPicker } from '../features/replies/reply-picker.tsx';
 import { usePutReply } from '../features/replies/use-put-reply.ts';
 import { StatusEmoji } from '../features/status/status-emoji.tsx';
@@ -87,6 +89,19 @@ export function CommentThread({
   const mention = combineSuggest(mentions, emoji);
   /** A saved reply, put in where the caret is. */
   const putReply = usePutReply(field, body, setBody);
+  // R on the issue: to the box, with whatever words are selected quoted.
+  useOnIssueKey('reply', () => {
+    if (!canComment) return;
+    const next = quoteForReply(body, selectedOnIssue(field.current));
+    setBody(next);
+    requestAnimationFrame(() => {
+      const box = field.current;
+      box?.focus();
+      box?.setSelectionRange(next.length, next.length);
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      box?.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' });
+    });
+  });
   // The comment of yours whose words are open to change, if any.
   const [editing, setEditing] = useState<string | null>(null);
   // Images pasted into the comment box, attached once the comment exists.
@@ -470,6 +485,18 @@ export function CommentThread({
  * handles the server resolved when the comment was written are marked, so
  * what is highlighted is exactly who was notified.
  */
+/**
+ * The words selected on this issue (its page, or its peek over the board),
+ * or none: a selection in the chat or the board behind is not what R answers.
+ */
+function selectedOnIssue(box: HTMLElement | null): string {
+  const selection = window.getSelection();
+  const issue = box?.closest('[data-peek]') ?? box?.closest('main');
+  if (!selection || selection.isCollapsed || !issue) return '';
+  const inside = (node: Node | null) => node !== null && issue.contains(node);
+  return inside(selection.anchorNode) && inside(selection.focusNode) ? selection.toString() : '';
+}
+
 function Mentions({ text, mentions }: { text: string; mentions: readonly CommentMention[] }) {
   const byHandle = new Map(mentions.map((mention) => [mention.handle, mention]));
   // Web addresses first, so a handle inside one stays part of it.
