@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { PresenceBar } from '../../../../../components/presence.tsx';
+import { CopyKey } from '../../../../../features/issues/copy-key.tsx';
 import { IssueDetail } from '../../../../../features/issues/issue-detail.tsx';
 import { ISSUE_PAGE_SHORTCUTS } from '../../../../../features/issues/issue-page-keys.ts';
 import { useIssueKeys } from '../../../../../features/issues/use-issue-keys.ts';
@@ -92,7 +93,11 @@ export default function IssuePage() {
           </>
         )}
         <span className="mx-2">/</span>
-        <span className="font-mono text-muted">{data?.key ?? '…'}</span>
+        {data ? (
+          <CopyKey issueKey={data.key} className="-mx-1 text-muted" />
+        ) : (
+          <span className="font-mono text-muted">…</span>
+        )}
       </nav>
 
       <div className="mt-4">

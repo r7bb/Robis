@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Press an issue’s key to copy it** (2026-12-11). The key at the top of an
+  issue (REL-4), on its page and in the peek, now copies itself when
+  pressed, the shortest way to name it in chat, a commit or a call.
 - **J and K go through issues in the peek** (2026-12-11). With an issue open
   in the peek over a board, J and K show the next or previous issue in its
   column there, and H and L the one beside it, so a column can be read

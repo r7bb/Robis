@@ -32,6 +32,7 @@ import { IssueAttachments } from './attachments.tsx';
 import { BlockedBy } from './blocked-by.tsx';
 import { checklistProgress } from './checklist.ts';
 import { CopyBranch } from './copy-branch.tsx';
+import { CopyKey } from './copy-key.tsx';
 import { CopyMarkdown } from './copy-markdown.tsx';
 import { ChecklistDescription } from './description-checklist.tsx';
 import { DescriptionEditor } from './description-editor.tsx';
@@ -129,9 +130,7 @@ export function IssueDetail({
   return (
     <>
       <div className="flex items-center justify-end gap-3">
-        {showKey && data ? (
-          <span className="mr-auto font-mono text-xs text-faint">{data.key}</span>
-        ) : null}
+        {showKey && data ? <CopyKey issueKey={data.key} /> : null}
         {toolbar}
 
         {data ? (

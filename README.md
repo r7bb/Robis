@@ -202,6 +202,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Press an issue’s key to copy it.** The key at the top of an issue
+  (REL-4), on its page and in the peek, now copies itself when pressed, the
+  shortest way to name it in chat, a commit or a call.
 - **J and K go through issues in the peek.** With an issue open in the peek
   over a board, J and K show the next or previous issue in its column there,
   and H and L the one beside it, so a column can be read through without
@@ -209,9 +212,6 @@ no write lost and nothing done twice.
 - **Set a due day in one tap.** Under an issue’s due day are Today,
   Tomorrow, Friday and Monday, so the days people pick most no longer mean
   opening a calendar; the one set now is marked.
-- **The command palette forgives a typo.** Ctrl K or Cmd K now finds what
-  you meant through one slip of the finger, so "calender" still goes to the
-  calendar, while anything spelt right always comes first.
 
 <!-- latest:end -->
 

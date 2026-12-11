@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-11',
     area: 'Product',
+    title: 'Press an issue’s key to copy it',
+    brief:
+      'The key at the top of an issue (REL-4), on its page and in the peek, now copies itself when pressed, the shortest way to name it in chat, a commit or a call.',
+    summary:
+      'Naming an issue elsewhere meant selecting its key by hand, or copying its whole link. Now the key at the top of an issue is a button: on its page, in the trail above the title, and in the peek over a board. Press it and it is copied, says Copied for a moment (or that it could not), and a screen reader hears the same. Written in chat, a key opens the issue again, so the key is often all anyone needs.',
+    checked:
+      'The keyboard journey presses an issue’s key on its page and finds exactly that key copied. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-11',
+    area: 'Product',
     title: 'J and K go through issues in the peek',
     brief:
       'With an issue open in the peek over a board, J and K show the next or previous issue in its column there, and H and L the one beside it, so a column can be read through without closing the peek.',

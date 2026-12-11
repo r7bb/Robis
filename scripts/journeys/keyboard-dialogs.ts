@@ -333,6 +333,18 @@ export async function keyboardDialogsJourney(checks: Checks, port: number) {
       if (!dueSet) await Bun.sleep(200);
     }
     checks.check('on an issue, Tomorrow under the due day sets it in one tap', dueSet, tomorrow);
+    // The key at the top of the page copies itself when pressed.
+    const { issue: keyed } = await api<{ issue: { key: string } }>(
+      page,
+      `${ws}/issues/${issue.id}`,
+    );
+    await page.eval(`(() => {
+      window.__copied = null;
+      navigator.clipboard.writeText = async (text) => { window.__copied = text; };
+    })()`);
+    await page.eval(`document.querySelector('button[title="Copy ${keyed.key}"]')?.click()`);
+    const keyCopied = await waitUntil(page, `window.__copied === ${JSON.stringify(keyed.key)}`);
+    checks.check('on an issue, pressing its key copies it', keyCopied, keyed.key);
     // Empty the comment box again, so leaving the page asks nothing.
     await page.eval(`(() => {
       const box = document.querySelector('${comment}');
