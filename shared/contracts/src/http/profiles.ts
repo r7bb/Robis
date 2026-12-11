@@ -3,6 +3,7 @@ import { USER_KINDS } from '../domain.ts';
 import {
   PROFILE_BIO_MAX_LENGTH,
   PROFILE_INTRO_MAX_LENGTH,
+  PROFILE_LINKS_MAX,
   PROFILE_PLACE_MAX_LENGTH,
   PROFILE_TITLE_MAX_LENGTH,
   PROFILE_WEBSITE_MAX_LENGTH,
@@ -76,6 +77,20 @@ const website = z
   .transform((value) => (value === null ? null : new URL(value).href))
   .nullable();
 
+/**
+ * More places to find someone (their GitHub, LinkedIn, a portfolio), up to
+ * four: each a web address as the website is, blanks dropped, the same one
+ * kept once.
+ */
+const links = z
+  .array(z.string().trim().max(PROFILE_WEBSITE_MAX_LENGTH))
+  .max(PROFILE_LINKS_MAX)
+  .transform((list) => list.filter((value) => value !== '').map(withScheme))
+  .refine((list) => list.every(isWebAddress), {
+    message: 'Each link is a web address, such as https://github.com/you',
+  })
+  .transform((list) => [...new Set(list.map((value) => new URL(value).href))]);
+
 /** The intro: its own line breaks kept, plain text read as a README is. */
 const intro = z
   .string()
@@ -101,6 +116,8 @@ const profile = z.object({
   location: z.string().nullable().default(null),
   /** A web address of theirs: http or https only. */
   website: z.string().nullable().default(null),
+  /** More web addresses of theirs, up to four: http or https only. */
+  links: z.array(z.string()).default([]),
   /** A longer intro, as a README is on GitHub: plain text, its line breaks kept. */
   intro: z.string().nullable().default(null),
   /** The members-only cover route, or null for the generated band. */
@@ -201,6 +218,7 @@ export const profileContracts = {
         school: oneLine(PROFILE_PLACE_MAX_LENGTH).optional(),
         location: oneLine(PROFILE_PLACE_MAX_LENGTH).optional(),
         website: website.optional(),
+        links: links.optional(),
         intro: intro.optional(),
         /** Off, and the Feed never celebrates you here. */
         celebrate: z.boolean().optional(),

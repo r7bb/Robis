@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-11',
+    area: 'Product',
+    title: 'Links on a profile: your GitHub, LinkedIn and more',
+    brief:
+      'A profile can now carry up to four links besides its website, as GitHub has social accounts, each shown by its site’s name (GitHub, LinkedIn, X) and its address.',
+    summary:
+      'A profile had room for one website, and the places people are actually found (their GitHub, their LinkedIn, a portfolio) had to go in the intro. Now Edit profile has four link boxes. Each is shown on the row under your name with its site’s name when it is a well-known one (GitHub, GitLab, LinkedIn, X, Dribbble, Behance, Medium, YouTube, Instagram, Mastodon, Bluesky) or Link otherwise, then its address without the https://, opening in a new tab. Each must be a web address, as the website must: anything else is refused, one typed without https:// gets it, empty boxes are left out and the same link is kept once. Like the rest of your profile, they are for this workspace and seen only by its members.',
+    checked:
+      'API tests: links saved as web addresses with their scheme, a blank and a repeat dropped, shown to the workspace; javascript: refused, a fifth link refused, none clearing them. Unit tests for how a link is shown (a known site by name, its address without scheme or trailing slash, any other site as Link). The keyboard journey adds a GitHub link and finds it on the profile. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-11',
     area: 'Site',
     title: 'The stalled first visit in the smoke test, found',
     brief:

@@ -100,6 +100,7 @@ describe('a profile', () => {
       school: null,
       location: null,
       website: null,
+      links: [],
       intro: null,
       cover: null,
     });
@@ -192,6 +193,24 @@ describe('a profile', () => {
       bio: 'Queues and retries.',
     });
     expect(listed.find((m) => m.userId === owner.id)).toMatchObject({ title: null, bio: null });
+  });
+
+  test('links, as GitHub has social accounts: web pages only, four at most, blanks and repeats dropped', async () => {
+    const { owner, member, workspace } = await team();
+    const edit = (payload: unknown) =>
+      request(`/workspaces/${workspace.id}/people/me`, { method: 'PATCH', actor: member, payload });
+    const saved = await edit({
+      links: ['github.com/member', '', 'https://www.linkedin.com/in/member', 'github.com/member'],
+    });
+    expect(saved.statusCode).toBe(200);
+    expect(saved.json().profile.links).toEqual([
+      'https://github.com/member',
+      'https://www.linkedin.com/in/member',
+    ]);
+    expect((await profileOf(owner, workspace.id, member.id)).json().profile.links).toHaveLength(2);
+    expect((await edit({ links: ['javascript:alert(1)'] })).statusCode).toBe(400);
+    expect((await edit({ links: ['a.io', 'b.io', 'c.io', 'd.io', 'e.io'] })).statusCode).toBe(400);
+    expect((await edit({ links: [] })).json().profile.links).toEqual([]);
   });
 
   test('a website is a web page or nothing, and each part has its length', async () => {

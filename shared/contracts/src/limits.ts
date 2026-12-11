@@ -70,6 +70,9 @@ export const PROFILE_PLACE_MAX_LENGTH = 80;
 /** A profile's website: one web address. */
 export const PROFILE_WEBSITE_MAX_LENGTH = 200;
 
+/** Links on a profile besides its website, as GitHub has social accounts. */
+export const PROFILE_LINKS_MAX = 4;
+
 /** A profile's intro, as a README is on GitHub: a few short paragraphs. */
 export const PROFILE_INTRO_MAX_LENGTH = 4000;
 

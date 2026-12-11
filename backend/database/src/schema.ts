@@ -625,6 +625,8 @@ export const workspaceMembers = pgTable(
     school: text('school'),
     location: text('location'),
     website: text('website'),
+    /** More web addresses of theirs (GitHub, LinkedIn…), up to four, http or https. */
+    links: text('links').array().notNull().default(sql`'{}'::text[]`),
     intro: text('intro'),
     /** A cover photo for that profile, in the storage port; members only. */
     coverKey: text('cover_key'),

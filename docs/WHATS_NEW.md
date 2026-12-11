@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Links on a profile: your GitHub, LinkedIn and more** (2026-12-11). A
+  profile can now carry up to four links besides its website, as GitHub has
+  social accounts, each shown by its site’s name (GitHub, LinkedIn, X) and
+  its address.
 - **The stalled first visit in the smoke test, found** (2026-12-11). The
   smoke test’s occasional unhydrated first page came from the test browser
   updating its own certificate list mid-load; it no longer fetches updates

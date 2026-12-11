@@ -1,6 +1,6 @@
 import { LinkedText, WebLink } from '../../components/linked-text.tsx';
 import { introBlocks } from './intro-blocks.ts';
-import { type ProfileData, saysNothingAbout } from './profile-model.ts';
+import { linkShown, type ProfileData, saysNothingAbout } from './profile-model.ts';
 
 type Person = ProfileData['profile'];
 
@@ -24,7 +24,9 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
  * GitHub profile shows them under the name. Nothing when none is set.
  */
 export function AboutLine({ person }: { person: Person }) {
-  const facts = [person.company, person.school, person.location, person.website].some(Boolean);
+  const facts =
+    [person.company, person.school, person.location, person.website].some(Boolean) ||
+    person.links.length > 0;
   if (!person.bio && !facts) return null;
   return (
     <div className="mt-3 space-y-2">
@@ -43,6 +45,14 @@ export function AboutLine({ person }: { person: Person }) {
               <WebLink href={person.website} text={websiteLabel(person.website)} />
             </Fact>
           ) : null}
+          {person.links.map((href) => {
+            const shown = linkShown(href);
+            return (
+              <Fact key={href} label={shown.site}>
+                <WebLink href={href} text={shown.text} />
+              </Fact>
+            );
+          })}
         </ul>
       ) : null}
     </div>

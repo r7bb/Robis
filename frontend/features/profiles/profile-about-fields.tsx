@@ -3,6 +3,7 @@
 import {
   PROFILE_BIO_MAX_LENGTH,
   PROFILE_INTRO_MAX_LENGTH,
+  PROFILE_LINKS_MAX,
   PROFILE_PLACE_MAX_LENGTH,
   PROFILE_WEBSITE_MAX_LENGTH,
 } from '@robis/shared';
@@ -16,6 +17,8 @@ export type About = {
   school: string;
   location: string;
   website: string;
+  /** Always PROFILE_LINKS_MAX boxes, the empty ones left out when saved. */
+  links: string[];
   intro: string;
 };
 
@@ -27,6 +30,7 @@ export function aboutOf(person: ProfileData['profile']): About {
     school: person.school ?? '',
     location: person.location ?? '',
     website: person.website ?? '',
+    links: Array.from({ length: PROFILE_LINKS_MAX }, (_, at) => person.links[at] ?? ''),
     intro: person.intro ?? '',
   };
 }
@@ -90,7 +94,10 @@ export function AboutFields({
   field: string;
 }) {
   const introId = useId();
-  const set = (part: keyof About) => (value: string) => onChange({ ...about, [part]: value });
+  const set = (part: Exclude<keyof About, 'links'>) => (value: string) =>
+    onChange({ ...about, [part]: value });
+  const setLink = (at: number) => (value: string) =>
+    onChange({ ...about, links: about.links.map((link, i) => (i === at ? value : link)) });
   return (
     <div className="space-y-4">
       <Line
@@ -141,6 +148,29 @@ export function AboutFields({
           onChange={set('website')}
         />
       </div>
+      <fieldset>
+        <legend className={LABEL}>Links</legend>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {about.links.map((link, at) => (
+            <input
+              // biome-ignore lint/suspicious/noArrayIndexKey: four fixed boxes, in place
+              key={at}
+              name={`link-${at + 1}`}
+              aria-label={`Link ${at + 1}`}
+              autoComplete="url"
+              inputMode="url"
+              spellCheck={false}
+              className={field}
+              value={link}
+              maxLength={PROFILE_WEBSITE_MAX_LENGTH}
+              placeholder={
+                at === 0 ? 'github.com/you…' : at === 1 ? 'linkedin.com/in/you…' : 'Another link…'
+              }
+              onChange={(event) => setLink(at)(event.target.value)}
+            />
+          ))}
+        </div>
+      </fieldset>
       <div>
         <label htmlFor={introId} className={LABEL}>
           Intro

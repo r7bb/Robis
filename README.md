@@ -202,15 +202,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Links on a profile: your GitHub, LinkedIn and more.** A profile can now
+  carry up to four links besides its website, as GitHub has social accounts,
+  each shown by its site’s name (GitHub, LinkedIn, X) and its address.
 - **The stalled first visit in the smoke test, found.** The smoke test’s
   occasional unhydrated first page came from the test browser updating its
   own certificate list mid-load; it no longer fetches updates while testing.
 - **A profile’s year says the run going now.** Beside the total and the
   longest run, a profile’s year now says how many days in a row someone has
   been at it up to now (5 days running now), the way a streak does.
-- **Pick a day on a profile’s year to see what was done.** Clicking or
-  tapping a day on someone’s year of activity, or pressing Enter on it, now
-  lists what they did that day underneath, not only how much.
 
 <!-- latest:end -->
 

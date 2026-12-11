@@ -1,0 +1,1 @@
+ALTER TABLE "workspace_members" ADD COLUMN "links" text[] DEFAULT '{}'::text[] NOT NULL;

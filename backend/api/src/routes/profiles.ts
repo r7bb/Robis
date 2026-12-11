@@ -77,6 +77,7 @@ async function findPerson(db: Database, workspaceId: string, userId: string) {
       school: workspaceMembers.school,
       location: workspaceMembers.location,
       website: workspaceMembers.website,
+      links: workspaceMembers.links,
       intro: workspaceMembers.intro,
       coverKey: workspaceMembers.coverKey,
       coverUpdatedAt: workspaceMembers.coverUpdatedAt,
@@ -109,6 +110,7 @@ function toWire(workspaceId: string, person: Person, viewerId: string) {
     school: person.school,
     location: person.location,
     website: person.website,
+    links: person.links,
     intro: person.intro,
     cover: person.coverKey
       ? `/workspaces/${workspaceId}/people/${person.userId}/cover?v=${version}`

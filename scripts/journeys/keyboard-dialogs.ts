@@ -473,6 +473,7 @@ export async function keyboardDialogsJourney(checks: Checks, port: number) {
     await api(page, `${ws}/people/me`, 'PATCH', {
       bio: 'Keys before the mouse.',
       company: 'Robis',
+      links: ['github.com/keys'],
       intro: '# Hello\n\nI test every key.\n- dialogs\n- the board',
     });
     await page.goto(`${WEB}${ws}/people/${owner.userId}`);
@@ -489,17 +490,19 @@ export async function keyboardDialogsJourney(checks: Checks, port: number) {
         items: intro?.querySelectorAll('li').length ?? 0,
         bio: document.body.textContent.includes('Keys before the mouse.'),
         work: document.body.textContent.includes('Works at'),
+        github: [...document.querySelectorAll('main a[href="https://github.com/keys"]')].some((a) => a.textContent === 'github.com/keys'),
         onTop,
         fits: !!grid && !!section && grid.getBoundingClientRect().right <= section.getBoundingClientRect().right + 1,
       };
     })())`);
     const shown = JSON.parse(profileShown) as Record<string, unknown>;
     checks.check(
-      'a profile shows its bio, work and intro as a README, the picture in front of the cover, the year inside its section',
+      'a profile shows its bio, work, GitHub link and intro as a README, the picture in front of the cover, the year inside its section',
       shown.heading === 'Hello' &&
         shown.items === 2 &&
         shown.bio === true &&
         shown.work === true &&
+        shown.github === true &&
         shown.onTop === true &&
         shown.fits === true,
       profileShown,
