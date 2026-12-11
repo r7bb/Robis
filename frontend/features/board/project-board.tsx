@@ -77,6 +77,7 @@ import { columnTemplate, useFoldedColumns } from './folded-columns.ts';
 import { MoveUndo } from './move-undo-toast.tsx';
 import { RepeatsPanel } from './repeats-panel.tsx';
 import { SaveBoardTemplate } from './save-board-template.tsx';
+import { selectedAsLines } from './selected-keys.ts';
 import { ShortcutHelp } from './shortcut-help.tsx';
 import { subIssueProgress } from './sub-issue-progress.ts';
 import { useAskedFor } from './use-asked-for.ts';
@@ -442,6 +443,7 @@ export function ProjectBoard({
           online={board.online}
           canDelete={canDelete}
           labels={labels.data?.labels ?? []}
+          copyText={selectedAsLines(shown.filter((i) => selection.has(i.id)))}
           onDone={() => {
             selection.clear();
             selectToggle.current?.focus();

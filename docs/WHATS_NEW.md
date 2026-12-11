@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Copy the cards you picked as a list** (2026-12-11). With cards picked on
+  a board, Copy in the bar now gives them as lines, each key and title,
+  ready for a stand-up note or a chat message, where every key opens its
+  issue again.
 - **The last words typed survive a reload** (2026-12-11). A half-written
   message or comment is now written down as the page is left, so words typed
   just before a reload are not lost, and a box you emptied does not come

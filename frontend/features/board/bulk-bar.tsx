@@ -13,6 +13,7 @@ import { DeleteButton } from '../../components/delete-button.tsx';
 import { priorityLabel, statusLabel } from '../../components/ui/badges.tsx';
 import { call } from '../../lib/api.ts';
 import { describeResult } from '../../lib/bulk-result.ts';
+import { useCopy } from '../../lib/use-copy.ts';
 
 /**
  * Actions for the cards picked on the board (C1): one change to all of
@@ -29,6 +30,7 @@ export function BulkBar({
   online,
   canDelete,
   labels,
+  copyText,
   onDone,
 }: {
   workspaceId: string;
@@ -36,8 +38,11 @@ export function BulkBar({
   online: boolean;
   canDelete: boolean;
   labels: readonly { id: string; name: string }[];
+  /** The picked cards as lines to paste (key and title); copying needs no connection. */
+  copyText: string;
   onDone: () => void;
 }) {
+  const copied = useCopy();
   const members = useQuery({
     queryKey: ['members', workspaceId],
     queryFn: () => call(contracts['members.list'], { params: { workspaceId } }),
@@ -104,6 +109,22 @@ export function BulkBar({
               act({ kind: how === 'add' ? 'addLabel' : 'removeLabel', labelId });
             }}
           />
+        )}
+        {copyText && (
+          <button
+            type="button"
+            onClick={() => void copied.copy(copyText)}
+            title="Copy each picked card as a line: its key and title"
+            className="rounded-md border border-line px-2 py-1 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+          >
+            <span aria-live="polite">
+              {copied.said === 'copied'
+                ? 'Copied'
+                : copied.said === 'failed'
+                  ? 'Could not copy'
+                  : 'Copy'}
+            </span>
+          </button>
         )}
         {issueIds.length > 0 && online && (
           <DeleteButton

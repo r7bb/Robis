@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-11',
     area: 'Product',
+    title: 'Copy the cards you picked as a list',
+    brief:
+      'With cards picked on a board, Copy in the bar now gives them as lines, each key and title, ready for a stand-up note or a chat message, where every key opens its issue again.',
+    summary:
+      'Listing a handful of issues for a stand-up or a message meant copying each by hand. Now, with cards picked on a board (Select, or X on a card), the bar beside the bulk changes has Copy: each picked card becomes a line with its key and its title, in the order the board shows them, and the button says Copied. Pasted into chat, each key is a link to its issue. It needs no connection, unlike the changes, and a card made offline, which has no key yet, is its title alone.',
+    checked:
+      'Unit tests for the lines (key then title in the board’s order, a card with no key yet, a title’s line breaks flattened, nothing picked). The keyboard journey picks a card with X, presses Copy and finds exactly its key and title copied. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-11',
+    area: 'Product',
     title: 'The last words typed survive a reload',
     brief:
       'A half-written message or comment is now written down as the page is left, so words typed just before a reload are not lost, and a box you emptied does not come back with its old words.',

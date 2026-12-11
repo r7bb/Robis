@@ -266,6 +266,30 @@ export async function keyboardDialogsJourney(checks: Checks, port: number) {
       keysOn(page, 'button[aria-label="Camera: take a photo"]', 'Enter'),
     );
 
+    // X picks a card; Copy in the bar copies it as a line, its key and title.
+    await page.goto(`${WEB}${ws}/projects/${projectId}`);
+    await page.waitFor('!!document.querySelector("[data-card]")', WAIT_MS);
+    const firstCard = `[data-card="${issue.id}"]`;
+    await page.eval(`document.querySelector('${firstCard}')?.focus()`);
+    await press(page, 'X');
+    const copyInBar = `[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Copy' && b.title.startsWith('Copy each picked card'))`;
+    const barShown = await waitUntil(page, `!!${copyInBar}`);
+    await page.eval(`(() => {
+      window.__copied = null;
+      navigator.clipboard.writeText = async (text) => { window.__copied = text; };
+      ${copyInBar}?.click();
+    })()`);
+    const pickedCopied = await waitUntil(
+      page,
+      `/^[A-Z][A-Z0-9]*-\\d+ Reach me by keyboard$/.test(window.__copied ?? '')`,
+    );
+    checks.check(
+      'on a board, X picks a card and Copy gives it as a line, key then title',
+      barShown && pickedCopied,
+      await page.eval<string>('JSON.stringify({ copied: window.__copied })'),
+    );
+    await press(page, 'Escape');
+
     // G then a letter goes to a page; the letter does not also do its board job.
     await page.goto(`${WEB}${ws}/projects/${projectId}`);
     await page.waitFor('!!document.querySelector("[data-card]")', WAIT_MS);
