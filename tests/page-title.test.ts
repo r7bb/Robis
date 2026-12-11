@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { APP_TITLE, pageTitle } from '@robis/web/lib/page-title.ts';
+import { APP_TITLE, pageTitle, topTitle } from '@robis/web/lib/page-title.ts';
 
 describe('a tab’s title', () => {
   test('what the page is about first, then Robis', () => {
@@ -16,5 +16,21 @@ describe('a tab’s title', () => {
     expect(pageTitle('Two\n  lines')).toBe('Two lines · Robis');
     const long = pageTitle('x'.repeat(100));
     expect(long).toBe(`${'x'.repeat(59)}… · Robis`);
+  });
+});
+
+describe('which title the tab shows', () => {
+  test('the newest open page or panel: an issue peeked over its board', () => {
+    expect(
+      topTitle([
+        { title: 'Web App · Robis', order: 1 },
+        { title: 'REL-4 Fix the login · Robis', order: 2 },
+      ]),
+    ).toBe('REL-4 Fix the login · Robis');
+  });
+
+  test('the one beneath once the newest goes, and plain Robis with none', () => {
+    expect(topTitle([{ title: 'Web App · Robis', order: 1 }])).toBe('Web App · Robis');
+    expect(topTitle([])).toBe(APP_TITLE);
   });
 });

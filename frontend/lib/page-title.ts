@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 /** What every tab ends with, and all it says where a page names nothing of its own. */
 export const APP_TITLE = 'Robis';
@@ -21,18 +21,47 @@ export function pageTitle(...parts: readonly (string | null | undefined)[]): str
   return [...named, APP_TITLE].join(' · ');
 }
 
+/** Each open page or panel naming the tab, and when it first did: the latest wins. */
+export type TitleClaim = { title: string; order: number };
+
+/** The tab's title from what is open now: the newest claim, or plain Robis with none. */
+export function topTitle(claims: Iterable<TitleClaim>): string {
+  let top: TitleClaim | null = null;
+  for (const claim of claims) if (!top || claim.order > top.order) top = claim;
+  return top?.title ?? APP_TITLE;
+}
+
+const claims = new Map<symbol, TitleClaim>();
+let opened = 0;
+const show = () => {
+  document.title = topTitle(claims.values());
+};
+
 /**
- * The tab's title while this page is open, back to plain Robis when it
- * goes. Nothing until there is something to name (still loading). The
- * unread count in front ("(3) …") is put back by `useUnreadInTitle`.
+ * The tab's title while this page, or a panel over it (an issue's peek over
+ * a board), is open; the one beneath comes back when it goes, and plain
+ * Robis when nothing names the tab. Nothing until there is something to
+ * name (still loading). A claim keeps its place when its words change, so
+ * a board renamed under an open peek does not jump above it. The unread
+ * count in front ("(3) …") is put back by `useUnreadInTitle`.
  */
 export function usePageTitle(...parts: readonly (string | null | undefined)[]) {
   const title = parts.some((part) => part?.trim()) ? pageTitle(...parts) : null;
+  const id = useRef(Symbol('title')).current;
   useEffect(() => {
-    if (!title) return;
-    document.title = title;
-    return () => {
-      document.title = APP_TITLE;
-    };
-  }, [title]);
+    if (title) {
+      opened += claims.has(id) ? 0 : 1;
+      claims.set(id, { title, order: claims.get(id)?.order ?? opened });
+    } else {
+      claims.delete(id);
+    }
+    show();
+  }, [id, title]);
+  useEffect(
+    () => () => {
+      claims.delete(id);
+      show();
+    },
+    [id],
+  );
 }

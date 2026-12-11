@@ -250,8 +250,19 @@ export async function keyboardDialogsJourney(checks: Checks, port: number) {
         (await moved()) && stayedOpen,
         JSON.stringify({ before, stayedOpen }),
       );
+      // The tab names the peeked issue, and the board again once the peek closes.
+      const peekTab = await waitUntil(
+        page,
+        `/^(\\(\\d+\\) )?[A-Z][A-Z0-9]*-\\d+ .+ · Robis$/.test(document.title)`,
+      );
       await press(page, 'Escape');
       await waitUntil(page, `!document.querySelector('[data-peek]')`);
+      const boardTab = await waitUntil(page, `/^(\\(\\d+\\) )?Keys · Robis$/.test(document.title)`);
+      checks.check(
+        'the tab names the issue in the peek, and the board once it closes',
+        peekTab && boardTab,
+        await page.eval<string>('document.title'),
+      );
     }
     await page.eval('document.activeElement?.blur(); document.body.focus()');
     await dialog(checks, page, 'the shortcut help', 'body', () => press(page, '?'));

@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { call } from '../../lib/api.ts';
 import { discussDraft } from '../../lib/issue-keys.ts';
 import { PEEK_PARAM, withParam } from '../../lib/links.ts';
+import { usePageTitle } from '../../lib/page-title.ts';
 import { useCoalesced } from '../../lib/realtime.ts';
 import { concernsIssue } from '../../lib/realtime-events.ts';
 import { useLeaving } from '../../lib/use-leaving.ts';
@@ -154,6 +155,7 @@ export function IssuePeek() {
       tabIndex={-1}
       className="sheet-panel absolute inset-y-0 right-0 z-20 flex w-full max-w-2xl flex-col border-l border-line bg-surface shadow-2xl shadow-black/30 outline-none"
     >
+      <PeekTabTitle key={peeked} issueId={peeked} />
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-5">
         <IssueDetail
           key={peeked}
@@ -185,6 +187,19 @@ export function IssuePeek() {
       </div>
     </section>
   );
+}
+
+/** The tab names the peeked issue while it is open, the board's name back when it closes. */
+function PeekTabTitle({ issueId }: { issueId: string }) {
+  const { workspaceId } = useParams<{ workspaceId: string }>();
+  // The same query the detail below makes, so this costs nothing extra.
+  const issue = useQuery({
+    queryKey: ['issue', workspaceId, issueId],
+    queryFn: () => call(contracts['issues.get'], { params: { workspaceId, issueId } }),
+  });
+  const data = issue.data?.issue;
+  usePageTitle(data ? `${data.key} ${data.title}` : null);
+  return null;
 }
 
 /** Start a message about the peeked issue in the chat beside it. */

@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-11',
     area: 'Product',
+    title: 'The tab names the issue open in the peek',
+    brief:
+      'With an issue open in the peek over a board, the browser tab now names that issue, and goes back to the board’s name when the peek closes.',
+    summary:
+      'Tabs name their page now, but an issue opened in the peek over a board left the tab saying the board, so a tab you came back to did not say which issue you had been reading. Now the tab names the issue in the peek (REL-4 Fix the login · Robis), follows it as J and K move through the column, and says the board again once the peek closes. Underneath, each page or panel that names the tab takes its turn: the newest open one is shown, and the one beneath comes back when it goes.',
+    checked:
+      'Unit tests for which title is shown (the newest open page or panel, the one beneath once it goes, plain Robis with none). The keyboard journey opens an issue in the peek, finds its key and title in the tab, closes it and finds the board’s name back. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-11',
+    area: 'Product',
     title: 'Links on a profile: your GitHub, LinkedIn and more',
     brief:
       'A profile can now carry up to four links besides its website, as GitHub has social accounts, each shown by its site’s name (GitHub, LinkedIn, X) and its address.',

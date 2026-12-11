@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The tab names the issue open in the peek** (2026-12-11). With an issue
+  open in the peek over a board, the browser tab now names that issue, and
+  goes back to the board’s name when the peek closes.
 - **Links on a profile: your GitHub, LinkedIn and more** (2026-12-11). A
   profile can now carry up to four links besides its website, as GitHub has
   social accounts, each shown by its site’s name (GitHub, LinkedIn, X) and
