@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Mention someone by what they do** (2026-12-11). Typing @ to mention
+  someone now shows what each person does beside their name, and finds
+  people by it too, so @design offers the design lead even if you have
+  forgotten their name.
 - **Point at a name to see who it is** (2026-12-11). Pointing at someone’s
   name in chat or on a comment now says what they do here and their bio, as
   well as their local time, so you know who you are talking to without

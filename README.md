@@ -202,6 +202,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Mention someone by what they do.** Typing @ to mention someone now shows
+  what each person does beside their name, and finds people by it too, so
+  @design offers the design lead even if you have forgotten their name.
 - **Point at a name to see who it is.** Pointing at someone’s name in chat
   or on a comment now says what they do here and their bio, as well as their
   local time, so you know who you are talking to without opening their
@@ -210,10 +213,6 @@ no write lost and nothing done twice.
   no bio and no intro, it now offers Add an intro, which opens the editor at
   the new fields; nobody else sees the offer, and it goes once either is
   written.
-- **The People page says what each person does.** Each name on the People
-  page now has a quiet line under it with what that person does here and
-  their bio, from their profile, so the list reads as a team rather than a
-  column of usernames.
 
 <!-- latest:end -->
 

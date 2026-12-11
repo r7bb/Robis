@@ -22,26 +22,35 @@ export function activeHandle(text: string, caret: number): Handle | null {
   return { start: caret - match[2]!.length - 1, query: match[2]! };
 }
 
-type Mentionable = { userId: string; username: string; name: string };
+type Mentionable = { userId: string; username: string; name: string; title?: string | null };
 
-/** The members an @word could mean, by username or by any part of their name; never you. */
+/** Whether any word of `text` starts with what was typed. */
+function wordStarts(text: string, wanted: string): boolean {
+  return text
+    .toLowerCase()
+    .split(/\s+/)
+    .some((part) => part.startsWith(wanted));
+}
+
+/**
+ * The members an @word could mean, by username or any part of their name,
+ * then by what they do here ("@design" offers the design lead), those whose
+ * name fits first; never you.
+ */
 export function matchingMembers<T extends Mentionable>(
   members: readonly T[],
   query: string,
   me: string | null,
 ): T[] {
   const wanted = query.toLowerCase();
-  return members
-    .filter((member) => member.userId !== me)
-    .filter(
-      (member) =>
-        member.username.toLowerCase().startsWith(wanted) ||
-        member.name
-          .toLowerCase()
-          .split(/\s+/)
-          .some((part) => part.startsWith(wanted)),
-    )
-    .slice(0, SHOWN);
+  const others = members.filter((member) => member.userId !== me);
+  const byName = others.filter(
+    (member) => member.username.toLowerCase().startsWith(wanted) || wordStarts(member.name, wanted),
+  );
+  const byTitle = others.filter(
+    (member) => !byName.includes(member) && !!member.title && wordStarts(member.title, wanted),
+  );
+  return [...byName, ...byTitle].slice(0, SHOWN);
 }
 
 /** The text with the @word replaced by `@username` and a space, and where the caret goes. */

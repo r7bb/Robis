@@ -122,6 +122,11 @@ export function useMentionSuggest({
           <span className="truncate text-content">{member.name}</span>
           <StatusEmoji status={member.status} />
           <span className="truncate text-xs text-faint">@{member.username}</span>
+          {member.title ? (
+            <span className="ml-auto shrink-0 truncate pl-2 text-xs text-faint">
+              {member.title}
+            </span>
+          ) : null}
         </div>
       ))}
     </div>

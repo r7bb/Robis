@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-11',
     area: 'Product',
+    title: 'Mention someone by what they do',
+    brief:
+      'Typing @ to mention someone now shows what each person does beside their name, and finds people by it too, so @design offers the design lead even if you have forgotten their name.',
+    summary:
+      'Suggestions for an @mention, in chat, on the feed and in comments, matched only names and usernames and showed nothing else, so two people with similar names were hard to tell apart and someone whose name escaped you could not be found. Now each suggestion shows, on the right, what that person does here, from their profile, and the word after @ matches it as well: @design offers the design lead, @backend the backend people. Anyone whose name or username fits still comes first, and what goes into the message is still their @username.',
+    checked:
+      'Unit tests for the matches (by what they do as well as by name, those whose name fits first). The existing mention tests pass unchanged. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-11',
+    area: 'Product',
     title: 'Point at a name to see who it is',
     brief:
       'Pointing at someone’s name in chat or on a comment now says what they do here and their bio, as well as their local time, so you know who you are talking to without opening their profile.',

@@ -37,6 +37,17 @@ describe('the handle being written', () => {
 });
 
 describe('who it could mean', () => {
+  test('by what they do here too, after anyone whose name or username fits', () => {
+    const team = [
+      { ...member('dana', 'Dana Design'), title: null },
+      { ...member('lee', 'Lee Park'), title: 'Design lead' },
+      { ...member('ola', 'Ola Ade'), title: 'Backend' },
+    ];
+    expect(matchingMembers(team, 'design', null).map((m) => m.username)).toEqual(['dana', 'lee']);
+    expect(matchingMembers(team, 'back', null).map((m) => m.username)).toEqual(['ola']);
+    expect(matchingMembers(team, 'lead', null).map((m) => m.username)).toEqual(['lee']);
+  });
+
   test('by username or name, a few at most, never yourself', () => {
     expect(matchingMembers(TEAM, 'sa', 'alex').map((m) => m.username)).toEqual(['sam', 'samira']);
     expect(matchingMembers(TEAM, 'kim', null).map((m) => m.username)).toEqual(['alex']);
