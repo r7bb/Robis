@@ -413,9 +413,10 @@ export async function keyboardDialogsJourney(checks: Checks, port: number) {
     );
     await press(page, 'Escape');
 
-    // The calendar: J moves to the next week, T comes back to this one.
+    // The calendar: J moves to the next week, T comes back to this one. Weeks are
+    // told apart by their first day: the title can name the same month for both.
     await page.goto(`${WEB}${ws}/calendar`);
-    const weekTitle = `document.querySelector('[data-week-title]')?.textContent ?? ''`;
+    const weekTitle = `document.querySelector('[data-week-start]')?.getAttribute('data-week-start') ?? ''`;
     await page.waitFor(`!!(${weekTitle})`, WAIT_MS);
     const thisWeek = await page.eval<string>(weekTitle);
     await page.eval('document.activeElement?.blur(); document.body.focus()');

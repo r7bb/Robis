@@ -260,7 +260,10 @@ export function WeekView({ workspaceId }: { workspaceId: string }) {
     <section aria-label={t('calendar.weekOf', { date: dayLabel(week.days[0]!) })}>
       <div className="mb-4 flex flex-wrap items-end gap-3">
         <div className="mr-auto">
-          <h2 data-week-title className="text-2xl font-semibold tracking-tight text-content">
+          <h2
+            data-week-start={week.firstDay}
+            className="text-2xl font-semibold tracking-tight text-content"
+          >
             {weekTitle(week.days, (start, end) => t('calendar.span', { start, end }))}
           </h2>
           <p className="mt-0.5 text-xs text-faint">
