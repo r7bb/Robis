@@ -202,15 +202,16 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A way back to the latest message, counting what came in.** Reading up
+  through a chat room, a button now offers the way back to the newest
+  message and counts what has come in meanwhile (2 new messages), as in
+  Slack.
 - **Every tab says what it is.** A browser tab on Robis now names its page
   (an issue’s key and title, a board, a document, a search, the feed or the
   calendar) rather than only Robis, so tabs and history tell pages apart.
 - **/ goes to search.** On any workspace page, / now puts the caret in the
   search box with what was there selected, as on GitHub, Linear and Slack;
   the ? list says so.
-- **H snoozes an inbox entry from the keyboard.** Moving through the inbox
-  by keyboard, H now opens the snooze choices for the entry in hand, focus
-  on the first, as in Linear; on one already snoozed it brings it back.
 
 <!-- latest:end -->
 

@@ -128,3 +128,27 @@ export function namesMe(body: string, handle: string | null): boolean {
   if (!handle) return false;
   return parseMentions(body).includes(handle.toLowerCase());
 }
+
+/** Scrolled up further than this from the newest message, the way back is offered. */
+export const JUMP_AFTER_PX = 300;
+
+/** Whether the reader is up in the history, and how many messages came in since. */
+export type JumpState = { away: boolean; fresh: number };
+
+export type JumpEvent =
+  | { type: 'scrolled'; away: boolean }
+  | { type: 'arrived' }
+  | { type: 'jumped' };
+
+/**
+ * The way back to the newest message, as Slack offers it: shown once the
+ * reader is well up in the history, counting what has come in since; gone,
+ * and the count with it, once they are back at the end. The same state comes
+ * back when nothing changed, so a scroll does not redraw the room.
+ */
+export function jumpAfter(state: JumpState, event: JumpEvent): JumpState {
+  if (event.type === 'jumped') return state.away || state.fresh ? { away: false, fresh: 0 } : state;
+  if (event.type === 'arrived') return state.away ? { ...state, fresh: state.fresh + 1 } : state;
+  if (event.away === state.away) return state;
+  return event.away ? { ...state, away: true } : { away: false, fresh: 0 };
+}

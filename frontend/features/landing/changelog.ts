@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-11',
     area: 'Product',
+    title: 'A way back to the latest message, counting what came in',
+    brief:
+      'Reading up through a chat room, a button now offers the way back to the newest message and counts what has come in meanwhile (2 new messages), as in Slack.',
+    summary:
+      'Scrolled up into a room’s history, nothing said that the conversation had moved on below, and getting back meant a long scroll. Now, once you are well up, a small button floats over the bottom of the room: Back to the latest, or, when messages arrive while you read, how many (1 new message, 3 new messages). Pressing it brings you to the newest, smoothly unless you have asked your system for less motion, and from there the room follows the conversation again. Scrolling back down yourself puts it away. Nothing pulls you down while you read: the count is all that changes.',
+    checked:
+      'Unit tests for the button’s state (offered once well up, counting arrivals; nothing counted at the end; gone, with its count, on scrolling back or pressing it; a scroll that changes nothing redraws nothing). The chat journey reads up to an old message, finds 1 new message offered when one arrives, presses it and lands at the newest. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-11',
+    area: 'Product',
     title: 'Every tab says what it is',
     brief:
       'A browser tab on Robis now names its page (an issue’s key and title, a board, a document, a search, the feed or the calendar) rather than only Robis, so tabs and history tell pages apart.',

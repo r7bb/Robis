@@ -2,7 +2,7 @@
 
 import type { Avatar as AvatarRef, UserStatus } from '@robis/shared';
 import Link from 'next/link';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { EmptyView } from '../../components/empty-view.tsx';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { BASE_URL } from '../../lib/api.ts';
@@ -12,12 +12,20 @@ import { formatDaySeparator, formatExact, formatTime, isSameDay } from '../../li
 import { useArrivals } from '../../lib/use-arrivals.ts';
 import { useMemberStatuses, useMemberZones } from '../../lib/use-member-avatars.ts';
 import { usePeople } from '../../lib/use-people.ts';
+import { useReducedMotion } from '../../lib/use-reduced-motion.ts';
 import { useScrollToHash } from '../../lib/use-scroll-to-hash.ts';
 import { IssueFromMessage } from '../assist/issue-from-message.tsx';
 import { RemindMe } from '../reminders/remind-me.tsx';
 import { StatusEmoji } from '../status/status-emoji.tsx';
 import { StoryRing } from '../stories/story-ring.tsx';
-import { EDIT_LAST_MESSAGE, firstUnread, lastOwnMessage, namesMe } from './chat-place.ts';
+import {
+  EDIT_LAST_MESSAGE,
+  firstUnread,
+  JUMP_AFTER_PX,
+  jumpAfter,
+  lastOwnMessage,
+  namesMe,
+} from './chat-place.ts';
 import { CopyMessageLink } from './copy-message-link.tsx';
 import { MarkUnreadButton } from './mark-unread.tsx';
 import { MessageBody } from './message-body.tsx';
@@ -133,6 +141,9 @@ export function MessageList({
 
   // A room opens on its latest message, unless a link names one to open at.
   const landed = useRef(false);
+  // Up in the history: the way back to the newest, and what came in since.
+  const [jump, jumpTo] = useReducer(jumpAfter, { away: false, fresh: 0 });
+  const still = useReducedMotion();
 
   // The id of the newest message is the whole trigger. Depending on
   // `messages` instead would re-run on every refetch that returns the same
@@ -150,7 +161,10 @@ export function MessageList({
     }
 
     const distanceFromBottom = element.scrollHeight - element.scrollTop - element.clientHeight;
-    if (distanceFromBottom > 160) return;
+    if (distanceFromBottom > 160) {
+      jumpTo({ type: 'arrived' });
+      return;
+    }
 
     bottomAnchor.current?.scrollIntoView({ block: 'end' });
   }, [lastId]);
@@ -164,8 +178,9 @@ export function MessageList({
     const column = messagesColumn.current;
     if (!element || !column) return;
     const onScroll = () => {
-      pinned.current =
-        element.scrollHeight - element.scrollTop - element.clientHeight < PINNED_WITHIN_PX;
+      const fromEnd = element.scrollHeight - element.scrollTop - element.clientHeight;
+      pinned.current = fromEnd < PINNED_WITHIN_PX;
+      jumpTo({ type: 'scrolled', away: fromEnd > JUMP_AFTER_PX });
     };
     const keep = new ResizeObserver(() => {
       if (pinned.current && !window.location.hash.startsWith('#message-')) {
@@ -212,73 +227,105 @@ export function MessageList({
     // would otherwise shrink to the scroller's height, and a long conversation
     // would overflow upward, past the top, where no scrolling reaches; and
     // `min-h-0` lets the scroller itself be shorter than its content.
-    <div ref={scroller} className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-3">
-      <div ref={messagesColumn} className="flex min-h-full shrink-0 flex-col justify-end">
-        {quotedMissing ? (
-          <p role="status" className="mb-3 text-center text-xs text-faint">
-            That message is too far back to find here.
-          </p>
-        ) : null}
-        {hasOlder ? (
-          <div className="mb-3 text-center">
-            <button
-              type="button"
-              onClick={() => void onLoadOlder()}
-              disabled={loadingOlder}
-              className="rounded-full border border-line px-3 py-1 text-xs text-muted transition-colors hover:border-accent-soft hover:text-content disabled:opacity-50"
-            >
-              {loadingOlder ? 'Loading…' : 'Load earlier messages'}
-            </button>
-          </div>
-        ) : null}
-
-        {messages.length === 0 ? (
-          <div className="pt-8">
-            <EmptyView view="messages" />
-          </div>
-        ) : null}
-
-        <ol className="space-y-0.5">
-          {messages.map((message, index) => {
-            const previous = messages[index - 1];
-            const grouped = groupsWith(message, previous);
-            const newDay = !previous || !isSameDay(previous.createdAt, message.createdAt);
-
-            return (
-              <li
-                key={message.id}
-                id={`message-${message.id}`}
-                data-arrived={arrived(message.id) || undefined}
-                className="scroll-mt-16"
+    <div className="relative flex min-h-0 flex-1 flex-col">
+      <div ref={scroller} className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-3">
+        <div ref={messagesColumn} className="flex min-h-full shrink-0 flex-col justify-end">
+          {quotedMissing ? (
+            <p role="status" className="mb-3 text-center text-xs text-faint">
+              That message is too far back to find here.
+            </p>
+          ) : null}
+          {hasOlder ? (
+            <div className="mb-3 text-center">
+              <button
+                type="button"
+                onClick={() => void onLoadOlder()}
+                disabled={loadingOlder}
+                className="rounded-full border border-line px-3 py-1 text-xs text-muted transition-colors hover:border-accent-soft hover:text-content disabled:opacity-50"
               >
-                {newDay ? <DaySeparator at={message.createdAt} /> : null}
-                {message.id === firstNewId ? <NewSeparator /> : null}
+                {loadingOlder ? 'Loading…' : 'Load earlier messages'}
+              </button>
+            </div>
+          ) : null}
 
-                <MessageRow
-                  workspaceId={workspaceId}
-                  message={message}
-                  avatar={avatars?.get(message.authorId) ?? null}
-                  status={statuses.get(message.authorId) ?? null}
-                  zone={zones.get(message.authorId) ?? null}
-                  grouped={grouped}
-                  deletable={canModerate || message.authorId === currentUserId}
-                  editable={message.authorId === currentUserId && message.body !== ''}
-                  editing={editingId === message.id}
-                  onEdit={() => setEditingId(message.id)}
-                  onEditDone={stopEditing}
-                  canReact={canReact}
-                  canPin={canPin}
-                  onDelete={() => onDelete(message.id)}
-                  mentionsMe={message.authorId !== currentUserId && namesMe(message.body, myHandle)}
-                />
-              </li>
-            );
-          })}
-        </ol>
+          {messages.length === 0 ? (
+            <div className="pt-8">
+              <EmptyView view="messages" />
+            </div>
+          ) : null}
 
-        <div ref={bottomAnchor} />
+          <ol className="space-y-0.5">
+            {messages.map((message, index) => {
+              const previous = messages[index - 1];
+              const grouped = groupsWith(message, previous);
+              const newDay = !previous || !isSameDay(previous.createdAt, message.createdAt);
+
+              return (
+                <li
+                  key={message.id}
+                  id={`message-${message.id}`}
+                  data-arrived={arrived(message.id) || undefined}
+                  className="scroll-mt-16"
+                >
+                  {newDay ? <DaySeparator at={message.createdAt} /> : null}
+                  {message.id === firstNewId ? <NewSeparator /> : null}
+
+                  <MessageRow
+                    workspaceId={workspaceId}
+                    message={message}
+                    avatar={avatars?.get(message.authorId) ?? null}
+                    status={statuses.get(message.authorId) ?? null}
+                    zone={zones.get(message.authorId) ?? null}
+                    grouped={grouped}
+                    deletable={canModerate || message.authorId === currentUserId}
+                    editable={message.authorId === currentUserId && message.body !== ''}
+                    editing={editingId === message.id}
+                    onEdit={() => setEditingId(message.id)}
+                    onEditDone={stopEditing}
+                    canReact={canReact}
+                    canPin={canPin}
+                    onDelete={() => onDelete(message.id)}
+                    mentionsMe={
+                      message.authorId !== currentUserId && namesMe(message.body, myHandle)
+                    }
+                  />
+                </li>
+              );
+            })}
+          </ol>
+
+          <div ref={bottomAnchor} />
+        </div>
       </div>
+      {jump.away ? (
+        <JumpToLatest
+          fresh={jump.fresh}
+          onJump={() => {
+            const element = scroller.current;
+            element?.scrollTo({ top: element.scrollHeight, behavior: still ? 'auto' : 'smooth' });
+            pinned.current = true;
+            jumpTo({ type: 'jumped' });
+          }}
+        />
+      ) : null}
     </div>
+  );
+}
+
+/** Back to the newest message, saying how many came in while reading up. */
+function JumpToLatest({ fresh, onJump }: { fresh: number; onJump: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onJump}
+      className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full border border-line bg-raised px-3 py-1 text-xs font-medium text-content shadow-lg shadow-black/20 transition-colors hover:border-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+    >
+      <span aria-live="polite">
+        {fresh > 0
+          ? `${fresh} new ${fresh === 1 ? 'message' : 'messages'} ↓`
+          : 'Back to the latest ↓'}
+      </span>
+    </button>
   );
 }
 

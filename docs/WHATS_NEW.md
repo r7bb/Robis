@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A way back to the latest message, counting what came in** (2026-12-11).
+  Reading up through a chat room, a button now offers the way back to the
+  newest message and counts what has come in meanwhile (2 new messages), as
+  in Slack.
 - **Every tab says what it is** (2026-12-11). A browser tab on Robis now
   names its page (an issue’s key and title, a board, a document, a search,
   the feed or the calendar) rather than only Robis, so tabs and history tell

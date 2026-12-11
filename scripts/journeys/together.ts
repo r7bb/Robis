@@ -532,6 +532,30 @@ export async function chatJourney(checks: Checks, ports: readonly [number, numbe
       'a web address in a message is a link that opens in a new tab, its full stop left out',
       linked,
     );
+
+    // Ben is up in the history (at the old message): the way back says a message came in.
+    const jumpButton = `[...document.querySelectorAll('aside[aria-label="Chat"] button')].find((b) => /new message|Back to the latest/.test(b.textContent))`;
+    const offered = await waitUntil(
+      ben.page,
+      `/1 new message/.test(${jumpButton}?.textContent ?? '')`,
+    );
+    await ben.page.eval(`${jumpButton}?.click()`);
+    const atEnd = await waitUntil(
+      ben.page,
+      `(() => {
+        const list = [...document.querySelectorAll('aside[aria-label="Chat"] .overflow-y-auto')].find((l) => l.querySelector('[id^="message-"]'));
+        return !!list && list.scrollHeight - list.scrollTop - list.clientHeight < 160 && !(${jumpButton});
+      })()`,
+    );
+    checks.check(
+      'reading up in a room, a new message is counted on a way back, which goes to the latest',
+      offered && atEnd,
+      JSON.stringify({
+        offered,
+        atEnd,
+        button: await ben.page.eval<string | null>(`${jumpButton}?.textContent ?? null`),
+      }),
+    );
   } finally {
     leave([ada, ben]);
   }

@@ -3,6 +3,7 @@ import { MESSAGE_REACTIONS } from '@robis/shared';
 import {
   firstUnread,
   isEditLastKey,
+  jumpAfter,
   lastOwnMessage,
   MESSAGE_REACTION_FACES,
   namesMe,
@@ -182,5 +183,33 @@ describe('namesMe', () => {
     expect(namesMe('@benjamin look', 'ben')).toBe(false);
     expect(namesMe('mail ben@example.com', 'ben')).toBe(false);
     expect(namesMe('@ben look', null)).toBe(false);
+  });
+});
+
+describe('the way back to the newest message', () => {
+  const start = { away: false, fresh: 0 };
+
+  test('offered once well up in the history, counting what arrives', () => {
+    const up = jumpAfter(start, { type: 'scrolled', away: true });
+    expect(up).toEqual({ away: true, fresh: 0 });
+    const two = jumpAfter(jumpAfter(up, { type: 'arrived' }), { type: 'arrived' });
+    expect(two).toEqual({ away: true, fresh: 2 });
+  });
+
+  test('at the end, what arrives is simply read: nothing counted', () => {
+    expect(jumpAfter(start, { type: 'arrived' })).toBe(start);
+  });
+
+  test('back at the end, by scrolling or by the button, the count goes', () => {
+    const waiting = { away: true, fresh: 3 };
+    expect(jumpAfter(waiting, { type: 'scrolled', away: false })).toEqual(start);
+    expect(jumpAfter(waiting, { type: 'jumped' })).toEqual(start);
+  });
+
+  test('a scroll that changes nothing keeps the same state, so nothing redraws', () => {
+    const up = { away: true, fresh: 1 };
+    expect(jumpAfter(up, { type: 'scrolled', away: true })).toBe(up);
+    expect(jumpAfter(start, { type: 'scrolled', away: false })).toBe(start);
+    expect(jumpAfter(start, { type: 'jumped' })).toBe(start);
   });
 });
