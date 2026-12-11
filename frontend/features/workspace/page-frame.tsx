@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { call } from '../../lib/api.ts';
+import { usePageTitle } from '../../lib/page-title.ts';
 
 /** The workspace and the caller's role there, for a page in the middle. */
 export function useWorkspaceRole() {
@@ -29,6 +30,7 @@ export function PageFrame({
   /** For a page that is a grid, such as the week: the room it needs. */
   wide?: boolean;
 }) {
+  usePageTitle(title);
   return (
     <div className={`mx-auto w-full px-6 py-8 ${wide ? 'max-w-6xl' : 'max-w-3xl'}`}>
       <h1 className="text-balance text-lg font-semibold tracking-tight text-content">{title}</h1>

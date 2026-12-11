@@ -380,6 +380,13 @@ export async function keyboardDialogsJourney(checks: Checks, port: number) {
     await page.eval(`document.querySelector('button[title="Copy ${keyed.key}"]')?.click()`);
     const keyCopied = await waitUntil(page, `window.__copied === ${JSON.stringify(keyed.key)}`);
     checks.check('on an issue, pressing its key copies it', keyCopied, keyed.key);
+    // The tab names the issue: its key and title, then Robis.
+    const tabTitle = await page.eval<string>('document.title');
+    checks.check(
+      'an issue’s tab is titled with its key and title',
+      /(^|\) )[A-Z][A-Z0-9]*-\d+ Reach me by keyboard · Robis$/.test(tabTitle),
+      tabTitle,
+    );
     // Empty the comment box again, so leaving the page asks nothing.
     await page.eval(`(() => {
       const box = document.querySelector('${comment}');

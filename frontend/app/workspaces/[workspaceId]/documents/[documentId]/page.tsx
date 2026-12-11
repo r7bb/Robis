@@ -14,6 +14,7 @@ import { LiveStatus } from '../../../../../features/documents/live-status.tsx';
 import { textStats } from '../../../../../features/documents/text-stats.ts';
 import { Whiteboard } from '../../../../../features/whiteboard/whiteboard.tsx';
 import { call } from '../../../../../lib/api.ts';
+import { usePageTitle } from '../../../../../lib/page-title.ts';
 import { saveFile } from '../../../../../lib/save-file.ts';
 import { lastTheme, useApplyTheme } from '../../../../../lib/theme.ts';
 import { useDocument } from '../../../../../lib/use-document.ts';
@@ -33,6 +34,7 @@ function DocumentView() {
   });
 
   useApplyTheme(workspace.data?.workspace.theme ?? lastTheme());
+  usePageTitle(meta.data?.document.title);
 
   const remove = useMutation({
     mutationFn: () => call(contracts['documents.delete'], { params: { workspaceId, documentId } }),

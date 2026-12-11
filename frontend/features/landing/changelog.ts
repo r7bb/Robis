@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-11',
     area: 'Product',
+    title: 'Every tab says what it is',
+    brief:
+      'A browser tab on Robis now names its page (an issue’s key and title, a board, a document, the calendar or People) rather than only Robis, so tabs and history tell pages apart.',
+    summary:
+      'With a few issues open in tabs, every one of them said Robis, and so did every line of the browser’s history. Now a tab names its page first and Robis after: an issue by its key and title (REL-4 Fix the login · Robis), a board by its name, a document by its title, and the calendar, People, Insights, Meetings, Releases, Activity and Automations by their heading. A long name is cut with an ellipsis, since a tab has room for little, and while a page is still loading the tab keeps the title it had. The count of unread notifications still sits in front when there is one.',
+    checked:
+      'Unit tests for the title (the page first then Robis, blank parts left out, line breaks flattened, a long name cut). The keyboard journey opens an issue and finds its tab titled with its key and title, then Robis. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-11',
+    area: 'Product',
     title: '/ goes to search',
     brief:
       'On any workspace page, / now puts the caret in the search box with what was there selected, as on GitHub, Linear and Slack; the ? list says so.',

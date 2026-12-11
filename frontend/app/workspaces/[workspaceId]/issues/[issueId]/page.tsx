@@ -11,6 +11,7 @@ import { ISSUE_PAGE_SHORTCUTS } from '../../../../../features/issues/issue-page-
 import { useIssueKeys } from '../../../../../features/issues/use-issue-keys.ts';
 import { WorkspaceShortcuts } from '../../../../../features/workspace/workspace-shortcuts.tsx';
 import { call } from '../../../../../lib/api.ts';
+import { usePageTitle } from '../../../../../lib/page-title.ts';
 import { useCoalesced, useRealtime } from '../../../../../lib/realtime.ts';
 import { concernsIssue } from '../../../../../lib/realtime-events.ts';
 import { remembered } from '../../../../../lib/remembered.ts';
@@ -65,6 +66,7 @@ export default function IssuePage() {
     ),
   });
   const data = issue.data?.issue;
+  usePageTitle(data ? `${data.key} ${data.title}` : null);
 
   return (
     <main className="mx-auto max-w-4xl px-6 py-12">

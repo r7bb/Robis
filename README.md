@@ -202,15 +202,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Every tab says what it is.** A browser tab on Robis now names its page
+  (an issue’s key and title, a board, a document, the calendar or People)
+  rather than only Robis, so tabs and history tell pages apart.
 - **/ goes to search.** On any workspace page, / now puts the caret in the
   search box with what was there selected, as on GitHub, Linear and Slack;
   the ? list says so.
 - **H snoozes an inbox entry from the keyboard.** Moving through the inbox
   by keyboard, H now opens the snooze choices for the entry in hand, focus
   on the first, as in Linear; on one already snoozed it brings it back.
-- **Move through the calendar by keyboard.** On the calendar, J or N goes to
-  the next week, K or P to the one before and T back to this week, as in
-  Google Calendar; the buttons and the ? list name their keys.
 
 <!-- latest:end -->
 

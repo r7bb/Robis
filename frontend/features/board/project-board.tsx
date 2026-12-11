@@ -37,6 +37,7 @@ import {
 import { commentDraftBox } from '../../lib/kept-draft.ts';
 import { COMPOSE_PARAM } from '../../lib/links.ts';
 import { boardCommands } from '../../lib/page-commands.ts';
+import { usePageTitle } from '../../lib/page-title.ts';
 import { may } from '../../lib/permissions.ts';
 import { useCoalesced } from '../../lib/realtime.ts';
 import { concernsBoard } from '../../lib/realtime-events.ts';
@@ -194,6 +195,7 @@ export function ProjectBoard({
   });
   const thisProject = projects.data?.projects.find((p) => p.id === projectId);
   const projectName = thisProject?.name ?? 'this board';
+  usePageTitle(thisProject?.name);
   const wip = useColumnLimits(thisProject?.wipLimits, board.issues);
   // Each parent's sub-issues on this board, done of all, for its card.
   const progress = subIssueProgress(board.issues);
