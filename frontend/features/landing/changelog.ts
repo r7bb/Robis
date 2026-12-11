@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-11',
     area: 'Product',
+    title: 'The People page says what each person does',
+    brief:
+      'Each name on the People page now has a quiet line under it with what that person does here and their bio, from their profile, so the list reads as a team rather than a column of usernames.',
+    summary:
+      'The People page listed names, usernames and roles, and to learn who did what you opened each profile in turn. Now, under each name, one line says what they do here and the line they wrote about themselves (Founder · Building Robis…), cut to fit with the whole bio a point away. Someone who has filled in neither looks as before. Both come from their profile in this workspace, so they show only to its members, as on the profile itself.',
+    checked:
+      'An API test: the members list carries each member’s title and bio, and nothing for someone who set neither. Seen on the People page in a browser. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-11',
+    area: 'Product',
     title: 'Say who you are: a bio, where you work and study, and an intro like a README',
     brief:
       'A profile can now carry a line about you, where you work, your school, where you are based, a website, and a longer intro read as a GitHub README is, with headings, lists and links.',

@@ -93,6 +93,8 @@ export async function memberRoutes(app: FastifyInstance, opts: { db: Database })
           kind: users.kind,
           role: workspaceMembers.role,
           joinedAt: workspaceMembers.createdAt,
+          title: workspaceMembers.title,
+          bio: workspaceMembers.bio,
           avatarKind: users.avatarKind,
           avatarRef: users.avatarRef,
           avatarUpdatedAt: users.avatarUpdatedAt,

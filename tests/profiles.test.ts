@@ -178,6 +178,22 @@ describe('a profile', () => {
     });
   });
 
+  test('the members list carries what each does and their bio, for the People page', async () => {
+    const { owner, member, workspace } = await team();
+    await request(`/workspaces/${workspace.id}/people/me`, {
+      method: 'PATCH',
+      actor: member,
+      payload: { title: 'Backend', bio: 'Queues and retries.' },
+    });
+    const listed = (await request(`/workspaces/${workspace.id}/members`, { actor: owner })).json()
+      .members as { userId: string; title: string | null; bio: string | null }[];
+    expect(listed.find((m) => m.userId === member.id)).toMatchObject({
+      title: 'Backend',
+      bio: 'Queues and retries.',
+    });
+    expect(listed.find((m) => m.userId === owner.id)).toMatchObject({ title: null, bio: null });
+  });
+
   test('a website is a web page or nothing, and each part has its length', async () => {
     const { member, workspace } = await team();
     const edit = (payload: unknown) =>

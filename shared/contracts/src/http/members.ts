@@ -26,6 +26,9 @@ const member = z.object({
   localTimeZone: z.string().nullable().default(null),
   /** Their status beside their name; null for none or one past its time. */
   status: userStatus,
+  /** What they do here, and their line about themselves, from their profile; null for none. */
+  title: z.string().nullable().default(null),
+  bio: z.string().nullable().default(null),
 });
 
 /** An invitation as the workspace that sent it sees it. */

@@ -186,22 +186,27 @@ export function MemberList({
                     size="md"
                   />
                 </StoryRing>
-                <Link
-                  href={personHref(workspaceId, member.userId)}
-                  className="rounded text-sm text-content underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
-                >
-                  {member.name}
-                </Link>
-                <StatusEmoji status={member.status} />
-                {member.kind === 'agent' && <AgentBadge />}
-                <span className="ml-2 text-xs text-faint">
-                  @{member.username}
-                  {member.email ? ` · ${member.email}` : ''}
-                  {member.localTimeZone ? (
-                    <span title={member.localTimeZone} suppressHydrationWarning>
-                      {` · ${localTimeLine(member.localTimeZone, new Date())}`}
+                <span className="min-w-0">
+                  <span className="flex flex-wrap items-center gap-x-2">
+                    <Link
+                      href={personHref(workspaceId, member.userId)}
+                      className="rounded text-sm text-content underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+                    >
+                      {member.name}
+                    </Link>
+                    <StatusEmoji status={member.status} />
+                    {member.kind === 'agent' && <AgentBadge />}
+                    <span className="text-xs text-faint">
+                      @{member.username}
+                      {member.email ? ` · ${member.email}` : ''}
+                      {member.localTimeZone ? (
+                        <span title={member.localTimeZone} suppressHydrationWarning>
+                          {` · ${localTimeLine(member.localTimeZone, new Date())}`}
+                        </span>
+                      ) : null}
                     </span>
-                  ) : null}
+                  </span>
+                  <MemberLine title={member.title} bio={member.bio} />
                 </span>
               </span>
 
@@ -262,5 +267,20 @@ export function MemberList({
         <SentInvitations workspaceId={workspaceId} focusAfter={`members-heading-${workspaceId}`} />
       )}
     </section>
+  );
+}
+
+/** What they do here and their line about themselves, from their profile, on one quiet line. */
+function MemberLine({ title, bio }: { title: string | null; bio: string | null }) {
+  if (!title && !bio) return null;
+  return (
+    <span
+      className="mt-0.5 block max-w-[52ch] truncate text-xs text-muted"
+      title={bio ?? undefined}
+    >
+      {title ? <span className="text-content/80">{title}</span> : null}
+      {title && bio ? ' · ' : null}
+      {bio}
+    </span>
   );
 }

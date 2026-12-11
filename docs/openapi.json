@@ -2414,6 +2414,20 @@
                                 "type": "null"
                               }
                             ]
+                          },
+                          "title": {
+                            "default": null,
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "bio": {
+                            "default": null,
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           }
                         },
                         "required": [
@@ -2426,7 +2440,9 @@
                           "joinedAt",
                           "avatar",
                           "localTimeZone",
-                          "status"
+                          "status",
+                          "title",
+                          "bio"
                         ],
                         "additionalProperties": false
                       }
