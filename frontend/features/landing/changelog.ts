@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-11',
     area: 'Product',
+    title: 'Preview your intro before you save it',
+    brief:
+      'Writing your profile’s intro, Preview now shows it as it will read (headings, lists and links), as GitHub previews a README, and Write goes back to the words.',
+    summary:
+      'An intro is plain text read as a README, so whether a # made a heading or a - a list showed only once it was saved. Now the intro in Edit profile has Write and Preview beside its name: Preview shows exactly what your profile will show, drawn by the same code, and Write returns to the box with your words as you left them. An empty intro says there is nothing to preview yet.',
+    checked:
+      'The keyboard journey opens the editor from Add an intro, writes a heading and a list, presses Preview and finds the heading drawn in place of the box. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-11',
+    area: 'Product',
     title: 'The tab names the issue open in the peek',
     brief:
       'With an issue open in the peek over a board, the browser tab now names that issue, and goes back to the board’s name when the peek closes.',

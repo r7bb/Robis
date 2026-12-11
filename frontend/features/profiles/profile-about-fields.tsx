@@ -7,7 +7,8 @@ import {
   PROFILE_PLACE_MAX_LENGTH,
   PROFILE_WEBSITE_MAX_LENGTH,
 } from '@robis/shared';
-import { useId } from 'react';
+import { useId, useState } from 'react';
+import { IntroBody } from './profile-about.tsx';
 import type { ProfileData } from './profile-model.ts';
 
 /** The more-about-you part of a profile, as a GitHub profile has it. */
@@ -94,6 +95,8 @@ export function AboutFields({
   field: string;
 }) {
   const introId = useId();
+  // The intro as it will read, before it is saved, as GitHub previews a README.
+  const [previewing, setPreviewing] = useState(false);
   const set = (part: Exclude<keyof About, 'links'>) => (value: string) =>
     onChange({ ...about, [part]: value });
   const setLink = (at: number) => (value: string) =>
@@ -172,26 +175,73 @@ export function AboutFields({
         </div>
       </fieldset>
       <div>
-        <label htmlFor={introId} className={LABEL}>
-          Intro
-        </label>
-        <textarea
-          id={introId}
-          name="intro"
-          rows={6}
-          className={`${field} min-h-32 resize-y`}
-          value={about.intro}
-          maxLength={PROFILE_INTRO_MAX_LENGTH}
-          placeholder={
-            '# Hi, I am…\n\nWhat you do, what you like working on, how to reach you.\n- one thing\n- another'
-          }
-          onChange={(event) => set('intro')(event.target.value)}
-        />
+        <div className="mb-1 flex items-center justify-between gap-2">
+          <label htmlFor={introId} className="block text-xs font-medium text-muted">
+            Intro
+          </label>
+          <WriteOrPreview previewing={previewing} onChange={setPreviewing} />
+        </div>
+        {previewing ? (
+          about.intro.trim() ? (
+            <IntroBody text={about.intro} />
+          ) : (
+            <p className="rounded-md border border-line px-3 py-6 text-center text-sm text-faint">
+              Nothing to preview yet.
+            </p>
+          )
+        ) : (
+          <textarea
+            id={introId}
+            name="intro"
+            rows={6}
+            className={`${field} min-h-32 resize-y`}
+            value={about.intro}
+            maxLength={PROFILE_INTRO_MAX_LENGTH}
+            placeholder={
+              '# Hi, I am…\n\nWhat you do, what you like working on, how to reach you.\n- one thing\n- another'
+            }
+            onChange={(event) => set('intro')(event.target.value)}
+          />
+        )}
         <p className="mt-1 text-xs text-faint">
           Like a README: # for a heading, - for a list, a blank line between paragraphs. Web
           addresses become links.
         </p>
       </div>
     </div>
+  );
+}
+
+/** Write the intro, or see it as it will read: two buttons, the one in use pressed. */
+function WriteOrPreview({
+  previewing,
+  onChange,
+}: {
+  previewing: boolean;
+  onChange: (previewing: boolean) => void;
+}) {
+  const button = (on: boolean) =>
+    `rounded px-2 py-0.5 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
+      on ? 'bg-surface text-content' : 'text-muted hover:text-content'
+    }`;
+  return (
+    <span className="flex gap-1 rounded-md border border-line p-0.5">
+      <button
+        type="button"
+        aria-pressed={!previewing}
+        className={button(!previewing)}
+        onClick={() => onChange(false)}
+      >
+        Write
+      </button>
+      <button
+        type="button"
+        aria-pressed={previewing}
+        className={button(previewing)}
+        onClick={() => onChange(true)}
+      >
+        Preview
+      </button>
+    </span>
   );
 }

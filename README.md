@@ -202,15 +202,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Preview your intro before you save it.** Writing your profile’s intro,
+  Preview now shows it as it will read (headings, lists and links), as
+  GitHub previews a README, and Write goes back to the words.
 - **The tab names the issue open in the peek.** With an issue open in the
   peek over a board, the browser tab now names that issue, and goes back to
   the board’s name when the peek closes.
 - **Links on a profile: your GitHub, LinkedIn and more.** A profile can now
   carry up to four links besides its website, as GitHub has social accounts,
   each shown by its site’s name (GitHub, LinkedIn, X) and its address.
-- **The stalled first visit in the smoke test, found.** The smoke test’s
-  occasional unhydrated first page came from the test browser updating its
-  own certificate list mid-load; it no longer fetches updates while testing.
 
 <!-- latest:end -->
 

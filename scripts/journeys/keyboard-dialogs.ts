@@ -481,6 +481,19 @@ export async function keyboardDialogsJourney(checks: Checks, port: number) {
       nudged && editorOpen,
       JSON.stringify({ nudged, editorOpen }),
     );
+    // Preview shows the intro as it will read, before it is saved.
+    await page.eval(`(() => {
+      const box = document.querySelector('textarea[name="intro"]');
+      if (!box) return;
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(box, '# Draft heading\\n- one');
+      box.dispatchEvent(new Event('input', { bubbles: true }));
+    })()`);
+    await page.clickText('main button', 'Preview');
+    const previewed = await waitUntil(
+      page,
+      `[...document.querySelectorAll('main h3')].some((h) => h.textContent === 'Draft heading') && !document.querySelector('textarea[name="intro"]')`,
+    );
+    checks.check('the intro previews as it will read before it is saved', previewed);
     await api(page, `${ws}/people/me`, 'PATCH', {
       bio: 'Keys before the mouse.',
       company: 'Robis',

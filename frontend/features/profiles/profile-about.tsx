@@ -69,50 +69,63 @@ const HEADING_CLASS = {
 } as const;
 
 /**
+ * An intro's words as a README shows them: headings, lists and paragraphs
+ * from plain text, web addresses as links, nothing else read as markup.
+ * Shared by the profile and the editor's preview, so they cannot differ.
+ */
+export function IntroBody({ text, className = '' }: { text: string; className?: string }) {
+  const blocks = introBlocks(text);
+  return (
+    <div
+      className={`${className} space-y-3 rounded-xl border border-line bg-raised px-5 py-4 text-sm leading-relaxed text-muted`}
+    >
+      {blocks.map((block, at) => {
+        if (block.kind === 'heading') {
+          const Tag = HEADING_TAG[block.level];
+          return (
+            // biome-ignore lint/suspicious/noArrayIndexKey: blocks have no identity beyond their place
+            <Tag key={at} className={`text-content ${HEADING_CLASS[block.level]}`}>
+              <LinkedText text={block.text} />
+            </Tag>
+          );
+        }
+        if (block.kind === 'list') {
+          return (
+            // biome-ignore lint/suspicious/noArrayIndexKey: blocks have no identity beyond their place
+            <ul key={at} className="list-disc space-y-1 pl-5 marker:text-faint">
+              {block.items.map((item, line) => (
+                // biome-ignore lint/suspicious/noArrayIndexKey: items have no identity beyond their place
+                <li key={line}>
+                  <LinkedText text={item} />
+                </li>
+              ))}
+            </ul>
+          );
+        }
+        return (
+          // biome-ignore lint/suspicious/noArrayIndexKey: blocks have no identity beyond their place
+          <p key={at} className="whitespace-pre-wrap break-words">
+            <LinkedText text={block.text} />
+          </p>
+        );
+      })}
+    </div>
+  );
+}
+
+/**
  * Their intro, as a README sits at the top of a GitHub profile: headings,
  * lists and paragraphs from the plain text they wrote, web addresses as
  * links, nothing else read as markup. Nothing when they wrote none.
  */
 export function IntroCard({ person }: { person: Person }) {
   if (!person.intro) return null;
-  const blocks = introBlocks(person.intro);
   return (
     <section aria-labelledby="profile-intro" className="mt-8 px-4">
       <h2 id="profile-intro" className="text-xs font-semibold uppercase tracking-wide text-faint">
         Intro
       </h2>
-      <div className="mt-3 space-y-3 rounded-xl border border-line bg-raised px-5 py-4 text-sm leading-relaxed text-muted">
-        {blocks.map((block, at) => {
-          if (block.kind === 'heading') {
-            const Tag = HEADING_TAG[block.level];
-            return (
-              // biome-ignore lint/suspicious/noArrayIndexKey: blocks have no identity beyond their place
-              <Tag key={at} className={`text-content ${HEADING_CLASS[block.level]}`}>
-                <LinkedText text={block.text} />
-              </Tag>
-            );
-          }
-          if (block.kind === 'list') {
-            return (
-              // biome-ignore lint/suspicious/noArrayIndexKey: blocks have no identity beyond their place
-              <ul key={at} className="list-disc space-y-1 pl-5 marker:text-faint">
-                {block.items.map((item, line) => (
-                  // biome-ignore lint/suspicious/noArrayIndexKey: items have no identity beyond their place
-                  <li key={line}>
-                    <LinkedText text={item} />
-                  </li>
-                ))}
-              </ul>
-            );
-          }
-          return (
-            // biome-ignore lint/suspicious/noArrayIndexKey: blocks have no identity beyond their place
-            <p key={at} className="whitespace-pre-wrap break-words">
-              <LinkedText text={block.text} />
-            </p>
-          );
-        })}
-      </div>
+      <IntroBody text={person.intro} className="mt-3" />
     </section>
   );
 }

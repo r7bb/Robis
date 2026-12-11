@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Preview your intro before you save it** (2026-12-11). Writing your
+  profile’s intro, Preview now shows it as it will read (headings, lists and
+  links), as GitHub previews a README, and Write goes back to the words.
 - **The tab names the issue open in the peek** (2026-12-11). With an issue
   open in the peek over a board, the browser tab now names that issue, and
   goes back to the board’s name when the peek closes.
