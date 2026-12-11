@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-11',
     area: 'Product',
+    title: 'J and K go through issues in the peek',
+    brief:
+      'With an issue open in the peek over a board, J and K show the next or previous issue in its column there, and H and L the one beside it, so a column can be read through without closing the peek.',
+    summary:
+      'Reading down a column meant opening a card, closing it, and opening the next. Worse, J pressed in the peek went off to the first card on the board behind. Now, with focus in the peek, J shows the issue below in the same column and K the one above, H and L the one at the same height in the column beside, the way Linear steps through issues. The peek stays open with focus in it, its card comes into view on the board behind, and the address follows, so Back walks you back through them. At the end of a column it stays where it is, as it does for an issue the board’s filter is hiding. Half a comment still asks before it is left behind. The ? list says so.',
+    checked:
+      'Unit tests for the step from the peek (down, up and across a column, nothing at either end, nothing for an issue not on the board as shown). The keyboard journey opens an issue in the peek, adds a second to its column, presses J (or K) and finds the other issue in the peek with focus still in it. The existing board-key tests pass unchanged. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-11',
+    area: 'Product',
     title: 'Set a due day in one tap',
     brief:
       'Under an issue’s due day are Today, Tomorrow, Friday and Monday, so the days people pick most no longer mean opening a calendar; the one set now is marked.',

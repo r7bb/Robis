@@ -202,15 +202,16 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **J and K go through issues in the peek.** With an issue open in the peek
+  over a board, J and K show the next or previous issue in its column there,
+  and H and L the one beside it, so a column can be read through without
+  closing the peek.
 - **Set a due day in one tap.** Under an issue’s due day are Today,
   Tomorrow, Friday and Monday, so the days people pick most no longer mean
   opening a calendar; the one set now is marked.
 - **The command palette forgives a typo.** Ctrl K or Cmd K now finds what
   you meant through one slip of the finger, so "calender" still goes to the
   calendar, while anything spelt right always comes first.
-- **Filter a board to the cards with no labels.** The board’s Label filter
-  now has No labels, for finding the work nobody has sorted yet; like any
-  filter it lives in the link and a saved view can keep it.
 
 <!-- latest:end -->
 

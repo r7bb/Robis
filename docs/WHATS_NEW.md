@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **J and K go through issues in the peek** (2026-12-11). With an issue open
+  in the peek over a board, J and K show the next or previous issue in its
+  column there, and H and L the one beside it, so a column can be read
+  through without closing the peek.
 - **Set a due day in one tap** (2026-12-11). Under an issue’s due day are
   Today, Tomorrow, Friday and Monday, so the days people pick most no longer
   mean opening a calendar; the one set now is marked.

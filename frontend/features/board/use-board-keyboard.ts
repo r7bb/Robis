@@ -2,7 +2,7 @@
 
 import type { IssuePriority, IssueStatus, Role } from '@robis/shared';
 import { useEffect, useRef } from 'react';
-import { stepCard } from '../../lib/board-keys.ts';
+import { stepCard, stepFromPeek } from '../../lib/board-keys.ts';
 import { useBoardShortcuts } from './use-board-shortcuts.ts';
 
 /**
@@ -68,6 +68,7 @@ export function useBoardKeyboard({
   openHelp,
   selecting,
   stopSelecting,
+  peek,
 }: {
   role: Role | undefined;
   /** Card ids by column, as shown. */
@@ -85,6 +86,8 @@ export function useBoardKeyboard({
   openHelp: () => void;
   selecting: boolean;
   stopSelecting: () => void;
+  /** The issue peeked over the board, and how to show another there. */
+  peek?: { peeked: string | null; open: (id: string) => void };
 }) {
   // A card that moves column is drawn anew, and focus falls to the page;
   // this puts it back on the card (or its Move button) once it is drawn.
@@ -114,6 +117,15 @@ export function useBoardKeyboard({
     if (found) run(found);
   };
   const step = (to: 'next' | 'previous' | 'left' | 'right') => () => {
+    // In the peek, the next issue is shown there, the peek kept open; its card
+    // comes into view on the board behind.
+    if (peek?.peeked && document.activeElement?.closest('[data-peek]')) {
+      const id = stepFromPeek(columns, peek.peeked, to);
+      if (!id) return;
+      peek.open(id);
+      card(id)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      return;
+    }
     const id = stepCard(columns, focusedCard(), to);
     if (id) focus(card(id));
   };

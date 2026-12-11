@@ -37,8 +37,18 @@ export type BoardShortcut = {
 
 export const BOARD_SHORTCUTS: readonly BoardShortcut[] = [
   { id: 'compose', keys: ['C'], does: 'New issue', section: 'Board', action: 'newIssue' },
-  { id: 'next', keys: ['J'], does: 'Next card down', section: 'Cards' },
-  { id: 'previous', keys: ['K'], does: 'Card above', section: 'Cards' },
+  {
+    id: 'next',
+    keys: ['J'],
+    does: 'Next card down, or the next issue in the peek',
+    section: 'Cards',
+  },
+  {
+    id: 'previous',
+    keys: ['K'],
+    does: 'Card above, or the issue above in the peek',
+    section: 'Cards',
+  },
   { id: 'left', keys: ['H'], does: 'Card in the column to the left', section: 'Cards' },
   { id: 'right', keys: ['L'], does: 'Card in the column to the right', section: 'Cards' },
   { id: 'open', keys: ['Enter'], does: 'Open the card', section: 'Cards' },
@@ -191,4 +201,19 @@ export function stepCard(
     if (there.length > 0) return there[Math.min(row, there.length - 1)]!;
   }
   return current;
+}
+
+/**
+ * The issue to show next in the peek, a step from the one peeked (J, K, H,
+ * L with focus in it), or null to stay: at a column's end, or for an issue
+ * not on the board as shown, rather than jumping to the first card.
+ */
+export function stepFromPeek(
+  columns: readonly (readonly string[])[],
+  peeked: string,
+  step: 'next' | 'previous' | 'left' | 'right',
+): string | null {
+  if (!columns.some((column) => column.includes(peeked))) return null;
+  const next = stepCard(columns, peeked, step);
+  return next && next !== peeked ? next : null;
 }

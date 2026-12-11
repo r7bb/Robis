@@ -226,6 +226,28 @@ export async function keyboardDialogsJourney(checks: Checks, port: number) {
         watched && takenInPeek && high,
         JSON.stringify({ watched, takenInPeek, high }),
       );
+      // J or K in the peek shows the other issue in its column there, the peek kept open.
+      await api(page, `${ws}/projects/${projectId}/issues`, 'POST', { title: 'The one below' });
+      await waitUntil(page, `document.querySelectorAll('[data-card]').length === 2`);
+      const peekedNow = `new URLSearchParams(location.search).get('issue')`;
+      const before = await page.eval<string | null>(peekedNow);
+      await page.eval(`document.querySelector('[data-peek]').focus()`);
+      await press(page, 'J');
+      const moved = async () => (await page.eval<string | null>(peekedNow)) !== before;
+      if (!(await waitUntil(page, `${peekedNow} !== ${JSON.stringify(before)}`))) {
+        // The first issue was the lower one: K goes up to the other.
+        await page.eval(`document.querySelector('[data-peek]').focus()`);
+        await press(page, 'K');
+        await waitUntil(page, `${peekedNow} !== ${JSON.stringify(before)}`);
+      }
+      const stayedOpen = await page.eval<boolean>(
+        `!!document.activeElement?.closest('[data-peek]')`,
+      );
+      checks.check(
+        'the issue peek: J or K shows the other issue in its column, the peek kept open',
+        (await moved()) && stayedOpen,
+        JSON.stringify({ before, stayedOpen }),
+      );
       await press(page, 'Escape');
       await waitUntil(page, `!document.querySelector('[data-peek]')`);
     }

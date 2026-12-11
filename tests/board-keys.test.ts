@@ -6,6 +6,7 @@ import {
   boardKeyFor,
   shortcutsFor,
   stepCard,
+  stepFromPeek,
 } from '@robis/web/lib/board-keys.ts';
 import { may } from '@robis/web/lib/permissions.ts';
 
@@ -164,5 +165,24 @@ describe('P, then a number, sets the card’s priority', () => {
   test('only for those who may change issues', () => {
     expect(shortcutsFor('GUEST').some((s) => s.id === 'priority')).toBe(false);
     expect(shortcutsFor('MEMBER').some((s) => s.id === 'priority')).toBe(true);
+  });
+});
+
+describe('J and K in the peek: the next issue in its column, the peek kept open', () => {
+  const columns = [['a1', 'a2', 'a3'], [], ['c1']];
+
+  test('down and up the peeked issue’s column', () => {
+    expect(stepFromPeek(columns, 'a1', 'next')).toBe('a2');
+    expect(stepFromPeek(columns, 'a3', 'previous')).toBe('a2');
+    expect(stepFromPeek(columns, 'a3', 'right')).toBe('c1');
+  });
+
+  test('at the end of a column, nothing: the peek stays where it is', () => {
+    expect(stepFromPeek(columns, 'a3', 'next')).toBeNull();
+    expect(stepFromPeek(columns, 'a1', 'previous')).toBeNull();
+  });
+
+  test('an issue not on the board as shown (filtered out) goes nowhere, not to the first card', () => {
+    expect(stepFromPeek(columns, 'zz', 'next')).toBeNull();
   });
 });

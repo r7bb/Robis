@@ -224,6 +224,8 @@ export function ProjectBoard({
   const assignToMe = useAssignToMe(workspaceId, myId, board.refresh);
   const { keepFocusOn } = useBoardKeyboard({
     role,
+    // J and K in the peek show the next issue there.
+    peek,
     // A folded column's cards are out of the way of the keys too.
     columns: columns.map((column) =>
       fold.folded.includes(column) ? [] : shown.filter((i) => i.status === column).map((i) => i.id),
