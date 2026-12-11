@@ -19,11 +19,11 @@ import { combineSuggest } from '../lib/emoji/combine-suggest.tsx';
 import { useEmojiSuggest } from '../lib/emoji/use-emoji-suggest.tsx';
 import { formatDateTime } from '../lib/i18n/format.ts';
 import { commentDraftBox } from '../lib/kept-draft.ts';
-import { localTimeLine } from '../lib/local-time.ts';
+import { personTitle } from '../lib/person-title.ts';
 import { remembered } from '../lib/remembered.ts';
 import { isSubmitKey } from '../lib/submit-key.ts';
 import { useKeptDraft } from '../lib/use-kept-draft.ts';
-import { useMemberAvatars, useMemberStatuses, useMemberZones } from '../lib/use-member-avatars.ts';
+import { useMemberAvatars, useMemberFacts, useMemberStatuses } from '../lib/use-member-avatars.ts';
 import { usePendingComments } from '../lib/use-pending-comments.ts';
 import { useMyId, usePeople } from '../lib/use-people.ts';
 import { useScrollToHash } from '../lib/use-scroll-to-hash.ts';
@@ -44,11 +44,6 @@ const SUMMARY_FROM = 3;
 function preview(body: string): string {
   const flat = body.replace(/\s+/g, ' ').trim();
   return flat.length > 60 ? `“${flat.slice(0, 60)}…”` : `“${flat}”`;
-}
-
-/** A name with the person's local time, when they share their time zone; nothing otherwise. */
-function localTitle(name: string, zone: string | undefined): string | undefined {
-  return zone ? `${name} · ${localTimeLine(zone, new Date())}` : undefined;
 }
 
 /**
@@ -110,7 +105,7 @@ export function CommentThread({
 
   const avatars = useMemberAvatars();
   const statuses = useMemberStatuses();
-  const zones = useMemberZones();
+  const facts = useMemberFacts();
   const key = ['comments', workspaceId, issueId] as const;
   const path = `/workspaces/${workspaceId}/issues/${issueId}/comments`;
 
@@ -259,8 +254,12 @@ export function CommentThread({
                 />
                 <span
                   className="truncate text-sm font-medium text-content"
-                  // Their local time on a hover, as in chat.
-                  title={localTitle(comment.authorName, zones.get(comment.authorId))}
+                  // What they do, their bio and their local time on a hover, as in chat.
+                  title={personTitle(
+                    comment.authorName,
+                    facts.get(comment.authorId) ?? {},
+                    new Date(),
+                  )}
                 >
                   {comment.authorName}
                 </span>

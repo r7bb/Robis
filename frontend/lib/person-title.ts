@@ -1,0 +1,28 @@
+import { localTimeLine } from './local-time.ts';
+
+/** What a name can say about its person on a hover, from their profile here. */
+export type PersonFacts = {
+  title?: string | null;
+  bio?: string | null;
+  zone?: string | null;
+};
+
+/** A bio this long fits a tooltip; a longer one is cut with an ellipsis. */
+const BIO_MAX = 120;
+
+/**
+ * The words on a name when it is pointed at (chat, comments): the name and
+ * what they do here, their line about themselves, then their local time,
+ * each on its own line and each only when there is one. Undefined when
+ * there is nothing more to say than the name already does.
+ */
+export function personTitle(name: string, facts: PersonFacts, now: Date): string | undefined {
+  const bio = facts.bio?.trim();
+  const lines = [
+    facts.title ? `${name} · ${facts.title}` : name,
+    bio ? (bio.length > BIO_MAX ? `${bio.slice(0, BIO_MAX - 1)}…` : bio) : null,
+    facts.zone ? localTimeLine(facts.zone, now) : null,
+  ].filter((line): line is string => Boolean(line));
+  const shown = lines.join('\n');
+  return shown === name ? undefined : shown;
+}

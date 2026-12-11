@@ -6,6 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'next/navigation';
 import { useMemo } from 'react';
 import { call } from './api.ts';
+import type { PersonFacts } from './person-title.ts';
 
 const NO_AVATARS: ReadonlyMap<string, Avatar> = new Map();
 
@@ -55,14 +56,21 @@ export function useMemberStatuses(): ReadonlyMap<string, UserStatus> {
   );
 }
 
-/** The time zone each member chose to share, by user id; only those who share one. */
-export function useMemberZones(): ReadonlyMap<string, string> {
+/**
+ * What each member's name can say when pointed at: what they do here, their
+ * bio and the time zone they share (for their local time), by user id.
+ */
+export function useMemberFacts(): ReadonlyMap<string, PersonFacts> {
   const members = useMembersHere();
   return useMemo(
     () =>
       new Map(
-        (members.data?.members ?? []).flatMap((member) =>
-          member.localTimeZone ? [[member.userId, member.localTimeZone] as const] : [],
+        (members.data?.members ?? []).map(
+          (member) =>
+            [
+              member.userId,
+              { title: member.title, bio: member.bio, zone: member.localTimeZone },
+            ] as const,
         ),
       ),
     [members.data],

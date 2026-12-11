@@ -202,6 +202,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Point at a name to see who it is.** Pointing at someone’s name in chat
+  or on a comment now says what they do here and their bio, as well as their
+  local time, so you know who you are talking to without opening their
+  profile.
 - **An empty profile offers to say who you are.** While your own profile has
   no bio and no intro, it now offers Add an intro, which opens the editor at
   the new fields; nobody else sees the offer, and it goes once either is
@@ -210,10 +214,6 @@ no write lost and nothing done twice.
   page now has a quiet line under it with what that person does here and
   their bio, from their profile, so the list reads as a team rather than a
   column of usernames.
-- **Say who you are: a bio, where you work and study, and an intro like a
-  README.** A profile can now carry a line about you, where you work, your
-  school, where you are based, a website, and a longer intro read as a
-  GitHub README is, with headings, lists and links.
 
 <!-- latest:end -->
 
