@@ -10,6 +10,7 @@ import { ErrorState } from '../../../../components/ui/primitives.tsx';
 import { call, type SearchHit } from '../../../../lib/api.ts';
 import { listStep } from '../../../../lib/list-keys.ts';
 import { usePageTitle } from '../../../../lib/page-title.ts';
+import { useRecentSearches } from '../../../../lib/recent-searches.ts';
 import { hitHref, kindFromParam, searchHref } from '../../../../lib/search-links.ts';
 import { lastTheme, useApplyTheme } from '../../../../lib/theme.ts';
 
@@ -75,6 +76,8 @@ function SearchResults() {
   usePageTitle(q ? `Search: ${q}` : 'Search');
 
   const [input, setInput] = useState(q);
+  // A search made here is offered again from the box at the top, as one made there is.
+  const { add: keepSearch } = useRecentSearches(workspaceId);
   // Back and forward change the address; the field follows it.
   useEffect(() => setInput(q), [q]);
 
@@ -97,6 +100,7 @@ function SearchResults() {
 
   function onSubmit(event: FormEvent) {
     event.preventDefault();
+    keepSearch(input);
     router.push(searchHref(workspaceId, input, type));
   }
 
