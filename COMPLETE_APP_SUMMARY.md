@@ -258,6 +258,8 @@ JavaScript.
 | Full-text search over issues, documents, comments, chat messages, space threads and replies, and meetings | `backend/database/src/search.ts` |
 | Stored generated `tsvector` columns | `backend/database/src/schema.ts` |
 | Notification inbox with dedupe | `backend/api/src/routes/notifications.ts` |
+| Search from anywhere: / puts the caret in the search box (a board keeps / for its palette), and the box offers your last five searches when opened empty, kept on the device and gone at sign-out | `frontend/features/workspace/search-key.tsx`, `frontend/lib/recent-searches.ts` |
+| Notifications that land where they point: a mention in a post opens the feed at the post, a comment opens the issue at the comment (inbox and email), and an issue, cycle or release due is worded as it is read (tomorrow, today, past) | `frontend/lib/notification-text.ts`, `backend/worker/src/notification-mail.ts` |
 | Snooze and Remind me: an entry put off waits under Later and comes back unread; a reminder of an issue, message or thread is a snoozed note to yourself, pushed at its time; times in plain words | `backend/api/src/routes/reminders.ts`, `shared/contracts/src/when.ts`, `frontend/components/inbox-entry.tsx` |
 | Sapha in the command palette: plain requests read in the browser into a dozen intents (status, priority, assignee, due day, new issue, reminder, meeting, open, search, go), changes shown on a card and done as the person only after Do it | `shared/contracts/src/sapha.ts`, `frontend/features/sapha/` |
 | Ask Sapha (tier 1): the provider reads a request into one action's parts, checked in the browser; still used by the assistant's reading of requests | `backend/worker/src/assist.ts`, `shared/contracts/src/sapha.ts` |
