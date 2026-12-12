@@ -202,6 +202,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A comment notification opens at the comment.** Being told of a comment
+  on an issue, or of a mention in one, now opens the issue at that comment,
+  from the inbox or the email, rather than at the top of a long discussion.
 - **A link to a feed post opens at it.** Feed posts now have Copy link, and
   a link to a post (from Copy link, the inbox, or the email that says
   someone mentioned you there) opens the feed at that post, where before it
@@ -209,9 +212,6 @@ no write lost and nothing done twice.
 - **Find someone on the People page.** Once a workspace has six or more
   members, the People page has a box to find someone by name, username, what
   they do or their bio, so @design finds the designers.
-- **See how a chat room is going.** A chat room’s header now has Insights:
-  its last two weeks a bar a day, the messages people reacted to most, and
-  who writes there most, as Slack shows a channel’s.
 
 <!-- latest:end -->
 

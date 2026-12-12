@@ -12,6 +12,8 @@ type Item = {
   actorName: string | null;
   payload: {
     issueId?: string;
+    /** A comment on that issue, to open the issue at. */
+    commentId?: string;
     issueKey?: string | null;
     issueTitle?: string | null;
     excerpt?: string;
@@ -148,6 +150,20 @@ function triageOutcome(payload: Item['payload']) {
   return { did: 'declined', subject, body: payload.body ?? payload.issueTitle ?? undefined };
 }
 
+/** An issue, at a comment on it when the entry is about one. */
+function issuePlace(ws: string, payload: Item['payload']): string | null {
+  if (!payload.issueId) return null;
+  const comment = payload.commentId ? `#comment-${payload.commentId}` : '';
+  return `${ws}/issues/${payload.issueId}${comment}`;
+}
+
+/** A thread in a space, at a reply in it when the entry is about one. */
+function threadPlace(ws: string, payload: Item['payload']): string | null {
+  if (!payload.threadId) return null;
+  const reply = payload.replyId ? `#reply-${payload.replyId}` : '';
+  return `${ws}/spaces/threads/${payload.threadId}${reply}`;
+}
+
 /** Where an entry about an issue, a meeting, a thread or a cycle leads. */
 export function notificationHref(item: Item): string {
   const { payload, workspaceId } = item;
@@ -159,13 +175,11 @@ export function notificationHref(item: Item): string {
     item.kind === 'triage_arrival' && payload.projectId
       ? `${ws}/projects/${payload.projectId}/triage`
       : null,
-    payload.issueId ? `${ws}/issues/${payload.issueId}` : null,
+    issuePlace(ws, payload),
     payload.channelId && payload.messageId
       ? messageHref(workspaceId, payload.channelId, payload.messageId)
       : null,
-    payload.threadId
-      ? `${ws}/spaces/threads/${payload.threadId}${payload.replyId ? `#reply-${payload.replyId}` : ''}`
-      : null,
+    threadPlace(ws, payload),
     // A mention in a post, or in a comment on one: the feed, at the post.
     payload.postId ? `${ws}/feed#post-${payload.postId}` : null,
     payload.releaseId ? `${ws}/releases` : null,

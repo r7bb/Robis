@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-12',
     area: 'Product',
+    title: 'A comment notification opens at the comment',
+    brief:
+      'Being told of a comment on an issue, or of a mention in one, now opens the issue at that comment, from the inbox or the email, rather than at the top of a long discussion.',
+    summary:
+      'A notification about a comment (someone commented on your issue, or named you in a comment) opened the issue at its top, and on a busy issue the comment you were told about was a long scroll down. Now the notification remembers which comment it is about, and both the inbox and the email open the issue at that comment, marked and with focus on it. Notifications made before today still open the issue as before.',
+    checked:
+      'Unit tests: an inbox entry and an email about a comment lead to the issue at the comment, and an older one without it to the issue; every other inbox and email link unchanged (the notification tests, 111 of them, pass). The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-12',
+    area: 'Product',
     title: 'A link to a feed post opens at it',
     brief:
       'Feed posts now have Copy link, and a link to a post (from Copy link, the inbox, or the email that says someone mentioned you there) opens the feed at that post, where before it opened at the top, or from the inbox at the workspace’s home.',

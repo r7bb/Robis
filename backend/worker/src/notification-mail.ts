@@ -79,7 +79,9 @@ function feedLinkOf(
 function placeLinkOf(base: string, payload: Record<string, unknown>): string | null {
   const id = (key: string) => (typeof payload[key] === 'string' ? (payload[key] as string) : null);
   const issueId = id('issueId');
-  if (issueId) return `${base}/issues/${issueId}`;
+  // A comment on it: the issue, at the comment.
+  const commentId = id('commentId');
+  if (issueId) return `${base}/issues/${issueId}${commentId ? `#comment-${commentId}` : ''}`;
   const channelId = id('channelId');
   const messageId = id('messageId');
   // As the app's own link to a message (lib/links.ts): its room, scrolled to it.

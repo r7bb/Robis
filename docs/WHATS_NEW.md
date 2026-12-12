@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A comment notification opens at the comment** (2026-12-12). Being told
+  of a comment on an issue, or of a mention in one, now opens the issue at
+  that comment, from the inbox or the email, rather than at the top of a
+  long discussion.
 - **A link to a feed post opens at it** (2026-12-12). Feed posts now have
   Copy link, and a link to a post (from Copy link, the inbox, or the email
   that says someone mentioned you there) opens the feed at that post, where

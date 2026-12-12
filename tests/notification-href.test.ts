@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { notificationHref } from '@robis/web/lib/notification-text.ts';
+import { linkOf } from '@robis/worker/notification-mail';
 
 describe('where an inbox entry leads', () => {
   test('a mention in a post, or in a comment on one, opens the feed at the post', () => {
@@ -13,9 +14,28 @@ describe('where an inbox entry leads', () => {
     ).toBe('/workspaces/w1/feed#post-6a1e2f3b-4c5d-4e6f-8a7b-9c0d1e2f3a4b');
   });
 
+  test('a comment on an issue opens the issue at the comment; an older one without it, at the issue', () => {
+    const at = (payload: Record<string, string>) =>
+      notificationHref({ kind: 'issue_comment', workspaceId: 'w1', actorName: 'Ada', payload });
+    expect(at({ issueId: 'i1', commentId: 'c1' })).toBe('/workspaces/w1/issues/i1#comment-c1');
+    expect(at({ issueId: 'i1' })).toBe('/workspaces/w1/issues/i1');
+  });
+
   test('anything it cannot place opens the workspace, as before', () => {
     expect(
       notificationHref({ kind: 'mention', workspaceId: 'w1', actorName: 'Ada', payload: {} }),
     ).toBe('/workspaces/w1');
+  });
+});
+
+describe('where a notification email leads', () => {
+  test('a comment on an issue: the issue, at the comment', () => {
+    const row = { workspaceId: 'w1', kind: 'issue_comment' };
+    expect(linkOf('https://robis.example', row, { issueId: 'i1', commentId: 'c1' })).toBe(
+      'https://robis.example/workspaces/w1/issues/i1#comment-c1',
+    );
+    expect(linkOf('https://robis.example', row, { issueId: 'i1' })).toBe(
+      'https://robis.example/workspaces/w1/issues/i1',
+    );
   });
 });

@@ -138,6 +138,8 @@ const notifyComment = async (payload: unknown, { db }: { db: Database }) => {
 
   const about = {
     issueId: comment.issueId,
+    // So the inbox and the email open the issue at this comment, not its top.
+    commentId: comment.id,
     issueKey: issue?.issueKey ?? null,
     issueTitle: issue?.title ?? null,
     excerpt: comment.body.slice(0, 140),
