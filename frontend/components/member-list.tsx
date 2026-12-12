@@ -13,11 +13,15 @@ import { StoryRing } from '../features/stories/story-ring.tsx';
 import { call, type Member } from '../lib/api.ts';
 import { personHref } from '../lib/links.ts';
 import { localTimeLine } from '../lib/local-time.ts';
+import { filterMembers } from '../lib/member-filter.ts';
 import { DeleteButton } from './delete-button.tsx';
 import { EmptyView } from './empty-view.tsx';
 import { SentInvitations } from './sent-invitations.tsx';
 import { Avatar } from './ui/avatar.tsx';
 import { AgentBadge, RoleBadge } from './ui/primitives.tsx';
+
+/** From this many members, the list offers a box to find someone. */
+const FIND_FROM = 6;
 
 /**
  * Workspace members: invite, change role, remove. An invitation waits
@@ -52,6 +56,10 @@ export function MemberList({
     queryKey: key,
     queryFn: () => call(contracts['members.list'], { params: { workspaceId } }),
   });
+  // Finding someone in a long list, by name, title or bio.
+  const [find, setFind] = useState('');
+  const all = members.data?.members ?? [];
+  const shown = filterMembers(all, find);
 
   const invite = useMutation({
     mutationFn: (body: { email?: string; username?: string; role: Role }) =>
@@ -165,8 +173,25 @@ export function MemberList({
         {invited && !error ? `Invited ${invited}. They join once they accept.` : ''}
       </p>
 
-      <ul className="mt-3 divide-y divide-line rounded-lg border border-line bg-raised">
-        {members.data?.members.map((member) => {
+      {all.length >= FIND_FROM ? (
+        <input
+          type="search"
+          value={find}
+          onChange={(event) => setFind(event.target.value)}
+          placeholder="Find someone by name, title or bio…"
+          aria-label="Find someone"
+          autoComplete="off"
+          className="mt-4 w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-content outline-none placeholder:text-faint focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
+        />
+      ) : null}
+      {shown.length === 0 && all.length > 0 ? (
+        <p className="mt-3 rounded-lg border border-line bg-raised px-4 py-4 text-center text-sm text-faint">
+          Nobody here matches that.
+        </p>
+      ) : null}
+
+      <ul className="mt-3 divide-y divide-line rounded-lg border border-line bg-raised empty:hidden">
+        {shown.map((member) => {
           // The last owner is protected server-side; showing the control and
           // then failing would be worse than not offering it.
           const lastOwner = member.role === 'OWNER' && owners <= 1;

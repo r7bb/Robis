@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-12',
     area: 'Product',
+    title: 'Find someone on the People page',
+    brief:
+      'Once a workspace has six or more members, the People page has a box to find someone by name, username, what they do or their bio, so @design finds the designers.',
+    summary:
+      'In a growing workspace the People page became a long list to scroll for the one person you wanted, and nothing found the backend people unless you knew their names. Now, once there are six members or more, a box above the list finds people as you type: by name, username, what they do here or their bio, every word you type having to fit, capitals and accents never mattering (zoe finds Zoë), an @ before a username read as the name. Nothing typed shows everyone; nothing that fits says so. Smaller teams see the list as before, without a box they do not need.',
+    checked:
+      'Unit tests for the finding (by name, username, title or bio in any case; every word fitting; accents not needed; nothing typed and nothing fitting). The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-12',
+    area: 'Product',
     title: 'See how a chat room is going',
     brief:
       'A chat room’s header now has Insights: its last two weeks a bar a day, the messages people reacted to most, and who writes there most, as Slack shows a channel’s.',

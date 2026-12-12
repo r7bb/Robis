@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Find someone on the People page** (2026-12-12). Once a workspace has six
+  or more members, the People page has a box to find someone by name,
+  username, what they do or their bio, so @design finds the designers.
 - **See how a chat room is going** (2026-12-12). A chat room’s header now
   has Insights: its last two weeks a bar a day, the messages people reacted
   to most, and who writes there most, as Slack shows a channel’s.
