@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Closing a dialog on a board gives focus back where it was**
+  (2026-12-12). A card moved by keyboard and then a dialog opened (the
+  shortcut help, the palette) no longer pulls focus onto the card when the
+  dialog closes; it goes back to what opened the dialog.
 - **Recent searches, one press to run again** (2026-12-12). Opening the
   search box empty (a click, or /) now offers your last few searches in that
   workspace, one press to run again, with Clear to forget them; they stay on

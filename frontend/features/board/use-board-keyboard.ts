@@ -51,6 +51,11 @@ function focusField(selector: string) {
   focus(document.querySelector<HTMLElement>(selector));
 }
 
+/** A dialog is up (the shortcut help, the palette, a confirmation). */
+function dialogOpen(): boolean {
+  return document.querySelector('dialog[open], [aria-modal="true"]') !== null;
+}
+
 /** How long a card that changed column is followed with focus. */
 const REFOCUS_MS = 2_000;
 
@@ -98,7 +103,10 @@ export function useBoardKeyboard({
   useEffect(() => {
     const wanted = refocus.current;
     if (!wanted) return;
-    if (Date.now() > wanted.until) {
+    // Past its moment, or a dialog opened since (the shortcut help, the
+    // palette): focus then belongs to the dialog and to wherever it hands it
+    // back on closing, never to a card moved before it opened.
+    if (Date.now() > wanted.until || dialogOpen()) {
       refocus.current = null;
       return;
     }

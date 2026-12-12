@@ -202,6 +202,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Closing a dialog on a board gives focus back where it was.** A card
+  moved by keyboard and then a dialog opened (the shortcut help, the
+  palette) no longer pulls focus onto the card when the dialog closes; it
+  goes back to what opened the dialog.
 - **Recent searches, one press to run again.** Opening the search box empty
   (a click, or /) now offers your last few searches in that workspace, one
   press to run again, with Clear to forget them; they stay on your device
@@ -209,9 +213,6 @@ no write lost and nothing done twice.
 - **A due day says today when it is today.** The inbox notes that an issue
   or a release is due, or a cycle ends, now say tomorrow, today or past as
   you read them, where before they said tomorrow even on the day itself.
-- **A board on a phone comes back to the column you were on.** On a phone,
-  where a board shows a column at a time, leaving it and coming back now
-  opens it on the column you were on, rather than the first.
 
 <!-- latest:end -->
 

@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-12',
     area: 'Product',
+    title: 'Closing a dialog on a board gives focus back where it was',
+    brief:
+      'A card moved by keyboard and then a dialog opened (the shortcut help, the palette) no longer pulls focus onto the card when the dialog closes; it goes back to what opened the dialog.',
+    summary:
+      'A card moved to another column by keyboard is drawn anew, and for a moment after, the board puts focus back on it so you can keep going. If a dialog opened in that moment (the shortcut help, the palette) and was closed, the board saw focus fall to the page as the dialog let go and put it on the card, not on what opened the dialog. Now a dialog opening ends that moment: focus belongs to the dialog, and on closing it goes back where it came from. Found when the keyboard journey caught it once in CI.',
+    checked:
+      'The keyboard journey’s dialog checks (each dialog closed by Escape hands focus back to what opened it) pass, and the board-key journeys that follow a moved card with focus are unchanged. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-12',
+    area: 'Product',
     title: 'Recent searches, one press to run again',
     brief:
       'Opening the search box empty (a click, or /) now offers your last few searches in that workspace, one press to run again, with Clear to forget them; they stay on your device and go when you sign out.',
