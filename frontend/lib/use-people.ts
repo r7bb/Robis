@@ -4,6 +4,7 @@ import { contracts } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { call } from './api.ts';
+import { remembered } from './remembered.ts';
 
 /** The workspace's members, as a list and by id, for names and faces. */
 export function usePeople(workspaceId: string) {
@@ -23,7 +24,10 @@ export function usePeople(workspaceId: string) {
 export function useMyId(): string | null {
   const me = useQuery({
     queryKey: ['me'],
-    queryFn: () => call(contracts['auth.me']),
+    // Through `remembered`, as the issue page reads it: whoever is signed in
+    // claims this device, so what is kept on it (drafts, recent searches)
+    // is theirs and survives a reload, however they signed in.
+    queryFn: remembered('me', () => call(contracts['auth.me'])),
     retry: false,
   });
   return me.data?.user.id ?? null;
