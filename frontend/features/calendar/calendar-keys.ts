@@ -29,13 +29,20 @@ export const CALENDAR_SHORTCUTS: readonly { does: string; keys: readonly string[
   { does: 'Back to this week', keys: ['T'] },
 ];
 
-/** The page's own keys for the ? list, by where you are: the calendar's, or none. */
+/** A profile's key as the ? list shows it (use-edit-key.ts). */
+const PROFILE_SHORTCUTS: typeof CALENDAR_SHORTCUTS = [
+  { does: 'Edit your profile, on your own', keys: ['E'] },
+];
+
+/** The page's own keys for the ? list, by where you are: the calendar's, a profile's, or none. */
 export function pageShortcutsFor(
   pathname: string,
 ): { title: string; shortcuts: typeof CALENDAR_SHORTCUTS } | undefined {
-  return pathname.endsWith('/calendar')
-    ? { title: 'On the calendar', shortcuts: CALENDAR_SHORTCUTS }
-    : undefined;
+  if (pathname.endsWith('/calendar'))
+    return { title: 'On the calendar', shortcuts: CALENDAR_SHORTCUTS };
+  if (/\/people\/[^/]+$/.test(pathname))
+    return { title: 'On a profile', shortcuts: PROFILE_SHORTCUTS };
+  return undefined;
 }
 
 export function weekStepFor(event: KeyLike): WeekStep | null {

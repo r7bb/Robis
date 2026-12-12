@@ -36,5 +36,7 @@ describe('the ? list on the calendar', () => {
   test('only on the calendar', () => {
     expect(pageShortcutsFor('/workspaces/w1/calendar')?.title).toBe('On the calendar');
     expect(pageShortcutsFor('/workspaces/w1/feed')).toBeUndefined();
+    expect(pageShortcutsFor('/workspaces/w1/people/u1')?.title).toBe('On a profile');
+    expect(pageShortcutsFor('/workspaces/w1/people')).toBeUndefined();
   });
 });

@@ -50,7 +50,7 @@ export const CHANGELOG: readonly Entry[] = [
     brief:
       'On your own profile, E now opens Edit profile, as E on an issue opens its description; it keeps out of the way while you type or a dialog is open.',
     summary:
-      'Changing your bio or intro meant finding Edit profile with the mouse. Now, on your own profile, E opens the editor, as it opens an issue’s description; with G then Y to get there, your profile is two keys from anywhere. It does nothing on anyone else’s profile, while you type, with a dialog open, or with Command, Ctrl or Alt held.',
+      'Changing your bio or intro meant finding Edit profile with the mouse. Now, on your own profile, E opens the editor, as it opens an issue’s description; with G then Y to get there, your profile is two keys from anywhere. It does nothing on anyone else’s profile, while you type, with a dialog open, or with Command, Ctrl or Alt held, and ? on a profile lists it.',
     checked:
       'Unit tests for the key (E alone in either case; nothing with Command, Ctrl or Alt, held, or another key). The full suite, lint, typecheck and knip.',
   },
