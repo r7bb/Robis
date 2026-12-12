@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { dueSaying, notificationHref } from '@robis/web/lib/notification-text.ts';
+import { dueSaying, notificationHref, relativeDay } from '@robis/web/lib/notification-text.ts';
 import { linkOf } from '@robis/worker/notification-mail';
 
 describe('where an inbox entry leads', () => {
@@ -50,5 +50,20 @@ describe('an issue due, said as it is read', () => {
 
   test('an older entry without its day says tomorrow, as it always did', () => {
     expect(dueSaying(undefined, '2026-12-12')).toBe('Due tomorrow:');
+  });
+});
+
+describe('the day a note is about, as it is read', () => {
+  test('later, tomorrow, today or past', () => {
+    expect(relativeDay('2026-12-20', '2026-12-12')).toBe('later');
+    expect(relativeDay('2026-12-13', '2026-12-12')).toBe('tomorrow');
+    expect(relativeDay('2026-12-12', '2026-12-12')).toBe('today');
+    expect(relativeDay('2026-12-01', '2026-12-12')).toBe('past');
+  });
+
+  test('a note without a day, or with something that is not one, is tomorrow, as it always said', () => {
+    expect(relativeDay(undefined, '2026-12-12')).toBe('tomorrow');
+    expect(relativeDay(42, '2026-12-12')).toBe('tomorrow');
+    expect(relativeDay('soon', '2026-12-12')).toBe('tomorrow');
   });
 });

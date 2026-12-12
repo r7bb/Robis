@@ -6,9 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
-- **An issue due says today when it is today** (2026-12-12). The inbox note
-  that an issue of yours is due now says Due tomorrow, Due today or Was due
-  as you read it, where before it said tomorrow even on the day itself.
+- **A due day says today when it is today** (2026-12-12). The inbox notes
+  that an issue or a release is due, or a cycle ends, now say tomorrow,
+  today or past as you read them, where before they said tomorrow even on
+  the day itself.
 - **A board on a phone comes back to the column you were on** (2026-12-12).
   On a phone, where a board shows a column at a time, leaving it and coming
   back now opens it on the column you were on, rather than the first.

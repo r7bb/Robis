@@ -110,6 +110,8 @@ describe('telling people a cycle ends tomorrow', () => {
         cycleId: cycle.id,
         projectId: project.id,
         title: 'Relaunch',
+        // Its day, so the inbox can say tomorrow or today as it is read.
+        endsOn: '2026-11-25',
         body: '2 of your issues are still open on Web.',
       },
     });

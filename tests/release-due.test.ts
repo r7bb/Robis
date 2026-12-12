@@ -90,6 +90,8 @@ describe('telling people a release is due tomorrow', () => {
       payload: {
         releaseId: release.id,
         title: 'Version 2.0',
+        // Its day, so the inbox can say tomorrow or today as it is read.
+        dueOn: '2026-11-25',
         body: '2 of your issues are still open in it.',
       },
     });

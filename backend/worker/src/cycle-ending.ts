@@ -39,6 +39,8 @@ async function tellAbout(db: Database, cycle: Ending) {
                 cycleId: cycle.id,
                 projectId: cycle.projectId,
                 title: cycle.name,
+                // So the inbox says tomorrow or today as it is read.
+                endsOn: cycle.endsOn,
                 body: `${openLine(open)} still open on ${cycle.projectName}.`,
               },
             },

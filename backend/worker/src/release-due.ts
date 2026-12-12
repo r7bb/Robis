@@ -28,6 +28,8 @@ async function tellAbout(db: Database, release: Due) {
               payload: {
                 releaseId: release.id,
                 title: release.name,
+                // So the inbox says tomorrow or today as it is read.
+                dueOn: release.targetOn,
                 body: `${openLine(open)} still open in it.`,
               },
             },

@@ -29,8 +29,10 @@ type Item = {
     releaseId?: string;
     channelId?: string;
     messageId?: string;
-    /** The day an issue is due (YYYY-MM-DD), for an issue_due entry. */
+    /** The day an issue or a release is due (YYYY-MM-DD), for its note. */
     dueOn?: string;
+    /** The day a cycle ends (YYYY-MM-DD), for a cycle_ending note. */
+    endsOn?: string;
     /** A post on the feed (a mention in it, or in a comment on it). */
     postId?: string;
   };
@@ -43,19 +45,31 @@ const MEETING_DID: Record<string, string> = {
 };
 
 /**
- * An issue due, said as the entry is read rather than as it was sent: the
- * note comes the morning before, so by the next day it is due today. An
- * older entry that does not carry its day says tomorrow, as it always did.
+ * A day a note is about (an issue or a release due, a cycle ending), as the
+ * note is read rather than as it was sent: it comes the morning before, so
+ * by the next day it is today. An older note that does not carry its day is
+ * tomorrow, as it always said.
  */
-export function dueSaying(dueOn: string | undefined, today: string): string {
-  if (!dueOn) return 'Due tomorrow:';
+export function relativeDay(day: unknown, today: string): 'later' | 'tomorrow' | 'today' | 'past' {
+  if (typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return 'tomorrow';
   const days = Math.round(
-    (Date.parse(`${dueOn}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000,
+    (Date.parse(`${day}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000,
   );
-  if (days > 1) return 'Due soon:';
-  if (days === 1) return 'Due tomorrow:';
-  if (days === 0) return 'Due today:';
-  return 'Was due:';
+  if (days > 1) return 'later';
+  if (days === 1) return 'tomorrow';
+  return days === 0 ? 'today' : 'past';
+}
+
+const DUE_SAYING = {
+  later: 'Due soon:',
+  tomorrow: 'Due tomorrow:',
+  today: 'Due today:',
+  past: 'Was due:',
+} as const;
+
+/** An issue due, said as the entry is read. */
+export function dueSaying(dueOn: string | undefined, today: string): string {
+  return DUE_SAYING[relativeDay(dueOn, today)];
 }
 
 /**

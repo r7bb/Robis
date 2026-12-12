@@ -5,8 +5,9 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useState } from 'react';
 import { call, type NotificationItem } from '../lib/api.ts';
+import { localToday } from '../lib/due-date.ts';
 import { isWaiting } from '../lib/inbox-tabs.ts';
-import { describeNotification, notificationHref } from '../lib/notification-text.ts';
+import { describeNotification, notificationHref, relativeDay } from '../lib/notification-text.ts';
 import { formatWhen, SnoozeChoices } from './snooze-choices.tsx';
 
 /** Kinds whose subject is an issue key. */
@@ -51,13 +52,28 @@ function hrefFor(item: NotificationItem): string {
   return notificationHref(item);
 }
 
+/** A cycle's ending and a release's day, worded as the note is read. */
+const CYCLE_SAYS = {
+  later: 'ends soon',
+  tomorrow: 'ends tomorrow',
+  today: 'ends today',
+  past: 'has ended',
+} as const;
+const RELEASE_SAYS = {
+  later: 'is due soon',
+  tomorrow: 'is due tomorrow',
+  today: 'is due today',
+  past: 'was due',
+} as const;
+
 function headlineFor(item: NotificationItem) {
   if (item.kind === 'nudge') return item.payload.title ?? 'Suggestion';
 
   if (item.kind === 'cycle_ending') {
     return (
       <>
-        <span className="font-medium">{item.payload.title ?? 'A cycle'}</span> ends tomorrow
+        <span className="font-medium">{item.payload.title ?? 'A cycle'}</span>{' '}
+        {CYCLE_SAYS[relativeDay(item.payload.endsOn, localToday())]}
       </>
     );
   }
@@ -65,7 +81,8 @@ function headlineFor(item: NotificationItem) {
   if (item.kind === 'release_due') {
     return (
       <>
-        <span className="font-medium">{item.payload.title ?? 'A release'}</span> is due tomorrow
+        <span className="font-medium">{item.payload.title ?? 'A release'}</span>{' '}
+        {RELEASE_SAYS[relativeDay(item.payload.dueOn, localToday())]}
       </>
     );
   }

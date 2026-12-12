@@ -46,13 +46,13 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-12',
     area: 'Product',
-    title: 'An issue due says today when it is today',
+    title: 'A due day says today when it is today',
     brief:
-      'The inbox note that an issue of yours is due now says Due tomorrow, Due today or Was due as you read it, where before it said tomorrow even on the day itself.',
+      'The inbox notes that an issue or a release is due, or a cycle ends, now say tomorrow, today or past as you read them, where before they said tomorrow even on the day itself.',
     summary:
-      'The note that an issue given to you is due comes the morning before, and it said Due tomorrow for good: read on the day, or after, it was wrong. Now the note carries the day the issue is due, and the inbox words it from today as you read it: Due tomorrow the day before, Due today on the day, Was due after it. Notes sent before today, which do not carry their day, still say tomorrow, as they did; the email, which goes out the morning before, says tomorrow, which is then true.',
+      'The note that an issue given to you is due comes the morning before, and it said Due tomorrow for good: read on the day, or after, it was wrong. Now the note carries the day the issue is due, and the inbox words it from today as you read it: Due tomorrow the day before, Due today on the day, Was due after it. The same goes for a cycle ending (ends tomorrow, ends today, has ended) and a release due (is due tomorrow, is due today, was due). Notes sent before today, which do not carry their day, still say tomorrow, as they did; the email, which goes out the morning before, says tomorrow, which is then true.',
     checked:
-      'The issue-due test now finds the note carrying its day and worded Due tomorrow the day before, Due today on the day and Was due after; unit tests for the wording, and an older note without its day saying tomorrow. The full suite, lint, typecheck and knip.',
+      'The issue-due test now finds the note carrying its day and worded Due tomorrow the day before, Due today on the day and Was due after; the cycle-ending and release-due tests find their notes carrying their day; unit tests for the wording (later, tomorrow, today, past), and an older note without its day, or with something that is not a day, saying tomorrow. The full suite, lint, typecheck and knip.',
   },
   {
     date: '2026-12-12',
