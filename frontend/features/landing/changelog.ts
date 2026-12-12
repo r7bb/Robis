@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-12',
     area: 'Product',
+    title: 'A board on a phone comes back to the column you were on',
+    brief:
+      'On a phone, where a board shows a column at a time, leaving it and coming back now opens it on the column you were on, rather than the first.',
+    summary:
+      'On a phone the board’s columns sit side by side, one in view at a time. Swipe across to In progress, open a card’s issue, come back, and the board opened at its first column again, a swipe or two from where you were. Now each board remembers, for this visit, where its columns were left, and opens there again. It is kept in the browser for the session only, and if the browser keeps nothing (private browsing) the board opens at its start as before. On a wider screen, where every column is in view, nothing changes.',
+    checked:
+      'Unit tests for keeping the place (per board, read back; nothing kept, a bad value or no storage meaning the start; storage that refuses costing nothing more). The phone journey jumps to the Done column, leaves the board, comes back and finds Done still in view. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-12',
+    area: 'Product',
     title: 'A comment notification opens at the comment',
     brief:
       'Being told of a comment on an issue, or of a mention in one, now opens the issue at that comment, from the inbox or the email, rather than at the top of a long discussion.',

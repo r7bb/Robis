@@ -41,6 +41,7 @@ import { usePageTitle } from '../../lib/page-title.ts';
 import { may } from '../../lib/permissions.ts';
 import { useCoalesced } from '../../lib/realtime.ts';
 import { concernsBoard } from '../../lib/realtime-events.ts';
+import { useRememberedScroll } from '../../lib/remembered-scroll.ts';
 import { useCoarsePointer } from '../../lib/use-coarse-pointer.ts';
 import { useKeptDraftBoxes } from '../../lib/use-kept-draft.ts';
 import { useMemberAvatars, useMemberStatuses } from '../../lib/use-member-avatars.ts';
@@ -143,6 +144,8 @@ export function ProjectBoard({
   const boardRoot = useRef<HTMLDivElement>(null);
   // The row of columns, which a phone scrolls sideways (column-jump.tsx).
   const strip = useRef<HTMLDivElement>(null);
+  // On a phone, the column you were on is there again when you come back.
+  useRememberedScroll(strip, `board:${projectId}`, !board.loading);
   useCardFlip(boardRoot, drag.dragging !== null);
   const selection = useSelection();
   const peek = usePeek();

@@ -123,6 +123,21 @@ async function jumpToColumn(checks: Checks, page: Page, board: string) {
   const marked = await page.eval<boolean>(`${done}.getAttribute('aria-current') === 'true'`);
   checks.check('a tap on a column’s name scrolls the columns to it', shown);
   checks.check('and marks it as the one in view', marked);
+  // Away and back: the column you were on is still the one in view.
+  await Bun.sleep(400);
+  await page.goto(`${WEB}/workspaces`);
+  await page.goto(`${WEB}${board}`);
+  const kept = await page
+    .waitFor(
+      `(() => { const c = document.querySelector('[data-column="DONE"]'); if (!c) return false; const b = c.getBoundingClientRect(); return b.left >= 0 && b.right <= window.innerWidth + 1; })()`,
+      5000,
+    )
+    .then(() => true)
+    .catch(() => false);
+  checks.check('coming back to the board, the column you were on is still in view', kept);
+  // Back to the first column, and kept there, for the steps after this one.
+  await page.eval(`document.querySelector('[data-column]').parentElement.scrollLeft = 0`);
+  await Bun.sleep(400);
 }
 
 /**

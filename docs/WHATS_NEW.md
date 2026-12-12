@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A board on a phone comes back to the column you were on** (2026-12-12).
+  On a phone, where a board shows a column at a time, leaving it and coming
+  back now opens it on the column you were on, rather than the first.
 - **A comment notification opens at the comment** (2026-12-12). Being told
   of a comment on an issue, or of a mention in one, now opens the issue at
   that comment, from the inbox or the email, rather than at the top of a
