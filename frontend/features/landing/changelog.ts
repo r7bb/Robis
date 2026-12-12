@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-12',
     area: 'Product',
+    title: 'An issue due says today when it is today',
+    brief:
+      'The inbox note that an issue of yours is due now says Due tomorrow, Due today or Was due as you read it, where before it said tomorrow even on the day itself.',
+    summary:
+      'The note that an issue given to you is due comes the morning before, and it said Due tomorrow for good: read on the day, or after, it was wrong. Now the note carries the day the issue is due, and the inbox words it from today as you read it: Due tomorrow the day before, Due today on the day, Was due after it. Notes sent before today, which do not carry their day, still say tomorrow, as they did; the email, which goes out the morning before, says tomorrow, which is then true.',
+    checked:
+      'The issue-due test now finds the note carrying its day and worded Due tomorrow the day before, Due today on the day and Was due after; unit tests for the wording, and an older note without its day saying tomorrow. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-12',
+    area: 'Product',
     title: 'A board on a phone comes back to the column you were on',
     brief:
       'On a phone, where a board shows a column at a time, leaving it and coming back now opens it on the column you were on, rather than the first.',

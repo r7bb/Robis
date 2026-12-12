@@ -202,16 +202,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **An issue due says today when it is today.** The inbox note that an issue
+  of yours is due now says Due tomorrow, Due today or Was due as you read
+  it, where before it said tomorrow even on the day itself.
 - **A board on a phone comes back to the column you were on.** On a phone,
   where a board shows a column at a time, leaving it and coming back now
   opens it on the column you were on, rather than the first.
 - **A comment notification opens at the comment.** Being told of a comment
   on an issue, or of a mention in one, now opens the issue at that comment,
   from the inbox or the email, rather than at the top of a long discussion.
-- **A link to a feed post opens at it.** Feed posts now have Copy link, and
-  a link to a post (from Copy link, the inbox, or the email that says
-  someone mentioned you there) opens the feed at that post, where before it
-  opened at the top, or from the inbox at the workspace’s home.
 
 <!-- latest:end -->
 

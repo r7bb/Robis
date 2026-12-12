@@ -1,3 +1,4 @@
+import { localToday } from './due-date.ts';
 import { boardHref, messageHref } from './links.ts';
 
 /**
@@ -28,6 +29,8 @@ type Item = {
     releaseId?: string;
     channelId?: string;
     messageId?: string;
+    /** The day an issue is due (YYYY-MM-DD), for an issue_due entry. */
+    dueOn?: string;
     /** A post on the feed (a mention in it, or in a comment on it). */
     postId?: string;
   };
@@ -40,10 +43,26 @@ const MEETING_DID: Record<string, string> = {
 };
 
 /**
+ * An issue due, said as the entry is read rather than as it was sent: the
+ * note comes the morning before, so by the next day it is due today. An
+ * older entry that does not carry its day says tomorrow, as it always did.
+ */
+export function dueSaying(dueOn: string | undefined, today: string): string {
+  if (!dueOn) return 'Due tomorrow:';
+  const days = Math.round(
+    (Date.parse(`${dueOn}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000,
+  );
+  if (days > 1) return 'Due soon:';
+  if (days === 1) return 'Due tomorrow:';
+  if (days === 0) return 'Due today:';
+  return 'Was due:';
+}
+
+/**
  * What Robis says itself, with nobody as the actor: a reminder you set,
  * and an issue of yours due tomorrow. Null for anything someone did.
  */
-function robisSays(item: Item): ReturnType<typeof describeNotification> | null {
+function robisSays(item: Item, today: string): ReturnType<typeof describeNotification> | null {
   const { payload } = item;
   if (item.kind === 'reminder') {
     return {
@@ -55,7 +74,7 @@ function robisSays(item: Item): ReturnType<typeof describeNotification> | null {
   }
   if (item.kind === 'issue_due') {
     return {
-      actor: 'Due tomorrow:',
+      actor: dueSaying(payload.dueOn, today),
       did: '',
       subject: payload.issueKey ?? null,
       body: payload.issueTitle ?? undefined,
@@ -64,13 +83,16 @@ function robisSays(item: Item): ReturnType<typeof describeNotification> | null {
   return null;
 }
 
-export function describeNotification(item: Item): {
+export function describeNotification(
+  item: Item,
+  today: string = localToday(),
+): {
   actor: string;
   did: string;
   subject: string | null;
   body: string | undefined;
 } {
-  const own = robisSays(item);
+  const own = robisSays(item, today);
   if (own) return own;
   const actor = item.actorName ?? 'Someone';
   const { payload } = item;

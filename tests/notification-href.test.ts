@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { notificationHref } from '@robis/web/lib/notification-text.ts';
+import { dueSaying, notificationHref } from '@robis/web/lib/notification-text.ts';
 import { linkOf } from '@robis/worker/notification-mail';
 
 describe('where an inbox entry leads', () => {
@@ -37,5 +37,18 @@ describe('where a notification email leads', () => {
     expect(linkOf('https://robis.example', row, { issueId: 'i1' })).toBe(
       'https://robis.example/workspaces/w1/issues/i1',
     );
+  });
+});
+
+describe('an issue due, said as it is read', () => {
+  test('tomorrow, today, or past, from the day it is due', () => {
+    expect(dueSaying('2026-12-13', '2026-12-12')).toBe('Due tomorrow:');
+    expect(dueSaying('2026-12-12', '2026-12-12')).toBe('Due today:');
+    expect(dueSaying('2026-12-10', '2026-12-12')).toBe('Was due:');
+    expect(dueSaying('2026-12-20', '2026-12-12')).toBe('Due soon:');
+  });
+
+  test('an older entry without its day says tomorrow, as it always did', () => {
+    expect(dueSaying(undefined, '2026-12-12')).toBe('Due tomorrow:');
   });
 });

@@ -1,7 +1,7 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
 import { users } from '@robis/database';
 import { notificationLine } from '@robis/mailer';
-import { notificationHref } from '@robis/web/lib/notification-text.ts';
+import { describeNotification, notificationHref } from '@robis/web/lib/notification-text.ts';
 import { runIssueDueScan } from '@robis/worker/issue-due';
 import { eq } from 'drizzle-orm';
 import {
@@ -30,7 +30,7 @@ type Item = {
   kind: string;
   workspaceId: string | null;
   actorName: string | null;
-  payload: { issueId?: string; issueKey?: string; issueTitle?: string };
+  payload: { issueId?: string; issueKey?: string; issueTitle?: string; dueOn?: string };
 };
 
 const dueNotices = async (actor: Actor) =>
@@ -77,6 +77,11 @@ describe('telling an assignee their issue is due tomorrow', () => {
       notificationLine({ kind: 'issue_due', actor: null, link: 'x', ...notices[0]!.payload }),
     ).toBe(`${issue.key} is due tomorrow: Ship the banner`);
     expect(notificationHref(notices[0]!)).toBe(`/workspaces/${workspace.id}/issues/${issue.id}`);
+    // Said as it is read: tomorrow the evening before, today on the day, past after.
+    expect(notices[0]!.payload.dueOn).toBe('2026-11-25');
+    expect(describeNotification(notices[0]!, '2026-11-24').actor).toBe('Due tomorrow:');
+    expect(describeNotification(notices[0]!, '2026-11-25').actor).toBe('Due today:');
+    expect(describeNotification(notices[0]!, '2026-11-27').actor).toBe('Was due:');
   });
 
   test('not before nine on the assignee’s clock: their shared time zone decides', async () => {

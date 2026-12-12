@@ -32,6 +32,8 @@ async function tellAbout(db: Database, issue: Due) {
         issueId: issue.id,
         issueKey: `${issue.key}-${issue.number}`,
         issueTitle: issue.title,
+        // So the inbox can say today or tomorrow as it is read, not as it was sent.
+        dueOn: issue.dueOn,
       },
     },
   ]);
