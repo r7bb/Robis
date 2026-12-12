@@ -98,6 +98,9 @@ second "consumed" state to get wrong.
 | A feed that ends: posts of words or photos with five reactions (Celebrate, Helpful, Support, Thanks, Insightful; faces, not totals) and comments, pictures from rooms mixed in, newest first a page at a time, ending at "You're all caught up" with older posts behind Show earlier | `backend/api/src/routes/feed.ts`, `backend/api/src/routes/posts.ts`, `frontend/features/feed/` |
 | Pictures in chat: a pasted screenshot or a photo (chosen, or taken with the camera on phone or desktop) posts as its own message, stripped, members only, audited, counted in storage, removed with its message, room or workspace | `backend/api/src/routes/message-images.ts`, `frontend/features/chat/picture-buttons.tsx` |
 | Profiles, per workspace: a title, a "working on" line and a cover photo (members only, removed with the membership), recent work of the kinds the viewer may read, and a grid of the images they shared; your own to edit | `backend/api/src/routes/profiles.ts`, `backend/api/src/profile-activity.ts`, `frontend/features/profiles/` |
+| More about you, as GitHub has it: a bio, where you work, study and are, a website and up to four links (http or https only, shown by site name), and an intro read as a README (# headings, - lists, links; split from plain text, never parsed as markup) with Write and Preview; optional, per workspace, members only, left out of the admin export; an empty profile of your own offers Add an intro | `shared/contracts/src/http/profiles.ts`, `frontend/features/profiles/profile-about.tsx`, `frontend/features/profiles/intro-blocks.ts` |
+| A profile's year: a square a day that fits its width, the total, the longest run and the run going now; point at, tap or arrow to a day for its count, Enter or click for that day's activity (`profiles.activityOn`, the viewer's calendar and role) | `frontend/features/profiles/activity-grid.tsx`, `frontend/features/profiles/day-activity.tsx` |
+| Who someone is, where you meet them: the People page shows each member's title and bio (and finds people by them from six members), names in chat and comments say title, bio and local time when pointed at, and @mentions show and match titles | `frontend/components/member-list.tsx`, `frontend/lib/person-title.ts`, `frontend/features/feed/mention-suggest-model.ts` |
 | Agents as workspace members (member or guest only) with revocable bearer tokens, shown once and kept as hashes; recorded as agents in the audit trail and as the delegate on issues they touch, never as an assignee | `backend/api/src/routes/agents.ts`, `backend/auth/src/agent-tokens.ts` |
 
 A non-member gets **404, not 403**, because a 403 confirms the workspace
@@ -180,6 +183,9 @@ they need rather than in the matrix.
 | Author deletes own, admin moderates any | same |
 | Day separators and author grouping | `frontend/features/chat/message-list.tsx` |
 | Realtime delivery | `shared/contracts/src/events.ts` |
+| Web addresses in messages, posts, comments, descriptions and threads are links (http and https only, split from the text, opened with noopener) | `frontend/lib/web-links.ts`, `frontend/components/linked-text.tsx` |
+| Reading up a room: a way back to the newest message counting what arrived meanwhile; Copy text and Copy link on each message | `frontend/features/chat/message-list.tsx`, `frontend/features/chat/copy-message-link.tsx` |
+| Room insights: messages a day for two weeks, the most-reacted messages and who writes most in thirty days, for anyone who may read the room | `backend/api/src/routes/channel-insights.ts`, `frontend/features/chat/room-insights.tsx` |
 
 Realtime chat events carry **ids only, never message bodies**. The client
 re-reads each message through the authorised endpoint, so exactly one place
