@@ -439,6 +439,17 @@ export async function keyboardDialogsJourney(checks: Checks, port: number) {
       })`),
     );
     await press(page, 'Escape');
+    // Copy text on that comment: its words as written.
+    await page.eval(`(() => {
+      window.__copied = null;
+      navigator.clipboard.writeText = async (text) => { window.__copied = text; };
+      const item = [...document.querySelectorAll('main li')].find((li) => li.textContent.includes(${JSON.stringify(said)}));
+      [...(item?.querySelectorAll('button') ?? [])].find((b) => b.textContent.trim() === 'Copy text')?.click();
+    })()`);
+    checks.check(
+      'Copy text on a comment gives its words as written',
+      await waitUntil(page, `window.__copied === ${JSON.stringify(said)}`),
+    );
 
     // The calendar: J moves to the next week, T comes back to this one. Weeks are
     // told apart by their first day: the title can name the same month for both.

@@ -28,3 +28,20 @@ export function CopyCommentLink({
     </button>
   );
 }
+
+/** Copy a comment's words as written, without picking them out by hand. */
+export function CopyCommentText({ body }: { body: string }) {
+  const { said, copy } = useCopy();
+  if (!body.trim()) return null;
+  return (
+    <button
+      type="button"
+      onClick={() => void copy(body)}
+      className="-my-1 rounded px-1.5 py-0.5 text-xs text-faint transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+    >
+      <span aria-live="polite">
+        {said === 'copied' ? 'Copied' : said === 'failed' ? 'Could not copy' : 'Copy text'}
+      </span>
+    </button>
+  );
+}

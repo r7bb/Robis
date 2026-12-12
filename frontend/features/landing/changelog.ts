@@ -65,13 +65,13 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-12',
     area: 'Product',
-    title: 'Copy a chat message’s words',
+    title: 'Copy the words of a chat message or a comment',
     brief:
-      'A chat message’s actions now include Copy text beside Copy link, for its words as written without picking them out by hand.',
+      'A chat message’s actions, and an issue comment’s, now include Copy text beside Copy link, for its words as written without picking them out by hand.',
     summary:
-      'Taking a message’s words elsewhere (into an issue, a document, another room) meant selecting them by hand, which in a busy room catches the name and time as well. Now the actions that appear over a message have Copy text, which copies its words exactly as they were written, links and @names included, and says Copied for a moment. A picture with no words has nothing to copy, so it is not offered there.',
+      'Taking a message’s words elsewhere (into an issue, a document, another room) meant selecting them by hand, which in a busy room catches the name and time as well. Now the actions that appear over a message have Copy text, which copies its words exactly as they were written, links and @names included, and says Copied for a moment. Comments on an issue have it too, beside their own Copy link. A picture with no words has nothing to copy, so it is not offered there.',
     checked:
-      'The chat journey presses Copy text on a message and finds exactly its words copied. The full suite, lint, typecheck and knip.',
+      'The chat journey presses Copy text on a message, and the keyboard journey on a comment, and each finds exactly its words copied. The full suite, lint, typecheck and knip.',
   },
   {
     date: '2026-12-11',

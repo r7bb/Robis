@@ -28,7 +28,7 @@ import { usePendingComments } from '../lib/use-pending-comments.ts';
 import { useMyId, usePeople } from '../lib/use-people.ts';
 import { useScrollToHash } from '../lib/use-scroll-to-hash.ts';
 import { CommentReactions } from './comment-reactions.tsx';
-import { CopyCommentLink } from './copy-comment-link.tsx';
+import { CopyCommentLink, CopyCommentText } from './copy-comment-link.tsx';
 import { DeleteButton } from './delete-button.tsx';
 import { EmptyView } from './empty-view.tsx';
 import { InlineEdit } from './inline-edit.tsx';
@@ -275,6 +275,7 @@ export function CommentThread({
                 >
                   <time dateTime={comment.createdAt}>{formatDateTime(comment.createdAt)}</time>
                 </a>
+                <CopyCommentText body={comment.body} />
                 <CopyCommentLink
                   workspaceId={workspaceId}
                   issueId={issueId}

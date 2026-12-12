@@ -205,9 +205,9 @@ no write lost and nothing done twice.
 - **See how a chat room is going.** A chat room’s header now has Insights:
   its last two weeks a bar a day, the messages people reacted to most, and
   who writes there most, as Slack shows a channel’s.
-- **Copy a chat message’s words.** A chat message’s actions now include Copy
-  text beside Copy link, for its words as written without picking them out
-  by hand.
+- **Copy the words of a chat message or a comment.** A chat message’s
+  actions, and an issue comment’s, now include Copy text beside Copy link,
+  for its words as written without picking them out by hand.
 - **Copy a link to someone’s profile.** A profile now has Copy link beside
   its buttons, for pointing a teammate at someone; the link opens only for
   members of the workspace, as the profile does.
