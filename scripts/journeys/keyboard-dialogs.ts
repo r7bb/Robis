@@ -320,6 +320,23 @@ export async function keyboardDialogsJourney(checks: Checks, port: number) {
       '/ puts the caret in the search box',
       await waitUntil(page, `document.activeElement?.matches('input[name="q"]') ?? false`),
     );
+    // A search made from the top bar is offered again, under Recent searches,
+    // the next time the box is opened empty.
+    const topBox = 'input[aria-label="Search this workspace"]';
+    await focus(page, topBox);
+    await typeText(page, 'keyboard');
+    await press(page, 'Enter');
+    await page.waitFor(`location.pathname.endsWith('/search')`, WAIT_MS);
+    await page.goto(`${WEB}${ws}/feed`);
+    await page.waitFor(`!!document.querySelector('${topBox}')`, WAIT_MS);
+    await focus(page, topBox);
+    checks.check(
+      'a search is offered again under Recent searches when the box is opened empty',
+      await waitUntil(
+        page,
+        `[...document.querySelectorAll('ul[aria-label="Recent searches"] button')].some((b) => b.textContent.trim() === 'keyboard')`,
+      ),
+    );
     await page.eval('document.activeElement?.blur(); document.body.focus()');
 
     // The issue page: the picture viewer.

@@ -202,15 +202,16 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Recent searches, one press to run again.** Opening the search box empty
+  (a click, or /) now offers your last few searches in that workspace, one
+  press to run again, with Clear to forget them; they stay on your device
+  and go when you sign out.
 - **A due day says today when it is today.** The inbox notes that an issue
   or a release is due, or a cycle ends, now say tomorrow, today or past as
   you read them, where before they said tomorrow even on the day itself.
 - **A board on a phone comes back to the column you were on.** On a phone,
   where a board shows a column at a time, leaving it and coming back now
   opens it on the column you were on, rather than the first.
-- **A comment notification opens at the comment.** Being told of a comment
-  on an issue, or of a mention in one, now opens the issue at that comment,
-  from the inbox or the email, rather than at the top of a long discussion.
 
 <!-- latest:end -->
 

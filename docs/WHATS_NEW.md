@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Recent searches, one press to run again** (2026-12-12). Opening the
+  search box empty (a click, or /) now offers your last few searches in that
+  workspace, one press to run again, with Clear to forget them; they stay on
+  your device and go when you sign out.
 - **A due day says today when it is today** (2026-12-12). The inbox notes
   that an issue or a release is due, or a cycle ends, now say tomorrow,
   today or past as you read them, where before they said tomorrow even on

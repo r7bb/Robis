@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { call, type SearchHit } from '../lib/api.ts';
+import { useRecentSearches } from '../lib/recent-searches.ts';
 import { hitHref, searchHref } from '../lib/search-links.ts';
 import { Highlight } from './ui/highlight.tsx';
 
@@ -35,6 +36,8 @@ export function SearchBox({
   const containerRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const router = useRouter();
+  // What you searched for before, here on this device, offered while the box is empty.
+  const { recent, add: keepSearch, clear: clearRecent } = useRecentSearches(workspaceId);
 
   // Debounce so a full-text query does not run on every keystroke.
   useEffect(() => {
@@ -93,6 +96,7 @@ export function SearchBox({
           // Not while an input method is still composing: that Enter confirms a word.
           if (event.key !== 'Enter' || event.nativeEvent.isComposing || !input.trim()) return;
           setOpen(false);
+          keepSearch(input);
           router.push(searchHref(workspaceId, input));
         }}
         placeholder="Search issues, docs, chat and spaces…"
@@ -106,6 +110,16 @@ export function SearchBox({
       {/* The live region is always mounted. One that appears together with
           its content is often not announced at all. */}
       <div aria-live="polite">
+        {open && !input.trim() && recent.length > 0 ? (
+          <RecentSearches
+            recent={recent}
+            onPick={(again) => {
+              setInput(again);
+              setQuery(again);
+            }}
+            onClear={clearRecent}
+          />
+        ) : null}
         {open && query.length > 0 && (
           <div className="absolute z-10 mt-2 w-full overflow-hidden rounded-lg border border-line bg-raised shadow-xl">
             {results.isPending ? (
@@ -118,7 +132,10 @@ export function SearchBox({
                   <li key={`${hit.kind}:${hit.id}`}>
                     <Link
                       href={hitHref(workspaceId, hit)}
-                      onClick={() => setOpen(false)}
+                      onClick={() => {
+                        keepSearch(query);
+                        setOpen(false);
+                      }}
                       className="block px-4 py-3 hover:bg-surface"
                     >
                       <div className="flex items-baseline justify-between gap-3">
@@ -147,6 +164,47 @@ export function SearchBox({
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+/** Your recent searches, one press to run again, and a way to forget them. */
+function RecentSearches({
+  recent,
+  onPick,
+  onClear,
+}: {
+  recent: readonly string[];
+  onPick: (query: string) => void;
+  onClear: () => void;
+}) {
+  return (
+    <div className="absolute z-10 mt-2 w-full overflow-hidden rounded-lg border border-line bg-raised shadow-xl">
+      <div className="flex items-center justify-between px-4 pt-2.5 pb-1">
+        <span className="text-[10px] font-semibold uppercase tracking-wide text-faint">
+          Recent searches
+        </span>
+        <button
+          type="button"
+          onClick={onClear}
+          className="rounded px-1 text-xs text-faint transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+        >
+          Clear
+        </button>
+      </div>
+      <ul aria-label="Recent searches" className="pb-1.5">
+        {recent.map((again) => (
+          <li key={again}>
+            <button
+              type="button"
+              onClick={() => onPick(again)}
+              className="block w-full truncate px-4 py-2 text-left text-sm text-muted transition-colors hover:bg-surface hover:text-content focus-visible:bg-surface focus-visible:outline-none"
+            >
+              {again}
+            </button>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

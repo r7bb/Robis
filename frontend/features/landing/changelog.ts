@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-12',
     area: 'Product',
+    title: 'Recent searches, one press to run again',
+    brief:
+      'Opening the search box empty (a click, or /) now offers your last few searches in that workspace, one press to run again, with Clear to forget them; they stay on your device and go when you sign out.',
+    summary:
+      'Looking for the same thing twice meant typing it twice. Now the search box at the top remembers what you searched for, when you pressed Enter or opened a result, and shows the last five when you open it empty (with a click, or /): press one and its results are there. Clear forgets them all. They are kept on this device only, the way unsent drafts are, so they go when you sign out and a shared computer never shows the next person what you looked for; nothing about them is sent anywhere.',
+    checked:
+      'Unit tests for the list (newest first, each kept once whatever its case, spaces tidied, at most five). The keyboard journey searches from the top bar, goes to another page, opens the box empty and finds the search offered under Recent searches. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-12',
+    area: 'Product',
     title: 'A due day says today when it is today',
     brief:
       'The inbox notes that an issue or a release is due, or a cycle ends, now say tomorrow, today or past as you read them, where before they said tomorrow even on the day itself.',
