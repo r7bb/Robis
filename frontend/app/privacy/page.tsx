@@ -48,10 +48,10 @@ export default function PrivacyPage() {
       </p>
       <p>
         Your profile in a workspace can say, if you choose to fill them in, what you do there, what
-        you are working on, a line about you, where you work, your school, where you are based, a
-        website, up to four links and a longer intro. Each is optional, is shown only to members of
-        that workspace, and is left out of the export a workspace admin downloads. They go when you
-        leave the workspace or delete your account.
+        you are working on, a line about you, your pronouns, where you work, your school, where you
+        are based, a website, up to four links and a longer intro. Each is optional, is shown only
+        to members of that workspace, and is left out of the export a workspace admin downloads.
+        They go when you leave the workspace or delete your account.
       </p>
       <h2>Your account history</h2>
       <p>

@@ -202,16 +202,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Pronouns on a profile.** A profile can now say its person’s pronouns
+  (she/her, they/them), beside their name, written as they choose, as GitHub
+  has them.
 - **A profile says when someone joined.** Every profile now says when its
   person joined the workspace (Joined December 2026), on the row under the
   name, as GitHub does.
 - **G then Y goes to your profile.** G then Y now opens your own profile in
   the workspace, beside G then P for People and the rest; the note that
   shows after G lists it.
-- **Closing a dialog on a board gives focus back where it was.** A card
-  moved by keyboard and then a dialog opened (the shortcut help, the
-  palette) no longer pulls focus onto the card when the dialog closes; it
-  goes back to what opened the dialog.
 
 <!-- latest:end -->
 

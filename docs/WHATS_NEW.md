@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Pronouns on a profile** (2026-12-12). A profile can now say its person’s
+  pronouns (she/her, they/them), beside their name, written as they choose,
+  as GitHub has them.
 - **A profile says when someone joined** (2026-12-12). Every profile now
   says when its person joined the workspace (Joined December 2026), on the
   row under the name, as GitHub does.

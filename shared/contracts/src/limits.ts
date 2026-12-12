@@ -64,6 +64,9 @@ export const WORKING_ON_MAX_LENGTH = 120;
 /** A profile's bio: one line about the person, under their name. */
 export const PROFILE_BIO_MAX_LENGTH = 160;
 
+/** Someone's pronouns, as they write them: "she/her", "they/them". */
+export const PROFILE_PRONOUNS_MAX_LENGTH = 30;
+
 /** Where someone works, studies or is: a name, not a story. */
 export const PROFILE_PLACE_MAX_LENGTH = 80;
 

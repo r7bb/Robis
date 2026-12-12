@@ -5,6 +5,7 @@ import {
   PROFILE_INTRO_MAX_LENGTH,
   PROFILE_LINKS_MAX,
   PROFILE_PLACE_MAX_LENGTH,
+  PROFILE_PRONOUNS_MAX_LENGTH,
   PROFILE_WEBSITE_MAX_LENGTH,
 } from '@robis/shared';
 import { useId, useState } from 'react';
@@ -14,6 +15,7 @@ import type { ProfileData } from './profile-model.ts';
 /** The more-about-you part of a profile, as a GitHub profile has it. */
 export type About = {
   bio: string;
+  pronouns: string;
   company: string;
   school: string;
   location: string;
@@ -27,6 +29,7 @@ export type About = {
 export function aboutOf(person: ProfileData['profile']): About {
   return {
     bio: person.bio ?? '',
+    pronouns: person.pronouns ?? '',
     company: person.company ?? '',
     school: person.school ?? '',
     location: person.location ?? '',
@@ -113,6 +116,15 @@ export function AboutFields({
         onChange={set('bio')}
       />
       <div className="grid gap-4 sm:grid-cols-2">
+        <Line
+          label="Pronouns"
+          value={about.pronouns}
+          max={PROFILE_PRONOUNS_MAX_LENGTH}
+          placeholder="she/her, they/them…"
+          autoComplete="off"
+          field={field}
+          onChange={set('pronouns')}
+        />
         <Line
           label="Work"
           value={about.company}

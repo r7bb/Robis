@@ -1777,7 +1777,7 @@ The stories someone keeps on their profile, newest kept first.
 
 Change your title, what you are working on, your bio, where you work, study and are, your website and intro, or whether the Feed may celebrate you, in this workspace.
 
-- Body: `title`, `workingOn`, `bio`, `company`, `school`, `location`, `website`, `links`, `intro`, `celebrate`
+- Body: `title`, `workingOn`, `bio`, `pronouns`, `company`, `school`, `location`, `website`, `links`, `intro`, `celebrate`
 - Answers: 200
 - Name: `profiles.update`
 

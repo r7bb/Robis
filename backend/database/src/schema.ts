@@ -621,6 +621,8 @@ export const workspaceMembers = pgTable(
      * https only), and a longer intro read as a README is.
      */
     bio: text('bio'),
+    /** Their pronouns, as they write them ("she/her"); theirs to give or not. */
+    pronouns: text('pronouns'),
     company: text('company'),
     school: text('school'),
     location: text('location'),

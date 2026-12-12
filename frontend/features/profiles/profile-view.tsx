@@ -88,13 +88,7 @@ export function ProfileView({ workspaceId, userId }: { workspaceId: string; user
       </div>
 
       <header className="mt-3 px-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-balance text-xl font-semibold tracking-tight text-content">
-            {person.name}
-          </h1>
-          {person.kind === 'agent' ? <AgentBadge /> : null}
-          <RoleBadge role={person.role.toLowerCase()} />
-        </div>
+        <NameLine person={person} />
         <p className="mt-0.5 text-sm text-faint">
           @{person.username}
           {person.title ? <span className="text-muted"> · {person.title}</span> : null}
@@ -143,6 +137,20 @@ export function ProfileView({ workspaceId, userId }: { workspaceId: string; user
         <Activity events={activity} mine={mine} />
         <Shared workspaceId={workspaceId} images={shared} mine={mine} />
       </div>
+    </div>
+  );
+}
+
+/** Their name, their pronouns when they gave them, and what they are here. */
+function NameLine({ person }: { person: ProfileData['profile'] }) {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <h1 className="text-balance text-xl font-semibold tracking-tight text-content">
+        {person.name}
+      </h1>
+      {person.pronouns ? <span className="text-sm text-faint">{person.pronouns}</span> : null}
+      {person.kind === 'agent' ? <AgentBadge /> : null}
+      <RoleBadge role={person.role.toLowerCase()} />
     </div>
   );
 }

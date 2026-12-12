@@ -26397,6 +26397,13 @@
                             "null"
                           ]
                         },
+                        "pronouns": {
+                          "default": null,
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "company": {
                           "default": null,
                           "type": [
@@ -26513,6 +26520,7 @@
                         "title",
                         "workingOn",
                         "bio",
+                        "pronouns",
                         "company",
                         "school",
                         "location",
@@ -26754,6 +26762,17 @@
                       }
                     ]
                   },
+                  "pronouns": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 30
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "company": {
                     "anyOf": [
                       {
@@ -26924,6 +26943,13 @@
                             "null"
                           ]
                         },
+                        "pronouns": {
+                          "default": null,
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "company": {
                           "default": null,
                           "type": [
@@ -27040,6 +27066,7 @@
                         "title",
                         "workingOn",
                         "bio",
+                        "pronouns",
                         "company",
                         "school",
                         "location",
@@ -27192,6 +27219,13 @@
                             "null"
                           ]
                         },
+                        "pronouns": {
+                          "default": null,
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "company": {
                           "default": null,
                           "type": [
@@ -27308,6 +27342,7 @@
                         "title",
                         "workingOn",
                         "bio",
+                        "pronouns",
                         "company",
                         "school",
                         "location",

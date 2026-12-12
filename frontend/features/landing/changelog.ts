@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-12',
     area: 'Product',
+    title: 'Pronouns on a profile',
+    brief:
+      'A profile can now say its person’s pronouns (she/her, they/them), beside their name, written as they choose, as GitHub has them.',
+    summary:
+      'There was nowhere for someone to say how they would like to be referred to. Now Edit profile has Pronouns, written however the person chooses, and they show beside the name on their profile. Like the rest of a profile they are optional, for this workspace alone, and seen only by its members; nobody is asked for them.',
+    checked:
+      'API tests: pronouns trimmed and saved, shown to the workspace, nothing when none are given, and their length kept to thirty characters. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-12',
+    area: 'Product',
     title: 'A profile says when someone joined',
     brief:
       'Every profile now says when its person joined the workspace (Joined December 2026), on the row under the name, as GitHub does.',

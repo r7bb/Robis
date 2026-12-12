@@ -96,6 +96,7 @@ describe('a profile', () => {
       title: null,
       workingOn: null,
       bio: null,
+      pronouns: null,
       company: null,
       school: null,
       location: null,
@@ -150,6 +151,7 @@ describe('a profile', () => {
     const saved = await edit({
       bio: '  Builds the  queues\nthat keep things moving ',
       company: 'Robis',
+      pronouns: ' they/them ',
       school: 'Northshore College',
       location: 'Edinburgh',
       website: 'example.com/me',
@@ -159,6 +161,7 @@ describe('a profile', () => {
     expect(saved.json().profile).toMatchObject({
       // One line: a line break in a bio becomes a space.
       bio: 'Builds the queues that keep things moving',
+      pronouns: 'they/them',
       company: 'Robis',
       school: 'Northshore College',
       location: 'Edinburgh',
@@ -236,6 +239,7 @@ describe('a profile', () => {
     );
     expect((await edit({ bio: 'x'.repeat(161) })).statusCode).toBe(400);
     expect((await edit({ company: 'x'.repeat(81) })).statusCode).toBe(400);
+    expect((await edit({ pronouns: 'x'.repeat(31) })).statusCode).toBe(400);
     expect((await edit({ intro: 'x'.repeat(4001) })).statusCode).toBe(400);
     expect((await edit({ intro: 'x'.repeat(4000) })).statusCode).toBe(200);
   });

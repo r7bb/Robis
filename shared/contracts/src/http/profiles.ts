@@ -5,6 +5,7 @@ import {
   PROFILE_INTRO_MAX_LENGTH,
   PROFILE_LINKS_MAX,
   PROFILE_PLACE_MAX_LENGTH,
+  PROFILE_PRONOUNS_MAX_LENGTH,
   PROFILE_TITLE_MAX_LENGTH,
   PROFILE_WEBSITE_MAX_LENGTH,
   WORKING_ON_MAX_LENGTH,
@@ -110,6 +111,8 @@ const profile = z.object({
   workingOn: z.string().nullable(),
   /** A line about them, under their name. */
   bio: z.string().nullable().default(null),
+  /** Their pronouns, as they wrote them, beside their name. */
+  pronouns: z.string().nullable().default(null),
   /** Where they work, where they study or studied, and where they are. */
   company: z.string().nullable().default(null),
   school: z.string().nullable().default(null),
@@ -214,6 +217,7 @@ export const profileContracts = {
         title: optionalLine(PROFILE_TITLE_MAX_LENGTH).optional(),
         workingOn: optionalLine(WORKING_ON_MAX_LENGTH).optional(),
         bio: oneLine(PROFILE_BIO_MAX_LENGTH).optional(),
+        pronouns: oneLine(PROFILE_PRONOUNS_MAX_LENGTH).optional(),
         company: oneLine(PROFILE_PLACE_MAX_LENGTH).optional(),
         school: oneLine(PROFILE_PLACE_MAX_LENGTH).optional(),
         location: oneLine(PROFILE_PLACE_MAX_LENGTH).optional(),
