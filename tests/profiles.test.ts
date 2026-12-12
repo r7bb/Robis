@@ -187,13 +187,14 @@ describe('a profile', () => {
     await request(`/workspaces/${workspace.id}/people/me`, {
       method: 'PATCH',
       actor: member,
-      payload: { title: 'Backend', bio: 'Queues and retries.' },
+      payload: { title: 'Backend', bio: 'Queues and retries.', pronouns: 'they/them' },
     });
     const listed = (await request(`/workspaces/${workspace.id}/members`, { actor: owner })).json()
       .members as { userId: string; title: string | null; bio: string | null }[];
     expect(listed.find((m) => m.userId === member.id)).toMatchObject({
       title: 'Backend',
       bio: 'Queues and retries.',
+      pronouns: 'they/them',
     });
     expect(listed.find((m) => m.userId === owner.id)).toMatchObject({ title: null, bio: null });
   });

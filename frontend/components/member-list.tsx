@@ -219,6 +219,9 @@ export function MemberList({
                     >
                       {member.name}
                     </Link>
+                    {member.pronouns ? (
+                      <span className="text-xs text-faint">{member.pronouns}</span>
+                    ) : null}
                     <StatusEmoji status={member.status} />
                     {member.kind === 'agent' && <AgentBadge />}
                     <span className="text-xs text-faint">

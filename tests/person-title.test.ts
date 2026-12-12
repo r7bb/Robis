@@ -16,6 +16,13 @@ describe('the words on a name when it is pointed at', () => {
     expect(personTitle('Mia', { title: 'Design lead' }, NOW)).toBe('Mia · Design lead');
   });
 
+  test('their pronouns beside their name, when they gave them', () => {
+    expect(personTitle('Rohit', { pronouns: 'he/him', title: 'Founder' }, NOW)).toBe(
+      'Rohit (he/him) · Founder',
+    );
+    expect(personTitle('Mia', { pronouns: 'she/her' }, NOW)).toBe('Mia (she/her)');
+  });
+
   test('nothing more than the name: no tooltip at all', () => {
     expect(personTitle('John', {}, NOW)).toBeUndefined();
     expect(personTitle('John', { bio: '  ', title: null, zone: null }, NOW)).toBeUndefined();

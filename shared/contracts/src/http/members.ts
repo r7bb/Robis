@@ -29,6 +29,8 @@ const member = z.object({
   /** What they do here, and their line about themselves, from their profile; null for none. */
   title: z.string().nullable().default(null),
   bio: z.string().nullable().default(null),
+  /** Their pronouns, as they wrote them on their profile here; null for none. */
+  pronouns: z.string().nullable().default(null),
 });
 
 /** An invitation as the workspace that sent it sees it. */

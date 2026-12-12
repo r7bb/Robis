@@ -3,6 +3,7 @@ import { localTimeLine } from './local-time.ts';
 /** What a name can say about its person on a hover, from their profile here. */
 export type PersonFacts = {
   title?: string | null;
+  pronouns?: string | null;
   bio?: string | null;
   zone?: string | null;
 };
@@ -19,7 +20,9 @@ const BIO_MAX = 120;
 export function personTitle(name: string, facts: PersonFacts, now: Date): string | undefined {
   const bio = facts.bio?.trim();
   const lines = [
-    facts.title ? `${name} · ${facts.title}` : name,
+    [facts.pronouns ? `${name} (${facts.pronouns})` : name, facts.title]
+      .filter(Boolean)
+      .join(' · '),
     bio ? (bio.length > BIO_MAX ? `${bio.slice(0, BIO_MAX - 1)}…` : bio) : null,
     facts.zone ? localTimeLine(facts.zone, now) : null,
   ].filter((line): line is string => Boolean(line));

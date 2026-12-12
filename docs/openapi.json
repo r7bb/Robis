@@ -2428,6 +2428,13 @@
                               "string",
                               "null"
                             ]
+                          },
+                          "pronouns": {
+                            "default": null,
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           }
                         },
                         "required": [
@@ -2442,7 +2449,8 @@
                           "localTimeZone",
                           "status",
                           "title",
-                          "bio"
+                          "bio",
+                          "pronouns"
                         ],
                         "additionalProperties": false
                       }

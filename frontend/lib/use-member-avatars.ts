@@ -69,7 +69,12 @@ export function useMemberFacts(): ReadonlyMap<string, PersonFacts> {
           (member) =>
             [
               member.userId,
-              { title: member.title, bio: member.bio, zone: member.localTimeZone },
+              {
+                title: member.title,
+                bio: member.bio,
+                pronouns: member.pronouns,
+                zone: member.localTimeZone,
+              },
             ] as const,
         ),
       ),
