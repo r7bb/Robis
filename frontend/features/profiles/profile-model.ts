@@ -37,3 +37,12 @@ export function linkShown(href: string): { site: string; text: string } {
   const text = `${host}${url.pathname === '/' ? '' : url.pathname.replace(/\/$/, '')}`;
   return { site: SITE_NAMES[host] ?? 'Link', text };
 }
+
+/** "December 2026": when someone joined, as a profile says it. */
+export function joinedLabel(joinedAt: string): string {
+  return new Date(joinedAt).toLocaleDateString('en-GB', {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+}

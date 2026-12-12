@@ -550,6 +550,7 @@ export async function keyboardDialogsJourney(checks: Checks, port: number) {
         items: intro?.querySelectorAll('li').length ?? 0,
         bio: document.body.textContent.includes('Keys before the mouse.'),
         work: document.body.textContent.includes('Works at'),
+        joined: document.body.textContent.includes('Joined'),
         github: [...document.querySelectorAll('main a[href="https://github.com/keys"]')].some((a) => a.textContent === 'github.com/keys'),
         onTop,
         fits: !!grid && !!section && grid.getBoundingClientRect().right <= section.getBoundingClientRect().right + 1,
@@ -562,6 +563,7 @@ export async function keyboardDialogsJourney(checks: Checks, port: number) {
         shown.items === 2 &&
         shown.bio === true &&
         shown.work === true &&
+        shown.joined === true &&
         shown.github === true &&
         shown.onTop === true &&
         shown.fits === true,

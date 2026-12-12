@@ -1,6 +1,6 @@
 import { LinkedText, WebLink } from '../../components/linked-text.tsx';
 import { introBlocks } from './intro-blocks.ts';
-import { linkShown, type ProfileData, saysNothingAbout } from './profile-model.ts';
+import { joinedLabel, linkShown, type ProfileData, saysNothingAbout } from './profile-model.ts';
 
 type Person = ProfileData['profile'];
 
@@ -24,10 +24,6 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
  * GitHub profile shows them under the name. Nothing when none is set.
  */
 export function AboutLine({ person }: { person: Person }) {
-  const facts =
-    [person.company, person.school, person.location, person.website].some(Boolean) ||
-    person.links.length > 0;
-  if (!person.bio && !facts) return null;
   return (
     <div className="mt-3 space-y-2">
       {person.bio ? (
@@ -35,26 +31,26 @@ export function AboutLine({ person }: { person: Person }) {
           <LinkedText text={person.bio} />
         </p>
       ) : null}
-      {facts ? (
-        <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
-          {person.company ? <Fact label="Works at">{person.company}</Fact> : null}
-          {person.school ? <Fact label="School">{person.school}</Fact> : null}
-          {person.location ? <Fact label="Based in">{person.location}</Fact> : null}
-          {person.website ? (
-            <Fact label="Website">
-              <WebLink href={person.website} text={websiteLabel(person.website)} />
+      {/* When they joined is always known, so the row of facts is always there. */}
+      <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+        {person.company ? <Fact label="Works at">{person.company}</Fact> : null}
+        {person.school ? <Fact label="School">{person.school}</Fact> : null}
+        {person.location ? <Fact label="Based in">{person.location}</Fact> : null}
+        {person.website ? (
+          <Fact label="Website">
+            <WebLink href={person.website} text={websiteLabel(person.website)} />
+          </Fact>
+        ) : null}
+        <Fact label="Joined">{joinedLabel(person.joinedAt)}</Fact>
+        {person.links.map((href) => {
+          const shown = linkShown(href);
+          return (
+            <Fact key={href} label={shown.site}>
+              <WebLink href={href} text={shown.text} />
             </Fact>
-          ) : null}
-          {person.links.map((href) => {
-            const shown = linkShown(href);
-            return (
-              <Fact key={href} label={shown.site}>
-                <WebLink href={href} text={shown.text} />
-              </Fact>
-            );
-          })}
-        </ul>
-      ) : null}
+          );
+        })}
+      </ul>
     </div>
   );
 }

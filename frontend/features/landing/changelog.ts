@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-12',
     area: 'Product',
+    title: 'A profile says when someone joined',
+    brief:
+      'Every profile now says when its person joined the workspace (Joined December 2026), on the row under the name, as GitHub does.',
+    summary:
+      'How long someone had been on the team was nowhere on their profile, though the workspace knew. Now the row under a profile’s name says it, Joined and the month and year, beside where they work and study when they have said; it is there on every profile, whether or not the rest has been filled in.',
+    checked:
+      'A unit test for the month and year. The keyboard journey finds Joined on a profile. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-12',
+    area: 'Product',
     title: 'G then Y goes to your profile',
     brief:
       'G then Y now opens your own profile in the workspace, beside G then P for People and the rest; the note that shows after G lists it.',

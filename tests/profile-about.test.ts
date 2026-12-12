@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { linkShown, saysNothingAbout } from '@robis/web/features/profiles/profile-model.ts';
+import {
+  joinedLabel,
+  linkShown,
+  saysNothingAbout,
+} from '@robis/web/features/profiles/profile-model.ts';
 
 describe('the nudge to say who you are', () => {
   test('shown while there is no bio and no intro', () => {
@@ -28,5 +32,12 @@ describe('a link as a profile shows it', () => {
 
   test('any other site is a Link, shown by its address', () => {
     expect(linkShown('https://rohit.dev/')).toEqual({ site: 'Link', text: 'rohit.dev' });
+  });
+});
+
+describe('when someone joined, as a profile says it', () => {
+  test('the month and the year', () => {
+    expect(joinedLabel('2026-12-01T09:30:00.000Z')).toBe('December 2026');
+    expect(joinedLabel('2025-01-31T23:59:00.000Z')).toBe('January 2025');
   });
 });

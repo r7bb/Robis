@@ -202,6 +202,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A profile says when someone joined.** Every profile now says when its
+  person joined the workspace (Joined December 2026), on the row under the
+  name, as GitHub does.
 - **G then Y goes to your profile.** G then Y now opens your own profile in
   the workspace, beside G then P for People and the rest; the note that
   shows after G lists it.
@@ -209,10 +212,6 @@ no write lost and nothing done twice.
   moved by keyboard and then a dialog opened (the shortcut help, the
   palette) no longer pulls focus onto the card when the dialog closes; it
   goes back to what opened the dialog.
-- **Recent searches, one press to run again.** Opening the search box empty
-  (a click, or /) now offers your last few searches in that workspace, one
-  press to run again, with Clear to forget them; they stay on your device
-  and go when you sign out.
 
 <!-- latest:end -->
 

@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A profile says when someone joined** (2026-12-12). Every profile now
+  says when its person joined the workspace (Joined December 2026), on the
+  row under the name, as GitHub does.
 - **G then Y goes to your profile** (2026-12-12). G then Y now opens your
   own profile in the workspace, beside G then P for People and the rest; the
   note that shows after G lists it.
