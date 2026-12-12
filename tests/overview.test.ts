@@ -218,9 +218,16 @@ describe('the workspace overview', () => {
     const project = await createProject(owner, workspace.id);
     const issue = await createIssue(owner, workspace.id, project.id, { title: 'Edited' });
     const { db } = await getHarness();
+    // Both inside today's UTC day, whenever this runs: a minute past now could
+    // be tomorrow when the test runs just before midnight.
+    const today = new Date();
+    today.setUTCHours(0, 0, 0, 0);
     await db
       .update(issues)
-      .set({ updatedAt: new Date(Date.now() + 60_000) })
+      .set({
+        createdAt: new Date(today.getTime() + 60_000),
+        updatedAt: new Date(today.getTime() + 180_000),
+      })
       .where(eq(issues.id, issue.id));
     const [tile] = (await overview(owner)).json().workspaces;
     expect(tile.activity[13]).toBe(2);
