@@ -127,7 +127,7 @@ export const WORKER_TEST_ROLE = { role: 'robis_worker', password: 'robis-worker-
 /** `audit:erase`'s own role (stage 1, item 9). */
 export const ERASER_TEST_ROLE = { role: 'robis_eraser', password: 'robis-eraser-test-password' };
 
-let handle: {
+type Harness = {
   app: App;
   /** The runtime role: what the app uses, and what tests should use. */
   db: Database;
@@ -147,14 +147,22 @@ let handle: {
   /** The worker's mail jobs only, so a test's other queued work stays put. */
   mailRunner: Runner;
   close: () => Promise<void>;
-} | null = null;
+};
+
+let handle: Harness | null = null;
 
 async function ensureTestDatabase() {
   const admin = postgres(ADMIN_URL, { prepare: false, onnotice: () => {}, max: 1 });
 
   try {
     const [existing] = await admin`select 1 from pg_database where datname = ${TEST_DB}`;
-    if (!existing) await admin.unsafe(`CREATE DATABASE "${TEST_DB}"`);
+    if (!existing) {
+      // Made meanwhile by another process (a second test file starting at
+      // once): there it is, which is all that was wanted.
+      await admin.unsafe(`CREATE DATABASE "${TEST_DB}"`).catch((error: { code?: string }) => {
+        if (error.code !== '42P04' && error.code !== '23505') throw error;
+      });
+    }
   } finally {
     await admin.end();
   }
@@ -324,9 +332,25 @@ export function recordQueries(): () => string[] {
   };
 }
 
-export async function getHarness() {
-  if (handle) return handle;
+/**
+ * The harness, built once. A build still under way is shared: a hook that
+ * times out and a test that asks again must wait for the same build, not
+ * start a second one that races the first to create the database.
+ */
+let building: Promise<Harness> | null = null;
 
+export async function getHarness(): Promise<Harness> {
+  if (handle) return handle;
+  const pending =
+    building ??
+    buildHarness().finally(() => {
+      building = null;
+    });
+  building = pending;
+  return pending;
+}
+
+async function buildHarness(): Promise<Harness> {
   await ensureTestDatabase();
 
   const owner = createDatabase(TEST_URL, { max: 2 });
