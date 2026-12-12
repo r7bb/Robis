@@ -120,6 +120,9 @@ export function useMentionSuggest({
         >
           <Avatar name={member.name} seed={member.userId} avatar={member.avatar} size="sm" />
           <span className="truncate text-content">{member.name}</span>
+          {member.pronouns ? (
+            <span className="shrink-0 text-xs text-faint">{member.pronouns}</span>
+          ) : null}
           <StatusEmoji status={member.status} />
           <span className="truncate text-xs text-faint">@{member.username}</span>
           {member.title ? (

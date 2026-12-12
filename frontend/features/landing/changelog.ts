@@ -50,7 +50,7 @@ export const CHANGELOG: readonly Entry[] = [
     brief:
       'A profile can now say its person’s pronouns (she/her, they/them), beside their name, written as they choose, as GitHub has them.',
     summary:
-      'There was nowhere for someone to say how they would like to be referred to. Now Edit profile has Pronouns, written however the person chooses, and they show beside the name on their profile, on the People page, and when their name is pointed at in chat or on a comment. Like the rest of a profile they are optional, for this workspace alone, and seen only by its members; nobody is asked for them.',
+      'There was nowhere for someone to say how they would like to be referred to. Now Edit profile has Pronouns, written however the person chooses, and they show beside the name on their profile, on the People page, when their name is pointed at in chat or on a comment, and beside it when someone goes to @mention them. Like the rest of a profile they are optional, for this workspace alone, and seen only by its members; nobody is asked for them.',
     checked:
       'API tests: pronouns trimmed and saved, shown to the workspace and in the members list, nothing when none are given, and their length kept to thirty characters; unit tests for the name’s hover with them. The full suite, lint, typecheck and knip.',
   },
