@@ -1,5 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { type FeedItem, reactedBy, splitAtSeen } from '@robis/web/features/feed/feed-model.ts';
+import {
+  type FeedItem,
+  holdsPost,
+  linkedPostId,
+  reactedBy,
+  splitAtSeen,
+} from '@robis/web/features/feed/feed-model.ts';
 
 /** Where the feed's "new" ends, and how reactions read (Phase 2c). */
 
@@ -61,5 +67,26 @@ describe('who reacted', () => {
     expect(reactedBy(['sam', 'me'], 'me', names)).toBe('you and Sam');
     expect(reactedBy(['sam', 'kim', 'me'], 'me', names)).toBe('you, Sam and one other');
     expect(reactedBy(['sam', 'kim', 'lee', 'me'], 'me', names)).toBe('you, Sam and 2 others');
+  });
+});
+
+describe('a link to one post', () => {
+  const ID = '6a1e2f3b-4c5d-4e6f-8a7b-9c0d1e2f3a4b';
+
+  test('names the post in #post-<id>, and nothing else', () => {
+    expect(linkedPostId(`#post-${ID}`)).toBe(ID);
+    expect(linkedPostId(`#post-${ID.toUpperCase()}`)).toBe(ID);
+    expect(linkedPostId('#message-1')).toBeNull();
+    expect(linkedPostId('#post-not-an-id')).toBeNull();
+    expect(linkedPostId('')).toBeNull();
+  });
+
+  test('is found among the feed’s items when it is there', () => {
+    const items = [
+      { kind: 'post', post: { id: ID } },
+      { kind: 'thread', thread: { id: 'other' } },
+    ] as unknown as Parameters<typeof holdsPost>[0];
+    expect(holdsPost(items, ID)).toBe(true);
+    expect(holdsPost(items, '00000000-0000-4000-8000-000000000000')).toBe(false);
   });
 });

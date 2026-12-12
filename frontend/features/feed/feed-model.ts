@@ -85,3 +85,14 @@ export function reactedBy(
   if (others === 0) return named.join(' and ');
   return `${named.join(', ')} and ${others === 1 ? 'one other' : `${others} others`}`;
 }
+
+/** The post a link names (`#post-<id>`, from Copy link or an email), or null. */
+export function linkedPostId(hash: string): string | null {
+  const match = /^#post-([0-9a-f-]{36})$/i.exec(hash);
+  return match ? match[1]!.toLowerCase() : null;
+}
+
+/** Whether these items hold that post. */
+export function holdsPost(items: readonly FeedItem[], postId: string): boolean {
+  return items.some((item) => itemKey(item) === `post:${postId}`);
+}

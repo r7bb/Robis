@@ -2,6 +2,7 @@
 
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { segmentedStyle } from '../../lib/segmented.ts';
+import { linkedPostId } from './feed-model.ts';
 
 /**
  * The feed's two tabs: Following, only the people and spaces you follow,
@@ -31,6 +32,8 @@ export function useFeedTab(workspaceId: string): [FeedTab, (tab: FeedTab) => voi
   const [tab, setTab] = useState<FeedTab>('everyone');
   useEffect(() => {
     try {
+      // A link to one post opens on Everyone, where any post can be.
+      if (linkedPostId(window.location.hash)) return;
       const stored = window.localStorage.getItem(tabKey(workspaceId));
       if (isTab(stored)) setTab(stored);
     } catch {

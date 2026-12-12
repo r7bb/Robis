@@ -10,6 +10,7 @@ import { formatDateTime } from '../../lib/i18n/format.ts';
 import { personHref } from '../../lib/links.ts';
 import { popEnded, popOnPress } from '../../lib/press-pop.ts';
 import { ago } from '../../lib/time.ts';
+import { useCopy } from '../../lib/use-copy.ts';
 import { StatusEmoji } from '../status/status-emoji.tsx';
 import { StoryRing } from '../stories/story-ring.tsx';
 import { feedKey, type Post, REACTION_MARKS, type Reaction } from './feed-model.ts';
@@ -74,6 +75,7 @@ export function PostCard({
         {me && post.authorId !== me ? (
           <FollowButton workspaceId={workspaceId} userId={post.authorId} name={name} onlyToFollow />
         ) : null}
+        <CopyPostLink workspaceId={workspaceId} postId={post.id} />
         <TakeDown workspaceId={workspaceId} post={post} me={me} role={role} />
       </header>
 
@@ -402,5 +404,23 @@ function Comments({
         ) : null}
       </div>
     </div>
+  );
+}
+
+/** A link to this post: it opens the feed at the post, for anyone in the workspace. */
+function CopyPostLink({ workspaceId, postId }: { workspaceId: string; postId: string }) {
+  const { said, copy } = useCopy();
+  return (
+    <button
+      type="button"
+      onClick={() =>
+        void copy(`${window.location.origin}/workspaces/${workspaceId}/feed#post-${postId}`)
+      }
+      className="shrink-0 rounded px-1.5 py-0.5 text-xs text-faint transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+    >
+      <span aria-live="polite">
+        {said === 'copied' ? 'Copied' : said === 'failed' ? 'Could not copy' : 'Copy link'}
+      </span>
+    </button>
   );
 }

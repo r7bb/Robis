@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-12',
     area: 'Product',
+    title: 'A link to a feed post opens at it',
+    brief:
+      'Feed posts now have Copy link, and a link to a post (from Copy link, or the email that says someone mentioned you there) opens the feed at that post, where before it opened at the top.',
+    summary:
+      'The email telling you someone named you in a post linked to that post, but the feed opened at its top and left you to find it, on whichever tab you had last chosen. Now a link to a post opens the feed on Everyone, where any post can be, scrolls to the post, marks it and puts focus on it; if it is older than where you had caught up, the earlier posts are shown first so it is there to go to. Each post also has Copy link beside its author, for pointing someone at it.',
+    checked:
+      'Unit tests for reading a link to a post (the post named, nothing else) and finding it among the feed’s items. The feed journey, with Following last chosen, opens a link to a new post and finds the feed on Everyone with focus on that post, then presses its Copy link and finds that address. The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-12',
+    area: 'Product',
     title: 'Find someone on the People page',
     brief:
       'Once a workspace has six or more members, the People page has a box to find someone by name, username, what they do or their bio, so @design finds the designers.',

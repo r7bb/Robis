@@ -83,6 +83,34 @@ export async function followingJourney(checks: Checks, ports: readonly [number, 
         `document.querySelector('[role="tabpanel"]').textContent.includes('Why does the VPN drop at noon')`,
       ),
     );
+
+    // A link to one post (Copy link, an email) opens the feed at it, on Everyone,
+    // even with Following last chosen; the post's own Copy link gives that address.
+    const { post } = await api<{ post: { id: string } }>(writer.page, `${ws}/posts`, 'POST', {
+      body: 'Linked straight to',
+    });
+    // From another page, so the feed loads afresh rather than only moving to the hash.
+    await page.goto(`${WEB}/workspaces`);
+    await page.goto(`${WEB}${ws}/feed#post-${post.id}`);
+    const landed = await waitUntil(page, `document.activeElement?.id === 'post-${post.id}'`);
+    const onEveryone = await page.eval<boolean>(
+      `${tab('Everyone')}?.getAttribute('aria-selected') === 'true'`,
+    );
+    await page.eval(`(() => {
+      window.__copied = null;
+      navigator.clipboard.writeText = async (text) => { window.__copied = text; };
+      [...document.getElementById('post-${post.id}').querySelectorAll('button')]
+        .find((b) => b.textContent.trim() === 'Copy link')?.click();
+    })()`);
+    const copiedPost = await waitUntil(
+      page,
+      `(window.__copied ?? '').endsWith('/feed#post-${post.id}')`,
+    );
+    checks.check(
+      'a link to a post opens the feed at it, on Everyone, and the post copies that link',
+      landed && onEveryone && copiedPost,
+      JSON.stringify({ landed, onEveryone, copiedPost }),
+    );
   } finally {
     leave([reader, writer]);
   }

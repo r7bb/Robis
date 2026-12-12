@@ -10,13 +10,22 @@ import { channelHref } from '../../lib/links.ts';
 import { ago } from '../../lib/time.ts';
 import { useArrivals } from '../../lib/use-arrivals.ts';
 import { useMyId, usePeople } from '../../lib/use-people.ts';
+import { useScrollToHash } from '../../lib/use-scroll-to-hash.ts';
 import { useStories } from '../stories/stories-context.tsx';
 import { StoriesStrip } from '../stories/stories-strip.tsx';
 import { useWorkspaceRole } from '../workspace/page-frame.tsx';
 import { YearReviewCard } from '../year-review/year-review-card.tsx';
 import { Celebrations } from './celebrations.tsx';
 import { CheckIn } from './check-in.tsx';
-import { type FeedItem, feedKey, itemAuthor, itemKey, splitAtSeen } from './feed-model.ts';
+import {
+  type FeedItem,
+  feedKey,
+  holdsPost,
+  itemAuthor,
+  itemKey,
+  linkedPostId,
+  splitAtSeen,
+} from './feed-model.ts';
 import { type FeedTab, FeedTabs, panelId, tabId, useFeedTab } from './feed-tabs.tsx';
 import { useFollows } from './follow-button.tsx';
 import { FollowingEmpty } from './following-empty.tsx';
@@ -86,6 +95,24 @@ function useFeed(workspaceId: string, me: string | null, scope: FeedScope) {
 
 type FeedScope = FeedTab;
 
+/**
+ * A link to one post (Copy link, an email) opens the feed at it: earlier
+ * posts shown first when it is one of them, then the post brought into view.
+ */
+function useLinkedPost(
+  earlier: readonly FeedItem[],
+  loaded: boolean,
+  showingEarlier: boolean,
+  showEarlier: () => void,
+) {
+  const linked = typeof window === 'undefined' ? null : linkedPostId(window.location.hash);
+  const linkedEarlier = !!linked && holdsPost(earlier, linked);
+  useEffect(() => {
+    if (linkedEarlier) showEarlier();
+  }, [linkedEarlier, showEarlier]);
+  useScrollToHash(loaded && (!linkedEarlier || showingEarlier));
+}
+
 /** The posts of one scope: what is new, the end, and earlier behind a button. */
 function FeedList({
   workspaceId,
@@ -107,6 +134,7 @@ function FeedList({
   const { feed, items, neverSeen, fresh, earlier, checkedIn } = useFeed(workspaceId, me, scope);
   const [showEarlier, setShowEarlier] = useState(false);
   useEffect(() => onCheckedIn(checkedIn), [checkedIn, onCheckedIn]);
+  useLinkedPost(earlier, !feed.isPending, showEarlier, () => setShowEarlier(true));
   const more = earlier.length > 0 || feed.hasNextPage;
   // Posts that come in while the feed is open slide in; what was there stays still.
   const arrived = useArrivals(

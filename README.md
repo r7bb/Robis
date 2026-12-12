@@ -202,15 +202,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A link to a feed post opens at it.** Feed posts now have Copy link, and
+  a link to a post (from Copy link, or the email that says someone mentioned
+  you there) opens the feed at that post, where before it opened at the top.
 - **Find someone on the People page.** Once a workspace has six or more
   members, the People page has a box to find someone by name, username, what
   they do or their bio, so @design finds the designers.
 - **See how a chat room is going.** A chat room’s header now has Insights:
   its last two weeks a bar a day, the messages people reacted to most, and
   who writes there most, as Slack shows a channel’s.
-- **Copy the words of a chat message or a comment.** A chat message’s
-  actions, and an issue comment’s, now include Copy text beside Copy link,
-  for its words as written without picking them out by hand.
 
 <!-- latest:end -->
 
