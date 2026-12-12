@@ -48,11 +48,11 @@ export const CHANGELOG: readonly Entry[] = [
     area: 'Product',
     title: 'A link to a feed post opens at it',
     brief:
-      'Feed posts now have Copy link, and a link to a post (from Copy link, or the email that says someone mentioned you there) opens the feed at that post, where before it opened at the top.',
+      'Feed posts now have Copy link, and a link to a post (from Copy link, the inbox, or the email that says someone mentioned you there) opens the feed at that post, where before it opened at the top, or from the inbox at the workspace’s home.',
     summary:
-      'The email telling you someone named you in a post linked to that post, but the feed opened at its top and left you to find it, on whichever tab you had last chosen. Now a link to a post opens the feed on Everyone, where any post can be, scrolls to the post, marks it and puts focus on it; if it is older than where you had caught up, the earlier posts are shown first so it is there to go to. Each post also has Copy link beside its author, for pointing someone at it.',
+      'The email telling you someone named you in a post linked to that post, but the feed opened at its top and left you to find it, on whichever tab you had last chosen; the same mention in the inbox did not lead to the feed at all, but to the workspace’s home. Now a link to a post, from the email or the inbox, opens the feed on Everyone, where any post can be, scrolls to the post, marks it and puts focus on it; if it is older than where you had caught up, the earlier posts are shown first so it is there to go to. Each post also has Copy link beside its author, for pointing someone at it.',
     checked:
-      'Unit tests for reading a link to a post (the post named, nothing else) and finding it among the feed’s items. The feed journey, with Following last chosen, opens a link to a new post and finds the feed on Everyone with focus on that post, then presses its Copy link and finds that address. The full suite, lint, typecheck and knip.',
+      'Unit tests for reading a link to a post (the post named, nothing else), finding it among the feed’s items, and an inbox mention in a post leading there (every other inbox link unchanged). The feed journey, with Following last chosen, opens a link to a new post and finds the feed on Everyone with focus on that post, then presses its Copy link and finds that address. The full suite, lint, typecheck and knip.',
   },
   {
     date: '2026-12-12',

@@ -26,6 +26,8 @@ type Item = {
     releaseId?: string;
     channelId?: string;
     messageId?: string;
+    /** A post on the feed (a mention in it, or in a comment on it). */
+    postId?: string;
   };
 };
 
@@ -149,23 +151,27 @@ function triageOutcome(payload: Item['payload']) {
 /** Where an entry about an issue, a meeting, a thread or a cycle leads. */
 export function notificationHref(item: Item): string {
   const { payload, workspaceId } = item;
-  // An arrival in triage opens the inbox, where it is decided.
-  if (item.kind === 'triage_arrival' && payload.projectId && workspaceId) {
-    return `/workspaces/${workspaceId}/projects/${payload.projectId}/triage`;
-  }
-  if (payload.issueId && workspaceId) {
-    return `/workspaces/${workspaceId}/issues/${payload.issueId}`;
-  }
-  if (payload.channelId && payload.messageId && workspaceId) {
-    return messageHref(workspaceId, payload.channelId, payload.messageId);
-  }
-  if (payload.threadId && workspaceId) {
-    const reply = payload.replyId ? `#reply-${payload.replyId}` : '';
-    return `/workspaces/${workspaceId}/spaces/threads/${payload.threadId}${reply}`;
-  }
-  if (payload.releaseId && workspaceId) return `/workspaces/${workspaceId}/releases`;
-  if (payload.cycleId && payload.projectId && workspaceId) {
-    return boardHref(workspaceId, payload.projectId, { filter: { cycleId: payload.cycleId } });
-  }
-  return item.workspaceId ? `/workspaces/${item.workspaceId}` : '/workspaces';
+  if (!workspaceId) return '/workspaces';
+  const ws = `/workspaces/${workspaceId}`;
+  // The first place this entry names, most particular first.
+  const places: (string | null)[] = [
+    // An arrival in triage opens the inbox, where it is decided.
+    item.kind === 'triage_arrival' && payload.projectId
+      ? `${ws}/projects/${payload.projectId}/triage`
+      : null,
+    payload.issueId ? `${ws}/issues/${payload.issueId}` : null,
+    payload.channelId && payload.messageId
+      ? messageHref(workspaceId, payload.channelId, payload.messageId)
+      : null,
+    payload.threadId
+      ? `${ws}/spaces/threads/${payload.threadId}${payload.replyId ? `#reply-${payload.replyId}` : ''}`
+      : null,
+    // A mention in a post, or in a comment on one: the feed, at the post.
+    payload.postId ? `${ws}/feed#post-${payload.postId}` : null,
+    payload.releaseId ? `${ws}/releases` : null,
+    payload.cycleId && payload.projectId
+      ? boardHref(workspaceId, payload.projectId, { filter: { cycleId: payload.cycleId } })
+      : null,
+  ];
+  return places.find((place) => place !== null) ?? ws;
 }

@@ -7,9 +7,9 @@ what each layer does. Back to the [README](../README.md).
 <!-- whats-new:start -->
 
 - **A link to a feed post opens at it** (2026-12-12). Feed posts now have
-  Copy link, and a link to a post (from Copy link, or the email that says
-  someone mentioned you there) opens the feed at that post, where before it
-  opened at the top.
+  Copy link, and a link to a post (from Copy link, the inbox, or the email
+  that says someone mentioned you there) opens the feed at that post, where
+  before it opened at the top, or from the inbox at the workspace’s home.
 - **Find someone on the People page** (2026-12-12). Once a workspace has six
   or more members, the People page has a box to find someone by name,
   username, what they do or their bio, so @design finds the designers.
