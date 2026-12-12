@@ -11,6 +11,7 @@ import {
   readGoToKey,
 } from '../../lib/go-to-keys.ts';
 import { busyElsewhere } from '../../lib/key-guard.ts';
+import { useMyId } from '../../lib/use-people.ts';
 
 /**
  * G, then a letter, on any workspace page: Feed, Releases, People and the
@@ -24,6 +25,10 @@ export function GoToKeys() {
   const params = useParams<{ workspaceId?: string }>();
   const workspaceId = params.workspaceId;
   const state = useRef<GoToState>(null);
+  // Who you are, for G then Y: your own profile.
+  const myId = useMyId();
+  const me = useRef(myId);
+  me.current = myId;
   const [armed, setArmed] = useState(false);
 
   useEffect(() => {
@@ -43,7 +48,7 @@ export function GoToKeys() {
       if (!read.used) return;
       event.preventDefault();
       event.stopPropagation();
-      if (read.target) router.push(goToHref(workspaceId, read.target));
+      if (read.target) router.push(goToHref(workspaceId, read.target, me.current));
     };
     window.addEventListener('keydown', onKeyDown, { capture: true });
     return () => {

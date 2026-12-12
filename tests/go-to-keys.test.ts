@@ -116,3 +116,16 @@ describe('the table', () => {
     expect(keyshortcutFor('documents')).toBeUndefined();
   });
 });
+
+describe('G then Y: your own profile', () => {
+  const you = GO_TO.find((g) => g.key === 'y')!;
+
+  test('your profile, by who you are', () => {
+    expect(you.name).toBe('Your profile');
+    expect(goToHref('w1', you, 'u1')).toBe('/workspaces/w1/people/u1');
+  });
+
+  test('People, while who you are is not known yet', () => {
+    expect(goToHref('w1', you)).toBe('/workspaces/w1/people');
+  });
+});

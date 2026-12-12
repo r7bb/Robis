@@ -4,6 +4,9 @@
  * so a lone G typed by mistake does nothing for long. No React here.
  */
 
+/** The path that stands for your own profile, filled in with who you are. */
+const YOUR_PROFILE = 'people/@me';
+
 export type GoTo = {
   /** The second key, lower case. */
   key: string;
@@ -25,14 +28,16 @@ export const GO_TO: readonly GoTo[] = [
   { key: 'r', name: 'Releases', path: 'releases' },
   { key: 'o', name: 'Automations', path: 'automations' },
   { key: 'p', name: 'People', path: 'people' },
+  { key: 'y', name: 'Your profile', path: YOUR_PROFILE },
 ];
 
 /** How long after G the second key still counts. */
 export const GO_TO_WINDOW_MS = 1_500;
 
-/** Where a page lives in a workspace. */
-export function goToHref(workspaceId: string, target: GoTo): string {
+/** Where a page lives in a workspace; your profile by `me`, or People while you are not yet known. */
+export function goToHref(workspaceId: string, target: GoTo, me: string | null = null): string {
   const base = `/workspaces/${workspaceId}`;
+  if (target.path === YOUR_PROFILE) return me ? `${base}/people/${me}` : `${base}/people`;
   return target.path ? `${base}/${target.path}` : base;
 }
 

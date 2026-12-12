@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **G then Y goes to your profile** (2026-12-12). G then Y now opens your
+  own profile in the workspace, beside G then P for People and the rest; the
+  note that shows after G lists it.
 - **Closing a dialog on a board gives focus back where it was**
   (2026-12-12). A card moved by keyboard and then a dialog opened (the
   shortcut help, the palette) no longer pulls focus onto the card when the

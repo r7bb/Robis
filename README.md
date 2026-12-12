@@ -202,6 +202,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **G then Y goes to your profile.** G then Y now opens your own profile in
+  the workspace, beside G then P for People and the rest; the note that
+  shows after G lists it.
 - **Closing a dialog on a board gives focus back where it was.** A card
   moved by keyboard and then a dialog opened (the shortcut help, the
   palette) no longer pulls focus onto the card when the dialog closes; it
@@ -210,9 +213,6 @@ no write lost and nothing done twice.
   (a click, or /) now offers your last few searches in that workspace, one
   press to run again, with Clear to forget them; they stay on your device
   and go when you sign out.
-- **A due day says today when it is today.** The inbox notes that an issue
-  or a release is due, or a cycle ends, now say tomorrow, today or past as
-  you read them, where before they said tomorrow even on the day itself.
 
 <!-- latest:end -->
 

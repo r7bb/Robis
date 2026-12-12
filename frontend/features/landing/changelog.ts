@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-12',
     area: 'Product',
+    title: 'G then Y goes to your profile',
+    brief:
+      'G then Y now opens your own profile in the workspace, beside G then P for People and the rest; the note that shows after G lists it.',
+    summary:
+      'G then a letter goes to the workspace’s pages (Feed, Calendar, People and the rest), but your own profile, now with a bio, an intro and a year to look at, took a trip through People. Now G then Y opens it straight away, and the note that appears after G lists it with the others. Before Robis knows who you are, which is only a moment after a page opens, it goes to People instead.',
+    checked:
+      'Unit tests for the key (your profile by who you are; People while that is not known yet; each letter still one page). The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-12',
+    area: 'Product',
     title: 'Closing a dialog on a board gives focus back where it was',
     brief:
       'A card moved by keyboard and then a dialog opened (the shortcut help, the palette) no longer pulls focus onto the card when the dialog closes; it goes back to what opened the dialog.',
