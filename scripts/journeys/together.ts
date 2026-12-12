@@ -209,6 +209,20 @@ export async function chatJourney(checks: Checks, ports: readonly [number, numbe
       /\/workspaces\/[^/?#]+\?[a-z]+=[0-9a-f-]+#message-[0-9a-f-]+$/.test(copiedLink),
       copiedLink,
     );
+    // Copy text on the same message: its words as written.
+    await ada.page.eval(`(() => {
+      window.__copied = '';
+      const row = [...document.querySelectorAll('[id^="message-"]')].find((r) =>
+        r.innerText.includes(${JSON.stringify(fixed)}));
+      [...(row?.querySelectorAll('button') ?? [])].find((b) => b.textContent.trim() === 'Copy text')?.click();
+    })()`);
+    await waitUntil(ada.page, `!!window.__copied`);
+    const copiedText = await ada.page.eval<string>('window.__copied ?? ""');
+    checks.check(
+      'Copy text on a message gives its words as written',
+      copiedText === fixed,
+      copiedText,
+    );
     // Send later: words, Later, In 1 hour; it waits above the box, then Send now posts it.
     const laterWords = `Notes after lunch ${Date.now().toString(36)}`;
     await focus(ada.page, composer);

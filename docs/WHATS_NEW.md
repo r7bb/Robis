@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Copy a chat message’s words** (2026-12-12). A chat message’s actions now
+  include Copy text beside Copy link, for its words as written without
+  picking them out by hand.
 - **Copy a link to someone’s profile** (2026-12-11). A profile now has Copy
   link beside its buttons, for pointing a teammate at someone; the link
   opens only for members of the workspace, as the profile does.

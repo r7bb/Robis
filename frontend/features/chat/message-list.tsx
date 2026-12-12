@@ -26,7 +26,7 @@ import {
   lastOwnMessage,
   namesMe,
 } from './chat-place.ts';
-import { CopyMessageLink } from './copy-message-link.tsx';
+import { CopyMessageLink, CopyMessageText } from './copy-message-link.tsx';
 import { MarkUnreadButton } from './mark-unread.tsx';
 import { MessageBody } from './message-body.tsx';
 import { EditMessage } from './message-edit.tsx';
@@ -543,6 +543,7 @@ function MessageActions({
       {canPin ? <PinButton workspaceId={workspaceId} message={message} /> : null}
       <SaveButton workspaceId={workspaceId} message={message} />
       <MarkUnreadButton message={message} />
+      <CopyMessageText message={message} />
       <CopyMessageLink workspaceId={workspaceId} message={message} />
       {deletable ? (
         <button

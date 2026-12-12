@@ -44,6 +44,17 @@ export type Entry = {
 
 export const CHANGELOG: readonly Entry[] = [
   {
+    date: '2026-12-12',
+    area: 'Product',
+    title: 'Copy a chat message’s words',
+    brief:
+      'A chat message’s actions now include Copy text beside Copy link, for its words as written without picking them out by hand.',
+    summary:
+      'Taking a message’s words elsewhere (into an issue, a document, another room) meant selecting them by hand, which in a busy room catches the name and time as well. Now the actions that appear over a message have Copy text, which copies its words exactly as they were written, links and @names included, and says Copied for a moment. A picture with no words has nothing to copy, so it is not offered there.',
+    checked:
+      'The chat journey presses Copy text on a message and finds exactly its words copied. The full suite, lint, typecheck and knip.',
+  },
+  {
     date: '2026-12-11',
     area: 'Product',
     title: 'Copy a link to someone’s profile',
