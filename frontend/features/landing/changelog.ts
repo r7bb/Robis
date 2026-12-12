@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-12',
     area: 'Product',
+    title: 'E edits your profile',
+    brief:
+      'On your own profile, E now opens Edit profile, as E on an issue opens its description; it keeps out of the way while you type or a dialog is open.',
+    summary:
+      'Changing your bio or intro meant finding Edit profile with the mouse. Now, on your own profile, E opens the editor, as it opens an issue’s description; with G then Y to get there, your profile is two keys from anywhere. It does nothing on anyone else’s profile, while you type, with a dialog open, or with Command, Ctrl or Alt held.',
+    checked:
+      'Unit tests for the key (E alone in either case; nothing with Command, Ctrl or Alt, held, or another key). The full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-12',
+    area: 'Product',
     title: 'Pronouns on a profile',
     brief:
       'A profile can now say its person’s pronouns (she/her, they/them), beside their name, written as they choose, as GitHub has them.',

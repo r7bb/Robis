@@ -202,15 +202,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **E edits your profile.** On your own profile, E now opens Edit profile,
+  as E on an issue opens its description; it keeps out of the way while you
+  type or a dialog is open.
 - **Pronouns on a profile.** A profile can now say its person’s pronouns
   (she/her, they/them), beside their name, written as they choose, as GitHub
   has them.
 - **A profile says when someone joined.** Every profile now says when its
   person joined the workspace (Joined December 2026), on the row under the
   name, as GitHub does.
-- **G then Y goes to your profile.** G then Y now opens your own profile in
-  the workspace, beside G then P for People and the rest; the note that
-  shows after G lists it.
 
 <!-- latest:end -->
 

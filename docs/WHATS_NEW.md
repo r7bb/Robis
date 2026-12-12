@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **E edits your profile** (2026-12-12). On your own profile, E now opens
+  Edit profile, as E on an issue opens its description; it keeps out of the
+  way while you type or a dialog is open.
 - **Pronouns on a profile** (2026-12-12). A profile can now say its person’s
   pronouns (she/her, they/them), beside their name, written as they choose,
   as GitHub has them.

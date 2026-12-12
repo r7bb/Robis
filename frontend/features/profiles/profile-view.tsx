@@ -23,6 +23,7 @@ import { DayActivity } from './day-activity.tsx';
 import { AboutLine, IntroCard, IntroPrompt } from './profile-about.tsx';
 import { ProfileEditor } from './profile-editor.tsx';
 import { type ProfileData, profileKey } from './profile-model.ts';
+import { useEditKey } from './use-edit-key.ts';
 
 /**
  * A member's profile in this workspace (B2): their cover, picture, title
@@ -41,6 +42,8 @@ export function ProfileView({ workspaceId, userId }: { workspaceId: string; user
     retry: false,
   });
   const [editing, setEditing] = useState(false);
+  // E on your own profile opens Edit profile, as E on an issue opens its description.
+  useEditKey(me.data?.user.id === userId, () => setEditing(true));
   // A day picked on their year, its activity shown under it.
   const [openDay, setOpenDay] = useState<string | null>(null);
   usePageTitle(profile.data?.profile.name);
