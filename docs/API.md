@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-341 routes.
+342 routes.
 
 ## activity
 
@@ -647,6 +647,13 @@ Post a picture to a channel as its own message; re-encoded and stripped of metad
 - Body: the file itself, as `image/*`
 - Answers: 201
 - Name: `messages.createImage`
+
+### `GET /workspaces/{workspaceId}/channels/{channelId}/insights`
+
+How a room has been going: messages each of the last 14 days (UTC, oldest first), and over the last 30 days its most-reacted messages and who wrote most. Anyone who may read the room.
+
+- Answers: 200
+- Name: `channels.insights`
 
 ### `GET /workspaces/{workspaceId}/channels/{channelId}/messages`
 

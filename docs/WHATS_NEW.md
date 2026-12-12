@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **See how a chat room is going** (2026-12-12). A chat room’s header now
+  has Insights: its last two weeks a bar a day, the messages people reacted
+  to most, and who writes there most, as Slack shows a channel’s.
 - **Copy a chat message’s words** (2026-12-12). A chat message’s actions now
   include Copy text beside Copy link, for its words as written without
   picking them out by hand.

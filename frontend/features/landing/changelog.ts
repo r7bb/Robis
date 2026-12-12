@@ -46,6 +46,25 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-12',
     area: 'Product',
+    title: 'See how a chat room is going',
+    brief:
+      'A chat room’s header now has Insights: its last two weeks a bar a day, the messages people reacted to most, and who writes there most, as Slack shows a channel’s.',
+    summary:
+      'Whether a room was busy or quiet, and what in it had landed with people, was something to scroll back and guess. Now Insights beside Pinned in a room’s header shows how it has been going: a bar for each of the last fourteen days with the total, the three messages people reacted to most in the last thirty days (choosing one goes to it in the room, as a pin does), and the three people who wrote most there in that time. It is there for anyone who may read the room, and shows nothing of any other.',
+    checked:
+      'API tests: messages a day over two weeks, the most-reacted messages in order with their counts, who wrote most, for a guest as for anyone; an empty room shows two weeks of nothing; a stranger, and a room that is not there, a 404. The chat journey opens Insights in a room and finds its two weeks and who writes most. The full suite, lint, typecheck and knip.',
+    feature: {
+      name: 'Room insights',
+      where: 'Chat, Insights in a room’s header',
+      layers: [
+        'Screen: a bar a day for two weeks, the most-reacted messages (choosing one goes to it), and who writes most',
+        'API: channels.insights, for anyone who may read the room',
+      ],
+    },
+  },
+  {
+    date: '2026-12-12',
+    area: 'Product',
     title: 'Copy a chat message’s words',
     brief:
       'A chat message’s actions now include Copy text beside Copy link, for its words as written without picking them out by hand.',

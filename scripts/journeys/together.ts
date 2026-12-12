@@ -223,6 +223,17 @@ export async function chatJourney(checks: Checks, ports: readonly [number, numbe
       copiedText === fixed,
       copiedText,
     );
+    // Insights in the room's header: its two weeks, and who writes most.
+    await ada.page.clickText('aside[aria-label="Chat"] header button', 'Insights');
+    const insightsShown = await waitUntil(
+      ada.page,
+      `(() => {
+        const panel = document.querySelector('[data-room-insights]');
+        return !!panel && /\\d+ messages?/.test(panel.textContent) && panel.querySelectorAll('ol li').length > 0;
+      })()`,
+    );
+    checks.check('a room’s Insights shows its two weeks and who writes most', insightsShown);
+    await press(ada.page, 'Escape');
     // Send later: words, Later, In 1 hour; it waits above the box, then Send now posts it.
     const laterWords = `Notes after lunch ${Date.now().toString(36)}`;
     await focus(ada.page, composer);

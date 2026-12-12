@@ -14,6 +14,7 @@ import { ChatView } from '../chat/chat-view.tsx';
 import { PinnedList } from '../chat/message-pins.tsx';
 import { MuteRoom } from '../chat/mute-room.tsx';
 import { PeopleStack } from '../chat/people-stack.tsx';
+import { RoomInsights } from '../chat/room-insights.tsx';
 import { RoomPicker } from '../chat/room-picker.tsx';
 import type { ChannelSummary } from '../chat/types.ts';
 import { useCreateChannel } from '../chat/use-chat.ts';
@@ -258,6 +259,7 @@ export function ChatPanel({
         <span className="flex-1" />
         <MuteRoom workspaceId={workspaceId} channelId={openId} />
         <PinnedList workspaceId={workspaceId} channelId={openId} />
+        <RoomInsights workspaceId={workspaceId} channelId={openId} />
         <PeopleStack workspaceId={workspaceId} members={members} onlineIds={onlineIds} />
         <button
           type="button"

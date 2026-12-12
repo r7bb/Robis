@@ -202,15 +202,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **See how a chat room is going.** A chat room’s header now has Insights:
+  its last two weeks a bar a day, the messages people reacted to most, and
+  who writes there most, as Slack shows a channel’s.
 - **Copy a chat message’s words.** A chat message’s actions now include Copy
   text beside Copy link, for its words as written without picking them out
   by hand.
 - **Copy a link to someone’s profile.** A profile now has Copy link beside
   its buttons, for pointing a teammate at someone; the link opens only for
   members of the workspace, as the profile does.
-- **Preview your intro before you save it.** Writing your profile’s intro,
-  Preview now shows it as it will read (headings, lists and links), as
-  GitHub previews a README, and Write goes back to the words.
 
 <!-- latest:end -->
 

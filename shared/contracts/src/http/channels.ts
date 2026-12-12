@@ -175,6 +175,29 @@ export const channelContracts = {
     params: channelParams,
     response: z.object({ pins: z.array(pin) }),
   }),
+  'channels.insights': contract({
+    method: 'GET',
+    path: '/workspaces/:workspaceId/channels/:channelId/insights',
+    summary:
+      'How a room has been going: messages each of the last 14 days (UTC, oldest first), and over the last 30 days its most-reacted messages and who wrote most. Anyone who may read the room.',
+    params: channelParams,
+    response: z.object({
+      days: z.array(z.object({ day: z.string(), count: z.number().int().nonnegative() })),
+      top: z.array(
+        z.object({
+          messageId: uuid,
+          authorName: z.string(),
+          /** The message's opening words, for the list. */
+          excerpt: z.string(),
+          reactions: z.number().int().positive(),
+          createdAt: timestamp,
+        }),
+      ),
+      people: z.array(
+        z.object({ userId: uuid, name: z.string(), messages: z.number().int().positive() }),
+      ),
+    }),
+  }),
   'messages.save': contract({
     method: 'PUT',
     path: '/workspaces/:workspaceId/messages/:messageId/save',
