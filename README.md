@@ -211,7 +211,8 @@ no write lost and nothing done twice.
   chat’s header now fit whatever room they have: each stays on one line, and
   those that do not fit go into a More menu (⋯), coming back as the window
   or the chat panel widens. The room’s name in the chat header no longer
-  runs over Mute.
+  runs over Mute, and the bar along the top no longer lets the search box
+  cover New or a badge cover Chat on a tablet or phone.
 - **The activity river keeps its shape.** The two-week river on your home
   page is now drawn at its real size, so it keeps its shape as the window
   changes, with rounded crests and room above the busiest day. Point at a

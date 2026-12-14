@@ -30,7 +30,7 @@ export function StatusButton({ className = '' }: { className?: string }) {
         title={said ? `Your status: ${said}` : 'Set a status'}
         // Named by its visible words when there is no status, so the two never disagree.
         aria-label={said ? `Your status: ${said}. Change it` : undefined}
-        className={`min-h-8 rounded-md px-2 text-xs text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${className}`}
+        className={`min-h-8 whitespace-nowrap rounded-md px-2 text-xs text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${className}`}
       >
         {status ? (
           <span className="inline-flex max-w-40 items-center gap-1.5">
