@@ -4,6 +4,7 @@ import { contracts, STORY_REPLY_MAX_LENGTH } from '@robis/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { ApiError, call, type Member } from '../../lib/api.ts';
+import { factsOf, personTitle } from '../../lib/person-title.ts';
 import { ago } from '../../lib/time.ts';
 import { type Story, storiesKey } from './story-model.ts';
 
@@ -111,7 +112,16 @@ function RepliesToMe({ story, people }: { story: Story; people: ReadonlyMap<stri
         <ul className="mt-2 max-h-48 space-y-1.5 overflow-y-auto rounded-xl bg-black/55 p-3 text-left backdrop-blur-md">
           {replies.map((reply) => (
             <li key={reply.id} className="text-sm text-white">
-              <span className="font-medium">{people.get(reply.userId)?.name ?? 'Someone'}</span>
+              <span
+                className="font-medium"
+                title={personTitle(
+                  people.get(reply.userId)?.name ?? 'Someone',
+                  factsOf(people.get(reply.userId)),
+                  new Date(),
+                )}
+              >
+                {people.get(reply.userId)?.name ?? 'Someone'}
+              </span>
               <span className="text-white/60"> · {ago(reply.createdAt)}</span>
               <p className="break-words text-white/90">{reply.body}</p>
             </li>

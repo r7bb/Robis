@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { BASE_URL, call, type Member } from '../../lib/api.ts';
 import { channelHref } from '../../lib/links.ts';
+import { factsOf, personTitle } from '../../lib/person-title.ts';
 import { ago } from '../../lib/time.ts';
 import { useArrivals } from '../../lib/use-arrivals.ts';
 import { useMyId, usePeople } from '../../lib/use-people.ts';
@@ -346,7 +347,13 @@ function PictureCard({
       <header className="flex items-center gap-3 px-4 pt-4">
         <Avatar name={name} seed={picture.authorId} avatar={author?.avatar ?? null} size="md" />
         <p className="min-w-0 flex-1 text-sm leading-tight text-muted">
-          <span className="font-medium text-content">{name}</span> posted a picture in chat
+          <span
+            className="font-medium text-content"
+            title={personTitle(name, factsOf(author), new Date())}
+          >
+            {name}
+          </span>{' '}
+          posted a picture in chat
           <span className="block text-xs text-faint">{ago(picture.createdAt)}</span>
         </p>
         <Link
