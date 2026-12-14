@@ -45,17 +45,6 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-14',
-    area: 'Product',
-    title: 'A room always opens at its newest message',
-    brief:
-      'Opening a chat room now lands on its newest message even when the room first shows what was kept from last time and the rest arrives a moment later; it follows the newest until you scroll yourself.',
-    summary:
-      'A room opens on its newest message, but it can first draw the messages kept from your last visit and then, a moment later, the ones written since. Those were being treated as news arriving while you read, so the room could stop short of the end with a Jump to latest button instead. Now, until you move the list yourself (a wheel, a finger, a key), it keeps following the newest message; once you have scrolled up to read, new messages wait behind Jump to latest as before.',
-    checked:
-      'The browser journey that opens a long conversation and checks it lands on its newest message, which caught this once in CI; the full suite, lint, typecheck and knip.',
-  },
-  {
-    date: '2026-12-14',
     area: 'Site',
     title: 'Link to a chapter of the tour',
     brief:
