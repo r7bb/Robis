@@ -21,7 +21,7 @@ export function columnsClass(carrying: boolean): string {
 /** A column, lit while a dragged card is over it. */
 export function columnClass(lit: boolean): string {
   return [
-    'snap-start flex flex-col rounded-lg border p-3 transition-colors duration-[var(--micro)] ease-[var(--ease)]',
+    'board-column snap-start flex flex-col rounded-lg border p-3 transition-colors duration-[var(--micro)] ease-[var(--ease)]',
     lit ? 'border-accent/50 bg-accent/10' : 'border-line bg-raised/50',
   ].join(' ');
 }

@@ -1465,3 +1465,20 @@ body {
     transform: none;
   }
 }
+
+/*
+ * A board column measures itself, so its header can rearrange as it
+ * narrows (a chat open beside the board, a smaller window): below this
+ * width Limit and Fold move to their own line under the column's name,
+ * in every column alike, so the name is read whole and the cards stay level.
+ */
+.board-column {
+  container-type: inline-size;
+}
+
+@container (max-width: 13.5rem) {
+  .column-controls {
+    flex-basis: 100%;
+    justify-content: flex-end;
+  }
+}

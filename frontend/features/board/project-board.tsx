@@ -490,13 +490,13 @@ export function ProjectBoard({
               ) : null}
               {/* Folded, from a wide screen up only its strip shows; on a phone it is as ever. */}
               <div className={folded ? 'contents md:hidden' : 'contents'}>
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
                   <StatusHeading
                     status={column}
                     count={wip.count(column, columnIssues.length)}
                     limit={wip.of(column)}
                   />
-                  <span className="flex shrink-0 items-center whitespace-nowrap">
+                  <span className="column-controls flex shrink-0 items-center whitespace-nowrap">
                     {canLimit ? (
                       <WipLimitControl
                         workspaceId={workspaceId}
