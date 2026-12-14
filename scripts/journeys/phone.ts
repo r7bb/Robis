@@ -1,13 +1,15 @@
 /**
  * Every page on a phone (C8): at 390 by 844, as an iPhone shows it, each
  * page of the app opens without the page itself scrolling sideways (a
- * board's columns may scroll inside their own strip; the page may not).
+ * board's columns may scroll inside their own strip; the page may not),
+ * and without a short label on a button or link broken over two lines.
  * `PHONE_SHOTS=<dir>` also saves a screenshot of each, to look at.
  */
 
 import type { Page } from '../capture/cdp.ts';
 import { WAIT_MS } from '../smoke/browser-input.ts';
 import { WEB } from '../smoke/browser-session.ts';
+import { BROKEN_LABELS } from './broken-labels.ts';
 import type { Checks } from './checks.ts';
 import { api, leave, type Person, person, project } from './people.ts';
 import { holdForMenu, swipeSheetsAway, undoAMove } from './phone-gestures.ts';
@@ -240,6 +242,12 @@ export async function phoneJourney(checks: Checks, port: number) {
       await Bun.sleep(600);
       const spill = await overflow(page);
       checks.check(`${name} fits a phone`, spill <= SLACK, `${spill}px wider than the screen`);
+      const broken = await page.eval<string[]>(BROKEN_LABELS);
+      checks.check(
+        `${name} keeps short labels on one line`,
+        broken.length === 0,
+        `broken over lines: ${broken.join(', ')}`,
+      );
       if (shots) {
         const { data } = await page.send<{ data: string }>('Page.captureScreenshot', {
           format: 'png',
