@@ -202,15 +202,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A room stays at its newest message.** Opening a chat room lands on its
+  newest message even when something appears under the list just after, such
+  as a tip, the reply bar or a message waiting to send.
 - **Link to a chapter of the tour.** The Get started tour now keeps the
   chapter you are on in its address (robis.me/start?slide=desk), so a link
   opens that chapter and a reload stays where you were.
 - **Right-click a chat room.** In the chat’s list of rooms, right-click a
   room, or press Shift-F10 on it, to open it, mark it read, mute or unmute
   it, or copy its link, without leaving the room you are in.
-- **Undo a new priority.** Giving a card another priority on a board, from
-  its menu or with P and a number, now offers Undo at the foot of the
-  screen, as moving a card does; Command-Z or Control-Z takes it back too.
 
 <!-- latest:end -->
 

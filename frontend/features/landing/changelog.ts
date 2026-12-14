@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-14',
+    area: 'Product',
+    title: 'A room stays at its newest message',
+    brief:
+      'Opening a chat room lands on its newest message even when something appears under the list just after, such as a tip, the reply bar or a message waiting to send.',
+    summary:
+      'A room opens at its newest message and stays there while it is the one in view. But when something was drawn under the list in the moment after it opened (the tip about a message’s menu, the reply bar, a message waiting to send), the list grew shorter and the newest message could be left just below the fold. The browser reports the scroll before the resize within the same frame, so the room took the resize for the reader scrolling away. Now a scroll that comes with a change in the list’s height is left to the resize to settle, which keeps the room at its end; scrolling up yourself still leaves it where you put it, with Jump to latest for what arrives.',
+    checked:
+      'Reproduced on robis.me with a long room and the tip showing (the newest message sat 69 pixels below the fold), and gone after the fix (it lands at the end); the browser journeys that open a long conversation at its newest message and read up in a room; the full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-14',
     area: 'Site',
     title: 'Link to a chapter of the tour',
     brief:
