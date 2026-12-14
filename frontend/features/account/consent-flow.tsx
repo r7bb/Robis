@@ -21,7 +21,7 @@ import { UsernameField } from './username-field.tsx';
  * review; so is the minimum age.
  */
 
-const LINK = 'text-content underline underline-offset-2';
+const LINK = 'whitespace-nowrap text-content underline underline-offset-2';
 
 function TermsStep({ me, onDone }: { me: Me; onDone: () => void }) {
   const [confirmed, setConfirmed] = useState(false);

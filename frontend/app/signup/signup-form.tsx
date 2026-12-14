@@ -65,7 +65,10 @@ export function SignupForm({ token }: { token: string | null }) {
       {!token ? (
         <p role="alert" className="mt-6 text-sm text-muted">
           This page needs the link from your sign-up email.{' '}
-          <Link href="/login?mode=register" className="text-content underline underline-offset-2">
+          <Link
+            href="/login?mode=register"
+            className="whitespace-nowrap text-content underline underline-offset-2"
+          >
             Start again
           </Link>
           .

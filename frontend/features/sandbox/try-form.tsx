@@ -10,7 +10,7 @@ import { ApiError, call } from '../../lib/api.ts';
 import { getSyncEngine } from '../../lib/sync.ts';
 import { SANDBOX_HOLDS } from './sandbox-model.ts';
 
-const LINK = 'text-content underline underline-offset-2';
+const LINK = 'whitespace-nowrap text-content underline underline-offset-2';
 
 /**
  * Try Robis without an account: a sandbox with the demo workspace in it,
