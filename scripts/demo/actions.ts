@@ -26,7 +26,7 @@ export type World = {
   recent: string[];
 };
 
-type Issue = { id: string; key: string; title: string; status: string };
+export type Issue = { id: string; key: string; title: string; status: string };
 type Post = { id: string; authorId: string };
 
 const REACTIONS = ['celebrate', 'helpful', 'support', 'thanks', 'insightful'] as const;
@@ -41,14 +41,14 @@ function say(world: World, bank: readonly string[]): string {
 const base = (world: World) => `/workspaces/${world.workspaceId}`;
 
 /** Every issue on every project's board, as far as the first page of each goes. */
-export async function boardOf(actor: Actor, world: World) {
+export async function boardOf<T extends Issue = Issue>(actor: Actor, world: World) {
   const { projects } = await actor.call<{ projects: { id: string; name: string }[] }>(
     'GET',
     `${base(world)}/projects`,
   );
   const lists = await Promise.all(
     projects.map(async (project) => {
-      const { issues } = await actor.call<{ issues: Issue[] }>(
+      const { issues } = await actor.call<{ issues: T[] }>(
         'GET',
         `${base(world)}/projects/${project.id}/issues?limit=100`,
       );
@@ -80,7 +80,7 @@ async function post(actor: Actor, world: World) {
 }
 
 /** A recent post by someone else, to answer. */
-async function someoneElsesPost(actor: Actor, world: World) {
+export async function someoneElsesPost(actor: Actor, world: World) {
   const { items } = await actor.call<{ items: { kind: string; post?: Post }[] }>(
     'GET',
     `${base(world)}/feed`,

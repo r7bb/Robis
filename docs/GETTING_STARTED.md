@@ -20,6 +20,27 @@ minute or so, from written lines and through the API like anyone. The
 owner's account is left alone. Development only: the demo password it
 signs in with is refused anywhere else.
 
+To open the app on a full working day instead, run `bun run demo:day`
+once the stack is up:
+
+```bash
+docker compose -p robis -f deploy/compose.yaml up -d --wait && bun --no-env-file run demo:day
+```
+
+In a few minutes it signs the owner and the teammates in, brings the two
+agents (revoking their tokens at the end), and in every workspace the
+owner is in it fills in the teammates' profiles, posts a story or two,
+plans a two-week cycle on the main board and a release, has two people
+write in a document at once, and runs a burst of the same actions as
+`demo:life`. Then the day turns to the owner: issues given to them with
+due days from overdue to later this week, teammates @mentioning them so
+the inbox has unread mentions, and today's meetings. Last, as a
+development-only step, it moves what the burst made back over the past
+two weeks in the local stack's database (container `robis-postgres-1`),
+so the home's activity river has a shape; the owner's things stay on
+today. Run it again for another day's worth. It refuses any address that
+is not this machine, and it is never part of the stack's own start.
+
 Everything is reached through one address, the edge proxy on port 3000:
 the web app at `/`, the API at `/api` and the gateway at `/ws`. Open it at
 <http://localhost:3000> exactly: writes and the live socket are accepted
@@ -70,6 +91,7 @@ Sign in as `rohit@robis.test` with `robis-demo-password`.
 | `bun run smoke:browser`  | load the stack in Chrome under its security policy  |
 | `bun run journeys`       | whole journeys in Chrome against the stack          |
 | `bun run demo:life`      | keep the demo workspace lively until stopped        |
+| `bun run demo:day`       | one full working day in every demo workspace, once  |
 | `bun run smoke:images`   | check each built image holds only its own packages  |
 
 Every picture in the README comes from those two capture scripts driving a

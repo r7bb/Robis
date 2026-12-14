@@ -250,6 +250,8 @@ services:
   # and move work along, every half minute or so, through the API like
   # anyone. Only with `--profile demo`, so CI's stack never runs it; the
   # demo password it signs in with is refused in production anyway.
+  # For a full working day at once instead (never a step of this file):
+  #   docker compose -p robis -f deploy/compose.yaml up -d --wait && bun --no-env-file run demo:day
   life:
     <<: *hardened
     image: robis-api:stack

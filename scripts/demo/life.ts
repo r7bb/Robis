@@ -18,9 +18,18 @@
  * agents' tokens and closes the sockets.
  */
 
-import { boardOf, DO, type World } from './actions.ts';
-import { type Actor, asAgent, RefusedError, type Stack, signIn, stayPresent } from './client.ts';
-import { type ActorRole, nextAction, pause, pickOne } from './plan.ts';
+import { boardOf, type World } from './actions.ts';
+import { type Actor, type Stack, signIn, stayPresent } from './client.ts';
+import {
+  act,
+  bringAgents,
+  PEOPLE,
+  refuseRemote,
+  revokeAgents,
+  roleIn,
+  type Signed,
+} from './crew.ts';
+import { pause } from './plan.ts';
 import { agentWriter, personWriter, type Writer, writeTogether } from './write-together.ts';
 
 const stack: Stack = {
@@ -32,40 +41,9 @@ const MIN_PAUSE_MS = Number(process.env.LIFE_MIN_SECONDS ?? 20) * 1000;
 const MAX_PAUSE_MS = Number(process.env.LIFE_MAX_SECONDS ?? 60) * 1000;
 /** After a refusal for too many requests, a longer rest. */
 const REST_AFTER_LIMIT_MS = 120_000;
-const LOCAL_HOSTS = new Set(['127.0.0.1', 'localhost', 'edge', 'web']);
-
-const PEOPLE = [
-  { email: 'alex@robis.test', name: 'Alex' },
-  { email: 'john@robis.test', name: 'John' },
-  { email: 'mia@robis.test', name: 'Mia' },
-];
-
-/** `formerly`: names it went by, so a renamed agent is found and renamed, not made twice. */
-const AGENTS: { name: string; triage: boolean; shots: boolean; formerly?: string[] }[] = [
-  { name: 'Scout', triage: true, shots: false },
-  { name: 'Sapha', triage: false, shots: true, formerly: ['Muse', 'RoRo', 'Wren', 'Saphi'] },
-];
 
 const log = (line: string) =>
   process.stdout.write(`${new Date().toISOString().slice(11, 19)} ${line}\n`);
-
-function refuseRemote() {
-  const host = new URL(stack.web).hostname;
-  if (!LOCAL_HOSTS.has(host) && process.env.LIFE_ALLOW_REMOTE !== '1') {
-    throw new Error(`demo:life runs against a local stack only, not ${host}`);
-  }
-}
-
-type Signed = Awaited<ReturnType<typeof signIn>>;
-
-/** The demo workspace, found by its slug, and this person's role in it. */
-async function roleIn(person: Signed, workspaceId: string): Promise<ActorRole> {
-  const { workspace } = await person.call<{ workspace: { role: string } }>(
-    'GET',
-    `/workspaces/${workspaceId}`,
-  );
-  return workspace.role === 'OWNER' ? 'ADMIN' : (workspace.role as ActorRole);
-}
 
 async function findWorkspace(person: Signed): Promise<string> {
   const { workspaces } = await person.call<{ workspaces: { id: string; slug: string }[] }>(
@@ -77,74 +55,13 @@ async function findWorkspace(person: Signed): Promise<string> {
   return found.id;
 }
 
-/** An agent at work: who it is, its token (to revoke on leaving), and whether it drafts in documents. */
-type Held = { actor: Actor; agentId: string; tokenId: string; secret: string; writes: boolean };
-
-/** The demo's agents, made by an admin if missing, each with a fresh token. */
-async function bringAgents(admin: Signed, workspaceId: string): Promise<Held[]> {
-  const path = `/workspaces/${workspaceId}/agents`;
-  const { agents } = await admin.call<{ agents: { id: string; name: string }[] }>('GET', path);
-  const label = `demo:life ${new Date().toISOString().slice(0, 16)}`;
-  return Promise.all(
-    AGENTS.map(async (spec) => {
-      const existing = agents.find(
-        (agent) => agent.name === spec.name || spec.formerly?.includes(agent.name),
-      );
-      if (existing && existing.name !== spec.name) {
-        await admin.call('PATCH', `${path}/${existing.id}`, { name: spec.name });
-        log(`renamed ${existing.name} to ${spec.name}`);
-      }
-      if (existing) {
-        const token = await admin.call<{ token: { id: string; secret: string } }>(
-          'POST',
-          `${path}/${existing.id}/tokens`,
-          { label },
-        );
-        return {
-          actor: asAgent(stack, spec.name, existing.id, token.token.secret),
-          secret: token.token.secret,
-          writes: spec.shots,
-          agentId: existing.id,
-          tokenId: token.token.id,
-        };
-      }
-      const made = await admin.call<{
-        agent: { id: string };
-        token: { id: string; secret: string };
-      }>('POST', path, {
-        name: spec.name,
-        role: 'MEMBER',
-        tokenLabel: label,
-        triage: spec.triage,
-        shots: spec.shots,
-      });
-      return {
-        actor: asAgent(stack, spec.name, made.agent.id, made.token.secret),
-        secret: made.token.secret,
-        writes: spec.shots,
-        agentId: made.agent.id,
-        tokenId: made.token.id,
-      };
-    }),
-  );
-}
-
-/** One action by someone, said in the log; a refusal is logged, not fatal. */
-async function act(actors: readonly Actor[], world: World): Promise<boolean> {
-  const actor = pickOne(actors, world.random)!;
-  const openIssues = (await boardOf(actor, world).catch(() => [])).flatMap(({ issues }) =>
+/** One action by someone, given how many issues are open; false after too many requests. */
+async function actOnce(actors: readonly Actor[], world: World): Promise<boolean> {
+  const openIssues = (await boardOf(actors[0]!, world).catch(() => [])).flatMap(({ issues }) =>
     issues.filter((issue) => issue.status !== 'DONE' && issue.status !== 'CANCELED'),
   ).length;
-  const action = nextAction(actor.role, openIssues, world.random);
-  if (!action) return true;
-  try {
-    const said = await DO[action](actor, world);
-    if (said) log(`${actor.name} ${said}`);
-    return true;
-  } catch (error) {
-    log(`${actor.name} could not ${action}: ${error instanceof Error ? error.message : error}`);
-    return !(error instanceof RefusedError && error.status === 429);
-  }
+  const { outcome } = await act(actors, world, openIssues, log);
+  return outcome !== 'limited';
 }
 
 /** How long between two people writing together: every few minutes. */
@@ -152,7 +69,7 @@ const MIN_WRITE_GAP_MS = 90_000;
 const MAX_WRITE_GAP_MS = 240_000;
 
 async function main() {
-  refuseRemote();
+  refuseRemote(stack, 'demo:life', process.env.LIFE_ALLOW_REMOTE === '1');
   log(`demo:life against ${stack.web}, workspace ${WORKSPACE_SLUG}`);
   const people = await Promise.all(PEOPLE.map((p) => signIn(stack, p.email, p.name)));
   const workspaceId = await findWorkspace(people[0]!);
@@ -161,7 +78,10 @@ async function main() {
   log(`present: ${people.map((p) => p.name).join(', ')}`);
 
   const adminIndex = roles.indexOf('ADMIN');
-  const agents = adminIndex === -1 ? [] : await bringAgents(people[adminIndex]!, workspaceId);
+  const agents =
+    adminIndex === -1
+      ? []
+      : await bringAgents(stack, people[adminIndex]!, workspaceId, 'demo:life', log);
   log(`agents at work: ${agents.map((held) => held.actor.name).join(', ') || 'none'}`);
 
   const actors: Actor[] = [
@@ -194,24 +114,14 @@ async function main() {
     running = false;
     log('stopping: revoking the agents’ tokens and closing the sockets');
     for (const leave of leaving) leave();
-    const admin = people[adminIndex];
-    await Promise.all(
-      agents.map((held) =>
-        admin
-          ?.call(
-            'DELETE',
-            `/workspaces/${workspaceId}/agents/${held.agentId}/tokens/${held.tokenId}`,
-          )
-          .catch(() => undefined),
-      ),
-    );
+    await revokeAgents(people[adminIndex], workspaceId, agents);
     process.exit(0);
   };
   process.on('SIGINT', () => void stop());
   process.on('SIGTERM', () => void stop());
 
   while (running) {
-    const fine = await act(actors, world);
+    const fine = await actOnce(actors, world);
     await Bun.sleep(fine ? pause(MIN_PAUSE_MS, MAX_PAUSE_MS, world.random) : REST_AFTER_LIMIT_MS);
   }
 }

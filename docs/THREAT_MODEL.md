@@ -176,6 +176,12 @@ and creates agents. It is bounded by the same rules as anyone: the API
 refuses that password outside development, and the runner refuses any
 address that is not this machine or the compose network.
 
+`demo:day` does the same once, as the owner too, and then, as its last
+step, rewrites timestamps of the rows it just made in the local stack's
+own database container (`robis-postgres-1`) to spread them over the past
+two weeks. It has no remote override, and it names only that container,
+never the public stack's.
+
 ## Review
 
 This model should be read again whenever one of these surfaces changes,
