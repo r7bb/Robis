@@ -57,8 +57,8 @@ describe('where a menu opens', () => {
     expect(placeMenu({ x: 50, y: 40 }, size, viewport)).toEqual({ left: 50, top: 40 });
   });
 
-  test('to the left and above when it would run off the right or the bottom', () => {
-    expect(placeMenu({ x: 380, y: 280 }, size, viewport)).toEqual({ left: 220, top: 160 });
+  test('to the left and above when it would run off the right or the bottom, just off the pointer', () => {
+    expect(placeMenu({ x: 380, y: 280 }, size, viewport)).toEqual({ left: 218, top: 158 });
   });
 
   test('always inside the window, even when it is bigger than the room either side', () => {

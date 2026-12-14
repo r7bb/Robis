@@ -6,6 +6,8 @@
 
 /** How close a menu may come to the window's edge, in pixels. */
 const EDGE = 8;
+/** How far a menu opened up or to the left sits off the point, so the pointer is not on its last item. */
+const CLEAR = 2;
 
 /**
  * How many actions, from the start, fit in the room there is. All of them
@@ -62,8 +64,8 @@ type Size = { width: number; height: number };
  * when it would run off the right or the bottom, and never past the edge.
  */
 export function placeMenu(at: Point, size: Size, viewport: Size): { left: number; top: number } {
-  const left = at.x + size.width > viewport.width - EDGE ? at.x - size.width : at.x;
-  const top = at.y + size.height > viewport.height - EDGE ? at.y - size.height : at.y;
+  const left = at.x + size.width > viewport.width - EDGE ? at.x - size.width - CLEAR : at.x;
+  const top = at.y + size.height > viewport.height - EDGE ? at.y - size.height - CLEAR : at.y;
   return {
     left: Math.max(EDGE, Math.min(left, viewport.width - EDGE - size.width)),
     top: Math.max(EDGE, top),

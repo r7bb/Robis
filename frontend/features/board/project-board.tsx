@@ -496,7 +496,7 @@ export function ProjectBoard({
                     count={wip.count(column, columnIssues.length)}
                     limit={wip.of(column)}
                   />
-                  <span className="flex items-center">
+                  <span className="flex shrink-0 items-center whitespace-nowrap">
                     {canLimit ? (
                       <WipLimitControl
                         workspaceId={workspaceId}

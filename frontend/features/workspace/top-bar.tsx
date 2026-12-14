@@ -85,15 +85,15 @@ export function TopBar({
           href="/workspaces"
           className="shrink-0 rounded text-faint hover:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
         >
-          <span aria-hidden="true" className="sm:hidden">
+          <span aria-hidden="true" className="lg:hidden">
             ‹
           </span>
           {/* The same word for everyone: hidden visually on a phone, still
               read aloud, so speech and screen-reader users hear the label a
               sighted user sees from `sm` up. */}
-          <span className="sr-only sm:not-sr-only">Workspaces</span>
+          <span className="sr-only lg:not-sr-only">Workspaces</span>
         </Link>
-        <span aria-hidden="true" className="hidden text-faint sm:inline">
+        <span aria-hidden="true" className="hidden text-faint lg:inline">
           /
         </span>
         <span className="truncate font-medium text-content">{workspaceName}</span>

@@ -73,13 +73,16 @@ export function StatusHeading({
   const style = STATUS_STYLES[status];
 
   return (
-    <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider">
+    <h2
+      title={STATUS_NAMES[status]}
+      className="flex min-w-0 items-center gap-2 whitespace-nowrap text-xs font-semibold uppercase tracking-wider"
+    >
       {/* Decorative: the column name beside it already says which status
           this is, so a screen reader would only hear it twice. */}
-      <span className={`h-2 w-2 rounded-full ${style.dot}`} aria-hidden="true" />
-      <span className={style.text}>{STATUS_NAMES[status]}</span>
+      <span className={`h-2 w-2 shrink-0 rounded-full ${style.dot}`} aria-hidden="true" />
+      <span className={`truncate ${style.text}`}>{STATUS_NAMES[status]}</span>
       <span
-        className={`font-normal normal-case tracking-normal tabular-nums ${
+        className={`shrink-0 font-normal normal-case tracking-normal tabular-nums ${
           limit?.over ? 'rounded bg-amber-400/15 px-1 font-medium text-amber-200' : 'text-faint'
         }`}
       >
