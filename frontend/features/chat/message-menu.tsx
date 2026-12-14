@@ -1,9 +1,10 @@
 'use client';
 
 import { MESSAGE_REACTIONS } from '@robis/shared';
-import { type RefObject, useEffect, useRef, useState } from 'react';
+import { type RefObject, useCallback, useEffect, useRef, useState } from 'react';
 import { ActionMenu, type MenuClose, type MenuPoint } from '../../components/action-menu.tsx';
 import { actionsIn, type MenuAction } from '../../lib/proxy-actions.ts';
+import { markTipSeen, messageMenuTip, TIP_SEEN_EVENT, tipSeen } from '../../lib/tips.ts';
 import { MESSAGE_REACTION_FACES } from './chat-place.ts';
 import { useReactTo } from './message-reactions.tsx';
 import type { ChatMessage } from './types.ts';
@@ -50,7 +51,13 @@ export function MessageMenu({
   const [open, setOpen] = useState<Open | null>(null);
   const showing = useRef<Open | null>(null);
   showing.current = open;
-  useOpeners(column, setOpen);
+  // Kept the same between renders, so the column's listeners are set once.
+  const opened = useCallback((next: Open | null) => {
+    // Found it: the tip has done its work.
+    if (next) markTipSeen('message-menu');
+    setOpen(next);
+  }, []);
+  useOpeners(column, opened);
 
   const onClose = (how: MenuClose) => {
     const was = showing.current;
@@ -61,24 +68,57 @@ export function MessageMenu({
   const message = open ? messages.find((m) => m.id === open.messageId) : undefined;
 
   return (
-    <ActionMenu
-      at={open && message ? open.at : null}
-      actions={open?.actions ?? []}
-      label="Message actions"
-      onClose={onClose}
-      header={
-        canReact && message ? (
-          <QuickReactions
-            workspaceId={workspaceId}
-            message={message}
-            onDone={() => {
-              setOpen(null);
-              open?.back?.focus({ preventScroll: true });
-            }}
-          />
-        ) : null
-      }
-    />
+    <>
+      {messages.length > 0 ? <MenuTip /> : null}
+      <ActionMenu
+        at={open && message ? open.at : null}
+        actions={open?.actions ?? []}
+        label="Message actions"
+        onClose={onClose}
+        header={
+          canReact && message ? (
+            <QuickReactions
+              workspaceId={workspaceId}
+              message={message}
+              onDone={() => {
+                setOpen(null);
+                open?.back?.focus({ preventScroll: true });
+              }}
+            />
+          ) : null
+        }
+      />
+    </>
+  );
+}
+
+/**
+ * Once, under the latest messages: how to open a message's menu, said for
+ * the pointer in hand. Gone for good once the menu is used or Got it is
+ * pressed; shown only after the page has loaded, so it never mismatches
+ * what the server drew.
+ */
+function MenuTip() {
+  const [text, setText] = useState<string | null>(null);
+  useEffect(() => {
+    if (tipSeen('message-menu')) return;
+    setText(messageMenuTip(window.matchMedia?.('(pointer: coarse)').matches ?? false));
+    const seen = () => setText(null);
+    window.addEventListener(TIP_SEEN_EVENT, seen);
+    return () => window.removeEventListener(TIP_SEEN_EVENT, seen);
+  }, []);
+  if (!text) return null;
+  return (
+    <p className="mt-3 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-xs text-faint">
+      <span>Tip: {text}</span>
+      <button
+        type="button"
+        onClick={() => markTipSeen('message-menu')}
+        className="rounded px-1.5 py-0.5 text-accent-soft transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+      >
+        Got it
+      </button>
+    </p>
   );
 }
 
