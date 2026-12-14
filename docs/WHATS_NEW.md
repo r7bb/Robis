@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The phone app, finished off** (2026-12-14). On a phone, Search now opens
+  inside the app with the tab bar still under it, the inbox opens as a card
+  above the tab bar, and the top bar shows only the round plus. The calendar
+  no longer redraws itself as it opens.
 - **Catch me up** (2026-12-14). Back after a while? A Catch me up card on
   the home says what changed since you last looked: issues filed, moved or
   finished, new comments on issues you follow, where you were mentioned, and

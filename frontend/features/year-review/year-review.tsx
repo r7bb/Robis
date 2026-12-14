@@ -6,6 +6,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { call } from '../../lib/api.ts';
 import { useModalDialog } from '../../lib/use-modal-dialog.ts';
 import { useReducedMotion } from '../../lib/use-reduced-motion.ts';
+import { useTimeZone } from '../../lib/use-time-zone.ts';
 import { saveYearPicture } from './year-picture.ts';
 import { reviewYear, type Slide, slidesFor, yearStats, yearTitle } from './year-review-model.ts';
 import { CountUp, SlideBody, slideBackground } from './year-slides.tsx';
@@ -58,7 +59,7 @@ function YearReview({
   year: number;
   onClose: () => void;
 }) {
-  const tz = useMemo(() => Intl.DateTimeFormat().resolvedOptions().timeZone, []);
+  const tz = useTimeZone();
   const answer = useQuery({
     queryKey: ['my-year', workspaceId, year, tz],
     queryFn: () =>

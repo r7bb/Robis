@@ -222,6 +222,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **The phone app, finished off.** On a phone, Search now opens inside the
+  app with the tab bar still under it, the inbox opens as a card above the
+  tab bar, and the top bar shows only the round plus. The calendar no longer
+  redraws itself as it opens.
 - **Catch me up.** Back after a while? A Catch me up card on the home says
   what changed since you last looked: issues filed, moved or finished, new
   comments on issues you follow, where you were mentioned, and the rooms
@@ -230,10 +234,6 @@ no write lost and nothing done twice.
   tab bar at the bottom for Feed, Boards, Chat, Inbox and Search, a one-line
   bar at the top, and only the middle scrolls. Tapping a text box no longer
   zooms the page in and leaves it stuck there.
-- **Checked in Safari.** Every change is now checked in Safari's own engine,
-  as an iPhone and on a Mac. Its first run found two faults, both fixed: a
-  board's first load briefly redrew itself, and on an iPhone the site's Get
-  started button broke over two lines.
 
 <!-- latest:end -->
 

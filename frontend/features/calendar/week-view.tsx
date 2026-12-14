@@ -7,6 +7,7 @@ import { call } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { busyElsewhere } from '../../lib/key-guard.ts';
 import { may } from '../../lib/permissions.ts';
+import { useTimeZone } from '../../lib/use-time-zone.ts';
 import { useWorkspaceRole } from '../workspace/page-frame.tsx';
 import { weekStepFor } from './calendar-keys.ts';
 import { carriesDue, DUE_TYPE } from './due-drag.ts';
@@ -198,7 +199,7 @@ function PhoneDay({
 
 export function WeekView({ workspaceId }: { workspaceId: string }) {
   const { t, plural } = useT();
-  const zone = useMemo(() => Intl.DateTimeFormat().resolvedOptions().timeZone, []);
+  const zone = useTimeZone();
   const now = useNow();
   const today = wallToday(now, zone);
   const grid = useRef<HTMLElement>(null);

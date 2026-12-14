@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-14',
     area: 'Product',
+    title: 'The phone app, finished off',
+    brief:
+      'On a phone, Search now opens inside the app with the tab bar still under it, the inbox opens as a card above the tab bar, and the top bar shows only the round plus. The calendar no longer redraws itself as it opens.',
+    summary:
+      "Seen on an iPhone after the tab bar went live, three things were off. Some of the phone-only styles were never made: the board's own screen size for laptops switches off Tailwind's way of writing styles for small screens only, so the top bar still showed Chat and a boxed New, and the inbox opened off the left edge. Those styles are now written for the phone first and undone for larger screens, and a test fails if the old way is used again. Search opened as a page of its own with no tab bar, so the only way back was the browser's; it now opens inside the app. And the calendar and the year in review read the time zone while the page was drawn, so the page as sent (drawn in UTC) and the page in the browser disagreed and the browser drew it again; they now draw in UTC first and switch to your zone a moment later.",
+    checked:
+      'Checked on the live site at iPhone size; a test against small-screen-only styles; lint, typecheck and the full suite.',
+  },
+  {
+    date: '2026-12-14',
+    area: 'Product',
     title: 'Catch me up',
     brief:
       'Back after a while? A Catch me up card on the home says what changed since you last looked: issues filed, moved or finished, new comments on issues you follow, where you were mentioned, and the rooms with messages waiting.',

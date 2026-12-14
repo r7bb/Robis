@@ -5,14 +5,13 @@ import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { type FormEvent, type KeyboardEvent, Suspense, useEffect, useState } from 'react';
-import { Highlight } from '../../../../components/ui/highlight.tsx';
-import { ErrorState } from '../../../../components/ui/primitives.tsx';
-import { call, type SearchHit } from '../../../../lib/api.ts';
-import { listStep } from '../../../../lib/list-keys.ts';
-import { usePageTitle } from '../../../../lib/page-title.ts';
-import { useRecentSearches } from '../../../../lib/recent-searches.ts';
-import { hitHref, kindFromParam, searchHref } from '../../../../lib/search-links.ts';
-import { lastTheme, useApplyTheme } from '../../../../lib/theme.ts';
+import { Highlight } from '../../../../../components/ui/highlight.tsx';
+import { ErrorState } from '../../../../../components/ui/primitives.tsx';
+import { call, type SearchHit } from '../../../../../lib/api.ts';
+import { listStep } from '../../../../../lib/list-keys.ts';
+import { usePageTitle } from '../../../../../lib/page-title.ts';
+import { useRecentSearches } from '../../../../../lib/recent-searches.ts';
+import { hitHref, kindFromParam, searchHref } from '../../../../../lib/search-links.ts';
 
 /**
  * Search results (C1): every match for a query in this workspace, or only
@@ -85,7 +84,6 @@ function SearchResults() {
     queryKey: ['workspace', workspaceId],
     queryFn: () => call(contracts['workspaces.get'], { params: { workspaceId } }),
   });
-  useApplyTheme(workspace.data?.workspace.theme ?? lastTheme());
 
   const results = useQuery({
     queryKey: ['search-page', workspaceId, q, type],
@@ -107,20 +105,9 @@ function SearchResults() {
   if (workspace.isError) return <ErrorState message={(workspace.error as Error).message} />;
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-12">
-      <nav aria-label="Breadcrumb" className="text-sm text-faint">
-        <Link href="/workspaces" className="hover:text-muted">
-          Workspaces
-        </Link>
-        <span className="mx-2">/</span>
-        <Link href={`/workspaces/${workspaceId}`} className="hover:text-muted">
-          {workspace.data?.workspace.name ?? '…'}
-        </Link>
-        <span className="mx-2">/</span>
-        <span className="text-muted">Search</span>
-      </nav>
-
-      <h1 className="mt-4 text-xl font-semibold tracking-tight text-content">Search</h1>
+    // Inside the workspace frame, whose top bar names the workspace: no breadcrumb of its own.
+    <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-10">
+      <h1 className="text-xl font-semibold tracking-tight text-content">Search</h1>
 
       <form onSubmit={onSubmit} className="mt-4 flex gap-2">
         <input
@@ -183,7 +170,7 @@ function SearchResults() {
         state={results}
         kindLabel={type ? TABS.find((t) => t.kind === type)?.label.toLowerCase() : undefined}
       />
-    </main>
+    </div>
   );
 }
 
@@ -279,7 +266,7 @@ function ResultSkeleton() {
 export default function SearchPage() {
   return (
     <Suspense
-      fallback={<main className="mx-auto max-w-3xl px-6 py-12 text-sm text-faint">Loading…</main>}
+      fallback={<div className="mx-auto max-w-3xl px-6 py-12 text-sm text-faint">Loading…</div>}
     >
       <SearchResults />
     </Suspense>

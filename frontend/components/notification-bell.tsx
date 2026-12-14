@@ -138,7 +138,7 @@ export function NotificationBell() {
       </button>
 
       {open && (
-        <div className="absolute right-0 z-10 mt-2 w-96 overflow-hidden rounded-lg border border-line bg-raised shadow-xl max-md:fixed max-md:inset-x-2 max-md:bottom-[calc(5rem+env(safe-area-inset-bottom))] max-md:z-40 max-md:mt-0 max-md:w-auto max-md:rounded-2xl">
+        <div className="fixed inset-x-2 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 overflow-hidden rounded-2xl border border-line bg-raised shadow-xl md:absolute md:inset-x-auto md:bottom-auto md:right-0 md:z-10 md:mt-2 md:w-96 md:rounded-lg">
           <div className="flex items-center justify-between border-b border-line px-4 py-2">
             <span className="text-xs font-medium uppercase tracking-wide text-faint">
               Notifications
@@ -163,7 +163,7 @@ export function NotificationBell() {
             <ul
               aria-label="Notifications: up and down to move, H to snooze, Delete to dismiss"
               onKeyDown={(event) => onListKey(event, groups, dismissAll)}
-              className="max-h-96 divide-y divide-line overflow-y-auto overscroll-contain max-md:max-h-[55dvh]"
+              className="max-h-[55dvh] divide-y divide-line overflow-y-auto overscroll-contain md:max-h-96"
             >
               {groups.map(({ lead, rest }) => (
                 <InboxEntry

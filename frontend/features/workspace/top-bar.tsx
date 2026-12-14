@@ -153,7 +153,7 @@ export function TopBar({
             data-chat-toggle
             onClick={onToggleChat}
             title="Show chat (Ctrl `)"
-            className="rounded-md px-2 max-md:hidden py-1 text-xs text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+            className="hidden rounded-md px-2 py-1 text-xs md:block text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           >
             Chat
           </button>
@@ -164,11 +164,11 @@ export function TopBar({
             onClick={() => openCapture(projectId ?? null)}
             title="New issue (C)"
             aria-label="New issue"
-            className="inline-flex min-h-8 items-center gap-1.5 rounded-md border border-line px-2.5 text-xs text-content transition-colors hover:border-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft max-md:size-11 max-md:justify-center max-md:rounded-full max-md:border-0 max-md:bg-accent max-md:p-0 max-md:text-accent-contrast max-md:active:scale-95"
+            className="inline-flex size-11 items-center justify-center rounded-full bg-accent text-accent-contrast transition-[color,border-color,transform] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft md:size-auto md:min-h-8 md:gap-1.5 md:rounded-md md:border md:border-line md:bg-transparent md:px-2.5 md:text-xs md:text-content md:hover:border-accent-soft md:active:scale-100"
           >
             {/* A plus on a phone, at the top, as work apps now put Create. */}
             <PlusIcon size={20} weight="bold" aria-hidden="true" className="md:hidden" />
-            <span className="max-md:hidden">New</span>
+            <span className="hidden md:inline">New</span>
             <span className="hidden md:inline">
               <Kbd>C</Kbd>
             </span>
