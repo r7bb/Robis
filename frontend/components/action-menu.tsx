@@ -240,7 +240,11 @@ function MenuRow({
   );
 }
 
-/** Let the menu go on a click elsewhere, focus leaving it, scrolling or a resize, unless an action is running. */
+/**
+ * Let the menu go on a click elsewhere, focus leaving it, the reader scrolling
+ * (a wheel or a finger, not the page moving itself, as a chat keeping to its
+ * newest message does) or a resize, unless an action is running.
+ */
 function useLetGo(
   menu: React.RefObject<HTMLDivElement | null>,
   open: boolean,
@@ -268,12 +272,14 @@ function useLetGo(
     };
     const element = menu.current;
     document.addEventListener('pointerdown', away, true);
-    window.addEventListener('scroll', away, true);
+    window.addEventListener('wheel', away, { capture: true, passive: true });
+    window.addEventListener('touchmove', away, { capture: true, passive: true });
     window.addEventListener('resize', away);
     element?.addEventListener('focusout', left);
     return () => {
       document.removeEventListener('pointerdown', away, true);
-      window.removeEventListener('scroll', away, true);
+      window.removeEventListener('wheel', away, true);
+      window.removeEventListener('touchmove', away, true);
       window.removeEventListener('resize', away);
       element?.removeEventListener('focusout', left);
     };
