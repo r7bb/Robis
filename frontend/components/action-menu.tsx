@@ -1,0 +1,287 @@
+'use client';
+
+import {
+  type KeyboardEvent,
+  type ReactNode,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
+import { placeMenu, stepMenu } from '../lib/overflow-fit.ts';
+import { labelOf, type MenuAction } from '../lib/proxy-actions.ts';
+
+/** Where a menu opens: a point, with the menu starting there or ending there. */
+export type MenuPoint = { x: number; y: number; align?: 'start' | 'end' };
+
+/** How a menu closed: let go of (focus goes back), or by running an action (it went where that sent it). */
+export type MenuClose = 'dismissed' | 'ran';
+
+/** How long an action has to change its words (Copied, Starred) before the menu reads them again. */
+const SETTLE_MS = 60;
+/** How long those new words show before the menu closes. */
+const FLASH_MS = 650;
+
+type Placed = { left: number; top: number; origin: string };
+
+/**
+ * A menu of actions, opened at a point (a right click, a long press) or
+ * under the button that opened it. It sits above everything, so no panel
+ * or scrolling box clips it, and it keeps inside the window, opening to
+ * the left or upwards when there is no room. Arrow keys, Home, End and a
+ * first letter move through it; Escape, Tab, a click elsewhere, scrolling
+ * or resizing let it go. An action that answers in its own words (Copied,
+ * Starred) shows them a moment before the menu closes.
+ */
+export function ActionMenu({
+  at,
+  actions,
+  label,
+  onClose,
+  header,
+  opener,
+}: {
+  at: MenuPoint | null;
+  actions: readonly MenuAction[];
+  label: string;
+  onClose: (how: MenuClose) => void;
+  /** The button that opens it, whose own press toggles it rather than counting as a click elsewhere. */
+  opener?: React.RefObject<HTMLElement | null>;
+  /** Shown above the actions, as a row of quick reactions. */
+  header?: ReactNode;
+}) {
+  const menu = useRef<HTMLDivElement>(null);
+  const [placed, setPlaced] = useState<Placed | null>(null);
+  const [flash, setFlash] = useState<{ index: number; text: string } | null>(null);
+  const busy = useRef(false);
+  const timers = useRef<number[]>([]);
+  const close = useRef(onClose);
+  close.current = onClose;
+
+  useLayoutEffect(() => {
+    const element = menu.current;
+    if (!element) return;
+    // A new place (or none) starts afresh: nothing still running from the last one.
+    for (const timer of timers.current) window.clearTimeout(timer);
+    timers.current = [];
+    busy.current = false;
+    setFlash(null);
+    if (!at) {
+      if (isOpen(element)) element.hidePopover?.();
+      setPlaced(null);
+      return;
+    }
+    if (!isOpen(element)) element.showPopover?.();
+    setPlaced(placeAt(at, element.getBoundingClientRect()));
+  }, [at]);
+
+  // Focus goes in once it is placed and shown; a hidden menu cannot take it.
+  useEffect(() => {
+    const element = menu.current;
+    if (!placed || !element || element.contains(document.activeElement)) return;
+    items(element)[0]?.focus();
+  }, [placed]);
+
+  useLetGo(menu, at !== null, busy, close, opener);
+
+  const later = (run: () => void, ms: number) => {
+    timers.current.push(window.setTimeout(run, ms));
+  };
+
+  const choose = (action: MenuAction, index: number) => {
+    busy.current = true;
+    const before = labelOf(action.target);
+    action.run();
+    later(() => {
+      const after = action.target.isConnected ? labelOf(action.target) : before;
+      if (after === before || action.target.hasAttribute('aria-expanded')) {
+        close.current('ran');
+        return;
+      }
+      setFlash({ index, text: after });
+      later(() => close.current('ran'), FLASH_MS);
+    }, SETTLE_MS);
+  };
+
+  const onKey = (event: KeyboardEvent<HTMLDivElement>) => {
+    const element = menu.current;
+    if (!element) return;
+    if (event.key === 'Escape' || event.key === 'Tab') {
+      event.preventDefault();
+      event.stopPropagation();
+      close.current('dismissed');
+      return;
+    }
+    const list = items(element);
+    const now = list.indexOf(document.activeElement as HTMLElement);
+    const next =
+      stepMenu(Math.max(0, now), event.key, list.length) ?? byLetter(list, now, event.key);
+    if (next === undefined) return;
+    event.preventDefault();
+    event.stopPropagation();
+    list[next]?.focus();
+  };
+
+  return (
+    <div
+      ref={menu}
+      popover="manual"
+      role="menu"
+      aria-label={label}
+      onKeyDown={onKey}
+      style={{
+        left: placed?.left ?? 0,
+        top: placed?.top ?? 0,
+        transformOrigin: placed?.origin,
+        visibility: placed ? 'visible' : 'hidden',
+      }}
+      className="action-menu fixed inset-auto m-0 max-h-[min(26rem,calc(100dvh-16px))] w-max min-w-44 max-w-[min(18rem,calc(100vw-16px))] overflow-y-auto overscroll-contain rounded-xl border border-line bg-raised p-1 text-content shadow-xl shadow-black/40"
+    >
+      {at ? header : null}
+      {at
+        ? actions.map((action, index) => (
+            <MenuRow
+              key={action.label}
+              action={action}
+              after={index > 0 && Boolean(action.danger) && !actions[index - 1]?.danger}
+              flash={flash?.index === index ? flash.text : null}
+              onChoose={() => choose(action, index)}
+            />
+          ))
+        : null}
+    </div>
+  );
+}
+
+function MenuRow({
+  action,
+  after,
+  flash,
+  onChoose,
+}: {
+  action: MenuAction;
+  /** The first action that takes something away: set apart by a line. */
+  after: boolean;
+  flash: string | null;
+  onChoose: () => void;
+}) {
+  const checkable = action.pressed !== undefined;
+  const className = `flex w-full items-center gap-2 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-left text-[13px] transition-colors focus:outline-none active:scale-[0.98] ${
+    action.danger
+      ? 'text-danger-soft hover:bg-danger/10 focus:bg-danger/10'
+      : 'text-muted hover:bg-surface hover:text-content focus:bg-surface focus:text-content'
+  }`;
+  const words = (
+    <span aria-live="polite" className={flash ? 'text-accent-soft' : undefined}>
+      {flash ?? action.label}
+    </span>
+  );
+  return (
+    <>
+      {after ? <hr className="my-1 border-line" /> : null}
+      {checkable ? (
+        <button
+          type="button"
+          role="menuitemcheckbox"
+          aria-checked={action.pressed}
+          tabIndex={-1}
+          onClick={onChoose}
+          className={className}
+        >
+          {words}
+          {action.pressed ? (
+            <span aria-hidden="true" className="ml-auto pl-3 text-accent-soft">
+              ✓
+            </span>
+          ) : null}
+        </button>
+      ) : (
+        <button
+          type="button"
+          role="menuitem"
+          tabIndex={-1}
+          onClick={onChoose}
+          className={className}
+        >
+          {words}
+        </button>
+      )}
+    </>
+  );
+}
+
+/** Let the menu go on a click elsewhere, focus leaving it, scrolling or a resize, unless an action is running. */
+function useLetGo(
+  menu: React.RefObject<HTMLDivElement | null>,
+  open: boolean,
+  busy: React.RefObject<boolean>,
+  close: React.RefObject<(how: MenuClose) => void>,
+  opener: React.RefObject<HTMLElement | null> | undefined,
+) {
+  useEffect(() => {
+    if (!open) return;
+    const away = (event: Event) => {
+      if (busy.current) return;
+      const element = menu.current;
+      if (!(event.target instanceof Node)) return;
+      if (element?.contains(event.target) || opener?.current?.contains(event.target)) return;
+      close.current('dismissed');
+    };
+    const left = (event: FocusEvent) => {
+      if (busy.current) return;
+      const element = menu.current;
+      const to = event.relatedTarget;
+      if (element && to instanceof Node && element.contains(to)) return;
+      // Focus gone to nothing (a click on the page's background) is the pointer's to handle.
+      if (to === null) return;
+      close.current('dismissed');
+    };
+    const element = menu.current;
+    document.addEventListener('pointerdown', away, true);
+    window.addEventListener('scroll', away, true);
+    window.addEventListener('resize', away);
+    element?.addEventListener('focusout', left);
+    return () => {
+      document.removeEventListener('pointerdown', away, true);
+      window.removeEventListener('scroll', away, true);
+      window.removeEventListener('resize', away);
+      element?.removeEventListener('focusout', left);
+    };
+  }, [menu, open, busy, close, opener]);
+}
+
+function isOpen(element: HTMLElement): boolean {
+  try {
+    return element.matches(':popover-open');
+  } catch {
+    return false;
+  }
+}
+
+function items(element: HTMLElement): HTMLElement[] {
+  return [...element.querySelectorAll<HTMLElement>('[role^="menuitem"]')];
+}
+
+/** The next item starting with a typed letter, after the one focused. */
+function byLetter(list: readonly HTMLElement[], now: number, key: string): number | undefined {
+  if (key.length !== 1 || !/\p{L}/u.test(key)) return undefined;
+  const letter = key.toLowerCase();
+  for (let step = 1; step <= list.length; step += 1) {
+    const index = (now + step) % list.length;
+    if (list[index]?.textContent?.trim().toLowerCase().startsWith(letter)) return index;
+  }
+  return undefined;
+}
+
+/** Where the menu goes, and the corner it grows from, so it opens out of the pointer. */
+function placeAt(at: MenuPoint, box: DOMRect): Placed {
+  const x = at.align === 'end' ? at.x - box.width : at.x;
+  const { left, top } = placeMenu(
+    { x, y: at.y },
+    { width: box.width, height: box.height },
+    { width: window.innerWidth, height: window.innerHeight },
+  );
+  const fromRight = left + box.width <= at.x + 1;
+  const fromBottom = top + box.height <= at.y + 1;
+  return { left, top, origin: `${fromRight ? 'right' : 'left'} ${fromBottom ? 'bottom' : 'top'}` };
+}

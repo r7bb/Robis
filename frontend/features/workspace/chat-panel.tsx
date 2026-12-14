@@ -3,6 +3,7 @@
 import type { Avatar as AvatarRef, Role } from '@robis/shared';
 import { can } from '@robis/shared';
 import { type KeyboardEvent, type PointerEvent, type RefObject, useEffect, useRef } from 'react';
+import { OverflowBar } from '../../components/overflow-bar.tsx';
 import { Kbd } from '../../components/ui/kbd.tsx';
 import { ApiError, type Member } from '../../lib/api.ts';
 import { useLeaving } from '../../lib/use-leaving.ts';
@@ -256,10 +257,11 @@ export function ChatPanel({
           }}
           onMarkAllRead={(ids) => markAllRead.mutate(ids)}
         />
-        <span className="flex-1" />
-        <MuteRoom workspaceId={workspaceId} channelId={openId} />
-        <PinnedList workspaceId={workspaceId} channelId={openId} />
-        <RoomInsights workspaceId={workspaceId} channelId={openId} />
+        <OverflowBar label="room actions">
+          <MuteRoom workspaceId={workspaceId} channelId={openId} />
+          <PinnedList workspaceId={workspaceId} channelId={openId} />
+          <RoomInsights workspaceId={workspaceId} channelId={openId} />
+        </OverflowBar>
         <PeopleStack workspaceId={workspaceId} members={members} onlineIds={onlineIds} />
         <button
           type="button"

@@ -163,7 +163,7 @@ export function IssuePeek() {
           issueId={peeked}
           onDeleted={shut}
           showKey
-          toolbar={
+          actions={
             <>
               <DiscussButton issueId={peeked} />
               <Link
@@ -172,16 +172,18 @@ export function IssuePeek() {
               >
                 Open as page
               </Link>
-              <button
-                type="button"
-                onClick={shut}
-                aria-label="Close the issue"
-                title="Close (Esc)"
-                className="rounded-md px-2 py-1 text-sm leading-none text-muted transition-colors hover:bg-raised hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
-              >
-                ×
-              </button>
             </>
+          }
+          closer={
+            <button
+              type="button"
+              onClick={shut}
+              aria-label="Close the issue"
+              title="Close (Esc)"
+              className="shrink-0 rounded-md px-2 py-1 text-sm leading-none text-muted transition-colors hover:bg-raised hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+            >
+              ×
+            </button>
           }
         />
       </div>

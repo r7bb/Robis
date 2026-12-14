@@ -94,7 +94,7 @@ export function RoomPicker({
   }
 
   return (
-    <div ref={box} className="relative min-w-0">
+    <div ref={box} className="relative min-w-[5.5rem] max-w-[60%] shrink">
       <button
         ref={trigger}
         type="button"
@@ -102,13 +102,13 @@ export function RoomPicker({
         aria-controls={listId}
         aria-label={`Room: ${active?.name ?? 'none'}. Change room${elsewhere > 0 ? `, ${elsewhere} unread in others` : ''}`}
         onClick={() => setOpen((was) => !was)}
-        className="flex min-w-0 items-center gap-1 rounded-md px-1.5 py-1 text-sm font-semibold text-content transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+        className="flex w-full min-w-0 max-w-full items-center gap-1 overflow-hidden rounded-md px-1.5 py-1 text-sm font-semibold text-content transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
       >
-        <span aria-hidden="true" className="text-faint">
+        <span aria-hidden="true" className="shrink-0 text-faint">
           #
         </span>
         <span className="truncate">{active?.name ?? 'No room'}</span>
-        <span aria-hidden="true" className="text-xs text-faint">
+        <span aria-hidden="true" className="shrink-0 text-xs text-faint">
           ▾
         </span>
         {elsewhere > 0 ? (

@@ -14,6 +14,7 @@ import { type FormEvent, type ReactNode, useState } from 'react';
 import { CommentThread } from '../../components/comment-thread.tsx';
 import { DeleteButton } from '../../components/delete-button.tsx';
 import { LinkedText } from '../../components/linked-text.tsx';
+import { OverflowBar } from '../../components/overflow-bar.tsx';
 import { AgentBadge, ErrorState } from '../../components/ui/primitives.tsx';
 import { call } from '../../lib/api.ts';
 import { issueCommands } from '../../lib/page-commands.ts';
@@ -62,12 +63,19 @@ export function IssueDetail({
   workspaceId,
   issueId,
   toolbar,
+  actions,
+  closer,
   showKey = false,
   onDeleted,
 }: {
   workspaceId: string;
   issueId: string;
+  /** Beside the actions, never folded into More (who else is here). */
   toolbar?: ReactNode;
+  /** Actions of the place it is shown in, first in the row and the last to fold into More. */
+  actions?: ReactNode;
+  /** At the very end, after Delete (the peek's close). */
+  closer?: ReactNode;
   /** The key at the head of the toolbar, where nothing else shows it (the peek). */
   showKey?: boolean;
   /** The issue was deleted from here; its project, if known. */
@@ -129,31 +137,33 @@ export function IssueDetail({
 
   return (
     <>
-      <div className="flex items-center justify-end gap-3">
+      <div className="flex min-w-0 items-center justify-end gap-2">
         {showKey && data ? <CopyKey issueKey={data.key} /> : null}
         {toolbar}
-
-        {data ? (
-          <>
-            <WatchIssue workspaceId={workspaceId} issueId={issueId} />
-            <StarIssue workspaceId={workspaceId} issueId={issueId} />
-            <DuplicateIssue workspaceId={workspaceId} issueId={issueId} allowed={canEdit} />
-            <ShareIssue
-              workspaceId={workspaceId}
-              issueId={issueId}
-              issueKey={data.key}
-              title={data.title}
-            />
-            <CopyBranch issueKey={data.key} title={data.title} />
-            <CopyMarkdown
-              workspaceId={workspaceId}
-              issueId={issueId}
-              issueKey={data.key}
-              title={data.title}
-            />
-          </>
-        ) : null}
-        {askThis ? <AskSaphaAbout onAsk={askThis} /> : null}
+        <OverflowBar label="issue actions">
+          {actions}
+          {data ? (
+            <>
+              <WatchIssue workspaceId={workspaceId} issueId={issueId} />
+              <StarIssue workspaceId={workspaceId} issueId={issueId} />
+              <ShareIssue
+                workspaceId={workspaceId}
+                issueId={issueId}
+                issueKey={data.key}
+                title={data.title}
+              />
+              <DuplicateIssue workspaceId={workspaceId} issueId={issueId} allowed={canEdit} />
+              <CopyBranch issueKey={data.key} title={data.title} />
+              <CopyMarkdown
+                workspaceId={workspaceId}
+                issueId={issueId}
+                issueKey={data.key}
+                title={data.title}
+              />
+            </>
+          ) : null}
+          {askThis ? <AskSaphaAbout onAsk={askThis} /> : null}
+        </OverflowBar>
 
         {data && (
           <DeleteButton
@@ -164,6 +174,7 @@ export function IssueDetail({
             onConfirm={() => remove.mutateAsync()}
           />
         )}
+        {closer}
       </div>
 
       {data?.triageEnteredAt ? (
