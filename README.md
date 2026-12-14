@@ -202,15 +202,17 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **What’s new shows every entry at once.** On What’s new, only the first
+  few entries now rise in one after another; the rest show straight away,
+  where an entry a hundred down used to stay blank for seconds. Its feed
+  link is underlined, and its buttons and the tour’s notes are named by the
+  words they show.
 - **Finishing a cycle is cheered.** When the last issue in a board’s cycle
   is done while you are looking, the cycle’s bar glows and a line says
   everything in it is done, for a few seconds.
 - **A room stays at its newest message.** Opening a chat room lands on its
   newest message even when something appears under the list just after, such
   as a tip, the reply bar or a message waiting to send.
-- **Link to a chapter of the tour.** The Get started tour now keeps the
-  chapter you are on in its address (robis.me/start?slide=desk), so a link
-  opens that chapter and a reload stays where you were.
 
 <!-- latest:end -->
 

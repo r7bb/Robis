@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **What’s new shows every entry at once** (2026-12-14). On What’s new, only
+  the first few entries now rise in one after another; the rest show
+  straight away, where an entry a hundred down used to stay blank for
+  seconds. Its feed link is underlined, and its buttons and the tour’s notes
+  are named by the words they show.
 - **Finishing a cycle is cheered** (2026-12-14). When the last issue in a
   board’s cycle is done while you are looking, the cycle’s bar glows and a
   line says everything in it is done, for a few seconds.

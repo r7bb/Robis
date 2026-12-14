@@ -523,9 +523,11 @@ body {
     transition: transform var(--entrance) var(--ease);
   }
 
+  /* Only the first few are staggered: past them, an entry a hundred down
+     would wait seconds, blank, for its turn. */
   [data-entry-list] > li {
     animation: entry-in var(--entrance) var(--ease) backwards;
-    animation-delay: calc(var(--entry-index, 0) * 45ms);
+    animation-delay: calc(min(var(--entry-index, 0), 8) * 45ms);
   }
 }
 

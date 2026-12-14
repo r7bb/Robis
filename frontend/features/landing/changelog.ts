@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-14',
+    area: 'Site',
+    title: 'What’s new shows every entry at once',
+    brief:
+      'On What’s new, only the first few entries now rise in one after another; the rest show straight away, where an entry a hundred down used to stay blank for seconds. Its feed link is underlined, and its buttons and the tour’s notes are named by the words they show.',
+    summary:
+      'Each entry on What’s new rose in a moment after the one above it, which reads well for the first few but, with more than a hundred entries, left one far down the list blank for several seconds for anyone who scrolled to it quickly. Now only the first eight are staggered and the rest arrive together. Two smaller fixes from an accessibility audit came with it: the link to follow the page in a feed reader is underlined rather than told apart by colour alone, and each entry’s Copy link button, like each note in the Get started tour, is named for a screen reader and for voice control by the words it shows (Copy link, ROB-3 Fix the login copy), so saying what you see reaches it.',
+    checked:
+      'Lighthouse on robis.me before and after (the feed link and the mismatched names gone from its findings); the list checked by eye scrolled quickly to its end; lint, typecheck and the full suite.',
+  },
+  {
+    date: '2026-12-14',
     area: 'Product',
     title: 'Finishing a cycle is cheered',
     brief:
