@@ -83,7 +83,7 @@ export function OverflowBar({ children, label }: { children: ReactNode; label: s
   };
 
   return (
-    <div ref={row} className="relative flex min-w-0 flex-1 items-center justify-end gap-1">
+    <div ref={row} className="relative flex min-w-[30px] flex-1 items-center justify-end gap-1">
       {items.map(({ key, element }, index) => (
         <span
           key={key}

@@ -33,6 +33,7 @@ import { DeleteButton } from './delete-button.tsx';
 import { EmptyView } from './empty-view.tsx';
 import { InlineEdit } from './inline-edit.tsx';
 import { LinkedText } from './linked-text.tsx';
+import { OverflowBar } from './overflow-bar.tsx';
 import { Avatar } from './ui/avatar.tsx';
 import { Kbd, useModKey } from './ui/kbd.tsx';
 import { AgentBadge } from './ui/primitives.tsx';
@@ -267,36 +268,37 @@ export function CommentThread({
                 {comment.authorKind === 'agent' && <AgentBadge />}
               </span>
 
-              <span className="flex shrink-0 items-center gap-3">
+              <span className="flex flex-1 items-center justify-end gap-3">
                 {/* The time is the comment's own link, as on GitHub. */}
                 <a
                   href={`#comment-${comment.id}`}
-                  className="rounded text-xs text-faint underline-offset-2 hover:text-content hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+                  className="shrink-0 whitespace-nowrap rounded text-xs text-faint underline-offset-2 hover:text-content hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
                 >
                   <time dateTime={comment.createdAt}>{formatDateTime(comment.createdAt)}</time>
                 </a>
-                <CopyCommentText body={comment.body} />
-                <CopyCommentLink
-                  workspaceId={workspaceId}
-                  issueId={issueId}
-                  commentId={comment.id}
-                />
-
-                {/* Own comments only; the API also refuses others unless you
-                    are an admin, so this just avoids offering a dead control.
-                    The slot stays when the button does not, so every time
-                    ends in the same place. */}
-                {me.data?.user.id === comment.authorId && editing !== comment.id ? (
-                  <button
-                    type="button"
-                    onClick={() => setEditing(comment.id)}
-                    className="-my-1 rounded px-1.5 py-0.5 text-xs text-faint transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
-                    aria-label="Edit your comment"
-                  >
-                    Edit
-                  </button>
-                ) : null}
-                <span className="flex w-6 justify-end">
+                {/* As many as fit beside the name and time; the rest in More. */}
+                <OverflowBar label="comment actions">
+                  <CopyCommentText body={comment.body} />
+                  <CopyCommentLink
+                    workspaceId={workspaceId}
+                    issueId={issueId}
+                    commentId={comment.id}
+                  />
+                  {/* Own comments only; the API also refuses others unless you
+                      are an admin, so this just avoids offering a dead control. */}
+                  {me.data?.user.id === comment.authorId && editing !== comment.id ? (
+                    <button
+                      type="button"
+                      onClick={() => setEditing(comment.id)}
+                      className="-my-1 rounded px-1.5 py-0.5 text-xs text-faint transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+                      aria-label="Edit your comment"
+                    >
+                      Edit
+                    </button>
+                  ) : null}
+                </OverflowBar>
+                {/* The slot stays when Delete does not, so every row ends in the same place. */}
+                <span className="flex w-6 shrink-0 justify-end">
                   <DeleteButton
                     allowed={me.data?.user.id === comment.authorId}
                     kind="comment"
