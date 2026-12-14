@@ -53,7 +53,7 @@ async function onATablet(checks: Checks, page: Page, pages: readonly [string, st
       `broken over lines: ${broken.join(', ')}`,
     );
     const room = await page.eval<number>(
-      `(() => { const n = document.querySelector('nav[aria-label=Breadcrumb] .truncate'); return n ? Math.round(n.getBoundingClientRect().width) : -1; })()`,
+      `(() => { const n = [...document.querySelectorAll('nav[aria-label=Breadcrumb] .truncate')].find((el) => el.getClientRects().length > 0); return n ? Math.round(n.getBoundingClientRect().width) : -1; })()`,
     );
     if (room >= 0) {
       checks.check(

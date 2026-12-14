@@ -41,16 +41,18 @@ const roomBelow = (page: Page, card: string) =>
  * edge, where a carried card would scroll the board.
  */
 async function hold(page: Page, card: string, byEdge = false) {
-  const at = await page.eval<Point>(`(() => {
+  const at = await page.eval<Point & { bar: number }>(`(() => {
     const card = document.querySelector('${card}');
     card.scrollIntoView({ block: 'start', inline: 'start' });
     const b = card.getBoundingClientRect();
-    return { x: b.left + b.width / 2, y: b.top + 12 };
+    // The tab bar is under the board's scrolling band, so the band's edge is above it.
+    const bar = document.querySelector('.app-tabs')?.getBoundingClientRect().height ?? 0;
+    return { x: b.left + b.width / 2, y: b.top + 12, bar };
   })()`);
   if (byEdge) {
     await page.send('Emulation.setDeviceMetricsOverride', {
       ...PHONE,
-      height: Math.round(at.y + EDGE_GAP),
+      height: Math.round(at.y + EDGE_GAP + at.bar),
     });
   }
   await Bun.sleep(300);
