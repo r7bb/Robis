@@ -40,7 +40,7 @@ export function WhatsNew({ standalone = false }: { standalone?: boolean }) {
               tried and not adopted. Each entry says how it was checked.{' '}
               <a
                 href="/whats-new/feed.xml"
-                className="text-accent-soft underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+                className="text-accent-soft underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
               >
                 Follow it in a feed reader
               </a>
@@ -88,7 +88,7 @@ function EntryBody({ entry }: { entry: Entry }) {
       <button
         type="button"
         data-copy-entry={entrySlug(entry.title)}
-        aria-label={`Copy a link to “${entry.title}”`}
+        aria-label={`Copy link to “${entry.title}”`}
         className="mt-5 rounded-full border border-white/10 px-3 py-1 text-xs text-faint transition-colors hover:border-white/20 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft data-[copied]:border-accent-soft data-[copied]:text-accent-soft"
       >
         Copy link

@@ -30,7 +30,8 @@ const COLUMN_WIDTH = 100 / COLUMNS.length;
 function describe(key: string, text: string, place: Place): string {
   const where = place === 0 ? 'On the desk' : `In ${COLUMNS[place - 1]}`;
   const next = place === 3 ? '' : ` Move to ${COLUMNS[place]}.`;
-  return `${key}: ${text}. ${where}.${next}`;
+  // Opens with the words on the note as shown, so a voice saying them reaches it.
+  return `${key} ${text}. ${where}.${next}`;
 }
 
 /** Said after every tap, so the board can be followed without seeing it. */
