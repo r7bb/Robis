@@ -170,6 +170,7 @@ export default function WorkspacesPage() {
           <div className="min-w-0 space-y-4 lg:row-span-2">
             <NeedsYou
               issues={overview.data?.assigned ?? []}
+              total={overview.data?.assignedTotal ?? 0}
               loading={overview.isPending}
               accentBy={accentBy}
             />

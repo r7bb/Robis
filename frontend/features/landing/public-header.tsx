@@ -27,6 +27,12 @@ export function PublicHeader() {
             How it works
           </Link>
           <Link
+            href="/download"
+            className="text-muted transition-colors duration-[var(--micro)] ease-[var(--ease)] hover:text-content"
+          >
+            Download
+          </Link>
+          <Link
             href="/start"
             className="rounded-full bg-accent px-4 py-1.5 font-semibold text-accent-contrast transition-colors duration-[var(--micro)] ease-[var(--ease)] hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           >

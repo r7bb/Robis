@@ -202,6 +202,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Download Robis.** A Download page (linked along the top and the foot of
+  the site) installs Robis on the device you are on: one button where the
+  browser offers it, the two taps on an iPhone, Add to Dock on a Mac, and
+  the steps for every other device.
 - **A roomier, readable home.** The home now scrolls like a page instead of
   squeezing onto one screen: Assigned to you takes the wide side with each
   issue’s whole title, key, workspace and due day, Mentions and Today’s
@@ -212,11 +216,6 @@ no write lost and nothing done twice.
   cycle’s bar, the filters, the chat’s stories and room topic, the feed’s
   stories and, when trying Robis, the sandbox’s notice all have their room
   from the start.
-- **What’s new shows every entry at once.** On What’s new, only the first
-  few entries now rise in one after another; the rest show straight away,
-  where an entry a hundred down used to stay blank for seconds. Its feed
-  link is underlined, and its buttons and the tour’s notes are named by the
-  words they show.
 
 <!-- latest:end -->
 

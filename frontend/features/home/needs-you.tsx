@@ -18,17 +18,17 @@ const SHOWN = 6;
  */
 export function NeedsYou({
   issues,
+  total,
   loading,
   accentBy,
 }: {
   issues: readonly AssignedIssue[];
+  /** How many are open and yours in all; the list holds those due soonest. */
+  total: number;
   loading: boolean;
   /** Each workspace's accent, as `r g b`, so a row says whose it is at a glance. */
   accentBy: ReadonlyMap<string, string>;
 }) {
-  const [all, setAll] = useState(false);
-  const shown = all ? issues : issues.slice(0, SHOWN);
-
   return (
     <section
       aria-labelledby="home-needs-you"
@@ -38,9 +38,7 @@ export function NeedsYou({
         <h2 id="home-needs-you" className="text-base font-semibold text-content">
           Assigned to you
         </h2>
-        {issues.length > 0 ? (
-          <span className="text-sm tabular-nums text-muted">{issues.length} open</span>
-        ) : null}
+        {total > 0 ? <span className="text-sm tabular-nums text-muted">{total} open</span> : null}
       </div>
 
       {loading ? (
@@ -54,31 +52,53 @@ export function NeedsYou({
           Nothing is waiting on you. Issues assigned to you show up here, what is due first.
         </p>
       ) : (
-        <>
-          <ul className="mt-3 space-y-1">
-            {shown.map((issue, index) => (
-              <li
-                key={issue.id}
-                className="home-feed-item"
-                style={{ animationDelay: `${Math.min(index, 8) * 50}ms` }}
-              >
-                <IssueRow issue={issue} accent={accentBy.get(issue.workspaceId)} />
-              </li>
-            ))}
-          </ul>
-          {issues.length > SHOWN ? (
-            <button
-              type="button"
-              aria-expanded={all}
-              onClick={() => setAll((was) => !was)}
-              className="mt-3 rounded-lg px-3 py-1.5 text-sm text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
-            >
-              {all ? 'Show fewer' : `Show all ${issues.length}`}
-            </button>
-          ) : null}
-        </>
+        <AssignedList issues={issues} total={total} accentBy={accentBy} />
       )}
     </section>
+  );
+}
+
+/** The rows: the first few, then the rest on asking, and how many more wait elsewhere. */
+function AssignedList({
+  issues,
+  total,
+  accentBy,
+}: {
+  issues: readonly AssignedIssue[];
+  total: number;
+  accentBy: ReadonlyMap<string, string>;
+}) {
+  const [all, setAll] = useState(false);
+  const shown = all ? issues : issues.slice(0, SHOWN);
+  return (
+    <>
+      <ul className="mt-3 space-y-1">
+        {shown.map((issue, index) => (
+          <li
+            key={issue.id}
+            className="home-feed-item"
+            style={{ animationDelay: `${Math.min(index, 8) * 50}ms` }}
+          >
+            <IssueRow issue={issue} accent={accentBy.get(issue.workspaceId)} />
+          </li>
+        ))}
+      </ul>
+      {all && total > issues.length ? (
+        <p className="mt-2 px-3 text-xs text-faint">
+          The {issues.length} due soonest; {total - issues.length} more are on your boards.
+        </p>
+      ) : null}
+      {issues.length > SHOWN ? (
+        <button
+          type="button"
+          aria-expanded={all}
+          onClick={() => setAll((was) => !was)}
+          className="mt-3 rounded-lg px-3 py-1.5 text-sm text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+        >
+          {all ? 'Show fewer' : `Show ${issues.length - SHOWN} more`}
+        </button>
+      ) : null}
+    </>
   );
 }
 

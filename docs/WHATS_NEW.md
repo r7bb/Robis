@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Download Robis** (2026-12-14). A Download page (linked along the top and
+  the foot of the site) installs Robis on the device you are on: one button
+  where the browser offers it, the two taps on an iPhone, Add to Dock on a
+  Mac, and the steps for every other device.
 - **A roomier, readable home** (2026-12-14). The home now scrolls like a
   page instead of squeezing onto one screen: Assigned to you takes the wide
   side with each issue’s whole title, key, workspace and due day, Mentions

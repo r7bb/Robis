@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-14',
+    area: 'Site',
+    title: 'Download Robis',
+    brief:
+      'A Download page (linked along the top and the foot of the site) installs Robis on the device you are on: one button where the browser offers it, the two taps on an iPhone, Add to Dock on a Mac, and the steps for every other device.',
+    summary:
+      'Robis is a web app, so it installs from the browser rather than an app store, but nothing on the site said how. Now Download, along the top of every public page and at its foot, opens a page that works out the device in hand: where the browser offers its own install prompt (Chrome or Edge on a computer or Android) a single Install Robis button brings it up; on an iPhone or iPad it shows the two taps (Share, then Add to Home Screen); Safari on a Mac is told File, then Add to Dock; a browser that cannot install says which can; and an installed copy says so. The steps for every other device are listed below, for setting up the next one. The page is in the sitemap.',
+    checked:
+      'Unit tests for telling the way from the browser (installed, an install prompt, an iPhone and an iPad that calls itself a Mac, Safari on a Mac, Android, Chrome or Edge without a prompt yet, and a browser that cannot) and for the steps of each; the sitemap test; lint, typecheck and the full suite; opened on robis.me after deploying.',
+  },
+  {
+    date: '2026-12-14',
     area: 'Product',
     title: 'A roomier, readable home',
     brief:

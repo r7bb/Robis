@@ -91,6 +91,12 @@ export default function Home() {
             >
               How it works
             </Link>
+            <Link
+              href="/download"
+              className="text-muted transition-colors duration-[var(--micro)] ease-[var(--ease)] hover:text-content"
+            >
+              Download
+            </Link>
             <a
               href={REPO}
               target="_blank"

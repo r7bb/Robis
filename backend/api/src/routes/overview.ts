@@ -20,7 +20,7 @@ const ACTIVITY_DAYS = 14;
 /** Members shown on a tile; the rest are a count. */
 const MEMBERS_SHOWN = 5;
 /** Open issues on the "needs you" list, across every workspace. */
-const ASSIGNED_SHOWN = 5;
+const ASSIGNED_SHOWN = 12;
 /** An issue is open until it is finished one way or the other. */
 const CLOSED_STATUSES = ['DONE', 'CANCELED'] as const;
 

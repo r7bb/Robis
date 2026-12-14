@@ -180,19 +180,19 @@ describe('the workspace overview', () => {
     expect(JSON.stringify(body)).not.toContain('Secret');
   });
 
-  test('says how many wait on you in all, though it lists only five', async () => {
+  test('says how many wait on you in all, though it lists only twelve', async () => {
     const owner = await createActor('Owner');
     const workspace = await createWorkspace(owner);
     const project = await createProject(owner, workspace.id);
-    for (let n = 0; n < 7; n++) {
+    for (let n = 0; n < 14; n++) {
       await createIssue(owner, workspace.id, project.id, {
         title: `Task ${n}`,
         assigneeId: owner.id,
       });
     }
     const body = (await overview(owner)).json();
-    expect(body.assigned).toHaveLength(5);
-    expect(body.assignedTotal).toBe(7);
+    expect(body.assigned).toHaveLength(12);
+    expect(body.assignedTotal).toBe(14);
   });
 
   test('forgets a workspace you were removed from, even with issues still assigned to you', async () => {
