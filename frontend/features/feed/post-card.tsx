@@ -363,7 +363,21 @@ function Comments({
               />
               <div className="min-w-0 flex-1">
                 <p className="text-xs">
-                  <span className="font-medium text-content">{by?.name ?? 'Someone'}</span>{' '}
+                  <span
+                    className="font-medium text-content"
+                    title={personTitle(
+                      by?.name ?? 'Someone',
+                      {
+                        title: by?.title,
+                        pronouns: by?.pronouns,
+                        bio: by?.bio,
+                        zone: by?.localTimeZone,
+                      },
+                      new Date(),
+                    )}
+                  >
+                    {by?.name ?? 'Someone'}
+                  </span>{' '}
                   <span className="text-faint">{ago(comment.createdAt)}</span>
                 </p>
                 <p className="whitespace-pre-wrap break-words text-sm text-muted">

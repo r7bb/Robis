@@ -295,9 +295,9 @@ export const CHANGELOG: readonly Entry[] = [
     area: 'Product',
     title: 'Point at a name to see who it is',
     brief:
-      'Pointing at someone’s name in chat, on a comment or on a feed post now says what they do here and their bio, as well as their local time, so you know who you are talking to without opening their profile.',
+      'Pointing at someone’s name in chat, on a comment, or on a feed post or its replies now says what they do here and their bio, as well as their local time, so you know who you are talking to without opening their profile.',
     summary:
-      'A name in chat or on an issue’s comments showed, when pointed at, only the writer’s local time, and only if they shared their time zone. Now it says, a line each, their name and what they do here (Rohit · Founder), the line they wrote about themselves, and their local time, each only when there is one. Someone whose profile says nothing and who shares no time zone shows no tooltip at all, rather than one that repeats their name. A long bio is cut to fit. It all comes from their profile in this workspace, so it is the same members-only detail the People page shows.',
+      'A name in chat, on an issue’s comments, on a feed post or under one showed, when pointed at, only the writer’s local time, and only if they shared their time zone. Now it says, a line each, their name and what they do here (Rohit · Founder), the line they wrote about themselves, and their local time, each only when there is one. Someone whose profile says nothing and who shares no time zone shows no tooltip at all, rather than one that repeats their name. A long bio is cut to fit. It all comes from their profile in this workspace, so it is the same members-only detail the People page shows.',
     checked:
       'Unit tests for the words (what they do, bio and local time a line each; only what there is; nothing when it would only repeat the name; a long bio cut). The full suite, lint, typecheck and knip.',
   },
