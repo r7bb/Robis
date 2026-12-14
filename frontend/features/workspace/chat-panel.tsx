@@ -287,11 +287,7 @@ export function ChatPanel({
 
       <StoriesStrip members={members} />
 
-      {channel?.topic ? (
-        <p className="truncate border-b border-line px-4 py-1.5 text-xs text-faint">
-          {channel.topic}
-        </p>
-      ) : null}
+      <RoomTopic topic={channel?.topic} loading={rooms.length === 0} />
 
       <div ref={body} className="flex min-h-0 flex-1">
         <ChatView
@@ -321,4 +317,16 @@ export function ChatPanel({
       {content}
     </>
   );
+}
+
+/**
+ * The open room's topic, under the stories. While the rooms load (every
+ * workspace has #general) its room is kept, so the chat below does not jump.
+ */
+function RoomTopic({ topic, loading }: { topic: string | null | undefined; loading: boolean }) {
+  if (topic) {
+    return <p className="truncate border-b border-line px-4 py-1.5 text-xs text-faint">{topic}</p>;
+  }
+  if (loading) return <p aria-hidden="true" className="h-[29px] shrink-0 border-b border-line" />;
+  return null;
 }
