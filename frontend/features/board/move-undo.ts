@@ -1,4 +1,4 @@
-import type { IssueStatus } from '@robis/shared';
+import type { IssuePriority, IssueStatus } from '@robis/shared';
 
 /**
  * The last card moved to another column, and where it came from, so the
@@ -36,4 +36,34 @@ export function isUndoKey(event: KeyLike, busy: boolean): boolean {
 /** Whether a move is worth offering to undo: to another column, and back is not where it is now. */
 export function undoable(from: IssueStatus, to: IssueStatus): boolean {
   return from !== to;
+}
+
+/** The last card given another priority, and the one it had, so it can be put back. */
+export type LastPriority = {
+  kind: 'priority';
+  id: string;
+  key: string;
+  to: IssuePriority;
+  back: IssuePriority;
+};
+
+/** The last change the board offers to undo: a move to another column, or a new priority. */
+export type LastChange = LastMove | LastPriority;
+
+/** A card's priority changing, as an offer to undo; nothing when it is the one it has. */
+export function priorityChange(
+  card: { id: string; key: string; priority: IssuePriority },
+  to: IssuePriority,
+): LastPriority | null {
+  if (card.priority === to) return null;
+  return { kind: 'priority', id: card.id, key: card.key, to, back: card.priority };
+}
+
+/** What the undo note says of the change. */
+export function changeSaying(
+  change: LastChange,
+  names: { status: (s: IssueStatus) => string; priority: (p: IssuePriority) => string },
+): string {
+  if ('kind' in change) return `${change.key} is now ${names.priority(change.to)}`;
+  return `Moved ${change.key} to ${names.status(change.to)}`;
 }

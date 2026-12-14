@@ -202,6 +202,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Undo a new priority.** Giving a card another priority on a board, from
+  its menu or with P and a number, now offers Undo at the foot of the
+  screen, as moving a card does; Command-Z or Control-Z takes it back too.
 - **Finishing a card feels like it.** Moving a card into Done, by dragging
   it, from its menu or with a key, now plays a short ring in Done’s green
   and a tick at its corner, once, after it lands.
@@ -209,11 +212,6 @@ no write lost and nothing done twice.
   on it, for a menu at the pointer: open it here or in a new tab, take it,
   copy its link, move it to another column or give it another priority, its
   own column and priority ticked.
-- **A message’s actions on a right click.** A chat message’s actions no
-  longer pop up as you move the pointer over it. Right-click a message,
-  press and hold it on a phone, or press Shift-F10, for a menu with every
-  reaction in one row, then Reply, Edit, Remind me, Pin, Save, Mark unread,
-  Copy text, Copy link, Make an issue and Delete.
 
 <!-- latest:end -->
 

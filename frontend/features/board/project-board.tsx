@@ -87,6 +87,7 @@ import { useAskedFor } from './use-asked-for.ts';
 import { useAssignToMe } from './use-assign-me.ts';
 import { useBlocked } from './use-blocked.ts';
 import { useBoardKeyboard } from './use-board-keyboard.ts';
+import { useBoardUndo } from './use-board-undo.ts';
 import { useCardFlip } from './use-card-flip.ts';
 import { useSelection } from './use-selection.ts';
 import { useColumnLimits, WipLimitControl } from './wip-limit-control.tsx';
@@ -141,6 +142,8 @@ export function ProjectBoard({
   const fold = useFoldedColumns(projectId);
   const columnCounts = countByStatus(shown);
   const drag = useBoardDrag(shown, columns, board.updateIssue);
+  // One offer to undo, for a move or a new priority, whichever came last.
+  const undo = useBoardUndo(drag, shown, board.updateIssue);
   // Cards glide to where they now belong when the board redraws.
   const boardRoot = useRef<HTMLDivElement>(null);
   // The row of columns, which a phone scrolls sideways (column-jump.tsx).
@@ -240,7 +243,7 @@ export function ProjectBoard({
     cards: shown,
     compose,
     setStatus: (id, status) => void board.updateIssue(id, { status }),
-    setPriority: (id, priority) => void board.updateIssue(id, { priority }),
+    setPriority: undo.setPriority,
     lift: drag.lift,
     select: (id) => {
       if (!selection.on) selection.toggleOn();
@@ -433,7 +436,7 @@ export function ProjectBoard({
         issue={shown.find((issue) => issue.id === drag.held)}
         columns={BOARD_COLUMNS}
         onMove={drag.moveHeld}
-        onPriority={(id, priority) => void board.updateIssue(id, { priority })}
+        onPriority={undo.setPriority}
         onTake={assignToMe}
         me={myId}
         onOpen={peek.open}
@@ -447,11 +450,11 @@ export function ProjectBoard({
         me={myId}
         onOpen={peek.open}
         onMove={drag.moveHeld}
-        onPriority={(id, priority) => void board.updateIssue(id, { priority })}
+        onPriority={undo.setPriority}
         onTake={assignToMe}
         canEdit={canEdit}
       />
-      <MoveUndo move={drag.lastMove} onUndo={drag.undoMove} onDismiss={drag.dismissMove} />
+      <MoveUndo move={undo.shown} onUndo={undo.undo} onDismiss={undo.dismiss} />
       {selection.on && (
         <BulkBar
           workspaceId={workspaceId}

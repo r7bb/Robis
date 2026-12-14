@@ -1,9 +1,11 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { statusLabel } from '../../components/ui/badges.tsx';
+import { priorityLabel, statusLabel } from '../../components/ui/badges.tsx';
 import { busyElsewhere } from '../../lib/key-guard.ts';
-import { isUndoKey, type LastMove, UNDO_SHOWN_MS } from './move-undo.ts';
+import { changeSaying, isUndoKey, type LastChange, UNDO_SHOWN_MS } from './move-undo.ts';
+
+const NAMES = { status: statusLabel, priority: priorityLabel };
 
 /**
  * After a card moves to another column, a note at the bottom of the board
@@ -17,7 +19,7 @@ export function MoveUndo({
   onUndo,
   onDismiss,
 }: {
-  move: LastMove | null;
+  move: LastChange | null;
   onUndo: () => void;
   onDismiss: () => void;
 }) {
@@ -53,17 +55,14 @@ export function MoveUndo({
       {move ? (
         <section
           key={`${move.id}:${move.to}`}
-          aria-label="Card moved"
+          aria-label={'kind' in move ? 'Priority changed' : 'Card moved'}
           onPointerEnter={() => setHeld(true)}
           onPointerLeave={() => setHeld(false)}
           onFocus={() => setHeld(true)}
           onBlur={() => setHeld(false)}
           className="move-undo pointer-events-auto flex items-center gap-3 rounded-full border border-line bg-raised py-1.5 pl-4 pr-1.5 text-sm text-content shadow-lg"
         >
-          <span>
-            Moved <span className="font-medium tabular-nums">{move.key}</span> to{' '}
-            {statusLabel(move.to)}
-          </span>
+          <span>{changeSaying(move, NAMES)}</span>
           <button
             type="button"
             onClick={onUndo}

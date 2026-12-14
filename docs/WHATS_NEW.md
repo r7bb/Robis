@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Undo a new priority** (2026-12-14). Giving a card another priority on a
+  board, from its menu or with P and a number, now offers Undo at the foot
+  of the screen, as moving a card does; Command-Z or Control-Z takes it back
+  too.
 - **Finishing a card feels like it** (2026-12-14). Moving a card into Done,
   by dragging it, from its menu or with a key, now plays a short ring in
   Done’s green and a tick at its corner, once, after it lands.

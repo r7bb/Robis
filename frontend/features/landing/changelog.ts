@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-14',
     area: 'Product',
+    title: 'Undo a new priority',
+    brief:
+      'Giving a card another priority on a board, from its menu or with P and a number, now offers Undo at the foot of the screen, as moving a card does; Command-Z or Control-Z takes it back too.',
+    summary:
+      'Moving a card to another column offered Undo for a few seconds, but changing its priority, just as easy to do by mistake from a menu or a key, did not. Now it does: the note says, for instance, WR-6 is now Urgent, with Undo beside it and Command-Z or Control-Z doing the same while it shows. It is one note for the board, so whichever came last, a move or a new priority, is what Undo takes back. Choosing the priority a card already has changes nothing and offers nothing, and if someone else changes that card’s priority in the meantime, Undo leaves theirs alone.',
+    checked:
+      'Unit tests for a priority change as an offer to undo (what it was, nothing for the same priority) and for what the note says of a move and of a priority. The full suite, lint, typecheck and knip; tried on robis.me after deploying.',
+  },
+  {
+    date: '2026-12-14',
+    area: 'Product',
     title: 'Finishing a card feels like it',
     brief:
       'Moving a card into Done, by dragging it, from its menu or with a key, now plays a short ring in Done’s green and a tick at its corner, once, after it lands.',
