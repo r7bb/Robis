@@ -6,6 +6,12 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A roomier, readable home** (2026-12-14). The home now scrolls like a
+  page instead of squeezing onto one screen: Assigned to you takes the wide
+  side with each issue’s whole title, key, workspace and due day, Mentions
+  and Today’s meetings sit beside it, and the activity river is taller,
+  shows its busiest day, pins a day on a click and switches between two
+  weeks and one.
 - **A board no longer jumps as it opens** (2026-12-14). Opening a board, the
   page no longer jumps down as its parts arrive: the box for a new issue,
   the cycle’s bar, the filters, the chat’s stories and room topic, the

@@ -202,6 +202,11 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A roomier, readable home.** The home now scrolls like a page instead of
+  squeezing onto one screen: Assigned to you takes the wide side with each
+  issue’s whole title, key, workspace and due day, Mentions and Today’s
+  meetings sit beside it, and the activity river is taller, shows its
+  busiest day, pins a day on a click and switches between two weeks and one.
 - **A board no longer jumps as it opens.** Opening a board, the page no
   longer jumps down as its parts arrive: the box for a new issue, the
   cycle’s bar, the filters, the chat’s stories and room topic, the feed’s
@@ -212,9 +217,6 @@ no write lost and nothing done twice.
   where an entry a hundred down used to stay blank for seconds. Its feed
   link is underlined, and its buttons and the tour’s notes are named by the
   words they show.
-- **Finishing a cycle is cheered.** When the last issue in a board’s cycle
-  is done while you are looking, the cycle’s bar glows and a line says
-  everything in it is done, for a few seconds.
 
 <!-- latest:end -->
 

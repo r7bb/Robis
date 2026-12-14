@@ -5,17 +5,27 @@
  */
 import type { Stacked } from './hero-scene.ts';
 
-/** The least and most room above the busiest day, in pixels. */
-const CREST_MIN = 12;
-const CREST_MAX = 28;
-const CREST_SHARE = 0.1;
+/** The least room above the busiest day, in pixels: enough for its label. */
+const CREST_MIN = 28;
+/** The share of the height left above the busiest day, so peaks never meet the top. */
+const CREST_SHARE = 0.3;
 
 /**
- * Room left above the busiest day, so its crest, its outline and the
- * marker on it stay clear of the top however tall the river is drawn.
+ * Room left above the busiest day: about three tenths of the height, so
+ * the busiest day reaches seven tenths and its crest, its outline and the
+ * label on it stay clear of the top however tall the river is drawn.
  */
 export function crestRoom(height: number): number {
-  return Math.max(CREST_MIN, Math.min(CREST_MAX, Math.round(height * CREST_SHARE)));
+  return Math.max(CREST_MIN, Math.round(height * CREST_SHARE));
+}
+
+/** The day with the most changes, the latest of any as busy; none for a quiet fortnight. */
+export function busiestDay(totals: readonly number[]): { day: number; total: number } | null {
+  let best: { day: number; total: number } | null = null;
+  totals.forEach((total, day) => {
+    if (total > 0 && (!best || total >= best.total)) best = { day, total };
+  });
+  return best;
 }
 
 /** The band whose stretch of that day holds the value; none above them all. */
@@ -52,4 +62,36 @@ export function toggleShown(
   if (hidden.has(id)) return new Set([...hidden].filter((h) => h !== id));
   if (hidden.size >= total - 1) return hidden;
   return new Set([...hidden, id]);
+}
+
+/** What the river shows by keyboard: the day under the cursor, the pinned day, and whether keys moved it. */
+export type RiverKeyState = { hovered: number | null; pinned: number | null; byKeys: boolean };
+
+/**
+ * What a key does to the river: arrows, Home and End move the day shown,
+ * Enter pins it (today if none is shown) or lets go of the pin, Escape lets
+ * go of both. Null for any other key, and for Enter on a quiet fortnight.
+ */
+export function riverKey(
+  key: string,
+  now: { hovered: number | null; pinned: number | null; days: number; quiet: boolean },
+): RiverKeyState | null {
+  if (key === 'Escape') return { hovered: null, pinned: null, byKeys: false };
+  if (key === 'Enter') {
+    if (now.quiet) return null;
+    if (now.pinned !== null) return { hovered: now.hovered, pinned: null, byKeys: true };
+    const day = now.hovered ?? now.days - 1;
+    return { hovered: day, pinned: day, byKeys: true };
+  }
+  const next = dayAfterKey(now.hovered, key, now.days);
+  if (next === undefined) return null;
+  return { hovered: next, pinned: now.pinned, byKeys: true };
+}
+
+/** Each workspace's last `days` days, ending today; new series, the given ones left as they were. */
+export function lastDays<T extends { values: readonly number[] }>(
+  series: readonly T[],
+  days: number,
+): T[] {
+  return series.map((s) => ({ ...s, values: s.values.slice(-days) }));
 }

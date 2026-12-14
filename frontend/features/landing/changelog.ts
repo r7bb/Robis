@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-14',
     area: 'Product',
+    title: 'A roomier, readable home',
+    brief:
+      'The home now scrolls like a page instead of squeezing onto one screen: Assigned to you takes the wide side with each issue’s whole title, key, workspace and due day, Mentions and Today’s meetings sit beside it, and the activity river is taller, shows its busiest day, pins a day on a click and switches between two weeks and one.',
+    summary:
+      'On a large screen the home fitted everything onto one screen, so each card was a sliver whose rows scrolled out of sight and were cut in half. Now the page scrolls and each card shows its rows whole. Today is laid out as a bento: Assigned to you takes the wide side, each issue with its title over up to two lines, its key, its workspace marked in that workspace’s colour and when it is due, its status beside it and Show all past the first six; Mentions, with the start of what was said over two lines, and Today’s meetings stack beside it. The activity river is taller, keeps the busiest day well below the top with a faint line and its count, so a run of equally busy days reads as busy rather than cut off, and puts a dot on that day. A click (or Enter) pins a day, whose tooltip then links to each workspace’s activity, and Escape or a click elsewhere lets go; a switch shows the last two weeks or the last week up close.',
+    checked:
+      'Unit tests for the room above the busiest day, finding the busiest day, the river by keyboard (arrows, Enter to pin and let go, Escape) and the last week of a series; the full suite, lint, typecheck and knip; looked at on robis.me and on the local stack with a full day of activity.',
+  },
+  {
+    date: '2026-12-14',
+    area: 'Product',
     title: 'A board no longer jumps as it opens',
     brief:
       'Opening a board, the page no longer jumps down as its parts arrive: the box for a new issue, the cycle’s bar, the filters, the chat’s stories and room topic, the feed’s stories and, when trying Robis, the sandbox’s notice all have their room from the start.',

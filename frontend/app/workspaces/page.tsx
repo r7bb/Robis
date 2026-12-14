@@ -121,9 +121,9 @@ export default function WorkspacesPage() {
   if (unauthenticated) return null;
 
   return (
-    // On a big enough screen the whole home is one screen with no page
-    // scroll; the lists scroll inside their own cards instead.
-    <main className="min-h-[100dvh] bg-surface pb-20 fit:flex fit:h-dvh fit:min-h-0 fit:flex-col fit:overflow-hidden fit:pb-6">
+    // A page that scrolls, so each card shows its rows whole and readable,
+    // rather than squeezing everything onto one screen.
+    <main className="min-h-[100dvh] bg-surface pb-20">
       <SandboxBanner until={me.data?.user.sandboxUntil} />
       <HomeHero
         firstName={firstName}
@@ -156,7 +156,7 @@ export default function WorkspacesPage() {
       />
 
       {/* Positioned, so it paints above the hero it overlaps. */}
-      <div className="relative mx-auto -mt-6 w-full max-w-6xl px-4 sm:px-6 fit:flex fit:min-h-0 fit:flex-1 fit:flex-col">
+      <div className="relative mx-auto -mt-6 w-full max-w-6xl px-4 sm:px-6">
         <LiveStrip
           accentBy={accentBy}
           items={live.feed}
@@ -164,10 +164,15 @@ export default function WorkspacesPage() {
           everConnected={live.everConnected}
         />
 
-        {/* Today: what is yours to do, where you were named, and what is on. */}
-        <div className="mt-4 grid gap-4 lg:grid-cols-3 xl:grid-cols-[1.25fr_1fr_1fr] fit:min-h-0 fit:flex-1">
-          <div className="min-w-0 space-y-4 fit:flex fit:min-h-0 fit:flex-col">
-            <NeedsYou issues={overview.data?.assigned ?? []} loading={overview.isPending} />
+        {/* Today, as a bento: what is yours to do takes the wide side, where
+            you were named and what is on stack beside it; one column on a phone. */}
+        <div className="mt-6 grid items-start gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+          <div className="min-w-0 space-y-4 lg:row-span-2">
+            <NeedsYou
+              issues={overview.data?.assigned ?? []}
+              loading={overview.isPending}
+              accentBy={accentBy}
+            />
             <MyInvitations me={me.data} focusAfter="workspaces-heading" />
           </div>
           <MentionsCard />
@@ -187,7 +192,7 @@ export default function WorkspacesPage() {
           </p>
         )}
 
-        <div className="mt-12 flex flex-wrap items-center justify-between gap-4 fit:mt-6">
+        <div className="mt-12 flex flex-wrap items-center justify-between gap-4">
           <h2 className="text-xl font-semibold tracking-tight text-content">Your workspaces</h2>
           <NewWorkspace
             onCreate={(name) => createWorkspace.mutateAsync(name)}

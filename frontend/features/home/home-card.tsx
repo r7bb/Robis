@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 
 /**
- * The frame of each Today card on the home: a title, and a body that
- * scrolls inside the card when the home sits on one screen.
+ * The frame of each Today card on the home: a title, something beside it
+ * (a count, a link), and the card's rows, shown whole.
  */
 export function HomeCard({
   id,
@@ -19,17 +19,15 @@ export function HomeCard({
   return (
     <section
       aria-labelledby={id}
-      className="min-w-0 rounded-2xl border border-line bg-raised p-5 shadow-[0_12px_40px_rgb(8_9_12/0.45)] fit:flex fit:min-h-0 fit:flex-col"
+      className="min-w-0 rounded-2xl border border-line bg-raised p-5 shadow-[0_12px_40px_rgb(8_9_12/0.45)] sm:p-6"
     >
       <div className="flex items-center justify-between gap-3">
-        <h2 id={id} className="text-sm font-semibold text-content">
+        <h2 id={id} className="text-base font-semibold text-content">
           {title}
         </h2>
         {aside}
       </div>
-      <div className="mt-3 fit:min-h-0 fit:flex-1 fit:overflow-y-auto fit:overscroll-contain">
-        {children}
-      </div>
+      <div className="mt-3">{children}</div>
     </section>
   );
 }

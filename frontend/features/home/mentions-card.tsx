@@ -68,7 +68,7 @@ function MentionRow({ item, onOpen }: { item: Mention; onOpen: () => void }) {
       <Link
         href={notificationHref(item)}
         onClick={onOpen}
-        className="block rounded-lg px-2 py-1.5 text-sm transition-colors hover:bg-surface/60 focus-visible:bg-surface/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+        className="block rounded-xl px-3 py-2.5 text-sm transition-colors hover:bg-surface/70 focus-visible:bg-surface/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
       >
         <span className="flex items-baseline gap-2">
           {item.readAt ? null : (
@@ -87,7 +87,9 @@ function MentionRow({ item, onOpen }: { item: Mention; onOpen: () => void }) {
           </span>
         </span>
         {text.body ? (
-          <span className="mt-0.5 block truncate text-xs text-faint">{text.body}</span>
+          <span className="mt-1 line-clamp-2 block text-[13px] leading-snug text-muted">
+            {text.body}
+          </span>
         ) : null}
       </Link>
     </li>

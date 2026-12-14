@@ -5,14 +5,18 @@ import { useBoxSize } from '../../lib/use-box-size.ts';
 import { useReducedMotion } from '../landing/use-scroll.ts';
 import type { SparkSignal } from './describe.ts';
 import { areaPath, type Stacked, stackSeries, topPath } from './hero-scene.ts';
-import { bandAt, crestRoom, dayAfterKey, toggleShown } from './river-model.ts';
+import { bandAt, busiestDay, crestRoom, lastDays, riverKey, toggleShown } from './river-model.ts';
 import {
   DayMarkers,
   dayLine,
+  PeakMarks,
+  RangeSwitch,
   RiverLegend,
   type RiverSeries,
+  type RiverSpan,
   RiverTooltip,
 } from './river-parts.tsx';
+import { usePinnedDay } from './use-pinned-day.ts';
 
 export type { RiverSeries } from './river-parts.tsx';
 
@@ -49,10 +53,12 @@ export function ActivityRiver({
   const [named, setNamed] = useState<string | null>(null);
   const [hidden, setHidden] = useState<ReadonlySet<string>>(NO_ONE);
   const [ripple, setRipple] = useState<{ seq: number; top: number; accent: string } | null>(null);
+  const [pinned, setPinned] = usePinnedDay(plot);
 
   const { width: w, height: h } = measured ?? FALLBACK;
-  const shown = series.filter((s) => !hidden.has(s.id));
-  const days = series[0]?.values.length ?? 14;
+  const [span, setSpan] = useState<RiverSpan>(14);
+  const shown = lastDays(series, span).filter((s) => !hidden.has(s.id));
+  const days = shown[0]?.values.length ?? span;
   const stacked = stackSeries(shown);
   const tops = stacked.at(-1)?.upper ?? Array<number>(days).fill(0);
   const peak = Math.max(1, ...tops);
@@ -61,6 +67,9 @@ export function ActivityRiver({
   const xs = Array.from({ length: days }, (_, i) => (i / (days - 1)) * w);
   const total = tops.reduce((sum, n) => sum + n, 0);
   const lit = named ?? pointed;
+  // A pinned day stays shown while the pointer wanders.
+  const shownDay = pinned ?? hovered;
+  const busiest = busiestDay(tops);
 
   // Read by the ripple effect, which runs on a new event, not on new data.
   const latest = useRef({ stacked, shown, scale, h });
@@ -90,15 +99,12 @@ export function ActivityRiver({
   };
 
   const onKey = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === 'Escape') {
-      setHovered(null);
-      return;
-    }
-    const next = dayAfterKey(hovered, event.key, days);
-    if (next === undefined) return;
-    event.preventDefault();
-    setByKeys(true);
-    setHovered(next);
+    const next = riverKey(event.key, { hovered, pinned, days, quiet: total === 0 });
+    if (!next) return;
+    if (event.key !== 'Escape') event.preventDefault();
+    setHovered(next.hovered);
+    setPinned(next.pinned);
+    setByKeys(next.byKeys);
   };
 
   const leave = () => {
@@ -121,8 +127,12 @@ export function ActivityRiver({
         onPointerMove={onMove}
         onPointerLeave={leave}
         onKeyDown={onKey}
+        onClick={() => {
+          if (total === 0 || hovered === null) return;
+          setPinned((was) => (was === hovered ? null : hovered));
+        }}
         onBlur={() => byKeys && setHovered(null)}
-        className="relative h-36 w-full touch-pan-y rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft sm:h-44 fit:h-32"
+        className="relative h-44 w-full touch-pan-y rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft sm:h-56"
       >
         <svg
           aria-hidden="true"
@@ -155,13 +165,16 @@ export function ActivityRiver({
             scale={scale}
             lit={lit}
           />
-          {hovered !== null && total > 0 && measured ? (
-            <DayMarkers
-              x={xs[hovered] ?? 0}
+          {measured && total > 0 ? (
+            <RiverMarks
+              w={w}
+              h={h}
+              xs={xs}
+              scale={scale}
               stacked={stacked}
-              series={shown}
-              day={hovered}
-              toY={(v) => h - scale(v)}
+              shown={shown}
+              busiest={busiest}
+              day={shownDay}
             />
           ) : null}
         </svg>
@@ -181,23 +194,31 @@ export function ActivityRiver({
           />
         )}
 
-        {hovered !== null && total > 0 && (
-          <RiverTooltip index={hovered} days={days} series={shown} lit={lit} />
+        {shownDay !== null && total > 0 && (
+          <RiverTooltip
+            index={shownDay}
+            days={days}
+            series={shown}
+            lit={lit}
+            pinned={pinned !== null}
+          />
         )}
         <p aria-live="polite" className="sr-only">
           {byKeys && hovered !== null ? dayLine(hovered, days, shown) : ''}
         </p>
       </div>
 
-      <div className="mt-2 flex justify-between text-[11px] text-faint">
-        <span>Two weeks ago</span>
-        <span>Today</span>
-      </div>
-      <RiverLegend
+      <RiverFooter
+        span={span}
         series={series}
         hidden={hidden}
         onToggle={(which) => setHidden((was) => toggleShown(was, which, series.length))}
         onLight={setNamed}
+        onSpan={(next) => {
+          setSpan(next);
+          setHovered(null);
+          setPinned(null);
+        }}
       />
     </div>
   );
@@ -249,6 +270,79 @@ function RiverBands({
           />
         </g>
       ))}
+    </>
+  );
+}
+
+/** Over the bands: the busiest day's line and label, and a dot on each crest for the day shown. */
+function RiverMarks({
+  w,
+  h,
+  xs,
+  scale,
+  stacked,
+  shown,
+  busiest,
+  day,
+}: {
+  w: number;
+  h: number;
+  xs: readonly number[];
+  scale: (v: number) => number;
+  stacked: readonly Stacked[];
+  shown: readonly RiverSeries[];
+  busiest: { day: number; total: number } | null;
+  day: number | null;
+}) {
+  return (
+    <>
+      {busiest ? (
+        <PeakMarks
+          w={w}
+          y={h - scale(busiest.total)}
+          x={xs[busiest.day] ?? 0}
+          total={busiest.total}
+        />
+      ) : null}
+      {day === null ? null : (
+        <DayMarkers
+          x={xs[day] ?? 0}
+          stacked={stacked}
+          series={shown}
+          day={day}
+          toY={(v) => h - scale(v)}
+        />
+      )}
+    </>
+  );
+}
+
+/** Under the river: how far back it goes, the key to its workspaces, and the range to show. */
+function RiverFooter({
+  span,
+  series,
+  hidden,
+  onToggle,
+  onLight,
+  onSpan,
+}: {
+  span: RiverSpan;
+  series: readonly RiverSeries[];
+  hidden: ReadonlySet<string>;
+  onToggle: (id: string) => void;
+  onLight: (id: string | null) => void;
+  onSpan: (span: RiverSpan) => void;
+}) {
+  return (
+    <>
+      <div className="mt-2 flex justify-between text-xs text-faint">
+        <span>{span === 14 ? 'Two weeks ago' : 'A week ago'}</span>
+        <span>Today</span>
+      </div>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+        <RiverLegend series={series} hidden={hidden} onToggle={onToggle} onLight={onLight} />
+        <RangeSwitch span={span} onSpan={onSpan} />
+      </div>
     </>
   );
 }

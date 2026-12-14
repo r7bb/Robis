@@ -87,7 +87,7 @@ export function WorkspaceTile({
     <li
       onPointerMove={trackPointer}
       style={{ ...style, '--tile-accent': accent } as CSSProperties}
-      className="home-tile group relative isolate flex flex-col overflow-hidden rounded-2xl border border-line bg-raised/70 bg-[linear-gradient(to_bottom,rgb(var(--tile-accent)/0.1),transparent_45%)] p-5 transition-[border-color,box-shadow] fit:p-4 duration-300 [transition-timing-function:var(--ease)] focus-within:border-[rgb(var(--tile-accent)/0.6)] hover:border-[rgb(var(--tile-accent)/0.55)] hover:shadow-[0_0_0_1px_rgb(var(--tile-accent)/0.25),0_12px_40px_-18px_rgb(var(--tile-accent)/0.55)]"
+      className="home-tile group relative isolate flex flex-col overflow-hidden rounded-2xl border border-line bg-raised/70 bg-[linear-gradient(to_bottom,rgb(var(--tile-accent)/0.1),transparent_45%)] p-5 transition-[border-color,box-shadow] duration-300 [transition-timing-function:var(--ease)] focus-within:border-[rgb(var(--tile-accent)/0.6)] hover:border-[rgb(var(--tile-accent)/0.55)] hover:shadow-[0_0_0_1px_rgb(var(--tile-accent)/0.25),0_12px_40px_-18px_rgb(var(--tile-accent)/0.55)]"
     >
       <span aria-hidden="true" className="home-tile-spot" />
       {pulse > 0 && <span aria-hidden="true" key={pulse} className="home-tile-pulse" />}
@@ -105,9 +105,9 @@ export function WorkspaceTile({
         </span>
       </div>
 
-      <div className="mt-6 flex items-end justify-between gap-4 fit:mt-3">
+      <div className="mt-6 flex items-end justify-between gap-4">
         <div>
-          <div className="text-4xl font-semibold leading-none text-content fit:text-3xl">
+          <div className="text-4xl font-semibold leading-none text-content">
             {overview ? (
               <LiveNumber value={overview.openIssues} />
             ) : (
@@ -125,7 +125,7 @@ export function WorkspaceTile({
       <TileLatest overview={overview} />
       {overview?.storage && <TileStorage storage={overview.storage} />}
 
-      <div className="relative z-10 mt-3 flex justify-end fit:absolute fit:bottom-3 fit:right-3 fit:mt-0">
+      <div className="relative z-10 mt-3 flex justify-end">
         <DeleteButton
           allowed={can(workspace.role, 'workspace:delete')}
           kind="workspace"
@@ -155,7 +155,7 @@ function TileMembers({
         ? `${count} ${count === 1 ? 'member' : 'members'}`
         : '';
   return (
-    <div className="mt-5 flex items-center gap-3 fit:mt-3">
+    <div className="mt-5 flex items-center gap-3">
       {/*
         Each face in a box exactly its own size (an inline span took the
         line's height and sat on the baseline, so its ring was an offset
@@ -187,7 +187,7 @@ function TileMembers({
 function TileLatest({ overview }: { overview: WorkspaceOverview | undefined }) {
   const latest = overview?.latest;
   return (
-    <p className="mt-4 min-h-5 truncate text-sm text-faint fit:mt-3 fit:pr-8">
+    <p className="mt-4 min-h-5 truncate text-sm text-faint">
       {latest ? (
         <>
           <span className="text-muted">{latest.actorName ?? 'Someone'}</span>{' '}
@@ -220,7 +220,7 @@ function TileStorage({ storage }: { storage: { used: number; quota: number } }) 
   return (
     // Always in the layout, faded in on hover: appearing must not push the tile's
     // contents about. Room on the right for the delete button in that corner.
-    <div className="relative z-10 mt-4 transition-opacity duration-300 fit:pr-9 fit:opacity-0 fit:group-hover:opacity-100 fit:group-focus-within:opacity-100 motion-reduce:transition-none">
+    <div className="relative z-10 mt-4 transition-opacity duration-300 motion-reduce:transition-none">
       <div className="flex justify-between text-[11px] text-faint">
         <span>Storage</span>
         <span>

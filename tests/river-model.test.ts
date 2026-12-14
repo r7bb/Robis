@@ -2,8 +2,11 @@ import { describe, expect, test } from 'bun:test';
 import { stackSeries } from '@robis/web/features/home/hero-scene.ts';
 import {
   bandAt,
+  busiestDay,
   crestRoom,
   dayAfterKey,
+  lastDays,
+  riverKey,
   toggleShown,
 } from '@robis/web/features/home/river-model.ts';
 
@@ -59,9 +62,71 @@ describe('showing and hiding a workspace', () => {
 });
 
 describe('room above the busiest day', () => {
-  test('keeps a crest and its marker clear of the top at any height', () => {
-    expect(crestRoom(160)).toBe(16);
-    expect(crestRoom(80)).toBe(12);
-    expect(crestRoom(400)).toBe(28);
+  test('the busiest day reaches about seven tenths of the height, so nothing meets the top', () => {
+    expect(crestRoom(160)).toBe(48);
+    expect(crestRoom(400)).toBe(120);
+  });
+
+  test('a short river still leaves room for the label above its crest', () => {
+    expect(crestRoom(80)).toBe(28);
+  });
+});
+
+describe('the busiest day', () => {
+  test('is the day with the most changes across every workspace shown', () => {
+    expect(busiestDay([0, 3, 1, 2])).toEqual({ day: 1, total: 3 });
+  });
+
+  test('among days as busy, the most recent', () => {
+    expect(busiestDay([3, 1, 3, 0])).toEqual({ day: 2, total: 3 });
+  });
+
+  test('is none for a quiet fortnight', () => {
+    expect(busiestDay([0, 0, 0])).toBeNull();
+  });
+});
+
+describe('the river by keyboard', () => {
+  const at = { hovered: 5, pinned: null, days: 14, quiet: false } as const;
+
+  test('arrows move the day shown, Escape lets go of it and of any pin', () => {
+    expect(riverKey('ArrowRight', at)).toEqual({ hovered: 6, pinned: null, byKeys: true });
+    expect(riverKey('Escape', { ...at, pinned: 5 })).toEqual({
+      hovered: null,
+      pinned: null,
+      byKeys: false,
+    });
+  });
+
+  test('Enter pins the day shown, or today with none, and lets go when pinned', () => {
+    expect(riverKey('Enter', at)).toEqual({ hovered: 5, pinned: 5, byKeys: true });
+    expect(riverKey('Enter', { ...at, hovered: null })).toEqual({
+      hovered: 13,
+      pinned: 13,
+      byKeys: true,
+    });
+    expect(riverKey('Enter', { ...at, pinned: 5 })).toEqual({
+      hovered: 5,
+      pinned: null,
+      byKeys: true,
+    });
+  });
+
+  test('a quiet fortnight has nothing to pin, and other keys do nothing', () => {
+    expect(riverKey('Enter', { ...at, quiet: true })).toBeNull();
+    expect(riverKey('x', at)).toBeNull();
+  });
+});
+
+describe('a shorter stretch of the river', () => {
+  const series = [{ id: 'a', name: 'A', accent: '1 2 3', values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] }];
+
+  test('keeps the last days, ending today', () => {
+    expect(lastDays(series, 3)[0]?.values).toEqual([8, 9, 10]);
+  });
+
+  test('keeps all of them when asked for more than there are, and leaves the original alone', () => {
+    expect(lastDays(series, 30)[0]?.values).toHaveLength(10);
+    expect(series[0]?.values).toHaveLength(10);
   });
 });
