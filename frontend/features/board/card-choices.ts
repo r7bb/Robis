@@ -15,7 +15,8 @@ export type MenuCard = {
 export type CardActs = {
   open: () => void;
   openNewTab: () => void;
-  copyLink: () => void;
+  /** Settles once the link is on the clipboard, or could not be put there. */
+  copyLink: () => Promise<unknown>;
   move: (status: IssueStatus) => void;
   priority: (priority: IssuePriority) => void;
   take: () => void;
@@ -27,7 +28,10 @@ export type CardChoice = {
   group?: string;
   /** The card's own column or priority. */
   pressed?: boolean;
-  run: () => void;
+  /** What it says, a moment, once done (Link copied), or if it could not be. */
+  done?: string;
+  failed?: string;
+  run: () => unknown;
 };
 
 const NOTHING = () => {};
@@ -54,7 +58,9 @@ export function cardChoices(
     ...(saved && me && editable
       ? [{ label: card.assigneeId === me ? 'Give back' : 'Take it', run: acts.take }]
       : []),
-    ...(saved ? [{ label: 'Copy link', run: acts.copyLink }] : []),
+    ...(saved
+      ? [{ label: 'Copy link', run: acts.copyLink, done: 'Link copied', failed: 'Could not copy' }]
+      : []),
   ];
   const moves = moveChoices(columns, card.status).map(({ status, here }) => ({
     label: names.status(status),

@@ -8,7 +8,7 @@ function acts(log: string[]): CardActs {
   return {
     open: () => log.push('open'),
     openNewTab: () => log.push('tab'),
-    copyLink: () => log.push('link'),
+    copyLink: async () => log.push('link'),
     move: (status) => log.push(`move ${status}`),
     priority: (priority) => log.push(`priority ${priority}`),
     take: () => log.push('take'),
@@ -44,6 +44,13 @@ describe('a card’s menu', () => {
     choices.find((c) => c.label === 'done')?.run();
     choices.find((c) => c.label === 'low')?.run();
     expect(log).toEqual(['move DONE', 'priority LOW']);
+  });
+
+  test('copying the link says so before the menu goes', () => {
+    const choices = cardChoices(card, ['TODO'], 'me', names, acts([]));
+    const copy = choices.find((c) => c.label === 'Copy link');
+    expect(copy?.done).toBe('Link copied');
+    expect(copy?.failed).toBe('Could not copy');
   });
 
   test('someone who may not change cards can open them and copy their link, nothing more', () => {

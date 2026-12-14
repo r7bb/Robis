@@ -92,8 +92,23 @@ export function ActionMenu({
     busy.current = true;
     const target = action.target;
     if (!target) {
-      action.run();
-      close.current('ran');
+      const said = (text: string | undefined) => {
+        if (!text) {
+          close.current('ran');
+          return;
+        }
+        setFlash({ index, text });
+        later(() => close.current('ran'), FLASH_MS);
+      };
+      const result = action.run();
+      if (result instanceof Promise) {
+        result.then(
+          () => said(action.done),
+          () => said(action.failed),
+        );
+      } else {
+        said(action.done);
+      }
       return;
     }
     const before = labelOf(target);

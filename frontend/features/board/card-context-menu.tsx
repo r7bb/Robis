@@ -56,9 +56,11 @@ export function CardContextMenu({
           open: () => onOpen(card.id),
           openNewTab: () => window.open(issueHref(workspaceId, card.id), '_blank', 'noopener'),
           copyLink: () =>
-            void navigator.clipboard
-              ?.writeText(new URL(issueHref(workspaceId, card.id), window.location.origin).href)
-              .catch(() => {}),
+            navigator.clipboard
+              ? navigator.clipboard.writeText(
+                  new URL(issueHref(workspaceId, card.id), window.location.origin).href,
+                )
+              : Promise.reject(new Error('No clipboard here')),
           move: (status) => onMove(card.id, status),
           priority: (priority) => onPriority(card.id, priority),
           take: () => onTake?.(card),

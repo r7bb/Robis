@@ -3,7 +3,8 @@ import { menuLabel } from './overflow-fit.ts';
 /** One entry in an action menu: what it says, and what pressing it does. */
 export type MenuAction = {
   label: string;
-  run: () => void;
+  /** Runs it; a promise when it finishes later (a copy), so the menu can say how it went. */
+  run: () => unknown;
   /** Takes something away (Delete): marked so it is not pressed by mistake. */
   danger?: boolean;
   /** For an on-or-off action (Star, Watch, Mute): whether it is on now. */
@@ -12,6 +13,10 @@ export type MenuAction = {
   target?: HTMLElement;
   /** The heading it sits under in the menu (Move to, Priority). */
   group?: string;
+  /** For an action of its own: what it says, a moment, once done (Link copied). */
+  done?: string;
+  /** And what it says if that did not work (Could not copy). */
+  failed?: string;
 };
 
 /** Controls inside these belong to something already open, not to the row. */
