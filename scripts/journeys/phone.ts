@@ -24,6 +24,47 @@ async function asPhone(page: Page) {
   await page.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
 }
 
+const TABLET = { width: 820, height: 1000, deviceScaleFactor: 2, mobile: false };
+/** The least room the workspace's name may have in the bar along the top, in pixels. */
+const NAME_ROOM = 40;
+
+/**
+ * The most crowded pages at a tablet's width, between a phone's layout and
+ * a laptop's, where the bar along the top and the toolbars are tightest:
+ * no sideways scroll, no short label broken over lines, and the
+ * workspace's name left room beside the search box.
+ */
+async function onATablet(checks: Checks, page: Page, pages: readonly [string, string][]) {
+  await page.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+  await page.send('Emulation.setDeviceMetricsOverride', TABLET);
+  for (const [name, path] of pages) {
+    await page.goto(`${WEB}${path}`);
+    await page.waitFor(
+      `document.readyState === 'complete' && !!document.querySelector('main, h1')`,
+      WAIT_MS,
+    );
+    await Bun.sleep(600);
+    const spill = await overflow(page);
+    checks.check(`${name} fits a tablet`, spill <= SLACK, `${spill}px wider than the screen`);
+    const broken = await page.eval<string[]>(BROKEN_LABELS);
+    checks.check(
+      `${name} keeps short labels on one line on a tablet`,
+      broken.length === 0,
+      `broken over lines: ${broken.join(', ')}`,
+    );
+    const room = await page.eval<number>(
+      `(() => { const n = document.querySelector('nav[aria-label=Breadcrumb] .truncate'); return n ? Math.round(n.getBoundingClientRect().width) : -1; })()`,
+    );
+    if (room >= 0) {
+      checks.check(
+        `${name} leaves the workspace’s name room on a tablet`,
+        room >= NAME_ROOM,
+        `${room}px for the name`,
+      );
+    }
+  }
+}
+
 /** How far the page itself overflows its width, in CSS pixels; 0 is none. */
 const overflow = (page: Page) =>
   page.eval<number>(
@@ -264,6 +305,13 @@ export async function phoneJourney(checks: Checks, port: number) {
     await holdForMenu(checks, page, `${ws}/projects/${projectId}`, issue.id);
     await undoAMove(checks, page, `${ws}/projects/${projectId}`, issue.id);
     await swipeSheetsAway(checks, page, `${ws}/projects/${projectId}`);
+    await onATablet(
+      checks,
+      page,
+      pages.filter(([name]) =>
+        ['home', 'board', 'issue', 'feed', 'calendar', 'people'].includes(name),
+      ),
+    );
   } finally {
     leave([someone]);
   }
