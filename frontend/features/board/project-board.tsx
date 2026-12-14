@@ -376,7 +376,8 @@ export function ProjectBoard({
         <p className="min-h-4 text-xs text-faint" aria-live="polite">
           {filterSummary(filter, shown.length, board.issues.length)}
         </p>
-        <span className="flex items-center gap-3">
+        {/* Each on one line; on a narrow screen the row wraps between them instead. */}
+        <span className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1 whitespace-nowrap">
           <TriageLink
             workspaceId={workspaceId}
             projectId={projectId}
