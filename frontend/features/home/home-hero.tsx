@@ -34,6 +34,7 @@ export function HomeHero({
   waiting,
   open,
   actions,
+  sections,
 }: {
   firstName: string | undefined;
   series: readonly RiverSeries[];
@@ -48,6 +49,8 @@ export function HomeHero({
   waiting: number | null;
   open: number | null;
   actions: ReactNode;
+  /** The switch between the home's sections, under the sentence. */
+  sections?: ReactNode;
 }) {
   // In the browser's time zone, so never during the server render, which
   // would not match it.
@@ -77,22 +80,22 @@ export function HomeHero({
         <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(8_9_12/0.45),transparent_38%,transparent_80%,rgb(var(--surface))_100%)]" />
       </div>
 
-      <div className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6 lg:pb-24">
+      <div className="home-hero-inner mx-auto max-w-7xl px-4 pb-12 pt-5 sm:px-6">
         <nav aria-label="Account" className="flex items-center justify-end gap-4">
           {actions}
         </nav>
 
-        <div className="grid items-end gap-10 lg:grid-cols-[1fr_1.1fr]">
+        <div className="grid items-end gap-6 lg:grid-cols-[1fr_1.1fr] lg:gap-10">
           <div>
             <h1
               id="workspaces-heading"
               tabIndex={-1}
-              className="home-rise mt-12 text-4xl font-semibold leading-[1.05] tracking-tight text-content focus:outline-none sm:mt-16 sm:text-5xl"
+              className="home-rise mt-6 text-3xl font-semibold leading-[1.1] tracking-tight text-content focus:outline-none sm:mt-8 sm:text-4xl"
             >
               {greeting}
             </h1>
 
-            <p className="home-rise mt-4 max-w-2xl text-base text-muted [animation-delay:90ms] sm:text-lg">
+            <p className="home-rise mt-3 max-w-2xl text-sm text-muted [animation-delay:90ms] sm:text-base">
               <WhoIsHere connected={connected} partial={partial} here={here} />,{' '}
               <span className="text-content">
                 <Count value={waiting} />
@@ -103,6 +106,9 @@ export function HomeHero({
               </span>{' '}
               open across your workspaces.
             </p>
+            {sections ? (
+              <div className="home-rise mt-5 [animation-delay:120ms]">{sections}</div>
+            ) : null}
           </div>
           <div className="home-rise [animation-delay:160ms]">
             <ActivityRiver series={series} spark={spark} offline={offline} />

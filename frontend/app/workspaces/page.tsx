@@ -9,14 +9,15 @@ import { MyInvitations } from '../../components/my-invitations.tsx';
 import { NotificationBell } from '../../components/notification-bell.tsx';
 import type { RiverSeries } from '../../features/home/activity-river.tsx';
 import { HomeHero } from '../../features/home/home-hero.tsx';
+import { HomePanel, HomeSections, useHomeSection } from '../../features/home/home-sections.tsx';
 import { LiveStrip } from '../../features/home/live-feed.tsx';
 import { MentionsCard } from '../../features/home/mentions-card.tsx';
 import { NeedsYou } from '../../features/home/needs-you.tsx';
 import { NewWorkspace } from '../../features/home/new-workspace.tsx';
-import { TodayMeetings } from '../../features/home/today-meetings.tsx';
 import { useHomeLive } from '../../features/home/use-home-live.ts';
 import { OVERVIEW_KEY, useOverview } from '../../features/home/use-overview.ts';
 import { WorkspaceGrid } from '../../features/home/workspace-grid.tsx';
+import { YourDay } from '../../features/home/your-day.tsx';
 import { call, type WorkspaceSummary } from '../../lib/api.ts';
 import { getSyncEngine } from '../../lib/sync.ts';
 import { useRequireAvatar } from '../../lib/use-require-avatar.ts';
@@ -36,11 +37,14 @@ const NONE: WorkspaceSummary[] = [];
 
 /**
  * The signed-in home: who is here, what needs you, what is happening, and
- * every workspace you are in. See `frontend/features/home`.
+ * every workspace you are in. Two sections: Today, which on a large screen
+ * is held to one screen with each card scrolling inside itself, so it all
+ * reads at a glance; and Workspaces. See `frontend/features/home`.
  */
 export default function WorkspacesPage() {
   const router = useRouter();
   usePageTitle('Workspaces');
+  const [section, setSection] = useHomeSection();
   const queryClient = useQueryClient();
 
   const me = useQuery({
@@ -121,9 +125,9 @@ export default function WorkspacesPage() {
   if (unauthenticated) return null;
 
   return (
-    // A page that scrolls, so each card shows its rows whole and readable,
-    // rather than squeezing everything onto one screen.
-    <main className="min-h-[100dvh] bg-surface pb-20">
+    // On a large screen the page is held to the window (home.css): Today's
+    // cards share the room and scroll inside themselves; smaller, it scrolls.
+    <main className="home-glance min-h-[100dvh] bg-surface pb-20">
       <SandboxBanner until={me.data?.user.sandboxUntil} />
       <HomeHero
         firstName={firstName}
@@ -135,6 +139,13 @@ export default function WorkspacesPage() {
         here={live.others.length}
         waiting={overview.data ? overview.data.assignedTotal : null}
         open={overview.data ? openTotal : null}
+        sections={
+          <HomeSections
+            section={section}
+            onChange={setSection}
+            workspaces={workspaces.data ? list.length : null}
+          />
+        }
         actions={
           <>
             <NotificationBell />
@@ -156,7 +167,7 @@ export default function WorkspacesPage() {
       />
 
       {/* Positioned, so it paints above the hero it overlaps. */}
-      <div className="relative mx-auto -mt-6 w-full max-w-6xl px-4 sm:px-6">
+      <div className="home-glance-body relative mx-auto -mt-6 w-full max-w-7xl px-4 sm:px-6">
         <LiveStrip
           accentBy={accentBy}
           items={live.feed}
@@ -164,24 +175,8 @@ export default function WorkspacesPage() {
           everConnected={live.everConnected}
         />
 
-        {/* Today, as a bento: what is yours to do takes the wide side, where
-            you were named and what is on stack beside it; one column on a phone. */}
-        <div className="mt-6 grid items-start gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-          <div className="min-w-0 space-y-4 lg:row-span-2">
-            <NeedsYou
-              issues={overview.data?.assigned ?? []}
-              total={overview.data?.assignedTotal ?? 0}
-              loading={overview.isPending}
-              accentBy={accentBy}
-            />
-            <MyInvitations me={me.data} focusAfter="workspaces-heading" />
-          </div>
-          <MentionsCard />
-          <TodayMeetings />
-        </div>
-
         {overview.isError && (
-          <p role="alert" className="mt-4 text-sm text-danger-soft">
+          <p role="alert" className="mt-3 text-sm text-danger-soft">
             The workspace summary did not load.{' '}
             <button
               type="button"
@@ -193,26 +188,54 @@ export default function WorkspacesPage() {
           </p>
         )}
 
-        <div className="mt-12 flex flex-wrap items-center justify-between gap-4">
-          <h2 className="text-xl font-semibold tracking-tight text-content">Your workspaces</h2>
-          <NewWorkspace
-            onCreate={(name) => createWorkspace.mutateAsync(name)}
-            pending={createWorkspace.isPending}
-            error={createWorkspace.isError ? (createWorkspace.error as Error).message : null}
-          />
-        </div>
+        <HomePanel section="today" shown={section === 'today'} className="home-panel mt-4">
+          {/* What is yours to do, the day it fits into, and where you were
+              named, side by side; one column on a phone. */}
+          <div className="home-today grid items-start gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1.1fr)_minmax(0,0.9fr)]">
+            <div className="home-today-stack min-w-0 space-y-4">
+              <NeedsYou
+                issues={overview.data?.assigned ?? []}
+                total={overview.data?.assignedTotal ?? 0}
+                loading={overview.isPending}
+                accentBy={accentBy}
+              />
+              <MyInvitations me={me.data} focusAfter="workspaces-heading" />
+            </div>
+            <YourDay
+              issues={overview.data?.assigned ?? []}
+              loading={overview.isPending}
+              accentBy={accentBy}
+            />
+            <MentionsCard />
+          </div>
+        </HomePanel>
 
-        <WorkspaceGrid
-          loading={workspaces.isPending}
-          workspaces={list}
-          overviewById={overviewById}
-          myId={myId}
-          liveCount={LIVE_WORKSPACES}
-          signals={live.signals}
-          onDelete={(workspaceId, password) =>
-            deleteWorkspace.mutateAsync({ workspaceId, password })
-          }
-        />
+        <HomePanel
+          section="workspaces"
+          shown={section === 'workspaces'}
+          className="home-panel home-panel-scroll mt-4"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <h2 className="text-xl font-semibold tracking-tight text-content">Your workspaces</h2>
+            <NewWorkspace
+              onCreate={(name) => createWorkspace.mutateAsync(name)}
+              pending={createWorkspace.isPending}
+              error={createWorkspace.isError ? (createWorkspace.error as Error).message : null}
+            />
+          </div>
+
+          <WorkspaceGrid
+            loading={workspaces.isPending}
+            workspaces={list}
+            overviewById={overviewById}
+            myId={myId}
+            liveCount={LIVE_WORKSPACES}
+            signals={live.signals}
+            onDelete={(workspaceId, password) =>
+              deleteWorkspace.mutateAsync({ workspaceId, password })
+            }
+          />
+        </HomePanel>
       </div>
     </main>
   );

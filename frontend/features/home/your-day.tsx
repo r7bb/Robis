@@ -1,0 +1,238 @@
+'use client';
+
+import Link from 'next/link';
+import { formatClock } from '../../lib/i18n/format.ts';
+import { meetingState } from '../../lib/today.ts';
+import { type DaySlot, planDay } from './day-plan.ts';
+import { CardLoading, HomeCard } from './home-card.tsx';
+import type { AssignedIssue } from './use-overview.ts';
+import { type TodayMeeting, useMinute, useTodayMeetings } from './use-today-meetings.ts';
+
+/** The working day ends here, on the browser's clock. */
+const END_HOUR = 18;
+const MINUTE = 60_000;
+
+type Slot = DaySlot<AssignedIssue>;
+
+/**
+ * Plan my day: the rest of today from now to six, meetings at their times
+ * and the gaps between them given to the issues assigned to you, what is
+ * due first, in focus blocks with a break after each. A bar across the top
+ * shows the shape of the day at a glance; the list below says what is when.
+ */
+export function YourDay({
+  issues,
+  loading,
+  accentBy,
+}: {
+  issues: readonly AssignedIssue[];
+  loading: boolean;
+  accentBy: ReadonlyMap<string, string>;
+}) {
+  const now = useMinute();
+  const meetings = useTodayMeetings(now);
+  const byId = new Map((meetings.data?.meetings ?? []).map((m) => [m.id, m]));
+  const slots =
+    now && meetings.data
+      ? planDay(
+          now,
+          meetings.data.meetings.map((m) => ({
+            id: m.id,
+            title: m.title,
+            startsAt: new Date(m.startsAt),
+            minutes: m.durationMinutes,
+          })),
+          issues,
+          { endHour: END_HOUR },
+        )
+      : [];
+
+  return (
+    <HomeCard
+      id="home-your-day"
+      title="Your day"
+      aside={now ? <NextUp slots={slots} now={now} /> : null}
+    >
+      {!now || loading || meetings.isPending ? (
+        <CardLoading />
+      ) : meetings.isError ? (
+        <p className="text-sm text-faint">
+          Today’s meetings could not be loaded, so there is no plan yet.
+        </p>
+      ) : (
+        <DayBody slots={slots} now={now} byId={byId} accentBy={accentBy} />
+      )}
+    </HomeCard>
+  );
+}
+
+function DayBody({
+  slots,
+  now,
+  byId,
+  accentBy,
+}: {
+  slots: readonly Slot[];
+  now: Date;
+  byId: ReadonlyMap<string, TodayMeeting>;
+  accentBy: ReadonlyMap<string, string>;
+}) {
+  if (now.getHours() >= END_HOUR) {
+    return (
+      <p className="text-sm leading-relaxed text-faint">
+        The working day is over. Tomorrow’s plan appears here in the morning.
+      </p>
+    );
+  }
+  if (slots.length === 0) {
+    return (
+      <p className="text-sm leading-relaxed text-faint">
+        No meetings and nothing assigned to you: the rest of the day is open.
+      </p>
+    );
+  }
+  return (
+    <>
+      <DayBar slots={slots} now={now} />
+      <ol className="mt-4 space-y-1.5">
+        {slots.map((slot) => (
+          <li
+            key={`${slot.kind}-${slot.kind === 'focus' ? slot.issue.id : slot.meeting.id}`}
+            className="grid grid-cols-[3rem_minmax(0,1fr)] items-start gap-3"
+          >
+            <time dateTime={slot.start.toISOString()} className="pt-2 font-mono text-xs text-faint">
+              {formatClock(slot.start)}
+            </time>
+            {slot.kind === 'meeting' ? (
+              <MeetingBlock slot={slot} meeting={byId.get(slot.meeting.id)} now={now} />
+            ) : (
+              <FocusBlock slot={slot} accent={accentBy.get(slot.issue.workspaceId)} />
+            )}
+          </li>
+        ))}
+      </ol>
+      <p className="mt-3 text-xs text-faint">
+        Focus follows what is due first, with ten minutes’ break after each block.
+      </p>
+    </>
+  );
+}
+
+const minutesOf = (slot: Slot) => Math.round((slot.end.getTime() - slot.start.getTime()) / MINUTE);
+
+/** The shape of the rest of the day: meetings solid, focus lighter, free time bare. */
+function DayBar({ slots, now }: { slots: readonly Slot[]; now: Date }) {
+  const end = new Date(now);
+  end.setHours(END_HOUR, 0, 0, 0);
+  const span = end.getTime() - now.getTime();
+  const meetings = slots.filter((s) => s.kind === 'meeting').length;
+  const focus = slots.length - meetings;
+  return (
+    <div>
+      <p className="sr-only">
+        {meetings} {meetings === 1 ? 'meeting' : 'meetings'} and {focus} focus{' '}
+        {focus === 1 ? 'block' : 'blocks'} before {formatClock(end)}.
+      </p>
+      <div aria-hidden="true" className="relative h-2 overflow-hidden rounded-full bg-surface">
+        {slots.map((slot) => {
+          const left = Math.max(0, (slot.start.getTime() - now.getTime()) / span) * 100;
+          const width = Math.min(
+            100 - left,
+            ((slot.end.getTime() - slot.start.getTime()) / span) * 100,
+          );
+          return (
+            <span
+              key={`${slot.kind}-${slot.start.getTime()}`}
+              className={`absolute inset-y-0 rounded-full ${slot.kind === 'meeting' ? 'bg-accent' : 'bg-accent/35'}`}
+              style={{ left: `${left}%`, width: `${width}%` }}
+            />
+          );
+        })}
+      </div>
+      <div
+        aria-hidden="true"
+        className="mt-1 flex justify-between font-mono text-[10px] text-faint"
+      >
+        <span>Now</span>
+        <span>{formatClock(end)}</span>
+      </div>
+    </div>
+  );
+}
+
+function FocusBlock({
+  slot,
+  accent,
+}: {
+  slot: Extract<Slot, { kind: 'focus' }>;
+  accent: string | undefined;
+}) {
+  const { issue } = slot;
+  return (
+    <Link
+      href={`/workspaces/${issue.workspaceId}/issues/${issue.id}`}
+      className="block rounded-xl border-l-2 bg-surface/50 px-3 py-2 transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+      style={{ borderLeftColor: accent ? `rgb(${accent})` : undefined }}
+    >
+      <span className="block truncate text-sm text-content">{issue.title}</span>
+      <span className="mt-0.5 block truncate text-xs text-muted">
+        Focus, {minutesOf(slot)} min <span className="font-mono text-faint">{issue.key}</span>
+      </span>
+    </Link>
+  );
+}
+
+function MeetingBlock({
+  slot,
+  meeting,
+  now,
+}: {
+  slot: Extract<Slot, { kind: 'meeting' }>;
+  meeting: TodayMeeting | undefined;
+  now: Date;
+}) {
+  const state = meeting
+    ? meetingState(new Date(meeting.startsAt), meeting.durationMinutes, now)
+    : 'later';
+  return (
+    <div className="flex items-center gap-2 rounded-xl border-l-2 border-accent bg-accent/10 px-3 py-2">
+      <Link
+        href={meeting ? `/workspaces/${meeting.workspaceId}/meetings` : '#'}
+        className="min-w-0 flex-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+      >
+        <span className="block truncate text-sm text-content hover:underline">
+          {slot.meeting.title}
+        </span>
+        <span className="mt-0.5 block truncate text-xs text-muted">
+          {state === 'now' ? 'Under way' : 'Meeting'}, until {formatClock(slot.end)}
+          {meeting ? `, ${meeting.workspaceName}` : ''}
+        </span>
+      </Link>
+      {meeting?.joinUrl && state !== 'later' ? (
+        <a
+          href={meeting.joinUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="shrink-0 rounded-md bg-accent px-2.5 py-1 text-xs font-medium text-accent-contrast transition hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+        >
+          Join
+        </a>
+      ) : null}
+    </div>
+  );
+}
+
+/** One line beside the title: what is on now, or what comes next and when. */
+function NextUp({ slots, now }: { slots: readonly Slot[]; now: Date }) {
+  const meeting = slots.find((s) => s.kind === 'meeting');
+  if (!meeting) return null;
+  const on = meeting.start.getTime() <= now.getTime();
+  const inMinutes = Math.round((meeting.start.getTime() - now.getTime()) / MINUTE);
+  return (
+    <span className="truncate text-xs text-muted">
+      {on
+        ? `${meeting.meeting.title} until ${formatClock(meeting.end)}`
+        : `${meeting.meeting.title} ${inMinutes <= 60 ? `in ${inMinutes} min` : `at ${formatClock(meeting.start)}`}`}
+    </span>
+  );
+}

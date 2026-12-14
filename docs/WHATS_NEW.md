@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Your day, at a glance** (2026-12-14). The home now fits one screen on a
+  laptop or desktop: what is assigned to you, a plan for the rest of your
+  day and your mentions side by side, each scrolling inside itself; your
+  workspaces moved to a section of their own beside Today.
 - **Filters in line, and a message box that fits** (2026-12-14). The board's
   filters sit in one grid of equal boxes that line up in columns at any
   width, with Order among them; the chat's message box keeps its hint on one

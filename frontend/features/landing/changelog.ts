@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-14',
     area: 'Product',
+    title: 'Your day, at a glance',
+    brief:
+      'The home now fits one screen on a laptop or desktop: what is assigned to you, a plan for the rest of your day and your mentions side by side, each scrolling inside itself; your workspaces moved to a section of their own beside Today.',
+    summary:
+      "The home used to run down the page: the greeting, the cards, then every workspace below, so the day could only be read by scrolling. Now, on a screen wide and tall enough, it is held to the window. A switch under the greeting picks Today or Workspaces (kept in the address, so a reload or a link opens the same one, and moved with the arrow keys). Today sets three cards side by side, each as tall as the room and scrolling inside itself, so all of them are seen at once and none is cut off: Assigned to you; Your day, which lays out the rest of the day to six o'clock, meetings at their times and the gaps between them given to your issues, what is due first, in fifty-minute focus blocks with ten minutes' break, under a bar showing the shape of the day, with what is next named beside its title and Join near a meeting's time; and Mentions. The activity river gives up height first on a short window. On a phone the cards stack and the page scrolls, as before.",
+    checked:
+      'Unit tests for the plan (it starts at the next quarter hour, works around meetings, leaves gaps too short to focus in, shows a meeting under way from now, uses each issue once, and stops at the end of the day) and for the sections in the address and their keys; lint, typecheck and the full suite in CI; opened on robis.me at several window sizes after deploying.',
+  },
+  {
+    date: '2026-12-14',
+    area: 'Product',
     title: 'Filters in line, and a message box that fits',
     brief:
       "The board's filters sit in one grid of equal boxes that line up in columns at any width, with Order among them; the chat's message box keeps its hint on one line, drops the keyboard tip where there is no room for it, and its buttons stand level.",

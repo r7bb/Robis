@@ -132,7 +132,7 @@ export function ActivityRiver({
           setPinned((was) => (was === hovered ? null : hovered));
         }}
         onBlur={() => byKeys && setHovered(null)}
-        className="relative h-44 w-full touch-pan-y rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft sm:h-56"
+        className="home-river-plot relative h-44 w-full touch-pan-y rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft sm:h-56"
       >
         <svg
           aria-hidden="true"

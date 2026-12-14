@@ -202,6 +202,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Your day, at a glance.** The home now fits one screen on a laptop or
+  desktop: what is assigned to you, a plan for the rest of your day and your
+  mentions side by side, each scrolling inside itself; your workspaces moved
+  to a section of their own beside Today.
 - **Filters in line, and a message box that fits.** The board's filters sit
   in one grid of equal boxes that line up in columns at any width, with
   Order among them; the chat's message box keeps its hint on one line, drops
@@ -211,11 +215,6 @@ no write lost and nothing done twice.
   the site) installs Robis on the device you are on: one button where the
   browser offers it, the two taps on an iPhone, Add to Dock on a Mac, and
   the steps for every other device.
-- **A roomier, readable home.** The home now scrolls like a page instead of
-  squeezing onto one screen: Assigned to you takes the wide side with each
-  issue’s whole title, key, workspace and due day, Mentions and Today’s
-  meetings sit beside it, and the activity river is taller, shows its
-  busiest day, pins a day on a click and switches between two weeks and one.
 
 <!-- latest:end -->
 

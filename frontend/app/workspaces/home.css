@@ -253,3 +253,80 @@
     scale: 4.5;
   }
 }
+
+/*
+ * Today at a glance: on a screen wide and tall enough, the home is held to
+ * the window. The hero and the live strip keep their height; Today's cards
+ * share the rest, each as tall as the room and scrolling inside itself, so
+ * every card is seen at once and none is cut off. Workspaces scroll within
+ * their own section. Smaller, the page simply scrolls.
+ */
+@media (min-width: 1024px) and (min-height: 600px) {
+  .home-glance {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    overflow: hidden;
+    padding-bottom: 0;
+  }
+
+  .home-glance-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    padding-bottom: 1.25rem;
+  }
+
+  .home-panel:not([hidden]) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .home-panel-scroll:not([hidden]) {
+    display: block;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: 1rem;
+  }
+
+  .home-today {
+    flex: 1;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .home-today-stack {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .home-today-stack > .glance-card {
+    flex: 1;
+  }
+
+  .home-today .glance-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .home-today .glance-card-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    /* Room for the focus rings of the rows at its edges. */
+    margin-inline: -0.25rem;
+    padding-inline: 0.25rem;
+  }
+
+  /* The river gives up height first on a short window. */
+  .home-river-plot {
+    height: clamp(6rem, 17vh, 11rem);
+  }
+}

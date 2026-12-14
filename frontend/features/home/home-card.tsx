@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 
 /**
  * The frame of each Today card on the home: a title, something beside it
- * (a count, a link), and the card's rows, shown whole.
+ * (a count, a link), and the card's rows, which scroll inside the card
+ * when the home is held to one screen.
  */
 export function HomeCard({
   id,
@@ -19,15 +20,17 @@ export function HomeCard({
   return (
     <section
       aria-labelledby={id}
-      className="min-w-0 rounded-2xl border border-line bg-raised p-5 shadow-[0_12px_40px_rgb(8_9_12/0.45)] sm:p-6"
+      // `glance-card`: on a large screen the card fills its cell in the home's
+      // one-screen grid and its rows scroll inside it (home.css).
+      className="glance-card min-w-0 rounded-2xl border border-line bg-raised p-5 shadow-[0_12px_40px_rgb(8_9_12/0.45)] sm:p-6"
     >
-      <div className="flex items-center justify-between gap-3">
-        <h2 id={id} className="text-base font-semibold text-content">
+      <div className="flex min-w-0 items-center justify-between gap-3">
+        <h2 id={id} className="shrink-0 text-base font-semibold text-content">
           {title}
         </h2>
         {aside}
       </div>
-      <div className="mt-3">{children}</div>
+      <div className="glance-card-body mt-3">{children}</div>
     </section>
   );
 }

@@ -32,7 +32,7 @@ export function NeedsYou({
   return (
     <section
       aria-labelledby="home-needs-you"
-      className="min-w-0 rounded-2xl border border-line bg-raised p-5 shadow-[0_12px_40px_rgb(8_9_12/0.45)] sm:p-6"
+      className="glance-card min-w-0 rounded-2xl border border-line bg-raised p-5 shadow-[0_12px_40px_rgb(8_9_12/0.45)] sm:p-6"
     >
       <div className="flex items-baseline justify-between gap-3">
         <h2 id="home-needs-you" className="text-base font-semibold text-content">
@@ -41,19 +41,21 @@ export function NeedsYou({
         {total > 0 ? <span className="text-sm tabular-nums text-muted">{total} open</span> : null}
       </div>
 
-      {loading ? (
-        <div aria-hidden="true" className="mt-4 space-y-2">
-          {[0, 1, 2].map((n) => (
-            <div key={n} className="h-16 animate-pulse rounded-xl bg-surface/70" />
-          ))}
-        </div>
-      ) : issues.length === 0 ? (
-        <p className="mt-4 text-[15px] leading-relaxed text-faint">
-          Nothing is waiting on you. Issues assigned to you show up here, what is due first.
-        </p>
-      ) : (
-        <AssignedList issues={issues} total={total} accentBy={accentBy} />
-      )}
+      <div className="glance-card-body">
+        {loading ? (
+          <div aria-hidden="true" className="mt-4 space-y-2">
+            {[0, 1, 2].map((n) => (
+              <div key={n} className="h-16 animate-pulse rounded-xl bg-surface/70" />
+            ))}
+          </div>
+        ) : issues.length === 0 ? (
+          <p className="mt-4 text-[15px] leading-relaxed text-faint">
+            Nothing is waiting on you. Issues assigned to you show up here, what is due first.
+          </p>
+        ) : (
+          <AssignedList issues={issues} total={total} accentBy={accentBy} />
+        )}
+      </div>
     </section>
   );
 }
