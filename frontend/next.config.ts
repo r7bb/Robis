@@ -42,6 +42,8 @@ const config: NextConfig = {
    * holding the first byte for it costs nothing.
    */
   htmlLimitedBots: /.*/,
+  // Only the icons a page imports are compiled, not the whole set.
+  experimental: { optimizePackageImports: ['@phosphor-icons/react'] },
   /*
    * Dev and production builds write to different directories.
    *

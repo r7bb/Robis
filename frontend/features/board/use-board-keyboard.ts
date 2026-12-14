@@ -44,11 +44,18 @@ function focus(el: HTMLElement | null | undefined) {
  */
 function focusField(selector: string) {
   const field = document.querySelector<HTMLElement>(selector);
-  if (field && field.getClientRects().length === 0) {
-    const toggle = document.querySelector<HTMLElement>('[data-filters-toggle]');
-    if (toggle?.getAttribute('aria-expanded') === 'false') toggle.click();
+  const toggle = document.querySelector<HTMLElement>('[data-filters-toggle]');
+  if (
+    field &&
+    field.getClientRects().length === 0 &&
+    toggle?.getAttribute('aria-expanded') === 'false'
+  ) {
+    toggle.click();
+    // The panel is drawn on React's next render, not within the click: focus after it.
+    requestAnimationFrame(() => focus(document.querySelector<HTMLElement>(selector)));
+    return;
   }
-  focus(document.querySelector<HTMLElement>(selector));
+  focus(field);
 }
 
 /** A dialog is up (the shortcut help, the palette, a confirmation). */

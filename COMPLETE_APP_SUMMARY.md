@@ -57,7 +57,12 @@ second "consumed" state to get wrong.
 
 | Feature | Where |
 | --- | --- |
-| Live home after sign-in on one screen: field that ripples with live events, Today (assigned to you, mentions, today’s meetings across workspaces), the latest live event, workspace tiles with activity and presence | `frontend/app/workspaces/page.tsx`, `frontend/features/home/`, `backend/api/src/routes/overview.ts` |
+| Live home after sign-in, in two sections: Today fits one screen on a laptop (assigned to you, Your day, mentions), and Workspaces holds the tiles with activity and presence; a field that ripples with live events and the latest live event above both | `frontend/app/workspaces/page.tsx`, `frontend/features/home/home-sections.tsx`, `backend/api/src/routes/overview.ts` |
+| Your day: the rest of today to six o'clock, meetings in their places and fifty-minute focus blocks on your open issues between them | `frontend/features/home/day-plan.ts`, `frontend/features/home/your-day.tsx` |
+| Next up in the top bar: the meeting under way or starting within the hour, with Join | `frontend/lib/next-meeting.ts`, `frontend/features/workspace/next-meeting-chip.tsx` |
+| On a phone a workspace is an app: a tab bar for Feed, Boards, Chat, Inbox and Search, a one-row top bar, only the middle scrolls, 16px text boxes so Safari does not zoom | `frontend/features/workspace/app-tabs.tsx`, `frontend/lib/app-tabs.ts`, `frontend/app/globals.css` |
+| A board's filters behind one Filter button, the filters in use shown as words you can remove | `frontend/features/board/board-filters.tsx`, `frontend/features/board/filter-chips.ts` |
+| A Download page for the installable app | `frontend/app/download/` |
 | Create workspaces, invite members, set roles | `backend/api/src/routes/workspaces.ts`, `members.ts` |
 | Invitations the invited person accepts or declines; joining needs a confirmed email | `backend/api/src/routes/invitations.ts`, `frontend/components/my-invitations.tsx` |
 | Email invitations that answer the same whether or not the address has an account; cap per sender | `backend/api/src/routes/invitation-helpers.ts`, `backend/worker/src/mail.ts` |

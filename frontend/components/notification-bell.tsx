@@ -12,6 +12,7 @@ import {
   splitInbox,
   unreadEntries,
 } from '../lib/inbox-tabs.ts';
+import { announceInbox, INBOX_TOGGLE, INBOX_TOGGLE_ATTR } from '../lib/inbox-toggle.ts';
 import { isDismissKey, isSnoozeKey, listStep } from '../lib/list-keys.ts';
 import { useUnreadInTitle } from '../lib/unread-title.ts';
 import { useInbox } from '../lib/use-inbox.ts';
@@ -66,7 +67,10 @@ export function NotificationBell() {
     if (!open) return;
 
     const onPointerDown = (event: MouseEvent) => {
-      if (!containerRef.current?.contains(event.target as Node)) setOpen(false);
+      const target = event.target as Element;
+      // The phone's Inbox tab toggles it itself; closing here first would reopen it.
+      if (target.closest?.(`[${INBOX_TOGGLE_ATTR}]`)) return;
+      if (!containerRef.current?.contains(target)) setOpen(false);
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setOpen(false);
@@ -79,6 +83,14 @@ export function NotificationBell() {
       document.removeEventListener('keydown', onKeyDown);
     };
   }, [open]);
+
+  // The phone's Inbox tab, in the bar at the bottom, opens it and is told when it opens or shuts.
+  useEffect(() => {
+    const toggle = () => setOpen((value) => !value);
+    window.addEventListener(INBOX_TOGGLE, toggle);
+    return () => window.removeEventListener(INBOX_TOGGLE, toggle);
+  }, []);
+  useEffect(() => announceInbox(open), [open]);
 
   // A small bump when the count goes up, never on load and never as it falls.
   const bump = useBumpOnRise(inbox.data ? inbox.data.unreadCount : null);
@@ -108,7 +120,8 @@ export function NotificationBell() {
         type="button"
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
-        className="relative rounded-md px-2 py-1 text-sm text-muted hover:text-content"
+        // In a workspace on a phone, the Inbox tab at the bottom stands for it (globals.css).
+        className="inbox-bell relative rounded-md px-2 py-1 text-sm text-muted hover:text-content"
       >
         {/* Named by its own words, the count read as "N unread" (C9). */}
         Inbox
@@ -125,7 +138,7 @@ export function NotificationBell() {
       </button>
 
       {open && (
-        <div className="absolute right-0 z-10 mt-2 w-96 overflow-hidden rounded-lg border border-line bg-raised shadow-xl">
+        <div className="absolute right-0 z-10 mt-2 w-96 overflow-hidden rounded-lg border border-line bg-raised shadow-xl max-md:fixed max-md:inset-x-2 max-md:bottom-[calc(5rem+env(safe-area-inset-bottom))] max-md:z-40 max-md:mt-0 max-md:w-auto max-md:rounded-2xl">
           <div className="flex items-center justify-between border-b border-line px-4 py-2">
             <span className="text-xs font-medium uppercase tracking-wide text-faint">
               Notifications
@@ -150,7 +163,7 @@ export function NotificationBell() {
             <ul
               aria-label="Notifications: up and down to move, H to snooze, Delete to dismiss"
               onKeyDown={(event) => onListKey(event, groups, dismissAll)}
-              className="max-h-96 divide-y divide-line overflow-y-auto"
+              className="max-h-96 divide-y divide-line overflow-y-auto overscroll-contain max-md:max-h-[55dvh]"
             >
               {groups.map(({ lead, rest }) => (
                 <InboxEntry

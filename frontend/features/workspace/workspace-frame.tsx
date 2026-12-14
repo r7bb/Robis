@@ -16,6 +16,7 @@ import { useChannels } from '../chat/use-chat.ts';
 import { IssuePeek } from '../issues/issue-peek.tsx';
 import { SandboxBanner } from '../sandbox/sandbox-banner.tsx';
 import { StoriesProvider } from '../stories/stories-context.tsx';
+import { AppTabs } from './app-tabs.tsx';
 import { type ChatControls, ChatControlsProvider, type ChatDraft } from './chat-controls.tsx';
 import { ChatPanel } from './chat-panel.tsx';
 import { type Live, LiveProvider } from './live.tsx';
@@ -254,7 +255,7 @@ export function WorkspaceFrame({ children }: { children: ReactNode }) {
                 <main
                   id="main"
                   tabIndex={-1}
-                  className="min-h-0 min-w-0 flex-1 overflow-auto outline-none"
+                  className="min-h-0 min-w-0 flex-1 overflow-auto overscroll-contain outline-none"
                 >
                   {children}
                 </main>
@@ -282,6 +283,12 @@ export function WorkspaceFrame({ children }: { children: ReactNode }) {
                 </div>
               ) : null}
             </div>
+            {/* Focus mode has no key on a phone, so the tab bar is always there. */}
+            <AppTabs
+              workspaceId={workspaceId}
+              chatOpen={chat.open}
+              onToggleChat={() => chat.setOpen(!chat.open)}
+            />
           </div>
         </ChatControlsProvider>
       </StoriesProvider>

@@ -89,6 +89,12 @@ The account page draws the QR code an authenticator app scans with
 MIT licence, with no dependencies. The authenticator codes themselves are
 computed by Robis (RFC 6238, `backend/auth/src/totp.ts`), with no library.
 
+## Icons
+
+The phone's tab bar draws its icons with `@phosphor-icons/react` 2.1.10 by
+Phosphor Icons (Helena Zhang and Tobias Fried), pinned exactly, released under
+the MIT licence. Only the icons imported are bundled.
+
 ## Passkeys
 
 Passkeys are checked on the server with `@simplewebauthn/server` 14.0.3 and

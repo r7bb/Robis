@@ -49,6 +49,60 @@ body {
 }
 
 /*
+ * Inside a workspace the page is an app: the frame is the window's height,
+ * the top bar and the phone's tab bar stay put, and only the middle (and
+ * the panels' own lists) scroll. Locking the page itself stops the whole
+ * frame being dragged past its edges on a phone.
+ */
+html:has([data-app-frame]),
+html:has([data-app-frame]) body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+/*
+ * Safari on a phone zooms the page into any field whose text is under 16px
+ * and leaves it zoomed. Every field on a touch screen is 16px, so nothing
+ * zooms. (A `maximum-scale` would stop it too, and stop pinch-zoom with it.)
+ */
+@media (hover: none) and (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  textarea,
+  select {
+    /* biome-ignore lint/complexity/noImportantStyles: each field's own text-sm class must lose to this on a touch screen */
+    font-size: 16px !important;
+  }
+}
+
+/* While typing on a phone, the keyboard is the bottom of the screen: the tab bar steps aside. */
+@media (max-width: 767px) {
+  [data-app-frame]:has(
+      :is(
+          input:is(
+            :not([type]),
+            [type="text"],
+            [type="search"],
+            [type="email"],
+            [type="url"],
+            [type="tel"],
+            [type="password"],
+            [type="number"]
+          ),
+          textarea,
+          [contenteditable="true"]
+        ):focus
+    )
+    .app-tabs {
+    display: none;
+  }
+  /* In a workspace the Inbox is a tab at the bottom; elsewhere the bell stays. */
+  [data-app-frame] .inbox-bell {
+    display: none;
+  }
+}
+
+/*
  * Scroll reveals.
  *
  * The transition lives in CSS and only the `data-shown` flag is toggled from
@@ -1444,7 +1498,9 @@ body {
     display: block;
   }
   [data-app-frame],
-  [data-app-frame] main {
+  [data-app-frame] main,
+  html:has([data-app-frame]),
+  html:has([data-app-frame]) body {
     height: auto;
     overflow: visible;
   }

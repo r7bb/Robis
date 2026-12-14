@@ -36,6 +36,15 @@ Sign in to a sky of your workspaces, each in its own colour. When a
 teammate changes something, a spark flies to where it happened, while it
 happens.
 
+Under it, a switch picks Today or Workspaces. Today fits one screen on a
+laptop: what is assigned to you, Your day and your mentions side by side,
+each scrolling inside itself. Your day lays out the rest of the day to six
+o'clock, meetings at their times and the gaps between them given to what is
+due first, in fifty-minute focus blocks. Workspaces keeps every workspace
+in a section of its own. And at the top of every workspace page, Next up
+names the meeting under way or starting within the hour, in any of your
+workspaces, with Join near its time.
+
 <p align="center">
   <img src="imgs/motion-home.webp" alt="The signed-in home: a teammate opens an issue in another session, a spark flies to the Engineering workspace and the live feed updates" width="100%">
 </p>
@@ -74,6 +83,11 @@ loses a keystroke.
 Projects, statuses, priorities and assignees, with comments and
 `@mentions`. Drag an issue and everyone sees it move.
 
+The filters sit behind one Filter button, and the ones in use read as words
+along the bar (Status: Done), each taken off with a tap. Right-click a card
+for its menu: open it, take it, copy its link, move it or give it another
+priority, with Undo for either.
+
 ![The issue board](frontend/public/shots/board.webp)
 
 <br>
@@ -81,7 +95,10 @@ Projects, statuses, priorities and assignees, with comments and
 ## Talk, meet and decide where the work is
 
 Channels for the conversation, meetings you can answer, and search across
-every issue, document and comment.
+every issue, document and comment. Right-click a message, or hold it on a
+phone, for every reaction and action in one menu; right-click a room to mark
+it read or mute it. The message box keeps to one line, even in a narrow
+room.
 
 <table>
   <tr>
@@ -202,6 +219,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **An app on your phone.** On a phone a workspace now works like an app: a
+  tab bar at the bottom for Feed, Boards, Chat, Inbox and Search, a one-line
+  bar at the top, and only the middle scrolls. Tapping a text box no longer
+  zooms the page in and leaves it stuck there.
 - **Checked in Safari.** Every change is now checked in Safari's own engine,
   as an iPhone and on a Mac. Its first run found two faults, both fixed: a
   board's first load briefly redrew itself, and on an iPhone the site's Get
@@ -211,10 +232,6 @@ no write lost and nothing done twice.
   all three without scrolling; the letters still take their turns as the
   page moves, and the live demo further down asks you to cut the network and
   try to lose something.
-- **Next up, in the top bar.** Beside the workspace's name at the top of
-  every workspace page, the meeting under way or starting within the hour,
-  in any of your workspaces: its name, how long until it starts or ends, and
-  Join near its time.
 
 <!-- latest:end -->
 
@@ -225,9 +242,14 @@ Everything else, newest first, with how each was checked:
 
 ## Use it
 
-Robis is live at **[robis.me](https://robis.me)**. There is nothing to
-download or install: open it in a browser, on a computer or a phone, and
-add it to your home screen if you like. Sign-up is by invite code while it
+Robis is live at **[robis.me](https://robis.me)**, whose first screen says
+what it is and how to start. It is a web app, so there is no app store:
+open it in a browser, on a computer or a phone, or install it from the
+**[Download page](https://robis.me/download)**, which shows the way for the
+device in hand. On a phone a workspace works like an app: a tab bar at the
+bottom for Feed, Boards, Chat, Inbox and Search, a one-row bar at the top,
+and only the middle scrolls; tapping a text box no longer zooms the page.
+Sign-up is by invite code while it
 is small, so ask the owner of this repository for one, or
 **[try it without an account](https://robis.me/try)**: a sandbox with a
 workspace already in use, yours for a day, then removed.
@@ -241,7 +263,8 @@ Every picture above is captured from the running app by scripts in this
 repository (<code>bun run screenshots</code> and <code>bun run capture:motion</code>);
 none is a mockup. Robis is a portfolio project, live at
 <a href="https://robis.me">robis.me</a> on a single computer behind Cloudflare,
-and tested in CI on every push. Where it stands, and what needs a legal review before
+and tested in CI on every push, with browser checks in Chrome and in Safari's
+engine (WebKit). Where it stands, and what needs a legal review before
 real users, is in <a href="docs/HOW_IT_WORKS.md">How it works</a>; what comes next is in
 <a href="docs/ROADMAP.md">the roadmap</a>; adding a language is in
 <a href="docs/LANGUAGES.md">Languages</a>; working on the code itself is in

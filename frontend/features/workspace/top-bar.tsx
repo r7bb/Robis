@@ -1,5 +1,6 @@
 'use client';
 
+import { CaretDownIcon, PlusIcon } from '@phosphor-icons/react';
 import type { Role } from '@robis/shared';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -59,32 +60,22 @@ export function TopBar({
      * cluster measure. With `ml-auto` it was pushed against the presence
      * avatars and its placeholder was cut off mid-word.
      *
-     * Below `md` the search box drops to its own full-width row instead of
-     * disappearing: on a phone it is the fastest way to anything that is not
-     * in the channel list.
+     * Below `md` the bar is one row, as an app's is: the workspace's name
+     * (which opens the menu) and New, the inbox and you. Search is a tab in
+     * the bar at the bottom (app-tabs.tsx).
      */
-    <header className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 border-b border-line bg-raised px-4 py-2 md:grid-cols-[minmax(6rem,1fr)_minmax(14rem,26rem)_auto] xl:grid-cols-[minmax(8rem,1fr)_minmax(18rem,34rem)_minmax(max-content,1fr)]">
+    <header className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 border-b border-line bg-raised px-4 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] md:py-2 md:grid-cols-[minmax(6rem,1fr)_minmax(14rem,26rem)_auto] xl:grid-cols-[minmax(8rem,1fr)_minmax(18rem,34rem)_minmax(max-content,1fr)]">
       {/* Every cell is placed explicitly. Left to auto-placement, the search
           box (the one item with a fixed row) claims the first column. */}
       <nav
         aria-label="Breadcrumb"
         className="crumb-bar col-start-1 row-start-1 flex min-w-0 items-center gap-2 text-sm"
       >
-        <button
-          type="button"
-          data-menu-toggle
-          aria-expanded={menuOpen}
-          aria-controls="workspace-menu"
-          onClick={onOpenMenu}
-          className="shrink-0 rounded-md px-1.5 py-0.5 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft md:hidden"
-        >
-          Menu
-        </button>
         {/* On a phone the word "Workspaces" left the workspace's own name
             one letter wide, so it shrinks to a back arrow there. */}
         <Link
           href="/workspaces"
-          className="shrink-0 rounded text-faint hover:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+          className="flex min-h-11 shrink-0 items-center rounded px-1 text-lg text-faint hover:text-muted md:min-h-0 md:px-0 md:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
         >
           <span aria-hidden="true" className="lg:hidden">
             ‹
@@ -97,7 +88,26 @@ export function TopBar({
         <span aria-hidden="true" className="hidden text-faint lg:inline">
           /
         </span>
-        <span className="truncate font-medium text-content" title={workspaceName}>
+        {/* On a phone the name opens the menu, as an app's title does: the
+            boards, docs and the rest are a tap away, not a row of words. */}
+        <button
+          type="button"
+          data-menu-toggle
+          aria-expanded={menuOpen}
+          aria-controls="workspace-menu"
+          aria-label={`${workspaceName}: open the menu`}
+          onClick={onOpenMenu}
+          className="flex min-h-11 min-w-0 items-center gap-1 rounded-md font-semibold text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft md:hidden"
+        >
+          <span className="truncate">{workspaceName}</span>
+          <CaretDownIcon
+            size={14}
+            weight="bold"
+            aria-hidden="true"
+            className="shrink-0 text-muted"
+          />
+        </button>
+        <span className="hidden truncate font-medium text-content md:inline" title={workspaceName}>
           {workspaceName}
         </span>
         {/* Badges only where there is room beside the name; the banner above says a demo is a demo. */}
@@ -114,7 +124,8 @@ export function TopBar({
         <NextMeetingChip />
       </nav>
 
-      <div className="col-span-2 col-start-1 row-start-2 md:col-span-1 md:col-start-2 md:row-start-1">
+      {/* On a phone, Search is a tab at the bottom instead. */}
+      <div className="col-span-2 col-start-1 row-start-2 hidden md:col-span-1 md:col-start-2 md:row-start-1 md:block">
         <SearchBox
           workspaceId={workspaceId}
           trailing={<PaletteButton className="hidden md:flex" />}
@@ -142,7 +153,7 @@ export function TopBar({
             data-chat-toggle
             onClick={onToggleChat}
             title="Show chat (Ctrl `)"
-            className="rounded-md px-2 py-1 text-xs text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+            className="rounded-md px-2 max-md:hidden py-1 text-xs text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           >
             Chat
           </button>
@@ -152,9 +163,12 @@ export function TopBar({
             type="button"
             onClick={() => openCapture(projectId ?? null)}
             title="New issue (C)"
-            className="inline-flex min-h-8 items-center gap-1.5 rounded-md border border-line px-2.5 text-xs text-content transition-colors hover:border-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+            aria-label="New issue"
+            className="inline-flex min-h-8 items-center gap-1.5 rounded-md border border-line px-2.5 text-xs text-content transition-colors hover:border-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft max-md:size-11 max-md:justify-center max-md:rounded-full max-md:border-0 max-md:bg-accent max-md:p-0 max-md:text-accent-contrast max-md:active:scale-95"
           >
-            New
+            {/* A plus on a phone, at the top, as work apps now put Create. */}
+            <PlusIcon size={20} weight="bold" aria-hidden="true" className="md:hidden" />
+            <span className="max-md:hidden">New</span>
             <span className="hidden md:inline">
               <Kbd>C</Kbd>
             </span>

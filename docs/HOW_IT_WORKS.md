@@ -23,7 +23,9 @@ keystroke.
 ![The issue board](../frontend/public/shots/board.webp)
 
 **Meetings.** Schedule, invite, answer. Moving the time clears everyone else's
-yes, because a yes was for a time.
+yes, because a yes was for a time. Next up in the top bar names the meeting
+under way or starting within the hour, with Join near its time, and the
+home's Your day plans the rest of the day around your meetings.
 
 ![The meetings panel](../imgs/28-meetings.webp)
 

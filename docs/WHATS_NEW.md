@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **An app on your phone** (2026-12-14). On a phone a workspace now works
+  like an app: a tab bar at the bottom for Feed, Boards, Chat, Inbox and
+  Search, a one-line bar at the top, and only the middle scrolls. Tapping a
+  text box no longer zooms the page in and leaves it stuck there.
 - **Checked in Safari** (2026-12-14). Every change is now checked in
   Safari's own engine, as an iPhone and on a Mac. Its first run found two
   faults, both fixed: a board's first load briefly redrew itself, and on an

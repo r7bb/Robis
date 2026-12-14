@@ -66,7 +66,13 @@ queue, sync lag and live-update latency, from timings the services record
 as they work.
 
 **Meetings.** Scheduling, invitations intersected with the roster, RSVP,
-reschedule-clears-answers, cancel-not-delete.
+reschedule-clears-answers, cancel-not-delete. Next up in the top bar names
+the meeting under way or within the hour, in any of your workspaces.
+
+**Home.** Today and Workspaces as two sections under the greeting. Today
+fits one screen on a laptop: assigned to you, Your day (the rest of the day
+planned around meetings in fifty-minute focus blocks) and mentions side by
+side.
 
 **Search, notifications, background work.** Postgres full-text search over
 issues, documents, comments, chat, space threads and replies, and meetings; a
@@ -106,6 +112,10 @@ a phone installs Robis to its home screen, and every page checked at
 and a comment written then is sent once on reconnect, checked at phone
 size with the network off. A photo, link or words shared from another
 app become an issue on the board picked, through the same offline queue.
+On a phone a workspace works like an app: a tab bar at the bottom for
+Feed, Boards, Chat, Inbox and Search, a one-row bar at the top and only
+the middle scrolling, with text boxes at 16px so iOS does not zoom in. A
+Download page shows how to install Robis on the device in hand.
 
 **Integrations (C7).** Outgoing webhooks per workspace:
 chosen events, HTTPS only, signed with HMAC over a timestamp and the body,
@@ -145,12 +155,15 @@ No active scan yet, and nobody outside the project has tested it.
 **A lively demo.** `bun run demo:life`, or the stack with `--profile
 demo`, keeps the seeded teammates present and has them and two agents
 chat, post, react, comment and move work along from written lines,
-through the API. Development only.
+through the API. `bun run demo:day` fills the local stack once with a
+full working day in every demo workspace. Development only.
 
 **Browser journeys (E1).** Seven whole journeys in real Chrome against
 the container stack, in CI on every push and pull request, each with
 fresh accounts in Chromes of their own. A queue made to send nothing
-fails the offline journey.
+fails the offline journey. A WebKit smoke test opens the landing page, the
+tour, What's new and a sandbox board in Safari's engine, as an iPhone 15
+and as desktop Safari.
 
 **Operations.** Prometheus metrics on the API and gateway, a load harness with
 published numbers, a screenshot script that drives a real browser.

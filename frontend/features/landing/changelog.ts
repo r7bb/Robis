@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-14',
     area: 'Product',
+    title: 'An app on your phone',
+    brief:
+      'On a phone a workspace now works like an app: a tab bar at the bottom for Feed, Boards, Chat, Inbox and Search, a one-line bar at the top, and only the middle scrolls. Tapping a text box no longer zooms the page in and leaves it stuck there.',
+    summary:
+      "On an iPhone a workspace was a web page squeezed small: two rows of controls at the top, the search box among them, and the whole frame could be dragged past its edges. Tapping any text box zoomed Safari in, because its text was under 16px, and the page stayed zoomed with no way to scroll back. Now the top bar is one row: the workspace's name, which opens the menu with the boards and docs, a round plus for a new issue, and you. At the bottom is a tab bar in reach of a thumb, as phone apps have it: Feed, Boards, Chat and Inbox, each with a count of what is waiting, and Search at the end, where Apple's guidance puts it. The page between them is the only thing that scrolls, and the page itself no longer moves at the edges. Every text box on a touch screen is 16px, so nothing zooms, and pinch-to-zoom still works. While you type, the tab bar steps aside for the keyboard. The inbox opens as a card above the tab bar. Ideas came from Apple's tab bar guidance and from how Instagram and Linear moved Create to the top of the screen.",
+    checked:
+      'Tests for which tab is current and for the badge counts; lint, typecheck, knip and the full suite.',
+  },
+  {
+    date: '2026-12-14',
+    area: 'Product',
     title: 'Checked in Safari',
     brief:
       "Every change is now checked in Safari's own engine, as an iPhone and on a Mac. Its first run found two faults, both fixed: a board's first load briefly redrew itself, and on an iPhone the site's Get started button broke over two lines.",
