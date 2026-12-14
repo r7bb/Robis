@@ -6,17 +6,35 @@ import { ReactionChips, ReactionPicker } from '../../components/reactions.tsx';
 import { call } from '../../lib/api.ts';
 import type { ChatMessage } from './types.ts';
 
-/** Adding or taking off a reaction; the room refreshes from the event it sends, and here. */
-function useToggleReaction(workspaceId: string, message: ChatMessage) {
+/** Adding or taking off a reaction on any message; the room refreshes from the event it sends, and here. */
+export function useReactTo(workspaceId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ reaction, on }: { reaction: MessageReaction; on: boolean }) =>
+    mutationFn: ({
+      message,
+      reaction,
+      on,
+    }: {
+      message: ChatMessage;
+      reaction: MessageReaction;
+      on: boolean;
+    }) =>
       call(contracts[on ? 'messages.react' : 'messages.unreact'], {
         params: { workspaceId, messageId: message.id, reaction },
       }),
-    onSettled: () =>
+    onSettled: (_answer, _error, { message }) =>
       queryClient.invalidateQueries({ queryKey: ['messages', workspaceId, message.channelId] }),
   });
+}
+
+/** Adding or taking off a reaction on this message. */
+function useToggleReaction(workspaceId: string, message: ChatMessage) {
+  const react = useReactTo(workspaceId);
+  return {
+    isPending: react.isPending,
+    mutate: ({ reaction, on }: { reaction: MessageReaction; on: boolean }) =>
+      react.mutate({ message, reaction, on }),
+  };
 }
 
 /** What is on a message, each a toggle for you; nothing at all when there is none. */

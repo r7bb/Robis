@@ -306,7 +306,7 @@ export async function chatJourney(checks: Checks, ports: readonly [number, numbe
     await ben.page.eval(`(() => {
       const row = [...document.querySelectorAll('[id^="message-"]')].find((r) =>
         r.innerText.includes(${JSON.stringify(fixed)}));
-      [...(row?.querySelectorAll('button') ?? [])].find((b) => b.textContent.trim() === 'Unread')?.click();
+      [...(row?.querySelectorAll('button') ?? [])].find((b) => b.textContent.trim() === 'Mark unread')?.click();
     })()`);
     const newLine = await waitUntil(
       ben.page,

@@ -202,17 +202,21 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A message’s actions on a right click.** A chat message’s actions no
+  longer pop up as you move the pointer over it. Right-click a message,
+  press and hold it on a phone, or press Shift-F10, for a menu with every
+  reaction in one row, then Reply, Edit, Remind me, Pin, Save, Mark unread,
+  Copy text, Copy link, Make an issue and Delete.
+- **Toolbars that fit their room.** The actions above an issue and in the
+  chat’s header now fit whatever room they have: each stays on one line, and
+  those that do not fit go into a More menu (⋯), coming back as the window
+  or the chat panel widens. The room’s name in the chat header no longer
+  runs over Mute.
 - **The activity river keeps its shape.** The two-week river on your home
   page is now drawn at its real size, so it keeps its shape as the window
   changes, with rounded crests and room above the busiest day. Point at a
   band or a workspace’s name to light it, press the name to hide or show it,
   and step through the days with the arrow keys.
-- **E edits your profile.** On your own profile, E now opens Edit profile,
-  as E on an issue opens its description; it keeps out of the way while you
-  type or a dialog is open.
-- **Pronouns on a profile.** A profile can now say its person’s pronouns
-  (she/her, they/them), beside their name, written as they choose, as GitHub
-  has them.
 
 <!-- latest:end -->
 

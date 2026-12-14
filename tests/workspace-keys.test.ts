@@ -10,7 +10,7 @@ import {
 } from '@robis/web/lib/workspace-keys.ts';
 
 describe('the shortcuts that work on any page', () => {
-  test('a member is told of the palette, search, a new issue, focus mode, the chat, the next room, all read and this list', () => {
+  test('a member is told of the palette, search, a new issue, focus mode, the chat, the next room, all read, a message’s actions and this list', () => {
     expect(anywhereShortcuts('MEMBER').map((s) => s.does)).toEqual([
       'The palette',
       'Search',
@@ -19,6 +19,7 @@ describe('the shortcuts that work on any page', () => {
       'Open or close the chat',
       'Next chat room with messages waiting',
       'Mark every chat room read',
+      'A chat message’s actions (or right-click it)',
       'These shortcuts',
     ]);
   });

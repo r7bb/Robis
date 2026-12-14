@@ -46,6 +46,28 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-14',
     area: 'Product',
+    title: 'A message’s actions on a right click',
+    brief:
+      'A chat message’s actions no longer pop up as you move the pointer over it. Right-click a message, press and hold it on a phone, or press Shift-F10, for a menu with every reaction in one row, then Reply, Edit, Remind me, Pin, Save, Mark unread, Copy text, Copy link, Make an issue and Delete.',
+    summary:
+      'Moving the pointer down a busy room flashed a strip of small buttons over every message it crossed, and in a narrow chat panel their words broke over two lines and ran off its edge. Now nothing appears as the pointer passes. A right click on a message opens its actions at the pointer, growing out of it: every reaction in a row at the top, yours marked, then each action this message allows you, with Delete set apart below a line. On a phone, press and hold the message (with a small buzz where the phone has one); with a keyboard, Shift-F10 or the menu key opens it for the message you are in, and Tab still reaches the actions themselves. Arrow keys, Home, End and a first letter move through it, and Escape or a click elsewhere lets it go, back to where you were typing. An action that answers in words, as Copy link’s Copied, shows them a moment before the menu closes. A right click on a link, a picture or text you have selected still opens the browser’s own menu, as does Shift with it. Unread is now called Mark unread. ? lists Shift-F10.',
+    checked:
+      'Unit tests for moving through a menu by keyboard and keeping it inside the window at any corner. The journeys that press a message’s actions, the full suite, lint, typecheck and knip; checked in a browser after deploying.',
+  },
+  {
+    date: '2026-12-14',
+    area: 'Product',
+    title: 'Toolbars that fit their room',
+    brief:
+      'The actions above an issue and in the chat’s header now fit whatever room they have: each stays on one line, and those that do not fit go into a More menu (⋯), coming back as the window or the chat panel widens. The room’s name in the chat header no longer runs over Mute.',
+    summary:
+      'An issue opened beside a board had a dozen actions in a row, and when the room ran short their words broke over two lines (Open / as page, Copy / Markdown). In the chat’s header, a narrow panel let the room’s name run over Mute and Insights. Both rows now measure the room they have as the window, a panel’s edge or the layout changes: every action shows, each on one line, while they fit, and the rest go into More (⋯) at the end of the row, last first, opening a menu that keeps inside the window. Discuss and Open as page are the last to go; Delete and Close always stay. A hidden action still answers its keyboard shortcut (Shift-Y still copies the branch), and pressing it in More does exactly what pressing it in the row would, with its Copied showing a moment in the menu. The room’s name now shortens with an ellipsis rather than spilling over its neighbours.',
+    checked:
+      'Unit tests for how many actions fit (all, as many as leave room for More, none, an action that draws nothing) and for what a hidden action is called in More. The journeys that press the issue’s actions, the full suite, lint, typecheck and knip; checked in a browser at several widths after deploying.',
+  },
+  {
+    date: '2026-12-14',
+    area: 'Product',
     title: 'The activity river keeps its shape',
     brief:
       'The two-week river on your home page is now drawn at its real size, so it keeps its shape as the window changes, with rounded crests and room above the busiest day. Point at a band or a workspace’s name to light it, press the name to hide or show it, and step through the days with the arrow keys.',

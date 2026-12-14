@@ -22,6 +22,7 @@ const ANYWHERE: readonly AnywhereShortcut[] = [
   { does: 'Open or close the chat', keys: ['Ctrl', '`'] },
   { does: 'Next chat room with messages waiting', keys: ['Alt', 'Shift', '↓'] },
   { does: 'Mark every chat room read', keys: ['Shift', 'Esc'] },
+  { does: 'A chat message’s actions (or right-click it)', keys: ['Shift', 'F10'] },
   { does: 'These shortcuts', keys: ['?'] },
 ];
 

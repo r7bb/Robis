@@ -6,6 +6,16 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A message’s actions on a right click** (2026-12-14). A chat message’s
+  actions no longer pop up as you move the pointer over it. Right-click a
+  message, press and hold it on a phone, or press Shift-F10, for a menu with
+  every reaction in one row, then Reply, Edit, Remind me, Pin, Save, Mark
+  unread, Copy text, Copy link, Make an issue and Delete.
+- **Toolbars that fit their room** (2026-12-14). The actions above an issue
+  and in the chat’s header now fit whatever room they have: each stays on
+  one line, and those that do not fit go into a More menu (⋯), coming back
+  as the window or the chat panel widens. The room’s name in the chat header
+  no longer runs over Mute.
 - **The activity river keeps its shape** (2026-12-14). The two-week river on
   your home page is now drawn at its real size, so it keeps its shape as the
   window changes, with rounded crests and room above the busiest day. Point

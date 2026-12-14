@@ -131,7 +131,7 @@ export function RiverLegend({
               onPointerLeave={() => onLight(null)}
               onFocus={() => onLight(off ? null : s.id)}
               onBlur={() => onLight(null)}
-              className="flex items-center gap-2 rounded-full px-2 py-1 text-xs text-muted transition-colors hover:bg-white/5 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft active:scale-[0.97]"
+              className="flex items-center gap-2 rounded-full px-2 py-1 text-xs text-muted transition-colors hover:bg-surface/60 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft active:scale-[0.97]"
             >
               <span
                 aria-hidden="true"

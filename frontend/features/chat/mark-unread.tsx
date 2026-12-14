@@ -31,7 +31,7 @@ export function MarkUnreadButton({ message }: { message: ChatMessage }) {
       aria-label={`Mark unread from ${message.authorName}’s message`}
       className="rounded px-1.5 py-0.5 text-[10px] text-faint hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
     >
-      Unread
+      Mark unread
     </button>
   );
 }

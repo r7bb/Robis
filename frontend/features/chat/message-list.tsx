@@ -30,6 +30,7 @@ import { CopyMessageLink, CopyMessageText } from './copy-message-link.tsx';
 import { MarkUnreadButton } from './mark-unread.tsx';
 import { MessageBody } from './message-body.tsx';
 import { EditMessage } from './message-edit.tsx';
+import { MessageMenu } from './message-menu.tsx';
 import { PinButton, PinnedMark } from './message-pins.tsx';
 import { MessageReactions, ReactPicker } from './message-reactions.tsx';
 import { ReplyButton, ReplyQuote, useReplyStart } from './message-reply.tsx';
@@ -293,6 +294,12 @@ export function MessageList({
               );
             })}
           </ol>
+          <MessageMenu
+            workspaceId={workspaceId}
+            column={messagesColumn}
+            messages={messages}
+            canReact={canReact}
+          />
 
           <div ref={bottomAnchor} />
         </div>
@@ -395,8 +402,9 @@ function MessageRow({
   return (
     <div
       data-message-row
+      data-message-id={message.id}
       data-mentions-me={mentionsMe || undefined}
-      className={`group relative flex flex-wrap gap-3 rounded-md px-2 hover:bg-surface/60 focus-within:bg-surface/60 touch-pan-y data-[mentions-me]:bg-accent/[0.07] data-[mentions-me]:shadow-[inset_2px_0_0_rgb(var(--accent))] data-[reply-ready]:bg-accent/10 ${grouped ? 'py-0.5' : 'pt-2 pb-0.5'}`}
+      className={`group relative flex flex-wrap gap-3 rounded-md px-2 [-webkit-touch-callout:none] hover:bg-surface/60 focus-within:bg-surface/60 touch-pan-y data-[mentions-me]:bg-accent/[0.07] data-[mentions-me]:shadow-[inset_2px_0_0_rgb(var(--accent))] data-[reply-ready]:bg-accent/10 ${grouped ? 'py-0.5' : 'pt-2 pb-0.5'}`}
     >
       {grouped ? (
         // Keeps the text aligned with the ungrouped rows above it, and shows
@@ -437,7 +445,11 @@ function MessageRow({
         <MessageReactions workspaceId={workspaceId} message={message} canReact={canReact} />
       </div>
 
-      {message.body ? <IssueFromMessage workspaceId={workspaceId} messageId={message.id} /> : null}
+      {message.body ? (
+        <div data-message-actions className="contents">
+          <IssueFromMessage workspaceId={workspaceId} messageId={message.id} />
+        </div>
+      ) : null}
       <MessageActions
         workspaceId={workspaceId}
         message={message}
@@ -524,11 +536,20 @@ function MessageActions({
   onEdit: () => void;
   onDelete: () => void;
 }) {
-  // Floats over the row's corner rather than taking its width, shown on
-  // hover for a mouse and on focus for a keyboard, so it is never a silent trap.
+  // A pointer opens these with a right click or a long press (MessageMenu),
+  // which presses them here; a keyboard tabs to them, and they show while
+  // focused, floating over the row's corner, so they are never a silent trap.
   return (
-    <div className="absolute right-1 top-0 z-10 flex -translate-y-1/2 items-center gap-0.5 rounded-md border border-line bg-raised px-0.5 opacity-0 shadow-sm transition-opacity focus-within:opacity-100 group-hover:opacity-100">
-      {canReact ? <ReactPicker workspaceId={workspaceId} message={message} /> : null}
+    <div
+      data-message-actions
+      className="absolute right-1 top-0 z-10 flex -translate-y-1/2 items-center gap-0.5 whitespace-nowrap rounded-md border border-line bg-raised px-0.5 opacity-0 shadow-sm transition-opacity focus-within:opacity-100"
+    >
+      {canReact ? (
+        // The menu has its own row of reactions.
+        <span data-proxy-skip className="contents">
+          <ReactPicker workspaceId={workspaceId} message={message} />
+        </span>
+      ) : null}
       <ReplyButton message={message} />
       {canEdit ? (
         <button
