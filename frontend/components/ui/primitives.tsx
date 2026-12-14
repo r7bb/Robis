@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import { roleLabel } from '../../lib/role-label.ts';
 
 /**
  * The small shared vocabulary every screen is built from.
@@ -85,8 +86,8 @@ export function Pill({
 
 export function RoleBadge({ role }: { role: string }) {
   return (
-    <span className="rounded-full border border-line px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted">
-      {role}
+    <span className="rounded-full border border-line px-2 py-0.5 text-[11px] font-medium text-muted">
+      {roleLabel(role)}
     </span>
   );
 }

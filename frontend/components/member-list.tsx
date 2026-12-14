@@ -14,6 +14,7 @@ import { call, type Member } from '../lib/api.ts';
 import { personHref } from '../lib/links.ts';
 import { localTimeLine } from '../lib/local-time.ts';
 import { filterMembers } from '../lib/member-filter.ts';
+import { roleLabel } from '../lib/role-label.ts';
 import { DeleteButton } from './delete-button.tsx';
 import { EmptyView } from './empty-view.tsx';
 import { SentInvitations } from './sent-invitations.tsx';
@@ -147,7 +148,7 @@ export function MemberList({
           >
             {grantable().map((candidate) => (
               <option key={candidate} value={candidate}>
-                {candidate}
+                {roleLabel(candidate)}
               </option>
             ))}
           </select>
@@ -263,7 +264,7 @@ export function MemberList({
                       .filter((candidate) => member.kind !== 'agent' || isAgentRole(candidate))
                       .map((candidate) => (
                         <option key={candidate} value={candidate}>
-                          {candidate}
+                          {roleLabel(candidate)}
                         </option>
                       ))}
                   </select>

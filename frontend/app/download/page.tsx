@@ -23,7 +23,7 @@ export default function DownloadPage() {
       <PublicHeader />
       <main className={CHAPTER_BG}>
         <div className={`${CHAPTER_FRAME} max-w-3xl pb-20 pt-[clamp(4rem,10vh,7rem)]`}>
-          <div className="flex items-center gap-5">
+          <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
             <Image
               src="/icons/icon-192.png"
               alt=""

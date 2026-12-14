@@ -130,7 +130,9 @@ export function NameStage({
           it in its own absolutely placed slot, so a letter's words appearing
           never push the name off centre. */}
       <div className="sticky top-0 grid h-[100svh] place-items-center px-[clamp(1rem,3vw,2.5rem)]">
-        <div className="relative w-full max-w-[1400px]">
+        {/* On a phone the caption under the name is as tall as half the
+            screen, so the name rises to keep the two together in the middle. */}
+        <div className="relative w-full max-w-[1400px] -translate-y-[min(17svh,9rem)] sm:translate-y-0">
           <Wordmark letters={LETTERS} active={active} onSelect={jumpTo} />
 
           {/* The captions are hidden from screen readers while they

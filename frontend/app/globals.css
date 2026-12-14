@@ -62,6 +62,30 @@ html:has([data-app-frame]) body {
 }
 
 /*
+ * Every drop-down list looks like one control, not the browser's own.
+ * Each browser drew its own arrow at its own distance from the edge, and
+ * some text ran under it; now one quiet chevron sits in a fixed slot and
+ * the text stops short of it. Written after Tailwind's utilities and a
+ * little more specific than a class, so a select's own `px-2` cannot take
+ * the chevron's room back.
+ */
+select:not([multiple]):not([size]) {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%238b90a0' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.6rem center;
+  background-size: 0.85rem;
+  padding-right: 2rem;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+select:not([multiple]):not([size]):disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+/*
  * Safari on a phone zooms the page into any field whose text is under 16px
  * and leaves it zoomed. Every field on a touch screen is 16px, so nothing
  * zooms. (A `maximum-scale` would stop it too, and stop pinch-zoom with it.)

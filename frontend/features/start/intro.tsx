@@ -312,7 +312,8 @@ export function Intro() {
         <div
           role="tablist"
           aria-label="Choose a slide"
-          className="flex items-center"
+          // Pulled out by a dot's own padding, so the first dot lines up with the text above.
+          className="-ml-1.5 flex items-center sm:-ml-2.5"
           onKeyDown={onPickerKey}
         >
           {SLIDES.map((item, i) => (
@@ -329,7 +330,7 @@ export function Intro() {
               tabIndex={i === index ? 0 : -1}
               title={item.label}
               onClick={() => go(i)}
-              className="group grid h-11 min-w-8 place-items-center rounded-full px-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+              className="group grid h-11 min-w-6 place-items-center rounded-full px-1.5 sm:min-w-8 sm:px-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
             >
               <span className="sr-only">{item.label}</span>
               <span
@@ -340,7 +341,10 @@ export function Intro() {
               />
             </button>
           ))}
-          <span aria-hidden="true" className="ml-2 font-mono text-xs tabular-nums text-faint">
+          <span
+            aria-hidden="true"
+            className="ml-2 hidden font-mono text-xs tabular-nums text-faint sm:inline"
+          >
             {index + 1}/{SLIDES.length}
           </span>
         </div>

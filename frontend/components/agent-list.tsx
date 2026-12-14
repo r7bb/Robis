@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { type FormEvent, useState } from 'react';
 import { call } from '../lib/api.ts';
 import { formatDate } from '../lib/i18n/format.ts';
+import { roleLabel } from '../lib/role-label.ts';
 import { DeleteButton } from './delete-button.tsx';
 import { EmptyView } from './empty-view.tsx';
 import { Avatar } from './ui/avatar.tsx';
@@ -163,7 +164,7 @@ export function AgentList({ workspaceId }: { workspaceId: string }) {
         >
           {AGENT_ROLES.map((candidate) => (
             <option key={candidate} value={candidate}>
-              {candidate}
+              {roleLabel(candidate)}
             </option>
           ))}
         </select>
