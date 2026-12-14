@@ -8,7 +8,7 @@ import { ErrorState } from '../../components/ui/primitives.tsx';
 import { ApiError, call, type Member } from '../../lib/api.ts';
 import { PEEK_PARAM } from '../../lib/links.ts';
 import { type Typing, useRealtime } from '../../lib/realtime.ts';
-import { lastTheme, rememberTheme, useApplyTheme } from '../../lib/theme.ts';
+import { rememberTheme, useApplyTheme, useLastTheme } from '../../lib/theme.ts';
 import { useRequireAvatar } from '../../lib/use-require-avatar.ts';
 import { pageShortcutsFor } from '../calendar/calendar-keys.ts';
 import { QuickCapture } from '../capture/quick-capture.tsx';
@@ -174,7 +174,8 @@ export function WorkspaceFrame({ children }: { children: ReactNode }) {
 
   // The last theme seen until this one loads, so moving between workspaces
   // does not flash the default.
-  const theme = resolveTheme(workspace.data?.workspace.theme ?? lastTheme()).id;
+  const remembered = useLastTheme();
+  const theme = resolveTheme(workspace.data?.workspace.theme ?? remembered).id;
   useApplyTheme(theme);
   rememberTheme(workspace.data?.workspace.theme);
   const avatarsById = useMemo(() => avatarsOf(members.data?.members), [members.data]);

@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-14',
+    area: 'Product',
+    title: 'Checked in Safari',
+    brief:
+      "Every change is now checked in Safari's own engine, as an iPhone and on a Mac. Its first run found two faults, both fixed: a board's first load briefly redrew itself, and on an iPhone the site's Get started button broke over two lines.",
+    summary:
+      "The browser checks ran only in Chrome, even when pretending to be a phone. Now each change is also opened in WebKit, the engine inside Safari, as an iPhone 15 and as Safari on a Mac: the landing page, the tour, What's new and a board, looking for page errors, a page that scrolls sideways and short labels broken over lines, and checking that a right click on a card and a held finger on a chat message open their menus. The first run found two faults. Opening a board for the first time, the page as sent and the page in the browser disagreed about the theme picker's choice when your last workspace had a theme of its own, so the browser threw the page away and drew it again; the remembered theme is now read just after the page has settled. And on an iPhone the site's header had no room for Get started on one line beside its links; Overview and What's new now give it room there (the logo goes home, and What's new is in the footer).",
+    checked:
+      'The new WebKit check in CI, desktop and iPhone; the theme tests; lint, typecheck and the full suite.',
+  },
+  {
+    date: '2026-12-14',
     area: 'Site',
     title: 'The first screen says it all',
     brief:

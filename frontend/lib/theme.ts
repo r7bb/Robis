@@ -1,7 +1,7 @@
 'use client';
 
 import { DEFAULT_THEME, resolveTheme, type ThemeId, themeVariables } from '@robis/shared';
-import { useEffect } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 
 /**
  * Apply a workspace's theme to the document.
@@ -52,4 +52,17 @@ export function lastTheme(): ThemeId {
   } catch {
     return DEFAULT_THEME;
   }
+}
+
+const noSubscription = () => () => {};
+
+/**
+ * The last theme seen, for a value that reaches the page itself (the
+ * sidebar's theme picker): the default while hydrating, as the server has no
+ * storage to read, then the remembered one. Reading storage in the first
+ * render instead made the browser's page differ from the server's for anyone
+ * whose last workspace had a theme of its own (React error 418).
+ */
+export function useLastTheme(): ThemeId {
+  return useSyncExternalStore(noSubscription, lastTheme, () => DEFAULT_THEME);
 }

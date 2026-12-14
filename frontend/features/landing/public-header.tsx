@@ -13,10 +13,11 @@ export function PublicHeader() {
           <Logo size={32} />
         </Link>
 
-        <div className="ml-auto flex items-center gap-5 text-sm">
+        <div className="ml-auto flex items-center gap-4 whitespace-nowrap text-sm sm:gap-5">
           <Link
             href="/"
-            className="text-muted transition-colors duration-[var(--micro)] ease-[var(--ease)] hover:text-content"
+            // The mark already goes home; on a phone the room is the button's.
+            className="hidden text-muted transition-colors duration-[var(--micro)] ease-[var(--ease)] hover:text-content sm:block"
           >
             Overview
           </Link>
@@ -34,7 +35,7 @@ export function PublicHeader() {
           </Link>
           <Link
             href="/start"
-            className="rounded-full bg-accent px-4 py-1.5 font-semibold text-accent-contrast transition-colors duration-[var(--micro)] ease-[var(--ease)] hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+            className="shrink-0 rounded-full bg-accent px-4 py-1.5 font-semibold text-accent-contrast transition-colors duration-[var(--micro)] ease-[var(--ease)] hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           >
             Get started
           </Link>

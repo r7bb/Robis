@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Checked in Safari** (2026-12-14). Every change is now checked in
+  Safari's own engine, as an iPhone and on a Mac. Its first run found two
+  faults, both fixed: a board's first load briefly redrew itself, and on an
+  iPhone the site's Get started button broke over two lines.
 - **The first screen says it all** (2026-12-14). The landing page now opens
   with the promise, what Robis is and the way in under the name, so a
   visitor knows all three without scrolling; the letters still take their

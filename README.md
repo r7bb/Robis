@@ -202,6 +202,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Checked in Safari.** Every change is now checked in Safari's own engine,
+  as an iPhone and on a Mac. Its first run found two faults, both fixed: a
+  board's first load briefly redrew itself, and on an iPhone the site's Get
+  started button broke over two lines.
 - **The first screen says it all.** The landing page now opens with the
   promise, what Robis is and the way in under the name, so a visitor knows
   all three without scrolling; the letters still take their turns as the
@@ -211,10 +215,6 @@ no write lost and nothing done twice.
   every workspace page, the meeting under way or starting within the hour,
   in any of your workspaces: its name, how long until it starts or ends, and
   Join near its time.
-- **Your day, at a glance.** The home now fits one screen on a laptop or
-  desktop: what is assigned to you, a plan for the rest of your day and your
-  mentions side by side, each scrolling inside itself; your workspaces moved
-  to a section of their own beside Today.
 
 <!-- latest:end -->
 

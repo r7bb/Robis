@@ -78,10 +78,11 @@ export default function Home() {
             <Logo size={32} />
           </Link>
 
-          <div className="ml-auto flex items-center gap-5 text-sm">
+          <div className="ml-auto flex items-center gap-4 whitespace-nowrap text-sm sm:gap-5">
             <Link
               href="/whats-new"
-              className="text-muted transition-colors duration-[var(--micro)] ease-[var(--ease)] hover:text-content"
+              // In the footer on a phone, so Download and the button keep one line.
+              className="hidden text-muted transition-colors duration-[var(--micro)] ease-[var(--ease)] hover:text-content sm:block"
             >
               What's new
             </Link>
