@@ -62,7 +62,7 @@ export function TopBar({
      * disappearing: on a phone it is the fastest way to anything that is not
      * in the channel list.
      */
-    <header className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 border-b border-line bg-raised px-4 py-2 md:grid-cols-[minmax(0,1fr)_minmax(14rem,26rem)_auto] xl:grid-cols-[minmax(0,1fr)_minmax(18rem,34rem)_minmax(max-content,1fr)]">
+    <header className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 border-b border-line bg-raised px-4 py-2 md:grid-cols-[minmax(6rem,1fr)_minmax(14rem,26rem)_auto] xl:grid-cols-[minmax(8rem,1fr)_minmax(18rem,34rem)_minmax(max-content,1fr)]">
       {/* Every cell is placed explicitly. Left to auto-placement, the search
           box (the one item with a fixed row) claims the first column. */}
       <nav
