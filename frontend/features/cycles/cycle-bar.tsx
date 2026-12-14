@@ -46,6 +46,15 @@ export function CycleBar({
   const [planning, setPlanning] = useState(false);
   const today = localToday();
   const cycle = currentCycle(cycles.data?.cycles ?? [], today);
+  // Its room kept while the cycles load, so the board below does not jump.
+  if (cycles.isPending) {
+    return (
+      <div
+        aria-hidden="true"
+        className="mt-3 h-[4.5rem] rounded-lg border border-line bg-raised px-3 py-2"
+      />
+    );
+  }
   if (!cycle && !canPlan) return null;
 
   return (

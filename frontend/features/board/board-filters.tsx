@@ -101,20 +101,9 @@ export function BoardFilters({
     { value: NO_LABEL, label: 'No labels' },
     ...labels.map((l) => ({ value: l.id, label: l.name })),
   ];
-  const cycles = useCycles(workspaceId, projectId);
-  const cycleOptions: Option[] = (cycles.data?.cycles ?? []).map((c) => ({
-    value: c.id,
-    label: c.name,
-  }));
   const [unfolded, setUnfolded] = useState(false);
   const fieldsId = useId();
   const active = Object.values(filter).filter(Boolean).length + alsoOn;
-  const releases = useReleases(workspaceId);
-  const releaseOptions: Option[] = (releases.data?.releases ?? []).map((r) => ({
-    value: r.id,
-    label: r.name,
-  }));
-
   return (
     <>
       <fieldset className="mt-6 flex flex-wrap items-center gap-2">
@@ -187,33 +176,12 @@ export function BoardFilters({
             options={ESTIMATE_OPTIONS}
             onChange={(v) => onChange(withField(filter, 'estimate', v))}
           />
-          {cycleOptions.length > 0 ? (
-            <FilterSelect
-              label="Cycle"
-              any="Any cycle"
-              value={filter.cycleId}
-              options={cycleOptions}
-              onChange={(v) => onChange(withField(filter, 'cycleId', v))}
-            />
-          ) : null}
-          {cycleOptions.length > 0 ? (
-            <FilterSelect
-              label="Carried"
-              any="Any work"
-              value={filter.carried}
-              options={CARRIED_OPTIONS}
-              onChange={(v) => onChange(withField(filter, 'carried', v))}
-            />
-          ) : null}
-          {releaseOptions.length > 0 ? (
-            <FilterSelect
-              label="Release"
-              any="Any release"
-              value={filter.releaseId}
-              options={releaseOptions}
-              onChange={(v) => onChange(withField(filter, 'releaseId', v))}
-            />
-          ) : null}
+          <CycleAndReleaseFilters
+            workspaceId={workspaceId}
+            projectId={projectId}
+            filter={filter}
+            onChange={onChange}
+          />
         </div>
         {isFiltered(filter) && (
           <button type="button" onClick={() => onChange({})} className={QUIET_BUTTON}>
@@ -243,6 +211,76 @@ const ESTIMATE_OPTIONS: Option[] = [
 ];
 
 const CARRIED_OPTIONS: Option[] = [{ value: 'yes', label: 'Carried over' }];
+
+/** The cycle, carried-work and release filters: their places kept while what they offer loads. */
+function CycleAndReleaseFilters({
+  workspaceId,
+  projectId,
+  filter,
+  onChange,
+}: {
+  workspaceId: string;
+  projectId: string;
+  filter: BoardFilter;
+  onChange: (next: BoardFilter) => void;
+}) {
+  const cycles = useCycles(workspaceId, projectId);
+  const cycleOptions: Option[] = (cycles.data?.cycles ?? []).map((c) => ({
+    value: c.id,
+    label: c.name,
+  }));
+  const releases = useReleases(workspaceId);
+  const releaseOptions: Option[] = (releases.data?.releases ?? []).map((r) => ({
+    value: r.id,
+    label: r.name,
+  }));
+
+  return (
+    <>
+      {/* Held as a still, empty select while cycles and releases load, so the
+          row is the shape it will be and the board below does not jump. */}
+      {cycles.isPending ? <PendingSelect any="Any cycle" /> : null}
+      {cycles.isPending ? <PendingSelect any="Any work" /> : null}
+      {cycleOptions.length > 0 ? (
+        <FilterSelect
+          label="Cycle"
+          any="Any cycle"
+          value={filter.cycleId}
+          options={cycleOptions}
+          onChange={(v) => onChange(withField(filter, 'cycleId', v))}
+        />
+      ) : null}
+      {cycleOptions.length > 0 ? (
+        <FilterSelect
+          label="Carried"
+          any="Any work"
+          value={filter.carried}
+          options={CARRIED_OPTIONS}
+          onChange={(v) => onChange(withField(filter, 'carried', v))}
+        />
+      ) : null}
+      {releases.isPending ? <PendingSelect any="Any release" /> : null}
+      {releaseOptions.length > 0 ? (
+        <FilterSelect
+          label="Release"
+          any="Any release"
+          value={filter.releaseId}
+          options={releaseOptions}
+          onChange={(v) => onChange(withField(filter, 'releaseId', v))}
+        />
+      ) : null}
+    </>
+  );
+}
+
+/** A filter not ready yet: its place kept, not offered. */
+function PendingSelect({ any }: { any: string }) {
+  return (
+    <select disabled aria-hidden="true" tabIndex={-1} className={`${FIELD_CLASS} opacity-50`}>
+      <option>{any}</option>
+    </select>
+  );
+}
 
 function FilterSelect({
   label,
