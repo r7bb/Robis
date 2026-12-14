@@ -38,7 +38,10 @@ happens.
 
 Under it, a switch picks Today or Workspaces. Today fits one screen on a
 laptop: what is assigned to you, Your day and your mentions side by side,
-each scrolling inside itself. Your day lays out the rest of the day to six
+each scrolling inside itself. Above them, Catch me up says what others did
+since you last looked: issues filed, moved or finished, new comments on
+issues you follow, where you were mentioned and the rooms with messages
+waiting, each a link. Your day lays out the rest of the day to six
 o'clock, meetings at their times and the gaps between them given to what is
 due first, in fifty-minute focus blocks. Workspaces keeps every workspace
 in a section of its own. And at the top of every workspace page, Next up
@@ -219,6 +222,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Catch me up.** Back after a while? A Catch me up card on the home says
+  what changed since you last looked: issues filed, moved or finished, new
+  comments on issues you follow, where you were mentioned, and the rooms
+  with messages waiting.
 - **An app on your phone.** On a phone a workspace now works like an app: a
   tab bar at the bottom for Feed, Boards, Chat, Inbox and Search, a one-line
   bar at the top, and only the middle scrolls. Tapping a text box no longer
@@ -227,11 +234,6 @@ no write lost and nothing done twice.
   as an iPhone and on a Mac. Its first run found two faults, both fixed: a
   board's first load briefly redrew itself, and on an iPhone the site's Get
   started button broke over two lines.
-- **The first screen says it all.** The landing page now opens with the
-  promise, what Robis is and the way in under the name, so a visitor knows
-  all three without scrolling; the letters still take their turns as the
-  page moves, and the live demo further down asks you to cut the network and
-  try to lose something.
 
 <!-- latest:end -->
 

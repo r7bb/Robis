@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Catch me up** (2026-12-14). Back after a while? A Catch me up card on
+  the home says what changed since you last looked: issues filed, moved or
+  finished, new comments on issues you follow, where you were mentioned, and
+  the rooms with messages waiting.
 - **An app on your phone** (2026-12-14). On a phone a workspace now works
   like an app: a tab bar at the bottom for Feed, Boards, Chat, Inbox and
   Search, a one-line bar at the top, and only the middle scrolls. Tapping a

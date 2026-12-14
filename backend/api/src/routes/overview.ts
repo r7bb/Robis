@@ -45,8 +45,31 @@ type LatestRow = {
   at: Date;
 };
 
+/**
+ * The workspaces someone is in and may see into, oldest first, with their
+ * role. A workspace that requires two-factor of someone without it shows
+ * nothing of what is in it on the home either (C4).
+ */
+export async function readableWorkspaces(
+  db: Database,
+  user: { id: string; hasTwoFactor: boolean },
+) {
+  const joined = await db
+    .select({
+      id: workspaces.id,
+      name: workspaces.name,
+      role: workspaceMembers.role,
+      requireTwoFactor: workspaces.requireTwoFactor,
+    })
+    .from(workspaceMembers)
+    .innerJoin(workspaces, eq(workspaces.id, workspaceMembers.workspaceId))
+    .where(eq(workspaceMembers.userId, user.id))
+    .orderBy(workspaces.createdAt);
+  return joined.filter((w) => !w.requireTwoFactor || user.hasTwoFactor);
+}
+
 /** `ARRAY[$1, $2, ...]::uuid[]`, each id a bound parameter. */
-function uuidArray(ids: readonly string[]) {
+export function uuidArray(ids: readonly string[]) {
   return sql`ARRAY[${sql.join(
     ids.map((id) => sql`${id}`),
     sql`, `,
@@ -73,20 +96,7 @@ export async function overviewRoutes(app: FastifyInstance, opts: { db: Database 
     async (request) => {
       const user = currentUser(request);
 
-      const joined = await db
-        .select({
-          id: workspaces.id,
-          name: workspaces.name,
-          role: workspaceMembers.role,
-          requireTwoFactor: workspaces.requireTwoFactor,
-        })
-        .from(workspaceMembers)
-        .innerJoin(workspaces, eq(workspaces.id, workspaceMembers.workspaceId))
-        .where(eq(workspaceMembers.userId, user.id))
-        .orderBy(workspaces.createdAt);
-      // A workspace that requires two-factor of someone without it shows
-      // nothing of what is in it here either (C4).
-      const mine = joined.filter((w) => !w.requireTwoFactor || user.hasTwoFactor);
+      const mine = await readableWorkspaces(db, user);
       if (mine.length === 0) return { workspaces: [], assigned: [], assignedTotal: 0 };
       const ids = mine.map((w) => w.id);
 

@@ -46,6 +46,25 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-14',
     area: 'Product',
+    title: 'Catch me up',
+    brief:
+      'Back after a while? A Catch me up card on the home says what changed since you last looked: issues filed, moved or finished, new comments on issues you follow, where you were mentioned, and the rooms with messages waiting.',
+    summary:
+      'Coming back to Robis used to mean opening each board and room to see what had moved. Now the first card on the home, under Today, gathers it in one place, across every workspace you are in: issues others filed, moved to another column or finished; how many new comments are on issues you watch or are assigned, opening at the newest; where someone mentioned you; and each room with messages waiting, with how many. Every line is a link. Nothing you did yourself is listed, since it is not news to you. Your last visit is kept in this browser, so the card reads from then (a day back the first time, at most a week back), and a reload keeps the same list until you choose Mark as seen. With nothing new, it says you are up to date.',
+    checked:
+      'API tests for what is listed and what is left out (your own changes, other workspaces, muted rooms, more than a week back); tests for the wording and the remembered visit; lint, typecheck and knip.',
+    feature: {
+      name: 'Catch me up',
+      where: 'The home, Today, the first card',
+      layers: [
+        'Screen: grouped lines for issues, comments, mentions and chat, each a link, and Mark as seen; the last visit kept in this browser',
+        'API: workspaces.catchUp, across your workspaces since a moment, at most a week back; mentions come from the inbox',
+      ],
+    },
+  },
+  {
+    date: '2026-12-14',
+    area: 'Product',
     title: 'An app on your phone',
     brief:
       'On a phone a workspace now works like an app: a tab bar at the bottom for Feed, Boards, Chat, Inbox and Search, a one-line bar at the top, and only the middle scrolls. Tapping a text box no longer zooms the page in and leaves it stuck there.',

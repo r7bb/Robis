@@ -79,6 +79,23 @@ export async function reactionsFor(
   return result;
 }
 
+/**
+ * How many messages others wrote in a room since this person last read it,
+ * counted to one past what is shown. For a query over `channels` joined to
+ * this person's `channel_reads`.
+ */
+export function waitingCount(me: string) {
+  return sql<number>`(
+    select count(*)::int from (
+      select 1 from ${messages} m
+       where m.channel_id = ${channels.id}
+         and m.author_id <> ${me}
+         and m.created_at > coalesce(${channelReads.lastReadAt}, now() - ${NEVER_READ_WINDOW})
+       limit ${UNREAD_SHOWN_MAX + 1}
+    ) waiting
+  )`;
+}
+
 /** A message in this workspace, with its room; not found otherwise. */
 async function messageIn(db: Database, workspaceId: string, messageId: string) {
   if (!isUuid(messageId)) throw ApiError.notFound('Message not found');
@@ -116,15 +133,7 @@ export async function chatReadRoutes(app: FastifyInstance, opts: { db: Database 
           channelId: channels.id,
           lastReadAt: channelReads.lastReadAt,
           muted: sql<boolean>`${channelMutes.userId} is not null`,
-          unread: sql<number>`(
-            select count(*)::int from (
-              select 1 from ${messages} m
-               where m.channel_id = ${channels.id}
-                 and m.author_id <> ${me}
-                 and m.created_at > coalesce(${channelReads.lastReadAt}, now() - ${NEVER_READ_WINDOW})
-               limit ${UNREAD_SHOWN_MAX + 1}
-            ) waiting
-          )`,
+          unread: waitingCount(me),
         })
         .from(channels)
         .leftJoin(

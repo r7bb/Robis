@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-342 routes.
+343 routes.
 
 ## activity
 
@@ -2686,6 +2686,14 @@ Rename a workspace or change its theme.
 - Body: `name`, `theme`
 - Answers: 200
 - Name: `workspaces.update`
+
+### `GET /workspaces/catch-up`
+
+Catch me up: across your workspaces, the issues others filed, moved or closed since a moment (at most a week back), the comments on issues you watch or are assigned, and the rooms with messages waiting.
+
+- Query: `since` (required)
+- Answers: 200
+- Name: `workspaces.catchUp`
 
 ### `POST /workspaces/demo`
 

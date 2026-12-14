@@ -45,6 +45,7 @@ import { boardTemplateRoutes } from './routes/board-templates.ts';
 import { boardWeekRoutes } from './routes/board-week.ts';
 import { calendarRoutes } from './routes/calendar.ts';
 import { calendarImportRoutes } from './routes/calendar-import.ts';
+import { catchUpRoutes } from './routes/catch-up.ts';
 import { channelInsightRoutes } from './routes/channel-insights.ts';
 import { channelRoutes } from './routes/channels.ts';
 import { chatReadRoutes } from './routes/chat-reads.ts';
@@ -372,6 +373,7 @@ export function buildApp({
   app.register(sandboxRoutes, { db, env, clearSession, ...sandbox });
   app.register(workspaceRoutes, { db });
   app.register(overviewRoutes, { db });
+  app.register(catchUpRoutes, { db });
   app.register(accountDeletionRoutes, { db, clearSession });
   app.register(memberRoutes, { db });
   app.register(agentRoutes, { db });

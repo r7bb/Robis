@@ -8,6 +8,7 @@ import { useEffect, useMemo } from 'react';
 import { MyInvitations } from '../../components/my-invitations.tsx';
 import { NotificationBell } from '../../components/notification-bell.tsx';
 import type { RiverSeries } from '../../features/home/activity-river.tsx';
+import { CatchUpCard } from '../../features/home/catch-up-card.tsx';
 import { HomeHero } from '../../features/home/home-hero.tsx';
 import { HomePanel, HomeSections, useHomeSection } from '../../features/home/home-sections.tsx';
 import { LiveStrip } from '../../features/home/live-feed.tsx';
@@ -189,10 +190,12 @@ export default function WorkspacesPage() {
         )}
 
         <HomePanel section="today" shown={section === 'today'} className="home-panel mt-4">
-          {/* What is yours to do, the day it fits into, and where you were
-              named, side by side; one column on a phone. */}
+          {/* What changed while you were away and what is yours to do, the
+              day it fits into, and where you were named, side by side; one
+              column on a phone. */}
           <div className="home-today grid items-start gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1.1fr)_minmax(0,0.9fr)]">
             <div className="home-today-stack min-w-0 space-y-4">
+              <CatchUpCard userId={me.data?.user.id} workspaceNames={workspaceNames} />
               <NeedsYou
                 issues={overview.data?.assigned ?? []}
                 total={overview.data?.assignedTotal ?? 0}

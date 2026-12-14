@@ -9,6 +9,7 @@ import { automationContracts } from './automation.ts';
 import { boardTemplateContracts } from './board-templates.ts';
 import { boardWeekContracts } from './board-week.ts';
 import { calendarContracts } from './calendar.ts';
+import { catchUpContracts } from './catch-up.ts';
 import { channelContracts } from './channels.ts';
 import { chatReadContracts } from './chat-reads.ts';
 import { type Contract, statusesOf } from './contract.ts';
@@ -79,6 +80,7 @@ export {
   CONDITION_OPS,
 } from './automation.ts';
 export { BOARD_TEMPLATE_ISSUES_MAX, BOARD_TEMPLATES_MAX } from './board-templates.ts';
+export { CATCH_UP_DAYS_MAX } from './catch-up.ts';
 export { UNREAD_SHOWN_MAX } from './chat-reads.ts';
 export * from './contract.ts';
 export { CYCLE_DAYS_MAX } from './cycles.ts';
@@ -195,6 +197,7 @@ export const contracts = {
   ...pushContracts,
   ...auditContracts,
   ...overviewContracts,
+  ...catchUpContracts,
   ...attachmentContracts,
   ...authContracts,
   ...twoFactorContracts,

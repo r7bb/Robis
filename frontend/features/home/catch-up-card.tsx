@@ -1,0 +1,117 @@
+'use client';
+
+import Link from 'next/link';
+import { useInbox } from '../../lib/use-inbox.ts';
+import { type CatchUpGroup, type CatchUpLine, catchUpGroups, sinceSaying } from './catch-up.ts';
+import { CardLoading, HomeCard } from './home-card.tsx';
+import { useCatchUp } from './use-catch-up.ts';
+
+/**
+ * Catch me up: in one card, what others did since you last looked, across
+ * every workspace you are in. Issues filed, moved or finished; new comments
+ * on issues you watch or are assigned; where you were mentioned; and the
+ * rooms with messages waiting. Each line opens what it is about.
+ */
+export function CatchUpCard({
+  userId,
+  workspaceNames,
+}: {
+  userId: string | undefined;
+  workspaceNames: ReadonlyMap<string, string>;
+}) {
+  const { since, query, caughtUp } = useCatchUp(userId);
+  const inbox = useInbox();
+  const groups = query.data
+    ? catchUpGroups(query.data, inbox.data?.notifications ?? [], workspaceNames)
+    : [];
+
+  return (
+    <HomeCard
+      id="home-catch-up"
+      title="Catch me up"
+      aside={
+        groups.length > 0 ? (
+          <button
+            type="button"
+            onClick={caughtUp}
+            className="shrink-0 rounded-lg px-2 py-1 text-xs text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+          >
+            Mark as seen
+          </button>
+        ) : null
+      }
+    >
+      {since === null || query.isPending ? (
+        <CardLoading />
+      ) : query.isError ? (
+        <p role="alert" className="text-sm text-faint">
+          What changed could not be loaded.{' '}
+          <button
+            type="button"
+            onClick={() => query.refetch()}
+            className="underline underline-offset-2 hover:text-content"
+          >
+            Try again
+          </button>
+        </p>
+      ) : groups.length === 0 ? (
+        <p className="text-sm leading-relaxed text-faint">
+          You are up to date. Nothing has changed since you last looked.
+        </p>
+      ) : (
+        <>
+          <p className="px-3 text-xs text-faint">{sinceSaying(query.data.since, new Date())}</p>
+          <div className="mt-2 space-y-4">
+            {groups.map((group) => (
+              <CatchUpSection key={group.id} group={group} />
+            ))}
+          </div>
+        </>
+      )}
+    </HomeCard>
+  );
+}
+
+/** One group: its name, how many, and its lines. */
+function CatchUpSection({ group }: { group: CatchUpGroup }) {
+  const headingId = `home-catch-up-${group.id}`;
+  return (
+    <section aria-labelledby={headingId}>
+      <h3
+        id={headingId}
+        className="flex items-baseline justify-between px-3 text-xs font-medium uppercase tracking-wide text-faint"
+      >
+        {group.title}
+        <span className="tabular-nums">{group.lines.length}</span>
+      </h3>
+      <ul className="mt-1 space-y-0.5">
+        {group.lines.map((line) => (
+          <li key={line.id}>
+            <CatchUpRow line={line} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** One change, read in a line and opened with one click. */
+function CatchUpRow({ line }: { line: CatchUpLine }) {
+  return (
+    <Link
+      href={line.href}
+      className="block rounded-xl px-3 py-2 text-sm transition-colors hover:bg-surface/70 focus-visible:bg-surface/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+    >
+      <span className="flex min-w-0 items-baseline gap-2">
+        {line.subject ? (
+          <span className="shrink-0 font-mono text-xs text-faint">{line.subject}</span>
+        ) : null}
+        <span className="min-w-0 truncate text-content">{line.label}</span>
+      </span>
+      <span className="mt-0.5 flex min-w-0 items-baseline gap-2 text-xs text-muted">
+        <span className="min-w-0 truncate">{line.detail}</span>
+        {line.place ? <span className="ml-auto shrink-0 text-faint">{line.place}</span> : null}
+      </span>
+    </Link>
+  );
+}
