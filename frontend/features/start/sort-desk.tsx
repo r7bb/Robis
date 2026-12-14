@@ -99,7 +99,8 @@ export function SortDesk() {
             >
               <span translate="no" className="block font-mono text-[10px] text-faint">
                 {note.key}
-              </span>
+              </span>{' '}
+              {/* The space keeps the key and the words apart when read as text. */}
               <span className="mt-0.5 block text-[13px] leading-snug text-content">
                 {note.text}
               </span>
