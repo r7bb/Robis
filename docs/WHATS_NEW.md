@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Right-click a card** (2026-12-14). Right-click a card on a board, or
+  press Shift-F10 on it, for a menu at the pointer: open it here or in a new
+  tab, take it, copy its link, move it to another column or give it another
+  priority, its own column and priority ticked.
 - **A message’s actions on a right click** (2026-12-14). A chat message’s
   actions no longer pop up as you move the pointer over it. Right-click a
   message, press and hold it on a phone, or press Shift-F10, for a menu with

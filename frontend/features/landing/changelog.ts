@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-14',
     area: 'Product',
+    title: 'Right-click a card',
+    brief:
+      'Right-click a card on a board, or press Shift-F10 on it, for a menu at the pointer: open it here or in a new tab, take it, copy its link, move it to another column or give it another priority, its own column and priority ticked.',
+    summary:
+      'Everything you could do to a card from the keyboard or by dragging it was spread over keys to learn and buttons on the open issue. Now a right click on a card opens its menu where you clicked: Open, Open in a new tab, Take it (or Give back when it is yours), Copy link, then under Move to each of the board’s columns and under Priority each priority, the card’s own ticked. A move can be undone as any move can. With the keyboard, Shift-F10 or the menu key opens it beside the focused card, arrows and a first letter move through it, and Escape puts it away and hands focus back to the card. Someone who may not change cards sees only Open, Open in a new tab and Copy link; a card not yet saved has nothing to link to. On a phone, holding a card still opens its own menu from the bottom of the screen, as before, and Shift with a right click keeps the browser’s menu. ? on a board lists it.',
+    checked:
+      'Unit tests for the menu’s choices (their order, the card’s own column and priority ticked and changing nothing, Give back for your own card, nothing to take for nobody known or a card not yet saved, and only opening and copying for someone who may not change cards) and for the board’s shortcut list. The full suite, lint, typecheck and knip; checked on robis.me after deploying.',
+  },
+  {
+    date: '2026-12-14',
+    area: 'Product',
     title: 'A message’s actions on a right click',
     brief:
       'A chat message’s actions no longer pop up as you move the pointer over it. Right-click a message, press and hold it on a phone, or press Shift-F10, for a menu with every reaction in one row, then Reply, Edit, Remind me, Pin, Save, Mark unread, Copy text, Copy link, Make an issue and Delete.',

@@ -1,0 +1,72 @@
+import type { IssuePriority, IssueStatus } from '@robis/shared';
+import { moveChoices, priorityChoices } from './held-card.ts';
+
+/** A card as its menu needs it. */
+export type MenuCard = {
+  id: string;
+  status: IssueStatus;
+  priority: IssuePriority;
+  assigneeId: string | null;
+  /** Made offline and not yet saved: nothing to link to or take. */
+  pending?: boolean;
+};
+
+/** What the board does for each choice. */
+export type CardActs = {
+  open: () => void;
+  openNewTab: () => void;
+  copyLink: () => void;
+  move: (status: IssueStatus) => void;
+  priority: (priority: IssuePriority) => void;
+  take: () => void;
+};
+
+export type CardChoice = {
+  label: string;
+  /** The heading it sits under; none for the first few. */
+  group?: string;
+  /** The card's own column or priority. */
+  pressed?: boolean;
+  run: () => void;
+};
+
+const NOTHING = () => {};
+
+/**
+ * A card's menu on a right click, as its held menu on a phone has it:
+ * open it (here or in a new tab), take it or give it back, copy its link,
+ * then each column to move it to and each priority, its own marked.
+ * Choosing where it already is changes nothing.
+ */
+export function cardChoices(
+  card: MenuCard,
+  columns: readonly IssueStatus[],
+  me: string | null,
+  names: { status: (s: IssueStatus) => string; priority: (p: IssuePriority) => string },
+  acts: CardActs,
+  /** May change cards: move them, set their priority, take them. */
+  editable = true,
+): CardChoice[] {
+  const saved = !card.pending;
+  const first: CardChoice[] = [
+    { label: 'Open', run: acts.open },
+    ...(saved ? [{ label: 'Open in a new tab', run: acts.openNewTab }] : []),
+    ...(saved && me && editable
+      ? [{ label: card.assigneeId === me ? 'Give back' : 'Take it', run: acts.take }]
+      : []),
+    ...(saved ? [{ label: 'Copy link', run: acts.copyLink }] : []),
+  ];
+  const moves = moveChoices(columns, card.status).map(({ status, here }) => ({
+    label: names.status(status),
+    group: 'Move to',
+    pressed: here,
+    run: here ? NOTHING : () => acts.move(status),
+  }));
+  const priorities = priorityChoices(card.priority).map(({ priority, here }) => ({
+    label: names.priority(priority),
+    group: 'Priority',
+    pressed: here,
+    run: here ? NOTHING : () => acts.priority(priority),
+  }));
+  return editable ? [...first, ...moves, ...priorities] : first;
+}

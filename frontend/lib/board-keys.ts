@@ -13,6 +13,7 @@ export type BoardKeyId =
   | 'left'
   | 'right'
   | 'open'
+  | 'menu'
   | 'status'
   | 'lift'
   | 'select'
@@ -52,6 +53,12 @@ export const BOARD_SHORTCUTS: readonly BoardShortcut[] = [
   { id: 'left', keys: ['H'], does: 'Card in the column to the left', section: 'Cards' },
   { id: 'right', keys: ['L'], does: 'Card in the column to the right', section: 'Cards' },
   { id: 'open', keys: ['Enter'], does: 'Open the card', section: 'Cards' },
+  {
+    id: 'menu',
+    keys: ['Shift', 'F10'],
+    does: 'Its menu: open, move, priority (or right-click it)',
+    section: 'Cards',
+  },
   {
     id: 'status',
     keys: ['1', '2', '3', '4'],

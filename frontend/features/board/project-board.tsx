@@ -67,6 +67,7 @@ import {
 import { useBoardDrag } from './board-drag.ts';
 import { BoardFilters } from './board-filters.tsx';
 import { BulkBar } from './bulk-bar.tsx';
+import { CardContextMenu } from './card-context-menu.tsx';
 import { cardEvents } from './card-events.ts';
 import { CardFooter } from './card-footer.tsx';
 import { HeldCardMenu } from './card-menu.tsx';
@@ -437,6 +438,18 @@ export function ProjectBoard({
         me={myId}
         onOpen={peek.open}
         onClose={drag.letGoOfHeld}
+      />
+      <CardContextMenu
+        workspaceId={workspaceId}
+        strip={strip}
+        cards={shown}
+        columns={BOARD_COLUMNS}
+        me={myId}
+        onOpen={peek.open}
+        onMove={drag.moveHeld}
+        onPriority={(id, priority) => void board.updateIssue(id, { priority })}
+        onTake={assignToMe}
+        canEdit={canEdit}
       />
       <MoveUndo move={drag.lastMove} onUndo={drag.undoMove} onDismiss={drag.dismissMove} />
       {selection.on && (

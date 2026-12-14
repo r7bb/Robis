@@ -90,11 +90,17 @@ export function ActionMenu({
 
   const choose = (action: MenuAction, index: number) => {
     busy.current = true;
-    const before = labelOf(action.target);
+    const target = action.target;
+    if (!target) {
+      action.run();
+      close.current('ran');
+      return;
+    }
+    const before = labelOf(target);
     action.run();
     later(() => {
-      const after = action.target.isConnected ? labelOf(action.target) : before;
-      if (after === before || action.target.hasAttribute('aria-expanded')) {
+      const after = target.isConnected ? labelOf(target) : before;
+      if (after === before || target.hasAttribute('aria-expanded')) {
         close.current('ran');
         return;
       }
@@ -141,7 +147,8 @@ export function ActionMenu({
       {at
         ? actions.map((action, index) => (
             <MenuRow
-              key={action.label}
+              key={`${action.group ?? ''}${action.label}`}
+              heading={action.group !== actions[index - 1]?.group ? action.group : undefined}
               action={action}
               after={index > 0 && Boolean(action.danger) && !actions[index - 1]?.danger}
               flash={flash?.index === index ? flash.text : null}
@@ -155,11 +162,14 @@ export function ActionMenu({
 
 function MenuRow({
   action,
+  heading,
   after,
   flash,
   onChoose,
 }: {
   action: MenuAction;
+  /** The heading of a new group starting here. */
+  heading?: string;
   /** The first action that takes something away: set apart by a line. */
   after: boolean;
   flash: string | null;
@@ -179,6 +189,11 @@ function MenuRow({
   return (
     <>
       {after ? <hr className="my-1 border-line" /> : null}
+      {heading ? (
+        <p className="mt-1 border-t border-line px-2.5 pb-1 pt-2 text-[10px] font-medium uppercase tracking-wider text-faint">
+          {heading}
+        </p>
+      ) : null}
       {checkable ? (
         <button
           type="button"

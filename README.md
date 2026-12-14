@@ -202,6 +202,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Right-click a card.** Right-click a card on a board, or press Shift-F10
+  on it, for a menu at the pointer: open it here or in a new tab, take it,
+  copy its link, move it to another column or give it another priority, its
+  own column and priority ticked.
 - **A message’s actions on a right click.** A chat message’s actions no
   longer pop up as you move the pointer over it. Right-click a message,
   press and hold it on a phone, or press Shift-F10, for a menu with every
@@ -213,11 +217,6 @@ no write lost and nothing done twice.
   or the chat panel widens. The room’s name in the chat header no longer
   runs over Mute, and the bar along the top no longer lets the search box
   cover New or a badge cover Chat on a tablet or phone.
-- **The activity river keeps its shape.** The two-week river on your home
-  page is now drawn at its real size, so it keeps its shape as the window
-  changes, with rounded crests and room above the busiest day. Point at a
-  band or a workspace’s name to light it, press the name to hide or show it,
-  and step through the days with the arrow keys.
 
 <!-- latest:end -->
 

@@ -8,8 +8,10 @@ export type MenuAction = {
   danger?: boolean;
   /** For an on-or-off action (Star, Watch, Mute): whether it is on now. */
   pressed?: boolean;
-  /** The control it stands for, so its words can be read again after it runs. */
-  target: HTMLElement;
+  /** The control it stands for, so its words can be read again after it runs; none for an action of its own. */
+  target?: HTMLElement;
+  /** The heading it sits under in the menu (Move to, Priority). */
+  group?: string;
 };
 
 /** Controls inside these belong to something already open, not to the row. */

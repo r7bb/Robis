@@ -112,6 +112,7 @@ describe('the help lists what you may do', () => {
       'left',
       'right',
       'open',
+      'menu',
       'filter',
       'views',
       'palette',
