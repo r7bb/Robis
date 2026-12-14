@@ -2,7 +2,12 @@ import { describe, expect, test } from 'bun:test';
 import { type FilterChoice, filterChips } from '@robis/web/features/board/filter-chips.ts';
 
 const FIELDS: FilterChoice[] = [
-  { field: 'status', name: 'Status', any: 'Any status', options: [{ value: 'DONE', label: 'Done' }] },
+  {
+    field: 'status',
+    name: 'Status',
+    any: 'Any status',
+    options: [{ value: 'DONE', label: 'Done' }],
+  },
   {
     field: 'assigneeId',
     name: 'Assignee',

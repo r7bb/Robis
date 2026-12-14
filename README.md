@@ -202,6 +202,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Next up, in the top bar.** Beside the workspace's name at the top of
+  every workspace page, the meeting under way or starting within the hour,
+  in any of your workspaces: its name, how long until it starts or ends, and
+  Join near its time.
 - **Your day, at a glance.** The home now fits one screen on a laptop or
   desktop: what is assigned to you, a plan for the rest of your day and your
   mentions side by side, each scrolling inside itself; your workspaces moved
@@ -211,10 +215,6 @@ no write lost and nothing done twice.
   bar (Status: Done), each taken off with a tap, with Order at the end; the
   chat's message box keeps its hint on one line, drops the keyboard tip
   where there is no room for it, and its buttons stand level.
-- **Download Robis.** A Download page (linked along the top and the foot of
-  the site) installs Robis on the device you are on: one button where the
-  browser offers it, the two taps on an iPhone, Add to Dock on a Mac, and
-  the steps for every other device.
 
 <!-- latest:end -->
 

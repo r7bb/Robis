@@ -1567,6 +1567,20 @@ body {
   container-type: inline-size;
 }
 
+/*
+ * Next up (features/workspace/next-meeting-chip.tsx) shows only where the
+ * breadcrumb has room for it beside the workspace's name.
+ */
+.crumb-bar .crumb-next {
+  display: none;
+}
+
+@container (min-width: 30rem) {
+  .crumb-bar .crumb-next {
+    display: inline-flex;
+  }
+}
+
 @container (max-width: 25rem) {
   /* Two classes, so it outranks the badge's own lg: and xl: display. */
   .crumb-bar .crumb-badge {

@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Next up, in the top bar** (2026-12-14). Beside the workspace's name at
+  the top of every workspace page, the meeting under way or starting within
+  the hour, in any of your workspaces: its name, how long until it starts or
+  ends, and Join near its time.
 - **Your day, at a glance** (2026-12-14). The home now fits one screen on a
   laptop or desktop: what is assigned to you, a plan for the rest of your
   day and your mentions side by side, each scrolling inside itself; your

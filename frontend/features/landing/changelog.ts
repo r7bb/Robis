@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-14',
     area: 'Product',
+    title: 'Next up, in the top bar',
+    brief:
+      "Beside the workspace's name at the top of every workspace page, the meeting under way or starting within the hour, in any of your workspaces: its name, how long until it starts or ends, and Join near its time.",
+    summary:
+      "A meeting could start while you were deep in a board, with nothing on the page to say so. Now, while one is under way or due within the hour, in any workspace you are in, the top bar names it beside the workspace's name: a green dot and the minutes left while it runs, or how far off it is, with Join from ten minutes before its start when it has a link, and its name opening the meetings page. With nothing that close it shows nothing at all, and where the bar is too narrow to hold it beside the name it steps aside rather than squeeze the name.",
+    checked:
+      'Unit tests for choosing the meeting (none, none within the hour, one starting soon, one under way first, the earlier of two, the latest begun of two overlapping); lint, typecheck and the full suite in CI; checked on robis.me after deploying.',
+  },
+  {
+    date: '2026-12-14',
+    area: 'Product',
     title: 'Your day, at a glance',
     brief:
       'The home now fits one screen on a laptop or desktop: what is assigned to you, a plan for the rest of your day and your mentions side by side, each scrolling inside itself; your workspaces moved to a section of their own beside Today.',

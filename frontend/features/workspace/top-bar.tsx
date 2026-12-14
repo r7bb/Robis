@@ -14,6 +14,7 @@ import { PushPausedMark } from '../account/push-paused-mark.tsx';
 import { openCapture } from '../capture/capture.ts';
 import { PaletteButton } from '../command/palette-button.tsx';
 import { StatusButton } from '../status/status-button.tsx';
+import { NextMeetingChip } from './next-meeting-chip.tsx';
 
 /** Breadcrumb, search, notifications, and the way out to /account. */
 export function TopBar({
@@ -110,6 +111,7 @@ export function TopBar({
             <DemoBadge />
           </span>
         ) : null}
+        <NextMeetingChip />
       </nav>
 
       <div className="col-span-2 col-start-1 row-start-2 md:col-span-1 md:col-start-2 md:row-start-1">
