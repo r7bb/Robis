@@ -6,6 +6,7 @@ import { type KeyboardEvent, type PointerEvent, type RefObject, useEffect, useRe
 import { OverflowBar } from '../../components/overflow-bar.tsx';
 import { Kbd } from '../../components/ui/kbd.tsx';
 import { ApiError, type Member } from '../../lib/api.ts';
+import { channelHref } from '../../lib/links.ts';
 import { useLeaving } from '../../lib/use-leaving.ts';
 import { useOverlay } from '../../lib/use-overlay.ts';
 import { useSwipeAway } from '../../lib/use-swipe-away.ts';
@@ -19,7 +20,7 @@ import { RoomInsights } from '../chat/room-insights.tsx';
 import { RoomPicker } from '../chat/room-picker.tsx';
 import type { ChannelSummary } from '../chat/types.ts';
 import { useCreateChannel } from '../chat/use-chat.ts';
-import { useMarkAllRead, useMutedRooms, useUnread } from '../chat/use-reads.ts';
+import { useMarkAllRead, useMutedRooms, useMuteRoom, useUnread } from '../chat/use-reads.ts';
 import { StoriesStrip } from '../stories/stories-strip.tsx';
 import type { ChatDraft } from './chat-controls.tsx';
 import { CHAT_MIN_WIDTH, CHAT_STEP, isChatShortcut, type useChatPanel } from './use-chat-panel.ts';
@@ -197,6 +198,7 @@ export function ChatPanel({
   const createRoom = useCreateChannel(workspaceId);
   const unread = useUnread(workspaceId);
   const muted = useMutedRooms(workspaceId);
+  const muteRoom = useMuteRoom(workspaceId);
   const overlaid = panel.open && panel.overlay;
   const slideOut = useLeaving(aside, () => closeChat(panel), overlaid ? 'chat' : null);
   // Over the page it slides away; beside the board it simply goes.
@@ -256,6 +258,8 @@ export function ChatPanel({
             onSelect(made.channel.id);
           }}
           onMarkAllRead={(ids) => markAllRead.mutate(ids)}
+          onMute={(channelId, mute) => muteRoom.mutate({ channelId, mute })}
+          linkOf={(channelId) => channelHref(workspaceId, channelId)}
         />
         <OverflowBar label="room actions">
           <MuteRoom workspaceId={workspaceId} channelId={openId} />

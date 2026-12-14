@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Right-click a chat room** (2026-12-14). In the chat’s list of rooms,
+  right-click a room, or press Shift-F10 on it, to open it, mark it read,
+  mute or unmute it, or copy its link, without leaving the room you are in.
 - **Undo a new priority** (2026-12-14). Giving a card another priority on a
   board, from its menu or with P and a number, now offers Undo at the foot
   of the screen, as moving a card does; Command-Z or Control-Z takes it back

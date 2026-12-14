@@ -202,16 +202,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Right-click a chat room.** In the chat’s list of rooms, right-click a
+  room, or press Shift-F10 on it, to open it, mark it read, mute or unmute
+  it, or copy its link, without leaving the room you are in.
 - **Undo a new priority.** Giving a card another priority on a board, from
   its menu or with P and a number, now offers Undo at the foot of the
   screen, as moving a card does; Command-Z or Control-Z takes it back too.
 - **Finishing a card feels like it.** Moving a card into Done, by dragging
   it, from its menu or with a key, now plays a short ring in Done’s green
   and a tick at its corner, once, after it lands.
-- **Right-click a card.** Right-click a card on a board, or press Shift-F10
-  on it, for a menu at the pointer: open it here or in a new tab, take it,
-  copy its link, move it to another column or give it another priority, its
-  own column and priority ticked.
 
 <!-- latest:end -->
 

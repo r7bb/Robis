@@ -3,10 +3,12 @@
 import { UNREAD_SHOWN_MAX } from '@robis/shared';
 import { CHANNEL_NAME_MAX_LENGTH } from '@robis/shared/limits';
 import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
+import { ActionMenu, type MenuPoint } from '../../components/action-menu.tsx';
 import { InlineError } from '../../components/ui/primitives.tsx';
 import { chatDraftBox } from '../../lib/kept-draft.ts';
 import { useKeptDraftBoxes } from '../../lib/use-kept-draft.ts';
 import { roomsWaiting } from './chat-place.ts';
+import { type RoomActs, roomChoices } from './room-choices.ts';
 import type { ChannelSummary } from './types.ts';
 
 /**
@@ -26,6 +28,8 @@ export function RoomPicker({
   createError,
   onCreate,
   onMarkAllRead,
+  onMute,
+  linkOf,
 }: {
   rooms: ChannelSummary[];
   /** Messages waiting in each room, by id. */
@@ -41,8 +45,14 @@ export function RoomPicker({
   onCreate: (name: string) => Promise<unknown>;
   /** Mark every other room with messages waiting as read. */
   onMarkAllRead?: (channelIds: string[]) => void;
+  /** Mute or unmute a room, from its menu. */
+  onMute?: (channelId: string, mute: boolean) => void;
+  /** A room's own address, for Copy link in its menu. */
+  linkOf?: (channelId: string) => string;
 }) {
   const [open, setOpen] = useState(false);
+  /** A room's menu, open at a point. */
+  const [menu, setMenu] = useState<{ at: MenuPoint; id: string } | null>(null);
   const [name, setName] = useState('');
   const trigger = useRef<HTMLButtonElement>(null);
   const box = useRef<HTMLDivElement>(null);
@@ -51,6 +61,21 @@ export function RoomPicker({
     room.id === active?.id ? 0 : (unread.get(room.id) ?? 0);
   // Waiting in another room: shown on the name, so it is seen with the list closed.
   const elsewhere = rooms.reduce((sum, room) => sum + waiting(room), 0);
+  const menuFor = rooms.find((room) => room.id === menu?.id);
+  const menuRoom = menuFor
+    ? roomMenu(menuFor, {
+        waiting: waiting(menuFor),
+        muted: muted.has(menuFor.id),
+        here: menuFor.id === active?.id,
+        open: () => {
+          onSelect(menuFor.id);
+          setOpen(false);
+        },
+        onMarkAllRead,
+        onMute,
+        linkOf,
+      })
+    : null;
   // Rooms with a message started and not sent, said beside their names.
   const drafts = useKeptDraftBoxes(rooms.map((room) => chatDraftBox(room.id)));
 
@@ -62,6 +87,8 @@ export function RoomPicker({
     // Caught on the way down, so a panel this sits in does not close too.
     function onKey(event: KeyboardEvent) {
       if (event.key !== 'Escape') return;
+      // A room's menu open over the list lets go of itself first.
+      if ((event.target as Element | null)?.closest?.('[role="menu"]')) return;
       event.preventDefault();
       event.stopPropagation();
       setOpen(false);
@@ -145,6 +172,7 @@ export function RoomPicker({
                     onSelect(room.id);
                     close();
                   }}
+                  onMenu={(at) => setMenu({ at, id: room.id })}
                 />
               </li>
             ))}
@@ -173,6 +201,12 @@ export function RoomPicker({
           <div aria-live="polite">
             {createError ? <InlineError>{createError}</InlineError> : null}
           </div>
+          <ActionMenu
+            at={menu?.at ?? null}
+            actions={menuRoom ? roomChoices(menuRoom.state, menuRoom.acts) : []}
+            label="Room actions"
+            onClose={() => setMenu(null)}
+          />
         </div>
       )}
     </div>
@@ -187,6 +221,7 @@ function RoomRow({
   muted,
   waiting,
   onPick,
+  onMenu,
 }: {
   room: ChannelSummary;
   here: boolean;
@@ -194,12 +229,25 @@ function RoomRow({
   muted: boolean;
   waiting: number;
   onPick: () => void;
+  /** Its menu, on a right click or Shift-F10. */
+  onMenu: (at: MenuPoint) => void;
 }) {
   return (
     <button
       type="button"
       aria-current={here ? 'true' : undefined}
       onClick={onPick}
+      onContextMenu={(event) => {
+        if (event.shiftKey) return;
+        event.preventDefault();
+        onMenu({ x: event.clientX, y: event.clientY });
+      }}
+      onKeyDown={(event) => {
+        if (event.key !== 'ContextMenu' && !(event.shiftKey && event.key === 'F10')) return;
+        event.preventDefault();
+        const box = event.currentTarget.getBoundingClientRect();
+        onMenu({ x: box.left + 12, y: box.bottom });
+      }}
       className={`flex w-full items-baseline gap-1 rounded-md px-2 py-1.5 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
         here ? 'bg-accent/15 text-content' : 'text-muted hover:bg-surface hover:text-content'
       }`}
@@ -216,6 +264,35 @@ function RoomRow({
       <UnreadCount count={waiting} />
     </button>
   );
+}
+
+/** A room's state and what its menu can do, from what the picker was given. */
+function roomMenu(
+  room: ChannelSummary,
+  given: {
+    waiting: number;
+    muted: boolean;
+    here: boolean;
+    open: () => void;
+    onMarkAllRead: ((channelIds: string[]) => void) | undefined;
+    onMute: ((channelId: string, mute: boolean) => void) | undefined;
+    linkOf: ((channelId: string) => string) | undefined;
+  },
+): { state: { waiting: number; muted: boolean; here: boolean }; acts: RoomActs } {
+  const { onMarkAllRead, onMute, linkOf } = given;
+  return {
+    state: { waiting: given.waiting, muted: given.muted, here: given.here },
+    acts: {
+      open: given.open,
+      markRead: onMarkAllRead ? () => onMarkAllRead([room.id]) : null,
+      mute: onMute ? (on) => onMute(room.id, on) : null,
+      copyLink:
+        linkOf && typeof navigator !== 'undefined' && navigator.clipboard
+          ? () =>
+              navigator.clipboard.writeText(new URL(linkOf(room.id), window.location.origin).href)
+          : null,
+    },
+  };
 }
 
 const NONE_WAITING: ReadonlyMap<string, number> = new Map();

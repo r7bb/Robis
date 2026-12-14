@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-14',
     area: 'Product',
+    title: 'Right-click a chat room',
+    brief:
+      'In the chat’s list of rooms, right-click a room, or press Shift-F10 on it, to open it, mark it read, mute or unmute it, or copy its link, without leaving the room you are in.',
+    summary:
+      'Muting a room meant opening it first, and marking one room read meant Mark all read or going there. Now a right click on a room in the list (or Shift-F10 with it focused) opens its menu: Open, Mark read when messages wait there, Mute or Unmute, and Copy link, which says Link copied once it is on your clipboard. The room you are in is not offered to open, and Escape puts the menu away before the list. It is the same menu as a message’s and a card’s, so it keeps inside the window and moves by arrow keys and first letters.',
+    checked:
+      'Unit tests for the room’s choices (another room with messages waiting, the room you are in, a muted room, what Copy link says, and nothing offered that the panel cannot do), each doing what it says. The full suite, lint, typecheck and knip; tried on robis.me after deploying.',
+  },
+  {
+    date: '2026-12-14',
+    area: 'Product',
     title: 'Undo a new priority',
     brief:
       'Giving a card another priority on a board, from its menu or with P and a number, now offers Undo at the foot of the screen, as moving a card does; Command-Z or Control-Z takes it back too.',
