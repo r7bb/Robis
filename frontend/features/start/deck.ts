@@ -100,6 +100,18 @@ export function clampSlide(index: number): number {
   return Math.min(Math.max(index, 0), SLIDES.length - 1);
 }
 
+/** The chapter a link names (`?slide=desk`), or the first for anything else. */
+export function slideFromQuery(value: string | null): number {
+  const found = SLIDES.findIndex((slide) => slide.id === value);
+  return found < 0 ? 0 : found;
+}
+
+/** The address's query for a chapter; the first needs none. */
+export function slideQuery(index: number): string {
+  const slide = SLIDES[clampSlide(index)]!;
+  return index <= 0 ? '' : `?slide=${slide.id}`;
+}
+
 export type Step = 1 | -1 | 'first' | 'last';
 
 /** What a key does to the deck, or null if it does nothing. */

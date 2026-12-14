@@ -3,6 +3,8 @@ import {
   clampSlide,
   QUOTES,
   SLIDES,
+  slideFromQuery,
+  slideQuery,
   stepForKey,
   swipeStep,
   WheelGesture,
@@ -137,5 +139,22 @@ describe('the quotes', () => {
       expect(quote.source).toMatch(/\d{4}/);
       expect(`${quote.text} ${quote.source}`).not.toMatch(/[\u2013\u2014]/);
     }
+  });
+});
+
+describe('a link to a chapter of the tour', () => {
+  test('opens the chapter it names', () => {
+    expect(slideFromQuery('desk')).toBe(SLIDES.findIndex((s) => s.id === 'desk'));
+    expect(slideFromQuery('start')).toBe(SLIDES.length - 1);
+  });
+
+  test('anything else, or nothing, opens the first', () => {
+    expect(slideFromQuery(null)).toBe(0);
+    expect(slideFromQuery('nowhere')).toBe(0);
+  });
+
+  test('the address names the chapter, and the first needs no name', () => {
+    expect(slideQuery(0)).toBe('');
+    expect(slideQuery(SLIDES.findIndex((s) => s.id === 'team'))).toBe('?slide=team');
   });
 });

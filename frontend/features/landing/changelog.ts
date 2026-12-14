@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-14',
+    area: 'Site',
+    title: 'Link to a chapter of the tour',
+    brief:
+      'The Get started tour now keeps the chapter you are on in its address (robis.me/start?slide=desk), so a link opens that chapter and a reload stays where you were.',
+    summary:
+      'The tour before sign-up always opened at its first chapter, so there was no way to send someone straight to the part about sorting the desk or working as a team, and a reload sent you back to the start. Now the address names the chapter you are on as you turn through it, without filling your browser’s history with every turn, and a link with that name opens there. The first chapter needs no name, and a name the tour does not know opens the first.',
+    checked:
+      'Unit tests for reading a chapter from a link (one it knows, nothing, and a name it does not know) and for the address of each chapter. The full suite, lint, typecheck and knip; opened by link and turned on robis.me after deploying.',
+  },
+  {
+    date: '2026-12-14',
     area: 'Product',
     title: 'Right-click a chat room',
     brief:

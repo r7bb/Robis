@@ -9,6 +9,8 @@ import {
   SLIDES,
   type SlideId,
   type Step,
+  slideFromQuery,
+  slideQuery,
   stepForKey,
   swipeStep,
   WheelGesture,
@@ -102,6 +104,27 @@ export function Intro() {
     },
     [go, index],
   );
+
+  // A link can open a chapter (?slide=desk). Read once the page has loaded,
+  // so the first paint matches the server's; then the address follows the
+  // reader in place, without a history entry for every turn.
+  const linked = useRef(false);
+  useEffect(() => {
+    if (!linked.current) {
+      linked.current = true;
+      const from = slideFromQuery(new URLSearchParams(window.location.search).get('slide'));
+      if (from !== index) {
+        // Arriving at a chapter is not turning to it: focus stays at the top.
+        shown.current = from;
+        setIndex(from);
+        return;
+      }
+    }
+    const query = slideQuery(index);
+    if (window.location.search !== query) {
+      window.history.replaceState(window.history.state, '', `${window.location.pathname}${query}`);
+    }
+  }, [index]);
 
   // Turning the deck makes the old slide inert, which blurs anything focused
   // inside it. Hand focus to the new slide rather than leave it on the page;

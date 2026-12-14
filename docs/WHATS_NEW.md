@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Link to a chapter of the tour** (2026-12-14). The Get started tour now
+  keeps the chapter you are on in its address (robis.me/start?slide=desk),
+  so a link opens that chapter and a reload stays where you were.
 - **Right-click a chat room** (2026-12-14). In the chat’s list of rooms,
   right-click a room, or press Shift-F10 on it, to open it, mark it read,
   mute or unmute it, or copy its link, without leaving the room you are in.
