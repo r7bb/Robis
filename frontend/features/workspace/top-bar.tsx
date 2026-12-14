@@ -67,7 +67,7 @@ export function TopBar({
           box (the one item with a fixed row) claims the first column. */}
       <nav
         aria-label="Breadcrumb"
-        className="col-start-1 row-start-1 flex min-w-0 items-center gap-2 text-sm"
+        className="crumb-bar col-start-1 row-start-1 flex min-w-0 items-center gap-2 text-sm"
       >
         <button
           type="button"
@@ -99,12 +99,12 @@ export function TopBar({
         <span className="truncate font-medium text-content">{workspaceName}</span>
         {/* Badges only where there is room beside the name; the banner above says a demo is a demo. */}
         {role ? (
-          <span className="hidden shrink-0 xl:inline-flex">
+          <span className="crumb-badge hidden shrink-0 xl:inline-flex">
             <RoleBadge role={role} />
           </span>
         ) : null}
         {demo ? (
-          <span className="hidden shrink-0 lg:inline-flex">
+          <span className="crumb-badge hidden shrink-0 lg:inline-flex">
             <DemoBadge />
           </span>
         ) : null}

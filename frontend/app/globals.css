@@ -1540,3 +1540,19 @@ body {
     transform: scale(0.9) translateY(-4px);
   }
 }
+
+/*
+ * The breadcrumb measures its own room (features/workspace/top-bar.tsx):
+ * where the workspace's name and its badges would not both fit, the
+ * badges go, so the name is never squeezed to a letter for them.
+ */
+.crumb-bar {
+  container-type: inline-size;
+}
+
+@container (max-width: 25rem) {
+  /* Two classes, so it outranks the badge's own lg: and xl: display. */
+  .crumb-bar .crumb-badge {
+    display: none;
+  }
+}
