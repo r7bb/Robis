@@ -268,7 +268,7 @@ export function CommentThread({
                 {comment.authorKind === 'agent' && <AgentBadge />}
               </span>
 
-              <span className="flex flex-1 items-center justify-end gap-3">
+              <span className="flex min-w-0 flex-1 items-center justify-end gap-3">
                 {/* The time is the comment's own link, as on GitHub. */}
                 <a
                   href={`#comment-${comment.id}`}
