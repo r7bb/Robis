@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The activity river keeps its shape** (2026-12-14). The two-week river on
+  your home page is now drawn at its real size, so it keeps its shape as the
+  window changes, with rounded crests and room above the busiest day. Point
+  at a band or a workspace’s name to light it, press the name to hide or
+  show it, and step through the days with the arrow keys.
 - **E edits your profile** (2026-12-12). On your own profile, E now opens
   Edit profile, as E on an issue opens its description; it keeps out of the
   way while you type or a dialog is open.

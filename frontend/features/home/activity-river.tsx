@@ -1,32 +1,35 @@
 'use client';
 
-import { type PointerEvent, useEffect, useId, useRef, useState } from 'react';
+import { type KeyboardEvent, type PointerEvent, useEffect, useId, useRef, useState } from 'react';
+import { useBoxSize } from '../../lib/use-box-size.ts';
 import { useReducedMotion } from '../landing/use-scroll.ts';
-import { dayOf } from './activity-spark.tsx';
 import type { SparkSignal } from './describe.ts';
-import { areaPath, stackSeries, topPath } from './hero-scene.ts';
+import { areaPath, type Stacked, stackSeries, topPath } from './hero-scene.ts';
+import { bandAt, crestRoom, dayAfterKey, toggleShown } from './river-model.ts';
+import {
+  DayMarkers,
+  dayLine,
+  RiverLegend,
+  type RiverSeries,
+  RiverTooltip,
+} from './river-parts.tsx';
 
-export type RiverSeries = {
-  id: string;
-  name: string;
-  /** Its theme's accent, as `r g b`. */
-  accent: string;
-  /** Fourteen days, oldest first. */
-  values: readonly number[];
-};
+export type { RiverSeries } from './river-parts.tsx';
 
-const W = 600;
-const H = 160;
-/** Headroom above the busiest day, so its crest is not clipped. */
-const HEADROOM = 0.88;
+/** The size it is drawn at before it has been measured: the first paint, stretched to fit. */
+const FALLBACK = { width: 600, height: 160 } as const;
 const RIPPLE_MS = 1300;
+const NO_ONE: ReadonlySet<string> = new Set();
 
 /**
  * Two weeks of your team's activity as a river: one band per workspace in
  * its theme's colour, stacked, so you can see when the team was busy and
- * where. Hover a day for its counts. A live event sends a ripple out from
- * today's edge of its workspace's band, and the band grows as the counts
- * refresh. Offline, it greys. Still under reduced motion.
+ * where. Drawn at its real size, so it keeps its shape as the window or
+ * the layout around it changes, with room above the busiest day. Point at
+ * a day (or step with the arrow keys) for its counts and a dot on each
+ * crest; point at a band or its name to light it, and press a name to hide
+ * or show it. A live event sends a ripple out from today's edge of its
+ * workspace's band. Offline, it greys. Still under reduced motion.
  */
 export function ActivityRiver({
   series,
@@ -39,29 +42,38 @@ export function ActivityRiver({
 }) {
   const id = useId();
   const reduced = useReducedMotion();
+  const [plot, measured] = useBoxSize<HTMLDivElement>();
   const [hovered, setHovered] = useState<number | null>(null);
+  const [byKeys, setByKeys] = useState(false);
+  const [pointed, setPointed] = useState<string | null>(null);
+  const [named, setNamed] = useState<string | null>(null);
+  const [hidden, setHidden] = useState<ReadonlySet<string>>(NO_ONE);
   const [ripple, setRipple] = useState<{ seq: number; top: number; accent: string } | null>(null);
 
+  const { width: w, height: h } = measured ?? FALLBACK;
+  const shown = series.filter((s) => !hidden.has(s.id));
   const days = series[0]?.values.length ?? 14;
-  const stacked = stackSeries(series);
+  const stacked = stackSeries(shown);
   const tops = stacked.at(-1)?.upper ?? Array<number>(days).fill(0);
   const peak = Math.max(1, ...tops);
-  const scale = (v: number) => (v / peak) * H * HEADROOM;
-  const xs = Array.from({ length: days }, (_, i) => (i / (days - 1)) * W);
+  const room = crestRoom(h);
+  const scale = (v: number) => (v / peak) * (h - room);
+  const xs = Array.from({ length: days }, (_, i) => (i / (days - 1)) * w);
   const total = tops.reduce((sum, n) => sum + n, 0);
+  const lit = named ?? pointed;
 
   // Read by the ripple effect, which runs on a new event, not on new data.
-  const latest = useRef({ stacked, series, scale });
-  latest.current = { stacked, series, scale };
+  const latest = useRef({ stacked, shown, scale, h });
+  latest.current = { stacked, shown, scale, h };
 
   // A ripple from today's edge of the event's band, as a share of the height.
   useEffect(() => {
     if (!spark || reduced) return;
-    const { stacked: bands, series: all, scale: toHeight } = latest.current;
+    const { stacked: bands, shown: all, scale: toHeight, h: height } = latest.current;
     const band = bands.find((s) => s.id === spark.workspaceId);
     const at = all.find((s) => s.id === spark.workspaceId);
     if (!band || !at) return;
-    const top = 1 - toHeight(band.upper.at(-1) ?? 0) / H;
+    const top = 1 - toHeight(band.upper.at(-1) ?? 0) / height;
     setRipple({ seq: spark.seq, top: Math.min(0.96, top), accent: at.accent });
     const timer = setTimeout(() => setRipple(null), RIPPLE_MS);
     return () => clearTimeout(timer);
@@ -70,27 +82,53 @@ export function ActivityRiver({
   const onMove = (event: PointerEvent<HTMLDivElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
     const share = (event.clientX - box.left) / box.width;
-    setHovered(Math.max(0, Math.min(days - 1, Math.round(share * (days - 1)))));
+    const day = Math.max(0, Math.min(days - 1, Math.round(share * (days - 1))));
+    const fromBottom = box.bottom - event.clientY;
+    setByKeys(false);
+    setHovered(day);
+    setPointed(bandAt(stacked, day, (fromBottom / Math.max(1, box.height - room)) * peak));
   };
 
-  const summary =
-    total === 0
-      ? `No activity in the last ${days} days`
-      : `Activity over the last ${days} days: ${series
-          .map((s) => `${s.name} ${s.values.reduce((a, b) => a + b, 0)}`)
-          .join(', ')}`;
+  const onKey = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Escape') {
+      setHovered(null);
+      return;
+    }
+    const next = dayAfterKey(hovered, event.key, days);
+    if (next === undefined) return;
+    event.preventDefault();
+    setByKeys(true);
+    setHovered(next);
+  };
+
+  const leave = () => {
+    setHovered(null);
+    setPointed(null);
+  };
+
+  const summary = riverSummary(shown, days, total);
 
   return (
     <div
       className={`home-river transition-[filter,opacity] duration-500 ${offline ? 'opacity-50 grayscale' : ''}`}
     >
-      <div className="relative" onPointerMove={onMove} onPointerLeave={() => setHovered(null)}>
+      {/* biome-ignore lint/a11y/useSemanticElements: a chart the arrow keys step through, named by its summary, not a form */}
+      <div
+        ref={plot}
+        role="group"
+        aria-label={summary}
+        tabIndex={total === 0 ? -1 : 0}
+        onPointerMove={onMove}
+        onPointerLeave={leave}
+        onKeyDown={onKey}
+        onBlur={() => byKeys && setHovered(null)}
+        className="relative h-36 w-full touch-pan-y rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft sm:h-44 fit:h-32"
+      >
         <svg
-          role="img"
-          aria-label={summary}
-          viewBox={`0 0 ${W} ${H}`}
-          preserveAspectRatio="none"
-          className="block h-36 w-full overflow-visible sm:h-44 fit:h-28"
+          aria-hidden="true"
+          viewBox={`0 0 ${w} ${h}`}
+          preserveAspectRatio={measured ? 'xMidYMid meet' : 'none'}
+          className="absolute inset-0 block h-full w-full overflow-visible"
         >
           <defs>
             {series.map((s) => (
@@ -102,27 +140,30 @@ export function ActivityRiver({
           </defs>
           <line
             x1="0"
-            y1={H}
-            x2={W}
-            y2={H}
+            y1={h}
+            x2={w}
+            y2={h}
             className="stroke-line"
             vectorEffect="non-scaling-stroke"
           />
-          {stacked.map((band, i) => (
-            <g key={band.id} className="home-river-band" style={{ animationDelay: `${i * 90}ms` }}>
-              <path
-                d={areaPath(xs, band.upper.map(scale), band.lower.map(scale), H)}
-                fill={`url(#${id}-${band.id})`}
-              />
-              <path
-                d={topPath(xs, band.upper.map(scale), H)}
-                fill="none"
-                stroke={`rgb(${series[i]!.accent})`}
-                strokeWidth="1.5"
-                vectorEffect="non-scaling-stroke"
-              />
-            </g>
-          ))}
+          <RiverBands
+            id={id}
+            stacked={stacked}
+            shown={shown}
+            xs={xs}
+            h={h}
+            scale={scale}
+            lit={lit}
+          />
+          {hovered !== null && total > 0 && measured ? (
+            <DayMarkers
+              x={xs[hovered] ?? 0}
+              stacked={stacked}
+              series={shown}
+              day={hovered}
+              toY={(v) => h - scale(v)}
+            />
+          ) : null}
         </svg>
 
         {total === 0 && (
@@ -141,63 +182,73 @@ export function ActivityRiver({
         )}
 
         {hovered !== null && total > 0 && (
-          <RiverTooltip index={hovered} days={days} series={series} />
+          <RiverTooltip index={hovered} days={days} series={shown} lit={lit} />
         )}
+        <p aria-live="polite" className="sr-only">
+          {byKeys && hovered !== null ? dayLine(hovered, days, shown) : ''}
+        </p>
       </div>
 
       <div className="mt-2 flex justify-between text-[11px] text-faint">
         <span>Two weeks ago</span>
         <span>Today</span>
       </div>
-      <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5">
-        {series.map((s) => (
-          <li key={s.id} className="flex items-center gap-2 text-xs text-muted">
-            <span
-              aria-hidden="true"
-              className="h-2.5 w-2.5 rounded-sm"
-              style={{ backgroundColor: `rgb(${s.accent})` }}
-            />
-            {s.name}
-          </li>
-        ))}
-      </ul>
+      <RiverLegend
+        series={series}
+        hidden={hidden}
+        onToggle={(which) => setHidden((was) => toggleShown(was, which, series.length))}
+        onLight={setNamed}
+      />
     </div>
   );
 }
 
-/** The day under the pointer: a line through it and each workspace's count. */
-function RiverTooltip({
-  index,
-  days,
-  series,
+/** What the river says to a screen reader: each workspace's two weeks, and how to step through it. */
+function riverSummary(shown: readonly RiverSeries[], days: number, total: number): string {
+  if (total === 0) return `No activity in the last ${days} days`;
+  const each = shown.map((s) => `${s.name} ${s.values.reduce((a, b) => a + b, 0)}`).join(', ');
+  return `Activity over the last ${days} days: ${each}. Arrow keys step through the days.`;
+}
+
+/** One band per shown workspace, the one lit kept bright and its outline drawn bolder. */
+function RiverBands({
+  id,
+  stacked,
+  shown,
+  xs,
+  h,
+  scale,
+  lit,
 }: {
-  index: number;
-  days: number;
-  series: readonly RiverSeries[];
+  id: string;
+  stacked: readonly Stacked[];
+  shown: readonly RiverSeries[];
+  xs: readonly number[];
+  h: number;
+  scale: (v: number) => number;
+  lit: string | null;
 }) {
-  const left = (index / (days - 1)) * 100;
-  const day = series.reduce((sum, s) => sum + (s.values[index] ?? 0), 0);
   return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-y-0"
-      style={{ left: `${left}%` }}
-    >
-      <div className="absolute inset-y-0 w-px bg-content/30" />
-      <div
-        className={`absolute top-0 w-max rounded-lg border border-line bg-surface/95 px-3 py-2 text-xs shadow-[0_8px_24px_rgb(8_9_12/0.5)] ${left > 60 ? 'right-2' : 'left-2'}`}
-      >
-        <div className="font-medium text-content">
-          {dayOf(index, days)}: {day} {day === 1 ? 'change' : 'changes'}
-        </div>
-        {series.map((s) => (
-          <div key={s.id} className="mt-1 flex items-center gap-2 text-muted">
-            <span className="h-2 w-2 rounded-sm" style={{ backgroundColor: `rgb(${s.accent})` }} />
-            <span className="min-w-16">{s.name}</span>
-            <span className="ml-auto text-content">{s.values[index] ?? 0}</span>
-          </div>
-        ))}
-      </div>
-    </div>
+    <>
+      {stacked.map((band, i) => (
+        <g
+          key={band.id}
+          className="home-river-band transition-opacity duration-300"
+          style={{ animationDelay: `${i * 90}ms`, opacity: lit && lit !== band.id ? 0.3 : 1 }}
+        >
+          <path
+            d={areaPath(xs, band.upper.map(scale), band.lower.map(scale), h)}
+            fill={`url(#${id}-${band.id})`}
+          />
+          <path
+            d={topPath(xs, band.upper.map(scale), h)}
+            fill="none"
+            stroke={`rgb(${shown[i]!.accent})`}
+            strokeWidth={lit === band.id ? 2.5 : 1.5}
+            vectorEffect="non-scaling-stroke"
+          />
+        </g>
+      ))}
+    </>
   );
 }

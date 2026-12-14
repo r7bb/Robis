@@ -44,6 +44,17 @@ export type Entry = {
 
 export const CHANGELOG: readonly Entry[] = [
   {
+    date: '2026-12-14',
+    area: 'Product',
+    title: 'The activity river keeps its shape',
+    brief:
+      'The two-week river on your home page is now drawn at its real size, so it keeps its shape as the window changes, with rounded crests and room above the busiest day. Point at a band or a workspace’s name to light it, press the name to hide or show it, and step through the days with the arrow keys.',
+    summary:
+      'The river was drawn once and stretched to fit, so a wide window flattened it and a busy run of days met the top of the box in a flat shelf, which read as cut off. It is now measured and drawn at the size it is shown, as the window, the layout or a phone’s turn changes it. Its curves follow each rise and fall without overshooting, so a steady climb is one slope and the busiest day is a rounded crest with room above it. Pointing at a day puts a dot on each workspace’s crest beside the counts; pointing at a band, or at a name under the river, lights that workspace and dims the rest, and pressing a name hides or shows its band (the last one showing stays). Each workspace keeps its colour as others come and go. With the river focused, the arrow keys, Home and End step through the days and a screen reader hears each one; Escape clears it.',
+    checked:
+      'Unit tests for the curve (a steady rise is one slope, it passes through every day, a crest is level only at its top, nothing leaves the box), the band under the pointer, stepping by keyboard, hiding and showing without emptying the river, and the room above the busiest day at any height. The shape drawn at three widths and looked at. The full suite, lint, typecheck and knip.',
+  },
+  {
     date: '2026-12-12',
     area: 'Product',
     title: 'E edits your profile',

@@ -202,15 +202,17 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **The activity river keeps its shape.** The two-week river on your home
+  page is now drawn at its real size, so it keeps its shape as the window
+  changes, with rounded crests and room above the busiest day. Point at a
+  band or a workspace’s name to light it, press the name to hide or show it,
+  and step through the days with the arrow keys.
 - **E edits your profile.** On your own profile, E now opens Edit profile,
   as E on an issue opens its description; it keeps out of the way while you
   type or a dialog is open.
 - **Pronouns on a profile.** A profile can now say its person’s pronouns
   (she/her, they/them), beside their name, written as they choose, as GitHub
   has them.
-- **A profile says when someone joined.** Every profile now says when its
-  person joined the workspace (Joined December 2026), on the row under the
-  name, as GitHub does.
 
 <!-- latest:end -->
 

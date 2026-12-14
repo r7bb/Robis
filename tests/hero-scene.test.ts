@@ -40,6 +40,36 @@ describe('the shape of a band', () => {
   });
 });
 
+describe('a band follows its days smoothly', () => {
+  /** The handles and ends of each curve, in order, as [x, y]. */
+  const curves = (d: string) =>
+    [...d.matchAll(/C(-?[\d.]+),(-?[\d.]+) (-?[\d.]+),(-?[\d.]+) (-?[\d.]+),(-?[\d.]+)/g)].map(
+      (m) => m.slice(1).map(Number),
+    );
+
+  test('a steady rise is one slope, not a flight of steps', () => {
+    // 10 more each day: the handles lie on the line, so it is not level at each day.
+    const [first] = curves(areaPath([0, 30, 60, 90], [0, 10, 20, 30], [0, 0, 0, 0], 100));
+    expect(first).toEqual([10, 96.67, 20, 93.33, 30, 90]);
+  });
+
+  test('passes through every day exactly', () => {
+    const d = areaPath([0, 30, 60], [5, 40, 12], [0, 0, 0], 100);
+    const ends = curves(d).map((c) => [c[4], c[5]]);
+    expect(ends.slice(0, 2)).toEqual([
+      [30, 60],
+      [60, 88],
+    ]);
+  });
+
+  test('a busiest day is a rounded crest, flat only at its very top', () => {
+    const [up, down] = curves(areaPath([0, 30, 60], [0, 40, 0], [0, 0, 0], 100));
+    // Level at the crest itself, so it never pokes above it.
+    expect(up![3]).toBe(60);
+    expect(down![1]).toBe(60);
+  });
+});
+
 test('the colours follow the time of day', () => {
   expect(paletteFor(8).name).toBe('morning');
   expect(paletteFor(14).name).toBe('afternoon');
