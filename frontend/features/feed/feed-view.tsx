@@ -224,7 +224,8 @@ export function FeedView({ workspaceId }: { workspaceId: string }) {
         What the team has been sharing. It ends where you last caught up.
       </p>
       <HereNow workspaceId={workspaceId} me={myId} people={people} />
-      {stories?.enabled ? (
+      {/* Kept while the workspace loads too, so the post box below does not jump. */}
+      {stories?.enabled || stories?.loading ? (
         <div className="mt-4 overflow-hidden rounded-xl border border-line bg-raised">
           <StoriesStrip members={members} />
         </div>

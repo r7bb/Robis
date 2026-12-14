@@ -8,8 +8,9 @@ what each layer does. Back to the [README](../README.md).
 
 - **A board no longer jumps as it opens** (2026-12-14). Opening a board, the
   page no longer jumps down as its parts arrive: the box for a new issue,
-  the cycle’s bar, the filters and, when trying Robis, the sandbox’s notice
-  all have their room from the start.
+  the cycle’s bar, the filters, the chat’s stories and room topic, the
+  feed’s stories and, when trying Robis, the sandbox’s notice all have their
+  room from the start.
 - **What’s new shows every entry at once** (2026-12-14). On What’s new, only
   the first few entries now rise in one after another; the rest show
   straight away, where an entry a hundred down used to stay blank for
