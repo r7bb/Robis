@@ -49,9 +49,7 @@ import { useOfflineBoard } from '../../lib/use-offline-board.ts';
 import { useMyId } from '../../lib/use-people.ts';
 import { useCommands, useOpenPalette } from '../command/command-provider.tsx';
 import { CycleBar } from '../cycles/cycle-bar.tsx';
-import { DuplicateHints } from '../issues/duplicate-hints.tsx';
 import { usePeek } from '../issues/issue-peek.tsx';
-import { PriorityHint } from '../issues/priority-hint.tsx';
 import { ProjectUpdates } from '../projects/project-updates.tsx';
 import { TemplatesPanel } from '../templates/templates-panel.tsx';
 import { SuggestIssue } from '../triage/suggest-issue.tsx';
@@ -78,6 +76,7 @@ import { ExportTime } from './export-time.tsx';
 import { FoldButton, FoldedStrip } from './folded-column.tsx';
 import { columnTemplate, useFoldedColumns } from './folded-columns.ts';
 import { MoveUndo } from './move-undo-toast.tsx';
+import { NewIssueForm } from './new-issue-form.tsx';
 import { RepeatsPanel } from './repeats-panel.tsx';
 import { SaveBoardTemplate } from './save-board-template.tsx';
 import { selectedAsLines } from './selected-keys.ts';
@@ -312,44 +311,16 @@ export function ProjectBoard({
         triageOn={thisProject?.triageEnabled === true}
       />
 
-      {canCreate && (
-        <div className="mt-6">
-          <form onSubmit={onCreate} className="flex gap-2">
-            <input
-              ref={titleField}
-              aria-label="New issue title"
-              // Escape leaves the field (keeping what was typed), back to the board's keys (C2).
-              onKeyDown={(event) => {
-                if (event.key === 'Escape' && !event.nativeEvent.isComposing) {
-                  event.currentTarget.blur();
-                }
-              }}
-              value={title}
-              onChange={(event) => setTitle(event.target.value)}
-              placeholder="What needs doing?"
-              className="flex-1 rounded-md border border-line bg-raised px-3 py-2 text-sm outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
-            />
-            <button
-              type="submit"
-              disabled={!title.trim()}
-              className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-50"
-            >
-              Add issue
-            </button>
-          </form>
-
-          {/* Below the form, never inside it: a hint must not be reachable
-              by Tab between the field and the submit button, and must not
-              move the button as it appears and disappears. */}
-          <PriorityHint
-            workspaceId={workspaceId}
-            title={title}
-            chosen={priority}
-            onChoose={(next) => setChosen(next ? { priority: next, forTitle: title } : null)}
-          />
-          <DuplicateHints workspaceId={workspaceId} title={title} />
-        </div>
-      )}
+      <NewIssueForm
+        workspaceId={workspaceId}
+        role={role}
+        title={title}
+        onTitle={setTitle}
+        onCreate={onCreate}
+        titleField={titleField}
+        priority={priority}
+        onChoosePriority={(next) => setChosen(next ? { priority: next, forTitle: title } : null)}
+      />
 
       <BoardFilters
         workspaceId={workspaceId}
