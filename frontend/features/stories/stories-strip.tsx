@@ -13,8 +13,9 @@ import { StoryRing } from './story-ring.tsx';
  */
 export function StoriesStrip({ members }: { members: readonly Member[] }) {
   const stories = useStories();
-  // Its room kept while the workspace loads, so the chat below does not jump.
-  if (stories?.loading) {
+  // Its room kept while the workspace or its members load (your own bubble
+  // needs your member entry), so what is below does not jump.
+  if (stories?.loading || (stories?.enabled && members.length === 0)) {
     return <div aria-hidden="true" className="h-[99px] shrink-0 border-b border-line" />;
   }
   if (!stories?.enabled) return null;
