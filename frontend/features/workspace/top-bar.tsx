@@ -96,7 +96,9 @@ export function TopBar({
         <span aria-hidden="true" className="hidden text-faint lg:inline">
           /
         </span>
-        <span className="truncate font-medium text-content">{workspaceName}</span>
+        <span className="truncate font-medium text-content" title={workspaceName}>
+          {workspaceName}
+        </span>
         {/* Badges only where there is room beside the name; the banner above says a demo is a demo. */}
         {role ? (
           <span className="crumb-badge hidden shrink-0 xl:inline-flex">
