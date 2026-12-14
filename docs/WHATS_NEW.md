@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The first screen says it all** (2026-12-14). The landing page now opens
+  with the promise, what Robis is and the way in under the name, so a
+  visitor knows all three without scrolling; the letters still take their
+  turns as the page moves, and the live demo further down asks you to cut
+  the network and try to lose something.
 - **Next up, in the top bar** (2026-12-14). Beside the workspace's name at
   the top of every workspace page, the meeting under way or starting within
   the hour, in any of your workspaces: its name, how long until it starts or

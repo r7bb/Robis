@@ -11,11 +11,11 @@ import { NameStage } from './name-stage.tsx';
 /**
  * The opening of the landing page, in two acts over one live background.
  *
- * First the name, alone with the field: no header, no buttons, nothing to
- * read but five letters. Scrolling pins the name and walks through what each
- * letter stands for (`NameStage`). Then the claim and the evidence for it:
- * "Never lose a change." beside a demo that lets you cut the network and
- * try to lose something.
+ * First the name with the promise and the way in beneath it, so the first
+ * screen says what Robis is and how to start. Scrolling pins the name and
+ * walks through what each letter stands for (`NameStage`), the letters
+ * taking the promise's place. Then the evidence: a demo that lets you cut
+ * the network and try to lose something.
  *
  * The field is one sticky layer under both acts, so it never stops. It takes
  * each letter's formation while the name is pinned, then mirrors the demo:
@@ -69,45 +69,35 @@ export function Hero({
       </div>
 
       <div className="-mt-[100svh]">
-        <NameStage onLetter={onLetter} />
+        <NameStage
+          onLetter={onLetter}
+          intro={<HeroIntro href={href} label={label} tryIt={tryIt} />}
+        />
         <div ref={sentinel} aria-hidden="true" className="h-px" />
 
         <div className="mx-auto w-full max-w-[1400px] px-[clamp(1rem,3vw,2.5rem)]">
           <div className="grid border-t border-white/10 lg:grid-cols-12 lg:gap-x-12">
             <div className="py-[clamp(3rem,8vh,6rem)] lg:col-span-5">
               <Reveal>
-                {/*
-                 * The proposition, after the name has been explained. The
-                 * page's only h1: the letters above are buttons, and the
-                 * name is in the header from here on.
-                 */}
-                <h1 className="max-w-[12ch] text-balance text-[clamp(2.5rem,4.4vw,4.25rem)] font-semibold leading-[1.02] tracking-[-0.04em] text-content">
-                  Never lose a change.
-                </h1>
+                {/* The demo's own heading: the promise itself is the page's h1,
+                    on the first screen under the name (HeroIntro). */}
+                <h2 className="max-w-[14ch] text-balance text-[clamp(2.25rem,4vw,3.75rem)] font-semibold leading-[1.04] tracking-[-0.04em] text-content">
+                  Cut the network. Try to lose something.
+                </h2>
               </Reveal>
 
               <Reveal delay={80}>
                 <p className="mt-5 max-w-[38ch] text-[clamp(1.05rem,1.4vw,1.25rem)] leading-relaxed text-muted">
-                  Issues, documents, chat and meetings that keep working when the network does not.
+                  Type on either side, switch the network off, keep typing, then switch it back on.
+                  Both sides end up with every word.
                 </p>
               </Reveal>
 
               <Reveal delay={160}>
                 <div className="mt-8 flex flex-wrap items-center gap-3">
-                  <Link href={href} className={FILLED}>
-                    {label}
-                  </Link>
                   <Link href="/how-it-works" className={OUTLINED}>
                     How it works
                   </Link>
-                  {tryIt ? (
-                    <Link
-                      href="/try"
-                      className="rounded px-1 text-sm font-medium text-muted underline-offset-4 transition-colors hover:text-content hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
-                    >
-                      Try it without an account
-                    </Link>
-                  ) : null}
                 </div>
               </Reveal>
             </div>
@@ -151,5 +141,38 @@ export function Hero({
         </div>
       </div>
     </section>
+  );
+}
+
+/**
+ * The first screen's words under the name: the promise, what Robis is, and
+ * the way in, so a visitor knows all three before scrolling at all.
+ */
+function HeroIntro({ href, label, tryIt }: { href: string; label: string; tryIt: boolean }) {
+  return (
+    <div className="flex flex-col items-center">
+      {/* The page's only h1: the letters above are buttons. */}
+      <h1 className="text-balance text-[clamp(1.75rem,3.4vw,3rem)] font-semibold leading-none tracking-[-0.035em] text-content">
+        Never lose a change.
+      </h1>
+      <p className="mx-auto mt-4 max-w-[44ch] text-balance text-[clamp(0.98rem,1.2vw,1.15rem)] leading-relaxed text-muted">
+        Issues, documents, chat and meetings in one workspace, live for everyone and still working
+        when the network is not.
+      </p>
+      <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+        <Link href={href} className={FILLED}>
+          {label}
+        </Link>
+        {tryIt ? (
+          <Link href="/try" className={OUTLINED}>
+            Try it without an account
+          </Link>
+        ) : (
+          <Link href="/how-it-works" className={OUTLINED}>
+            How it works
+          </Link>
+        )}
+      </div>
+    </div>
   );
 }

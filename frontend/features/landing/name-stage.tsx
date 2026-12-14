@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useActiveStep, useReducedMotion } from './use-scroll.ts';
 import { Wordmark } from './wordmark.tsx';
 
@@ -64,7 +64,14 @@ const SPACERS = [
   'h-[60svh]',
 ];
 
-export function NameStage({ onLetter }: { onLetter: (letter: string | null) => void }) {
+export function NameStage({
+  onLetter,
+  intro,
+}: {
+  onLetter: (letter: string | null) => void;
+  /** What the first screen says under the name before any letter lights: the promise and the way in. */
+  intro?: ReactNode;
+}) {
   // Step 0 is the name on its own; steps 1 to 5 are its letters.
   const [refs, step] = useActiveStep(LETTERS.length + 1);
   const reduced = useReducedMotion();
@@ -136,6 +143,21 @@ export function NameStage({ onLetter }: { onLetter: (letter: string | null) => v
           {/* Stacked in one grid cell so switching letters cross-fades in
               place and nothing around it moves. */}
           <div className="absolute inset-x-0 top-full mt-[clamp(2.25rem,7vh,4.5rem)] grid justify-items-center text-center">
+            {/* The first screen's own caption, so the page says what Robis is
+                and how to start before a single scroll; the letters take its
+                place as they light. Inert once hidden, so its links are not
+                tabbed to while unseen. */}
+            {intro ? (
+              <div
+                data-caption=""
+                data-active={active === null}
+                aria-hidden={active !== null}
+                inert={active !== null}
+                className="col-start-1 row-start-1"
+              >
+                {intro}
+              </div>
+            ) : null}
             {LETTERS.map((item, index) => (
               <div
                 key={item.letter}

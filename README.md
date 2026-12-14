@@ -202,6 +202,11 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **The first screen says it all.** The landing page now opens with the
+  promise, what Robis is and the way in under the name, so a visitor knows
+  all three without scrolling; the letters still take their turns as the
+  page moves, and the live demo further down asks you to cut the network and
+  try to lose something.
 - **Next up, in the top bar.** Beside the workspace's name at the top of
   every workspace page, the meeting under way or starting within the hour,
   in any of your workspaces: its name, how long until it starts or ends, and
@@ -210,11 +215,6 @@ no write lost and nothing done twice.
   desktop: what is assigned to you, a plan for the rest of your day and your
   mentions side by side, each scrolling inside itself; your workspaces moved
   to a section of their own beside Today.
-- **One line of filters, and a message box that fits.** A board's filters
-  now sit behind one Filter button: the ones in use show as words along the
-  bar (Status: Done), each taken off with a tap, with Order at the end; the
-  chat's message box keeps its hint on one line, drops the keyboard tip
-  where there is no room for it, and its buttons stand level.
 
 <!-- latest:end -->
 

@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-14',
+    area: 'Site',
+    title: 'The first screen says it all',
+    brief:
+      'The landing page now opens with the promise, what Robis is and the way in under the name, so a visitor knows all three without scrolling; the letters still take their turns as the page moves, and the live demo further down asks you to cut the network and try to lose something.',
+    summary:
+      'The landing page used to open on the name alone: the claim, what Robis does and the buttons to start only came after scrolling through all five letters. Now the first screen carries them under the name: Never lose a change, a line on what Robis is (issues, documents, chat and meetings in one workspace, live for everyone and still working when the network is not), and Get started beside Try it without an account. As the page scrolls the letters take their place, as before, and the buttons are out of the tab order while hidden. The demo further down has its own heading now, Cut the network. Try to lose something., with a line on how to try it, so the page no longer says the same thing twice.',
+    checked:
+      'Lint, typecheck and the full suite in CI; the accessibility journey over the landing page; opened on robis.me at a laptop, a short laptop and a phone size after deploying.',
+  },
+  {
+    date: '2026-12-14',
     area: 'Product',
     title: 'Next up, in the top bar',
     brief:
