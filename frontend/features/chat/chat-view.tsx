@@ -11,6 +11,7 @@ import type { ChatDraft } from '../workspace/chat-controls.tsx';
 import { Composer } from './composer.tsx';
 import { MarkUnreadProvider } from './mark-unread.tsx';
 import { MessageList } from './message-list.tsx';
+import { MenuTip } from './message-menu.tsx';
 import { ReplyProvider, useReplying } from './message-reply.tsx';
 import { ScheduledStrip, useScheduleMessage } from './scheduled.tsx';
 import type { ChannelSummary } from './types.ts';
@@ -126,6 +127,7 @@ export function ChatView({
         </ReplyProvider>
       )}
 
+      {messages.length > 0 ? <MenuTip /> : null}
       <TypingLine names={typing.names} />
       <ScheduledStrip workspaceId={workspaceId} channelId={channelId} />
       <UndoSend

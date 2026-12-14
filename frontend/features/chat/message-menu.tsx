@@ -68,37 +68,35 @@ export function MessageMenu({
   const message = open ? messages.find((m) => m.id === open.messageId) : undefined;
 
   return (
-    <>
-      {messages.length > 0 ? <MenuTip /> : null}
-      <ActionMenu
-        at={open && message ? open.at : null}
-        actions={open?.actions ?? []}
-        label="Message actions"
-        onClose={onClose}
-        header={
-          canReact && message ? (
-            <QuickReactions
-              workspaceId={workspaceId}
-              message={message}
-              onDone={() => {
-                setOpen(null);
-                open?.back?.focus({ preventScroll: true });
-              }}
-            />
-          ) : null
-        }
-      />
-    </>
+    <ActionMenu
+      at={open && message ? open.at : null}
+      actions={open?.actions ?? []}
+      label="Message actions"
+      onClose={onClose}
+      header={
+        canReact && message ? (
+          <QuickReactions
+            workspaceId={workspaceId}
+            message={message}
+            onDone={() => {
+              setOpen(null);
+              open?.back?.focus({ preventScroll: true });
+            }}
+          />
+        ) : null
+      }
+    />
   );
 }
 
 /**
- * Once, under the latest messages: how to open a message's menu, said for
+ * Once, just above the message box (outside the scrolling list, so it never
+ * moves where the conversation sits): how to open a message's menu, said for
  * the pointer in hand. Gone for good once the menu is used or Got it is
  * pressed; shown only after the page has loaded, so it never mismatches
  * what the server drew.
  */
-function MenuTip() {
+export function MenuTip() {
   const [text, setText] = useState<string | null>(null);
   useEffect(() => {
     if (tipSeen('message-menu')) return;
@@ -109,7 +107,7 @@ function MenuTip() {
   }, []);
   if (!text) return null;
   return (
-    <p className="mt-3 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-xs text-faint">
+    <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-t border-line px-4 py-1.5 text-center text-xs text-faint">
       <span>Tip: {text}</span>
       <button
         type="button"
