@@ -6,6 +6,7 @@ import { type FormEvent, type KeyboardEvent, useState } from 'react';
 import { LinkedText } from '../../components/linked-text.tsx';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { ApiError, call, type Member } from '../../lib/api.ts';
+import { factsOf, personTitle } from '../../lib/person-title.ts';
 import { ago } from '../../lib/time.ts';
 import type { Reaction } from '../feed/feed-model.ts';
 import { ReactionBar } from '../feed/reaction-bar.tsx';
@@ -143,7 +144,12 @@ function ReplyHeader({ node, ctx }: { node: ReplyNode; ctx: TreeContext }) {
   return (
     <div className="flex items-center gap-2 text-xs">
       <Avatar name={name} seed={node.authorId} avatar={author?.avatar ?? null} size="sm" />
-      <span className="font-medium text-content">{name}</span>
+      <span
+        className="font-medium text-content"
+        title={personTitle(name, factsOf(author), new Date())}
+      >
+        {name}
+      </span>
       <span className="text-faint">{ago(node.createdAt)}</span>
       {ctx.solvedReplyId === node.id ? (
         <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-medium text-emerald-300">

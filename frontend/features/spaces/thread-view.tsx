@@ -10,6 +10,7 @@ import { Avatar } from '../../components/ui/avatar.tsx';
 import { call, type Member } from '../../lib/api.ts';
 import { spaceHref, spacesHref } from '../../lib/links.ts';
 import { usePageTitle } from '../../lib/page-title.ts';
+import { factsOf, personTitle } from '../../lib/person-title.ts';
 import { ago } from '../../lib/time.ts';
 import { useMyId, usePeople } from '../../lib/use-people.ts';
 import { useScrollToHash } from '../../lib/use-scroll-to-hash.ts';
@@ -84,7 +85,10 @@ function ThreadArticle({
           size="sm"
         />
         <span>
-          {author?.name ?? 'Someone'} · {ago(thread.createdAt)} · {repliesLine(thread.replyCount)}
+          <span title={personTitle(author?.name ?? 'Someone', factsOf(author), new Date())}>
+            {author?.name ?? 'Someone'}
+          </span>{' '}
+          · {ago(thread.createdAt)} · {repliesLine(thread.replyCount)}
         </span>
       </div>
       {thread.body ? (

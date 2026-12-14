@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { localTimeLine } from '@robis/web/lib/local-time.ts';
-import { personTitle } from '@robis/web/lib/person-title.ts';
+import { factsOf, personTitle } from '@robis/web/lib/person-title.ts';
 
 const NOW = new Date('2026-12-11T15:00:00Z');
 
@@ -31,5 +31,18 @@ describe('the words on a name when it is pointed at', () => {
   test('a long bio is cut with an ellipsis', () => {
     const shown = personTitle('Alex', { bio: 'x'.repeat(200) }, NOW)!;
     expect(shown.split('\n')[1]).toBe(`${'x'.repeat(119)}…`);
+  });
+});
+
+describe('factsOf', () => {
+  test('a member’s profile becomes what their name says', () => {
+    expect(
+      factsOf({ title: 'Founder', pronouns: 'he/him', bio: 'Builds Robis', localTimeZone: 'UTC' }),
+    ).toEqual({ title: 'Founder', pronouns: 'he/him', bio: 'Builds Robis', zone: 'UTC' });
+  });
+
+  test('someone no longer listed says nothing more', () => {
+    expect(factsOf(undefined)).toEqual({});
+    expect(personTitle('Someone', factsOf(undefined), NOW)).toBeUndefined();
   });
 });

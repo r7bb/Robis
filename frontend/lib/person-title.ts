@@ -29,3 +29,22 @@ export function personTitle(name: string, facts: PersonFacts, now: Date): string
   const shown = lines.join('\n');
   return shown === name ? undefined : shown;
 }
+
+/** The parts of a member's profile here that their name can say. */
+type MemberProfile = {
+  title?: string | null;
+  pronouns?: string | null;
+  bio?: string | null;
+  localTimeZone?: string | null;
+};
+
+/** A member's profile as what their name says; nothing for someone no longer listed. */
+export function factsOf(member: MemberProfile | undefined): PersonFacts {
+  if (!member) return {};
+  return {
+    title: member.title,
+    pronouns: member.pronouns,
+    bio: member.bio,
+    zone: member.localTimeZone,
+  };
+}

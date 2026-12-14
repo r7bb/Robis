@@ -79,9 +79,9 @@ what each layer does. Back to the [README](../README.md).
   people by it too, so @design offers the design lead even if you have
   forgotten their name.
 - **Point at a name to see who it is** (2026-12-11). Pointing at someone’s
-  name in chat, on a comment, or on a feed post or its replies now says what
-  they do here and their bio, as well as their local time, so you know who
-  you are talking to without opening their profile.
+  name in chat, on a comment, on a feed post or its replies, or in a Space
+  now says what they do here and their bio, as well as their local time, so
+  you know who you are talking to without opening their profile.
 - **An empty profile offers to say who you are** (2026-12-11). While your
   own profile has no bio and no intro, it now offers Add an intro, which
   opens the editor at the new fields; nobody else sees the offer, and it

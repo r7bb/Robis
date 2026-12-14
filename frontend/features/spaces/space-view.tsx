@@ -8,6 +8,7 @@ import { Avatar } from '../../components/ui/avatar.tsx';
 import { call, type Member } from '../../lib/api.ts';
 import { spacesHref, threadHref } from '../../lib/links.ts';
 import { usePageTitle } from '../../lib/page-title.ts';
+import { factsOf, personTitle } from '../../lib/person-title.ts';
 import { ago } from '../../lib/time.ts';
 import { usePeople } from '../../lib/use-people.ts';
 import { REACTION_MARKS, type Reaction } from '../feed/feed-model.ts';
@@ -85,7 +86,10 @@ function ThreadRow({
           size="sm"
         />
         <span className="truncate">
-          {author?.name ?? 'Someone'} · {ago(thread.createdAt)}
+          <span title={personTitle(author?.name ?? 'Someone', factsOf(author), new Date())}>
+            {author?.name ?? 'Someone'}
+          </span>{' '}
+          · {ago(thread.createdAt)}
         </span>
         <span aria-hidden="true">·</span>
         <span className="shrink-0">{repliesLine(thread.replyCount)}</span>
