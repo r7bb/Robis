@@ -193,6 +193,13 @@ development tool only: it is injected into the test browser and never shipped
 with Robis. Flagged for review: MPL 2.0 is a file-level copyleft; this
 project does not modify or redistribute axe-core's files.
 
+**Playwright** (`playwright@1.66.0`, pinned), Apache License 2.0, by
+Microsoft. Drives its build of WebKit, Safari's engine, for the
+`containers` job's WebKit smoke test (`bun run smoke:webkit`). The WebKit
+build is downloaded in CI by `bunx playwright install --with-deps webkit`
+under its own licences (WebKit is LGPL 2.1 and BSD). A development tool
+only: neither is shipped with Robis.
+
 ## Camera face filters (MediaPipe)
 
 The camera's face filters track a face with Google's MediaPipe Face

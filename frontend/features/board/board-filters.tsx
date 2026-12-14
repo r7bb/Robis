@@ -27,7 +27,7 @@ import { useReleases } from '../releases/use-releases.ts';
  */
 
 const FIELD_CLASS =
-  'rounded-md border border-line bg-surface px-2 py-1 text-xs text-muted outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60';
+  'h-8 w-full min-w-0 truncate rounded-md border border-line bg-surface px-2 py-1 text-xs text-muted outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60';
 const QUIET_BUTTON =
   'rounded px-1.5 py-0.5 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft disabled:opacity-50';
 
@@ -106,8 +106,10 @@ export function BoardFilters({
   const active = Object.values(filter).filter(Boolean).length + alsoOn;
   return (
     <>
-      <fieldset className="mt-6 flex flex-wrap items-center gap-2">
-        <legend className="sr-only">Filter the board</legend>
+      {/* One grid of equal cells: however the window is sized, the controls
+        line up in columns instead of wrapping into ragged rows. */}
+      <fieldset className="mt-6 grid grid-cols-2 items-center gap-2 sm:grid-cols-[repeat(auto-fill,minmax(9rem,1fr))]">
+        <legend className="sr-only">Filter and order the board</legend>
         <SavedViews
           workspaceId={workspaceId}
           projectId={projectId}
@@ -184,12 +186,18 @@ export function BoardFilters({
           />
         </div>
         {isFiltered(filter) && (
-          <button type="button" onClick={() => onChange({})} className={QUIET_BUTTON}>
+          <button
+            type="button"
+            onClick={() => onChange({})}
+            className={`${QUIET_BUTTON} justify-self-start`}
+          >
             Clear filters
           </button>
         )}
+        {children ? (
+          <div className={unfolded ? 'contents' : 'hidden sm:contents'}>{children}</div>
+        ) : null}
       </fieldset>
-      {children ? <div className={unfolded ? '' : 'hidden sm:block'}>{children}</div> : null}
     </>
   );
 }
@@ -390,7 +398,7 @@ function SavedViews({
       )}
       {action}
       {remove.error && (
-        <p role="alert" className="w-full text-xs text-danger-soft">
+        <p role="alert" className="col-span-full text-xs text-danger-soft">
           {(remove.error as Error).message}
         </p>
       )}
@@ -432,7 +440,7 @@ function SaveView({
         onClick={() => setOpen(true)}
         // The board's V key (C2) lands here when there is no view to pick yet.
         data-shortcut="views"
-        className={QUIET_BUTTON}
+        className={`${QUIET_BUTTON} justify-self-start`}
       >
         Save view…
       </button>
@@ -445,7 +453,7 @@ function SaveView({
   }
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-wrap items-center gap-2">
+    <form onSubmit={onSubmit} className="col-span-full flex flex-wrap items-center gap-2">
       <input
         value={name}
         onChange={(event) => setName(event.target.value)}
@@ -456,7 +464,7 @@ function SaveView({
         autoFocus
         placeholder="Name it, e.g. My urgent work…"
         aria-label="View name"
-        className={`${FIELD_CLASS} min-w-48`}
+        className={`${FIELD_CLASS} max-w-xs flex-1 basis-48`}
       />
       <button
         type="submit"

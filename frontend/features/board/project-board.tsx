@@ -687,14 +687,15 @@ function filterSummary(filter: BoardFilter, shown: number, total: number): strin
 
 /** How the columns are ordered, and, when sorted, why cards cannot be dragged. */
 function SortChoice({ sort, onChange }: { sort: BoardSort; onChange: (next: BoardSort) => void }) {
+  // Sits in the filter grid: one cell for the choice, a full row for the note.
   return (
-    <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted">
-      <label className="flex items-center gap-2">
+    <>
+      <label className="flex min-w-0 items-center gap-2 text-xs text-muted">
         <span>Order</span>
         <select
           value={sort}
           onChange={(event) => onChange(event.target.value as BoardSort)}
-          className="rounded-md border border-line bg-surface px-2 py-1 text-xs text-content focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+          className="h-8 min-w-0 flex-1 truncate rounded-md border border-line bg-surface px-2 py-1 text-xs text-content focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
         >
           {BOARD_SORTS.map((option) => (
             <option key={option} value={option}>
@@ -704,11 +705,11 @@ function SortChoice({ sort, onChange }: { sort: BoardSort; onChange: (next: Boar
         </select>
       </label>
       {sort === 'manual' ? null : (
-        <span className="text-faint">
+        <span className="col-span-full text-xs text-faint">
           Sorted by {SORT_NAMES[sort].toLowerCase()}. Order by hand to drag cards into place.
         </span>
       )}
-    </div>
+    </>
   );
 }
 

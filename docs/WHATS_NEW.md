@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Filters in line, and a message box that fits** (2026-12-14). The board's
+  filters sit in one grid of equal boxes that line up in columns at any
+  width, with Order among them; the chat's message box keeps its hint on one
+  line, drops the keyboard tip where there is no room for it, and its
+  buttons stand level.
 - **Download Robis** (2026-12-14). A Download page (linked along the top and
   the foot of the site) installs Robis on the device you are on: one button
   where the browser offers it, the two taps on an iPhone, Add to Dock on a

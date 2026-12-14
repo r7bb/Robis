@@ -9,13 +9,21 @@ import { useSavedReplies } from './use-saved-replies.ts';
  * of its words; choosing one puts it in. Escape or a press outside closes
  * it. `above` opens it over the button, for a box at the foot of the screen.
  */
+const PLAIN =
+  'rounded px-1.5 py-0.5 text-xs text-faint transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50';
+/** Framed like the Photo and Camera buttons it sits beside in chat. */
+const FRAMED =
+  'rounded-md border border-line px-2 py-0.5 text-[11px] text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50';
+
 export function ReplyPicker({
   onPick,
   above = false,
+  framed = false,
   disabled = false,
 }: {
   onPick: (words: string) => void;
   above?: boolean;
+  framed?: boolean;
   disabled?: boolean;
 }) {
   const [open, setOpen] = useState(false);
@@ -53,7 +61,7 @@ export function ReplyPicker({
           setOpen(!open);
         }}
         title="Saved replies"
-        className="rounded px-1.5 py-0.5 text-xs text-faint transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50"
+        className={framed ? FRAMED : PLAIN}
       >
         Replies
       </button>

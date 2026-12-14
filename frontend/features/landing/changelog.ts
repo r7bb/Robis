@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-14',
+    area: 'Product',
+    title: 'Filters in line, and a message box that fits',
+    brief:
+      "The board's filters sit in one grid of equal boxes that line up in columns at any width, with Order among them; the chat's message box keeps its hint on one line, drops the keyboard tip where there is no room for it, and its buttons stand level.",
+    summary:
+      'Narrow the window and the board\'s filters used to wrap into ragged rows of different widths, with the Order choice on a line of its own. They now form one grid of equal boxes (two across on a phone), so however many fit on a row they line up under each other, and Order is one of them. In chat, a narrow room used to wrap the box\'s hint onto a second line and cut it off, and cut the keyboard tip to "Enter to send," with nothing after; the hint now stays on one line, the tip steps aside when the box is too narrow to show it whole, the message box, Later and Send are one height, and Replies is framed like Photo and Camera beside it.',
+    checked:
+      'Lint, typecheck and the full suite; checked on robis.me at several window widths after deploying.',
+  },
+  {
+    date: '2026-12-14',
     area: 'Site',
     title: 'Download Robis',
     brief:

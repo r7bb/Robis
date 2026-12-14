@@ -163,7 +163,7 @@ export function Composer({
   const remaining = MESSAGE_MAX_LENGTH - body.length;
 
   return (
-    <form onSubmit={submit} className="border-t border-line bg-raised px-4 py-3">
+    <form onSubmit={submit} className="chat-composer border-t border-line bg-raised px-4 py-3">
       {offline ? (
         <p role="status" className="mb-2 text-xs text-faint">
           Chat works only online, and nothing typed here is kept for later. Board changes and
@@ -215,7 +215,7 @@ export function Composer({
             aria-label={`Message #${channelName}`}
             name="message"
             autoComplete="off"
-            className="max-h-40 flex-1 resize-none rounded-md border border-line bg-surface px-3 py-2 text-sm text-content placeholder:text-faint focus:border-accent-soft focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft disabled:opacity-50"
+            className="max-h-40 min-h-9 flex-1 resize-none rounded-md border border-line bg-surface px-3 py-1.5 text-sm placeholder-shown:overflow-hidden placeholder-shown:text-ellipsis placeholder-shown:whitespace-nowrap text-content placeholder:text-faint focus:border-accent-soft focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft disabled:opacity-50"
           />
           {suggest.menu}
         </div>
@@ -239,6 +239,7 @@ export function Composer({
         <Button
           type="submit"
           variant="primary"
+          className="h-9 shrink-0"
           disabled={disabled || sending || body.trim().length === 0}
         >
           {sending ? 'Sending…' : 'Send'}
@@ -250,9 +251,9 @@ export function Composer({
           {onPicture ? (
             <PictureButtons disabled={disabled} sending={sendingPicture} onPicture={onPicture} />
           ) : null}
-          <ReplyPicker above disabled={disabled} onPick={putReply} />
+          <ReplyPicker above framed disabled={disabled} onPick={putReply} />
         </div>
-        <p className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap text-right text-[10px] text-faint">
+        <p className="composer-keys min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap text-right text-[10px] text-faint">
           <kbd className="rounded border border-line px-1">Enter</kbd> to send,{' '}
           <kbd className="rounded border border-line px-1">Shift</kbd>+
           <kbd className="rounded border border-line px-1">Enter</kbd> for a new line,{' '}

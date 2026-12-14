@@ -202,6 +202,11 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Filters in line, and a message box that fits.** The board's filters sit
+  in one grid of equal boxes that line up in columns at any width, with
+  Order among them; the chat's message box keeps its hint on one line, drops
+  the keyboard tip where there is no room for it, and its buttons stand
+  level.
 - **Download Robis.** A Download page (linked along the top and the foot of
   the site) installs Robis on the device you are on: one button where the
   browser offers it, the two taps on an iPhone, Add to Dock on a Mac, and
@@ -211,11 +216,6 @@ no write lost and nothing done twice.
   issue’s whole title, key, workspace and due day, Mentions and Today’s
   meetings sit beside it, and the activity river is taller, shows its
   busiest day, pins a day on a click and switches between two weeks and one.
-- **A board no longer jumps as it opens.** Opening a board, the page no
-  longer jumps down as its parts arrive: the box for a new issue, the
-  cycle’s bar, the filters, the chat’s stories and room topic, the feed’s
-  stories and, when trying Robis, the sandbox’s notice all have their room
-  from the start.
 
 <!-- latest:end -->
 

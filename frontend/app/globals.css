@@ -1544,6 +1544,21 @@ body {
 }
 
 /*
+ * The chat composer measures its own room (features/chat/composer.tsx):
+ * where the keyboard hint would only show as a cut-off "Enter to send,…",
+ * it steps aside, so the row keeps just its buttons, whole.
+ */
+.chat-composer {
+  container-type: inline-size;
+}
+
+@container (max-width: 34rem) {
+  .chat-composer .composer-keys {
+    visibility: hidden;
+  }
+}
+
+/*
  * The breadcrumb measures its own room (features/workspace/top-bar.tsx):
  * where the workspace's name and its badges would not both fit, the
  * badges go, so the name is never squeezed to a letter for them.

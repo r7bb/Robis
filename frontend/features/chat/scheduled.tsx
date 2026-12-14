@@ -78,7 +78,7 @@ export function ScheduleMenu({
         aria-controls={open ? menuId : undefined}
         onClick={() => setOpen((was) => !was)}
         title="Send later"
-        className="min-h-9 rounded-md border border-line px-2.5 text-xs text-muted transition-colors hover:border-accent-soft hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50"
+        className="h-9 shrink-0 rounded-md border border-line px-2.5 text-xs text-muted transition-colors hover:border-accent-soft hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50"
       >
         Later
       </button>

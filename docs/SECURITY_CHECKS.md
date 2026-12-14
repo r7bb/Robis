@@ -16,6 +16,7 @@ The threat model for the newest surfaces is in
 | Browser smoke test | the web app in real Chrome under its own policy | a Content-Security-Policy violation, a page that does not hydrate, a missing security header, or an injected script that runs |
 | OWASP ZAP baseline | a passive two-minute spider of the stack's public pages, judged by [`deploy/zap/baseline.conf`](../deploy/zap/baseline.conf) | a rule marked FAIL matches (below) |
 | Browser journeys | sign-up, offline sync, two people on one document, chat, meetings, a guest, a stranger | a guest sees a write control, or a stranger gets anything but not found |
+| WebKit smoke test | the landing page, the tour, What's new and a visitor sandbox's board in Safari's engine (Playwright's WebKit), as an iPhone 15 and as desktop Safari | an uncaught page error, a page that scrolls sideways, a short label broken over lines, or a message's or card's menu that does not open |
 | Dependabot | the pinned base images | (it opens a pull request with a new digest; CI then scans it) |
 
 The test suite covers the authorisation rules themselves (a non-member

@@ -313,6 +313,20 @@ jobs:
       - name: Browser journeys
         run: bun run scripts/journeys/run.ts
 
+      # The journeys' phone runs are Chrome pretending to be an iPhone; this
+      # is Safari's own engine. Playwright's WebKit (a dev dependency, pinned
+      # in bun.lock), with the system libraries it needs, installed here only.
+      - name: Install WebKit for the Safari smoke test
+        run: bunx playwright install --with-deps webkit
+
+      # As an iPhone 15 and as desktop Safari, in a visitor sandbox: the
+      # landing page, the tour, What's new and a board load with no uncaught
+      # error, no sideways scroll and no short label broken over lines; the
+      # chat opens, a finger held on a message opens its menu, and a right
+      # click on a card opens the card's.
+      - name: Safari engine (WebKit) smoke test
+        run: bun run smoke:webkit
+
       # A passive OWASP ZAP baseline scan of the running stack (E3): it
       # spiders the public pages for two minutes and judges every response
       # against deploy/zap/baseline.conf. A FAIL rule found fails the job;
