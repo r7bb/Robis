@@ -181,12 +181,20 @@ export function MessageList({
     const element = scroller.current;
     const column = messagesColumn.current;
     if (!element || !column) return;
+    // The list's height when last measured. A scroll that arrives with a
+    // different height came with a resize (something drawn under the list),
+    // not from the reader, so it does not decide whether they left the end:
+    // the browser hands out scroll events before resize ones in a frame, and
+    // the newest message would otherwise be left below the fold.
+    let measured = element.clientHeight;
     const onScroll = () => {
+      if (element.clientHeight !== measured) return;
       const fromEnd = element.scrollHeight - element.scrollTop - element.clientHeight;
       pinned.current = fromEnd < PINNED_WITHIN_PX;
       jumpTo({ type: 'scrolled', away: fromEnd > JUMP_AFTER_PX });
     };
     const keep = new ResizeObserver(() => {
+      measured = element.clientHeight;
       if (pinned.current && !window.location.hash.startsWith('#message-')) {
         element.scrollTop = element.scrollHeight;
       }
