@@ -57,13 +57,13 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-14',
     area: 'Product',
-    title: 'Filters in line, and a message box that fits',
+    title: 'One line of filters, and a message box that fits',
     brief:
-      "The board's filters sit in one grid of equal boxes that line up in columns at any width, with Order among them; the chat's message box keeps its hint on one line, drops the keyboard tip where there is no room for it, and its buttons stand level.",
+      "A board's filters now sit behind one Filter button: the ones in use show as words along the bar (Status: Done), each taken off with a tap, with Order at the end; the chat's message box keeps its hint on one line, drops the keyboard tip where there is no room for it, and its buttons stand level.",
     summary:
-      'Narrow the window and the board\'s filters used to wrap into ragged rows of different widths, with the Order choice on a line of its own. They now form one grid of equal boxes (two across on a phone), so however many fit on a row they line up under each other, and Order is one of them. In chat, a narrow room used to wrap the box\'s hint onto a second line and cut it off, and cut the keyboard tip to "Enter to send," with nothing after; the hint now stays on one line, the tip steps aside when the box is too narrow to show it whole, the message box, Later and Send are one height, and Replies is framed like Photo and Camera beside it.',
+      'A board used to show ten dropdowns at once, which wrapped into ragged rows of different widths as the window narrowed, with the order on a line of its own. Now the bar is one line: the saved view, Mine, a Filter button counting the filters in use, then each filter in use read as words (Status: Done, Assignee: Ana), taken off with a tap, Clear filters, and Order at the end. Filter opens a panel of every field, each named above its choice, in even columns; F still goes straight to Status, Escape or a click elsewhere closes it, and Tab past the last field moves on. In chat, a narrow room used to wrap the box\'s hint onto a second line and cut it off, and cut the keyboard tip to "Enter to send," with nothing after; the hint now stays on one line, the tip steps aside when the box is too narrow to show it whole, the message box, Later and Send are one height, and Replies is framed like Photo and Camera beside it.',
     checked:
-      'Lint, typecheck and the full suite; checked on robis.me at several window widths after deploying.',
+      'Unit tests for reading the filters in use as words (in the order offered, your own name left to Mine, a choice no longer offered still shown so it can be taken off); the keyboard smoke test (F to Status, saved views) in CI; lint, typecheck and the full suite; checked on robis.me at several window widths after deploying.',
   },
   {
     date: '2026-12-14',

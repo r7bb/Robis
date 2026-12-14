@@ -49,7 +49,7 @@ export function NeedsYou({
             ))}
           </div>
         ) : issues.length === 0 ? (
-          <p className="mt-4 text-[15px] leading-relaxed text-faint">
+          <p className="mt-3 text-sm leading-relaxed text-faint">
             Nothing is waiting on you. Issues assigned to you show up here, what is due first.
           </p>
         ) : (

@@ -11,7 +11,15 @@ import {
   NO_LABEL,
 } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { type FormEvent, type ReactNode, useId, useState } from 'react';
+import {
+  type FormEvent,
+  type ReactNode,
+  type RefObject,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from 'react';
 import { DeleteButton } from '../../components/delete-button.tsx';
 import { priorityLabel, statusLabel } from '../../components/ui/badges.tsx';
 import { call } from '../../lib/api.ts';
@@ -19,6 +27,7 @@ import { isFiltered, sameFilter, toggleMine, withField } from '../../lib/board-f
 import { useMyId } from '../../lib/use-people.ts';
 import { useCycles } from '../cycles/use-cycles.ts';
 import { useReleases } from '../releases/use-releases.ts';
+import { type FilterChoice, filterChips } from './filter-chips.ts';
 
 /**
  * The board's filter bar (C1): narrow by status, priority, assignee and
@@ -28,6 +37,9 @@ import { useReleases } from '../releases/use-releases.ts';
 
 const FIELD_CLASS =
   'h-8 w-full min-w-0 truncate rounded-md border border-line bg-surface px-2 py-1 text-xs text-muted outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60';
+/** The bar's own buttons: Mine and Filter, one height with the chips beside them. */
+const PILL =
+  'inline-flex h-8 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60';
 const QUIET_BUTTON =
   'rounded px-1.5 py-0.5 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft disabled:opacity-50';
 
@@ -50,7 +62,7 @@ function MineButton({
       aria-pressed={on}
       onClick={() => onChange(toggleMine(filter, me))}
       title="Only issues given to you"
-      className={`${FIELD_CLASS} hover:text-content ${on ? 'border-accent/60 text-content' : ''}`}
+      className={`${PILL} ${on ? 'border-accent/60 text-content' : ''}`}
     >
       Mine
     </button>
@@ -65,7 +77,6 @@ export function BoardFilters({
   canEdit,
   labels,
   children,
-  alsoOn = 0,
 }: {
   workspaceId: string;
   projectId: string;
@@ -73,43 +84,33 @@ export function BoardFilters({
   onChange: (next: BoardFilter) => void;
   canEdit: boolean;
   labels: readonly { id: string; name: string }[];
-  /** Shown below the filters and folded with them on a phone: the board's order. */
+  /** At the end of the bar: the board's order. */
   children?: ReactNode;
-  /** Choices among `children` that are on (a sort), counted on the Filters button. */
-  alsoOn?: number;
 }) {
-  const members = useQuery({
-    queryKey: ['members', workspaceId],
-    queryFn: () => call(contracts['members.list'], { params: { workspaceId } }),
-  });
+  const me = useMyId();
+  const fields = useFilterFields(workspaceId, projectId, labels);
+  const chips = filterChips(filter, fields, me);
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+  const wrap = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  useCloseOutside(wrap, open, () => setOpen(false));
+  const count = Object.values(filter).filter(Boolean).length;
 
-  const statuses: Option[] = BOARD_COLUMNS.map((s: IssueStatus) => ({
-    value: s,
-    label: statusLabel(s),
-  }));
-  const priorities: Option[] = ISSUE_PRIORITIES.map((p: IssuePriority) => ({
-    value: p,
-    label: priorityLabel(p),
-  }));
-  const people: Option[] = [
-    // Work nobody has taken yet, for triage and planning.
-    { value: NO_ASSIGNEE, label: 'No one' },
-    ...(members.data?.members ?? []).map((m) => ({ value: m.userId, label: m.name })),
-  ];
-  const labelOptions: Option[] = [
-    // Work nobody has sorted yet, for triage.
-    { value: NO_LABEL, label: 'No labels' },
-    ...labels.map((l) => ({ value: l.id, label: l.name })),
-  ];
-  const [unfolded, setUnfolded] = useState(false);
-  const fieldsId = useId();
-  const active = Object.values(filter).filter(Boolean).length + alsoOn;
   return (
-    <>
-      {/* One grid of equal cells: however the window is sized, the controls
-        line up in columns instead of wrapping into ragged rows. */}
-      <fieldset className="mt-6 grid grid-cols-2 items-center gap-2 sm:grid-cols-[repeat(auto-fill,minmax(9rem,1fr))]">
-        <legend className="sr-only">Filter and order the board</legend>
+    // biome-ignore lint/a11y/noStaticElementInteractions: Escape closes the panel from any field in it
+    <div
+      ref={wrap}
+      className="relative mt-6"
+      onKeyDown={(event) => {
+        if (event.key !== 'Escape' || !open) return;
+        setOpen(false);
+        button.current?.focus();
+      }}
+    >
+      {/* One line: the view, Mine, the Filter button and the filters in use
+          read as words, then the order at the end. */}
+      <div className="flex flex-wrap items-center gap-2">
         <SavedViews
           workspaceId={workspaceId}
           projectId={projectId}
@@ -118,177 +119,180 @@ export function BoardFilters({
           canEdit={canEdit}
         />
         <MineButton filter={filter} onChange={onChange} />
-        {/* On a phone the fields fold behind one button, so the cards are not
-          pushed three rows down the screen; wider, they are always there. */}
         <button
+          ref={button}
           type="button"
           data-filters-toggle
-          aria-expanded={unfolded}
-          aria-controls={fieldsId}
-          onClick={() => setUnfolded((was) => !was)}
-          className={[
-            FIELD_CLASS,
-            'hover:text-content sm:hidden',
-            active > 0 ? 'border-accent/60 text-content' : '',
-          ].join(' ')}
+          aria-expanded={open}
+          aria-controls={panelId}
+          onClick={() => setOpen((was) => !was)}
+          className={`${PILL} ${count > 0 || open ? 'border-accent/60 text-content' : ''}`}
         >
-          {unfolded ? 'Hide filters' : active > 0 ? `Filters · ${active}` : 'Filters'}
+          Filter
+          {count > 0 ? (
+            <span className="rounded-full bg-accent/20 px-1.5 tabular-nums text-content">
+              {count}
+            </span>
+          ) : null}
         </button>
-        <div id={fieldsId} className={unfolded ? 'contents' : 'hidden sm:contents'}>
-          <FilterSelect
-            label="Status"
-            shortcut="filter"
-            any="Any status"
-            value={filter.status}
-            options={statuses}
-            onChange={(v) => onChange(withField(filter, 'status', v))}
-          />
-          <FilterSelect
-            label="Priority"
-            any="Any priority"
-            value={filter.priority}
-            options={priorities}
-            onChange={(v) => onChange(withField(filter, 'priority', v))}
-          />
-          <FilterSelect
-            label="Assignee"
-            any="Anyone"
-            value={filter.assigneeId}
-            options={people}
-            onChange={(v) => onChange(withField(filter, 'assigneeId', v))}
-          />
-          <FilterSelect
-            label="Label"
-            any="Any label"
-            value={filter.labelId}
-            options={labelOptions}
-            onChange={(v) => onChange(withField(filter, 'labelId', v))}
-          />
-          <FilterSelect
-            label="Due"
-            any="Any due day"
-            value={filter.due}
-            options={DUE_OPTIONS}
-            onChange={(v) => onChange(withField(filter, 'due', v))}
-          />
-          <FilterSelect
-            label="Estimate"
-            any="Any estimate"
-            value={filter.estimate}
-            options={ESTIMATE_OPTIONS}
-            onChange={(v) => onChange(withField(filter, 'estimate', v))}
-          />
-          <CycleAndReleaseFilters
-            workspaceId={workspaceId}
-            projectId={projectId}
-            filter={filter}
-            onChange={onChange}
-          />
-        </div>
-        {isFiltered(filter) && (
+        {chips.map((chip) => (
           <button
+            key={chip.field}
             type="button"
-            onClick={() => onChange({})}
-            className={`${QUIET_BUTTON} justify-self-start`}
+            onClick={() => onChange(withField(filter, chip.field, ''))}
+            aria-label={`Remove filter ${chip.name}: ${chip.value}`}
+            title="Remove this filter"
+            className="filter-chip inline-flex h-8 max-w-56 items-center gap-1.5 rounded-full border border-accent/40 bg-accent/10 px-3 text-xs text-muted transition-colors hover:border-accent hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
           >
+            <span className="shrink-0">{chip.name}</span>
+            <span className="truncate text-content">{chip.value}</span>
+            <span aria-hidden="true" className="shrink-0 text-faint">
+              ×
+            </span>
+          </button>
+        ))}
+        {isFiltered(filter) && (
+          <button type="button" onClick={() => onChange({})} className={QUIET_BUTTON}>
             Clear filters
           </button>
         )}
         {children ? (
-          <div className={unfolded ? 'contents' : 'hidden sm:contents'}>{children}</div>
+          <div className="ml-auto flex flex-wrap items-center justify-end gap-x-2 gap-y-1">
+            {children}
+          </div>
         ) : null}
+      </div>
+
+      <fieldset
+        id={panelId}
+        hidden={!open}
+        className="absolute left-0 top-full z-30 mt-2 w-[min(40rem,calc(100vw-2rem))] rounded-xl border border-line bg-raised p-4 shadow-xl"
+      >
+        <legend className="sr-only">Filter the board</legend>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {fields.map((field) => (
+            // The select carries the field's name as its own label (FilterSelect).
+            <div key={field.field} className="flex min-w-0 flex-col gap-1 text-xs text-faint">
+              <span aria-hidden="true">{field.name}</span>
+              <FilterSelect
+                label={field.name}
+                shortcut={field.field === 'status' ? 'filter' : undefined}
+                any={field.any}
+                value={filter[field.field]}
+                options={field.options}
+                onChange={(v) => onChange(withField(filter, field.field, v))}
+              />
+            </div>
+          ))}
+        </div>
+        <p className="mt-3 text-xs text-faint">
+          Filters live in the address, so a link or a saved view keeps them.
+        </p>
       </fieldset>
-    </>
+    </div>
   );
 }
 
+/** Closes on a press outside, or when focus moves on out of it (Tab past the last field). */
+function useCloseOutside(wrap: RefObject<HTMLElement | null>, open: boolean, close: () => void) {
+  useEffect(() => {
+    if (!open) return;
+    const outside = (target: EventTarget | null) =>
+      target instanceof Node && !wrap.current?.contains(target);
+    const onPointer = (event: PointerEvent) => outside(event.target) && close();
+    const onFocus = (event: FocusEvent) => outside(event.target) && close();
+    document.addEventListener('pointerdown', onPointer);
+    document.addEventListener('focusin', onFocus);
+    return () => {
+      document.removeEventListener('pointerdown', onPointer);
+      document.removeEventListener('focusin', onFocus);
+    };
+  }, [wrap, open, close]);
+}
+
+/** Every field the board can be filtered by, with its choices; cycles and releases once loaded. */
+function useFilterFields(
+  workspaceId: string,
+  projectId: string,
+  labels: readonly { id: string; name: string }[],
+): FilterChoice[] {
+  const members = useQuery({
+    queryKey: ['members', workspaceId],
+    queryFn: () => call(contracts['members.list'], { params: { workspaceId } }),
+  });
+  const cycles = useCycles(workspaceId, projectId);
+  const releases = useReleases(workspaceId);
+  const cycleOptions = (cycles.data?.cycles ?? []).map((c) => ({ value: c.id, label: c.name }));
+  const releaseOptions = (releases.data?.releases ?? []).map((r) => ({
+    value: r.id,
+    label: r.name,
+  }));
+  return [
+    {
+      field: 'status',
+      name: 'Status',
+      any: 'Any status',
+      options: BOARD_COLUMNS.map((s: IssueStatus) => ({ value: s, label: statusLabel(s) })),
+    },
+    {
+      field: 'priority',
+      name: 'Priority',
+      any: 'Any priority',
+      options: ISSUE_PRIORITIES.map((p: IssuePriority) => ({ value: p, label: priorityLabel(p) })),
+    },
+    {
+      field: 'assigneeId',
+      name: 'Assignee',
+      any: 'Anyone',
+      options: [
+        // Work nobody has taken yet, for triage and planning.
+        { value: NO_ASSIGNEE, label: 'No one' },
+        ...(members.data?.members ?? []).map((m) => ({ value: m.userId, label: m.name })),
+      ],
+    },
+    {
+      field: 'labelId',
+      name: 'Label',
+      any: 'Any label',
+      // Work nobody has sorted yet, for triage.
+      options: [
+        { value: NO_LABEL, label: 'No labels' },
+        ...labels.map((l) => ({ value: l.id, label: l.name })),
+      ],
+    },
+    { field: 'due', name: 'Due', any: 'Any due day', options: DUE_OPTIONS },
+    { field: 'estimate', name: 'Estimate', any: 'Any estimate', options: ESTIMATE_OPTIONS },
+    ...(cycleOptions.length > 0
+      ? ([
+          { field: 'cycleId', name: 'Cycle', any: 'Any cycle', options: cycleOptions },
+          { field: 'carried', name: 'Carried', any: 'Any work', options: CARRIED_OPTIONS },
+        ] as FilterChoice[])
+      : []),
+    ...(releaseOptions.length > 0
+      ? ([
+          { field: 'releaseId', name: 'Release', any: 'Any release', options: releaseOptions },
+        ] as FilterChoice[])
+      : []),
+  ];
+}
+
 /** By due day, on your own calendar; overdue counts only work still open. */
-const DUE_OPTIONS: Option[] = [
+const DUE_OPTIONS = [
   { value: 'overdue', label: 'Overdue' },
   { value: 'today', label: 'Due today' },
   { value: 'week', label: 'Due this week' },
   { value: 'none', label: 'No due day' },
 ];
 
-/** Work moved on from an earlier cycle unfinished: what keeps slipping. */
 /** By estimate; over it means more time logged than it was estimated to take. */
-const ESTIMATE_OPTIONS: Option[] = [
+const ESTIMATE_OPTIONS = [
   { value: 'set', label: 'Estimated' },
   { value: 'none', label: 'No estimate' },
   { value: 'over', label: 'Over its estimate' },
 ];
 
-const CARRIED_OPTIONS: Option[] = [{ value: 'yes', label: 'Carried over' }];
-
-/** The cycle, carried-work and release filters: their places kept while what they offer loads. */
-function CycleAndReleaseFilters({
-  workspaceId,
-  projectId,
-  filter,
-  onChange,
-}: {
-  workspaceId: string;
-  projectId: string;
-  filter: BoardFilter;
-  onChange: (next: BoardFilter) => void;
-}) {
-  const cycles = useCycles(workspaceId, projectId);
-  const cycleOptions: Option[] = (cycles.data?.cycles ?? []).map((c) => ({
-    value: c.id,
-    label: c.name,
-  }));
-  const releases = useReleases(workspaceId);
-  const releaseOptions: Option[] = (releases.data?.releases ?? []).map((r) => ({
-    value: r.id,
-    label: r.name,
-  }));
-
-  return (
-    <>
-      {/* Held as a still, empty select while cycles and releases load, so the
-          row is the shape it will be and the board below does not jump. */}
-      {cycles.isPending ? <PendingSelect any="Any cycle" /> : null}
-      {cycles.isPending ? <PendingSelect any="Any work" /> : null}
-      {cycleOptions.length > 0 ? (
-        <FilterSelect
-          label="Cycle"
-          any="Any cycle"
-          value={filter.cycleId}
-          options={cycleOptions}
-          onChange={(v) => onChange(withField(filter, 'cycleId', v))}
-        />
-      ) : null}
-      {cycleOptions.length > 0 ? (
-        <FilterSelect
-          label="Carried"
-          any="Any work"
-          value={filter.carried}
-          options={CARRIED_OPTIONS}
-          onChange={(v) => onChange(withField(filter, 'carried', v))}
-        />
-      ) : null}
-      {releases.isPending ? <PendingSelect any="Any release" /> : null}
-      {releaseOptions.length > 0 ? (
-        <FilterSelect
-          label="Release"
-          any="Any release"
-          value={filter.releaseId}
-          options={releaseOptions}
-          onChange={(v) => onChange(withField(filter, 'releaseId', v))}
-        />
-      ) : null}
-    </>
-  );
-}
-
-/** A filter not ready yet: its place kept, not offered. */
-function PendingSelect({ any }: { any: string }) {
-  return (
-    <select disabled aria-hidden="true" tabIndex={-1} className={`${FIELD_CLASS} opacity-50`}>
-      <option>{any}</option>
-    </select>
-  );
-}
+/** Work moved on from an earlier cycle unfinished: what keeps slipping. */
+const CARRIED_OPTIONS = [{ value: 'yes', label: 'Carried over' }];
 
 function FilterSelect({
   label,
@@ -384,7 +388,11 @@ function SavedViews({
           }}
           aria-label="Saved view"
           data-shortcut="views"
-          className={[FIELD_CLASS, current ? 'border-accent/60 text-content' : ''].join(' ')}
+          className={[
+            FIELD_CLASS,
+            '!w-auto max-w-48 rounded-full px-3',
+            current ? 'border-accent/60 text-content' : '',
+          ].join(' ')}
         >
           <option value="">
             {isFiltered(filter) && !current ? 'Unsaved filter' : 'All issues'}
@@ -398,7 +406,7 @@ function SavedViews({
       )}
       {action}
       {remove.error && (
-        <p role="alert" className="col-span-full text-xs text-danger-soft">
+        <p role="alert" className="basis-full text-xs text-danger-soft">
           {(remove.error as Error).message}
         </p>
       )}
@@ -440,7 +448,7 @@ function SaveView({
         onClick={() => setOpen(true)}
         // The board's V key (C2) lands here when there is no view to pick yet.
         data-shortcut="views"
-        className={`${QUIET_BUTTON} justify-self-start`}
+        className={QUIET_BUTTON}
       >
         Save view…
       </button>
@@ -453,7 +461,7 @@ function SaveView({
   }
 
   return (
-    <form onSubmit={onSubmit} className="col-span-full flex flex-wrap items-center gap-2">
+    <form onSubmit={onSubmit} className="flex flex-wrap items-center gap-2">
       <input
         value={name}
         onChange={(event) => setName(event.target.value)}

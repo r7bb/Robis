@@ -329,7 +329,6 @@ export function ProjectBoard({
         onChange={setFilter}
         canEdit={may(role, 'saveView')}
         labels={labels.data?.labels ?? []}
-        alsoOn={Number(!manual)}
       >
         <SortChoice sort={sort} onChange={(next) => go(filter, next)} />
       </BoardFilters>
@@ -687,15 +686,15 @@ function filterSummary(filter: BoardFilter, shown: number, total: number): strin
 
 /** How the columns are ordered, and, when sorted, why cards cannot be dragged. */
 function SortChoice({ sort, onChange }: { sort: BoardSort; onChange: (next: BoardSort) => void }) {
-  // Sits in the filter grid: one cell for the choice, a full row for the note.
+  // At the end of the filter bar; the note, when sorted, on a line below.
   return (
     <>
-      <label className="flex min-w-0 items-center gap-2 text-xs text-muted">
+      <label className="flex items-center gap-2 text-xs text-muted">
         <span>Order</span>
         <select
           value={sort}
           onChange={(event) => onChange(event.target.value as BoardSort)}
-          className="h-8 min-w-0 flex-1 truncate rounded-md border border-line bg-surface px-2 py-1 text-xs text-content focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+          className="h-8 rounded-full border border-line bg-surface px-3 py-1 text-xs text-content focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
         >
           {BOARD_SORTS.map((option) => (
             <option key={option} value={option}>
@@ -705,7 +704,7 @@ function SortChoice({ sort, onChange }: { sort: BoardSort; onChange: (next: Boar
         </select>
       </label>
       {sort === 'manual' ? null : (
-        <span className="col-span-full text-xs text-faint">
+        <span className="basis-full text-right text-xs text-faint">
           Sorted by {SORT_NAMES[sort].toLowerCase()}. Order by hand to drag cards into place.
         </span>
       )}

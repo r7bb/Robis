@@ -206,11 +206,11 @@ no write lost and nothing done twice.
   desktop: what is assigned to you, a plan for the rest of your day and your
   mentions side by side, each scrolling inside itself; your workspaces moved
   to a section of their own beside Today.
-- **Filters in line, and a message box that fits.** The board's filters sit
-  in one grid of equal boxes that line up in columns at any width, with
-  Order among them; the chat's message box keeps its hint on one line, drops
-  the keyboard tip where there is no room for it, and its buttons stand
-  level.
+- **One line of filters, and a message box that fits.** A board's filters
+  now sit behind one Filter button: the ones in use show as words along the
+  bar (Status: Done), each taken off with a tap, with Order at the end; the
+  chat's message box keeps its hint on one line, drops the keyboard tip
+  where there is no room for it, and its buttons stand level.
 - **Download Robis.** A Download page (linked along the top and the foot of
   the site) installs Robis on the device you are on: one button where the
   browser offers it, the two taps on an iPhone, Add to Dock on a Mac, and
