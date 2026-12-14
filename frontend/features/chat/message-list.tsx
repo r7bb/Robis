@@ -144,6 +144,11 @@ export function MessageList({
 
   // A room opens on its latest message, unless a link names one to open at.
   const landed = useRef(false);
+  // Whether the reader has moved the list themselves (wheel, finger, keys).
+  // Until they have, it keeps following the newest message: the room can
+  // first draw what was kept from last time, and what is fresh arrives just
+  // after, which is still opening the room, not news to jump to.
+  const touched = useRef(false);
   // Up in the history: the way back to the newest, and what came in since.
   const [jump, jumpTo] = useReducer(jumpAfter, { away: false, fresh: 0 });
   const still = useReducedMotion();
@@ -164,7 +169,7 @@ export function MessageList({
     }
 
     const distanceFromBottom = element.scrollHeight - element.scrollTop - element.clientHeight;
-    if (distanceFromBottom > 160) {
+    if (distanceFromBottom > 160 && touched.current) {
       jumpTo({ type: 'arrived' });
       return;
     }
@@ -190,10 +195,16 @@ export function MessageList({
         element.scrollTop = element.scrollHeight;
       }
     });
+    const byHand = () => {
+      touched.current = true;
+    };
+    const HANDS = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
     element.addEventListener('scroll', onScroll, { passive: true });
+    for (const hand of HANDS) element.addEventListener(hand, byHand, { passive: true });
     keep.observe(column);
     return () => {
       element.removeEventListener('scroll', onScroll);
+      for (const hand of HANDS) element.removeEventListener(hand, byHand);
       keep.disconnect();
     };
   }, []);

@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A room always opens at its newest message** (2026-12-14). Opening a chat
+  room now lands on its newest message even when the room first shows what
+  was kept from last time and the rest arrives a moment later; it follows
+  the newest until you scroll yourself.
 - **Link to a chapter of the tour** (2026-12-14). The Get started tour now
   keeps the chapter you are on in its address (robis.me/start?slide=desk),
   so a link opens that chapter and a reload stays where you were.
