@@ -8,6 +8,7 @@ import { Avatar } from '../../components/ui/avatar.tsx';
 import { ApiError, BASE_URL, call, type Member } from '../../lib/api.ts';
 import { formatDateTime } from '../../lib/i18n/format.ts';
 import { personHref } from '../../lib/links.ts';
+import { personTitle } from '../../lib/person-title.ts';
 import { popEnded, popOnPress } from '../../lib/press-pop.ts';
 import { ago } from '../../lib/time.ts';
 import { useCopy } from '../../lib/use-copy.ts';
@@ -59,6 +60,17 @@ export function PostCard({
         <div className="min-w-0 flex-1 leading-tight">
           <Link
             href={personHref(workspaceId, post.authorId)}
+            // Who they are on a hover, as on a name in chat: what they do, their bio, their time.
+            title={personTitle(
+              name,
+              {
+                title: author?.title,
+                pronouns: author?.pronouns,
+                bio: author?.bio,
+                zone: author?.localTimeZone,
+              },
+              new Date(),
+            )}
             className="rounded text-sm font-medium text-content underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           >
             {name}
