@@ -72,6 +72,8 @@ export type DeleteButtonProps = {
   allowed?: boolean;
   /** Tucked into a list row, so it can sit inside a link without triggering it. */
   className?: string;
+  /** What a menu standing in for it calls it (Delete), rather than its long name. */
+  menuLabel?: string;
 };
 
 export function DeleteButton({
@@ -82,6 +84,7 @@ export function DeleteButton({
   requiresPassword = false,
   allowed = true,
   className = '',
+  menuLabel,
 }: DeleteButtonProps) {
   const [open, setOpen] = useState(false);
   const [password, setPassword] = useState('');
@@ -145,6 +148,7 @@ export function DeleteButton({
         type="button"
         aria-label={`Delete ${kind} ${name}`}
         title={`Delete ${kind}`}
+        data-menu-label={menuLabel}
         onClick={(event) => {
           // These often sit inside a link or a draggable card.
           event.preventDefault();

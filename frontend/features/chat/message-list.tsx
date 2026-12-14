@@ -3,11 +3,13 @@
 import type { Avatar as AvatarRef, UserStatus } from '@robis/shared';
 import Link from 'next/link';
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import { DeleteButton } from '../../components/delete-button.tsx';
 import { EmptyView } from '../../components/empty-view.tsx';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { BASE_URL } from '../../lib/api.ts';
 import { personHref } from '../../lib/links.ts';
 import { type PersonFacts, personTitle } from '../../lib/person-title.ts';
+import { quotePreview } from '../../lib/quote-preview.ts';
 import { formatDaySeparator, formatExact, formatTime, isSameDay } from '../../lib/time.ts';
 import { useArrivals } from '../../lib/use-arrivals.ts';
 import { useMemberFacts, useMemberStatuses } from '../../lib/use-member-avatars.ts';
@@ -566,16 +568,15 @@ function MessageActions({
       <MarkUnreadButton message={message} />
       <CopyMessageText message={message} />
       <CopyMessageLink workspaceId={workspaceId} message={message} />
-      {deletable ? (
-        <button
-          type="button"
-          onClick={onDelete}
-          className="rounded px-1.5 py-0.5 text-[10px] text-faint hover:text-danger-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
-          aria-label={`Delete message from ${message.authorName}`}
-        >
-          Delete
-        </button>
-      ) : null}
+      {/* Asked once more first: a right click puts Delete near the pointer. */}
+      <DeleteButton
+        allowed={deletable}
+        kind="message"
+        name={quotePreview(message.body || 'a picture')}
+        onConfirm={() => onDelete()}
+        menuLabel="Delete"
+        className="rounded px-1"
+      />
     </div>
   );
 }

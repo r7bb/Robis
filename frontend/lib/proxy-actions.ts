@@ -25,6 +25,8 @@ const DANGER = /^(delete|take down|remove)\b/i;
 
 /** What a control is called: its words, or its name when it shows only a mark. */
 export function labelOf(control: HTMLElement): string {
+  const named = control.dataset.menuLabel;
+  if (named) return named;
   return menuLabel(
     control.textContent ?? '',
     control.getAttribute('aria-label'),

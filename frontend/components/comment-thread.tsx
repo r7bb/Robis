@@ -20,6 +20,7 @@ import { useEmojiSuggest } from '../lib/emoji/use-emoji-suggest.tsx';
 import { formatDateTime } from '../lib/i18n/format.ts';
 import { commentDraftBox } from '../lib/kept-draft.ts';
 import { personTitle } from '../lib/person-title.ts';
+import { quotePreview } from '../lib/quote-preview.ts';
 import { remembered } from '../lib/remembered.ts';
 import { isSubmitKey } from '../lib/submit-key.ts';
 import { useKeptDraft } from '../lib/use-kept-draft.ts';
@@ -40,12 +41,6 @@ import { AgentBadge } from './ui/primitives.tsx';
 
 /** A thread this long is worth a summary (D3), where assistance is on. */
 const SUMMARY_FROM = 3;
-
-/** Comments have no title, so the dialog quotes the opening of the body. */
-function preview(body: string): string {
-  const flat = body.replace(/\s+/g, ' ').trim();
-  return flat.length > 60 ? `“${flat.slice(0, 60)}…”` : `“${flat}”`;
-}
 
 /**
  * Comments on an issue.
@@ -302,7 +297,7 @@ export function CommentThread({
                   <DeleteButton
                     allowed={me.data?.user.id === comment.authorId}
                     kind="comment"
-                    name={preview(comment.body)}
+                    name={quotePreview(comment.body)}
                     onConfirm={() => remove.mutateAsync(comment.id)}
                     className="-my-1"
                   />
