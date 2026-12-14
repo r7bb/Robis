@@ -1482,3 +1482,61 @@ body {
     justify-content: flex-end;
   }
 }
+
+/*
+ * A card just moved into Done (features/board/card-motion.ts): a ring in
+ * Done's own green opens around it and a tick pops at its corner, once.
+ * Under reduced motion nothing plays.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  [data-done] {
+    position: relative;
+    animation: card-done-ring 700ms var(--ease);
+  }
+
+  [data-done]::after {
+    content: "✓";
+    position: absolute;
+    top: -0.55rem;
+    right: -0.45rem;
+    display: grid;
+    place-items: center;
+    width: 1.35rem;
+    height: 1.35rem;
+    border-radius: 9999px;
+    background: rgb(52 211 153);
+    color: rgb(6 30 22);
+    font-size: 0.75rem;
+    font-weight: 700;
+    pointer-events: none;
+    animation: card-done-tick 700ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  }
+}
+
+@keyframes card-done-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgb(52 211 153 / 0.55);
+  }
+  100% {
+    box-shadow: 0 0 0 14px rgb(52 211 153 / 0);
+  }
+}
+
+@keyframes card-done-tick {
+  0% {
+    opacity: 0;
+    transform: scale(0.2) rotate(-25deg);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1.15) rotate(0);
+  }
+  75% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.9) translateY(-4px);
+  }
+}

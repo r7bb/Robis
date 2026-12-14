@@ -11,7 +11,7 @@ import {
   useState,
 } from 'react';
 import { dropPosition } from '../../lib/board-order.ts';
-import { settle } from './card-motion.ts';
+import { celebrate, finishes, settle } from './card-motion.ts';
 import { placeOfGap } from './drop-gap.ts';
 import { type LetGo, noteLetGo } from './let-go.ts';
 import { type LastMove, undoable } from './move-undo.ts';
@@ -121,6 +121,7 @@ export function useBoardDrag(
       throw error;
     }
     if (!from) settle(id);
+    if (finishes(card.status, status)) celebrate(id);
   }
 
   /**

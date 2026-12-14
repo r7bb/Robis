@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Finishing a card feels like it** (2026-12-14). Moving a card into Done,
+  by dragging it, from its menu or with a key, now plays a short ring in
+  Done’s green and a tick at its corner, once, after it lands.
 - **Right-click a card** (2026-12-14). Right-click a card on a board, or
   press Shift-F10 on it, for a menu at the pointer: open it here or in a new
   tab, take it, copy its link, move it to another column or give it another

@@ -202,6 +202,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Finishing a card feels like it.** Moving a card into Done, by dragging
+  it, from its menu or with a key, now plays a short ring in Done’s green
+  and a tick at its corner, once, after it lands.
 - **Right-click a card.** Right-click a card on a board, or press Shift-F10
   on it, for a menu at the pointer: open it here or in a new tab, take it,
   copy its link, move it to another column or give it another priority, its
@@ -211,12 +214,6 @@ no write lost and nothing done twice.
   press and hold it on a phone, or press Shift-F10, for a menu with every
   reaction in one row, then Reply, Edit, Remind me, Pin, Save, Mark unread,
   Copy text, Copy link, Make an issue and Delete.
-- **Toolbars that fit their room.** The actions above an issue and in the
-  chat’s header now fit whatever room they have: each stays on one line, and
-  those that do not fit go into a More menu (⋯), coming back as the window
-  or the chat panel widens. The room’s name in the chat header no longer
-  runs over Mute, and the bar along the top no longer lets the search box
-  cover New or a badge cover Chat on a tablet or phone.
 
 <!-- latest:end -->
 

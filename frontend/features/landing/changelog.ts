@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-14',
     area: 'Product',
+    title: 'Finishing a card feels like it',
+    brief:
+      'Moving a card into Done, by dragging it, from its menu or with a key, now plays a short ring in Done’s green and a tick at its corner, once, after it lands.',
+    summary:
+      'Finishing something on a board looked the same as any other move. Now a card that arrives in Done from another column, however it got there, gets a moment of its own once it has landed: a ring in the green that marks Done opens around it, and a tick pops up at its corner and fades. Reordering cards within Done, or moving one out again, plays nothing. Under reduced motion nothing plays at all.',
+    checked:
+      'Unit tests for when a card counts as finished (moved into Done from any other column, not reordered within it or moved out). The full suite, lint, typecheck and knip; watched on robis.me after deploying.',
+  },
+  {
+    date: '2026-12-14',
+    area: 'Product',
     title: 'Right-click a card',
     brief:
       'Right-click a card on a board, or press Shift-F10 on it, for a menu at the pointer: open it here or in a new tab, take it, copy its link, move it to another column or give it another priority, its own column and priority ticked.',
