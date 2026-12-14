@@ -26,7 +26,9 @@ export default function PrivacyPage() {
         terms question, the session with your browser's user agent, and whatever you add to its demo
         workspace. Your network address is counted, briefly, to limit how many sandboxes one network
         starts. After 24 hours, or sooner if you end it, the sandbox and everything in it is
-        deleted.
+        deleted. Your browser also keeps a small cookie saying only that it is in a sandbox, so the
+        page can make room for the sandbox's notice as it loads; it holds nothing about you, and it
+        is removed when the sandbox ends or after a day.
       </p>
       <h2>Inside a workspace</h2>
       <p>

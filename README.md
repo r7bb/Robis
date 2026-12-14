@@ -202,6 +202,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A board no longer jumps as it opens.** Opening a board, the page no
+  longer jumps down as its parts arrive: the box for a new issue, the
+  cycle’s bar, the filters and, when trying Robis, the sandbox’s notice all
+  have their room from the start.
 - **What’s new shows every entry at once.** On What’s new, only the first
   few entries now rise in one after another; the rest show straight away,
   where an entry a hundred down used to stay blank for seconds. Its feed
@@ -210,9 +214,6 @@ no write lost and nothing done twice.
 - **Finishing a cycle is cheered.** When the last issue in a board’s cycle
   is done while you are looking, the cycle’s bar glows and a line says
   everything in it is done, for a few seconds.
-- **A room stays at its newest message.** Opening a chat room lands on its
-  newest message even when something appears under the list just after, such
-  as a tip, the reply bar or a message waiting to send.
 
 <!-- latest:end -->
 

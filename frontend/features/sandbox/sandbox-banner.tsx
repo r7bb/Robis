@@ -7,6 +7,8 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { ApiError, call } from '../../lib/api.ts';
 import { getSyncEngine } from '../../lib/sync.ts';
+import { noteSandbox } from './sandbox-cookie.ts';
+import { useSandboxLikely } from './sandbox-hint.tsx';
 import { endsAt } from './sandbox-model.ts';
 
 /** How often the time left is read again, so "in a few minutes" arrives on its own. */
@@ -28,6 +30,7 @@ export function SandboxBanner({ until }: { until: string | Date | null | undefin
   const [confirming, setConfirming] = useState(false);
   const [ending, setEnding] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const likely = useSandboxLikely();
 
   // The safer choice is the one put under the keyboard when asked.
   const keep = useRef<HTMLButtonElement>(null);
@@ -41,6 +44,15 @@ export function SandboxBanner({ until }: { until: string | Date | null | undefin
     return () => clearInterval(timer);
   }, [until]);
 
+  // The note the server reads to keep this banner's room: kept true while
+  // the account is a sandbox, dropped once it is known not to be one.
+  useEffect(() => {
+    if (until === undefined) return;
+    noteSandbox(Boolean(until));
+  }, [until]);
+
+  // Not known yet, but likely: its room, unseen, so the page does not jump.
+  if (until === undefined && likely) return <BannerRoom />;
   if (!until) return null;
   const ends = new Date(until);
 
@@ -49,6 +61,7 @@ export function SandboxBanner({ until }: { until: string | Date | null | undefin
     setError(null);
     try {
       await call(contracts['auth.endSandbox']);
+      noteSandbox(false);
       // Nothing of the sandbox stays on this browser either.
       await getSyncEngine().clearLocal();
       // Away first, then the cache: cleared first, this page would refetch as nobody.
@@ -100,6 +113,24 @@ export function SandboxBanner({ until }: { until: string | Date | null | undefin
           {error}
         </span>
       ) : null}
+    </section>
+  );
+}
+
+/** The banner's room, the same shape and unseen, while who you are loads. */
+function BannerRoom() {
+  return (
+    <section
+      aria-hidden="true"
+      className="invisible flex shrink-0 flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b border-line bg-raised px-4 py-1.5 text-center text-xs text-muted"
+    >
+      <span>
+        You are trying Robis. This sandbox and everything in it is removed at 00:00 tomorrow.
+      </span>
+      <span className="flex items-center gap-1">
+        <span className={BUTTON}>Create an account</span>
+        <span className={BUTTON}>End it now</span>
+      </span>
     </section>
   );
 }

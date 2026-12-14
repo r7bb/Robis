@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-14',
+    area: 'Product',
+    title: 'A board no longer jumps as it opens',
+    brief:
+      'Opening a board, the page no longer jumps down as its parts arrive: the box for a new issue, the cycle’s bar, the filters and, when trying Robis, the sandbox’s notice all have their room from the start.',
+    summary:
+      'A board drew its columns first and then, a moment later, the parts that wait on a reply: the box to add an issue once your role was known, the filters for cycles and releases, the cycle’s bar, and for a visitor the line saying it is a sandbox. Each pushed the board down as it came, so what you were about to click moved; a measure of how far a page jumps while loading put it at 0.56, where a tenth is already poor. Now each keeps its room while it loads: the new-issue box shows, still, until your role is known (and goes only for someone who may not add issues), the filters still to come are held as greyed selects, the cycle’s bar keeps its height, and the sandbox’s notice is drawn unseen until the account is known. For that last one the browser keeps a small cookie saying only that it is in a sandbox, read by the server so the room is there from the first paint; it holds nothing about you, goes when the sandbox ends or after a day, and the privacy notice (a draft) says so.',
+    checked:
+      'Measured on robis.me in a sandbox, reloading the board with a recorder of every layout shift and what moved, before and after each part; unit tests for the sandbox note’s cookie; the full suite, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-14',
     area: 'Site',
     title: 'What’s new shows every entry at once',
     brief:

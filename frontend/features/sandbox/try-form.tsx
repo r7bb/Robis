@@ -8,6 +8,7 @@ import { type FormEvent, useState } from 'react';
 import { AuthButton, AuthError, AuthLink, AuthShell } from '../../components/auth-shell.tsx';
 import { ApiError, call } from '../../lib/api.ts';
 import { getSyncEngine } from '../../lib/sync.ts';
+import { noteSandbox } from './sandbox-cookie.ts';
 import { SANDBOX_HOLDS } from './sandbox-model.ts';
 
 const LINK = 'whitespace-nowrap text-content underline underline-offset-2';
@@ -46,6 +47,8 @@ export function TryForm() {
       // Offline data another account left on this browser is not shown here.
       await getSyncEngine().claimFor(made.user.id);
       await queryClient.invalidateQueries();
+      // Noted for the server, so the sandbox's banner has its room from the first paint.
+      noteSandbox(true);
       router.replace(`/workspaces/${made.workspaceId}/projects/${made.projectId}`);
     } catch (cause) {
       setError(
