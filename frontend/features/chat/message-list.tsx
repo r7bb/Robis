@@ -173,8 +173,9 @@ export function MessageList({
   }, [lastId]);
 
   // Pinned while the reader is at the end: what loads in after a message is
-  // drawn (a picture, an avatar, the unread line) grows the column, and the
-  // newest message must stay in view, not slip under the composer.
+  // drawn (a picture, an avatar, the unread line) grows the column, and what
+  // appears under the list shortens it; either way the newest message must
+  // stay in view, not slip under the composer.
   const pinned = useRef(true);
   useEffect(() => {
     const element = scroller.current;
@@ -192,6 +193,10 @@ export function MessageList({
     });
     element.addEventListener('scroll', onScroll, { passive: true });
     keep.observe(column);
+    // And the list's own height: something drawn under it after it opened
+    // (a tip, the reply bar, a message waiting to send) shortens it, which
+    // would leave the newest message hidden below the fold.
+    keep.observe(element);
     return () => {
       element.removeEventListener('scroll', onScroll);
       keep.disconnect();
