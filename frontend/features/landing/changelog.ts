@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-14',
     area: 'Product',
+    title: 'Finishing a cycle is cheered',
+    brief:
+      'When the last issue in a board’s cycle is done while you are looking, the cycle’s bar glows and a line says everything in it is done, for a few seconds.',
+    summary:
+      'A card moved into Done already gets a moment of its own; finishing a whole cycle did not. Now, when the last counted issue in the cycle shown above a board is done while you watch (moved there by you or anyone else), its progress bar glows from the accent to Done’s green and a line beneath says Everything in that cycle is done, then both settle after a few seconds. A screen reader hears the line. It is never shown for a cycle that was already finished when the board opened, nor for one with nothing in it, and taking the last open issue out of a cycle counts as finishing it. Under reduced motion the line shows without the glow.',
+    checked:
+      'Unit tests for when a cycle counts as just finished (the last issue done while watching, the last open one taken out, never one already finished or empty, never another cycle in its place). The full suite, lint, typecheck and knip; watched on robis.me after deploying.',
+  },
+  {
+    date: '2026-12-14',
+    area: 'Product',
     title: 'A room stays at its newest message',
     brief:
       'Opening a chat room lands on its newest message even when something appears under the list just after, such as a tip, the reply bar or a message waiting to send.',

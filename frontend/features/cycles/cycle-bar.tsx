@@ -17,6 +17,7 @@ import {
   overlapping,
 } from './cycle-days.ts';
 import { LeftOverLine } from './left-over-line.tsx';
+import { useCycleCheer } from './use-cycle-cheer.ts';
 import { type Cycle, currentCycle, cyclesKey, useCycles } from './use-cycles.ts';
 
 /** A new cycle is this long unless changed. */
@@ -108,6 +109,7 @@ function CycleProgress({
   const share = counted > 0 ? Math.round((cycle.done / counted) * 100) : 0;
   const running = cycle.startsOn <= today;
   const [charting, setCharting] = useState(false);
+  const cheering = useCycleCheer({ id: cycle.id, done: cycle.done, counted });
   return (
     <div>
       <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs">
@@ -141,8 +143,20 @@ function CycleProgress({
         </span>
       </div>
       <div aria-hidden="true" className="mt-1.5 h-1 rounded-full bg-surface">
-        <div className="h-full rounded-full bg-accent" style={{ width: `${share}%` }} />
+        <div
+          className={`h-full rounded-full bg-accent ${cheering ? 'cycle-bar-cheer' : ''}`}
+          style={{ width: `${share}%` }}
+        />
       </div>
+      {/* Always there, so finishing the cycle is said aloud as well as shown. */}
+      <p aria-live="polite" className="text-xs">
+        {cheering ? (
+          <span className="cycle-cheer mt-1.5 inline-flex items-center gap-1.5 font-medium text-content">
+            <span aria-hidden="true">🎉</span>
+            Everything in {cycle.name} is done.
+          </span>
+        ) : null}
+      </p>
       {charting ? <BurnUpChart workspaceId={workspaceId} cycleId={cycle.id} /> : null}
     </div>
   );

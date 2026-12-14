@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Finishing a cycle is cheered** (2026-12-14). When the last issue in a
+  board’s cycle is done while you are looking, the cycle’s bar glows and a
+  line says everything in it is done, for a few seconds.
 - **A room stays at its newest message** (2026-12-14). Opening a chat room
   lands on its newest message even when something appears under the list
   just after, such as a tip, the reply bar or a message waiting to send.
