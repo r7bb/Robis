@@ -141,7 +141,7 @@ export function ActionMenu({
         transformOrigin: placed?.origin,
         visibility: placed ? 'visible' : 'hidden',
       }}
-      className="action-menu fixed inset-auto m-0 max-h-[min(26rem,calc(100dvh-16px))] w-max min-w-44 max-w-[min(18rem,calc(100vw-16px))] overflow-y-auto overscroll-contain rounded-xl border border-line bg-raised p-1 text-content shadow-xl shadow-black/40"
+      className="action-menu fixed inset-auto m-0 max-h-[min(36rem,calc(100dvh-16px))] w-max min-w-44 max-w-[min(18rem,calc(100vw-16px))] overflow-y-auto overscroll-contain rounded-xl border border-line bg-raised p-1 text-content shadow-xl shadow-black/40"
     >
       {at ? header : null}
       {at
