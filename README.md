@@ -239,14 +239,16 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Direct messages, read by the people in them and nobody else.** Write to
+  one person or a small group privately. Admins and owners cannot read it,
+  it is off until an owner turns it on, and it can be searched, downloaded,
+  blocked and reported.
 - **The landing page starts with the name, and scrolling tells the rest.**
   The first screen is ROBIS and nothing else. Scrolling walks through its
   letters, and after S the promise and the way in rise under the whole word
   and stay.
 - **A board opens cleanly in Safari.** Opening a board in Safari no longer
   makes the page throw itself away and draw again.
-- **Table and timeline views of a board.** See a board as a sortable table
-  or on a week-by-week timeline, filters kept, in a link you can share.
 
 <!-- latest:end -->
 

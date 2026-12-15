@@ -26,6 +26,8 @@ import { directReactionsOf, readDirectMessage, readDirectMessages } from './wire
 const REACTIONS_PER_MINUTE = 60;
 /** Pins and unpins a minute, as a room's. */
 const PINS_PER_MINUTE = 30;
+/** Edits and deletes a minute: each tells every participant's open pages, so a script is held. */
+const CHANGES_PER_MINUTE = 60;
 
 type Tx = Parameters<Parameters<Database['transaction']>[0]>[0];
 
@@ -62,6 +64,11 @@ export async function directMessageRoutes(app: FastifyInstance, opts: { db: Data
     windowMs: 60_000,
   });
   const pinLimit = rateLimit({ name: 'direct-pins', limit: PINS_PER_MINUTE, windowMs: 60_000 });
+  const changeLimit = rateLimit({
+    name: 'direct-changes',
+    limit: CHANGES_PER_MINUTE,
+    windowMs: 60_000,
+  });
 
   /** The message as it now stands, for its participants. */
   async function standing(workspaceId: string, conversationId: string, me: string, id: string) {
@@ -73,7 +80,7 @@ export async function directMessageRoutes(app: FastifyInstance, opts: { db: Data
   serve(
     app,
     contracts['direct.update'],
-    { preHandler: [requireAuth, requireDirect(db, 'workspace:read')] },
+    { preHandler: [requireAuth, requireDirect(db, 'workspace:read'), changeLimit] },
     async (request, { params: { messageId }, body: input }) => {
       const { workspaceId } = currentMembership(request);
       const me = currentUser(request).id;
@@ -97,7 +104,7 @@ export async function directMessageRoutes(app: FastifyInstance, opts: { db: Data
   serve(
     app,
     contracts['direct.delete'],
-    { preHandler: [requireAuth, requireDirect(db, 'workspace:read')] },
+    { preHandler: [requireAuth, requireDirect(db, 'workspace:read'), changeLimit] },
     async (request, { params: { messageId } }) => {
       const { workspaceId } = currentMembership(request);
       const me = currentUser(request).id;

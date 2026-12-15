@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Direct messages, read by the people in them and nobody else**
+  (2026-12-15). Write to one person or a small group privately. Admins and
+  owners cannot read it, it is off until an owner turns it on, and it can be
+  searched, downloaded, blocked and reported.
 - **The landing page starts with the name, and scrolling tells the rest**
   (2026-12-15). The first screen is ROBIS and nothing else. Scrolling walks
   through its letters, and after S the promise and the way in rise under the

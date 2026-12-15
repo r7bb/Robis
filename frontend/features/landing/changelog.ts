@@ -45,6 +45,27 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-15',
+    area: 'Product',
+    title: 'Direct messages, read by the people in them and nobody else',
+    brief:
+      'Write to one person or a small group privately. Admins and owners cannot read it, it is off until an owner turns it on, and it can be searched, downloaded, blocked and reported.',
+    summary:
+      "Direct messages are here, off until a workspace's owner turns them on. Start a conversation with one person, or a group of three to eight, from Direct messages in the sidebar; guests can answer but not start one. Only the people in a conversation read it: admins and owners cannot, in the app or in the workspace export, and agents and access tokens are refused. Everything chat has is here too: unread counts, typing, edits, replies, reactions, pins and pictures. A notice says who wrote, never what. You can leave a conversation, block someone (they are not told), or report a message, which sends the admins a copy of it and of up to five before it that you choose. Search covers your own conversations, and Download my messages gives you a file of them by a link that works once. An owner can set how long messages are kept, and deleting your account deletes your messages. Leaving or being removed is for good: rejoining does not bring old conversations back. The retention, report and deletion rules are a draft for legal review.",
+    checked:
+      'An access table that asks every direct route as a member not in the conversation, an admin, an owner, a guest, an outsider, someone removed, an agent token and a personal token, and expects the same 404 as an unknown id; a canary test that writes a unique word and reads every other surface and every other table for it; tests by name for leaving, groups, blocking, reports, limits, search, the download link, retention and account deletion; a live-connection test that a non-participant hears nothing; lint, typecheck, knip and the full suite.',
+    feature: {
+      name: 'Direct messages',
+      where: 'Direct messages in the sidebar, once an owner turns them on under People',
+      layers: [
+        'Screen: a conversation list with search and unread counts, a thread with replies, reactions, pins and pictures, and block, report and leave',
+        'API: every route reaches a conversation only through your own current place in it, and refuses agent and access tokens with the same 404',
+        'Realtime: personal events and typing to participants alone, checked against the database each time',
+        'Database: tables of their own, never named by workspace search or the export; a worker job deletes messages past the retention period hourly',
+      ],
+    },
+  },
+  {
+    date: '2026-12-15',
     area: 'Site',
     title: 'The landing page starts with the name, and scrolling tells the rest',
     brief:

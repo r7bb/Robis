@@ -2432,7 +2432,8 @@ export const mutations = pgTable(
  * Deliberately not direct messages. DMs need a different privacy story (who
  * may read the transcript, what an export contains, what happens when
  * somebody leaves the workspace) and bolting them onto a workspace-scoped
- * table would answer those questions badly and silently. A channel is
+ * table would answer those questions badly and silently, so they have
+ * tables of their own (`directConversations` and after). A channel is
  * readable by exactly the people who can read the workspace -- a rule that
  * already exists, and is already tested.
  */
