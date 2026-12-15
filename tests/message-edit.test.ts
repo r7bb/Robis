@@ -66,6 +66,20 @@ describe('editing your own message', () => {
 });
 
 describe('what is refused', () => {
+  test('a room message or edit holding a control character is refused, not a server error', async () => {
+    // The database refuses a NUL; caught at the door it is a plain 400, as a direct message's is.
+    const { member, base, channel, message } = await setup();
+    const sent = await request(`${base}/channels/${channel.id}/messages`, {
+      method: 'POST',
+      actor: member,
+      payload: { body: 'Standup\u0000 at 10' },
+    });
+    expect(sent.statusCode).toBe(400);
+    expect((await edit(member, base, message.id, 'Bell\u0007')).statusCode).toBe(400);
+    // Line breaks and tabs are words' own and still go through.
+    expect((await edit(member, base, message.id, 'Line one\n\tLine two')).statusCode).toBe(200);
+  });
+
   test('someone else’s message, even for the owner: only its author changes its words', async () => {
     const { owner, base, message } = await setup();
     expect((await edit(owner, base, message.id, 'Not my words')).statusCode).toBe(403);

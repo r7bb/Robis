@@ -38,16 +38,7 @@ const SEARCH_QUERY_MAX = 200;
  */
 const anId = uuid.transform((value) => value.toLowerCase());
 
-/**
- * A direct message's words: as a room's, minus control characters other
- * than line breaks and tabs, which nobody types and the database refuses.
- */
-const directBody = createMessageSchema.shape.body.refine(
-  // biome-ignore lint/suspicious/noControlCharactersInRegex: matching them is the point.
-  (value) => !/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(value),
-  { message: 'Remove the control characters from the message' },
-);
-const directMessageBody = z.object({ body: directBody });
+const directMessageBody = z.object({ body: createMessageSchema.shape.body });
 
 /** Ids stay plain strings: one that is not a conversation is a 404, not a 400. */
 const conversationParams = workspaceParams.extend({ conversationId: z.string() });
