@@ -21,7 +21,7 @@ export function DirectDialog({
     <dialog
       {...dialogProps}
       aria-labelledby={titleId}
-      className="palette m-0 mx-auto mt-[10vh] max-h-[80vh] w-[min(30rem,calc(100%-2rem))] overflow-y-auto rounded-xl border border-line bg-raised p-0 text-content shadow-2xl backdrop:bg-black/55 backdrop:backdrop-blur-[2px]"
+      className="palette m-0 mx-auto mt-[10vh] max-h-[80vh] w-[min(30rem,calc(100%-2rem))] overflow-y-auto rounded-2xl border border-line bg-raised p-0 text-content shadow-2xl backdrop:bg-black/55 backdrop:backdrop-blur-[2px]"
     >
       <div className="border-b border-line px-5 py-3">
         <h2 id={titleId} className="text-sm font-semibold">

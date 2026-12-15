@@ -77,7 +77,7 @@ export function DirectSearchResults({
             <button
               type="button"
               onClick={() => onSelect(hit.conversationId)}
-              className="w-full rounded-md px-2 py-2 text-left transition-colors hover:bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+              className="w-full rounded-md px-2 py-2 text-left transition-colors hover:bg-content/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
             >
               <span className="flex items-baseline justify-between gap-2">
                 <span className="truncate text-sm font-medium text-content">{hit.authorName}</span>

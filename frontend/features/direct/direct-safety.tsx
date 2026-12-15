@@ -179,7 +179,7 @@ export function DirectReports({ workspaceId }: { workspaceId: string }) {
   return (
     <section
       aria-labelledby="direct-reports"
-      className="rounded-lg border border-line bg-raised p-4"
+      className="rounded-xl border border-line/70 bg-raised p-4 shadow-card"
     >
       <h2 id="direct-reports" className="text-sm font-medium text-content">
         Reports of direct messages{open > 0 ? ` (${open} open)` : ''}
@@ -193,7 +193,7 @@ export function DirectReports({ workspaceId }: { workspaceId: string }) {
       ) : null}
       <ul className="mt-3 space-y-3">
         {list.map((report) => (
-          <li key={report.id} className="rounded-md border border-line bg-surface p-3">
+          <li key={report.id} className="rounded-lg border border-line/60 bg-surface p-3">
             <p className="text-xs text-faint">
               <span className="font-medium text-content">
                 {report.reporterName ?? 'A deleted account'}

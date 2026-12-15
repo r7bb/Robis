@@ -35,7 +35,7 @@ export function DirectPolicy({ workspaceId }: { workspaceId: string }) {
   return (
     <section
       aria-labelledby="direct-policy"
-      className="rounded-lg border border-line bg-raised p-4"
+      className="rounded-xl border border-line/70 bg-raised p-4 shadow-card"
     >
       <div className="flex items-start justify-between gap-4">
         <div>
