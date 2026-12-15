@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-15',
     area: 'Product',
+    title: 'How long an issue has been in its status',
+    brief:
+      'Under an issue’s status the page says how long it has been there, such as for 3 days, read from its last move.',
+    summary:
+      'An issue that has sat in review for a fortnight looks the same as one moved there this morning, unless you dig through its history. Now the issue page says it plainly under the status: for 5 hours, for 3 days, for 2 weeks. It counts from the issue’s last change of status in its history, or from when it was filed if it never moved; editing the title or the description does not reset it. Hover for the exact moment.',
+    checked:
+      'API tests for an issue that never moved, one that moved, a title change that leaves the time alone and a second move that resets it; unit tests for the wording from minutes to months, and a clock slightly ahead; lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-15',
+    area: 'Product',
     title: 'Mark all direct messages read at once',
     brief:
       'Direct messages has Mark all read above the list while anything waits, as a room list does, muted conversations included.',

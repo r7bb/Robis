@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **How long an issue has been in its status** (2026-12-15). Under an
+  issue’s status the page says how long it has been there, such as for 3
+  days, read from its last move.
 - **Mark all direct messages read at once** (2026-12-15). Direct messages
   has Mark all read above the list while anything waits, as a room list
   does, muted conversations included.

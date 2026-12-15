@@ -239,15 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **How long an issue has been in its status.** Under an issue’s status the
+  page says how long it has been there, such as for 3 days, read from its
+  last move.
 - **Mark all direct messages read at once.** Direct messages has Mark all
   read above the list while anything waits, as a room list does, muted
   conversations included.
 - **G then D opens your direct messages.** Press G, then D, on any workspace
   page to open Direct messages, as G then F opens the Feed. The ? list of
   shortcuts shows it too.
-- **Approve an agent’s changes from your home page.** Needs you on the home
-  page now starts with the changes an agent asks you to approve, across your
-  workspaces, with Approve and Decline right there.
 
 <!-- latest:end -->
 

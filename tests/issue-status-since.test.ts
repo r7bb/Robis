@@ -1,0 +1,86 @@
+import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
+import { timeInStatus } from '@robis/web/lib/time-in-status.ts';
+import {
+  closeHarness,
+  createActor,
+  createProject,
+  createWorkspace,
+  request,
+  resetDatabase,
+} from './harness.ts';
+
+/**
+ * Time in status: how long an issue has been where it is, from its last
+ * move in the audit trail, or from when it was filed if it never moved.
+ */
+
+beforeEach(resetDatabase);
+afterAll(closeHarness);
+
+async function setUp() {
+  const owner = await createActor('Owner');
+  const workspace = await createWorkspace(owner);
+  const project = await createProject(owner, workspace.id);
+  const ws = `/workspaces/${workspace.id}`;
+  const issue = (
+    await request(`${ws}/projects/${project.id}/issues`, {
+      method: 'POST',
+      actor: owner,
+      payload: { title: 'Receipts print twice' },
+    })
+  ).json().issue as { id: string; createdAt: string };
+  const read = async () =>
+    (await request(`${ws}/issues/${issue.id}`, { actor: owner })).json().issue as {
+      statusSince: string;
+      createdAt: string;
+    };
+  const change = (payload: Record<string, unknown>) =>
+    request(`${ws}/issues/${issue.id}`, { method: 'PATCH', actor: owner, payload });
+  return { issue, read, change };
+}
+
+describe('how long an issue has been in its status', () => {
+  test('never moved: since it was filed', async () => {
+    const { read } = await setUp();
+    const issue = await read();
+    expect(issue.statusSince).toBe(issue.createdAt);
+  });
+
+  test('moved: since its last move, and a title change does not count', async () => {
+    const { read, change } = await setUp();
+    await Bun.sleep(5);
+    expect((await change({ status: 'IN_PROGRESS' })).statusCode).toBe(200);
+    const moved = await read();
+    expect(Date.parse(moved.statusSince)).toBeGreaterThan(Date.parse(moved.createdAt));
+    await Bun.sleep(5);
+    await change({ title: 'Receipts print twice on Safari' });
+    expect((await read()).statusSince).toBe(moved.statusSince);
+    await Bun.sleep(5);
+    await change({ status: 'IN_REVIEW' });
+    expect(Date.parse((await read()).statusSince)).toBeGreaterThan(Date.parse(moved.statusSince));
+  });
+});
+
+describe('how it reads', () => {
+  const now = new Date('2026-12-15T12:00:00Z');
+  const ago = (ms: number) => new Date(now.getTime() - ms);
+  const HOUR = 3_600_000;
+  const DAY = 24 * HOUR;
+
+  test('short spans in plain words', () => {
+    expect(timeInStatus(ago(10 * 60_000), now)).toBe('less than an hour');
+    expect(timeInStatus(ago(HOUR), now)).toBe('1 hour');
+    expect(timeInStatus(ago(5 * HOUR), now)).toBe('5 hours');
+  });
+
+  test('days, then weeks, then months', () => {
+    expect(timeInStatus(ago(DAY), now)).toBe('1 day');
+    expect(timeInStatus(ago(3 * DAY), now)).toBe('3 days');
+    expect(timeInStatus(ago(15 * DAY), now)).toBe('2 weeks');
+    expect(timeInStatus(ago(70 * DAY), now)).toBe('2 months');
+  });
+
+  test('a clock a little ahead never reads as a negative span', () => {
+    expect(timeInStatus(new Date(now.getTime() + 30_000), now)).toBe('less than an hour');
+  });
+});

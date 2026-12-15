@@ -190,6 +190,8 @@ export const issueContracts = {
         children: z.array(relative),
         /** Issues declined from triage as copies of this one: others asking for it too. */
         copies: z.array(relative).default([]),
+        /** When it moved to its status: its last move, or when it was filed if it never moved. */
+        statusSince: timestamp,
       }),
     }),
   }),
