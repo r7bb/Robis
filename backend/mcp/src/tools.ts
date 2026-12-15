@@ -1,5 +1,11 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { ISSUE_STATUSES, STORY_TEXT_MAX_LENGTH, STORY_TONES } from '@robis/shared';
+import {
+  ISSUE_PRIORITIES,
+  ISSUE_STATUSES,
+  PROPOSAL_LABELS_MAX,
+  STORY_TEXT_MAX_LENGTH,
+  STORY_TONES,
+} from '@robis/shared';
 import { inSpan } from '@robis/telemetry';
 import { log } from '@robis/telemetry/log';
 import { z } from 'zod';
@@ -22,6 +28,7 @@ export const TOOL_NAMES = [
   'update_issue',
   'comment',
   'post_shot',
+  'propose_change',
 ] as const;
 export type ToolName = (typeof TOOL_NAMES)[number];
 
@@ -258,6 +265,31 @@ export function createToolServer(
           tool: 'post_shot',
           params,
           body: shot,
+          idempotencyKey: key,
+        }),
+      ),
+  );
+
+  server.registerTool(
+    'propose_change',
+    {
+      description:
+        'For a workflow or the triage agent: propose a priority, labels to add, or an assignee for an issue. A person approves or declines it; what an admin let the workflow set directly is set at once. Refused for any other agent.',
+      inputSchema: {
+        issueId: uuid,
+        step: z.string().regex(/^[a-z_]{1,40}$/),
+        priority: z.enum(ISSUE_PRIORITIES).optional(),
+        labelIds: z.array(uuid).min(1).max(PROPOSAL_LABELS_MAX).optional(),
+        assigneeId: uuid.optional(),
+        idempotencyKey,
+      },
+    },
+    ({ issueId, step, idempotencyKey: key, ...change }) =>
+      run('propose_change', observe, () =>
+        api.call('proposals.create', {
+          tool: 'propose_change',
+          params: { ...params, issueId },
+          body: { step, change },
           idempotencyKey: key,
         }),
       ),

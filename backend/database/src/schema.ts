@@ -7,6 +7,8 @@ import {
   MESSAGE_REACTIONS,
   POST_REACTIONS,
   PROJECT_UPDATE_HEALTH,
+  PROPOSAL_STATUSES,
+  type ProposalChange,
   REPEAT_CADENCES,
   ROLES,
   SPACE_THREAD_KINDS,
@@ -2367,7 +2369,7 @@ export const notificationSettings = pgTable(
     primaryKey({ columns: [t.userId, t.kind, t.channel] }),
     check(
       'notification_settings_kind',
-      sql`${t.kind} in ('mention', 'assignment', 'issue_comment', 'meeting', 'nudge', 'space_reply', 'space_answer', 'cycle_ending', 'release_due', 'triage_outcome', 'triage_arrival', 'story_reply', 'issue_due', 'ask')`,
+      sql`${t.kind} in ('mention', 'assignment', 'issue_comment', 'meeting', 'nudge', 'space_reply', 'space_answer', 'cycle_ending', 'release_due', 'triage_outcome', 'triage_arrival', 'story_reply', 'issue_due', 'ask', 'proposal')`,
     ),
     check('notification_settings_channel', sql`${t.channel} in ('in_app', 'email', 'push')`),
   ],
@@ -2980,6 +2982,61 @@ export const agentChanges = pgTable(
     index('agent_changes_unjudged_idx').on(t.at).where(sql`${t.judgedAt} is null`),
     // Judged means both: an outcome, and when it was decided.
     check('agent_changes_judged_whole', sql`(${t.outcome} is null) = (${t.judgedAt} is null)`),
+  ],
+);
+
+/**
+ * A change an agent proposed and a person decides (agent workflows): the
+ * issue, the change (checked against the issue update's own schema when it
+ * was made and again when it is approved), who is asked, and how it ended.
+ * A pending one lapses after seven days. Approving makes the change as the
+ * person who approved, with the agent named as delegate; declining keeps a
+ * reason. At most one waits per agent, issue and step.
+ */
+export const workflowProposals = pgTable(
+  'workflow_proposals',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    /** The catalogue workflow that proposed it; null for the workspace's triage agent. */
+    workflow: text('workflow'),
+    /** The agent member that proposed it. */
+    agentId: uuid('agent_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    /** The step of the workflow it came from, such as `triage`. */
+    step: text('step').notNull(),
+    issueId: uuid('issue_id')
+      .notNull()
+      .references(() => issues.id, { onDelete: 'cascade' }),
+    change: jsonb('change').$type<ProposalChange>().notNull(),
+    /** Who is asked; null when anyone who may edit the issue may answer. */
+    approverId: uuid('approver_id').references(() => users.id, { onDelete: 'set null' }),
+    status: text('status', { enum: PROPOSAL_STATUSES }).notNull().default('pending'),
+    /** Why it was declined, if the person said. */
+    reason: text('reason'),
+    decidedBy: uuid('decided_by').references(() => users.id, { onDelete: 'set null' }),
+    decidedAt: timestamp('decided_at', { withTimezone: true }),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex('workflow_proposals_one_pending_key')
+      .on(t.agentId, t.issueId, t.step)
+      .where(sql`${t.status} = 'pending'`),
+    index('workflow_proposals_issue_pending_idx').on(t.issueId).where(sql`${t.status} = 'pending'`),
+    index('workflow_proposals_expiry_idx').on(t.expiresAt).where(sql`${t.status} = 'pending'`),
+    // Counts by workflow over thirty days, and the day's cap.
+    index('workflow_proposals_workspace_created_idx').on(t.workspaceId, t.createdAt),
+    index('workflow_proposals_approver_idx').on(t.approverId),
+    index('workflow_proposals_decided_by_idx').on(t.decidedBy),
+    index('workflow_proposals_agent_idx').on(t.agentId),
+    check(
+      'workflow_proposals_decided_whole',
+      sql`(${t.status} in ('pending', 'expired')) = (${t.decidedAt} is null)`,
+    ),
   ],
 );
 

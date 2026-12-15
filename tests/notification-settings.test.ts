@@ -40,6 +40,7 @@ const KINDS = [
   'story_reply',
   'issue_due',
   'ask',
+  'proposal',
 ];
 
 async function settingsOf(actor: Actor) {

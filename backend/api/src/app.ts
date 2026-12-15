@@ -93,6 +93,7 @@ import { postRoutes } from './routes/posts.ts';
 import { profileRoutes } from './routes/profiles.ts';
 import { projectUpdateRoutes } from './routes/project-updates.ts';
 import { projectRoutes } from './routes/projects.ts';
+import { proposalRoutes } from './routes/proposals.ts';
 import { pushKey, pushRoutes } from './routes/push.ts';
 import { releasePublicationRoutes } from './routes/release-publications.ts';
 import { releaseRoutes } from './routes/releases.ts';
@@ -427,6 +428,7 @@ export function buildApp({
   app.register(triageInsightRoutes, { db });
   app.register(projectUpdateRoutes, { db });
   app.register(updateDraftRoutes, { db });
+  app.register(proposalRoutes, { db });
   app.register(repeatRoutes, { db });
   app.register(workloadRoutes, { db });
   app.register(issueBlockRoutes, { db });

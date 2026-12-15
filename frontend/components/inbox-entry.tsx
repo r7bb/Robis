@@ -5,6 +5,7 @@ import { contracts } from '@robis/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useState } from 'react';
+import { ProposalAnswer } from '../features/workflows/proposal-answer.tsx';
 import { call, type NotificationItem } from '../lib/api.ts';
 import { localToday } from '../lib/due-date.ts';
 import { isWaiting } from '../lib/inbox-tabs.ts';
@@ -20,6 +21,7 @@ const ISSUE_KINDS: ReadonlySet<string> = new Set([
   'issue_comment',
   'triage_outcome',
   'triage_arrival',
+  'proposal',
 ]);
 /** A reminder names its issue by key too, when it is about one. */
 const namesIssue = (item: NotificationItem) =>
@@ -286,6 +288,13 @@ export function InboxEntry({
           </button>
         </div>
       </div>
+      {item.kind === 'proposal' && item.workspaceId && item.payload.proposalId ? (
+        <ProposalAnswer
+          workspaceId={item.workspaceId}
+          proposalId={String(item.payload.proposalId)}
+          onAnswered={onDone}
+        />
+      ) : null}
       {choosing && !waiting && (
         <SnoozeChoices
           pending={snooze.isPending}

@@ -312,6 +312,8 @@ export function notificationLine(item: NotificationLine): string {
       return triageLine(c, issue);
     case 'triage_arrival':
       return `${issue} arrived in triage, and it is your week to decide${said(c.issueTitle)}`;
+    case 'proposal':
+      return `${c.actor} proposes a change to ${issue}, waiting for your yes${said(c.body)}`;
     default:
       // A mention on the feed names its place ("a post"); one in a comment, its issue.
       return `${c.actor} mentioned you on ${c.issueKey ? issue : c.title || issue}${said(c.excerpt)}`;

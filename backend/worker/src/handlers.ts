@@ -9,6 +9,7 @@ import {
   type Database,
   deleteExpiredUsernameHolds,
   deleteStaleSignups,
+  expireProposals,
   expireStories,
   judgeAgentChanges,
   pruneAgentHistory,
@@ -77,6 +78,8 @@ export const cleanupSessions = async (_payload: unknown, { db }: { db: Database 
 /** Judge agents' changes that are seven days old: kept, edited or reverted (B6). */
 export const judgeAgentWork = async (_payload: unknown, { db }: { db: Database }) => {
   await judgeAgentChanges(db);
+  // Proposals nobody answered in seven days lapse (agent workflows).
+  await expireProposals(db);
 };
 
 /** Periodic scan that decides who could use a prompt. See `nudges.ts`. */

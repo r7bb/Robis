@@ -316,6 +316,12 @@ export const WORKER_GRANTS: TableGrants = {
   agent_runs: ['select', 'delete'],
   agent_steps: ['select', 'delete'],
   agent_changes: ['select', 'update (outcome, judged_at)', 'delete'],
+  // A labels change is judged against the issue's labels as they are now;
+  // the triage workflow reads the labels of issues like a new one.
+  issue_labels: ['select'],
+  labels: ['select'],
+  // Agent workflows: a proposal nobody answered in seven days lapses.
+  workflow_proposals: ['select', 'update (status)'],
   suggestion_feedback: ['select', 'delete'],
   // System health's timings, swept after a week (Phase 6).
   instrument_readings: ['select', 'delete'],

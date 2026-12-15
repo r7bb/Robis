@@ -97,6 +97,31 @@ function robisSays(item: Item, today: string): ReturnType<typeof describeNotific
   return null;
 }
 
+/**
+ * Kinds that name an issue and what was done about it, said the same way:
+ * given to you; arrived in triage in your week on the rota; an agent's
+ * proposed change waiting for your yes.
+ */
+const ABOUT_ISSUE: Readonly<Record<string, string>> = {
+  assignment: 'gave you',
+  triage_arrival: 'filed into triage, your week to decide:',
+  proposal: 'proposes a change to',
+};
+
+function issueLine(item: Item, actor: string) {
+  const did = ABOUT_ISSUE[item.kind];
+  if (!did) return null;
+  const { payload } = item;
+  // A proposal's own words say the change; the others, the issue's title.
+  const said = item.kind === 'proposal' ? payload.body : undefined;
+  return {
+    actor,
+    did,
+    subject: payload.issueKey ?? null,
+    body: said ?? payload.issueTitle ?? undefined,
+  };
+}
+
 export function describeNotification(
   item: Item,
   today: string = localToday(),
@@ -110,14 +135,9 @@ export function describeNotification(
   if (own) return own;
   const actor = item.actorName ?? 'Someone';
   const { payload } = item;
+  const aboutIssue = issueLine(item, actor);
+  if (aboutIssue) return aboutIssue;
   switch (item.kind) {
-    case 'assignment':
-      return {
-        actor,
-        did: 'gave you',
-        subject: payload.issueKey ?? null,
-        body: payload.issueTitle ?? undefined,
-      };
     case 'issue_comment':
       return {
         actor,
@@ -141,14 +161,6 @@ export function describeNotification(
       };
     case 'triage_outcome':
       return { actor, ...triageOutcome(payload) };
-    case 'triage_arrival':
-      // Your week on the rota: what arrived, and who filed it.
-      return {
-        actor,
-        did: 'filed into triage, your week to decide:',
-        subject: payload.issueKey ?? null,
-        body: payload.issueTitle ?? undefined,
-      };
     case 'ask':
       return {
         actor,

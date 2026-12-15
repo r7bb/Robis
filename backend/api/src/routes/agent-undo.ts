@@ -4,6 +4,8 @@ import {
   comments,
   type Database,
   issues,
+  LABELS_FIELD,
+  labelsByIssue,
   projects,
   publishEvent,
   queueAttachmentPurge,
@@ -32,6 +34,7 @@ import {
 import { withIdempotency } from '../plugins/idempotency.ts';
 import { assertParentAllowed } from './issue-tree.ts';
 import { applyIssueUpdate } from './issue-writes.ts';
+import { labelsStillHere, replaceLabels } from './labels.ts';
 
 /**
  * An agent's changes, and undoing one (idea 6). Undo goes through the same
@@ -85,12 +88,23 @@ async function issuesFor(db: Database | Tx, workspaceId: string, rows: ChangeRow
           dueOn: issues.dueOn,
           estimateMinutes: issues.estimateMinutes,
           parentId: issues.parentId,
+          assigneeId: issues.assigneeId,
         })
         .from(issues)
         .innerJoin(projects, eq(projects.id, issues.projectId))
         .where(and(eq(issues.workspaceId, workspaceId), inArray(issues.id, issueIds)))
     : [];
-  return { commentIssue, issueById: new Map(issueRows.map((i) => [i.id, i])) };
+  // Labels as a labels change keeps them: sorted ids.
+  const labelled = await labelsByIssue(
+    db,
+    issueRows.map((i) => i.id),
+  );
+  return {
+    commentIssue,
+    issueById: new Map(
+      issueRows.map((i) => [i.id, { ...i, [LABELS_FIELD]: labelled.get(i.id) ?? [] }]),
+    ),
+  };
 }
 
 /** What a change has come to: as the agent left it, put back, changed since, or gone. */
@@ -127,6 +141,18 @@ async function undoIssueField(
   issue: { projectId: string; number: number; projectKey: string; title: string },
 ) {
   const { workspaceId } = currentMembership(request);
+  if (change.field === LABELS_FIELD) {
+    // The labels as they were, less any removed from the workspace since.
+    const before = parse(change.before);
+    const ids = Array.isArray(before) ? before.filter((id) => typeof id === 'string') : [];
+    const wanted = await labelsStillHere(tx, workspaceId, ids, true);
+    await replaceLabels(tx, auditActor(request), {
+      workspaceId,
+      issueId: change.entityId,
+      wanted,
+    });
+    return;
+  }
   // Checked as a person's edit is: the value still fits the field, and a
   // parent put back may not make the tree go round.
   const checked = updateIssueSchema.safeParse({ [change.field]: parse(change.before) });

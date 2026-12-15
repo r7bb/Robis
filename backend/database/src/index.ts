@@ -41,6 +41,7 @@ export * from './stories.ts';
 export * from './triage-rota.ts';
 export * from './usernames.ts';
 export * from './weekly-summary.ts';
+export * from './workflows.ts';
 export * from './workspace-removal.ts';
 export { schema };
 
