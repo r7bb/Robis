@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Label names keep only the marks you can see** (2026-12-15). Invisible
+  marks that turn text around or take no space are taken out of label names
+  and descriptions, so a label cannot look blank or read as something else.
 - **Label changes show at once on every open board** (2026-12-15). Making,
   renaming, recolouring, describing or deleting a label now shows at once on
   everyone’s open boards and issues, without a reload.

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { LABEL_COLOURS } from '../domain.ts';
+import { withoutHiddenMarks } from '../hidden-marks.ts';
 import { uuid } from '../schemas.ts';
 import { workspaceParams } from './common.ts';
 import { contract, timestamp } from './contract.ts';
@@ -25,14 +26,24 @@ const label = z.object({
 /** The most a label's description holds. */
 export const LABEL_DESCRIPTION_MAX = 200;
 
-/** A description as written: trimmed, and blank means none. */
+/**
+ * A description as written, without hidden marks: trimmed, and blank means
+ * none. The limits come first, so the API's description of it keeps them.
+ */
 const labelDescription = z
   .string()
   .trim()
   .max(LABEL_DESCRIPTION_MAX, `Keep it to ${LABEL_DESCRIPTION_MAX} characters`)
-  .transform((text) => text || null)
+  .transform((text) => withoutHiddenMarks(text).trim() || null)
   .nullable();
-const labelName = z.string().trim().min(1, 'Name the label').max(40);
+/** A name, without hidden marks; one that is nothing but those is blank. */
+const labelName = z
+  .string()
+  .trim()
+  .min(1, 'Name the label')
+  .max(40)
+  .transform((text) => withoutHiddenMarks(text).trim())
+  .pipe(z.string().min(1, 'Name the label'));
 
 export const labelContracts = {
   'labels.list': contract({

@@ -239,15 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Label names keep only the marks you can see.** Invisible marks that turn
+  text around or take no space are taken out of label names and
+  descriptions, so a label cannot look blank or read as something else.
 - **Label changes show at once on every open board.** Making, renaming,
   recolouring, describing or deleting a label now shows at once on
   everyone’s open boards and issues, without a reload.
 - **Make a label, with what it is for, from the Labels page.** The Labels
   page has New label: a name, a colour and what it is for, in one go,
   without opening an issue first.
-- **Filter a board to work in no cycle or no release.** The Cycle and
-  Release filters start with No cycle and No release, to see what is not
-  planned yet.
 
 <!-- latest:end -->
 

@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-15',
     area: 'Product',
+    title: 'Label names keep only the marks you can see',
+    brief:
+      'Invisible marks that turn text around or take no space are taken out of label names and descriptions, so a label cannot look blank or read as something else.',
+    summary:
+      'Some characters show nothing at all: marks that make text run the other way, and spaces with no width. Pasted into a label, they could make it look blank, or make one label pass for another. Now they come out of a label’s name and description when it is saved, and a name made of nothing else is refused like an empty one. The joiners that emoji and scripts such as Persian need are kept, so those still read as written.',
+    checked:
+      'Unit tests that direction marks and zero-width marks come out while emoji sequences, Persian and ordinary accented or Japanese text stay as written; API tests that a name of nothing but hidden marks is refused and that direction marks come out of a name and a description; lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-15',
+    area: 'Product',
     title: 'Label changes show at once on every open board',
     brief:
       'Making, renaming, recolouring, describing or deleting a label now shows at once on everyone’s open boards and issues, without a reload.',

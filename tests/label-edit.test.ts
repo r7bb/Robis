@@ -142,3 +142,21 @@ describe('editing a label', () => {
     expect((await edit({})).statusCode).toBe(400);
   });
 });
+
+describe('hidden marks in a label', () => {
+  test('a name of nothing but hidden marks is refused', async () => {
+    const { owner, base } = await setUp();
+    const blank = await request(`${base}/labels`, {
+      method: 'POST',
+      actor: owner,
+      payload: { name: '​​', colour: 'sky' },
+    });
+    expect(blank.statusCode).toBe(400);
+  });
+
+  test('marks that turn text around come out of the name and the description', async () => {
+    const { edit } = await setUp();
+    const answer = await edit({ name: 'Bug‮', description: '⁦Broken⁩ things' });
+    expect(answer.json().label).toMatchObject({ name: 'Bug', description: 'Broken things' });
+  });
+});
