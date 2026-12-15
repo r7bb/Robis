@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Message anyone from the command palette** (2026-12-15). Type a name in
+  the command palette and "Message" them opens New message with them picked,
+  where the workspace has direct messages on.
 - **I twice on an issue takes you back off it, however quickly**
   (2026-12-15). Pressing I on a board card, an issue page or the peek, and
   then again straight away, now takes you off it, as it should, instead of

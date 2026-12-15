@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { allowedCommands } from '@robis/web/lib/commands.ts';
 import { boardHref, channelHref } from '@robis/web/lib/links.ts';
 import {
   HITS_PER_KIND,
@@ -138,6 +139,30 @@ describe('channels and people', () => {
 
   test('an agent says so', () => {
     expect(byId(workspaceCommands(sources().s).local, 'person:u-bot').hint).toBe('Agent');
+  });
+
+  test('where direct messages are on, Message each person, but not yourself or an agent', () => {
+    const me = { userId: 'u-me', name: 'Rohit', kind: 'human' as const };
+    const { s, visited } = sources({ directMessages: true, meId: 'u-me', people: [zoe, bot, me] });
+    const { local } = workspaceCommands(s);
+    const messages = local.filter((c) => c.id.startsWith('message:'));
+    expect(messages.map((c) => c.title)).toEqual(['Message Zoë Hartmann']);
+    expect(messages[0]?.action).toBe('startDirect');
+    expect(messages[0]?.keywords).toContain('dm');
+    messages[0]?.run?.();
+    expect(visited).toEqual([`/workspaces/${WS}/direct?with=u-zoe`]);
+  });
+
+  test('a guest, who answers but does not start, is not offered Message', () => {
+    const { local } = workspaceCommands(sources({ directMessages: true }).s);
+    const ids = (role: 'GUEST' | 'MEMBER') => allowedCommands(local, role).map((c) => c.id);
+    expect(ids('MEMBER')).toContain('message:u-zoe');
+    expect(ids('GUEST')).not.toContain('message:u-zoe');
+  });
+
+  test('where they are off, no Message at all', () => {
+    const { local } = workspaceCommands(sources().s);
+    expect(local.some((c) => c.id.startsWith('message:'))).toBe(false);
   });
 
   test('with no open board, nobody: there is nowhere to show their issues', () => {

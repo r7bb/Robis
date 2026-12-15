@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-15',
     area: 'Product',
+    title: 'Message anyone from the command palette',
+    brief:
+      'Type a name in the command palette and "Message" them opens New message with them picked, where the workspace has direct messages on.',
+    summary:
+      'The command palette already found a person by name and showed their issues. Where a workspace has direct messages on, it now also offers Message beside them, which opens New message with that person picked, as the button on their profile does. It answers to dm, direct and chat too, so "dm zoe" finds it. It is not offered for yourself or an agent, and a guest, who answers direct messages but does not start them, does not see it, through the same permission check that hides the New message button.',
+    checked:
+      'Unit tests for the palette: Message for each person where direct messages are on, none for yourself, an agent or while they are off, and none for a guest through the palette’s permission filter; lint and typecheck.',
+  },
+  {
+    date: '2026-12-15',
+    area: 'Product',
     title: 'I twice on an issue takes you back off it, however quickly',
     brief:
       'Pressing I on a board card, an issue page or the peek, and then again straight away, now takes you off it, as it should, instead of giving it to you a second time.',

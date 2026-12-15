@@ -1,7 +1,7 @@
 import type { SEARCH_KINDS } from '@robis/shared';
 import { reviewYear } from '../features/year-review/year-review-model.ts';
 import type { Command } from './commands.ts';
-import { boardHref, channelHref, personHref } from './links.ts';
+import { boardHref, channelHref, directWithHref, personHref } from './links.ts';
 import type { RecentIssue } from './recent-issues.ts';
 import { hitHref, searchHref } from './search-links.ts';
 
@@ -208,6 +208,24 @@ function personCommand(s: WorkspaceSources, open: readonly Project[], person: Pe
   };
 }
 
+/**
+ * Message someone: New message with them picked, where direct messages are
+ * on. Not yourself or an agent; hidden from a guest, who answers only.
+ */
+function messageCommands(s: WorkspaceSources): Command[] {
+  if (!s.directMessages) return [];
+  return s.people
+    .filter((person) => person.kind === 'human' && person.userId !== s.meId)
+    .map((person) => ({
+      id: `message:${person.userId}`,
+      title: `Message ${person.name}`,
+      group: 'People',
+      action: 'startDirect',
+      keywords: ['dm', 'direct', 'chat', 'write to'],
+      run: () => s.go(directWithHref(s.workspaceId, person.userId)),
+    }));
+}
+
 function hitCommands(s: WorkspaceSources): Command[] {
   const of = (kind: 'issue' | 'document', group: 'Issues' | 'Documents') =>
     s.hits
@@ -265,6 +283,7 @@ export function workspaceCommands(s: WorkspaceSources): { local: Command[]; foun
     })),
     // With no board there is nowhere to show a person's issues.
     ...(open.length > 0 ? s.people.map((person) => personCommand(s, open, person)) : []),
+    ...messageCommands(s),
     ...pageCommands(s),
   ];
   const found = s.query.trim()

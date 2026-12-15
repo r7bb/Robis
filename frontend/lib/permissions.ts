@@ -22,6 +22,8 @@ export const ACTIONS = {
   saveView: 'project:update',
   /** Accept or decline what waits in a board's triage. */
   decideTriage: 'project:update',
+  /** Start a direct message: New message, Message on a profile; a guest answers only. */
+  startDirect: 'direct:create',
 } as const satisfies Record<string, Permission>;
 
 export type Action = keyof typeof ACTIONS;

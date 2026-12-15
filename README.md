@@ -239,6 +239,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Message anyone from the command palette.** Type a name in the command
+  palette and "Message" them opens New message with them picked, where the
+  workspace has direct messages on.
 - **I twice on an issue takes you back off it, however quickly.** Pressing I
   on a board card, an issue page or the peek, and then again straight away,
   now takes you off it, as it should, instead of giving it to you a second
@@ -247,10 +250,6 @@ no write lost and nothing done twice.
   profile, and on their row on People, opens New message with them already
   picked. It still says who can read the conversation before anything is
   sent.
-- **The command palette finds Automations, and Direct messages where they
-  are on.** Typing "automations", "rules" or "dm" in the command palette now
-  goes straight to the page. Direct messages show up only in a workspace
-  that has them on.
 
 <!-- latest:end -->
 
