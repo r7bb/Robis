@@ -27,6 +27,7 @@ export function DirectTools({
   changes,
   onReply,
   onEdit,
+  onReport,
 }: {
   message: DirectMessage;
   /** Written by the reader. */
@@ -36,6 +37,8 @@ export function DirectTools({
   changes: Changes;
   onReply: (message: DirectMessage) => void;
   onEdit: () => void;
+  /** Someone else's message, to the admins. */
+  onReport: () => void;
 }) {
   const pinned = message.pinnedAt !== null;
   return (
@@ -76,6 +79,11 @@ export function DirectTools({
           </button>
         </>
       ) : null}
+      {mine ? null : (
+        <button type="button" onClick={onReport} className={TOOL}>
+          Report
+        </button>
+      )}
       {/* Asked once more first. Taking back your own words is always yours, closed or not. */}
       <DeleteButton
         allowed={mine}

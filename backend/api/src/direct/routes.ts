@@ -12,14 +12,16 @@ import {
   workspaceMembers,
   workspaces,
 } from '@robis/database';
-import { contracts, isUuid } from '@robis/shared';
+import { contracts, DIRECT_STARTS_PER_DAY, isUuid } from '@robis/shared';
 import { and, desc, eq, isNull, type SQL, sql } from 'drizzle-orm';
-import type { FastifyInstance } from 'fastify';
+import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
 import { auditActor, currentMembership, currentUser, requireAuth } from '../plugins/authz.ts';
+import { rateLimit, strike } from '../plugins/rate-limit.ts';
 import { quoteOf } from '../routes/message-replies.ts';
 import { assertOpen, loadConversation, notThere, requireDirect } from './access.ts';
+import { assertUnblocked } from './blocks.ts';
 import { announce, readNotices, tellDirect } from './tell.ts';
 import {
   conversationsWire,
@@ -96,6 +98,50 @@ async function makePair(db: Database, workspaceId: string, me: string, other: st
   });
 }
 
+/** A day, for the count of new conversations. */
+const DAY_MS = 86_400_000;
+/** Messages a person may send a minute across their conversations: a person typing, not a script. */
+const DIRECT_MESSAGES_PER_MINUTE = 60;
+
+/**
+ * At most `DIRECT_STARTS_PER_DAY` new conversations a day each, per
+ * workspace: enough for anyone talking to colleagues, too few to spam them.
+ */
+async function assertStartsLeft(request: FastifyRequest, workspaceId: string, me: string) {
+  const count = await strike(
+    request.server.rateStore,
+    'direct-starts',
+    `${workspaceId}:${me}`,
+    DAY_MS,
+  );
+  if (count > DIRECT_STARTS_PER_DAY) {
+    throw new ApiError(
+      429,
+      'direct_starts',
+      `You can start ${DIRECT_STARTS_PER_DAY} new conversations a day; carry on in one you have`,
+    );
+  }
+}
+
+/**
+ * The conversation a start asks for: a pair already talking is theirs again
+ * and costs nothing of the day's starts; anything new is counted first.
+ */
+async function findOrMake(
+  request: FastifyRequest,
+  db: Database,
+  workspaceId: string,
+  me: string,
+  userIds: string[],
+): Promise<{ id: string; created: boolean }> {
+  const other = userIds.length === 1 ? userIds[0]! : null;
+  const existing = other ? await openPair(db, workspaceId, pairKeyOf(me, other)) : null;
+  if (existing) return { id: existing, created: false };
+  await assertStartsLeft(request, workspaceId, me);
+  if (other) return startPair(db, workspaceId, me, other);
+  return { id: await makeGroup(db, workspaceId, me, userIds), created: true };
+}
+
 /** The pair's open 1:1, or a new one; two starting it at once share one. */
 async function startPair(db: Database, workspaceId: string, me: string, other: string) {
   const existing = await openPair(db, workspaceId, pairKeyOf(me, other));
@@ -128,6 +174,11 @@ async function makeGroup(db: Database, workspaceId: string, me: string, others: 
 
 export async function directRoutes(app: FastifyInstance, opts: { db: Database }) {
   const { db } = opts;
+  const sendLimit = rateLimit({
+    name: 'direct-messages',
+    limit: DIRECT_MESSAGES_PER_MINUTE,
+    windowMs: 60_000,
+  });
 
   /*
    * The owner's switch. Off hides every conversation and refuses every
@@ -182,11 +233,9 @@ export async function directRoutes(app: FastifyInstance, opts: { db: Database })
         throw ApiError.badRequest('Name each person once', 'direct_duplicate');
       }
       for (const userId of userIds) await assertReachable(db, workspaceId, me, userId);
+      await assertUnblocked(db, workspaceId, me, userIds);
 
-      const { id, created } =
-        userIds.length === 1
-          ? await startPair(db, workspaceId, me, userIds[0]!)
-          : { id: await makeGroup(db, workspaceId, me, userIds), created: true };
+      const { id, created } = await findOrMake(request, db, workspaceId, me, userIds);
       if (created) await announce(db, workspaceId, id);
 
       const [row] = await myConversations(db, workspaceId, me, id);
@@ -253,7 +302,7 @@ export async function directRoutes(app: FastifyInstance, opts: { db: Database })
   serve(
     app,
     contracts['direct.send'],
-    { preHandler: [requireAuth, requireDirect(db, 'workspace:read')] },
+    { preHandler: [requireAuth, requireDirect(db, 'workspace:read'), sendLimit] },
     async (request, { params: { conversationId }, body: input }) => {
       const { workspaceId } = currentMembership(request);
       const user = currentUser(request);

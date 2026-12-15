@@ -7,6 +7,7 @@ import {
   publishEvent,
 } from '@robis/database';
 import { and, eq, isNull } from 'drizzle-orm';
+import { blockersOf } from './blocks.ts';
 
 /**
  * Telling a conversation's participants, and nobody else, that something
@@ -44,7 +45,7 @@ export async function announce(
 
 /**
  * "Sam sent you a message": to each other participant who has not muted
- * the conversation, one per unread spell. The key names the moment they
+ * the conversation or blocked Sam, one per unread spell. The key names the moment they
  * last read it, so however many messages arrive before they read again,
  * even two at once, they make one entry in the inbox rather than a column
  * of them. No message id is kept: the notice points at the conversation.
@@ -53,9 +54,17 @@ export async function notifyDirect(
   db: Database,
   input: { workspaceId: string; conversationId: string; actorId: string },
 ): Promise<void> {
-  const people = (await participantsOf(db, input.conversationId)).filter(
+  const others = (await participantsOf(db, input.conversationId)).filter(
     (row) => row.userId !== input.actorId && !row.muted,
   );
+  // Nobody hears of someone they blocked (a group they still share with them).
+  const blocking = await blockersOf(
+    db,
+    input.workspaceId,
+    input.actorId,
+    others.map((row) => row.userId),
+  );
+  const people = others.filter((row) => !blocking.has(row.userId));
   if (people.length === 0) return;
   await notify(
     db,

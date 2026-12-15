@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-373 routes.
+379 routes.
 
 ## activity
 
@@ -927,6 +927,27 @@ Mark a conversation read up to its newest message.
 - Answers: 200
 - Name: `direct.markRead`
 
+### `GET /workspaces/{workspaceId}/direct/blocks`
+
+The people you blocked here. Nobody else sees it.
+
+- Answers: 200
+- Name: `direct.blocks`
+
+### `DELETE /workspaces/{workspaceId}/direct/blocks/{userId}`
+
+Unblock someone. A 1:1 the block closed stays closed; a new one starts afresh.
+
+- Answers: 204
+- Name: `direct.unblock`
+
+### `PUT /workspaces/{workspaceId}/direct/blocks/{userId}`
+
+Block someone in direct messages here: no new conversation either way, your 1:1 with them closes, their words in a group fold away and nothing of theirs tells you. They are not told. Twice is once.
+
+- Answers: 204
+- Name: `direct.block`
+
 ## direct-messages
 
 ### `DELETE /workspaces/{workspaceId}/direct-messages/{messageId}`
@@ -972,6 +993,14 @@ Add your reaction to a direct message; adding it twice is one.
 - Answers: 200
 - Name: `direct.react`
 
+### `POST /workspaces/{workspaceId}/direct-messages/{messageId}/report`
+
+Report someone else's direct message to the workspace's admins: a copy of it, and of up to 5 of the messages just before it that you tick, goes to their queue. Pictures are not copied.
+
+- Body: `includeIds`, `note`
+- Answers: 201
+- Name: `direct.report`
+
 ## direct-messages-enabled
 
 ### `PUT /workspaces/{workspaceId}/direct-messages-enabled`
@@ -981,6 +1010,22 @@ Turn direct messages on or off for the workspace; owners only, in a browser. Off
 - Body: `enabled` (required)
 - Answers: 200
 - Name: `workspaces.setDirectMessagesEnabled`
+
+## direct-reports
+
+### `GET /workspaces/{workspaceId}/direct-reports`
+
+Reports of direct messages, open first and then the latest: what participants chose to show. Admins and owners, in a browser.
+
+- Answers: 200
+- Name: `direct.reports`
+
+### `PUT /workspaces/{workspaceId}/direct-reports/{reportId}/resolve`
+
+Mark a report dealt with. Admins and owners, in a browser.
+
+- Answers: 200
+- Name: `direct.resolveReport`
 
 ## documents
 

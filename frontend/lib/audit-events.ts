@@ -82,6 +82,11 @@ const PHRASES: Record<string, (payload: Payload) => string> = {
       : 'stopped requiring two-factor sign-in',
   'workspace.stories_enabled': (p) =>
     p.enabled === true ? 'turned stories on' : 'turned stories off',
+  'workspace.direct_messages_enabled': (p) =>
+    p.enabled === true ? 'turned direct messages on' : 'turned direct messages off',
+  // A report names no words and no one: the queue says the rest, to admins.
+  'direct.report_created': () => 'reported a direct message',
+  'direct.report_resolved': () => 'resolved a report of a direct message',
   'member.profile_updated': () => 'updated their profile',
   'message.image_added': () => 'posted a picture in chat',
   'post.created': (p) => (p.kind === 'photo' ? 'posted a photo to the feed' : 'posted to the feed'),

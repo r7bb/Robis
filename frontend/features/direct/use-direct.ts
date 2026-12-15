@@ -176,3 +176,63 @@ export function useDirectPins(workspaceId: string, conversationId: string) {
     retry: false,
   });
 }
+
+/** The people you blocked here, yours alone. */
+export function useBlocks(workspaceId: string) {
+  return useQuery({
+    queryKey: ['direct-blocks', workspaceId],
+    queryFn: () => call(contracts['direct.blocks'], { params: { workspaceId } }),
+  });
+}
+
+/** Block or unblock someone; your conversations read again, as a 1:1 may have closed. */
+export function useBlock(workspaceId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ userId, blocked }: { userId: string; blocked: boolean }) =>
+      call(contracts[blocked ? 'direct.block' : 'direct.unblock'], {
+        params: { workspaceId, userId },
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['direct-blocks', workspaceId] });
+      queryClient.invalidateQueries({ queryKey: directKeys.list(workspaceId) });
+      queryClient.invalidateQueries({ queryKey: ['direct-messages', workspaceId] });
+    },
+  });
+}
+
+/** Report someone else's message, with those before it you ticked. */
+export function useReportDirect(workspaceId: string) {
+  return useMutation({
+    mutationFn: ({
+      messageId,
+      includeIds,
+      note,
+    }: {
+      messageId: string;
+      includeIds: string[];
+      note: string;
+    }) =>
+      call(contracts['direct.report'], {
+        params: { workspaceId, messageId },
+        body: note.trim() ? { includeIds, note } : { includeIds },
+      }),
+  });
+}
+
+/** The admins' queue of reports. */
+export function useDirectReports(workspaceId: string) {
+  return useQuery({
+    queryKey: ['direct-reports', workspaceId],
+    queryFn: () => call(contracts['direct.reports'], { params: { workspaceId } }),
+  });
+}
+
+export function useResolveReport(workspaceId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (reportId: string) =>
+      call(contracts['direct.resolveReport'], { params: { workspaceId, reportId } }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['direct-reports', workspaceId] }),
+  });
+}

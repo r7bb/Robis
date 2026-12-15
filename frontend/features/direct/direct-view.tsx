@@ -7,6 +7,7 @@ import { Button } from '../../components/ui/primitives.tsx';
 import { ago } from '../../lib/time.ts';
 import { useMemberAvatars } from '../../lib/use-member-avatars.ts';
 import { type Conversation, conversationName } from './direct-model.ts';
+import { BlockedList } from './direct-safety.tsx';
 import { DirectThread } from './direct-thread.tsx';
 import { mayStart, StartDirect } from './start-direct.tsx';
 import { useConversations } from './use-direct.ts';
@@ -62,6 +63,7 @@ export function DirectView({
               : 'No conversations yet. When someone writes to you, it shows here.'}
           </p>
         ) : null}
+        <BlockedList workspaceId={workspaceId} />
       </aside>
 
       <div

@@ -5,6 +5,7 @@ import { AgentList } from '../../../../../components/agent-list.tsx';
 import { MemberList } from '../../../../../components/member-list.tsx';
 import { AssistPolicy } from '../../../../../features/assist/assist-policy.tsx';
 import { DirectPolicy } from '../../../../../features/direct/direct-policy.tsx';
+import { DirectReports } from '../../../../../features/direct/direct-safety.tsx';
 import { StoriesPolicy } from '../../../../../features/stories/stories-policy.tsx';
 import { ExportsPanel } from '../../../../../features/workspace/exports-panel.tsx';
 import { PageFrame, useWorkspaceRole } from '../../../../../features/workspace/page-frame.tsx';
@@ -27,6 +28,7 @@ export default function PeoplePage() {
         {role && can(role, 'workspace:update') ? <AssistPolicy workspaceId={workspaceId} /> : null}
         {role && can(role, 'story:configure') ? <StoriesPolicy workspaceId={workspaceId} /> : null}
         {role && can(role, 'direct:configure') ? <DirectPolicy workspaceId={workspaceId} /> : null}
+        {role && can(role, 'direct:reports') ? <DirectReports workspaceId={workspaceId} /> : null}
       </div>
       <MemberList workspaceId={workspaceId} viewerRole={role} />
       {role && can(role, 'agent:manage') ? (

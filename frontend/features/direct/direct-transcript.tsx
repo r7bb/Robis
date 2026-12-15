@@ -10,6 +10,7 @@ import { MessageMenu } from '../chat/message-menu.tsx';
 import { PinnedMark } from '../chat/message-pins.tsx';
 import { ReplyQuote } from '../chat/message-reply.tsx';
 import type { DirectMessage } from './direct-model.ts';
+import { ReportDialog } from './direct-safety.tsx';
 import { DirectEdit, DirectReactions, DirectTools } from './direct-tools.tsx';
 import type { useDirectChanges } from './use-direct.ts';
 
@@ -63,6 +64,9 @@ export function DirectTranscript({
   const column = useRef<HTMLDivElement>(null);
   // The message whose words are open to change: one at a time.
   const [editingId, setEditingId] = useState<string | null>(null);
+  // The message being reported, if any.
+  const [reportingId, setReportingId] = useState<string | null>(null);
+  const reportingAt = messages.findIndex((m) => m.id === reportingId);
   const lastId = messages.at(-1)?.id;
   const landed = useRef(false);
 
@@ -138,6 +142,7 @@ export function DirectTranscript({
                     changes={changes}
                     onReply={onReply}
                     onEdit={() => setEditingId(message.id)}
+                    onReport={() => setReportingId(message.id)}
                   />
                 }
               />
@@ -145,6 +150,14 @@ export function DirectTranscript({
           );
         })}
       </div>
+      {reportingAt >= 0 ? (
+        <ReportDialog
+          workspaceId={workspaceId}
+          message={messages[reportingAt]!}
+          before={messages.slice(0, reportingAt)}
+          onClose={() => setReportingId(null)}
+        />
+      ) : null}
       <MessageMenu
         column={column}
         messages={messages}
@@ -178,6 +191,8 @@ function MessageRow({
   /** What may be done with it, floating over its corner. */
   tools: ReactNode;
 }) {
+  const [unfolded, setUnfolded] = useState(false);
+  const folded = message.fromBlocked && !unfolded;
   return (
     <div
       id={`message-${message.id}`}
@@ -206,12 +221,36 @@ function MessageRow({
           </p>
         )}
         {message.replyTo ? <ReplyQuote quote={message.replyTo} /> : null}
-        {editing ?? <Words workspaceId={workspaceId} message={message} />}
-        {message.image ? <MessagePicture image={message.image} by={message.authorName} /> : null}
-        {below}
+        {folded ? (
+          <Folded onShow={() => setUnfolded(true)} />
+        ) : (
+          <>
+            {editing ?? <Words workspaceId={workspaceId} message={message} />}
+            {message.image ? (
+              <MessagePicture image={message.image} by={message.authorName} />
+            ) : null}
+            {below}
+          </>
+        )}
       </div>
       {tools}
     </div>
+  );
+}
+
+/** In place of a message by someone the reader blocked, until they choose to look. */
+function Folded({ onShow }: { onShow: () => void }) {
+  return (
+    <p className="text-xs text-faint">
+      A message from someone you blocked.{' '}
+      <button
+        type="button"
+        onClick={onShow}
+        className="rounded text-accent-soft hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+      >
+        Show it
+      </button>
+    </p>
   );
 }
 

@@ -45,11 +45,18 @@ const TABLE: Record<string, { scope: Scope; body?: unknown }> = {
   'direct.unreact': { scope: 'message' },
   'direct.pin': { scope: 'message' },
   'direct.unpin': { scope: 'message' },
+  'direct.report': { scope: 'message', body: { includeIds: [] } },
   // Workspace-wide: yours alone, so a member who is in nothing reads an
   // empty list; tokens and outsiders are refused all the same.
   'direct.list': { scope: 'workspace' },
   'direct.start': { scope: 'workspace', body: { userIds: [] } },
   'workspaces.setDirectMessagesEnabled': { scope: 'workspace', body: { enabled: false } },
+  'direct.blocks': { scope: 'workspace' },
+  'direct.block': { scope: 'workspace' },
+  'direct.unblock': { scope: 'workspace' },
+  // The admins' queue: a member is refused (403, as they know the workspace); tokens get the 404.
+  'direct.reports': { scope: 'workspace' },
+  'direct.resolveReport': { scope: 'workspace' },
 };
 
 /** Direct routes outside the contracts (they answer with bytes): asked the same way. */

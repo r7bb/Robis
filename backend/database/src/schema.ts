@@ -3538,3 +3538,67 @@ export const directReactions = pgTable(
     index('direct_reactions_user_idx').on(t.userId),
   ],
 );
+
+/**
+ * Someone a person will not hear from in direct messages here: no new
+ * conversation either way, their shared 1:1 closed, their words in a group
+ * folded away, and no notice of them. Only the one who blocked sees it.
+ */
+export const directBlocks = pgTable(
+  'direct_blocks',
+  {
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    blockerId: uuid('blocker_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    blockedId: uuid('blocked_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.workspaceId, t.blockerId, t.blockedId] }),
+    // "Has either of these two blocked the other": asked from both sides.
+    index('direct_blocks_blocked_idx').on(t.workspaceId, t.blockedId),
+  ],
+);
+
+/** One message as a report copies it for the admins: words, never a stored file. */
+export type ReportedMessage = {
+  authorName: string;
+  body: string;
+  createdAt: string;
+  /** It carried a picture, which a report does not copy. */
+  picture: boolean;
+  /** The message reported, as against one before it the reporter ticked. */
+  reported: boolean;
+};
+
+/**
+ * A participant's report of a direct message: a copy of it, and of up to
+ * five before it the reporter ticked, for the workspace's admins. The only
+ * way an admin ever reads a direct message's words, and only these. A copy,
+ * so deleting the message does not withdraw it; the reported author's
+ * account going takes it, as it takes all their words.
+ */
+export const directReports = pgTable(
+  'direct_reports',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    reporterId: uuid('reporter_id').references(() => users.id, { onDelete: 'set null' }),
+    reportedUserId: uuid('reported_user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    messages: jsonb('messages').$type<ReportedMessage[]>().notNull(),
+    note: text('note'),
+    resolvedAt: timestamp('resolved_at', { withTimezone: true }),
+    resolvedBy: uuid('resolved_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+  },
+  (t) => [index('direct_reports_workspace_idx').on(t.workspaceId, t.resolvedAt, t.createdAt)],
+);

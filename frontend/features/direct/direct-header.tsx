@@ -1,15 +1,21 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { OverflowBar } from '../../components/overflow-bar.tsx';
 import { reveal } from '../../lib/use-scroll-to-hash.ts';
 import { PinsDialog } from '../chat/message-pins.tsx';
+import { ConfirmButton } from './direct-dialog.tsx';
 import type { Conversation } from './direct-model.ts';
-import { useDirectPins, useLeaveDirect, useMuteDirect } from './use-direct.ts';
+import { useBlock, useDirectPins, useLeaveDirect, useMuteDirect } from './use-direct.ts';
 
 const HEADER_BUTTON =
   'shrink-0 rounded-md px-2 py-1 text-xs text-muted transition-colors hover:bg-raised hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50';
 
-/** Over a conversation: back (on a phone), who it is with, its pins, mute and leave. */
+/**
+ * Over a conversation: back (on a phone), who it is with, and its actions
+ * in a row that folds into More when narrow: pins, mute, block (a 1:1) and
+ * leave.
+ */
 export function DirectHeader({
   workspaceId,
   conversationId,
@@ -38,22 +44,31 @@ export function DirectHeader({
         ‹
       </button>
       <h2 className="min-w-0 flex-1 truncate text-sm font-semibold text-content">{name || ' '}</h2>
-      <DirectPins workspaceId={workspaceId} conversationId={conversationId} />
-      {details ? (
-        <button
-          type="button"
-          onClick={() => mute.mutate(!details.muted)}
-          disabled={mute.isPending}
-          aria-pressed={details.muted}
-          title="A muted conversation still counts unread, but does not tell you"
-          className={HEADER_BUTTON}
-        >
-          {details.muted ? 'Unmute' : 'Mute'}
-        </button>
-      ) : null}
-      {details ? (
-        <LeaveButton workspaceId={workspaceId} conversationId={conversationId} onLeft={onLeft} />
-      ) : null}
+      <div className="min-w-0 shrink">
+        <OverflowBar label="conversation actions">
+          <DirectPins workspaceId={workspaceId} conversationId={conversationId} />
+          {details ? (
+            <button
+              type="button"
+              onClick={() => mute.mutate(!details.muted)}
+              disabled={mute.isPending}
+              aria-pressed={details.muted}
+              title="A muted conversation still counts unread, but does not tell you"
+              className={HEADER_BUTTON}
+            >
+              {details.muted ? 'Unmute' : 'Mute'}
+            </button>
+          ) : null}
+          {details ? <BlockButton workspaceId={workspaceId} details={details} /> : null}
+          {details ? (
+            <LeaveButton
+              workspaceId={workspaceId}
+              conversationId={conversationId}
+              onLeft={onLeft}
+            />
+          ) : null}
+        </OverflowBar>
+      </div>
     </header>
   );
 }
@@ -95,10 +110,7 @@ function DirectPins({
   );
 }
 
-/**
- * Leave, asked once more first: it is for good, as nothing brings the
- * conversation back to you.
- */
+/** Leave, asked once more first: it is for good, as nothing brings the conversation back. */
 function LeaveButton({
   workspaceId,
   conversationId,
@@ -109,29 +121,37 @@ function LeaveButton({
   onLeft: () => void;
 }) {
   const leave = useLeaveDirect(workspaceId, conversationId);
-  const [asking, setAsking] = useState(false);
-  if (!asking) {
-    return (
-      <button type="button" onClick={() => setAsking(true)} className={HEADER_BUTTON}>
-        Leave
-      </button>
-    );
-  }
   return (
-    <span className="flex shrink-0 items-center gap-1 text-xs text-muted">
-      <span className="hidden sm:inline">Leave for good?</span>
-      <button
-        type="button"
-        onClick={() => leave.mutate(undefined, { onSuccess: onLeft })}
-        disabled={leave.isPending}
-        aria-label="Leave this conversation for good"
-        className="rounded-md px-2 py-1 text-danger-soft transition-colors hover:bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50"
-      >
-        Leave
-      </button>
-      <button type="button" onClick={() => setAsking(false)} className={HEADER_BUTTON}>
-        Stay
-      </button>
-    </span>
+    <ConfirmButton
+      label="Leave"
+      title="Leave this conversation?"
+      body="It goes from your list for good, and nothing more reaches you from it. What you wrote stays for the others."
+      confirmLabel="Leave"
+      onConfirm={async () => {
+        await leave.mutateAsync();
+        onLeft();
+      }}
+      className={HEADER_BUTTON}
+    />
+  );
+}
+
+/**
+ * Block the other person of a 1:1, asked once more first. They are not
+ * told; this conversation closes and neither of you can start another.
+ */
+function BlockButton({ workspaceId, details }: { workspaceId: string; details: Conversation }) {
+  const block = useBlock(workspaceId);
+  const other = details.people[0];
+  if (details.isGroup || !other || other.left) return null;
+  return (
+    <ConfirmButton
+      label="Block"
+      title={`Block ${other.name}?`}
+      body={`${other.name} is not told. This conversation closes, neither of you can start another here, and in groups you share their messages fold away. Unblock them any time from the foot of your list.`}
+      confirmLabel="Block"
+      onConfirm={() => block.mutateAsync({ userId: other.id, blocked: true })}
+      className={HEADER_BUTTON}
+    />
   );
 }

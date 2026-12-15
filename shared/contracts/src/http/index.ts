@@ -88,7 +88,7 @@ export { CATCH_UP_DAYS_MAX } from './catch-up.ts';
 export { UNREAD_SHOWN_MAX } from './chat-reads.ts';
 export * from './contract.ts';
 export { CYCLE_DAYS_MAX } from './cycles.ts';
-export { DIRECT_GROUP_MAX, DIRECT_STARTS_PER_DAY } from './direct.ts';
+export { DIRECT_GROUP_MAX, DIRECT_REPORT_CONTEXT_MAX, DIRECT_STARTS_PER_DAY } from './direct.ts';
 export { DISCUSSION_LIMIT, DISCUSSION_PREVIEW_CHARS } from './discussion.ts';
 export {
   EXPORT_KEEP_DAYS,

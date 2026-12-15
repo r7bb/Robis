@@ -1,5 +1,6 @@
 import {
   type Database,
+  directBlocks,
   directConversations,
   directMessages,
   directParticipants,
@@ -12,6 +13,7 @@ import { and, count, desc, eq, gte, inArray, isNull, ne, type SQL, sql } from 'd
 import { alias } from 'drizzle-orm/pg-core';
 import type { ReactionSummary } from '../routes/chat-reads.ts';
 import { excerptOf, quoteOf, type ReplyQuote } from '../routes/message-replies.ts';
+import { blockedBy } from './blocks.ts';
 
 /**
  * Direct conversations and messages as their participants see them. Every
@@ -85,7 +87,7 @@ async function othersIn(db: Database, conversationIds: readonly string[], me: st
   return result;
 }
 
-/** Messages by others since `me` last read each conversation, at most 99 each. */
+/** Messages by others since `me` last read each conversation, at most 99 each; none by anyone they blocked. */
 async function unreadIn(db: Database, conversationIds: readonly string[], me: string) {
   if (conversationIds.length === 0) return new Map<string, number>();
   const rows = await db
@@ -106,6 +108,13 @@ async function unreadIn(db: Database, conversationIds: readonly string[], me: st
         inArray(directMessages.conversationId, [...conversationIds]),
         ne(directMessages.authorId, me),
         sql`(${directParticipants.lastReadAt} is null or ${directMessages.createdAt} > ${directParticipants.lastReadAt})`,
+        // Someone you blocked waits for nobody: their words fold, uncounted.
+        sql`not exists (
+          select 1 from ${directBlocks} b
+          where b.workspace_id = ${directMessages.workspaceId}
+            and b.blocker_id = ${me}
+            and b.blocked_id = ${directMessages.authorId}
+        )`,
       ),
     )
     .groupBy(directMessages.conversationId);
@@ -280,19 +289,21 @@ export async function readDirectMessages(
     .orderBy(...input.orderBy)
     .limit(input.limit);
   const ids = rows.map((row) => row.id);
-  const [quotes, reactions] = await Promise.all([
+  const [quotes, reactions, blocked] = await Promise.all([
     directReplyQuotes(
       db,
       input.conversationId,
       rows.map((row) => row.replyToId),
     ),
     directReactionsFor(db, ids, input.me),
+    blockedBy(db, input.workspaceId, input.me, [...new Set(rows.map((row) => row.authorId))]),
   ]);
   return rows.map(({ imageKey, imageWidth, imageHeight, replyToId, ...row }) => ({
     ...row,
     image: directImageOf(input.workspaceId, row.id, imageKey, imageWidth, imageHeight),
     replyTo: quoteOf(quotes, replyToId),
     reactions: reactions.get(row.id) ?? [],
+    fromBlocked: blocked.has(row.authorId),
   }));
 }
 

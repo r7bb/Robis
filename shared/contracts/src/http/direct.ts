@@ -18,6 +18,10 @@ import { contract, timestamp } from './contract.ts';
 export const DIRECT_STARTS_PER_DAY = 20;
 /** The most people in one conversation, its starter included; a group is three or more. */
 export const DIRECT_GROUP_MAX = 8;
+/** Messages before a reported one that its reporter may tick to send along. */
+export const DIRECT_REPORT_CONTEXT_MAX = 5;
+/** The longest note a reporter may add. */
+const REPORT_NOTE_MAX = 1000;
 
 /** Ids stay plain strings: one that is not a conversation is a 404, not a 400. */
 const conversationParams = workspaceParams.extend({ conversationId: z.string() });
@@ -62,7 +66,37 @@ const directMessage = z.object({
   reactions: z.array(messageReactionSummary).default([]),
   pinnedAt: timestamp.nullable().default(null),
   replyTo: replyQuote.nullable().default(null),
+  /** By someone you blocked: folded away until you choose to look. */
+  fromBlocked: z.boolean().default(false),
 });
+
+/** Someone you blocked here. */
+const directBlock = z.object({ userId: uuid, name: z.string(), createdAt: timestamp });
+
+/** A report as the admins' queue shows it: the copied words, never the conversation. */
+const directReport = z.object({
+  id: uuid,
+  createdAt: timestamp,
+  /** Null once their account is gone. */
+  reporterName: z.string().nullable(),
+  reportedUserId: uuid,
+  reportedName: z.string(),
+  note: z.string().nullable(),
+  messages: z.array(
+    z.object({
+      authorName: z.string(),
+      body: z.string(),
+      createdAt: timestamp,
+      /** It carried a picture; a report copies words only. */
+      picture: z.boolean(),
+      reported: z.boolean(),
+    }),
+  ),
+  resolvedAt: timestamp.nullable(),
+  resolvedByName: z.string().nullable(),
+});
+const reportParams = workspaceParams.extend({ reportId: z.string() });
+const blockParams = workspaceParams.extend({ userId: z.string() });
 
 /** A pinned message, with who pinned it; null once their account is gone. */
 const directPin = directMessage.extend({
@@ -223,5 +257,56 @@ export const directContracts = {
     summary: "A conversation's pinned messages, the latest pinned first.",
     params: conversationParams,
     response: z.object({ pins: z.array(directPin) }),
+  }),
+  'direct.blocks': contract({
+    method: 'GET',
+    path: '/workspaces/:workspaceId/direct/blocks',
+    summary: 'The people you blocked here. Nobody else sees it.',
+    params: workspaceParams,
+    response: z.object({ blocks: z.array(directBlock) }),
+  }),
+  'direct.block': contract({
+    method: 'PUT',
+    path: '/workspaces/:workspaceId/direct/blocks/:userId',
+    summary:
+      'Block someone in direct messages here: no new conversation either way, your 1:1 with them closes, their words in a group fold away and nothing of theirs tells you. They are not told. Twice is once.',
+    params: blockParams,
+    status: 204,
+    response: null,
+  }),
+  'direct.unblock': contract({
+    method: 'DELETE',
+    path: '/workspaces/:workspaceId/direct/blocks/:userId',
+    summary: 'Unblock someone. A 1:1 the block closed stays closed; a new one starts afresh.',
+    params: blockParams,
+    status: 204,
+    response: null,
+  }),
+  'direct.report': contract({
+    method: 'POST',
+    path: '/workspaces/:workspaceId/direct-messages/:messageId/report',
+    summary: `Report someone else's direct message to the workspace's admins: a copy of it, and of up to ${DIRECT_REPORT_CONTEXT_MAX} of the messages just before it that you tick, goes to their queue. Pictures are not copied.`,
+    params: directMessageParams,
+    body: z.object({
+      includeIds: z.array(uuid).max(DIRECT_REPORT_CONTEXT_MAX).default([]),
+      note: z.string().trim().max(REPORT_NOTE_MAX).optional(),
+    }),
+    status: 201,
+    response: z.object({ reportId: uuid }),
+  }),
+  'direct.reports': contract({
+    method: 'GET',
+    path: '/workspaces/:workspaceId/direct-reports',
+    summary:
+      'Reports of direct messages, open first and then the latest: what participants chose to show. Admins and owners, in a browser.',
+    params: workspaceParams,
+    response: z.object({ reports: z.array(directReport) }),
+  }),
+  'direct.resolveReport': contract({
+    method: 'PUT',
+    path: '/workspaces/:workspaceId/direct-reports/:reportId/resolve',
+    summary: 'Mark a report dealt with. Admins and owners, in a browser.',
+    params: reportParams,
+    response: z.object({ report: directReport }),
   }),
 } as const;
