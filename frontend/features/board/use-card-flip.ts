@@ -12,7 +12,8 @@ import { type LetGo, takeLetGo } from './let-go.ts';
  * Positions are measured against the board itself, by offsets rather than
  * the screen, so scrolling the board or a column never reads as a move.
  * Nothing plays on the first draw, for a card that is new, while one is
- * being dragged, or under reduced motion.
+ * being dragged, under reduced motion, or on the draw that changes `scene`
+ * (the board shown as a table, say), where every card moves at once.
  */
 
 const GLIDE_MS = 260;
@@ -79,15 +80,22 @@ function playCard(card: HTMLElement, spot: Spot, id: string, draw: Draw) {
   });
 }
 
-export function useCardFlip(root: RefObject<HTMLElement | null>, dragging: boolean): void {
+export function useCardFlip(
+  root: RefObject<HTMLElement | null>,
+  dragging: boolean,
+  scene = '',
+): void {
   const spots = useRef<Map<string, Spot> | null>(null);
+  const lastScene = useRef(scene);
 
   // After every draw: play each card that moved from its old spot, then remember the new ones.
   useLayoutEffect(() => {
     const board = root.current;
     if (!board) return;
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const draw: Draw = { was: spots.current, still, dragging };
+    const sameScene = lastScene.current === scene;
+    lastScene.current = scene;
+    const draw: Draw = { was: sameScene ? spots.current : null, still, dragging };
     const next = new Map<string, Spot>();
     for (const card of board.querySelectorAll<HTMLElement>('[data-card]')) {
       const id = card.dataset.card;

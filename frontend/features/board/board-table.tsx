@@ -1,0 +1,459 @@
+'use client';
+
+import {
+  ArrowsDownUpIcon,
+  CaretDownIcon,
+  CaretUpDownIcon,
+  CaretUpIcon,
+} from '@phosphor-icons/react';
+import type { Avatar as AvatarRef } from '@robis/shared';
+import type { LocalIssue } from '@robis/sync';
+import Link from 'next/link';
+import type { KeyboardEvent, MouseEvent } from 'react';
+import { Avatar } from '../../components/ui/avatar.tsx';
+import { PriorityBadge, StatusBadge } from '../../components/ui/badges.tsx';
+import { DueChip } from '../../components/ui/due-chip.tsx';
+import { estimateLine } from '../../lib/estimate.ts';
+import { useBoxSize } from '../../lib/use-box-size.ts';
+import {
+  ariaSort,
+  COLUMN_NAMES,
+  nextTableSort,
+  TABLE_COLUMNS,
+  type TableColumn,
+  type TableSort,
+  tableFit,
+} from './table-sort.ts';
+
+/**
+ * The board as a table: a row an issue, sorted by any column from its
+ * header. A row peeks at its issue when clicked, as a card does, and J and
+ * K step from row to row (each is a `data-card`). Fitted to its own box,
+ * not the screen: narrow (a phone, or beside the chat), where eight columns
+ * would scroll sideways, it is a list instead: key, title, status and who
+ * has it, sorted from a choice above.
+ */
+
+/** Each column's width, in full and with faces only for assignees; the title takes the rest. */
+const WIDTHS: Record<'full' | 'compact', Record<Exclude<TableColumn, 'title'>, string>> = {
+  full: {
+    key: 'w-20',
+    status: 'w-32',
+    priority: 'w-24',
+    assignee: 'w-40',
+    due: 'w-36',
+    estimate: 'w-24',
+    cycle: 'w-32',
+  },
+  compact: {
+    key: 'w-[4.5rem]',
+    status: 'w-28',
+    priority: 'w-20',
+    assignee: 'w-[4.5rem]',
+    due: 'w-36',
+    estimate: 'w-[4.5rem]',
+    cycle: 'w-24',
+  },
+};
+
+type Shared = {
+  workspaceId: string;
+  rows: readonly LocalIssue[];
+  avatars: ReadonlyMap<string, AvatarRef>;
+  peeked: string | null;
+  /** Enter on a focused row peeks at it. */
+  onRowKey: (event: KeyboardEvent<HTMLElement>, issue: LocalIssue) => void;
+  /** A plain click on a title peeks; with a modifier, its page opens. */
+  onTitleClick: (event: MouseEvent, id: string) => void;
+  onOpen: (id: string) => void;
+  selecting: boolean;
+  isSelected: (id: string) => boolean;
+  onSelect: (id: string) => void;
+};
+
+export function BoardTable({
+  sort,
+  onSort,
+  cycleNames,
+  ...shared
+}: Shared & {
+  sort: TableSort;
+  onSort: (next: TableSort) => void;
+  cycleNames: ReadonlyMap<string, string>;
+}) {
+  const [box, size] = useBoxSize<HTMLDivElement>();
+  const fit = tableFit(size?.width ?? null);
+  return (
+    <div ref={box} className="mt-6">
+      {shared.rows.length === 0 ? (
+        <p className="text-sm text-faint">No issues to show.</p>
+      ) : fit === 'list' ? (
+        <PhoneList sort={sort} onSort={onSort} {...shared} />
+      ) : (
+        <WideTable fit={fit} sort={sort} onSort={onSort} cycleNames={cycleNames} {...shared} />
+      )}
+    </div>
+  );
+}
+
+/** A click anywhere on a row but its own controls peeks at it. */
+function onRowClick(event: MouseEvent<HTMLElement>, issue: LocalIssue, open: (id: string) => void) {
+  if (issue.pending) return;
+  if ((event.target as HTMLElement).closest('a, button, input, label')) return;
+  open(issue.id);
+}
+
+const ROW =
+  'cursor-pointer outline-none transition-colors duration-[var(--micro)] hover:bg-raised focus-visible:bg-raised focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-soft aria-[current=true]:bg-accent/10';
+
+function WideTable({
+  workspaceId,
+  rows,
+  avatars,
+  peeked,
+  onRowKey,
+  onTitleClick,
+  onOpen,
+  selecting,
+  isSelected,
+  onSelect,
+  fit,
+  sort,
+  onSort,
+  cycleNames,
+}: Shared & {
+  fit: 'full' | 'compact';
+  sort: TableSort;
+  onSort: (next: TableSort) => void;
+  cycleNames: ReadonlyMap<string, string>;
+}) {
+  const widths = WIDTHS[fit];
+  return (
+    <div className="overflow-x-auto overscroll-x-contain rounded-lg border border-line bg-raised/50">
+      <table className="w-full table-fixed border-collapse text-left text-sm">
+        <caption className="sr-only">
+          Issues on this board. Press a column’s name to sort by it.
+        </caption>
+        <colgroup>
+          {selecting ? <col className="w-10" /> : null}
+          {TABLE_COLUMNS.map((column) => (
+            <col key={column} className={column === 'title' ? '' : widths[column]} />
+          ))}
+        </colgroup>
+        <thead className="border-b border-line text-xs text-muted">
+          <tr>
+            {selecting ? (
+              <th scope="col">
+                <span className="sr-only">Selected</span>
+              </th>
+            ) : null}
+            {TABLE_COLUMNS.map((column) => (
+              <SortHeader key={column} column={column} sort={sort} onSort={onSort} />
+            ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-line/60">
+          {rows.map((issue) => {
+            const finished = issue.status === 'DONE' || issue.status === 'CANCELED';
+            const time = estimateLine(issue.estimateMinutes, issue.loggedMinutes);
+            return (
+              <tr
+                key={issue.id}
+                data-card={issue.id}
+                data-status={issue.status}
+                tabIndex={-1}
+                aria-label={`${issue.key} ${issue.title}`}
+                aria-current={peeked === issue.id || undefined}
+                onKeyDown={(event) => onRowKey(event, issue)}
+                onClick={(event) => onRowClick(event, issue, onOpen)}
+                className={ROW}
+              >
+                {selecting ? (
+                  <td className="px-3 py-2">
+                    <PickBox issue={issue} picked={isSelected(issue.id)} onPick={onSelect} />
+                  </td>
+                ) : null}
+                <td className="whitespace-nowrap px-3 py-2 font-mono text-[11px] text-faint">
+                  {issue.key}
+                </td>
+                <td className="px-3 py-2">
+                  <Title
+                    workspaceId={workspaceId}
+                    issue={issue}
+                    peeked={peeked}
+                    onClick={onTitleClick}
+                  />
+                </td>
+                <td className="px-3 py-2">
+                  <span className="flex">
+                    <StatusBadge status={issue.status} />
+                  </span>
+                </td>
+                <td className="px-3 py-2">
+                  <span className="flex">
+                    <PriorityBadge priority={issue.priority} />
+                  </span>
+                </td>
+                <td className="px-3 py-2">
+                  <Assignee issue={issue} avatars={avatars} named={fit === 'full'} />
+                </td>
+                <td className="whitespace-nowrap px-3 py-2">
+                  <span className="flex">
+                    {issue.dueOn ? <DueChip dueOn={issue.dueOn} finished={finished} /> : null}
+                  </span>
+                </td>
+                <td
+                  title={time?.title}
+                  className={`whitespace-nowrap px-3 py-2 text-xs tabular-nums ${
+                    time?.over ? 'text-amber-300' : 'text-muted'
+                  }`}
+                >
+                  {time?.text}
+                </td>
+                <td className="truncate px-3 py-2 text-xs text-muted">
+                  {issue.cycleId ? cycleNames.get(issue.cycleId) : null}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** A column's name, which sorts by it: once, again the other way, a third time back to the board's order. */
+function SortHeader({
+  column,
+  sort,
+  onSort,
+}: {
+  column: TableColumn;
+  sort: TableSort;
+  onSort: (next: TableSort) => void;
+}) {
+  const said = ariaSort(sort, column);
+  const Icon =
+    said === 'ascending' ? CaretUpIcon : said === 'descending' ? CaretDownIcon : CaretUpDownIcon;
+  return (
+    <th scope="col" aria-sort={said} className="px-1.5 py-1.5 font-normal">
+      <button
+        type="button"
+        onClick={() => onSort(nextTableSort(sort, column))}
+        className={`group inline-flex h-7 items-center gap-1 rounded px-1.5 transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
+          said === 'none' ? '' : 'font-medium text-content'
+        }`}
+      >
+        {COLUMN_NAMES[column]}
+        <Icon
+          size={12}
+          aria-hidden="true"
+          className={
+            said === 'none'
+              ? 'opacity-0 transition-opacity group-hover:opacity-60 group-focus-visible:opacity-60'
+              : ''
+          }
+        />
+      </button>
+    </th>
+  );
+}
+
+function Title({
+  workspaceId,
+  issue,
+  peeked,
+  onClick,
+}: {
+  workspaceId: string;
+  issue: LocalIssue;
+  peeked: string | null;
+  onClick: (event: MouseEvent, id: string) => void;
+}) {
+  // Made offline, it has no page yet to open.
+  if (issue.pending) {
+    return (
+      <span className="flex min-w-0 items-center gap-2">
+        <span className="truncate text-content">{issue.title}</span>
+        <span className="shrink-0 text-[11px] font-medium text-amber-500/90">Unsynced</span>
+      </span>
+    );
+  }
+  return (
+    <Link
+      href={`/workspaces/${workspaceId}/issues/${issue.id}`}
+      onClick={(event) => onClick(event, issue.id)}
+      aria-current={peeked === issue.id || undefined}
+      className="block truncate text-content hover:underline focus-visible:outline-none focus-visible:underline"
+    >
+      {issue.title}
+    </Link>
+  );
+}
+
+function Assignee({
+  issue,
+  avatars,
+  named = false,
+}: {
+  issue: LocalIssue;
+  avatars: ReadonlyMap<string, AvatarRef>;
+  named?: boolean;
+}) {
+  const name = issue.assigneeName;
+  if (!name) return <span className="h-6 w-6 shrink-0" aria-hidden="true" />;
+  return (
+    <span title={name} className="flex min-w-0 items-center gap-2">
+      <Avatar
+        name={name}
+        seed={issue.assigneeId ?? undefined}
+        avatar={issue.assigneeId ? (avatars.get(issue.assigneeId) ?? null) : null}
+        size="sm"
+      />
+      {named ? (
+        <span className="truncate text-xs text-muted">{name}</span>
+      ) : (
+        <span className="sr-only">Assigned to {name}</span>
+      )}
+    </span>
+  );
+}
+
+function PickBox({
+  issue,
+  picked,
+  onPick,
+}: {
+  issue: LocalIssue;
+  picked: boolean;
+  onPick: (id: string) => void;
+}) {
+  if (issue.pending) return null;
+  return (
+    <input
+      type="checkbox"
+      checked={picked}
+      onChange={() => onPick(issue.id)}
+      aria-label={`Select ${issue.key}`}
+      className="accent-accent"
+    />
+  );
+}
+
+/** The table on a phone: a row an issue, its key, title, status and who has it. */
+function PhoneList({
+  workspaceId,
+  rows,
+  avatars,
+  peeked,
+  onRowKey,
+  onTitleClick,
+  selecting,
+  isSelected,
+  onSelect,
+  sort,
+  onSort,
+}: Shared & { sort: TableSort; onSort: (next: TableSort) => void }) {
+  return (
+    <>
+      <PhoneSort sort={sort} onSort={onSort} />
+      <ul className="mt-3 divide-y divide-line/60 overflow-hidden rounded-lg border border-line bg-raised/50">
+        {rows.map((issue) => (
+          <li
+            key={issue.id}
+            data-card={issue.id}
+            data-status={issue.status}
+            tabIndex={-1}
+            aria-label={`${issue.key} ${issue.title}`}
+            onKeyDown={(event) => onRowKey(event, issue)}
+            className="flex min-h-14 items-center gap-3 px-3 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-soft"
+          >
+            {selecting ? (
+              <PickBox issue={issue} picked={isSelected(issue.id)} onPick={onSelect} />
+            ) : null}
+            <PhoneRow
+              workspaceId={workspaceId}
+              issue={issue}
+              avatars={avatars}
+              peeked={peeked}
+              onClick={onTitleClick}
+            />
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+function PhoneRow({
+  workspaceId,
+  issue,
+  avatars,
+  peeked,
+  onClick,
+}: {
+  workspaceId: string;
+  issue: LocalIssue;
+  avatars: ReadonlyMap<string, AvatarRef>;
+  peeked: string | null;
+  onClick: (event: MouseEvent, id: string) => void;
+}) {
+  const body = (
+    <>
+      <span className="min-w-0 flex-1">
+        <span className="block font-mono text-[10px] text-faint">{issue.key}</span>
+        <span className="block truncate text-sm text-content">{issue.title}</span>
+      </span>
+      <StatusBadge status={issue.status} />
+      <Assignee issue={issue} avatars={avatars} />
+    </>
+  );
+  const row = 'flex min-w-0 flex-1 items-center gap-3 py-2.5';
+  if (issue.pending) return <span className={row}>{body}</span>;
+  return (
+    <Link
+      href={`/workspaces/${workspaceId}/issues/${issue.id}`}
+      onClick={(event) => onClick(event, issue.id)}
+      aria-current={peeked === issue.id || undefined}
+      className={`${row} focus-visible:outline-none`}
+    >
+      {body}
+    </Link>
+  );
+}
+
+/** With no headers to press, the phone's sort: a column, and which way. */
+function PhoneSort({ sort, onSort }: { sort: TableSort; onSort: (next: TableSort) => void }) {
+  return (
+    <div className="flex items-center gap-2">
+      <label className="flex min-w-0 flex-1 items-center gap-2 text-sm text-muted">
+        <span>Sort by</span>
+        <select
+          value={sort?.column ?? ''}
+          onChange={(event) => {
+            const column = event.target.value as TableColumn | '';
+            onSort(column ? nextTableSort(null, column) : null);
+          }}
+          className="h-11 min-w-0 flex-1 rounded-full border border-line bg-surface px-3.5 text-sm text-content focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+        >
+          <option value="">Board order</option>
+          {TABLE_COLUMNS.map((column) => (
+            <option key={column} value={column}>
+              {COLUMN_NAMES[column]}
+            </option>
+          ))}
+        </select>
+      </label>
+      {sort ? (
+        <button
+          type="button"
+          onClick={() => onSort({ ...sort, direction: sort.direction === 'asc' ? 'desc' : 'asc' })}
+          aria-label={`Sorted ${sort.direction === 'asc' ? 'ascending' : 'descending'}; reverse`}
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+        >
+          <ArrowsDownUpIcon size={18} aria-hidden="true" />
+        </button>
+      ) : null}
+    </div>
+  );
+}

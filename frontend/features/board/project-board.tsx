@@ -48,6 +48,7 @@ import { useOfflineBoard } from '../../lib/use-offline-board.ts';
 import { useMyId } from '../../lib/use-people.ts';
 import { useCommands, useOpenPalette } from '../command/command-provider.tsx';
 import { CycleBar } from '../cycles/cycle-bar.tsx';
+import { useCycles } from '../cycles/use-cycles.ts';
 import { usePeek } from '../issues/issue-peek.tsx';
 import { ProjectUpdates } from '../projects/project-updates.tsx';
 import { SuggestIssue } from '../triage/suggest-issue.tsx';
@@ -59,10 +60,12 @@ import {
   columnClass,
   columnsClass,
   countByStatus,
+  keyColumns,
 } from './board-classes.ts';
 import { useBoardDrag } from './board-drag.ts';
 import { BoardFilters } from './board-filters.tsx';
 import { BoardToolbar } from './board-toolbar.tsx';
+import { keepView, VIEW_NAMES } from './board-view.ts';
 import { BulkBar } from './bulk-bar.tsx';
 import { CardContextMenu } from './card-context-menu.tsx';
 import { cardEvents } from './card-events.ts';
@@ -75,6 +78,7 @@ import { FoldButton, FoldedStrip } from './folded-column.tsx';
 import { columnTemplate, useFoldedColumns } from './folded-columns.ts';
 import { MoveUndo } from './move-undo-toast.tsx';
 import { NewIssueForm } from './new-issue-form.tsx';
+import { OtherView } from './other-view.tsx';
 import { selectedAsLines } from './selected-keys.ts';
 import { ShortcutHelp } from './shortcut-help.tsx';
 import { subIssueProgress } from './sub-issue-progress.ts';
@@ -83,8 +87,10 @@ import { useAssignToMe } from './use-assign-me.ts';
 import { useBlocked } from './use-blocked.ts';
 import { useBoardKeyboard } from './use-board-keyboard.ts';
 import { useBoardUndo } from './use-board-undo.ts';
+import { useBoardView } from './use-board-view.ts';
 import { useCardFlip } from './use-card-flip.ts';
 import { useSelection } from './use-selection.ts';
+import { VIEW_PANEL_ID, ViewSwitch } from './view-switch.tsx';
 import { useColumnLimits, WipLimitControl } from './wip-limit-control.tsx';
 
 /**
@@ -123,7 +129,8 @@ export function ProjectBoard({
   const go = (next: BoardFilter, nextSort: BoardSort) => {
     const query = new URLSearchParams(filterToQuery(next));
     if (nextSort !== 'manual') query.set('sort', nextSort);
-    const text = query.toString();
+    // The view (table, timeline) and its settings stay as they were.
+    const text = keepView(query.toString(), params);
     router.replace(text ? `${pathname}?${text}` : pathname, { scroll: false });
   };
   const setFilter = (next: BoardFilter) => go(next, sort);
@@ -134,6 +141,13 @@ export function ProjectBoard({
     sort,
   );
   const columns = BOARD_COLUMNS.filter((column) => !filter.status || column === filter.status);
+  // The table and timeline show what the columns would: the same issues, in the same order.
+  const cycles = useCycles(workspaceId, projectId).data?.cycles ?? [];
+  const views = useBoardView(
+    shown.filter((issue) => columns.includes(issue.status)),
+    cycles,
+  );
+  const onBoard = views.view === 'board';
   const fold = useFoldedColumns(projectId);
   const columnCounts = countByStatus(shown);
   const drag = useBoardDrag(shown, columns, board.updateIssue);
@@ -145,7 +159,7 @@ export function ProjectBoard({
   const strip = useRef<HTMLDivElement>(null);
   // On a phone, the column you were on is there again when you come back.
   useRememberedScroll(strip, `board:${projectId}`, !board.loading);
-  useCardFlip(boardRoot, drag.dragging !== null);
+  useCardFlip(boardRoot, drag.dragging !== null, views.view);
   const selection = useSelection();
   const peek = usePeek();
   const touchFirst = useCoarsePointer();
@@ -231,15 +245,15 @@ export function ProjectBoard({
     role,
     // J and K in the peek show the next issue there.
     peek,
-    // A folded column's cards are out of the way of the keys too.
-    columns: columns.map((column) =>
-      fold.folded.includes(column) ? [] : shown.filter((i) => i.status === column).map((i) => i.id),
-    ),
+    // A folded column's cards are out of the way of the keys too. In the
+    // table and the timeline, J and K go down the issues as they are shown.
+    columns: keyColumns(columns, fold.folded, shown, views.order),
     cards: shown,
     compose,
     setStatus: (id, status) => void board.updateIssue(id, { status }),
     setPriority: undo.setPriority,
-    lift: drag.lift,
+    // Only a board has columns to carry a card between.
+    lift: onBoard ? drag.lift : () => {},
     select: (id) => {
       if (!selection.on) selection.toggleOn();
       selection.toggle(id);
@@ -260,7 +274,8 @@ export function ProjectBoard({
   useEffect(() => {
     if (!composing || !canCreate) return;
     titleField.current?.focus();
-    const query = filterToQuery(filterFromParams(new URLSearchParams(window.location.search)));
+    const here = new URLSearchParams(window.location.search);
+    const query = keepView(filterToQuery(filterFromParams(here)), here);
     router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
   }, [composing, canCreate, router, pathname]);
 
@@ -297,7 +312,10 @@ export function ProjectBoard({
             role={role}
           />
         </span>
-        <SyncStatus online={board.online} pending={board.pending} />
+        <span className="flex shrink-0 items-center gap-3">
+          <SyncStatus online={board.online} pending={board.pending} />
+          <ViewSwitch view={views.view} onChange={views.setView} />
+        </span>
       </div>
 
       <SuggestIssue
@@ -326,7 +344,8 @@ export function ProjectBoard({
         canEdit={may(role, 'saveView')}
         labels={labels.data?.labels ?? []}
       >
-        <SortChoice sort={sort} onChange={(next) => go(filter, next)} />
+        {/* The table sorts by its headers, and the timeline by day. */}
+        <SortChoice sort={sort} onChange={(next) => go(filter, next)} hidden={!onBoard} />
       </BoardFilters>
       <FilterSummary filter={filter} shown={shown.length} total={board.issues.length} />
 
@@ -399,115 +418,136 @@ export function ProjectBoard({
         </div>
       ) : null}
 
-      {/* Columns never narrower than a card's title needs, the board scrolling
-          sideways instead; on a phone, a column at a time (columnsClass). */}
-      <ColumnJump columns={columns} counts={columnCounts} strip={strip} />
-      <div
-        ref={strip}
-        className={`${columnsClass(drag.dragging !== null)} md:[grid-template-columns:var(--columns)]`}
-        style={{ '--columns': columnTemplate(columns, fold.folded) } as CSSProperties}
-      >
-        {columns.map((column) => {
-          const columnIssues = shown.filter((issue) => issue.status === column);
-          const folded = fold.folded.includes(column);
-
-          return (
-            <section
-              key={column}
-              {...drag.columnProps(column)}
-              className={`${columnClass(drag.isOver(column))} ${folded ? 'md:px-1' : ''}`}
+      <div id={VIEW_PANEL_ID} role="tabpanel" aria-label={VIEW_NAMES[views.view]}>
+        {onBoard ? (
+          <>
+            {/* Columns never narrower than a card's title needs, the board scrolling
+              sideways instead; on a phone, a column at a time (columnsClass). */}
+            <ColumnJump columns={columns} counts={columnCounts} strip={strip} />
+            <div
+              ref={strip}
+              className={`${columnsClass(drag.dragging !== null)} md:[grid-template-columns:var(--columns)]`}
+              style={{ '--columns': columnTemplate(columns, fold.folded) } as CSSProperties}
             >
-              {folded ? (
-                <FoldedStrip
-                  status={column}
-                  count={columnIssues.length}
-                  onShow={() => fold.toggle(column)}
-                />
-              ) : null}
-              {/* Folded, from a wide screen up only its strip shows; on a phone it is as ever. */}
-              <div className={folded ? 'contents md:hidden' : 'contents'}>
-                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
-                  <StatusHeading
-                    status={column}
-                    count={wip.count(column, columnIssues.length)}
-                    limit={wip.of(column)}
-                  />
-                  <span className="column-controls flex shrink-0 items-center whitespace-nowrap">
-                    {canLimit ? (
-                      <WipLimitControl
-                        workspaceId={workspaceId}
-                        projectId={projectId}
+              {columns.map((column) => {
+                const columnIssues = shown.filter((issue) => issue.status === column);
+                const folded = fold.folded.includes(column);
+
+                return (
+                  <section
+                    key={column}
+                    {...drag.columnProps(column)}
+                    className={`${columnClass(drag.isOver(column))} ${folded ? 'md:px-1' : ''}`}
+                  >
+                    {folded ? (
+                      <FoldedStrip
                         status={column}
-                        limits={wip.limits}
+                        count={columnIssues.length}
+                        onShow={() => fold.toggle(column)}
                       />
                     ) : null}
-                    <FoldButton status={column} onFold={() => fold.toggle(column)} />
-                  </span>
-                </div>
-
-                <ul className="mt-3 min-h-12 flex-1 space-y-2">
-                  {columnIssues.map((issue, index) => (
-                    <Fragment key={issue.id}>
-                      <DropSlot shown={drag.slotAt(column, index)} />
-                      <li
-                        {...drag.cardProps(issue.id, index, movable, touchFirst)}
-                        // Focused whole by the J, K, H and L keys (C2); Enter on it opens it.
-                        data-card={issue.id}
-                        data-status={issue.status}
-                        tabIndex={-1}
-                        aria-label={`${issue.key} ${issue.title}`}
-                        onKeyDown={(event) => openOnEnter(event, issue)}
-                        className={cardClass(issue.pending, drag.cardState(issue.id))}
-                      >
-                        <CardHeader
-                          issue={issue}
-                          canEdit={movable}
-                          canDelete={canDelete}
-                          lifted={drag.lifted?.id === issue.id}
-                          onMoveKey={(event) => moveByKey(event, issue)}
-                          onMoveBlur={() => drag.putBack(issue)}
-                          onDelete={() => board.deleteIssue(issue.id)}
-                          selecting={selection.on}
-                          selected={selection.has(issue.id)}
-                          onSelect={() => selection.toggle(issue.id)}
+                    {/* Folded, from a wide screen up only its strip shows; on a phone it is as ever. */}
+                    <div className={folded ? 'contents md:hidden' : 'contents'}>
+                      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
+                        <StatusHeading
+                          status={column}
+                          count={wip.count(column, columnIssues.length)}
+                          limit={wip.of(column)}
                         />
+                        <span className="column-controls flex shrink-0 items-center whitespace-nowrap">
+                          {canLimit ? (
+                            <WipLimitControl
+                              workspaceId={workspaceId}
+                              projectId={projectId}
+                              status={column}
+                              limits={wip.limits}
+                            />
+                          ) : null}
+                          <FoldButton status={column} onFold={() => fold.toggle(column)} />
+                        </span>
+                      </div>
 
-                        {/* Offline-created issues have no server row yet, so
-                        there is nothing to open until they sync. */}
-                        {issue.pending ? (
-                          <p className="mt-1 text-sm text-content">{issue.title}</p>
-                        ) : (
-                          <Link
-                            href={`/workspaces/${workspaceId}/issues/${issue.id}`}
-                            // A plain click peeks; Cmd, Ctrl or a middle click
-                            // still opens the issue's own page, as a link does.
-                            onClick={(event) => peekOnPlainClick(event, issue.id)}
-                            aria-current={peek.peeked === issue.id || undefined}
-                            className="mt-1 block text-sm text-content hover:text-content hover:underline"
-                          >
-                            {issue.title}
-                          </Link>
-                        )}
+                      <ul className="mt-3 min-h-12 flex-1 space-y-2">
+                        {columnIssues.map((issue, index) => (
+                          <Fragment key={issue.id}>
+                            <DropSlot shown={drag.slotAt(column, index)} />
+                            <li
+                              {...drag.cardProps(issue.id, index, movable, touchFirst)}
+                              // Focused whole by the J, K, H and L keys (C2); Enter on it opens it.
+                              data-card={issue.id}
+                              data-status={issue.status}
+                              tabIndex={-1}
+                              aria-label={`${issue.key} ${issue.title}`}
+                              onKeyDown={(event) => openOnEnter(event, issue)}
+                              className={cardClass(issue.pending, drag.cardState(issue.id))}
+                            >
+                              <CardHeader
+                                issue={issue}
+                                canEdit={movable}
+                                canDelete={canDelete}
+                                lifted={drag.lifted?.id === issue.id}
+                                onMoveKey={(event) => moveByKey(event, issue)}
+                                onMoveBlur={() => drag.putBack(issue)}
+                                onDelete={() => board.deleteIssue(issue.id)}
+                                selecting={selection.on}
+                                selected={selection.has(issue.id)}
+                                onSelect={() => selection.toggle(issue.id)}
+                              />
 
-                        <CardFooter
-                          issue={issue}
-                          labels={labelById}
-                          avatars={avatars}
-                          statuses={statuses}
-                          blocked={blocked.has(issue.id)}
-                          askedFor={askedFor.get(issue.id) ?? 0}
-                          progress={progress.get(issue.id)}
-                          drafted={commentDrafts.has(commentDraftBox(issue.id))}
-                        />
-                      </li>
-                    </Fragment>
-                  ))}
-                  <DropSlot shown={drag.slotAt(column, columnIssues.length)} />
-                </ul>
-              </div>
-            </section>
-          );
-        })}
+                              {/* Offline-created issues have no server row yet, so
+                            there is nothing to open until they sync. */}
+                              {issue.pending ? (
+                                <p className="mt-1 text-sm text-content">{issue.title}</p>
+                              ) : (
+                                <Link
+                                  href={`/workspaces/${workspaceId}/issues/${issue.id}`}
+                                  // A plain click peeks; Cmd, Ctrl or a middle click
+                                  // still opens the issue's own page, as a link does.
+                                  onClick={(event) => peekOnPlainClick(event, issue.id)}
+                                  aria-current={peek.peeked === issue.id || undefined}
+                                  className="mt-1 block text-sm text-content hover:text-content hover:underline"
+                                >
+                                  {issue.title}
+                                </Link>
+                              )}
+
+                              <CardFooter
+                                issue={issue}
+                                labels={labelById}
+                                avatars={avatars}
+                                statuses={statuses}
+                                blocked={blocked.has(issue.id)}
+                                askedFor={askedFor.get(issue.id) ?? 0}
+                                progress={progress.get(issue.id)}
+                                drafted={commentDrafts.has(commentDraftBox(issue.id))}
+                              />
+                            </li>
+                          </Fragment>
+                        ))}
+                        <DropSlot shown={drag.slotAt(column, columnIssues.length)} />
+                      </ul>
+                    </div>
+                  </section>
+                );
+              })}
+            </div>
+          </>
+        ) : (
+          <OtherView
+            workspaceId={workspaceId}
+            views={views}
+            ready={!board.loading && board.issues.length > 0}
+            cycles={cycles}
+            avatars={avatars}
+            peeked={peek.peeked}
+            onOpen={peek.open}
+            onTitleClick={peekOnPlainClick}
+            onRowKey={openOnEnter}
+            selecting={selection.on}
+            isSelected={selection.has}
+            onSelect={selection.toggle}
+          />
+        )}
       </div>
     </div>
   );
@@ -656,7 +696,17 @@ function FilterSummary({
 }
 
 /** How the columns are ordered, and, when sorted, why cards cannot be dragged. */
-function SortChoice({ sort, onChange }: { sort: BoardSort; onChange: (next: BoardSort) => void }) {
+function SortChoice({
+  sort,
+  onChange,
+  hidden,
+}: {
+  sort: BoardSort;
+  onChange: (next: BoardSort) => void;
+  /** Shown as a table or a timeline, whose own orders stand in for it. */
+  hidden: boolean;
+}) {
+  if (hidden) return null;
   // At the end of the filter bar; the note, when sorted, on a line below.
   return (
     <>

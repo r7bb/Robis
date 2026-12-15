@@ -1,0 +1,81 @@
+'use client';
+
+import type { Avatar as AvatarRef } from '@robis/shared';
+import type { LocalIssue } from '@robis/sync';
+import type { KeyboardEvent, MouseEvent } from 'react';
+import type { Cycle } from '../cycles/use-cycles.ts';
+import { BoardTable } from './board-table.tsx';
+import { BoardTimeline } from './board-timeline.tsx';
+import type { useBoardView } from './use-board-view.ts';
+
+/**
+ * The board as a table or on a timeline, in place of its columns: the
+ * same issues, as filtered, opened in the same peek. Nothing is drawn
+ * until the board has been read from the device, and nothing when it is
+ * empty, where the board's own empty view says so.
+ */
+export function OtherView({
+  workspaceId,
+  views,
+  ready,
+  cycles,
+  avatars,
+  peeked,
+  onOpen,
+  onTitleClick,
+  onRowKey,
+  selecting,
+  isSelected,
+  onSelect,
+}: {
+  workspaceId: string;
+  views: ReturnType<typeof useBoardView>;
+  ready: boolean;
+  cycles: readonly Cycle[];
+  avatars: ReadonlyMap<string, AvatarRef>;
+  peeked: string | null;
+  onOpen: (id: string) => void;
+  onTitleClick: (event: MouseEvent, id: string) => void;
+  onRowKey: (event: KeyboardEvent<HTMLElement>, issue: LocalIssue) => void;
+  selecting: boolean;
+  isSelected: (id: string) => boolean;
+  onSelect: (id: string) => void;
+}) {
+  if (!ready) return null;
+  if (views.view === 'table') {
+    return (
+      <BoardTable
+        workspaceId={workspaceId}
+        rows={views.rows}
+        sort={views.tableSort}
+        onSort={views.setTableSort}
+        cycleNames={new Map(cycles.map((cycle) => [cycle.id, cycle.name]))}
+        avatars={avatars}
+        peeked={peeked}
+        onRowKey={onRowKey}
+        onTitleClick={onTitleClick}
+        onOpen={onOpen}
+        selecting={selecting}
+        isSelected={isSelected}
+        onSelect={onSelect}
+      />
+    );
+  }
+  // The timeline waits for the device's day, which the server cannot know.
+  if (!views.span || !views.timeline || !views.today) return null;
+  return (
+    <BoardTimeline
+      workspaceId={workspaceId}
+      span={views.span}
+      today={views.today}
+      rows={views.timeline.rows}
+      undated={views.timeline.undated}
+      cycles={cycles}
+      group={views.group}
+      onGroup={views.setGroup}
+      avatars={avatars}
+      peeked={peeked}
+      onOpen={onTitleClick}
+    />
+  );
+}
