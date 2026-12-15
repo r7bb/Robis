@@ -140,6 +140,20 @@ growth and no ghosts.
 https addresses), run once per change as a recorded actor, never on their
 own change, chains stopped three deep, managed on the Automations page.
 
+**Agent workflows.** A fixed catalogue of three, each running as its own
+agent member with a token made per run and bounds on steps, writes and runs
+a day: triage (a comment with its reasons, then priority, a label and the
+person on duty proposed as one change), a stale review chaser (nudge on day
+3, comment on day 5, the board's approver on day 7) and a weekly update
+drafted on Friday afternoon for the approver an admin named per board, who
+alone posts it. Changes wait as proposals for a person to approve or
+decline and lapse after seven days; admins may let triage set priority or
+labels directly, pause any or all, and a workflow mostly declined over
+thirty days pauses itself. Rewording the weekly draft with a language model
+is off by default, shown as generated beside the template and counted per
+month ([proposal](proposals/dms-and-agent-workflows.md), Part 2). No
+workflow builder, by decision.
+
 **Calendar (B8).** A private feed per person, revocable; weekly
 repeating meetings kept at the organiser's local time across clock
 changes; .ics import, with invitees matched to the roster for admins; and
