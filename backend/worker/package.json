@@ -25,6 +25,7 @@
     "./pictures-sources": "./src/pictures/sources.ts",
     "./push": "./src/push.ts",
     "./runner": "./src/runner.ts",
+    "./workflow-run": "./src/workflows/run.ts",
     "./shots": "./src/shots.ts",
     "./storage-purge": "./src/storage-purge.ts",
     "./summary-provider": "./src/summary-provider.ts",

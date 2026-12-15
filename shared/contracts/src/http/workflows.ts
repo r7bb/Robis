@@ -16,6 +16,62 @@ import { contract, timestamp } from './contract.ts';
 export const WORKFLOW_KEYS = ['triage', 'stale_reviews', 'weekly_update'] as const;
 export type WorkflowKey = (typeof WORKFLOW_KEYS)[number];
 
+/**
+ * Each workflow as people read it: its name, what it does in one sentence
+ * (all a member sees on the Automations page), the agent member it runs
+ * as, and whether an admin may let it set priority and labels directly.
+ */
+export const WORKFLOW_CATALOGUE: Record<
+  WorkflowKey,
+  { name: string; sentence: string; agentName: string; directWrites: boolean }
+> = {
+  triage: {
+    name: 'Triage new issues',
+    sentence:
+      'When an issue is filed on a board with triage on, it comments the likely duplicates, priority, label and who is on duty, and proposes them for that person to approve.',
+    agentName: 'Triage workflow',
+    directWrites: true,
+  },
+  stale_reviews: {
+    name: 'Chase stale reviews',
+    sentence:
+      'Each day it looks for issues waiting in review for three working days: it nudges the assignee on day 3, comments on day 5 and tells the board’s approver on day 7.',
+    agentName: 'Review chaser',
+    directWrites: false,
+  },
+  weekly_update: {
+    name: 'Draft the weekly update',
+    sentence:
+      'On Fridays at 15:00 it drafts each board’s project update from its week, for the person named to approve; nothing is posted until they press Post.',
+    agentName: 'Weekly update workflow',
+    directWrites: false,
+  },
+};
+
+/**
+ * What one run and one workspace's day may hold. A run that reaches a
+ * bound stops and says so in its runs; so does a workspace's day.
+ */
+export const WORKFLOW_LIMITS = {
+  /** Calls one run may make. */
+  stepsPerRun: 30,
+  /** Comments, nudges and proposals one run may make. */
+  writesPerRun: 12,
+  /** How long one run may take; its token lives five minutes regardless. */
+  runMs: 120_000,
+  /** Runs of all its workflows a workspace may have in a day (UTC). */
+  runsPerDay: 500,
+  /** Proposals all its workflows may make in a day (UTC). */
+  proposalsPerDay: 200,
+} as const;
+
+/**
+ * A workflow whose proposals were mostly declined pauses itself: over the
+ * last thirty days, at least this many answered and more than half
+ * declined.
+ */
+export const AUTO_PAUSE = { days: 30, minAnswered: 5 } as const;
+
 export const PROPOSAL_STATUSES = ['pending', 'approved', 'declined', 'expired'] as const;
 export type ProposalStatus = (typeof PROPOSAL_STATUSES)[number];
 
@@ -81,10 +137,78 @@ const proposal = z.object({
 });
 export type Proposal = z.infer<typeof proposal>;
 
+const counts = z.object({
+  approved: z.number().int(),
+  declined: z.number().int(),
+  expired: z.number().int(),
+  pending: z.number().int(),
+});
+
+const workflow = z.object({
+  key: z.enum(WORKFLOW_KEYS),
+  name: z.string(),
+  sentence: z.string(),
+  enabled: z.boolean(),
+  /** When it was paused, and why: by an admin, or by itself. */
+  pausedAt: timestamp.nullable(),
+  pauseNote: z.string().nullable(),
+  /** The agent member it runs as, once it has been turned on. */
+  agent: z.object({ id: uuid, name: z.string() }).nullable(),
+  /** Whether an admin let it set priority and labels without asking. */
+  directPriority: z.boolean(),
+  directLabels: z.boolean(),
+  /** Whether this workflow could be let set anything directly at all. */
+  directWrites: z.boolean(),
+  /** Its proposals over the last thirty days, by how they ended. */
+  proposals: counts,
+  /** Its runs this month (UTC). */
+  runsThisMonth: z.number().int(),
+});
+export type WorkflowView = z.infer<typeof workflow>;
+
+const workflowParams = workspaceParams.extend({ key: z.string() });
+
 const issueParams = workspaceParams.extend({ issueId: z.string() });
 const proposalParams = workspaceParams.extend({ proposalId: z.string() });
 
 export const workflowContracts = {
+  'workflows.list': contract({
+    method: 'GET',
+    path: '/workspaces/:workspaceId/workflows',
+    summary:
+      'The catalogue of agent workflows: each in a sentence, whether it is on or paused, its agent, and a month of its proposals and runs.',
+    params: workspaceParams,
+    response: z.object({
+      /** The switch that pauses every workflow here at once. */
+      allPaused: z.boolean(),
+      workflows: z.array(workflow),
+    }),
+  }),
+  'workflows.update': contract({
+    method: 'PATCH',
+    path: '/workspaces/:workspaceId/workflows/:key',
+    summary:
+      'For admins: turn a workflow on (which adds its agent member) or off, pause or resume it, and let it set priority or labels directly.',
+    params: workflowParams,
+    body: z
+      .object({
+        enabled: z.boolean(),
+        paused: z.boolean(),
+        directPriority: z.boolean(),
+        directLabels: z.boolean(),
+      })
+      .partial()
+      .refine((v) => Object.keys(v).length > 0, { message: 'No change' }),
+    response: z.object({ workflow }),
+  }),
+  'workflows.pauseAll': contract({
+    method: 'PUT',
+    path: '/workspaces/:workspaceId/workflows/paused',
+    summary: 'For admins: pause every workflow here at once, or let them run again.',
+    params: workspaceParams,
+    body: z.object({ paused: z.boolean() }),
+    response: z.object({ allPaused: z.boolean() }),
+  }),
   'proposals.create': contract({
     method: 'POST',
     path: '/workspaces/:workspaceId/issues/:issueId/proposals',

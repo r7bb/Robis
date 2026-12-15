@@ -120,6 +120,7 @@ import { updateDraftRoutes } from './routes/update-drafts.ts';
 import { userStatusRoutes } from './routes/user-status.ts';
 import { webhookRoutes } from './routes/webhooks.ts';
 import { weekRoutes } from './routes/week.ts';
+import { workflowRoutes } from './routes/workflows.ts';
 import { workloadRoutes } from './routes/workload.ts';
 import { workspaceRoutes } from './routes/workspaces.ts';
 import { createSuggestionClient, type SuggestionClient } from './suggestions.ts';
@@ -429,6 +430,7 @@ export function buildApp({
   app.register(projectUpdateRoutes, { db });
   app.register(updateDraftRoutes, { db });
   app.register(proposalRoutes, { db });
+  app.register(workflowRoutes, { db });
   app.register(repeatRoutes, { db });
   app.register(workloadRoutes, { db });
   app.register(issueBlockRoutes, { db });

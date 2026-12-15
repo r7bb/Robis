@@ -5,7 +5,13 @@ import {
   workflowProposals,
   workspaces,
 } from '@robis/database';
-import { contracts, isUuid, type ProposalField, type WorkflowKey } from '@robis/shared';
+import {
+  contracts,
+  isUuid,
+  type ProposalField,
+  WORKFLOW_LIMITS,
+  type WorkflowKey,
+} from '@robis/shared';
 import { and, eq, gt } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
@@ -19,6 +25,7 @@ import {
 } from '../plugins/authz.ts';
 import { withIdempotency } from '../plugins/idempotency.ts';
 import { rateLimit } from '../plugins/rate-limit.ts';
+import { proposalsToday, workflowOfAgent } from '../workflows/catalogue.ts';
 import {
   approveProposal,
   approverForIssue,
@@ -43,18 +50,40 @@ type Proposer = {
 };
 
 /**
- * The workspace's triage agent proposes the priority its hint suggests;
- * nothing it proposes is made without a person.
+ * Who may propose: a workflow's agent while its workflow is on and not
+ * paused, within the workspace's proposals for the day, with what an admin
+ * let it set at once; and the workspace's triage agent, which sets nothing
+ * at once. Anyone else is refused.
  */
-async function proposerOf(db: Database, workspaceId: string, agentId: string) {
+async function proposerOf(db: Database, workspaceId: string, agentId: string): Promise<Proposer> {
+  const workflow = await workflowOfAgent(db, workspaceId, agentId);
+  if (workflow) {
+    if (!workflow.active) {
+      throw ApiError.conflict(
+        'This workflow is off or paused; nothing was proposed',
+        'workflow_paused',
+      );
+    }
+    if ((await proposalsToday(db, workspaceId, new Date())) >= WORKFLOW_LIMITS.proposalsPerDay) {
+      throw new ApiError(
+        429,
+        'workflow_cap',
+        `This workspace’s workflows have made their ${WORKFLOW_LIMITS.proposalsPerDay} proposals for today`,
+      );
+    }
+    return {
+      workflow: workflow.key,
+      direct: { priority: workflow.directPriority, labels: workflow.directLabels },
+    };
+  }
   const [workspace] = await db
     .select({ triageAgentId: workspaces.triageAgentId })
     .from(workspaces)
     .where(eq(workspaces.id, workspaceId));
   if (workspace?.triageAgentId === agentId) {
-    return { workflow: null, direct: { priority: false, labels: false } } satisfies Proposer;
+    return { workflow: null, direct: { priority: false, labels: false } };
   }
-  return null;
+  throw ApiError.forbidden('Only a workflow or the triage agent proposes changes');
 }
 
 function viewerOf(request: FastifyRequest) {
@@ -101,9 +130,6 @@ export async function proposalRoutes(app: FastifyInstance, opts: { db: Database 
         throw ApiError.forbidden('Only an agent proposes; make the change yourself');
       }
       const proposer = await proposerOf(db, workspaceId, user.id);
-      if (!proposer) {
-        throw ApiError.forbidden('Only a workflow or the triage agent proposes changes');
-      }
       if (!isUuid(issueId)) throw ApiError.notFound('Issue not found');
       const [issue] = await db
         .select({ id: issues.id, projectId: issues.projectId })

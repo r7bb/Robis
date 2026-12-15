@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { AgentBadge } from '../../components/ui/primitives.tsx';
 import { call } from '../../lib/api.ts';
 import { formatDateTime } from '../../lib/i18n/format.ts';
+import { groupsOf, type RunGroup, runGroup, runGroupLabel } from '../workflows/run-source.ts';
 import { ChangeTrail } from './change-trail.tsx';
 
 type Activity = ResponseOf<(typeof contracts)['agents.activity']>;
@@ -119,9 +120,49 @@ function Kept({ agents }: { agents: Activity['agents'] }) {
   );
 }
 
+/** All runs, or only one workflow's, when more than one kind ran. */
+function RunFilter({
+  groups,
+  shown,
+  onChange,
+}: {
+  groups: RunGroup[];
+  shown: RunGroup | null;
+  onChange: (group: RunGroup | null) => void;
+}) {
+  const choices: { value: RunGroup | null; label: string }[] = [
+    { value: null, label: 'All' },
+    ...groups.map((group) => ({ value: group, label: runGroupLabel(group) })),
+  ];
+  return (
+    <fieldset className="mt-3 flex flex-wrap gap-1 text-xs">
+      <legend className="sr-only">Show runs of</legend>
+      {choices.map(({ value, label }) => (
+        <button
+          key={value ?? 'all'}
+          type="button"
+          aria-pressed={shown === value}
+          onClick={() => onChange(value)}
+          className={`rounded-full border px-2.5 py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
+            shown === value
+              ? 'border-accent-soft/40 bg-accent/10 text-content'
+              : 'border-line text-muted hover:text-content'
+          }`}
+        >
+          {label}
+        </button>
+      ))}
+    </fieldset>
+  );
+}
+
 function Runs({ activity }: { activity: Activity }) {
   const [open, setOpen] = useState<string | null>(null);
+  const [shown, setShown] = useState<RunGroup | null>(null);
   const names = new Map(activity.agents.map((agent) => [agent.id, agent.name]));
+  const groups = groupsOf(activity.runs.map((run) => run.source));
+  const runs =
+    shown === null ? activity.runs : activity.runs.filter((run) => runGroup(run.source) === shown);
 
   return (
     <section aria-labelledby="runs-heading">
@@ -132,11 +173,12 @@ function Runs({ activity }: { activity: Activity }) {
         Every call an agent made here, with whether it worked, was refused, or failed, and how long
         it took. What it sent is not kept.
       </p>
-      {activity.runs.length === 0 ? (
+      {groups.length > 1 ? <RunFilter groups={groups} shown={shown} onChange={setShown} /> : null}
+      {runs.length === 0 ? (
         <p className="mt-3 text-sm text-faint">No runs yet.</p>
       ) : (
         <ul className="mt-3 divide-y divide-line rounded-lg border border-line bg-raised">
-          {activity.runs.map((run) => {
+          {runs.map((run) => {
             const refused = run.steps.filter((step) => step.outcome !== 'ok').length;
             const expanded = open === run.id;
             return (
@@ -150,8 +192,11 @@ function Runs({ activity }: { activity: Activity }) {
                   <span className="text-content">
                     {names.get(run.agentId) ?? 'A removed agent'}
                     <span className="ml-2 text-xs text-faint">
-                      {run.source === 'triage' ? 'triage run' : 'calls'}
+                      {runGroupLabel(runGroup(run.source))}
                     </span>
+                    {run.note ? (
+                      <span className="mt-0.5 block text-xs text-muted">{run.note}</span>
+                    ) : null}
                   </span>
                   <span className="text-xs tabular-nums text-muted">
                     {run.stepCount} {run.stepCount === 1 ? 'step' : 'steps'}

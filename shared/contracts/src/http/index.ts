@@ -171,6 +171,7 @@ export {
 } from './webhooks.ts';
 export { WEEK_WINDOW_MAX_HOURS } from './week.ts';
 export {
+  AUTO_PAUSE,
   PROPOSAL_EXPIRY_DAYS,
   PROPOSAL_FIELDS,
   PROPOSAL_LABELS_MAX,
@@ -181,8 +182,11 @@ export {
   type ProposalField,
   type ProposalStatus,
   proposalChangeSchema,
+  WORKFLOW_CATALOGUE,
   WORKFLOW_KEYS,
+  WORKFLOW_LIMITS,
   type WorkflowKey,
+  type WorkflowView,
 } from './workflows.ts';
 export { WORKLOAD_HEAVY_MIN, WORKLOAD_HEAVY_RATIO } from './workload.ts';
 

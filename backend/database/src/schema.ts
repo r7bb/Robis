@@ -18,6 +18,7 @@ import {
   UPDATE_DRAFT_STATUSES,
   type UpdateDraftCounts,
   USER_KINDS,
+  WORKFLOW_KEYS,
 } from '@robis/shared';
 import { sql } from 'drizzle-orm';
 import {
@@ -586,6 +587,11 @@ export const workspaces = pgTable(
      * is sent anywhere.
      */
     assistEnabled: boolean('assist_enabled').notNull().default(false),
+    /**
+     * Agent workflows: the switch that pauses every one of them here at
+     * once. Each workflow has a pause of its own as well.
+     */
+    workflowsPaused: boolean('workflows_paused').notNull().default(false),
     /**
      * A demo workspace (C5): made with example work already in it, to look
      * around and throw away. Labelled as one wherever it is shown; otherwise
@@ -2910,6 +2916,8 @@ export const agentRuns = pgTable(
      * counted from `agent_steps`, not kept here.
      */
     lastStepAt: timestamp('last_step_at', { withTimezone: true }).notNull().defaultNow(),
+    /** Why a workflow's run stopped short, such as a bound it reached; null for one that ran through. */
+    note: text('note'),
   },
   (t) => [
     index('agent_runs_workspace_started_idx').on(t.workspaceId, t.startedAt),
@@ -2982,6 +2990,39 @@ export const agentChanges = pgTable(
     index('agent_changes_unjudged_idx').on(t.at).where(sql`${t.judgedAt} is null`),
     // Judged means both: an outcome, and when it was decided.
     check('agent_changes_judged_whole', sql`(${t.outcome} is null) = (${t.judgedAt} is null)`),
+  ],
+);
+
+/**
+ * A workflow from the fixed catalogue, as one workspace has it (agent
+ * workflows): on or off, paused (by an admin, or by itself when most of its
+ * proposals were declined), the agent member it runs as, and whether an
+ * admin let it set priority or labels without asking. Made the first time
+ * an admin turns it on, with its agent; turned off, it keeps both.
+ */
+export const workflows = pgTable(
+  'workflows',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    key: text('key', { enum: WORKFLOW_KEYS }).notNull(),
+    /** The agent member it runs as; null once that agent was removed. */
+    agentId: uuid('agent_id').references(() => users.id, { onDelete: 'set null' }),
+    enabled: boolean('enabled').notNull().default(false),
+    pausedAt: timestamp('paused_at', { withTimezone: true }),
+    /** Why it is paused, in a sentence: who paused it, or the declines that did. */
+    pauseNote: text('pause_note'),
+    directPriority: boolean('direct_priority').notNull().default(false),
+    directLabels: boolean('direct_labels').notNull().default(false),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    uniqueIndex('workflows_workspace_key_key').on(t.workspaceId, t.key),
+    index('workflows_agent_idx').on(t.agentId),
+    check('workflows_key', sql`${t.key} in ('triage', 'stale_reviews', 'weekly_update')`),
   ],
 );
 

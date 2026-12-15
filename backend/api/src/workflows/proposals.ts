@@ -30,6 +30,7 @@ import { alias } from 'drizzle-orm/pg-core';
 import { ApiError } from '../errors.ts';
 import { applyIssueUpdate, assertAssignable } from '../routes/issue-writes.ts';
 import { labelsStillHere, replaceLabels } from '../routes/labels.ts';
+import { pauseIfMostlyDeclined } from './catalogue.ts';
 
 /**
  * Proposals (agent workflows, slice 1): a change an agent asks a person to
@@ -500,5 +501,8 @@ export async function declineProposal(
     },
   });
   await clearNotices(tx, row.id, now);
+  // Mostly declined over thirty days: the workflow pauses itself.
+  if (row.workflow)
+    await pauseIfMostlyDeclined(tx, input.workspaceId, row.workflow as WorkflowKey, now);
   return row;
 }

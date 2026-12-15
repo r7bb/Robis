@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-360 routes.
+363 routes.
 
 ## activity
 
@@ -2780,6 +2780,31 @@ Each board’s last seven days, for Sapha’s weekly summary: what shipped, what
 - Query: `today`
 - Answers: 200
 - Name: `boards.week`
+
+## workflows
+
+### `GET /workspaces/{workspaceId}/workflows`
+
+The catalogue of agent workflows: each in a sentence, whether it is on or paused, its agent, and a month of its proposals and runs.
+
+- Answers: 200
+- Name: `workflows.list`
+
+### `PATCH /workspaces/{workspaceId}/workflows/{key}`
+
+For admins: turn a workflow on (which adds its agent member) or off, pause or resume it, and let it set priority or labels directly.
+
+- Body: `enabled`, `paused`, `directPriority`, `directLabels`
+- Answers: 200
+- Name: `workflows.update`
+
+### `PUT /workspaces/{workspaceId}/workflows/paused`
+
+For admins: pause every workflow here at once, or let them run again.
+
+- Body: `paused` (required)
+- Answers: 200
+- Name: `workflows.pauseAll`
 
 ## workspaces
 
