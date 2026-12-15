@@ -115,7 +115,7 @@ export function PushDevice({ publicKey }: { publicKey: string }) {
   };
 
   return (
-    <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-raised px-4 py-3 text-sm">
+    <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line/70 bg-surface px-4 py-3 text-sm">
       <p className="min-w-0 flex-1 text-muted" aria-live="polite">
         {error ? <span className="text-danger-soft">{error}</span> : note[state]}
       </p>

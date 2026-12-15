@@ -109,11 +109,11 @@ export function AccountActivity() {
           Your history could not be loaded. Try again in a moment.
         </p>
       ) : rows.length === 0 ? (
-        <p className="rounded-lg border border-line bg-raised px-4 py-3 text-sm text-muted">
+        <p className="rounded-lg border border-line/70 bg-surface px-4 py-3 text-sm text-muted">
           {events.isPending ? 'Loading…' : 'Nothing yet. Your next sign-in will appear here.'}
         </p>
       ) : (
-        <ul className="divide-y divide-line rounded-lg border border-line bg-raised">
+        <ul className="divide-y divide-line/60 rounded-lg border border-line/70 bg-surface">
           {rows.map((event) => {
             const label = LABELS[event.type];
             return (

@@ -145,7 +145,7 @@ export function PasskeySettings() {
         cannot use it.
       </p>
       {passkeys.length > 0 ? (
-        <ul className="divide-y divide-line rounded-md border border-line">
+        <ul className="divide-y divide-line/60 rounded-lg border border-line/70 bg-surface">
           {passkeys.map((passkey) => (
             <li key={passkey.id} className="flex items-center justify-between gap-3 px-3 py-2.5">
               <div className="min-w-0">

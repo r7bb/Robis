@@ -8,7 +8,7 @@ import { call } from '../../lib/api.ts';
 const KEY = ['quiet-hours'] as const;
 
 const FIELD =
-  'rounded-md border border-line bg-raised px-2.5 py-1.5 text-base text-content outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60 sm:text-sm';
+  'rounded-md border border-line bg-surface px-2.5 py-1.5 text-base text-content outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60 sm:text-sm';
 
 /**
  * Quiet hours: a stretch of each day, on this browser's clock, when nothing
@@ -45,7 +45,7 @@ export function QuietHoursSetting() {
   }
 
   if (current.isPending) {
-    return <div className="h-24 animate-pulse rounded-lg border border-line bg-raised" />;
+    return <div className="h-24 animate-pulse rounded-lg border border-line/70 bg-surface" />;
   }
   const failed = save.error ?? clear.error;
   return (

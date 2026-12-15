@@ -31,11 +31,11 @@ export function PushPauseSetting() {
     onSuccess: (answer) => queryClient.setQueryData(KEY, answer),
   });
 
-  if (current.isPending) return <div className="h-8 animate-pulse rounded-md bg-raised" />;
+  if (current.isPending) return <div className="h-8 animate-pulse rounded-md bg-surface" />;
   const until = current.data?.pausedUntil ?? null;
   const failed = pause.error ?? resume.error;
   return (
-    <div className="space-y-2 rounded-lg border border-line bg-raised/60 px-3 py-2.5">
+    <div className="space-y-2 rounded-lg border border-line/70 bg-surface px-3 py-2.5">
       {until ? (
         <div className="flex flex-wrap items-center gap-2">
           <p className="text-sm text-content" role="status">
