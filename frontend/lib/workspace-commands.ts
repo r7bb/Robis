@@ -35,6 +35,8 @@ export type WorkspaceSources = {
   pageFilesIssues: boolean;
   /** Who is signed in, for Your profile and Your year; unknown while loading. */
   meId?: string | null;
+  /** Whether the workspace has direct messages on; off or unknown hides them. */
+  directMessages?: boolean;
   /**
    * Quick capture, where the page has it: a new issue from wherever one is,
    * starting on the board on screen, if any. Without it, New issue opens a
@@ -59,7 +61,15 @@ const PAGES = [
   { path: 'people', title: 'People', keywords: ['team', 'members', 'directory'] },
   { path: 'activity', title: 'Activity', keywords: ['history', 'log', 'trail'] },
   { path: 'saved', title: 'Saved messages', keywords: ['bookmarks', 'kept', 'later'] },
+  { path: 'automations', title: 'Automations', keywords: ['rules', 'when', 'auto', 'triggers'] },
 ] as const;
+
+/** Offered only where the workspace has direct messages on. */
+const DIRECT_PAGE = {
+  path: 'direct',
+  title: 'Direct messages',
+  keywords: ['dm', 'private', 'message', 'conversation'],
+} as const;
 
 /** Your own settings people look for by name, each a section of Account. */
 const ACCOUNT = [
@@ -74,7 +84,8 @@ const ACCOUNT = [
 
 /** Where to go: the workspace's pages, your own profile and year, and the status page. */
 function pageCommands(s: WorkspaceSources): Command[] {
-  const places = PAGES.map<Command>((page) => ({
+  const pages = s.directMessages ? [...PAGES, DIRECT_PAGE] : PAGES;
+  const places = pages.map<Command>((page) => ({
     id: `page:${page.path}`,
     title: page.title,
     group: 'Pages',

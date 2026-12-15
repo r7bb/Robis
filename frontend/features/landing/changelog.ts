@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-15',
     area: 'Product',
+    title: 'The command palette finds Automations, and Direct messages where they are on',
+    brief:
+      'Typing "automations", "rules" or "dm" in the command palette now goes straight to the page. Direct messages show up only in a workspace that has them on.',
+    summary:
+      'Automations was in the sidebar but not in the command palette, and Direct messages was in neither until a workspace turned them on. Both are now places the palette knows by name and by the words people use for them: rules, triggers and when for Automations; dm, private and conversation for Direct messages. Direct messages appear only where the workspace has them on, read from the same workspace setting the sidebar already loads, so the palette never offers a page that would only say they are off.',
+    checked:
+      'Unit tests for the palette commands: Automations leads to its page and answers to rules, and Direct messages is missing while off and leads to its page once on. Lint and typecheck.',
+  },
+  {
+    date: '2026-12-15',
+    area: 'Product',
     title:
       'Agent workflows: triage, a review chaser and a weekly update, each asking before it changes anything',
     brief:

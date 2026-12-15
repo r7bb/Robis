@@ -51,6 +51,11 @@ export function usePaletteSources(
     queryFn: () => call(contracts['auth.me']),
     retry: false,
   });
+  // Shared with the sidebar's Direct messages link, so it is fetched once.
+  const workspace = useQuery({
+    queryKey: ['workspace', workspaceId],
+    queryFn: () => call(contracts['workspaces.get'], { params: { workspaceId } }),
+  });
   const search = useQuery({
     queryKey: ['palette-search', workspaceId, typed],
     queryFn: () =>
@@ -78,6 +83,7 @@ export function usePaletteSources(
     currentProjectId: projectId ?? null,
     pageFilesIssues,
     meId: me.data?.user.id ?? null,
+    directMessages: workspace.data?.workspace.directMessagesEnabled ?? false,
     go: (href) => router.push(href),
     capture: openCapture,
     ...(pageListsShortcuts ? {} : { help: openShortcuts }),

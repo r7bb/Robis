@@ -222,6 +222,24 @@ describe('pages', () => {
     expect(byId(local, 'account:quiet-hours').keywords).toContain('do not disturb');
   });
 
+  test('automations, by name or by the words people use for them', () => {
+    const { s, visited } = sources();
+    const automations = byId(workspaceCommands(s).local, 'page:automations');
+    automations.run?.();
+    expect(visited).toEqual([`/workspaces/${WS}/automations`]);
+    expect(automations.keywords).toContain('rules');
+  });
+
+  test('direct messages only where the workspace has them on', () => {
+    const off = workspaceCommands(sources().s).local.map((c) => c.id);
+    expect(off).not.toContain('page:direct');
+    const { s, visited } = sources({ directMessages: true });
+    const direct = byId(workspaceCommands(s).local, 'page:direct');
+    direct.run?.();
+    expect(visited).toEqual([`/workspaces/${WS}/direct`]);
+    expect(direct.keywords).toContain('dm');
+  });
+
   test('the status page, for anyone', () => {
     const { s, visited } = sources();
     byId(workspaceCommands(s).local, 'page:status').run?.();

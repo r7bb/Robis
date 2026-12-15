@@ -239,6 +239,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **The command palette finds Automations, and Direct messages where they
+  are on.** Typing "automations", "rules" or "dm" in the command palette now
+  goes straight to the page. Direct messages show up only in a workspace
+  that has them on.
 - **Agent workflows: triage, a review chaser and a weekly update, each
   asking before it changes anything.** Three workflows from a fixed
   catalogue, each running as its own agent member. A change they want waits
@@ -247,9 +251,6 @@ no write lost and nothing done twice.
   one person or a small group privately. Admins and owners cannot read it,
   it is off until an owner turns it on, and it can be searched, downloaded,
   blocked and reported.
-- **A calmer, sharper look across the app.** The signed-in app has a new
-  coat: Geist type, softer corners, cards that lift off the page, quieter
-  lines and focus rings in your theme’s colour.
 
 <!-- latest:end -->
 

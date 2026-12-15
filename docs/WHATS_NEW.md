@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The command palette finds Automations, and Direct messages where they
+  are on** (2026-12-15). Typing "automations", "rules" or "dm" in the
+  command palette now goes straight to the page. Direct messages show up
+  only in a workspace that has them on.
 - **Agent workflows: triage, a review chaser and a weekly update, each
   asking before it changes anything** (2026-12-15). Three workflows from a
   fixed catalogue, each running as its own agent member. A change they want
