@@ -107,6 +107,12 @@ export function staleKeys(event: ServerEvent): unknown[][] {
         ...(event.threadId ? [['space-thread', event.workspaceId, event.threadId]] : []),
         ['spaces-leaders', event.workspaceId],
       ];
+    case 'direct.changed':
+      // Yours alone, as a notification is: the list, its counts, and the one open.
+      return [
+        ['direct', event.workspaceId],
+        ['direct-messages', event.workspaceId, event.conversationId],
+      ];
     case 'notification.created':
       // Yours alone (the gateway sends it to no one else): the inbox reads
       // itself again, and so does Needs you, for an ask of you.

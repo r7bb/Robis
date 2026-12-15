@@ -79,3 +79,19 @@ export function useMarkDirectRead(workspaceId: string) {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: directKeys.list(workspaceId) }),
   });
 }
+
+export function useMuteDirect(workspaceId: string, conversationId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (muted: boolean) =>
+      call(contracts[muted ? 'direct.mute' : 'direct.unmute'], {
+        params: { workspaceId, conversationId },
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: directKeys.list(workspaceId) });
+      queryClient.invalidateQueries({
+        queryKey: directKeys.conversation(workspaceId, conversationId),
+      });
+    },
+  });
+}

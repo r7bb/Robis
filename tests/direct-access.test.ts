@@ -34,6 +34,8 @@ const TABLE: Record<string, { scope: Scope; body?: unknown }> = {
   'direct.messages': { scope: 'conversation' },
   'direct.send': { scope: 'conversation', body: { body: 'Let me in' } },
   'direct.markRead': { scope: 'conversation' },
+  'direct.mute': { scope: 'conversation' },
+  'direct.unmute': { scope: 'conversation' },
   // Workspace-wide: yours alone, so a member who is in nothing reads an
   // empty list; tokens and outsiders are refused all the same.
   'direct.list': { scope: 'workspace' },

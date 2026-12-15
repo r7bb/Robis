@@ -34,6 +34,11 @@ export function closedBecause(
   return 'This conversation is closed, so it is read-only.';
 }
 
+/** Unread across conversations that are not muted, for the sidebar's count. */
+export function waitingCount(conversations: readonly Pick<Conversation, 'unread' | 'muted'>[]) {
+  return conversations.reduce((sum, item) => sum + (item.muted ? 0 : item.unread), 0);
+}
+
 /** Oldest first, which is the order they are read in. */
 export function flattenDirect(pages: readonly DirectPage[] | undefined): DirectMessage[] {
   if (!pages) return [];

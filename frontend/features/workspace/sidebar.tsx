@@ -1,6 +1,13 @@
 'use client';
 
-import { can, contracts, type DocumentKind, type Role, type ThemeId } from '@robis/shared';
+import {
+  can,
+  contracts,
+  type DocumentKind,
+  type Role,
+  type ThemeId,
+  UNREAD_SHOWN_MAX,
+} from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -17,6 +24,8 @@ import { useLeaving } from '../../lib/use-leaving.ts';
 import { useOverlay } from '../../lib/use-overlay.ts';
 import { useMyId } from '../../lib/use-people.ts';
 import { useSwipeAway } from '../../lib/use-swipe-away.ts';
+import { waitingCount } from '../direct/direct-model.ts';
+import { useConversations } from '../direct/use-direct.ts';
 import { BoardStartChoice } from './board-start-choice.tsx';
 import { DocumentKindChoice } from './document-kind-choice.tsx';
 import { HereStack } from './here-stack.tsx';
@@ -302,16 +311,27 @@ function DirectLink({ workspaceId }: { workspaceId: string }) {
     queryKey: ['workspace', workspaceId],
     queryFn: () => call(contracts['workspaces.get'], { params: { workspaceId } }),
   });
-  if (!workspace.data?.workspace.directMessagesEnabled) return null;
+  const on = workspace.data?.workspace.directMessagesEnabled ?? false;
+  const conversations = useConversations(workspaceId, on);
+  if (!on) return null;
   const href = `/workspaces/${workspaceId}/direct`;
   const here = pathname === href;
+  const waiting = waitingCount(conversations.data?.conversations ?? []);
   return (
     <Link
       href={href}
       aria-current={here ? 'page' : undefined}
       className={`${ROW} ${rowTone(here)}`}
     >
-      <span className="min-w-0 flex-1 truncate">{t('nav.direct')}</span>
+      <span className={`min-w-0 flex-1 truncate ${waiting > 0 ? 'font-medium text-content' : ''}`}>
+        {t('nav.direct')}
+      </span>
+      {waiting > 0 ? (
+        <span className="shrink-0 rounded-full bg-accent px-1.5 text-[11px] font-medium tabular-nums text-accent-contrast">
+          {Math.min(waiting, UNREAD_SHOWN_MAX)}
+          <span className="sr-only"> unread</span>
+        </span>
+      ) : null}
     </Link>
   );
 }

@@ -1,6 +1,6 @@
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
 import type { Executor } from './index.ts';
-import { directConversations, directParticipants } from './schema.ts';
+import { directConversations, directParticipants, notifications } from './schema.ts';
 
 /**
  * Direct messages, the parts more than the API's routes need: what happens
@@ -55,5 +55,24 @@ export async function leaveAllConversations(
     .returning({ conversationId: directParticipants.conversationId });
   const ids = left.map((row) => row.conversationId);
   await closePairs(tx, ids);
+  await dropNotices(tx, userId, ids);
   return ids;
+}
+
+/** Their notices of these conversations go: a way in to somewhere they may no longer go. */
+export async function dropNotices(
+  tx: Executor,
+  userId: string,
+  conversationIds: readonly string[],
+): Promise<void> {
+  if (conversationIds.length === 0) return;
+  await tx
+    .delete(notifications)
+    .where(
+      and(
+        eq(notifications.userId, userId),
+        eq(notifications.kind, 'direct_message'),
+        inArray(notifications.entityId, [...conversationIds]),
+      ),
+    );
 }

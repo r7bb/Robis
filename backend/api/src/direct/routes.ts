@@ -19,6 +19,7 @@ import { ApiError } from '../errors.ts';
 import { auditActor, currentMembership, currentUser, requireAuth } from '../plugins/authz.ts';
 import { quoteOf } from '../routes/message-replies.ts';
 import { assertOpen, loadConversation, notThere, requireDirect } from './access.ts';
+import { announce, readNotices, tellDirect } from './tell.ts';
 import {
   conversationsWire,
   directImageOf,
@@ -156,6 +157,7 @@ export async function directRoutes(app: FastifyInstance, opts: { db: Database })
         (await makePair(db, workspaceId, me, other)) ??
         (await openPair(db, workspaceId, pairKeyOf(me, other)));
       if (!id) throw notThere();
+      if (created) await announce(db, workspaceId, id);
 
       const [row] = await myConversations(db, workspaceId, me, id);
       if (!row) throw notThere();
@@ -283,6 +285,14 @@ export async function directRoutes(app: FastifyInstance, opts: { db: Database })
         return row!;
       });
 
+      // After the write commits, as a room's are: nobody is told of a message
+      // they could not yet read.
+      await tellDirect(
+        db,
+        { workspaceId, conversationId: conversation.id, actorId: user.id },
+        request.log,
+      );
+
       const quotes = await directReplyQuotes(db, conversation.id, [replyToId]);
       return {
         message: {
@@ -320,9 +330,40 @@ export async function directRoutes(app: FastifyInstance, opts: { db: Database })
         )
         .returning({ lastReadAt: directParticipants.lastReadAt });
       if (!row?.lastReadAt) throw notThere();
+      await readNotices(db, me, conversation.id);
+      // Your other tabs, and nobody else's: what you read is yours.
+      await announce(db, workspaceId, conversation.id, [me]);
       return { lastReadAt: row.lastReadAt };
     },
   );
+
+  /** Muted or not: yours alone, as a room's mute is. */
+  for (const [name, muted] of [
+    ['direct.mute', true],
+    ['direct.unmute', false],
+  ] as const) {
+    serve(
+      app,
+      contracts[name],
+      { preHandler: [requireAuth, requireDirect(db, 'workspace:read')] },
+      async (request, { params: { conversationId } }) => {
+        const { workspaceId } = currentMembership(request);
+        const me = currentUser(request).id;
+        const conversation = await loadConversation(db, workspaceId, me, conversationId);
+        await db
+          .update(directParticipants)
+          .set({ muted })
+          .where(
+            and(
+              eq(directParticipants.conversationId, conversation.id),
+              eq(directParticipants.userId, me),
+            ),
+          );
+        await announce(db, workspaceId, conversation.id, [me]);
+        return undefined;
+      },
+    );
+  }
 }
 
 /** The message a new one answers: in this same conversation, or not found. */

@@ -114,6 +114,12 @@ export type ServerEvent =
    * to that person's own connections only (scopes.ts `recipientOf`). Ids only.
    */
   | { type: 'notification.created'; workspaceId: string; userId: string }
+  /**
+   * Something changed in a direct conversation of `userId`'s: a message, a
+   * reaction, a pin, or how far they have read. Theirs alone, as above: one
+   * event per participant, ids only, never anyone else's connections.
+   */
+  | { type: 'direct.changed'; workspaceId: string; userId: string; conversationId: string }
   /** Someone reacted to a celebration, or took it back. Ids only. */
   | { type: 'celebration.changed'; workspaceId: string; celebrationId: string; actorId: string }
   /** A space, a thread in one, a reply or a reaction changed. Ids only. */
@@ -175,6 +181,14 @@ export type ServerMessage =
   | { type: 'error'; message: string }
   /** Someone in the workspace is typing in a channel; never stored. */
   | { type: 'typing'; workspaceId: string; channelId: string; userId: string; name: string }
+  /** Someone in a direct conversation of yours is typing; sent to its participants only. */
+  | {
+      type: 'typing.direct';
+      workspaceId: string;
+      conversationId: string;
+      userId: string;
+      name: string;
+    }
   | DocumentServerMessage;
 
 /** Messages the client sends up the socket. */
@@ -186,6 +200,8 @@ export type ClientMessage =
   | { type: 'ping' }
   /** This client is typing in a channel (passed on, at most every couple of seconds). */
   | { type: 'typing'; channelId: string }
+  /** This client is typing in a direct conversation of theirs. */
+  | { type: 'typing.direct'; conversationId: string }
   | DocumentClientMessage;
 
 /**
@@ -215,6 +231,16 @@ export type PresenceMessage =
       channelId: string;
       userId: string;
       name: string;
+    }
+  /** Typing in a direct conversation, with the participants to pass it to. */
+  | {
+      kind: 'typing.direct';
+      instanceId: string;
+      workspaceId: string;
+      conversationId: string;
+      userId: string;
+      name: string;
+      to: string[];
     };
 
 /**

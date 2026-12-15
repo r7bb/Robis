@@ -78,6 +78,9 @@ function feedLinkOf(
 /** A place in a workspace a notification names by id: an issue, a message, a thread, a cycle, a release. */
 function placeLinkOf(base: string, payload: Record<string, unknown>): string | null {
   const id = (key: string) => (typeof payload[key] === 'string' ? (payload[key] as string) : null);
+  // A direct conversation: its page, which shows it to its participants only.
+  const conversationId = id('conversationId');
+  if (conversationId) return `${base}/direct?c=${encodeURIComponent(conversationId)}`;
   const issueId = id('issueId');
   // A comment on it: the issue, at the comment.
   const commentId = id('commentId');

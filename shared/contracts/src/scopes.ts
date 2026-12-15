@@ -67,7 +67,13 @@ export function scopesOf(event: ServerEvent): string[] {
  * to nobody else's.
  */
 export function recipientOf(event: ServerEvent): string | null {
-  return event.type === 'notification.created' ? event.userId : null;
+  switch (event.type) {
+    case 'notification.created':
+    case 'direct.changed':
+      return event.userId;
+    default:
+      return null;
+  }
 }
 
 /** Whether a client with these scopes (null: it named none) should hear the event. */

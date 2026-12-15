@@ -52,6 +52,7 @@ export const NOTIFICATION_KINDS = [
   'story_reply',
   'issue_due',
   'ask',
+  'direct_message',
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 

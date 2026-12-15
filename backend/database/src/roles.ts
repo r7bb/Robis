@@ -222,6 +222,9 @@ export const GATEWAY_GRANTS: TableGrants = {
   instrument_readings: ['select', 'insert', 'update'],
   // The status page: one beat a minute while it runs (insert, on conflict nothing).
   status_beats: ['insert'],
+  // Who is in a direct conversation, to pass on typing to them alone: never a word of it.
+  direct_conversations: ['select (id, workspace_id, closed_at)'],
+  direct_participants: ['select (conversation_id, user_id, joined_at, left_at)'],
 };
 
 /**

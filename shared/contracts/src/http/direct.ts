@@ -119,4 +119,21 @@ export const directContracts = {
     params: conversationParams,
     response: z.object({ lastReadAt: timestamp }),
   }),
+  'direct.mute': contract({
+    method: 'PUT',
+    path: '/workspaces/:workspaceId/direct/:conversationId/mute',
+    summary:
+      'Mute a conversation for yourself: its messages wait unread but tell you nothing. Twice is once.',
+    params: conversationParams,
+    status: 204,
+    response: null,
+  }),
+  'direct.unmute': contract({
+    method: 'DELETE',
+    path: '/workspaces/:workspaceId/direct/:conversationId/mute',
+    summary: 'Unmute a conversation you muted.',
+    params: conversationParams,
+    status: 204,
+    response: null,
+  }),
 } as const;

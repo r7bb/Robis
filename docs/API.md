@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-362 routes.
+364 routes.
 
 ## activity
 
@@ -883,6 +883,20 @@ Write in a conversation, optionally as a reply to one of its messages, which is 
 - Body: `body` (required), `replyToId`
 - Answers: 201
 - Name: `direct.send`
+
+### `DELETE /workspaces/{workspaceId}/direct/{conversationId}/mute`
+
+Unmute a conversation you muted.
+
+- Answers: 204
+- Name: `direct.unmute`
+
+### `PUT /workspaces/{workspaceId}/direct/{conversationId}/mute`
+
+Mute a conversation for yourself: its messages wait unread but tell you nothing. Twice is once.
+
+- Answers: 204
+- Name: `direct.mute`
 
 ### `PUT /workspaces/{workspaceId}/direct/{conversationId}/read`
 
