@@ -2,7 +2,9 @@ import { describe, expect, test } from 'bun:test';
 import {
   closedBecause,
   conversationName,
+  MARK_ALL_MAX,
   periodLabel,
+  unreadIds,
 } from '@robis/web/features/direct/direct-model.ts';
 
 const person = (name: string, left = false) => ({ id: crypto.randomUUID(), name, left });
@@ -54,5 +56,22 @@ describe('a retention period as an owner reads it', () => {
     expect(periodLabel(730)).toBe('2 years');
     expect(periodLabel(90)).toBe('90 days');
     expect(periodLabel(1)).toBe('1 day');
+  });
+});
+
+describe('Mark all read', () => {
+  const at = (id: string, unread: number, muted = false) => ({ id, unread, muted });
+
+  test('takes every conversation with something unread, muted ones too', () => {
+    expect(unreadIds([at('a', 2), at('b', 0), at('c', 1, true)])).toEqual(['a', 'c']);
+  });
+
+  test('none waiting, nothing to mark', () => {
+    expect(unreadIds([at('a', 0)])).toEqual([]);
+  });
+
+  test('at most so many at once, the rate the server takes', () => {
+    const many = Array.from({ length: MARK_ALL_MAX + 5 }, (_, n) => at(`c${n}`, 1));
+    expect(unreadIds(many)).toHaveLength(MARK_ALL_MAX);
   });
 });

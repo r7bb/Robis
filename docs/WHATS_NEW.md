@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Mark all direct messages read at once** (2026-12-15). Direct messages
+  has Mark all read above the list while anything waits, as a room list
+  does, muted conversations included.
 - **G then D opens your direct messages** (2026-12-15). Press G, then D, on
   any workspace page to open Direct messages, as G then F opens the Feed.
   The ? list of shortcuts shows it too.

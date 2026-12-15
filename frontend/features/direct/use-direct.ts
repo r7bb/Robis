@@ -82,6 +82,21 @@ export function useMarkDirectRead(workspaceId: string) {
   });
 }
 
+/** Mark these conversations read at once: Mark all read over the list. */
+export function useMarkAllDirectRead(workspaceId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (conversationIds: readonly string[]) =>
+      Promise.all(
+        conversationIds.map((conversationId) =>
+          call(contracts['direct.markRead'], { params: { workspaceId, conversationId } }),
+        ),
+      ),
+    // Read again either way: some may have gone through before one failed.
+    onSettled: () => queryClient.invalidateQueries({ queryKey: directKeys.list(workspaceId) }),
+  });
+}
+
 /** Mark a conversation unread from one of its messages, to come back to it. */
 export function useMarkDirectUnread(workspaceId: string, conversationId: string) {
   const queryClient = useQueryClient();

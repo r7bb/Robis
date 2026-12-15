@@ -40,6 +40,20 @@ export function waitingCount(conversations: readonly Pick<Conversation, 'unread'
   return conversations.reduce((sum, item) => sum + (item.muted ? 0 : item.unread), 0);
 }
 
+/**
+ * At most this many marked read by one Mark all read: well inside the
+ * server's 120 read marks a minute, and more than anyone keeps open.
+ */
+export const MARK_ALL_MAX = 50;
+
+/** What Mark all read marks: every conversation with something unread, muted ones too. */
+export function unreadIds(conversations: readonly Pick<Conversation, 'id' | 'unread'>[]) {
+  return conversations
+    .filter((item) => item.unread > 0)
+    .slice(0, MARK_ALL_MAX)
+    .map((item) => item.id);
+}
+
 /** Oldest first, which is the order they are read in. */
 export function flattenDirect(pages: readonly DirectPage[] | undefined): DirectMessage[] {
   if (!pages) return [];

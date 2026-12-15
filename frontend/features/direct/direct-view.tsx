@@ -6,12 +6,12 @@ import { Avatar } from '../../components/ui/avatar.tsx';
 import { Button } from '../../components/ui/primitives.tsx';
 import { ago } from '../../lib/time.ts';
 import { useMemberAvatars } from '../../lib/use-member-avatars.ts';
-import { type Conversation, conversationName } from './direct-model.ts';
+import { type Conversation, conversationName, unreadIds } from './direct-model.ts';
 import { BlockedList } from './direct-safety.tsx';
 import { DirectSearch, DirectSearchResults, DownloadDirect } from './direct-search.tsx';
 import { DirectThread } from './direct-thread.tsx';
 import { mayStart, StartDirect } from './start-direct.tsx';
-import { useConversations } from './use-direct.ts';
+import { useConversations, useMarkAllDirectRead } from './use-direct.ts';
 
 /**
  * Direct messages: your conversations on the left, the open one on the
@@ -99,6 +99,38 @@ export function DirectView({
   );
 }
 
+/** Mark all read, over the list, while anything in it waits; muted ones too. */
+function MarkAllRead({
+  workspaceId,
+  list,
+}: {
+  workspaceId: string;
+  list: readonly Conversation[];
+}) {
+  const markAll = useMarkAllDirectRead(workspaceId);
+  const ids = unreadIds(list);
+  if (ids.length === 0 && !markAll.isError) return null;
+  return (
+    <div className="flex items-center justify-end gap-2 px-4 pt-2">
+      {markAll.isError ? (
+        <p role="alert" className="mr-auto text-xs text-danger-soft">
+          Not all were marked read. Try again.
+        </p>
+      ) : null}
+      {ids.length > 0 ? (
+        <button
+          type="button"
+          disabled={markAll.isPending}
+          onClick={() => markAll.mutate(ids)}
+          className="rounded px-1.5 py-0.5 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50"
+        >
+          Mark all read
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
 /** The list side: search over your conversations, or the conversations themselves. */
 function ConversationsPane({
   workspaceId,
@@ -124,6 +156,7 @@ function ConversationsPane({
       ) : (
         <>
           {list.length > 0 ? <DirectSearch query={query} onQuery={setQuery} /> : null}
+          {searching ? null : <MarkAllRead workspaceId={workspaceId} list={list} />}
           {searching ? (
             <DirectSearchResults workspaceId={workspaceId} query={query} onSelect={onSelect} />
           ) : (

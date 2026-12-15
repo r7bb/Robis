@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-15',
     area: 'Product',
+    title: 'Mark all direct messages read at once',
+    brief:
+      'Direct messages has Mark all read above the list while anything waits, as a room list does, muted conversations included.',
+    summary:
+      'Coming back to a pile of direct messages you have already seen elsewhere, you no longer open each one to clear it. Mark all read sits above your conversations whenever any of them has something unread, muted ones included, and clears them in one go; the counts in the list and the sidebar follow. If some do not go through, it says so and offers to try again. Only your own place moves; nobody else sees that you read anything.',
+    checked:
+      'Unit tests for what Mark all read takes: every conversation with something unread, muted ones too, none when nothing waits, and at most fifty at once, well inside the server’s limit on read marks; lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-15',
+    area: 'Product',
     title: 'G then D opens your direct messages',
     brief:
       'Press G, then D, on any workspace page to open Direct messages, as G then F opens the Feed. The ? list of shortcuts shows it too.',
