@@ -393,33 +393,24 @@ select:not([multiple]):not([size]):disabled {
 }
 
 /*
- * The landing's first screen: the name first, then a moment later the
- * promise and the way in rise beneath it, with no scrolling. Done with a
- * delayed animation that only holds its starting frame (fill backwards), so
- * the caption's own opacity rules take over again once it has played and
- * the letters can still cross-fade over it later. On a phone the name
- * starts at the true centre and rises with it.
+ * The landing's first screen is the name alone, at the true centre. On a
+ * phone the caption hung under it (a letter's words, then the intro) is as
+ * tall as half the screen, so once one is shown the name rises to keep the
+ * two together in the middle. From sm up there is room for both.
  */
-@keyframes intro-rise {
-  from {
-    opacity: 0;
-    transform: translateY(0.9rem);
-  }
+[data-name-settle][data-captioned="true"] {
+  transform: translateY(calc(-1 * min(17svh, 9rem)));
 }
 
-@keyframes name-settle {
-  from {
+@media (min-width: 640px) {
+  [data-name-settle][data-captioned="true"] {
     transform: none;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  [data-intro] {
-    animation: intro-rise 0.9s var(--ease) 0.9s backwards;
-  }
-
   [data-name-settle] {
-    animation: name-settle 0.9s var(--ease) 0.9s backwards;
+    transition: transform var(--entrance) var(--ease);
   }
 }
 

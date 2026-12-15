@@ -239,15 +239,14 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **The landing page starts with the name, and scrolling tells the rest.**
+  The first screen is ROBIS and nothing else. Scrolling walks through its
+  letters, and after S the promise and the way in rise under the whole word
+  and stay.
+- **A board opens cleanly in Safari.** Opening a board in Safari no longer
+  makes the page throw itself away and draw again.
 - **Table and timeline views of a board.** See a board as a sortable table
   or on a week-by-week timeline, filters kept, in a link you can share.
-- **Ask someone from chat, and it waits in their Needs you.** Turn a chat
-  message into an ask of one person, with a day if it has one; it waits on
-  their home until it is answered.
-- **Forecasts for releases and cycles.** A release still to ship now says
-  when its open work is likely done, and a running cycle says the chance of
-  finishing by its last day, both worked out from how much its boards
-  actually finished each week.
 
 <!-- latest:end -->
 

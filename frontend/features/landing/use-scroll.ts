@@ -112,6 +112,21 @@ export function useScrolled(): [RefObject<HTMLDivElement | null>, boolean] {
   return [sentinel, scrolled];
 }
 
+/** Where the step line sits, as a fraction of the viewport from the top; matches the `rootMargin` below. */
+const STEP_LINE = 0.85;
+
+/**
+ * The step being read: the last spacer whose top has reached the line, or
+ * the first while none has. Past the end it stays on the last.
+ */
+export function stepAt(tops: readonly number[], line: number): number {
+  let step = 0;
+  for (const [index, top] of tops.entries()) {
+    if (top <= line) step = index;
+  }
+  return step;
+}
+
 /**
  * Which step of a sticky sequence is currently being read.
  *
@@ -138,16 +153,18 @@ export function useActiveStep(count: number): [RefObject<HTMLDivElement | null>[
     const elements = refs.current.map((ref) => ref.current).filter((el) => el !== null);
     if (elements.length === 0 || typeof IntersectionObserver === 'undefined') return;
 
-    const indexOf = new Map(elements.map((element, index) => [element, index]));
-
     const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-
-          const index = indexOf.get(entry.target as HTMLDivElement);
-          if (index !== undefined) setActive(index);
-        }
+      // Read from where the spacers are rather than from which one entered:
+      // a fast scroll or the Home key can jump clean over a short spacer, and
+      // it would never report entering. Any crossing is enough to ask.
+      () => {
+        const line = window.innerHeight * STEP_LINE;
+        setActive(
+          stepAt(
+            elements.map((element) => element.getBoundingClientRect().top),
+            line,
+          ),
+        );
       },
       /*
        * A one-pixel line across the viewport. Collapsing the root to a

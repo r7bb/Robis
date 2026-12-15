@@ -45,6 +45,27 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-15',
+    area: 'Site',
+    title: 'The landing page starts with the name, and scrolling tells the rest',
+    brief:
+      'The first screen is ROBIS and nothing else. Scrolling walks through its letters, and after S the promise and the way in rise under the whole word and stay.',
+    summary:
+      "The landing page's first screen is now the name alone, at the centre. Scrolling starts it: each letter lights in turn with what it stands for, Realtime, Offline, Boards, Idempotent and Sync. Once S has had its turn the whole word lights again, and Never lose a change, the line on what Robis is and the buttons rise beneath it. They stay for a whole screen of scrolling, until the demo takes over. Before, they rose on their own a moment after the page opened, which took the first screen away from the name. Get started is still in the header from the first moment, and the intro's buttons cannot be tabbed to while they are hidden.",
+    checked:
+      'Lint and typecheck; the landing page checked on robis.me at a laptop and a phone size after deploying.',
+  },
+  {
+    date: '2026-12-15',
+    area: 'Product',
+    title: 'A board opens cleanly in Safari',
+    brief: 'Opening a board in Safari no longer makes the page throw itself away and draw again.',
+    summary:
+      "A board sits in its own part of the page, which the browser can bring to life a moment after the frame around it. Safari often did, and by then the frame had already loaded the board's name and your role, so the board's first draw showed the name and buttons where the page as sent had a placeholder. The browser saw the two disagree, reported an error and drew the board again. The board is now drawn once the page has settled, so there is nothing to disagree about.",
+    checked:
+      'A test that the board waits for the page to settle; the Safari (WebKit) checks in CI on an iPhone 15 and a Mac; lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-15',
     area: 'Product',
     title: 'Table and timeline views of a board',
     brief:

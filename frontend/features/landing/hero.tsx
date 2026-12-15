@@ -11,10 +11,9 @@ import { NameStage } from './name-stage.tsx';
 /**
  * The opening of the landing page, in two acts over one live background.
  *
- * First the name alone. Half a screen down the promise and the way in rise
- * beneath it; scrolling on, the name stays pinned and walks through what
- * each letter stands for (`NameStage`), the letters taking the promise's
- * place. Then the evidence: a demo that lets you cut
+ * First the name alone. Scrolling starts it: the name stays pinned and walks
+ * through what each letter stands for (`NameStage`), then, the word whole
+ * again, the promise and the way in rise beneath it. Then the evidence: a demo that lets you cut
  * the network and try to lose something.
  *
  * The field is one sticky layer under both acts, so it never stops. It takes
@@ -70,7 +69,7 @@ export function Hero({
 
       <div className="-mt-[100svh]">
         {/* The page's only h1, there from the first paint: the letters are
-            buttons and the visible promise only rises half a screen down. */}
+            buttons and the visible promise only rises after them. */}
         <h1 className="sr-only">Robis. Never lose a change.</h1>
         <NameStage
           onLetter={onLetter}
@@ -83,7 +82,7 @@ export function Hero({
             <div className="py-[clamp(3rem,8vh,6rem)] lg:col-span-5">
               <Reveal>
                 {/* The demo's own heading: the promise itself is the page's h1,
-                    on the first screen under the name (HeroIntro). */}
+                    under the name once its letters have had their turn (HeroIntro). */}
                 <h2 className="max-w-[14ch] text-balance text-[clamp(2.25rem,4vw,3.75rem)] font-semibold leading-[1.04] tracking-[-0.04em] text-content">
                   Cut the network. Try to lose something.
                 </h2>

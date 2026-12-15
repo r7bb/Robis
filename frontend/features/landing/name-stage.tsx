@@ -53,32 +53,35 @@ const LETTERS = [
 const STEP_LINE = 0.85;
 
 /*
- * Spacer heights, one per step. Step 0 is the first screen: the name, and a
- * moment later the intro rising under it (`data-intro` in globals.css, so it
- * needs no script). It stays for almost a whole screen of scrolling (the
- * step line sits at 85%, so 15svh plus this first spacer) before the letters
- * take its place. The last spacer is long, so the final letter is not cut
- * off by the stage unpinning (see `useActiveStep` for why the tail matters).
+ * Spacer heights, one per step. Step 0 is the first screen: the name alone.
+ * Scrolling starts the letters, one spacer each, and once S has had its turn
+ * the whole word lights and the intro (the promise and the way in) rises
+ * under it. Its spacer is the longest, so it stays for a whole screen of
+ * scrolling and is not cut off by the stage unpinning (see `useActiveStep`
+ * for why the tail matters).
  */
 const SPACERS = [
-  'h-[80svh]',
-  ...Array.from({ length: LETTERS.length - 1 }, () => 'h-[45svh]'),
-  'h-[60svh]',
+  'h-[15svh]',
+  ...Array.from({ length: LETTERS.length }, () => 'h-[45svh]'),
+  'h-[100svh]',
 ];
 
-/** Steps before the first letter: the first screen, with the intro. */
+/** Steps before the first letter: the first screen, the name alone. */
 const LEAD_STEPS = 1;
+
+/** The step after the last letter: the intro. */
+const INTRO_STEP = LEAD_STEPS + LETTERS.length;
 
 export function NameStage({
   onLetter,
   intro,
 }: {
   onLetter: (letter: string | null) => void;
-  /** What rises under the name on the first screen, a moment after it: the promise and the way in. */
+  /** What rises under the name once its letters have had their turn: the promise and the way in. */
   intro: ReactNode;
 }) {
-  // Step 0 is the name with the intro, steps 1 to 5 its letters.
-  const [refs, step] = useActiveStep(LETTERS.length + LEAD_STEPS);
+  // Step 0 is the name alone, steps 1 to 5 its letters, step 6 the intro.
+  const [refs, step] = useActiveStep(INTRO_STEP + 1);
   const reduced = useReducedMotion();
   const wrapper = useRef<HTMLDivElement>(null);
   /*
@@ -88,8 +91,10 @@ export function NameStage({
    * formation behind everything below. Watching the stage itself ends it.
    */
   const [onStage, setOnStage] = useState(true);
-  const active = step < LEAD_STEPS || !onStage ? null : step - LEAD_STEPS;
-  const introShown = step === 0 || !onStage;
+  const active = step < LEAD_STEPS || step >= INTRO_STEP || !onStage ? null : step - LEAD_STEPS;
+  const introShown = step >= INTRO_STEP;
+  // Something hangs under the name: on a phone the name rises to make room.
+  const captioned = active !== null || introShown;
 
   useEffect(() => {
     const element = wrapper.current;
@@ -138,11 +143,12 @@ export function NameStage({
       <div className="sticky top-0 grid h-[100svh] place-items-center px-[clamp(1rem,3vw,2.5rem)]">
         {/* On a phone the caption under the name is as tall as half the
             screen, so the name rises to keep the two together in the middle.
-            It starts at the true centre and rises as the intro arrives
-            (`data-name-settle` in globals.css). */}
+            Alone, it sits at the true centre (`data-name-settle` in
+            globals.css). */}
         <div
           data-name-settle=""
-          className="relative w-full max-w-[1400px] -translate-y-[min(17svh,9rem)] sm:translate-y-0"
+          data-captioned={captioned}
+          className="relative w-full max-w-[1400px]"
         >
           <Wordmark letters={LETTERS} active={active} onSelect={jumpTo} />
 
@@ -156,12 +162,11 @@ export function NameStage({
           {/* Stacked in one grid cell so switching letters cross-fades in
               place and nothing around it moves. */}
           <div className="absolute inset-x-0 top-full mt-[clamp(2.25rem,7vh,4.5rem)] grid justify-items-center text-center">
-            {/* The promise and the way in, rising a moment after the name;
-                the letters take its place as they light. Inert while hidden,
-                so its links are not tabbed to unseen. */}
+            {/* The promise and the way in, rising once the letters have had
+                their turn and staying to the end of the stage. Inert while
+                hidden, so its links are not tabbed to unseen. */}
             <div
               data-caption=""
-              data-intro=""
               data-active={introShown}
               aria-hidden={!introShown}
               inert={!introShown}
