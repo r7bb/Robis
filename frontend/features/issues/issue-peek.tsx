@@ -153,10 +153,10 @@ export function IssuePeek() {
       aria-label="Issue"
       data-peek
       tabIndex={-1}
-      className="sheet-panel absolute inset-y-0 right-0 z-20 flex w-full max-w-2xl flex-col border-l border-line bg-surface shadow-2xl shadow-black/30 outline-none"
+      className="sheet-panel absolute inset-y-0 right-0 z-20 flex w-full max-w-2xl flex-col border-l border-line/70 bg-surface shadow-dialog outline-none"
     >
       <PeekTabTitle key={peeked} issueId={peeked} />
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-5">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6">
         <IssueDetail
           key={peeked}
           workspaceId={workspaceId}

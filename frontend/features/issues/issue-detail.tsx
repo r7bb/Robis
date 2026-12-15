@@ -197,7 +197,7 @@ export function IssueDetail({
 
           {/* Two to a row on a phone, so the fields are not a long column;
               those holding a box and a button keep a row to themselves. */}
-          <dl className="mt-6 grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3">
+          <dl className="mt-6 grid grid-cols-2 gap-x-3 gap-y-4 rounded-xl border border-line/60 bg-raised/50 p-4 shadow-card sm:grid-cols-3">
             <Field label="Status">
               <Select
                 label="Status"
@@ -324,7 +324,7 @@ export function IssueDetail({
           </dl>
 
           <div className="mt-4">
-            <p className="mb-1 text-xs font-semibold text-faint">Labels</p>
+            <p className="mb-1 text-xs font-medium text-muted">Labels</p>
             <LabelPicker
               workspaceId={workspaceId}
               issueId={issueId}
@@ -412,7 +412,7 @@ function EditableTitle({
       <h1
         className={[
           'mt-4 text-2xl font-semibold tracking-tight text-content',
-          canEdit ? 'cursor-text rounded px-1 -mx-1 hover:bg-raised' : '',
+          canEdit ? 'cursor-text rounded-md px-1 -mx-1 transition-colors hover:bg-content/5' : '',
         ].join(' ')}
         onClick={() => canEdit && onStart()}
         onKeyDown={(event) => {
@@ -497,11 +497,11 @@ function Description({
     if (empty) {
       return (
         <section className="mt-8">
-          <h2 className="mb-2 text-xs font-semibold text-faint">Description</h2>
+          <h2 className="mb-2 text-sm font-semibold text-content">Description</h2>
           <button
             type="button"
             onClick={() => setDraft('')}
-            className="-mx-3 block w-[calc(100%+1.5rem)] cursor-text rounded-md px-3 py-2 text-left text-sm text-faint hover:bg-raised"
+            className="-mx-3 block w-[calc(100%+1.5rem)] cursor-text rounded-lg px-3 py-2 text-left text-sm text-faint transition-colors hover:bg-content/5"
           >
             Add a description…
           </button>
@@ -548,7 +548,7 @@ function DescriptionText({
   return (
     <section className="mt-8">
       <div className="mb-2 flex items-center gap-3">
-        <h2 className="text-xs font-semibold text-faint">Description</h2>
+        <h2 className="text-sm font-semibold text-content">Description</h2>
         {canEdit ? (
           <button
             type="button"
@@ -592,7 +592,7 @@ function Field({
 }) {
   return (
     <div className={wide ? 'col-span-2 min-w-0 sm:col-span-1' : 'min-w-0'}>
-      <dt className="mb-1 text-xs font-semibold text-faint">{label}</dt>
+      <dt className="mb-1 text-xs font-medium text-muted">{label}</dt>
       <dd>{children}</dd>
     </div>
   );

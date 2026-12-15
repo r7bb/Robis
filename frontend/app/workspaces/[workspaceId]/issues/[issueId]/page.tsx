@@ -17,6 +17,10 @@ import { concernsIssue } from '../../../../../lib/realtime-events.ts';
 import { remembered } from '../../../../../lib/remembered.ts';
 import { lastTheme, useApplyTheme } from '../../../../../lib/theme.ts';
 
+/** A step back in the trail above the issue. */
+const CRUMB =
+  'rounded transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';
+
 /**
  * One issue as a page of its own, with a way back to its workspace and
  * board. The same issue opens over the board as a peek (see `IssuePeek`).
@@ -69,32 +73,35 @@ export default function IssuePage() {
   usePageTitle(data ? `${data.key} ${data.title}` : null);
 
   return (
-    <main className="mx-auto max-w-4xl px-6 py-12">
+    <main className="mx-auto max-w-4xl px-4 pb-16 pt-8 sm:px-6 sm:pt-12">
       {/* ? lists this page's keys first, then those that work everywhere. */}
       <WorkspaceShortcuts
         role={workspace.data?.workspace.role}
         page={{ title: 'On this issue', shortcuts: ISSUE_PAGE_SHORTCUTS }}
       />
-      <nav className="text-sm text-faint">
-        <Link href="/workspaces" className="hover:text-muted">
+      <nav className="flex min-w-0 flex-wrap items-center text-sm text-faint">
+        <Link href="/workspaces" className={CRUMB}>
           Workspaces
         </Link>
-        <span className="mx-2">/</span>
-        <Link href={`/workspaces/${workspaceId}`} className="hover:text-muted">
+        <span aria-hidden="true" className="mx-2 text-line">
+          /
+        </span>
+        <Link href={`/workspaces/${workspaceId}`} className={CRUMB}>
           {workspace.data?.workspace.name ?? '…'}
         </Link>
         {data && (
           <>
-            <span className="mx-2">/</span>
-            <Link
-              href={`/workspaces/${workspaceId}/projects/${data.projectId}`}
-              className="hover:text-muted"
-            >
+            <span aria-hidden="true" className="mx-2 text-line">
+              /
+            </span>
+            <Link href={`/workspaces/${workspaceId}/projects/${data.projectId}`} className={CRUMB}>
               Board
             </Link>
           </>
         )}
-        <span className="mx-2">/</span>
+        <span aria-hidden="true" className="mx-2 text-line">
+          /
+        </span>
         {data ? (
           <CopyKey issueKey={data.key} className="-mx-1 text-muted" />
         ) : (
