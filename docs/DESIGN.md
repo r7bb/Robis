@@ -48,6 +48,7 @@ Geist Sans for everything, Geist Mono for keys and code (both from the
 | Role | Class | Size / line | Notes |
 | --- | --- | --- | --- |
 | Page title | `text-xl font-semibold tracking-tight` | 20 / 28 | One per page, `h1` |
+| Content title | `text-2xl font-semibold tracking-tight` | 24 / 32 | A page that is one thing: an issue, a document, a person |
 | Section title | `text-sm font-semibold` | 14 / 20 | `h2`, in `content` |
 | Body | `text-sm` | 14 / 20 | Titles, comments, rows |
 | Meta | `text-xs` | 12 / 16 | Times, counts, helper text |
@@ -94,6 +95,24 @@ they belong to the palette. The tokens live in `app/globals.css`, keyed off
 `border-line` stays the boundary of anything you can type in or press.
 Dividers inside a panel use `border-line/60`, so a panel reads as one thing
 with quiet rows rather than a grid of boxes.
+
+## Surfaces and states
+
+- **Hover on a row or menu item** is a wash of the theme's ink,
+  `hover:bg-content/5`: lighter on a dark theme, darker on a light one, so
+  one class works on every surface.
+- **A segmented choice** (the board's views, the phone's column strip) is a
+  recessed track (`bg-surface`) with the chosen option lifted out of it as a
+  `raised` pill with the card shadow.
+- **A board** is lanes and cards: each column a quiet lane
+  (`bg-raised/40`, `border-line/50`, `rounded-xl`), each card lifted off it
+  (`bg-raised`, `shadow-card`, `rounded-lg`), rising a pixel under the
+  pointer when nothing is being carried.
+- **Settings** are grouped: a plain `h2` over one raised panel per group,
+  with lists and fields inside sat in recessed `bg-surface` wells.
+- **Trails** (the path above an issue or a document) are `faint` links that
+  turn `content` on hover, with the slashes drawn in `line` and hidden from
+  screen readers.
 
 ## Colour use per theme
 

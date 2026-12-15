@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-15',
+    area: 'Product',
+    title: 'A calmer, sharper look across the app',
+    brief:
+      'The signed-in app has a new coat: Geist type, softer corners, cards that lift off the page, quieter lines and focus rings in your theme’s colour.',
+    summary:
+      'Every workspace page and your account now use Geist, the typeface the home page already had, with tighter headings and figures that line up. Corners follow one scale: 8px for buttons and fields, 10px for cards, 14px for panels and 18px for dialogs. Things are told apart by layers, not lines: a board column is a quiet lane and its cards lift off it, rising a pixel under the pointer; menus, the peek and dialogs sit on deeper shadows, which on light themes take the theme’s own ink instead of black. Borders inside panels are fainter, rows and menu items light up with the same soft wash on every theme, and anything that can take focus shows a ring in your accent. Empty places say what goes there in a soft panel with an icon, the account page groups its settings in panels, documents read as a page in 15px type, and the issue page gathers its fields in one panel. Nothing moves when you ask for less motion, and nothing loops. The landing pages are unchanged. The rules are written down in docs/DESIGN.md.',
+    checked:
+      'Typecheck, lint and the full test suite; a production build of the web app. Not yet looked at in a browser: check robis.me after deploying, in a dark and a light theme, at a laptop and a phone size.',
+  },
+  {
+    date: '2026-12-15',
     area: 'Site',
     title: 'The landing page starts with the name, and scrolling tells the rest',
     brief:

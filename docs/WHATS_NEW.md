@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A calmer, sharper look across the app** (2026-12-15). The signed-in app
+  has a new coat: Geist type, softer corners, cards that lift off the page,
+  quieter lines and focus rings in your theme’s colour.
 - **The landing page starts with the name, and scrolling tells the rest**
   (2026-12-15). The first screen is ROBIS and nothing else. Scrolling walks
   through its letters, and after S the promise and the way in rise under the
