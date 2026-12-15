@@ -109,7 +109,7 @@ export function SandboxBanner({ until }: { until: string | Date | null | undefin
         </span>
       )}
       {error ? (
-        <span role="alert" className="text-danger">
+        <span role="alert" className="text-danger-soft">
           {error}
         </span>
       ) : null}

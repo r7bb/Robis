@@ -63,8 +63,10 @@ export default {
          * every theme, so it must not move with one.
          */
         danger: {
-          DEFAULT: '#ef4444',
-          hover: '#dc2626',
+          // Red 600 rather than 500: white on it is 4.8:1, past the 4.5:1 a
+          // button label needs (500 was 3.8:1).
+          DEFAULT: '#dc2626',
+          hover: '#b91c1c',
           /** Red text on a themed surface, where the solid fill is too heavy. */
           soft: '#f87171',
           contrast: '#ffffff',
