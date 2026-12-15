@@ -14,6 +14,7 @@ import { type FormEvent, useState } from 'react';
 import { call } from '../../lib/api.ts';
 import { dateFormat } from '../../lib/i18n/format.ts';
 import { useDropdown } from '../../lib/use-dropdown.ts';
+import { SOLID_DISABLED, TOOL_BUTTON } from './board-classes.ts';
 
 type Repeat = ResponseOf<(typeof contracts)['repeats.list']>['repeats'][number];
 
@@ -92,19 +93,20 @@ export function RepeatsPanel({
   if (!allowed) return null;
 
   return (
-    <div ref={box} className="relative shrink-0">
+    // Not positioned itself: its panel hangs from the toolbar row (BoardToolbar).
+    <div ref={box} className="shrink-0">
       <button
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((was) => !was)}
-        className="rounded px-1.5 py-0.5 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft"
+        className={TOOL_BUTTON}
       >
         Repeats{list.length > 0 ? ` · ${list.length}` : ''}
       </button>
       {open ? (
         <section
           aria-label="Repeats"
-          className="pop-in absolute right-0 top-full z-20 mt-1 w-[min(36rem,calc(100vw-2rem))] space-y-3 rounded-lg border border-line bg-raised p-3 shadow-xl"
+          className="pop-in absolute left-1.5 top-full z-20 mt-1 w-[min(36rem,calc(100%-0.75rem))] space-y-3 rounded-lg border border-line bg-raised p-3 shadow-xl"
         >
           <p className="text-xs text-faint">
             Issues filed here on a schedule, at the hour on your own clock.
@@ -307,7 +309,7 @@ function NewRepeat({ workspaceId, projectId }: { workspaceId: string; projectId:
         <button
           type="submit"
           disabled={!title.trim() || create.isPending}
-          className="ml-auto rounded-md bg-accent px-2.5 py-1 text-xs font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-50"
+          className={`ml-auto rounded-md bg-accent px-2.5 py-1 text-xs font-medium text-accent-contrast hover:bg-accent-hover ${SOLID_DISABLED}`}
         >
           Add repeat
         </button>

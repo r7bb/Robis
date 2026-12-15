@@ -107,12 +107,14 @@ export function MenuTip() {
   }, []);
   if (!text) return null;
   return (
-    <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-t border-line px-4 py-1.5 text-center text-xs text-faint">
+    // From the same left edge as the messages above it and the box below.
+    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-line px-4 py-1.5 text-xs text-faint">
       <span>Tip: {text}</span>
       <button
         type="button"
         onClick={() => markTipSeen('message-menu')}
-        className="rounded px-1.5 py-0.5 text-accent-soft transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+        // A finger's height on a phone, without making the strip taller.
+        className="-my-3.5 inline-flex min-h-11 items-center rounded px-1.5 text-accent-soft transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft sm:my-0 sm:min-h-0 sm:py-0.5"
       >
         Got it
       </button>

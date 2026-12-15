@@ -115,11 +115,11 @@ export function MemberList({
   const error = invite.error ?? setMemberRole.error ?? remove.error;
 
   return (
-    <section className="mt-12">
+    <section>
       <h2
         id={`members-heading-${workspaceId}`}
         tabIndex={-1}
-        className="text-sm font-medium uppercase tracking-wide text-faint focus:outline-none"
+        className="text-sm font-semibold text-content focus:outline-none"
       >
         Members
       </h2>

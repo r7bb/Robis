@@ -18,10 +18,7 @@ export function StarredIssues({ workspaceId }: { workspaceId: string }) {
   if (rows.length === 0) return null;
   return (
     <section className="space-y-1.5" aria-labelledby="starred-heading">
-      <h2
-        id="starred-heading"
-        className="px-2 text-[11px] font-medium uppercase tracking-wide text-faint"
-      >
+      <h2 id="starred-heading" className="px-2 text-[11px] font-medium text-faint">
         Starred
       </h2>
       <ul className="space-y-px">

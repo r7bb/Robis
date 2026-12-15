@@ -324,7 +324,7 @@ export function IssueDetail({
           </dl>
 
           <div className="mt-4">
-            <p className="mb-1 text-xs font-medium uppercase tracking-wide text-faint">Labels</p>
+            <p className="mb-1 text-xs font-semibold text-faint">Labels</p>
             <LabelPicker
               workspaceId={workspaceId}
               issueId={issueId}
@@ -497,13 +497,11 @@ function Description({
     if (empty) {
       return (
         <section className="mt-8">
-          <h2 className="mb-2 text-xs font-medium uppercase tracking-wide text-faint">
-            Description
-          </h2>
+          <h2 className="mb-2 text-xs font-semibold text-faint">Description</h2>
           <button
             type="button"
             onClick={() => setDraft('')}
-            className="block w-full cursor-text rounded-md px-3 py-2 text-left text-sm text-faint hover:bg-raised"
+            className="-mx-3 block w-[calc(100%+1.5rem)] cursor-text rounded-md px-3 py-2 text-left text-sm text-faint hover:bg-raised"
           >
             Add a description…
           </button>
@@ -550,12 +548,12 @@ function DescriptionText({
   return (
     <section className="mt-8">
       <div className="mb-2 flex items-center gap-3">
-        <h2 className="text-xs font-medium uppercase tracking-wide text-faint">Description</h2>
+        <h2 className="text-xs font-semibold text-faint">Description</h2>
         {canEdit ? (
           <button
             type="button"
             onClick={onEdit}
-            className="ml-auto rounded px-2 py-0.5 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+            className="-mr-2 ml-auto rounded px-2 py-0.5 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           >
             Edit
           </button>
@@ -566,7 +564,7 @@ function DescriptionText({
       <div
         data-description-text=""
         onClick={canEdit ? () => editUnlessSelecting(onEdit) : undefined}
-        className={`whitespace-pre-wrap break-words rounded-md px-3 py-2 text-sm text-muted ${
+        className={`-mx-3 whitespace-pre-wrap break-words rounded-md px-3 py-2 text-sm text-muted ${
           canEdit ? 'cursor-text hover:bg-raised' : ''
         }`}
       >
@@ -594,7 +592,7 @@ function Field({
 }) {
   return (
     <div className={wide ? 'col-span-2 min-w-0 sm:col-span-1' : 'min-w-0'}>
-      <dt className="mb-1 text-xs font-medium uppercase tracking-wide text-faint">{label}</dt>
+      <dt className="mb-1 text-xs font-semibold text-faint">{label}</dt>
       <dd>{children}</dd>
     </div>
   );

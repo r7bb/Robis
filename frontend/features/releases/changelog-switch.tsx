@@ -67,7 +67,11 @@ export function ChangelogSwitch({
               Copy its address
             </button>
             {canPublish && !asking ? (
-              <button type="button" className={`${QUIET} ml-auto`} onClick={() => setAsking(true)}>
+              <button
+                type="button"
+                className={`${QUIET} -mr-2 ml-auto`}
+                onClick={() => setAsking(true)}
+              >
                 Turn off…
               </button>
             ) : null}

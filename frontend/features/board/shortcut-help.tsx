@@ -40,9 +40,7 @@ export function ShortcutHelp({ role, onClose }: { role: Role | undefined; onClos
       <div className="grid gap-5 px-5 py-4 sm:grid-cols-2">
         {(['Cards', 'Board'] as const).map((section) => (
           <section key={section}>
-            <h3 className="text-[11px] font-medium uppercase tracking-wide text-faint">
-              {section}
-            </h3>
+            <h3 className="text-xs font-semibold text-faint">{section}</h3>
             <dl className="mt-2 space-y-2">
               {shortcuts
                 .filter((s) => s.section === section)
@@ -69,9 +67,7 @@ export function ShortcutHelp({ role, onClose }: { role: Role | undefined; onClos
           </section>
         ))}
         <section className="sm:col-span-2">
-          <h3 className="text-[11px] font-medium uppercase tracking-wide text-faint">
-            Go to, from any page
-          </h3>
+          <h3 className="text-xs font-semibold text-faint">Go to, from any page</h3>
           <dl className="mt-2 grid gap-x-6 gap-y-2 sm:grid-cols-2">
             {GO_TO.map((target) => (
               <div key={target.key} className="flex items-start justify-between gap-3 text-sm">

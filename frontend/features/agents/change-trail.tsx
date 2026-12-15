@@ -45,7 +45,7 @@ export function ChangeTrail({ workspaceId }: { workspaceId: string }) {
 
   return (
     <section aria-labelledby="trail-heading">
-      <h2 id="trail-heading" className="text-sm font-medium uppercase tracking-wide text-faint">
+      <h2 id="trail-heading" className="text-sm font-medium text-faint">
         What they changed
       </h2>
       <p className="mt-1 text-sm text-muted">

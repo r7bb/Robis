@@ -91,7 +91,7 @@ function DayHeading({ day, today }: { day: Day; today: boolean }) {
   return (
     <p className="flex items-baseline gap-1.5 px-2 pb-1 pt-2">
       <span
-        className={`text-[11px] font-medium uppercase tracking-wide ${today ? 'text-accent-soft' : isWeekend(day) ? 'text-faint' : 'text-muted'}`}
+        className={`text-xs font-medium ${today ? 'text-accent-soft' : isWeekend(day) ? 'text-faint' : 'text-muted'}`}
       >
         {shortDay(day)}
       </span>
@@ -153,11 +153,9 @@ function PhoneDay({
   if (!isToday && meetings.length + due.length === 0) {
     return (
       <li className="flex items-baseline gap-3 rounded-lg border border-line/60 px-3 py-2 text-sm">
-        <span className="w-12 shrink-0 whitespace-nowrap text-center text-[10px] font-medium uppercase text-faint">
+        <span className="w-12 shrink-0 whitespace-nowrap text-center text-xs font-medium text-faint">
           {shortDay(day)}{' '}
-          <span className="text-sm font-semibold normal-case tabular-nums text-muted">
-            {day.day}
-          </span>
+          <span className="text-sm font-semibold tabular-nums text-muted">{day.day}</span>
         </span>
         <span className="text-faint">{t('calendar.nothing')}</span>
       </li>
@@ -168,9 +166,7 @@ function PhoneDay({
       className={`flex gap-3 rounded-xl border p-3 ${isToday ? 'border-accent-soft/50 bg-accent/[0.06]' : 'border-line bg-raised'}`}
     >
       <div className="w-12 shrink-0 text-center">
-        <p
-          className={`text-[10px] font-medium uppercase ${isToday ? 'text-accent-soft' : 'text-faint'}`}
-        >
+        <p className={`text-xs font-medium ${isToday ? 'text-accent-soft' : 'text-faint'}`}>
           {shortDay(day)}
         </p>
         <p className="text-xl font-semibold tabular-nums text-content">{day.day}</p>
@@ -179,7 +175,9 @@ function PhoneDay({
         {meetings.map((m) => (
           <li key={`${m.meetingId}-${m.week}`} className="flex items-center gap-2 text-content">
             <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${toneOf(m).dot}`} />
-            <span className="tabular-nums text-faint">{time.format(new Date(m.startsAt))}</span>
+            <span className="shrink-0 whitespace-nowrap tabular-nums text-faint">
+              {time.format(new Date(m.startsAt))}
+            </span>
             <span className="truncate">{m.title}</span>
           </li>
         ))}

@@ -455,9 +455,7 @@ function StoryFrame({ story, by }: { story: Story; by: string }) {
     >
       <div className="flex flex-col items-center gap-6">
         {story.tryPath ? (
-          <p className="text-xs font-medium uppercase tracking-[0.18em] text-white/70">
-            A different shot
-          </p>
+          <p className="text-sm font-medium text-white/70">A different shot</p>
         ) : null}
         <p className="max-w-[22ch] whitespace-pre-wrap break-words text-center text-2xl font-semibold leading-snug tracking-tight text-white [text-wrap:balance] sm:text-3xl">
           {story.body}

@@ -320,9 +320,13 @@
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
-    /* Room for the focus rings of the rows at its edges. */
-    margin-inline: -0.25rem;
-    padding-inline: 0.25rem;
+    /*
+     * Rows reach out by their own padding (0.75rem) so their words share
+     * the title's edge; the scroller reaches a little further, so neither
+     * their hover nor their focus rings are cut off at its sides.
+     */
+    margin-inline: -1rem;
+    padding-inline: 1rem;
   }
 
   /* The river gives up height first on a short window. */

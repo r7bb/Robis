@@ -17,7 +17,7 @@ export function shippedLine(day: string): string {
 export function PublicNotes({ notes }: { notes: PublicReleaseNotes }) {
   return (
     <main className="mx-auto min-h-[100dvh] w-full max-w-2xl px-4 py-[clamp(3rem,10vh,6rem)]">
-      <p className="text-xs font-medium uppercase tracking-[0.14em] text-faint">Release notes</p>
+      <p className="text-xs font-medium text-faint">Release notes</p>
       <h1 className="mt-3 text-balance text-[clamp(2rem,5vw,3rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-content">
         {notes.title}
       </h1>

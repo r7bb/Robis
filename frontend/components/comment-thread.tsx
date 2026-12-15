@@ -216,8 +216,11 @@ export function CommentThread({
   return (
     <section className="mt-12">
       <div className="flex items-center gap-3">
-        <h2 className="text-sm font-medium uppercase tracking-wide text-faint">
-          Comments{items.length > 0 && <span className="ml-2 text-faint">{items.length}</span>}
+        <h2 className="text-sm font-semibold text-content">
+          Comments
+          {items.length > 0 && (
+            <span className="ml-2 font-normal tabular-nums text-faint">{items.length}</span>
+          )}
         </h2>
         {items.length >= SUMMARY_FROM ? (
           <span className="ml-auto">

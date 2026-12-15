@@ -65,10 +65,7 @@ export function CheckIn({ workspaceId }: { workspaceId: string }) {
       aria-labelledby={`${fieldId}-title`}
       className="mt-6 rounded-xl border border-accent-soft/40 bg-accent/[0.07] p-4"
     >
-      <p
-        id={`${fieldId}-title`}
-        className="text-xs font-medium uppercase tracking-wide text-accent-soft"
-      >
+      <p id={`${fieldId}-title`} className="text-xs font-medium text-accent-soft">
         This week’s check-in
       </p>
       <label htmlFor={fieldId} className="mt-1 block text-sm font-medium text-content">

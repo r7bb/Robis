@@ -11,6 +11,7 @@ import { type FormEvent, type ReactNode, useState } from 'react';
 import { LinkedText } from '../../components/linked-text.tsx';
 import { call } from '../../lib/api.ts';
 import { formatRelative } from '../../lib/time.ts';
+import { TOOL_BUTTON } from '../board/board-classes.ts';
 import { UPDATE_HEALTH_NAMES, UpdateHealth } from './update-health.tsx';
 
 /**
@@ -63,7 +64,8 @@ export function ProjectUpdates({
           type="button"
           aria-expanded={open}
           onClick={() => setOpen((was) => !was)}
-          className="shrink-0 rounded px-1.5 py-0.5 text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft"
+          // On its own line on a phone, pulled out by its padding so the word lines up with the text above.
+          className={`${TOOL_BUTTON} -ml-1.5 shrink-0 sm:ml-0`}
         >
           {open ? 'Close' : canWrite ? 'Updates' : 'All updates'}
         </button>

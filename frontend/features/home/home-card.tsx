@@ -40,7 +40,7 @@ export function CardLoading() {
   return (
     <div aria-hidden="true" className="space-y-2">
       {[0, 1, 2].map((n) => (
-        <div key={n} className="h-9 animate-pulse rounded-lg bg-surface/70" />
+        <div key={n} className="h-9 animate-pulse rounded-xl bg-surface/70" />
       ))}
     </div>
   );

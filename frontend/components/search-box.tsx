@@ -140,9 +140,7 @@ export function SearchBox({
                     >
                       <div className="flex items-baseline justify-between gap-3">
                         <span className="text-sm text-content">{hit.title}</span>
-                        <span className="shrink-0 text-[10px] uppercase tracking-wide text-faint">
-                          {KIND_LABELS[hit.kind]}
-                        </span>
+                        <span className="shrink-0 text-xs text-faint">{KIND_LABELS[hit.kind]}</span>
                       </div>
 
                       <Highlight
@@ -181,13 +179,11 @@ function RecentSearches({
   return (
     <div className="absolute z-10 mt-2 w-full overflow-hidden rounded-lg border border-line bg-raised shadow-xl">
       <div className="flex items-center justify-between px-4 pt-2.5 pb-1">
-        <span className="text-[10px] font-semibold uppercase tracking-wide text-faint">
-          Recent searches
-        </span>
+        <span className="text-xs font-medium text-faint">Recent searches</span>
         <button
           type="button"
           onClick={onClear}
-          className="rounded px-1 text-xs text-faint transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+          className="-mr-1 rounded px-1 text-xs text-faint transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
         >
           Clear
         </button>

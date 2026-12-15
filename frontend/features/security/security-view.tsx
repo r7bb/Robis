@@ -7,6 +7,7 @@ import { Button, InlineError } from '../../components/ui/primitives.tsx';
 import { type AuditEvent, call } from '../../lib/api.ts';
 import { describeEvent } from '../../lib/audit-events.ts';
 import { formatDateTime } from '../../lib/i18n/format.ts';
+import { roleLabel } from '../../lib/role-label.ts';
 import { saveFile } from '../../lib/save-file.ts';
 import { ago } from '../../lib/time.ts';
 import { ChainStatus } from './chain-status.tsx';
@@ -89,8 +90,8 @@ function EventRow({ event }: { event: AuditEvent }) {
       <span className="min-w-0">
         <span className="font-medium text-content">{event.actorName ?? 'Someone'}</span>
         {event.actor.kind !== 'human' ? (
-          <span className="ml-1.5 rounded bg-raised px-1 py-0.5 text-[10px] uppercase tracking-wide text-faint">
-            {event.actor.kind}
+          <span className="ml-1.5 rounded bg-raised px-1 py-0.5 text-[10px] text-faint">
+            {roleLabel(event.actor.kind)}
           </span>
         ) : null}{' '}
         <span className="text-muted">

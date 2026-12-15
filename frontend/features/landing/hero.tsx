@@ -151,15 +151,16 @@ export function Hero({
 function HeroIntro({ href, label, tryIt }: { href: string; label: string; tryIt: boolean }) {
   return (
     <div className="flex flex-col items-center">
-      {/* The page's only h1: the letters above are buttons. */}
-      <h1 className="text-balance text-[clamp(1.75rem,3.4vw,3rem)] font-semibold leading-none tracking-[-0.035em] text-content">
+      {/* The page's only h1: the letters above are buttons. Kept small so the name stays the first thing seen. */}
+      <h1 className="text-balance text-[clamp(1.05rem,1.5vw,1.35rem)] font-medium leading-tight tracking-[-0.01em] text-content">
         Never lose a change.
       </h1>
-      <p className="mx-auto mt-4 max-w-[44ch] text-balance text-[clamp(0.98rem,1.2vw,1.15rem)] leading-relaxed text-muted">
+      <p className="mx-auto mt-2 max-w-[44ch] text-balance text-[clamp(0.92rem,1.1vw,1.05rem)] leading-relaxed text-muted">
         Issues, documents, chat and meetings in one workspace, live for everyone and still working
         when the network is not.
       </p>
-      <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+      {/* Stacked at one width on a phone, side by side from sm up. */}
+      <div className="mt-6 flex w-full max-w-xs flex-col gap-3 sm:w-auto sm:max-w-none sm:flex-row sm:flex-wrap sm:justify-center">
         <Link href={href} className={FILLED}>
           {label}
         </Link>

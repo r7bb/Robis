@@ -119,9 +119,7 @@ export function MostHelpful({
 
       {replies.length > 0 ? (
         <>
-          <h3 className="mt-5 text-xs font-semibold uppercase tracking-wide text-faint">
-            {t('spaces.topReplies')}
-          </h3>
+          <h3 className="mt-5 text-xs font-semibold text-muted">{t('spaces.topReplies')}</h3>
           <ul className="mt-2 space-y-2">
             {replies.map((top) => (
               <li key={top.replyId}>

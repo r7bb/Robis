@@ -42,7 +42,8 @@ export function MentionsCard() {
           No mentions. When someone writes your @username, it shows here.
         </p>
       ) : (
-        <ul className="space-y-1">
+        // Rows reach out by their own padding, so their words share the card's edge.
+        <ul className="-mx-3 space-y-1">
           {mentions.slice(0, SHOWN).map((item) => (
             <MentionRow
               key={item.id}

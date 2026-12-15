@@ -222,6 +222,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Quieter labels and tidier edges.** Drop-down lists, roles, tags and
+  headings no longer shout in capitals, and every screen lines up on one
+  edge on a phone: home cards, the board toolbar, chat, the feed and the
+  issue page.
 - **The phone app, finished off.** On a phone, Search now opens inside the
   app with the tab bar still under it, the inbox opens as a card above the
   tab bar, and the top bar shows only the round plus. The calendar no longer
@@ -230,10 +234,6 @@ no write lost and nothing done twice.
   what changed since you last looked: issues filed, moved or finished, new
   comments on issues you follow, where you were mentioned, and the rooms
   with messages waiting.
-- **An app on your phone.** On a phone a workspace now works like an app: a
-  tab bar at the bottom for Feed, Boards, Chat, Inbox and Search, a one-line
-  bar at the top, and only the middle scrolls. Tapping a text box no longer
-  zooms the page in and leaves it stuck there.
 
 <!-- latest:end -->
 

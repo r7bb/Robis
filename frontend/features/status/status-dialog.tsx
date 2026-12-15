@@ -107,9 +107,7 @@ export function StatusDialog({
 
         <div className="space-y-4 px-5 py-4">
           <fieldset>
-            <legend className="text-[11px] font-medium uppercase tracking-wide text-faint">
-              Emoji
-            </legend>
+            <legend className="text-[11px] font-medium text-faint">Emoji</legend>
             <div className="mt-2 grid grid-cols-8 gap-1">
               {EMOJI_CHOICES.map((choice) => (
                 <button
@@ -164,7 +162,7 @@ export function StatusDialog({
           </label>
 
           <div>
-            <p className="text-[11px] font-medium uppercase tracking-wide text-faint">Ready-made</p>
+            <p className="text-[11px] font-medium text-faint">Ready-made</p>
             <ul className="mt-1.5 space-y-0.5">
               {STATUS_PRESETS.map((preset) => (
                 <li key={preset.text}>

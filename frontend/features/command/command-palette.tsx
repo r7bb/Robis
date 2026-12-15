@@ -361,10 +361,7 @@ function PaletteList({
         {sections.map((section) => (
           // biome-ignore lint/a11y/useSemanticElements: options in a listbox are grouped by role="group"; a fieldset groups form controls.
           <div key={section.group} role="group" aria-label={section.group} className="pb-1">
-            <p
-              aria-hidden="true"
-              className="px-2.5 pb-1 pt-2 text-[11px] font-medium uppercase tracking-wide text-faint"
-            >
+            <p aria-hidden="true" className="px-2.5 pb-1 pt-2 text-[11px] font-medium text-faint">
               {section.group}
             </p>
             {section.commands.map((command) => {

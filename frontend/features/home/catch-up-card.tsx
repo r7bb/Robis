@@ -34,7 +34,9 @@ export function CatchUpCard({
           <button
             type="button"
             onClick={caughtUp}
-            className="shrink-0 rounded-lg px-2 py-1 text-xs text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+            // Its words end on the card's edge, as the counts below do; a
+            // finger's height on a phone without making the title row taller.
+            className="-my-2.5 -mr-2 inline-flex min-h-11 shrink-0 items-center rounded-lg px-2 text-xs text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 sm:my-0 sm:min-h-0 sm:py-1"
           >
             Mark as seen
           </button>
@@ -60,7 +62,7 @@ export function CatchUpCard({
         </p>
       ) : (
         <>
-          <p className="px-3 text-xs text-faint">{sinceSaying(query.data.since, new Date())}</p>
+          <p className="text-xs text-faint">{sinceSaying(query.data.since, new Date())}</p>
           <div className="mt-2 space-y-4">
             {groups.map((group) => (
               <CatchUpSection key={group.id} group={group} />
@@ -79,12 +81,13 @@ function CatchUpSection({ group }: { group: CatchUpGroup }) {
     <section aria-labelledby={headingId}>
       <h3
         id={headingId}
-        className="flex items-baseline justify-between px-3 text-xs font-medium uppercase tracking-wide text-faint"
+        className="flex items-baseline justify-between text-xs font-medium text-muted"
       >
         {group.title}
-        <span className="tabular-nums">{group.lines.length}</span>
+        <span className="tabular-nums text-faint">{group.lines.length}</span>
       </h3>
-      <ul className="mt-1 space-y-0.5">
+      {/* Rows reach out by their own padding, so their words share the card's edge. */}
+      <ul className="-mx-3 mt-1 space-y-0.5">
         {group.lines.map((line) => (
           <li key={line.id}>
             <CatchUpRow line={line} />

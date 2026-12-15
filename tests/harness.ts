@@ -47,7 +47,6 @@ import type { FastifyInstance } from 'fastify';
 import postgres from 'postgres';
 
 const ADMIN_URL = process.env.TEST_ADMIN_URL ?? 'postgres://robis:robis@localhost:5433/postgres';
-const TEST_DB = 'robis_test';
 /** Every verified address here runs the test server (HEALTH_OPERATORS). */
 export const TEST_OPERATOR_DOMAIN = 'operators.robis.test';
 /** Shaped as a P-256 public key, which is all the API checks of it; no private half exists. */
@@ -58,7 +57,15 @@ const TEST_PUSH_PUBLIC_KEY = Buffer.concat([Buffer.from([4]), Buffer.alloc(64, 7
 );
 
 export const TEST_URL =
-  process.env.TEST_DATABASE_URL ?? `postgres://robis:robis@localhost:5433/${TEST_DB}`;
+  process.env.TEST_DATABASE_URL ?? 'postgres://robis:robis@localhost:5433/robis_test';
+/**
+ * The database the URL names, made if missing. Taken from the URL so a
+ * second checkout can test against its own database (TEST_DATABASE_URL)
+ * without two runs truncating each other's tables.
+ */
+const TEST_DB = new URL(TEST_URL).pathname.slice(1);
+if (!/^[a-z_][a-z0-9_]*$/.test(TEST_DB))
+  throw new Error(`Unexpected test database name: ${TEST_DB}`);
 
 /** Where this run's uploaded pictures go; tests read files back from here. */
 export const MEDIA_ROOT = mkdtempSync(join(tmpdir(), 'robis-media-'));

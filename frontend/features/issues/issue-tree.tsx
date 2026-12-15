@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { type FormEvent, useMemo, useState } from 'react';
 import { StatusBadge } from '../../components/ui/badges.tsx';
 import { call } from '../../lib/api.ts';
+import { SOLID_DISABLED } from '../board/board-classes.ts';
 import { SubIssuesFromList } from './sub-issues-from-list.tsx';
 
 /**
@@ -123,10 +124,7 @@ export function SubIssues({
 
   return (
     <section className="mt-8" aria-labelledby="sub-issues-heading">
-      <h2
-        id="sub-issues-heading"
-        className="text-xs font-medium uppercase tracking-wide text-faint"
-      >
+      <h2 id="sub-issues-heading" className="text-xs font-semibold text-faint">
         Sub-issues
         {items.length > 0 && (
           <span className="ml-2 normal-case tracking-normal tabular-nums">
@@ -176,7 +174,7 @@ export function SubIssues({
           <button
             type="submit"
             disabled={add.isPending || !title.trim()}
-            className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-50"
+            className={`rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-accent-contrast hover:bg-accent-hover ${SOLID_DISABLED}`}
           >
             {add.isPending ? 'Adding…' : 'Add'}
           </button>

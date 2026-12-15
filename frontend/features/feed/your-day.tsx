@@ -30,7 +30,7 @@ function Row({ workspaceId, issue, late }: { workspaceId: string; issue: MyIssue
         >
           {late ? 'Overdue' : 'Today'}
         </span>
-        <span className="w-14 shrink-0 font-mono text-xs text-faint">{issue.key}</span>
+        <span className="shrink-0 font-mono text-xs text-faint sm:w-14">{issue.key}</span>
         <span className="min-w-0 flex-1 truncate text-sm text-content">{issue.title}</span>
         {issue.priority === 'HIGH' || issue.priority === 'URGENT' ? (
           <PriorityBadge priority={issue.priority} />
@@ -58,14 +58,11 @@ export function YourDay({ workspaceId }: { workspaceId: string }) {
       aria-labelledby="your-day-heading"
       className="mt-4 rounded-xl border border-line bg-raised px-4 py-3"
     >
-      <h2
-        id="your-day-heading"
-        className="text-xs font-semibold uppercase tracking-wide text-faint"
-      >
+      <h2 id="your-day-heading" className="text-sm font-medium text-muted">
         Your day
       </h2>
       {due.length > 0 ? (
-        <ul className="mt-1.5">
+        <ul className="-mx-1 mt-1.5">
           {due.slice(0, SHOWN).map(({ issue, late }) => (
             <Row key={issue.id} workspaceId={workspaceId} issue={issue} late={late} />
           ))}

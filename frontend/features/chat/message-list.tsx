@@ -2,7 +2,7 @@
 
 import type { Avatar as AvatarRef, UserStatus } from '@robis/shared';
 import Link from 'next/link';
-import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { DeleteButton } from '../../components/delete-button.tsx';
 import { EmptyView } from '../../components/empty-view.tsx';
 import { Avatar } from '../../components/ui/avatar.tsx';
@@ -277,35 +277,37 @@ export function MessageList({
               const newDay = !previous || !isSameDay(previous.createdAt, message.createdAt);
 
               return (
-                <li
-                  key={message.id}
-                  id={`message-${message.id}`}
-                  data-arrived={arrived(message.id) || undefined}
-                  className="scroll-mt-16"
-                >
+                <Fragment key={message.id}>
+                  {/* Its own item, so it can hold to the top of the list while its day is read. */}
                   {newDay ? <DaySeparator at={message.createdAt} /> : null}
-                  {message.id === firstNewId ? <NewSeparator /> : null}
+                  <li
+                    id={`message-${message.id}`}
+                    data-arrived={arrived(message.id) || undefined}
+                    className="scroll-mt-16"
+                  >
+                    {message.id === firstNewId ? <NewSeparator /> : null}
 
-                  <MessageRow
-                    workspaceId={workspaceId}
-                    message={message}
-                    avatar={avatars?.get(message.authorId) ?? null}
-                    status={statuses.get(message.authorId) ?? null}
-                    facts={facts.get(message.authorId) ?? {}}
-                    grouped={grouped}
-                    deletable={canModerate || message.authorId === currentUserId}
-                    editable={message.authorId === currentUserId && message.body !== ''}
-                    editing={editingId === message.id}
-                    onEdit={() => setEditingId(message.id)}
-                    onEditDone={stopEditing}
-                    canReact={canReact}
-                    canPin={canPin}
-                    onDelete={() => onDelete(message.id)}
-                    mentionsMe={
-                      message.authorId !== currentUserId && namesMe(message.body, myHandle)
-                    }
-                  />
-                </li>
+                    <MessageRow
+                      workspaceId={workspaceId}
+                      message={message}
+                      avatar={avatars?.get(message.authorId) ?? null}
+                      status={statuses.get(message.authorId) ?? null}
+                      facts={facts.get(message.authorId) ?? {}}
+                      grouped={grouped}
+                      deletable={canModerate || message.authorId === currentUserId}
+                      editable={message.authorId === currentUserId && message.body !== ''}
+                      editing={editingId === message.id}
+                      onEdit={() => setEditingId(message.id)}
+                      onEditDone={stopEditing}
+                      canReact={canReact}
+                      canPin={canPin}
+                      onDelete={() => onDelete(message.id)}
+                      mentionsMe={
+                        message.authorId !== currentUserId && namesMe(message.body, myHandle)
+                      }
+                    />
+                  </li>
+                </Fragment>
               );
             })}
           </ol>
@@ -356,7 +358,7 @@ function NewSeparator() {
   return (
     <div className="flex items-center gap-3 py-2">
       <span className="h-px flex-1 bg-accent/50" />
-      <span className="text-[10px] font-semibold uppercase tracking-wider text-accent-soft">
+      <span className="text-xs font-medium text-accent-soft">
         New<span className="sr-only"> messages from here</span>
       </span>
       <span className="h-px flex-1 bg-accent/50" />
@@ -364,15 +366,23 @@ function NewSeparator() {
   );
 }
 
+/**
+ * The day the messages under it were sent. It holds to the top of the list
+ * while that day is read, on the list's own colour, so it is never cut in
+ * half by whatever sits above the list; the next day's slides over it.
+ */
 function DaySeparator({ at }: { at: string }) {
   return (
-    <div className="flex items-center gap-3 py-3">
-      <span className="h-px flex-1 bg-line" />
-      <span className="text-[10px] font-medium uppercase tracking-wider text-faint">
-        {formatDaySeparator(at)}
-      </span>
-      <span className="h-px flex-1 bg-line" />
-    </div>
+    <li
+      data-day-separator
+      // `-top-3`: browsers hold a sticky box inside the list's own padding
+      // (py-3), which would leave a strip for messages to show through above it.
+      className="sticky -top-3 z-10 -mx-4 flex items-center gap-3 bg-surface px-4 py-2"
+    >
+      <span aria-hidden="true" className="h-px flex-1 bg-line" />
+      <span className="text-xs font-medium text-muted">{formatDaySeparator(at)}</span>
+      <span aria-hidden="true" className="h-px flex-1 bg-line" />
+    </li>
   );
 }
 

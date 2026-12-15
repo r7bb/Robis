@@ -12,9 +12,11 @@ import { roleLabel } from '../../lib/role-label.ts';
  */
 
 const VARIANTS = {
-  primary: 'bg-accent text-accent-contrast hover:bg-accent-hover',
+  // Every variant has a border, transparent where none shows, so a primary
+  // and a secondary button side by side are the same height.
+  primary: 'border border-transparent bg-accent text-accent-contrast hover:bg-accent-hover',
   secondary: 'border border-line bg-raised text-content hover:border-accent-soft',
-  ghost: 'text-muted hover:bg-raised hover:text-content',
+  ghost: 'border border-transparent text-muted hover:bg-raised hover:text-content',
   danger: 'border border-danger/40 text-danger-soft hover:bg-danger hover:text-danger-contrast',
 } as const;
 
@@ -50,7 +52,7 @@ export function Button({
 export function SectionLabel({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-2">
-      <h3 className="text-[11px] font-semibold uppercase tracking-wider text-faint">{children}</h3>
+      <h3 className="text-xs font-semibold text-faint">{children}</h3>
       {action}
     </div>
   );
@@ -100,7 +102,7 @@ export function DemoBadge() {
   return (
     <span
       title="Example work to look around. Delete it from the home page when done."
-      className="rounded-full border border-accent-soft/50 bg-accent/10 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-accent-soft"
+      className="rounded-full border border-accent-soft/50 bg-accent/10 px-2 py-0.5 text-[11px] font-medium text-accent-soft"
     >
       Demo
     </span>
@@ -115,7 +117,7 @@ export function AgentBadge() {
   return (
     <span
       title="An agent: it acts with a token an admin gave it"
-      className="rounded-full border border-accent/40 bg-accent/10 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-accent-soft"
+      className="rounded-full border border-accent/40 bg-accent/10 px-2 py-0.5 text-[11px] font-medium text-accent-soft"
     >
       Agent
     </span>
@@ -127,7 +129,7 @@ export function RuleBadge() {
   return (
     <span
       title="An automation rule an admin wrote: it acts when something happens"
-      className="rounded-full border border-line bg-surface px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted"
+      className="rounded-full border border-line bg-surface px-2 py-0.5 text-[11px] font-medium text-muted"
     >
       Rule
     </span>

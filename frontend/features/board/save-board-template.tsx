@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { call } from '../../lib/api.ts';
 import { useDropdown } from '../../lib/use-dropdown.ts';
+import { SOLID_DISABLED, TOOL_BUTTON } from './board-classes.ts';
 
 const FIELD =
   'w-full rounded-md border border-line bg-surface px-2 py-1 text-xs text-content outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60';
@@ -49,7 +50,8 @@ export function SaveBoardTemplate({
   };
 
   return (
-    <div ref={box} className="relative shrink-0">
+    // Not positioned itself: its panel hangs from the toolbar row (BoardToolbar).
+    <div ref={box} className="shrink-0">
       <button
         type="button"
         aria-expanded={open}
@@ -59,14 +61,14 @@ export function SaveBoardTemplate({
           setOpen((was) => !was);
           save.reset();
         }}
-        className="rounded px-1.5 py-0.5 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft"
+        className={TOOL_BUTTON}
       >
         Save as template
       </button>
       {open ? (
         <section
           aria-label="Save as template"
-          className="pop-in absolute right-0 top-full z-20 mt-1 w-[min(22rem,calc(100vw-2rem))] space-y-2 rounded-lg border border-line bg-raised p-3 shadow-xl"
+          className="pop-in absolute left-1.5 top-full z-20 mt-1 w-[min(22rem,calc(100%-0.75rem))] space-y-2 rounded-lg border border-line bg-raised p-3 shadow-xl"
         >
           {save.isSuccess ? (
             <p role="status" className="text-xs text-muted">
@@ -105,7 +107,7 @@ export function SaveBoardTemplate({
               <button
                 type="submit"
                 disabled={save.isPending}
-                className="rounded-md bg-accent px-2.5 py-1 text-xs font-medium text-accent-contrast hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:opacity-50"
+                className={`rounded-md bg-accent px-2.5 py-1 text-xs font-medium text-accent-contrast hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 ${SOLID_DISABLED}`}
               >
                 {save.isPending ? 'Saving…' : 'Save template'}
               </button>

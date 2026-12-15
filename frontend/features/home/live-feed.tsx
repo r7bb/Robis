@@ -137,7 +137,10 @@ export function LiveStrip({
           aria-hidden="true"
           className={`h-1.5 w-1.5 rounded-full ${connected ? 'home-live-dot bg-emerald-400' : 'bg-faint'}`}
         />
-        {connected ? 'Connected' : everConnected ? 'Reconnecting' : 'Connecting'}
+        {/* On a phone the dot says it, so the latest event has the room. */}
+        <span className="sr-only sm:not-sr-only">
+          {connected ? 'Connected' : everConnected ? 'Reconnecting' : 'Connecting'}
+        </span>
       </span>
       <div role="log" aria-relevant="additions" className="min-w-0 flex-1">
         {latest ? (

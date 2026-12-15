@@ -87,7 +87,7 @@ export function HealthSection({ workspaceId }: { workspaceId: string }) {
 
 function HealthTile({ label, tile }: { label: string; tile: Tile }) {
   return (
-    <li className="rounded-xl border border-line bg-raised p-3.5">
+    <li className="rounded-xl border border-line bg-raised p-4">
       <p className="text-xs text-faint">{label}</p>
       {tile.figure ? (
         <p className="mt-0.5 text-lg font-semibold tracking-tight tabular-nums text-content">

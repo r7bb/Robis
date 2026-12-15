@@ -62,7 +62,7 @@ export function SaphaCard({
         else onBack();
       }}
     >
-      <p className="text-[11px] font-medium uppercase tracking-wide text-faint">Sapha</p>
+      <p className="text-[11px] font-medium text-faint">Sapha</p>
       <p className="text-base text-content">{describeIntent(intent)}</p>
       {run.isSuccess ? (
         <div role="status" className="flex items-center gap-3 text-sm text-muted">

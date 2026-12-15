@@ -30,7 +30,7 @@ export function TriageInsightSection({ workspaceId }: { workspaceId: string }) {
       </p>
       <ul className="mt-3 space-y-2">
         {projects.map((board) => (
-          <li key={board.id} className="rounded-lg border border-line bg-raised px-3 py-2">
+          <li key={board.id} className="rounded-xl border border-line bg-raised px-4 py-3">
             <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
               <Link
                 href={`/workspaces/${workspaceId}/projects/${board.id}/triage`}

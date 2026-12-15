@@ -33,7 +33,7 @@ export function IssueHistory({ workspaceId, issueId }: { workspaceId: string; is
       className="group mt-8"
       onToggle={(event) => setOpen((event.currentTarget as HTMLDetailsElement).open)}
     >
-      <summary className="cursor-pointer select-none rounded text-xs font-medium uppercase tracking-wide text-faint transition-colors hover:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft">
+      <summary className="cursor-pointer select-none rounded text-xs font-semibold text-faint transition-colors hover:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft">
         History
       </summary>
       {history.isPending && open ? (

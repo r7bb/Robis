@@ -62,7 +62,7 @@ export function ActivityView({ workspaceId }: { workspaceId: string }) {
 function Kept({ agents }: { agents: Activity['agents'] }) {
   return (
     <section aria-labelledby="kept-heading">
-      <h2 id="kept-heading" className="text-sm font-medium uppercase tracking-wide text-faint">
+      <h2 id="kept-heading" className="text-sm font-medium text-faint">
         What people did with their changes
       </h2>
       <p className="mt-1 max-w-[62ch] text-sm text-muted">
@@ -75,7 +75,7 @@ function Kept({ agents }: { agents: Activity['agents'] }) {
         <div className="mt-3 overflow-x-auto rounded-lg border border-line bg-raised">
           <table className="w-full min-w-[32rem] border-separate border-spacing-0 text-sm">
             <thead>
-              <tr className="text-left text-xs uppercase tracking-wide text-faint">
+              <tr className="text-left text-xs text-faint">
                 <th className="px-4 py-2 font-medium">Agent</th>
                 <th className="px-4 py-2 font-medium">Kept</th>
                 <th className="px-4 py-2 font-medium">Edited</th>
@@ -125,7 +125,7 @@ function Runs({ activity }: { activity: Activity }) {
 
   return (
     <section aria-labelledby="runs-heading">
-      <h2 id="runs-heading" className="text-sm font-medium uppercase tracking-wide text-faint">
+      <h2 id="runs-heading" className="text-sm font-medium text-faint">
         Latest runs
       </h2>
       <p className="mt-1 max-w-[62ch] text-sm text-muted">
@@ -195,7 +195,7 @@ function Hints({ stats }: { stats: Stats }) {
 
   return (
     <section aria-labelledby="hints-heading">
-      <h2 id="hints-heading" className="text-sm font-medium uppercase tracking-wide text-faint">
+      <h2 id="hints-heading" className="text-sm font-medium text-faint">
         The composer’s hints in use
       </h2>
       <dl className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -203,7 +203,7 @@ function Hints({ stats }: { stats: Stats }) {
           const total = row.accepted + row.dismissed;
           return (
             <div key={row.label} className="rounded-lg border border-line bg-raised px-4 py-3">
-              <dt className="text-xs uppercase tracking-wide text-faint">{row.label}</dt>
+              <dt className="text-xs text-faint">{row.label}</dt>
               <dd className="mt-1 text-sm tabular-nums text-content">
                 Used {row.accepted} of {total}
                 {share(row.accepted, total)}, set aside {row.dismissed}

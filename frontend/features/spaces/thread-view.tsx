@@ -229,7 +229,7 @@ export function ThreadView({ workspaceId, threadId }: { workspaceId: string; thr
   usePageTitle(page.data?.thread.title);
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6">
+    <div className="mx-auto w-full max-w-3xl px-6 py-8">
       {page.isError ? (
         <p role="alert" className="text-sm text-muted">
           This thread could not be loaded. It may have been taken down.{' '}

@@ -205,7 +205,7 @@ function MenuRow({
     <>
       {after ? <hr className="my-1 border-line" /> : null}
       {heading ? (
-        <p className="mt-1 border-t border-line px-2.5 pb-1 pt-2 text-[10px] font-medium uppercase tracking-wider text-faint">
+        <p className="mt-1 border-t border-line px-2.5 pb-1 pt-2 text-xs font-medium text-faint">
           {heading}
         </p>
       ) : null}

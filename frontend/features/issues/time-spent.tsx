@@ -16,6 +16,7 @@ import { estimateShare } from '../../lib/estimate.ts';
 import { dateFormat } from '../../lib/i18n/format.ts';
 import { may } from '../../lib/permissions.ts';
 import { useMyId } from '../../lib/use-people.ts';
+import { SOLID_DISABLED } from '../board/board-classes.ts';
 
 type IssueTime = ResponseOf<(typeof contracts)['time.forIssue']>;
 
@@ -128,7 +129,7 @@ export function TimeSpent({
 
   return (
     <section aria-label="Time spent" className="mt-6">
-      <p className="mb-1 text-xs font-medium uppercase tracking-wide text-faint">Time spent</p>
+      <p className="mb-1 text-xs font-semibold text-faint">Time spent</p>
       <p className="text-sm text-content">{totalLine(data, estimateMinutes)}</p>
       <EstimateBar estimate={estimateMinutes} logged={data.totalMinutes} />
 
@@ -181,7 +182,7 @@ export function TimeSpent({
           <button
             type="submit"
             disabled={typedMinutes === null || log.isPending}
-            className="rounded-md bg-accent px-2.5 py-1 text-xs font-medium text-accent-contrast hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:opacity-50"
+            className={`rounded-md bg-accent px-2.5 py-1 text-xs font-medium text-accent-contrast hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 ${SOLID_DISABLED}`}
           >
             Log
           </button>

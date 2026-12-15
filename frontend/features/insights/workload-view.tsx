@@ -54,7 +54,7 @@ export function WorkloadSection({ workspaceId }: { workspaceId: string }) {
       </p>
       <ul className="mt-3 space-y-2">
         {people.map((person) => (
-          <li key={person.userId} className="rounded-lg border border-line bg-raised px-3 py-2">
+          <li key={person.userId} className="rounded-xl border border-line bg-raised px-4 py-3">
             <div className="flex items-baseline justify-between gap-3">
               <Link
                 href={personHref(workspaceId, person.userId)}

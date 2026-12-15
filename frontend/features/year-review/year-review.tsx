@@ -363,9 +363,7 @@ function Summary({
 
   return (
     <div className="year-rise w-full">
-      <p className="text-sm font-medium uppercase tracking-[0.18em] text-white/60">
-        Your {data.year}
-      </p>
+      <p className="text-sm font-medium text-white/60">Your {data.year}</p>
       <h2 className="mt-3 text-balance text-4xl font-semibold leading-tight tracking-tight">
         {title}
       </h2>

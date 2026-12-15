@@ -116,7 +116,7 @@ function InsightsDialog({
   );
 }
 
-const SECTION = 'text-xs font-semibold uppercase tracking-wide text-faint';
+const SECTION = 'text-sm font-medium text-muted';
 
 function InsightsBody({
   insights,

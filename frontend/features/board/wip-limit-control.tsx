@@ -5,7 +5,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { call } from '../../lib/api.ts';
 import { STATUS_NAMES } from '../../lib/status-names.ts';
-import { countByStatus } from './board-classes.ts';
+import { countByStatus, SOLID_DISABLED } from './board-classes.ts';
 import { limitState, readLimit, withLimit } from './wip-limits.ts';
 
 /**
@@ -134,7 +134,7 @@ export function WipLimitControl({
             <button
               type="submit"
               disabled={save.isPending || read === undefined}
-              className="rounded-md bg-accent px-2.5 py-1 text-xs font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-50"
+              className={`rounded-md bg-accent px-2.5 py-1 text-xs font-medium text-accent-contrast hover:bg-accent-hover ${SOLID_DISABLED}`}
             >
               {save.isPending ? 'Saving…' : 'Save'}
             </button>

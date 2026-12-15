@@ -88,9 +88,7 @@ export function ScheduleMenu({
           data-schedule-menu
           className="absolute bottom-full right-0 z-30 mb-2 w-60 rounded-lg border border-line bg-raised p-1.5 shadow-xl"
         >
-          <p className="px-2.5 pb-1 pt-0.5 text-[11px] font-medium uppercase tracking-wide text-faint">
-            Send later
-          </p>
+          <p className="px-2.5 pb-1 pt-0.5 text-xs font-medium text-muted">Send later</p>
           {scheduleChoices(now).map((choice) => (
             <button
               key={choice.label}

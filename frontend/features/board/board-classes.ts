@@ -35,6 +35,27 @@ export function cardClass(pending: boolean | undefined, dragState: string): stri
   ].join(' ');
 }
 
+/**
+ * A quiet text button in a row of them (the board's toolbar, the cycle
+ * card). Its words sit 6px in from its edges, so a row of them is pulled
+ * out by the same (`ROW_OF_TOOLS`) and the first word lines up with the
+ * text above. On a phone it is a thumb's height; wider, it is as tight as
+ * the words.
+ */
+export const TOOL_BUTTON =
+  'inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded px-1.5 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft disabled:opacity-50 sm:min-h-7';
+
+/** A row of `TOOL_BUTTON`s, pulled out by their padding so their words line up with the text around. */
+export const ROW_OF_TOOLS = '-mx-1.5 flex flex-wrap items-center gap-x-1';
+
+/**
+ * A solid accent button that cannot be pressed yet (Add issue with no
+ * title) reads as quiet, not as a faded block of colour: the surface, a
+ * hairline and faint words.
+ */
+export const SOLID_DISABLED =
+  'disabled:cursor-not-allowed disabled:bg-surface disabled:text-faint disabled:ring-1 disabled:ring-inset disabled:ring-line disabled:hover:bg-surface';
+
 /** How many cards each column shows, for the column names above them on a phone. */
 export function countByStatus(cards: readonly { status: IssueStatus }[]): Map<IssueStatus, number> {
   const counts = new Map<IssueStatus, number>();

@@ -420,7 +420,7 @@ function SessionsSection() {
             </span>
 
             {session.current && (
-              <span className="shrink-0 rounded-full bg-accent/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-accent-soft">
+              <span className="shrink-0 rounded-full bg-accent/15 px-2 py-0.5 text-[10px] font-semibold text-accent-soft">
                 This device
               </span>
             )}
@@ -489,7 +489,7 @@ function Section({
 }) {
   return (
     <section id={id} className="mt-10 scroll-mt-6">
-      <h2 className="mb-3 text-sm font-medium uppercase tracking-wide text-faint">{title}</h2>
+      <h2 className="mb-3 text-sm font-medium text-faint">{title}</h2>
       {children}
     </section>
   );

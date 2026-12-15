@@ -256,7 +256,8 @@ export function Intro() {
         </Link>
         <Link
           href={SIGN_UP_HREF}
-          className="rounded-full px-3 py-1.5 text-sm text-muted transition-colors duration-[var(--micro)] ease-[var(--ease)] hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+          // Pulled out by its own padding, so its words end at the progress line's edge.
+          className="-mr-3 rounded-full px-3 py-1.5 text-sm text-muted transition-colors duration-[var(--micro)] ease-[var(--ease)] hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
         >
           Skip to sign up
         </Link>

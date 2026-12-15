@@ -420,19 +420,20 @@ function NewRelease({ workspaceId }: { workspaceId: string }) {
         placeholder="Version 2.0"
         maxLength={80}
         // A row of its own on a phone, rather than squeezed beside the date.
-        className={`${FIELD} min-w-0 basis-full sm:basis-0 sm:flex-1`}
+        // One height for the three, since a date field sets its own otherwise.
+        className={`${FIELD} h-9 min-w-0 basis-full sm:basis-0 sm:flex-1`}
       />
       <input
         type="date"
         value={targetOn}
         onChange={(event) => setTargetOn(event.target.value)}
         aria-label="Aimed at"
-        className={`${FIELD} min-w-0 flex-1 sm:flex-none`}
+        className={`${FIELD} h-9 min-w-0 flex-1 sm:flex-none`}
       />
       <button
         type="submit"
         disabled={!name.trim() || plan.isPending}
-        className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-50"
+        className="h-9 whitespace-nowrap rounded-md bg-accent px-3 text-sm font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-50"
       >
         Plan release
       </button>

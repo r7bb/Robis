@@ -64,11 +64,7 @@ export function CountUp({ value }: { value: number }) {
 }
 
 function Eyebrow({ children }: { children: ReactNode }) {
-  return (
-    <p className="year-rise text-sm font-medium uppercase tracking-[0.18em] text-white/60">
-      {children}
-    </p>
-  );
+  return <p className="year-rise text-sm font-medium text-white/60">{children}</p>;
 }
 
 function Big({ value, unit }: { value: number; unit: string }) {

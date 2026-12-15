@@ -5,6 +5,7 @@ import type { FormEvent, RefObject } from 'react';
 import { may } from '../../lib/permissions.ts';
 import { DuplicateHints } from '../issues/duplicate-hints.tsx';
 import { PriorityHint } from '../issues/priority-hint.tsx';
+import { SOLID_DISABLED } from './board-classes.ts';
 
 /**
  * The board's quick way to add an issue: a title, Add issue, and the hints
@@ -51,12 +52,12 @@ export function NewIssueForm({
           disabled={!allowed}
           onChange={(event) => onTitle(event.target.value)}
           placeholder="What needs doing?"
-          className="flex-1 rounded-md border border-line bg-raised px-3 py-2 text-sm outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
+          className="min-h-11 min-w-0 flex-1 rounded-md border border-line bg-raised px-3 py-2 text-sm outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60 sm:min-h-0"
         />
         <button
           type="submit"
           disabled={!allowed || !title.trim()}
-          className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-50"
+          className={`min-h-11 shrink-0 rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-contrast transition-colors hover:bg-accent-hover sm:min-h-0 ${SOLID_DISABLED}`}
         >
           Add issue
         </button>

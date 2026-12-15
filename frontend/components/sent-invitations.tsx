@@ -59,9 +59,7 @@ export function SentInvitations({
 
       {pending.length > 0 && (
         <div className="mt-6">
-          <h3 className="text-xs font-medium uppercase tracking-wide text-faint">
-            Waiting for an answer
-          </h3>
+          <h3 className="text-xs font-medium text-muted">Waiting for an answer</h3>
           <ul className="mt-2 divide-y divide-line rounded-lg border border-dashed border-line">
             {pending.map((invitation) => (
               <li

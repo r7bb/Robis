@@ -6,6 +6,7 @@ import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from 
 import { call } from '../../lib/api.ts';
 import { useDropdown } from '../../lib/use-dropdown.ts';
 import { useMyId } from '../../lib/use-people.ts';
+import { TOOL_BUTTON } from '../board/board-classes.ts';
 import { type IssueTemplate, startingTitle, templatesKey, useTemplates } from './use-templates.ts';
 
 const FIELD =
@@ -33,7 +34,8 @@ export function TemplatesPanel({
   if (!allowed) return null;
 
   return (
-    <div ref={box} className="relative shrink-0">
+    // Not positioned itself: its panel hangs from the toolbar row (BoardToolbar).
+    <div ref={box} className="shrink-0">
       <button
         type="button"
         aria-expanded={open}
@@ -41,14 +43,14 @@ export function TemplatesPanel({
           setOpen((was) => !was);
           setChosen(null);
         }}
-        className="rounded px-1.5 py-0.5 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft"
+        className={TOOL_BUTTON}
       >
         Templates{list.length > 0 ? ` · ${list.length}` : ''}
       </button>
       {open ? (
         <section
           aria-label="Templates"
-          className="pop-in absolute right-0 top-full z-20 mt-1 w-[min(28rem,calc(100vw-2rem))] space-y-3 rounded-lg border border-line bg-raised p-3 shadow-xl"
+          className="pop-in absolute left-1.5 top-full z-20 mt-1 w-[min(28rem,calc(100%-0.75rem))] space-y-3 rounded-lg border border-line bg-raised p-3 shadow-xl"
         >
           {chosen ? (
             <FileFromTemplate

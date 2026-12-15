@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { StatusBadge } from '../../components/ui/badges.tsx';
 import { DueChip } from '../../components/ui/due-chip.tsx';
+import { HomeCard } from './home-card.tsx';
 import type { AssignedIssue } from './use-overview.ts';
 
 /** How many show before Show all. */
@@ -30,33 +31,27 @@ export function NeedsYou({
   accentBy: ReadonlyMap<string, string>;
 }) {
   return (
-    <section
-      aria-labelledby="home-needs-you"
-      className="glance-card min-w-0 rounded-2xl border border-line bg-raised p-5 shadow-[0_12px_40px_rgb(8_9_12/0.45)] sm:p-6"
+    <HomeCard
+      id="home-needs-you"
+      title="Assigned to you"
+      aside={
+        total > 0 ? <span className="text-xs tabular-nums text-muted">{total} open</span> : null
+      }
     >
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 id="home-needs-you" className="text-base font-semibold text-content">
-          Assigned to you
-        </h2>
-        {total > 0 ? <span className="text-sm tabular-nums text-muted">{total} open</span> : null}
-      </div>
-
-      <div className="glance-card-body">
-        {loading ? (
-          <div aria-hidden="true" className="mt-4 space-y-2">
-            {[0, 1, 2].map((n) => (
-              <div key={n} className="h-16 animate-pulse rounded-xl bg-surface/70" />
-            ))}
-          </div>
-        ) : issues.length === 0 ? (
-          <p className="mt-3 text-sm leading-relaxed text-faint">
-            Nothing is waiting on you. Issues assigned to you show up here, what is due first.
-          </p>
-        ) : (
-          <AssignedList issues={issues} total={total} accentBy={accentBy} />
-        )}
-      </div>
-    </section>
+      {loading ? (
+        <div aria-hidden="true" className="space-y-2">
+          {[0, 1, 2].map((n) => (
+            <div key={n} className="h-16 animate-pulse rounded-xl bg-surface/70" />
+          ))}
+        </div>
+      ) : issues.length === 0 ? (
+        <p className="text-sm leading-relaxed text-faint">
+          Nothing is waiting on you. Issues assigned to you show up here, what is due first.
+        </p>
+      ) : (
+        <AssignedList issues={issues} total={total} accentBy={accentBy} />
+      )}
+    </HomeCard>
   );
 }
 
@@ -74,7 +69,8 @@ function AssignedList({
   const shown = all ? issues : issues.slice(0, SHOWN);
   return (
     <>
-      <ul className="mt-3 space-y-1">
+      {/* Rows reach out by their own padding, so their words share the card's edge. */}
+      <ul className="-mx-3 space-y-1">
         {shown.map((issue, index) => (
           <li
             key={issue.id}
@@ -86,7 +82,7 @@ function AssignedList({
         ))}
       </ul>
       {all && total > issues.length ? (
-        <p className="mt-2 px-3 text-xs text-faint">
+        <p className="mt-2 text-xs text-faint">
           The {issues.length} due soonest; {total - issues.length} more are on your boards.
         </p>
       ) : null}
@@ -95,7 +91,8 @@ function AssignedList({
           type="button"
           aria-expanded={all}
           onClick={() => setAll((was) => !was)}
-          className="mt-3 rounded-lg px-3 py-1.5 text-sm text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+          // Its words on the card's edge; a finger's height on a phone.
+          className="-ml-3 mt-2 inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 sm:mt-3 sm:min-h-0 sm:py-1.5"
         >
           {all ? 'Show fewer' : `Show ${issues.length - SHOWN} more`}
         </button>

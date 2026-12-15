@@ -34,7 +34,7 @@ export function MeetingNotes({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="rounded-md px-2 py-1 text-xs text-muted hover:bg-raised hover:text-content"
+        className="-ml-2 mt-1 rounded-md px-2 py-1 text-xs text-muted hover:bg-raised hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
       >
         Notes
       </button>

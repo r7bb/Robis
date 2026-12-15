@@ -319,7 +319,7 @@ function Preview({ title, notes }: { title: string; notes: string }) {
   const blocks = noteBlocks(cleanPublicText(notes));
   return (
     <figure className="rounded-md border border-dashed border-line px-3 py-2">
-      <figcaption className="text-[11px] uppercase tracking-wide text-faint">Preview</figcaption>
+      <figcaption className="text-xs text-faint">Preview</figcaption>
       <p className="mt-1 text-sm font-semibold text-content">
         {cleanPublicText(title) || 'Untitled'}
       </p>

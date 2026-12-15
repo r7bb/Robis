@@ -168,7 +168,7 @@ export function SpaceView({ workspaceId, spaceId }: { workspaceId: string; space
   const mayAsk = role ? can(role, 'post:create') : false;
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6">
+    <div className="mx-auto w-full max-w-3xl px-6 py-8">
       <nav aria-label="Breadcrumb" className="text-xs text-faint">
         <Link href={spacesHref(workspaceId)} className="hover:text-content hover:underline">
           Spaces

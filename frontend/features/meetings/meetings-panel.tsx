@@ -157,7 +157,7 @@ function MeetingCard({
           <button
             type="button"
             onClick={onCancel}
-            className="ml-auto rounded px-1.5 py-0.5 text-[11px] text-faint transition-colors hover:text-danger-soft"
+            className="-mr-1.5 ml-auto rounded px-1.5 py-0.5 text-[11px] text-faint transition-colors hover:text-danger-soft"
           >
             Cancel
           </button>

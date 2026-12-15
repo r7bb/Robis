@@ -39,7 +39,7 @@ export function ThemePicker({
 
   return (
     <fieldset className="mt-12">
-      <legend className="text-sm font-medium uppercase tracking-wide text-faint">Theme</legend>
+      <legend className="text-sm font-semibold text-content">Theme</legend>
 
       <div className="mt-3 flex flex-wrap gap-2">
         {THEME_LIST.map((theme) => {

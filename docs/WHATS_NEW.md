@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Quieter labels and tidier edges** (2026-12-14). Drop-down lists, roles,
+  tags and headings no longer shout in capitals, and every screen lines up
+  on one edge on a phone: home cards, the board toolbar, chat, the feed and
+  the issue page.
 - **The phone app, finished off** (2026-12-14). On a phone, Search now opens
   inside the app with the tab bar still under it, the inbox opens as a card
   above the tab bar, and the top bar shows only the round plus. The calendar

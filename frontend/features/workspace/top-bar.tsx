@@ -163,12 +163,12 @@ export function TopBar({
             type="button"
             onClick={() => openCapture(projectId ?? null)}
             title="New issue (C)"
-            aria-label="New issue"
             className="inline-flex size-11 items-center justify-center rounded-full bg-accent text-accent-contrast transition-[color,border-color,transform] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft md:size-auto md:min-h-8 md:gap-1.5 md:rounded-md md:border md:border-line md:bg-transparent md:px-2.5 md:text-xs md:text-content md:hover:border-accent-soft md:active:scale-100"
           >
             {/* A plus on a phone, at the top, as work apps now put Create. */}
             <PlusIcon size={20} weight="bold" aria-hidden="true" className="md:hidden" />
-            <span className="hidden md:inline">New</span>
+            {/* Read aloud everywhere, seen from md up: the name always holds the visible word. */}
+            <span className="sr-only md:not-sr-only">New</span>
             <span className="hidden md:inline">
               <Kbd>C</Kbd>
             </span>

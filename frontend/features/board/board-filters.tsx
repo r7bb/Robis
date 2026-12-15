@@ -27,6 +27,7 @@ import { isFiltered, sameFilter, toggleMine, withField } from '../../lib/board-f
 import { useMyId } from '../../lib/use-people.ts';
 import { useCycles } from '../cycles/use-cycles.ts';
 import { useReleases } from '../releases/use-releases.ts';
+import { SOLID_DISABLED, TOOL_BUTTON } from './board-classes.ts';
 import { type FilterChoice, filterChips } from './filter-chips.ts';
 
 /**
@@ -35,13 +36,16 @@ import { type FilterChoice, filterChips } from './filter-chips.ts';
  * view of its own. The filter itself lives in the URL; this only edits it.
  */
 
+/**
+ * Every control in the bar is one height: a thumb's on a phone, where a
+ * drop-down's words are 16px (globals.css) and the pills' are near it;
+ * wider, the tight 32px with small words.
+ */
 const FIELD_CLASS =
-  'h-8 w-full min-w-0 truncate rounded-md border border-line bg-surface px-2 py-1 text-xs text-muted outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60';
+  'h-11 w-full min-w-0 truncate rounded-md border border-line bg-surface px-2 py-1 text-sm text-muted outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60 sm:h-8 sm:text-xs';
 /** The bar's own buttons: Mine and Filter, one height with the chips beside them. */
 const PILL =
-  'inline-flex h-8 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60';
-const QUIET_BUTTON =
-  'rounded px-1.5 py-0.5 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft disabled:opacity-50';
+  'inline-flex h-11 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-sm text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 sm:h-8 sm:px-3 sm:text-xs';
 
 type Option = { value: string; label: string };
 
@@ -142,7 +146,7 @@ export function BoardFilters({
             onClick={() => onChange(withField(filter, chip.field, ''))}
             aria-label={`Remove filter ${chip.name}: ${chip.value}`}
             title="Remove this filter"
-            className="filter-chip inline-flex h-8 max-w-56 items-center gap-1.5 rounded-full border border-accent/40 bg-accent/10 px-3 text-xs text-muted transition-colors hover:border-accent hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+            className="filter-chip inline-flex h-11 max-w-56 items-center gap-1.5 rounded-full border border-accent/40 bg-accent/10 px-3.5 text-sm text-muted transition-colors hover:border-accent hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 sm:h-8 sm:px-3 sm:text-xs"
           >
             <span className="shrink-0">{chip.name}</span>
             <span className="truncate text-content">{chip.value}</span>
@@ -152,7 +156,7 @@ export function BoardFilters({
           </button>
         ))}
         {isFiltered(filter) && (
-          <button type="button" onClick={() => onChange({})} className={QUIET_BUTTON}>
+          <button type="button" onClick={() => onChange({})} className={TOOL_BUTTON}>
             Clear filters
           </button>
         )}
@@ -448,7 +452,7 @@ function SaveView({
         onClick={() => setOpen(true)}
         // The board's V key (C2) lands here when there is no view to pick yet.
         data-shortcut="views"
-        className={QUIET_BUTTON}
+        className={TOOL_BUTTON}
       >
         Save view…
       </button>
@@ -477,7 +481,7 @@ function SaveView({
       <button
         type="submit"
         disabled={save.isPending || !name.trim()}
-        className="rounded-md bg-accent px-3 py-1 text-xs font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-50"
+        className={`h-11 rounded-md bg-accent px-3 text-sm font-medium text-accent-contrast hover:bg-accent-hover sm:h-8 sm:text-xs ${SOLID_DISABLED}`}
       >
         {save.isPending ? 'Saving…' : 'Save'}
       </button>
@@ -487,7 +491,7 @@ function SaveView({
           save.reset();
           setOpen(false);
         }}
-        className={QUIET_BUTTON}
+        className={TOOL_BUTTON}
       >
         Cancel
       </button>

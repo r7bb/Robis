@@ -220,9 +220,7 @@ function ResultList({
                 data-result-link
                 className="block px-4 py-3 transition-colors hover:bg-surface focus-visible:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-soft"
               >
-                <span className="text-[10px] uppercase tracking-wide text-faint">
-                  {KIND_LABELS[hit.kind]}
-                </span>
+                <span className="text-[10px] text-faint">{KIND_LABELS[hit.kind]}</span>
                 <span className="mt-0.5 block truncate text-sm font-medium text-content">
                   {hit.title}
                 </span>

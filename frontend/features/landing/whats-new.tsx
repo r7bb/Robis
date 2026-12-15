@@ -67,11 +67,14 @@ function EntryBody({ entry }: { entry: Entry }) {
             <span className="text-muted">Try it. </span>
             {entry.feature.where}
           </p>
-          <dl className="mt-3 space-y-2 text-sm leading-relaxed">
+          <dl className="mt-3 space-y-3 text-sm leading-relaxed sm:space-y-2">
             {entry.feature.layers.map((layer) => {
               const [label, ...rest] = layer.split(': ');
               return (
-                <div key={layer} className="grid grid-cols-[7rem_minmax(0,1fr)] gap-3">
+                <div
+                  key={layer}
+                  className="grid gap-0.5 sm:grid-cols-[7rem_minmax(0,1fr)] sm:gap-3"
+                >
                   <dt className="font-medium text-content">{label}</dt>
                   <dd className="text-muted">{rest.join(': ')}</dd>
                 </div>

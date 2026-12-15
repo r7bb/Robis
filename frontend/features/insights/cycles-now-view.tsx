@@ -36,7 +36,7 @@ export function CyclesNowSection({ workspaceId }: { workspaceId: string }) {
             <li key={cycle.id}>
               <Link
                 href={boardHref(workspaceId, cycle.projectId, { filter: { cycleId: cycle.id } })}
-                className="block rounded-lg border border-line bg-raised px-3 py-2 transition-colors hover:border-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+                className="block rounded-xl border border-line bg-raised px-4 py-3 transition-colors hover:border-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
               >
                 <span className="flex items-baseline justify-between gap-3">
                   <span className="min-w-0 truncate text-sm text-content">{cycle.name}</span>

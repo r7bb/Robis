@@ -105,9 +105,7 @@ export function ProfileView({ workspaceId, userId }: { workspaceId: string; user
         {person.localTimeZone ? <LocalTime zone={person.localTimeZone} /> : null}
         {person.workingOn ? (
           <p className="mt-3 inline-flex max-w-full items-baseline gap-2 rounded-full border border-line bg-raised px-3 py-1 text-sm">
-            <span className="shrink-0 text-xs font-medium uppercase tracking-wide text-faint">
-              Working on
-            </span>
+            <span className="shrink-0 text-xs font-medium text-faint">Working on</span>
             <span className="min-w-0 break-words text-content">{person.workingOn}</span>
           </p>
         ) : null}
@@ -185,7 +183,7 @@ function Cover({ person }: { person: ProfileData['profile'] }) {
 function Activity({ events, mine }: { events: ProfileData['activity']; mine: boolean }) {
   return (
     <section aria-labelledby="profile-activity">
-      <h2 id="profile-activity" className="text-xs font-medium uppercase tracking-wide text-faint">
+      <h2 id="profile-activity" className="text-xs font-medium text-faint">
         Recent activity
       </h2>
       {events.length === 0 ? (
@@ -210,7 +208,7 @@ function Shared({
 }) {
   return (
     <section aria-labelledby="profile-shared">
-      <h2 id="profile-shared" className="text-xs font-medium uppercase tracking-wide text-faint">
+      <h2 id="profile-shared" className="text-xs font-medium text-faint">
         Shared
       </h2>
       {images.length === 0 ? (

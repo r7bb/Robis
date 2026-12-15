@@ -80,7 +80,7 @@ export function SaphaAnswer({
         onBack();
       }}
     >
-      <p className="text-[11px] font-medium uppercase tracking-wide text-faint">Sapha</p>
+      <p className="text-[11px] font-medium text-faint">Sapha</p>
       {question.kind === 'cycle' ? (
         <CycleAnswer
           workspaceId={workspaceId}

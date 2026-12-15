@@ -29,6 +29,14 @@ const EVENT_TEXT: Record<WebhookEvent, string> = {
 const FIELD =
   'w-full rounded-md border border-line bg-raised px-3 py-2 text-sm text-content outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60';
 
+/** A delivery's state as words, not as the value stored for it. */
+const DELIVERY_STATES = {
+  pending: 'Waiting',
+  delivered: 'Delivered',
+  failed: 'Failed',
+  skipped: 'Skipped',
+} as const;
+
 const messageOf = (error: unknown) =>
   error instanceof ApiError ? error.message : 'That did not work. Try again.';
 
@@ -44,9 +52,11 @@ function Deliveries({ workspaceId, webhookId }: { workspaceId: string; webhookId
     <ul className="mt-2 space-y-1 text-xs">
       {rows.map((d) => (
         <li key={d.id} className="flex flex-wrap gap-x-2 text-muted">
-          <span className="font-mono text-faint">{d.eventType}</span>
+          <span className="text-faint" title={d.eventType}>
+            {EVENT_TEXT[d.eventType as WebhookEvent] ?? d.eventType}
+          </span>
           <span className={d.status === 'failed' ? 'text-danger-soft' : 'text-content'}>
-            {d.status}
+            {DELIVERY_STATES[d.status]}
           </span>
           <span>
             {d.attempts} {d.attempts === 1 ? 'try' : 'tries'}

@@ -67,7 +67,7 @@ export function ActivityGrid({
   return (
     <section aria-labelledby="profile-year" className="mt-8 px-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="profile-year" className="text-xs font-semibold uppercase tracking-wide text-faint">
+        <h2 id="profile-year" className="text-xs font-semibold text-faint">
           The last year
         </h2>
         <p className="text-xs text-muted">{year.isPending ? ' ' : label}</p>

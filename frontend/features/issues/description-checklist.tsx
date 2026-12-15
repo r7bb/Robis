@@ -34,7 +34,7 @@ export function ChecklistDescription({
   return (
     <section className="mt-8">
       <div className="mb-2 flex items-center gap-3">
-        <h2 className="text-xs font-medium uppercase tracking-wide text-faint">Description</h2>
+        <h2 className="text-xs font-semibold text-faint">Description</h2>
         {progress ? (
           <span className="flex items-center gap-2 text-xs text-faint">
             <span
@@ -55,13 +55,13 @@ export function ChecklistDescription({
           <button
             type="button"
             onClick={onEdit}
-            className="ml-auto rounded px-2 py-0.5 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+            className="-mr-2 ml-auto rounded px-2 py-0.5 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           >
             Edit
           </button>
         ) : null}
       </div>
-      <div className="space-y-0.5 px-3 text-sm text-muted">
+      <div className="space-y-0.5 text-sm text-muted">
         {checklistLines(text).map((line, at) =>
           line.kind === 'item' ? (
             <label

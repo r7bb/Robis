@@ -113,7 +113,7 @@ export function ShotsStack({ people }: { people: ReadonlyMap<string, Member> }) 
   return (
     <section aria-labelledby="shots-heading" className="mt-6">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 id="shots-heading" className="text-xs font-medium uppercase tracking-wide text-faint">
+        <h2 id="shots-heading" className="text-sm font-medium text-muted">
           Different shots
         </h2>
         <p className="text-[11px] text-faint">
@@ -281,7 +281,7 @@ function TopCard({
         >
           {shot.body}
         </p>
-        <div className="flex justify-between text-[11px] font-medium uppercase tracking-wide">
+        <div className="flex justify-between text-xs font-medium">
           <span
             className={`text-white/80 transition-opacity ${x < -24 ? 'opacity-100' : 'opacity-0'}`}
           >

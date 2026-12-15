@@ -23,6 +23,10 @@ import { usePutReply } from '../replies/use-put-reply.ts';
 import { feedKey, type Post } from './feed-model.ts';
 import { useMentionSuggest } from './mention-suggest.tsx';
 
+/** Photo and Poll, framed and sized as Replies beside them (and as chat's Photo and Camera). */
+const FRAMED =
+  'rounded-md border border-line px-2 py-0.5 text-[11px] text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50';
+
 /**
  * Post to the feed (Phase 2c): a few words, a photo, or both. A photo goes
  * up first and its words are added to it; pasting a screenshot into the box
@@ -234,12 +238,10 @@ export function PostComposer({
         }}
       />
       {answers ? <PollAnswers answers={answers} onChange={setAnswers} /> : null}
-      <div className="mt-3 flex items-center gap-2 border-t border-line pt-3">
-        <button
-          type="button"
-          onClick={() => fileInput.current?.click()}
-          className="rounded-md border border-line px-2.5 py-1 text-xs text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
-        >
+      {/* `[&>div]:flex`: Replies comes in its own box, which as a block would
+          sit its button on a text line, lower than Photo and Poll. */}
+      <div className="mt-3 flex items-center gap-1.5 border-t border-line pt-3 [&>div]:flex">
+        <button type="button" onClick={() => fileInput.current?.click()} className={FRAMED}>
           Photo
         </button>
         <button
@@ -247,11 +249,11 @@ export function PostComposer({
           aria-pressed={answers !== null}
           disabled={photo !== null || editing}
           onClick={() => setAnswers((now) => (now ? null : ['', '']))}
-          className="rounded-md border border-line px-2.5 py-1 text-xs text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-40 aria-pressed:border-accent-soft/60 aria-pressed:text-content"
+          className={`${FRAMED} aria-pressed:border-accent-soft/60 aria-pressed:text-content`}
         >
           Poll
         </button>
-        <ReplyPicker onPick={putReply} />
+        <ReplyPicker framed onPick={putReply} />
         <div aria-live="polite" className="min-w-0 flex-1">
           {error ? <p className="text-xs text-danger-soft">{error}</p> : null}
         </div>

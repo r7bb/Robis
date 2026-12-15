@@ -77,7 +77,7 @@ export function InstallPanel() {
   return (
     <section
       aria-labelledby="install-here"
-      className="rounded-2xl border border-line bg-raised p-6 shadow-[0_12px_40px_rgb(8_9_12/0.45)] sm:p-8"
+      className="rounded-2xl border border-line bg-raised p-5 shadow-[0_12px_40px_rgb(8_9_12/0.45)] sm:p-8"
     >
       <h2 id="install-here" className="text-xl font-semibold tracking-tight text-content">
         {HEADLINES[way]}
@@ -127,7 +127,7 @@ export function EveryDevice() {
       </h2>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         {devices.map((device) => (
-          <div key={device.name} className="rounded-2xl border border-line bg-raised/60 p-5">
+          <div key={device.name} className="rounded-2xl border border-line bg-raised/60 p-5 sm:p-6">
             <h3 className="font-medium text-content">{device.name}</h3>
             <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-muted">
               {installSteps(device.way).map((step) => (

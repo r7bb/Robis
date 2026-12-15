@@ -140,9 +140,7 @@ export function NotificationBell() {
       {open && (
         <div className="fixed inset-x-2 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 overflow-hidden rounded-2xl border border-line bg-raised shadow-xl md:absolute md:inset-x-auto md:bottom-auto md:right-0 md:z-10 md:mt-2 md:w-96 md:rounded-lg">
           <div className="flex items-center justify-between border-b border-line px-4 py-2">
-            <span className="text-xs font-medium uppercase tracking-wide text-faint">
-              Notifications
-            </span>
+            <span className="text-sm font-semibold text-content">Notifications</span>
 
             {unread > 0 && (
               <button

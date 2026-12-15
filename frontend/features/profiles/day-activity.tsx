@@ -36,7 +36,7 @@ export function DayActivity({
   return (
     <section aria-labelledby="profile-day" className="mt-4 px-4" data-day-activity={day}>
       <div className="flex items-baseline justify-between gap-3">
-        <h3 id="profile-day" className="text-xs font-semibold uppercase tracking-wide text-faint">
+        <h3 id="profile-day" className="text-xs font-semibold text-faint">
           On {dayName(day)}
         </h3>
         <button

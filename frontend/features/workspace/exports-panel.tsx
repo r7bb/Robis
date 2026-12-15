@@ -56,7 +56,7 @@ export function ExportsPanel({ workspaceId }: { workspaceId: string }) {
 
   return (
     <section id="exports" aria-labelledby="exports-heading" className="scroll-mt-6">
-      <h2 id="exports-heading" className="text-sm font-medium uppercase tracking-wide text-faint">
+      <h2 id="exports-heading" className="text-sm font-medium text-faint">
         Export
       </h2>
       <p className="mt-1 max-w-prose text-sm text-muted">

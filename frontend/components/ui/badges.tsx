@@ -52,7 +52,7 @@ export function PriorityBadge({ priority }: { priority: IssuePriority }) {
 
   return (
     <span
-      className={`rounded-full border px-1.5 py-px text-[10px] font-medium uppercase tracking-wide ${style.className}`}
+      className={`whitespace-nowrap rounded-full border px-1.5 py-px text-[11px] font-medium ${style.className}`}
     >
       {style.label}
     </span>
@@ -75,14 +75,14 @@ export function StatusHeading({
   return (
     <h2
       title={STATUS_NAMES[status]}
-      className="flex min-w-0 items-center gap-2 whitespace-nowrap text-xs font-semibold uppercase tracking-wider"
+      className="flex min-w-0 items-center gap-2 whitespace-nowrap text-sm font-semibold"
     >
       {/* Decorative: the column name beside it already says which status
           this is, so a screen reader would only hear it twice. */}
       <span className={`h-2 w-2 shrink-0 rounded-full ${style.dot}`} aria-hidden="true" />
       <span className={`truncate ${style.text}`}>{STATUS_NAMES[status]}</span>
       <span
-        className={`shrink-0 font-normal normal-case tracking-normal tabular-nums ${
+        className={`shrink-0 text-xs font-normal tabular-nums ${
           limit?.over ? 'rounded bg-amber-400/15 px-1 font-medium text-amber-200' : 'text-faint'
         }`}
       >

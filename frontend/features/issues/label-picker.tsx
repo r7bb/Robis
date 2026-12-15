@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { LabelChip } from '../../components/ui/badges.tsx';
 import { call } from '../../lib/api.ts';
+import { SOLID_DISABLED } from '../board/board-classes.ts';
 
 /**
  * An issue's labels (C1): its chips, and for anyone who may edit it, a list
@@ -126,7 +127,7 @@ export function LabelPicker({
             <button
               type="submit"
               disabled={create.isPending || !name.trim()}
-              className="rounded-md bg-accent px-3 py-1 text-xs font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-50"
+              className={`rounded-md bg-accent px-3 py-1 text-xs font-medium text-accent-contrast hover:bg-accent-hover ${SOLID_DISABLED}`}
             >
               {create.isPending ? 'Adding…' : 'Add'}
             </button>

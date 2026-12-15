@@ -204,7 +204,9 @@ export function RiverLegend({
 }) {
   if (series.length < 2) return null;
   return (
-    <ul className="flex flex-wrap gap-x-1 gap-y-1" aria-label="Workspaces in the river">
+    // Pulled out by the buttons' own padding, so the first swatch sits on the
+    // edge the axis labels above start from.
+    <ul className="-mx-2.5 flex flex-wrap gap-x-1 gap-y-1" aria-label="Workspaces in the river">
       {series.map((s) => {
         const off = hidden.has(s.id);
         return (
@@ -218,7 +220,7 @@ export function RiverLegend({
               onPointerLeave={() => onLight(null)}
               onFocus={() => onLight(off ? null : s.id)}
               onBlur={() => onLight(null)}
-              className="flex items-center gap-2 rounded-full px-2.5 py-1 text-sm text-muted transition-colors hover:bg-surface/60 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft active:scale-[0.97]"
+              className="flex min-h-11 items-center gap-2 rounded-full px-2.5 text-sm text-muted transition-colors hover:bg-surface/60 sm:min-h-0 sm:py-1 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft active:scale-[0.97]"
             >
               <span
                 aria-hidden="true"

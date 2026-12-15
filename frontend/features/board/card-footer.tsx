@@ -77,7 +77,8 @@ export function CardFooter({
 
   return (
     <div className="mt-2 flex min-h-6 items-center justify-between gap-2">
-      <span className="flex min-w-0 items-center gap-2">
+      {/* Each chip on one line; a narrow card wraps between them, not inside one. */}
+      <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 whitespace-nowrap">
         {shown.length > 0 ? (
           <span className="flex items-center gap-1">
             {shown.map((label) => (
@@ -265,7 +266,7 @@ function ProgressChip({
 function CommentChip({ comments }: { comments: number }) {
   if (comments === 0) return null;
   return (
-    <span className="px-0.5 text-[10px] font-medium tabular-nums text-faint">
+    <span className="text-[10px] font-medium tabular-nums text-faint">
       {comments} {comments === 1 ? 'comment' : 'comments'}
     </span>
   );

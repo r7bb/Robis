@@ -25,9 +25,7 @@ export function FoldedStrip({
       className="hidden h-full min-h-40 w-full flex-col items-center gap-2 rounded-md py-1 text-xs text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft md:flex"
     >
       <span className="tabular-nums text-faint">{count}</span>
-      <span className="font-semibold uppercase tracking-wider [writing-mode:vertical-rl]">
-        {STATUS_NAMES[status]}
-      </span>
+      <span className="font-medium [writing-mode:vertical-rl]">{STATUS_NAMES[status]}</span>
     </button>
   );
 }

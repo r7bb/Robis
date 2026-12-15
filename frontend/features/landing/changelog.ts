@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-14',
     area: 'Product',
+    title: 'Quieter labels and tidier edges',
+    brief:
+      'Drop-down lists, roles, tags and headings no longer shout in capitals, and every screen lines up on one edge on a phone: home cards, the board toolbar, chat, the feed and the issue page.',
+    summary:
+      "Many small labels were set in capitals with wide letter spacing, so a role read as MEMBER and a priority as URGENT, and on a phone they looked like warnings. They now read as words in sentence case, and every drop-down list shares one style with its own arrow. Across the app, rows that started a few pixels apart now share the screen's edge: the home's cards and their lists, the board's toolbar (which now starts at the board's left edge and wraps as one block), chat's day divider (which now stays at the top as you scroll), the composers, the feed and the issue page's panels. On a phone the round New button still has its name for a screen reader, now spoken from the word itself rather than a separate label. On the landing page, Never lose a change is now a quiet line under the name, so the name is what you see first.",
+    checked:
+      'Every screen looked at on a phone and a laptop in the local app; a test for role names and one that fails if a label is set in capitals again; lint, typecheck and the full suite.',
+  },
+  {
+    date: '2026-12-14',
+    area: 'Product',
     title: 'The phone app, finished off',
     brief:
       'On a phone, Search now opens inside the app with the tab bar still under it, the inbox opens as a card above the tab bar, and the top bar shows only the round plus. The calendar no longer redraws itself as it opens.',

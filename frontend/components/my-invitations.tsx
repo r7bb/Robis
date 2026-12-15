@@ -76,10 +76,7 @@ export function MyInvitations({ me, focusAfter }: { me: Me | undefined; focusAft
 
       {pending.length > 0 && (
         <section aria-labelledby="my-invitations" className="mt-8">
-          <h2
-            id="my-invitations"
-            className="text-sm font-medium uppercase tracking-wide text-faint"
-          >
+          <h2 id="my-invitations" className="text-sm font-semibold text-content">
             Invitations
           </h2>
 

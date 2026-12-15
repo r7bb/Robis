@@ -37,16 +37,20 @@ export function ActivityFeed({ workspaceId }: { workspaceId: string }) {
   const events = activity.data?.events ?? [];
 
   return (
-    <section className="mt-12">
-      <h2 className="text-sm font-medium uppercase tracking-wide text-faint">Activity</h2>
+    // The page's own title already says Activity, so the heading is for
+    // screen readers only rather than a second, shouting copy of it.
+    <section className="mt-6" aria-labelledby="activity-feed-heading">
+      <h2 id="activity-feed-heading" className="sr-only">
+        Activity
+      </h2>
 
       {events.length === 0 && !activity.isPending && (
-        <p className="mt-3 rounded-lg border border-line bg-raised px-4 py-6 text-center text-sm text-faint">
+        <p className="rounded-lg border border-line bg-raised px-4 py-6 text-center text-sm text-faint">
           Nothing recorded yet. Changes across the workspace show up here.
         </p>
       )}
 
-      <ul className="mt-3 divide-y divide-line rounded-lg border border-line bg-raised empty:hidden">
+      <ul className="divide-y divide-line rounded-lg border border-line bg-raised empty:hidden">
         {events.slice(0, 20).map((event) => (
           // Who and when on the first line, what on the second. On one line
           // a name with an Agent badge left the words a column a few letters

@@ -83,7 +83,7 @@ export function WhatsNewList({
             spellCheck={false}
             placeholder="Search what’s new…"
             aria-label="Search what’s new"
-            className="mt-4 w-full max-w-xs rounded-full border border-white/10 bg-transparent px-4 py-1.5 text-sm text-content placeholder:text-faint focus-visible:border-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+            className="mt-4 w-full max-w-md rounded-full border border-white/10 bg-transparent px-4 py-1.5 text-sm text-content placeholder:text-faint focus-visible:border-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           />
           <p aria-live="polite" className="sr-only">
             {query.trim() ? `${shown.length} found` : ''}
@@ -288,9 +288,7 @@ function EntryRow({
           >
             {entry.title}
           </span>
-          <span className="mt-1 block text-xs uppercase tracking-[0.14em] text-faint">
-            {entry.area}
-          </span>
+          <span className="mt-1 block text-xs text-faint">{entry.area}</span>
         </span>
         <span
           aria-hidden="true"

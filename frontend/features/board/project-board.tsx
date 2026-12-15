@@ -17,7 +17,6 @@ import { DeleteButton } from '../../components/delete-button.tsx';
 import { EmptyView } from '../../components/empty-view.tsx';
 import { SyncStatus } from '../../components/sync-status.tsx';
 import { PriorityBadge, StatusHeading } from '../../components/ui/badges.tsx';
-import { Kbd } from '../../components/ui/kbd.tsx';
 import { ErrorState } from '../../components/ui/primitives.tsx';
 import { call } from '../../lib/api.ts';
 import {
@@ -51,9 +50,8 @@ import { useCommands, useOpenPalette } from '../command/command-provider.tsx';
 import { CycleBar } from '../cycles/cycle-bar.tsx';
 import { usePeek } from '../issues/issue-peek.tsx';
 import { ProjectUpdates } from '../projects/project-updates.tsx';
-import { TemplatesPanel } from '../templates/templates-panel.tsx';
 import { SuggestIssue } from '../triage/suggest-issue.tsx';
-import { TriageLink, useTriageOpener } from '../triage/triage-link.tsx';
+import { useTriageOpener } from '../triage/triage-link.tsx';
 import { useLive, useLiveEvents } from '../workspace/live.tsx';
 import {
   canMoveCards,
@@ -64,6 +62,7 @@ import {
 } from './board-classes.ts';
 import { useBoardDrag } from './board-drag.ts';
 import { BoardFilters } from './board-filters.tsx';
+import { BoardToolbar } from './board-toolbar.tsx';
 import { BulkBar } from './bulk-bar.tsx';
 import { CardContextMenu } from './card-context-menu.tsx';
 import { cardEvents } from './card-events.ts';
@@ -72,13 +71,10 @@ import { HeldCardMenu } from './card-menu.tsx';
 import { flashChanged } from './card-motion.ts';
 import { ColumnJump } from './column-jump.tsx';
 import { DeleteBoard } from './delete-board.tsx';
-import { ExportTime } from './export-time.tsx';
 import { FoldButton, FoldedStrip } from './folded-column.tsx';
 import { columnTemplate, useFoldedColumns } from './folded-columns.ts';
 import { MoveUndo } from './move-undo-toast.tsx';
 import { NewIssueForm } from './new-issue-form.tsx';
-import { RepeatsPanel } from './repeats-panel.tsx';
-import { SaveBoardTemplate } from './save-board-template.tsx';
 import { selectedAsLines } from './selected-keys.ts';
 import { ShortcutHelp } from './shortcut-help.tsx';
 import { subIssueProgress } from './sub-issue-progress.ts';
@@ -332,6 +328,7 @@ export function ProjectBoard({
       >
         <SortChoice sort={sort} onChange={(next) => go(filter, next)} />
       </BoardFilters>
+      <FilterSummary filter={filter} shown={shown.length} total={board.issues.length} />
 
       <CycleBar
         workspaceId={workspaceId}
@@ -341,66 +338,18 @@ export function ProjectBoard({
         onShowOnly={(cycleId) => setFilter(withField(filter, 'cycleId', cycleId ?? ''))}
       />
 
-      <div className="mt-3 flex items-center justify-between gap-4">
-        {/* Always mounted, so a change of count is announced, not just shown. */}
-        <p className="min-h-4 text-xs text-faint" aria-live="polite">
-          {filterSummary(filter, shown.length, board.issues.length)}
-        </p>
-        {/* Each on one line; on a narrow screen the row wraps between them instead. */}
-        <span className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1 whitespace-nowrap">
-          <TriageLink
-            workspaceId={workspaceId}
-            projectId={projectId}
-            project={thisProject}
-            canSwitch={canEdit}
-            canRead={canCreate}
-          />
-          {canCreate && (
-            <Link
-              href={`/workspaces/${workspaceId}/projects/${projectId}/import`}
-              className="rounded px-1.5 py-0.5 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft"
-            >
-              Import
-            </Link>
-          )}
-          <button
-            type="button"
-            onClick={() => setHelpOpen(true)}
-            // Keys a touch screen does not have: not offered there.
-            className="flex items-center gap-1.5 rounded [@media(pointer:coarse)]:hidden px-1.5 py-0.5 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft"
-          >
-            Shortcuts <Kbd>?</Kbd>
-          </button>
-          {canEdit && (
-            <button
-              type="button"
-              ref={selectToggle}
-              aria-pressed={selection.on}
-              onClick={selection.toggleOn}
-              className="rounded px-1.5 py-0.5 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft"
-            >
-              {selection.on ? 'Done selecting' : 'Select issues'}
-            </button>
-          )}
-        </span>
-      </div>
-      <ProjectUpdates
+      {/* The latest word on how the board is going, then the board's own actions. */}
+      <ProjectUpdates workspaceId={workspaceId} projectId={projectId} canWrite={canEdit} />
+      <BoardToolbar
         workspaceId={workspaceId}
         projectId={projectId}
-        canWrite={canEdit}
-        aside={
-          <>
-            <TemplatesPanel workspaceId={workspaceId} projectId={projectId} role={role} />
-            <RepeatsPanel workspaceId={workspaceId} projectId={projectId} allowed={canCreate} />
-            <ExportTime workspaceId={workspaceId} projectId={projectId} boardName={projectName} />
-            <SaveBoardTemplate
-              workspaceId={workspaceId}
-              projectId={projectId}
-              boardName={projectName}
-              allowed={may(role, 'newBoard')}
-            />
-          </>
-        }
+        project={thisProject}
+        role={role}
+        boardName={projectName}
+        selecting={selection.on}
+        onToggleSelecting={selection.toggleOn}
+        selectToggle={selectToggle}
+        onShowShortcuts={() => setHelpOpen(true)}
       />
       {helpOpen && <ShortcutHelp role={role} onClose={() => setHelpOpen(false)} />}
       <HeldCardMenu
@@ -626,7 +575,7 @@ function CardHeader({
         {issue.pending ? (
           <span
             title="Saved on this device, not yet synced"
-            className="text-[10px] uppercase tracking-wide text-amber-500/90"
+            className="text-[11px] font-medium text-amber-500/90"
           >
             Unsynced
           </span>
@@ -684,17 +633,39 @@ function filterSummary(filter: BoardFilter, shown: number, total: number): strin
   return `Showing ${shown} of ${total} issues.`;
 }
 
+/**
+ * Under the filter bar, what the filter leaves showing. Always mounted, so
+ * a change of count is announced, not just shown; with no filter it is
+ * empty and takes no room.
+ */
+function FilterSummary({
+  filter,
+  shown,
+  total,
+}: {
+  filter: BoardFilter;
+  shown: number;
+  total: number;
+}) {
+  const said = filterSummary(filter, shown, total);
+  return (
+    <p className={`text-xs text-faint ${said ? 'mt-2' : ''}`} aria-live="polite">
+      {said}
+    </p>
+  );
+}
+
 /** How the columns are ordered, and, when sorted, why cards cannot be dragged. */
 function SortChoice({ sort, onChange }: { sort: BoardSort; onChange: (next: BoardSort) => void }) {
   // At the end of the filter bar; the note, when sorted, on a line below.
   return (
     <>
-      <label className="flex items-center gap-2 text-xs text-muted">
+      <label className="flex items-center gap-2 text-sm text-muted sm:text-xs">
         <span>Order</span>
         <select
           value={sort}
           onChange={(event) => onChange(event.target.value as BoardSort)}
-          className="h-8 rounded-full border border-line bg-surface px-3 py-1 text-xs text-content focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+          className="h-11 rounded-full border border-line bg-surface px-3.5 text-sm text-content focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft sm:h-8 sm:px-3 sm:text-xs"
         >
           {BOARD_SORTS.map((option) => (
             <option key={option} value={option}>

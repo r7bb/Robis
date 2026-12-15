@@ -404,10 +404,7 @@ export function IssueAttachments({
   return (
     <section className="mt-8" aria-labelledby={`${issueId}-attachments`}>
       <div className="mb-2 flex items-center justify-between gap-3">
-        <h2
-          id={`${issueId}-attachments`}
-          className="text-xs font-medium uppercase tracking-wide text-faint"
-        >
+        <h2 id={`${issueId}-attachments`} className="text-xs font-semibold text-faint">
           Attachments{all.length > 0 ? <span className="ml-2">{all.length}</span> : null}
         </h2>
 

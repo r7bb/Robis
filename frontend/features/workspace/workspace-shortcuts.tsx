@@ -52,9 +52,7 @@ function ShortcutSheet({
       <div className="grid gap-5 px-5 py-4">
         {page ? (
           <section>
-            <h3 className="text-[11px] font-medium uppercase tracking-wide text-faint">
-              {page.title}
-            </h3>
+            <h3 className="text-[11px] font-medium text-faint">{page.title}</h3>
             <dl className="mt-2 space-y-2">
               {page.shortcuts.map((shortcut) => (
                 <div key={shortcut.does} className="flex items-start justify-between gap-3 text-sm">
@@ -70,9 +68,7 @@ function ShortcutSheet({
           </section>
         ) : null}
         <section>
-          <h3 className="text-[11px] font-medium uppercase tracking-wide text-faint">
-            On any page
-          </h3>
+          <h3 className="text-[11px] font-medium text-faint">On any page</h3>
           <dl className="mt-2 space-y-2">
             {anywhereShortcuts(role).map((shortcut) => (
               <div key={shortcut.does} className="flex items-start justify-between gap-3 text-sm">
@@ -87,7 +83,7 @@ function ShortcutSheet({
           </dl>
         </section>
         <section>
-          <h3 className="text-[11px] font-medium uppercase tracking-wide text-faint">Go to</h3>
+          <h3 className="text-[11px] font-medium text-faint">Go to</h3>
           <dl className="mt-2 grid gap-x-6 gap-y-2 sm:grid-cols-2">
             {GO_TO.map((target) => (
               <div key={target.key} className="flex items-start justify-between gap-3 text-sm">

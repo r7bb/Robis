@@ -118,7 +118,7 @@ export function IntroCard({ person }: { person: Person }) {
   if (!person.intro) return null;
   return (
     <section aria-labelledby="profile-intro" className="mt-8 px-4">
-      <h2 id="profile-intro" className="text-xs font-semibold uppercase tracking-wide text-faint">
+      <h2 id="profile-intro" className="text-xs font-semibold text-faint">
         Intro
       </h2>
       <IntroBody text={person.intro} className="mt-3" />

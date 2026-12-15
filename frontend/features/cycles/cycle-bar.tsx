@@ -2,11 +2,12 @@
 
 import { contracts } from '@robis/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, type ReactNode, useState } from 'react';
 import { call } from '../../lib/api.ts';
 import { localToday } from '../../lib/due-date.ts';
 import { cycleHoursLine } from '../../lib/estimate.ts';
 import { dayLine } from '../../lib/i18n/format.ts';
+import { ROW_OF_TOOLS, SOLID_DISABLED, TOOL_BUTTON } from '../board/board-classes.ts';
 import { BurnUpChart } from './burn-up-chart.tsx';
 import {
   addDays,
@@ -51,14 +52,22 @@ export function CycleBar({
     return (
       <div
         aria-hidden="true"
-        className="mt-3 h-[4.5rem] rounded-lg border border-line bg-raised px-3 py-2"
+        className="mt-3 h-[5.25rem] rounded-lg border border-line bg-raised px-3 py-2.5"
       />
     );
   }
   if (!cycle && !canPlan) return null;
 
+  // At the end of the card's row of buttons; gone while its form is open.
+  const plan =
+    canPlan && !planning ? (
+      <button type="button" onClick={() => setPlanning(true)} className={`${TOOL_BUTTON} ml-auto`}>
+        Plan a cycle
+      </button>
+    ) : null;
+
   return (
-    <div className="mt-3 rounded-lg border border-line bg-raised px-3 py-2">
+    <div className="mt-3 rounded-lg border border-line bg-raised px-3 py-2.5">
       {cycle ? (
         <CycleProgress
           workspaceId={workspaceId}
@@ -66,9 +75,14 @@ export function CycleBar({
           today={today}
           showingOnly={showingOnly === cycle.id}
           onToggle={() => onShowOnly(showingOnly === cycle.id ? undefined : cycle.id)}
+          plan={plan}
         />
       ) : (
-        <p className="text-xs text-faint">No cycle planned on this board.</p>
+        // On a phone its buttons are a thumb tall: they take the card's padding, not more room.
+        <div className={`${ROW_OF_TOOLS} -my-2 justify-between sm:my-0`}>
+          <p className="px-1.5 text-xs text-faint">No cycle planned on this board.</p>
+          {plan}
+        </div>
       )}
       <LeftOverLine
         workspaceId={workspaceId}
@@ -77,25 +91,15 @@ export function CycleBar({
         today={today}
         canPlan={canPlan}
       />
-      {canPlan ? (
-        planning ? (
-          <PlanCycle
-            workspaceId={workspaceId}
-            projectId={projectId}
-            firstDay={firstFreeDay(cycles.data?.cycles ?? [], today)}
-            planned={cycles.data?.cycles ?? []}
-            count={cycles.data?.cycles.length ?? 0}
-            onDone={() => setPlanning(false)}
-          />
-        ) : (
-          <button
-            type="button"
-            onClick={() => setPlanning(true)}
-            className="mt-1 rounded px-1 text-[11px] text-muted hover:text-content"
-          >
-            Plan a cycle
-          </button>
-        )
+      {canPlan && planning ? (
+        <PlanCycle
+          workspaceId={workspaceId}
+          projectId={projectId}
+          firstDay={firstFreeDay(cycles.data?.cycles ?? [], today)}
+          planned={cycles.data?.cycles ?? []}
+          count={cycles.data?.cycles.length ?? 0}
+          onDone={() => setPlanning(false)}
+        />
       ) : null}
     </div>
   );
@@ -107,12 +111,15 @@ function CycleProgress({
   today,
   showingOnly,
   onToggle,
+  plan,
 }: {
   workspaceId: string;
   cycle: NonNullable<ReturnType<typeof currentCycle>>;
   today: string;
   showingOnly: boolean;
   onToggle: () => void;
+  /** Plan a cycle, at the far end of the buttons under the bar. */
+  plan: ReactNode;
 }) {
   const counted = cycle.total - cycle.canceled;
   const share = counted > 0 ? Math.round((cycle.done / counted) * 100) : 0;
@@ -121,7 +128,8 @@ function CycleProgress({
   const cheering = useCycleCheer({ id: cycle.id, done: cycle.done, counted });
   return (
     <div>
-      <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs">
+      {/* Its name, then how it stands; on a narrow card the second wraps under the first. */}
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-xs">
         <span className="font-medium text-content">{cycle.name}</span>
         <span className="text-faint">
           {running ? daysLeftLine(today, cycle.endsOn) : `starts ${dayLine(cycle.startsOn)}`}
@@ -130,28 +138,8 @@ function CycleProgress({
           {cycleHoursLine(cycle)}
           {running ? addedLine(cycle.added) : ''}
         </span>
-        <span className="flex gap-1">
-          {running ? (
-            <button
-              type="button"
-              aria-expanded={charting}
-              onClick={() => setCharting((was) => !was)}
-              className="rounded px-1.5 py-0.5 text-[11px] text-muted hover:text-content"
-            >
-              {charting ? 'Hide chart' : 'Chart'}
-            </button>
-          ) : null}
-          <button
-            type="button"
-            aria-pressed={showingOnly}
-            onClick={onToggle}
-            className="rounded px-1.5 py-0.5 text-[11px] text-muted hover:text-content"
-          >
-            {showingOnly ? 'Show every issue' : 'Only this cycle'}
-          </button>
-        </span>
       </div>
-      <div aria-hidden="true" className="mt-1.5 h-1 rounded-full bg-surface">
+      <div aria-hidden="true" className="mt-2 h-1 rounded-full bg-surface">
         <div
           className={`h-full rounded-full bg-accent ${cheering ? 'cycle-bar-cheer' : ''}`}
           style={{ width: `${share}%` }}
@@ -166,6 +154,22 @@ function CycleProgress({
           </span>
         ) : null}
       </p>
+      <div className={`${ROW_OF_TOOLS} -mb-2 mt-0.5 sm:mb-0 sm:mt-1.5`}>
+        {running ? (
+          <button
+            type="button"
+            aria-expanded={charting}
+            onClick={() => setCharting((was) => !was)}
+            className={TOOL_BUTTON}
+          >
+            {charting ? 'Hide chart' : 'Chart'}
+          </button>
+        ) : null}
+        <button type="button" aria-pressed={showingOnly} onClick={onToggle} className={TOOL_BUTTON}>
+          {showingOnly ? 'Show every issue' : 'Only this cycle'}
+        </button>
+        {plan}
+      </div>
       {charting ? <BurnUpChart workspaceId={workspaceId} cycleId={cycle.id} /> : null}
     </div>
   );
@@ -248,7 +252,7 @@ function PlanCycle({
         type="submit"
         // Days another cycle has are refused, so they cannot be planned.
         disabled={plan.isPending || !name.trim() || overlap !== null}
-        className="rounded-md bg-accent px-2.5 py-1 text-xs font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-50"
+        className={`rounded-md bg-accent px-2.5 py-1 text-xs font-medium text-accent-contrast hover:bg-accent-hover ${SOLID_DISABLED}`}
       >
         Plan it
       </button>

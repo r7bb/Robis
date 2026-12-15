@@ -126,11 +126,8 @@ export function AgentList({ workspaceId }: { workspaceId: string }) {
   const list = agents.data?.agents ?? [];
 
   return (
-    <section className="mt-12" aria-labelledby={`agents-heading-${workspaceId}`}>
-      <h2
-        id={`agents-heading-${workspaceId}`}
-        className="text-sm font-medium uppercase tracking-wide text-faint"
-      >
+    <section aria-labelledby={`agents-heading-${workspaceId}`}>
+      <h2 id={`agents-heading-${workspaceId}`} className="text-sm font-semibold text-content">
         Agents
       </h2>
       <p className="mt-1 max-w-prose text-sm text-muted">

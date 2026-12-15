@@ -247,7 +247,9 @@ export function Composer({
       </div>
 
       <div className="mt-1.5 flex items-center justify-between gap-3">
-        <div className="flex shrink-0 items-center gap-1.5">
+        {/* `[&>div]:flex`: Replies comes in its own box, which as a block would
+            sit its button on a text line, lower than Photo and Camera. */}
+        <div className="flex shrink-0 items-center gap-1.5 [&>div]:flex">
           {onPicture ? (
             <PictureButtons disabled={disabled} sending={sendingPicture} onPicture={onPicture} />
           ) : null}

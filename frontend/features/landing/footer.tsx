@@ -61,8 +61,9 @@ export function SiteFooter() {
     // chapter above it rather than sitting on a narrower column of its own.
     <footer className="border-t border-line bg-[#08090c]">
       <div className="mx-auto w-full max-w-[1400px] px-[clamp(1rem,3vw,2.5rem)] py-[clamp(3rem,7vh,5rem)]">
-        <div className="grid gap-10 text-left sm:grid-cols-2 lg:grid-cols-4">
-          <div>
+        {/* Two columns of links even on a phone, under the name, rather than one long list. */}
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 text-left lg:grid-cols-4">
+          <div className="col-span-2 lg:col-span-1">
             <Logo size={28} />
             <p className="mt-4 max-w-[28ch] text-sm leading-relaxed text-faint">
               A collaborative workspace that keeps working when the network does not.
@@ -71,9 +72,7 @@ export function SiteFooter() {
 
           {GROUPS.map((group) => (
             <nav key={group.title} aria-label={group.title}>
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">
-                {group.title}
-              </h2>
+              <h2 className="text-sm font-semibold text-content">{group.title}</h2>
 
               <ul className="mt-4 space-y-2.5">
                 {group.links.map((link) => (

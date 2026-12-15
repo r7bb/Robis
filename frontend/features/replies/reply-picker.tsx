@@ -73,9 +73,7 @@ export function ReplyPicker({
             above ? 'bottom-full mb-2' : 'top-full mt-1'
           }`}
         >
-          <p className="px-2.5 pb-1 pt-0.5 text-[11px] font-medium uppercase tracking-wide text-faint">
-            Saved replies
-          </p>
+          <p className="px-2.5 pb-1 pt-0.5 text-[11px] font-medium text-faint">Saved replies</p>
           {list.length === 0 ? (
             <p className="px-2.5 py-1.5 text-sm text-muted">
               None yet. Keep words you use again on Account, and they appear here.

@@ -47,10 +47,7 @@ export function HereNow({
       aria-labelledby="here-now-heading"
       className="mt-4 rounded-xl border border-line bg-raised px-4 py-3"
     >
-      <h2
-        id="here-now-heading"
-        className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-faint"
-      >
+      <h2 id="here-now-heading" className="flex items-center gap-2 text-sm font-medium text-muted">
         <span aria-hidden="true" className="relative flex h-2 w-2">
           <span className="absolute inline-flex h-full w-full ping-thrice rounded-full bg-emerald-400 opacity-60" />
           <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />

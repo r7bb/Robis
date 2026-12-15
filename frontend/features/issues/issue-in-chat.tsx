@@ -41,10 +41,7 @@ export function IssueInChat({
   return (
     <section className="mt-10" aria-labelledby={`in-chat-${issueId}`}>
       <div className="flex items-center justify-between gap-3">
-        <h2
-          id={`in-chat-${issueId}`}
-          className="text-sm font-medium uppercase tracking-wide text-faint"
-        >
+        <h2 id={`in-chat-${issueId}`} className="text-sm font-semibold text-faint">
           In chat
           {messages.length > 0 && <span className="ml-2 text-faint">{messages.length}</span>}
         </h2>

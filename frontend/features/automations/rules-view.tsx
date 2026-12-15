@@ -57,7 +57,7 @@ function RuleRow({
   const runs = runsLine(rule.runs);
   return (
     <li
-      className={`rounded-xl border border-line bg-raised p-3.5 ${rule.enabled ? '' : 'opacity-60'}`}
+      className={`rounded-xl border border-line bg-raised p-4 ${rule.enabled ? '' : 'opacity-60'}`}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">

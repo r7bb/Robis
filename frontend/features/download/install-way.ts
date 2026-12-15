@@ -52,8 +52,8 @@ export function installSteps(way: InstallWay): string[] {
       ];
     case 'desktop-menu':
       return [
-        'Click the install icon at the right of the address bar,',
-        'or open the browser menu and choose Install Robis.',
+        'Click the install icon at the right of the address bar.',
+        'No icon? Open the browser menu and choose Install Robis.',
       ];
     case 'other':
       return [

@@ -31,10 +31,7 @@ export function HighlightsRow({ workspaceId, userId }: { workspaceId: string; us
 
   return (
     <section aria-labelledby="profile-highlights" className="mt-8 px-4">
-      <h2
-        id="profile-highlights"
-        className="text-xs font-semibold uppercase tracking-wide text-faint"
-      >
+      <h2 id="profile-highlights" className="text-sm font-medium text-muted">
         Highlights
       </h2>
       <ul className="-mx-1 mt-3 flex gap-3 overflow-x-auto px-1 pb-2 [scrollbar-width:none]">

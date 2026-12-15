@@ -226,7 +226,9 @@ export function FeedView({ workspaceId }: { workspaceId: string }) {
       <HereNow workspaceId={workspaceId} me={myId} people={people} />
       {/* Kept while the workspace loads too, so the post box below does not jump. */}
       {stories?.enabled || stories?.loading ? (
-        <div className="mt-4 overflow-hidden rounded-xl border border-line bg-raised">
+        // The card's own border closes it: the strip's rule underneath (it is
+        // drawn for the chat) is hidden, its room kept so nothing shifts.
+        <div className="mt-4 overflow-hidden rounded-xl border border-line bg-raised [&>*]:border-b-transparent">
           <StoriesStrip members={members} />
         </div>
       ) : null}

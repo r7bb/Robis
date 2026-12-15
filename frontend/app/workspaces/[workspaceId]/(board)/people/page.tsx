@@ -18,24 +18,17 @@ export default function PeoplePage() {
       title="People"
       lead="Members and their roles, invitations, and the agents an admin has added."
     >
-      {role && can(role, 'workspace:update') ? (
-        <div className="mb-8">
+      {/* The workspace's switches, together as one group of cards. */}
+      <div className="mb-12 space-y-3 empty:hidden">
+        {role && can(role, 'workspace:update') ? (
           <TwoFactorPolicy workspaceId={workspaceId} />
-        </div>
-      ) : null}
-      {role && can(role, 'workspace:update') ? (
-        <div className="mb-8">
-          <AssistPolicy workspaceId={workspaceId} />
-        </div>
-      ) : null}
-      {role && can(role, 'story:configure') ? (
-        <div className="mb-8">
-          <StoriesPolicy workspaceId={workspaceId} />
-        </div>
-      ) : null}
+        ) : null}
+        {role && can(role, 'workspace:update') ? <AssistPolicy workspaceId={workspaceId} /> : null}
+        {role && can(role, 'story:configure') ? <StoriesPolicy workspaceId={workspaceId} /> : null}
+      </div>
       <MemberList workspaceId={workspaceId} viewerRole={role} />
       {role && can(role, 'agent:manage') ? (
-        <div className="mt-10">
+        <div className="mt-12">
           <AgentList workspaceId={workspaceId} />
         </div>
       ) : null}
