@@ -81,14 +81,14 @@ function Earlier({
         aria-expanded={open}
         aria-controls={listId}
         onClick={() => setOpen((was) => !was)}
-        className="rounded-full px-2 py-0.5 text-xs text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+        className="rounded-full px-2 py-0.5 text-xs text-muted transition-colors hover:bg-content/5 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
       >
         Earlier ({items.length})
       </button>
       {open ? (
         <ol
           id={listId}
-          className="absolute right-0 top-full z-20 mt-2 w-[min(32rem,80vw)] space-y-0.5 rounded-xl border border-line bg-raised p-2 shadow-lg shadow-black/30"
+          className="absolute right-0 top-full z-20 mt-2 w-[min(32rem,80vw)] space-y-0.5 rounded-xl border border-line bg-raised p-2 shadow-pop"
         >
           {items.map((item) => (
             <li key={item.id} className="text-sm">

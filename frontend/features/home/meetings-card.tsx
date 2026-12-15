@@ -91,7 +91,7 @@ function MeetingRow({ meeting, state, now }: { meeting: TodayMeeting; state: Sta
   const joinable = meeting.joinUrl && (state === 'now' || state === 'soon');
   return (
     <li
-      className={`flex items-center gap-3 rounded-xl px-3 py-2 transition-colors hover:bg-surface/70 ${faded ? 'opacity-60' : ''}`}
+      className={`flex items-center gap-3 rounded-lg px-3 py-2 transition-colors hover:bg-content/5 ${faded ? 'opacity-60' : ''}`}
     >
       <time
         dateTime={start.toISOString()}

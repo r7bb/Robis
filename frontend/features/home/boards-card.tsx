@@ -77,7 +77,7 @@ function BoardRow({
   return (
     <Link
       href={href}
-      className="group block rounded-xl px-3 py-2.5 transition-colors hover:bg-surface/70 focus-visible:bg-surface/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+      className="group block rounded-lg px-3 py-2.5 transition-colors hover:bg-content/5 focus-visible:bg-content/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
     >
       <span className="flex min-w-0 items-baseline gap-2">
         <span className="min-w-0 truncate text-sm text-content">{board.name}</span>

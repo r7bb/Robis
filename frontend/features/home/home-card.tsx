@@ -22,10 +22,10 @@ export function HomeCard({
       aria-labelledby={id}
       // `glance-card`: on a large screen the card fills its cell in the home's
       // one-screen grid and its rows scroll inside it (home.css).
-      className="glance-card min-w-0 rounded-2xl border border-line bg-raised p-5 shadow-[0_12px_40px_rgb(8_9_12/0.45)] sm:p-6"
+      className="glance-card min-w-0 rounded-xl border border-line/70 bg-raised p-5 shadow-card sm:p-6"
     >
       <div className="flex min-w-0 items-center justify-between gap-3">
-        <h2 id={id} className="shrink-0 text-base font-semibold text-content">
+        <h2 id={id} className="shrink-0 text-base font-semibold tracking-tight text-content">
           {title}
         </h2>
         {aside}
@@ -40,7 +40,7 @@ export function CardLoading() {
   return (
     <div aria-hidden="true" className="space-y-2">
       {[0, 1, 2].map((n) => (
-        <div key={n} className="h-9 animate-pulse rounded-xl bg-surface/70" />
+        <div key={n} className="h-9 rounded-lg bg-content/[0.04] motion-safe:animate-pulse" />
       ))}
     </div>
   );

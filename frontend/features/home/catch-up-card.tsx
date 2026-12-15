@@ -36,7 +36,7 @@ export function CatchUpCard({
             onClick={caughtUp}
             // Its words end on the card's edge, as the counts below do; a
             // finger's height on a phone without making the title row taller.
-            className="-my-2.5 -mr-2 inline-flex min-h-11 shrink-0 items-center rounded-lg px-2 text-xs text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 sm:my-0 sm:min-h-0 sm:py-1"
+            className="-my-2.5 -mr-2 inline-flex min-h-11 shrink-0 items-center rounded-lg px-2 text-xs text-muted transition-colors hover:bg-content/5 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 sm:my-0 sm:min-h-0 sm:py-1"
           >
             Mark as seen
           </button>
@@ -103,7 +103,7 @@ function CatchUpRow({ line }: { line: CatchUpLine }) {
   return (
     <Link
       href={line.href}
-      className="block rounded-xl px-3 py-2 text-sm transition-colors hover:bg-surface/70 focus-visible:bg-surface/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+      className="block rounded-lg px-3 py-2 text-sm transition-colors hover:bg-content/5 focus-visible:bg-content/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
     >
       <span className="flex min-w-0 items-baseline gap-2">
         {line.subject ? (

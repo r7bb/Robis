@@ -98,7 +98,7 @@ function Shapes() {
     <div aria-hidden="true" className={`home-today grid items-start gap-4 ${TEMPLATES[3]}`}>
       {[0, 1, 2].map((n) => (
         <div key={n} className="home-today-stack min-w-0">
-          <div className="glance-card h-64 animate-pulse rounded-2xl border border-line bg-raised/70" />
+          <div className="glance-card h-64 rounded-xl border border-line/60 bg-raised/70 motion-safe:animate-pulse" />
         </div>
       ))}
     </div>

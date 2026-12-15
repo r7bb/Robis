@@ -171,7 +171,7 @@ function FocusBlock({
   return (
     <Link
       href={`/workspaces/${issue.workspaceId}/issues/${issue.id}`}
-      className="block rounded-xl border-l-2 bg-surface/50 px-3 py-2 transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+      className="block rounded-lg border-l-2 bg-content/[0.03] px-3 py-2 transition-colors hover:bg-content/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
       style={{ borderLeftColor: accent ? `rgb(${accent})` : undefined }}
     >
       <span className="block truncate text-sm text-content">{issue.title}</span>
@@ -195,7 +195,7 @@ function MeetingBlock({
     ? meetingState(new Date(meeting.startsAt), meeting.durationMinutes, now)
     : 'later';
   return (
-    <div className="flex items-center gap-2 rounded-xl border-l-2 border-accent bg-accent/10 px-3 py-2">
+    <div className="flex items-center gap-2 rounded-lg border-l-2 border-accent bg-accent/10 px-3 py-2">
       <Link
         href={meeting ? `/workspaces/${meeting.workspaceId}/meetings` : '#'}
         className="min-w-0 flex-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
