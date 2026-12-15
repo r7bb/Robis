@@ -36,7 +36,8 @@ function onResultsKey(event: KeyboardEvent<HTMLUListElement>) {
   const at = links.indexOf(document.activeElement as HTMLElement);
   if (at === 0 && event.key === 'ArrowUp') {
     event.preventDefault();
-    document.querySelector<HTMLInputElement>('input[name="q"]')?.focus();
+    // The page's own field, not the top bar's (both are named q).
+    document.querySelector<HTMLInputElement>('main input[name="q"]')?.focus();
     return;
   }
   const to = listStep(event.key, at, links.length);

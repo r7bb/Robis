@@ -222,6 +222,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **The landing page opens on the name alone.** The first screen is only the
+  word ROBIS. Half a screen down the promise and the way in rise beneath it,
+  and the button to start or open your workspaces works again.
 - **Quieter labels and tidier edges.** Drop-down lists, roles, tags and
   headings no longer shout in capitals, and every screen lines up on one
   edge on a phone: home cards, the board toolbar, chat, the feed and the
@@ -230,10 +233,6 @@ no write lost and nothing done twice.
   app with the tab bar still under it, the inbox opens as a card above the
   tab bar, and the top bar shows only the round plus. The calendar no longer
   redraws itself as it opens.
-- **Catch me up.** Back after a while? A Catch me up card on the home says
-  what changed since you last looked: issues filed, moved or finished, new
-  comments on issues you follow, where you were mentioned, and the rooms
-  with messages waiting.
 
 <!-- latest:end -->
 

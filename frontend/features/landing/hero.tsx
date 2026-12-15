@@ -11,10 +11,10 @@ import { NameStage } from './name-stage.tsx';
 /**
  * The opening of the landing page, in two acts over one live background.
  *
- * First the name with the promise and the way in beneath it, so the first
- * screen says what Robis is and how to start. Scrolling pins the name and
- * walks through what each letter stands for (`NameStage`), the letters
- * taking the promise's place. Then the evidence: a demo that lets you cut
+ * First the name alone. Half a screen down the promise and the way in rise
+ * beneath it; scrolling on, the name stays pinned and walks through what
+ * each letter stands for (`NameStage`), the letters taking the promise's
+ * place. Then the evidence: a demo that lets you cut
  * the network and try to lose something.
  *
  * The field is one sticky layer under both acts, so it never stops. It takes
@@ -69,6 +69,9 @@ export function Hero({
       </div>
 
       <div className="-mt-[100svh]">
+        {/* The page's only h1, there from the first paint: the letters are
+            buttons and the visible promise only rises half a screen down. */}
+        <h1 className="sr-only">Robis. Never lose a change.</h1>
         <NameStage
           onLetter={onLetter}
           intro={<HeroIntro href={href} label={label} tryIt={tryIt} />}
@@ -145,16 +148,16 @@ export function Hero({
 }
 
 /**
- * The first screen's words under the name: the promise, what Robis is, and
- * the way in, so a visitor knows all three before scrolling at all.
+ * The words that rise under the name half a screen down: the promise, what
+ * Robis is, and the way in.
  */
 function HeroIntro({ href, label, tryIt }: { href: string; label: string; tryIt: boolean }) {
   return (
     <div className="flex flex-col items-center">
-      {/* The page's only h1: the letters above are buttons. Kept small so the name stays the first thing seen. */}
-      <h1 className="text-balance text-[clamp(1.05rem,1.5vw,1.35rem)] font-medium leading-tight tracking-[-0.01em] text-content">
+      {/* Kept small so the name stays the main heading; the h1 is in Hero. */}
+      <p className="text-balance text-[clamp(1.05rem,1.5vw,1.35rem)] font-medium leading-tight tracking-[-0.01em] text-content">
         Never lose a change.
-      </h1>
+      </p>
       <p className="mx-auto mt-2 max-w-[44ch] text-balance text-[clamp(0.92rem,1.1vw,1.05rem)] leading-relaxed text-muted">
         Issues, documents, chat and meetings in one workspace, live for everyone and still working
         when the network is not.

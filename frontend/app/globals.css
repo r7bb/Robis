@@ -373,11 +373,15 @@ select:not([multiple]):not([size]):disabled {
 [data-caption] {
   opacity: 0;
   transform: translateY(0.9rem);
+  /* Hidden captions share one grid cell with the shown one: they must not
+     catch its clicks. */
+  pointer-events: none;
 }
 
 [data-caption][data-active="true"] {
   opacity: 1;
   transform: none;
+  pointer-events: auto;
 }
 
 @media (prefers-reduced-motion: no-preference) {

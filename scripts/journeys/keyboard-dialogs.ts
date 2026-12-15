@@ -745,7 +745,7 @@ export async function keyboardDialogsJourney(checks: Checks, port: number) {
     // Search by keyboard: Down from the field reaches the first result, Up goes back.
     await page.goto(`${WEB}${ws}/search?q=${encodeURIComponent('Reach me')}`);
     const resultShown = await waitUntil(page, `!!document.querySelector('[data-result-link]')`);
-    await focus(page, 'input[name="q"]');
+    await focus(page, 'main input[name="q"]');
     await press(page, 'ArrowDown');
     const onResult = await waitUntil(
       page,
@@ -754,7 +754,7 @@ export async function keyboardDialogsJourney(checks: Checks, port: number) {
     await press(page, 'ArrowUp');
     const backInField = await waitUntil(
       page,
-      `document.activeElement?.matches('input[name="q"]') ?? false`,
+      `document.activeElement?.matches('main input[name="q"]') ?? false`,
     );
     checks.check(
       'search by keyboard: Down from the field reaches a result, Up from the first goes back',

@@ -53,27 +53,33 @@ const LETTERS = [
 const STEP_LINE = 0.85;
 
 /*
- * Spacer heights, one per step. The first is short so the letters begin
- * soon after the name has been seen on its own; the last is long, so the
- * final letter is not cut off by the stage unpinning (see `useActiveStep`
- * for why the tail matters).
+ * Spacer heights, one per step. Step 0 is the name alone: the first screen
+ * is only the word. About half a screen down (the step line sits at 85%, so
+ * 15svh plus this first spacer) the intro rises under it, and stays long
+ * enough to read and press. Then the letters; the last spacer is long, so
+ * the final letter is not cut off by the stage unpinning (see
+ * `useActiveStep` for why the tail matters).
  */
 const SPACERS = [
-  'h-[30svh]',
+  'h-[35svh]',
+  'h-[70svh]',
   ...Array.from({ length: LETTERS.length - 1 }, () => 'h-[45svh]'),
   'h-[60svh]',
 ];
+
+/** Steps before the first letter: the name alone, then the intro. */
+const LEAD_STEPS = 2;
 
 export function NameStage({
   onLetter,
   intro,
 }: {
   onLetter: (letter: string | null) => void;
-  /** What the first screen says under the name before any letter lights: the promise and the way in. */
-  intro?: ReactNode;
+  /** What rises under the name half a screen down, before any letter lights: the promise and the way in. */
+  intro: ReactNode;
 }) {
-  // Step 0 is the name on its own; steps 1 to 5 are its letters.
-  const [refs, step] = useActiveStep(LETTERS.length + 1);
+  // Step 0 is the name on its own, step 1 the intro, steps 2 to 6 its letters.
+  const [refs, step] = useActiveStep(LETTERS.length + LEAD_STEPS);
   const reduced = useReducedMotion();
   const wrapper = useRef<HTMLDivElement>(null);
   /*
@@ -83,7 +89,10 @@ export function NameStage({
    * formation behind everything below. Watching the stage itself ends it.
    */
   const [onStage, setOnStage] = useState(true);
-  const active = step === 0 || !onStage ? null : step - 1;
+  const active = step < LEAD_STEPS || !onStage ? null : step - LEAD_STEPS;
+  const introShown = step === 1 && onStage;
+  // Anything under the name at all: on a phone the name rises to make room.
+  const captioned = step > 0 && onStage;
 
   useEffect(() => {
     const element = wrapper.current;
@@ -112,7 +121,7 @@ export function NameStage({
    * before.
    */
   function jumpTo(index: number) {
-    const spacer = refs[index + 1]?.current;
+    const spacer = refs[index + LEAD_STEPS]?.current;
     if (!spacer) return;
 
     const middle = spacer.getBoundingClientRect().top + window.scrollY + spacer.offsetHeight / 2;
@@ -130,9 +139,14 @@ export function NameStage({
           it in its own absolutely placed slot, so a letter's words appearing
           never push the name off centre. */}
       <div className="sticky top-0 grid h-[100svh] place-items-center px-[clamp(1rem,3vw,2.5rem)]">
-        {/* On a phone the caption under the name is as tall as half the
-            screen, so the name rises to keep the two together in the middle. */}
-        <div className="relative w-full max-w-[1400px] -translate-y-[min(17svh,9rem)] sm:translate-y-0">
+        {/* On a phone a caption under the name is as tall as half the
+            screen, so the name rises to keep the two together in the middle.
+            Alone, on the first screen, it sits at the true centre. */}
+        <div
+          className={`relative w-full max-w-[1400px] transition-transform duration-700 ease-out motion-reduce:transition-none sm:translate-y-0 ${
+            captioned ? '-translate-y-[min(17svh,9rem)]' : 'translate-y-0'
+          }`}
+        >
           <Wordmark letters={LETTERS} active={active} onSelect={jumpTo} />
 
           {/* The captions are hidden from screen readers while they
@@ -145,27 +159,25 @@ export function NameStage({
           {/* Stacked in one grid cell so switching letters cross-fades in
               place and nothing around it moves. */}
           <div className="absolute inset-x-0 top-full mt-[clamp(2.25rem,7vh,4.5rem)] grid justify-items-center text-center">
-            {/* The first screen's own caption, so the page says what Robis is
-                and how to start before a single scroll; the letters take its
-                place as they light. Inert once hidden, so its links are not
-                tabbed to while unseen. */}
-            {intro ? (
-              <div
-                data-caption=""
-                data-active={active === null}
-                aria-hidden={active !== null}
-                inert={active !== null}
-                className="col-start-1 row-start-1"
-              >
-                {intro}
-              </div>
-            ) : null}
+            {/* The promise and the way in, half a screen down; the letters
+                take its place as they light. Inert while hidden, so its links
+                are not tabbed to unseen (the page's h1 says the same at once). */}
+            <div
+              data-caption=""
+              data-active={introShown}
+              aria-hidden={!introShown}
+              inert={!introShown}
+              className="col-start-1 row-start-1"
+            >
+              {intro}
+            </div>
             {LETTERS.map((item, index) => (
               <div
                 key={item.letter}
                 data-caption=""
                 data-active={index === active}
                 aria-hidden={index !== active}
+                inert={index !== active}
                 className="col-start-1 row-start-1"
               >
                 <p className="text-[clamp(1.75rem,3.4vw,3rem)] font-semibold leading-none tracking-[-0.035em] text-content">
