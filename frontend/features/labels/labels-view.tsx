@@ -30,19 +30,41 @@ export function LabelsView({ workspaceId, canEdit }: { workspaceId: string; canE
   });
   if (labels.error) return <ErrorState message={(labels.error as Error).message} />;
   if (!labels.data) return <p className="text-sm text-muted">Loading labels…</p>;
-  if (labels.data.labels.length === 0) {
+  return (
+    <div className="space-y-4">
+      {canEdit ? <NewLabel workspaceId={workspaceId} /> : null}
+      {labels.data.labels.length === 0 ? (
+        <p className="text-sm text-muted">
+          No labels yet.{' '}
+          {canEdit
+            ? 'Add one above, or from any issue under Labels.'
+            : 'Members add them, here or from any issue.'}
+        </p>
+      ) : (
+        <ul className="divide-y divide-line/60 rounded-xl border border-line/70 bg-raised shadow-card">
+          {labels.data.labels.map((label) => (
+            <LabelRow key={label.id} workspaceId={workspaceId} label={label} canEdit={canEdit} />
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+/** A new label: a button, then its name, colour and what it is for. */
+function NewLabel({ workspaceId }: { workspaceId: string }) {
+  const [open, setOpen] = useState(false);
+  if (!open) {
     return (
-      <p className="text-sm text-muted">
-        No labels yet. Make one from any issue, under Labels, then come back to describe it.
-      </p>
+      <Button size="sm" variant="primary" onClick={() => setOpen(true)}>
+        New label
+      </Button>
     );
   }
   return (
-    <ul className="divide-y divide-line/60 rounded-xl border border-line/70 bg-raised shadow-card">
-      {labels.data.labels.map((label) => (
-        <LabelRow key={label.id} workspaceId={workspaceId} label={label} canEdit={canEdit} />
-      ))}
-    </ul>
+    <div className="rounded-xl border border-line/70 bg-raised p-4 shadow-card">
+      <LabelForm workspaceId={workspaceId} onDone={() => setOpen(false)} />
+    </div>
   );
 }
 
@@ -102,19 +124,21 @@ function LabelForm({
   onDone,
 }: {
   workspaceId: string;
-  label: Label;
+  /** The label to change; none to make a new one. */
+  label?: Label;
   onDone: () => void;
 }) {
   const queryClient = useQueryClient();
-  const [name, setName] = useState(label.name);
-  const [colour, setColour] = useState<LabelColour>(label.colour);
-  const [description, setDescription] = useState(label.description ?? '');
+  const [name, setName] = useState(label?.name ?? '');
+  const [colour, setColour] = useState<LabelColour>(label?.colour ?? 'sky');
+  const [description, setDescription] = useState(label?.description ?? '');
   const save = useMutation({
-    mutationFn: () =>
-      call(contracts['labels.update'], {
-        params: { workspaceId, labelId: label.id },
-        body: { name: name.trim(), colour, description },
-      }),
+    mutationFn: () => {
+      const body = { name: name.trim(), colour, description };
+      return label
+        ? call(contracts['labels.update'], { params: { workspaceId, labelId: label.id }, body })
+        : call(contracts['labels.create'], { params: { workspaceId }, body });
+    },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['labels', workspaceId] });
       onDone();
@@ -134,6 +158,7 @@ function LabelForm({
         name="label-name"
         autoComplete="off"
         maxLength={40}
+        placeholder={label ? undefined : 'Name, e.g. Bug'}
         aria-label="Label name"
         className={FIELD}
       />
@@ -161,7 +186,7 @@ function LabelForm({
       />
       <div className="flex items-center gap-2 sm:col-span-3">
         <Button size="sm" variant="primary" type="submit" disabled={save.isPending || !name.trim()}>
-          {save.isPending ? 'Saving…' : 'Save'}
+          {save.isPending ? 'Saving…' : label ? 'Save' : 'Add label'}
         </Button>
         <Button size="sm" variant="ghost" onClick={onDone}>
           Cancel

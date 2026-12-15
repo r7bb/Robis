@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Make a label, with what it is for, from the Labels page** (2026-12-15).
+  The Labels page has New label: a name, a colour and what it is for, in one
+  go, without opening an issue first.
 - **Filter a board to work in no cycle or no release** (2026-12-15). The
   Cycle and Release filters start with No cycle and No release, to see what
   is not planned yet.

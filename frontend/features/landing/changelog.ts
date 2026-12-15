@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-15',
     area: 'Product',
+    title: 'Make a label, with what it is for, from the Labels page',
+    brief:
+      'The Labels page has New label: a name, a colour and what it is for, in one go, without opening an issue first.',
+    summary:
+      'Setting up a workspace’s labels meant opening an issue for each, then coming back to the Labels page to say what it was for. Now New label at the top of the Labels page takes its name, colour and description together, so a team can lay out its labels before the first issue is filed. Guests still read the list; members make, change and delete.',
+    checked:
+      'The API tests from the Labels page cover making a label with a description and without one; lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-15',
+    area: 'Product',
     title: 'Filter a board to work in no cycle or no release',
     brief:
       'The Cycle and Release filters start with No cycle and No release, to see what is not planned yet.',

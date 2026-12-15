@@ -239,15 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Make a label, with what it is for, from the Labels page.** The Labels
+  page has New label: a name, a colour and what it is for, in one go,
+  without opening an issue first.
 - **Filter a board to work in no cycle or no release.** The Cycle and
   Release filters start with No cycle and No release, to see what is not
   planned yet.
 - **Your stuck work on the home page.** In Needs you on the home page, an
   issue of yours a week or more in progress or in review carries the same 9d
   here mark as its card.
-- **A Stuck filter on the board.** Filter a board to Stuck a week or more:
-  only the cards a week or more in progress or in review, the ones carrying
-  a 9d here mark.
 
 <!-- latest:end -->
 
