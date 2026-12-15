@@ -23,6 +23,7 @@ import { mailerFromEnv } from '@robis/mailer';
 import {
   STALE_REVIEWS_JOB,
   TRIAGE_JOB,
+  WEEKLY_REWORD_JOB,
   WEEKLY_UPDATE_JOB,
   WORKFLOW_TRIAGE_JOB,
 } from '@robis/shared';
@@ -38,14 +39,21 @@ import { ISSUE_DUE_JOB } from './issue-due.ts';
 import { mailHandlers } from './mail.ts';
 import { serveWorkerMetrics, workerMetrics } from './metrics.ts';
 import { PICTURES_INTERVAL_MS, PICTURES_JOB, picturesHandler } from './pictures/job.ts';
+import { dailyBudget } from './provider-budget.ts';
 import { checkVapidKeys, pushHandlers, pushOffHandlers, vapidFromEnv } from './push.ts';
 import { RELEASE_DUE_JOB } from './release-due.ts';
 import { Runner } from './runner.ts';
 import { saphaReplyHandler, saphaRetentionHandler } from './sapha-reply.ts';
 import { SHOTS_INTERVAL_MS, SHOTS_JOB, shotsHandler } from './shots.ts';
 import { storagePurgeHandler, workerStorage } from './storage-purge.ts';
-import { providerAgentModel, providerAssistant, providerSummarizer } from './summary-provider.ts';
-import { triageHandler } from './triage.ts';
+import {
+  providerAgentModel,
+  providerAssistant,
+  providerRewriter,
+  providerSummarizer,
+} from './summary-provider.ts';
+import { SUMMARIES_PER_WORKSPACE_PER_DAY, triageHandler } from './triage.ts';
+import { weeklyRewordHandler } from './workflows/reword.ts';
 import { staleReviewsHandler } from './workflows/stale-reviews.ts';
 import { workflowTriageHandler } from './workflows/triage.ts';
 
@@ -193,6 +201,17 @@ const summaryKey = process.env.SUMMARY_API_KEY;
 const summarize = summaryKey
   ? providerSummarizer({ apiKey: summaryKey, model: process.env.SUMMARY_MODEL || undefined })
   : undefined;
+// One day's bound on background calls per workspace, shared by triage
+// summaries and the weekly update's rewording.
+const providerBudget = dailyBudget(SUMMARIES_PER_WORKSPACE_PER_DAY);
+// The weekly update reworded (agent workflows): only where an admin turned
+// it on, and without a key the template text alone stays.
+handlers[WEEKLY_REWORD_JOB] = weeklyRewordHandler({
+  reword: summaryKey
+    ? providerRewriter({ apiKey: summaryKey, model: process.env.SUMMARY_MODEL || undefined })
+    : undefined,
+  budget: providerBudget,
+});
 // Assistance (D3): asks the API queued, answered here, the one place that
 // talks to the provider; without a key each ask fails at once.
 handlers[ASSIST_JOB] = assistHandler(
@@ -209,7 +228,7 @@ handlers[SAPHA_REPLY_JOB] = saphaReplyHandler(
 );
 handlers[SAPHA_RETENTION_JOB] = saphaRetentionHandler();
 if (mcpUrl) {
-  handlers[TRIAGE_JOB] = triageHandler({ mcpUrl, summarize });
+  handlers[TRIAGE_JOB] = triageHandler({ mcpUrl, summarize, budget: providerBudget });
   // Agent workflows: triage on boards with triage on, as the workflow's own member.
   handlers[WORKFLOW_TRIAGE_JOB] = workflowTriageHandler({ mcpUrl });
   // And the stale review chaser: looked for hourly, each workspace once a day.

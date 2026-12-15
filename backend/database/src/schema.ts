@@ -1067,6 +1067,13 @@ export const projectUpdateDrafts = pgTable(
      */
     agentId: uuid('agent_id').references(() => users.id, { onDelete: 'set null' }),
     approverId: uuid('approver_id').references(() => users.id, { onDelete: 'set null' }),
+    /**
+     * The same week reworded by a language model (agent workflows, slice 6),
+     * only where an admin turned rewording on and the operator set up a
+     * provider. Shown beside the template text, marked as generated; the
+     * approver chooses which to start from. Null otherwise.
+     */
+    generatedBody: text('generated_body'),
   },
   (t) => [
     uniqueIndex('project_update_drafts_one_pending_key')
@@ -3035,6 +3042,8 @@ export const workflows = pgTable(
     directLabels: boolean('direct_labels').notNull().default(false),
     /** The IANA zone whose Friday afternoon the weekly update is drafted in; UTC when unset. */
     zone: text('zone'),
+    /** Whether the weekly update may be reworded by the operator's language model; off by default. */
+    reword: boolean('reword').notNull().default(false),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -3042,6 +3051,33 @@ export const workflows = pgTable(
     uniqueIndex('workflows_workspace_key_key').on(t.workspaceId, t.key),
     index('workflows_agent_idx').on(t.agentId),
     check('workflows_key', sql`${t.key} in ('triage', 'stale_reviews', 'weekly_update')`),
+  ],
+);
+
+/** How a call to the language model ended: words back, or none. */
+export const PROVIDER_CALL_OUTCOMES = ['ok', 'failed'] as const;
+
+/**
+ * Each call a workflow made to the operator's language model (agent
+ * workflows, slice 6): which workflow, for what draft, and whether words
+ * came back. Counted for the month on the workflow's card, so an admin sees
+ * what rewording sends out. Holds no text. Kept ninety days.
+ */
+export const workflowProviderCalls = pgTable(
+  'workflow_provider_calls',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    workflowKey: text('workflow_key', { enum: WORKFLOW_KEYS }).notNull(),
+    draftId: uuid('draft_id').references(() => projectUpdateDrafts.id, { onDelete: 'set null' }),
+    outcome: text('outcome', { enum: PROVIDER_CALL_OUTCOMES }).notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index('workflow_provider_calls_workspace_idx').on(t.workspaceId, t.workflowKey, t.createdAt),
+    check('workflow_provider_calls_outcome', sql`${t.outcome} in ('ok', 'failed')`),
   ],
 );
 

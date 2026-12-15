@@ -330,6 +330,11 @@ export const WORKER_GRANTS: TableGrants = {
   // whether an issue's pull request is still open.
   review_chases: ['select', 'insert', 'delete'],
   issue_pull_requests: ['select'],
+  // The weekly update reworded (slice 6): the worker reads the template
+  // draft and writes only the generated wording beside it, and counts each
+  // call it made to the language model, pruned after ninety days.
+  project_update_drafts: ['select', 'update (generated_body)'],
+  workflow_provider_calls: ['select', 'insert', 'delete'],
   suggestion_feedback: ['select', 'delete'],
   // System health's timings, swept after a week (Phase 6).
   instrument_readings: ['select', 'delete'],

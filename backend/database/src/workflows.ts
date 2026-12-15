@@ -1,6 +1,6 @@
 import { and, eq, lt, lte } from 'drizzle-orm';
 import type { Executor } from './index.ts';
-import { reviewChases, workflowProposals } from './schema.ts';
+import { reviewChases, workflowProposals, workflowProviderCalls } from './schema.ts';
 
 /**
  * Agent workflows' housekeeping, run by the worker: a proposal nobody
@@ -24,4 +24,14 @@ export async function pruneReviewChases(db: Executor, now: Date = new Date()): P
   await db
     .delete(reviewChases)
     .where(lt(reviewChases.createdAt, new Date(now.getTime() - REVIEW_CHASES_KEPT_MS)));
+}
+
+/** How long a workflow's count of language-model calls is kept. */
+const PROVIDER_CALLS_KEPT_MS = 90 * 86_400_000;
+
+/** Workflows' language-model calls past their ninety days. */
+export async function pruneProviderCalls(db: Executor, now: Date = new Date()): Promise<void> {
+  await db
+    .delete(workflowProviderCalls)
+    .where(lt(workflowProviderCalls.createdAt, new Date(now.getTime() - PROVIDER_CALLS_KEPT_MS)));
 }

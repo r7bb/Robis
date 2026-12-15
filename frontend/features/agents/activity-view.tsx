@@ -8,6 +8,7 @@ import { call } from '../../lib/api.ts';
 import { formatDateTime } from '../../lib/i18n/format.ts';
 import { groupsOf, type RunGroup, runGroup, runGroupLabel } from '../workflows/run-source.ts';
 import { ChangeTrail } from './change-trail.tsx';
+import { WorkflowProposals } from './workflow-proposals.tsx';
 
 type Activity = ResponseOf<(typeof contracts)['agents.activity']>;
 type Stats = ResponseOf<(typeof contracts)['suggestions.stats']>;
@@ -53,6 +54,7 @@ export function ActivityView({ workspaceId }: { workspaceId: string }) {
   return (
     <div className="mt-8 space-y-12">
       <Kept agents={activity.data.agents} />
+      <WorkflowProposals workspaceId={workspaceId} />
       <ChangeTrail workspaceId={workspaceId} />
       <Runs activity={activity.data} />
       {stats.data && <Hints stats={stats.data} />}

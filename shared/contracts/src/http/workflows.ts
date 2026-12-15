@@ -49,6 +49,16 @@ export const WEEKLY_UPDATE = { weekday: 5, hour: 15 } as const;
 export const WEEKLY_UPDATE_JOB = 'workflow.weekly_update';
 
 /**
+ * Rewording one weekly draft (slice 6), queued by the API after it drafts a
+ * board where an admin turned rewording on. The worker asks the operator's
+ * language model, within the same daily bound as triage summaries, and
+ * keeps the answer beside the template text; without a provider, over the
+ * bound or on any failure, the template text alone stays.
+ */
+export const WEEKLY_REWORD_JOB = 'workflow.weekly_reword';
+export type WeeklyRewordJob = { workspaceId: string; draftId: string };
+
+/**
  * Each workflow as people read it: its name, what it does in one sentence
  * (all a member sees on the Automations page), the agent member it runs
  * as, and whether an admin may let it set priority and labels directly.
@@ -197,6 +207,12 @@ const workflow = z.object({
   runsThisMonth: z.number().int(),
   /** The zone whose clock it keeps, for the weekly update; null is UTC. */
   zone: z.string().nullable(),
+  /** Whether it may be reworded by a language model: only the weekly update can be. */
+  rewordable: z.boolean(),
+  /** Whether an admin turned rewording on. */
+  reword: z.boolean(),
+  /** Its calls to the language model this month (UTC). */
+  providerCallsThisMonth: z.number().int(),
 });
 export type WorkflowView = z.infer<typeof workflow>;
 
@@ -225,6 +241,8 @@ export const workflowContracts = {
     response: z.object({
       /** The switch that pauses every workflow here at once. */
       allPaused: z.boolean(),
+      /** Whether this server's operator set up a language model at all. */
+      providerReady: z.boolean(),
       workflows: z.array(workflow),
     }),
   }),
@@ -232,7 +250,7 @@ export const workflowContracts = {
     method: 'PATCH',
     path: '/workspaces/:workspaceId/workflows/:key',
     summary:
-      'For admins: turn a workflow on (which adds its agent member) or off, pause or resume it, and let it set priority or labels directly.',
+      'For admins: turn a workflow on (which adds its agent member) or off, pause or resume it, let it set priority or labels directly, and let a language model reword the weekly update.',
     params: workflowParams,
     body: z
       .object({
@@ -241,6 +259,7 @@ export const workflowContracts = {
         directPriority: z.boolean(),
         directLabels: z.boolean(),
         zone: z.string().max(64).refine(isTimeZone, { message: 'Not a time zone' }),
+        reword: z.boolean(),
       })
       .partial()
       .refine((v) => Object.keys(v).length > 0, { message: 'No change' }),

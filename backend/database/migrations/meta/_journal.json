@@ -1044,6 +1044,13 @@
       "when": 1797323180145,
       "tag": "0148_weekly_update_workflow",
       "breakpoints": true
+    },
+    {
+      "idx": 149,
+      "version": "7",
+      "when": 1797323765771,
+      "tag": "0149_weekly_update_rewording",
+      "breakpoints": true
     }
   ]
 }

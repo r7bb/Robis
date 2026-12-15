@@ -11,13 +11,16 @@ import { BoardApprovers } from './board-approvers.tsx';
  * Agent workflows on the Automations page: the fixed catalogue, each as a
  * sentence anyone here can read. Admins turn one on (which adds its own
  * agent member), pause it or all of them, and may let the triage workflow
- * set priority or labels without asking. What it proposed over the month
- * shows beside it, so a workflow that is mostly declined is plain to see.
+ * set priority or labels without asking, and the weekly update be reworded
+ * by a language model. What it proposed over the month, and any calls to
+ * that model, show beside it, so a workflow mostly declined is plain to see.
  */
 
 const KEY = (workspaceId: string) => ['workflows', workspaceId] as const;
 
-type Change = Partial<Pick<WorkflowView, 'enabled' | 'directPriority' | 'directLabels'>> & {
+type Change = Partial<
+  Pick<WorkflowView, 'enabled' | 'directPriority' | 'directLabels' | 'reword'>
+> & {
   paused?: boolean;
   zone?: string;
 };
@@ -40,8 +43,15 @@ function StateMark({ workflow, allPaused }: { workflow: WorkflowView; allPaused:
   );
 }
 
+/** "3 language model calls this month": shown for the one workflow that can make any. */
+function callsLine({ rewordable, providerCallsThisMonth: calls }: WorkflowView): string | null {
+  if (!rewordable) return null;
+  return `${calls} language model ${calls === 1 ? 'call' : 'calls'} this month`;
+}
+
 /** "Last 30 days: 4 approved, 1 declined, 2 lapsed · 9 runs this month", or nothing yet. */
-function tallyLine({ proposals, runsThisMonth }: WorkflowView): string | null {
+function tallyLine(workflow: WorkflowView): string | null {
+  const { proposals, runsThisMonth } = workflow;
   const answered = [
     proposals.approved ? `${proposals.approved} approved` : null,
     proposals.declined ? `${proposals.declined} declined` : null,
@@ -51,7 +61,11 @@ function tallyLine({ proposals, runsThisMonth }: WorkflowView): string | null {
   const runs = runsThisMonth
     ? `${runsThisMonth} ${runsThisMonth === 1 ? 'run' : 'runs'} this month`
     : null;
-  const parts = [answered.length ? `Proposals in 30 days: ${answered.join(', ')}` : null, runs];
+  const parts = [
+    answered.length ? `Proposals in 30 days: ${answered.join(', ')}` : null,
+    runs,
+    callsLine(workflow),
+  ];
   const said = parts.filter(Boolean).join(' · ');
   return said || null;
 }
@@ -97,6 +111,48 @@ function DirectWrites({
   );
 }
 
+/**
+ * The weekly update's rewording, for admins: off by default. Its text goes
+ * to the language model this server's operator set up; the template stays
+ * whatever happens, and the approver chooses which to post.
+ */
+function Rewording({
+  workflow,
+  providerReady,
+  pending,
+  onChange,
+}: {
+  workflow: WorkflowView;
+  providerReady: boolean;
+  pending: boolean;
+  onChange: (change: Change) => void;
+}) {
+  const id = `reword-${workflow.key}`;
+  return (
+    <div className="mt-3 space-y-1.5 border-t border-line pt-3">
+      <div className="flex items-start justify-between gap-3">
+        <span id={id} className="text-xs text-content">
+          Let a language model reword the draft
+        </span>
+        <Switch
+          checked={workflow.reword}
+          disabled={pending}
+          labelledBy={id}
+          onChange={(next) => onChange({ reword: next })}
+        />
+      </div>
+      <p className="max-w-[65ch] text-pretty text-xs leading-relaxed text-faint">
+        Each draft’s text is sent to the language model this server’s operator set up, a third
+        party, within the day’s limit on such calls. The reworded text shows beside the template,
+        marked as generated, and the approver chooses which to post.
+        {providerReady
+          ? null
+          : ' This server has no language model set up, so the template text is used either way.'}
+      </p>
+    </div>
+  );
+}
+
 /** Its name, state, sentence, agent, any pause note and its month in numbers. */
 function WorkflowFacts({ workflow, allPaused }: { workflow: WorkflowView; allPaused: boolean }) {
   const tally = tallyLine(workflow);
@@ -117,6 +173,7 @@ function WorkflowFacts({ workflow, allPaused }: { workflow: WorkflowView; allPau
       {workflow.key === 'weekly_update' && workflow.enabled ? (
         <p className="mt-1 text-xs text-faint">
           Fridays from 15:00, {(workflow.zone ?? 'UTC').replace(/_/g, ' ')} time.
+          {workflow.reword ? ' Each draft is also reworded by a language model.' : null}
         </p>
       ) : null}
       {workflow.pausedAt !== null && workflow.pauseNote ? (
@@ -178,11 +235,13 @@ function WorkflowCard({
   workspaceId,
   workflow,
   allPaused,
+  providerReady,
   canManage,
 }: {
   workspaceId: string;
   workflow: WorkflowView;
   allPaused: boolean;
+  providerReady: boolean;
   canManage: boolean;
 }) {
   const client = useQueryClient();
@@ -203,6 +262,14 @@ function WorkflowCard({
       </div>
       {canManage && workflow.directWrites && workflow.enabled ? (
         <DirectWrites workflow={workflow} pending={change.isPending} onChange={onChange} />
+      ) : null}
+      {canManage && workflow.rewordable && workflow.enabled ? (
+        <Rewording
+          workflow={workflow}
+          providerReady={providerReady}
+          pending={change.isPending}
+          onChange={onChange}
+        />
       ) : null}
       {change.isError ? (
         <div className="mt-2">
@@ -273,6 +340,7 @@ export function WorkflowsPanel({
               workspaceId={workspaceId}
               workflow={workflow}
               allPaused={data.allPaused}
+              providerReady={data.providerReady}
               canManage={canManage}
             />
           ))}

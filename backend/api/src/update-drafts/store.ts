@@ -186,6 +186,7 @@ export async function readDraft(
       agentName: drafter.name,
       approverId: projectUpdateDrafts.approverId,
       approverName: approver.name,
+      generatedBody: projectUpdateDrafts.generatedBody,
     })
     .from(projectUpdateDrafts)
     .leftJoin(users, eq(users.id, projectUpdateDrafts.preparedBy))
@@ -236,6 +237,8 @@ export async function writeDraft(
     // An agent's draft names the agent separately; preparedBy is for a person who asked.
     preparedBy: input.forApprover ? null : input.actor.id,
     preparedAt: new Date(),
+    // Written again, the week reads anew: earlier generated wording no longer fits.
+    generatedBody: null,
     ...(input.forApprover ?? {}),
   };
   return db.transaction(async (tx) => {

@@ -66,6 +66,8 @@ const draft = z.object({
   approverName: z.string().nullable().default(null),
   /** Whether you may post it. */
   canPost: z.boolean().default(true),
+  /** The same week reworded by a language model, when rewording is on; unchecked by anyone. */
+  generatedBody: z.string().nullable().default(null),
 });
 
 const projectParams = workspaceParams.extend({ projectId: z.string() });

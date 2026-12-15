@@ -5,6 +5,7 @@ import { log } from '@robis/telemetry/log';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { callTool } from './mcp-call.ts';
+import { dailyBudget, type ProviderBudget } from './provider-budget.ts';
 import type { JobHandler } from './runner.ts';
 
 /**
@@ -111,6 +112,8 @@ export type TriageOptions = {
   summarize?: Summarizer;
   /** Defaults to `SUMMARIES_PER_WORKSPACE_PER_DAY`. */
   summariesPerDay?: number;
+  /** The day's calls, shared with the weekly update's rewording; made here when not given. */
+  budget?: ProviderBudget;
 };
 
 /** The workspace's triage agent, and whether it opted in to summaries. */
@@ -124,22 +127,16 @@ async function triageAgentOf(db: Database, workspaceId: string) {
 }
 
 /**
- * The summarizer, bounded: at most so many calls per workspace a day, and
- * each issue's summary remembered, so a job retried after its comment
- * failed does not pay again. Kept in the worker's memory; a restart starts
- * the day's count again, which the provider key's own spend limit backs.
+ * The summarizer, bounded: at most so many calls per workspace a day (the
+ * budget), and each issue's summary remembered, so a job retried after its
+ * comment failed does not pay again.
  */
-function bounded(summarize: Summarizer, perDay: number) {
-  const used = new Map<string, { day: string; count: number }>();
+function bounded(summarize: Summarizer, budget: ProviderBudget) {
   const remembered = new Map<string, string | null>();
 
   return async (workspaceId: string, issueId: string, issue: Parameters<Summarizer>[0]) => {
     if (remembered.has(issueId)) return remembered.get(issueId) ?? null;
-    const day = new Date().toISOString().slice(0, 10);
-    const spent = used.get(workspaceId);
-    const count = spent?.day === day ? spent.count : 0;
-    if (count >= perDay) return null;
-    used.set(workspaceId, { day, count: count + 1 });
+    if (!budget.take(workspaceId)) return null;
 
     const summary = await summarize(issue).catch(() => null);
     remembered.set(issueId, summary);
@@ -181,7 +178,10 @@ async function proposePriority(
 export function triageHandler(options: TriageOptions): JobHandler {
   const fetcher = options.fetcher ?? fetch;
   const summarizeBounded = options.summarize
-    ? bounded(options.summarize, options.summariesPerDay ?? SUMMARIES_PER_WORKSPACE_PER_DAY)
+    ? bounded(
+        options.summarize,
+        options.budget ?? dailyBudget(options.summariesPerDay ?? SUMMARIES_PER_WORKSPACE_PER_DAY),
+      )
     : null;
 
   return async (payload, { db }) => {

@@ -2792,9 +2792,9 @@ The catalogue of agent workflows: each in a sentence, whether it is on or paused
 
 ### `PATCH /workspaces/{workspaceId}/workflows/{key}`
 
-For admins: turn a workflow on (which adds its agent member) or off, pause or resume it, and let it set priority or labels directly.
+For admins: turn a workflow on (which adds its agent member) or off, pause or resume it, let it set priority or labels directly, and let a language model reword the weekly update.
 
-- Body: `enabled`, `paused`, `directPriority`, `directLabels`, `zone`
+- Body: `enabled`, `paused`, `directPriority`, `directLabels`, `zone`, `reword`
 - Answers: 200
 - Name: `workflows.update`
 

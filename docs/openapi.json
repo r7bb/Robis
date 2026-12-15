@@ -2438,6 +2438,13 @@
                             "canPost": {
                               "default": true,
                               "type": "boolean"
+                            },
+                            "generatedBody": {
+                              "default": null,
+                              "type": [
+                                "string",
+                                "null"
+                              ]
                             }
                           },
                           "required": [
@@ -2452,7 +2459,8 @@
                             "preparedAt",
                             "agentName",
                             "approverName",
-                            "canPost"
+                            "canPost",
+                            "generatedBody"
                           ],
                           "additionalProperties": false
                         },
@@ -2620,6 +2628,13 @@
                         "canPost": {
                           "default": true,
                           "type": "boolean"
+                        },
+                        "generatedBody": {
+                          "default": null,
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         }
                       },
                       "required": [
@@ -2634,7 +2649,8 @@
                         "preparedAt",
                         "agentName",
                         "approverName",
-                        "canPost"
+                        "canPost",
+                        "generatedBody"
                       ],
                       "additionalProperties": false
                     }
@@ -42196,6 +42212,9 @@
                     "allPaused": {
                       "type": "boolean"
                     },
+                    "providerReady": {
+                      "type": "boolean"
+                    },
                     "workflows": {
                       "type": "array",
                       "items": {
@@ -42320,6 +42339,17 @@
                               "string",
                               "null"
                             ]
+                          },
+                          "rewordable": {
+                            "type": "boolean"
+                          },
+                          "reword": {
+                            "type": "boolean"
+                          },
+                          "providerCallsThisMonth": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
                           }
                         },
                         "required": [
@@ -42335,7 +42365,10 @@
                           "directWrites",
                           "proposals",
                           "runsThisMonth",
-                          "zone"
+                          "zone",
+                          "rewordable",
+                          "reword",
+                          "providerCallsThisMonth"
                         ],
                         "additionalProperties": false
                       }
@@ -42343,6 +42376,7 @@
                   },
                   "required": [
                     "allPaused",
+                    "providerReady",
                     "workflows"
                   ],
                   "additionalProperties": false
@@ -42356,7 +42390,7 @@
     "/workspaces/{workspaceId}/workflows/{key}": {
       "patch": {
         "operationId": "workflows.update",
-        "summary": "For admins: turn a workflow on (which adds its agent member) or off, pause or resume it, and let it set priority or labels directly.",
+        "summary": "For admins: turn a workflow on (which adds its agent member) or off, pause or resume it, let it set priority or labels directly, and let a language model reword the weekly update.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -42400,6 +42434,9 @@
                   "zone": {
                     "type": "string",
                     "maxLength": 64
+                  },
+                  "reword": {
+                    "type": "boolean"
                   }
                 }
               }
@@ -42537,6 +42574,17 @@
                             "string",
                             "null"
                           ]
+                        },
+                        "rewordable": {
+                          "type": "boolean"
+                        },
+                        "reword": {
+                          "type": "boolean"
+                        },
+                        "providerCallsThisMonth": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
                         }
                       },
                       "required": [
@@ -42552,7 +42600,10 @@
                         "directWrites",
                         "proposals",
                         "runsThisMonth",
-                        "zone"
+                        "zone",
+                        "rewordable",
+                        "reword",
+                        "providerCallsThisMonth"
                       ],
                       "additionalProperties": false
                     }

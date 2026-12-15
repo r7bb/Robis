@@ -8,7 +8,14 @@ import {
   workflows,
   workspaces,
 } from '@robis/database';
-import { WEEKLY_UPDATE, WEEKLY_UPDATE_JOB, WORKFLOW_LIMITS, wallOf } from '@robis/shared';
+import {
+  WEEKLY_REWORD_JOB,
+  WEEKLY_UPDATE,
+  WEEKLY_UPDATE_JOB,
+  type WeeklyRewordJob,
+  WORKFLOW_LIMITS,
+  wallOf,
+} from '@robis/shared';
 import { and, eq, isNotNull, isNull } from 'drizzle-orm';
 import { listApprovers } from '../workflows/approvers.ts';
 import { dayText, hasActivity } from './model.ts';
@@ -46,6 +53,7 @@ function activeWorkflows(db: Database) {
       workspaceId: workflows.workspaceId,
       agentId: workflows.agentId,
       zone: workflows.zone,
+      reword: workflows.reword,
     })
     .from(workflows)
     .innerJoin(workspaces, eq(workspaces.id, workflows.workspaceId))
@@ -68,7 +76,7 @@ function activeWorkflows(db: Database) {
  */
 async function draftWeek(
   db: Database,
-  input: { workspaceId: string; agentId: string; day: string },
+  input: { workspaceId: string; agentId: string; day: string; reword: boolean },
   now: Date,
 ): Promise<number> {
   const { workspaceId, agentId, day } = input;
@@ -97,7 +105,7 @@ async function draftWeek(
 /** Each board with an approver and a week worth telling: its draft, and word to its approver. */
 async function draftBoards(
   db: Database,
-  input: { workspaceId: string; agentId: string; day: string; runId: string },
+  input: { workspaceId: string; agentId: string; day: string; reword: boolean; runId: string },
   now: Date,
 ): Promise<number> {
   const { workspaceId, agentId, day } = input;
@@ -127,6 +135,11 @@ async function draftBoards(
     });
     if (!draftId) continue;
     made += 1;
+    if (input.reword) {
+      // The worker asks the operator's language model, if there is one; the template stays either way.
+      const job: WeeklyRewordJob = { workspaceId, draftId };
+      await enqueue(db, WEEKLY_REWORD_JOB, job);
+    }
     await notify(db, [
       {
         userId: approverId,
@@ -156,7 +169,7 @@ export async function draftWeeklyUpdates(db: Database, now: Date = new Date()): 
     if (!isDraftingTime(clock)) continue;
     made += await draftWeek(
       db,
-      { workspaceId: row.workspaceId, agentId: row.agentId!, day: clock.day },
+      { workspaceId: row.workspaceId, agentId: row.agentId!, day: clock.day, reword: row.reword },
       now,
     );
   }

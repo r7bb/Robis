@@ -6,6 +6,7 @@ import {
   type Tx,
   users,
   workflowProposals,
+  workflowProviderCalls,
   workflows,
   workspaces,
 } from '@robis/database';
@@ -32,6 +33,9 @@ const DAY_MS = 86_400_000;
 const SYSTEM: AuditActor = { id: null, kind: 'system' };
 
 type Row = typeof workflows.$inferSelect;
+
+/** The one workflow a language model may reword: the weekly update, its draft's text. */
+const REWORDABLE: WorkflowKey = 'weekly_update';
 
 const startOfDay = (now: Date) =>
   new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
@@ -60,7 +64,7 @@ async function countsOf(db: Executor, workspaceId: string, now: Date) {
   const since = new Date(now.getTime() - AUTO_PAUSE.days * DAY_MS);
   // now() rather than a parameter: the same text in the select and the group by.
   const lapsed = sql<string>`case when ${workflowProposals.status} = 'pending' and ${workflowProposals.expiresAt} <= now() then 'expired' else ${workflowProposals.status} end`;
-  const [proposals, runs] = await Promise.all([
+  const [proposals, runs, calls] = await Promise.all([
     db
       .select({
         workflow: workflowProposals.workflow,
@@ -87,8 +91,18 @@ async function countsOf(db: Executor, workspaceId: string, now: Date) {
         ),
       )
       .groupBy(agentRuns.source),
+    db
+      .select({ key: workflowProviderCalls.workflowKey, n: sql<number>`count(*)::int` })
+      .from(workflowProviderCalls)
+      .where(
+        and(
+          eq(workflowProviderCalls.workspaceId, workspaceId),
+          gte(workflowProviderCalls.createdAt, startOfMonth(now)),
+        ),
+      )
+      .groupBy(workflowProviderCalls.workflowKey),
   ]);
-  return { proposals, runs };
+  return { proposals, runs, calls };
 }
 
 /** One workflow's proposals by how they ended. */
@@ -102,8 +116,17 @@ function tallyOf(proposals: Awaited<ReturnType<typeof countsOf>>['proposals'], k
   return tally;
 }
 
-/** The catalogue as this workspace has it, every workflow listed whether ever turned on or not. */
-export async function listWorkflows(db: Executor, workspaceId: string, now: Date = new Date()) {
+/**
+ * The catalogue as this workspace has it, every workflow listed whether
+ * ever turned on or not; `providerReady` says whether this server has a
+ * language model to reword with at all.
+ */
+export async function listWorkflows(
+  db: Executor,
+  workspaceId: string,
+  options: { providerReady: boolean; now?: Date },
+) {
+  const now = options.now ?? new Date();
   const [rows, paused, counts] = await Promise.all([
     db
       .select({ row: workflows, agentName: users.name })
@@ -131,9 +154,12 @@ export async function listWorkflows(db: Executor, workspaceId: string, now: Date
       proposals: tally,
       runsThisMonth: counts.runs.find((run) => run.source === `workflow:${key}`)?.n ?? 0,
       zone: row?.zone ?? null,
+      rewordable: key === REWORDABLE,
+      reword: row?.reword ?? false,
+      providerCallsThisMonth: counts.calls.find((call) => call.key === key)?.n ?? 0,
     };
   });
-  return { allPaused: paused, workflows: list };
+  return { allPaused: paused, providerReady: options.providerReady, workflows: list };
 }
 
 /**
@@ -233,7 +259,22 @@ export type WorkflowChange = {
   directPriority?: boolean;
   directLabels?: boolean;
   zone?: string;
+  reword?: boolean;
 };
+
+/** A change this workflow cannot take: direct writes, a zone or rewording it has none of. */
+function refuseMisfit(key: WorkflowKey, change: WorkflowChange) {
+  const direct = change.directPriority !== undefined || change.directLabels !== undefined;
+  if (direct && !WORKFLOW_CATALOGUE[key].directWrites) {
+    throw ApiError.badRequest('This workflow writes nothing directly', 'no_direct_writes');
+  }
+  if (change.zone !== undefined && key !== 'weekly_update') {
+    throw ApiError.badRequest('Only the weekly update keeps a time zone', 'no_zone');
+  }
+  if (change.reword !== undefined && key !== REWORDABLE) {
+    throw ApiError.badRequest('Only the weekly update can be reworded', 'no_reword');
+  }
+}
 
 /** The row, made the first time a workflow is touched; no agent yet. */
 async function ensureRow(tx: Tx, workspaceId: string, key: WorkflowKey, existing: Row | null) {
@@ -271,13 +312,7 @@ export async function changeWorkflow(
   now: Date = new Date(),
 ): Promise<{ agentAdded: boolean }> {
   const { workspaceId, key, change } = input;
-  const direct = change.directPriority !== undefined || change.directLabels !== undefined;
-  if (direct && !WORKFLOW_CATALOGUE[key].directWrites) {
-    throw ApiError.badRequest('This workflow writes nothing directly', 'no_direct_writes');
-  }
-  if (change.zone !== undefined && key !== 'weekly_update') {
-    throw ApiError.badRequest('Only the weekly update keeps a time zone', 'no_zone');
-  }
+  refuseMisfit(key, change);
   await tx.execute(
     sql`select pg_advisory_xact_lock(hashtext(${`workflow:${workspaceId}:${key}`}))`,
   );
@@ -290,6 +325,7 @@ export async function changeWorkflow(
   if (change.directPriority !== undefined) set.directPriority = change.directPriority;
   if (change.directLabels !== undefined) set.directLabels = change.directLabels;
   if (change.zone !== undefined) set.zone = canonicalZone(change.zone);
+  if (change.reword !== undefined) set.reword = change.reword;
   if (change.paused === true && !row.pausedAt) {
     set.pausedAt = now;
     set.pauseNote = `Paused by ${actor.name}.`;

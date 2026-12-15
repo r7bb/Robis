@@ -30,8 +30,15 @@ function keyOf(key: string): WorkflowKey {
  * workflow in a sentence; only admins (`automation:manage`) turn one on,
  * pause it, or let it set priority and labels directly.
  */
-export async function workflowRoutes(app: FastifyInstance, opts: { db: Database }) {
+export async function workflowRoutes(
+  app: FastifyInstance,
+  opts: {
+    db: Database /** Whether a language model is set up (SUMMARY_API_KEY). */;
+    keyed: boolean;
+  },
+) {
   const { db } = opts;
+  const providerReady = opts.keyed;
   const manage = [
     requireAuth,
     requireMembership(db, 'automation:manage'),
@@ -42,7 +49,7 @@ export async function workflowRoutes(app: FastifyInstance, opts: { db: Database 
     app,
     contracts['workflows.list'],
     { preHandler: [requireAuth, requireMembership(db, 'workspace:read')] },
-    async (request) => listWorkflows(db, currentMembership(request).workspaceId),
+    async (request) => listWorkflows(db, currentMembership(request).workspaceId, { providerReady }),
   );
 
   serve(
@@ -64,7 +71,7 @@ export async function workflowRoutes(app: FastifyInstance, opts: { db: Database 
           actorId: currentUser(request).id,
         });
       }
-      const { workflows } = await listWorkflows(db, workspaceId);
+      const { workflows } = await listWorkflows(db, workspaceId, { providerReady });
       return { workflow: workflows.find((workflow) => workflow.key === key)! };
     },
   );

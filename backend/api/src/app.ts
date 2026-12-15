@@ -430,7 +430,7 @@ export function buildApp({
   app.register(projectUpdateRoutes, { db });
   app.register(updateDraftRoutes, { db });
   app.register(proposalRoutes, { db });
-  app.register(workflowRoutes, { db });
+  app.register(workflowRoutes, { db, keyed: env.SUMMARY_API_KEY !== '' });
   app.register(repeatRoutes, { db });
   app.register(workloadRoutes, { db });
   app.register(issueBlockRoutes, { db });

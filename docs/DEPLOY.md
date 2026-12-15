@@ -178,7 +178,11 @@ run those in a window with writers stopped.
   send each new issue's title and description to the language-model
   provider, a paid third-party service; without the key nothing is sent.
   Whether that is acceptable for a given workspace's data is for whoever
-  runs it to decide.
+  runs it to decide. The same key lets the weekly update workflow reword
+  its Friday drafts, in workspaces whose admin turned rewording on: each
+  draft's text (board name, issue keys and titles, counts) is sent too.
+  Summaries and rewording share one bound of 200 calls per workspace a day,
+  and the workflow's card counts its calls for the month.
 - For the pictures agent (Phase 2c): `API_URL` on the worker, where the API
   answers inside the network, and outbound HTTPS from the worker to
   `images-api.nasa.gov`, `images-assets.nasa.gov`, `api.wikimedia.org`,
