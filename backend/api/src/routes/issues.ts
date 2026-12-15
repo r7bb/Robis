@@ -470,6 +470,14 @@ export async function issueRoutes(
           >`coalesce((select array_agg(il.label_id) from ${issueLabels} il where il.issue_id = ${issues.id}), '{}')`,
           loggedMinutes: sql<number>`coalesce((select sum(te.minutes) from ${timeEntries} te where te.issue_id = ${issues.id}), 0)::int`,
           commentCount: sql<number>`(select count(*) from ${comments} c where c.issue_id = ${issues.id})::int`,
+          // Its last move, from the partial index audit_events_status_moves_idx;
+          // when it never moved, since it was filed.
+          statusSince: sql<Date>`coalesce((
+            select ae.created_at from ${auditEvents} ae
+            where ae.workspace_id = ${issues.workspaceId} and ae.entity_id = ${issues.id}
+              and ae.event_type = 'issue.status_changed'
+            order by ae.seq desc limit 1
+          ), ${issues.createdAt})`.mapWith(issues.createdAt),
         })
         .from(issues)
         .leftJoin(users, eq(users.id, issues.assigneeId))

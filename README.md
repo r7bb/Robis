@@ -239,15 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Cards say when they have been stuck a while.** A card a week or more in
+  progress or in review shows how long, such as 9d here, so work that has
+  stalled stands out on the board.
 - **How long an issue has been in its status.** Under an issue’s status the
   page says how long it has been there, such as for 3 days, read from its
   last move.
 - **Mark all direct messages read at once.** Direct messages has Mark all
   read above the list while anything waits, as a room list does, muted
   conversations included.
-- **G then D opens your direct messages.** Press G, then D, on any workspace
-  page to open Direct messages, as G then F opens the Feed. The ? list of
-  shortcuts shows it too.
 
 <!-- latest:end -->
 

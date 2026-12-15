@@ -5,6 +5,7 @@ import { Avatar } from '../../components/ui/avatar.tsx';
 import { LabelDot } from '../../components/ui/badges.tsx';
 import { DueChip } from '../../components/ui/due-chip.tsx';
 import { type EstimateLine, estimateLine } from '../../lib/estimate.ts';
+import { type StuckMark, stuckMark } from '../../lib/time-in-status.ts';
 import { carriedChip } from '../cycles/cycle-days.ts';
 import { checklistProgress } from '../issues/checklist.ts';
 import { StatusEmoji } from '../status/status-emoji.tsx';
@@ -39,6 +40,8 @@ export function CardFooter({
     carriedOver?: number;
     /** Its description, for the checklist in it, if any. */
     description?: string | null;
+    /** Since when it has been in its status, as the server last said. */
+    statusSince?: string | Date | null;
   };
   labels: ReadonlyMap<string, { name: string; colour: string }>;
   avatars: ReadonlyMap<string, AvatarRef>;
@@ -62,6 +65,7 @@ export function CardFooter({
   const time = estimateLine(issue.estimateMinutes, issue.loggedMinutes);
   const comments = issue.commentCount ?? 0;
   const checklist = checklistProgress(issue.description);
+  const stuck = stuckMark(issue.status, issue.statusSince);
   const quiet = nothingToSay([
     issue.dueOn,
     carried,
@@ -72,6 +76,7 @@ export function CardFooter({
     progress,
     checklist,
     drafted,
+    stuck,
   ]);
   if (shown.length === 0 && !issue.assigneeName && quiet) return null;
 
@@ -97,6 +102,7 @@ export function CardFooter({
           blocked={blocked}
           askedFor={askedFor}
           comments={comments}
+          stuck={stuck}
         />
       </span>
       <Assignee
@@ -133,6 +139,7 @@ function CardChips({
   blocked,
   askedFor,
   comments,
+  stuck,
 }: {
   dueOn: string | null;
   /** Logged against estimated, when either is set. */
@@ -143,11 +150,14 @@ function CardChips({
   askedFor: number;
   /** How many comments it has. */
   comments: number;
+  /** A week or more in progress or in review. */
+  stuck: StuckMark | null;
 }) {
   return (
     <>
       {dueOn ? <DueChip dueOn={dueOn} finished={finished} /> : null}
       {time ? <TimeChip time={time} /> : null}
+      {stuck ? <StuckChip stuck={stuck} /> : null}
       <CarriedChip carriedOver={carriedOver} finished={finished} />
       <AskedChip askedFor={askedFor} />
       <CommentChip comments={comments} />
@@ -157,6 +167,19 @@ function CardChips({
         </span>
       ) : null}
     </>
+  );
+}
+
+/** How long it has sat in progress or in review, once that is a week or more. */
+function StuckChip({ stuck }: { stuck: StuckMark }) {
+  return (
+    <span
+      title={stuck.title}
+      className="rounded-full border border-line/60 px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-muted"
+    >
+      <span aria-hidden="true">{stuck.text}</span>
+      <span className="sr-only">{stuck.title}</span>
+    </span>
   );
 }
 

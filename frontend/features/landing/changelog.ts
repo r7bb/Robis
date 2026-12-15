@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-15',
     area: 'Product',
+    title: 'Cards say when they have been stuck a while',
+    brief:
+      'A card a week or more in progress or in review shows how long, such as 9d here, so work that has stalled stands out on the board.',
+    summary:
+      'A board shows where work is, not how long it has been there, so the card that stalled a fortnight ago looks the same as the one picked up this morning. Now a card that has sat a week or more in progress or in review carries a small mark saying how long: 9d here. Hover or read it aloud and it says it in full, such as In review for 2 weeks. Nothing shows in other columns or inside a week, and moving the card starts the count again at once, before the server has even heard.',
+    checked:
+      'An API test that each card in the board list carries the same time as the issue page; unit tests for the mark (a week in progress or in review, nothing inside a week, in other columns or without a date); offline engine tests that a move restarts the count on the device, other edits leave it, and it is never sent with the change; lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-15',
+    area: 'Product',
     title: 'How long an issue has been in its status',
     brief:
       'Under an issue’s status the page says how long it has been there, such as for 3 days, read from its last move.',

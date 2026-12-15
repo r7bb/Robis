@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
-import { timeInStatus } from '@robis/web/lib/time-in-status.ts';
+import { stuckMark, timeInStatus } from '@robis/web/lib/time-in-status.ts';
 import {
   closeHarness,
   createActor,
@@ -82,5 +82,56 @@ describe('how it reads', () => {
 
   test('a clock a little ahead never reads as a negative span', () => {
     expect(timeInStatus(new Date(now.getTime() + 30_000), now)).toBe('less than an hour');
+  });
+});
+
+describe('on the board', () => {
+  test('each card in the list says since when it has been in its status', async () => {
+    const owner = await createActor('Lister');
+    const workspace = await createWorkspace(owner);
+    const project = await createProject(owner, workspace.id);
+    const ws = `/workspaces/${workspace.id}`;
+    const filed = (
+      await request(`${ws}/projects/${project.id}/issues`, {
+        method: 'POST',
+        actor: owner,
+        payload: { title: 'Card that moves' },
+      })
+    ).json().issue as { id: string };
+    await Bun.sleep(5);
+    await request(`${ws}/issues/${filed.id}`, {
+      method: 'PATCH',
+      actor: owner,
+      payload: { status: 'IN_PROGRESS' },
+    });
+
+    const listed = (await request(`${ws}/projects/${project.id}/issues`, { actor: owner })).json()
+      .issues as { id: string; statusSince: string; createdAt: string }[];
+    const read = (await request(`${ws}/issues/${filed.id}`, { actor: owner })).json().issue as {
+      statusSince: string;
+    };
+    expect(listed[0]!.statusSince).toBe(read.statusSince);
+    expect(Date.parse(listed[0]!.statusSince)).toBeGreaterThan(Date.parse(listed[0]!.createdAt));
+  });
+});
+
+describe('the stuck mark on a card', () => {
+  const now = new Date('2026-12-15T12:00:00Z');
+  const daysAgo = (days: number) => new Date(now.getTime() - days * 86_400_000).toISOString();
+
+  test('shows after a week in progress or in review', () => {
+    expect(stuckMark('IN_PROGRESS', daysAgo(9), now)).toEqual({
+      text: '9d here',
+      title: 'In progress for 9 days',
+    });
+    expect(stuckMark('IN_REVIEW', daysAgo(15), now)?.title).toBe('In review for 2 weeks');
+  });
+
+  test('says nothing inside a week, elsewhere on the board, or without a date', () => {
+    expect(stuckMark('IN_PROGRESS', daysAgo(6), now)).toBeNull();
+    expect(stuckMark('TODO', daysAgo(40), now)).toBeNull();
+    expect(stuckMark('DONE', daysAgo(40), now)).toBeNull();
+    expect(stuckMark('IN_REVIEW', undefined, now)).toBeNull();
+    expect(stuckMark('IN_REVIEW', null, now)).toBeNull();
   });
 });

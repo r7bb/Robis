@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Cards say when they have been stuck a while** (2026-12-15). A card a
+  week or more in progress or in review shows how long, such as 9d here, so
+  work that has stalled stands out on the board.
 - **How long an issue has been in its status** (2026-12-15). Under an
   issue’s status the page says how long it has been there, such as for 3
   days, read from its last move.

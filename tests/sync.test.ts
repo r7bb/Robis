@@ -1056,3 +1056,31 @@ describe('comments and pages kept for offline (C8)', () => {
     expect(await engine.recall('me')).toBeUndefined();
   });
 });
+
+describe('how long a card has been in its status', () => {
+  test('a move starts the count afresh on this device, and other edits leave it', async () => {
+    const created = await engine.createIssue(WORKSPACE, PROJECT, { title: 'Stuck in review' });
+    await storage.put(STORE_ISSUES, created.id, {
+      ...created,
+      statusSince: '2026-01-01T00:00:00.000Z',
+    });
+
+    await engine.updateIssue(WORKSPACE, created.id, { title: 'Still stuck in review' });
+    let [local] = await engine.localIssues(PROJECT);
+    expect(local!.statusSince).toBe('2026-01-01T00:00:00.000Z');
+
+    await engine.updateIssue(WORKSPACE, created.id, { status: 'IN_REVIEW' });
+    [local] = await engine.localIssues(PROJECT);
+    expect(Date.parse(local!.statusSince!)).toBe(clock);
+  });
+
+  test('the count stays on the device: it is never sent as part of the change', async () => {
+    const created = await engine.createIssue(WORKSPACE, PROJECT, { title: 'Moved' });
+    await engine.updateIssue(WORKSPACE, created.id, { status: 'IN_PROGRESS' });
+    const queued = await engine.queue.all();
+    const update = queued.find((m) => m.kind === 'issue.update');
+    expect(update && 'input' in update ? Object.keys(update.input) : []).not.toContain(
+      'statusSince',
+    );
+  });
+});

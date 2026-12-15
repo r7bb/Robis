@@ -148,6 +148,8 @@ export const issueContracts = {
             loggedMinutes: z.number().int().default(0),
             /** How many comments it has, for the card. */
             commentCount: z.number().int().default(0),
+            /** Since when it has been in its status, for a card stuck there a while. */
+            statusSince: timestamp,
           }),
       ),
       nextCursor: z.string().nullable(),

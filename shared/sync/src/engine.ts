@@ -46,6 +46,8 @@ export type LocalIssue = {
   parentId?: string | null;
   /** The cycle it is planned for, as the server last said; absent for a card made offline. */
   cycleId?: string | null;
+  /** Since when it has been in its status, as the server last said, or from a move made here. */
+  statusSince?: string | null;
   updatedAt: string | null;
   /** True while the row exists only locally or has unflushed edits. */
   pending: boolean;
@@ -476,7 +478,17 @@ export class SyncEngine {
     const existing = await this.storage.get<LocalIssue>(STORE_ISSUES, issueId);
     if (!existing) return undefined;
 
-    const updated: LocalIssue = { ...existing, ...input, pending: true };
+    const queuedAt = this.stamp();
+    // A move starts the card's time in its status afresh here and now, so a
+    // card just moved never shows the old column's wait; the server's own
+    // time replaces this at the next reconcile.
+    const moved = input.status !== undefined && input.status !== existing.status;
+    const updated: LocalIssue = {
+      ...existing,
+      ...input,
+      ...(moved ? { statusSince: new Date(queuedAt).toISOString() } : {}),
+      pending: true,
+    };
     await this.storage.put(STORE_ISSUES, issueId, updated);
 
     await this.queue.enqueue({
@@ -489,7 +501,7 @@ export class SyncEngine {
       issueId,
       input: { ...(await this.pendingUpdateInput(issueId)), ...input },
       baseUpdatedAt: existing.updatedAt,
-      queuedAt: this.stamp(),
+      queuedAt,
       attempts: 0,
     });
 
