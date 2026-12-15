@@ -60,7 +60,12 @@ export function ProjectHealthCards({ workspaceId }: { workspaceId: string }) {
   );
 }
 
-type LatestUpdate = { health: ProjectUpdateHealth; body: string; authorName: string };
+type LatestUpdate = {
+  health: ProjectUpdateHealth;
+  body: string;
+  authorName: string;
+  approvedByName: string | null;
+};
 
 function HealthCard({
   workspaceId,
@@ -104,7 +109,10 @@ function HealthCard({
           <span className="shrink-0 text-faint">Team:</span>
           <UpdateHealth health={update.health} />
           <span className="line-clamp-2 min-w-0">
-            {update.body} <span className="text-faint">· {update.authorName}</span>
+            {update.body}{' '}
+            <span className="text-faint">
+              · {update.approvedByName ? `approved by ${update.approvedByName}` : update.authorName}
+            </span>
           </span>
         </p>
       ) : null}

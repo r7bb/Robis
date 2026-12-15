@@ -1,7 +1,7 @@
-import type { ProjectUpdateHealth } from '@robis/shared';
+import { PROJECT_UPDATE_HEALTH, type ProjectUpdateHealth } from '@robis/shared';
 
 /** The team's own judgement of a board, as a word. */
-export const UPDATE_HEALTH_NAMES: Record<ProjectUpdateHealth, string> = {
+const UPDATE_HEALTH_NAMES: Record<ProjectUpdateHealth, string> = {
   on_track: 'On track',
   at_risk: 'At risk',
   off_track: 'Off track',
@@ -21,5 +21,35 @@ export function UpdateHealth({ health }: { health: ProjectUpdateHealth }) {
     >
       {UPDATE_HEALTH_NAMES[health]}
     </span>
+  );
+}
+
+/** On track, at risk or off track, picked from three pressed buttons. */
+export function HealthPicker({
+  value,
+  onChange,
+}: {
+  value: ProjectUpdateHealth;
+  onChange: (health: ProjectUpdateHealth) => void;
+}) {
+  return (
+    <fieldset className="flex flex-wrap gap-1.5">
+      <legend className="sr-only">How it is going</legend>
+      {PROJECT_UPDATE_HEALTH.map((health) => (
+        <button
+          key={health}
+          type="button"
+          aria-pressed={value === health}
+          onClick={() => onChange(health)}
+          className={`min-h-9 rounded-full px-3 text-xs ring-1 transition-colors sm:min-h-0 sm:px-2.5 sm:py-0.5 ${
+            value === health
+              ? 'bg-accent/15 font-medium text-content ring-accent/50'
+              : 'text-muted ring-line hover:text-content'
+          }`}
+        >
+          {UPDATE_HEALTH_NAMES[health]}
+        </button>
+      ))}
+    </fieldset>
   );
 }

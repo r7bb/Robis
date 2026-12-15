@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { uuid } from '../schemas.ts';
+import { dueDateSchema, uuid } from '../schemas.ts';
 import { workspaceParams } from './common.ts';
 import { contract, timestamp } from './contract.ts';
 
@@ -23,7 +23,41 @@ const update = z.object({
   body: z.string(),
   authorId: uuid,
   authorName: z.string(),
+  /** Who approved it, when it was posted from a weekly draft; null when written by hand. */
+  approvedByName: z.string().nullable(),
   createdAt: timestamp,
+});
+
+/**
+ * Weekly status drafts: a board's week written out from its issues, with a
+ * suggested health and why. Only posted once someone who may write updates
+ * has read, edited and approved it; discarded otherwise.
+ */
+export const UPDATE_DRAFT_STATUSES = ['pending', 'approved', 'discarded'] as const;
+export type UpdateDraftCounts = {
+  shipped: number;
+  slipped: number;
+  blocked: number;
+  started: number;
+};
+
+const draft = z.object({
+  id: uuid,
+  projectId: uuid,
+  /** The last of the seven days it covers. */
+  weekEndsOn: z.string(),
+  health: z.enum(PROJECT_UPDATE_HEALTH),
+  reason: z.string(),
+  body: z.string(),
+  counts: z.object({
+    shipped: z.number().int().nonnegative(),
+    slipped: z.number().int().nonnegative(),
+    blocked: z.number().int().nonnegative(),
+    started: z.number().int().nonnegative(),
+  }),
+  /** Who asked for it; null when the weekly look prepared it. */
+  preparedByName: z.string().nullable(),
+  preparedAt: timestamp,
 });
 
 const projectParams = workspaceParams.extend({ projectId: z.string() });
@@ -60,6 +94,44 @@ export const projectUpdateContracts = {
     path: '/workspaces/:workspaceId/project-updates/:updateId',
     summary: 'Take down an update you wrote, or as an admin, any.',
     params: workspaceParams.extend({ updateId: z.string() }),
+    status: 204,
+    response: null,
+  }),
+  'updateDrafts.current': contract({
+    method: 'GET',
+    path: '/workspaces/:workspaceId/projects/:projectId/update-draft',
+    summary: 'The weekly status draft waiting on a board, if any, for those who may write updates.',
+    params: projectParams,
+    response: z.object({ draft: draft.nullable() }),
+  }),
+  'updateDrafts.prepare': contract({
+    method: 'POST',
+    path: '/workspaces/:workspaceId/projects/:projectId/update-draft',
+    summary:
+      'Write a status draft from the board’s last seven days, to today: what shipped, slipped, is blocked and was started, with a suggested health. Replaces the one waiting, if any. Nothing is posted.',
+    params: projectParams,
+    body: z.object({ today: dueDateSchema.optional() }),
+    status: 201,
+    response: z.object({ draft }),
+  }),
+  'updateDrafts.approve': contract({
+    method: 'POST',
+    path: '/workspaces/:workspaceId/update-drafts/:draftId/approve',
+    summary:
+      'Post a waiting draft, as edited, as a project update approved by you. The draft is kept as approved.',
+    params: workspaceParams.extend({ draftId: z.string() }),
+    body: z.object({
+      health: z.enum(PROJECT_UPDATE_HEALTH),
+      body: z.string().trim().min(1).max(PROJECT_UPDATE_MAX_LENGTH),
+    }),
+    status: 201,
+    response: z.object({ update }),
+  }),
+  'updateDrafts.discard': contract({
+    method: 'DELETE',
+    path: '/workspaces/:workspaceId/update-drafts/:draftId',
+    summary: 'Discard a waiting draft without posting it.',
+    params: workspaceParams.extend({ draftId: z.string() }),
     status: 204,
     response: null,
   }),

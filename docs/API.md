@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-345 routes.
+349 routes.
 
 ## activity
 
@@ -2067,6 +2067,21 @@ A project's triage inbox, oldest first: issues waiting for someone to decide. Sn
 - Answers: 200
 - Name: `triage.list`
 
+### `GET /workspaces/{workspaceId}/projects/{projectId}/update-draft`
+
+The weekly status draft waiting on a board, if any, for those who may write updates.
+
+- Answers: 200
+- Name: `updateDrafts.current`
+
+### `POST /workspaces/{workspaceId}/projects/{projectId}/update-draft`
+
+Write a status draft from the board’s last seven days, to today: what shipped, slipped, is blocked and was started, with a suggested health. Replaces the one waiting, if any. Nothing is posted.
+
+- Body: `today`
+- Answers: 201
+- Name: `updateDrafts.prepare`
+
 ### `GET /workspaces/{workspaceId}/projects/{projectId}/updates`
 
 A board’s written updates, newest first, the latest twenty.
@@ -2604,6 +2619,23 @@ What an unsubscribe link would stop, without using it.
 - Body: `token` (required)
 - Answers: 200
 - Name: `unsubscribe.preview`
+
+## update-drafts
+
+### `DELETE /workspaces/{workspaceId}/update-drafts/{draftId}`
+
+Discard a waiting draft without posting it.
+
+- Answers: 204
+- Name: `updateDrafts.discard`
+
+### `POST /workspaces/{workspaceId}/update-drafts/{draftId}/approve`
+
+Post a waiting draft, as edited, as a project update approved by you. The draft is kept as approved.
+
+- Body: `health` (required), `body` (required)
+- Answers: 201
+- Name: `updateDrafts.approve`
 
 ## views
 

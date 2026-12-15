@@ -1,10 +1,11 @@
 'use client';
 
+import { SealCheckIcon } from '@phosphor-icons/react';
 import {
   contracts,
-  PROJECT_UPDATE_HEALTH,
   PROJECT_UPDATE_MAX_LENGTH,
   type ProjectUpdateHealth,
+  type ResponseOf,
 } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, type ReactNode, useState } from 'react';
@@ -12,11 +13,13 @@ import { LinkedText } from '../../components/linked-text.tsx';
 import { call } from '../../lib/api.ts';
 import { formatRelative } from '../../lib/time.ts';
 import { TOOL_BUTTON } from '../board/board-classes.ts';
-import { UPDATE_HEALTH_NAMES, UpdateHealth } from './update-health.tsx';
+import { HealthPicker, UpdateHealth } from './update-health.tsx';
+import { DraftReview, PrepareDraft, useWeeklyDraft } from './weekly-draft.tsx';
 
 /**
  * A board's written updates: the latest in a line above the board, the
- * rest and a way to write one when opened. Members write; everyone reads.
+ * rest and a way to write one when opened. Members write, or review and
+ * approve the week's draft; everyone reads.
  */
 export function ProjectUpdates({
   workspaceId,
@@ -35,6 +38,7 @@ export function ProjectUpdates({
     queryKey: ['project-updates', workspaceId, projectId],
     queryFn: () => call(contracts['projectUpdates.list'], { params: { workspaceId, projectId } }),
   });
+  const draft = useWeeklyDraft(workspaceId, projectId, canWrite);
   const list = updates.data?.updates ?? [];
   const latest = list[0];
   if (!latest && !canWrite && !aside) return null;
@@ -69,6 +73,18 @@ export function ProjectUpdates({
         >
           {open ? 'Close' : canWrite ? 'Updates' : 'All updates'}
         </button>
+        {draft && !open ? (
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            className="group inline-flex min-h-11 shrink-0 items-center rounded-full focus-visible:outline-none sm:min-h-7"
+          >
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/40 bg-accent/10 px-2.5 py-0.5 text-[11px] font-medium text-content transition-colors group-hover:bg-accent/20 group-focus-visible:ring-2 group-focus-visible:ring-accent-soft">
+              <span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />
+              Weekly draft to review
+            </span>
+          </button>
+        ) : null}
         {aside}
       </div>
       {open ? (
@@ -76,23 +92,63 @@ export function ProjectUpdates({
           aria-label="Project updates"
           className="mt-2 space-y-3 rounded-lg border border-line bg-raised p-3"
         >
-          {canWrite ? <WriteUpdate workspaceId={workspaceId} projectId={projectId} /> : null}
+          {canWrite ? (
+            <Writing workspaceId={workspaceId} projectId={projectId} draft={draft} />
+          ) : null}
           <ul className="divide-y divide-line">
             {list.map((update) => (
-              <li key={update.id} className="py-2">
-                <div className="flex items-center gap-2 text-[11px] text-faint">
-                  <UpdateHealth health={update.health} />
-                  {update.authorName}, {formatRelative(update.createdAt)}
-                </div>
-                <p className="mt-1 whitespace-pre-wrap break-words text-sm text-content">
-                  <LinkedText text={update.body} />
-                </p>
-              </li>
+              <UpdateItem key={update.id} update={update} />
             ))}
           </ul>
         </section>
       ) : null}
     </div>
+  );
+}
+
+type Update = ResponseOf<(typeof contracts)['projectUpdates.list']>['updates'][number];
+
+/** Who wrote it, or who approved it from a weekly draft, and when. */
+function UpdateItem({ update }: { update: Update }) {
+  const when = formatRelative(update.createdAt);
+  return (
+    <li className="py-2">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-faint">
+        <UpdateHealth health={update.health} />
+        {update.approvedByName ? (
+          <span className="inline-flex items-center gap-1">
+            <SealCheckIcon size={12} aria-hidden="true" className="text-accent" />
+            Weekly draft approved by {update.approvedByName}, {when}
+          </span>
+        ) : (
+          <span>
+            {update.authorName}, {when}
+          </span>
+        )}
+      </div>
+      <p className="mt-1 whitespace-pre-wrap break-words text-sm text-content">
+        <LinkedText text={update.body} />
+      </p>
+    </li>
+  );
+}
+
+/** The waiting weekly draft to review, or else a way to have one drafted and to write by hand. */
+function Writing({
+  workspaceId,
+  projectId,
+  draft,
+}: {
+  workspaceId: string;
+  projectId: string;
+  draft: ReturnType<typeof useWeeklyDraft>;
+}) {
+  if (draft) return <DraftReview workspaceId={workspaceId} projectId={projectId} draft={draft} />;
+  return (
+    <>
+      <PrepareDraft workspaceId={workspaceId} projectId={projectId} />
+      <WriteUpdate workspaceId={workspaceId} projectId={projectId} />
+    </>
   );
 }
 
@@ -122,24 +178,7 @@ function WriteUpdate({ workspaceId, projectId }: { workspaceId: string; projectI
 
   return (
     <form onSubmit={submit} aria-label="Write an update" className="space-y-2">
-      <fieldset className="flex flex-wrap gap-1.5">
-        <legend className="sr-only">How it is going</legend>
-        {PROJECT_UPDATE_HEALTH.map((value) => (
-          <button
-            key={value}
-            type="button"
-            aria-pressed={health === value}
-            onClick={() => setHealth(value)}
-            className={`rounded-full px-2.5 py-0.5 text-xs ring-1 transition-colors ${
-              health === value
-                ? 'bg-accent/15 font-medium text-content ring-accent/50'
-                : 'text-muted ring-line hover:text-content'
-            }`}
-          >
-            {UPDATE_HEALTH_NAMES[value]}
-          </button>
-        ))}
-      </fieldset>
+      <HealthPicker value={health} onChange={setHealth} />
       <textarea
         value={body}
         onChange={(event) => setBody(event.target.value)}

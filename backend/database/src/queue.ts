@@ -331,3 +331,10 @@ export async function queueStats(
  * API, which files issues and signs the trail, never in the worker.
  */
 export const REPEATS_JOB = 'repeats.run';
+
+/**
+ * Weekly status drafts: the Monday look that writes each busy board's week
+ * out as a draft to approve. It runs in the API, which writes the drafts and
+ * signs the trail, never in the worker.
+ */
+export const UPDATE_DRAFTS_JOB = 'update-drafts.weekly';

@@ -339,7 +339,11 @@ export function ProjectBoard({
       />
 
       {/* The latest word on how the board is going, then the board's own actions. */}
-      <ProjectUpdates workspaceId={workspaceId} projectId={projectId} canWrite={canEdit} />
+      <ProjectUpdates
+        workspaceId={workspaceId}
+        projectId={projectId}
+        canWrite={may(role, 'writeUpdate')}
+      />
       <BoardToolbar
         workspaceId={workspaceId}
         projectId={projectId}

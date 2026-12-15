@@ -13,6 +13,8 @@ import {
   STORY_REACTIONS,
   SUGGESTION_ACTIONS,
   SUGGESTION_KINDS,
+  UPDATE_DRAFT_STATUSES,
+  type UpdateDraftCounts,
   USER_KINDS,
 } from '@robis/shared';
 import { sql } from 'drizzle-orm';
@@ -997,6 +999,51 @@ export const projectUpdates = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index('project_updates_project_created_idx').on(t.projectId, t.createdAt.desc())],
+);
+
+/**
+ * A weekly status draft: a board's week (shipped, slipped, blocked,
+ * started) written out from its issues, with a suggested health and why.
+ * Never posted by itself: someone who may write updates edits and approves
+ * it, which posts it as a project update, or discards it. Decided drafts
+ * stay, so the weekly look does not write a discarded week again and the
+ * update can say who approved it. At most one waits on a board at a time.
+ */
+export const projectUpdateDrafts = pgTable(
+  'project_update_drafts',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    projectId: uuid('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    /** The last of the seven days it covers, `YYYY-MM-DD`. */
+    weekEndsOn: date('week_ends_on', { mode: 'string' }).notNull(),
+    health: text('health', { enum: PROJECT_UPDATE_HEALTH }).notNull(),
+    /** Why that health was suggested, in a sentence. */
+    reason: text('reason').notNull(),
+    body: text('body').notNull(),
+    /** How many shipped, slipped, are blocked and were started in the week. */
+    counts: jsonb('counts').$type<UpdateDraftCounts>().notNull(),
+    status: text('status', { enum: UPDATE_DRAFT_STATUSES }).notNull().default('pending'),
+    /** Who asked for it; null when the weekly look prepared it. */
+    preparedBy: uuid('prepared_by').references(() => users.id, { onDelete: 'set null' }),
+    preparedAt: timestamp('prepared_at', { withTimezone: true }).notNull().defaultNow(),
+    decidedBy: uuid('decided_by').references(() => users.id, { onDelete: 'set null' }),
+    decidedAt: timestamp('decided_at', { withTimezone: true }),
+    /** The update an approval posted; null while pending, when discarded, or once taken down. */
+    updateId: uuid('update_id').references(() => projectUpdates.id, { onDelete: 'set null' }),
+  },
+  (t) => [
+    uniqueIndex('project_update_drafts_one_pending_key')
+      .on(t.projectId)
+      .where(sql`${t.status} = 'pending'`),
+    // The weekly look: whether a board had a draft in the last few days.
+    index('project_update_drafts_project_prepared_idx').on(t.projectId, t.preparedAt),
+    index('project_update_drafts_update_idx').on(t.updateId),
+  ],
 );
 
 /**
