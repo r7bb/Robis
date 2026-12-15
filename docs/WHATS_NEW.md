@@ -6,6 +6,12 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Table and timeline views of a board** (2026-12-15). See a board as a
+  sortable table or on a week-by-week timeline, filters kept, in a link you
+  can share.
+- **Ask someone from chat, and it waits in their Needs you** (2026-12-15).
+  Turn a chat message into an ask of one person, with a day if it has one;
+  it waits on their home until it is answered.
 - **Forecasts for releases and cycles** (2026-12-15). A release still to
   ship now says when its open work is likely done, and a running cycle says
   the chance of finishing by its last day, both worked out from how much its

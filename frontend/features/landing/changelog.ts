@@ -46,6 +46,45 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-15',
     area: 'Product',
+    title: 'Table and timeline views of a board',
+    brief:
+      'See a board as a sortable table or on a week-by-week timeline, filters kept, in a link you can share.',
+    summary:
+      "A Board, Table and Timeline switch sits beside the board's name. The table has a row per issue (key, title, status, priority, assignee, due, estimate, cycle) and sorts by any column from its header; a click peeks at the issue and J and K move between rows. On a phone it is a compact list. The timeline pins each issue to its due day on a week-by-week axis, today marked and cycles as bands, grouped by assignee or status, with undated issues listed below. The view and its sort or grouping are in the address, so a link opens the same view.",
+    checked:
+      'Unit tests for the view address, table sorting (stable, empty cells last), the timeline span, lanes, grouping and cycle bands; checked in a browser on a laptop and a phone; lint, typecheck and the full suite.',
+    feature: {
+      name: 'Board views',
+      where: 'Any board: Board, Table and Timeline beside its name',
+      layers: [
+        "Screen: a sortable table and a week-by-week timeline, from the board's own data and live updates; the view kept in the address",
+      ],
+    },
+  },
+  {
+    date: '2026-12-15',
+    area: 'Product',
+    title: 'Ask someone from chat, and it waits in their Needs you',
+    brief:
+      'Turn a chat message into an ask of one person, with a day if it has one; it waits on their home until it is answered.',
+    summary:
+      "Questions and requests used to get lost in the scroll. Now a message's menu (a right click, a long press, or Shift-F10) has Ask someone: pick who it is for (the person the message names, unless you pick another) and, if there is one, the day it is needed by. They are told at once, in the inbox's Priority tab, by email and on their phone, and the message carries a small mark in the room, such as Asked of Mia, due Fri, which turns red once the day has passed. On the home, the card that listed your issues is now Needs you: what was asked of you comes first, with who asked, in which room and by when, and Mark answered beside it. The one asked marks it answered, whoever asked can resolve it, and either can open it again. Only members of the workspace see an ask.",
+    checked:
+      "Route tests for who may ask, answer, resolve and reopen, for 404 to anyone outside the workspace, for the notification and the rate limit; unit tests for the states, the mark's words and the Needs you order; asks ranked in Priority; checked in a browser on a laptop and a phone; lint, typecheck and the full suite.",
+    feature: {
+      name: 'Asks from chat',
+      where: "A chat message's menu, the mark under a message, and Needs you on the home",
+      layers: [
+        'Screen: Ask someone on a message, its mark in the room, Needs you with Mark answered',
+        'API: asks made, answered, resolved and reopened by the asker or the one asked, members only, rate limited',
+        'Notifications: an ask kind in Priority, by email and push',
+        'Database: asks, one per message, with an index of open asks per person',
+      ],
+    },
+  },
+  {
+    date: '2026-12-15',
+    area: 'Product',
     title: 'Forecasts for releases and cycles',
     brief:
       'A release still to ship now says when its open work is likely done, and a running cycle says the chance of finishing by its last day, both worked out from how much its boards actually finished each week.',

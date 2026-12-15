@@ -59,6 +59,12 @@ posted. Releases and cycles forecast when their open work is likely done,
 from a Monte Carlo run over the team's own weekly throughput, and say so
 plainly when there is too little history.
 
+Any chat message can become an ask of one teammate, with a day it is
+needed by; they are told, the message shows who it was asked of, and it
+waits in their Needs you until they mark it answered. Every board can also
+be shown as a sortable table or on a week-by-week timeline of due days and
+cycles, and the view is kept in the link.
+
 <p align="center">
   <img src="imgs/motion-home.webp" alt="The signed-in home: a teammate opens an issue in another session, a spark flies to the Engineering workspace and the live feed updates" width="100%">
 </p>
@@ -233,16 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Table and timeline views of a board.** See a board as a sortable table
+  or on a week-by-week timeline, filters kept, in a link you can share.
+- **Ask someone from chat, and it waits in their Needs you.** Turn a chat
+  message into an ask of one person, with a day if it has one; it waits on
+  their home until it is answered.
 - **Forecasts for releases and cycles.** A release still to ship now says
   when its open work is likely done, and a running cycle says the chance of
   finishing by its last day, both worked out from how much its boards
   actually finished each week.
-- **A priority inbox you can trust first thing.** Priority now ranks what
-  needs you, says why, and clears with a key or a swipe.
-- **A weekly status draft for each board, posted only once someone approves
-  it.** Every Monday each busy board gets a draft update written from its
-  week, with a suggested health and why. Edit it, approve it, and it posts;
-  or discard it.
 
 <!-- latest:end -->
 
