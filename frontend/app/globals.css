@@ -393,6 +393,37 @@ select:not([multiple]):not([size]):disabled {
 }
 
 /*
+ * The landing's first screen: the name first, then a moment later the
+ * promise and the way in rise beneath it, with no scrolling. Done with a
+ * delayed animation that only holds its starting frame (fill backwards), so
+ * the caption's own opacity rules take over again once it has played and
+ * the letters can still cross-fade over it later. On a phone the name
+ * starts at the true centre and rises with it.
+ */
+@keyframes intro-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.9rem);
+  }
+}
+
+@keyframes name-settle {
+  from {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-intro] {
+    animation: intro-rise 0.9s var(--ease) 0.9s backwards;
+  }
+
+  [data-name-settle] {
+    animation: name-settle 0.9s var(--ease) 0.9s backwards;
+  }
+}
+
+/*
  * The landing header, hidden until the wordmark has scrolled away.
  *
  * It slides down from above rather than fading in place, so it reads as

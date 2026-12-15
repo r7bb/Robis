@@ -25,10 +25,11 @@ what each layer does. Back to the [README](../README.md).
 - **Make the home yours** (2026-12-15). Choose which cards your home shows
   and in what order; it follows you to every device. Two new cards: Meetings
   today and Yours by board.
-- **The landing page opens on the name alone** (2026-12-15). The first
-  screen is only the word ROBIS. Half a screen down the promise and the way
-  in rise beneath it, and the button to start or open your workspaces works
-  again.
+- **The landing page opens on the name, with the way in beneath it**
+  (2026-12-15). The first screen shows ROBIS, and a moment later the promise
+  and the way in rise beneath it, with no scrolling; they stay for a whole
+  screen before the letters take over. The button to start or open your
+  workspaces works again.
 - **Quieter labels and tidier edges** (2026-12-14). Drop-down lists, roles,
   tags and headings no longer shout in capitals, and every screen lines up
   on one edge on a phone: home cards, the board toolbar, chat, the feed and
