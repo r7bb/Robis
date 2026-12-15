@@ -4,26 +4,37 @@ import { contracts } from '@robis/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type KeyboardEvent as ReactKeyboardEvent, useEffect, useRef, useState } from 'react';
 import { call } from '../lib/api.ts';
+import { localToday } from '../lib/due-date.ts';
 import {
   groupInbox,
   INBOX_TAB_NAMES,
   INBOX_TABS,
   type InboxTab,
   splitInbox,
+  unreadAmong,
   unreadEntries,
 } from '../lib/inbox-tabs.ts';
 import { announceInbox, INBOX_TOGGLE, INBOX_TOGGLE_ATTR } from '../lib/inbox-toggle.ts';
-import { isDismissKey, isSnoozeKey, listStep } from '../lib/list-keys.ts';
+import { isDismissKey, isSnoozeKey, isUndoKey, listStep } from '../lib/list-keys.ts';
+import { priorityGlance, whyPriority } from '../lib/priority-inbox.ts';
+import type { SwipeTriage } from '../lib/swipe-triage.ts';
 import { useUnreadInTitle } from '../lib/unread-title.ts';
 import { useInbox } from '../lib/use-inbox.ts';
+import { useInboxDone } from '../lib/use-inbox-done.ts';
+import { useSwipeTriage } from '../lib/use-swipe-triage.ts';
 import { InboxEntry } from './inbox-entry.tsx';
 
 const EMPTY_LINES: Record<InboxTab, string> = {
   priority:
-    'Nothing needs you. Mentions, issues given to you, invitations and meeting changes land here.',
+    'Nothing needs you right now. Mentions, work given to you, and anything due or waiting on you lands here, most pressing first.',
   other: 'Nothing else yet. Comments on your issues, replies in spaces and suggestions land here.',
   later: 'Nothing snoozed. Snooze an entry to have it come back when it suits you.',
 };
+
+type Group = { lead: { id: string }; rest: readonly { id: string }[] };
+
+/** Every entry a group stands for: its newest and any folded under it. */
+const idsOf = (group: Group) => [group.lead.id, ...group.rest.map((one) => one.id)];
 
 /**
  * Inbox for the signed-in user.
@@ -45,11 +56,9 @@ export function NotificationBell() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['notifications'] }),
   });
 
-  const dismiss = useMutation({
-    mutationFn: (id: string) =>
-      call(contracts['notifications.delete'], { params: { notificationId: id } }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['notifications'] }),
-  });
+  // Done, with a moment to take it back (use-inbox-done.ts).
+  const done = useInboxDone(open);
+  const listRef = useRef<HTMLUListElement>(null);
 
   const markAllRead = useMutation({
     mutationFn: () => call(contracts['notifications.readAll']),
@@ -92,17 +101,25 @@ export function NotificationBell() {
   }, []);
   useEffect(() => announceInbox(open), [open]);
 
+  // What is held as done is out of the list and the count while Undo is offered.
+  const held = new Set(done.held);
+  const all = inbox.data?.notifications ?? [];
+  const unread = inbox.data ? Math.max(0, inbox.data.unreadCount - unreadAmong(all, held)) : null;
+  const anyUnread = (unread ?? 0) > 0;
   // A small bump when the count goes up, never on load and never as it falls.
-  const bump = useBumpOnRise(inbox.data ? inbox.data.unreadCount : null);
+  const bump = useBumpOnRise(unread);
   // The same count in the tab's title, and on the installed app's icon.
-  useUnreadInTitle(inbox.data ? inbox.data.unreadCount : null);
-  // Signed out, or the API is unreachable: show nothing rather than an error.
-  if (inbox.isError) return null;
+  useUnreadInTitle(unread);
 
-  const unread = inbox.data?.unreadCount ?? 0;
-  const split = splitInbox(inbox.data?.notifications ?? []);
+  // The reader's own day, for what is due; only read once the list is open.
+  const today = open ? localToday() : '';
+  const split = splitInbox(
+    all.filter((item) => !held.has(item.id)),
+    Date.now(),
+    today,
+  );
   const items = split[tab].items;
-  // Comments on one issue are one entry (inbox-tabs.ts), dismissed together.
+  // Comments on one issue are one entry (inbox-tabs.ts), done together.
   const groups = groupInbox(items);
   // Each tab's count, as its entries show: a fold of comments on one issue counts once.
   const tabUnread = {
@@ -110,9 +127,23 @@ export function NotificationBell() {
     other: unreadEntries(split.other.items),
     later: unreadEntries(split.later.items),
   };
-  const dismissAll = (entries: readonly { id: string }[]) => {
-    for (const one of entries) dismiss.mutate(one.id);
-  };
+  const glance = tab === 'priority' ? priorityGlance(items, today) : null;
+  const markDone = (group: Group) => done.done(idsOf(group));
+
+  // A finger's swipe on an entry: right for done, left to snooze (as H does).
+  useSwipeTriage(
+    listRef,
+    (entryId: string, action: SwipeTriage) => {
+      const group = groups.find(({ lead }) => lead.id === entryId);
+      if (!group) return;
+      if (action === 'done') markDone(group);
+      else openSnooze(listRef.current?.querySelector(`[data-entry-id="${entryId}"]`) ?? null);
+    },
+    open && groups.length > 0 ? tab : null,
+  );
+
+  // Signed out, or the API is unreachable: show nothing rather than an error.
+  if (inbox.isError) return null;
 
   return (
     <div ref={containerRef} className="relative">
@@ -125,7 +156,7 @@ export function NotificationBell() {
       >
         {/* Named by its own words, the count read as "N unread" (C9). */}
         Inbox
-        {unread > 0 && (
+        {anyUnread && (
           <span
             data-bump={bump.on || undefined}
             onAnimationEnd={bump.done}
@@ -142,7 +173,7 @@ export function NotificationBell() {
           <div className="flex items-center justify-between border-b border-line px-4 py-2">
             <span className="text-sm font-semibold text-content">Notifications</span>
 
-            {unread > 0 && (
+            {anyUnread && (
               <button
                 type="button"
                 onClick={() => markAllRead.mutate()}
@@ -155,12 +186,19 @@ export function NotificationBell() {
 
           <InboxTabs current={tab} unread={tabUnread} onChoose={setTab} />
 
+          {glance ? (
+            <p className="flex items-center gap-1.5 border-b border-line bg-surface/60 px-4 py-2 text-xs text-muted">
+              <span className="font-medium text-content">First:</span> {glance}
+            </p>
+          ) : null}
+
           {items.length === 0 ? (
             <p className="px-4 py-6 text-center text-sm text-faint">{EMPTY_LINES[tab]}</p>
           ) : (
             <ul
-              aria-label="Notifications: up and down to move, H to snooze, Delete to dismiss"
-              onKeyDown={(event) => onListKey(event, groups, dismissAll)}
+              ref={listRef}
+              aria-label="Notifications: up and down to move, E for done, H to snooze, Z to undo"
+              onKeyDown={(event) => onListKey(event, groups, markDone, done.undo)}
               className="max-h-[55dvh] divide-y divide-line overflow-y-auto overscroll-contain md:max-h-96"
             >
               {groups.map(({ lead, rest }) => (
@@ -168,6 +206,7 @@ export function NotificationBell() {
                   key={lead.id}
                   item={lead}
                   more={rest.length}
+                  why={tab === 'priority' ? whyPriority(lead, today) : null}
                   onOpen={() => {
                     // A folded group is read as one: every comment in it.
                     for (const one of [lead, ...rest]) {
@@ -175,22 +214,71 @@ export function NotificationBell() {
                     }
                     setOpen(false);
                   }}
-                  onDismiss={() => dismissAll([lead, ...rest])}
+                  onDone={() => markDone({ lead, rest })}
                 />
               ))}
             </ul>
           )}
-          {items.length > 0 ? (
-            <p
-              aria-hidden="true"
-              className="border-t border-line px-4 py-1.5 text-[10px] text-faint"
-            >
-              ↑ ↓ to move · Enter opens · H snoozes · Delete dismisses
-            </p>
-          ) : null}
+          <InboxFooter
+            listed={items.length > 0}
+            held={done.held.length}
+            failed={done.failed}
+            onUndo={done.undo}
+          />
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * Under the list: Undo while entries just marked done can still come back,
+ * a word if one could not be, and otherwise the keys (or, on a phone, the
+ * swipes) that work on it.
+ */
+function InboxFooter({
+  listed,
+  held,
+  failed,
+  onUndo,
+}: {
+  /** Whether the list has entries. */
+  listed: boolean;
+  /** How many entries are marked done and can still be taken back. */
+  held: number;
+  failed: boolean;
+  onUndo: () => void;
+}) {
+  return (
+    <>
+      <div role="status" aria-live="polite">
+        {held > 0 ? (
+          <div className="flex items-center justify-between gap-3 border-t border-line bg-surface px-4 py-2 text-xs text-content">
+            <span>{held === 1 ? 'Marked done' : `${held} marked done`}</span>
+            <button
+              type="button"
+              onClick={onUndo}
+              className="rounded-md px-2 py-1 font-medium text-accent-soft transition-colors hover:bg-raised"
+            >
+              Undo
+            </button>
+          </div>
+        ) : null}
+      </div>
+      {failed ? (
+        <p role="alert" className="border-t border-line px-4 py-2 text-xs text-danger-soft">
+          That could not be marked done, so it is back in the list.
+        </p>
+      ) : null}
+      {listed && held === 0 ? (
+        <p aria-hidden="true" className="border-t border-line px-4 py-1.5 text-[10px] text-faint">
+          <span className="md:hidden">Swipe right for done, left to snooze</span>
+          <span className="hidden md:inline">
+            ↑ ↓ to move · Enter opens · E done · H snoozes · Z undoes
+          </span>
+        </p>
+      ) : null}
+    </>
   );
 }
 
@@ -199,40 +287,50 @@ function entryLinks(within: Element | null): HTMLElement[] {
   return [...(within?.querySelectorAll<HTMLElement>('[data-entry-link]') ?? [])];
 }
 
+/** Opens an entry's snooze choices (or brings it back), focus on the first of them. */
+function openSnooze(entry: Element | null) {
+  entry?.querySelector<HTMLElement>('[data-snooze]')?.click();
+  requestAnimationFrame(() =>
+    entry?.querySelector<HTMLElement>('[data-snooze-choices] button')?.focus(),
+  );
+}
+
 /**
  * Keys on the list (list-keys.ts): up and down, or J and K, between entries,
- * Home and End to the ends, H snoozes the one in hand, and Delete dismisses
- * it, focus going on to the next.
+ * Home and End to the ends, H snoozes the one in hand, E or Delete marks it
+ * done, focus going on to the next, and Z takes that back while it can.
  */
 function onListKey(
   event: ReactKeyboardEvent<HTMLUListElement>,
-  groups: readonly { lead: { id: string }; rest: readonly { id: string }[] }[],
-  dismiss: (entries: readonly { id: string }[]) => void,
+  groups: readonly Group[],
+  markDone: (group: Group) => void,
+  undo: () => void,
 ) {
   if (event.metaKey || event.ctrlKey || event.altKey) return;
+  // Words typed in a snooze's "Or type when" are words, not keys for the list.
+  if (event.target instanceof HTMLInputElement) return;
   const links = entryLinks(event.currentTarget);
   const at = links.indexOf(document.activeElement as HTMLElement);
-  // H opens the entry's snooze choices (or brings it back), focus on the first.
-  if (isSnoozeKey(event.key) && at >= 0) {
+  if (isUndoKey(event.key)) {
     event.preventDefault();
-    const entry = links[at]!.closest('li');
-    entry?.querySelector<HTMLElement>('[data-snooze]')?.click();
-    requestAnimationFrame(() =>
-      entry?.querySelector<HTMLElement>('[data-snooze-choices] button')?.focus(),
-    );
+    undo();
     return;
   }
-  if (isDismissKey(event.key) && at >= 0) {
+  if (at < 0 || !(isSnoozeKey(event.key) || isDismissKey(event.key))) {
+    const to = listStep(event.key, at, links.length);
+    if (to === null) return;
     event.preventDefault();
-    const group = groups[at];
-    if (group) dismiss([group.lead, ...group.rest]);
-    (links[at + 1] ?? links[at - 1])?.focus();
+    links[to]?.focus();
     return;
   }
-  const to = listStep(event.key, at, links.length);
-  if (to === null) return;
   event.preventDefault();
-  links[to]?.focus();
+  if (isSnoozeKey(event.key)) {
+    openSnooze(links[at]!.closest('li'));
+    return;
+  }
+  const group = groups[at];
+  if (group) markDone(group);
+  (links[at + 1] ?? links[at - 1])?.focus();
 }
 
 /**

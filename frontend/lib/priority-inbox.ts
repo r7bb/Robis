@@ -1,0 +1,248 @@
+/**
+ * The Priority inbox: what needs this person, most pressing first, each
+ * entry with the reason it is here in a few words ("Due today", "Mentioned
+ * you"). Quieter news (comments on issues you watch or filed, replies,
+ * suggestions) has no reason and stays in Other. No React, so it is tested
+ * alone; the bell reads it.
+ */
+
+import { relativeDay } from './notification-text.ts';
+
+/** Why an entry is in Priority, most pressing first: the order ranks them. */
+export const PRIORITY_REASONS = [
+  'overdue',
+  'due_today',
+  'blocking',
+  'mentioned',
+  'reminder',
+  'your_call',
+  'assigned',
+  'invited',
+  'meeting',
+  'due_tomorrow',
+  'due_soon',
+] as const;
+export type PriorityReason = (typeof PRIORITY_REASONS)[number];
+
+/**
+ * The kinds that can ask something of you. Any kind not named here is
+ * Other, so a new kind never jumps the queue.
+ */
+export const PRIORITY_KINDS: ReadonlySet<string> = new Set([
+  'mention',
+  'assignment',
+  'invitation',
+  'meeting',
+  'reminder',
+  'cycle_ending',
+  'release_due',
+  'issue_due',
+  'triage_arrival',
+]);
+
+/** How loud a reason is: now (red for overdue), today, or in good time. */
+export type PriorityTone = 'overdue' | 'now' | 'calm';
+
+export type PriorityWhy = {
+  reason: PriorityReason;
+  /** The short line under which it shows: "Due today", "Mentioned you, urgent". */
+  label: string;
+  tone: PriorityTone;
+};
+
+/** Where an entry's issue stands now, as the list reports it; none when it names no issue. */
+type IssueStanding = {
+  open: boolean;
+  /** Open issues waiting on it; counted only when it is given to you. */
+  blocking: number;
+  priority: string;
+} | null;
+
+export type Rankable = {
+  id: string;
+  kind: string;
+  readAt: unknown;
+  createdAt: string;
+  snoozedUntil?: string | null;
+  payload: { dueOn?: string; endsOn?: string; change?: string | null };
+  issue?: IssueStanding;
+};
+
+/** Entries about one issue that say nothing once it is done or called off. */
+const SETTLED_WITH_ISSUE: ReadonlySet<string> = new Set([
+  'assignment',
+  'issue_due',
+  'triage_arrival',
+  'reminder',
+]);
+
+/**
+ * Entries about your own work, where others waiting on the issue counts: a
+ * mention of it says only that you were named.
+ */
+const HOLDS_UP_KINDS: ReadonlySet<string> = new Set(['assignment', 'issue_due', 'reminder']);
+
+/** Open issues waiting on the one this entry is about, where that is your work. */
+function heldUp(item: Rankable): number {
+  const issue = item.issue;
+  return issue?.open && HOLDS_UP_KINDS.has(item.kind) ? issue.blocking : 0;
+}
+
+const ISSUE_DUE_SAYS = {
+  past: ['overdue', 'Overdue'],
+  today: ['due_today', 'Due today'],
+  tomorrow: ['due_tomorrow', 'Due tomorrow'],
+  later: ['due_soon', 'Due soon'],
+} as const satisfies Record<string, readonly [PriorityReason, string]>;
+
+const RELEASE_DUE_SAYS = {
+  past: ['overdue', 'Release overdue'],
+  today: ['due_today', 'Release due today'],
+  tomorrow: ['due_tomorrow', 'Release due tomorrow'],
+  later: ['due_soon', 'Release due soon'],
+} as const satisfies Record<string, readonly [PriorityReason, string]>;
+
+const CYCLE_ENDS_SAYS = {
+  today: ['due_today', 'Cycle ends today'],
+  tomorrow: ['due_tomorrow', 'Cycle ends tomorrow'],
+  later: ['due_soon', 'Cycle ends soon'],
+} as const satisfies Record<string, readonly [PriorityReason, string]>;
+
+const MEETING_SAYS: Record<string, string> = {
+  moved: 'Meeting moved',
+  canceled: 'Meeting called off',
+};
+
+/** The reasons that need someone today, worded loud. */
+const NOW: ReadonlySet<PriorityReason> = new Set(['due_today', 'blocking']);
+
+const toneOf = (reason: PriorityReason): PriorityTone => {
+  if (reason === 'overdue') return 'overdue';
+  return NOW.has(reason) ? 'now' : 'calm';
+};
+
+/** "1 issue" or "3 issues". */
+const issues = (count: number) => (count === 1 ? '1 issue' : `${count} issues`);
+
+/** The kind's own reason, before what its issue adds; null when it has none now. */
+function baseReason(item: Rankable, today: string): readonly [PriorityReason, string] | null {
+  switch (item.kind) {
+    case 'issue_due':
+      return ISSUE_DUE_SAYS[relativeDay(item.payload.dueOn, today)];
+    case 'release_due':
+      return RELEASE_DUE_SAYS[relativeDay(item.payload.dueOn, today)];
+    case 'cycle_ending': {
+      // A cycle already over asks nothing more of you: it is news, in Other.
+      const when = relativeDay(item.payload.endsOn, today);
+      return when === 'past' ? null : CYCLE_ENDS_SAYS[when];
+    }
+    case 'mention':
+      return ['mentioned', 'Mentioned you'];
+    case 'assignment':
+      return ['assigned', 'Assigned to you'];
+    case 'triage_arrival':
+      // Your week on a board's triage rota: the issue waits for you to decide.
+      return ['your_call', 'Waits for your call'];
+    case 'invitation':
+      return ['invited', 'Invited you'];
+    case 'meeting':
+      return ['meeting', MEETING_SAYS[item.payload.change ?? ''] ?? 'Meeting changed'];
+    case 'reminder':
+      return ['reminder', 'You asked to be reminded'];
+    default:
+      return null;
+  }
+}
+
+/** Urgent or high issues say so; others say nothing. */
+const PRIORITY_WORDS: Record<string, string> = { URGENT: 'urgent', HIGH: 'high priority' };
+
+/**
+ * Why `item` is in Priority on `today` (YYYY-MM-DD, the reader's own day),
+ * or null when it is not: a quieter kind, a cycle already over, or an
+ * issue of yours that is done or called off since.
+ */
+export function whyPriority(item: Rankable, today: string): PriorityWhy | null {
+  if (!PRIORITY_KINDS.has(item.kind)) return null;
+  const issue = item.issue ?? null;
+  if (issue && !issue.open && SETTLED_WITH_ISSUE.has(item.kind)) return null;
+  const base = baseReason(item, today);
+  if (!base) return null;
+  const [own, ownLabel] = base;
+  const blocking = heldUp(item);
+  // Others waiting on your issue outrank anything calmer the entry says.
+  const holdsUp = blocking > 0 && rankOf('blocking') < rankOf(own);
+  const reason = holdsUp ? 'blocking' : own;
+  const words = [holdsUp ? `Holding up ${issues(blocking)}` : ownLabel];
+  if (holdsUp) words.push(ownLabel.toLowerCase());
+  else if (blocking > 0) words.push(`holding up ${issues(blocking)}`);
+  const said = issue ? PRIORITY_WORDS[issue.priority] : undefined;
+  if (said) words.push(said);
+  return { reason, label: words.join(', '), tone: toneOf(reason) };
+}
+
+const rankOf = (reason: PriorityReason) => PRIORITY_REASONS.indexOf(reason);
+
+/** An issue's priority as a number, higher first; none for no issue. */
+const WEIGHT: Record<string, number> = { URGENT: 4, HIGH: 3, MEDIUM: 2, LOW: 1 };
+
+/** When an entry was last put before you: made, or back from a snooze. */
+function shownAt(item: Rankable): number {
+  const made = Date.parse(item.createdAt) || 0;
+  const back = item.snoozedUntil ? Date.parse(item.snoozedUntil) || 0 : 0;
+  return Math.max(made, back);
+}
+
+type Ranked<T> = { item: T; rank: number; blocking: number; weight: number; at: number };
+
+function compare<T extends Rankable>(a: Ranked<T>, b: Ranked<T>): number {
+  return (
+    a.rank - b.rank ||
+    b.blocking - a.blocking ||
+    b.weight - a.weight ||
+    Number(Boolean(a.item.readAt)) - Number(Boolean(b.item.readAt)) ||
+    b.at - a.at ||
+    a.item.id.localeCompare(b.item.id)
+  );
+}
+
+/**
+ * The Priority entries, most pressing first: by reason (overdue, due today,
+ * holding others up, mentioned, ...), then, for the same reason, more
+ * issues held up, then the issue's own priority, then unread before read,
+ * then newest, and last by id so the order never wobbles. Entries with no
+ * reason are left out.
+ */
+export function rankPriority<T extends Rankable>(items: readonly T[], today: string): T[] {
+  const ranked: Ranked<T>[] = [];
+  for (const item of items) {
+    const why = whyPriority(item, today);
+    if (!why) continue;
+    ranked.push({
+      item,
+      rank: rankOf(why.reason),
+      blocking: heldUp(item),
+      weight: WEIGHT[item.issue?.priority ?? ''] ?? 0,
+      at: shownAt(item),
+    });
+  }
+  return ranked.sort(compare).map(({ item }) => item);
+}
+
+/**
+ * The morning's glance above the list: how many are overdue, due today
+ * and holding others up ("1 overdue, 2 due today"); null when none are.
+ */
+export function priorityGlance(items: readonly Rankable[], today: string): string | null {
+  const counts = { overdue: 0, due_today: 0, blocking: 0 };
+  for (const item of items) {
+    const why = whyPriority(item, today);
+    if (why && why.reason in counts) counts[why.reason as keyof typeof counts]++;
+  }
+  const parts = [
+    counts.overdue > 0 ? `${counts.overdue} overdue` : null,
+    counts.due_today > 0 ? `${counts.due_today} due today` : null,
+    counts.blocking > 0 ? `${counts.blocking} holding others up` : null,
+  ].filter((part): part is string => part !== null);
+  return parts.length > 0 ? parts.join(', ') : null;
+}

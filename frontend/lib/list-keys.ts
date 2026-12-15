@@ -1,7 +1,7 @@
 /**
  * Moving through a list of links by keyboard (the inbox, search results),
  * as Linear has it: up and down (or J and K) between entries, Home and End
- * to the ends, and in the inbox Delete to dismiss the one in hand. No React,
+ * to the ends, and in the inbox E or Delete for done and Z to undo it. No React,
  * so it is tested alone.
  */
 
@@ -27,7 +27,15 @@ export function isSnoozeKey(key: string): boolean {
   return key === 'h' || key === 'H';
 }
 
-/** Delete, or Backspace as a Mac's delete key is: dismiss the entry in hand. */
+/**
+ * E, as mail has it for done, or Delete (Backspace as a Mac's delete key
+ * is): the entry in hand is done and leaves the inbox.
+ */
 export function isDismissKey(key: string): boolean {
-  return key === 'Delete' || key === 'Backspace';
+  return key === 'e' || key === 'E' || key === 'Delete' || key === 'Backspace';
+}
+
+/** Z: take back what was just marked done, while Undo is offered. */
+export function isUndoKey(key: string): boolean {
+  return key === 'z' || key === 'Z';
 }

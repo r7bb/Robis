@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { isDismissKey, isSnoozeKey, listStep } from '@robis/web/lib/list-keys.ts';
+import { isDismissKey, isSnoozeKey, isUndoKey, listStep } from '@robis/web/lib/list-keys.ts';
 
 /** Moving through a list by keyboard (the inbox, search), as Linear has it: no React, so tested alone. */
 
@@ -32,9 +32,17 @@ describe('moving through the inbox', () => {
     expect(isSnoozeKey('j')).toBe(false);
   });
 
-  test('Delete or Backspace dismisses', () => {
+  test('E, Delete or Backspace marks it done', () => {
+    expect(isDismissKey('e')).toBe(true);
+    expect(isDismissKey('E')).toBe(true);
     expect(isDismissKey('Delete')).toBe(true);
     expect(isDismissKey('Backspace')).toBe(true);
     expect(isDismissKey('d')).toBe(false);
+  });
+
+  test('Z, either case, takes back what was just done', () => {
+    expect(isUndoKey('z')).toBe(true);
+    expect(isUndoKey('Z')).toBe(true);
+    expect(isUndoKey('e')).toBe(false);
   });
 });
