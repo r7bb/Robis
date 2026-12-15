@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { stepAt } from '../frontend/features/landing/use-scroll.ts';
+import { stepAt } from '@robis/web/features/landing/use-scroll.ts';
 
 /*
  * The landing's name stage: which step is read is worked out from where the
