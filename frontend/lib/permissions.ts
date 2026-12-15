@@ -13,6 +13,8 @@ export const ACTIONS = {
   /** Change an issue: its status, priority, assignee, labels, place on the board. */
   editIssue: 'issue:update',
   deleteIssue: 'issue:delete',
+  /** Write a board's update, or review, approve and discard its weekly draft. */
+  writeUpdate: 'issue:update',
   openBoard: 'project:read',
   /** Make a board: the sidebar's New board, or asking Sapha for one. */
   newBoard: 'project:create',

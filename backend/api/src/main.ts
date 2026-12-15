@@ -7,6 +7,7 @@ import {
   settleAgentSteps,
   settleDeferredAccountEvents,
   startBeats,
+  UPDATE_DRAFTS_JOB,
   WORKSPACE_EXPORT_JOB,
 } from '@robis/database';
 import { mailerFromEnv } from '@robis/mailer';
@@ -20,6 +21,7 @@ import { runExportJob } from './exports/job.ts';
 import { serveMetrics } from './metrics.ts';
 import { repeatsHandler, scheduleRepeats } from './repeats/run.ts';
 import { sandboxHandler, scheduleSandboxRemoval } from './sandbox/run.ts';
+import { scheduleUpdateDrafts, updateDraftsHandler } from './update-drafts/weekly.ts';
 
 const env = loadEnv();
 // Spans to a collector when OTEL_EXPORTER_OTLP_ENDPOINT names one (A5).
@@ -77,6 +79,12 @@ const stopRepeats = startApiRunner(db, app.log, 'repeats', {
   [REPEATS_JOB]: repeatsHandler(db, app.log),
 });
 
+// Weekly status drafts are written here, on Monday mornings, never posted.
+await scheduleUpdateDrafts(db);
+const stopUpdateDrafts = startApiRunner(db, app.log, 'update-drafts', {
+  [UPDATE_DRAFTS_JOB]: updateDraftsHandler(db, app.log),
+});
+
 // Visitors' sandboxes past their day are removed here, with what they hold.
 await scheduleSandboxRemoval(db);
 const stopSandboxes = startApiRunner(db, app.log, 'sandboxes', {
@@ -93,6 +101,7 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
     await stopAutomation();
     await stopExports();
     await stopRepeats();
+    await stopUpdateDrafts();
     await stopSandboxes();
     // A failed sign-in is recorded just after its reply; let those land.
     await settleDeferredAccountEvents();

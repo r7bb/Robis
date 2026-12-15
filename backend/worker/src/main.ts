@@ -16,6 +16,7 @@ import {
   STORY_EXPIRY_JOB,
   scheduleRecurring,
   startBeats,
+  UPDATE_DRAFTS_JOB,
   WORKSPACE_EXPORT_JOB,
 } from '@robis/database';
 import { mailerFromEnv } from '@robis/mailer';
@@ -75,11 +76,12 @@ const runner = new Runner({
   // than being dead-lettered here; one nothing handles shows as waiting on
   // Insights. Automation rules run in the API, which signs the trail (B9),
   // and so do exports (C6), which read tables this role is not given,
-  // repeating issues, which the API files, and sandbox removal: none of
-  // them is among these handlers, and they stay named here as well.
+  // repeating issues, which the API files, sandbox removal and the weekly
+  // status drafts: none of them is among these handlers, and they stay
+  // named here as well.
   // Read at each claim: mail, push and the rest are added below.
   ownKinds: true,
-  exceptKinds: [AUTOMATION_JOB, WORKSPACE_EXPORT_JOB, REPEATS_JOB, SANDBOX_JOB],
+  exceptKinds: [AUTOMATION_JOB, WORKSPACE_EXPORT_JOB, REPEATS_JOB, SANDBOX_JOB, UPDATE_DRAFTS_JOB],
 });
 
 /**

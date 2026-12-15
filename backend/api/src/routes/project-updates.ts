@@ -1,6 +1,14 @@
-import { type Database, projects, projectUpdates, recordAudit, users } from '@robis/database';
+import {
+  type Database,
+  projects,
+  projectUpdateDrafts,
+  projectUpdates,
+  recordAudit,
+  users,
+} from '@robis/database';
 import { can, contracts, isUuid, PROJECT_UPDATE_FRESH_DAYS } from '@robis/shared';
 import { and, desc, eq, gte } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
 import type { FastifyInstance } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
@@ -19,6 +27,8 @@ const UPDATES_SHOWN = 20;
 const UPDATES_PER_HOUR = 20;
 const DAY_MS = 86_400_000;
 
+const approver = alias(users, 'approver');
+
 const columns = {
   id: projectUpdates.id,
   projectId: projectUpdates.projectId,
@@ -26,8 +36,21 @@ const columns = {
   body: projectUpdates.body,
   authorId: projectUpdates.authorId,
   authorName: users.name,
+  approvedByName: approver.name,
   createdAt: projectUpdates.createdAt,
 };
+
+/**
+ * Updates with their author and, for one posted from a weekly draft, who
+ * approved it: the draft keeps the update it posted.
+ */
+const withPeople = (db: Database) =>
+  db
+    .select(columns)
+    .from(projectUpdates)
+    .innerJoin(users, eq(users.id, projectUpdates.authorId))
+    .leftJoin(projectUpdateDrafts, eq(projectUpdateDrafts.updateId, projectUpdates.id))
+    .leftJoin(approver, eq(approver.id, projectUpdateDrafts.decidedBy));
 
 /**
  * Project updates: written by members, read by everyone who may read the
@@ -48,10 +71,7 @@ export async function projectUpdateRoutes(app: FastifyInstance, opts: { db: Data
     { preHandler: [requireAuth, requireMembership(db, 'project:read')] },
     async (request, { params: { projectId } }) => {
       const project = await loadProject(db, currentMembership(request).workspaceId, projectId);
-      const updates = await db
-        .select(columns)
-        .from(projectUpdates)
-        .innerJoin(users, eq(users.id, projectUpdates.authorId))
+      const updates = await withPeople(db)
         .where(eq(projectUpdates.projectId, project.id))
         .orderBy(desc(projectUpdates.createdAt))
         .limit(UPDATES_SHOWN);
@@ -70,6 +90,8 @@ export async function projectUpdateRoutes(app: FastifyInstance, opts: { db: Data
         .selectDistinctOn([projectUpdates.projectId], columns)
         .from(projectUpdates)
         .innerJoin(users, eq(users.id, projectUpdates.authorId))
+        .leftJoin(projectUpdateDrafts, eq(projectUpdateDrafts.updateId, projectUpdates.id))
+        .leftJoin(approver, eq(approver.id, projectUpdateDrafts.decidedBy))
         .innerJoin(projects, eq(projects.id, projectUpdates.projectId))
         .where(
           and(
@@ -105,7 +127,7 @@ export async function projectUpdateRoutes(app: FastifyInstance, opts: { db: Data
         });
         return row!;
       });
-      return { update: { ...made, authorName: me.name } };
+      return { update: { ...made, authorName: me.name, approvedByName: null } };
     },
   );
 
