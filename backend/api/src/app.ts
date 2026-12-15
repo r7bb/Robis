@@ -9,6 +9,12 @@ import Fastify, {
   type FastifyReply,
   type FastifyServerOptions,
 } from 'fastify';
+import { directArchiveRoutes } from './direct/archive.ts';
+import { directBlockRoutes } from './direct/blocks.ts';
+import { directImageRoutes } from './direct/images.ts';
+import { directMessageRoutes } from './direct/message-routes.ts';
+import { directReportRoutes } from './direct/reports.ts';
+import { directRoutes } from './direct/routes.ts';
 import type { Env } from './env.ts';
 import { ApiError } from './errors.ts';
 import { teamWeekRoutes } from './feed/team-week.ts';
@@ -408,6 +414,12 @@ export function buildApp({
   app.register(meetingNotesRoutes, { db });
   app.register(notificationRoutes, { db });
   app.register(chatReadRoutes, { db });
+  app.register(directRoutes, { db });
+  app.register(directMessageRoutes, { db });
+  app.register(directImageRoutes, { db, storage });
+  app.register(directBlockRoutes, { db });
+  app.register(directReportRoutes, { db });
+  app.register(directArchiveRoutes, { db });
   app.register(commentReactionRoutes, { db });
   app.register(starRoutes, { db });
   app.register(issueHistoryRoutes, { db });

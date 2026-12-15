@@ -17,8 +17,8 @@ export type Live = {
   subscribe: (listener: (event: ServerEvent) => void) => () => void;
   /** Hear who is typing in a channel; the returned function stops. */
   subscribeTyping: (listener: (typing: Typing) => void) => () => void;
-  /** Say this person is typing in a channel. */
-  sendTyping: (channelId: string) => void;
+  /** Say this person is typing in a channel, or (`direct`) a conversation of theirs. */
+  sendTyping: (channelId: string, direct?: boolean) => void;
 };
 
 const LiveContext = createContext<Live | null>(null);

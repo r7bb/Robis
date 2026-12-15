@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-355 routes.
+382 routes.
 
 ## activity
 
@@ -843,6 +843,214 @@ The cycles running today on the workspace’s boards, each with how its issues s
 - Query: `today`
 - Answers: 200
 - Name: `cycles.current`
+
+## direct
+
+### `GET /workspaces/{workspaceId}/direct`
+
+Your conversations here, the latest first. Only ever your own.
+
+- Answers: 200
+- Name: `direct.list`
+
+### `POST /workspaces/{workspaceId}/direct`
+
+Start a conversation: with one other member, a pair already talking is given its conversation back; with two to seven, a new group every time, so nobody reads words written before they were in it. Members and up; guests answer but do not start.
+
+- Body: `userIds` (required)
+- Answers: 200
+- Name: `direct.start`
+
+### `GET /workspaces/{workspaceId}/direct/{conversationId}`
+
+One of your conversations.
+
+- Answers: 200
+- Name: `direct.get`
+
+### `POST /workspaces/{workspaceId}/direct/{conversationId}/images`
+
+Send a picture in a conversation as its own message; re-encoded and stripped of metadata, within the workspace’s storage limit. Served to its participants only.
+
+- Body: the file itself, as `image/*`
+- Answers: 201
+- Name: `direct.createImage`
+
+### `POST /workspaces/{workspaceId}/direct/{conversationId}/leave`
+
+Leave a conversation: it is gone from your list for good and nothing more reaches you. Your words stay for the others; a pair, or a group left with one person, turns read-only.
+
+- Answers: 204
+- Name: `direct.leave`
+
+### `GET /workspaces/{workspaceId}/direct/{conversationId}/messages`
+
+A page of a conversation's messages, newest first, with a cursor for the next.
+
+- Query: `limit`, `cursor`
+- Answers: 200
+- Name: `direct.messages`
+
+### `POST /workspaces/{workspaceId}/direct/{conversationId}/messages`
+
+Write in a conversation, optionally as a reply to one of its messages, which is quoted above it.
+
+- Body: `body` (required), `replyToId`
+- Answers: 201
+- Name: `direct.send`
+
+### `DELETE /workspaces/{workspaceId}/direct/{conversationId}/mute`
+
+Unmute a conversation you muted.
+
+- Answers: 204
+- Name: `direct.unmute`
+
+### `PUT /workspaces/{workspaceId}/direct/{conversationId}/mute`
+
+Mute a conversation for yourself: its messages wait unread but tell you nothing. Twice is once.
+
+- Answers: 204
+- Name: `direct.mute`
+
+### `GET /workspaces/{workspaceId}/direct/{conversationId}/pins`
+
+A conversation's pinned messages, the latest pinned first.
+
+- Answers: 200
+- Name: `direct.pins`
+
+### `PUT /workspaces/{workspaceId}/direct/{conversationId}/read`
+
+Mark a conversation read up to its newest message.
+
+- Answers: 200
+- Name: `direct.markRead`
+
+### `GET /workspaces/{workspaceId}/direct/blocks`
+
+The people you blocked here. Nobody else sees it.
+
+- Answers: 200
+- Name: `direct.blocks`
+
+### `DELETE /workspaces/{workspaceId}/direct/blocks/{userId}`
+
+Unblock someone. A 1:1 the block closed stays closed; a new one starts afresh.
+
+- Answers: 204
+- Name: `direct.unblock`
+
+### `PUT /workspaces/{workspaceId}/direct/blocks/{userId}`
+
+Block someone in direct messages here: no new conversation either way, your 1:1 with them closes, their words in a group fold away and nothing of theirs tells you. They are not told. Twice is once.
+
+- Answers: 204
+- Name: `direct.block`
+
+### `POST /workspaces/{workspaceId}/direct/download`
+
+A download address for your own direct messages here as JSON: it works once, for 5 minutes, and only in your own browser session. Pictures are marked, not included.
+
+- Answers: 201
+- Name: `direct.downloadLink`
+
+### `GET /workspaces/{workspaceId}/direct/search`
+
+Search your own conversations here, the latest first. Only ever yours: workspace search never includes direct messages.
+
+- Query: `q` (required)
+- Answers: 200
+- Name: `direct.search`
+
+## direct-messages
+
+### `DELETE /workspaces/{workspaceId}/direct-messages/{messageId}`
+
+Delete your own direct message, and its picture. Nobody else may, admins and owners included.
+
+- Answers: 204
+- Name: `direct.delete`
+
+### `PATCH /workspaces/{workspaceId}/direct-messages/{messageId}`
+
+Change the words of your own direct message; it is marked as edited.
+
+- Body: `body` (required)
+- Answers: 200
+- Name: `direct.update`
+
+### `DELETE /workspaces/{workspaceId}/direct-messages/{messageId}/pin`
+
+Take a pin off a message in your conversation.
+
+- Answers: 200
+- Name: `direct.unpin`
+
+### `PUT /workspaces/{workspaceId}/direct-messages/{messageId}/pin`
+
+Pin a message to its conversation for everyone in it.
+
+- Answers: 200
+- Name: `direct.pin`
+
+### `DELETE /workspaces/{workspaceId}/direct-messages/{messageId}/reactions/{reaction}`
+
+Take your reaction off a direct message.
+
+- Answers: 200
+- Name: `direct.unreact`
+
+### `PUT /workspaces/{workspaceId}/direct-messages/{messageId}/reactions/{reaction}`
+
+Add your reaction to a direct message; adding it twice is one.
+
+- Answers: 200
+- Name: `direct.react`
+
+### `POST /workspaces/{workspaceId}/direct-messages/{messageId}/report`
+
+Report someone else's direct message to the workspace's admins: a copy of it, and of up to 5 of the messages just before it that you tick, goes to their queue. Pictures are not copied.
+
+- Body: `includeIds`, `note`
+- Answers: 201
+- Name: `direct.report`
+
+## direct-messages-enabled
+
+### `PUT /workspaces/{workspaceId}/direct-messages-enabled`
+
+Turn direct messages on or off for the workspace; owners only, in a browser. Off hides every conversation; none is deleted.
+
+- Body: `enabled` (required)
+- Answers: 200
+- Name: `workspaces.setDirectMessagesEnabled`
+
+## direct-reports
+
+### `GET /workspaces/{workspaceId}/direct-reports`
+
+Reports of direct messages, open first and then the latest: what participants chose to show. Admins and owners, in a browser.
+
+- Answers: 200
+- Name: `direct.reports`
+
+### `PUT /workspaces/{workspaceId}/direct-reports/{reportId}/resolve`
+
+Mark a report dealt with. Admins and owners, in a browser.
+
+- Answers: 200
+- Name: `direct.resolveReport`
+
+## direct-retention
+
+### `PUT /workspaces/{workspaceId}/direct-retention`
+
+Keep direct messages here for a number of days (1 to 3650), or until their authors delete them (null). Older ones are deleted within the hour, pictures and all. Owners only, in a browser.
+
+- Body: `days` (required)
+- Answers: 200
+- Name: `workspaces.setDirectRetention`
 
 ## documents
 

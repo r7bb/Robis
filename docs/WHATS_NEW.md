@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Direct messages, read by the people in them and nobody else**
+  (2026-12-15). Write to one person or a small group privately. Admins and
+  owners cannot read it, it is off until an owner turns it on, and it can be
+  searched, downloaded, blocked and reported.
 - **A calmer, sharper look across the app** (2026-12-15). The signed-in app
   has a new coat: Geist type, softer corners, cards that lift off the page,
   quieter lines and focus rings in your theme’s colour.

@@ -1,7 +1,7 @@
 # Threat model: the newest surfaces
 
-Uploads, stories, agents, workspace exports, outbound calls and tokens: what someone might
-try, what stands in the way today, and what is left open. Written from the
+Uploads, stories, agents, workspace exports, outbound calls, tokens and direct messages: what
+someone might try, what stands in the way today, and what is left open. Written from the
 code as it is (2026-11-22), not from a test by anyone outside the project,
 so it describes what is checked, not a guarantee. The checks themselves
 are in [SECURITY_CHECKS.md](SECURITY_CHECKS.md).
@@ -166,6 +166,33 @@ and the confirmed-address rule limit this. An operator takes a reported page
 down without the workspace with `bun run release-notes:take-down <address>`,
 which the workspace's trail records as Robis's doing; there is no report
 link on the page yet.
+
+## Direct messages
+
+Conversations of two to eight people in one workspace, read by their
+current participants and nobody else. Off until an owner turns them on.
+
+| Threat | In the way today | Where |
+| --- | --- | --- |
+| An admin or owner reading other people's conversations | Separate tables that no workspace query names; every route finds a conversation only through the caller's own participant row (not left, no older than their membership), so the role never enters it; the workspace export, search, activity, the trail, mail and webhooks never read these tables. A canary test writes a unique word and reads every other surface, and then every other table row by row, for it | `backend/api/src/direct/access.ts`, `tests/direct-canary.test.ts` |
+| Telling a conversation that exists from one that does not | Every refusal is the same 404 with the same body, for a member not in it, an admin, an owner, a guest, an outsider, someone removed, an agent token and a personal token; a table test asks every direct route as each, and fails when a route is added without an entry | `tests/direct-access.test.ts` |
+| A program reading someone's private words | Agent tokens and personal access tokens are refused on every direct route; agents cannot be added to a conversation | `backend/api/src/direct/access.ts` |
+| Someone who left, or was removed and came back, reading on | Leaving or removal sets their place as left for good; a rejoin makes a newer membership, which no old participant row satisfies; the live connection checks participation on each typing event and personal events go to participants alone | `backend/database/src/direct.ts`, `backend/realtime/src/gateway.ts` |
+| Words reaching people through notices, mail or push | A notice names who wrote, never what, and holds no message id; mail says "X sent you a message"; push carries nothing; muted conversations and blocked people send nothing | `backend/api/src/direct/tell.ts` |
+| Harassment | Blocking closes a shared 1:1, folds the blocked person's words in groups and stops their notices, without telling them; reports copy only the message and up to five before it that the reporter ticks; 20 new conversations a day and 60 messages a minute per person | `backend/api/src/direct/blocks.ts`, `reports.ts`, `routes.ts` |
+| A picture fetched by someone outside the conversation | Uploads are checked for participation before the body is read; served only through a participant check with `private, no-store` | `backend/api/src/direct/images.ts` |
+| A download link copied, logged or replayed | Only its hash is kept; it works once, for five minutes, in the session of the person who asked, never from another site or by HEAD; the token and any direct search are replaced in the request log | `backend/api/src/direct/archive.ts`, `backend/api/src/plugins/tracing.ts` |
+| Words kept longer than wanted | An owner may set a retention period, enforced hourly with pictures queued for removal; deleting an account deletes that person's messages, reactions, blocks and the reports about them, and their words copied into other reports | `backend/worker/src/direct-retention.ts`, `backend/database/src/direct.ts` |
+
+**Left open.** Messages are not end-to-end encrypted: the server, and
+anyone with the database or its backups, can read them. Backups keep
+deleted and expired messages until the backups themselves age out. A
+participant can screenshot or copy what they read, and a report shows the
+admins exactly what the reporter chose. Search sees only plain words in
+English stemming, and a message's picture is not searchable. Nobody is
+told when someone deletes their account and their words vanish from a
+conversation. The retention, report and deletion rules are a draft for
+legal review.
 
 ---
 

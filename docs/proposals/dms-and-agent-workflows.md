@@ -1,7 +1,9 @@
 # Proposal: direct messages and agent workflows
 
 A draft for the owner to decide on, written 2026-12-14 from the code as it
-stands. Nothing here is built. It describes what the design would do and
+stands. Part 1 was approved with every decision answered yes and is now
+built (2026-12-15), as [ROADMAP.md](../ROADMAP.md) describes; Part 2 is
+not built. It describes what the design would do and
 what would check it; it claims nothing about being secure, private in any
 legal sense or compliant with any standard. The parts that read like
 policy (retention, reports, erasure, account deletion) are a draft for

@@ -92,7 +92,14 @@ export function ReplyQuoteLine({ quote }: { quote: Quote }) {
 }
 
 /** Above the message box while a reply is being written: to whom, and a way out (or Escape). */
-function ReplyBar({ message, onCancel }: { message: ChatMessage; onCancel: () => void }) {
+export function ReplyBar({
+  message,
+  onCancel,
+}: {
+  /** A room's message or a direct one: who wrote it, its words, whether it is a picture. */
+  message: Pick<ChatMessage, 'authorName' | 'body'> & { image: object | null };
+  onCancel: () => void;
+}) {
   const firstLine = message.body.split('\n', 1)[0] ?? '';
   return (
     <div className="mb-2 flex items-center gap-2 rounded-md border-l-2 border-accent-soft bg-surface px-2.5 py-1.5 text-xs">

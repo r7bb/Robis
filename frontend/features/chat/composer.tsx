@@ -38,6 +38,7 @@ const MAX_ROWS_PX = 160;
 export function Composer({
   workspaceId,
   channelName,
+  label,
   disabled,
   sending,
   error,
@@ -56,6 +57,8 @@ export function Composer({
   /** Whose members an @name suggests. */
   workspaceId: string;
   channelName: string;
+  /** Who the box writes to, when it is not a room: a direct conversation's people. */
+  label?: string;
   /** Shown over the box inside its frame: "Replying to …" while a reply is written. */
   above?: ReactNode;
   /** Escape in the box (after the emoji list has had it): leaves a reply. */
@@ -210,9 +213,9 @@ export function Composer({
                 ? 'Chat needs a connection'
                 : disabled
                   ? 'Pick a channel to start talking'
-                  : `Message #${channelName}…`
+                  : `Message ${label ?? `#${channelName}`}…`
             }
-            aria-label={`Message #${channelName}`}
+            aria-label={`Message ${label ?? `#${channelName}`}`}
             name="message"
             autoComplete="off"
             className="max-h-40 min-h-9 flex-1 resize-none rounded-md border border-line bg-surface px-3 py-1.5 text-sm placeholder-shown:overflow-hidden placeholder-shown:text-ellipsis placeholder-shown:whitespace-nowrap text-content placeholder:text-faint focus:border-accent-soft focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft disabled:opacity-50"

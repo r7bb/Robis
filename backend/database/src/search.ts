@@ -33,7 +33,10 @@ export type SearchKind =
  */
 const START = '\u0002';
 const STOP = '\u0003';
-const HEADLINE_OPTIONS = `StartSel=${START}, StopSel=${STOP}, MaxFragments=1, MaxWords=24, MinWords=8`;
+export const HEADLINE_OPTIONS = `StartSel=${START}, StopSel=${STOP}, MaxFragments=1, MaxWords=24, MinWords=8`;
+
+/** The two marks a headline uses, to strip from text before it is excerpted. */
+export const HEADLINE_MARKS = START + STOP;
 
 /** A headline split into its plain and matched pieces. */
 export function headlineParts(headline: string): HighlightPart[] {

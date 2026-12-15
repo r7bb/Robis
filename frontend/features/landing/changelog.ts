@@ -46,13 +46,34 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-15',
     area: 'Product',
+    title: 'Direct messages, read by the people in them and nobody else',
+    brief:
+      'Write to one person or a small group privately. Admins and owners cannot read it, it is off until an owner turns it on, and it can be searched, downloaded, blocked and reported.',
+    summary:
+      "Direct messages are here, off until a workspace's owner turns them on. Start a conversation with one person, or a group of three to eight, from Direct messages in the sidebar; guests can answer but not start one. Only the people in a conversation read it: admins and owners cannot, in the app or in the workspace export, and agents and access tokens are refused. Everything chat has is here too: unread counts, typing, edits, replies, reactions, pins and pictures. A notice says who wrote, never what. You can leave a conversation, block someone (they are not told), or report a message, which sends the admins a copy of it and of up to five before it that you choose. Search covers your own conversations, and Download my messages gives you a file of them by a link that works once. An owner can set how long messages are kept, and deleting your account deletes your messages. Leaving or being removed is for good: rejoining does not bring old conversations back. The retention, report and deletion rules are a draft for legal review.",
+    checked:
+      'An access table that asks every direct route as a member not in the conversation, an admin, an owner, a guest, an outsider, someone removed, an agent token and a personal token, and expects the same 404 as an unknown id; a canary test that writes a unique word and reads every other surface and every other table for it; tests by name for leaving, groups, blocking, reports, limits, search, the download link, retention and account deletion; a live-connection test that a non-participant hears nothing; lint, typecheck, knip and the full suite.',
+    feature: {
+      name: 'Direct messages',
+      where: 'Direct messages in the sidebar, once an owner turns them on under People',
+      layers: [
+        'Screen: a conversation list with search and unread counts, a thread with replies, reactions, pins and pictures, and block, report and leave',
+        'API: every route reaches a conversation only through your own current place in it, and refuses agent and access tokens with the same 404',
+        'Realtime: personal events and typing to participants alone, checked against the database each time',
+        'Database: tables of their own, never named by workspace search or the export; a worker job deletes messages past the retention period hourly',
+      ],
+    },
+  },
+  {
+    date: '2026-12-15',
+    area: 'Product',
     title: 'A calmer, sharper look across the app',
     brief:
       'The signed-in app has a new coat: Geist type, softer corners, cards that lift off the page, quieter lines and focus rings in your theme’s colour.',
     summary:
       'Every workspace page and your account now use Geist, the typeface the home page already had, with tighter headings and figures that line up. Corners follow one scale: 8px for buttons and fields, 10px for cards, 14px for panels and 18px for dialogs. Things are told apart by layers, not lines: a board column is a quiet lane and its cards lift off it, rising a pixel under the pointer; menus, the peek and dialogs sit on deeper shadows, which on light themes take the theme’s own ink instead of black. Borders inside panels are fainter, rows and menu items light up with the same soft wash on every theme, and anything that can take focus shows a ring in your accent. Empty places say what goes there in a soft panel with an icon, the account page groups its settings in panels, documents read as a page in 15px type, and the issue page gathers its fields in one panel. Nothing moves when you ask for less motion, and nothing loops. The landing pages are unchanged. The rules are written down in docs/DESIGN.md.',
     checked:
-      'Typecheck, lint and the full test suite; a production build of the web app. Not yet looked at in a browser: check robis.me after deploying, in a dark and a light theme, at a laptop and a phone size.',
+      'Typecheck, lint and the full test suite; a production build of the web app; then looked at on robis.me after deploying, on a board in a dark theme (Midnight) and a light one (Daylight) at a laptop size, and at a phone size, with nothing scrolling sideways.',
   },
   {
     date: '2026-12-15',

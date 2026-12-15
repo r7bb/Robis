@@ -212,7 +212,7 @@ function RoomHeader({
 }
 
 /** Who else is typing here, said once and quietly; nothing shows when nobody is. */
-function TypingLine({ names }: { names: readonly string[] }) {
+export function TypingLine({ names }: { names: readonly string[] }) {
   const line = typingLine(names);
   return (
     <p aria-live="polite" className="h-5 px-4 text-xs text-faint">

@@ -11,6 +11,8 @@ import {
   agentTokens,
   type Database,
   type DocumentNotice,
+  directConversations,
+  directParticipants,
   type EventMeta,
   findMembership,
   InstrumentRecorder,
@@ -24,6 +26,8 @@ import {
   subscribeToPresence,
   twoFactor,
   users,
+  workspaceMembers,
+  workspaces,
 } from '@robis/database';
 import { Registry } from '@robis/metrics';
 import {
@@ -42,10 +46,11 @@ import {
 } from '@robis/shared';
 import { contextFrom, endSpan, SpanKind, startSpan } from '@robis/telemetry';
 import { log } from '@robis/telemetry/log';
-import { and, eq, gt, isNotNull, isNull, or } from 'drizzle-orm';
+import { and, eq, gt, gte, isNotNull, isNull, or } from 'drizzle-orm';
 import type postgres from 'postgres';
 import * as Y from 'yjs';
 import { cleanAwareness } from './awareness.ts';
+import { directTypingRelay } from './direct-typing.ts';
 import { DocumentRooms, documentInWorkspace } from './documents.ts';
 import { MAX_MESSAGE_BYTES, messageBudget } from './message-budget.ts';
 import { PresenceRegistry } from './presence.ts';
@@ -75,6 +80,7 @@ const CLIENT_MESSAGE_TYPES: ReadonlySet<string> = new Set<ClientMessage['type']>
   'location',
   'ping',
   'typing',
+  'typing.direct',
   'doc.open',
   'doc.close',
   'doc.update',
@@ -135,6 +141,48 @@ async function notReadyBecause(
     }
   }
   return null;
+}
+
+/**
+ * A direct conversation's current participants, if `userId` is one of them
+ * in a workspace with direct messages on, and it is open to new words;
+ * null otherwise. As the API decides it (`loadConversation`): a place left
+ * is no place, and one older than its holder's membership neither.
+ */
+async function directAudience(
+  db: Database,
+  workspaceId: string,
+  conversationId: string,
+  userId: string,
+): Promise<string[] | null> {
+  const rows = await db
+    .select({ userId: directParticipants.userId })
+    .from(directParticipants)
+    .innerJoin(
+      directConversations,
+      and(
+        eq(directConversations.id, directParticipants.conversationId),
+        eq(directConversations.workspaceId, workspaceId),
+        isNull(directConversations.closedAt),
+      ),
+    )
+    .innerJoin(
+      workspaces,
+      and(eq(workspaces.id, workspaceId), eq(workspaces.directMessagesEnabled, true)),
+    )
+    .innerJoin(
+      workspaceMembers,
+      and(
+        eq(workspaceMembers.workspaceId, workspaceId),
+        eq(workspaceMembers.userId, directParticipants.userId),
+        gte(directParticipants.joinedAt, workspaceMembers.createdAt),
+      ),
+    )
+    .where(
+      and(eq(directParticipants.conversationId, conversationId), isNull(directParticipants.leftAt)),
+    );
+  const ids = rows.map((row) => row.userId);
+  return ids.includes(userId) ? ids : null;
 }
 
 type SocketData = {
@@ -217,6 +265,14 @@ export async function createGateway(options: GatewayOptions) {
   const typing = typingRelay({
     instanceId,
     sockets: () => sockets,
+    publish: (message) => publishPresence(db, message),
+  });
+  // Who is typing in a direct conversation: to its participants only (direct-typing.ts).
+  const directTyping = directTypingRelay({
+    instanceId,
+    sockets: () => sockets,
+    audience: (workspaceId, conversationId, userId) =>
+      directAudience(db, workspaceId, conversationId, userId),
     publish: (message) => publishPresence(db, message),
   });
 
@@ -487,6 +543,7 @@ export async function createGateway(options: GatewayOptions) {
       async close(socket) {
         sockets.delete(socket);
         typing.forget(socket.data.connectionId);
+        directTyping.forget(socket.data.connectionId);
         budget.forget(socket.data.connectionId);
 
         // Let queued handlers finish before releasing rooms, so an update still
@@ -623,6 +680,8 @@ export async function createGateway(options: GatewayOptions) {
         return handlePing(socket);
       case 'typing':
         return typing.heardFrom(socket, message.channelId);
+      case 'typing.direct':
+        return directTyping.heardFrom(socket, message.conversationId);
       case 'doc.open':
         return handleDocOpen(socket, message.documentId);
       case 'doc.close':
@@ -892,6 +951,7 @@ export async function createGateway(options: GatewayOptions) {
     if (message.instanceId === instanceId) return;
     // Typing rides the same channel, but is not presence: it is passed on, not kept.
     if (message.kind === 'typing') return typing.fromPeer(message);
+    if (message.kind === 'typing.direct') return directTyping.fromPeer(message);
 
     for (const workspaceId of presence.apply(message)) broadcastPresence(workspaceId);
   }

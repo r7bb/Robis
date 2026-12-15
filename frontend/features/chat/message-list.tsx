@@ -1,6 +1,6 @@
 'use client';
 
-import type { Avatar as AvatarRef, UserStatus } from '@robis/shared';
+import type { Avatar as AvatarRef, MessageReaction, UserStatus } from '@robis/shared';
 import Link from 'next/link';
 import { Fragment, useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { DeleteButton } from '../../components/delete-button.tsx';
@@ -36,7 +36,7 @@ import { MessageBody } from './message-body.tsx';
 import { EditMessage } from './message-edit.tsx';
 import { MessageMenu } from './message-menu.tsx';
 import { PinButton, PinnedMark } from './message-pins.tsx';
-import { MessageReactions, ReactPicker } from './message-reactions.tsx';
+import { MessageReactions, ReactPicker, useReactTo } from './message-reactions.tsx';
 import { ReplyButton, ReplyQuote, useReplyStart } from './message-reply.tsx';
 import { SaveButton } from './message-save.tsx';
 import type { ChatMessage } from './types.ts';
@@ -111,6 +111,11 @@ export function MessageList({
   const { people } = usePeople(workspaceId);
   const myHandle = (currentUserId && people.get(currentUserId)?.username) || null;
   const facts = useMemberFacts();
+  const reactTo = useReactTo(workspaceId);
+  const reactInMenu = (messageId: string, reaction: MessageReaction, on: boolean) => {
+    const message = messages.find((m) => m.id === messageId);
+    if (message) reactTo.mutate({ message, reaction, on });
+  };
   const latest = useRef({ messages, currentUserId });
   latest.current = { messages, currentUserId };
   useEffect(() => {
@@ -315,10 +320,9 @@ export function MessageList({
             })}
           </ol>
           <MessageMenu
-            workspaceId={workspaceId}
             column={messagesColumn}
             messages={messages}
-            canReact={canReact}
+            onReact={canReact ? reactInMenu : undefined}
           />
 
           <div ref={bottomAnchor} />
@@ -613,11 +617,11 @@ function MessageActions({
 }
 
 /**
- * A picture posted to the room (B2): shown at a size that leaves the
+ * A picture posted to the room (B2), or sent in a direct message: shown at a size that leaves the
  * conversation readable, opening full size in a new tab. Its width and
  * height are known, so the transcript does not jump as it loads.
  */
-function MessagePicture({
+export function MessagePicture({
   image,
   by,
 }: {

@@ -1016,6 +1016,34 @@
       "when": 1797317271475,
       "tag": "0144_asks",
       "breakpoints": true
+    },
+    {
+      "idx": 145,
+      "version": "7",
+      "when": 1797320872302,
+      "tag": "0145_direct_messages",
+      "breakpoints": true
+    },
+    {
+      "idx": 146,
+      "version": "7",
+      "when": 1797322270450,
+      "tag": "0146_direct_reactions",
+      "breakpoints": true
+    },
+    {
+      "idx": 147,
+      "version": "7",
+      "when": 1797323120330,
+      "tag": "0147_direct_blocks_and_reports",
+      "breakpoints": true
+    },
+    {
+      "idx": 148,
+      "version": "7",
+      "when": 1797323711979,
+      "tag": "0148_direct_retention_and_downloads",
+      "breakpoints": true
     }
   ]
 }

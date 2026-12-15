@@ -13,7 +13,11 @@ const SAY_EVERY_MS = 2000;
  * this person is. Nothing is kept: a name goes four seconds after its last
  * word, and the list empties when the channel changes.
  */
-export function useTyping(channelId: string | null): { names: string[]; typed: () => void } {
+export function useTyping(
+  channelId: string | null,
+  /** A direct conversation's id rather than a room's. */
+  direct = false,
+): { names: string[]; typed: () => void } {
   const { subscribeTyping, sendTyping } = useLive();
   const [typing, setTyping] = useState<ReadonlyMap<string, { name: string; at: number }>>(
     new Map(),
@@ -24,10 +28,10 @@ export function useTyping(channelId: string | null): { names: string[]; typed: (
     setTyping(new Map());
     if (!channelId) return;
     return subscribeTyping((heard) => {
-      if (heard.channelId !== channelId) return;
+      if (heard.channelId !== channelId || Boolean(heard.direct) !== direct) return;
       setTyping((now) => new Map(now).set(heard.userId, { name: heard.name, at: Date.now() }));
     });
-  }, [channelId, subscribeTyping]);
+  }, [channelId, direct, subscribeTyping]);
 
   // Each name goes four seconds after it was last heard; nothing ticks while nobody types.
   useEffect(() => {
@@ -48,8 +52,8 @@ export function useTyping(channelId: string | null): { names: string[]; typed: (
     const now = Date.now();
     if (now - lastSaid.current < SAY_EVERY_MS) return;
     lastSaid.current = now;
-    sendTyping(channelId);
-  }, [channelId, sendTyping]);
+    sendTyping(channelId, direct);
+  }, [channelId, direct, sendTyping]);
 
   return { names: [...typing.values()].map((entry) => entry.name), typed };
 }

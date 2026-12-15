@@ -239,6 +239,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Direct messages, read by the people in them and nobody else.** Write to
+  one person or a small group privately. Admins and owners cannot read it,
+  it is off until an owner turns it on, and it can be searched, downloaded,
+  blocked and reported.
 - **A calmer, sharper look across the app.** The signed-in app has a new
   coat: Geist type, softer corners, cards that lift off the page, quieter
   lines and focus rings in your theme’s colour.
@@ -246,8 +250,6 @@ no write lost and nothing done twice.
   The first screen is ROBIS and nothing else. Scrolling walks through its
   letters, and after S the promise and the way in rise under the whole word
   and stay.
-- **A board opens cleanly in Safari.** Opening a board in Safari no longer
-  makes the page throw itself away and draw again.
 
 <!-- latest:end -->
 

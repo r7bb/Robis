@@ -302,6 +302,9 @@ export function notificationLine(item: NotificationLine): string {
       return `${c.actor} asked you in ${c.title || 'chat'}${said(c.excerpt)}`;
     case 'story_reply':
       return `${c.actor} replied to your story`;
+    // Never what was said: the words stay in the conversation.
+    case 'direct_message':
+      return `${c.actor} sent you a message`;
     case 'cycle_ending':
       return `${c.title || 'A cycle'} ends tomorrow${said(c.body)}`;
     case 'issue_due':

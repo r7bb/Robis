@@ -145,9 +145,26 @@ repeating meetings kept at the organiser's local time across clock
 changes; .ics import, with invitees matched to the roster for admins; and
 a week view of meetings and due issues in the viewer's own zone.
 
+**Direct messages.** One to one, or groups of three to eight, behind an
+owner's switch that starts off. Their own tables, reached only through
+the caller's current place in a conversation: admins and owners cannot
+read them in the app or the export, agent tokens and personal access
+tokens are refused, guests answer but do not start, and rejoining a
+workspace does not bring old conversations back. Unread counts, typing,
+notices that say who wrote but never what, edits, replies, reactions,
+pins and pictures; leaving, blocking, and reports that copy only what a
+participant chooses to show. Search over your own conversations, a
+download of them by a link that works once, a retention period an owner
+may set, and an account's messages deleted with it. A canary test reads
+every other surface for a direct message's words. The design and the
+owner's decisions are in
+[proposals/dms-and-agent-workflows.md](proposals/dms-and-agent-workflows.md);
+the threats in [THREAT_MODEL.md](THREAT_MODEL.md). The retention, report
+and deletion rules are a draft for legal review.
+
 **Security checks (E3).** Trivy scans the repository and the images, an
 OWASP ZAP baseline scan of the stack runs in CI against triaged rules, and
-a threat model covers uploads, stories, agents, outbound calls and tokens
+a threat model covers uploads, stories, agents, outbound calls, tokens and direct messages
 ([SECURITY_CHECKS.md](SECURITY_CHECKS.md), [THREAT_MODEL.md](THREAT_MODEL.md),
 [SECURITY.md](../SECURITY.md)). What is checked, not a claim of security.
 No active scan yet, and nobody outside the project has tested it.
@@ -314,11 +331,6 @@ the same review.
 **Any compliance claim.** The code does what these documents describe. That
 is not the same as being certified, secure or compliant, and they do not say
 it is.
-
-**Direct messages.** They need a different privacy story: who may read the
-transcript, what an export contains, what happens when somebody leaves.
-Bolting them onto a workspace-scoped table would answer those questions badly
-and silently.
 
 **A public project directory with match percentages.** Robis workspaces are
 private tenancies with invite-only membership, and the 404-not-403 rule is

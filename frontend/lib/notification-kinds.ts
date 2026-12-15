@@ -29,6 +29,10 @@ export const NOTIFICATION_KIND_NAMES: Record<NotificationKind, { name: string; w
     name: 'Story replies',
     when: 'Someone replies to a story of yours.',
   },
+  direct_message: {
+    name: 'Direct messages',
+    when: 'Someone writes to you directly. Never what they wrote: only who.',
+  },
   cycle_ending: {
     name: 'Cycles ending',
     when: 'The day before a cycle ends, while issues of yours in it are still open.',

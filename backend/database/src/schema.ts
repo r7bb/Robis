@@ -578,6 +578,19 @@ export const workspaces = pgTable(
      */
     storiesEnabled: boolean('stories_enabled').notNull().default(true),
     /**
+     * Whether people here may write to each other directly. Off until an
+     * owner turns it on: while off, every direct route answers as if
+     * nothing were there. Turning it off hides conversations, it does not
+     * delete them.
+     */
+    directMessagesEnabled: boolean('direct_messages_enabled').notNull().default(false),
+    /**
+     * Days a direct message is kept, if an owner set a limit: older ones are
+     * deleted within the hour after they pass it, pictures and all. Null
+     * keeps them until their authors delete them.
+     */
+    directRetentionDays: integer('direct_retention_days'),
+    /**
      * Assistance (D3): summaries, draft agendas and issue drafts from the
      * optional language-model provider. Off until an admin turns it on, and
      * it needs the server's key as well; until both, nothing written here
@@ -2419,7 +2432,8 @@ export const mutations = pgTable(
  * Deliberately not direct messages. DMs need a different privacy story (who
  * may read the transcript, what an export contains, what happens when
  * somebody leaves the workspace) and bolting them onto a workspace-scoped
- * table would answer those questions badly and silently. A channel is
+ * table would answer those questions badly and silently, so they have
+ * tables of their own (`directConversations` and after). A channel is
  * readable by exactly the people who can read the workspace -- a rule that
  * already exists, and is already tested.
  */
@@ -3384,5 +3398,241 @@ export const statusBeats = pgTable(
     primaryKey({ columns: [t.component, t.minute] }),
     check('status_beats_component', sql`${t.component} in ('api', 'realtime', 'worker')`),
     index('status_beats_minute').on(t.minute),
+  ],
+);
+
+/**
+ * Direct messages: a conversation between two to eight people in one
+ * workspace, readable by its current participants and by nobody else,
+ * whatever their role.
+ *
+ * Separate tables rather than a flag on `messages`, on purpose. A dozen
+ * reads take `messages` by workspace alone (search, exports, Insights, the
+ * year in review, an issue's In chat list), and each would have to learn to
+ * leave a flagged row out; one that forgot would leak. A table they never
+ * name is left out by construction. Every route reaches these rows through
+ * one participant check (`loadConversation` in the API).
+ *
+ * A pair has a `pairKey` (both ids, sorted) so two people share one 1:1. It
+ * is cleared when the pair closes (one of them left, was removed, deleted
+ * their account, or blocked the other), so a later 1:1 between the same
+ * two starts afresh and nobody regains words from before.
+ */
+export const directConversations = pgTable(
+  'direct_conversations',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    isGroup: boolean('is_group').notNull().default(false),
+    pairKey: text('pair_key'),
+    createdById: uuid('created_by_id').references(() => users.id, { onDelete: 'set null' }),
+    /** Read-only from then: a pair with someone gone, or a block between them. */
+    closedAt: timestamp('closed_at', { withTimezone: true }),
+    /** The newest message's time, for the list's order; its creation until then. */
+    lastMessageAt: timestamp('last_message_at', { withTimezone: true }).notNull().defaultNow(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex('direct_conversations_pair_key')
+      .on(t.workspaceId, t.pairKey)
+      .where(sql`${t.pairKey} is not null`),
+    check('direct_conversations_pair_is_not_group', sql`${t.pairKey} is null or not ${t.isGroup}`),
+  ],
+);
+
+/**
+ * Who is in a conversation. A row with `leftAt` set no longer reads it:
+ * leaving, removal from the workspace, and a rejoin afterwards all keep it
+ * set, so access is never restored. Goes with the account by cascade.
+ */
+export const directParticipants = pgTable(
+  'direct_participants',
+  {
+    conversationId: uuid('conversation_id')
+      .notNull()
+      .references(() => directConversations.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    joinedAt: timestamp('joined_at', { withTimezone: true }).notNull().defaultNow(),
+    leftAt: timestamp('left_at', { withTimezone: true }),
+    /** The newest message they have seen; later ones by others are unread. */
+    lastReadAt: timestamp('last_read_at', { withTimezone: true }),
+    /** Muted: its messages stay unread but tell them nothing. */
+    muted: boolean('muted').notNull().default(false),
+  },
+  (t) => [
+    primaryKey({ columns: [t.conversationId, t.userId] }),
+    // One person's conversations in a workspace: the list, and every check.
+    index('direct_participants_user_idx').on(t.userId, t.workspaceId),
+  ],
+);
+
+/**
+ * One direct message, shaped like `messages`: edits, a reply quote, a pin
+ * and a picture. Its author's account going deletes it (their words, which
+ * nobody else chose to keep); the code that deletes one queues its
+ * picture's removal, since a cascade cannot.
+ */
+export const directMessages = pgTable(
+  'direct_messages',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    conversationId: uuid('conversation_id')
+      .notNull()
+      .references(() => directConversations.id, { onDelete: 'cascade' }),
+    authorId: uuid('author_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    body: text('body').notNull(),
+    editedAt: timestamp('edited_at', { withTimezone: true }),
+    pinnedAt: timestamp('pinned_at', { withTimezone: true }),
+    pinnedBy: uuid('pinned_by').references(() => users.id, { onDelete: 'set null' }),
+    imageKey: text('image_key'),
+    imageContentType: text('image_content_type'),
+    imageBytes: integer('image_bytes'),
+    imageWidth: integer('image_width'),
+    imageHeight: integer('image_height'),
+    replyToId: uuid('reply_to_id').references((): AnyPgColumn => directMessages.id, {
+      onDelete: 'set null',
+    }),
+    createdAt: createdAt(),
+    searchVector: tsvector('search_vector').generatedAlwaysAs(
+      sql`to_tsvector('english', coalesce(body, ''))`,
+    ),
+  },
+  (t) => [
+    index('direct_messages_conversation_created_idx').on(t.conversationId, t.createdAt, t.id),
+    index('direct_messages_search_idx').using('gin', t.searchVector),
+    index('direct_messages_reply_to_idx').on(t.replyToId).where(sql`${t.replyToId} is not null`),
+    // The retention sweep reads a workspace's oldest first.
+    index('direct_messages_workspace_created_idx').on(t.workspaceId, t.createdAt),
+    index('direct_messages_author_idx').on(t.authorId),
+    uniqueIndex('direct_messages_image_key_key').on(t.imageKey),
+    index('direct_messages_conversation_pinned_idx')
+      .on(t.conversationId, t.pinnedAt.desc())
+      .where(sql`${t.pinnedAt} is not null`),
+  ],
+);
+
+/**
+ * A quick reaction on a direct message, as `message_reactions` is on a
+ * room's: the same fixed set, one of each per person. Apart from it so a
+ * query over room reactions can never count a conversation's.
+ */
+export const directReactions = pgTable(
+  'direct_reactions',
+  {
+    messageId: uuid('message_id')
+      .notNull()
+      .references(() => directMessages.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    reaction: text('reaction', { enum: MESSAGE_REACTIONS }).notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.messageId, t.userId, t.reaction] }),
+    index('direct_reactions_user_idx').on(t.userId),
+  ],
+);
+
+/**
+ * Someone a person will not hear from in direct messages here: no new
+ * conversation either way, their shared 1:1 closed, their words in a group
+ * folded away, and no notice of them. Only the one who blocked sees it.
+ */
+export const directBlocks = pgTable(
+  'direct_blocks',
+  {
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    blockerId: uuid('blocker_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    blockedId: uuid('blocked_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.workspaceId, t.blockerId, t.blockedId] }),
+    // "Has either of these two blocked the other": asked from both sides.
+    index('direct_blocks_blocked_idx').on(t.workspaceId, t.blockedId),
+  ],
+);
+
+/** One message as a report copies it for the admins: words, never a stored file. */
+export type ReportedMessage = {
+  /** Whose words, so their account going takes this copy too; never shown. */
+  authorId: string;
+  authorName: string;
+  body: string;
+  createdAt: string;
+  /** It carried a picture, which a report does not copy. */
+  picture: boolean;
+  /** The message reported, as against one before it the reporter ticked. */
+  reported: boolean;
+};
+
+/**
+ * A participant's report of a direct message: a copy of it, and of up to
+ * five before it the reporter ticked, for the workspace's admins. The only
+ * way an admin ever reads a direct message's words, and only these. A copy,
+ * so deleting the message does not withdraw it; the reported author's
+ * account going takes it, as it takes all their words.
+ */
+export const directReports = pgTable(
+  'direct_reports',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    reporterId: uuid('reporter_id').references(() => users.id, { onDelete: 'set null' }),
+    reportedUserId: uuid('reported_user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    messages: jsonb('messages').$type<ReportedMessage[]>().notNull(),
+    note: text('note'),
+    resolvedAt: timestamp('resolved_at', { withTimezone: true }),
+    resolvedBy: uuid('resolved_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+  },
+  (t) => [index('direct_reports_workspace_idx').on(t.workspaceId, t.resolvedAt, t.createdAt)],
+);
+
+/**
+ * A link to download your own direct messages, made on request: only its
+ * hash is kept, it works for minutes, once, and only with your own browser
+ * session. Used or expired, the row goes.
+ */
+export const directDownloads = pgTable(
+  'direct_downloads',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    linkHash: text('link_hash').notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex('direct_downloads_link_hash_key').on(t.linkHash),
+    index('direct_downloads_expires_idx').on(t.expiresAt),
   ],
 );

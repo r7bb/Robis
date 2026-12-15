@@ -35,6 +35,8 @@ type Item = {
     endsOn?: string;
     /** A post on the feed (a mention in it, or in a comment on it). */
     postId?: string;
+    /** A direct conversation of the reader's: its page, never its words. */
+    conversationId?: string;
   };
 };
 
@@ -159,6 +161,9 @@ export function describeNotification(
     case 'story_reply':
       // The words are kept with the story, which shows them while it lasts.
       return { actor, did: 'replied to your story', subject: '', body: undefined };
+    case 'direct_message':
+      // Who, never what: the words stay in the conversation.
+      return { actor, did: 'sent you a message', subject: '', body: undefined };
     case 'space_answer':
       return {
         actor,
@@ -214,6 +219,7 @@ export function notificationHref(item: Item): string {
   const ws = `/workspaces/${workspaceId}`;
   // The first place this entry names, most particular first.
   const places: (string | null)[] = [
+    payload.conversationId ? `${ws}/direct?c=${encodeURIComponent(payload.conversationId)}` : null,
     // An arrival in triage opens the inbox, where it is decided.
     item.kind === 'triage_arrival' && payload.projectId
       ? `${ws}/projects/${payload.projectId}/triage`

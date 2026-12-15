@@ -136,7 +136,8 @@ export function useRealtime(
             return;
 
           case 'typing':
-            if (message.workspaceId === workspaceId) onTypingRef.current?.(message);
+          case 'typing.direct':
+            if (message.workspaceId === workspaceId) onTypingRef.current?.(typingOf(message));
             return;
 
           case 'error':
@@ -198,18 +199,37 @@ export function useRealtime(
     }
   }, [location]);
 
-  /** Says this person is typing in a channel; the gateway passes it on at most every couple of seconds. */
-  const sendTyping = useCallback((channelId: string) => {
-    if (socketRef.current?.readyState === WebSocket.OPEN) {
-      socketRef.current.send(JSON.stringify({ type: 'typing', channelId } satisfies ClientMessage));
-    }
+  /**
+   * Says this person is typing in a channel, or in a direct conversation of
+   * theirs; the gateway passes it on at most every couple of seconds.
+   */
+  const sendTyping = useCallback((channelId: string, direct = false) => {
+    if (socketRef.current?.readyState !== WebSocket.OPEN) return;
+    const message: ClientMessage = direct
+      ? { type: 'typing.direct', conversationId: channelId }
+      : { type: 'typing', channelId };
+    socketRef.current.send(JSON.stringify(message));
   }, []);
 
   return { presence, state, sendTyping };
 }
 
-/** Someone typing in a channel, as the gateway passes it on. */
-export type Typing = { channelId: string; userId: string; name: string };
+/** Someone typing in a channel (or, `direct`, a conversation of yours), as the gateway passes it on. */
+export type Typing = { channelId: string; userId: string; name: string; direct?: boolean };
+
+/**
+ * Who is typing where, a room or a direct conversation alike. A direct one
+ * is only ever sent to its participants (backend/realtime/src/direct-typing.ts).
+ */
+function typingOf(message: Extract<ServerMessage, { type: 'typing' | 'typing.direct' }>): Typing {
+  if (message.type === 'typing') return message;
+  return {
+    channelId: message.conversationId,
+    userId: message.userId,
+    name: message.name,
+    direct: true,
+  };
+}
 
 /**
  * A function that runs `pull` once per burst: calls within 150 ms of the

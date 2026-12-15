@@ -110,7 +110,8 @@ export function useHomeLive({
     () => ({
       onEvent(event) {
         // Your own inbox's news, not the workspace's: nothing to show here.
-        if (event.type === 'notification.created') return;
+        // Nor a direct conversation's: private, and never a line on the home.
+        if (event.type === 'notification.created' || event.type === 'direct.changed') return;
         // Nobody did it (stories that reached their 24 hours): no spark, no line.
         const { actorId } = event;
         if (actorId === null) return;

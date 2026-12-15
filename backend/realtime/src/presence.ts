@@ -91,6 +91,7 @@ export class PresenceRegistry {
 
       // Typing shares the channel but is not presence (typing.ts): no roster changes.
       case 'typing':
+      case 'typing.direct':
         return [];
     }
   }
