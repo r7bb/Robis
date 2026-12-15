@@ -21,7 +21,8 @@ import {
 
 /** The key two people's one 1:1 shares: both ids, sorted, so either may start it. */
 export function pairKeyOf(a: string, b: string): string {
-  return [a, b].sort().join(':');
+  // Lower-cased, as Postgres reads a uuid in either case as one.
+  return [a.toLowerCase(), b.toLowerCase()].sort().join(':');
 }
 
 /**

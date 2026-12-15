@@ -19813,7 +19813,6 @@
                 "type": "object",
                 "properties": {
                   "includeIds": {
-                    "default": [],
                     "maxItems": 5,
                     "type": "array",
                     "items": {

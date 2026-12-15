@@ -7,6 +7,7 @@ import {
   publishEvent,
 } from '@robis/database';
 import { and, eq, isNull } from 'drizzle-orm';
+import { loggableError } from '../errors.ts';
 import { blockersOf } from './blocks.ts';
 
 /**
@@ -92,7 +93,10 @@ export async function tellDirect(
     await notifyDirect(db, input);
   } catch (error) {
     // Ids only: a log line never carries what was said.
-    log.warn({ err: error, conversationId: input.conversationId }, 'direct notice not sent');
+    log.warn(
+      { err: loggableError(error), conversationId: input.conversationId },
+      'direct notice not sent',
+    );
   }
 }
 

@@ -3,7 +3,6 @@ import {
   directBlocks,
   directConversations,
   type Executor,
-  pairKeyOf,
   users,
   workspaceMembers,
 } from '@robis/database';
@@ -133,14 +132,20 @@ export async function directBlockRoutes(app: FastifyInstance, opts: { db: Databa
           .insert(directBlocks)
           .values({ workspaceId, blockerId: me, blockedId: userId })
           .onConflictDoNothing();
-        // Their 1:1 closes, for both: read-only, its key let go.
+        // Every 1:1 the two share closes, for both: read-only, its key let
+        // go. Found by who is in it rather than by its key, so no 1:1 of
+        // theirs is missed however it came to be.
         return tx
           .update(directConversations)
           .set({ closedAt: sql`coalesce(${directConversations.closedAt}, now())`, pairKey: null })
           .where(
             and(
               eq(directConversations.workspaceId, workspaceId),
-              eq(directConversations.pairKey, pairKeyOf(me, userId)),
+              eq(directConversations.isGroup, false),
+              sql`exists (select 1 from direct_participants p
+                where p.conversation_id = ${directConversations.id} and p.user_id = ${me})`,
+              sql`exists (select 1 from direct_participants p
+                where p.conversation_id = ${directConversations.id} and p.user_id = ${userId}::uuid)`,
             ),
           )
           .returning({ id: directConversations.id });
