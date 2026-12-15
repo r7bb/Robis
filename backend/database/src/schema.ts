@@ -144,6 +144,13 @@ export const users = pgTable(
      * due, and any triage week. Off (the default) until the person asks.
      */
     weeklySummary: boolean('weekly_summary').notNull().default(false),
+    /**
+     * How the person arranged their home: the cards in order, each shown or
+     * hidden (`HomeLayout` in the contracts). Null until they change it, so
+     * the usual home, and any card added later, is what they see. Read
+     * leniently: a card since removed is ignored.
+     */
+    homeLayout: jsonb('home_layout'),
     passwordHash: text('password_hash').notNull(),
     /**
      * When the account was deleted (stage 1, item 10). The row stays, emptied

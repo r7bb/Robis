@@ -4,21 +4,20 @@ import { contracts, resolveTheme } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { MyInvitations } from '../../components/my-invitations.tsx';
 import { NotificationBell } from '../../components/notification-bell.tsx';
 import type { RiverSeries } from '../../features/home/activity-river.tsx';
-import { CatchUpCard } from '../../features/home/catch-up-card.tsx';
 import { HomeHero } from '../../features/home/home-hero.tsx';
 import { HomePanel, HomeSections, useHomeSection } from '../../features/home/home-sections.tsx';
+import { EditHomeButton, HomeToday } from '../../features/home/home-today.tsx';
 import { LiveStrip } from '../../features/home/live-feed.tsx';
-import { MentionsCard } from '../../features/home/mentions-card.tsx';
-import { NeedsYou } from '../../features/home/needs-you.tsx';
 import { NewWorkspace } from '../../features/home/new-workspace.tsx';
+import { todayCards } from '../../features/home/today-cards.tsx';
+import { useHomeLayout } from '../../features/home/use-home-layout.ts';
 import { useHomeLive } from '../../features/home/use-home-live.ts';
 import { OVERVIEW_KEY, useOverview } from '../../features/home/use-overview.ts';
 import { WorkspaceGrid } from '../../features/home/workspace-grid.tsx';
-import { YourDay } from '../../features/home/your-day.tsx';
 import { call, type WorkspaceSummary } from '../../lib/api.ts';
 import { getSyncEngine } from '../../lib/sync.ts';
 import { useRequireAvatar } from '../../lib/use-require-avatar.ts';
@@ -46,6 +45,7 @@ export default function WorkspacesPage() {
   const router = useRouter();
   usePageTitle('Workspaces');
   const [section, setSection] = useHomeSection();
+  const [editing, setEditing] = useState(false);
   const queryClient = useQueryClient();
 
   const me = useQuery({
@@ -61,6 +61,10 @@ export default function WorkspacesPage() {
     enabled: me.isSuccess,
   });
   const overview = useOverview(me.isSuccess);
+  // Asked for beside `/auth/me`, not after it: it is small, and the cards wait on it.
+  const layout = useHomeLayout(!me.isError);
+  const editButton = useEditFocus(editing);
+  const canEdit = section === 'today' && layout !== null && !editing;
 
   const refreshAll = () => {
     queryClient.invalidateQueries({ queryKey: ['workspaces'] });
@@ -141,11 +145,14 @@ export default function WorkspacesPage() {
         waiting={overview.data ? overview.data.assignedTotal : null}
         open={overview.data ? openTotal : null}
         sections={
-          <HomeSections
-            section={section}
-            onChange={setSection}
-            workspaces={workspaces.data ? list.length : null}
-          />
+          <div className="flex flex-wrap items-center gap-3">
+            <HomeSections
+              section={section}
+              onChange={setSection}
+              workspaces={workspaces.data ? list.length : null}
+            />
+            {canEdit ? <EditHomeButton ref={editButton} onClick={() => setEditing(true)} /> : null}
+          </div>
         }
         actions={
           <>
@@ -190,27 +197,19 @@ export default function WorkspacesPage() {
         )}
 
         <HomePanel section="today" shown={section === 'today'} className="home-panel mt-4">
-          {/* What changed while you were away and what is yours to do, the
-              day it fits into, and where you were named, side by side; one
-              column on a phone. */}
-          <div className="home-today grid items-start gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1.1fr)_minmax(0,0.9fr)]">
-            <div className="home-today-stack min-w-0 space-y-4">
-              <CatchUpCard userId={me.data?.user.id} workspaceNames={workspaceNames} />
-              <NeedsYou
-                issues={overview.data?.assigned ?? []}
-                total={overview.data?.assignedTotal ?? 0}
-                loading={overview.isPending}
-                accentBy={accentBy}
-              />
-              <MyInvitations me={me.data} focusAfter="workspaces-heading" />
-            </div>
-            <YourDay
-              issues={overview.data?.assigned ?? []}
-              loading={overview.isPending}
-              accentBy={accentBy}
-            />
-            <MentionsCard />
-          </div>
+          <HomeToday
+            layout={layout}
+            editing={editing}
+            onEditingChange={setEditing}
+            after={<MyInvitations me={me.data} focusAfter="workspaces-heading" />}
+            cards={todayCards({
+              myId,
+              overview: overview.data,
+              loading: overview.isPending,
+              accentBy,
+              workspaceNames,
+            })}
+          />
         </HomePanel>
 
         <HomePanel
@@ -242,4 +241,18 @@ export default function WorkspacesPage() {
       </div>
     </main>
   );
+}
+
+/**
+ * Back from Edit home, the focus returns to the button that opened it, so
+ * a keyboard is not dropped at the top of the page.
+ */
+function useEditFocus(editing: boolean) {
+  const button = useRef<HTMLButtonElement>(null);
+  const wasEditing = useRef(false);
+  useEffect(() => {
+    if (wasEditing.current && !editing) button.current?.focus();
+    wasEditing.current = editing;
+  }, [editing]);
+  return button;
 }

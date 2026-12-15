@@ -13,6 +13,7 @@ export * from './durations.ts';
 export * from './estimate-filter.ts';
 export * from './events.ts';
 export * from './follow-ups.ts';
+export * from './home-layout.ts';
 export * from './http/index.ts';
 export * from './images.ts';
 export * from './limits.ts';

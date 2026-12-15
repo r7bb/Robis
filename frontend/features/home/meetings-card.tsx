@@ -1,0 +1,124 @@
+'use client';
+
+import Link from 'next/link';
+import { formatClock } from '../../lib/i18n/format.ts';
+import { meetingState } from '../../lib/today.ts';
+import { CardLoading, HomeCard } from './home-card.tsx';
+import { type TodayMeeting, useMinute, useTodayMeetings } from './use-today-meetings.ts';
+
+const MINUTE = 60_000;
+/** Within this, "in 12 min"; further off, the clock time is enough. */
+const SOON_SAYING_MINUTES = 60;
+
+type State = ReturnType<typeof meetingState>;
+
+/**
+ * Every meeting today across your workspaces, in time order: the ones still
+ * to come in full, those over faded, the one under way marked, and a Join
+ * button once it is about to start. The same request Your day reads.
+ */
+export function MeetingsCard() {
+  const now = useMinute();
+  const meetings = useTodayMeetings(now);
+  const list = meetings.data
+    ? [...meetings.data.meetings].sort((a, b) => a.startsAt.localeCompare(b.startsAt))
+    : [];
+  const ahead = now
+    ? list.filter((m) => meetingState(new Date(m.startsAt), m.durationMinutes, now) !== 'over')
+        .length
+    : 0;
+
+  return (
+    <HomeCard
+      id="home-meetings"
+      title="Meetings today"
+      aside={
+        list.length > 0 ? (
+          <span className="text-xs tabular-nums text-muted">
+            {ahead === 0 ? 'All done' : `${ahead} to go`}
+          </span>
+        ) : null
+      }
+    >
+      {!now || meetings.isPending ? (
+        <CardLoading />
+      ) : meetings.isError ? (
+        <p role="alert" className="text-sm text-faint">
+          Today’s meetings could not be loaded.{' '}
+          <button
+            type="button"
+            onClick={() => meetings.refetch()}
+            className="underline underline-offset-2 hover:text-content"
+          >
+            Try again
+          </button>
+        </p>
+      ) : list.length === 0 ? (
+        <p className="text-sm leading-relaxed text-faint">
+          No meetings today. Ones you are invited to show here, with a way in.
+        </p>
+      ) : (
+        // Rows reach out by their own padding, so their words share the card's edge.
+        <ol className="-mx-3 space-y-1">
+          {list.map((meeting) => (
+            <MeetingRow
+              key={meeting.id}
+              meeting={meeting}
+              state={meetingState(new Date(meeting.startsAt), meeting.durationMinutes, now)}
+              now={now}
+            />
+          ))}
+        </ol>
+      )}
+    </HomeCard>
+  );
+}
+
+/** Where a meeting stands, in a few words. */
+function standing(meeting: TodayMeeting, state: State, now: Date): string {
+  if (meeting.myResponse === 'no') return 'You said no';
+  const start = new Date(meeting.startsAt);
+  const end = new Date(start.getTime() + meeting.durationMinutes * MINUTE);
+  if (state === 'over') return 'Over';
+  if (state === 'now') return `Under way, until ${formatClock(end)}`;
+  const minutes = Math.round((start.getTime() - now.getTime()) / MINUTE);
+  return minutes <= SOON_SAYING_MINUTES ? `In ${minutes} min` : `${meeting.durationMinutes} min`;
+}
+
+function MeetingRow({ meeting, state, now }: { meeting: TodayMeeting; state: State; now: Date }) {
+  const start = new Date(meeting.startsAt);
+  const faded = state === 'over' || meeting.myResponse === 'no';
+  const joinable = meeting.joinUrl && (state === 'now' || state === 'soon');
+  return (
+    <li
+      className={`flex items-center gap-3 rounded-xl px-3 py-2 transition-colors hover:bg-surface/70 ${faded ? 'opacity-60' : ''}`}
+    >
+      <time
+        dateTime={start.toISOString()}
+        className={`w-16 shrink-0 whitespace-nowrap font-mono text-xs ${state === 'now' ? 'text-accent' : 'text-faint'}`}
+      >
+        {formatClock(start)}
+      </time>
+      <Link
+        href={`/workspaces/${meeting.workspaceId}/meetings`}
+        className="min-w-0 flex-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+      >
+        <span className="block truncate text-sm text-content">{meeting.title}</span>
+        <span className="mt-0.5 flex min-w-0 gap-2 text-xs text-muted">
+          <span className="shrink-0">{standing(meeting, state, now)}</span>
+          <span className="min-w-0 truncate text-faint">{meeting.workspaceName}</span>
+        </span>
+      </Link>
+      {joinable ? (
+        <a
+          href={meeting.joinUrl!}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-11 shrink-0 items-center rounded-md bg-accent px-3 text-xs font-medium text-accent-contrast transition hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 sm:min-h-0 sm:py-1"
+        >
+          Join<span className="sr-only"> {meeting.title}</span>
+        </a>
+      ) : null}
+    </li>
+  );
+}

@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-349 routes.
+352 routes.
 
 ## activity
 
@@ -289,6 +289,28 @@ Check your account trail's chain; names the first bad link.
 
 - Answers: 200
 - Name: `auth.verifyEvents`
+
+### `DELETE /auth/me/home-layout`
+
+Put your home back as it was: every card, in the usual order.
+
+- Answers: 200
+- Name: `homeLayout.reset`
+
+### `GET /auth/me/home-layout`
+
+How you arranged your home: which cards show, in what order. Null until you change it. Nobody else reads it.
+
+- Answers: 200
+- Name: `homeLayout.get`
+
+### `PUT /auth/me/home-layout`
+
+Arrange your home: the cards in order, each shown or hidden. Each card at most once; a card left out appears in its usual place.
+
+- Body: `widgets` (required)
+- Answers: 200
+- Name: `homeLayout.set`
 
 ### `PUT /auth/me/local-time`
 

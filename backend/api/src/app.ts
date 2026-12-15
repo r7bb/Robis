@@ -65,6 +65,7 @@ import { feedbackRoutes } from './routes/feedback.ts';
 import { followRoutes } from './routes/follows.ts';
 import { forecastRoutes } from './routes/forecasts.ts';
 import { githubRoutes } from './routes/github.ts';
+import { homeLayoutRoutes } from './routes/home-layout.ts';
 import { importRoutes } from './routes/imports.ts';
 import { insightRoutes } from './routes/insights.ts';
 import { triageInsightRoutes } from './routes/insights-triage.ts';
@@ -375,6 +376,7 @@ export function buildApp({
   app.register(sandboxRoutes, { db, env, clearSession, ...sandbox });
   app.register(workspaceRoutes, { db });
   app.register(overviewRoutes, { db });
+  app.register(homeLayoutRoutes, { db });
   app.register(catchUpRoutes, { db });
   app.register(accountDeletionRoutes, { db, clearSession });
   app.register(memberRoutes, { db });

@@ -1,0 +1,103 @@
+'use client';
+
+import Link from 'next/link';
+import { boardHref } from '../../lib/links.ts';
+import { CardLoading, HomeCard } from './home-card.tsx';
+import type { Overview } from './use-overview.ts';
+
+type BoardOfMine = Overview['assignedByBoard'][number];
+
+/**
+ * Where your open issues are: each board with any, how many, and a bar
+ * against the busiest, in the workspace's colour. A row opens the board
+ * showing only yours.
+ */
+export function BoardsCard({
+  boards,
+  total,
+  loading,
+  myId,
+  accentBy,
+}: {
+  boards: readonly BoardOfMine[];
+  total: number;
+  loading: boolean;
+  myId: string;
+  accentBy: ReadonlyMap<string, string>;
+}) {
+  const most = Math.max(1, ...boards.map((board) => board.open));
+  return (
+    <HomeCard
+      id="home-boards"
+      title="Yours by board"
+      aside={
+        total > 0 ? <span className="text-xs tabular-nums text-muted">{total} open</span> : null
+      }
+    >
+      {loading ? (
+        <CardLoading />
+      ) : boards.length === 0 ? (
+        <p className="text-sm leading-relaxed text-faint">
+          No open issues of yours on any board. When one is assigned to you, its board shows here.
+        </p>
+      ) : (
+        // Rows reach out by their own padding, so their words share the card's edge.
+        <ul className="-mx-3 space-y-1">
+          {boards.map((board) => (
+            <li key={board.projectId}>
+              <BoardRow
+                board={board}
+                share={board.open / most}
+                href={boardHref(board.workspaceId, board.projectId, {
+                  filter: { assigneeId: myId },
+                })}
+                accent={accentBy.get(board.workspaceId)}
+              />
+            </li>
+          ))}
+        </ul>
+      )}
+    </HomeCard>
+  );
+}
+
+function BoardRow({
+  board,
+  share,
+  href,
+  accent,
+}: {
+  board: BoardOfMine;
+  /** Its count against the busiest board's, 0 to 1. */
+  share: number;
+  href: string;
+  accent: string | undefined;
+}) {
+  const colour = accent ? `rgb(${accent})` : undefined;
+  return (
+    <Link
+      href={href}
+      className="group block rounded-xl px-3 py-2.5 transition-colors hover:bg-surface/70 focus-visible:bg-surface/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+    >
+      <span className="flex min-w-0 items-baseline gap-2">
+        <span className="min-w-0 truncate text-sm text-content">{board.name}</span>
+        <span className="shrink-0 font-mono text-xs text-faint">{board.key}</span>
+        <span className="ml-auto shrink-0 text-sm font-medium tabular-nums text-content">
+          {board.open}
+          <span className="sr-only"> open {board.open === 1 ? 'issue' : 'issues'} of yours</span>
+        </span>
+      </span>
+      <span className="mt-1.5 flex items-center gap-3">
+        <span aria-hidden="true" className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface">
+          <span
+            className="block h-full rounded-full bg-accent opacity-80 transition-opacity group-hover:opacity-100"
+            style={{ width: `${Math.max(6, share * 100)}%`, backgroundColor: colour }}
+          />
+        </span>
+        <span className="w-28 shrink-0 truncate text-right text-xs text-muted sm:w-32">
+          {board.workspaceName}
+        </span>
+      </span>
+    </Link>
+  );
+}
