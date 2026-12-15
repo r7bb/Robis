@@ -43,7 +43,7 @@ export function CardFooter({
     /** Since when it has been in its status, as the server last said. */
     statusSince?: string | Date | null;
   };
-  labels: ReadonlyMap<string, { name: string; colour: string }>;
+  labels: ReadonlyMap<string, { name: string; colour: string; description?: string | null }>;
   avatars: ReadonlyMap<string, AvatarRef>;
   /** Still waiting on an issue not yet done. */
   blocked: boolean;
@@ -87,7 +87,12 @@ export function CardFooter({
         {shown.length > 0 ? (
           <span className="flex items-center gap-1">
             {shown.map((label) => (
-              <LabelDot key={label.id} name={label.name} colour={label.colour} />
+              <LabelDot
+                key={label.id}
+                name={label.name}
+                colour={label.colour}
+                description={label.description}
+              />
             ))}
           </span>
         ) : null}

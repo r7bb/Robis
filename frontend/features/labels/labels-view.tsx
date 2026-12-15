@@ -1,0 +1,173 @@
+'use client';
+
+import {
+  contracts,
+  LABEL_COLOURS,
+  LABEL_DESCRIPTION_MAX,
+  type LabelColour,
+  type ResponseOf,
+} from '@robis/shared';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { type FormEvent, useState } from 'react';
+import { DeleteButton } from '../../components/delete-button.tsx';
+import { LabelChip } from '../../components/ui/badges.tsx';
+import { Button, ErrorState, InlineError } from '../../components/ui/primitives.tsx';
+import { call } from '../../lib/api.ts';
+
+type Label = ResponseOf<(typeof contracts)['labels.list']>['labels'][number];
+
+const FIELD =
+  'rounded-md border border-line bg-surface px-2 py-1.5 text-sm outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60';
+
+/**
+ * Every label in the workspace, with what each is for. Those who make labels
+ * rename, recolour, describe and delete them here; everyone else reads.
+ */
+export function LabelsView({ workspaceId, canEdit }: { workspaceId: string; canEdit: boolean }) {
+  const labels = useQuery({
+    queryKey: ['labels', workspaceId],
+    queryFn: () => call(contracts['labels.list'], { params: { workspaceId } }),
+  });
+  if (labels.error) return <ErrorState message={(labels.error as Error).message} />;
+  if (!labels.data) return <p className="text-sm text-muted">Loading labels…</p>;
+  if (labels.data.labels.length === 0) {
+    return (
+      <p className="text-sm text-muted">
+        No labels yet. Make one from any issue, under Labels, then come back to describe it.
+      </p>
+    );
+  }
+  return (
+    <ul className="divide-y divide-line/60 rounded-xl border border-line/70 bg-raised shadow-card">
+      {labels.data.labels.map((label) => (
+        <LabelRow key={label.id} workspaceId={workspaceId} label={label} canEdit={canEdit} />
+      ))}
+    </ul>
+  );
+}
+
+function LabelRow({
+  workspaceId,
+  label,
+  canEdit,
+}: {
+  workspaceId: string;
+  label: Label;
+  canEdit: boolean;
+}) {
+  const queryClient = useQueryClient();
+  const [editing, setEditing] = useState(false);
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ['labels', workspaceId] });
+  const remove = useMutation({
+    mutationFn: () =>
+      call(contracts['labels.delete'], { params: { workspaceId, labelId: label.id } }),
+    onSuccess: refresh,
+  });
+
+  return (
+    <li className="px-4 py-3">
+      {editing ? (
+        <LabelForm workspaceId={workspaceId} label={label} onDone={() => setEditing(false)} />
+      ) : (
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <LabelChip name={label.name} colour={label.colour} />
+            <p className="mt-1 text-sm text-muted">
+              {label.description ?? <span className="text-faint">No description</span>}
+            </p>
+          </div>
+          {canEdit ? (
+            <div className="flex shrink-0 items-center gap-1">
+              <Button size="sm" variant="ghost" onClick={() => setEditing(true)}>
+                Edit
+              </Button>
+              <DeleteButton
+                allowed
+                kind="label"
+                name={label.name}
+                cascade="It comes off every issue that has it."
+                onConfirm={() => remove.mutateAsync()}
+              />
+            </div>
+          ) : null}
+        </div>
+      )}
+    </li>
+  );
+}
+
+function LabelForm({
+  workspaceId,
+  label,
+  onDone,
+}: {
+  workspaceId: string;
+  label: Label;
+  onDone: () => void;
+}) {
+  const queryClient = useQueryClient();
+  const [name, setName] = useState(label.name);
+  const [colour, setColour] = useState<LabelColour>(label.colour);
+  const [description, setDescription] = useState(label.description ?? '');
+  const save = useMutation({
+    mutationFn: () =>
+      call(contracts['labels.update'], {
+        params: { workspaceId, labelId: label.id },
+        body: { name: name.trim(), colour, description },
+      }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['labels', workspaceId] });
+      onDone();
+    },
+  });
+
+  function onSubmit(event: FormEvent) {
+    event.preventDefault();
+    if (name.trim()) save.mutate();
+  }
+
+  return (
+    <form onSubmit={onSubmit} className="grid gap-2 sm:grid-cols-[minmax(0,12rem)_auto_1fr]">
+      <input
+        value={name}
+        onChange={(event) => setName(event.target.value)}
+        name="label-name"
+        autoComplete="off"
+        maxLength={40}
+        aria-label="Label name"
+        className={FIELD}
+      />
+      <select
+        value={colour}
+        onChange={(event) => setColour(event.target.value as LabelColour)}
+        aria-label="Label colour"
+        className={`${FIELD} text-muted`}
+      >
+        {LABEL_COLOURS.map((c) => (
+          <option key={c} value={c}>
+            {c}
+          </option>
+        ))}
+      </select>
+      <input
+        value={description}
+        onChange={(event) => setDescription(event.target.value)}
+        name="label-description"
+        autoComplete="off"
+        maxLength={LABEL_DESCRIPTION_MAX}
+        placeholder="What it is for, e.g. Something that worked and stopped…"
+        aria-label="What the label is for"
+        className={FIELD}
+      />
+      <div className="flex items-center gap-2 sm:col-span-3">
+        <Button size="sm" variant="primary" type="submit" disabled={save.isPending || !name.trim()}>
+          {save.isPending ? 'Saving…' : 'Save'}
+        </Button>
+        <Button size="sm" variant="ghost" onClick={onDone}>
+          Cancel
+        </Button>
+        {save.error ? <InlineError>{(save.error as Error).message}</InlineError> : null}
+      </div>
+    </form>
+  );
+}

@@ -17,8 +17,22 @@ const label = z.object({
   id: uuid,
   name: z.string(),
   colour: z.enum(LABEL_COLOURS),
+  /** What it is for, shown wherever it is; null until someone writes one. */
+  description: z.string().nullable().default(null),
   createdAt: timestamp,
 });
+
+/** The most a label's description holds. */
+export const LABEL_DESCRIPTION_MAX = 200;
+
+/** A description as written: trimmed, and blank means none. */
+const labelDescription = z
+  .string()
+  .trim()
+  .max(LABEL_DESCRIPTION_MAX, `Keep it to ${LABEL_DESCRIPTION_MAX} characters`)
+  .transform((text) => text || null)
+  .nullable();
+const labelName = z.string().trim().min(1, 'Name the label').max(40);
 
 export const labelContracts = {
   'labels.list': contract({
@@ -34,10 +48,28 @@ export const labelContracts = {
     summary: 'Make a label; names are unique in a workspace, whatever their case.',
     params: workspaceParams,
     body: z.object({
-      name: z.string().trim().min(1, 'Name the label').max(40),
+      name: labelName,
       colour: z.enum(LABEL_COLOURS),
+      description: labelDescription.optional(),
     }),
     status: 201,
+    response: z.object({ label }),
+  }),
+  'labels.update': contract({
+    method: 'PATCH',
+    path: '/workspaces/:workspaceId/labels/:labelId',
+    summary:
+      'Change a label: its name (still unique in the workspace, whatever the case), colour or description.',
+    params: workspaceParams.extend({ labelId: z.string() }),
+    body: z
+      .object({
+        name: labelName.optional(),
+        colour: z.enum(LABEL_COLOURS).optional(),
+        description: labelDescription.optional(),
+      })
+      .refine((body) => Object.values(body).some((value) => value !== undefined), {
+        message: 'Say what to change',
+      }),
     response: z.object({ label }),
   }),
   'labels.delete': contract({

@@ -2,6 +2,7 @@
 
 import { contracts, LABEL_COLOURS, type LabelColour } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import Link from 'next/link';
 import { type FormEvent, useState } from 'react';
 import { LabelChip } from '../../components/ui/badges.tsx';
 import { call } from '../../lib/api.ts';
@@ -70,7 +71,12 @@ export function LabelPicker({
       <div className="flex flex-wrap items-center gap-1.5">
         {mine.length === 0 && <span className="text-sm text-faint">No labels</span>}
         {mine.map((label) => (
-          <LabelChip key={label.id} name={label.name} colour={label.colour} />
+          <LabelChip
+            key={label.id}
+            name={label.name}
+            colour={label.colour}
+            description={label.description}
+          />
         ))}
         {canEdit && (
           <button
@@ -96,7 +102,11 @@ export function LabelPicker({
                     onChange={() => toggle(label.id)}
                     disabled={set.isPending}
                   />
-                  <LabelChip name={label.name} colour={label.colour} />
+                  <LabelChip
+                    name={label.name}
+                    colour={label.colour}
+                    description={label.description}
+                  />
                 </label>
               </li>
             ))}
@@ -137,6 +147,12 @@ export function LabelPicker({
               {(error as Error).message}
             </p>
           )}
+          <Link
+            href={`/workspaces/${workspaceId}/labels`}
+            className="mt-3 inline-block text-xs text-muted underline-offset-2 hover:text-content hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft"
+          >
+            Rename or describe labels
+          </Link>
         </div>
       )}
     </div>

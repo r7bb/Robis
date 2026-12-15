@@ -3220,6 +3220,8 @@ export const labels = pgTable(
       .references(() => workspaces.id, { onDelete: 'cascade' }),
     name: text('name').notNull(),
     colour: labelColour('colour').notNull(),
+    /** What the label is for, shown wherever it is; none until someone writes one. */
+    description: text('description'),
     createdAt: createdAt(),
   },
   (t) => [uniqueIndex('labels_workspace_name_key').on(t.workspaceId, sql`lower(${t.name})`)],

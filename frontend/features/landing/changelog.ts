@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-15',
     area: 'Product',
+    title: 'Labels you can rename, recolour and describe',
+    brief:
+      'A Labels page lists every label with what it is for; members rename, recolour, describe or delete them, and the description shows on hover wherever the label is.',
+    summary:
+      'Labels could be made from an issue but never changed: a typo stayed, and nobody new knew what p-infra meant. Now a Labels page, from the command palette or from Rename or describe labels in any issue’s label list, shows every label with a line on what it is for. Members rename, recolour and describe them there, or delete one, which takes it off every issue that has it. The description shows when you hover the label on a card or an issue. Names stay unique whatever their case, and every change is in the activity trail.',
+    checked:
+      'API tests for a description kept on making a label and listed with it, blank meaning none, the length limit, a rename with recolour and redescribe recorded in the trail, changing one thing leaving the rest, a name clash in any case refused, a guest refused, another workspace’s label and a malformed id not found, and an empty change refused; unit tests for the hover text and the palette entry; lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-15',
+    area: 'Product',
     title: 'Cards say when they have been stuck a while',
     brief:
       'A card a week or more in progress or in review shows how long, such as 9d here, so work that has stalled stands out on the board.',

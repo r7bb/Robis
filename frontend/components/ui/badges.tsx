@@ -1,4 +1,5 @@
 import type { IssuePriority, IssueStatus, ProjectHealthState } from '@robis/shared';
+import { labelTitle } from '../../lib/label-title.ts';
 import { STATUS_NAMES } from '../../lib/status-names.ts';
 
 /**
@@ -125,9 +126,18 @@ const LABEL_DOTS: Record<string, string> = {
   violet: 'bg-violet-400',
 };
 
-export function LabelDot({ name, colour }: { name: string; colour: string }) {
+export function LabelDot({
+  name,
+  colour,
+  description,
+}: {
+  name: string;
+  colour: string;
+  description?: string | null;
+}) {
+  const title = labelTitle(name, description);
   return (
-    <span title={name} className="inline-flex">
+    <span title={title} className="inline-flex">
       <span
         aria-hidden="true"
         className={`h-2 w-2 rounded-full ${LABEL_DOTS[colour] ?? LABEL_DOTS.slate}`}
@@ -137,9 +147,18 @@ export function LabelDot({ name, colour }: { name: string; colour: string }) {
   );
 }
 
-export function LabelChip({ name, colour }: { name: string; colour: string }) {
+export function LabelChip({
+  name,
+  colour,
+  description,
+}: {
+  name: string;
+  colour: string;
+  description?: string | null;
+}) {
   return (
     <span
+      title={description ? labelTitle(name, description) : undefined}
       className={`inline-flex max-w-[12rem] items-center truncate rounded-full border px-2 py-0.5 text-[10px] font-medium ${LABEL_STYLES[colour] ?? LABEL_STYLES.slate}`}
     >
       {name}

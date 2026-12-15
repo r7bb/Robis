@@ -62,6 +62,7 @@ const PAGES = [
   { path: 'activity', title: 'Activity', keywords: ['history', 'log', 'trail'] },
   { path: 'saved', title: 'Saved messages', keywords: ['bookmarks', 'kept', 'later'] },
   { path: 'automations', title: 'Automations', keywords: ['rules', 'when', 'auto', 'triggers'] },
+  { path: 'labels', title: 'Labels', keywords: ['tags', 'categories', 'describe'] },
 ] as const;
 
 /** Offered only where the workspace has direct messages on. */

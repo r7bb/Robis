@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-394 routes.
+395 routes.
 
 ## activity
 
@@ -1622,7 +1622,7 @@ A workspace's labels, by name.
 
 Make a label; names are unique in a workspace, whatever their case.
 
-- Body: `name` (required), `colour` (required)
+- Body: `name` (required), `colour` (required), `description`
 - Answers: 201
 - Name: `labels.create`
 
@@ -1632,6 +1632,14 @@ Delete a label; it comes off every issue that had it.
 
 - Answers: 204
 - Name: `labels.delete`
+
+### `PATCH /workspaces/{workspaceId}/labels/{labelId}`
+
+Change a label: its name (still unique in the workspace, whatever the case), colour or description.
+
+- Body: `name`, `colour`, `description`
+- Answers: 200
+- Name: `labels.update`
 
 ## me
 

@@ -32,6 +32,23 @@ import { withIdempotency } from '../plugins/idempotency.ts';
 
 const UNIQUE_VIOLATION = '23505';
 
+/** A label as the API answers with it. */
+const LABEL_ROW = {
+  id: labels.id,
+  name: labels.name,
+  colour: labels.colour,
+  description: labels.description,
+  createdAt: labels.createdAt,
+};
+
+/** A name another label has, in any case, as the conflict the client shows. */
+function nameTaken(error: unknown): never {
+  if (pgErrorCode(error) === UNIQUE_VIOLATION) {
+    throw ApiError.conflict('A label with that name exists already', 'label_exists');
+  }
+  throw error;
+}
+
 /**
  * Of these label ids, those still the workspace's, in the order given. In a
  * transaction, `hold` keeps them from being removed until it commits.
@@ -110,6 +127,53 @@ export async function replaceLabels(
   return issue;
 }
 
+/** What a label edit may change; a field left out stays as it is. */
+type LabelChange = {
+  name?: string;
+  colour?: (typeof labels.$inferSelect)['colour'];
+  description?: string | null;
+};
+
+/**
+ * Change a label in the caller's transaction and record it, naming it as
+ * it was too, so the trail reads as a rename. Only this workspace's label.
+ */
+async function editLabel(
+  tx: Tx,
+  actor: AuditActor,
+  { workspaceId, labelId, change }: { workspaceId: string; labelId: string; change: LabelChange },
+) {
+  const mine = and(eq(labels.id, labelId), eq(labels.workspaceId, workspaceId));
+  const [before] = await tx.select({ name: labels.name }).from(labels).where(mine).for('update');
+  if (!before) throw ApiError.notFound('Label not found');
+  const [row] = await tx
+    .update(labels)
+    .set({
+      ...(change.name !== undefined ? { name: change.name } : {}),
+      ...(change.colour !== undefined ? { colour: change.colour } : {}),
+      ...(change.description !== undefined ? { description: change.description } : {}),
+    })
+    .where(mine)
+    .returning(LABEL_ROW);
+  await recordAudit(tx, actor, {
+    workspaceId,
+    entityType: 'label',
+    entityId: labelId,
+    eventType: 'label.updated',
+    payload: {
+      name: row!.name,
+      from: before.name,
+      colour: row!.colour,
+      // Which fields, not their text: a description-only edit still shows.
+      changed: Object.entries(change)
+        .filter(([, value]) => value !== undefined)
+        .map(([field]) => field)
+        .sort(),
+    },
+  });
+  return row!;
+}
+
 export async function labelRoutes(app: FastifyInstance, opts: { db: Database }) {
   const { db } = opts;
 
@@ -120,12 +184,7 @@ export async function labelRoutes(app: FastifyInstance, opts: { db: Database }) 
     async (request) => {
       const { workspaceId } = currentMembership(request);
       const rows = await db
-        .select({
-          id: labels.id,
-          name: labels.name,
-          colour: labels.colour,
-          createdAt: labels.createdAt,
-        })
+        .select(LABEL_ROW)
         .from(labels)
         .where(eq(labels.workspaceId, workspaceId))
         .orderBy(asc(labels.name));
@@ -144,13 +203,13 @@ export async function labelRoutes(app: FastifyInstance, opts: { db: Database }) 
           const label = await db.transaction(async (tx) => {
             const [row] = await tx
               .insert(labels)
-              .values({ workspaceId, name: body.name, colour: body.colour })
-              .returning({
-                id: labels.id,
-                name: labels.name,
-                colour: labels.colour,
-                createdAt: labels.createdAt,
-              });
+              .values({
+                workspaceId,
+                name: body.name,
+                colour: body.colour,
+                description: body.description ?? null,
+              })
+              .returning(LABEL_ROW);
             await recordAudit(tx, auditActor(request), {
               workspaceId,
               entityType: 'label',
@@ -162,10 +221,27 @@ export async function labelRoutes(app: FastifyInstance, opts: { db: Database }) 
           });
           return shape(contracts['labels.create'], { label });
         } catch (error) {
-          if (pgErrorCode(error) === UNIQUE_VIOLATION) {
-            throw ApiError.conflict('A label with that name exists already', 'label_exists');
-          }
-          throw error;
+          return nameTaken(error);
+        }
+      });
+    },
+  );
+
+  serve(
+    app,
+    contracts['labels.update'],
+    { preHandler: [requireAuth, requireMembership(db, 'project:update')] },
+    async (request, { params: { labelId }, body }, reply) => {
+      const { workspaceId } = currentMembership(request);
+      if (!isUuid(labelId)) throw ApiError.notFound('Label not found');
+      return withIdempotency(db, request, reply, 200, async () => {
+        try {
+          const label = await db.transaction((tx) =>
+            editLabel(tx, auditActor(request), { workspaceId, labelId, change: body }),
+          );
+          return shape(contracts['labels.update'], { label });
+        } catch (error) {
+          return nameTaken(error);
         }
       });
     },

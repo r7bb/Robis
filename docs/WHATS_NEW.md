@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Labels you can rename, recolour and describe** (2026-12-15). A Labels
+  page lists every label with what it is for; members rename, recolour,
+  describe or delete them, and the description shows on hover wherever the
+  label is.
 - **Cards say when they have been stuck a while** (2026-12-15). A card a
   week or more in progress or in review shows how long, such as 9d here, so
   work that has stalled stands out on the board.

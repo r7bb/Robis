@@ -255,6 +255,14 @@ describe('pages', () => {
     expect(automations.keywords).toContain('rules');
   });
 
+  test('labels, by name or as tags', () => {
+    const { s, visited } = sources();
+    const labels = byId(workspaceCommands(s).local, 'page:labels');
+    labels.run?.();
+    expect(visited).toEqual([`/workspaces/${WS}/labels`]);
+    expect(labels.keywords).toContain('tags');
+  });
+
   test('direct messages only where the workspace has them on', () => {
     const off = workspaceCommands(sources().s).local.map((c) => c.id);
     expect(off).not.toContain('page:direct');
