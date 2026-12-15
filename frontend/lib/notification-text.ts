@@ -149,6 +149,13 @@ export function describeNotification(
         subject: payload.issueKey ?? null,
         body: payload.issueTitle ?? undefined,
       };
+    case 'ask':
+      return {
+        actor,
+        did: 'asked you in',
+        subject: payload.title ?? 'chat',
+        body: payload.excerpt,
+      };
     case 'story_reply':
       // The words are kept with the story, which shows them while it lasts.
       return { actor, did: 'replied to your story', subject: '', body: undefined };

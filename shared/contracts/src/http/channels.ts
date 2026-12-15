@@ -7,6 +7,7 @@ import {
   updateChannelSchema,
   uuid,
 } from '../schemas.ts';
+import { askWire } from './asks.ts';
 import { workspaceParams } from './common.ts';
 import { contract, timestamp } from './contract.ts';
 
@@ -67,6 +68,8 @@ const message = z.object({
   saved: z.boolean().default(false),
   /** The message this one answers, quoted above it; null when it answers none (or it was deleted). */
   replyTo: replyQuote.nullable().default(null),
+  /** Asked of someone (asks from chat): who, by when, and whether it still waits; null when never asked. */
+  ask: askWire.nullable().default(null),
 });
 
 const messageParams = workspaceParams.extend({ messageId: z.string() });

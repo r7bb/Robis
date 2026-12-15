@@ -30,7 +30,15 @@ export function todayCards({
   const total = overview?.assignedTotal ?? 0;
   return {
     'catch-up': <CatchUpCard userId={myId || undefined} workspaceNames={workspaceNames} />,
-    assigned: <NeedsYou issues={assigned} total={total} loading={loading} accentBy={accentBy} />,
+    assigned: (
+      <NeedsYou
+        issues={assigned}
+        total={total}
+        loading={loading}
+        accentBy={accentBy}
+        signedIn={Boolean(myId)}
+      />
+    ),
     'your-day': <YourDay issues={assigned} loading={loading} accentBy={accentBy} />,
     mentions: <MentionsCard />,
     meetings: <MeetingsCard />,

@@ -30,7 +30,8 @@ type Open = {
  * A message's actions on a right click, a long press or the keyboard's
  * menu key (Shift-F10), instead of a bar that appears under the pointer:
  * quick reactions first, then Reply, Edit, Remind me, Pin, Save, Mark
- * unread, Copy text, Copy link, Make an issue and Delete, each only for
+ * unread, Copy text, Copy link, Ask someone (or Mark answered, Resolve or
+ * Reopen on an asked message), Make an issue and Delete, each only for
  * whoever may. Each presses the message's own control, so the menu never
  * does anything the message would not. A right click on a link, a
  * picture or text you have selected keeps the browser's own menu, as does

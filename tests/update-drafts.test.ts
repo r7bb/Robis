@@ -147,6 +147,22 @@ describe('a draft asked for', () => {
     expect(listed.updates[0]).toMatchObject({ body: 'By hand', approvedByName: null });
   });
 
+  test('a board archived since its draft was written takes no update', async () => {
+    const { owner, project, ws } = await team();
+    const draft = (await prepare(owner, ws, project.id)).json().draft as Draft;
+    await request(`${ws}/projects/${project.id}`, {
+      method: 'PATCH',
+      actor: owner,
+      payload: { archived: true },
+    });
+    const approved = await request(`${ws}/update-drafts/${draft.id}/approve`, {
+      method: 'POST',
+      actor: owner,
+      payload: { health: 'on_track', body: 'Posted after all?' },
+    });
+    expect(approved.statusCode).toBe(409);
+  });
+
   test('discarded without posting', async () => {
     const { owner, member, project, ws } = await team();
     const draft = (await prepare(owner, ws, project.id)).json().draft as Draft;

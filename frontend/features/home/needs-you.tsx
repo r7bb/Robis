@@ -4,24 +4,30 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { StatusBadge } from '../../components/ui/badges.tsx';
 import { DueChip } from '../../components/ui/due-chip.tsx';
+import { type MyAsk, useMyAsks } from '../asks/use-asks.ts';
+import { AskedOfYou } from './asked-of-you.tsx';
 import { HomeCard } from './home-card.tsx';
 import type { AssignedIssue } from './use-overview.ts';
 
 /** How many show before Show all. */
 const SHOWN = 6;
+const NO_ASKS: readonly MyAsk[] = [];
 
 /**
- * The open issues assigned to you, across every workspace, what is due
- * soonest first (overdue at the top) and the rest most recently touched:
- * the home's answer to "what should I do next". Each row reads whole: its
- * title over two lines at most, then its key, its workspace in that
- * workspace's colour and when it is due, with its status beside it.
+ * What waits on you, across every workspace: the home's answer to "what
+ * should I do next". First what was asked of you in chat (asks), each with
+ * who asked where and by when, and Mark answered beside it; then the open
+ * issues assigned to you, what is due soonest first (overdue at the top)
+ * and the rest most recently touched. Each issue reads whole: its title
+ * over two lines at most, then its key, its workspace in that workspace's
+ * colour and when it is due, with its status beside it.
  */
 export function NeedsYou({
   issues,
   total,
   loading,
   accentBy,
+  signedIn,
 }: {
   issues: readonly AssignedIssue[];
   /** How many are open and yours in all; the list holds those due soonest. */
@@ -29,15 +35,33 @@ export function NeedsYou({
   loading: boolean;
   /** Each workspace's accent, as `r g b`, so a row says whose it is at a glance. */
   accentBy: ReadonlyMap<string, string>;
+  /** Signed in, so the asks of you can be read. */
+  signedIn: boolean;
 }) {
+  const asked = useMyAsks(signedIn);
+  const asks = asked.data?.asks ?? NO_ASKS;
+  const waiting = total + asks.filter((ask) => ask.state === 'open').length;
   return (
     <HomeCard
       id="home-needs-you"
-      title="Assigned to you"
+      title="Needs you"
       aside={
-        total > 0 ? <span className="text-xs tabular-nums text-muted">{total} open</span> : null
+        waiting > 0 ? (
+          <span className="text-xs tabular-nums text-muted">{waiting} waiting</span>
+        ) : null
       }
     >
+      {asks.length > 0 ? (
+        <section aria-labelledby="home-asked-of-you" className="mb-4">
+          <h3 id="home-asked-of-you" className="mb-1 text-xs font-medium text-muted">
+            Asked of you
+          </h3>
+          <AskedOfYou asks={asks} accentBy={accentBy} />
+        </section>
+      ) : null}
+      {asks.length > 0 && (loading || issues.length > 0) ? (
+        <h3 className="mb-1 text-xs font-medium text-muted">Assigned to you</h3>
+      ) : null}
       {loading ? (
         <div aria-hidden="true" className="space-y-2">
           {[0, 1, 2].map((n) => (
@@ -45,9 +69,12 @@ export function NeedsYou({
           ))}
         </div>
       ) : issues.length === 0 ? (
-        <p className="text-sm leading-relaxed text-faint">
-          Nothing is waiting on you. Issues assigned to you show up here, what is due first.
-        </p>
+        asks.length > 0 ? null : (
+          <p className="text-sm leading-relaxed text-faint">
+            Nothing is waiting on you. Issues assigned to you and questions asked of you in chat
+            show up here, what is due first.
+          </p>
+        )
       ) : (
         <AssignedList issues={issues} total={total} accentBy={accentBy} />
       )}

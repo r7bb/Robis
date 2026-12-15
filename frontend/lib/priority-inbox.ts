@@ -14,6 +14,7 @@ export const PRIORITY_REASONS = [
   'due_today',
   'blocking',
   'mentioned',
+  'asked',
   'reminder',
   'your_call',
   'assigned',
@@ -37,6 +38,8 @@ export const PRIORITY_KINDS: ReadonlySet<string> = new Set([
   'cycle_ending',
   'release_due',
   'issue_due',
+  // A question or a request asked of you in chat.
+  'ask',
   'triage_arrival',
 ]);
 
@@ -108,6 +111,12 @@ const CYCLE_ENDS_SAYS = {
   later: ['due_soon', 'Cycle ends soon'],
 } as const satisfies Record<string, readonly [PriorityReason, string]>;
 
+/** An ask with a day: loud once that day has come, otherwise asked of you. */
+const ASK_DUE_SAYS = {
+  past: ['overdue', 'Ask overdue'],
+  today: ['due_today', 'Asked of you, due today'],
+} as const satisfies Record<string, readonly [PriorityReason, string]>;
+
 const MEETING_SAYS: Record<string, string> = {
   moved: 'Meeting moved',
   canceled: 'Meeting called off',
@@ -138,6 +147,10 @@ function baseReason(item: Rankable, today: string): readonly [PriorityReason, st
     }
     case 'mention':
       return ['mentioned', 'Mentioned you'];
+    case 'ask': {
+      const when = item.payload.dueOn ? relativeDay(item.payload.dueOn, today) : 'later';
+      return when === 'past' || when === 'today' ? ASK_DUE_SAYS[when] : ['asked', 'Asked you'];
+    }
     case 'assignment':
       return ['assigned', 'Assigned to you'];
     case 'triage_arrival':

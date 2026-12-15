@@ -21,6 +21,10 @@ export const NOTIFICATION_KIND_NAMES: Record<NotificationKind, { name: string; w
     name: 'Answers marked',
     when: 'Your reply is marked as the answer to a question.',
   },
+  ask: {
+    name: 'Asks',
+    when: 'Someone asks something of you in chat.',
+  },
   story_reply: {
     name: 'Story replies',
     when: 'Someone replies to a story of yours.',

@@ -119,6 +119,9 @@ export async function updateDraftRoutes(app: FastifyInstance, opts: { db: Databa
       const me = currentUser(request);
       const update = await db.transaction(async (tx) => {
         const draft = await waitingDraft(tx, workspaceId, draftId);
+        // Archived since the draft was written: nothing is posted to it.
+        const project = await loadProject(tx, workspaceId, draft.projectId);
+        if (project.archived) throw ApiError.conflict('This board is archived');
         const [made] = await tx
           .insert(projectUpdates)
           .values({ workspaceId, projectId: draft.projectId, authorId: me.id, ...body })

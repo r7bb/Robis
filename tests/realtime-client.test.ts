@@ -96,6 +96,11 @@ describe('what an event makes stale', () => {
     ]);
   });
 
+  test('a message changed refreshes its channel, and Needs you for an ask made or closed', () => {
+    const updated = { ...chat, type: 'message.updated' } as const;
+    expect(staleKeys(updated)).toEqual([['messages', W, 'c1'], ['asks']]);
+  });
+
   test('a reaction refreshes only that channel', () => {
     const reacted = { ...chat, type: 'message.reacted' } as const;
     expect(staleKeys(reacted)).toEqual([['messages', W, 'c1']]);
@@ -163,8 +168,8 @@ describe('your own notifications', () => {
     ).toBeNull();
   });
 
-  test('it makes the inbox read itself again', () => {
-    expect(staleKeys(event)).toEqual([['notifications']]);
+  test('it makes the inbox read itself again, and Needs you for an ask', () => {
+    expect(staleKeys(event)).toEqual([['notifications'], ['asks']]);
   });
 
   test('scopes alone would let any page hear it, which is why the gateway sends it by recipient', () => {

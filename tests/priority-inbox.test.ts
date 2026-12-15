@@ -44,6 +44,19 @@ describe('why an entry is in Priority', () => {
     expect(label(entry('reminder'))).toBe('You asked to be reminded');
   });
 
+  test('an ask from chat says it was asked of you, and is loud once its day comes', () => {
+    expect(label(entry('ask'))).toBe('Asked you');
+    expect(label(entry('ask', { payload: { dueOn: '2026-12-18' } }))).toBe('Asked you');
+    expect(label(entry('ask', { payload: { dueOn: TODAY } }))).toBe('Asked of you, due today');
+    expect(reason(entry('ask', { payload: { dueOn: '2026-12-10' } }))).toBe('overdue');
+    // Ranked just after a mention: both are a person waiting on you.
+    const ranked = rankPriority(
+      [entry('assignment', { issue: open() }), entry('ask'), entry('mention')],
+      TODAY,
+    );
+    expect(ranked.map((item) => item.kind)).toEqual(['mention', 'ask', 'assignment']);
+  });
+
   test('an issue due says when, as it is read today', () => {
     const due = (dueOn: string) => entry('issue_due', { payload: { dueOn }, issue: open() });
     expect(label(due('2026-12-13'))).toBe('Overdue');

@@ -3,7 +3,7 @@ import type { HomeWidget } from '@robis/shared';
 /** What each card is called, and in a line what it shows, as Edit home lists them. */
 export const WIDGET_NAMES: Record<HomeWidget, { name: string; about: string }> = {
   'catch-up': { name: 'Catch me up', about: 'What changed since you last looked' },
-  assigned: { name: 'Assigned to you', about: 'Your open issues, what is due first' },
+  assigned: { name: 'Needs you', about: 'What was asked of you, then your open issues, due first' },
   'your-day': { name: 'Your day', about: 'Meetings and focus time until six' },
   mentions: { name: 'Mentions', about: 'Where someone wrote your @username' },
   meetings: { name: 'Meetings today', about: 'Every meeting today, with a way in' },

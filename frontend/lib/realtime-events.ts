@@ -82,6 +82,8 @@ export function staleKeys(event: ServerEvent): unknown[][] {
         ['channel-reads', event.workspaceId],
       ];
     case 'message.updated':
+      // An ask on it made or closed: Needs you on the home reads itself again.
+      return [['messages', event.workspaceId, event.channelId], ['asks']];
     case 'message.reacted':
       return [['messages', event.workspaceId, event.channelId]];
     case 'channel.created':
@@ -106,8 +108,9 @@ export function staleKeys(event: ServerEvent): unknown[][] {
         ['spaces-leaders', event.workspaceId],
       ];
     case 'notification.created':
-      // Yours alone (the gateway sends it to no one else): the inbox reads itself again.
-      return [['notifications']];
+      // Yours alone (the gateway sends it to no one else): the inbox reads
+      // itself again, and so does Needs you, for an ask of you.
+      return [['notifications'], ['asks']];
     case 'story.changed':
       // With no story named, the owner turned stories on or off.
       return event.storyId

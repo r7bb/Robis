@@ -24,6 +24,16 @@ describe('a line of a digest', () => {
     expect(notificationLine({ ...base, kind: 'meeting', title: 'Retro', change: 'canceled' })).toBe(
       'Alice called off Retro',
     );
+    // An ask from chat names its room and the start of what was asked.
+    expect(
+      notificationLine({
+        actor: 'Alice',
+        link: 'x',
+        kind: 'ask',
+        title: '#ops',
+        excerpt: 'Ship it?',
+      }),
+    ).toBe('Alice asked you in #ops: Ship it?');
     const thread = { actor: 'Alice', link: 'x', title: 'VPN drops at noon' };
     expect(notificationLine({ ...thread, kind: 'space_reply', excerpt: 'Try the backup' })).toBe(
       'Alice replied in VPN drops at noon: Try the backup',
