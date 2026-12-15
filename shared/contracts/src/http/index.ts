@@ -185,7 +185,9 @@ export {
   WORKFLOW_CATALOGUE,
   WORKFLOW_KEYS,
   WORKFLOW_LIMITS,
+  WORKFLOW_TRIAGE_JOB,
   type WorkflowKey,
+  type WorkflowTriageJob,
   type WorkflowView,
 } from './workflows.ts';
 export { WORKLOAD_HEAVY_MIN, WORKLOAD_HEAVY_RATIO } from './workload.ts';

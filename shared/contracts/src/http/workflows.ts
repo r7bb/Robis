@@ -17,6 +17,13 @@ export const WORKFLOW_KEYS = ['triage', 'stale_reviews', 'weekly_update'] as con
 export type WorkflowKey = (typeof WORKFLOW_KEYS)[number];
 
 /**
+ * The triage workflow's job (slice 3): queued in the transaction that
+ * files an issue on a board with triage on, while the workflow is active.
+ */
+export const WORKFLOW_TRIAGE_JOB = 'workflow.triage';
+export type WorkflowTriageJob = { workspaceId: string; issueId: string };
+
+/**
  * Each workflow as people read it: its name, what it does in one sentence
  * (all a member sees on the Automations page), the agent member it runs
  * as, and whether an admin may let it set priority and labels directly.

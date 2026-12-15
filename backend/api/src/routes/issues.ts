@@ -35,6 +35,8 @@ import {
   TRIAGE_JOB,
   type TriageJob,
   type UpdateIssueInput,
+  WORKFLOW_TRIAGE_JOB,
+  type WorkflowTriageJob,
   weekEnd,
 } from '@robis/shared';
 import {
@@ -67,6 +69,7 @@ import {
 import { withIdempotency } from '../plugins/idempotency.ts';
 import { rateLimit } from '../plugins/rate-limit.ts';
 import type { SuggestionClient } from '../suggestions.ts';
+import { activeAgentOf } from '../workflows/catalogue.ts';
 import { assertCycleOn } from './cycles.ts';
 import { assertParentAllowed, loadRelatives } from './issue-tree.ts';
 import {
@@ -99,9 +102,21 @@ async function loadIssue(db: Executor, workspaceId: string, issueId: string) {
 /**
  * Have the workspace's triage agent, if it has one, look at a new issue
  * (B5). Queued in the transaction that files it, so there is no issue the
- * agent never hears of; not for an issue the agent filed itself.
+ * agent never hears of; not for an issue the agent filed itself. On a
+ * board with triage on, the triage workflow (agent workflows, slice 3)
+ * takes it instead while it is active, so an issue is never triaged twice.
  */
-async function queueTriage(tx: Tx, job: TriageJob, filedBy: string) {
+async function queueTriage(tx: Tx, job: TriageJob, filedBy: string, triageOn: boolean) {
+  if (triageOn) {
+    const workflowAgent = await activeAgentOf(tx, job.workspaceId, 'triage');
+    if (workflowAgent) {
+      if (workflowAgent !== filedBy) {
+        const run: WorkflowTriageJob = job;
+        await enqueue(tx, WORKFLOW_TRIAGE_JOB, run);
+      }
+      return;
+    }
+  }
   const [workspace] = await tx
     .select({ triageAgentId: workspaces.triageAgentId })
     .from(workspaces)
@@ -222,7 +237,7 @@ export async function fileIssue(
       ...(waits ? { triage: true } : {}),
     },
   });
-  await queueTriage(tx, { workspaceId, issueId: created!.id }, user.id);
+  await queueTriage(tx, { workspaceId, issueId: created!.id }, user.id, bumped.triageEnabled);
   // Whoever's week it is on the board's triage rota hears it arrived.
   if (waits) {
     const arrival: TriageArrivalJob = { issueId: created!.id };

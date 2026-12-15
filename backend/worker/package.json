@@ -26,6 +26,7 @@
     "./push": "./src/push.ts",
     "./runner": "./src/runner.ts",
     "./workflow-run": "./src/workflows/run.ts",
+    "./workflow-triage": "./src/workflows/triage.ts",
     "./shots": "./src/shots.ts",
     "./storage-purge": "./src/storage-purge.ts",
     "./summary-provider": "./src/summary-provider.ts",

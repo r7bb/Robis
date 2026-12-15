@@ -142,6 +142,17 @@ export async function workflowOfAgent(db: Executor, workspaceId: string, agentId
   return { ...row.row, active: row.row.enabled && !row.row.pausedAt && !row.allPaused };
 }
 
+/** The agent member a workflow runs as, when it may act now; null otherwise. */
+export async function activeAgentOf(db: Executor, workspaceId: string, key: WorkflowKey) {
+  const [row] = await db
+    .select({ row: workflows, allPaused: workspaces.workflowsPaused })
+    .from(workflows)
+    .innerJoin(workspaces, eq(workspaces.id, workflows.workspaceId))
+    .where(and(eq(workflows.workspaceId, workspaceId), eq(workflows.key, key)));
+  if (!row?.row.agentId || !row.row.enabled || row.row.pausedAt || row.allPaused) return null;
+  return row.row.agentId;
+}
+
 /** Proposals this workspace's workflows made today (UTC), for the day's bound. */
 export async function proposalsToday(db: Executor, workspaceId: string, now: Date) {
   const [row] = await db

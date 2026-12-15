@@ -20,7 +20,7 @@ import {
   WORKSPACE_EXPORT_JOB,
 } from '@robis/database';
 import { mailerFromEnv } from '@robis/mailer';
-import { TRIAGE_JOB } from '@robis/shared';
+import { TRIAGE_JOB, WORKFLOW_TRIAGE_JOB } from '@robis/shared';
 import { loadConfig, portFrom } from '@robis/shared/config';
 import { startTracingFromEnv } from '@robis/telemetry';
 import { log, setLogService } from '@robis/telemetry/log';
@@ -41,6 +41,7 @@ import { SHOTS_INTERVAL_MS, SHOTS_JOB, shotsHandler } from './shots.ts';
 import { storagePurgeHandler, workerStorage } from './storage-purge.ts';
 import { providerAgentModel, providerAssistant, providerSummarizer } from './summary-provider.ts';
 import { triageHandler } from './triage.ts';
+import { workflowTriageHandler } from './workflows/triage.ts';
 
 // Before anything else, and failing closed: see `loadConfig`. The origin is
 // the one every mailed link is built from.
@@ -196,6 +197,8 @@ handlers[SAPHA_REPLY_JOB] = saphaReplyHandler(
 handlers[SAPHA_RETENTION_JOB] = saphaRetentionHandler();
 if (mcpUrl) {
   handlers[TRIAGE_JOB] = triageHandler({ mcpUrl, summarize });
+  // Agent workflows: triage on boards with triage on, as the workflow's own member.
+  handlers[WORKFLOW_TRIAGE_JOB] = workflowTriageHandler({ mcpUrl });
   // Different shots (Phase 2c): an idea a day from each workspace's chosen
   // agent. Looked for hourly, and once soon after a start, so a new day's
   // shot does not wait an hour for a restarted worker.
@@ -205,7 +208,9 @@ if (mcpUrl) {
     await enqueue(db, SHOTS_JOB, {}, { delayMs: 30_000 });
   }
 } else {
-  log.warn('MCP_URL is not set: new issues are not triaged by an agent, and no shots are posted.');
+  log.warn(
+    'MCP_URL is not set: new issues are not triaged by an agent or a workflow, and no shots are posted.',
+  );
 }
 
 // The pictures agent (Phase 2c): a credited, openly licensed picture a day
