@@ -2,6 +2,7 @@ import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
 import { buildApp } from '@robis/api/app';
 import { loadEnv } from '@robis/api/env';
 import { directMessages } from '@robis/database';
+import { DIRECT_DOWNLOAD_MAX_MESSAGES } from '@robis/shared';
 import { sql } from 'drizzle-orm';
 import { directWorkspace, say, startWith } from './direct-harness.ts';
 import {
@@ -130,5 +131,44 @@ describe('the logs', () => {
       .filter((line) => line.msg === 'unhandled error');
     // Still enough to know what failed: a foreign key, then a bad number.
     expect(errors.map((line) => line.err?.code)).toEqual(['23503', '22P02']);
+  });
+});
+
+describe('limits', () => {
+  test('reading and settings are rate limited like the rest of the API', async () => {
+    const { workspace, sam, ana } = await directWorkspace();
+    const id = await startWith(sam, workspace.id, ana);
+    let listed = 0;
+    for (let i = 0; i < 121; i += 1) {
+      listed = (await request(`/workspaces/${workspace.id}/direct`, { actor: sam })).statusCode;
+    }
+    expect(listed).toBe(429);
+    let muted = 0;
+    for (let i = 0; i < 31; i += 1) {
+      muted = (
+        await request(`/workspaces/${workspace.id}/direct/${id}/mute`, {
+          method: 'PUT',
+          actor: ana,
+        })
+      ).statusCode;
+    }
+    expect(muted).toBe(429);
+  });
+
+  test('a download too large to build is refused with a clear reason', async () => {
+    const { workspace, sam, ana } = await directWorkspace();
+    const id = await startWith(sam, workspace.id, ana);
+    const { ownerDb } = await getHarness();
+    await ownerDb.execute(sql`
+      insert into direct_messages (workspace_id, conversation_id, author_id, body)
+      select ${workspace.id}::uuid, ${id}::uuid, ${sam.id}::uuid, 'many'
+        from generate_series(1, ${DIRECT_DOWNLOAD_MAX_MESSAGES + 1})
+    `);
+    const asked = await request(`/workspaces/${workspace.id}/direct/download`, {
+      method: 'POST',
+      actor: ana,
+    });
+    expect(asked.statusCode).toBe(409);
+    expect(asked.json().error).toBe('direct_download_too_large');
   });
 });

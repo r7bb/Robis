@@ -26,6 +26,8 @@ const REPORT_NOTE_MAX = 1000;
 export const DIRECT_RETENTION_DAYS_MAX = 3650;
 /** Minutes a link to download your own direct messages works for, once. */
 export const DIRECT_DOWNLOAD_MINUTES = 5;
+/** The most messages one download holds: one file the server builds in memory. */
+export const DIRECT_DOWNLOAD_MAX_MESSAGES = 50_000;
 /** The longest search a person may type. */
 const SEARCH_QUERY_MAX = 200;
 
@@ -315,7 +317,7 @@ export const directContracts = {
   'direct.downloadLink': contract({
     method: 'POST',
     path: '/workspaces/:workspaceId/direct/download',
-    summary: `A download address for your own direct messages here as JSON: it works once, for ${DIRECT_DOWNLOAD_MINUTES} minutes, and only in your own browser session. Pictures are marked, not included.`,
+    summary: `A download address for your own direct messages here as JSON: it works once, for ${DIRECT_DOWNLOAD_MINUTES} minutes, and only in your own browser session. Pictures are marked, not included. Refused (409) past ${DIRECT_DOWNLOAD_MAX_MESSAGES} messages.`,
     params: workspaceParams,
     status: 201,
     response: z.object({ url: z.string(), expiresAt: timestamp }),

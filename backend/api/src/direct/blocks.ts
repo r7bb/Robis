@@ -13,6 +13,7 @@ import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
 import { currentMembership, currentUser, requireAuth } from '../plugins/authz.ts';
 import { notThere, requireDirect } from './access.ts';
+import { directReadLimit, directSettingLimit } from './limits.ts';
 import { announce } from './tell.ts';
 
 /**
@@ -97,11 +98,12 @@ async function assertBlockable(db: Database, workspaceId: string, me: string, us
 
 export async function directBlockRoutes(app: FastifyInstance, opts: { db: Database }) {
   const { db } = opts;
+  const settingLimit = directSettingLimit();
 
   serve(
     app,
     contracts['direct.blocks'],
-    { preHandler: [requireAuth, requireDirect(db, 'workspace:read')] },
+    { preHandler: [requireAuth, requireDirect(db, 'workspace:read'), directReadLimit()] },
     async (request) => {
       const { workspaceId } = currentMembership(request);
       const me = currentUser(request).id;
@@ -122,7 +124,7 @@ export async function directBlockRoutes(app: FastifyInstance, opts: { db: Databa
   serve(
     app,
     contracts['direct.block'],
-    { preHandler: [requireAuth, requireDirect(db, 'workspace:read')] },
+    { preHandler: [requireAuth, requireDirect(db, 'workspace:read'), settingLimit] },
     async (request, { params: { userId } }) => {
       const { workspaceId } = currentMembership(request);
       const me = currentUser(request).id;
@@ -158,7 +160,7 @@ export async function directBlockRoutes(app: FastifyInstance, opts: { db: Databa
   serve(
     app,
     contracts['direct.unblock'],
-    { preHandler: [requireAuth, requireDirect(db, 'workspace:read')] },
+    { preHandler: [requireAuth, requireDirect(db, 'workspace:read'), settingLimit] },
     async (request, { params: { userId } }) => {
       const { workspaceId } = currentMembership(request);
       const me = currentUser(request).id;

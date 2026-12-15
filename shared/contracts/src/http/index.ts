@@ -89,6 +89,7 @@ export { UNREAD_SHOWN_MAX } from './chat-reads.ts';
 export * from './contract.ts';
 export { CYCLE_DAYS_MAX } from './cycles.ts';
 export {
+  DIRECT_DOWNLOAD_MAX_MESSAGES,
   DIRECT_DOWNLOAD_MINUTES,
   DIRECT_GROUP_MAX,
   DIRECT_REPORT_CONTEXT_MAX,

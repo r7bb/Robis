@@ -950,7 +950,7 @@ Block someone in direct messages here: no new conversation either way, your 1:1 
 
 ### `POST /workspaces/{workspaceId}/direct/download`
 
-A download address for your own direct messages here as JSON: it works once, for 5 minutes, and only in your own browser session. Pictures are marked, not included.
+A download address for your own direct messages here as JSON: it works once, for 5 minutes, and only in your own browser session. Pictures are marked, not included. Refused (409) past 50000 messages.
 
 - Answers: 201
 - Name: `direct.downloadLink`
