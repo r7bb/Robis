@@ -311,6 +311,12 @@ export const NO_ASSIGNEE = 'none';
 /** As a label filter: issues carrying no label at all. */
 export const NO_LABEL = 'none';
 
+/** As a cycle filter: issues planned for no cycle yet. */
+export const NO_CYCLE = 'none';
+
+/** As a release filter: issues in no release yet. */
+export const NO_RELEASE = 'none';
+
 export const boardFilterSchema = z.object({
   status: z.enum(ISSUE_STATUSES).optional(),
   /** Someone's issues, or `none` for those given to nobody. */
@@ -318,10 +324,10 @@ export const boardFilterSchema = z.object({
   priority: z.enum(ISSUE_PRIORITIES).optional(),
   /** Only issues carrying this label, or `none` for those carrying no label. */
   labelId: z.union([uuid, z.literal(NO_LABEL)]).optional(),
-  /** Only issues planned for this cycle. */
-  cycleId: uuid.optional(),
-  /** Only issues in this release. */
-  releaseId: uuid.optional(),
+  /** Only issues planned for this cycle, or `none` for those in no cycle. */
+  cycleId: z.union([uuid, z.literal(NO_CYCLE)]).optional(),
+  /** Only issues in this release, or `none` for those in no release. */
+  releaseId: z.union([uuid, z.literal(NO_RELEASE)]).optional(),
   /** Only unfinished-then-moved work: issues carried on from an earlier cycle. */
   carried: z.enum(['yes']).optional(),
   /** Only work a week or more in progress or in review: what has stalled. */

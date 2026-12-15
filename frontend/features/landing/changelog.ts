@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-15',
     area: 'Product',
+    title: 'Filter a board to work in no cycle or no release',
+    brief:
+      'The Cycle and Release filters start with No cycle and No release, to see what is not planned yet.',
+    summary:
+      'Planning the next cycle starts with what is not in one. The board’s Cycle filter now opens with No cycle, and its Release filter with No release, beside the cycles and releases themselves, as Label already offers No labels and Assignee offers No one. Like every filter it is kept in the link, so a board narrowed to unplanned work can be shared or saved.',
+    checked:
+      'API tests that cycleId=none and releaseId=none list only issues in none, beside a cycle or release of its own, and that any other word in place of an id is refused; board filter tests that both are kept in the link and pass only cards with none; lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-15',
+    area: 'Product',
     title: 'Your stuck work on the home page',
     brief:
       'In Needs you on the home page, an issue of yours a week or more in progress or in review carries the same 9d here mark as its card.',

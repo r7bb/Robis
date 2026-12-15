@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Filter a board to work in no cycle or no release** (2026-12-15). The
+  Cycle and Release filters start with No cycle and No release, to see what
+  is not planned yet.
 - **Your stuck work on the home page** (2026-12-15). In Needs you on the
   home page, an issue of yours a week or more in progress or in review
   carries the same 9d here mark as its card.

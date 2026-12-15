@@ -8,7 +8,9 @@ import {
   type IssuePriority,
   type IssueStatus,
   NO_ASSIGNEE,
+  NO_CYCLE,
   NO_LABEL,
+  NO_RELEASE,
 } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -269,13 +271,24 @@ function useFilterFields(
     { field: 'stuck', name: 'Stuck', any: 'Any work', options: STUCK_OPTIONS },
     ...(cycleOptions.length > 0
       ? ([
-          { field: 'cycleId', name: 'Cycle', any: 'Any cycle', options: cycleOptions },
+          {
+            field: 'cycleId',
+            name: 'Cycle',
+            any: 'Any cycle',
+            // Not planned yet, for grooming the backlog into the next cycle.
+            options: [{ value: NO_CYCLE, label: 'No cycle' }, ...cycleOptions],
+          },
           { field: 'carried', name: 'Carried', any: 'Any work', options: CARRIED_OPTIONS },
         ] as FilterChoice[])
       : []),
     ...(releaseOptions.length > 0
       ? ([
-          { field: 'releaseId', name: 'Release', any: 'Any release', options: releaseOptions },
+          {
+            field: 'releaseId',
+            name: 'Release',
+            any: 'Any release',
+            options: [{ value: NO_RELEASE, label: 'No release' }, ...releaseOptions],
+          },
         ] as FilterChoice[])
       : []),
   ];

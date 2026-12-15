@@ -7,7 +7,9 @@ import {
   matchesDue,
   matchesEstimate,
   NO_ASSIGNEE,
+  NO_CYCLE,
   NO_LABEL,
+  NO_RELEASE,
 } from '@robis/shared';
 import { localToday } from './due-date.ts';
 
@@ -100,8 +102,8 @@ const TESTS: {
     value === NO_ASSIGNEE ? !card.assigneeId : card.assigneeId === value,
   labelId: (card, value) =>
     value === NO_LABEL ? (card.labelIds ?? []).length === 0 : (card.labelIds ?? []).includes(value),
-  cycleId: (card, value) => card.cycleId === value,
-  releaseId: (card, value) => card.releaseId === value,
+  cycleId: (card, value) => (value === NO_CYCLE ? !card.cycleId : card.cycleId === value),
+  releaseId: (card, value) => (value === NO_RELEASE ? !card.releaseId : card.releaseId === value),
   carried: (card) => (card.carriedOver ?? 0) > 0,
   stuck: (card) => isStuck(card),
   due: (card, value, today) =>

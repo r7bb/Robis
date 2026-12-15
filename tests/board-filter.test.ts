@@ -157,3 +157,20 @@ describe('the stuck filter', () => {
     expect(matchesFilter({ ...card, status: 'IN_REVIEW' }, filter)).toBe(false);
   });
 });
+
+describe('no cycle and no release', () => {
+  test('kept in the URL, and only cards with none pass', () => {
+    const noCycle = { cycleId: 'none' as const };
+    expect(filterToQuery(noCycle)).toBe('cycle=none');
+    expect(filterFromParams(new URLSearchParams('cycle=none'))).toEqual(noCycle);
+    expect(matchesFilter({ ...card, cycleId: null }, noCycle)).toBe(true);
+    expect(matchesFilter(card, noCycle)).toBe(true);
+    expect(matchesFilter({ ...card, cycleId: LABEL }, noCycle)).toBe(false);
+
+    const noRelease = { releaseId: 'none' as const };
+    expect(filterToQuery(noRelease)).toBe('release=none');
+    expect(filterFromParams(new URLSearchParams('release=none'))).toEqual(noRelease);
+    expect(matchesFilter({ ...card, releaseId: null }, noRelease)).toBe(true);
+    expect(matchesFilter({ ...card, releaseId: LABEL }, noRelease)).toBe(false);
+  });
+});

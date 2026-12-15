@@ -31,7 +31,9 @@ import {
   type EstimateFilter,
   isUuid,
   NO_ASSIGNEE,
+  NO_CYCLE,
   NO_LABEL,
+  NO_RELEASE,
   positionBetween,
   TRIAGE_JOB,
   type TriageJob,
@@ -57,6 +59,7 @@ import {
   type SQL,
   sql,
 } from 'drizzle-orm';
+import type { AnyPgColumn } from 'drizzle-orm/pg-core';
 import type { FastifyInstance } from 'fastify';
 import { serve, shape } from '../contract.ts';
 import { ApiError } from '../errors.ts';
@@ -322,22 +325,21 @@ function listFilters(
     isNull(issues.triageEnteredAt),
   ];
   if (query.status) filters.push(eq(issues.status, query.status));
-  if (query.assigneeId) {
-    filters.push(
-      query.assigneeId === NO_ASSIGNEE
-        ? isNull(issues.assigneeId)
-        : eq(issues.assigneeId, query.assigneeId),
-    );
-  }
+  if (query.assigneeId) filters.push(idOrNone(issues.assigneeId, query.assigneeId, NO_ASSIGNEE));
   if (query.priority) filters.push(eq(issues.priority, query.priority));
-  if (query.cycleId) filters.push(eq(issues.cycleId, query.cycleId));
-  if (query.releaseId) filters.push(eq(issues.releaseId, query.releaseId));
+  if (query.cycleId) filters.push(idOrNone(issues.cycleId, query.cycleId, NO_CYCLE));
+  if (query.releaseId) filters.push(idOrNone(issues.releaseId, query.releaseId, NO_RELEASE));
   if (query.carried) filters.push(gt(issues.carriedOver, 0));
   if (query.stuck) filters.push(stuckCondition());
   if (query.due) filters.push(dueCondition(query.due, today));
   if (query.estimate) filters.push(estimateCondition(query.estimate));
   if (query.labelId) filters.push(labelCondition(db, workspaceId, query.labelId));
   return filters;
+}
+
+/** A column holding this id, or, for the word meaning none, holding nothing. */
+function idOrNone(column: AnyPgColumn, value: string, none: string): SQL {
+  return value === none ? isNull(column) : eq(column, value);
 }
 
 /** Issues carrying a label, or (for `none`) carrying no label at all. */
