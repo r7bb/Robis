@@ -9,7 +9,7 @@ import { currentMembership, requireAuth, requireMembership } from '../plugins/au
 const pad = (n: number) => String(n).padStart(2, '0');
 
 /** The calendar day it is now in `zone`: "2026-11-24". */
-function todayIn(zone: string): string {
+export function todayIn(zone: string): string {
   const wall = wallOf(new Date(), zone);
   return `${wall.year}-${pad(wall.month)}-${pad(wall.day)}`;
 }

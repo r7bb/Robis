@@ -43,6 +43,8 @@ export function staleKeys(event: ServerEvent): unknown[][] {
         // A release's counts are its issues' statuses, on any board.
         ['releases', event.workspaceId],
         ['release', event.workspaceId],
+        // Forecasts run on what the boards finish each week.
+        ['forecast', event.workspaceId],
       ];
     case 'project.created':
     case 'project.deleted':

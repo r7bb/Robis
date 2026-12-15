@@ -17,6 +17,7 @@ import {
   overlapLine,
   overlapping,
 } from './cycle-days.ts';
+import { CycleForecast } from './cycle-forecast.tsx';
 import { LeftOverLine } from './left-over-line.tsx';
 import { useCycleCheer } from './use-cycle-cheer.ts';
 import { type Cycle, currentCycle, cyclesKey, useCycles } from './use-cycles.ts';
@@ -145,6 +146,9 @@ function CycleProgress({
           style={{ width: `${share}%` }}
         />
       </div>
+      {running && counted > cycle.done ? (
+        <CycleForecast workspaceId={workspaceId} cycleId={cycle.id} open={counted - cycle.done} />
+      ) : null}
       {/* Always there, so finishing the cycle is said aloud as well as shown. */}
       <p aria-live="polite" className="text-xs">
         {cheering ? (
