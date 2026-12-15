@@ -82,7 +82,7 @@ function FlowCard({
   const note = sampleNote(project, flow);
   const untimed = untimedNote(project);
   return (
-    <article className="rounded-xl border border-line bg-raised p-4">
+    <article className="rounded-xl border border-line/70 bg-raised p-4 shadow-card sm:p-5">
       <header className="flex items-start justify-between gap-3">
         <p className="min-w-0 text-sm font-medium leading-tight text-content">
           <Link
@@ -166,7 +166,7 @@ function FlowSkeleton() {
       {[0, 1].map((n) => (
         <div
           key={n}
-          className="h-36 animate-pulse rounded-xl motion-reduce:animate-none border border-line bg-raised"
+          className="h-36 animate-pulse rounded-xl motion-reduce:animate-none border border-line/60 bg-raised/70"
         />
       ))}
     </div>

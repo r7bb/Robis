@@ -43,7 +43,7 @@ function ForecastCard({
       <div
         role="status"
         aria-label="Working out the forecast"
-        className="h-[6.5rem] animate-pulse rounded-md border border-line bg-surface motion-reduce:animate-none"
+        className="h-[6.5rem] animate-pulse rounded-lg border border-line/60 bg-surface/60 motion-reduce:animate-none"
       />
     );
   }
@@ -53,7 +53,10 @@ function ForecastCard({
   const showBars = f.state === 'forecast' && f.history.throughput.length > 1;
 
   return (
-    <section aria-labelledby={headingId} className="rounded-md border border-line bg-surface p-3">
+    <section
+      aria-labelledby={headingId}
+      className="rounded-lg border border-line/60 bg-surface/60 p-3"
+    >
       <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
         <div className="min-w-0">
           <h2 id={headingId} className="text-xs font-medium text-content">

@@ -67,7 +67,10 @@ export function PublishPanel({
   if (!publication && !canPublish) return null;
 
   return (
-    <section aria-label="Public page" className="space-y-2 rounded-md border border-line px-3 py-2">
+    <section
+      aria-label="Public page"
+      className="space-y-2 rounded-lg border border-line/60 bg-surface/60 px-3 py-2"
+    >
       <h3 ref={heading} tabIndex={-1} className="text-xs font-medium text-content outline-none">
         Public page
       </h3>
@@ -318,7 +321,7 @@ function PublishForm({
 function Preview({ title, notes }: { title: string; notes: string }) {
   const blocks = noteBlocks(cleanPublicText(notes));
   return (
-    <figure className="rounded-md border border-dashed border-line px-3 py-2">
+    <figure className="rounded-lg border border-dashed border-line/80 px-3 py-2">
       <figcaption className="text-xs text-faint">Preview</figcaption>
       <p className="mt-1 text-sm font-semibold text-content">
         {cleanPublicText(title) || 'Untitled'}
