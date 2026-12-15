@@ -5,6 +5,7 @@ import {
   addMember,
   closeHarness,
   createActor,
+  createProject,
   createWorkspace,
   getHarness,
   request,
@@ -20,7 +21,13 @@ import {
 beforeEach(resetDatabase);
 afterAll(closeHarness);
 
-type Label = { id: string; name: string; colour: string; description: string | null };
+type Label = {
+  id: string;
+  name: string;
+  colour: string;
+  description: string | null;
+  issues?: number;
+};
 
 async function setUp() {
   const owner = await createActor('Owner');
@@ -158,5 +165,36 @@ describe('hidden marks in a label', () => {
     const { edit } = await setUp();
     const answer = await edit({ name: 'Bug‮', description: '⁦Broken⁩ things' });
     expect(answer.json().label).toMatchObject({ name: 'Bug', description: 'Broken things' });
+  });
+});
+
+describe('how much a label is used', () => {
+  test('each label in the list says how many issues carry it', async () => {
+    const { owner, workspace, base, label, list } = await setUp();
+    const project = await createProject(owner, workspace.id);
+    const file = async (title: string) =>
+      (
+        await request(`${base}/projects/${project.id}/issues`, {
+          method: 'POST',
+          actor: owner,
+          payload: { title },
+        })
+      ).json().issue as { id: string };
+    for (const title of ['One', 'Two']) {
+      const issue = await file(title);
+      await request(`${base}/issues/${issue.id}/labels`, {
+        method: 'PUT',
+        actor: owner,
+        payload: { labelIds: [label.id] },
+      });
+    }
+    await request(`${base}/labels`, {
+      method: 'POST',
+      actor: owner,
+      payload: { name: 'Unused', colour: 'slate' },
+    });
+
+    const counts = Object.fromEntries((await list()).map((l) => [l.name, l.issues]));
+    expect(counts).toEqual({ Infra: 2, Unused: 0 });
   });
 });

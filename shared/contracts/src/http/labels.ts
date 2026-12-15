@@ -49,9 +49,14 @@ export const labelContracts = {
   'labels.list': contract({
     method: 'GET',
     path: '/workspaces/:workspaceId/labels',
-    summary: "A workspace's labels, by name.",
+    summary: "A workspace's labels, by name, each with how many issues carry it.",
     params: workspaceParams,
-    response: z.object({ labels: z.array(label) }),
+    response: z.object({
+      labels: z.array(
+        // How many issues carry it, so deleting or renaming it is weighed knowingly.
+        label.extend({ issues: z.number().int().nonnegative().default(0) }),
+      ),
+    }),
   }),
   'labels.create': contract({
     method: 'POST',

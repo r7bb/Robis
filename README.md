@@ -239,15 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **The Labels page says how much each label is used.** Each label on the
+  Labels page says how many issues carry it, and deleting one says how many
+  it comes off.
 - **Label names keep only the marks you can see.** Invisible marks that turn
   text around or take no space are taken out of label names and
   descriptions, so a label cannot look blank or read as something else.
 - **Label changes show at once on every open board.** Making, renaming,
   recolouring, describing or deleting a label now shows at once on
   everyone’s open boards and issues, without a reload.
-- **Make a label, with what it is for, from the Labels page.** The Labels
-  page has New label: a name, a colour and what it is for, in one go,
-  without opening an issue first.
 
 <!-- latest:end -->
 

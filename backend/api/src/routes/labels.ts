@@ -11,7 +11,7 @@ import {
   type Tx,
 } from '@robis/database';
 import { contracts, isUuid } from '@robis/shared';
-import { and, asc, eq, inArray } from 'drizzle-orm';
+import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { serve, shape } from '../contract.ts';
 import { ApiError } from '../errors.ts';
@@ -189,7 +189,11 @@ export async function labelRoutes(app: FastifyInstance, opts: { db: Database }) 
     async (request) => {
       const { workspaceId } = currentMembership(request);
       const rows = await db
-        .select(LABEL_ROW)
+        .select({
+          ...LABEL_ROW,
+          // One index lookup each, on issue_labels_label_idx.
+          issues: sql<number>`(select count(*) from ${issueLabels} il where il.label_id = ${labels.id})::int`,
+        })
         .from(labels)
         .where(eq(labels.workspaceId, workspaceId))
         .orderBy(asc(labels.name));

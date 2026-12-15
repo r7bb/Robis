@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-15',
     area: 'Product',
+    title: 'The Labels page says how much each label is used',
+    brief:
+      'Each label on the Labels page says how many issues carry it, and deleting one says how many it comes off.',
+    summary:
+      'Tidying labels is easier knowing which ones matter. The Labels page now says beside each label how many issues carry it, or that none do, and deleting one says in its confirmation exactly how many issues it comes off, so an unused label can go without a second thought and a busy one is not removed by accident.',
+    checked:
+      'An API test that each label in the list counts the issues carrying it, an unused one included; unit tests for the wording beside a label and in the delete confirmation, for none, one and many; lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-15',
+    area: 'Product',
     title: 'Label names keep only the marks you can see',
     brief:
       'Invisible marks that turn text around or take no space are taken out of label names and descriptions, so a label cannot look blank or read as something else.',

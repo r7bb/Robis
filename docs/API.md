@@ -1613,7 +1613,7 @@ Hints for a draft, from one call to the suggestion service: issues it may duplic
 
 ### `GET /workspaces/{workspaceId}/labels`
 
-A workspace's labels, by name.
+A workspace's labels, by name, each with how many issues carry it.
 
 - Answers: 200
 - Name: `labels.list`

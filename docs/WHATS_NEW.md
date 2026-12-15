@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The Labels page says how much each label is used** (2026-12-15). Each
+  label on the Labels page says how many issues carry it, and deleting one
+  says how many it comes off.
 - **Label names keep only the marks you can see** (2026-12-15). Invisible
   marks that turn text around or take no space are taken out of label names
   and descriptions, so a label cannot look blank or read as something else.

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { labelTitle } from '@robis/web/lib/label-title.ts';
+import { labelCascade, labelTitle, labelUse } from '@robis/web/lib/label-title.ts';
 
 /** How a label reads on hover: its name, then what it is for when written. */
 describe('a label’s hover text', () => {
@@ -11,5 +11,19 @@ describe('a label’s hover text', () => {
     expect(labelTitle('Bug', null)).toBe('Bug');
     expect(labelTitle('Bug', undefined)).toBe('Bug');
     expect(labelTitle('Bug', '')).toBe('Bug');
+  });
+});
+
+describe('how much a label is used', () => {
+  test('said beside it', () => {
+    expect(labelUse(0)).toBe('Not on any issue');
+    expect(labelUse(1)).toBe('On 1 issue');
+    expect(labelUse(12)).toBe('On 12 issues');
+  });
+
+  test('said before deleting it', () => {
+    expect(labelCascade(0)).toBe('No issue has it, so nothing else changes.');
+    expect(labelCascade(1)).toBe('It comes off the one issue that has it.');
+    expect(labelCascade(12)).toBe('It comes off the 12 issues that have it.');
   });
 });

@@ -2,3 +2,16 @@
 export function labelTitle(name: string, description?: string | null): string {
   return description ? `${name}: ${description}` : name;
 }
+
+/** How much a label is used, beside it on the Labels page. */
+export function labelUse(issues: number): string {
+  if (issues === 0) return 'Not on any issue';
+  return `On ${issues} ${issues === 1 ? 'issue' : 'issues'}`;
+}
+
+/** What deleting a label takes with it, said before it goes. */
+export function labelCascade(issues: number): string {
+  if (issues === 0) return 'No issue has it, so nothing else changes.';
+  if (issues === 1) return 'It comes off the one issue that has it.';
+  return `It comes off the ${issues} issues that have it.`;
+}

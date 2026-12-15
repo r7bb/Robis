@@ -13,6 +13,7 @@ import { DeleteButton } from '../../components/delete-button.tsx';
 import { LabelChip } from '../../components/ui/badges.tsx';
 import { Button, ErrorState, InlineError } from '../../components/ui/primitives.tsx';
 import { call } from '../../lib/api.ts';
+import { labelCascade, labelUse } from '../../lib/label-title.ts';
 
 type Label = ResponseOf<(typeof contracts)['labels.list']>['labels'][number];
 
@@ -93,7 +94,10 @@ function LabelRow({
       ) : (
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <LabelChip name={label.name} colour={label.colour} />
+            <span className="flex flex-wrap items-center gap-2">
+              <LabelChip name={label.name} colour={label.colour} />
+              <span className="text-xs tabular-nums text-faint">{labelUse(label.issues)}</span>
+            </span>
             <p className="mt-1 text-sm text-muted">
               {label.description ?? <span className="text-faint">No description</span>}
             </p>
@@ -107,7 +111,7 @@ function LabelRow({
                 allowed
                 kind="label"
                 name={label.name}
-                cascade="It comes off every issue that has it."
+                cascade={labelCascade(label.issues)}
                 onConfirm={() => remove.mutateAsync()}
               />
             </div>
