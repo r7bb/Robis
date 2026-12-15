@@ -32,10 +32,12 @@ export function PageFrame({
 }) {
   usePageTitle(title);
   return (
-    <div className={`mx-auto w-full px-6 py-8 ${wide ? 'max-w-6xl' : 'max-w-3xl'}`}>
-      <h1 className="text-balance text-lg font-semibold tracking-tight text-content">{title}</h1>
-      <p className="mt-1 max-w-[65ch] text-sm text-muted">{lead}</p>
-      <div className="mt-6">{children}</div>
+    <div
+      className={`mx-auto w-full px-4 pb-10 pt-6 sm:px-6 sm:pt-8 ${wide ? 'max-w-6xl' : 'max-w-3xl'}`}
+    >
+      <h1 className="text-balance text-xl font-semibold tracking-tight text-content">{title}</h1>
+      <p className="mt-1.5 max-w-[65ch] text-pretty text-sm leading-relaxed text-muted">{lead}</p>
+      <div className="mt-7">{children}</div>
     </div>
   );
 }

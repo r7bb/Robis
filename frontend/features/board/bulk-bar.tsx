@@ -65,7 +65,7 @@ export function BulkBar({
   };
 
   return (
-    <div className="mt-4 rounded-lg border border-line bg-raised p-3">
+    <div className="mt-4 rounded-xl border border-accent/30 bg-raised p-3 shadow-pop">
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-xs text-content tabular-nums">{issueIds.length} selected</span>
         <ActionSelect

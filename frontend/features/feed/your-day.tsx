@@ -23,7 +23,7 @@ function Row({ workspaceId, issue, late }: { workspaceId: string; issue: MyIssue
     <li>
       <Link
         href={issueHref(workspaceId, issue.id)}
-        className="flex items-center gap-3 rounded-md px-1 py-1.5 transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+        className="flex items-center gap-3 rounded-md px-1 py-1.5 transition-colors hover:bg-content/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
       >
         <span
           className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${late ? 'bg-rose-500/15 text-rose-300' : 'bg-accent/15 text-accent-soft'}`}
@@ -56,7 +56,7 @@ export function YourDay({ workspaceId }: { workspaceId: string }) {
   return (
     <section
       aria-labelledby="your-day-heading"
-      className="mt-4 rounded-xl border border-line bg-raised px-4 py-3"
+      className="mt-4 rounded-xl border border-line/70 bg-raised px-4 py-3 shadow-card"
     >
       <h2 id="your-day-heading" className="text-sm font-medium text-muted">
         Your day

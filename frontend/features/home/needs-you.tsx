@@ -65,7 +65,7 @@ export function NeedsYou({
       {loading ? (
         <div aria-hidden="true" className="space-y-2">
           {[0, 1, 2].map((n) => (
-            <div key={n} className="h-16 animate-pulse rounded-xl bg-surface/70" />
+            <div key={n} className="h-16 rounded-lg bg-content/[0.04] motion-safe:animate-pulse" />
           ))}
         </div>
       ) : issues.length === 0 ? (
@@ -119,7 +119,7 @@ function AssignedList({
           aria-expanded={all}
           onClick={() => setAll((was) => !was)}
           // Its words on the card's edge; a finger's height on a phone.
-          className="-ml-3 mt-2 inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 sm:mt-3 sm:min-h-0 sm:py-1.5"
+          className="-ml-3 mt-2 inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-muted transition-colors hover:bg-content/5 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 sm:mt-3 sm:min-h-0 sm:py-1.5"
         >
           {all ? 'Show fewer' : `Show ${issues.length - SHOWN} more`}
         </button>
@@ -133,7 +133,7 @@ function IssueRow({ issue, accent }: { issue: AssignedIssue; accent: string | un
   return (
     <Link
       href={`/workspaces/${issue.workspaceId}/issues/${issue.id}`}
-      className="group flex items-start gap-3 rounded-xl px-3 py-3 transition-[background-color,transform] duration-200 hover:-translate-y-px hover:bg-surface/70 focus-visible:bg-surface/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 active:translate-y-0"
+      className="group flex items-start gap-3 rounded-lg px-3 py-3 transition-[background-color,transform] duration-200 motion-safe:hover:-translate-y-px hover:bg-content/5 focus-visible:bg-content/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 active:translate-y-0"
     >
       <span
         aria-hidden="true"

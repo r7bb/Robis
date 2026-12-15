@@ -51,9 +51,12 @@ export function ChangelogSwitch({
   const failed = turnOn.error ?? turnOff.error;
 
   return (
-    <section aria-label="Public changelog" className="rounded-lg border border-line px-4 py-3">
+    <section
+      aria-label="Public changelog"
+      className="rounded-xl border border-line/70 bg-raised px-4 py-3 shadow-card"
+    >
       <div className="flex flex-wrap items-center gap-3">
-        <h2 className="text-sm font-medium text-content">Public changelog</h2>
+        <h2 className="text-sm font-semibold text-content">Public changelog</h2>
         {path ? (
           <>
             <a href={path} target="_blank" rel="noreferrer" className={QUIET}>

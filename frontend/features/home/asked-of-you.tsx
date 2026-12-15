@@ -105,7 +105,7 @@ function AskRow({
   const due = ask.dueOn ? askDueWords(ask.dueOn, localToday()) : null;
   const asker = ask.askedByName ?? 'Someone';
   return (
-    <div className="group flex items-start gap-3 rounded-xl px-3 py-3 transition-colors duration-200 hover:bg-surface/70 focus-within:bg-surface/70">
+    <div className="group flex items-start gap-3 rounded-lg px-3 py-3 transition-colors duration-200 hover:bg-content/5 focus-within:bg-content/5">
       <span
         aria-hidden="true"
         className="mt-1 h-9 w-1 shrink-0 rounded-full opacity-80 transition-opacity group-hover:opacity-100"

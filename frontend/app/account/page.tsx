@@ -57,12 +57,17 @@ export default function AccountPage() {
   if (!me.data) return null;
 
   return (
-    <main className="mx-auto max-w-2xl px-6 py-12">
+    <main className="mx-auto max-w-2xl px-4 pb-16 pt-8 sm:px-6 sm:pt-12">
       <nav className="text-sm text-faint">
-        <Link href="/workspaces" className="hover:text-muted">
+        <Link
+          href="/workspaces"
+          className="rounded transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+        >
           Workspaces
         </Link>
-        <span className="mx-2">/</span>
+        <span aria-hidden="true" className="mx-2 text-line">
+          /
+        </span>
         <span className="text-muted">Account</span>
       </nav>
 
@@ -223,7 +228,7 @@ function ProfileSection({ user, onSaved }: { user: Me['user']; onSaved: () => vo
                 setSaved(false);
               }}
               maxLength={80}
-              className="w-full rounded-md border border-line bg-raised px-3 py-2 text-sm text-content outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
+              className="w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-content outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
             />
           )}
         </Labelled>
@@ -238,11 +243,7 @@ function ProfileSection({ user, onSaved }: { user: Me['user']; onSaved: () => vo
         />
 
         <Row>
-          <button
-            type="submit"
-            disabled={unchanged || save.isPending}
-            className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-50"
-          >
+          <button type="submit" disabled={unchanged || save.isPending} className={PRIMARY}>
             Save
           </button>
           {saved && !save.isPending && <Note>Saved.</Note>}
@@ -364,11 +365,7 @@ function PasswordSection() {
         </Labelled>
 
         <Row>
-          <button
-            type="submit"
-            disabled={!ready || change.isPending}
-            className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-50"
-          >
+          <button type="submit" disabled={!ready || change.isPending} className={PRIMARY}>
             Change password
           </button>
           {done && !change.isPending && (
@@ -407,14 +404,14 @@ function SessionsSection() {
         takes effect immediately rather than waiting for a token to expire.
       </p>
 
-      <ul className="divide-y divide-line rounded-lg border border-line bg-raised">
+      <ul className="divide-y divide-line/60 rounded-lg border border-line/70 bg-surface">
         {rows.map((session) => (
           <li key={session.id} className="flex items-baseline justify-between gap-3 px-4 py-2.5">
             <span className="min-w-0">
               <span className="block truncate text-sm text-content">
                 {describeAgent(session.userAgent)}
               </span>
-              <span className="text-xs text-faint">
+              <span className="text-xs tabular-nums text-faint">
                 Last used {formatDateTime(session.lastUsedAt)}
               </span>
             </span>
@@ -433,7 +430,7 @@ function SessionsSection() {
           type="button"
           disabled={others === 0 || revoke.isPending}
           onClick={() => revoke.mutate()}
-          className="rounded-md border border-line px-4 py-2 text-sm text-muted hover:border-danger hover:text-danger-soft disabled:opacity-50 disabled:hover:border-line disabled:hover:text-muted"
+          className="rounded-md border border-line bg-surface px-4 py-2 text-sm text-muted transition-colors hover:border-danger hover:text-danger-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50 disabled:hover:border-line disabled:hover:text-muted"
         >
           {others === 0 ? 'No other sessions' : `Sign out ${others} other session(s)`}
         </button>
@@ -488,9 +485,12 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} className="mt-10 scroll-mt-6">
-      <h2 className="mb-3 text-sm font-medium text-faint">{title}</h2>
-      {children}
+    // A calm group: its name above, the settings on one raised panel.
+    <section id={id} className="mt-8 scroll-mt-6 sm:mt-10">
+      <h2 className="mb-2.5 text-sm font-semibold text-content">{title}</h2>
+      <div className="rounded-xl border border-line/70 bg-raised p-4 shadow-card sm:p-5">
+        {children}
+      </div>
     </section>
   );
 }
@@ -558,7 +558,11 @@ function PasswordInput({
       value={value}
       autoComplete={autoComplete}
       onChange={(event) => onChange(event.target.value)}
-      className="w-full rounded-md border border-line bg-raised px-3 py-2 text-sm text-content outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
+      className="w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-content outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
     />
   );
 }
+
+/** The one solid action in a group (docs/DESIGN.md). */
+const PRIMARY =
+  'rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-contrast shadow-card transition-[background-color,transform] duration-[var(--micro)] ease-[var(--ease)] hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft motion-safe:active:scale-[0.98] disabled:opacity-50 disabled:active:scale-100';

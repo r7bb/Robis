@@ -109,7 +109,7 @@ export function HomeEditor({
       onKeyDown={onKeyDown}
       className="home-editor home-feed-item grid w-full max-w-5xl items-start gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]"
     >
-      <div className="glance-card min-w-0 rounded-2xl border border-line bg-raised p-4 shadow-[0_12px_40px_rgb(8_9_12/0.45)] sm:p-6">
+      <div className="glance-card min-w-0 rounded-xl border border-line/70 bg-raised p-4 shadow-card sm:p-6">
         <h2
           id="home-editor-heading"
           ref={heading}
@@ -222,8 +222,8 @@ function EditorRow({
       onDragOver={(event) => onDragOver(event, id)}
       onDrop={(event) => event.preventDefault()}
       onDragEnd={onDragEnd}
-      className={`flex items-center gap-2 rounded-xl px-2 py-2 transition-[background-color,box-shadow,opacity] duration-200 sm:gap-3 ${
-        dragging ? 'bg-surface opacity-70 ring-1 ring-accent/50' : 'hover:bg-surface/60'
+      className={`flex items-center gap-2 rounded-lg px-2 py-2 transition-[background-color,box-shadow,opacity] duration-200 sm:gap-3 ${
+        dragging ? 'bg-content/5 opacity-70 ring-1 ring-accent/50' : 'hover:bg-content/5'
       }`}
     >
       <DotsSixVerticalIcon
@@ -272,7 +272,7 @@ function Preview({ layout }: { layout: HomeLayout }) {
   return (
     <aside
       aria-label="Preview"
-      className="hidden rounded-2xl border border-line bg-raised/60 p-4 lg:block"
+      className="hidden rounded-xl border border-line/60 bg-raised/60 p-4 lg:block"
     >
       <p className="text-xs font-medium text-muted">On a wide screen</p>
       {columns.length === 0 ? (

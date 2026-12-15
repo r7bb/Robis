@@ -103,7 +103,7 @@ export function CheckIn({ workspaceId }: { workspaceId: string }) {
             }
             setAway(true);
           }}
-          className="rounded-md border border-line px-3 py-1.5 text-sm text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+          className="rounded-md border border-line px-3 py-1.5 text-sm text-muted transition-colors hover:bg-content/5 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
         >
           Not this week
         </button>

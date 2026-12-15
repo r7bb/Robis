@@ -17,7 +17,7 @@ export function LanguagePicker() {
         <select
           value={chosen ?? ''}
           onChange={(event) => choose((event.target.value || null) as Locale | null)}
-          className="mt-1 block w-full max-w-xs rounded-md border border-line bg-raised px-3 py-2 text-sm text-content outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
+          className="mt-1 block w-full max-w-xs rounded-md border border-line bg-surface px-3 py-2 text-sm text-content outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
         >
           <option value="">{t('account.languageFollow')}</option>
           {LOCALES.map((locale) => (

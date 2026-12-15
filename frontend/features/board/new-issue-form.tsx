@@ -52,12 +52,12 @@ export function NewIssueForm({
           disabled={!allowed}
           onChange={(event) => onTitle(event.target.value)}
           placeholder="What needs doing?"
-          className="min-h-11 min-w-0 flex-1 rounded-md border border-line bg-raised px-3 py-2 text-sm outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60 sm:min-h-0"
+          className="min-h-11 min-w-0 flex-1 rounded-lg border border-line bg-raised px-3 py-2 text-sm shadow-card outline-none transition placeholder:text-faint focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60 sm:min-h-0"
         />
         <button
           type="submit"
           disabled={!allowed || !title.trim()}
-          className={`min-h-11 shrink-0 rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-contrast transition-colors hover:bg-accent-hover sm:min-h-0 ${SOLID_DISABLED}`}
+          className={`min-h-11 shrink-0 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-contrast shadow-card transition-[background-color,transform] duration-[var(--micro)] ease-[var(--ease)] hover:bg-accent-hover motion-safe:active:scale-[0.98] sm:min-h-0 ${SOLID_DISABLED}`}
         >
           Add issue
         </button>

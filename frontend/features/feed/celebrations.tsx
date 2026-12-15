@@ -146,7 +146,7 @@ function CelebrationCard({
   const name = person?.name ?? 'Someone';
   const line = lineOf(celebration, name);
   return (
-    <article className="relative overflow-hidden rounded-xl border border-line bg-raised px-4 py-3">
+    <article className="relative overflow-hidden rounded-xl border border-line/70 bg-raised px-4 py-3 shadow-card">
       <div className="flex items-center gap-3">
         <span
           aria-hidden="true"
@@ -179,7 +179,7 @@ function CelebrationCard({
           type="button"
           onClick={onPutAway}
           aria-label={`Put away: ${line}`}
-          className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-faint transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+          className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-faint transition-colors hover:bg-content/5 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
         >
           <span aria-hidden="true">×</span>
         </button>

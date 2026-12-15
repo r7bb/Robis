@@ -32,7 +32,10 @@ export function WorkspaceGrid({
     return (
       <div aria-hidden="true" className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {[0, 1, 2].map((n) => (
-          <div key={n} className="h-60 animate-pulse rounded-2xl border border-line bg-raised/50" />
+          <div
+            key={n}
+            className="h-60 rounded-xl border border-line/60 bg-raised/50 motion-safe:animate-pulse"
+          />
         ))}
       </div>
     );

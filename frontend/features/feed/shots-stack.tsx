@@ -143,7 +143,7 @@ export function ShotsStack({ people }: { people: ReadonlyMap<string, Member> }) 
                   <span
                     key={shot.id}
                     aria-hidden="true"
-                    className="absolute inset-x-0 top-0 h-56 rounded-2xl border border-line opacity-60"
+                    className="absolute inset-x-0 top-0 h-56 rounded-xl border border-line opacity-60"
                     style={{
                       backgroundImage: TONE_BACKGROUNDS[shot.tone ?? 'ink'],
                       transform: `translateY(${depth * 10}px) scale(${1 - depth * 0.04})`,
@@ -177,7 +177,7 @@ export function ShotsStack({ people }: { people: ReadonlyMap<string, Member> }) 
           </p>
         </fieldset>
       ) : (
-        <p className="mt-3 rounded-2xl border border-dashed border-line px-6 py-6 text-center text-sm text-faint">
+        <p className="mt-3 rounded-xl border border-line/60 bg-raised/60 px-6 py-6 text-center text-sm text-faint shadow-card">
           That’s all for today. A new idea comes tomorrow.
         </p>
       )}
@@ -256,7 +256,7 @@ function TopCard({
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
-      className={`absolute inset-x-0 top-0 h-56 cursor-grab touch-pan-y select-none overflow-hidden rounded-2xl border border-line shadow-xl active:cursor-grabbing ${
+      className={`absolute inset-x-0 top-0 h-56 cursor-grab touch-pan-y select-none overflow-hidden rounded-xl border border-line shadow-pop active:cursor-grabbing ${
         dragging
           ? ''
           : 'transition-[transform,opacity] duration-200 ease-out motion-reduce:transition-opacity'

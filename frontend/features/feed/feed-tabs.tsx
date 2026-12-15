@@ -82,7 +82,7 @@ export function FeedTabs({
       role="tablist"
       aria-label="What the feed shows"
       onKeyDown={keys}
-      className="segmented mt-6 grid grid-cols-3 gap-1 rounded-xl border border-line bg-raised p-1"
+      className="segmented mt-6 grid grid-cols-3 gap-1 rounded-xl border border-line/70 bg-raised p-1 shadow-card"
       style={segmentedStyle(FEED_TABS.length, FEED_TABS.indexOf(tab), {
         radius: '8px',
         pill: 'surface',

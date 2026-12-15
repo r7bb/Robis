@@ -101,7 +101,7 @@ export function SearchBox({
         }}
         placeholder="Search issues, docs, chat and spaces…"
         aria-label="Search this workspace"
-        className={`w-full text-ellipsis rounded-md border border-line bg-surface py-2 pl-9 ${trailing ? 'pr-16' : 'pr-3'} text-sm text-content outline-none transition placeholder:text-faint focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60 [&::-webkit-search-cancel-button]:hidden`}
+        className={`w-full text-ellipsis rounded-lg border border-line/80 bg-raised py-2 pl-9 ${trailing ? 'pr-16' : 'pr-3'} text-sm text-content outline-none transition placeholder:text-faint focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60 [&::-webkit-search-cancel-button]:hidden`}
       />
       {trailing && (
         <div className="absolute right-1.5 top-[1.125rem] -translate-y-1/2">{trailing}</div>
@@ -121,13 +121,13 @@ export function SearchBox({
           />
         ) : null}
         {open && query.length > 0 && (
-          <div className="absolute z-10 mt-2 w-full overflow-hidden rounded-lg border border-line bg-raised shadow-xl">
+          <div className="absolute z-10 mt-2 w-full overflow-hidden rounded-xl border border-line bg-raised shadow-pop">
             {results.isPending ? (
               <p className="px-4 py-4 text-sm text-faint">Searching…</p>
             ) : hits.length === 0 ? (
               <p className="px-4 py-4 text-sm text-faint">Nothing matches “{query}”.</p>
             ) : (
-              <ul className="max-h-96 divide-y divide-line overflow-y-auto">
+              <ul className="max-h-96 divide-y divide-line/60 overflow-y-auto">
                 {hits.map((hit) => (
                   <li key={`${hit.kind}:${hit.id}`}>
                     <Link
@@ -177,7 +177,7 @@ function RecentSearches({
   onClear: () => void;
 }) {
   return (
-    <div className="absolute z-10 mt-2 w-full overflow-hidden rounded-lg border border-line bg-raised shadow-xl">
+    <div className="absolute z-10 mt-2 w-full overflow-hidden rounded-xl border border-line bg-raised shadow-pop">
       <div className="flex items-center justify-between px-4 pt-2.5 pb-1">
         <span className="text-xs font-medium text-faint">Recent searches</span>
         <button

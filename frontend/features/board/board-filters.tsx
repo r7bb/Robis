@@ -45,7 +45,7 @@ const FIELD_CLASS =
   'h-11 w-full min-w-0 truncate rounded-md border border-line bg-surface px-2 py-1 text-sm text-muted outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60 sm:h-8 sm:text-xs';
 /** The bar's own buttons: Mine and Filter, one height with the chips beside them. */
 const PILL =
-  'inline-flex h-11 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-sm text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 sm:h-8 sm:px-3 sm:text-xs';
+  'inline-flex h-11 items-center gap-1.5 rounded-full border border-line bg-raised px-3.5 text-sm text-muted shadow-card transition-colors hover:border-muted/40 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 sm:h-8 sm:px-3 sm:text-xs';
 
 type Option = { value: string; label: string };
 
@@ -170,7 +170,7 @@ export function BoardFilters({
       <fieldset
         id={panelId}
         hidden={!open}
-        className="absolute left-0 top-full z-30 mt-2 w-[min(40rem,calc(100vw-2rem))] rounded-xl border border-line bg-raised p-4 shadow-xl"
+        className="absolute left-0 top-full z-30 mt-2 w-[min(40rem,calc(100vw-2rem))] rounded-xl border border-line bg-raised p-4 shadow-pop"
       >
         <legend className="sr-only">Filter the board</legend>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">

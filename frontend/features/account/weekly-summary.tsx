@@ -20,7 +20,7 @@ export function WeeklySummarySetting() {
   });
 
   return (
-    <div className="rounded-lg border border-line bg-raised px-4 py-3 text-sm">
+    <div className="rounded-lg border border-line/70 bg-surface px-4 py-3 text-sm">
       <label className="flex items-start justify-between gap-4">
         <span>
           <span className="block text-content">Email me a summary on Mondays</span>

@@ -1,5 +1,18 @@
 'use client';
 
+import {
+  CalendarBlankIcon,
+  ChatCircleTextIcon,
+  ChatsCircleIcon,
+  CheckSquareOffsetIcon,
+  FileTextIcon,
+  type Icon,
+  KanbanIcon,
+  LightningIcon,
+  RobotIcon,
+  SquaresFourIcon,
+  UsersThreeIcon,
+} from '@phosphor-icons/react';
 import Link from 'next/link';
 import { EMPTY_VIEWS, type EmptyViewKey, guideHref } from '../lib/empty-views.ts';
 import { Button } from './ui/primitives.tsx';
@@ -13,6 +26,20 @@ import { Button } from './ui/primitives.tsx';
  * Only for a list that is legitimately empty, never one that failed to
  * load: the difference decides whether the reader should retry or start.
  */
+
+/** What each empty place holds, drawn small above its title. Decorative: the title says it. */
+const ICONS: Record<EmptyViewKey, Icon> = {
+  workspaces: SquaresFourIcon,
+  boards: KanbanIcon,
+  issues: CheckSquareOffsetIcon,
+  docs: FileTextIcon,
+  messages: ChatsCircleIcon,
+  meetings: CalendarBlankIcon,
+  comments: ChatCircleTextIcon,
+  agents: RobotIcon,
+  rules: LightningIcon,
+  members: UsersThreeIcon,
+};
 
 /** Moves to a field already on the page, bringing it into view. */
 function focusField(selector: string) {
@@ -46,7 +73,7 @@ function Action({
         className={
           compact
             ? LINK
-            : 'inline-flex items-center rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-accent-contrast transition-colors hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft active:scale-[0.98]'
+            : 'inline-flex items-center rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-accent-contrast shadow-card transition-[background-color,transform] duration-[var(--micro)] ease-[var(--ease)] hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft motion-safe:active:scale-[0.98]'
         }
       >
         {action.label}
@@ -91,15 +118,24 @@ export function EmptyView({
     );
   }
 
+  const Mark = ICONS[view];
   return (
     <div
       data-empty={view}
-      className="rounded-xl border border-dashed border-line px-5 py-7 text-center"
+      className="rounded-xl border border-line/60 bg-raised/60 px-5 py-9 text-center shadow-card sm:px-8"
     >
-      <p className="text-sm font-medium text-content">{title}</p>
-      <p className="mx-auto mt-1 max-w-[46ch] text-sm leading-relaxed text-muted">{body}</p>
+      <span
+        aria-hidden="true"
+        className="mx-auto mb-4 grid size-10 place-items-center rounded-lg border border-accent/25 bg-accent/10 text-accent-soft"
+      >
+        <Mark size={20} weight="duotone" />
+      </span>
+      <p className="text-balance text-sm font-semibold text-content">{title}</p>
+      <p className="mx-auto mt-1.5 max-w-[46ch] text-pretty text-sm leading-relaxed text-muted">
+        {body}
+      </p>
       {canFill && action ? (
-        <div className="mt-4 flex items-center justify-center gap-4">
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
           <Action view={view} workspaceId={workspaceId} compact={false} />
           {guideLink ? (
             <Link href={guideLink} className={LINK}>

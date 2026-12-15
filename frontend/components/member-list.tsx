@@ -156,7 +156,7 @@ export function MemberList({
           <button
             type="submit"
             disabled={invite.isPending || !email.trim()}
-            className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-50"
+            className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-contrast shadow-card transition-[background-color,transform] hover:bg-accent-hover motion-safe:active:scale-[0.98] disabled:opacity-50 disabled:active:scale-100"
           >
             Invite
           </button>
@@ -186,12 +186,12 @@ export function MemberList({
         />
       ) : null}
       {shown.length === 0 && all.length > 0 ? (
-        <p className="mt-3 rounded-lg border border-line bg-raised px-4 py-4 text-center text-sm text-faint">
+        <p className="mt-3 rounded-xl border border-line/70 bg-raised px-4 py-6 text-center text-sm text-faint shadow-card">
           Nobody here matches that.
         </p>
       ) : null}
 
-      <ul className="mt-3 divide-y divide-line rounded-lg border border-line bg-raised empty:hidden">
+      <ul className="mt-3 divide-y divide-line/60 rounded-xl border border-line/70 bg-raised shadow-card empty:hidden">
         {shown.map((member) => {
           // The last owner is protected server-side; showing the control and
           // then failing would be worse than not offering it.
@@ -201,7 +201,7 @@ export function MemberList({
           return (
             <li
               key={member.userId}
-              className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5"
+              className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
             >
               <span className="flex items-center gap-2.5">
                 <StoryRing userId={member.userId} name={member.name} inline>
@@ -216,7 +216,7 @@ export function MemberList({
                   <span className="flex flex-wrap items-center gap-x-2">
                     <Link
                       href={personHref(workspaceId, member.userId)}
-                      className="rounded text-sm text-content underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+                      className="rounded text-sm font-medium text-content underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
                     >
                       {member.name}
                     </Link>

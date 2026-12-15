@@ -86,7 +86,7 @@ export function RiverTooltip({
         className={`absolute inset-y-0 w-px ${pinned ? 'bg-accent-soft/70' : 'bg-content/30'}`}
       />
       <div
-        className={`river-tip absolute top-0 w-max max-w-[15rem] rounded-lg border bg-surface/95 px-3 py-2 text-xs shadow-[0_8px_24px_rgb(8_9_12/0.5)] ${pinned ? 'border-accent-soft/50' : 'border-line'} ${left > 55 ? 'right-2' : 'left-2'}`}
+        className={`river-tip absolute top-0 w-max max-w-[15rem] rounded-lg border bg-raised px-3 py-2 text-xs shadow-pop ${pinned ? 'border-accent-soft/50' : 'border-line'} ${left > 55 ? 'right-2' : 'left-2'}`}
       >
         <div className="font-medium text-content">
           {dayOf(index, days)}: {day} {day === 1 ? 'change' : 'changes'}

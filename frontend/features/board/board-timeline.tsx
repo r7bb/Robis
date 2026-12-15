@@ -99,7 +99,7 @@ export function BoardTimeline({
           <select
             value={group}
             onChange={(event) => onGroup(event.target.value as TimelineGroup)}
-            className="h-11 rounded-full border border-line bg-surface px-3.5 text-sm text-content focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft sm:h-8 sm:px-3 sm:text-xs"
+            className="h-11 rounded-full border border-line bg-raised px-3.5 text-sm text-content shadow-card focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft sm:h-8 sm:px-3 sm:text-xs"
           >
             {TIMELINE_GROUPS.map((option) => (
               <option key={option} value={option}>
@@ -115,7 +115,7 @@ export function BoardTimeline({
         // biome-ignore lint/a11y/noNoninteractiveTabindex: a box that scrolls sideways is reached by keyboard to scroll it
         tabIndex={0}
         aria-label="Timeline of due days, by week"
-        className="mt-3 overflow-x-auto overscroll-x-contain rounded-lg border border-line bg-raised/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+        className="mt-3 overflow-x-auto overscroll-x-contain rounded-xl border border-line/70 bg-raised/60 shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
       >
         <div className="relative pb-3" style={{ width: span.days * DAY_PX }}>
           <Grid span={span} cycles={cycles} todayAt={todayAt} />

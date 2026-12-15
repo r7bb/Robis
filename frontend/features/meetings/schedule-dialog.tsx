@@ -25,7 +25,7 @@ const REPEATS = [4, 8, 13, 26, 52] as const;
 const DURATIONS = [15, 30, 45, 60, 90, 120] as const;
 
 const INPUT =
-  'w-full rounded-md border border-line bg-surface px-2.5 py-1.5 text-sm text-content placeholder:text-faint focus:border-accent-soft focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft';
+  'w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-content placeholder:text-faint outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60';
 
 /** Round up to the next half hour: nobody schedules a meeting for 2:07. */
 function nextSlot(): Date {
@@ -183,9 +183,9 @@ export function ScheduleDialog({
         event.preventDefault();
         leave();
       }}
-      className="w-[min(32rem,calc(100vw-2rem))] rounded-xl border border-line bg-raised p-0 text-content backdrop:bg-black/60"
+      className="w-[min(32rem,calc(100vw-2rem))] rounded-2xl border border-line bg-raised p-0 text-content shadow-dialog backdrop:bg-black/60"
     >
-      <form onSubmit={submit} className="space-y-4 p-5">
+      <form onSubmit={submit} className="space-y-4 p-5 sm:p-6">
         <header>
           <h2 id={`${fieldId}-heading`} className="text-base font-semibold text-content">
             Schedule a meeting
@@ -299,10 +299,10 @@ export function ScheduleDialog({
           <fieldset className="space-y-1.5">
             <legend className="text-xs font-medium text-muted">Invite</legend>
 
-            <ul className="max-h-36 space-y-px overflow-y-auto rounded-md border border-line p-1">
+            <ul className="max-h-36 space-y-px overflow-y-auto rounded-lg border border-line/70 bg-surface p-1">
               {invitable.map((member) => (
                 <li key={member.userId}>
-                  <label className="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-sm hover:bg-surface">
+                  <label className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1 text-sm transition-colors hover:bg-content/5">
                     <input
                       type="checkbox"
                       checked={invited.has(member.userId)}
@@ -320,7 +320,7 @@ export function ScheduleDialog({
 
         {error ? <InlineError>{error}</InlineError> : null}
 
-        <footer className="flex justify-end gap-2 border-t border-line pt-3">
+        <footer className="flex justify-end gap-2 border-t border-line/60 pt-4">
           <Button variant="ghost" onClick={leave}>
             Cancel
           </Button>

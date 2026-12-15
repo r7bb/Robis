@@ -66,7 +66,7 @@ export function DeleteAccount({ me }: { me: Me }) {
     return (
       <section
         aria-labelledby="delete-account"
-        className="mt-12 rounded-2xl border border-danger/40 p-5"
+        className="mt-12 rounded-xl border border-danger/40 bg-danger/5 p-4 sm:p-5"
       >
         <h2 id="delete-account" className="text-base font-semibold text-content">
           Delete your account
@@ -78,7 +78,7 @@ export function DeleteAccount({ me }: { me: Me }) {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="mt-4 rounded-md border border-danger/60 px-3 py-1.5 text-sm text-danger-soft hover:bg-danger/10"
+          className="mt-4 rounded-md border border-danger/60 px-3 py-1.5 text-sm text-danger-soft transition-colors hover:bg-danger/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger/60 motion-safe:active:scale-[0.98]"
         >
           Delete account…
         </button>
@@ -89,7 +89,7 @@ export function DeleteAccount({ me }: { me: Me }) {
   return (
     <section
       aria-labelledby="delete-account"
-      className="mt-12 rounded-2xl border border-danger/40 p-5"
+      className="mt-12 rounded-xl border border-danger/40 bg-danger/5 p-4 sm:p-5"
     >
       <h2 id="delete-account" className="text-base font-semibold text-content">
         Delete your account
@@ -102,7 +102,10 @@ export function DeleteAccount({ me }: { me: Me }) {
           const choice = choices[workspace.id];
           const set = (next: Choice) => setChoices((all) => ({ ...all, [workspace.id]: next }));
           return (
-            <fieldset key={workspace.id} className="rounded-lg border border-line p-4">
+            <fieldset
+              key={workspace.id}
+              className="rounded-lg border border-line/70 bg-surface/60 p-4"
+            >
               <legend className="px-1 text-sm font-medium text-content">{workspace.name}</legend>
               <label className="mt-1 flex items-center gap-2 text-sm text-muted">
                 <input
@@ -118,7 +121,7 @@ export function DeleteAccount({ me }: { me: Me }) {
                   disabled={others.length === 0}
                   value={choice?.action === 'transfer' ? choice.to : ''}
                   onChange={(e) => set({ action: 'transfer', to: e.target.value })}
-                  className="rounded-md border border-line bg-raised px-2 py-1 text-sm text-content"
+                  className="rounded-md border border-line bg-surface px-2 py-1 text-sm text-content"
                 >
                   <option value="" disabled>
                     {others.length === 0 ? 'no other members' : 'choose a member'}
@@ -152,7 +155,7 @@ export function DeleteAccount({ me }: { me: Me }) {
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="mt-1 block w-full rounded-md border border-line bg-raised px-3 py-2 text-sm text-content"
+            className="mt-1 block w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-content"
           />
         </label>
 

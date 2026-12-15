@@ -96,7 +96,7 @@ export function ReactionPicker({
         React
       </button>
       {open ? (
-        <fieldset className="absolute right-0 top-full z-20 mt-1 flex gap-0.5 rounded-lg border border-line bg-raised p-1 shadow-lg">
+        <fieldset className="absolute right-0 top-full z-20 mt-1 flex gap-0.5 rounded-xl border border-line bg-raised p-1 shadow-pop">
           <legend className="sr-only">Add a reaction</legend>
           {MESSAGE_REACTIONS.map((reaction) => (
             <button

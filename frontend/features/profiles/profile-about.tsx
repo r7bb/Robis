@@ -73,7 +73,7 @@ export function IntroBody({ text, className = '' }: { text: string; className?: 
   const blocks = introBlocks(text);
   return (
     <div
-      className={`${className} space-y-3 rounded-xl border border-line bg-raised px-5 py-4 text-sm leading-relaxed text-muted`}
+      className={`${className} space-y-3 rounded-xl border border-line/70 bg-raised px-5 py-4 text-sm leading-relaxed text-muted shadow-card sm:px-6 sm:py-5`}
     >
       {blocks.map((block, at) => {
         if (block.kind === 'heading') {
@@ -118,7 +118,7 @@ export function IntroCard({ person }: { person: Person }) {
   if (!person.intro) return null;
   return (
     <section aria-labelledby="profile-intro" className="mt-8 px-4">
-      <h2 id="profile-intro" className="text-xs font-semibold text-faint">
+      <h2 id="profile-intro" className="text-sm font-semibold text-content">
         Intro
       </h2>
       <IntroBody text={person.intro} className="mt-3" />
@@ -135,9 +135,9 @@ export function IntroPrompt({ person, onEdit }: { person: Person; onEdit: () => 
   if (!saysNothingAbout(person)) return null;
   return (
     <section className="mt-8 px-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-line px-5 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-accent/25 bg-accent/[0.06] px-5 py-4">
         <div className="min-w-0">
-          <p className="text-sm font-medium text-content">Tell your team who you are</p>
+          <p className="text-sm font-semibold text-content">Tell your team who you are</p>
           <p className="mt-0.5 text-sm text-muted">
             A line about you, where you work or study, and an intro like a README. Only this
             workspace sees it.
@@ -146,7 +146,7 @@ export function IntroPrompt({ person, onEdit }: { person: Person; onEdit: () => 
         <button
           type="button"
           onClick={onEdit}
-          className="rounded-md border border-line bg-raised px-3 py-1.5 text-sm text-content transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+          className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-accent-contrast shadow-card transition-[background-color,transform] hover:bg-accent-hover motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
         >
           Add an intro
         </button>

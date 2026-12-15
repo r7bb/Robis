@@ -60,13 +60,13 @@ export function MoveUndo({
           onPointerLeave={() => setHeld(false)}
           onFocus={() => setHeld(true)}
           onBlur={() => setHeld(false)}
-          className="move-undo pointer-events-auto flex items-center gap-3 rounded-full border border-line bg-raised py-1.5 pl-4 pr-1.5 text-sm text-content shadow-lg"
+          className="move-undo pointer-events-auto flex items-center gap-3 rounded-full border border-line bg-raised py-1.5 pl-4 pr-1.5 text-sm text-content shadow-pop"
         >
           <span>{changeSaying(move, NAMES)}</span>
           <button
             type="button"
             onClick={onUndo}
-            className="min-h-9 rounded-full px-3 text-sm font-medium text-accent-soft transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+            className="min-h-9 rounded-full px-3 text-sm font-medium text-accent-soft transition-colors hover:bg-content/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           >
             Undo
           </button>

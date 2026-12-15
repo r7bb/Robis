@@ -56,7 +56,7 @@ export function NotificationSettings() {
   });
 
   if (settings.isPending) {
-    return <div className="h-48 animate-pulse rounded-lg border border-line bg-raised" />;
+    return <div className="h-48 animate-pulse rounded-lg border border-line/70 bg-surface" />;
   }
   if (settings.isError) {
     return (
@@ -68,7 +68,7 @@ export function NotificationSettings() {
 
   return (
     <div>
-      <table className="w-full overflow-hidden rounded-lg border border-line bg-raised text-sm">
+      <table className="w-full overflow-hidden rounded-lg border border-line/70 bg-surface text-sm">
         <caption className="sr-only">Which notifications reach you, and where</caption>
         <thead>
           <tr className="border-b border-line text-left text-xs text-faint">
@@ -82,7 +82,7 @@ export function NotificationSettings() {
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-line">
+        <tbody className="divide-y divide-line/60">
           {settings.data.settings.map((setting) => (
             <tr key={setting.kind}>
               <th scope="row" className="px-4 py-3 text-left font-normal">

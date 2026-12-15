@@ -87,7 +87,7 @@ export function WorkspaceTile({
     <li
       onPointerMove={trackPointer}
       style={{ ...style, '--tile-accent': accent } as CSSProperties}
-      className="home-tile group relative isolate flex flex-col overflow-hidden rounded-2xl border border-line bg-raised/70 bg-[linear-gradient(to_bottom,rgb(var(--tile-accent)/0.1),transparent_45%)] p-5 transition-[border-color,box-shadow] duration-300 [transition-timing-function:var(--ease)] focus-within:border-[rgb(var(--tile-accent)/0.6)] hover:border-[rgb(var(--tile-accent)/0.55)] hover:shadow-[0_0_0_1px_rgb(var(--tile-accent)/0.25),0_12px_40px_-18px_rgb(var(--tile-accent)/0.55)]"
+      className="home-tile group relative isolate flex flex-col overflow-hidden rounded-xl border border-line/70 bg-raised/70 shadow-card bg-[linear-gradient(to_bottom,rgb(var(--tile-accent)/0.1),transparent_45%)] p-5 transition-[border-color,box-shadow] duration-300 [transition-timing-function:var(--ease)] focus-within:border-[rgb(var(--tile-accent)/0.6)] hover:border-[rgb(var(--tile-accent)/0.55)] hover:shadow-[0_0_0_1px_rgb(var(--tile-accent)/0.25),0_12px_40px_-18px_rgb(var(--tile-accent)/0.55)]"
     >
       <span aria-hidden="true" className="home-tile-spot" />
       {pulse > 0 && <span aria-hidden="true" key={pulse} className="home-tile-pulse" />}
@@ -95,7 +95,7 @@ export function WorkspaceTile({
       <div className="flex items-start justify-between gap-3">
         <Link
           href={`/workspaces/${workspace.id}`}
-          className="min-w-0 rounded-sm text-lg font-semibold tracking-tight text-content outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-[rgb(var(--tile-accent))]"
+          className="min-w-0 rounded-sm text-lg font-semibold tracking-tight text-content outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-2 focus-visible:after:ring-[rgb(var(--tile-accent))]"
         >
           <span className="block truncate">{workspace.name}</span>
         </Link>

@@ -73,7 +73,7 @@ export function PollView({
               className={`pop relative flex w-full items-center gap-2 overflow-hidden rounded-lg border px-3 py-2 text-left text-sm transition-[border-color,background-color,transform] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-80 ${
                 chosen
                   ? 'border-accent-soft/70 text-content'
-                  : 'border-line text-content hover:border-accent-soft/50 hover:bg-surface'
+                  : 'border-line text-content hover:border-accent-soft/50 hover:bg-content/5'
               }`}
             >
               {showing ? (

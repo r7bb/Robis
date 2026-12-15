@@ -52,7 +52,7 @@ export function ReleasesView({
       ) : null}
       <ul className="space-y-2">
         {list.map((release) => (
-          <li key={release.id} className="rounded-lg border border-line bg-raised">
+          <li key={release.id} className="rounded-xl border border-line/70 bg-raised shadow-card">
             <ReleaseRow
               release={release}
               open={opened === release.id}
@@ -182,7 +182,7 @@ function ReleaseDetail({
   const open = release.total - release.done - release.canceled;
 
   return (
-    <div className="space-y-3 border-t border-line px-4 py-3">
+    <div className="space-y-3 border-t border-line/60 px-4 py-3">
       {issues.length > 0 ? (
         <ReleaseIssues workspaceId={workspaceId} releaseId={release.id} issues={issues} />
       ) : null}
@@ -361,7 +361,10 @@ function EditRelease({ workspaceId, release }: { workspaceId: string; release: R
 function ReleaseNotes({ notes }: { notes: string }) {
   const [copied, setCopied] = useState(false);
   return (
-    <section aria-label="Release notes" className="rounded-md border border-line bg-surface p-3">
+    <section
+      aria-label="Release notes"
+      className="rounded-lg border border-line/60 bg-surface/60 p-3"
+    >
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-xs font-medium text-content">Release notes</h2>
         <button

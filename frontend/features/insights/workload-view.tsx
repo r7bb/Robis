@@ -54,7 +54,10 @@ export function WorkloadSection({ workspaceId }: { workspaceId: string }) {
       </p>
       <ul className="mt-3 space-y-2">
         {people.map((person) => (
-          <li key={person.userId} className="rounded-xl border border-line bg-raised px-4 py-3">
+          <li
+            key={person.userId}
+            className="rounded-xl border border-line/70 bg-raised px-4 py-3 shadow-card"
+          >
             <div className="flex items-baseline justify-between gap-3">
               <Link
                 href={personHref(workspaceId, person.userId)}
@@ -68,7 +71,7 @@ export function WorkloadSection({ workspaceId }: { workspaceId: string }) {
                 {estimating ? estimatedText(person) : ''}
               </span>
             </div>
-            <div aria-hidden="true" className="mt-1.5 h-1.5 rounded-full bg-surface">
+            <div aria-hidden="true" className="mt-1.5 h-1.5 rounded-full bg-content/[0.07]">
               <div
                 className={`h-full rounded-full ${person.heavy ? 'bg-amber-400' : 'bg-accent'}`}
                 style={{ width: `${(person.open / most) * 100}%` }}

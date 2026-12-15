@@ -34,7 +34,7 @@ export function HealthSection({ workspaceId }: { workspaceId: string }) {
           role="status"
           aria-busy="true"
           aria-label="Reading the instruments"
-          className="mt-3 h-40 animate-pulse rounded-xl border border-line bg-raised motion-reduce:animate-none"
+          className="mt-3 h-40 animate-pulse rounded-xl border border-line/60 bg-raised/70 motion-reduce:animate-none"
         />
       ) : !health.data ? (
         <p role="alert" className="mt-3 text-sm text-muted">
@@ -87,7 +87,7 @@ export function HealthSection({ workspaceId }: { workspaceId: string }) {
 
 function HealthTile({ label, tile }: { label: string; tile: Tile }) {
   return (
-    <li className="rounded-xl border border-line bg-raised p-4">
+    <li className="rounded-xl border border-line/70 bg-raised p-4 shadow-card">
       <p className="text-xs text-faint">{label}</p>
       {tile.figure ? (
         <p className="mt-0.5 text-lg font-semibold tracking-tight tabular-nums text-content">

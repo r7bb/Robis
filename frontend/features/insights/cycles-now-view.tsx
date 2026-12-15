@@ -36,13 +36,16 @@ export function CyclesNowSection({ workspaceId }: { workspaceId: string }) {
             <li key={cycle.id}>
               <Link
                 href={boardHref(workspaceId, cycle.projectId, { filter: { cycleId: cycle.id } })}
-                className="block rounded-xl border border-line bg-raised px-4 py-3 transition-colors hover:border-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+                className="block rounded-xl border border-line/70 bg-raised px-4 py-3 shadow-card transition-[border-color,transform] duration-[var(--micro)] ease-[var(--ease)] hover:border-accent-soft/60 motion-safe:hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
               >
                 <span className="flex items-baseline justify-between gap-3">
                   <span className="min-w-0 truncate text-sm text-content">{cycle.name}</span>
                   <span className="shrink-0 text-xs text-faint">{cycle.projectName}</span>
                 </span>
-                <span className="mt-1.5 block h-1.5 rounded-full bg-surface" aria-hidden="true">
+                <span
+                  className="mt-1.5 block h-1.5 rounded-full bg-content/[0.07]"
+                  aria-hidden="true"
+                >
                   <span
                     className="block h-full rounded-full bg-accent"
                     style={{ width: `${Math.round(share * 100)}%` }}

@@ -84,7 +84,7 @@ export function UsernameField({
   return (
     <label className="block" htmlFor={id}>
       <span className="mb-1 block text-xs font-medium text-muted">Username</span>
-      <span className="flex items-center rounded-md border border-line bg-raised focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/60">
+      <span className="flex items-center rounded-md border border-line bg-surface focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/60">
         <span aria-hidden="true" className="pl-3 text-sm text-faint">
           @
         </span>

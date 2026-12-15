@@ -129,7 +129,7 @@ function WideTable({
 }) {
   const widths = WIDTHS[fit];
   return (
-    <div className="overflow-x-auto overscroll-x-contain rounded-lg border border-line bg-raised/50">
+    <div className="overflow-x-auto overscroll-x-contain rounded-xl border border-line/70 bg-raised/60 shadow-card">
       <table className="w-full table-fixed border-collapse text-left text-sm">
         <caption className="sr-only">
           Issues on this board. Press a column’s name to sort by it.

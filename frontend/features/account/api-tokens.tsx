@@ -79,7 +79,7 @@ export function ApiTokens() {
       </p>
 
       {rows.length > 0 ? (
-        <ul className="divide-y divide-line rounded-lg border border-line bg-raised">
+        <ul className="divide-y divide-line/60 rounded-lg border border-line/70 bg-surface">
           {rows.map((token) => (
             <li
               key={token.id}

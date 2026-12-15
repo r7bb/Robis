@@ -49,21 +49,27 @@ function DocumentView() {
   const isBoard = meta.data?.document.kind === 'whiteboard';
 
   return (
-    <main className={`mx-auto px-6 ${isBoard ? 'max-w-[1400px] py-8' : 'max-w-3xl py-12'}`}>
-      <nav className="text-sm text-faint">
-        <Link href="/workspaces" className="hover:text-muted">
+    <main
+      className={`mx-auto px-4 sm:px-6 ${isBoard ? 'max-w-[1400px] py-6 sm:py-8' : 'max-w-3xl pb-16 pt-8 sm:pt-12'}`}
+    >
+      <nav className="flex min-w-0 flex-wrap items-center text-sm text-faint">
+        <Link href="/workspaces" className={CRUMB}>
           Workspaces
         </Link>
-        <span className="mx-2">/</span>
-        <Link href={`/workspaces/${workspaceId}`} className="hover:text-muted">
+        <span aria-hidden="true" className="mx-2 text-line">
+          /
+        </span>
+        <Link href={`/workspaces/${workspaceId}`} className={CRUMB}>
           {workspace.data?.workspace.name ?? '…'}
         </Link>
-        <span className="mx-2">/</span>
+        <span aria-hidden="true" className="mx-2 text-line">
+          /
+        </span>
         <span className="text-muted">{meta.data?.document.title ?? 'Document'}</span>
       </nav>
 
-      <header className="mt-4 flex items-center justify-between gap-4">
-        <h1 className="text-xl font-semibold tracking-tight text-content">
+      <header className="mt-5 flex items-center justify-between gap-4">
+        <h1 className="text-balance text-2xl font-semibold tracking-tight text-content">
           {meta.data?.document.title ?? '…'}
         </h1>
 
@@ -181,7 +187,7 @@ function TextBody({
       {/* On paper, the whole text: the box below shows only what fits in it. */}
       <div
         data-print-only=""
-        className="mt-6 whitespace-pre-wrap break-words font-mono text-sm leading-relaxed"
+        className="mt-6 whitespace-pre-wrap break-words text-[15px] leading-7"
       >
         {doc.text}
       </div>
@@ -199,14 +205,14 @@ function TextBody({
         spellCheck={false}
         placeholder="Start typing. Open this page in another window to see edits merge."
         aria-label="Document content"
-        className="mt-6 h-[28rem] w-full resize-none rounded-lg border border-line bg-raised p-4 font-mono text-sm leading-relaxed text-content outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
+        className="mt-6 h-[28rem] w-full resize-none rounded-xl border border-line/70 bg-raised p-4 text-base leading-7 text-content shadow-card outline-none transition placeholder:text-faint focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60 sm:h-[36rem] sm:px-7 sm:py-6 sm:text-[15px]"
       />
 
       <p
         data-print-hide=""
         className="mt-3 flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs text-faint"
       >
-        <span className="flex items-center gap-3">
+        <span className="flex items-center gap-3 tabular-nums">
           {textStats(doc.text)}
           {doc.text ? (
             <button
@@ -228,11 +234,19 @@ function TextBody({
   );
 }
 
+/** A step back in the trail above the title. */
+const CRUMB =
+  'rounded transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';
+
 /** `useSearchParams` needs a boundary so the route can still be prerendered. */
 export default function DocumentPage() {
   return (
     <Suspense
-      fallback={<main className="mx-auto max-w-3xl px-6 py-12 text-sm text-faint">Loading…</main>}
+      fallback={
+        <main className="mx-auto max-w-3xl px-4 pt-8 text-sm text-faint sm:px-6 sm:pt-12">
+          Loading…
+        </main>
+      }
     >
       <DocumentView />
     </Suspense>

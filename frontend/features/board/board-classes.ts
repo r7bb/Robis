@@ -12,26 +12,33 @@ import type { IssueStatus } from '@robis/shared';
  */
 export function columnsClass(carrying: boolean): string {
   return [
-    'mt-6 grid grid-flow-col auto-cols-[85%] gap-3 overflow-x-auto overscroll-x-contain -mx-6 px-6 scroll-px-6 pb-2',
+    'mt-6 grid grid-flow-col auto-cols-[85%] gap-3 overflow-x-auto overscroll-x-contain -mx-4 px-4 scroll-px-4 pb-2 sm:-mx-6 sm:px-6 sm:scroll-px-6',
     carrying ? '' : 'snap-x snap-mandatory',
-    'md:mx-0 md:auto-cols-[minmax(11.5rem,1fr)] md:gap-4 md:overflow-visible md:px-0 md:pb-0 md:snap-none',
+    'md:mx-0 md:auto-cols-[minmax(11.5rem,1fr)] md:gap-3 md:overflow-visible md:px-0 md:pb-0 md:snap-none',
   ].join(' ');
 }
 
-/** A column, lit while a dragged card is over it. */
+/**
+ * A column: a quiet lane a shade off the page, so the cards on it are the
+ * lifted things (docs/DESIGN.md). Lit while a dragged card is over it.
+ */
 export function columnClass(lit: boolean): string {
   return [
-    'board-column snap-start flex flex-col rounded-lg border p-3 transition-colors duration-[var(--micro)] ease-[var(--ease)]',
-    lit ? 'border-accent/50 bg-accent/10' : 'border-line bg-raised/50',
+    'board-column snap-start flex flex-col rounded-xl border p-3 transition-colors duration-[var(--micro)] ease-[var(--ease)]',
+    lit ? 'border-accent/50 bg-accent/10' : 'border-line/50 bg-raised/40',
   ].join(' ');
 }
 
-/** A card: amber edged while it waits to sync, and as the drag has it. */
+/**
+ * A card: lifted off its lane, and a pixel higher under the pointer while
+ * nothing is being carried (only where motion is welcome). Amber edged while
+ * it waits to sync, and as the drag has it.
+ */
 export function cardClass(pending: boolean | undefined, dragState: string): string {
   return [
-    'board-card group rounded-md border bg-raised p-3 outline-none transition-[opacity,box-shadow,transform] duration-[var(--micro)] ease-[var(--ease)] focus-visible:ring-2 focus-visible:ring-accent-soft',
-    pending ? 'border-amber-500/40' : 'border-line',
-    dragState,
+    'board-card group rounded-lg border bg-raised p-3 shadow-card outline-none transition-[opacity,box-shadow,border-color,transform] duration-[var(--micro)] ease-[var(--ease)] focus-visible:ring-2 focus-visible:ring-accent-soft',
+    pending ? 'border-amber-500/40' : 'border-line/80 hover:border-muted/40',
+    dragState || 'motion-safe:hover:-translate-y-px',
   ].join(' ');
 }
 

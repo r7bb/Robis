@@ -67,10 +67,10 @@ export function ActivityGrid({
   return (
     <section aria-labelledby="profile-year" className="mt-8 px-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="profile-year" className="text-xs font-semibold text-faint">
+        <h2 id="profile-year" className="text-sm font-semibold text-content">
           The last year
         </h2>
-        <p className="text-xs text-muted">{year.isPending ? ' ' : label}</p>
+        <p className="text-xs tabular-nums text-muted">{year.isPending ? ' ' : label}</p>
       </div>
       {/* biome-ignore lint/a11y/useSemanticElements: a picture of days, not a set of form fields */}
       <div

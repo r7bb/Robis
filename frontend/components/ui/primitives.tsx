@@ -14,8 +14,11 @@ import { roleLabel } from '../../lib/role-label.ts';
 const VARIANTS = {
   // Every variant has a border, transparent where none shows, so a primary
   // and a secondary button side by side are the same height.
-  primary: 'border border-transparent bg-accent text-accent-contrast hover:bg-accent-hover',
-  secondary: 'border border-line bg-raised text-content hover:border-accent-soft',
+  // The one solid fill on a screen, lifted a step like a card (docs/DESIGN.md).
+  primary:
+    'border border-transparent bg-accent text-accent-contrast shadow-card hover:bg-accent-hover',
+  secondary:
+    'border border-line bg-raised text-content shadow-card hover:border-muted/50 hover:bg-surface',
   ghost: 'border border-transparent text-muted hover:bg-raised hover:text-content',
   danger: 'border border-danger/40 text-danger-soft hover:bg-danger hover:text-danger-contrast',
 } as const;
@@ -42,7 +45,8 @@ export function Button({
       // Defaulted to "button": an unqualified <button> inside a form submits
       // it, which has caused real bugs here before.
       type={type === 'submit' ? 'submit' : 'button'}
-      className={`inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:cursor-not-allowed disabled:opacity-50 ${VARIANTS[variant]} ${SIZES[size]} ${className}`}
+      // Presses give a little under the finger, unless motion is reduced.
+      className={`inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-[color,background-color,border-color,transform] duration-[var(--micro)] ease-[var(--ease)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft motion-safe:active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100 ${VARIANTS[variant]} ${SIZES[size]} ${className}`}
       {...props}
     />
   );
@@ -52,7 +56,7 @@ export function Button({
 export function SectionLabel({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-2">
-      <h3 className="text-xs font-semibold text-faint">{children}</h3>
+      <h3 className="text-xs font-medium text-muted">{children}</h3>
       {action}
     </div>
   );
@@ -80,7 +84,9 @@ export function Pill({
       : 'border-line text-faint';
 
   return (
-    <span className={`rounded-full border px-1.5 py-px text-[10px] font-medium ${styles}`}>
+    <span
+      className={`rounded-full border px-1.5 py-px text-[10px] font-medium tabular-nums ${styles}`}
+    >
       {children}
     </span>
   );
@@ -142,7 +148,7 @@ export function ErrorState({ message }: { message: string }) {
       <p className="text-sm text-muted">{message}</p>
       <Link
         href="/workspaces"
-        className="mt-4 inline-block text-sm text-accent-soft hover:underline"
+        className="mt-5 inline-flex items-center rounded-md border border-line bg-raised px-3 py-1.5 text-sm font-medium text-content shadow-card transition-colors hover:border-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
       >
         Back to workspaces
       </Link>
