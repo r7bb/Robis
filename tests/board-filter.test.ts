@@ -129,3 +129,31 @@ describe('issues with no label', () => {
     expect(filterFromParams(new URLSearchParams('label=none'))).toEqual({ labelId: 'none' });
   });
 });
+
+describe('the stuck filter', () => {
+  const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
+
+  test('kept in the URL as stuck, and only work a week or more in progress or in review passes', () => {
+    const filter = { stuck: 'yes' as const };
+    expect(filterToQuery(filter)).toBe('stuck=yes');
+    expect(filterFromParams(new URLSearchParams('stuck=yes'))).toEqual(filter);
+    expect(filterFromParams(new URLSearchParams('stuck=maybe'))).toEqual({});
+    expect(matchesFilter({ ...card, status: 'IN_PROGRESS', statusSince: daysAgo(8) }, filter)).toBe(
+      true,
+    );
+    expect(matchesFilter({ ...card, status: 'IN_REVIEW', statusSince: daysAgo(7) }, filter)).toBe(
+      true,
+    );
+  });
+
+  test('a fresh move, another column or a card with no date does not pass', () => {
+    const filter = { stuck: 'yes' as const };
+    expect(matchesFilter({ ...card, status: 'IN_PROGRESS', statusSince: daysAgo(6) }, filter)).toBe(
+      false,
+    );
+    expect(matchesFilter({ ...card, status: 'TODO', statusSince: daysAgo(30) }, filter)).toBe(
+      false,
+    );
+    expect(matchesFilter({ ...card, status: 'IN_REVIEW' }, filter)).toBe(false);
+  });
+});

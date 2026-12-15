@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-15',
     area: 'Product',
+    title: 'A Stuck filter on the board',
+    brief:
+      'Filter a board to Stuck a week or more: only the cards a week or more in progress or in review, the ones carrying a 9d here mark.',
+    summary:
+      'The 9d here mark shows a stalled card where it sits; on a busy board you still have to look for them. The board’s filters now have Stuck, which narrows it to the cards a week or more in progress or in review, for a stand-up that starts with what is not moving. It is kept in the link like every other filter, so a stuck view can be shared or saved, and it works offline. The board, the card’s mark and the API all use one rule, so they never disagree.',
+    checked:
+      'An API test that stuck=yes lists only work a week or more in progress, leaving fresh work and old work in Todo out; board filter tests that it is kept in the link, refuses a made-up value, and passes or holds back cards by column, age and a missing date; the card mark tests again on the shared rule; lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-15',
+    area: 'Product',
     title: 'Labels you can rename, recolour and describe',
     brief:
       'A Labels page lists every label with what it is for; members rename, recolour, describe or delete them, and the description shows on hover wherever the label is.',

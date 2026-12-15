@@ -266,6 +266,7 @@ function useFilterFields(
     },
     { field: 'due', name: 'Due', any: 'Any due day', options: DUE_OPTIONS },
     { field: 'estimate', name: 'Estimate', any: 'Any estimate', options: ESTIMATE_OPTIONS },
+    { field: 'stuck', name: 'Stuck', any: 'Any work', options: STUCK_OPTIONS },
     ...(cycleOptions.length > 0
       ? ([
           { field: 'cycleId', name: 'Cycle', any: 'Any cycle', options: cycleOptions },
@@ -294,6 +295,9 @@ const ESTIMATE_OPTIONS = [
   { value: 'none', label: 'No estimate' },
   { value: 'over', label: 'Over its estimate' },
 ];
+
+/** Work a week or more in progress or in review: what has stalled. */
+const STUCK_OPTIONS = [{ value: 'yes', label: 'Stuck a week or more' }];
 
 /** Work moved on from an earlier cycle unfinished: what keeps slipping. */
 const CARRIED_OPTIONS = [{ value: 'yes', label: 'Carried over' }];

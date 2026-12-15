@@ -3,6 +3,7 @@ import {
   boardFilterSchema,
   type IssuePriority,
   type IssueStatus,
+  isStuck,
   matchesDue,
   matchesEstimate,
   NO_ASSIGNEE,
@@ -26,6 +27,7 @@ const URL_KEYS = {
   cycleId: 'cycle',
   releaseId: 'release',
   carried: 'carried',
+  stuck: 'stuck',
   due: 'due',
   estimate: 'estimate',
 } as const satisfies Record<keyof BoardFilter, string>;
@@ -83,6 +85,7 @@ type Card = {
   cycleId?: string | null;
   releaseId?: string | null;
   carriedOver?: number;
+  statusSince?: string | Date | null;
   estimateMinutes?: number | null;
   loggedMinutes?: number;
 };
@@ -100,6 +103,7 @@ const TESTS: {
   cycleId: (card, value) => card.cycleId === value,
   releaseId: (card, value) => card.releaseId === value,
   carried: (card) => (card.carriedOver ?? 0) > 0,
+  stuck: (card) => isStuck(card),
   due: (card, value, today) =>
     matchesDue({ dueOn: card.dueOn ?? null, status: card.status }, value, today),
   estimate: (card, value) =>

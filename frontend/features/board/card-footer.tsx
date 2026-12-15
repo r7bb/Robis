@@ -1,6 +1,6 @@
 'use client';
 
-import type { Avatar as AvatarRef, UserStatus } from '@robis/shared';
+import type { Avatar as AvatarRef, IssueStatus, UserStatus } from '@robis/shared';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { LabelDot } from '../../components/ui/badges.tsx';
 import { DueChip } from '../../components/ui/due-chip.tsx';
@@ -34,7 +34,7 @@ export function CardFooter({
     loggedMinutes?: number;
     /** How many comments it has, as the server last said; absent for a card made offline. */
     commentCount?: number;
-    status: string;
+    status: IssueStatus;
     assigneeName?: string | null;
     assigneeId?: string | null;
     carriedOver?: number;

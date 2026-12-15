@@ -1,3 +1,5 @@
+import { daysSince, type IssueStatus, isStuck } from '@robis/shared';
+
 /**
  * How long an issue has sat in its status, as a span ("3 days"), for a
  * line like "In progress for 3 days". Rounded down, so "1 day" means a
@@ -26,28 +28,27 @@ export function timeInStatus(since: string | Date, now: Date = new Date()): stri
 /** The mark on a card stuck a while: short on the card, whole when read aloud. */
 export type StuckMark = { text: string; title: string };
 
-/** A card waits this long in progress or in review before it is marked. */
-const STUCK_AFTER_DAYS = 7;
-
-const STUCK_STATUSES: Readonly<Record<string, string>> = {
+/** How each column where work can stall reads in a sentence. */
+const IN_A_SENTENCE: Readonly<Record<string, string>> = {
   IN_PROGRESS: 'In progress',
   IN_REVIEW: 'In review',
 };
 
 /**
  * The quiet mark on a card that has sat a week or more in progress or in
- * review: "9d here" on the card, "In progress for 9 days" to read aloud. Nothing
- * for any other column, inside a week, or for a card the server has not
- * yet dated (one made offline).
+ * review: "9d here" on the card, "In progress for 9 days" to read aloud.
+ * Nothing for any other column, inside a week, or for a card the server
+ * has not yet dated (one made offline). The rule is the shared `isStuck`,
+ * the same the board's Stuck filter uses.
  */
 export function stuckMark(
-  status: string,
+  status: IssueStatus,
   since: string | Date | null | undefined,
   now: Date = new Date(),
 ): StuckMark | null {
-  const name = STUCK_STATUSES[status];
-  if (!name || !since) return null;
-  const days = Math.floor((now.getTime() - new Date(since).getTime()) / DAY);
-  if (days < STUCK_AFTER_DAYS) return null;
-  return { text: `${days}d here`, title: `${name} for ${timeInStatus(since, now)}` };
+  if (!since || !isStuck({ status, statusSince: since }, now)) return null;
+  return {
+    text: `${daysSince(since, now)}d here`,
+    title: `${IN_A_SENTENCE[status]} for ${timeInStatus(since, now)}`,
+  };
 }

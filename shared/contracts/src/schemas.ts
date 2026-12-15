@@ -324,6 +324,8 @@ export const boardFilterSchema = z.object({
   releaseId: uuid.optional(),
   /** Only unfinished-then-moved work: issues carried on from an earlier cycle. */
   carried: z.enum(['yes']).optional(),
+  /** Only work a week or more in progress or in review: what has stalled. */
+  stuck: z.enum(['yes']).optional(),
   /** By due day, on the asker's calendar: overdue, today, this week, or none set. */
   due: z.enum(DUE_FILTERS).optional(),
   /** By estimate: with one, without one, or over it (more logged than estimated). */

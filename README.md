@@ -239,15 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A Stuck filter on the board.** Filter a board to Stuck a week or more:
+  only the cards a week or more in progress or in review, the ones carrying
+  a 9d here mark.
 - **Labels you can rename, recolour and describe.** A Labels page lists
   every label with what it is for; members rename, recolour, describe or
   delete them, and the description shows on hover wherever the label is.
 - **Cards say when they have been stuck a while.** A card a week or more in
   progress or in review shows how long, such as 9d here, so work that has
   stalled stands out on the board.
-- **How long an issue has been in its status.** Under an issue’s status the
-  page says how long it has been there, such as for 3 days, read from its
-  last move.
 
 <!-- latest:end -->
 

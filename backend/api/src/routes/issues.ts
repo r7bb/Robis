@@ -33,6 +33,8 @@ import {
   NO_ASSIGNEE,
   NO_LABEL,
   positionBetween,
+  STUCK_AFTER_DAYS,
+  STUCK_STATUSES,
   TRIAGE_JOB,
   type TriageJob,
   type UpdateIssueInput,
@@ -332,10 +334,33 @@ function listFilters(
   if (query.cycleId) filters.push(eq(issues.cycleId, query.cycleId));
   if (query.releaseId) filters.push(eq(issues.releaseId, query.releaseId));
   if (query.carried) filters.push(gt(issues.carriedOver, 0));
+  if (query.stuck) filters.push(stuckCondition());
   if (query.due) filters.push(dueCondition(query.due, today));
   if (query.estimate) filters.push(estimateCondition(query.estimate));
   if (query.labelId) filters.push(labelCondition(db, workspaceId, query.labelId));
   return filters;
+}
+
+/**
+ * Since when an issue has been in its status: its last move, read from the
+ * partial index audit_events_status_moves_idx, or when it was filed if it
+ * never moved.
+ */
+function statusSinceSql(): SQL<Date> {
+  return sql<Date>`coalesce((
+    select ae.created_at from ${auditEvents} ae
+    where ae.workspace_id = ${issues.workspaceId} and ae.entity_id = ${issues.id}
+      and ae.event_type = 'issue.status_changed'
+    order by ae.seq desc limit 1
+  ), ${issues.createdAt})`;
+}
+
+/** Work a week or more in progress or in review, by the same rule as the card's mark. */
+function stuckCondition(): SQL {
+  return and(
+    inArray(issues.status, [...STUCK_STATUSES]),
+    sql`${statusSinceSql()} <= now() - make_interval(days => ${STUCK_AFTER_DAYS})`,
+  ) as SQL;
 }
 
 /** Issues carrying a label, or (for `none`) carrying no label at all. */
@@ -470,14 +495,7 @@ export async function issueRoutes(
           >`coalesce((select array_agg(il.label_id) from ${issueLabels} il where il.issue_id = ${issues.id}), '{}')`,
           loggedMinutes: sql<number>`coalesce((select sum(te.minutes) from ${timeEntries} te where te.issue_id = ${issues.id}), 0)::int`,
           commentCount: sql<number>`(select count(*) from ${comments} c where c.issue_id = ${issues.id})::int`,
-          // Its last move, from the partial index audit_events_status_moves_idx;
-          // when it never moved, since it was filed.
-          statusSince: sql<Date>`coalesce((
-            select ae.created_at from ${auditEvents} ae
-            where ae.workspace_id = ${issues.workspaceId} and ae.entity_id = ${issues.id}
-              and ae.event_type = 'issue.status_changed'
-            order by ae.seq desc limit 1
-          ), ${issues.createdAt})`.mapWith(issues.createdAt),
+          statusSince: statusSinceSql().mapWith(issues.createdAt),
         })
         .from(issues)
         .leftJoin(users, eq(users.id, issues.assigneeId))

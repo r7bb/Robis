@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A Stuck filter on the board** (2026-12-15). Filter a board to Stuck a
+  week or more: only the cards a week or more in progress or in review, the
+  ones carrying a 9d here mark.
 - **Labels you can rename, recolour and describe** (2026-12-15). A Labels
   page lists every label with what it is for; members rename, recolour,
   describe or delete them, and the description shows on hover wherever the

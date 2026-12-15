@@ -1,10 +1,13 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
+import { issues } from '@robis/database';
 import { stuckMark, timeInStatus } from '@robis/web/lib/time-in-status.ts';
+import { inArray } from 'drizzle-orm';
 import {
   closeHarness,
   createActor,
   createProject,
   createWorkspace,
+  getHarness,
   request,
   resetDatabase,
 } from './harness.ts';
@@ -133,5 +136,38 @@ describe('the stuck mark on a card', () => {
     expect(stuckMark('DONE', daysAgo(40), now)).toBeNull();
     expect(stuckMark('IN_REVIEW', undefined, now)).toBeNull();
     expect(stuckMark('IN_REVIEW', null, now)).toBeNull();
+  });
+});
+
+describe('the board’s stuck filter', () => {
+  test('lists only work a week or more in progress or in review', async () => {
+    const owner = await createActor('Filterer');
+    const workspace = await createWorkspace(owner);
+    const project = await createProject(owner, workspace.id);
+    const ws = `/workspaces/${workspace.id}`;
+    const file = async (title: string, status: string) =>
+      (
+        await request(`${ws}/projects/${project.id}/issues`, {
+          method: 'POST',
+          actor: owner,
+          payload: { title, status },
+        })
+      ).json().issue as { id: string };
+    const stalled = await file('Stalled in progress', 'IN_PROGRESS');
+    const queued = await file('Waiting in todo', 'TODO');
+    await file('Just started', 'IN_PROGRESS');
+
+    // Filed ten days ago and never moved since.
+    const { ownerDb } = await getHarness();
+    const tenDaysAgo = new Date(Date.now() - 10 * 86_400_000);
+    await ownerDb
+      .update(issues)
+      .set({ createdAt: tenDaysAgo })
+      .where(inArray(issues.id, [stalled.id, queued.id]));
+
+    const listed = (
+      await request(`${ws}/projects/${project.id}/issues?stuck=yes`, { actor: owner })
+    ).json().issues as { title: string }[];
+    expect(listed.map((i) => i.title)).toEqual(['Stalled in progress']);
   });
 });
