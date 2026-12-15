@@ -7,6 +7,8 @@ import {
   MESSAGE_REACTIONS,
   POST_REACTIONS,
   PROJECT_UPDATE_HEALTH,
+  PROPOSAL_STATUSES,
+  type ProposalChange,
   REPEAT_CADENCES,
   ROLES,
   SPACE_THREAD_KINDS,
@@ -16,6 +18,7 @@ import {
   UPDATE_DRAFT_STATUSES,
   type UpdateDraftCounts,
   USER_KINDS,
+  WORKFLOW_KEYS,
 } from '@robis/shared';
 import { sql } from 'drizzle-orm';
 import {
@@ -598,6 +601,11 @@ export const workspaces = pgTable(
      */
     assistEnabled: boolean('assist_enabled').notNull().default(false),
     /**
+     * Agent workflows: the switch that pauses every one of them here at
+     * once. Each workflow has a pause of its own as well.
+     */
+    workflowsPaused: boolean('workflows_paused').notNull().default(false),
+    /**
      * A demo workspace (C5): made with example work already in it, to look
      * around and throw away. Labelled as one wherever it is shown; otherwise
      * an ordinary workspace, deleted the ordinary way.
@@ -738,6 +746,14 @@ export const projects = pgTable(
     triageRota: uuid('triage_rota').array().notNull().default(sql`'{}'::uuid[]`),
     /** The day the rota was last set: its first week is the one this falls in. */
     triageRotaFrom: date('triage_rota_from', { mode: 'string' }),
+    /**
+     * Who an admin named to approve this board's workflow work (agent
+     * workflows): the weekly update draft is for them, and the stale review
+     * chaser tells them on day 7. Projects have no lead; none is nobody.
+     */
+    workflowApproverId: uuid('workflow_approver_id').references(() => users.id, {
+      onDelete: 'set null',
+    }),
     /**
      * Per-project issue counter. Incremented with `UPDATE ... RETURNING` inside
      * the issue-creation transaction, which takes a row lock and therefore
@@ -1016,6 +1032,8 @@ export const projectUpdates = pgTable(
       .references(() => users.id, { onDelete: 'cascade' }),
     health: text('health', { enum: PROJECT_UPDATE_HEALTH }).notNull(),
     body: text('body').notNull(),
+    /** The agent that drafted it, when a workflow did and a person posted it (agent workflows). */
+    delegateId: uuid('delegate_id').references(() => users.id, { onDelete: 'set null' }),
     createdAt: createdAt(),
   },
   (t) => [index('project_updates_project_created_idx').on(t.projectId, t.createdAt.desc())],
@@ -1055,6 +1073,20 @@ export const projectUpdateDrafts = pgTable(
     decidedAt: timestamp('decided_at', { withTimezone: true }),
     /** The update an approval posted; null while pending, when discarded, or once taken down. */
     updateId: uuid('update_id').references(() => projectUpdates.id, { onDelete: 'set null' }),
+    /**
+     * The weekly update workflow's draft (agent workflows, slice 5): the
+     * agent that wrote it, and the person it is for, who alone posts it
+     * while they may. Null for a draft asked for by hand or the Monday look.
+     */
+    agentId: uuid('agent_id').references(() => users.id, { onDelete: 'set null' }),
+    approverId: uuid('approver_id').references(() => users.id, { onDelete: 'set null' }),
+    /**
+     * The same week reworded by a language model (agent workflows, slice 6),
+     * only where an admin turned rewording on and the operator set up a
+     * provider. Shown beside the template text, marked as generated; the
+     * approver chooses which to start from. Null otherwise.
+     */
+    generatedBody: text('generated_body'),
   },
   (t) => [
     uniqueIndex('project_update_drafts_one_pending_key')
@@ -2380,7 +2412,7 @@ export const notificationSettings = pgTable(
     primaryKey({ columns: [t.userId, t.kind, t.channel] }),
     check(
       'notification_settings_kind',
-      sql`${t.kind} in ('mention', 'assignment', 'issue_comment', 'meeting', 'nudge', 'space_reply', 'space_answer', 'cycle_ending', 'release_due', 'triage_outcome', 'triage_arrival', 'story_reply', 'issue_due', 'ask')`,
+      sql`${t.kind} in ('mention', 'assignment', 'issue_comment', 'meeting', 'nudge', 'space_reply', 'space_answer', 'cycle_ending', 'release_due', 'triage_outcome', 'triage_arrival', 'story_reply', 'issue_due', 'ask', 'direct_message', 'proposal', 'review_chase', 'update_draft')`,
     ),
     check('notification_settings_channel', sql`${t.channel} in ('in_app', 'email', 'push')`),
   ],
@@ -2922,6 +2954,8 @@ export const agentRuns = pgTable(
      * counted from `agent_steps`, not kept here.
      */
     lastStepAt: timestamp('last_step_at', { withTimezone: true }).notNull().defaultNow(),
+    /** Why a workflow's run stopped short, such as a bound it reached; null for one that ran through. */
+    note: text('note'),
   },
   (t) => [
     index('agent_runs_workspace_started_idx').on(t.workspaceId, t.startedAt),
@@ -2994,6 +3028,160 @@ export const agentChanges = pgTable(
     index('agent_changes_unjudged_idx').on(t.at).where(sql`${t.judgedAt} is null`),
     // Judged means both: an outcome, and when it was decided.
     check('agent_changes_judged_whole', sql`(${t.outcome} is null) = (${t.judgedAt} is null)`),
+  ],
+);
+
+/**
+ * A workflow from the fixed catalogue, as one workspace has it (agent
+ * workflows): on or off, paused (by an admin, or by itself when most of its
+ * proposals were declined), the agent member it runs as, and whether an
+ * admin let it set priority or labels without asking. Made the first time
+ * an admin turns it on, with its agent; turned off, it keeps both.
+ */
+export const workflows = pgTable(
+  'workflows',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    key: text('key', { enum: WORKFLOW_KEYS }).notNull(),
+    /** The agent member it runs as; null once that agent was removed. */
+    agentId: uuid('agent_id').references(() => users.id, { onDelete: 'set null' }),
+    enabled: boolean('enabled').notNull().default(false),
+    pausedAt: timestamp('paused_at', { withTimezone: true }),
+    /** Why it is paused, in a sentence: who paused it, or the declines that did. */
+    pauseNote: text('pause_note'),
+    directPriority: boolean('direct_priority').notNull().default(false),
+    directLabels: boolean('direct_labels').notNull().default(false),
+    /** The IANA zone whose Friday afternoon the weekly update is drafted in; UTC when unset. */
+    zone: text('zone'),
+    /** Whether the weekly update may be reworded by the operator's language model; off by default. */
+    reword: boolean('reword').notNull().default(false),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    uniqueIndex('workflows_workspace_key_key').on(t.workspaceId, t.key),
+    index('workflows_agent_idx').on(t.agentId),
+    check('workflows_key', sql`${t.key} in ('triage', 'stale_reviews', 'weekly_update')`),
+  ],
+);
+
+/** How a call to the language model ended: words back, or none. */
+export const PROVIDER_CALL_OUTCOMES = ['ok', 'failed'] as const;
+
+/**
+ * Each call a workflow made to the operator's language model (agent
+ * workflows, slice 6): which workflow, for what draft, and whether words
+ * came back. Counted for the month on the workflow's card, so an admin sees
+ * what rewording sends out. Holds no text. Kept ninety days.
+ */
+export const workflowProviderCalls = pgTable(
+  'workflow_provider_calls',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    workflowKey: text('workflow_key', { enum: WORKFLOW_KEYS }).notNull(),
+    draftId: uuid('draft_id').references(() => projectUpdateDrafts.id, { onDelete: 'set null' }),
+    outcome: text('outcome', { enum: PROVIDER_CALL_OUTCOMES }).notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index('workflow_provider_calls_workspace_idx').on(t.workspaceId, t.workflowKey, t.createdAt),
+    check('workflow_provider_calls_outcome', sql`${t.outcome} in ('ok', 'failed')`),
+  ],
+);
+
+/** The steps of chasing one stale review, each said once in a spell. */
+export const REVIEW_CHASE_STAGES = ['nudge', 'comment', 'approver'] as const;
+
+/**
+ * What the stale review chaser did (agent workflows, slice 4): a nudge to
+ * the assignee, a comment naming them, an inbox entry for the board's
+ * approver. A spell is the issue's time unchanged, from `spell_from` (its
+ * last change): each stage happens once in it, and when the issue moves a
+ * new spell starts from nothing. The rows also bound it: one chase per
+ * issue in three days, five a person a day. Kept thirty days.
+ */
+export const reviewChases = pgTable(
+  'review_chases',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    issueId: uuid('issue_id')
+      .notNull()
+      .references(() => issues.id, { onDelete: 'cascade' }),
+    spellFrom: timestamp('spell_from', { withTimezone: true }).notNull(),
+    stage: text('stage', { enum: REVIEW_CHASE_STAGES }).notNull(),
+    /** Who it was for: the assignee, or the approver on day 7. */
+    personId: uuid('person_id').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex('review_chases_spell_stage_key').on(t.issueId, t.spellFrom, t.stage),
+    index('review_chases_person_idx').on(t.personId, t.createdAt),
+    index('review_chases_workspace_idx').on(t.workspaceId, t.createdAt),
+    check('review_chases_stage', sql`${t.stage} in ('nudge', 'comment', 'approver')`),
+  ],
+);
+
+/**
+ * A change an agent proposed and a person decides (agent workflows): the
+ * issue, the change (checked against the issue update's own schema when it
+ * was made and again when it is approved), who is asked, and how it ended.
+ * A pending one lapses after seven days. Approving makes the change as the
+ * person who approved, with the agent named as delegate; declining keeps a
+ * reason. At most one waits per agent, issue and step.
+ */
+export const workflowProposals = pgTable(
+  'workflow_proposals',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    /** The catalogue workflow that proposed it; null for the workspace's triage agent. */
+    workflow: text('workflow'),
+    /** The agent member that proposed it. */
+    agentId: uuid('agent_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    /** The step of the workflow it came from, such as `triage`. */
+    step: text('step').notNull(),
+    issueId: uuid('issue_id')
+      .notNull()
+      .references(() => issues.id, { onDelete: 'cascade' }),
+    change: jsonb('change').$type<ProposalChange>().notNull(),
+    /** Who is asked; null when anyone who may edit the issue may answer. */
+    approverId: uuid('approver_id').references(() => users.id, { onDelete: 'set null' }),
+    status: text('status', { enum: PROPOSAL_STATUSES }).notNull().default('pending'),
+    /** Why it was declined, if the person said. */
+    reason: text('reason'),
+    decidedBy: uuid('decided_by').references(() => users.id, { onDelete: 'set null' }),
+    decidedAt: timestamp('decided_at', { withTimezone: true }),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex('workflow_proposals_one_pending_key')
+      .on(t.agentId, t.issueId, t.step)
+      .where(sql`${t.status} = 'pending'`),
+    index('workflow_proposals_issue_pending_idx').on(t.issueId).where(sql`${t.status} = 'pending'`),
+    index('workflow_proposals_expiry_idx').on(t.expiresAt).where(sql`${t.status} = 'pending'`),
+    // Counts by workflow over thirty days, and the day's cap.
+    index('workflow_proposals_workspace_created_idx').on(t.workspaceId, t.createdAt),
+    index('workflow_proposals_approver_idx').on(t.approverId),
+    index('workflow_proposals_decided_by_idx').on(t.decidedBy),
+    index('workflow_proposals_agent_idx').on(t.agentId),
+    check(
+      'workflow_proposals_decided_whole',
+      sql`(${t.status} in ('pending', 'expired')) = (${t.decidedAt} is null)`,
+    ),
   ],
 );
 

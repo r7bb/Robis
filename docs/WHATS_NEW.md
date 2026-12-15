@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Agent workflows: triage, a review chaser and a weekly update, each
+  asking before it changes anything** (2026-12-15). Three workflows from a
+  fixed catalogue, each running as its own agent member. A change they want
+  waits for a person to approve it, and a workflow mostly declined pauses
+  itself.
 - **Direct messages, read by the people in them and nobody else**
   (2026-12-15). Write to one person or a small group privately. Admins and
   owners cannot read it, it is off until an owner turns it on, and it can be

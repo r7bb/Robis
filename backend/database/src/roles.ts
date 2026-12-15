@@ -322,9 +322,28 @@ export const WORKER_GRANTS: TableGrants = {
   // which a trigger lets go only one way.
   // Watching agents (B6): runs and steps pruned after 90 days, changes
   // judged once seven days old, hint feedback pruned. The API writes them all.
-  agent_runs: ['select', 'delete'],
+  // A workflow's run is named before its first call, and notes why it
+  // stopped short (agent workflows).
+  agent_runs: ['select', 'insert', 'update (note, last_step_at)', 'delete'],
   agent_steps: ['select', 'delete'],
   agent_changes: ['select', 'update (outcome, judged_at)', 'delete'],
+  // A labels change is judged against the issue's labels as they are now;
+  // the triage workflow reads the labels of issues like a new one.
+  issue_labels: ['select'],
+  labels: ['select'],
+  // Agent workflows: a proposal nobody answered in seven days lapses.
+  workflow_proposals: ['select', 'update (status)'],
+  // Whether a workflow may run, and as which agent.
+  workflows: ['select'],
+  // The stale review chaser's own record, pruned after thirty days, and
+  // whether an issue's pull request is still open.
+  review_chases: ['select', 'insert', 'delete'],
+  issue_pull_requests: ['select'],
+  // The weekly update reworded (slice 6): the worker reads the template
+  // draft and writes only the generated wording beside it, and counts each
+  // call it made to the language model, pruned after ninety days.
+  project_update_drafts: ['select', 'update (generated_body)'],
+  workflow_provider_calls: ['select', 'insert', 'delete'],
   suggestion_feedback: ['select', 'delete'],
   // System health's timings, swept after a week (Phase 6).
   instrument_readings: ['select', 'delete'],

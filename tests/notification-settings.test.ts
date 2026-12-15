@@ -41,6 +41,9 @@ const KINDS = [
   'issue_due',
   'ask',
   'direct_message',
+  'proposal',
+  'review_chase',
+  'update_draft',
 ];
 
 async function settingsOf(actor: Actor) {
@@ -101,6 +104,17 @@ describe('the settings', () => {
     const settings = await settingsOf(alice);
     expect(settings.map((s) => s.kind)).toEqual(KINDS);
     for (const s of settings) expect(s.channels).toEqual({ inApp: true, email: true, push: true });
+  });
+
+  test('every kind can be turned off and kept, the newest included', async () => {
+    // The database checks each kind against its own list; one missing there
+    // (direct_message was) made turning it off a server error.
+    const actor = await createActor('Alice');
+    for (const kind of KINDS) {
+      expect((await set(actor, kind, 'email', false)).statusCode).toBe(200);
+    }
+    const settings = await settingsOf(actor);
+    expect(settings.every((s) => s.channels.email === false)).toBe(true);
   });
 
   test('one channel of one kind turns off, and back on', async () => {

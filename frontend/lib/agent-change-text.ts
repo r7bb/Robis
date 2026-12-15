@@ -21,7 +21,12 @@ const FIELD_NAMES: Record<string, string> = {
   dueOn: 'the due date',
   estimateMinutes: 'the estimate',
   parentId: 'the parent issue',
+  assigneeId: 'the assignee',
+  labels: 'the labels',
 };
+
+/** Fields kept by id: named, not spelled out, as the issue shows them. */
+const BY_ID: ReadonlySet<string> = new Set(['description', 'parentId', 'assigneeId', 'labels']);
 
 const STATUS_WORDS: Record<string, string> = {
   TODO: 'Todo',
@@ -34,7 +39,8 @@ const STATUS_WORDS: Record<string, string> = {
 /** One value as a person reads it, or null when it is not worth spelling out. */
 export function valueWords(field: string, value: unknown): string | null {
   if (value === null || value === undefined || value === '') return 'none';
-  if (field === 'description' || field === 'parentId') return null;
+  if (Array.isArray(value) && value.length === 0) return 'none';
+  if (BY_ID.has(field)) return null;
   if (field === 'status') return STATUS_WORDS[String(value)] ?? String(value);
   if (field === 'priority') return String(value).toLowerCase();
   const text = String(value);

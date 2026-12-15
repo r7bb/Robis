@@ -99,6 +99,35 @@ function robisSays(item: Item, today: string): ReturnType<typeof describeNotific
   return null;
 }
 
+/**
+ * Kinds that name an issue and what was done about it, said the same way:
+ * given to you; arrived in triage in your week on the rota; an agent's
+ * proposed change waiting for your yes; a review that has waited for days.
+ */
+const ABOUT_ISSUE: Readonly<Record<string, string>> = {
+  assignment: 'gave you',
+  triage_arrival: 'filed into triage, your week to decide:',
+  proposal: 'proposes a change to',
+  review_chase: 'asks about',
+};
+
+/** Kinds whose own words say what happened, rather than the issue's title. */
+const SAYS_ITS_OWN: ReadonlySet<string> = new Set(['proposal', 'review_chase']);
+
+function issueLine(item: Item, actor: string) {
+  const did = ABOUT_ISSUE[item.kind];
+  if (!did) return null;
+  const { payload } = item;
+  // A proposal's own words say the change; the others, the issue's title.
+  const said = SAYS_ITS_OWN.has(item.kind) ? payload.body : undefined;
+  return {
+    actor,
+    did,
+    subject: payload.issueKey ?? null,
+    body: said ?? payload.issueTitle ?? undefined,
+  };
+}
+
 export function describeNotification(
   item: Item,
   today: string = localToday(),
@@ -112,14 +141,9 @@ export function describeNotification(
   if (own) return own;
   const actor = item.actorName ?? 'Someone';
   const { payload } = item;
+  const aboutIssue = issueLine(item, actor);
+  if (aboutIssue) return aboutIssue;
   switch (item.kind) {
-    case 'assignment':
-      return {
-        actor,
-        did: 'gave you',
-        subject: payload.issueKey ?? null,
-        body: payload.issueTitle ?? undefined,
-      };
     case 'issue_comment':
       return {
         actor,
@@ -143,13 +167,12 @@ export function describeNotification(
       };
     case 'triage_outcome':
       return { actor, ...triageOutcome(payload) };
-    case 'triage_arrival':
-      // Your week on the rota: what arrived, and who filed it.
+    case 'update_draft':
       return {
         actor,
-        did: 'filed into triage, your week to decide:',
-        subject: payload.issueKey ?? null,
-        body: payload.issueTitle ?? undefined,
+        did: 'drafted the weekly update for',
+        subject: payload.title ?? 'a board',
+        body: payload.body,
       };
     case 'ask':
       return {
@@ -223,6 +246,10 @@ export function notificationHref(item: Item): string {
     // An arrival in triage opens the inbox, where it is decided.
     item.kind === 'triage_arrival' && payload.projectId
       ? `${ws}/projects/${payload.projectId}/triage`
+      : null,
+    // A weekly update draft opens its board, where the draft waits above the updates.
+    item.kind === 'update_draft' && payload.projectId
+      ? `${ws}/projects/${payload.projectId}`
       : null,
     issuePlace(ws, payload),
     payload.channelId && payload.messageId

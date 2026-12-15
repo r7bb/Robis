@@ -25,6 +25,8 @@ const update = z.object({
   authorName: z.string(),
   /** Who approved it, when it was posted from a weekly draft; null when written by hand. */
   approvedByName: z.string().nullable(),
+  /** The workflow agent that drafted it, when one did; posted by its approver all the same. */
+  draftedByName: z.string().nullable().default(null),
   createdAt: timestamp,
 });
 
@@ -58,6 +60,14 @@ const draft = z.object({
   /** Who asked for it; null when the weekly look prepared it. */
   preparedByName: z.string().nullable(),
   preparedAt: timestamp,
+  /** The weekly update workflow's agent, when it drafted this one. */
+  agentName: z.string().nullable().default(null),
+  /** Who it is for: they alone post it while they may. Null: anyone who may write updates. */
+  approverName: z.string().nullable().default(null),
+  /** Whether you may post it. */
+  canPost: z.boolean().default(true),
+  /** The same week reworded by a language model, when rewording is on; unchecked by anyone. */
+  generatedBody: z.string().nullable().default(null),
 });
 
 const projectParams = workspaceParams.extend({ projectId: z.string() });

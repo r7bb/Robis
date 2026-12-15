@@ -1,6 +1,12 @@
 'use client';
 
-import { AGENT_ROLES, type AgentRole, contracts, type ResponseOf } from '@robis/shared';
+import {
+  AGENT_ROLES,
+  type AgentRole,
+  contracts,
+  type ResponseOf,
+  WORKFLOW_CATALOGUE,
+} from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { type FormEvent, useState } from 'react';
@@ -310,6 +316,12 @@ export function AgentList({ workspaceId }: { workspaceId: string }) {
                         Triages new issues{agent.summaries ? ', with a one-line summary' : ''}
                       </span>
                     )}
+                    {agent.workflow && (
+                      <span className="block text-xs text-muted">
+                        Runs the workflow “{WORKFLOW_CATALOGUE[agent.workflow].name}”, with a token
+                        made for each run
+                      </span>
+                    )}
                     {agent.shots && (
                       <span className="block text-xs text-muted">Posts Different shots</span>
                     )}
@@ -327,14 +339,16 @@ export function AgentList({ workspaceId }: { workspaceId: string }) {
                   >
                     Rename
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => issue.mutate(agent)}
-                    disabled={issue.isPending}
-                    className="rounded-md border border-line px-3 py-1 text-xs text-content transition hover:bg-surface active:scale-[0.98] disabled:opacity-50"
-                  >
-                    New token
-                  </button>
+                  {agent.workflow ? null : (
+                    <button
+                      type="button"
+                      onClick={() => issue.mutate(agent)}
+                      disabled={issue.isPending}
+                      className="rounded-md border border-line px-3 py-1 text-xs text-content transition hover:bg-surface active:scale-[0.98] disabled:opacity-50"
+                    >
+                      New token
+                    </button>
+                  )}
                   <DeleteButton
                     kind="agent"
                     name={agent.name}

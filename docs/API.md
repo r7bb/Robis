@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-382 routes.
+392 routes.
 
 ## activity
 
@@ -1458,6 +1458,21 @@ Set an issue's labels: exactly these, replacing what it had.
 - Answers: 200
 - Name: `issues.setLabels`
 
+### `GET /workspaces/{workspaceId}/issues/{issueId}/proposals`
+
+Changes proposed for an issue and still waiting for a person.
+
+- Answers: 200
+- Name: `proposals.forIssue`
+
+### `POST /workspaces/{workspaceId}/issues/{issueId}/proposals`
+
+For a workflow agent or the triage agent: propose a change to an issue. What an admin let the workflow set directly (priority, labels) is applied at once; the rest waits for a person.
+
+- Body: `step` (required), `change` (required)
+- Answers: 201
+- Name: `proposals.create`
+
 ### `GET /workspaces/{workspaceId}/issues/{issueId}/pull-requests`
 
 The pull requests that name this issue's key, with each one's state.
@@ -2367,6 +2382,30 @@ Name and keep a board filter; names are unique in a project whatever their case,
 - Answers: 201
 - Name: `savedViews.create`
 
+## proposals
+
+### `GET /workspaces/{workspaceId}/proposals/{proposalId}`
+
+One proposal, as it stands.
+
+- Answers: 200
+- Name: `proposals.get`
+
+### `POST /workspaces/{workspaceId}/proposals/{proposalId}/approve`
+
+Approve a proposal: its change is made as you, through the same writes as your own edit, with the agent named as delegate.
+
+- Answers: 200
+- Name: `proposals.approve`
+
+### `POST /workspaces/{workspaceId}/proposals/{proposalId}/decline`
+
+Decline a proposal, with a reason if you like; nothing changes.
+
+- Body: `reason`
+- Answers: 200
+- Name: `proposals.decline`
+
 ## public
 
 ### `GET /public/changelog/{token}`
@@ -2949,6 +2988,46 @@ Each board’s last seven days, for Sapha’s weekly summary: what shipped, what
 - Query: `today`
 - Answers: 200
 - Name: `boards.week`
+
+## workflows
+
+### `GET /workspaces/{workspaceId}/workflows`
+
+The catalogue of agent workflows: each in a sentence, whether it is on or paused, its agent, and a month of its proposals and runs.
+
+- Answers: 200
+- Name: `workflows.list`
+
+### `PATCH /workspaces/{workspaceId}/workflows/{key}`
+
+For admins: turn a workflow on (which adds its agent member) or off, pause or resume it, let it set priority or labels directly, and let a language model reword the weekly update.
+
+- Body: `enabled`, `paused`, `directPriority`, `directLabels`, `zone`, `reword`
+- Answers: 200
+- Name: `workflows.update`
+
+### `GET /workspaces/{workspaceId}/workflows/approvers`
+
+Each board and who approves its workflow work: the weekly update draft is for them, and the stale review chaser tells them on day 7.
+
+- Answers: 200
+- Name: `workflows.approvers`
+
+### `PUT /workspaces/{workspaceId}/workflows/approvers/{projectId}`
+
+For admins: name the person who approves a board’s workflow work, a member who is not a guest, or nobody.
+
+- Body: `userId` (required)
+- Answers: 200
+- Name: `workflows.setApprover`
+
+### `PUT /workspaces/{workspaceId}/workflows/paused`
+
+For admins: pause every workflow here at once, or let them run again.
+
+- Body: `paused` (required)
+- Answers: 200
+- Name: `workflows.pauseAll`
 
 ## workspaces
 

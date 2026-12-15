@@ -3,6 +3,7 @@ import { AGENT_ROLES } from '../rbac.ts';
 import { uuid } from '../schemas.ts';
 import { avatar, workspaceParams } from './common.ts';
 import { contract, timestamp } from './contract.ts';
+import { WORKFLOW_KEYS } from './workflows.ts';
 
 /**
  * Agents as teammates (B5): admins add them to a workspace with a role and
@@ -41,6 +42,8 @@ const agent = z.object({
   shots: z.boolean().default(false),
   /** Whether it posts a picture a day from public image libraries (Phase 2c). */
   pictures: z.boolean().default(false),
+  /** The workflow it runs, if it is a workflow's agent: it acts only with a token per run. */
+  workflow: z.enum(WORKFLOW_KEYS).nullable().default(null),
   tokens: z.array(token),
 });
 
@@ -149,7 +152,10 @@ export const agentContracts = {
         z.object({
           id: uuid,
           agentId: uuid,
+          /** `triage`, `calls`, or `workflow:<key>` for a workflow's run. */
           source: z.string(),
+          /** Why a workflow's run stopped short, if it did. */
+          note: z.string().nullable().default(null),
           startedAt: timestamp,
           lastStepAt: timestamp,
           stepCount: z.number().int(),

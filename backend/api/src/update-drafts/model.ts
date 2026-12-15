@@ -22,6 +22,10 @@ export type BoardWeekActivity = {
   blocked: DraftGroup;
   filed: number;
   loggedMinutes: number;
+  /** The board's running cycle and its burn-up so far, if one is running. */
+  cycle?: { name: string; done: number; planned: number; endsOn: string } | null;
+  /** Releases due in the coming week with work still open on this board. */
+  releasesDue?: readonly { name: string; targetOn: string; open: number }[];
 };
 export type UpdateDraft = {
   health: ProjectUpdateHealth;
@@ -129,6 +133,26 @@ function alsoLine(week: BoardWeekActivity): string[] {
   return parts.length ? [`Also ${parts.join(' and ')}.`] : [];
 }
 
+/** "Cycle: Sprint 4, 6 of 10 done, ends 18 Dec.", or nothing. */
+function cycleLine(week: BoardWeekActivity): string[] {
+  const { cycle } = week;
+  if (!cycle) return [];
+  return [
+    `Cycle: ${titled(cycle.name)}, ${cycle.done} of ${cycle.planned} done, ends ${dayText(cycle.endsOn)}.`,
+  ];
+}
+
+/** "Due: Release 2.1 on 19 Dec with 3 open here.", or nothing. */
+function releasesLine(week: BoardWeekActivity): string[] {
+  const due = week.releasesDue ?? [];
+  if (due.length === 0) return [];
+  const named = due.map(
+    (release) =>
+      `${titled(release.name)} on ${dayText(release.targetOn)} with ${release.open} open here`,
+  );
+  return [`Due: ${named.join(' · ')}.`];
+}
+
 /** The draft's text: the week, a line per kind of change, and what else happened. */
 export function draftBody(week: BoardWeekActivity, weekEndsOn: string): string {
   const lines = [
@@ -142,7 +166,8 @@ export function draftBody(week: BoardWeekActivity, weekEndsOn: string): string {
     ? lines.join('\n')
     : 'A quiet week: nothing shipped, started, slipped or blocked.';
   const also = alsoLine(week);
-  const body = [opening, middle, ...also].join('\n\n');
+  const ahead = [...cycleLine(week), ...releasesLine(week)];
+  const body = [opening, middle, ...(ahead.length ? [ahead.join('\n')] : []), ...also].join('\n\n');
   return body.length > PROJECT_UPDATE_MAX_LENGTH
     ? `${body.slice(0, PROJECT_UPDATE_MAX_LENGTH - 1)}…`
     : body;

@@ -62,6 +62,7 @@ import { triageContracts } from './triage.ts';
 import { twoFactorContracts } from './two-factor.ts';
 import { webhookContracts } from './webhooks.ts';
 import { weekContracts } from './week.ts';
+import { workflowContracts } from './workflows.ts';
 import { workloadContracts } from './workload.ts';
 import { workspaceContracts } from './workspaces.ts';
 
@@ -177,6 +178,33 @@ export {
   type WebhookEvent,
 } from './webhooks.ts';
 export { WEEK_WINDOW_MAX_HOURS } from './week.ts';
+export {
+  AUTO_PAUSE,
+  type BoardApprover,
+  PROPOSAL_EXPIRY_DAYS,
+  PROPOSAL_FIELDS,
+  PROPOSAL_LABELS_MAX,
+  PROPOSAL_REASON_MAX,
+  PROPOSAL_STATUSES,
+  type Proposal,
+  type ProposalChange,
+  type ProposalField,
+  type ProposalStatus,
+  proposalChangeSchema,
+  REVIEW_CHASE,
+  STALE_REVIEWS_JOB,
+  WEEKLY_REWORD_JOB,
+  WEEKLY_UPDATE,
+  WEEKLY_UPDATE_JOB,
+  type WeeklyRewordJob,
+  WORKFLOW_CATALOGUE,
+  WORKFLOW_KEYS,
+  WORKFLOW_LIMITS,
+  WORKFLOW_TRIAGE_JOB,
+  type WorkflowKey,
+  type WorkflowTriageJob,
+  type WorkflowView,
+} from './workflows.ts';
 export { WORKLOAD_HEAVY_MIN, WORKLOAD_HEAVY_RATIO } from './workload.ts';
 
 /** Every route the API serves through a contract, by name. */
@@ -245,6 +273,7 @@ export const contracts = {
   ...webhookContracts,
   ...personalTokenContracts,
   ...githubContracts,
+  ...workflowContracts,
 } as const satisfies Record<string, Contract>;
 
 export type ContractName = keyof typeof contracts;

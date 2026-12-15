@@ -239,6 +239,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Agent workflows: triage, a review chaser and a weekly update, each
+  asking before it changes anything.** Three workflows from a fixed
+  catalogue, each running as its own agent member. A change they want waits
+  for a person to approve it, and a workflow mostly declined pauses itself.
 - **Direct messages, read by the people in them and nobody else.** Write to
   one person or a small group privately. Admins and owners cannot read it,
   it is off until an owner turns it on, and it can be searched, downloaded,
@@ -246,10 +250,6 @@ no write lost and nothing done twice.
 - **A calmer, sharper look across the app.** The signed-in app has a new
   coat: Geist type, softer corners, cards that lift off the page, quieter
   lines and focus rings in your theme’s colour.
-- **The landing page starts with the name, and scrolling tells the rest.**
-  The first screen is ROBIS and nothing else. Scrolling walks through its
-  letters, and after S the promise and the way in rise under the whole word
-  and stay.
 
 <!-- latest:end -->
 

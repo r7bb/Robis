@@ -11,6 +11,7 @@ import {
   WORKSPACE_EXPORT_JOB,
 } from '@robis/database';
 import { mailerFromEnv } from '@robis/mailer';
+import { WEEKLY_UPDATE_JOB } from '@robis/shared';
 import { storageFromEnv } from '@robis/storage';
 import { startTracingFromEnv } from '@robis/telemetry';
 import { setLogService } from '@robis/telemetry/log';
@@ -22,6 +23,7 @@ import { serveMetrics } from './metrics.ts';
 import { repeatsHandler, scheduleRepeats } from './repeats/run.ts';
 import { sandboxHandler, scheduleSandboxRemoval } from './sandbox/run.ts';
 import { scheduleUpdateDrafts, updateDraftsHandler } from './update-drafts/weekly.ts';
+import { scheduleWeeklyUpdates, weeklyUpdateHandler } from './update-drafts/workflow.ts';
 
 const env = loadEnv();
 // Spans to a collector when OTEL_EXPORTER_OTLP_ENDPOINT names one (A5).
@@ -85,6 +87,12 @@ const stopUpdateDrafts = startApiRunner(db, app.log, 'update-drafts', {
   [UPDATE_DRAFTS_JOB]: updateDraftsHandler(db, app.log),
 });
 
+// And the weekly update workflow's drafts, on Friday afternoons, for each board's approver.
+await scheduleWeeklyUpdates(db);
+const stopWeeklyUpdates = startApiRunner(db, app.log, 'weekly-update', {
+  [WEEKLY_UPDATE_JOB]: weeklyUpdateHandler(db, app.log),
+});
+
 // Visitors' sandboxes past their day are removed here, with what they hold.
 await scheduleSandboxRemoval(db);
 const stopSandboxes = startApiRunner(db, app.log, 'sandboxes', {
@@ -102,6 +110,7 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
     await stopExports();
     await stopRepeats();
     await stopUpdateDrafts();
+    await stopWeeklyUpdates();
     await stopSandboxes();
     // A failed sign-in is recorded just after its reply; let those land.
     await settleDeferredAccountEvents();

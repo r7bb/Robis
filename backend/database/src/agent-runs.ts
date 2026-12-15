@@ -183,6 +183,7 @@ export async function latestRuns(
     id: run.id,
     agentId: run.agentId,
     source: run.source,
+    note: run.note,
     startedAt: run.startedAt,
     lastStepAt: run.lastStepAt,
     stepCount: totals.find((t) => t.runId === run.id)?.n ?? 0,

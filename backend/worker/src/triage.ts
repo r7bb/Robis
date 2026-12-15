@@ -5,6 +5,7 @@ import { log } from '@robis/telemetry/log';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { callTool } from './mcp-call.ts';
+import { dailyBudget, type ProviderBudget } from './provider-budget.ts';
 import type { JobHandler } from './runner.ts';
 
 /**
@@ -14,7 +15,9 @@ import type { JobHandler } from './runner.ts';
  * looks at the issue and the same hints the composer shows a person
  * (issues it may duplicate, and a suggested priority), and comments what
  * it found with the scores. It never sets the priority, or anything else:
- * it suggests, exactly as the composer does, and a person decides.
+ * it suggests, exactly as the composer does, and a person decides. When
+ * the hint names a priority, it also proposes it (agent workflows, slice
+ * 1): one press for the person on the board's triage rota to make it so.
  *
  * It works as any agent does, through the MCP server with a token of its
  * own: minted for this one run, good for five minutes, revoked when the
@@ -40,7 +43,12 @@ const suggestion = z
   .nullable();
 const hints = z.object({ similar, suggestion });
 const issueRead = z.object({
-  issue: z.object({ id: z.string(), title: z.string(), description: z.string().nullable() }),
+  issue: z.object({
+    id: z.string(),
+    title: z.string(),
+    description: z.string().nullable(),
+    priority: z.string(),
+  }),
 });
 
 export type TriageHints = z.infer<typeof hints>;
@@ -104,6 +112,8 @@ export type TriageOptions = {
   summarize?: Summarizer;
   /** Defaults to `SUMMARIES_PER_WORKSPACE_PER_DAY`. */
   summariesPerDay?: number;
+  /** The day's calls, shared with the weekly update's rewording; made here when not given. */
+  budget?: ProviderBudget;
 };
 
 /** The workspace's triage agent, and whether it opted in to summaries. */
@@ -117,22 +127,16 @@ async function triageAgentOf(db: Database, workspaceId: string) {
 }
 
 /**
- * The summarizer, bounded: at most so many calls per workspace a day, and
- * each issue's summary remembered, so a job retried after its comment
- * failed does not pay again. Kept in the worker's memory; a restart starts
- * the day's count again, which the provider key's own spend limit backs.
+ * The summarizer, bounded: at most so many calls per workspace a day (the
+ * budget), and each issue's summary remembered, so a job retried after its
+ * comment failed does not pay again.
  */
-function bounded(summarize: Summarizer, perDay: number) {
-  const used = new Map<string, { day: string; count: number }>();
+function bounded(summarize: Summarizer, budget: ProviderBudget) {
   const remembered = new Map<string, string | null>();
 
   return async (workspaceId: string, issueId: string, issue: Parameters<Summarizer>[0]) => {
     if (remembered.has(issueId)) return remembered.get(issueId) ?? null;
-    const day = new Date().toISOString().slice(0, 10);
-    const spent = used.get(workspaceId);
-    const count = spent?.day === day ? spent.count : 0;
-    if (count >= perDay) return null;
-    used.set(workspaceId, { day, count: count + 1 });
+    if (!budget.take(workspaceId)) return null;
 
     const summary = await summarize(issue).catch(() => null);
     remembered.set(issueId, summary);
@@ -143,10 +147,41 @@ function bounded(summarize: Summarizer, perDay: number) {
   };
 }
 
+type Call = (name: string, args: Record<string, unknown>) => Promise<unknown>;
+
+/**
+ * The hint's priority as a proposal, when it has one that differs from the
+ * issue's. Advice already went out in the comment, so a refusal here (a
+ * guest agent, one already waiting) is logged and the run goes on.
+ */
+async function proposePriority(
+  call: Call,
+  issue: z.infer<typeof issueRead>['issue'],
+  found: TriageHints,
+) {
+  const priority =
+    found.suggestion && 'score' in found.suggestion ? found.suggestion.priority : null;
+  if (!priority || priority === issue.priority) return;
+  await call('propose_change', {
+    issueId: issue.id,
+    step: 'priority_hint',
+    priority,
+    // Keyed on the issue: a retried job proposes once.
+    idempotencyKey: `triage-proposal:${issue.id}`,
+  }).catch((error) =>
+    log.warn('triage: the priority was not proposed', {
+      reason: error instanceof Error ? error.message : 'unknown',
+    }),
+  );
+}
+
 export function triageHandler(options: TriageOptions): JobHandler {
   const fetcher = options.fetcher ?? fetch;
   const summarizeBounded = options.summarize
-    ? bounded(options.summarize, options.summariesPerDay ?? SUMMARIES_PER_WORKSPACE_PER_DAY)
+    ? bounded(
+        options.summarize,
+        options.budget ?? dailyBudget(options.summariesPerDay ?? SUMMARIES_PER_WORKSPACE_PER_DAY),
+      )
     : null;
 
   return async (payload, { db }) => {
@@ -184,6 +219,7 @@ export function triageHandler(options: TriageOptions): JobHandler {
         // Keyed on the issue: a retried job comments once.
         idempotencyKey: `triage:${issueId}`,
       });
+      await proposePriority(call, issue, found);
     } finally {
       // Logged rather than thrown, so a failed revoke never hides the run's
       // own error; the token expires within minutes regardless.

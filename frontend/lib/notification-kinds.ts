@@ -49,6 +49,18 @@ export const NOTIFICATION_KIND_NAMES: Record<NotificationKind, { name: string; w
     name: 'Triage decisions',
     when: 'An issue you filed into a board’s triage is accepted, declined or marked a copy.',
   },
+  proposal: {
+    name: 'Proposals',
+    when: 'An agent proposes a change and you are the one asked to approve or decline it.',
+  },
+  review_chase: {
+    name: 'Stale reviews',
+    when: 'An issue of yours, or on a board you approve for, has waited in review for days with no change.',
+  },
+  update_draft: {
+    name: 'Weekly update drafts',
+    when: 'The weekly update workflow drafted a board’s update for you to read and post.',
+  },
   triage_arrival: {
     name: 'Triage arrivals',
     when: 'In your week on a board’s triage rota, something new arrives in its triage.',

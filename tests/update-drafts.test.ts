@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
 import { prepareWeeklyDrafts } from '@robis/api/update-drafts-weekly';
-import { projectUpdateDrafts } from '@robis/database';
+import { projectUpdateDrafts, users } from '@robis/database';
 import { eq } from 'drizzle-orm';
 import {
   type Actor,
@@ -185,6 +185,39 @@ describe('a draft asked for', () => {
   });
 });
 
+describe('what is asked', () => {
+  const askFor = (actor: Actor, ws: string, projectId: string, today: unknown) =>
+    request(`${ws}/projects/${projectId}/update-draft`, {
+      method: 'POST',
+      actor,
+      payload: { today },
+    });
+
+  test('a today more than a day from the server is refused, as is one that is no day', async () => {
+    const { member, project, ws } = await team();
+    for (const today of [day(-10), day(9), day(-2), '2026-13-40', 'tomorrow']) {
+      expect((await askFor(member, ws, project.id, today)).statusCode).toBe(400);
+    }
+    expect(await current(member, ws, project.id)).toBeNull();
+    // A zone a day either side of the server's is anyone's today.
+    for (const today of [day(-1), day(1)]) {
+      expect((await askFor(member, ws, project.id, today)).statusCode).toBe(201);
+    }
+  });
+
+  test('reading the waiting draft is limited to 120 a minute', async () => {
+    const { member, project, ws } = await team();
+    const statuses: number[] = [];
+    for (let n = 0; n < 121; n++) {
+      statuses.push(
+        (await request(`${ws}/projects/${project.id}/update-draft`, { actor: member })).statusCode,
+      );
+    }
+    expect(statuses.slice(0, 120).every((status) => status === 200)).toBe(true);
+    expect(statuses.at(-1)).toBe(429);
+  });
+});
+
 describe('who may', () => {
   test('a guest reads updates but may not see, ask for, approve or discard a draft', async () => {
     const { member, guest, project, ws } = await team();
@@ -269,6 +302,19 @@ describe('the weekly look', () => {
       .set({ preparedAt: new Date(Date.now() - 7 * DAY_MS) })
       .where(eq(projectUpdateDrafts.id, draft!.id));
     expect(await prepareWeeklyDrafts(db)).toBe(1);
+  });
+
+  test('a visitor’s sandbox is not drafted for', async () => {
+    const { owner, project, ws, member, file, move } = await team();
+    const shipped = await file('Fix login');
+    await move(shipped.id, 'DONE');
+    const { db, ownerDb } = await getHarness();
+    await ownerDb
+      .update(users)
+      .set({ sandboxUntil: new Date(Date.now() + DAY_MS) })
+      .where(eq(users.id, owner.id));
+    expect(await prepareWeeklyDrafts(db)).toBe(0);
+    expect(await current(member, ws, project.id)).toBeNull();
   });
 
   test('a draft someone asked for is not written over', async () => {

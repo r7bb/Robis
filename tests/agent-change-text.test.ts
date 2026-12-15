@@ -50,3 +50,14 @@ describe('an agent’s change in plain words', () => {
     expect(valueWords('title', 'x'.repeat(80))?.length).toBeLessThanOrEqual(60);
   });
 });
+
+describe('changes made through a proposal', () => {
+  test('an assignee and labels are named, not spelled out as ids', () => {
+    expect(
+      describeAgentChange({ ...base, field: 'assigneeId', before: null, after: 'some-id' }),
+    ).toBe('Triage bot changed the assignee on REL-4');
+    expect(describeAgentChange({ ...base, field: 'labels', before: [], after: ['a', 'b'] })).toBe(
+      'Triage bot changed the labels on REL-4',
+    );
+  });
+});

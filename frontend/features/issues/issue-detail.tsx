@@ -28,6 +28,7 @@ import { ReleasePicker } from '../releases/release-picker.tsx';
 import { RemindMe } from '../reminders/remind-me.tsx';
 import { useAskSaphaAbout } from '../sapha/panel/sapha-panel-provider.tsx';
 import { SaveAsTemplate } from '../templates/save-as-template.tsx';
+import { IssueProposals } from '../workflows/issue-proposals.tsx';
 import { AssignMeKey, PriorityKey } from './assign-me-key.tsx';
 import { IssueAttachments } from './attachments.tsx';
 import { BlockedBy } from './blocked-by.tsx';
@@ -180,6 +181,8 @@ export function IssueDetail({
       {data?.triageEnteredAt ? (
         <WaitingInTriage workspaceId={workspaceId} projectId={data.projectId} />
       ) : null}
+
+      <IssueProposals workspaceId={workspaceId} issueId={issueId} />
 
       {data && (
         <>

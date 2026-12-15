@@ -9,14 +9,17 @@ import {
   type Database,
   deleteExpiredUsernameHolds,
   deleteStaleSignups,
+  expireProposals,
   expireStories,
   judgeAgentChanges,
   pruneAgentHistory,
   pruneEmailRecords,
   pruneExpiredAgentTokens,
   pruneIdempotencyLedger,
+  pruneProviderCalls,
   pruneReadings,
   pruneReadNotifications,
+  pruneReviewChases,
   pruneWeeklySummaries,
   SCHEDULED_MESSAGE_JOB,
   type ScheduledMessageJob,
@@ -72,11 +75,17 @@ export const cleanupSessions = async (_payload: unknown, { db }: { db: Database 
   await pruneAgentHistory(db);
   // And system health's timings after a week (Phase 6).
   await pruneReadings(db);
+  // And what the stale review chaser did, after thirty days (agent workflows).
+  await pruneReviewChases(db);
+  // And workflows' count of language-model calls, after ninety days.
+  await pruneProviderCalls(db);
 };
 
 /** Judge agents' changes that are seven days old: kept, edited or reverted (B6). */
 export const judgeAgentWork = async (_payload: unknown, { db }: { db: Database }) => {
   await judgeAgentChanges(db);
+  // Proposals nobody answered in seven days lapse (agent workflows).
+  await expireProposals(db);
 };
 
 /** Periodic scan that decides who could use a prompt. See `nudges.ts`. */

@@ -5,8 +5,10 @@ import {
   projectUpdateDrafts,
   scheduleRecurring,
   UPDATE_DRAFTS_JOB,
+  users,
+  workspaces,
 } from '@robis/database';
-import { and, asc, eq, gt, gte, notExists, or } from 'drizzle-orm';
+import { and, asc, eq, gt, gte, isNull, notExists, or } from 'drizzle-orm';
 import { hasActivity, untilNextLook } from './model.ts';
 import { boardActivity, writeDraft } from './store.ts';
 
@@ -19,16 +21,21 @@ const SYSTEM = { id: null, kind: 'system' as const };
 /**
  * Boards still to draft for, after `after` by id: not archived, no draft
  * waiting, none prepared in the last six days (approved, discarded or asked
- * for by hand), so a discarded week is not written again.
+ * for by hand), so a discarded week is not written again. A visitor's
+ * sandbox is left out: it is there to look around for an hour, not to be
+ * written for.
  */
 function boardsToDraft(db: Database, now: Date, after: string | null) {
   const recently = new Date(now.getTime() - RECENT_MS);
   return db
     .select({ id: projects.id, workspaceId: projects.workspaceId })
     .from(projects)
+    .innerJoin(workspaces, eq(workspaces.id, projects.workspaceId))
+    .innerJoin(users, eq(users.id, workspaces.createdBy))
     .where(
       and(
         eq(projects.archived, false),
+        isNull(users.sandboxUntil),
         after ? gt(projects.id, after) : undefined,
         notExists(
           db

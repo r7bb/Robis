@@ -20,7 +20,13 @@ import {
   WORKSPACE_EXPORT_JOB,
 } from '@robis/database';
 import { mailerFromEnv } from '@robis/mailer';
-import { TRIAGE_JOB } from '@robis/shared';
+import {
+  STALE_REVIEWS_JOB,
+  TRIAGE_JOB,
+  WEEKLY_REWORD_JOB,
+  WEEKLY_UPDATE_JOB,
+  WORKFLOW_TRIAGE_JOB,
+} from '@robis/shared';
 import { loadConfig, portFrom } from '@robis/shared/config';
 import { startTracingFromEnv } from '@robis/telemetry';
 import { log, setLogService } from '@robis/telemetry/log';
@@ -34,14 +40,23 @@ import { ISSUE_DUE_JOB } from './issue-due.ts';
 import { mailHandlers } from './mail.ts';
 import { serveWorkerMetrics, workerMetrics } from './metrics.ts';
 import { PICTURES_INTERVAL_MS, PICTURES_JOB, picturesHandler } from './pictures/job.ts';
+import { dailyBudget } from './provider-budget.ts';
 import { checkVapidKeys, pushHandlers, pushOffHandlers, vapidFromEnv } from './push.ts';
 import { RELEASE_DUE_JOB } from './release-due.ts';
 import { Runner } from './runner.ts';
 import { saphaReplyHandler, saphaRetentionHandler } from './sapha-reply.ts';
 import { SHOTS_INTERVAL_MS, SHOTS_JOB, shotsHandler } from './shots.ts';
 import { storagePurgeHandler, workerStorage } from './storage-purge.ts';
-import { providerAgentModel, providerAssistant, providerSummarizer } from './summary-provider.ts';
-import { triageHandler } from './triage.ts';
+import {
+  providerAgentModel,
+  providerAssistant,
+  providerRewriter,
+  providerSummarizer,
+} from './summary-provider.ts';
+import { SUMMARIES_PER_WORKSPACE_PER_DAY, triageHandler } from './triage.ts';
+import { weeklyRewordHandler } from './workflows/reword.ts';
+import { staleReviewsHandler } from './workflows/stale-reviews.ts';
+import { workflowTriageHandler } from './workflows/triage.ts';
 
 // Before anything else, and failing closed: see `loadConfig`. The origin is
 // the one every mailed link is built from.
@@ -78,11 +93,18 @@ const runner = new Runner({
   // Insights. Automation rules run in the API, which signs the trail (B9),
   // and so do exports (C6), which read tables this role is not given,
   // repeating issues, which the API files, sandbox removal and the weekly
-  // status drafts: none of them is among these handlers, and they stay
-  // named here as well.
+  // status drafts, with the weekly update workflow's: none of them is among
+  // these handlers, and they stay named here as well.
   // Read at each claim: mail, push and the rest are added below.
   ownKinds: true,
-  exceptKinds: [AUTOMATION_JOB, WORKSPACE_EXPORT_JOB, REPEATS_JOB, SANDBOX_JOB, UPDATE_DRAFTS_JOB],
+  exceptKinds: [
+    AUTOMATION_JOB,
+    WORKSPACE_EXPORT_JOB,
+    REPEATS_JOB,
+    SANDBOX_JOB,
+    UPDATE_DRAFTS_JOB,
+    WEEKLY_UPDATE_JOB,
+  ],
 });
 
 /**
@@ -182,6 +204,18 @@ const summaryKey = process.env.SUMMARY_API_KEY;
 const summarize = summaryKey
   ? providerSummarizer({ apiKey: summaryKey, model: process.env.SUMMARY_MODEL || undefined })
   : undefined;
+// One day's bound on background calls per workspace, shared by triage
+// summaries and the weekly update's rewording.
+const providerBudget = dailyBudget(SUMMARIES_PER_WORKSPACE_PER_DAY);
+// The weekly update reworded (agent workflows): only where an admin turned
+// it on, and without a key the template text alone stays.
+handlers[WEEKLY_REWORD_JOB] = weeklyRewordHandler({
+  reword: summaryKey
+    ? providerRewriter({ apiKey: summaryKey, model: process.env.SUMMARY_MODEL || undefined })
+    : undefined,
+  budget: providerBudget,
+  perDay: SUMMARIES_PER_WORKSPACE_PER_DAY,
+});
 // Assistance (D3): asks the API queued, answered here, the one place that
 // talks to the provider; without a key each ask fails at once.
 handlers[ASSIST_JOB] = assistHandler(
@@ -199,7 +233,15 @@ handlers[SAPHA_REPLY_JOB] = saphaReplyHandler(
 handlers[SAPHA_RETENTION_JOB] = saphaRetentionHandler();
 handlers[DIRECT_RETENTION_JOB] = directRetentionHandler();
 if (mcpUrl) {
-  handlers[TRIAGE_JOB] = triageHandler({ mcpUrl, summarize });
+  handlers[TRIAGE_JOB] = triageHandler({ mcpUrl, summarize, budget: providerBudget });
+  // Agent workflows: triage on boards with triage on, as the workflow's own member.
+  handlers[WORKFLOW_TRIAGE_JOB] = workflowTriageHandler({ mcpUrl });
+  // And the stale review chaser: looked for hourly, each workspace once a day.
+  handlers[STALE_REVIEWS_JOB] = staleReviewsHandler({ mcpUrl });
+  reschedule(STALE_REVIEWS_JOB, HOUR_MS);
+  if (!(await hasPendingJob(db, STALE_REVIEWS_JOB))) {
+    await enqueue(db, STALE_REVIEWS_JOB, {}, { delayMs: 60_000 });
+  }
   // Different shots (Phase 2c): an idea a day from each workspace's chosen
   // agent. Looked for hourly, and once soon after a start, so a new day's
   // shot does not wait an hour for a restarted worker.
@@ -209,7 +251,9 @@ if (mcpUrl) {
     await enqueue(db, SHOTS_JOB, {}, { delayMs: 30_000 });
   }
 } else {
-  log.warn('MCP_URL is not set: new issues are not triaged by an agent, and no shots are posted.');
+  log.warn(
+    'MCP_URL is not set: new issues are not triaged by an agent or a workflow, and no shots are posted.',
+  );
 }
 
 // The pictures agent (Phase 2c): a credited, openly licensed picture a day

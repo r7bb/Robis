@@ -41,6 +41,10 @@ export const PRIORITY_KINDS: ReadonlySet<string> = new Set([
   // A question or a request asked of you in chat.
   'ask',
   'triage_arrival',
+  // A change an agent proposed, waiting for your yes.
+  'proposal',
+  // A board's weekly update, drafted for you to post.
+  'update_draft',
 ]);
 
 /** How loud a reason is: now (red for overdue), today, or in good time. */
@@ -156,6 +160,12 @@ function baseReason(item: Rankable, today: string): readonly [PriorityReason, st
     case 'triage_arrival':
       // Your week on a board's triage rota: the issue waits for you to decide.
       return ['your_call', 'Waits for your call'];
+    case 'proposal':
+      // An agent's change waits for you to approve or decline it.
+      return ['your_call', 'Waits for your yes'];
+    case 'update_draft':
+      // Nothing is posted until you post it.
+      return ['your_call', 'Waits for you to post'];
     case 'invitation':
       return ['invited', 'Invited you'];
     case 'meeting':

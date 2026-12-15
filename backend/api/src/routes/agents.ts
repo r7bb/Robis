@@ -12,6 +12,7 @@ import {
   type Tx,
   usernameClaim,
   users,
+  workflows,
   workspaceMembers,
   workspaces,
 } from '@robis/database';
@@ -82,6 +83,49 @@ async function freeUsername(tx: Tx, name: string): Promise<string> {
     'Could not find a free username for that name; try another',
     'username_taken',
   );
+}
+
+/**
+ * A new agent member, in the caller's transaction: an account that can
+ * never sign in, with a free username from its name, a generated picture,
+ * and a membership with `role`. No token: the caller gives one, or not.
+ */
+export async function addAgentMember(
+  tx: Tx,
+  input: { workspaceId: string; name: string; role: AgentRole },
+) {
+  const id = randomUUID();
+  const username = await freeUsername(tx, input.name);
+  const [agent] = await tx
+    .insert(users)
+    .values({
+      id,
+      kind: 'agent',
+      email: agentEmail(id),
+      name: input.name,
+      username,
+      passwordHash: NO_PASSWORD,
+      // Drawn from the account id, so the same agent always looks the same.
+      avatarKind: 'generated',
+      avatarRef: id,
+      avatarUpdatedAt: new Date(),
+      usernameConfirmedAt: new Date(),
+    })
+    .returning();
+  const [membership] = await tx
+    .insert(workspaceMembers)
+    .values({ workspaceId: input.workspaceId, userId: id, role: input.role })
+    .returning({ createdAt: workspaceMembers.createdAt });
+  return { agent: agent!, joinedAt: membership!.createdAt };
+}
+
+/** Whether this agent is the one a workflow here runs as. */
+async function runsWorkflow(db: Database, workspaceId: string, agentId: string) {
+  const [row] = await db
+    .select({ id: workflows.id })
+    .from(workflows)
+    .where(and(eq(workflows.workspaceId, workspaceId), eq(workflows.agentId, agentId)));
+  return row !== undefined;
 }
 
 /** The agent named in the path, if it is one in this workspace. */
@@ -172,6 +216,12 @@ export async function agentRoutes(app: FastifyInstance, opts: { db: Database }) 
       .where(and(eq(workspaceMembers.workspaceId, workspaceId), eq(users.kind, 'agent')))
       .orderBy(workspaceMembers.createdAt);
 
+    const run = await db
+      .select({ agentId: workflows.agentId, key: workflows.key })
+      .from(workflows)
+      .where(eq(workflows.workspaceId, workspaceId));
+    const workflowOf = new Map(run.map((row) => [row.agentId, row.key]));
+
     const tokens = rows.length
       ? await db
           .select({
@@ -215,6 +265,7 @@ export async function agentRoutes(app: FastifyInstance, opts: { db: Database }) 
           summaries: triageAgentId === agent.id && triageSummaries,
           shots: shotsAgentId === agent.id,
           pictures: picturesAgentId === agent.id,
+          workflow: workflowOf.get(agent.id) ?? null,
           avatar: avatarOf({ id: agent.id, avatarKind, avatarRef, avatarUpdatedAt }),
           tokens: tokens
             .filter((token) => token.agentId === agent.id)
@@ -236,28 +287,12 @@ export async function agentRoutes(app: FastifyInstance, opts: { db: Database }) 
     const { workspaceId } = currentMembership(request);
 
     const created = await db.transaction(async (tx) => {
-      const id = randomUUID();
-      const username = await freeUsername(tx, input.name);
-      const [agent] = await tx
-        .insert(users)
-        .values({
-          id,
-          kind: 'agent',
-          email: agentEmail(id),
-          name: input.name,
-          username,
-          passwordHash: NO_PASSWORD,
-          // Drawn from the account id, so the same agent always looks the same.
-          avatarKind: 'generated',
-          avatarRef: id,
-          avatarUpdatedAt: new Date(),
-          usernameConfirmedAt: new Date(),
-        })
-        .returning();
-      const [membership] = await tx
-        .insert(workspaceMembers)
-        .values({ workspaceId, userId: id, role: input.role })
-        .returning({ createdAt: workspaceMembers.createdAt });
+      const { agent, joinedAt } = await addAgentMember(tx, {
+        workspaceId,
+        name: input.name,
+        role: input.role,
+      });
+      const { id, username } = agent;
       const token = await issueAgentToken(tx, {
         agentId: id,
         workspaceId,
@@ -295,7 +330,7 @@ export async function agentRoutes(app: FastifyInstance, opts: { db: Database }) 
         },
       });
 
-      return { agent: agent!, joinedAt: membership!.createdAt, token };
+      return { agent, joinedAt, token };
     });
 
     await publishEvent(db, { type: 'member.changed', workspaceId, actorId: actor.id });
@@ -328,6 +363,15 @@ export async function agentRoutes(app: FastifyInstance, opts: { db: Database }) 
 
       const agent = await findAgent(db, workspaceId, agentId);
       if (!agent) throw ApiError.notFound('Agent not found');
+      // A workflow's agent acts only with the five-minute token each run is
+      // given: a lasting one would let anything that held it act as the
+      // workflow, proposals and all.
+      if (await runsWorkflow(db, workspaceId, agent.id)) {
+        throw ApiError.conflict(
+          'A workflow’s agent acts only with a token made for each run',
+          'workflow_agent',
+        );
+      }
 
       const token = await db.transaction(async (tx) => {
         const issued = await issueAgentToken(tx, {
@@ -428,8 +472,16 @@ export async function agentRoutes(app: FastifyInstance, opts: { db: Database }) 
   });
 }
 
-/** A removed agent no longer triages the workspace's new issues, nor posts its shots. */
+/**
+ * A removed agent no longer triages the workspace's new issues, nor posts
+ * its shots; a workflow it ran is turned off, and gets a new agent the
+ * next time an admin turns it on.
+ */
 export async function stopTriaging(tx: Tx, workspaceId: string, agentId: string) {
+  await tx
+    .update(workflows)
+    .set({ agentId: null, enabled: false, updatedAt: new Date() })
+    .where(and(eq(workflows.workspaceId, workspaceId), eq(workflows.agentId, agentId)));
   await tx
     .update(workspaces)
     .set({ triageAgentId: null, triageSummaries: false })

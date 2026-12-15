@@ -46,6 +46,29 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-15',
     area: 'Product',
+    title:
+      'Agent workflows: triage, a review chaser and a weekly update, each asking before it changes anything',
+    brief:
+      'Three workflows from a fixed catalogue, each running as its own agent member. A change they want waits for a person to approve it, and a workflow mostly declined pauses itself.',
+    summary:
+      "Admins can turn on three workflows on the Automations page, and each runs as an agent member of its own, marked as one everywhere. The triage workflow comments its reasons on a new issue and proposes a priority, a label from similar issues and whoever is on triage duty, as one change. The stale review chaser nudges the assignee of a review that has waited three working days, comments on day five and tells the board's approver on day seven. The weekly update workflow drafts each board's week on Friday afternoon, on the admin's clock, for the approver an admin named for that board, and only they can post it. Any change a workflow wants waits as a proposal that the person asked approves or declines, and one nobody answers lapses after seven days. Admins may let triage set priority or labels directly, pause one workflow or all of them, and a workflow whose proposals over thirty days were mostly declined pauses itself. Rewording the weekly draft with a language model is off by default; an admin can turn it on, the reworded text shows beside the template marked as generated, and the workflow's card counts its calls this month. The Agents page groups runs by workflow and shows each one's proposals approved, declined and lapsed.",
+    checked:
+      'Lint, typecheck and knip; API and worker tests for proposals, the catalogue, triage, the chaser, the weekly drafts and rewording (with a stand-in for the language model, never a real one), plus the full suite.',
+    feature: {
+      name: 'Agent workflows',
+      where:
+        'Automations page, Workflows; proposals on the issue page; the weekly draft on a board',
+      layers: [
+        'Screen: workflow cards with on, pause and direct-write switches, board approvers, proposals to approve or decline, and the weekly draft with its reworded text',
+        'API: the catalogue, proposals with approve and decline, approvers per board, and the Friday drafting, all checked against who may decide',
+        'Worker: triage and the review chaser as agent members through MCP, with per-run tokens and bounds, and the optional rewording',
+        'Data: workflows, proposals, review chases and language model calls, each kept or pruned on its own schedule',
+      ],
+    },
+  },
+  {
+    date: '2026-12-15',
+    area: 'Product',
     title: 'Direct messages, read by the people in them and nobody else',
     brief:
       'Write to one person or a small group privately. Admins and owners cannot read it, it is off until an owner turns it on, and it can be searched, downloaded, blocked and reported.',

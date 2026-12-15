@@ -1,15 +1,18 @@
 import {
   type AuditActor,
   auditEvents,
+  cycles,
   type Database,
   type Executor,
   issues,
   projects,
   projectUpdateDrafts,
   recordAudit,
+  releases,
   users,
 } from '@robis/database';
-import { and, asc, eq, gte, inArray, isNull, or, sql } from 'drizzle-orm';
+import { and, asc, eq, gte, inArray, isNull, lte, notInArray, or, sql } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
 import { weeksOfBoards } from '../routes/board-week.ts';
 import { type BoardWeekActivity, draftOf } from './model.ts';
 
@@ -21,7 +24,8 @@ import { type BoardWeekActivity, draftOf } from './model.ts';
 
 /** How many started issues a draft names; the rest are counted. */
 const STARTED_LISTED = 5;
-const WINDOW_MS = 7 * 86_400_000;
+const WINDOW_DAYS = 7;
+const WINDOW_MS = WINDOW_DAYS * 86_400_000;
 const STARTED_STATUSES = ['IN_PROGRESS', 'IN_REVIEW'] as const;
 
 /**
@@ -65,6 +69,60 @@ function startedIssues(db: Database, workspaceId: string, since: Date, projectId
     .orderBy(asc(issues.number));
 }
 
+/** `YYYY-MM-DD` this many days after `day`. */
+const daysAfter = (day: string, days: number) =>
+  new Date(Date.parse(`${day}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+
+/** Each board's running cycle on `today`, with its issues planned (not canceled) and done. */
+function runningCycles(db: Database, workspaceId: string, today: string, projectId?: string) {
+  return db
+    .select({
+      projectId: cycles.projectId,
+      name: cycles.name,
+      endsOn: cycles.endsOn,
+      planned: sql<number>`count(${issues.id}) filter (where ${issues.status} <> 'CANCELED')::int`,
+      done: sql<number>`count(${issues.id}) filter (where ${issues.status} = 'DONE')::int`,
+    })
+    .from(cycles)
+    .leftJoin(issues, eq(issues.cycleId, cycles.id))
+    .where(
+      and(
+        eq(cycles.workspaceId, workspaceId),
+        projectId ? eq(cycles.projectId, projectId) : undefined,
+        lte(cycles.startsOn, today),
+        gte(cycles.endsOn, today),
+      ),
+    )
+    .groupBy(cycles.id)
+    .orderBy(asc(cycles.endsOn));
+}
+
+/** Releases not shipped and due in the coming week, with each board's issues still open in them. */
+function releasesDueSoon(db: Database, workspaceId: string, today: string, projectId?: string) {
+  const open = alias(issues, 'open_issue');
+  return db
+    .select({
+      projectId: open.projectId,
+      name: releases.name,
+      targetOn: sql<string>`${releases.targetOn}`,
+      open: sql<number>`count(*)::int`,
+    })
+    .from(releases)
+    .innerJoin(open, eq(open.releaseId, releases.id))
+    .where(
+      and(
+        eq(releases.workspaceId, workspaceId),
+        isNull(releases.shippedAt),
+        gte(releases.targetOn, today),
+        lte(releases.targetOn, daysAfter(today, WINDOW_DAYS)),
+        notInArray(open.status, ['DONE', 'CANCELED']),
+        projectId ? eq(open.projectId, projectId) : undefined,
+      ),
+    )
+    .groupBy(open.projectId, releases.id)
+    .orderBy(asc(releases.targetOn));
+}
+
 /** Each board's week in a workspace, to `today`, by board; one board's alone with `projectId`. */
 export async function boardActivity(
   db: Database,
@@ -72,9 +130,11 @@ export async function boardActivity(
   options: { today: string; now: Date; projectId?: string },
 ): Promise<Map<string, BoardWeekActivity>> {
   const since = new Date(options.now.getTime() - WINDOW_MS);
-  const [weeks, started] = await Promise.all([
+  const [weeks, started, running, due] = await Promise.all([
     weeksOfBoards(db, workspaceId, options),
     startedIssues(db, workspaceId, since, options.projectId),
+    runningCycles(db, workspaceId, options.today, options.projectId),
+    releasesDueSoon(db, workspaceId, options.today, options.projectId),
   ]);
   return new Map(
     weeks.map((week) => {
@@ -89,14 +149,29 @@ export async function boardActivity(
         },
         filed: week.filed,
         loggedMinutes: week.loggedMinutes,
+        cycle: running.find((cycle) => cycle.projectId === week.projectId) ?? null,
+        releasesDue: due
+          .filter((release) => release.projectId === week.projectId)
+          .map(({ projectId: _p, ...release }) => release),
       };
       return [week.projectId, activity];
     }),
   );
 }
 
-/** A draft as the API answers with it: who asked for it by name, not id. */
-export async function readDraft(db: Executor, draftId: string) {
+const drafter = alias(users, 'drafter');
+const approver = alias(users, 'draft_approver');
+
+/**
+ * A draft as the API answers with it: who asked for it by name, not id,
+ * and for a workflow's draft its agent, who it is for, and whether the
+ * viewer may post it (the approver alone, while they still may approve).
+ */
+export async function readDraft(
+  db: Executor,
+  draftId: string,
+  viewer?: { id: string; mayPostFor: (approverId: string) => Promise<boolean> },
+) {
   const [row] = await db
     .select({
       id: projectUpdateDrafts.id,
@@ -108,11 +183,27 @@ export async function readDraft(db: Executor, draftId: string) {
       counts: projectUpdateDrafts.counts,
       preparedByName: users.name,
       preparedAt: projectUpdateDrafts.preparedAt,
+      agentName: drafter.name,
+      approverId: projectUpdateDrafts.approverId,
+      approverName: approver.name,
+      generatedBody: projectUpdateDrafts.generatedBody,
     })
     .from(projectUpdateDrafts)
     .leftJoin(users, eq(users.id, projectUpdateDrafts.preparedBy))
+    .leftJoin(drafter, eq(drafter.id, projectUpdateDrafts.agentId))
+    .leftJoin(approver, eq(approver.id, projectUpdateDrafts.approverId))
     .where(eq(projectUpdateDrafts.id, draftId));
-  return row ? { ...row, preparedByName: row.preparedByName ?? null } : null;
+  if (!row) return null;
+  const { approverId, ...draft } = row;
+  const canPost =
+    !viewer || !approverId || approverId === viewer.id || (await viewer.mayPostFor(approverId));
+  return {
+    ...draft,
+    preparedByName: draft.preparedByName ?? null,
+    agentName: draft.agentName ?? null,
+    approverName: draft.approverName ?? null,
+    canPost,
+  };
 }
 
 /**
@@ -129,9 +220,11 @@ export async function writeDraft(
     projectId: string;
     weekEndsOn: string;
     activity: BoardWeekActivity;
-    /** Who asked for it; the system for the weekly look. */
+    /** Who asked for it; the system for the weekly look, the agent for a workflow. */
     actor: AuditActor;
     onlyIfNone?: boolean;
+    /** A workflow's draft: its agent, and the person it is for. */
+    forApprover?: { agentId: string; approverId: string };
   },
 ): Promise<string | null> {
   const draft = draftOf(input.activity, input.weekEndsOn);
@@ -141,8 +234,12 @@ export async function writeDraft(
     reason: draft.reason,
     body: draft.body,
     counts: draft.counts,
-    preparedBy: input.actor.id,
+    // An agent's draft names the agent separately; preparedBy is for a person who asked.
+    preparedBy: input.forApprover ? null : input.actor.id,
     preparedAt: new Date(),
+    // Written again, the week reads anew: earlier generated wording no longer fits.
+    generatedBody: null,
+    ...(input.forApprover ?? {}),
   };
   return db.transaction(async (tx) => {
     const [made] = await tx

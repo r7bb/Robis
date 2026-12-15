@@ -28,6 +28,7 @@ const UPDATES_PER_HOUR = 20;
 const DAY_MS = 86_400_000;
 
 const approver = alias(users, 'approver');
+const drafter = alias(users, 'drafter');
 
 const columns = {
   id: projectUpdates.id,
@@ -37,6 +38,7 @@ const columns = {
   authorId: projectUpdates.authorId,
   authorName: users.name,
   approvedByName: approver.name,
+  draftedByName: drafter.name,
   createdAt: projectUpdates.createdAt,
 };
 
@@ -50,7 +52,8 @@ const withPeople = (db: Database) =>
     .from(projectUpdates)
     .innerJoin(users, eq(users.id, projectUpdates.authorId))
     .leftJoin(projectUpdateDrafts, eq(projectUpdateDrafts.updateId, projectUpdates.id))
-    .leftJoin(approver, eq(approver.id, projectUpdateDrafts.decidedBy));
+    .leftJoin(approver, eq(approver.id, projectUpdateDrafts.decidedBy))
+    .leftJoin(drafter, eq(drafter.id, projectUpdates.delegateId));
 
 /**
  * Project updates: written by members, read by everyone who may read the
@@ -92,6 +95,7 @@ export async function projectUpdateRoutes(app: FastifyInstance, opts: { db: Data
         .innerJoin(users, eq(users.id, projectUpdates.authorId))
         .leftJoin(projectUpdateDrafts, eq(projectUpdateDrafts.updateId, projectUpdates.id))
         .leftJoin(approver, eq(approver.id, projectUpdateDrafts.decidedBy))
+        .leftJoin(drafter, eq(drafter.id, projectUpdates.delegateId))
         .innerJoin(projects, eq(projects.id, projectUpdates.projectId))
         .where(
           and(
@@ -127,7 +131,9 @@ export async function projectUpdateRoutes(app: FastifyInstance, opts: { db: Data
         });
         return row!;
       });
-      return { update: { ...made, authorName: me.name, approvedByName: null } };
+      return {
+        update: { ...made, authorName: me.name, approvedByName: null, draftedByName: null },
+      };
     },
   );
 

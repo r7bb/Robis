@@ -4,6 +4,7 @@ import {
   projectUpdateDrafts,
   projectUpdates,
   recordAudit,
+  users,
 } from '@robis/database';
 import { contracts, isUuid } from '@robis/shared';
 import { and, eq } from 'drizzle-orm';
@@ -19,6 +20,7 @@ import {
 } from '../plugins/authz.ts';
 import { rateLimit } from '../plugins/rate-limit.ts';
 import { boardActivity, readDraft, writeDraft } from '../update-drafts/store.ts';
+import { ableApprover } from '../workflows/approvers.ts';
 import { loadProject } from './projects.ts';
 
 const HOUR_MS = 3_600_000;
@@ -26,12 +28,47 @@ const HOUR_MS = 3_600_000;
 const DRAFTS_PER_HOUR = 30;
 /** As `project-updates`: an approval posts an update, and counts as one. */
 const UPDATES_PER_HOUR = 20;
+/** Reads of a board's waiting draft by one person in a minute, as other reads here. */
+const READS_PER_MINUTE = 120;
+const DAY_MS = 86_400_000;
+
+/**
+ * The day a draft is written to: the caller's own today, as their zone
+ * has it, which is never more than a day from the server's; anything
+ * further is refused, so a draft cannot be written for a week long past or
+ * yet to come. Without one, the server's.
+ */
+function draftDay(asked: string | undefined, now: Date): string {
+  const server = now.toISOString().slice(0, 10);
+  if (asked === undefined) return server;
+  const apart = Math.abs(Date.parse(`${asked}T00:00:00Z`) - Date.parse(`${server}T00:00:00Z`));
+  if (!(apart <= DAY_MS)) {
+    throw ApiError.badRequest('Today must be within a day of the server’s date', 'bad_today');
+  }
+  return asked;
+}
+
+/**
+ * Who may post a draft that is for someone: only them, while they still
+ * may approve here. One who left, or became a guest, leaves it to anyone
+ * who may write updates, so a draft is never stuck.
+ */
+const viewerOf = (db: Executor, workspaceId: string, viewerId: string) => ({
+  id: viewerId,
+  mayPostFor: async (approverId: string) =>
+    approverId === viewerId || !(await ableApprover(db, workspaceId, approverId)),
+});
 
 /** A board's waiting draft by its id, locked for a decision, or not found. */
 async function waitingDraft(tx: Executor, workspaceId: string, draftId: string) {
   if (!isUuid(draftId)) throw ApiError.notFound('Draft not found');
   const [row] = await tx
-    .select({ id: projectUpdateDrafts.id, projectId: projectUpdateDrafts.projectId })
+    .select({
+      id: projectUpdateDrafts.id,
+      projectId: projectUpdateDrafts.projectId,
+      agentId: projectUpdateDrafts.agentId,
+      approverId: projectUpdateDrafts.approverId,
+    })
     .from(projectUpdateDrafts)
     .where(
       and(
@@ -43,6 +80,12 @@ async function waitingDraft(tx: Executor, workspaceId: string, draftId: string) 
     .for('update');
   if (!row) throw ApiError.notFound('Draft not found');
   return row;
+}
+
+/** Someone's name, for an answer that names them. */
+async function nameOf(db: Executor, userId: string) {
+  const [row] = await db.select({ name: users.name }).from(users).where(eq(users.id, userId));
+  return row?.name ?? null;
 }
 
 /**
@@ -64,11 +107,16 @@ export async function updateDraftRoutes(app: FastifyInstance, opts: { db: Databa
     limit: UPDATES_PER_HOUR,
     windowMs: HOUR_MS,
   });
+  const readLimit = rateLimit({
+    name: 'update-draft-reads',
+    limit: READS_PER_MINUTE,
+    windowMs: 60_000,
+  });
 
   serve(
     app,
     contracts['updateDrafts.current'],
-    { preHandler: writers },
+    { preHandler: [...writers, readLimit] },
     async (request, { params: { projectId } }) => {
       const project = await loadProject(db, currentMembership(request).workspaceId, projectId);
       const [waiting] = await db
@@ -80,7 +128,8 @@ export async function updateDraftRoutes(app: FastifyInstance, opts: { db: Databa
             eq(projectUpdateDrafts.status, 'pending'),
           ),
         );
-      return { draft: waiting ? await readDraft(db, waiting.id) : null };
+      const viewer = viewerOf(db, project.workspaceId, currentUser(request).id);
+      return { draft: waiting ? await readDraft(db, waiting.id, viewer) : null };
     },
   );
 
@@ -93,7 +142,7 @@ export async function updateDraftRoutes(app: FastifyInstance, opts: { db: Databa
       const project = await loadProject(db, workspaceId, projectId);
       if (project.archived) throw ApiError.conflict('This board is archived');
       const now = new Date();
-      const today = body.today ?? now.toISOString().slice(0, 10);
+      const today = draftDay(body.today, now);
       const weeks = await boardActivity(db, workspaceId, { today, now, projectId: project.id });
       const activity = weeks.get(project.id);
       if (!activity) throw ApiError.notFound('Project not found');
@@ -104,7 +153,8 @@ export async function updateDraftRoutes(app: FastifyInstance, opts: { db: Databa
         activity,
         actor: auditActor(request),
       });
-      const draft = id ? await readDraft(db, id) : null;
+      const viewer = viewerOf(db, workspaceId, currentUser(request).id);
+      const draft = id ? await readDraft(db, id, viewer) : null;
       if (!draft) throw ApiError.conflict('The draft changed as it was written; try again');
       return { draft };
     },
@@ -119,12 +169,31 @@ export async function updateDraftRoutes(app: FastifyInstance, opts: { db: Databa
       const me = currentUser(request);
       const update = await db.transaction(async (tx) => {
         const draft = await waitingDraft(tx, workspaceId, draftId);
+        // A workflow's draft is for its approver: posted by them, as them,
+        // and never by an agent, even once that person can no longer post.
+        if (
+          draft.approverId &&
+          (me.kind !== 'human' ||
+            !(await viewerOf(tx, workspaceId, me.id).mayPostFor(draft.approverId)))
+        ) {
+          throw new ApiError(
+            403,
+            'not_your_draft',
+            'This draft waits for the person it was written for',
+          );
+        }
         // Archived since the draft was written: nothing is posted to it.
         const project = await loadProject(tx, workspaceId, draft.projectId);
         if (project.archived) throw ApiError.conflict('This board is archived');
         const [made] = await tx
           .insert(projectUpdates)
-          .values({ workspaceId, projectId: draft.projectId, authorId: me.id, ...body })
+          .values({
+            workspaceId,
+            projectId: draft.projectId,
+            authorId: me.id,
+            delegateId: draft.agentId,
+            ...body,
+          })
           .returning();
         await tx
           .update(projectUpdateDrafts)
@@ -135,11 +204,17 @@ export async function updateDraftRoutes(app: FastifyInstance, opts: { db: Databa
           entityType: 'project',
           entityId: draft.projectId,
           eventType: 'project.update_posted',
-          payload: { health: body.health, length: body.body.length, draftId: draft.id },
+          payload: {
+            health: body.health,
+            length: body.body.length,
+            draftId: draft.id,
+            ...(draft.agentId ? { delegateId: draft.agentId } : {}),
+          },
         });
         return made!;
       });
-      return { update: { ...update, authorName: me.name, approvedByName: me.name } };
+      const draftedByName = update.delegateId ? await nameOf(db, update.delegateId) : null;
+      return { update: { ...update, authorName: me.name, approvedByName: me.name, draftedByName } };
     },
   );
 

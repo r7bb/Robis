@@ -1,6 +1,13 @@
 import { and, eq, inArray, isNotNull, isNull, lt, sql } from 'drizzle-orm';
 import type { Executor } from './index.ts';
-import { agentChanges, agentRuns, comments, issues, suggestionFeedback } from './schema.ts';
+import {
+  agentChanges,
+  agentRuns,
+  comments,
+  issueLabels,
+  issues,
+  suggestionFeedback,
+} from './schema.ts';
 
 /**
  * What became of an agent's changes (B6): kept, edited or reverted by the
@@ -28,15 +35,23 @@ export const ISSUE_FIELDS = [
   'dueOn',
   'estimateMinutes',
   'parentId',
+  'assigneeId',
 ] as const;
 type IssueField = (typeof ISSUE_FIELDS)[number];
+
+/**
+ * An issue's labels, as a change to them is kept and compared: the ids,
+ * sorted. Set by a workflow allowed to, or by a person approving a
+ * proposal with the agent as delegate.
+ */
+export const LABELS_FIELD = 'labels';
 
 export type AgentChange = {
   workspaceId: string;
   agentId: string;
   entityType: 'issue' | 'comment';
   entityId: string;
-  field: IssueField | 'created';
+  field: IssueField | typeof LABELS_FIELD | 'created';
   before: unknown;
   after: unknown;
 };
@@ -70,6 +85,23 @@ export function outcomeOfChange(
   return 'edited';
 }
 
+/** Each issue's label ids, sorted, as a labels change is kept. */
+export async function labelsByIssue(
+  db: Executor,
+  issueIds: readonly string[],
+): Promise<Map<string, string[]>> {
+  const byIssue = new Map<string, string[]>();
+  if (issueIds.length === 0) return byIssue;
+  const rows = await db
+    .select({ issueId: issueLabels.issueId, labelId: issueLabels.labelId })
+    .from(issueLabels)
+    .where(inArray(issueLabels.issueId, [...issueIds]));
+  for (const row of rows)
+    byIssue.set(row.issueId, [...(byIssue.get(row.issueId) ?? []), row.labelId]);
+  for (const ids of byIssue.values()) ids.sort();
+  return byIssue;
+}
+
 /** Judge every change old enough to judge. Returns how many were judged. */
 export async function judgeAgentChanges(db: Executor, now = new Date()): Promise<number> {
   const due = await db
@@ -97,15 +129,19 @@ export async function judgeAgentChanges(db: Executor, now = new Date()): Promise
           dueOn: issues.dueOn,
           estimateMinutes: issues.estimateMinutes,
           parentId: issues.parentId,
+          assigneeId: issues.assigneeId,
         })
         .from(issues)
         .where(inArray(issues.id, issueIds))
     : [];
+  const labelled = await labelsByIssue(db, issueIds);
   const currentComments = commentIds.length
     ? await db.select({ id: comments.id }).from(comments).where(inArray(comments.id, commentIds))
     : [];
   const byId = new Map<string, Record<string, unknown>>([
-    ...currentIssues.map((row) => [row.id, row] as const),
+    ...currentIssues.map(
+      (row) => [row.id, { ...row, [LABELS_FIELD]: labelled.get(row.id) ?? [] }] as const,
+    ),
     ...currentComments.map((row) => [row.id, row] as const),
   ]);
 

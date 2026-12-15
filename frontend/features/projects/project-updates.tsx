@@ -118,7 +118,9 @@ function UpdateItem({ update }: { update: Update }) {
         {update.approvedByName ? (
           <span className="inline-flex items-center gap-1">
             <SealCheckIcon size={12} aria-hidden="true" className="text-accent" />
-            Weekly draft approved by {update.approvedByName}, {when}
+            {update.draftedByName
+              ? `Drafted by ${update.draftedByName}, posted by ${update.approvedByName}, ${when}`
+              : `Weekly draft approved by ${update.approvedByName}, ${when}`}
           </span>
         ) : (
           <span>
