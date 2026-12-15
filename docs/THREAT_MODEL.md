@@ -182,9 +182,13 @@ current participants and nobody else. Off until an owner turns them on.
 | Harassment | Blocking closes a shared 1:1, folds the blocked person's words in groups and stops their notices, without telling them; reports copy only the message and up to five before it that the reporter ticks; 20 new conversations a day and 60 messages a minute per person | `backend/api/src/direct/blocks.ts`, `reports.ts`, `routes.ts` |
 | A picture fetched by someone outside the conversation | Uploads are checked for participation before the body is read; served only through a participant check with `private, no-store` | `backend/api/src/direct/images.ts` |
 | A download link copied, logged or replayed | Only its hash is kept; it works once, for five minutes, in the session of the person who asked, never from another site or by HEAD; the token and any direct search are replaced in the request log | `backend/api/src/direct/archive.ts`, `backend/api/src/plugins/tracing.ts` |
-| Words kept longer than wanted | An owner may set a retention period, enforced hourly with pictures queued for removal; deleting an account deletes that person's messages, reactions, blocks and the reports about them, and their words copied into other reports | `backend/worker/src/direct-retention.ts`, `backend/database/src/direct.ts` |
+| Words kept longer than wanted | An owner may set a retention period, enforced hourly with pictures queued for removal; a resolved report's copy goes at the same period, or 90 days after it was resolved where no period is set, while an open report stays until an admin resolves it; the worker that does this cannot read a message's words; deleting an account deletes that person's messages, reactions, blocks and the reports about them, and their words copied into other reports | `backend/worker/src/direct-retention.ts`, `backend/database/src/direct.ts` |
 
-**Left open.** Messages are not end-to-end encrypted: the server, and
+**Left open.** A block is not fully hidden: the person blocked gets a
+plain 404 when they try to start a conversation with whoever blocked them,
+which they can tell from the answer they would get before, and their
+shared 1:1 turns read-only. This is accepted; hiding it would mean
+letting them write words nobody reads. Messages are not end-to-end encrypted: the server, and
 anyone with the database or its backups, can read them. Backups keep
 deleted and expired messages until the backups themselves age out. A
 participant can screenshot or copy what they read, and a report shows the

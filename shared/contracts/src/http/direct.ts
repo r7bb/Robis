@@ -143,7 +143,7 @@ export const directContracts = {
   'workspaces.setDirectRetention': contract({
     method: 'PUT',
     path: '/workspaces/:workspaceId/direct-retention',
-    summary: `Keep direct messages here for a number of days (1 to ${DIRECT_RETENTION_DAYS_MAX}), or until their authors delete them (null). Older ones are deleted within the hour, pictures and all. Owners only, in a browser.`,
+    summary: `Keep direct messages here for a number of days (1 to ${DIRECT_RETENTION_DAYS_MAX}), or until their authors delete them (null). Older ones are deleted within the hour, pictures and all, and so are reports resolved longer ago than that (90 days where no period is set). Owners only, in a browser.`,
     params: workspaceParams,
     body: z.object({
       days: z.number().int().min(1).max(DIRECT_RETENTION_DAYS_MAX).nullable(),

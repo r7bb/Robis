@@ -16787,7 +16787,7 @@
     "/workspaces/{workspaceId}/direct-retention": {
       "put": {
         "operationId": "workspaces.setDirectRetention",
-        "summary": "Keep direct messages here for a number of days (1 to 3650), or until their authors delete them (null). Older ones are deleted within the hour, pictures and all. Owners only, in a browser.",
+        "summary": "Keep direct messages here for a number of days (1 to 3650), or until their authors delete them (null). Older ones are deleted within the hour, pictures and all, and so are reports resolved longer ago than that (90 days where no period is set). Owners only, in a browser.",
         "parameters": [
           {
             "name": "workspaceId",
