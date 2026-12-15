@@ -60,9 +60,9 @@ export const CHANGELOG: readonly Entry[] = [
     title: 'A board opens cleanly in Safari',
     brief: 'Opening a board in Safari no longer makes the page throw itself away and draw again.',
     summary:
-      "A board sits in its own part of the page, which the browser can bring to life a moment after the frame around it. Safari often did, and by then the frame had already loaded the board's name and your role, so the board's first draw showed the name and buttons where the page as sent had a placeholder. The browser saw the two disagree, reported an error and drew the board again. The board is now drawn once the page has settled, so there is nothing to disagree about.",
+      "A board sits in its own part of the page, which the browser can bring to life a moment after the frame around it. Safari often did, and by then the frame had already loaded the board's name and your role, so the board's first draw showed the name and buttons where the page as sent had a placeholder. The browser saw the two disagree, reported an error and drew the board again. The workspace frame around it had the same race with who you are: in a sandbox its banner could show the real closing time where the page as sent had a placeholder. The board is now drawn once the page has settled, and the frame comes to life in the same moment as the part of the page that asks who you are, so there is nothing to disagree about.",
     checked:
-      'A test that the board waits for the page to settle; the Safari (WebKit) checks in CI on an iPhone 15 and a Mac; lint, typecheck and knip.',
+      'Tests that the board waits for the page to settle and that the frame has no boundary of its own; the Safari (WebKit) checks in CI on an iPhone 15 and a Mac; lint, typecheck and knip.',
   },
   {
     date: '2026-12-15',
