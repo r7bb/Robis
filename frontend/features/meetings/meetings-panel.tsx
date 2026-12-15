@@ -31,7 +31,7 @@ function ScopeTabs({
   onChange: (scope: MeetingScope) => void;
 }) {
   return (
-    <div className="flex gap-1 border-b border-line">
+    <div className="flex gap-1 border-b border-line/70">
       {(
         [
           ['upcoming', 'Upcoming'],
@@ -43,9 +43,9 @@ function ScopeTabs({
           type="button"
           aria-pressed={scope === value}
           onClick={() => onChange(value)}
-          className={`-mb-px border-b-2 px-2.5 py-1.5 text-xs transition-colors ${
+          className={`-mb-px border-b-2 px-2.5 py-2 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
             scope === value
-              ? 'border-accent text-content'
+              ? 'border-accent font-medium text-content'
               : 'border-transparent text-muted hover:text-content'
           }`}
         >
@@ -81,15 +81,15 @@ function MeetingCard({
   const accepted = countAccepted(meeting);
 
   return (
-    <article className="rounded-lg border border-line bg-surface p-3">
+    <article className="rounded-lg border border-line/70 bg-raised p-4 shadow-card">
       <div className="flex items-start justify-between gap-2">
-        <h4 className="min-w-0 flex-1 truncate text-sm font-medium text-content">
+        <h4 className="min-w-0 flex-1 truncate text-sm font-semibold text-content">
           {meeting.title}
         </h4>
         <Pill tone="accent">{formatUntil(meeting.nextStartsAt)}</Pill>
       </div>
 
-      <p className="mt-0.5 text-xs text-faint">
+      <p className="mt-0.5 text-xs tabular-nums text-muted">
         {formatDay(meeting.nextStartsAt)} at {formatTime(meeting.nextStartsAt)} ·{' '}
         {meeting.durationMinutes} min
         {meeting.repeatCount ? ` · weekly, ${meeting.repeatCount} times` : ''}
@@ -98,12 +98,12 @@ function MeetingCard({
       {meeting.agenda ? (
         // Clamped rather than truncated to one line: an agenda is usually a
         // sentence or two, and the panel is narrow.
-        <p className="mt-1.5 line-clamp-2 whitespace-pre-wrap break-words text-xs text-muted">
+        <p className="mt-2 line-clamp-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-muted">
           {meeting.agenda}
         </p>
       ) : null}
 
-      <p className="mt-1.5 text-[10px] text-faint">
+      <p className="mt-2 text-[11px] tabular-nums text-faint">
         {meeting.organizerName ? `${meeting.organizerName} · ` : ''}
         {accepted} of {meeting.attendees.length} going
       </p>
@@ -111,7 +111,7 @@ function MeetingCard({
         <DraftAgenda workspaceId={workspaceId} meetingId={meeting.id} />
       ) : null}
 
-      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+      <div className="mt-3 flex flex-wrap items-center gap-1.5">
         {meeting.joinUrl ? (
           <a
             href={meeting.joinUrl}
@@ -124,7 +124,7 @@ function MeetingCard({
              * referer logs.
              */
             rel="noopener noreferrer"
-            className="rounded-md bg-accent px-2.5 py-1 text-xs font-medium text-accent-contrast transition-colors hover:bg-accent-hover"
+            className="rounded-md bg-accent px-2.5 py-1 text-xs font-medium text-accent-contrast shadow-card transition-[background-color,transform] hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft motion-safe:active:scale-[0.98]"
           >
             Join
           </a>
@@ -133,7 +133,7 @@ function MeetingCard({
         {/* A real fieldset rather than a div with role="group": the native
             element carries the grouping semantics without an ARIA attribute
             that has to be kept correct by hand. */}
-        <fieldset className="flex gap-px rounded-md border border-line p-px">
+        <fieldset className="flex gap-px rounded-md border border-line/70 bg-surface p-0.5">
           <legend className="sr-only">Your response</legend>
 
           {RESPONSES.map((option) => (
@@ -142,7 +142,7 @@ function MeetingCard({
               type="button"
               onClick={() => onRespond(option.value)}
               aria-pressed={mine === option.value}
-              className={`rounded px-2 py-0.5 text-[11px] transition-colors ${
+              className={`rounded px-2 py-0.5 text-[11px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
                 mine === option.value
                   ? 'bg-accent/20 font-medium text-accent-soft'
                   : 'text-faint hover:text-content'
@@ -213,7 +213,7 @@ export function MeetingsPanel({
       ) : meetings.length === 0 ? (
         <EmptyView view="meetings" workspaceId={workspaceId} />
       ) : (
-        <ul className="space-y-2">
+        <ul className="space-y-3">
           {meetings.map((meeting) => (
             <li key={meeting.id} id={`meeting-${meeting.id}`} className="scroll-mt-24">
               <MeetingCard

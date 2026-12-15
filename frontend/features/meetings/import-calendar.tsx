@@ -74,7 +74,7 @@ export function ImportCalendar({ workspaceId }: { workspaceId: string }) {
         type="button"
         disabled={busy}
         onClick={() => input.current?.click()}
-        className="w-full rounded-md border border-line px-3 py-1.5 text-sm text-muted transition-colors hover:bg-surface hover:text-content disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+        className="w-full rounded-md border border-line bg-raised px-3 py-1.5 text-sm text-muted shadow-card transition-colors hover:border-muted/50 hover:text-content disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
       >
         {busy ? 'Importing…' : 'Import from an .ics file'}
       </button>

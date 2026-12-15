@@ -34,7 +34,7 @@ export function MeetingNotes({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="-ml-2 mt-1 rounded-md px-2 py-1 text-xs text-muted hover:bg-raised hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+        className="-ml-2 mt-1 rounded-md px-2 py-1 text-xs text-muted transition-colors hover:bg-content/5 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
       >
         Notes
       </button>
@@ -96,7 +96,7 @@ function NotesEditor({
   const canEdit = notes.data.canEdit;
 
   return (
-    <div className="mt-2 basis-full space-y-2 rounded-lg border border-line bg-raised p-3">
+    <div className="mt-3 basis-full space-y-2 rounded-lg border border-line/70 bg-surface p-3">
       <div className="flex items-center justify-between gap-2">
         <label htmlFor={fieldId} className="text-xs font-medium text-muted">
           Notes
@@ -114,7 +114,7 @@ function NotesEditor({
         placeholder={
           canEdit ? 'What was said and agreed. “- [ ] Send the budget” makes a follow-up.' : ''
         }
-        className="min-h-28 w-full resize-y rounded-md border border-line bg-surface px-2.5 py-2 text-sm text-content outline-none placeholder:text-faint focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
+        className="min-h-28 w-full resize-y rounded-md border border-line bg-raised px-2.5 py-2 text-sm text-content outline-none placeholder:text-faint focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
       />
       <SaveBar
         canEdit={canEdit}
@@ -163,7 +163,7 @@ function SaveBar({
             type="button"
             disabled={!changed || saving}
             onClick={onSave}
-            className="rounded-md bg-accent px-2.5 py-1 text-xs font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-50"
+            className="rounded-md bg-accent px-2.5 py-1 text-xs font-medium text-accent-contrast shadow-card transition-[background-color,transform] hover:bg-accent-hover motion-safe:active:scale-[0.98] disabled:opacity-50 disabled:active:scale-100"
           >
             {saving ? 'Saving…' : 'Save'}
           </button>
@@ -220,7 +220,7 @@ function FollowUps({
   if (items.length === 0) return null;
 
   return (
-    <section className="border-t border-line pt-2">
+    <section className="border-t border-line/60 pt-2">
       <div className="flex items-center justify-between gap-2">
         <h5 className="text-xs font-medium text-muted">Follow-ups</h5>
         {canFile && boards.length > 1 ? (
@@ -228,7 +228,7 @@ function FollowUps({
             aria-label="Board for new issues"
             value={boardId || boards[0]!.id}
             onChange={(event) => setBoardId(event.target.value)}
-            className="rounded-md border border-line bg-surface px-1.5 py-0.5 text-xs text-content"
+            className="rounded-md border border-line bg-raised px-1.5 py-0.5 text-xs text-content"
           >
             {boards.map((board) => (
               <option key={board.id} value={board.id}>
@@ -256,7 +256,7 @@ function FollowUps({
                 type="button"
                 disabled={file.isPending}
                 onClick={() => file.mutate(item)}
-                className="shrink-0 rounded px-1.5 py-0.5 text-[11px] text-muted hover:bg-surface hover:text-content disabled:opacity-50"
+                className="shrink-0 rounded px-1.5 py-0.5 text-[11px] text-muted transition-colors hover:bg-content/5 hover:text-content disabled:opacity-50"
               >
                 Make an issue
               </button>

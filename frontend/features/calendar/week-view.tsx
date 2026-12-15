@@ -163,7 +163,7 @@ function PhoneDay({
   }
   return (
     <li
-      className={`flex gap-3 rounded-xl border p-3 ${isToday ? 'border-accent-soft/50 bg-accent/[0.06]' : 'border-line bg-raised'}`}
+      className={`flex gap-3 rounded-xl border p-3 ${isToday ? 'border-accent-soft/50 bg-accent/[0.06]' : 'border-line/70 bg-raised shadow-card'}`}
     >
       <div className="w-12 shrink-0 text-center">
         <p className={`text-xs font-medium ${isToday ? 'text-accent-soft' : 'text-faint'}`}>
@@ -253,7 +253,7 @@ export function WeekView({ workspaceId }: { workspaceId: string }) {
     meetings.filter((m) => placeOn(day, new Date(m.startsAt), m.durationMinutes, zone));
   const onThisWeek = week.days.some((day) => sameDay(day, today));
   const step =
-    'grid h-8 place-items-center rounded-md px-2.5 text-xs font-medium text-muted transition hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';
+    'grid h-8 place-items-center rounded-md px-2.5 text-xs font-medium text-muted transition hover:bg-content/5 hover:text-content motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';
 
   return (
     <section aria-label={t('calendar.weekOf', { date: dayLabel(week.days[0]!) })}>
@@ -274,7 +274,7 @@ export function WeekView({ workspaceId }: { workspaceId: string }) {
             ].join(' · ')}
           </p>
         </div>
-        <div className="inline-flex items-center gap-0.5 rounded-lg border border-line bg-raised p-0.5 shadow-sm">
+        <div className="inline-flex items-center gap-0.5 rounded-lg border border-line/70 bg-raised p-0.5 shadow-card">
           <button
             type="button"
             className={step}
@@ -318,15 +318,15 @@ export function WeekView({ workspaceId }: { workspaceId: string }) {
       <PhoneList days={week.days} today={today} meetingsOn={meetingsOn} dueOn={dueOn} />
 
       {/* Wider screens: the grid. */}
-      <div className="hidden overflow-hidden rounded-xl border border-line bg-surface shadow-sm sm:block">
-        <div className="grid grid-cols-[3.5rem_repeat(7,minmax(0,1fr))] border-b border-line bg-raised">
+      <div className="hidden overflow-hidden rounded-xl border border-line/70 bg-surface shadow-card sm:block">
+        <div className="grid grid-cols-[3.5rem_repeat(7,minmax(0,1fr))] border-b border-line/70 bg-raised">
           <div />
           {week.days.map((day) => (
             <div
               key={dateKey(day)}
               {...dropProps(day)}
               data-due-day={dateKey(day)}
-              className={`border-l border-line transition-colors ${
+              className={`border-l border-line/60 transition-colors ${
                 over === dateKey(day)
                   ? 'bg-accent/15'
                   : sameDay(day, today)
@@ -362,7 +362,7 @@ export function WeekView({ workspaceId }: { workspaceId: string }) {
           </div>
         </section>
         {meetings.length === 0 && data.isSuccess ? (
-          <p className="border-t border-line px-4 py-2.5 text-xs text-faint">
+          <p className="border-t border-line/60 px-4 py-2.5 text-xs text-faint">
             {t('calendar.noMeetings')}
           </p>
         ) : null}

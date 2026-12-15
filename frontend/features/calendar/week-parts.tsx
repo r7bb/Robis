@@ -60,7 +60,7 @@ function MeetingBlock({
   return (
     <div
       title={`${meeting.title}, ${t('calendar.span', { start: time.format(new Date(meeting.startsAt)), end: time.format(ends) })}`}
-      className={`absolute overflow-hidden rounded-md pl-2.5 pr-1.5 py-1 text-[11px] leading-tight text-content shadow-sm ring-1 ring-line/60 transition hover:z-10 hover:shadow-md ${tone.wash} ${standing(meeting)}`}
+      className={`absolute overflow-hidden rounded-md pl-2.5 pr-1.5 py-1 text-[11px] leading-tight text-content shadow-card ring-1 ring-line/50 transition hover:z-10 hover:shadow-pop ${tone.wash} ${standing(meeting)}`}
       style={{
         top: `calc(${at.top * 100}% + 1px)`,
         height: `max(calc(${at.height * 100}% - 2px), 1.25rem)`,
@@ -111,11 +111,11 @@ export function DayColumn({
   const nowAt = isToday ? nowOn(day, now, zone) : null;
   const shade = isToday ? 'bg-accent/[0.04]' : isWeekend(day) ? 'bg-raised/50' : '';
   return (
-    <div className={`relative border-l border-line ${shade}`} style={{ height: DAY_PX }}>
+    <div className={`relative border-l border-line/60 ${shade}`} style={{ height: DAY_PX }}>
       {HOURS.map((hour) => (
         <div
           key={hour}
-          className={`absolute inset-x-0 border-t ${hour % 6 === 0 ? 'border-line' : 'border-line/40'}`}
+          className={`absolute inset-x-0 border-t ${hour % 6 === 0 ? 'border-line/70' : 'border-line/30'}`}
           style={{ top: `${hourAt(day, hour, zone) * 100}%` }}
         />
       ))}
