@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AgentBadge, Button, InlineError } from '../../components/ui/primitives.tsx';
 import { Switch } from '../../components/ui/switch.tsx';
 import { call } from '../../lib/api.ts';
+import { BoardApprovers } from './board-approvers.tsx';
 
 /**
  * Agent workflows on the Automations page: the fixed catalogue, each as a
@@ -250,6 +251,7 @@ export function WorkflowsPanel({
           ))}
         </ul>
       )}
+      <BoardApprovers workspaceId={workspaceId} canManage={canManage} />
     </section>
   );
 }

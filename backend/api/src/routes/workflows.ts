@@ -11,6 +11,7 @@ import {
   requireMembership,
 } from '../plugins/authz.ts';
 import { rateLimit } from '../plugins/rate-limit.ts';
+import { listApprovers, setApprover } from '../workflows/approvers.ts';
 import { changeWorkflow, listWorkflows, setAllPaused } from '../workflows/catalogue.ts';
 
 /** Changes to workflows one admin may make in a minute. */
@@ -65,6 +66,32 @@ export async function workflowRoutes(app: FastifyInstance, opts: { db: Database 
       }
       const { workflows } = await listWorkflows(db, workspaceId);
       return { workflow: workflows.find((workflow) => workflow.key === key)! };
+    },
+  );
+
+  serve(
+    app,
+    contracts['workflows.approvers'],
+    { preHandler: [requireAuth, requireMembership(db, 'workspace:read')] },
+    async (request) => ({
+      boards: await listApprovers(db, currentMembership(request).workspaceId),
+    }),
+  );
+
+  serve(
+    app,
+    contracts['workflows.setApprover'],
+    { preHandler: manage },
+    async (request, { params, body }) => {
+      const { workspaceId } = currentMembership(request);
+      const board = await db.transaction((tx) =>
+        setApprover(tx, auditActor(request), {
+          workspaceId,
+          projectId: params.projectId,
+          userId: body.userId,
+        }),
+      );
+      return { board };
     },
   );
 

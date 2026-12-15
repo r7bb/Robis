@@ -172,6 +172,7 @@ export {
 export { WEEK_WINDOW_MAX_HOURS } from './week.ts';
 export {
   AUTO_PAUSE,
+  type BoardApprover,
   PROPOSAL_EXPIRY_DAYS,
   PROPOSAL_FIELDS,
   PROPOSAL_LABELS_MAX,
@@ -182,6 +183,8 @@ export {
   type ProposalField,
   type ProposalStatus,
   proposalChangeSchema,
+  REVIEW_CHASE,
+  STALE_REVIEWS_JOB,
   WORKFLOW_CATALOGUE,
   WORKFLOW_KEYS,
   WORKFLOW_LIMITS,

@@ -734,6 +734,14 @@ export const projects = pgTable(
     /** The day the rota was last set: its first week is the one this falls in. */
     triageRotaFrom: date('triage_rota_from', { mode: 'string' }),
     /**
+     * Who an admin named to approve this board's workflow work (agent
+     * workflows): the weekly update draft is for them, and the stale review
+     * chaser tells them on day 7. Projects have no lead; none is nobody.
+     */
+    workflowApproverId: uuid('workflow_approver_id').references(() => users.id, {
+      onDelete: 'set null',
+    }),
+    /**
      * Per-project issue counter. Incremented with `UPDATE ... RETURNING` inside
      * the issue-creation transaction, which takes a row lock and therefore
      * serialises concurrent creates. A shared Postgres sequence would be faster
@@ -2375,7 +2383,7 @@ export const notificationSettings = pgTable(
     primaryKey({ columns: [t.userId, t.kind, t.channel] }),
     check(
       'notification_settings_kind',
-      sql`${t.kind} in ('mention', 'assignment', 'issue_comment', 'meeting', 'nudge', 'space_reply', 'space_answer', 'cycle_ending', 'release_due', 'triage_outcome', 'triage_arrival', 'story_reply', 'issue_due', 'ask', 'proposal')`,
+      sql`${t.kind} in ('mention', 'assignment', 'issue_comment', 'meeting', 'nudge', 'space_reply', 'space_answer', 'cycle_ending', 'release_due', 'triage_outcome', 'triage_arrival', 'story_reply', 'issue_due', 'ask', 'proposal', 'review_chase')`,
     ),
     check('notification_settings_channel', sql`${t.channel} in ('in_app', 'email', 'push')`),
   ],
@@ -3023,6 +3031,41 @@ export const workflows = pgTable(
     uniqueIndex('workflows_workspace_key_key').on(t.workspaceId, t.key),
     index('workflows_agent_idx').on(t.agentId),
     check('workflows_key', sql`${t.key} in ('triage', 'stale_reviews', 'weekly_update')`),
+  ],
+);
+
+/** The steps of chasing one stale review, each said once in a spell. */
+export const REVIEW_CHASE_STAGES = ['nudge', 'comment', 'approver'] as const;
+
+/**
+ * What the stale review chaser did (agent workflows, slice 4): a nudge to
+ * the assignee, a comment naming them, an inbox entry for the board's
+ * approver. A spell is the issue's time unchanged, from `spell_from` (its
+ * last change): each stage happens once in it, and when the issue moves a
+ * new spell starts from nothing. The rows also bound it: one chase per
+ * issue in three days, five a person a day. Kept thirty days.
+ */
+export const reviewChases = pgTable(
+  'review_chases',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    issueId: uuid('issue_id')
+      .notNull()
+      .references(() => issues.id, { onDelete: 'cascade' }),
+    spellFrom: timestamp('spell_from', { withTimezone: true }).notNull(),
+    stage: text('stage', { enum: REVIEW_CHASE_STAGES }).notNull(),
+    /** Who it was for: the assignee, or the approver on day 7. */
+    personId: uuid('person_id').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex('review_chases_spell_stage_key').on(t.issueId, t.spellFrom, t.stage),
+    index('review_chases_person_idx').on(t.personId, t.createdAt),
+    index('review_chases_workspace_idx').on(t.workspaceId, t.createdAt),
+    check('review_chases_stage', sql`${t.stage} in ('nudge', 'comment', 'approver')`),
   ],
 );
 

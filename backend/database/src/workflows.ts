@@ -1,6 +1,6 @@
-import { and, eq, lte } from 'drizzle-orm';
+import { and, eq, lt, lte } from 'drizzle-orm';
 import type { Executor } from './index.ts';
-import { workflowProposals } from './schema.ts';
+import { reviewChases, workflowProposals } from './schema.ts';
 
 /**
  * Agent workflows' housekeeping, run by the worker: a proposal nobody
@@ -14,4 +14,14 @@ export async function expireProposals(db: Executor, now: Date = new Date()): Pro
     .where(and(eq(workflowProposals.status, 'pending'), lte(workflowProposals.expiresAt, now)))
     .returning({ id: workflowProposals.id });
   return lapsed.length;
+}
+
+/** How long the stale review chaser keeps what it did. */
+const REVIEW_CHASES_KEPT_MS = 30 * 86_400_000;
+
+/** The stale review chaser's record past its thirty days. */
+export async function pruneReviewChases(db: Executor, now: Date = new Date()): Promise<void> {
+  await db
+    .delete(reviewChases)
+    .where(lt(reviewChases.createdAt, new Date(now.getTime() - REVIEW_CHASES_KEPT_MS)));
 }

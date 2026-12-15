@@ -53,6 +53,7 @@ export const NOTIFICATION_KINDS = [
   'issue_due',
   'ask',
   'proposal',
+  'review_chase',
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 

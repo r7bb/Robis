@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-363 routes.
+365 routes.
 
 ## activity
 
@@ -2797,6 +2797,21 @@ For admins: turn a workflow on (which adds its agent member) or off, pause or re
 - Body: `enabled`, `paused`, `directPriority`, `directLabels`
 - Answers: 200
 - Name: `workflows.update`
+
+### `GET /workspaces/{workspaceId}/workflows/approvers`
+
+Each board and who approves its workflow work: the weekly update draft is for them, and the stale review chaser tells them on day 7.
+
+- Answers: 200
+- Name: `workflows.approvers`
+
+### `PUT /workspaces/{workspaceId}/workflows/approvers/{projectId}`
+
+For admins: name the person who approves a board’s workflow work, a member who is not a guest, or nobody.
+
+- Body: `userId` (required)
+- Answers: 200
+- Name: `workflows.setApprover`
 
 ### `PUT /workspaces/{workspaceId}/workflows/paused`
 

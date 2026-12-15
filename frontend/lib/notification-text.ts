@@ -100,20 +100,24 @@ function robisSays(item: Item, today: string): ReturnType<typeof describeNotific
 /**
  * Kinds that name an issue and what was done about it, said the same way:
  * given to you; arrived in triage in your week on the rota; an agent's
- * proposed change waiting for your yes.
+ * proposed change waiting for your yes; a review that has waited for days.
  */
 const ABOUT_ISSUE: Readonly<Record<string, string>> = {
   assignment: 'gave you',
   triage_arrival: 'filed into triage, your week to decide:',
   proposal: 'proposes a change to',
+  review_chase: 'asks about',
 };
+
+/** Kinds whose own words say what happened, rather than the issue's title. */
+const SAYS_ITS_OWN: ReadonlySet<string> = new Set(['proposal', 'review_chase']);
 
 function issueLine(item: Item, actor: string) {
   const did = ABOUT_ISSUE[item.kind];
   if (!did) return null;
   const { payload } = item;
   // A proposal's own words say the change; the others, the issue's title.
-  const said = item.kind === 'proposal' ? payload.body : undefined;
+  const said = SAYS_ITS_OWN.has(item.kind) ? payload.body : undefined;
   return {
     actor,
     did,

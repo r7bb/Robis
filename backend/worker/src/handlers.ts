@@ -18,6 +18,7 @@ import {
   pruneIdempotencyLedger,
   pruneReadings,
   pruneReadNotifications,
+  pruneReviewChases,
   pruneWeeklySummaries,
   SCHEDULED_MESSAGE_JOB,
   type ScheduledMessageJob,
@@ -73,6 +74,8 @@ export const cleanupSessions = async (_payload: unknown, { db }: { db: Database 
   await pruneAgentHistory(db);
   // And system health's timings after a week (Phase 6).
   await pruneReadings(db);
+  // And what the stale review chaser did, after thirty days (agent workflows).
+  await pruneReviewChases(db);
 };
 
 /** Judge agents' changes that are seven days old: kept, edited or reverted (B6). */

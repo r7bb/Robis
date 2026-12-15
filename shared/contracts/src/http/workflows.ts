@@ -23,6 +23,22 @@ export type WorkflowKey = (typeof WORKFLOW_KEYS)[number];
 export const WORKFLOW_TRIAGE_JOB = 'workflow.triage';
 export type WorkflowTriageJob = { workspaceId: string; issueId: string };
 
+/** The stale review chaser's look (slice 4): hourly, each workspace once a day. */
+export const STALE_REVIEWS_JOB = 'workflow.stale_reviews';
+
+/**
+ * How the stale review chaser goes: the working days unchanged before each
+ * step, how often one issue may be chased, and how many chases one person
+ * may be sent in a day.
+ */
+export const REVIEW_CHASE = {
+  days: { nudge: 3, comment: 5, approver: 7 },
+  issueGapDays: 3,
+  perPersonPerDay: 5,
+  /** The UTC hour from which a day's look runs. */
+  fromHourUtc: 9,
+} as const;
+
 /**
  * Each workflow as people read it: its name, what it does in one sentence
  * (all a member sees on the Automations page), the agent member it runs
@@ -175,6 +191,16 @@ export type WorkflowView = z.infer<typeof workflow>;
 
 const workflowParams = workspaceParams.extend({ key: z.string() });
 
+const person = z.object({ id: uuid, name: z.string() });
+/** A board and who an admin named to approve its workflow work. */
+const boardApprover = z.object({
+  projectId: uuid,
+  key: z.string(),
+  name: z.string(),
+  approver: person.nullable(),
+});
+export type BoardApprover = z.infer<typeof boardApprover>;
+
 const issueParams = workspaceParams.extend({ issueId: z.string() });
 const proposalParams = workspaceParams.extend({ proposalId: z.string() });
 
@@ -215,6 +241,23 @@ export const workflowContracts = {
     params: workspaceParams,
     body: z.object({ paused: z.boolean() }),
     response: z.object({ allPaused: z.boolean() }),
+  }),
+  'workflows.approvers': contract({
+    method: 'GET',
+    path: '/workspaces/:workspaceId/workflows/approvers',
+    summary:
+      'Each board and who approves its workflow work: the weekly update draft is for them, and the stale review chaser tells them on day 7.',
+    params: workspaceParams,
+    response: z.object({ boards: z.array(boardApprover) }),
+  }),
+  'workflows.setApprover': contract({
+    method: 'PUT',
+    path: '/workspaces/:workspaceId/workflows/approvers/:projectId',
+    summary:
+      'For admins: name the person who approves a board’s workflow work, a member who is not a guest, or nobody.',
+    params: workspaceParams.extend({ projectId: z.string() }),
+    body: z.object({ userId: uuid.nullable() }),
+    response: z.object({ board: boardApprover }),
   }),
   'proposals.create': contract({
     method: 'POST',

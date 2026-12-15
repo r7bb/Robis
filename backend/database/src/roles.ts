@@ -326,6 +326,10 @@ export const WORKER_GRANTS: TableGrants = {
   workflow_proposals: ['select', 'update (status)'],
   // Whether a workflow may run, and as which agent.
   workflows: ['select'],
+  // The stale review chaser's own record, pruned after thirty days, and
+  // whether an issue's pull request is still open.
+  review_chases: ['select', 'insert', 'delete'],
+  issue_pull_requests: ['select'],
   suggestion_feedback: ['select', 'delete'],
   // System health's timings, swept after a week (Phase 6).
   instrument_readings: ['select', 'delete'],

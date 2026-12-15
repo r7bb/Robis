@@ -22,6 +22,7 @@ const ISSUE_KINDS: ReadonlySet<string> = new Set([
   'triage_outcome',
   'triage_arrival',
   'proposal',
+  'review_chase',
 ]);
 /** A reminder names its issue by key too, when it is about one. */
 const namesIssue = (item: NotificationItem) =>

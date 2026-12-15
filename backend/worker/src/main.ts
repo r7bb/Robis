@@ -20,7 +20,7 @@ import {
   WORKSPACE_EXPORT_JOB,
 } from '@robis/database';
 import { mailerFromEnv } from '@robis/mailer';
-import { TRIAGE_JOB, WORKFLOW_TRIAGE_JOB } from '@robis/shared';
+import { STALE_REVIEWS_JOB, TRIAGE_JOB, WORKFLOW_TRIAGE_JOB } from '@robis/shared';
 import { loadConfig, portFrom } from '@robis/shared/config';
 import { startTracingFromEnv } from '@robis/telemetry';
 import { log, setLogService } from '@robis/telemetry/log';
@@ -41,6 +41,7 @@ import { SHOTS_INTERVAL_MS, SHOTS_JOB, shotsHandler } from './shots.ts';
 import { storagePurgeHandler, workerStorage } from './storage-purge.ts';
 import { providerAgentModel, providerAssistant, providerSummarizer } from './summary-provider.ts';
 import { triageHandler } from './triage.ts';
+import { staleReviewsHandler } from './workflows/stale-reviews.ts';
 import { workflowTriageHandler } from './workflows/triage.ts';
 
 // Before anything else, and failing closed: see `loadConfig`. The origin is
@@ -199,6 +200,12 @@ if (mcpUrl) {
   handlers[TRIAGE_JOB] = triageHandler({ mcpUrl, summarize });
   // Agent workflows: triage on boards with triage on, as the workflow's own member.
   handlers[WORKFLOW_TRIAGE_JOB] = workflowTriageHandler({ mcpUrl });
+  // And the stale review chaser: looked for hourly, each workspace once a day.
+  handlers[STALE_REVIEWS_JOB] = staleReviewsHandler({ mcpUrl });
+  reschedule(STALE_REVIEWS_JOB, HOUR_MS);
+  if (!(await hasPendingJob(db, STALE_REVIEWS_JOB))) {
+    await enqueue(db, STALE_REVIEWS_JOB, {}, { delayMs: 60_000 });
+  }
   // Different shots (Phase 2c): an idea a day from each workspace's chosen
   // agent. Looked for hourly, and once soon after a start, so a new day's
   // shot does not wait an hour for a restarted worker.
