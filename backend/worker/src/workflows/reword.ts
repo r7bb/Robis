@@ -8,7 +8,7 @@ import {
 } from '@robis/database';
 import { PROJECT_UPDATE_MAX_LENGTH, type WeeklyRewordJob } from '@robis/shared';
 import { log } from '@robis/telemetry/log';
-import { and, eq, isNull } from 'drizzle-orm';
+import { and, eq, gte, isNull, sql } from 'drizzle-orm';
 import type { ProviderBudget } from '../provider-budget.ts';
 import type { JobHandler } from '../runner.ts';
 
@@ -32,6 +32,9 @@ const ISSUE_KEY = /\b[A-Z][A-Z0-9]{0,9}-\d{1,9}\b/g;
 
 const keysOf = (text: string) => new Set(text.match(ISSUE_KEY) ?? []);
 
+/** What a crafted issue title might talk a model into adding: a link, an address, a mention. */
+const REACHING_OUT = /https?:\/\/|www\.|\]\(|@/i;
+
 /**
  * The model's answer as kept, or null: entities it echoed undone, and the
  * same issue keys as the template, no more and no fewer, so a reworded week
@@ -44,7 +47,31 @@ export function keptRewording(template: string, answer: string | null): string |
   const wanted = keysOf(template);
   const given = keysOf(text);
   if (wanted.size !== given.size || [...wanted].some((key) => !given.has(key))) return null;
+  // Nothing that points somewhere or at someone, unless the template already did.
+  if (REACHING_OUT.test(text) && !REACHING_OUT.test(template)) return null;
   return text;
+}
+
+/**
+ * Calls already made today for this workspace, as recorded: the bound
+ * holds across a worker's restart and between workers, which the shared
+ * in-memory budget alone would not.
+ */
+async function callsToday(db: Database, workspaceId: string) {
+  const today = new Date();
+  const [row] = await db
+    .select({ n: sql<number>`count(*)::int` })
+    .from(workflowProviderCalls)
+    .where(
+      and(
+        eq(workflowProviderCalls.workspaceId, workspaceId),
+        gte(
+          workflowProviderCalls.createdAt,
+          new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate())),
+        ),
+      ),
+    );
+  return row?.n ?? 0;
 }
 
 /** The draft, when it is still waiting, not yet reworded, and its workspace still wants rewording. */
@@ -80,13 +107,16 @@ export function weeklyRewordHandler(options: {
   /** The operator's language model; without one the template stays. */
   reword?: Rewriter;
   budget: ProviderBudget;
+  /** The day's bound, the same number as the budget's. */
+  perDay: number;
 }): JobHandler {
   return async (payload, { db }) => {
     const job = payload as WeeklyRewordJob;
     if (!options.reword) return;
     const draft = await draftToReword(db, job);
     if (!draft) return;
-    if (!options.budget.take(job.workspaceId)) {
+    const recorded = await callsToday(db, job.workspaceId);
+    if (recorded >= options.perDay || !options.budget.take(job.workspaceId)) {
       log.info('weekly reword: the day’s calls are used up; the template stays');
       return;
     }

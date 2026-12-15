@@ -211,6 +211,7 @@ handlers[WEEKLY_REWORD_JOB] = weeklyRewordHandler({
     ? providerRewriter({ apiKey: summaryKey, model: process.env.SUMMARY_MODEL || undefined })
     : undefined,
   budget: providerBudget,
+  perDay: SUMMARIES_PER_WORKSPACE_PER_DAY,
 });
 // Assistance (D3): asks the API queued, answered here, the one place that
 // talks to the provider; without a key each ask fails at once.

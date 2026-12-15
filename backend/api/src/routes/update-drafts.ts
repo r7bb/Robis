@@ -169,10 +169,12 @@ export async function updateDraftRoutes(app: FastifyInstance, opts: { db: Databa
       const me = currentUser(request);
       const update = await db.transaction(async (tx) => {
         const draft = await waitingDraft(tx, workspaceId, draftId);
-        // A workflow's draft is for its approver: posted by them, as them.
+        // A workflow's draft is for its approver: posted by them, as them,
+        // and never by an agent, even once that person can no longer post.
         if (
           draft.approverId &&
-          !(await viewerOf(tx, workspaceId, me.id).mayPostFor(draft.approverId))
+          (me.kind !== 'human' ||
+            !(await viewerOf(tx, workspaceId, me.id).mayPostFor(draft.approverId)))
         ) {
           throw new ApiError(
             403,

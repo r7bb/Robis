@@ -2,6 +2,7 @@ import {
   type Database,
   issues,
   publishEvent,
+  type Tx,
   workflowProposals,
   workspaces,
 } from '@robis/database';
@@ -12,7 +13,7 @@ import {
   WORKFLOW_LIMITS,
   type WorkflowKey,
 } from '@robis/shared';
-import { and, eq, gt } from 'drizzle-orm';
+import { and, eq, gt, sql } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
@@ -40,6 +41,8 @@ import { labelsStillHere } from './labels.ts';
 
 /** Answers to proposals one person may give in a minute. */
 const DECISIONS_PER_MINUTE = 60;
+/** Proposals one agent may file in a minute. */
+const FILINGS_PER_MINUTE = 60;
 /** Reads of proposals one person may make in a minute. */
 const READS_PER_MINUTE = 120;
 
@@ -64,13 +67,6 @@ async function proposerOf(db: Database, workspaceId: string, agentId: string): P
         'workflow_paused',
       );
     }
-    if ((await proposalsToday(db, workspaceId, new Date())) >= WORKFLOW_LIMITS.proposalsPerDay) {
-      throw new ApiError(
-        429,
-        'workflow_cap',
-        `This workspace’s workflows have made their ${WORKFLOW_LIMITS.proposalsPerDay} proposals for today`,
-      );
-    }
     return {
       workflow: workflow.key,
       direct: { priority: workflow.directPriority, labels: workflow.directLabels },
@@ -84,6 +80,22 @@ async function proposerOf(db: Database, workspaceId: string, agentId: string): P
     return { workflow: null, direct: { priority: false, labels: false } };
   }
   throw ApiError.forbidden('Only a workflow or the triage agent proposes changes');
+}
+
+/**
+ * The day's bound on proposals here, for every agent that files them: one
+ * filing at a time per workspace counts and files, so a burst cannot pass
+ * the bound together.
+ */
+async function withinDailyProposals(tx: Tx, workspaceId: string) {
+  await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`proposals:${workspaceId}`}))`);
+  if ((await proposalsToday(tx, workspaceId, new Date())) >= WORKFLOW_LIMITS.proposalsPerDay) {
+    throw new ApiError(
+      429,
+      'workflow_cap',
+      `This workspace’s agents have made their ${WORKFLOW_LIMITS.proposalsPerDay} proposals for today`,
+    );
+  }
 }
 
 function viewerOf(request: FastifyRequest) {
@@ -122,7 +134,13 @@ export async function proposalRoutes(app: FastifyInstance, opts: { db: Database 
   serve(
     app,
     contracts['proposals.create'],
-    { preHandler: [requireAuth, requireMembership(db, 'issue:update')] },
+    {
+      preHandler: [
+        requireAuth,
+        requireMembership(db, 'issue:update'),
+        rateLimit({ name: 'proposal-filings', limit: FILINGS_PER_MINUTE, windowMs: 60_000 }),
+      ],
+    },
     async (request, { params: { issueId }, body }, reply) => {
       const user = currentUser(request);
       const { workspaceId } = currentMembership(request);
@@ -151,6 +169,7 @@ export async function proposalRoutes(app: FastifyInstance, opts: { db: Database 
 
       return withIdempotency(db, request, reply, 201, async () => {
         const { proposalId, applied } = await db.transaction(async (tx) => {
+          if (waiting) await withinDailyProposals(tx, workspaceId);
           const made: ProposalField[] = direct
             ? await makeChange(tx, auditActor(request), {
                 workspaceId,

@@ -66,8 +66,8 @@ async function activeWorkflow(db: Database, workspaceId: string, key: WorkflowKe
   return { ...row, agentId: row.agentId };
 }
 
-/** Whether the workspace's workflows have had their runs for today. */
-async function runsUsed(db: Database, workspaceId: string, now: Date, cap: number) {
+/** How many runs the workspace's workflows have started today. */
+async function runsToday(db: Database, workspaceId: string, now: Date) {
   const [row] = await db
     .select({ n: sql<number>`count(*)::int` })
     .from(agentRuns)
@@ -79,7 +79,27 @@ async function runsUsed(db: Database, workspaceId: string, now: Date, cap: numbe
         gte(agentRuns.startedAt, startOfDay(now)),
       ),
     );
-  return (row?.n ?? 0) >= cap;
+  return row?.n ?? 0;
+}
+
+/** One note a day, however many runs were turned away. */
+async function noteCap(
+  db: Database,
+  input: { workspaceId: string; agentId: string; key: WorkflowKey; cap: number },
+  now: Date,
+) {
+  await db
+    .insert(agentRuns)
+    .values({
+      workspaceId: input.workspaceId,
+      agentId: input.agentId,
+      source: `workflow:${input.key}`,
+      runKey: `cap:${input.key}:${startOfDay(now).toISOString().slice(0, 10)}`,
+      startedAt: now,
+      lastStepAt: now,
+      note: `Stopped: this workspace’s ${input.cap} workflow runs for today are used.`,
+    })
+    .onConflictDoNothing();
 }
 
 /**
@@ -100,20 +120,9 @@ export async function runWorkflow(
   if (!workflow) return 'inactive';
   const { agentId } = workflow;
 
-  if (await runsUsed(db, workspaceId, now, limits.runsPerDay)) {
-    // One note a day, however many runs were turned away.
-    await db
-      .insert(agentRuns)
-      .values({
-        workspaceId,
-        agentId,
-        source,
-        runKey: `cap:${key}:${startOfDay(now).toISOString().slice(0, 10)}`,
-        startedAt: now,
-        lastStepAt: now,
-        note: `Stopped: this workspace’s ${limits.runsPerDay} workflow runs for today are used.`,
-      })
-      .onConflictDoNothing();
+  const capped = { workspaceId, agentId, key, cap: limits.runsPerDay };
+  if ((await runsToday(db, workspaceId, now)) >= limits.runsPerDay) {
+    await noteCap(db, capped, now);
     return 'capped';
   }
 
@@ -130,6 +139,14 @@ export async function runWorkflow(
     .insert(agentRuns)
     .values({ workspaceId, agentId, source, runKey, startedAt: now, lastStepAt: now })
     .returning({ id: agentRuns.id });
+  // Counted again once this run is in: runs started at the same moment
+  // all passed the look above, and those past the bound stand down.
+  if ((await runsToday(db, workspaceId, now)) > limits.runsPerDay) {
+    await db.delete(agentRuns).where(eq(agentRuns.id, made!.id));
+    await revokeAgentToken(db, { tokenId: token.id, agentId, workspaceId });
+    await noteCap(db, capped, now);
+    return 'capped';
+  }
 
   const endpoint = `${options.mcpUrl}/mcp/${workspaceId}`;
   const fetcher = options.fetcher ?? fetch;

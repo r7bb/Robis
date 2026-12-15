@@ -187,7 +187,10 @@ export async function activeAgentOf(db: Executor, workspaceId: string, key: Work
   return row.row.agentId;
 }
 
-/** Proposals this workspace's workflows made today (UTC), for the day's bound. */
+/**
+ * Proposals agents made here today (UTC), the workflows' and the triage
+ * agent's alike, for the day's bound.
+ */
 export async function proposalsToday(db: Executor, workspaceId: string, now: Date) {
   const [row] = await db
     .select({ n: sql<number>`count(*)::int` })
@@ -195,7 +198,6 @@ export async function proposalsToday(db: Executor, workspaceId: string, now: Dat
     .where(
       and(
         eq(workflowProposals.workspaceId, workspaceId),
-        isNotNull(workflowProposals.workflow),
         gte(workflowProposals.createdAt, startOfDay(now)),
       ),
     );

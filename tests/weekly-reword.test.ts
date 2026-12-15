@@ -50,6 +50,12 @@ describe('what is kept of an answer', () => {
     );
   });
 
+  test('none when it adds a link or a mention the template did not have', () => {
+    for (const added of ['see https://x.example', 'www.x.example', '[here](x)', 'thanks @mia']) {
+      expect(keptRewording(template, `WEB-1 and WEB-2 shipped, ${added}.`)).toBeNull();
+    }
+  });
+
   test('none when a key is dropped or invented, or the answer is empty or too long', () => {
     expect(keptRewording(template, 'We shipped WEB-1. On track.')).toBeNull();
     expect(keptRewording(template, 'We shipped WEB-1, WEB-2 and WEB-9.')).toBeNull();
@@ -198,7 +204,7 @@ describe('rewording a draft', () => {
     });
 
     const { workerDb, ownerDb } = await getHarness();
-    const handler = weeklyRewordHandler({ reword: faithful, budget: dailyBudget(5) });
+    const handler = weeklyRewordHandler({ reword: faithful, budget: dailyBudget(5), perDay: 5 });
     await handler(JSON.parse(queued!.payload), { db: workerDb } as never);
 
     const [after] = await ownerDb
@@ -249,20 +255,48 @@ describe('rewording a draft', () => {
           .where(eq(projectUpdateDrafts.id, draft.id))
       )[0]!.text;
 
-    await weeklyRewordHandler({ budget: dailyBudget(5) })(job, { db: workerDb } as never);
+    await weeklyRewordHandler({ budget: dailyBudget(5), perDay: 5 })(job, {
+      db: workerDb,
+    } as never);
     expect(await generated()).toBeNull();
 
     const spent = dailyBudget(1);
     spent.take(setup.workspace.id);
-    await weeklyRewordHandler({ reword: faithful, budget: spent })(job, { db: workerDb } as never);
+    await weeklyRewordHandler({ reword: faithful, budget: spent, perDay: 5 })(job, {
+      db: workerDb,
+    } as never);
     expect(await generated()).toBeNull();
     expect(await ownerDb.select().from(workflowProviderCalls)).toHaveLength(0);
 
     await setup.patch('weekly_update', { reword: false });
-    await weeklyRewordHandler({ reword: faithful, budget: dailyBudget(5) })(job, {
+    await weeklyRewordHandler({ reword: faithful, budget: dailyBudget(5), perDay: 5 })(job, {
       db: workerDb,
     } as never);
     expect(await generated()).toBeNull();
+  });
+
+  test('the day’s recorded calls bound it too, so a restarted worker does not spend again', async () => {
+    const setup = await setUp();
+    await setup.patch('weekly_update', { reword: true });
+    const draft = await drafted(setup.workspace.id);
+    const { workerDb, ownerDb } = await getHarness();
+    await ownerDb.insert(workflowProviderCalls).values(
+      [1, 2].map(() => ({
+        workspaceId: setup.workspace.id,
+        workflowKey: 'weekly_update' as const,
+        outcome: 'ok' as const,
+      })),
+    );
+    let asked = 0;
+    const counting: Rewriter = async ({ body }) => {
+      asked += 1;
+      return body;
+    };
+    await weeklyRewordHandler({ reword: counting, budget: dailyBudget(2), perDay: 2 })(
+      { workspaceId: setup.workspace.id, draftId: draft.id },
+      { db: workerDb } as never,
+    );
+    expect(asked).toBe(0);
   });
 
   test('an answer that invents an issue is dropped, and counted as a failed call', async () => {
@@ -271,7 +305,7 @@ describe('rewording a draft', () => {
     const draft = await drafted(setup.workspace.id);
     const { workerDb, ownerDb } = await getHarness();
     const inventive: Rewriter = async ({ body }) => `${body} Also shipped ZZZ-404.`;
-    await weeklyRewordHandler({ reword: inventive, budget: dailyBudget(5) })(
+    await weeklyRewordHandler({ reword: inventive, budget: dailyBudget(5), perDay: 5 })(
       { workspaceId: setup.workspace.id, draftId: draft.id },
       { db: workerDb } as never,
     );
@@ -291,7 +325,7 @@ describe('rewording a draft', () => {
     const draft = await drafted(setup.workspace.id);
     const other = await createWorkspace(await createActor('Other'));
     const { workerDb, ownerDb } = await getHarness();
-    await weeklyRewordHandler({ reword: faithful, budget: dailyBudget(5) })(
+    await weeklyRewordHandler({ reword: faithful, budget: dailyBudget(5), perDay: 5 })(
       { workspaceId: other.id, draftId: draft.id },
       { db: workerDb } as never,
     );
