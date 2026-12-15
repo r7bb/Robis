@@ -244,8 +244,9 @@ no write lost and nothing done twice.
   now takes you off it, as it should, instead of giving it to you a second
   time.
 - **Message someone from their profile.** A Message button on a teammate's
-  profile opens New message with them already picked. It still says who can
-  read the conversation before anything is sent.
+  profile, and on their row on People, opens New message with them already
+  picked. It still says who can read the conversation before anything is
+  sent.
 - **The command palette finds Automations, and Direct messages where they
   are on.** Typing "automations", "rules" or "dm" in the command palette now
   goes straight to the page. Direct messages show up only in a workspace

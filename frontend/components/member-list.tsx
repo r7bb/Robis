@@ -7,6 +7,7 @@ const isAgentRole = (role: Role) => (AGENT_ROLES as readonly Role[]).includes(ro
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
+import { MessageButton } from '../features/direct/message-button.tsx';
 import { FollowButton } from '../features/feed/follow-button.tsx';
 import { StatusEmoji } from '../features/status/status-emoji.tsx';
 import { StoryRing } from '../features/stories/story-ring.tsx';
@@ -241,11 +242,20 @@ export function MemberList({
 
               <span className="flex items-center gap-2">
                 {me.data && member.userId !== me.data.user.id ? (
-                  <FollowButton
-                    workspaceId={workspaceId}
-                    userId={member.userId}
-                    name={member.name}
-                  />
+                  <>
+                    <MessageButton
+                      workspaceId={workspaceId}
+                      userId={member.userId}
+                      name={member.name}
+                      kind={member.kind}
+                      size="sm"
+                    />
+                    <FollowButton
+                      workspaceId={workspaceId}
+                      userId={member.userId}
+                      name={member.name}
+                    />
+                  </>
                 ) : null}
                 {editable ? (
                   <select

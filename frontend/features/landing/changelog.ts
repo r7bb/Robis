@@ -59,14 +59,14 @@ export const CHANGELOG: readonly Entry[] = [
     area: 'Product',
     title: 'Message someone from their profile',
     brief:
-      "A Message button on a teammate's profile opens New message with them already picked. It still says who can read the conversation before anything is sent.",
+      "A Message button on a teammate's profile, and on their row on People, opens New message with them already picked. It still says who can read the conversation before anything is sent.",
     summary:
-      "Where a workspace has direct messages on, someone else's profile now has Message beside Follow. It opens Direct messages on New message with that person picked, so the line on who can read it and where the words are kept is still in front of you before anything is sent, and you can add more people for a group. The button is left off your own profile, off agents, and for guests, who answer direct messages but do not start them. A link that names nobody here, yourself or an agent picks nobody rather than sending something the server would refuse.",
+      "Where a workspace has direct messages on, someone else's profile and their row on the People page now have Message beside Follow. It opens Direct messages on New message with that person picked, so the line on who can read it and where the words are kept is still in front of you before anything is sent, and you can add more people for a group. The button is left off your own profile, off agents, and for guests, who answer direct messages but do not start them. A link that names nobody here, yourself or an agent picks nobody rather than sending something the server would refuse.",
     checked:
       'Unit tests for when Message is offered (on, off, loading, your own profile, an agent, a guest), for who a link picks, and for the address it leads to; source checks that the profile and the page are wired; lint, typecheck and knip.',
     feature: {
       name: 'Message from a profile',
-      where: "A teammate's profile, beside Follow",
+      where: "A teammate's profile, and their row on People, beside Follow",
       layers: [
         'Screen: Message on the profile, and New message opening with that person picked',
         'Address: /direct?with= names the person, checked against the workspace members before it picks anyone',

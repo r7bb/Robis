@@ -66,6 +66,10 @@ describe('the wiring', () => {
     );
   });
 
+  test('each row on People carries Message beside Follow, small', () => {
+    expect(read('components/member-list.tsx')).toMatch(/<MessageButton[\s\S]*?size="sm"/);
+  });
+
   test('the direct messages page opens New message from the address', () => {
     const page = read('app/workspaces/[workspaceId]/(board)/direct/page.tsx');
     expect(page).toContain('startWith={params.get(DIRECT_WITH_PARAM)}');
