@@ -21,7 +21,7 @@ const channel = z.object({
   createdAt: timestamp,
 });
 
-const messageReactionSummary = z.object({
+export const messageReactionSummary = z.object({
   reaction: z.enum(MESSAGE_REACTIONS),
   count: z.number().int().positive(),
   mine: z.boolean(),
@@ -29,14 +29,14 @@ const messageReactionSummary = z.object({
 
 /** A message as the API shows it; never its search vector. */
 /** A picture posted to a room (B2); `url` is the members-only route that serves it. */
-const messageImage = z.object({
+export const messageImage = z.object({
   url: z.string(),
   width: z.number().int(),
   height: z.number().int(),
 });
 
 /** The message a reply answers, as quoted above it: who said it and the start of it. */
-const replyQuote = z.object({
+export const replyQuote = z.object({
   id: uuid,
   authorName: z.string(),
   /**

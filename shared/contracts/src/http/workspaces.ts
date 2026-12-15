@@ -23,6 +23,8 @@ const workspace = z.object({
   requireTwoFactor: z.boolean().default(false),
   /** People here may post stories (B2); defaults on, owners decide. */
   storiesEnabled: z.boolean().default(true),
+  /** People here may write to each other directly; off until an owner turns it on. */
+  directMessagesEnabled: z.boolean().default(false),
   /** Made with example work in it, to look around and throw away (C5). */
   demo: z.boolean().default(false),
   createdBy: uuid,

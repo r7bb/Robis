@@ -60,6 +60,17 @@ export const PERMISSIONS = [
   /** Delete anyone's message (moderation). */
   'message:delete_any',
 
+  /**
+   * Start a direct conversation. Taking part in one needs no permission
+   * beyond being in it: a guest answers. No permission, an owner's
+   * included, reads anyone else's.
+   */
+  'direct:create',
+  /** Read and close reports of direct messages: the words a participant chose to show. */
+  'direct:reports',
+  /** Turn direct messages on or off for the workspace, and set how long they are kept. */
+  'direct:configure',
+
   'meeting:read',
   'meeting:create',
   /** Reschedule or cancel a meeting you organised. */
@@ -170,6 +181,8 @@ const MEMBER: readonly Permission[] = [
   'story:create',
   'story:delete_own',
   'post:create',
+  // Guests answer a direct message but do not start one.
+  'direct:create',
 ];
 
 const ADMIN: readonly Permission[] = [
@@ -202,13 +215,21 @@ const ADMIN: readonly Permission[] = [
   'agent:manage',
   'story:delete_any',
   'post:delete_any',
+  // A report is a participant showing words to the admins on purpose.
+  'direct:reports',
 ];
 
 /**
  * Owners differ from admins by being able to destroy the workspace, and by
- * deciding whether it has stories at all: what kind of place it is.
+ * deciding whether it has stories or direct messages at all: what kind of
+ * place it is.
  */
-const OWNER: readonly Permission[] = [...ADMIN, 'workspace:delete', 'story:configure'];
+const OWNER: readonly Permission[] = [
+  ...ADMIN,
+  'workspace:delete',
+  'story:configure',
+  'direct:configure',
+];
 
 const MATRIX: Record<Role, ReadonlySet<Permission>> = {
   OWNER: new Set(OWNER),

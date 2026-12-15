@@ -1016,6 +1016,13 @@
       "when": 1797317271475,
       "tag": "0144_asks",
       "breakpoints": true
+    },
+    {
+      "idx": 145,
+      "version": "7",
+      "when": 1797320872302,
+      "tag": "0145_direct_messages",
+      "breakpoints": true
     }
   ]
 }

@@ -39,12 +39,12 @@ describe('permission matrix', () => {
     expect(can('ADMIN', 'workspace:delete')).toBe(false);
   });
 
-  test('deleting the workspace, and whether it has stories, separate owner from admin', () => {
+  test('deleting the workspace, and whether it has stories or direct messages, separate owner from admin', () => {
     const owner = new Set(permissionsFor('OWNER'));
     const admin = new Set(permissionsFor('ADMIN'));
     const extra = [...owner].filter((p) => !admin.has(p));
 
-    expect(extra).toEqual(['workspace:delete', 'story:configure']);
+    expect(extra).toEqual(['workspace:delete', 'story:configure', 'direct:configure']);
   });
 
   test('guests see stories but do not post them; members post; admins take any down (B2)', () => {
@@ -82,5 +82,21 @@ describe('permission matrix', () => {
     for (const role of ROLES) {
       expect(outranks(role, role)).toBe(false);
     }
+  });
+});
+
+describe('direct messages', () => {
+  test('members start conversations and guests answer them; only admins read reports', () => {
+    expect(can('GUEST', 'direct:create')).toBe(false);
+    expect(can('MEMBER', 'direct:create')).toBe(true);
+    expect(can('MEMBER', 'direct:reports')).toBe(false);
+    expect(can('ADMIN', 'direct:reports')).toBe(true);
+    expect(can('ADMIN', 'direct:configure')).toBe(false);
+    expect(can('OWNER', 'direct:configure')).toBe(true);
+  });
+
+  test('no permission reads someone else’s conversation: none exists to grant', () => {
+    const direct = permissionsFor('OWNER').filter((p) => p.startsWith('direct:'));
+    expect(direct.sort()).toEqual(['direct:configure', 'direct:create', 'direct:reports']);
   });
 });

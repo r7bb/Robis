@@ -1,0 +1,41 @@
+import type { contracts, ResponseOf } from '@robis/shared';
+
+/** Direct messages as the API's contracts describe them (`shared/contracts/src/http/direct.ts`). */
+
+export type Conversation = ResponseOf<(typeof contracts)['direct.list']>['conversations'][number];
+export type DirectPage = ResponseOf<(typeof contracts)['direct.messages']>;
+export type DirectMessage = DirectPage['messages'][number];
+
+/** The query keys, in one place: `lib/realtime-events.ts` names them from far away. */
+export const directKeys = {
+  list: (workspaceId: string) => ['direct', workspaceId] as const,
+  conversation: (workspaceId: string, id: string) => ['direct', workspaceId, id] as const,
+  messages: (workspaceId: string, id: string) => ['direct-messages', workspaceId, id] as const,
+};
+
+/** What a conversation is called: its people, by first name past two, or who it was with. */
+export function conversationName(conversation: Pick<Conversation, 'people'>): string {
+  const names = conversation.people.map((person) => person.name);
+  if (names.length === 0) return 'A deleted account';
+  if (names.length <= 2) return names.join(' and ');
+  const first = names.map((name) => name.split(/\s+/)[0] ?? name);
+  return `${first.slice(0, 2).join(', ')} and ${first.length - 2} more`;
+}
+
+/** Why a conversation takes no more words, said plainly; null while it does. */
+export function closedBecause(
+  conversation: Pick<Conversation, 'readOnly' | 'people'>,
+): string | null {
+  if (!conversation.readOnly) return null;
+  const gone = conversation.people.filter((person) => person.left);
+  if (conversation.people.length === 0 || gone.length > 0) {
+    return 'They are no longer here, so this conversation is read-only.';
+  }
+  return 'This conversation is closed, so it is read-only.';
+}
+
+/** Oldest first, which is the order they are read in. */
+export function flattenDirect(pages: readonly DirectPage[] | undefined): DirectMessage[] {
+  if (!pages) return [];
+  return pages.flatMap((page) => page.messages).reverse();
+}

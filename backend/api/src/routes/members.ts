@@ -3,6 +3,7 @@ import {
   clearMembershipMedia,
   type Database,
   type Executor,
+  leaveAllConversations,
   publishEvent,
   recordAudit,
   users,
@@ -224,6 +225,8 @@ export async function memberRoutes(app: FastifyInstance, opts: { db: Database })
       await db.transaction(async (tx) => {
         // Their stories and cover go with them (B2): no longer one of the team here.
         await clearMembershipMedia(tx, workspaceId, userId);
+        // Their direct conversations end for them, and stay ended if they come back.
+        await leaveAllConversations(tx, workspaceId, userId);
         const removed = await tx
           .delete(workspaceMembers)
           .where(
@@ -288,6 +291,7 @@ export async function memberRoutes(app: FastifyInstance, opts: { db: Database })
 
       await db.transaction(async (tx) => {
         await clearMembershipMedia(tx, workspaceId, actor.id);
+        await leaveAllConversations(tx, workspaceId, actor.id);
         const left = await tx
           .delete(workspaceMembers)
           .where(

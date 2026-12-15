@@ -15,6 +15,7 @@ import { channelContracts } from './channels.ts';
 import { chatReadContracts } from './chat-reads.ts';
 import { type Contract, statusesOf } from './contract.ts';
 import { cycleContracts } from './cycles.ts';
+import { directContracts } from './direct.ts';
 import { discussionContracts } from './discussion.ts';
 import { documentContracts } from './documents.ts';
 import { exportContracts } from './exports.ts';
@@ -87,6 +88,7 @@ export { CATCH_UP_DAYS_MAX } from './catch-up.ts';
 export { UNREAD_SHOWN_MAX } from './chat-reads.ts';
 export * from './contract.ts';
 export { CYCLE_DAYS_MAX } from './cycles.ts';
+export { DIRECT_STARTS_PER_DAY } from './direct.ts';
 export { DISCUSSION_LIMIT, DISCUSSION_PREVIEW_CHARS } from './discussion.ts';
 export {
   EXPORT_KEEP_DAYS,
@@ -196,6 +198,7 @@ export const contracts = {
   ...boardWeekContracts,
   ...boardTemplateContracts,
   ...chatReadContracts,
+  ...directContracts,
   ...starContracts,
   ...issueHistoryContracts,
   ...meetingContracts,

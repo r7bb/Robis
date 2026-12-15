@@ -291,6 +291,31 @@ function Docs({ workspaceId, role }: { workspaceId: string; role: Role | undefin
   );
 }
 
+/**
+ * Direct messages, once an owner has turned them on: a way in, never a
+ * preview of what anyone said.
+ */
+function DirectLink({ workspaceId }: { workspaceId: string }) {
+  const pathname = usePathname();
+  const { t } = useT();
+  const workspace = useQuery({
+    queryKey: ['workspace', workspaceId],
+    queryFn: () => call(contracts['workspaces.get'], { params: { workspaceId } }),
+  });
+  if (!workspace.data?.workspace.directMessagesEnabled) return null;
+  const href = `/workspaces/${workspaceId}/direct`;
+  const here = pathname === href;
+  return (
+    <Link
+      href={href}
+      aria-current={here ? 'page' : undefined}
+      className={`${ROW} ${rowTone(here)}`}
+    >
+      <span className="min-w-0 flex-1 truncate">{t('nav.direct')}</span>
+    </Link>
+  );
+}
+
 /** The quiet ways to the rest, each a page in the middle. */
 function MoreLinks({ workspaceId }: { workspaceId: string }) {
   const pathname = usePathname();
@@ -385,6 +410,7 @@ export function Sidebar({
       <Docs workspaceId={workspaceId} role={role} />
 
       <div className="mt-auto space-y-3 pt-2">
+        <DirectLink workspaceId={workspaceId} />
         <MoreLinks workspaceId={workspaceId} />
         {role ? (
           // Collapsed: six labelled buttons for something changed once per workspace.

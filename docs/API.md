@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-355 routes.
+362 routes.
 
 ## activity
 
@@ -843,6 +843,63 @@ The cycles running today on the workspace’s boards, each with how its issues s
 - Query: `today`
 - Answers: 200
 - Name: `cycles.current`
+
+## direct
+
+### `GET /workspaces/{workspaceId}/direct`
+
+Your conversations here, the latest first. Only ever your own.
+
+- Answers: 200
+- Name: `direct.list`
+
+### `POST /workspaces/{workspaceId}/direct`
+
+Start a conversation with another member; a pair already talking is given its conversation back. Members and up; guests answer but do not start.
+
+- Body: `userIds` (required)
+- Answers: 200
+- Name: `direct.start`
+
+### `GET /workspaces/{workspaceId}/direct/{conversationId}`
+
+One of your conversations.
+
+- Answers: 200
+- Name: `direct.get`
+
+### `GET /workspaces/{workspaceId}/direct/{conversationId}/messages`
+
+A page of a conversation's messages, newest first, with a cursor for the next.
+
+- Query: `limit`, `cursor`
+- Answers: 200
+- Name: `direct.messages`
+
+### `POST /workspaces/{workspaceId}/direct/{conversationId}/messages`
+
+Write in a conversation, optionally as a reply to one of its messages, which is quoted above it.
+
+- Body: `body` (required), `replyToId`
+- Answers: 201
+- Name: `direct.send`
+
+### `PUT /workspaces/{workspaceId}/direct/{conversationId}/read`
+
+Mark a conversation read up to its newest message.
+
+- Answers: 200
+- Name: `direct.markRead`
+
+## direct-messages-enabled
+
+### `PUT /workspaces/{workspaceId}/direct-messages-enabled`
+
+Turn direct messages on or off for the workspace; owners only, in a browser. Off hides every conversation; none is deleted.
+
+- Body: `enabled` (required)
+- Answers: 200
+- Name: `workspaces.setDirectMessagesEnabled`
 
 ## documents
 

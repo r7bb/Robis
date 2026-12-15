@@ -1,0 +1,161 @@
+'use client';
+
+import type { Role } from '@robis/shared';
+import { useState } from 'react';
+import { Avatar } from '../../components/ui/avatar.tsx';
+import { Button } from '../../components/ui/primitives.tsx';
+import { ago } from '../../lib/time.ts';
+import { useMemberAvatars } from '../../lib/use-member-avatars.ts';
+import { type Conversation, conversationName } from './direct-model.ts';
+import { DirectThread } from './direct-thread.tsx';
+import { mayStart, StartDirect } from './start-direct.tsx';
+import { useConversations } from './use-direct.ts';
+
+/**
+ * Direct messages: your conversations on the left, the open one on the
+ * right. On a phone one at a time: the list, or the conversation with a
+ * way back to it.
+ */
+export function DirectView({
+  workspaceId,
+  role,
+  selectedId,
+  onSelect,
+}: {
+  workspaceId: string;
+  role: Role | undefined;
+  selectedId: string | null;
+  onSelect: (conversationId: string | null) => void;
+}) {
+  const conversations = useConversations(workspaceId);
+  const [starting, setStarting] = useState(false);
+  const list = conversations.data?.conversations ?? [];
+  const showThread = selectedId !== null && !starting;
+
+  return (
+    <div className="flex h-full min-h-0">
+      <aside
+        aria-label="Conversations"
+        className={`w-full shrink-0 flex-col border-line md:flex md:w-72 md:border-r ${
+          showThread ? 'hidden' : 'flex'
+        }`}
+      >
+        <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
+          <h1 className="text-sm font-semibold text-content">Direct messages</h1>
+          {mayStart(role) ? (
+            <Button size="sm" variant="secondary" onClick={() => setStarting(true)}>
+              New message
+            </Button>
+          ) : null}
+        </div>
+        {conversations.isError ? (
+          <p role="alert" className="p-4 text-sm text-muted">
+            Direct messages are not on in this workspace.
+          </p>
+        ) : (
+          <ConversationList list={list} selectedId={selectedId} onSelect={onSelect} />
+        )}
+        {conversations.isSuccess && list.length === 0 ? (
+          <p className="px-4 py-6 text-sm text-faint">
+            {mayStart(role)
+              ? 'No conversations yet. Start one with New message.'
+              : 'No conversations yet. When someone writes to you, it shows here.'}
+          </p>
+        ) : null}
+      </aside>
+
+      <div
+        className={`min-h-0 min-w-0 flex-1 md:flex ${showThread || starting ? 'flex' : 'hidden'}`}
+      >
+        {starting ? (
+          <div className="w-full max-w-lg">
+            <StartDirect
+              workspaceId={workspaceId}
+              onCancel={() => setStarting(false)}
+              onStarted={(id) => {
+                setStarting(false);
+                onSelect(id);
+              }}
+            />
+          </div>
+        ) : selectedId ? (
+          <DirectThread
+            key={selectedId}
+            workspaceId={workspaceId}
+            conversationId={selectedId}
+            onBack={() => onSelect(null)}
+          />
+        ) : (
+          <div className="flex flex-1 items-center justify-center p-6">
+            <p className="max-w-xs text-center text-sm text-faint">
+              Pick a conversation, or start one. Only the people in a conversation read it.
+            </p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ConversationList({
+  list,
+  selectedId,
+  onSelect,
+}: {
+  list: readonly Conversation[];
+  selectedId: string | null;
+  onSelect: (conversationId: string) => void;
+}) {
+  const avatars = useMemberAvatars();
+  return (
+    <ul className="min-h-0 flex-1 space-y-px overflow-y-auto p-2">
+      {list.map((conversation) => {
+        const first = conversation.people[0];
+        const active = conversation.id === selectedId;
+        const waiting = conversation.unread > 0 && !conversation.muted;
+        return (
+          <li key={conversation.id}>
+            <button
+              type="button"
+              onClick={() => onSelect(conversation.id)}
+              aria-current={active ? 'page' : undefined}
+              className={`flex w-full items-center gap-3 rounded-md px-2 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
+                active
+                  ? 'bg-accent/15 text-content'
+                  : 'text-muted hover:bg-raised hover:text-content'
+              }`}
+            >
+              {first ? (
+                <Avatar
+                  name={first.name}
+                  seed={first.id}
+                  avatar={avatars.get(first.id) ?? null}
+                  size="md"
+                />
+              ) : (
+                <span className="h-8 w-8 shrink-0 rounded-full bg-raised" aria-hidden />
+              )}
+              <span className="min-w-0 flex-1">
+                <span
+                  className={`block truncate text-sm ${waiting ? 'font-semibold text-content' : ''}`}
+                >
+                  {conversationName(conversation)}
+                </span>
+                <span className="block truncate text-[11px] text-faint">
+                  {conversation.readOnly ? 'Read-only · ' : ''}
+                  {ago(conversation.lastMessageAt)}
+                </span>
+              </span>
+              {waiting ? (
+                <span className="shrink-0 rounded-full bg-accent px-1.5 text-[11px] font-medium tabular-nums text-accent-contrast">
+                  {conversation.unread}
+                  <span className="sr-only"> unread</span>
+                </span>
+              ) : null}
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
