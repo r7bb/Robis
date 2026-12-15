@@ -6,12 +6,13 @@ import {
   issues,
   labels,
   pgErrorCode,
+  projects,
   publishEvent,
   recordAudit,
   type Tx,
 } from '@robis/database';
-import { contracts, isUuid } from '@robis/shared';
-import { and, asc, eq, inArray, sql } from 'drizzle-orm';
+import { contracts, isUuid, LABEL_ISSUES_SHOWN } from '@robis/shared';
+import { and, asc, count, desc, eq, inArray, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { serve, shape } from '../contract.ts';
 import { ApiError } from '../errors.ts';
@@ -216,6 +217,46 @@ async function mergeLabel(
   return { label: label!, moved: count };
 }
 
+/** Finished work sorts after open work in a label's list. */
+const FINISHED = sql`${issues.status} in ('DONE', 'CANCELED')`;
+
+/**
+ * The issues carrying a label, across the workspace's projects: open work
+ * first, then the most recently changed, up to LABEL_ISSUES_SHOWN, with
+ * how many there are in all.
+ */
+async function issuesWithLabel(db: Database, workspaceId: string, labelId: string) {
+  // The issue's own workspace is checked too, not only the label row's.
+  const carrying = and(
+    eq(issueLabels.labelId, labelId),
+    eq(issueLabels.workspaceId, workspaceId),
+    eq(issues.workspaceId, workspaceId),
+  );
+  const [rows, [counted]] = await Promise.all([
+    db
+      .select({
+        id: issues.id,
+        key: sql<string>`${projects.key} || '-' || ${issues.number}`,
+        title: issues.title,
+        status: issues.status,
+        projectId: projects.id,
+        projectName: projects.name,
+      })
+      .from(issueLabels)
+      .innerJoin(issues, eq(issues.id, issueLabels.issueId))
+      .innerJoin(projects, eq(projects.id, issues.projectId))
+      .where(carrying)
+      .orderBy(asc(FINISHED), desc(issues.updatedAt), asc(issues.id))
+      .limit(LABEL_ISSUES_SHOWN),
+    db
+      .select({ total: count() })
+      .from(issueLabels)
+      .innerJoin(issues, eq(issues.id, issueLabels.issueId))
+      .where(carrying),
+  ]);
+  return { issues: rows, total: counted?.total ?? 0 };
+}
+
 /** Every open page in the workspace reads its labels again: a board's dots, the picker, the Labels page. */
 function labelsChanged(db: Database, workspaceId: string, actorId: string) {
   return publishEvent(db, { type: 'label.changed', workspaceId, actorId });
@@ -240,6 +281,22 @@ export async function labelRoutes(app: FastifyInstance, opts: { db: Database }) 
         .where(eq(labels.workspaceId, workspaceId))
         .orderBy(asc(labels.name));
       return { labels: rows };
+    },
+  );
+
+  serve(
+    app,
+    contracts['labels.issues'],
+    { preHandler: [requireAuth, requireMembership(db, 'issue:read')] },
+    async (request, { params: { labelId } }) => {
+      const { workspaceId } = currentMembership(request);
+      if (!isUuid(labelId)) throw ApiError.notFound('Label not found');
+      const [label] = await db
+        .select({ id: labels.id })
+        .from(labels)
+        .where(and(eq(labels.id, labelId), eq(labels.workspaceId, workspaceId)));
+      if (!label) throw ApiError.notFound('Label not found');
+      return issuesWithLabel(db, workspaceId, labelId);
     },
   );
 

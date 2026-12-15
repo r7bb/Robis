@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-396 routes.
+397 routes.
 
 ## activity
 
@@ -1640,6 +1640,13 @@ Change a label: its name (still unique in the workspace, whatever the case), col
 - Body: `name`, `colour`, `description`
 - Answers: 200
 - Name: `labels.update`
+
+### `GET /workspaces/{workspaceId}/labels/{labelId}/issues`
+
+The issues a label is on, across every project: open work first, then most recently changed.
+
+- Answers: 200
+- Name: `labels.issues`
 
 ### `POST /workspaces/{workspaceId}/labels/{labelId}/merge`
 

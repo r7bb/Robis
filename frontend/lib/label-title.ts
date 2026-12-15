@@ -23,3 +23,10 @@ export function mergeSentence(from: string, into: string, issues: number): strin
     return `The one issue with ${from} gets ${into} instead, and ${from} is deleted.`;
   return `The ${issues} issues with ${from} get ${into} instead, and ${from} is deleted.`;
 }
+
+/** Under a label's list of issues when it stops short: how many it leaves out. */
+export function moreIssues(total: number, shown: number): string | null {
+  const left = total - shown;
+  if (left <= 0) return null;
+  return `and ${left} more ${left === 1 ? 'issue' : 'issues'}`;
+}

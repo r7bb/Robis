@@ -1,5 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { labelCascade, labelTitle, labelUse, mergeSentence } from '@robis/web/lib/label-title.ts';
+import {
+  labelCascade,
+  labelTitle,
+  labelUse,
+  mergeSentence,
+  moreIssues,
+} from '@robis/web/lib/label-title.ts';
 
 /** How a label reads on hover: its name, then what it is for when written. */
 describe('a label’s hover text', () => {
@@ -37,5 +43,12 @@ describe('what merging a label does', () => {
     expect(mergeSentence('Defect', 'Bug', 4)).toBe(
       'The 4 issues with Defect get Bug instead, and Defect is deleted.',
     );
+  });
+
+  test('a list that stops short says how many it leaves out', () => {
+    expect(moreIssues(3, 3)).toBeNull();
+    expect(moreIssues(2, 3)).toBeNull();
+    expect(moreIssues(51, 50)).toBe('and 1 more issue');
+    expect(moreIssues(57, 50)).toBe('and 7 more issues');
   });
 });

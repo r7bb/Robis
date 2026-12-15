@@ -14,6 +14,7 @@ import { LabelChip } from '../../components/ui/badges.tsx';
 import { Button, ErrorState, InlineError } from '../../components/ui/primitives.tsx';
 import { call } from '../../lib/api.ts';
 import { labelCascade, labelUse } from '../../lib/label-title.ts';
+import { LabelIssues } from './label-issues.tsx';
 import { MergePanel } from './merge-label.tsx';
 
 type Label = ResponseOf<(typeof contracts)['labels.list']>['labels'][number];
@@ -91,6 +92,7 @@ function LabelRow({
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState(false);
   const [merging, setMerging] = useState(false);
+  const [showing, setShowing] = useState(false);
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['labels', workspaceId] });
   const remove = useMutation({
     mutationFn: () =>
@@ -107,7 +109,11 @@ function LabelRow({
           <div className="min-w-0">
             <span className="flex flex-wrap items-center gap-2">
               <LabelChip name={label.name} colour={label.colour} />
-              <span className="text-xs tabular-nums text-faint">{labelUse(label.issues)}</span>
+              <LabelUse
+                issues={label.issues}
+                open={showing}
+                onToggle={() => setShowing((was) => !was)}
+              />
             </span>
             <p className="mt-1 text-sm text-muted">
               {label.description ?? <span className="text-faint">No description</span>}
@@ -134,6 +140,9 @@ function LabelRow({
           ) : null}
         </div>
       )}
+      {showing && label.issues > 0 ? (
+        <LabelIssues workspaceId={workspaceId} labelId={label.id} />
+      ) : null}
       {merging ? (
         <MergePanel
           workspaceId={workspaceId}
@@ -143,6 +152,33 @@ function LabelRow({
         />
       ) : null}
     </li>
+  );
+}
+
+/**
+ * How much a label is used; when it is on something, a button that opens
+ * the list of those issues under the row.
+ */
+function LabelUse({
+  issues,
+  open,
+  onToggle,
+}: {
+  issues: number;
+  open: boolean;
+  onToggle: () => void;
+}) {
+  const text = labelUse(issues);
+  if (issues === 0) return <span className="text-xs text-faint">{text}</span>;
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-expanded={open}
+      className="rounded text-xs tabular-nums text-faint underline decoration-line underline-offset-2 transition-colors hover:text-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+    >
+      {text}
+    </button>
   );
 }
 

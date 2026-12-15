@@ -239,15 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **See which issues carry a label.** On the Labels page, the count beside a
+  label opens the issues that carry it, across every project, open work
+  first.
 - **Merge two labels that mean the same.** On the Labels page, Merge folds
   one label into another: its issues get the other label instead, and the
   first one goes.
 - **The Labels page says how much each label is used.** Each label on the
   Labels page says how many issues carry it, and deleting one says how many
   it comes off.
-- **Label names keep only the marks you can see.** Invisible marks that turn
-  text around or take no space are taken out of label names and
-  descriptions, so a label cannot look blank or read as something else.
 
 <!-- latest:end -->
 

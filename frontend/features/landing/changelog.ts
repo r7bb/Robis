@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-15',
     area: 'Product',
+    title: 'See which issues carry a label',
+    brief:
+      'On the Labels page, the count beside a label opens the issues that carry it, across every project, open work first.',
+    summary:
+      'Before merging, renaming or deleting a label, it helps to see what it is on. On the Labels page the count beside a label now opens a list of the issues carrying it, from every project in the workspace: each with its key, title, project and status, open work first and then the most recently changed. Each one opens the issue. A label on a great many lists the first fifty and says how many more there are.',
+    checked:
+      'API tests that the list holds every issue with the label across two projects and no others, open before finished; that an unused label lists nothing; that a guest may read it while a label from another workspace, a malformed id and someone outside the workspace are not found; a unit test for the line saying how many more there are; lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-15',
+    area: 'Product',
     title: 'Merge two labels that mean the same',
     brief:
       'On the Labels page, Merge folds one label into another: its issues get the other label instead, and the first one goes.',

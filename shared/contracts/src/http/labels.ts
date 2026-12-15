@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { LABEL_COLOURS } from '../domain.ts';
+import { ISSUE_STATUSES, LABEL_COLOURS } from '../domain.ts';
 import { withoutHiddenMarks } from '../hidden-marks.ts';
 import { uuid } from '../schemas.ts';
 import { workspaceParams } from './common.ts';
@@ -22,6 +22,9 @@ const label = z.object({
   description: z.string().nullable().default(null),
   createdAt: timestamp,
 });
+
+/** The most issues listed under a label at once; the total says if there are more. */
+export const LABEL_ISSUES_SHOWN = 50;
 
 /** The most a label's description holds. */
 export const LABEL_DESCRIPTION_MAX = 200;
@@ -108,6 +111,27 @@ export const labelContracts = {
       label,
       /** How many issues gained the kept label; those that had both just lose the other. */
       moved: z.number().int().nonnegative(),
+    }),
+  }),
+  'labels.issues': contract({
+    method: 'GET',
+    path: '/workspaces/:workspaceId/labels/:labelId/issues',
+    summary:
+      'The issues a label is on, across every project: open work first, then most recently changed.',
+    params: workspaceParams.extend({ labelId: z.string() }),
+    response: z.object({
+      issues: z.array(
+        z.object({
+          id: uuid,
+          key: z.string(),
+          title: z.string(),
+          status: z.enum(ISSUE_STATUSES),
+          projectId: uuid,
+          projectName: z.string(),
+        }),
+      ),
+      /** All of them; the list stops at LABEL_ISSUES_SHOWN. */
+      total: z.number().int().nonnegative(),
     }),
   }),
   'issues.setLabels': contract({

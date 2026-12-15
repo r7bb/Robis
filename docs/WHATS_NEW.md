@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **See which issues carry a label** (2026-12-15). On the Labels page, the
+  count beside a label opens the issues that carry it, across every project,
+  open work first.
 - **Merge two labels that mean the same** (2026-12-15). On the Labels page,
   Merge folds one label into another: its issues get the other label
   instead, and the first one goes.
