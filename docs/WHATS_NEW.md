@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Merge two labels that mean the same** (2026-12-15). On the Labels page,
+  Merge folds one label into another: its issues get the other label
+  instead, and the first one goes.
 - **The Labels page says how much each label is used** (2026-12-15). Each
   label on the Labels page says how many issues carry it, and deleting one
   says how many it comes off.

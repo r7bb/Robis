@@ -14,6 +14,7 @@ import { LabelChip } from '../../components/ui/badges.tsx';
 import { Button, ErrorState, InlineError } from '../../components/ui/primitives.tsx';
 import { call } from '../../lib/api.ts';
 import { labelCascade, labelUse } from '../../lib/label-title.ts';
+import { MergePanel } from './merge-label.tsx';
 
 type Label = ResponseOf<(typeof contracts)['labels.list']>['labels'][number];
 
@@ -44,7 +45,13 @@ export function LabelsView({ workspaceId, canEdit }: { workspaceId: string; canE
       ) : (
         <ul className="divide-y divide-line/60 rounded-xl border border-line/70 bg-raised shadow-card">
           {labels.data.labels.map((label) => (
-            <LabelRow key={label.id} workspaceId={workspaceId} label={label} canEdit={canEdit} />
+            <LabelRow
+              key={label.id}
+              workspaceId={workspaceId}
+              label={label}
+              others={labels.data.labels.filter((other) => other.id !== label.id)}
+              canEdit={canEdit}
+            />
           ))}
         </ul>
       )}
@@ -72,14 +79,18 @@ function NewLabel({ workspaceId }: { workspaceId: string }) {
 function LabelRow({
   workspaceId,
   label,
+  others,
   canEdit,
 }: {
   workspaceId: string;
   label: Label;
+  /** The other labels, to merge this one into. */
+  others: readonly Label[];
   canEdit: boolean;
 }) {
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState(false);
+  const [merging, setMerging] = useState(false);
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['labels', workspaceId] });
   const remove = useMutation({
     mutationFn: () =>
@@ -107,6 +118,11 @@ function LabelRow({
               <Button size="sm" variant="ghost" onClick={() => setEditing(true)}>
                 Edit
               </Button>
+              {others.length > 0 ? (
+                <Button size="sm" variant="ghost" onClick={() => setMerging(true)}>
+                  Merge
+                </Button>
+              ) : null}
               <DeleteButton
                 allowed
                 kind="label"
@@ -118,6 +134,14 @@ function LabelRow({
           ) : null}
         </div>
       )}
+      {merging ? (
+        <MergePanel
+          workspaceId={workspaceId}
+          label={label}
+          others={others}
+          onDone={() => setMerging(false)}
+        />
+      ) : null}
     </li>
   );
 }

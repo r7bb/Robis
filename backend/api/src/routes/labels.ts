@@ -174,6 +174,48 @@ async function editLabel(
   return row!;
 }
 
+/**
+ * Merge `labelId` into `into`, in the caller's transaction: each issue with
+ * the first gains the second (those with both keep the one row they have),
+ * the first is deleted with its rows, and the trail says what became of
+ * it. Both must be this workspace's; the pair is locked in id order, so two
+ * merges of the same pair the other way round wait rather than deadlock.
+ */
+async function mergeLabel(
+  tx: Tx,
+  actor: AuditActor,
+  { workspaceId, labelId, into }: { workspaceId: string; labelId: string; into: string },
+) {
+  if (labelId === into) throw ApiError.badRequest('A label cannot merge into itself', 'same_label');
+  const pair = await tx
+    .select({ id: labels.id, name: labels.name })
+    .from(labels)
+    .where(and(eq(labels.workspaceId, workspaceId), inArray(labels.id, [labelId, into])))
+    .orderBy(asc(labels.id))
+    .for('update');
+  const from = pair.find((row) => row.id === labelId);
+  const kept = pair.find((row) => row.id === into);
+  if (!from || !kept) throw ApiError.notFound('Label not found');
+
+  const moved = await tx.execute(sql`
+    insert into ${issueLabels} (issue_id, label_id, workspace_id)
+    select il.issue_id, ${into}::uuid, il.workspace_id from ${issueLabels} il
+    where il.label_id = ${labelId}::uuid and il.workspace_id = ${workspaceId}::uuid
+    on conflict do nothing
+  `);
+  await tx.delete(labels).where(and(eq(labels.id, labelId), eq(labels.workspaceId, workspaceId)));
+  const count = Number(moved.count ?? 0);
+  await recordAudit(tx, actor, {
+    workspaceId,
+    entityType: 'label',
+    entityId: labelId,
+    eventType: 'label.merged',
+    payload: { name: from.name, into: kept.name, intoId: into, issues: count },
+  });
+  const [label] = await tx.select(LABEL_ROW).from(labels).where(eq(labels.id, into));
+  return { label: label!, moved: count };
+}
+
 /** Every open page in the workspace reads its labels again: a board's dots, the picker, the Labels page. */
 function labelsChanged(db: Database, workspaceId: string, actorId: string) {
   return publishEvent(db, { type: 'label.changed', workspaceId, actorId });
@@ -281,6 +323,23 @@ export async function labelRoutes(app: FastifyInstance, opts: { db: Database }) 
       });
       await labelsChanged(db, workspaceId, currentUser(request).id);
       return undefined;
+    },
+  );
+
+  serve(
+    app,
+    contracts['labels.merge'],
+    { preHandler: [requireAuth, requireMembership(db, 'project:update')] },
+    async (request, { params: { labelId }, body: { into } }, reply) => {
+      const { workspaceId } = currentMembership(request);
+      if (!isUuid(labelId)) throw ApiError.notFound('Label not found');
+      return withIdempotency(db, request, reply, 200, async () => {
+        const merged = await db.transaction((tx) =>
+          mergeLabel(tx, auditActor(request), { workspaceId, labelId, into }),
+        );
+        await labelsChanged(db, workspaceId, currentUser(request).id);
+        return shape(contracts['labels.merge'], merged);
+      });
     },
   );
 

@@ -133,6 +133,8 @@ export function staleKeys(event: ServerEvent): unknown[][] {
 
 /** Whether an open board for `projectId` should pull for this event. */
 export function concernsBoard(event: ServerEvent, projectId: string): boolean {
+  // A label merged or deleted changes which labels its cards carry; rare, so a pull.
+  if (event.type === 'label.changed') return true;
   return (
     (event.type === 'issue.created' ||
       event.type === 'issue.updated' ||
@@ -144,6 +146,9 @@ export function concernsBoard(event: ServerEvent, projectId: string): boolean {
 /** Whether an open issue page should refresh for this event. */
 export function concernsIssue(event: ServerEvent, issueId: string): boolean {
   switch (event.type) {
+    case 'label.changed':
+      // Its labels may have been merged or deleted.
+      return true;
     case 'issue.updated':
     case 'issue.deleted':
     case 'comment.created':

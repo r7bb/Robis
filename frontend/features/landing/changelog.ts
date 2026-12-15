@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-15',
     area: 'Product',
+    title: 'Merge two labels that mean the same',
+    brief:
+      'On the Labels page, Merge folds one label into another: its issues get the other label instead, and the first one goes.',
+    summary:
+      'Labels drift. One person makes bug, another makes defect, and a board filter on either misses half the work. On the Labels page each label now has Merge: pick the label it should become, read how many issues will change, and confirm. Every issue that carried the first label carries the second instead, issues that already had both keep just the one, and the first label is deleted. The change is on the trail, and every open board and issue sees it at once.',
+    checked:
+      'API tests that a merge moves every issue across without doubling the ones that had both, deletes the merged label and writes it on the trail; that merging a label into itself is refused, a guest is refused, and a label from another workspace or a malformed id is not found; unit tests for the sentence that says what will happen, for none, one and many issues, and that boards and open issues refresh on a label change; lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-15',
+    area: 'Product',
     title: 'The Labels page says how much each label is used',
     brief:
       'Each label on the Labels page says how many issues carry it, and deleting one says how many it comes off.',

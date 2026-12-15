@@ -116,6 +116,9 @@ describe('what an event makes stale', () => {
   test('a label made, changed or deleted refreshes the workspace’s labels', () => {
     const changed = { type: 'label.changed', workspaceId: W, actorId: 'u1' } as const;
     expect(staleKeys(changed)).toEqual([['labels', W]]);
+    // A merge or a delete changes the labels cards and issues carry.
+    expect(concernsBoard(changed, 'p1')).toBe(true);
+    expect(concernsIssue(changed, 'i1')).toBe(true);
   });
 
   test('a story refreshes the bar; the owner’s switch refreshes the workspace too (B2)', () => {

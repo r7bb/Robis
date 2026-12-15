@@ -96,6 +96,20 @@ export const labelContracts = {
     status: 204,
     response: null,
   }),
+  'labels.merge': contract({
+    method: 'POST',
+    path: '/workspaces/:workspaceId/labels/:labelId/merge',
+    summary:
+      'Merge a label into another: every issue with it gets the other instead, and it is deleted.',
+    params: workspaceParams.extend({ labelId: z.string() }),
+    body: z.object({ into: uuid }),
+    response: z.object({
+      /** The label kept. */
+      label,
+      /** How many issues gained the kept label; those that had both just lose the other. */
+      moved: z.number().int().nonnegative(),
+    }),
+  }),
   'issues.setLabels': contract({
     method: 'PUT',
     path: '/workspaces/:workspaceId/issues/:issueId/labels',

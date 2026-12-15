@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { labelCascade, labelTitle, labelUse } from '@robis/web/lib/label-title.ts';
+import { labelCascade, labelTitle, labelUse, mergeSentence } from '@robis/web/lib/label-title.ts';
 
 /** How a label reads on hover: its name, then what it is for when written. */
 describe('a label’s hover text', () => {
@@ -25,5 +25,17 @@ describe('how much a label is used', () => {
     expect(labelCascade(0)).toBe('No issue has it, so nothing else changes.');
     expect(labelCascade(1)).toBe('It comes off the one issue that has it.');
     expect(labelCascade(12)).toBe('It comes off the 12 issues that have it.');
+  });
+});
+
+describe('what merging a label does', () => {
+  test('said before it is done, for none, one and many', () => {
+    expect(mergeSentence('Defect', 'Bug', 0)).toBe('No issue has Defect, so it is simply deleted.');
+    expect(mergeSentence('Defect', 'Bug', 1)).toBe(
+      'The one issue with Defect gets Bug instead, and Defect is deleted.',
+    );
+    expect(mergeSentence('Defect', 'Bug', 4)).toBe(
+      'The 4 issues with Defect get Bug instead, and Defect is deleted.',
+    );
   });
 });
