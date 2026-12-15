@@ -26,6 +26,25 @@ const HOUR_MS = 3_600_000;
 const DRAFTS_PER_HOUR = 30;
 /** As `project-updates`: an approval posts an update, and counts as one. */
 const UPDATES_PER_HOUR = 20;
+/** Reads of a board's waiting draft by one person in a minute, as other reads here. */
+const READS_PER_MINUTE = 120;
+const DAY_MS = 86_400_000;
+
+/**
+ * The day a draft is written to: the caller's own today, as their zone
+ * has it, which is never more than a day from the server's; anything
+ * further is refused, so a draft cannot be written for a week long past or
+ * yet to come. Without one, the server's.
+ */
+function draftDay(asked: string | undefined, now: Date): string {
+  const server = now.toISOString().slice(0, 10);
+  if (asked === undefined) return server;
+  const apart = Math.abs(Date.parse(`${asked}T00:00:00Z`) - Date.parse(`${server}T00:00:00Z`));
+  if (!(apart <= DAY_MS)) {
+    throw ApiError.badRequest('Today must be within a day of the server’s date', 'bad_today');
+  }
+  return asked;
+}
 
 /** A board's waiting draft by its id, locked for a decision, or not found. */
 async function waitingDraft(tx: Executor, workspaceId: string, draftId: string) {
@@ -64,11 +83,16 @@ export async function updateDraftRoutes(app: FastifyInstance, opts: { db: Databa
     limit: UPDATES_PER_HOUR,
     windowMs: HOUR_MS,
   });
+  const readLimit = rateLimit({
+    name: 'update-draft-reads',
+    limit: READS_PER_MINUTE,
+    windowMs: 60_000,
+  });
 
   serve(
     app,
     contracts['updateDrafts.current'],
-    { preHandler: writers },
+    { preHandler: [...writers, readLimit] },
     async (request, { params: { projectId } }) => {
       const project = await loadProject(db, currentMembership(request).workspaceId, projectId);
       const [waiting] = await db
@@ -93,7 +117,7 @@ export async function updateDraftRoutes(app: FastifyInstance, opts: { db: Databa
       const project = await loadProject(db, workspaceId, projectId);
       if (project.archived) throw ApiError.conflict('This board is archived');
       const now = new Date();
-      const today = body.today ?? now.toISOString().slice(0, 10);
+      const today = draftDay(body.today, now);
       const weeks = await boardActivity(db, workspaceId, { today, now, projectId: project.id });
       const activity = weeks.get(project.id);
       if (!activity) throw ApiError.notFound('Project not found');
