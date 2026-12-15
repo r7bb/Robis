@@ -298,6 +298,8 @@ export function notificationLine(item: NotificationLine): string {
       return `${c.actor} replied in ${c.title || 'a thread'}${said(c.excerpt)}`;
     case 'space_answer':
       return `${c.actor} marked your reply as the answer to ${c.title || 'a question'}`;
+    case 'ask':
+      return `${c.actor} asked you in ${c.title || 'chat'}${said(c.excerpt)}`;
     case 'story_reply':
       return `${c.actor} replied to your story`;
     case 'cycle_ending':

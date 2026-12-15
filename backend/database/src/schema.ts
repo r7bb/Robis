@@ -2313,7 +2313,7 @@ export const notificationSettings = pgTable(
     primaryKey({ columns: [t.userId, t.kind, t.channel] }),
     check(
       'notification_settings_kind',
-      sql`${t.kind} in ('mention', 'assignment', 'issue_comment', 'meeting', 'nudge', 'space_reply', 'space_answer', 'cycle_ending', 'release_due', 'triage_outcome', 'triage_arrival', 'story_reply', 'issue_due')`,
+      sql`${t.kind} in ('mention', 'assignment', 'issue_comment', 'meeting', 'nudge', 'space_reply', 'space_answer', 'cycle_ending', 'release_due', 'triage_outcome', 'triage_arrival', 'story_reply', 'issue_due', 'ask')`,
     ),
     check('notification_settings_channel', sql`${t.channel} in ('in_app', 'email', 'push')`),
   ],
@@ -2635,6 +2635,45 @@ export const scheduledMessages = pgTable(
   (t) => [
     // One person's scheduled messages in a workspace, soonest first.
     index('scheduled_messages_author_send_idx').on(t.workspaceId, t.authorId, t.sendAt),
+  ],
+);
+
+/**
+ * An ask from chat: a message turned into a question or a request for one
+ * member, needed by a day if there is one. It waits in their Needs you
+ * until they mark it answered or the asker resolves it (`resolvedAt`, and
+ * by whom); either may open it again. One per message: asking again once
+ * it is closed replaces it. Gone with the message, its room or the person
+ * asked; it outlives the asker's account, as their message does.
+ */
+export const asks = pgTable(
+  'asks',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    channelId: uuid('channel_id')
+      .notNull()
+      .references(() => channels.id, { onDelete: 'cascade' }),
+    messageId: uuid('message_id')
+      .notNull()
+      .references(() => messages.id, { onDelete: 'cascade' }),
+    askedById: uuid('asked_by_id').references(() => users.id, { onDelete: 'set null' }),
+    askedOfId: uuid('asked_of_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    dueOn: date('due_on', { mode: 'string' }),
+    resolvedAt: timestamp('resolved_at', { withTimezone: true }),
+    resolvedById: uuid('resolved_by_id').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex('asks_message_key').on(t.messageId),
+    // What waits on one person: only open asks are in it, so it stays small.
+    index('asks_asked_of_open_idx')
+      .on(t.askedOfId, t.workspaceId)
+      .where(sql`${t.resolvedAt} is null`),
   ],
 );
 

@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-343 routes.
+346 routes.
 
 ## activity
 
@@ -97,6 +97,23 @@ Undo an agent's change: put a field back, or remove a comment it wrote; refused 
 
 - Answers: 200
 - Name: `agents.undoChange`
+
+## asks
+
+### `GET /asks/mine`
+
+The open asks of you in chat, across every workspace you may see into: what is due first, then the newest.
+
+- Answers: 200
+- Name: `asks.mine`
+
+### `PATCH /workspaces/{workspaceId}/asks/{askId}`
+
+Close an ask (the one asked marks it answered; the asker resolves it) or open it again; nobody else may.
+
+- Body: `resolved` (required)
+- Answers: 200
+- Name: `asks.update`
 
 ## assist
 
@@ -1633,6 +1650,14 @@ Change the words of your own message; it is marked as edited. Only its author ma
 - Body: `body` (required)
 - Answers: 200
 - Name: `messages.update`
+
+### `POST /workspaces/{workspaceId}/messages/{messageId}/ask`
+
+Turn a chat message into an ask of one member, optionally needed by a day. They are told, and it waits in their Needs you. One open ask per message; a closed one is replaced.
+
+- Body: `askedOfId` (required), `dueOn`
+- Answers: 201
+- Name: `asks.create`
 
 ### `DELETE /workspaces/{workspaceId}/messages/{messageId}/pin`
 

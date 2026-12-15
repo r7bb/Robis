@@ -201,6 +201,7 @@ export default function WorkspacesPage() {
                 total={overview.data?.assignedTotal ?? 0}
                 loading={overview.isPending}
                 accentBy={accentBy}
+                signedIn={me.isSuccess}
               />
               <MyInvitations me={me.data} focusAfter="workspaces-heading" />
             </div>

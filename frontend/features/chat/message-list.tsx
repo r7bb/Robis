@@ -16,6 +16,8 @@ import { useMemberFacts, useMemberStatuses } from '../../lib/use-member-avatars.
 import { usePeople } from '../../lib/use-people.ts';
 import { useReducedMotion } from '../../lib/use-reduced-motion.ts';
 import { useScrollToHash } from '../../lib/use-scroll-to-hash.ts';
+import { AskFromMessage } from '../asks/ask-from-message.tsx';
+import { AskMark } from '../asks/ask-mark.tsx';
 import { IssueFromMessage } from '../assist/issue-from-message.tsx';
 import { RemindMe } from '../reminders/remind-me.tsx';
 import { StatusEmoji } from '../status/status-emoji.tsx';
@@ -290,6 +292,7 @@ export function MessageList({
                     <MessageRow
                       workspaceId={workspaceId}
                       message={message}
+                      myId={currentUserId}
                       avatar={avatars?.get(message.authorId) ?? null}
                       status={statuses.get(message.authorId) ?? null}
                       facts={facts.get(message.authorId) ?? {}}
@@ -389,6 +392,7 @@ function DaySeparator({ at }: { at: string }) {
 function MessageRow({
   workspaceId,
   message,
+  myId,
   avatar,
   grouped,
   deletable,
@@ -405,6 +409,8 @@ function MessageRow({
 }: {
   workspaceId: string;
   message: ChatMessage;
+  /** The reader, so an ask of them reads "Asked of you" and offers Mark answered. */
+  myId: string | null;
   /** It @names the reader: the row is marked, as Slack has it. */
   mentionsMe?: boolean;
   avatar: AvatarRef;
@@ -467,14 +473,16 @@ function MessageRow({
           <MessageWords workspaceId={workspaceId} message={message} />
         ) : null}
         {message.image ? <MessagePicture image={message.image} by={message.authorName} /> : null}
+        {message.ask ? <AskMark workspaceId={workspaceId} ask={message.ask} myId={myId} /> : null}
         <MessageReactions workspaceId={workspaceId} message={message} canReact={canReact} />
       </div>
 
-      {message.body ? (
-        <div data-message-actions className="contents">
+      <div data-message-actions className="contents">
+        <AskFromMessage workspaceId={workspaceId} message={message} myId={myId} />
+        {message.body ? (
           <IssueFromMessage workspaceId={workspaceId} messageId={message.id} />
-        </div>
-      ) : null}
+        ) : null}
+      </div>
       <MessageActions
         workspaceId={workspaceId}
         message={message}

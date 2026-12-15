@@ -21,6 +21,7 @@ import {
   requireAuth,
   requireMembership,
 } from '../plugins/authz.ts';
+import { asksOn } from './asks.ts';
 import { reactionsFor, savedAmong } from './chat-reads.ts';
 import { tellMentioned } from './message-mentions.ts';
 import { answeredIn, quoteOf, replyQuotes } from './message-replies.ts';
@@ -290,7 +291,7 @@ export async function channelRoutes(app: FastifyInstance, opts: { db: Database }
       const last = rows.at(-1);
       const ids = rows.map((row) => row.id);
       const me = currentUser(request).id;
-      const [reactions, saved, quotes] = await Promise.all([
+      const [reactions, saved, quotes, asked] = await Promise.all([
         reactionsFor(db, ids, me),
         savedAmong(db, ids, me),
         replyQuotes(
@@ -298,6 +299,7 @@ export async function channelRoutes(app: FastifyInstance, opts: { db: Database }
           workspaceId,
           rows.map((row) => row.replyToId),
         ),
+        asksOn(db, workspaceId, ids),
       ]);
 
       return {
@@ -307,6 +309,7 @@ export async function channelRoutes(app: FastifyInstance, opts: { db: Database }
           reactions: reactions.get(row.id) ?? [],
           saved: saved.has(row.id),
           replyTo: quoteOf(quotes, replyToId),
+          ask: asked.get(row.id) ?? null,
         })),
         nextCursor: rows.length === query.limit && last ? encodeCursor(last.id) : null,
       };

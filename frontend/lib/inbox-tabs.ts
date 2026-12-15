@@ -28,6 +28,8 @@ const PRIORITY_KINDS: ReadonlySet<string> = new Set([
   'release_due',
   // An issue of yours is due tomorrow.
   'issue_due',
+  // A question or a request asked of you in chat.
+  'ask',
   // Your week on a board's triage rota: something waits for you to decide.
   'triage_arrival',
 ]);
