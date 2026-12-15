@@ -26,8 +26,28 @@ const REPORT_NOTE_MAX = 1000;
 export const DIRECT_RETENTION_DAYS_MAX = 3650;
 /** Minutes a link to download your own direct messages works for, once. */
 export const DIRECT_DOWNLOAD_MINUTES = 5;
+/** The most messages one download holds: one file the server builds in memory. */
+export const DIRECT_DOWNLOAD_MAX_MESSAGES = 50_000;
 /** The longest search a person may type. */
 const SEARCH_QUERY_MAX = 200;
+
+/**
+ * An id that names a person or a message, lower-cased as it comes in:
+ * Postgres reads either case as the same uuid, so every comparison made in
+ * code (yourself, the same person twice, a pair's key) must too.
+ */
+const anId = uuid.transform((value) => value.toLowerCase());
+
+/**
+ * A direct message's words: as a room's, minus control characters other
+ * than line breaks and tabs, which nobody types and the database refuses.
+ */
+const directBody = createMessageSchema.shape.body.refine(
+  // biome-ignore lint/suspicious/noControlCharactersInRegex: matching them is the point.
+  (value) => !/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(value),
+  { message: 'Remove the control characters from the message' },
+);
+const directMessageBody = z.object({ body: directBody });
 
 /** Ids stay plain strings: one that is not a conversation is a 404, not a 400. */
 const conversationParams = workspaceParams.extend({ conversationId: z.string() });
@@ -102,7 +122,9 @@ const directReport = z.object({
   resolvedByName: z.string().nullable(),
 });
 const reportParams = workspaceParams.extend({ reportId: z.string() });
-const blockParams = workspaceParams.extend({ userId: z.string() });
+const blockParams = workspaceParams.extend({
+  userId: z.string().transform((value) => value.toLowerCase()),
+});
 
 /** A pinned message, with who pinned it; null once their account is gone. */
 const directPin = directMessage.extend({
@@ -123,7 +145,7 @@ export const directContracts = {
   'workspaces.setDirectRetention': contract({
     method: 'PUT',
     path: '/workspaces/:workspaceId/direct-retention',
-    summary: `Keep direct messages here for a number of days (1 to ${DIRECT_RETENTION_DAYS_MAX}), or until their authors delete them (null). Older ones are deleted within the hour, pictures and all. Owners only, in a browser.`,
+    summary: `Keep direct messages here for a number of days (1 to ${DIRECT_RETENTION_DAYS_MAX}), or until their authors delete them (null). Older ones are deleted within the hour, pictures and all, and so are reports resolved longer ago than that (90 days where no period is set). Owners only, in a browser.`,
     params: workspaceParams,
     body: z.object({
       days: z.number().int().min(1).max(DIRECT_RETENTION_DAYS_MAX).nullable(),
@@ -154,7 +176,7 @@ export const directContracts = {
     params: workspaceParams,
     body: z.object({
       userIds: z
-        .array(uuid)
+        .array(anId)
         .min(1)
         .max(DIRECT_GROUP_MAX - 1),
     }),
@@ -184,7 +206,7 @@ export const directContracts = {
     summary:
       'Write in a conversation, optionally as a reply to one of its messages, which is quoted above it.',
     params: conversationParams,
-    body: createMessageSchema.extend({ replyToId: uuid.optional() }),
+    body: directMessageBody.extend({ replyToId: anId.optional() }),
     status: 201,
     response: z.object({ message: directMessage }),
   }),
@@ -236,7 +258,7 @@ export const directContracts = {
     path: '/workspaces/:workspaceId/direct-messages/:messageId',
     summary: 'Change the words of your own direct message; it is marked as edited.',
     params: directMessageParams,
-    body: createMessageSchema,
+    body: directMessageBody,
     response: z.object({ message: directMessage }),
   }),
   'direct.delete': contract({
@@ -295,7 +317,7 @@ export const directContracts = {
   'direct.downloadLink': contract({
     method: 'POST',
     path: '/workspaces/:workspaceId/direct/download',
-    summary: `A download address for your own direct messages here as JSON: it works once, for ${DIRECT_DOWNLOAD_MINUTES} minutes, and only in your own browser session. Pictures are marked, not included.`,
+    summary: `A download address for your own direct messages here as JSON: it works once, for ${DIRECT_DOWNLOAD_MINUTES} minutes, and only in your own browser session. Pictures are marked, not included. Refused (409) past ${DIRECT_DOWNLOAD_MAX_MESSAGES} messages.`,
     params: workspaceParams,
     status: 201,
     response: z.object({ url: z.string(), expiresAt: timestamp }),
@@ -330,7 +352,7 @@ export const directContracts = {
     summary: `Report someone else's direct message to the workspace's admins: a copy of it, and of up to ${DIRECT_REPORT_CONTEXT_MAX} of the messages just before it that you tick, goes to their queue. Pictures are not copied.`,
     params: directMessageParams,
     body: z.object({
-      includeIds: z.array(uuid).max(DIRECT_REPORT_CONTEXT_MAX).default([]),
+      includeIds: z.array(anId).max(DIRECT_REPORT_CONTEXT_MAX).default([]),
       note: z.string().trim().max(REPORT_NOTE_MAX).optional(),
     }),
     status: 201,

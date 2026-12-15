@@ -267,6 +267,79 @@ describe('retention', () => {
   });
 });
 
+describe('retention of reports', () => {
+  /** A report of `message` by `reporter`, resolved `resolvedDaysAgo` days ago if given. */
+  async function reportOf(
+    reporter: Actor,
+    workspaceId: string,
+    messageId: string,
+    resolvedDaysAgo: number | null,
+  ) {
+    const made = await request(`/workspaces/${workspaceId}/direct-messages/${messageId}/report`, {
+      method: 'POST',
+      actor: reporter,
+      payload: {},
+    });
+    expect(made.statusCode).toBe(201);
+    const id = made.json().reportId as string;
+    if (resolvedDaysAgo !== null) {
+      const { ownerDb } = await getHarness();
+      await ownerDb
+        .update(directReports)
+        .set({ resolvedAt: sql`now() - make_interval(days => ${resolvedDaysAgo})` })
+        .where(eq(directReports.id, id));
+    }
+    return id;
+  }
+
+  async function reportIds() {
+    const { ownerDb } = await getHarness();
+    return (await ownerDb.select({ id: directReports.id }).from(directReports)).map((r) => r.id);
+  }
+
+  test('resolved reports age out at the retention period; open ones stay', async () => {
+    const { owner, workspace, sam, ana } = await directWorkspace();
+    const id = await startWith(sam, workspace.id, ana);
+    const words = await say(sam, workspace.id, id, 'Reported words');
+    const open = await reportOf(ana, workspace.id, words.id, null);
+    const recent = await reportOf(ana, workspace.id, words.id, 2);
+    const old = await reportOf(ana, workspace.id, words.id, 8);
+    await setRetention(owner, workspace.id, 7);
+    await runRetention();
+    const left = await reportIds();
+    expect(left.sort()).toEqual([open, recent].sort());
+    expect(left).not.toContain(old);
+  });
+
+  test('with no retention period, resolved reports go 90 days after they were resolved', async () => {
+    const { workspace, sam, ana } = await directWorkspace();
+    const id = await startWith(sam, workspace.id, ana);
+    const words = await say(sam, workspace.id, id, 'Reported words');
+    const kept = await reportOf(ana, workspace.id, words.id, 30);
+    await reportOf(ana, workspace.id, words.id, 91);
+    await runRetention();
+    expect(await reportIds()).toEqual([kept]);
+  });
+
+  test('the worker cannot read the words of a direct message', async () => {
+    const { workerDb } = await getHarness();
+    const refused = async (query: ReturnType<typeof sql>) => {
+      try {
+        await workerDb.execute(query);
+        return null;
+      } catch (error) {
+        return String((error as { cause?: unknown }).cause ?? error);
+      }
+    };
+    expect(await refused(sql`select body from direct_messages limit 1`)).toContain(
+      'permission denied',
+    );
+    expect(await refused(sql`select messages from direct_reports limit 1`)).toContain(
+      'permission denied',
+    );
+  });
+});
+
 describe('deleting an account', () => {
   test('deleting an account deletes that person’s direct messages and ends their conversations', async () => {
     const { owner, workspace, sam, ana } = await directWorkspace();

@@ -19,6 +19,7 @@ import {
   notThere,
   requireDirect,
 } from './access.ts';
+import { directReadLimit } from './limits.ts';
 import { announce } from './tell.ts';
 import { directReactionsOf, readDirectMessage, readDirectMessages } from './wire.ts';
 
@@ -194,7 +195,7 @@ export async function directMessageRoutes(app: FastifyInstance, opts: { db: Data
   serve(
     app,
     contracts['direct.pins'],
-    { preHandler: [requireAuth, requireDirect(db, 'workspace:read')] },
+    { preHandler: [requireAuth, requireDirect(db, 'workspace:read'), directReadLimit()] },
     async (request, { params: { conversationId } }) => {
       const { workspaceId } = currentMembership(request);
       const me = currentUser(request).id;

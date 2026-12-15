@@ -3,7 +3,6 @@ import {
   directBlocks,
   directConversations,
   type Executor,
-  pairKeyOf,
   users,
   workspaceMembers,
 } from '@robis/database';
@@ -14,6 +13,7 @@ import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
 import { currentMembership, currentUser, requireAuth } from '../plugins/authz.ts';
 import { notThere, requireDirect } from './access.ts';
+import { directReadLimit, directSettingLimit } from './limits.ts';
 import { announce } from './tell.ts';
 
 /**
@@ -98,11 +98,12 @@ async function assertBlockable(db: Database, workspaceId: string, me: string, us
 
 export async function directBlockRoutes(app: FastifyInstance, opts: { db: Database }) {
   const { db } = opts;
+  const settingLimit = directSettingLimit();
 
   serve(
     app,
     contracts['direct.blocks'],
-    { preHandler: [requireAuth, requireDirect(db, 'workspace:read')] },
+    { preHandler: [requireAuth, requireDirect(db, 'workspace:read'), directReadLimit()] },
     async (request) => {
       const { workspaceId } = currentMembership(request);
       const me = currentUser(request).id;
@@ -123,7 +124,7 @@ export async function directBlockRoutes(app: FastifyInstance, opts: { db: Databa
   serve(
     app,
     contracts['direct.block'],
-    { preHandler: [requireAuth, requireDirect(db, 'workspace:read')] },
+    { preHandler: [requireAuth, requireDirect(db, 'workspace:read'), settingLimit] },
     async (request, { params: { userId } }) => {
       const { workspaceId } = currentMembership(request);
       const me = currentUser(request).id;
@@ -133,14 +134,20 @@ export async function directBlockRoutes(app: FastifyInstance, opts: { db: Databa
           .insert(directBlocks)
           .values({ workspaceId, blockerId: me, blockedId: userId })
           .onConflictDoNothing();
-        // Their 1:1 closes, for both: read-only, its key let go.
+        // Every 1:1 the two share closes, for both: read-only, its key let
+        // go. Found by who is in it rather than by its key, so no 1:1 of
+        // theirs is missed however it came to be.
         return tx
           .update(directConversations)
           .set({ closedAt: sql`coalesce(${directConversations.closedAt}, now())`, pairKey: null })
           .where(
             and(
               eq(directConversations.workspaceId, workspaceId),
-              eq(directConversations.pairKey, pairKeyOf(me, userId)),
+              eq(directConversations.isGroup, false),
+              sql`exists (select 1 from direct_participants p
+                where p.conversation_id = ${directConversations.id} and p.user_id = ${me})`,
+              sql`exists (select 1 from direct_participants p
+                where p.conversation_id = ${directConversations.id} and p.user_id = ${userId}::uuid)`,
             ),
           )
           .returning({ id: directConversations.id });
@@ -153,7 +160,7 @@ export async function directBlockRoutes(app: FastifyInstance, opts: { db: Databa
   serve(
     app,
     contracts['direct.unblock'],
-    { preHandler: [requireAuth, requireDirect(db, 'workspace:read')] },
+    { preHandler: [requireAuth, requireDirect(db, 'workspace:read'), settingLimit] },
     async (request, { params: { userId } }) => {
       const { workspaceId } = currentMembership(request);
       const me = currentUser(request).id;

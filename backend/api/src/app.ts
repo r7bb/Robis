@@ -16,7 +16,7 @@ import { directMessageRoutes } from './direct/message-routes.ts';
 import { directReportRoutes } from './direct/reports.ts';
 import { directRoutes } from './direct/routes.ts';
 import type { Env } from './env.ts';
-import { ApiError } from './errors.ts';
+import { ApiError, loggableError } from './errors.ts';
 import { teamWeekRoutes } from './feed/team-week.ts';
 import {
   apiSecurityHeaders,
@@ -338,7 +338,9 @@ export function buildApp({
         .send({ error: error.code ?? 'bad_request', message: error.message });
     }
 
-    request.log.error({ err: error }, 'unhandled error');
+    // A failed query is logged by its name and code alone: its message and
+    // values may hold someone's words (a direct message's included).
+    request.log.error({ err: loggableError(error) }, 'unhandled error');
     return reply.status(500).send({ error: 'internal_error', message: 'Something went wrong' });
   });
 

@@ -22,6 +22,7 @@ import { rateLimit, strike } from '../plugins/rate-limit.ts';
 import { quoteOf } from '../routes/message-replies.ts';
 import { assertOpen, loadConversation, notThere, requireDirect } from './access.ts';
 import { assertUnblocked } from './blocks.ts';
+import { directReadLimit, directReadMarkLimit, directSettingLimit } from './limits.ts';
 import { announce, readNotices, tellDirect } from './tell.ts';
 import {
   conversationsWire,
@@ -174,6 +175,9 @@ async function makeGroup(db: Database, workspaceId: string, me: string, others: 
 
 export async function directRoutes(app: FastifyInstance, opts: { db: Database }) {
   const { db } = opts;
+  const readLimit = directReadLimit();
+  const markLimit = directReadMarkLimit();
+  const settingLimit = directSettingLimit();
   const sendLimit = rateLimit({
     name: 'direct-messages',
     limit: DIRECT_MESSAGES_PER_MINUTE,
@@ -213,7 +217,7 @@ export async function directRoutes(app: FastifyInstance, opts: { db: Database })
   serve(
     app,
     contracts['direct.list'],
-    { preHandler: [requireAuth, requireDirect(db, 'workspace:read')] },
+    { preHandler: [requireAuth, requireDirect(db, 'workspace:read'), readLimit] },
     async (request) => {
       const { workspaceId } = currentMembership(request);
       const me = currentUser(request).id;
@@ -248,7 +252,7 @@ export async function directRoutes(app: FastifyInstance, opts: { db: Database })
   serve(
     app,
     contracts['direct.get'],
-    { preHandler: [requireAuth, requireDirect(db, 'workspace:read')] },
+    { preHandler: [requireAuth, requireDirect(db, 'workspace:read'), readLimit] },
     async (request, { params: { conversationId } }) => {
       const { workspaceId } = currentMembership(request);
       const me = currentUser(request).id;
@@ -264,7 +268,7 @@ export async function directRoutes(app: FastifyInstance, opts: { db: Database })
   serve(
     app,
     contracts['direct.messages'],
-    { preHandler: [requireAuth, requireDirect(db, 'workspace:read')] },
+    { preHandler: [requireAuth, requireDirect(db, 'workspace:read'), readLimit] },
     async (request, { params: { conversationId }, query }) => {
       const { workspaceId } = currentMembership(request);
       const me = currentUser(request).id;
@@ -364,7 +368,7 @@ export async function directRoutes(app: FastifyInstance, opts: { db: Database })
   serve(
     app,
     contracts['direct.markRead'],
-    { preHandler: [requireAuth, requireDirect(db, 'workspace:read')] },
+    { preHandler: [requireAuth, requireDirect(db, 'workspace:read'), markLimit] },
     async (request, { params: { conversationId } }) => {
       const { workspaceId } = currentMembership(request);
       const me = currentUser(request).id;
@@ -402,7 +406,7 @@ export async function directRoutes(app: FastifyInstance, opts: { db: Database })
   serve(
     app,
     contracts['direct.leave'],
-    { preHandler: [requireAuth, requireDirect(db, 'workspace:read')] },
+    { preHandler: [requireAuth, requireDirect(db, 'workspace:read'), settingLimit] },
     async (request, { params: { conversationId } }) => {
       const { workspaceId } = currentMembership(request);
       const me = currentUser(request).id;
@@ -423,7 +427,7 @@ export async function directRoutes(app: FastifyInstance, opts: { db: Database })
     serve(
       app,
       contracts[name],
-      { preHandler: [requireAuth, requireDirect(db, 'workspace:read')] },
+      { preHandler: [requireAuth, requireDirect(db, 'workspace:read'), settingLimit] },
       async (request, { params: { conversationId } }) => {
         const { workspaceId } = currentMembership(request);
         const me = currentUser(request).id;

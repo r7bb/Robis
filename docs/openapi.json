@@ -16919,7 +16919,7 @@
     "/workspaces/{workspaceId}/direct-retention": {
       "put": {
         "operationId": "workspaces.setDirectRetention",
-        "summary": "Keep direct messages here for a number of days (1 to 3650), or until their authors delete them (null). Older ones are deleted within the hour, pictures and all. Owners only, in a browser.",
+        "summary": "Keep direct messages here for a number of days (1 to 3650), or until their authors delete them (null). Older ones are deleted within the hour, pictures and all, and so are reports resolved longer ago than that (90 days where no period is set). Owners only, in a browser.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -19729,7 +19729,7 @@
     "/workspaces/{workspaceId}/direct/download": {
       "post": {
         "operationId": "direct.downloadLink",
-        "summary": "A download address for your own direct messages here as JSON: it works once, for 5 minutes, and only in your own browser session. Pictures are marked, not included.",
+        "summary": "A download address for your own direct messages here as JSON: it works once, for 5 minutes, and only in your own browser session. Pictures are marked, not included. Refused (409) past 50000 messages.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -19945,7 +19945,6 @@
                 "type": "object",
                 "properties": {
                   "includeIds": {
-                    "default": [],
                     "maxItems": 5,
                     "type": "array",
                     "items": {

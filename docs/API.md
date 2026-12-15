@@ -950,7 +950,7 @@ Block someone in direct messages here: no new conversation either way, your 1:1 
 
 ### `POST /workspaces/{workspaceId}/direct/download`
 
-A download address for your own direct messages here as JSON: it works once, for 5 minutes, and only in your own browser session. Pictures are marked, not included.
+A download address for your own direct messages here as JSON: it works once, for 5 minutes, and only in your own browser session. Pictures are marked, not included. Refused (409) past 50000 messages.
 
 - Answers: 201
 - Name: `direct.downloadLink`
@@ -1046,7 +1046,7 @@ Mark a report dealt with. Admins and owners, in a browser.
 
 ### `PUT /workspaces/{workspaceId}/direct-retention`
 
-Keep direct messages here for a number of days (1 to 3650), or until their authors delete them (null). Older ones are deleted within the hour, pictures and all. Owners only, in a browser.
+Keep direct messages here for a number of days (1 to 3650), or until their authors delete them (null). Older ones are deleted within the hour, pictures and all, and so are reports resolved longer ago than that (90 days where no period is set). Owners only, in a browser.
 
 - Body: `days` (required)
 - Answers: 200

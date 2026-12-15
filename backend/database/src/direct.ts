@@ -11,6 +11,7 @@ import {
   directReactions,
   directReports,
   notifications,
+  workspaces,
 } from './schema.ts';
 
 /**
@@ -21,7 +22,8 @@ import {
 
 /** The key two people's one 1:1 shares: both ids, sorted, so either may start it. */
 export function pairKeyOf(a: string, b: string): string {
-  return [a, b].sort().join(':');
+  // Lower-cased, as Postgres reads a uuid in either case as one.
+  return [a.toLowerCase(), b.toLowerCase()].sort().join(':');
 }
 
 /**
@@ -159,34 +161,54 @@ export async function queueDirectImagePurge(tx: Executor, where: SQL): Promise<n
   );
 }
 
-/** Messages the retention sweep deletes at a time, so one pass never holds a long lock. */
+/** Messages the retention sweep removes at a time, so one pass never holds a long lock. */
 const RETENTION_BATCH = 2000;
+/** Days a resolved report is kept where a workspace set no retention period. */
+export const RESOLVED_REPORT_KEPT_DAYS = 90;
 
 /**
- * Delete direct messages older than their workspace's retention period,
- * pictures queued for removal first, then the notices left pointing at
- * nothing unread. Also forgets download links past their minutes. Run
- * hourly by the worker; returns how many messages went.
+ * Remove direct messages older than their workspace's retention period,
+ * queueing the pictures of those taken, then the notices left pointing at
+ * nothing unread. Resolved reports go too: at the retention period if one
+ * is set, else 90 days after they were resolved; open ones stay until an
+ * admin resolves them. Also forgets download links past their minutes.
+ * Run hourly by the worker; returns how many messages went.
  */
 export async function pruneDirectMessages(
   db: Executor & { transaction: <T>(run: (tx: Executor) => Promise<T>) => Promise<T> },
 ): Promise<number> {
   await db.delete(directDownloads).where(lt(directDownloads.expiresAt, sql`now()`));
+  await db.execute(sql`
+    delete from ${directReports} r
+     using ${workspaces} w
+     where w.id = r.workspace_id
+       and r.resolved_at is not null
+       and r.resolved_at < now() - make_interval(
+             days => coalesce(w.direct_retention_days, ${RESOLVED_REPORT_KEPT_DAYS}))
+  `);
   let total = 0;
   for (;;) {
     const gone = await db.transaction(async (tx) => {
-      const doomed = sql`${directMessages.id} in (
-        select m.id from direct_messages m
-        join workspaces w on w.id = m.workspace_id
-        where w.direct_retention_days is not null
-          and m.created_at < now() - make_interval(days => w.direct_retention_days)
-        limit ${RETENTION_BATCH}
-      )`;
-      await queueDirectImagePurge(tx, doomed);
+      // One statement picks the batch, removes it and says what it took.
       const rows = await tx
         .delete(directMessages)
-        .where(doomed)
-        .returning({ conversationId: directMessages.conversationId });
+        .where(
+          sql`${directMessages.id} in (
+            select m.id from direct_messages m
+            join workspaces w on w.id = m.workspace_id
+            where w.direct_retention_days is not null
+              and m.created_at < now() - make_interval(days => w.direct_retention_days)
+            limit ${RETENTION_BATCH}
+          )`,
+        )
+        .returning({
+          conversationId: directMessages.conversationId,
+          imageKey: directMessages.imageKey,
+        });
+      await queueKeysPurge(
+        tx,
+        rows.flatMap((row) => (row.imageKey ? [row.imageKey] : [])),
+      );
       for (const id of new Set(rows.map((row) => row.conversationId))) {
         await settleNotices(tx, id);
       }

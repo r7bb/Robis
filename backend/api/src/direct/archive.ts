@@ -10,10 +10,16 @@ import {
   users,
   workspaces,
 } from '@robis/database';
-import { contracts, DIRECT_DOWNLOAD_MINUTES, slugify } from '@robis/shared';
+import {
+  contracts,
+  DIRECT_DOWNLOAD_MAX_MESSAGES,
+  DIRECT_DOWNLOAD_MINUTES,
+  slugify,
+} from '@robis/shared';
 import { and, asc, eq, gt, inArray, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { serve } from '../contract.ts';
+import { ApiError } from '../errors.ts';
 import { auditActor, currentMembership, currentUser, requireAuth } from '../plugins/authz.ts';
 import { rateLimit } from '../plugins/rate-limit.ts';
 import { notThere, requireDirect } from './access.ts';
@@ -90,6 +96,35 @@ async function searchMine(db: Database, workspaceId: string, me: string, query: 
     parts: headlineParts(row.snippet),
     createdAt: new Date(row.created_at),
   }));
+}
+
+/**
+ * Refuse a download too large to build in one go: the messages in your
+ * current conversations, counted through the same three conditions as
+ * every read, past `DIRECT_DOWNLOAD_MAX_MESSAGES`.
+ */
+async function assertDownloadable(db: Database, workspaceId: string, me: string) {
+  const [row] = await db.execute<{ n: number }>(sql`
+    select count(*)::int as n from (
+      select 1
+        from direct_messages m
+        join direct_participants p
+          on p.conversation_id = m.conversation_id and p.user_id = ${me} and p.left_at is null
+        join direct_conversations c
+          on c.id = m.conversation_id and c.workspace_id = ${workspaceId}
+        join workspace_members wm
+          on wm.workspace_id = c.workspace_id and wm.user_id = ${me}
+         and p.joined_at >= wm.created_at
+       where m.workspace_id = ${workspaceId}
+       limit ${DIRECT_DOWNLOAD_MAX_MESSAGES + 1}
+    ) mine
+  `);
+  if ((row?.n ?? 0) > DIRECT_DOWNLOAD_MAX_MESSAGES) {
+    throw ApiError.conflict(
+      `A download holds up to ${DIRECT_DOWNLOAD_MAX_MESSAGES.toLocaleString('en-GB')} messages, and you have more. Leave or tidy some conversations first.`,
+      'direct_download_too_large',
+    );
+  }
 }
 
 /** Everything of yours a download holds: your current conversations and every word in them. */
@@ -213,6 +248,7 @@ export async function directArchiveRoutes(app: FastifyInstance, opts: { db: Data
     async (request, _input, reply) => {
       const { workspaceId } = currentMembership(request);
       const me = currentUser(request).id;
+      await assertDownloadable(db, workspaceId, me);
       const token = generateSessionToken();
       const expiresAt = new Date(Date.now() + DIRECT_DOWNLOAD_MINUTES * 60_000);
       await db.transaction(async (tx) => {
@@ -245,6 +281,8 @@ export async function directArchiveRoutes(app: FastifyInstance, opts: { db: Data
       const { token } = request.params as { token: string };
       if (!TOKEN.test(token)) throw notThere();
       if (request.headers['sec-fetch-site'] === 'cross-site') throw notThere();
+      // Before the link is spent, so one refused for its size can be tried again.
+      await assertDownloadable(db, workspaceId, me);
 
       const [spent] = await db
         .delete(directDownloads)

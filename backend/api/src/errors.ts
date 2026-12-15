@@ -37,3 +37,28 @@ export class ApiError extends Error {
     return new ApiError(409, code, message);
   }
 }
+
+/** Whether `value` carries a query or its values, as a database error does. */
+function carriesQuery(value: unknown): value is Record<string, unknown> {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    ('query' in value || 'params' in value || 'parameters' in value)
+  );
+}
+
+/**
+ * An error as a log line may keep it. A failed query's message, its
+ * values and the database's detail can hold whatever was being written,
+ * a private message's words included, so for one only its name and the
+ * database's error code are kept; anything else is logged as it is.
+ */
+export function loggableError(error: unknown): unknown {
+  if (!(error instanceof Error)) return error;
+  const cause = (error as { cause?: unknown }).cause;
+  if (!carriesQuery(error) && !carriesQuery(cause)) return error;
+  const code = [error, cause]
+    .map((source) => (source as { code?: unknown } | undefined)?.code)
+    .find((value) => typeof value === 'string');
+  return { name: error.name, type: 'DatabaseError', ...(code ? { code } : {}) };
+}
