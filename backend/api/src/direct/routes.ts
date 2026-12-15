@@ -5,6 +5,7 @@ import {
   directMessages,
   directParticipants,
   encodeCursor,
+  leaveConversation,
   pairKeyOf,
   recordAudit,
   users,
@@ -95,6 +96,36 @@ async function makePair(db: Database, workspaceId: string, me: string, other: st
   });
 }
 
+/** The pair's open 1:1, or a new one; two starting it at once share one. */
+async function startPair(db: Database, workspaceId: string, me: string, other: string) {
+  const existing = await openPair(db, workspaceId, pairKeyOf(me, other));
+  if (existing) return { id: existing, created: false };
+  // The unique key lets one racing request in; the other reads what it made.
+  const made = await makePair(db, workspaceId, me, other);
+  if (made) return { id: made, created: true };
+  const raced = await openPair(db, workspaceId, pairKeyOf(me, other));
+  if (!raced) throw notThere();
+  return { id: raced, created: false };
+}
+
+/**
+ * A new group, every time: adding someone to a conversation would let them
+ * read what was written before they were in it, so a different set of
+ * people is a different conversation.
+ */
+async function makeGroup(db: Database, workspaceId: string, me: string, others: string[]) {
+  return db.transaction(async (tx) => {
+    const [made] = await tx
+      .insert(directConversations)
+      .values({ workspaceId, isGroup: true, createdById: me })
+      .returning({ id: directConversations.id });
+    await tx
+      .insert(directParticipants)
+      .values([me, ...others].map((userId) => ({ conversationId: made!.id, userId, workspaceId })));
+    return made!.id;
+  });
+}
+
 export async function directRoutes(app: FastifyInstance, opts: { db: Database }) {
   const { db } = opts;
 
@@ -147,16 +178,15 @@ export async function directRoutes(app: FastifyInstance, opts: { db: Database })
     async (request, { body: { userIds } }) => {
       const { workspaceId } = currentMembership(request);
       const me = currentUser(request).id;
-      const other = userIds[0]!;
-      await assertReachable(db, workspaceId, me, other);
+      if (new Set(userIds).size !== userIds.length) {
+        throw ApiError.badRequest('Name each person once', 'direct_duplicate');
+      }
+      for (const userId of userIds) await assertReachable(db, workspaceId, me, userId);
 
-      let id = await openPair(db, workspaceId, pairKeyOf(me, other));
-      const created = id === null;
-      // Two starting it at once: the unique key lets one in, the other reads it.
-      id ??=
-        (await makePair(db, workspaceId, me, other)) ??
-        (await openPair(db, workspaceId, pairKeyOf(me, other)));
-      if (!id) throw notThere();
+      const { id, created } =
+        userIds.length === 1
+          ? await startPair(db, workspaceId, me, userIds[0]!)
+          : { id: await makeGroup(db, workspaceId, me, userIds), created: true };
       if (created) await announce(db, workspaceId, id);
 
       const [row] = await myConversations(db, workspaceId, me, id);
@@ -312,6 +342,27 @@ export async function directRoutes(app: FastifyInstance, opts: { db: Database })
       // Your other tabs, and nobody else's: what you read is yours.
       await announce(db, workspaceId, conversation.id, [me]);
       return { lastReadAt: row.lastReadAt };
+    },
+  );
+
+  /*
+   * Leaving: for good, as leaving the workspace is. The others are told
+   * their conversation changed (it may now be read-only); nothing says
+   * more than that, and their copies of the words stay theirs.
+   */
+  serve(
+    app,
+    contracts['direct.leave'],
+    { preHandler: [requireAuth, requireDirect(db, 'workspace:read')] },
+    async (request, { params: { conversationId } }) => {
+      const { workspaceId } = currentMembership(request);
+      const me = currentUser(request).id;
+      const conversation = await loadConversation(db, workspaceId, me, conversationId);
+      const left = await db.transaction((tx) => leaveConversation(tx, conversation.id, me));
+      if (!left) throw notThere();
+      await announce(db, workspaceId, conversation.id);
+      await announce(db, workspaceId, conversation.id, [me]);
+      return undefined;
     },
   );
 

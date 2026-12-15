@@ -16900,7 +16900,7 @@
       },
       "post": {
         "operationId": "direct.start",
-        "summary": "Start a conversation with another member; a pair already talking is given its conversation back. Members and up; guests answer but do not start.",
+        "summary": "Start a conversation: with one other member, a pair already talking is given its conversation back; with two to seven, a new group every time, so nobody reads words written before they were in it. Members and up; guests answer but do not start.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -16923,7 +16923,7 @@
                 "properties": {
                   "userIds": {
                     "minItems": 1,
-                    "maxItems": 1,
+                    "maxItems": 7,
                     "type": "array",
                     "items": {
                       "type": "string",
@@ -17767,6 +17767,37 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/direct/{conversationId}/leave": {
+      "post": {
+        "operationId": "direct.leave",
+        "summary": "Leave a conversation: it is gone from your list for good and nothing more reaches you. Your words stay for the others; a pair, or a group left with one person, turns read-only.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "conversationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
           }
         }
       }

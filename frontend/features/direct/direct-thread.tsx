@@ -91,6 +91,7 @@ export function DirectThread({
         name={name}
         details={details}
         onBack={onBack}
+        onLeft={onBack}
       />
 
       <DirectTranscript

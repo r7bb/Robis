@@ -159,6 +159,15 @@ export function useDirectChanges(workspaceId: string, conversationId: string) {
   return { edit, remove, react, pin };
 }
 
+/** Leave a conversation for good; the list reads again without it. */
+export function useLeaveDirect(workspaceId: string, conversationId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => call(contracts['direct.leave'], { params: { workspaceId, conversationId } }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: directKeys.list(workspaceId) }),
+  });
+}
+
 /** A conversation's pins, under its messages' key so every change reads them again. */
 export function useDirectPins(workspaceId: string, conversationId: string) {
   return useQuery({

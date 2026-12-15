@@ -4,24 +4,27 @@ import { useEffect, useState } from 'react';
 import { reveal } from '../../lib/use-scroll-to-hash.ts';
 import { PinsDialog } from '../chat/message-pins.tsx';
 import type { Conversation } from './direct-model.ts';
-import { useDirectPins, useMuteDirect } from './use-direct.ts';
+import { useDirectPins, useLeaveDirect, useMuteDirect } from './use-direct.ts';
 
 const HEADER_BUTTON =
   'shrink-0 rounded-md px-2 py-1 text-xs text-muted transition-colors hover:bg-raised hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50';
 
-/** Over a conversation: back (on a phone), who it is with, its pins, and mute. */
+/** Over a conversation: back (on a phone), who it is with, its pins, mute and leave. */
 export function DirectHeader({
   workspaceId,
   conversationId,
   name,
   details,
   onBack,
+  onLeft,
 }: {
   workspaceId: string;
   conversationId: string;
   name: string;
   details: Conversation | undefined;
   onBack: () => void;
+  /** Once you have left it: back to the list, as it is no longer yours. */
+  onLeft: () => void;
 }) {
   const mute = useMuteDirect(workspaceId, conversationId);
   return (
@@ -47,6 +50,9 @@ export function DirectHeader({
         >
           {details.muted ? 'Unmute' : 'Mute'}
         </button>
+      ) : null}
+      {details ? (
+        <LeaveButton workspaceId={workspaceId} conversationId={conversationId} onLeft={onLeft} />
       ) : null}
     </header>
   );
@@ -86,5 +92,46 @@ function DirectPins({
         />
       ) : null}
     </>
+  );
+}
+
+/**
+ * Leave, asked once more first: it is for good, as nothing brings the
+ * conversation back to you.
+ */
+function LeaveButton({
+  workspaceId,
+  conversationId,
+  onLeft,
+}: {
+  workspaceId: string;
+  conversationId: string;
+  onLeft: () => void;
+}) {
+  const leave = useLeaveDirect(workspaceId, conversationId);
+  const [asking, setAsking] = useState(false);
+  if (!asking) {
+    return (
+      <button type="button" onClick={() => setAsking(true)} className={HEADER_BUTTON}>
+        Leave
+      </button>
+    );
+  }
+  return (
+    <span className="flex shrink-0 items-center gap-1 text-xs text-muted">
+      <span className="hidden sm:inline">Leave for good?</span>
+      <button
+        type="button"
+        onClick={() => leave.mutate(undefined, { onSuccess: onLeft })}
+        disabled={leave.isPending}
+        aria-label="Leave this conversation for good"
+        className="rounded-md px-2 py-1 text-danger-soft transition-colors hover:bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50"
+      >
+        Leave
+      </button>
+      <button type="button" onClick={() => setAsking(false)} className={HEADER_BUTTON}>
+        Stay
+      </button>
+    </span>
   );
 }

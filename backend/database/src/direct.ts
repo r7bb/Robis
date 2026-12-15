@@ -21,11 +21,15 @@ export function pairKeyOf(a: string, b: string): string {
 }
 
 /**
- * Close these pairs: read-only from now, and their key let go, so a later
- * 1:1 between the same two starts a new conversation rather than reopening
- * this one's words.
+ * Close what a departure deserted: a pair at once, read-only from now and
+ * its key let go, so a later 1:1 between the same two starts afresh rather
+ * than reopening these words; a group once fewer than two are left in it,
+ * as nobody remains to answer.
  */
-export async function closePairs(tx: Executor, conversationIds: readonly string[]): Promise<void> {
+export async function closeDeserted(
+  tx: Executor,
+  conversationIds: readonly string[],
+): Promise<void> {
   if (conversationIds.length === 0) return;
   await tx
     .update(directConversations)
@@ -33,16 +37,46 @@ export async function closePairs(tx: Executor, conversationIds: readonly string[
     .where(
       and(
         inArray(directConversations.id, [...conversationIds]),
-        eq(directConversations.isGroup, false),
+        sql`(not ${directConversations.isGroup} or (
+          select count(*) from ${directParticipants} p
+          where p.conversation_id = ${directConversations.id} and p.left_at is null
+        ) < 2)`,
       ),
     );
+}
+
+/**
+ * Someone leaves one conversation: it ends for them at once, and their
+ * notices of it go. Returns whether they were in it.
+ */
+export async function leaveConversation(
+  tx: Executor,
+  conversationId: string,
+  userId: string,
+): Promise<boolean> {
+  const left = await tx
+    .update(directParticipants)
+    .set({ leftAt: new Date() })
+    .where(
+      and(
+        eq(directParticipants.conversationId, conversationId),
+        eq(directParticipants.userId, userId),
+        isNull(directParticipants.leftAt),
+      ),
+    )
+    .returning({ conversationId: directParticipants.conversationId });
+  if (left.length === 0) return false;
+  await closeDeserted(tx, [conversationId]);
+  await dropNotices(tx, userId, [conversationId]);
+  return true;
 }
 
 /**
  * Someone is no longer in a workspace (they left, or were removed): every
  * conversation of theirs there ends for them at once, and stays ended if
  * they come back. Their words stay for the others; each 1:1 they were in
- * turns read-only. Returns the conversations they were in.
+ * turns read-only, as does a group they leave with one person in it.
+ * Returns the conversations they were in.
  */
 export async function leaveAllConversations(
   tx: Executor,
@@ -61,7 +95,7 @@ export async function leaveAllConversations(
     )
     .returning({ conversationId: directParticipants.conversationId });
   const ids = left.map((row) => row.conversationId);
-  await closePairs(tx, ids);
+  await closeDeserted(tx, ids);
   await dropNotices(tx, userId, ids);
   return ids;
 }

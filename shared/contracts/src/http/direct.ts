@@ -16,6 +16,8 @@ import { contract, timestamp } from './contract.ts';
 
 /** New conversations one person may start in a workspace in a day. */
 export const DIRECT_STARTS_PER_DAY = 20;
+/** The most people in one conversation, its starter included; a group is three or more. */
+export const DIRECT_GROUP_MAX = 8;
 
 /** Ids stay plain strings: one that is not a conversation is a 404, not a 400. */
 const conversationParams = workspaceParams.extend({ conversationId: z.string() });
@@ -89,9 +91,14 @@ export const directContracts = {
     method: 'POST',
     path: '/workspaces/:workspaceId/direct',
     summary:
-      'Start a conversation with another member; a pair already talking is given its conversation back. Members and up; guests answer but do not start.',
+      'Start a conversation: with one other member, a pair already talking is given its conversation back; with two to seven, a new group every time, so nobody reads words written before they were in it. Members and up; guests answer but do not start.',
     params: workspaceParams,
-    body: z.object({ userIds: z.array(uuid).length(1) }),
+    body: z.object({
+      userIds: z
+        .array(uuid)
+        .min(1)
+        .max(DIRECT_GROUP_MAX - 1),
+    }),
     response: z.object({ conversation, created: z.boolean() }),
   }),
   'direct.get': contract({
@@ -128,6 +135,15 @@ export const directContracts = {
     summary: 'Mark a conversation read up to its newest message.',
     params: conversationParams,
     response: z.object({ lastReadAt: timestamp }),
+  }),
+  'direct.leave': contract({
+    method: 'POST',
+    path: '/workspaces/:workspaceId/direct/:conversationId/leave',
+    summary:
+      'Leave a conversation: it is gone from your list for good and nothing more reaches you. Your words stay for the others; a pair, or a group left with one person, turns read-only.',
+    params: conversationParams,
+    status: 204,
+    response: null,
   }),
   'direct.mute': contract({
     method: 'PUT',

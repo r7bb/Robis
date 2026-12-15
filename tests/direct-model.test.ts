@@ -32,4 +32,14 @@ describe('why a conversation is read-only', () => {
     );
     expect(closedBecause({ readOnly: true, people: [person('Sam')] })).toContain('closed');
   });
+
+  test('a group everyone else has left', () => {
+    expect(
+      closedBecause({
+        readOnly: true,
+        isGroup: true,
+        people: [person('Sam', true), person('Ana', true)],
+      }),
+    ).toBe('Everyone else has left, so this conversation is read-only.');
+  });
 });

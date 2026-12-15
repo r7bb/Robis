@@ -24,9 +24,10 @@ export function conversationName(conversation: Pick<Conversation, 'people'>): st
 
 /** Why a conversation takes no more words, said plainly; null while it does. */
 export function closedBecause(
-  conversation: Pick<Conversation, 'readOnly' | 'people'>,
+  conversation: Pick<Conversation, 'readOnly' | 'people'> & { isGroup?: boolean },
 ): string | null {
   if (!conversation.readOnly) return null;
+  if (conversation.isGroup) return 'Everyone else has left, so this conversation is read-only.';
   const gone = conversation.people.filter((person) => person.left);
   if (conversation.people.length === 0 || gone.length > 0) {
     return 'They are no longer here, so this conversation is read-only.';

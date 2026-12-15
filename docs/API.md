@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-372 routes.
+373 routes.
 
 ## activity
 
@@ -855,7 +855,7 @@ Your conversations here, the latest first. Only ever your own.
 
 ### `POST /workspaces/{workspaceId}/direct`
 
-Start a conversation with another member; a pair already talking is given its conversation back. Members and up; guests answer but do not start.
+Start a conversation: with one other member, a pair already talking is given its conversation back; with two to seven, a new group every time, so nobody reads words written before they were in it. Members and up; guests answer but do not start.
 
 - Body: `userIds` (required)
 - Answers: 200
@@ -875,6 +875,13 @@ Send a picture in a conversation as its own message; re-encoded and stripped of 
 - Body: the file itself, as `image/*`
 - Answers: 201
 - Name: `direct.createImage`
+
+### `POST /workspaces/{workspaceId}/direct/{conversationId}/leave`
+
+Leave a conversation: it is gone from your list for good and nothing more reaches you. Your words stay for the others; a pair, or a group left with one person, turns read-only.
+
+- Answers: 204
+- Name: `direct.leave`
 
 ### `GET /workspaces/{workspaceId}/direct/{conversationId}/messages`
 

@@ -34,6 +34,7 @@ const TABLE: Record<string, { scope: Scope; body?: unknown }> = {
   'direct.messages': { scope: 'conversation' },
   'direct.send': { scope: 'conversation', body: { body: 'Let me in' } },
   'direct.markRead': { scope: 'conversation' },
+  'direct.leave': { scope: 'conversation' },
   'direct.mute': { scope: 'conversation' },
   'direct.unmute': { scope: 'conversation' },
   'direct.pins': { scope: 'conversation' },
