@@ -9,6 +9,7 @@ import Fastify, {
   type FastifyReply,
   type FastifyServerOptions,
 } from 'fastify';
+import { directArchiveRoutes } from './direct/archive.ts';
 import { directBlockRoutes } from './direct/blocks.ts';
 import { directImageRoutes } from './direct/images.ts';
 import { directMessageRoutes } from './direct/message-routes.ts';
@@ -418,6 +419,7 @@ export function buildApp({
   app.register(directImageRoutes, { db, storage });
   app.register(directBlockRoutes, { db });
   app.register(directReportRoutes, { db });
+  app.register(directArchiveRoutes, { db });
   app.register(commentReactionRoutes, { db });
   app.register(starRoutes, { db });
   app.register(issueHistoryRoutes, { db });

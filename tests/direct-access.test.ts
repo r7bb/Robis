@@ -29,7 +29,7 @@ type Scope = 'conversation' | 'message' | 'workspace';
  * Each direct route: what it is keyed by, and a body that would pass its
  * schema, so a refusal is the access check's and never a 400's.
  */
-const TABLE: Record<string, { scope: Scope; body?: unknown }> = {
+const TABLE: Record<string, { scope: Scope; body?: unknown; query?: string }> = {
   'direct.get': { scope: 'conversation' },
   'direct.messages': { scope: 'conversation' },
   'direct.send': { scope: 'conversation', body: { body: 'Let me in' } },
@@ -57,6 +57,9 @@ const TABLE: Record<string, { scope: Scope; body?: unknown }> = {
   // The admins' queue: a member is refused (403, as they know the workspace); tokens get the 404.
   'direct.reports': { scope: 'workspace' },
   'direct.resolveReport': { scope: 'workspace' },
+  'direct.search': { scope: 'workspace', query: '?q=only' },
+  'direct.downloadLink': { scope: 'workspace' },
+  'workspaces.setDirectRetention': { scope: 'workspace', body: { days: null } },
 };
 
 /** Direct routes outside the contracts (they answer with bytes): asked the same way. */
@@ -66,6 +69,8 @@ const RAW: { method: 'GET'; path: string; scope: Scope }[] = [
     path: '/workspaces/:workspaceId/direct-messages/:messageId/image',
     scope: 'message',
   },
+  // A well-formed token that names no link: refused like everything else.
+  { method: 'GET', path: '/workspaces/:workspaceId/direct/download/:token', scope: 'workspace' },
 ];
 
 /** Every direct route lives under one prefix: `/direct`, `/direct-messages`, `/direct-reports`. */
@@ -99,6 +104,7 @@ function paramsFor(target: Target, other: string) {
     userId: other,
     reportId: crypto.randomUUID(),
     reaction: 'ok',
+    token: 'A'.repeat(43),
   };
 }
 
@@ -114,6 +120,7 @@ async function refusedEverywhere(who: Ask, target: Target, other: string, unknow
       answers.push(`${name}: ${got.status} ${got.body}`);
   }
   for (const raw of RAW) {
+    if (raw.scope === 'workspace') continue;
     const got = await ask(who, raw.method, pathFor(raw.path, paramsFor(target, other)), undefined);
     if (got.status !== 404) answers.push(`${raw.path}: ${got.status}`);
   }
@@ -230,10 +237,11 @@ describe('the access table', () => {
     for (const [name, route] of directContracts) {
       const row = TABLE[name]!;
       if (row.scope !== 'workspace') continue;
-      const path = pathFor(
-        route.path,
-        paramsFor({ workspaceId: workspace.id, conversationId: '', messageId: '' }, sam.id),
-      );
+      const path =
+        pathFor(
+          route.path,
+          paramsFor({ workspaceId: workspace.id, conversationId: '', messageId: '' }, sam.id),
+        ) + (row.query ?? '');
       for (const who of [
         { headers: bearer(agent) },
         { headers: bearer(ownersToken) },
@@ -243,6 +251,25 @@ describe('the access table', () => {
         const got = await ask(who, route.method, path, row.body);
         expect({ name, status: got.status, body: got.body }).toEqual({
           name,
+          status: 404,
+          body: unknown,
+        });
+      }
+    }
+    for (const raw of RAW.filter((route) => route.scope === 'workspace')) {
+      const path = pathFor(
+        raw.path,
+        paramsFor({ workspaceId: workspace.id, conversationId: '', messageId: '' }, sam.id),
+      );
+      for (const who of [
+        { headers: bearer(agent) },
+        { headers: bearer(samsToken) },
+        { actor: outsider },
+        { actor: sam },
+      ]) {
+        const got = await ask(who, raw.method, path, undefined);
+        expect({ path, status: got.status, body: got.body }).toEqual({
+          path,
           status: 404,
           body: unknown,
         });

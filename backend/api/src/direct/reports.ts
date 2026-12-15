@@ -55,6 +55,7 @@ async function copiesOf(db: Database, ids: readonly string[], reportedId: string
   const rows = await db
     .select({
       id: directMessages.id,
+      authorId: directMessages.authorId,
       authorName: users.name,
       body: directMessages.body,
       createdAt: directMessages.createdAt,
@@ -66,6 +67,7 @@ async function copiesOf(db: Database, ids: readonly string[], reportedId: string
     .orderBy(directMessages.createdAt, directMessages.id);
   return rows.map(
     (row): ReportedMessage => ({
+      authorId: row.authorId,
       authorName: row.authorName,
       body: row.body,
       createdAt: row.createdAt.toISOString(),
@@ -101,7 +103,11 @@ async function reportsIn(db: Database, workspaceId: string, only?: string) {
     )
     .orderBy(sql`${directReports.resolvedAt} is not null`, desc(directReports.createdAt))
     .limit(REPORTS_LISTED);
-  return rows.map((row) => ({ ...row, reporterName: row.reporterName ?? null }));
+  return rows.map((row) => ({
+    ...row,
+    reporterName: row.reporterName ?? null,
+    messages: row.messages.map(({ authorId: _, ...copy }) => copy),
+  }));
 }
 
 export async function directReportRoutes(app: FastifyInstance, opts: { db: Database }) {

@@ -585,6 +585,12 @@ export const workspaces = pgTable(
      */
     directMessagesEnabled: boolean('direct_messages_enabled').notNull().default(false),
     /**
+     * Days a direct message is kept, if an owner set a limit: older ones are
+     * deleted within the hour after they pass it, pictures and all. Null
+     * keeps them until their authors delete them.
+     */
+    directRetentionDays: integer('direct_retention_days'),
+    /**
      * Assistance (D3): summaries, draft agendas and issue drafts from the
      * optional language-model provider. Off until an admin turns it on, and
      * it needs the server's key as well; until both, nothing written here
@@ -3567,6 +3573,8 @@ export const directBlocks = pgTable(
 
 /** One message as a report copies it for the admins: words, never a stored file. */
 export type ReportedMessage = {
+  /** Whose words, so their account going takes this copy too; never shown. */
+  authorId: string;
   authorName: string;
   body: string;
   createdAt: string;
@@ -3601,4 +3609,29 @@ export const directReports = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index('direct_reports_workspace_idx').on(t.workspaceId, t.resolvedAt, t.createdAt)],
+);
+
+/**
+ * A link to download your own direct messages, made on request: only its
+ * hash is kept, it works for minutes, once, and only with your own browser
+ * session. Used or expired, the row goes.
+ */
+export const directDownloads = pgTable(
+  'direct_downloads',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    linkHash: text('link_hash').notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex('direct_downloads_link_hash_key').on(t.linkHash),
+    index('direct_downloads_expires_idx').on(t.expiresAt),
+  ],
 );

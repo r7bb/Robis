@@ -45,3 +45,9 @@ export function flattenDirect(pages: readonly DirectPage[] | undefined): DirectM
   if (!pages) return [];
   return pages.flatMap((page) => page.messages).reverse();
 }
+
+/** A retention period in days, as an owner reads it: whole years as years. */
+export function periodLabel(days: number): string {
+  if (days % 365 === 0) return days === 365 ? '1 year' : `${days / 365} years`;
+  return days === 1 ? '1 day' : `${days} days`;
+}

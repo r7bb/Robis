@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { closedBecause, conversationName } from '@robis/web/features/direct/direct-model.ts';
+import {
+  closedBecause,
+  conversationName,
+  periodLabel,
+} from '@robis/web/features/direct/direct-model.ts';
 
 const person = (name: string, left = false) => ({ id: crypto.randomUUID(), name, left });
 
@@ -41,5 +45,14 @@ describe('why a conversation is read-only', () => {
         people: [person('Sam', true), person('Ana', true)],
       }),
     ).toBe('Everyone else has left, so this conversation is read-only.');
+  });
+});
+
+describe('a retention period as an owner reads it', () => {
+  test('whole years read as years, anything else as days', () => {
+    expect(periodLabel(365)).toBe('1 year');
+    expect(periodLabel(730)).toBe('2 years');
+    expect(periodLabel(90)).toBe('90 days');
+    expect(periodLabel(1)).toBe('1 day');
   });
 });

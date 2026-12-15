@@ -16,6 +16,7 @@
     "./notification-mail": "./src/notification-mail.ts",
     "./metrics": "./src/metrics.ts",
     "./cycle-ending": "./src/cycle-ending.ts",
+    "./direct-retention": "./src/direct-retention.ts",
     "./release-due": "./src/release-due.ts",
     "./issue-due": "./src/issue-due.ts",
     "./nudges": "./src/nudges.ts",

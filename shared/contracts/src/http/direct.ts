@@ -22,6 +22,12 @@ export const DIRECT_GROUP_MAX = 8;
 export const DIRECT_REPORT_CONTEXT_MAX = 5;
 /** The longest note a reporter may add. */
 const REPORT_NOTE_MAX = 1000;
+/** The longest retention an owner may set, in days: ten years. */
+export const DIRECT_RETENTION_DAYS_MAX = 3650;
+/** Minutes a link to download your own direct messages works for, once. */
+export const DIRECT_DOWNLOAD_MINUTES = 5;
+/** The longest search a person may type. */
+const SEARCH_QUERY_MAX = 200;
 
 /** Ids stay plain strings: one that is not a conversation is a 404, not a 400. */
 const conversationParams = workspaceParams.extend({ conversationId: z.string() });
@@ -104,7 +110,26 @@ const directPin = directMessage.extend({
   pinnedByName: z.string().nullable(),
 });
 
+/** One of your messages a search found: an excerpt, its matched words marked, never markup. */
+const directSearchHit = z.object({
+  messageId: uuid,
+  conversationId: uuid,
+  authorName: z.string(),
+  parts: z.array(z.object({ text: z.string(), match: z.boolean() })),
+  createdAt: timestamp,
+});
+
 export const directContracts = {
+  'workspaces.setDirectRetention': contract({
+    method: 'PUT',
+    path: '/workspaces/:workspaceId/direct-retention',
+    summary: `Keep direct messages here for a number of days (1 to ${DIRECT_RETENTION_DAYS_MAX}), or until their authors delete them (null). Older ones are deleted within the hour, pictures and all. Owners only, in a browser.`,
+    params: workspaceParams,
+    body: z.object({
+      days: z.number().int().min(1).max(DIRECT_RETENTION_DAYS_MAX).nullable(),
+    }),
+    response: z.object({ directRetentionDays: z.number().int().nullable() }),
+  }),
   'workspaces.setDirectMessagesEnabled': contract({
     method: 'PUT',
     path: '/workspaces/:workspaceId/direct-messages-enabled',
@@ -257,6 +282,23 @@ export const directContracts = {
     summary: "A conversation's pinned messages, the latest pinned first.",
     params: conversationParams,
     response: z.object({ pins: z.array(directPin) }),
+  }),
+  'direct.search': contract({
+    method: 'GET',
+    path: '/workspaces/:workspaceId/direct/search',
+    summary:
+      'Search your own conversations here, the latest first. Only ever yours: workspace search never includes direct messages.',
+    params: workspaceParams,
+    query: z.object({ q: z.string().trim().min(1).max(SEARCH_QUERY_MAX) }),
+    response: z.object({ results: z.array(directSearchHit) }),
+  }),
+  'direct.downloadLink': contract({
+    method: 'POST',
+    path: '/workspaces/:workspaceId/direct/download',
+    summary: `A download address for your own direct messages here as JSON: it works once, for ${DIRECT_DOWNLOAD_MINUTES} minutes, and only in your own browser session. Pictures are marked, not included.`,
+    params: workspaceParams,
+    status: 201,
+    response: z.object({ url: z.string(), expiresAt: timestamp }),
   }),
   'direct.blocks': contract({
     method: 'GET',

@@ -236,3 +236,22 @@ export function useResolveReport(workspaceId: string) {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['direct-reports', workspaceId] }),
   });
 }
+
+/** Your own messages matching `query`; nothing is asked until there is something to find. */
+export function useDirectSearch(workspaceId: string, query: string) {
+  const q = query.trim();
+  return useQuery({
+    queryKey: ['direct-search', workspaceId, q],
+    enabled: q.length > 0,
+    queryFn: () => call(contracts['direct.search'], { params: { workspaceId }, query: { q } }),
+    staleTime: 30_000,
+  });
+}
+
+/** A one-time link to your own messages, followed at once so it is spent by its download. */
+export function useDownloadDirect(workspaceId: string) {
+  return useMutation({
+    mutationFn: () => call(contracts['direct.downloadLink'], { params: { workspaceId } }),
+    onSuccess: ({ url }) => window.location.assign(url),
+  });
+}

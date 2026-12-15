@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Switch } from '../../components/ui/switch.tsx';
 import { ApiError, call } from '../../lib/api.ts';
 import { directKeys } from './direct-model.ts';
+import { DirectRetention } from './direct-retention.tsx';
 
 /**
  * An owner's switch: whether people here may write to each other directly.
@@ -54,6 +55,11 @@ export function DirectPolicy({ workspaceId }: { workspaceId: string }) {
           labelledBy="direct-policy"
         />
       </div>
+      <DirectRetention
+        workspaceId={workspaceId}
+        days={workspace.data?.workspace.directRetentionDays ?? null}
+        disabled={!workspace.data}
+      />
       <div aria-live="polite">
         {set.error ? (
           <p className="mt-3 text-sm text-danger-soft">

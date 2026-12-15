@@ -241,6 +241,12 @@ export const WORKER_GRANTS: TableGrants = {
   // clears conversations past their 30 days.
   sapha_conversations: ['select', 'delete'],
   sapha_messages: ['select', 'update'],
+  // Direct messages past their workspace's retention period are deleted,
+  // their pictures queued by key; the notices left pointing at nothing
+  // unread go, which needs who read what. Expired download links go too.
+  direct_messages: ['select', 'delete'],
+  direct_participants: ['select (conversation_id, user_id, last_read_at)'],
+  direct_downloads: ['select', 'delete'],
   // What an issue waits on, for Sapha to say.
   issue_blocks: ['select'],
   users: ['select'],

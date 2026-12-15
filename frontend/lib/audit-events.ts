@@ -84,6 +84,10 @@ const PHRASES: Record<string, (payload: Payload) => string> = {
     p.enabled === true ? 'turned stories on' : 'turned stories off',
   'workspace.direct_messages_enabled': (p) =>
     p.enabled === true ? 'turned direct messages on' : 'turned direct messages off',
+  'workspace.direct_retention': (p) =>
+    typeof p.days === 'number'
+      ? `set direct messages to be kept for ${p.days} ${p.days === 1 ? 'day' : 'days'}`
+      : 'set direct messages to be kept until their authors delete them',
   // A report names no words and no one: the queue says the rest, to admins.
   'direct.report_created': () => 'reported a direct message',
   'direct.report_resolved': () => 'resolved a report of a direct message',

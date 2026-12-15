@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-379 routes.
+382 routes.
 
 ## activity
 
@@ -948,6 +948,21 @@ Block someone in direct messages here: no new conversation either way, your 1:1 
 - Answers: 204
 - Name: `direct.block`
 
+### `POST /workspaces/{workspaceId}/direct/download`
+
+A download address for your own direct messages here as JSON: it works once, for 5 minutes, and only in your own browser session. Pictures are marked, not included.
+
+- Answers: 201
+- Name: `direct.downloadLink`
+
+### `GET /workspaces/{workspaceId}/direct/search`
+
+Search your own conversations here, the latest first. Only ever yours: workspace search never includes direct messages.
+
+- Query: `q` (required)
+- Answers: 200
+- Name: `direct.search`
+
 ## direct-messages
 
 ### `DELETE /workspaces/{workspaceId}/direct-messages/{messageId}`
@@ -1026,6 +1041,16 @@ Mark a report dealt with. Admins and owners, in a browser.
 
 - Answers: 200
 - Name: `direct.resolveReport`
+
+## direct-retention
+
+### `PUT /workspaces/{workspaceId}/direct-retention`
+
+Keep direct messages here for a number of days (1 to 3650), or until their authors delete them (null). Older ones are deleted within the hour, pictures and all. Owners only, in a browser.
+
+- Body: `days` (required)
+- Answers: 200
+- Name: `workspaces.setDirectRetention`
 
 ## documents
 

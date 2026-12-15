@@ -123,9 +123,23 @@ describe('a direct message never shows anywhere else', () => {
     expect(sentPicture.statusCode).toBe(201);
     const pictureId = sentPicture.json().message.id as string;
 
-    // A positive control: the participants do read it.
+    // A positive control: the participants do read it, find it, and take it away.
     const read = await request(`/workspaces/${workspace.id}/direct/${id}/messages`, { actor: ana });
     expect(read.body).toContain(CANARY);
+    const directSearch = `/workspaces/${workspace.id}/direct/search?q=${CANARY}`;
+    expect((await request(directSearch, { actor: ana })).body).toContain(CANARY);
+    const link = await request(`/workspaces/${workspace.id}/direct/download`, {
+      method: 'POST',
+      actor: ana,
+    });
+    const download = await request((link.json().url as string).replace(/^\/api/, ''), {
+      actor: ana,
+    });
+    expect(download.body).toContain(CANARY);
+    // Searching their own direct messages, the admin and the owner find nothing.
+    for (const reader of [admin, owner]) {
+      expect((await request(directSearch, { actor: reader })).json().results).toEqual([]);
+    }
 
     const since = new Date(Date.now() - 86_400_000).toISOString();
     const surfaces = [

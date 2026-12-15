@@ -7,6 +7,7 @@ import {
   type Database,
   deleteStories,
   enqueue,
+  eraseDirect,
   erasureRequests,
   issueStars,
   issueWatchers,
@@ -117,6 +118,10 @@ async function emptyAccount(tx: Tx, userId: string) {
   ]) {
     await tx.delete(table).where(eq(table.userId, userId));
   }
+  // Their direct messages go, as do the conversations they were in for
+  // them: words written to a few people in private are not kept for those
+  // people once the writer chose to leave entirely.
+  await eraseDirect(tx, userId);
   // And the covers on their profiles, before the memberships go.
   await queueCoverPurge(tx, eq(workspaceMembers.userId, userId));
   await tx.delete(sessions).where(eq(sessions.userId, userId));

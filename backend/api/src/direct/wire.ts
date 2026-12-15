@@ -150,6 +150,7 @@ export async function myConversations(
   workspaceId: string,
   me: string,
   only?: string,
+  limit = CONVERSATIONS_LISTED,
 ): Promise<ConversationRow[]> {
   return db
     .select({
@@ -180,7 +181,7 @@ export async function myConversations(
       ),
     )
     .orderBy(desc(directConversations.lastMessageAt), desc(directConversations.id))
-    .limit(CONVERSATIONS_LISTED);
+    .limit(limit);
 }
 
 /** The quotes for these answered messages, in this one conversation; any gone are left out. */

@@ -27,6 +27,7 @@ import { log, setLogService } from '@robis/telemetry/log';
 import { assistHandler } from './assist-job.ts';
 import { auditStreamConfig, httpSink, streamAuditEvents } from './audit-stream.ts';
 import { CYCLE_ENDING_JOB } from './cycle-ending.ts';
+import { DIRECT_RETENTION_JOB, directRetentionHandler } from './direct-retention.ts';
 import { handlers } from './handlers.ts';
 import { DEFAULT_HEARTBEAT_FILE, heartbeat } from './heartbeat.ts';
 import { ISSUE_DUE_JOB } from './issue-due.ts';
@@ -128,6 +129,8 @@ async function scheduleMaintenance() {
     { kind: ISSUE_DUE_JOB, delayMs: HOUR_MS },
     // Conversations with Sapha past their 30 days.
     { kind: SAPHA_RETENTION_JOB, delayMs: HOUR_MS },
+    // Direct messages past their workspace's retention period, if it set one.
+    { kind: DIRECT_RETENTION_JOB, delayMs: HOUR_MS },
   ]);
   if (dropped > 0) log.info(`maintenance: dropped ${dropped} repeated waiting jobs`);
 }
@@ -194,6 +197,7 @@ handlers[SAPHA_REPLY_JOB] = saphaReplyHandler(
     : undefined,
 );
 handlers[SAPHA_RETENTION_JOB] = saphaRetentionHandler();
+handlers[DIRECT_RETENTION_JOB] = directRetentionHandler();
 if (mcpUrl) {
   handlers[TRIAGE_JOB] = triageHandler({ mcpUrl, summarize });
   // Different shots (Phase 2c): an idea a day from each workspace's chosen
@@ -234,6 +238,7 @@ reschedule(CYCLE_ENDING_JOB, HOUR_MS);
 reschedule(RELEASE_DUE_JOB, HOUR_MS);
 reschedule(ISSUE_DUE_JOB, HOUR_MS);
 reschedule(SAPHA_RETENTION_JOB, HOUR_MS);
+reschedule(DIRECT_RETENTION_JOB, HOUR_MS);
 
 await scheduleMaintenance();
 

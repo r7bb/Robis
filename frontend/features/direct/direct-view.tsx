@@ -8,6 +8,7 @@ import { ago } from '../../lib/time.ts';
 import { useMemberAvatars } from '../../lib/use-member-avatars.ts';
 import { type Conversation, conversationName } from './direct-model.ts';
 import { BlockedList } from './direct-safety.tsx';
+import { DirectSearch, DirectSearchResults, DownloadDirect } from './direct-search.tsx';
 import { DirectThread } from './direct-thread.tsx';
 import { mayStart, StartDirect } from './start-direct.tsx';
 import { useConversations } from './use-direct.ts';
@@ -28,9 +29,7 @@ export function DirectView({
   selectedId: string | null;
   onSelect: (conversationId: string | null) => void;
 }) {
-  const conversations = useConversations(workspaceId);
   const [starting, setStarting] = useState(false);
-  const list = conversations.data?.conversations ?? [];
   const showThread = selectedId !== null && !starting;
 
   return (
@@ -49,21 +48,12 @@ export function DirectView({
             </Button>
           ) : null}
         </div>
-        {conversations.isError ? (
-          <p role="alert" className="p-4 text-sm text-muted">
-            Direct messages are not on in this workspace.
-          </p>
-        ) : (
-          <ConversationList list={list} selectedId={selectedId} onSelect={onSelect} />
-        )}
-        {conversations.isSuccess && list.length === 0 ? (
-          <p className="px-4 py-6 text-sm text-faint">
-            {mayStart(role)
-              ? 'No conversations yet. Start one with New message.'
-              : 'No conversations yet. When someone writes to you, it shows here.'}
-          </p>
-        ) : null}
-        <BlockedList workspaceId={workspaceId} />
+        <ConversationsPane
+          workspaceId={workspaceId}
+          role={role}
+          selectedId={selectedId}
+          onSelect={onSelect}
+        />
       </aside>
 
       <div
@@ -96,6 +86,51 @@ export function DirectView({
         )}
       </div>
     </div>
+  );
+}
+
+/** The list side: search over your conversations, or the conversations themselves. */
+function ConversationsPane({
+  workspaceId,
+  role,
+  selectedId,
+  onSelect,
+}: {
+  workspaceId: string;
+  role: Role | undefined;
+  selectedId: string | null;
+  onSelect: (conversationId: string) => void;
+}) {
+  const conversations = useConversations(workspaceId);
+  const [query, setQuery] = useState('');
+  const searching = query.trim().length > 0;
+  const list = conversations.data?.conversations ?? [];
+  return (
+    <>
+      {conversations.isError ? (
+        <p role="alert" className="p-4 text-sm text-muted">
+          Direct messages are not on in this workspace.
+        </p>
+      ) : (
+        <>
+          {list.length > 0 ? <DirectSearch query={query} onQuery={setQuery} /> : null}
+          {searching ? (
+            <DirectSearchResults workspaceId={workspaceId} query={query} onSelect={onSelect} />
+          ) : (
+            <ConversationList list={list} selectedId={selectedId} onSelect={onSelect} />
+          )}
+        </>
+      )}
+      {conversations.isSuccess && list.length === 0 ? (
+        <p className="px-4 py-6 text-sm text-faint">
+          {mayStart(role)
+            ? 'No conversations yet. Start one with New message.'
+            : 'No conversations yet. When someone writes to you, it shows here.'}
+        </p>
+      ) : null}
+      <BlockedList workspaceId={workspaceId} />
+      {list.length > 0 ? <DownloadDirect workspaceId={workspaceId} /> : null}
+    </>
   );
 }
 

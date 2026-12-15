@@ -1,11 +1,15 @@
 import type { SQL } from 'drizzle-orm';
-import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
+import { and, eq, inArray, isNull, lt, or, sql } from 'drizzle-orm';
 import { queueKeysPurge } from './files.ts';
 import type { Executor } from './index.ts';
 import {
+  directBlocks,
   directConversations,
+  directDownloads,
   directMessages,
   directParticipants,
+  directReactions,
+  directReports,
   notifications,
 } from './schema.ts';
 
@@ -153,4 +157,93 @@ export async function queueDirectImagePurge(tx: Executor, where: SQL): Promise<n
     tx,
     rows.flatMap((row) => (row.key ? [row.key] : [])),
   );
+}
+
+/** Messages the retention sweep deletes at a time, so one pass never holds a long lock. */
+const RETENTION_BATCH = 2000;
+
+/**
+ * Delete direct messages older than their workspace's retention period,
+ * pictures queued for removal first, then the notices left pointing at
+ * nothing unread. Also forgets download links past their minutes. Run
+ * hourly by the worker; returns how many messages went.
+ */
+export async function pruneDirectMessages(
+  db: Executor & { transaction: <T>(run: (tx: Executor) => Promise<T>) => Promise<T> },
+): Promise<number> {
+  await db.delete(directDownloads).where(lt(directDownloads.expiresAt, sql`now()`));
+  let total = 0;
+  for (;;) {
+    const gone = await db.transaction(async (tx) => {
+      const doomed = sql`${directMessages.id} in (
+        select m.id from direct_messages m
+        join workspaces w on w.id = m.workspace_id
+        where w.direct_retention_days is not null
+          and m.created_at < now() - make_interval(days => w.direct_retention_days)
+        limit ${RETENTION_BATCH}
+      )`;
+      await queueDirectImagePurge(tx, doomed);
+      const rows = await tx
+        .delete(directMessages)
+        .where(doomed)
+        .returning({ conversationId: directMessages.conversationId });
+      for (const id of new Set(rows.map((row) => row.conversationId))) {
+        await settleNotices(tx, id);
+      }
+      return rows.length;
+    });
+    total += gone;
+    if (gone < RETENTION_BATCH) return total;
+  }
+}
+
+/**
+ * An account is being deleted: its direct messages go with it, as the
+ * owner decided, pictures queued for removal. Every conversation it was in
+ * ends for it (a pair closes, a group left with one person closes); its
+ * reactions, blocks either way, download links and the reports about it go;
+ * reports it filed stay, naming nobody. Run inside the deletion's
+ * transaction, before its memberships go.
+ */
+export async function eraseDirect(tx: Executor, userId: string): Promise<void> {
+  const mine = eq(directMessages.authorId, userId);
+  await queueDirectImagePurge(tx, mine);
+  const deleted = await tx
+    .delete(directMessages)
+    .where(mine)
+    .returning({ conversationId: directMessages.conversationId });
+
+  const left = await tx
+    .update(directParticipants)
+    .set({ leftAt: new Date() })
+    .where(and(eq(directParticipants.userId, userId), isNull(directParticipants.leftAt)))
+    .returning({ conversationId: directParticipants.conversationId });
+  await closeDeserted(
+    tx,
+    left.map((row) => row.conversationId),
+  );
+  // What others had unread of theirs is gone, and so should its notice be.
+  for (const id of new Set(deleted.map((row) => row.conversationId))) {
+    await settleNotices(tx, id);
+  }
+
+  await tx.delete(directReactions).where(eq(directReactions.userId, userId));
+  await tx
+    .delete(directBlocks)
+    .where(or(eq(directBlocks.blockerId, userId), eq(directBlocks.blockedId, userId)));
+  await tx.delete(directDownloads).where(eq(directDownloads.userId, userId));
+  await tx.delete(directReports).where(eq(directReports.reportedUserId, userId));
+  // Their words copied into a report about someone else go as well.
+  await tx.execute(sql`
+    update ${directReports} set messages = (
+      select coalesce(jsonb_agg(t.copy order by t.n), '[]'::jsonb)
+      from jsonb_array_elements(${directReports.messages}) with ordinality as t(copy, n)
+      where t.copy->>'authorId' is distinct from ${userId}
+    )
+    where ${directReports.messages} @> jsonb_build_array(jsonb_build_object('authorId', ${userId}::text))
+  `);
+  await tx
+    .update(directReports)
+    .set({ reporterId: null })
+    .where(eq(directReports.reporterId, userId));
 }
