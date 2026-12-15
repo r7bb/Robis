@@ -57,7 +57,7 @@ export function DocumentHistory({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="rounded-md px-2 py-1 text-xs text-muted hover:bg-raised hover:text-content"
+        className="rounded-md px-2 py-1 text-xs text-muted transition-colors hover:bg-raised hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
       >
         History
       </button>
@@ -69,18 +69,18 @@ export function DocumentHistory({
   return (
     <section
       aria-label="History"
-      className="mt-4 grid gap-3 rounded-lg border border-line bg-raised p-3 sm:grid-cols-[14rem_1fr]"
+      className="mt-4 grid gap-4 rounded-xl border border-line/70 bg-raised p-4 shadow-card sm:grid-cols-[14rem_1fr]"
     >
       <div className="min-w-0">
         <div className="flex items-center justify-between">
-          <h2 className="text-xs font-medium text-muted">History</h2>
+          <h2 className="text-sm font-semibold text-content">History</h2>
           <button
             type="button"
             onClick={() => {
               setOpen(false);
               setChosen(null);
             }}
-            className="text-xs text-faint hover:text-content"
+            className="rounded text-xs text-faint transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           >
             Close
           </button>
@@ -99,11 +99,11 @@ export function DocumentHistory({
                 type="button"
                 aria-pressed={chosen === item.id}
                 onClick={() => setChosen(item.id)}
-                className={`w-full rounded-md px-2 py-1.5 text-left transition-colors ${
-                  chosen === item.id ? 'bg-accent/15' : 'hover:bg-surface'
+                className={`w-full rounded-md px-2 py-1.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
+                  chosen === item.id ? 'bg-accent/15' : 'hover:bg-content/5'
                 }`}
               >
-                <span className="block text-xs text-content">
+                <span className="block text-xs tabular-nums text-content">
                   {formatDay(item.createdAt)}, {formatTime(item.createdAt)}
                 </span>
                 <span className="block truncate text-[11px] text-faint">
@@ -143,7 +143,7 @@ function VersionView({
   if (text === undefined) return <p className="text-xs text-faint">Loading…</p>;
   return (
     <div className="min-w-0">
-      <pre className="max-h-72 overflow-auto whitespace-pre-wrap break-words rounded-md border border-line bg-surface p-3 font-mono text-xs text-muted">
+      <pre className="max-h-72 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-line/70 bg-surface p-3 text-sm leading-relaxed text-muted">
         {text || 'Empty'}
       </pre>
       <div className="mt-2 flex items-center gap-2">
@@ -153,7 +153,7 @@ function VersionView({
           <button
             type="button"
             onClick={() => onRestore(text)}
-            className="rounded-md bg-accent px-2.5 py-1 text-xs font-medium text-accent-contrast hover:bg-accent-hover"
+            className="rounded-md bg-accent px-2.5 py-1 text-xs font-medium text-accent-contrast shadow-card transition-[background-color,transform] hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft motion-safe:active:scale-[0.98]"
           >
             Put this back
           </button>
