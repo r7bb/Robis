@@ -35,6 +35,13 @@ function workerUrl(): string {
   return url.toString();
 }
 
+/**
+ * Woken, not polled: the runner would otherwise sleep 30 s, so starting
+ * within half a second can only mean the listener woke it. Kept well clear
+ * of a slow CI machine (a 150 ms budget once failed at 167 ms there).
+ */
+const WOKEN_WITHIN_MS = 500;
+
 async function until(check: () => boolean, timeoutMs: number) {
   const deadline = performance.now() + timeoutMs;
   while (!check() && performance.now() < deadline) await Bun.sleep(2);
@@ -75,7 +82,7 @@ describe('waking the worker', () => {
       await enqueue(db, 'mail.probe', {});
       await until(() => startedAt > 0, 2000);
       expect(startedAt).toBeGreaterThan(0);
-      expect(startedAt - queuedAt).toBeLessThan(100);
+      expect(startedAt - queuedAt).toBeLessThan(WOKEN_WITHIN_MS);
     } finally {
       await worker.stop();
     }
@@ -97,7 +104,7 @@ describe('waking the worker', () => {
       });
       await until(() => startedAt > 0, 2000);
       expect(startedAt).toBeGreaterThan(committedAt);
-      expect(startedAt - committedAt).toBeLessThan(100);
+      expect(startedAt - committedAt).toBeLessThan(WOKEN_WITHIN_MS);
     } finally {
       await worker.stop();
     }
@@ -167,7 +174,7 @@ describe('waking the worker', () => {
       await queueVerificationMail(db, actor.id);
       await until(() => started.length > 0, 2000);
       expect(started).toEqual([MAIL_EMAIL_VERIFICATION_JOB]);
-      expect(performance.now() - queuedAt).toBeLessThan(150);
+      expect(performance.now() - queuedAt).toBeLessThan(WOKEN_WITHIN_MS);
     } finally {
       runner.stop();
       await running;
