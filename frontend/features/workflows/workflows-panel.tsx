@@ -19,7 +19,11 @@ const KEY = (workspaceId: string) => ['workflows', workspaceId] as const;
 
 type Change = Partial<Pick<WorkflowView, 'enabled' | 'directPriority' | 'directLabels'>> & {
   paused?: boolean;
+  zone?: string;
 };
+
+/** This browser's zone: the weekly update keeps the clock of whoever turns it on. */
+const browserZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 /** "On", "Off" or "Paused", as a small pill beside its name. */
 function StateMark({ workflow, allPaused }: { workflow: WorkflowView; allPaused: boolean }) {
@@ -110,6 +114,11 @@ function WorkflowFacts({ workflow, allPaused }: { workflow: WorkflowView; allPau
           Runs as <span className="text-muted">{workflow.agent.name}</span> <AgentBadge />
         </p>
       ) : null}
+      {workflow.key === 'weekly_update' && workflow.enabled ? (
+        <p className="mt-1 text-xs text-faint">
+          Fridays from 15:00, {(workflow.zone ?? 'UTC').replace(/_/g, ' ')} time.
+        </p>
+      ) : null}
       {workflow.pausedAt !== null && workflow.pauseNote ? (
         <p className="mt-2 text-xs text-content">{workflow.pauseNote}</p>
       ) : null}
@@ -128,8 +137,20 @@ function WorkflowControls({
   onChange: (change: Change) => void;
 }) {
   const paused = workflow.pausedAt !== null;
+  const keepsClock = workflow.key === 'weekly_update';
+  const mine = keepsClock && workflow.enabled ? browserZone() : null;
   return (
-    <div className="flex shrink-0 gap-1.5">
+    <div className="flex shrink-0 flex-wrap gap-1.5">
+      {mine && mine !== (workflow.zone ?? 'UTC') ? (
+        <Button
+          size="sm"
+          variant="ghost"
+          disabled={pending}
+          onClick={() => onChange({ zone: mine })}
+        >
+          Use my time zone
+        </Button>
+      ) : null}
       {workflow.enabled ? (
         <Button size="sm" disabled={pending} onClick={() => onChange({ paused: !paused })}>
           {paused ? 'Resume' : 'Pause'}
@@ -139,7 +160,13 @@ function WorkflowControls({
         size="sm"
         variant={workflow.enabled ? 'secondary' : 'primary'}
         disabled={pending}
-        onClick={() => onChange({ enabled: !workflow.enabled })}
+        onClick={() =>
+          onChange({
+            enabled: !workflow.enabled,
+            // Turned on the first time: Friday afternoons on this person's clock.
+            ...(keepsClock && !workflow.enabled && !workflow.zone ? { zone: browserZone() } : {}),
+          })
+        }
       >
         {workflow.enabled ? 'Turn off' : 'Turn on'}
       </Button>

@@ -165,6 +165,13 @@ export function describeNotification(
       };
     case 'triage_outcome':
       return { actor, ...triageOutcome(payload) };
+    case 'update_draft':
+      return {
+        actor,
+        did: 'drafted the weekly update for',
+        subject: payload.title ?? 'a board',
+        body: payload.body,
+      };
     case 'ask':
       return {
         actor,
@@ -233,6 +240,10 @@ export function notificationHref(item: Item): string {
     // An arrival in triage opens the inbox, where it is decided.
     item.kind === 'triage_arrival' && payload.projectId
       ? `${ws}/projects/${payload.projectId}/triage`
+      : null,
+    // A weekly update draft opens its board, where the draft waits above the updates.
+    item.kind === 'update_draft' && payload.projectId
+      ? `${ws}/projects/${payload.projectId}`
       : null,
     issuePlace(ws, payload),
     payload.channelId && payload.messageId

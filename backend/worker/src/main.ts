@@ -20,7 +20,12 @@ import {
   WORKSPACE_EXPORT_JOB,
 } from '@robis/database';
 import { mailerFromEnv } from '@robis/mailer';
-import { STALE_REVIEWS_JOB, TRIAGE_JOB, WORKFLOW_TRIAGE_JOB } from '@robis/shared';
+import {
+  STALE_REVIEWS_JOB,
+  TRIAGE_JOB,
+  WEEKLY_UPDATE_JOB,
+  WORKFLOW_TRIAGE_JOB,
+} from '@robis/shared';
 import { loadConfig, portFrom } from '@robis/shared/config';
 import { startTracingFromEnv } from '@robis/telemetry';
 import { log, setLogService } from '@robis/telemetry/log';
@@ -79,11 +84,18 @@ const runner = new Runner({
   // Insights. Automation rules run in the API, which signs the trail (B9),
   // and so do exports (C6), which read tables this role is not given,
   // repeating issues, which the API files, sandbox removal and the weekly
-  // status drafts: none of them is among these handlers, and they stay
-  // named here as well.
+  // status drafts, with the weekly update workflow's: none of them is among
+  // these handlers, and they stay named here as well.
   // Read at each claim: mail, push and the rest are added below.
   ownKinds: true,
-  exceptKinds: [AUTOMATION_JOB, WORKSPACE_EXPORT_JOB, REPEATS_JOB, SANDBOX_JOB, UPDATE_DRAFTS_JOB],
+  exceptKinds: [
+    AUTOMATION_JOB,
+    WORKSPACE_EXPORT_JOB,
+    REPEATS_JOB,
+    SANDBOX_JOB,
+    UPDATE_DRAFTS_JOB,
+    WEEKLY_UPDATE_JOB,
+  ],
 });
 
 /**

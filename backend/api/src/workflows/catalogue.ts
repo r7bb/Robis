@@ -11,6 +11,7 @@ import {
 } from '@robis/database';
 import {
   AUTO_PAUSE,
+  canonicalZone,
   WORKFLOW_CATALOGUE,
   WORKFLOW_KEYS,
   type WorkflowKey,
@@ -90,6 +91,17 @@ async function countsOf(db: Executor, workspaceId: string, now: Date) {
   return { proposals, runs };
 }
 
+/** One workflow's proposals by how they ended. */
+function tallyOf(proposals: Awaited<ReturnType<typeof countsOf>>['proposals'], key: WorkflowKey) {
+  const tally = { approved: 0, declined: 0, expired: 0, pending: 0 };
+  for (const entry of proposals) {
+    if (entry.workflow === key && entry.status in tally) {
+      tally[entry.status as keyof typeof tally] += entry.n;
+    }
+  }
+  return tally;
+}
+
 /** The catalogue as this workspace has it, every workflow listed whether ever turned on or not. */
 export async function listWorkflows(db: Executor, workspaceId: string, now: Date = new Date()) {
   const [rows, paused, counts] = await Promise.all([
@@ -104,12 +116,7 @@ export async function listWorkflows(db: Executor, workspaceId: string, now: Date
   const list: WorkflowView[] = WORKFLOW_KEYS.map((key) => {
     const found = rows.find(({ row }) => row.key === key);
     const row = found?.row;
-    const tally = { approved: 0, declined: 0, expired: 0, pending: 0 };
-    for (const entry of counts.proposals) {
-      if (entry.workflow === key && entry.status in tally) {
-        tally[entry.status as keyof typeof tally] += entry.n;
-      }
-    }
+    const tally = tallyOf(counts.proposals, key);
     return {
       key,
       name: WORKFLOW_CATALOGUE[key].name,
@@ -123,6 +130,7 @@ export async function listWorkflows(db: Executor, workspaceId: string, now: Date
       directWrites: WORKFLOW_CATALOGUE[key].directWrites,
       proposals: tally,
       runsThisMonth: counts.runs.find((run) => run.source === `workflow:${key}`)?.n ?? 0,
+      zone: row?.zone ?? null,
     };
   });
   return { allPaused: paused, workflows: list };
@@ -224,6 +232,7 @@ export type WorkflowChange = {
   paused?: boolean;
   directPriority?: boolean;
   directLabels?: boolean;
+  zone?: string;
 };
 
 /** The row, made the first time a workflow is touched; no agent yet. */
@@ -266,6 +275,9 @@ export async function changeWorkflow(
   if (direct && !WORKFLOW_CATALOGUE[key].directWrites) {
     throw ApiError.badRequest('This workflow writes nothing directly', 'no_direct_writes');
   }
+  if (change.zone !== undefined && key !== 'weekly_update') {
+    throw ApiError.badRequest('Only the weekly update keeps a time zone', 'no_zone');
+  }
   await tx.execute(
     sql`select pg_advisory_xact_lock(hashtext(${`workflow:${workspaceId}:${key}`}))`,
   );
@@ -277,6 +289,7 @@ export async function changeWorkflow(
   if (change.enabled !== undefined) set.enabled = change.enabled;
   if (change.directPriority !== undefined) set.directPriority = change.directPriority;
   if (change.directLabels !== undefined) set.directLabels = change.directLabels;
+  if (change.zone !== undefined) set.zone = canonicalZone(change.zone);
   if (change.paused === true && !row.pausedAt) {
     set.pausedAt = now;
     set.pauseNote = `Paused by ${actor.name}.`;

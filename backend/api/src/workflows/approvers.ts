@@ -20,7 +20,7 @@ import { ApiError } from '../errors.ts';
  */
 
 /** The person, if they may approve in this workspace now. */
-async function ableApprover(db: Executor, workspaceId: string, userId: string) {
+export async function ableApprover(db: Executor, workspaceId: string, userId: string) {
   const [row] = await db
     .select({ id: users.id, name: users.name })
     .from(workspaceMembers)

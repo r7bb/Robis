@@ -53,6 +53,10 @@ export const NOTIFICATION_KIND_NAMES: Record<NotificationKind, { name: string; w
     name: 'Stale reviews',
     when: 'An issue of yours, or on a board you approve for, has waited in review for days with no change.',
   },
+  update_draft: {
+    name: 'Weekly update drafts',
+    when: 'The weekly update workflow drafted a board’s update for you to read and post.',
+  },
   triage_arrival: {
     name: 'Triage arrivals',
     when: 'In your week on a board’s triage rota, something new arrives in its triage.',

@@ -104,8 +104,12 @@ export function DraftReview({
 }
 
 function preparedLine(draft: Draft): string {
+  const when = formatRelative(draft.preparedAt);
+  if (draft.agentName && draft.approverName) {
+    return `Drafted by ${draft.agentName} for ${draft.approverName}, ${when}. Not posted yet.`;
+  }
   const by = draft.preparedByName ?? 'the weekly look';
-  return `Prepared by ${by}, ${formatRelative(draft.preparedAt)}. Not posted yet.`;
+  return `Prepared by ${by}, ${when}. Not posted yet.`;
 }
 
 function DraftForm({
@@ -144,7 +148,7 @@ function DraftForm({
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    if (body.trim()) approve.mutate();
+    if (body.trim() && draft.canPost) approve.mutate();
   }
 
   return (
@@ -176,6 +180,12 @@ function DraftForm({
           {(failed as Error).message}
         </p>
       ) : null}
+      {draft.canPost ? null : (
+        <p className="text-xs text-muted">
+          Only {draft.approverName ?? 'the person it was drafted for'} can post it. You can still
+          discard it or draft it again.
+        </p>
+      )}
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
@@ -195,7 +205,7 @@ function DraftForm({
         </button>
         <button
           type="submit"
-          disabled={!body.trim() || busy}
+          disabled={!body.trim() || busy || !draft.canPost}
           className="ml-auto min-h-11 rounded-md bg-accent px-3 text-xs font-medium text-accent-contrast transition-colors hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50 sm:min-h-7"
         >
           {approve.isPending ? 'Posting…' : 'Approve and post'}

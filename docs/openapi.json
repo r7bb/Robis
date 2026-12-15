@@ -1970,6 +1970,13 @@
                               "null"
                             ]
                           },
+                          "draftedByName": {
+                            "default": null,
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "createdAt": {
                             "anyOf": [
                               {
@@ -1992,6 +1999,7 @@
                           "authorId",
                           "authorName",
                           "approvedByName",
+                          "draftedByName",
                           "createdAt"
                         ],
                         "additionalProperties": false
@@ -2108,6 +2116,13 @@
                             "null"
                           ]
                         },
+                        "draftedByName": {
+                          "default": null,
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "createdAt": {
                           "anyOf": [
                             {
@@ -2130,6 +2145,7 @@
                         "authorId",
                         "authorName",
                         "approvedByName",
+                        "draftedByName",
                         "createdAt"
                       ],
                       "additionalProperties": false
@@ -2211,6 +2227,13 @@
                               "null"
                             ]
                           },
+                          "draftedByName": {
+                            "default": null,
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "createdAt": {
                             "anyOf": [
                               {
@@ -2233,6 +2256,7 @@
                           "authorId",
                           "authorName",
                           "approvedByName",
+                          "draftedByName",
                           "createdAt"
                         ],
                         "additionalProperties": false
@@ -2396,6 +2420,24 @@
                                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
                                 }
                               ]
+                            },
+                            "agentName": {
+                              "default": null,
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "approverName": {
+                              "default": null,
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "canPost": {
+                              "default": true,
+                              "type": "boolean"
                             }
                           },
                           "required": [
@@ -2407,7 +2449,10 @@
                             "body",
                             "counts",
                             "preparedByName",
-                            "preparedAt"
+                            "preparedAt",
+                            "agentName",
+                            "approverName",
+                            "canPost"
                           ],
                           "additionalProperties": false
                         },
@@ -2557,6 +2602,24 @@
                               "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
                             }
                           ]
+                        },
+                        "agentName": {
+                          "default": null,
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "approverName": {
+                          "default": null,
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "canPost": {
+                          "default": true,
+                          "type": "boolean"
                         }
                       },
                       "required": [
@@ -2568,7 +2631,10 @@
                         "body",
                         "counts",
                         "preparedByName",
-                        "preparedAt"
+                        "preparedAt",
+                        "agentName",
+                        "approverName",
+                        "canPost"
                       ],
                       "additionalProperties": false
                     }
@@ -2685,6 +2751,13 @@
                             "null"
                           ]
                         },
+                        "draftedByName": {
+                          "default": null,
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "createdAt": {
                           "anyOf": [
                             {
@@ -2707,6 +2780,7 @@
                         "authorId",
                         "authorName",
                         "approvedByName",
+                        "draftedByName",
                         "createdAt"
                       ],
                       "additionalProperties": false
@@ -23164,7 +23238,8 @@
                               "issue_due",
                               "ask",
                               "proposal",
-                              "review_chase"
+                              "review_chase",
+                              "update_draft"
                             ]
                           },
                           "channels": {
@@ -23236,7 +23311,8 @@
                       "issue_due",
                       "ask",
                       "proposal",
-                      "review_chase"
+                      "review_chase",
+                      "update_draft"
                     ]
                   },
                   "channel": {
@@ -23292,7 +23368,8 @@
                               "issue_due",
                               "ask",
                               "proposal",
-                              "review_chase"
+                              "review_chase",
+                              "update_draft"
                             ]
                           },
                           "channels": {
@@ -23695,6 +23772,7 @@
                           "ask",
                           "proposal",
                           "review_chase",
+                          "update_draft",
                           "weekly_summary"
                         ]
                       }
@@ -23767,6 +23845,7 @@
                           "ask",
                           "proposal",
                           "review_chase",
+                          "update_draft",
                           "weekly_summary"
                         ]
                       }
@@ -42235,6 +42314,12 @@
                             "type": "integer",
                             "minimum": -9007199254740991,
                             "maximum": 9007199254740991
+                          },
+                          "zone": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           }
                         },
                         "required": [
@@ -42249,7 +42334,8 @@
                           "directLabels",
                           "directWrites",
                           "proposals",
-                          "runsThisMonth"
+                          "runsThisMonth",
+                          "zone"
                         ],
                         "additionalProperties": false
                       }
@@ -42310,6 +42396,10 @@
                   },
                   "directLabels": {
                     "type": "boolean"
+                  },
+                  "zone": {
+                    "type": "string",
+                    "maxLength": 64
                   }
                 }
               }
@@ -42441,6 +42531,12 @@
                           "type": "integer",
                           "minimum": -9007199254740991,
                           "maximum": 9007199254740991
+                        },
+                        "zone": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         }
                       },
                       "required": [
@@ -42455,7 +42551,8 @@
                         "directLabels",
                         "directWrites",
                         "proposals",
-                        "runsThisMonth"
+                        "runsThisMonth",
+                        "zone"
                       ],
                       "additionalProperties": false
                     }

@@ -105,6 +105,22 @@ describe('the draft', () => {
     expect(draft.health).toBe('at_risk');
   });
 
+  test('the running cycle and releases due come after the week, on lines of their own', () => {
+    const week: BoardWeekActivity = {
+      ...quiet,
+      shipped: { count: 1, issues: [issue('WEB-12', 'Login page')] },
+      cycle: { name: 'Sprint 4', done: 6, planned: 10, endsOn: '2026-12-18' },
+      releasesDue: [{ name: 'Release 2.1', targetOn: '2026-12-19', open: 3 }],
+    };
+    expect(draftBody(week, '2026-12-14')).toBe(
+      [
+        'The seven days to 14 Dec.',
+        'Shipped (1): WEB-12 Login page',
+        'Cycle: Sprint 4, 6 of 10 done, ends 18 Dec.\nDue: Release 2.1 on 19 Dec with 3 open here.',
+      ].join('\n\n'),
+    );
+  });
+
   test('a quiet week says so, and has nothing to draft weekly', () => {
     expect(draftBody(quiet, '2026-01-05')).toBe(
       'The seven days to 5 Jan.\n\nA quiet week: nothing shipped, started, slipped or blocked.',

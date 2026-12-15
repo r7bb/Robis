@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isTimeZone } from '../calendar.ts';
 import { ISSUE_PRIORITIES } from '../domain.ts';
 import { uuid } from '../schemas.ts';
 import { workspaceParams } from './common.ts';
@@ -38,6 +39,14 @@ export const REVIEW_CHASE = {
   /** The UTC hour from which a day's look runs. */
   fromHourUtc: 9,
 } as const;
+
+/**
+ * When the weekly update is drafted (slice 5): Fridays (5, counting Sunday
+ * as 0) from 15:00 on the workflow's own zone's clock, each board once a
+ * week. The look runs hourly in the API, which keeps the drafts.
+ */
+export const WEEKLY_UPDATE = { weekday: 5, hour: 15 } as const;
+export const WEEKLY_UPDATE_JOB = 'workflow.weekly_update';
 
 /**
  * Each workflow as people read it: its name, what it does in one sentence
@@ -186,6 +195,8 @@ const workflow = z.object({
   proposals: counts,
   /** Its runs this month (UTC). */
   runsThisMonth: z.number().int(),
+  /** The zone whose clock it keeps, for the weekly update; null is UTC. */
+  zone: z.string().nullable(),
 });
 export type WorkflowView = z.infer<typeof workflow>;
 
@@ -229,6 +240,7 @@ export const workflowContracts = {
         paused: z.boolean(),
         directPriority: z.boolean(),
         directLabels: z.boolean(),
+        zone: z.string().max(64).refine(isTimeZone, { message: 'Not a time zone' }),
       })
       .partial()
       .refine((v) => Object.keys(v).length > 0, { message: 'No change' }),

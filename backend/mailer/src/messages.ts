@@ -316,6 +316,8 @@ export function notificationLine(item: NotificationLine): string {
       return `${c.actor} proposes a change to ${issue}, waiting for your yes${said(c.body)}`;
     case 'review_chase':
       return `${c.actor} asks about ${issue}${said(c.body)}`;
+    case 'update_draft':
+      return `${c.actor} drafted the weekly update for ${c.title || 'a board'}${said(c.body)}`;
     default:
       // A mention on the feed names its place ("a post"); one in a comment, its issue.
       return `${c.actor} mentioned you on ${c.issueKey ? issue : c.title || issue}${said(c.excerpt)}`;

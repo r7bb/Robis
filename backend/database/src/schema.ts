@@ -1019,6 +1019,8 @@ export const projectUpdates = pgTable(
       .references(() => users.id, { onDelete: 'cascade' }),
     health: text('health', { enum: PROJECT_UPDATE_HEALTH }).notNull(),
     body: text('body').notNull(),
+    /** The agent that drafted it, when a workflow did and a person posted it (agent workflows). */
+    delegateId: uuid('delegate_id').references(() => users.id, { onDelete: 'set null' }),
     createdAt: createdAt(),
   },
   (t) => [index('project_updates_project_created_idx').on(t.projectId, t.createdAt.desc())],
@@ -1058,6 +1060,13 @@ export const projectUpdateDrafts = pgTable(
     decidedAt: timestamp('decided_at', { withTimezone: true }),
     /** The update an approval posted; null while pending, when discarded, or once taken down. */
     updateId: uuid('update_id').references(() => projectUpdates.id, { onDelete: 'set null' }),
+    /**
+     * The weekly update workflow's draft (agent workflows, slice 5): the
+     * agent that wrote it, and the person it is for, who alone posts it
+     * while they may. Null for a draft asked for by hand or the Monday look.
+     */
+    agentId: uuid('agent_id').references(() => users.id, { onDelete: 'set null' }),
+    approverId: uuid('approver_id').references(() => users.id, { onDelete: 'set null' }),
   },
   (t) => [
     uniqueIndex('project_update_drafts_one_pending_key')
@@ -2383,7 +2392,7 @@ export const notificationSettings = pgTable(
     primaryKey({ columns: [t.userId, t.kind, t.channel] }),
     check(
       'notification_settings_kind',
-      sql`${t.kind} in ('mention', 'assignment', 'issue_comment', 'meeting', 'nudge', 'space_reply', 'space_answer', 'cycle_ending', 'release_due', 'triage_outcome', 'triage_arrival', 'story_reply', 'issue_due', 'ask', 'proposal', 'review_chase')`,
+      sql`${t.kind} in ('mention', 'assignment', 'issue_comment', 'meeting', 'nudge', 'space_reply', 'space_answer', 'cycle_ending', 'release_due', 'triage_outcome', 'triage_arrival', 'story_reply', 'issue_due', 'ask', 'proposal', 'review_chase', 'update_draft')`,
     ),
     check('notification_settings_channel', sql`${t.channel} in ('in_app', 'email', 'push')`),
   ],
@@ -3024,6 +3033,8 @@ export const workflows = pgTable(
     pauseNote: text('pause_note'),
     directPriority: boolean('direct_priority').notNull().default(false),
     directLabels: boolean('direct_labels').notNull().default(false),
+    /** The IANA zone whose Friday afternoon the weekly update is drafted in; UTC when unset. */
+    zone: text('zone'),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

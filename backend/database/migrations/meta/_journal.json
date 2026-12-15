@@ -1037,6 +1037,13 @@
       "when": 1797322656495,
       "tag": "0147_review_chases",
       "breakpoints": true
+    },
+    {
+      "idx": 148,
+      "version": "7",
+      "when": 1797323180145,
+      "tag": "0148_weekly_update_workflow",
+      "breakpoints": true
     }
   ]
 }
