@@ -67,3 +67,20 @@ export function countByStatus(cards: readonly { status: IssueStatus }[]): Map<Is
 export function canMoveCards(canEdit: boolean, manual: boolean): boolean {
   return canEdit && manual;
 }
+
+/**
+ * The cards J, K, H and L step through, column by column as drawn, a folded
+ * column's left out. Shown as a table or a timeline, `order` is every issue
+ * top to bottom, as one column.
+ */
+export function keyColumns(
+  columns: readonly IssueStatus[],
+  folded: readonly IssueStatus[],
+  cards: readonly { id: string; status: IssueStatus }[],
+  order: readonly string[] | null,
+): (readonly string[])[] {
+  if (order) return [order];
+  return columns.map((column) =>
+    folded.includes(column) ? [] : cards.filter((c) => c.status === column).map((c) => c.id),
+  );
+}

@@ -44,6 +44,8 @@ export type LocalIssue = {
   commentCount?: number;
   /** The issue it is part of (C1); absent for a card made offline. */
   parentId?: string | null;
+  /** The cycle it is planned for, as the server last said; absent for a card made offline. */
+  cycleId?: string | null;
   updatedAt: string | null;
   /** True while the row exists only locally or has unflushed edits. */
   pending: boolean;
