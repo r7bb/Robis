@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Message someone from their profile** (2026-12-15). A Message button on a
+  teammate's profile opens New message with them already picked. It still
+  says who can read the conversation before anything is sent.
 - **The command palette finds Automations, and Direct messages where they
   are on** (2026-12-15). Typing "automations", "rules" or "dm" in the
   command palette now goes straight to the page. Direct messages show up

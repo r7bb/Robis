@@ -1,4 +1,4 @@
-import type { contracts, ResponseOf } from '@robis/shared';
+import { can, type contracts, type ResponseOf, type Role } from '@robis/shared';
 
 /** Direct messages as the API's contracts describe them (`shared/contracts/src/http/direct.ts`). */
 
@@ -50,4 +50,35 @@ export function flattenDirect(pages: readonly DirectPage[] | undefined): DirectM
 export function periodLabel(days: number): string {
   if (days % 365 === 0) return days === 365 ? '1 year' : `${days / 365} years`;
   return days === 1 ? '1 day' : `${days} days`;
+}
+
+/**
+ * Whether a profile offers Message: direct messages on in the workspace,
+ * someone else's profile, a person rather than an agent, and a role that may
+ * start one (a guest answers but does not start).
+ */
+export function mayMessage(about: {
+  enabled: boolean;
+  role: Role | undefined;
+  mine: boolean;
+  kind: 'human' | 'agent';
+}): boolean {
+  if (!about.enabled || about.mine || about.kind !== 'human') return false;
+  return about.role !== undefined && can(about.role, 'direct:create');
+}
+
+/**
+ * Who a Message link picks on New message: the person it names, only when
+ * they are someone else here and a person, so a stale or edited link picks
+ * nobody rather than sending an id the server would refuse.
+ */
+export function pickedFromLink(
+  userId: string | null,
+  people: readonly { userId: string; kind: 'human' | 'agent' }[],
+  me: string | null,
+): string[] {
+  if (!userId || userId === me) return [];
+  return people.some((person) => person.userId === userId && person.kind === 'human')
+    ? [userId]
+    : [];
 }

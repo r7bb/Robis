@@ -22,14 +22,23 @@ export function DirectView({
   workspaceId,
   role,
   selectedId,
+  startWith = null,
   onSelect,
 }: {
   workspaceId: string;
   role: Role | undefined;
   selectedId: string | null;
+  /** Someone to open New message with, picked: Message on their profile. */
+  startWith?: string | null;
+  /** Choosing a conversation, or none, also lets go of `startWith`. */
   onSelect: (conversationId: string | null) => void;
 }) {
-  const [starting, setStarting] = useState(false);
+  const [opened, setOpened] = useState(false);
+  const starting = opened || (startWith !== null && mayStart(role));
+  const setStarting = (on: boolean) => {
+    setOpened(on);
+    if (!on && startWith !== null) onSelect(selectedId);
+  };
   const showThread = selectedId !== null && !starting;
 
   return (
@@ -63,9 +72,10 @@ export function DirectView({
           <div className="w-full max-w-lg">
             <StartDirect
               workspaceId={workspaceId}
+              startWith={startWith}
               onCancel={() => setStarting(false)}
               onStarted={(id) => {
-                setStarting(false);
+                setOpened(false);
                 onSelect(id);
               }}
             />

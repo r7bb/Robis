@@ -11,6 +11,7 @@ import { channelHref, issueHref } from '../../lib/links.ts';
 import { localTimeLine } from '../../lib/local-time.ts';
 import { usePageTitle } from '../../lib/page-title.ts';
 import { ago } from '../../lib/time.ts';
+import { MessageButton } from '../direct/message-button.tsx';
 import { FollowButton, MuteButton } from '../feed/follow-button.tsx';
 import { statusLine } from '../status/status-line.ts';
 import { HighlightsRow } from '../stories/highlights-row.tsx';
@@ -83,6 +84,12 @@ export function ProfileView({ workspaceId, userId }: { workspaceId: string; user
               userId={person.userId}
               name={person.name}
               size="md"
+            />
+            <MessageButton
+              workspaceId={workspaceId}
+              userId={person.userId}
+              name={person.name}
+              kind={person.kind}
             />
             <MuteButton workspaceId={workspaceId} userId={person.userId} name={person.name} />
             <CopyProfileLink workspaceId={workspaceId} userId={person.userId} />

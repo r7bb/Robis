@@ -6,6 +6,7 @@ import { Avatar } from '../../components/ui/avatar.tsx';
 import { Button, InlineError } from '../../components/ui/primitives.tsx';
 import { ApiError } from '../../lib/api.ts';
 import { useMyId, usePeople } from '../../lib/use-people.ts';
+import { pickedFromLink } from './direct-model.ts';
 import { useStartDirect } from './use-direct.ts';
 
 /** People shown before a search narrows them. */
@@ -21,10 +22,13 @@ const PICKED_MAX = DIRECT_GROUP_MAX - 1;
  */
 export function StartDirect({
   workspaceId,
+  startWith = null,
   onStarted,
   onCancel,
 }: {
   workspaceId: string;
+  /** Someone to have picked already: Message on their profile. */
+  startWith?: string | null;
   onStarted: (conversationId: string) => void;
   onCancel: () => void;
 }) {
@@ -32,7 +36,10 @@ export function StartDirect({
   const me = useMyId();
   const start = useStartDirect(workspaceId);
   const [query, setQuery] = useState('');
-  const [picked, setPicked] = useState<readonly string[]>([]);
+  // Untouched, the pick is whoever the link named, once the people load;
+  // the first tap makes it the person's own.
+  const [chosen, setChosen] = useState<readonly string[] | null>(null);
+  const picked = chosen ?? pickedFromLink(startWith, list, me);
   const fieldId = useId();
   const full = picked.length >= PICKED_MAX;
 
@@ -54,9 +61,7 @@ export function StartDirect({
   }, [list, me, query, picked]);
 
   const toggle = (userId: string) =>
-    setPicked((now) =>
-      now.includes(userId) ? now.filter((id) => id !== userId) : [...now, userId],
-    );
+    setChosen(picked.includes(userId) ? picked.filter((id) => id !== userId) : [...picked, userId]);
   const begin = () =>
     start.mutate([...picked], { onSuccess: (answer) => onStarted(answer.conversation.id) });
 

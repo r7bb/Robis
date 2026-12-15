@@ -239,6 +239,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Message someone from their profile.** A Message button on a teammate's
+  profile opens New message with them already picked. It still says who can
+  read the conversation before anything is sent.
 - **The command palette finds Automations, and Direct messages where they
   are on.** Typing "automations", "rules" or "dm" in the command palette now
   goes straight to the page. Direct messages show up only in a workspace
@@ -247,10 +250,6 @@ no write lost and nothing done twice.
   asking before it changes anything.** Three workflows from a fixed
   catalogue, each running as its own agent member. A change they want waits
   for a person to approve it, and a workflow mostly declined pauses itself.
-- **Direct messages, read by the people in them and nobody else.** Write to
-  one person or a small group privately. Admins and owners cannot read it,
-  it is off until an owner turns it on, and it can be searched, downloaded,
-  blocked and reported.
 
 <!-- latest:end -->
 

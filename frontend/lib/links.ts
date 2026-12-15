@@ -12,6 +12,8 @@ export const COMPOSE_PARAM = 'new';
 export const CHANNEL_PARAM = 'channel';
 /** On a board: the issue open in the peek over it. */
 export const PEEK_PARAM = 'issue';
+/** On direct messages: the person New message opens with, picked. */
+export const DIRECT_WITH_PARAM = 'with';
 
 /** This address with one parameter set, or taken out when `value` is null; the rest kept. */
 export function withParam(
@@ -69,4 +71,9 @@ export function spaceHref(workspaceId: string, spaceId: string): string {
 
 export function threadHref(workspaceId: string, threadId: string): string {
   return `/workspaces/${workspaceId}/spaces/threads/${threadId}`;
+}
+
+/** New message with this person picked: from Message on their profile. */
+export function directWithHref(workspaceId: string, userId: string): string {
+  return `/workspaces/${workspaceId}/direct?${DIRECT_WITH_PARAM}=${encodeURIComponent(userId)}`;
 }
