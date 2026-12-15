@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **G then D opens your direct messages** (2026-12-15). Press G, then D, on
+  any workspace page to open Direct messages, as G then F opens the Feed.
+  The ? list of shortcuts shows it too.
 - **Approve an agent’s changes from your home page** (2026-12-15). Needs you
   on the home page now starts with the changes an agent asks you to approve,
   across your workspaces, with Approve and Decline right there.

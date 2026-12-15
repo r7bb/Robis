@@ -321,6 +321,8 @@ function DirectLink({ workspaceId }: { workspaceId: string }) {
     <Link
       href={href}
       aria-current={here ? 'page' : undefined}
+      aria-keyshortcuts={keyshortcutFor('direct')}
+      title="G then D"
       className={`${ROW} ${rowTone(here)}`}
     >
       <span className={`min-w-0 flex-1 truncate ${waiting > 0 ? 'font-medium text-content' : ''}`}>

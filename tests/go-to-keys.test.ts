@@ -115,6 +115,13 @@ describe('the table', () => {
     expect(keyshortcutFor('feed')).toBe('g f');
     expect(keyshortcutFor('documents')).toBeUndefined();
   });
+
+  test('G then D: your direct messages', () => {
+    const direct = GO_TO.find((g) => g.key === 'd')!;
+    expect(direct.name).toBe('Direct messages');
+    expect(goToHref('ws1', direct)).toBe('/workspaces/ws1/direct');
+    expect(keyshortcutFor('direct')).toBe('g d');
+  });
 });
 
 describe('G then Y: your own profile', () => {

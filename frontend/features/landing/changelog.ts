@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-15',
     area: 'Product',
+    title: 'G then D opens your direct messages',
+    brief:
+      'Press G, then D, on any workspace page to open Direct messages, as G then F opens the Feed. The ? list of shortcuts shows it too.',
+    summary:
+      'Every page in the sidebar has a G-then-letter shortcut, and Direct messages now has one as well: G then D. The sidebar link says so when you hover it and to a screen reader, and the ? list of keys that work everywhere includes it. In a workspace with direct messages off, it leads to the page that says they are off.',
+    checked:
+      'Unit tests for the go-to keys: each letter still leads to one page, and G then D leads to Direct messages and is the key the sidebar names; lint and typecheck.',
+  },
+  {
+    date: '2026-12-15',
+    area: 'Product',
     title: 'Approve an agent’s changes from your home page',
     brief:
       'Needs you on the home page now starts with the changes an agent asks you to approve, across your workspaces, with Approve and Decline right there.',

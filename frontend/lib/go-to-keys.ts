@@ -28,6 +28,8 @@ export const GO_TO: readonly GoTo[] = [
   { key: 'r', name: 'Releases', path: 'releases' },
   { key: 'o', name: 'Automations', path: 'automations' },
   { key: 'p', name: 'People', path: 'people' },
+  // Where direct messages are off, the page says so and nothing else.
+  { key: 'd', name: 'Direct messages', path: 'direct' },
   { key: 'y', name: 'Your profile', path: YOUR_PROFILE },
 ];
 

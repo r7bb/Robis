@@ -239,15 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **G then D opens your direct messages.** Press G, then D, on any workspace
+  page to open Direct messages, as G then F opens the Feed. The ? list of
+  shortcuts shows it too.
 - **Approve an agent’s changes from your home page.** Needs you on the home
   page now starts with the changes an agent asks you to approve, across your
   workspaces, with Approve and Decline right there.
 - **Mark a direct message unread to come back to it.** Mark unread on
   someone's direct message sets the conversation aside: it and what follows
   count as unread again, for you alone, until you open it.
-- **Message anyone from the command palette.** Type a name in the command
-  palette and "Message" them opens New message with them picked, where the
-  workspace has direct messages on.
 
 <!-- latest:end -->
 
