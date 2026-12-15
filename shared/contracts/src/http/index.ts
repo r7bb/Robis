@@ -20,6 +20,7 @@ import { exportContracts } from './exports.ts';
 import { feedContracts } from './feed.ts';
 import { feedHighlightContracts } from './feed-highlights.ts';
 import { feedbackContracts } from './feedback.ts';
+import { forecastContracts } from './forecasts.ts';
 import { githubContracts } from './github.ts';
 import { importContracts } from './imports.ts';
 import { insightContracts } from './insights.ts';
@@ -102,6 +103,14 @@ export {
   SUGGESTION_ACTIONS,
   SUGGESTION_KINDS,
 } from './feedback.ts';
+export {
+  FORECAST_HORIZON_WEEKS,
+  FORECAST_MIN_WEEKS,
+  FORECAST_STATES,
+  FORECAST_TRIALS,
+  FORECAST_WEEKS,
+  type ForecastState,
+} from './forecasts.ts';
 export { PULL_REQUEST_STATES } from './github.ts';
 export {
   IMPORT_CSV_MAX_BYTES,
@@ -190,6 +199,7 @@ export const contracts = {
   ...repeatContracts,
   ...issueTemplateContracts,
   ...releaseContracts,
+  ...forecastContracts,
   ...triageContracts,
   ...timeEntryContracts,
   ...notificationSettingContracts,

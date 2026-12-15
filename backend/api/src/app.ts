@@ -63,6 +63,7 @@ import { feedRoutes } from './routes/feed.ts';
 import { feedHighlightRoutes } from './routes/feed-highlights.ts';
 import { feedbackRoutes } from './routes/feedback.ts';
 import { followRoutes } from './routes/follows.ts';
+import { forecastRoutes } from './routes/forecasts.ts';
 import { githubRoutes } from './routes/github.ts';
 import { importRoutes } from './routes/imports.ts';
 import { insightRoutes } from './routes/insights.ts';
@@ -409,6 +410,7 @@ export function buildApp({
   app.register(cycleRoutes, { db });
   app.register(currentCycleRoutes, { db });
   app.register(cycleBurnUpRoutes, { db });
+  app.register(forecastRoutes, { db });
   app.register(issueTemplateRoutes, { db });
   app.register(releaseRoutes, { db });
   app.register(releasePublicationRoutes, { db });

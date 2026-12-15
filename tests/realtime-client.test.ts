@@ -85,6 +85,7 @@ describe('what an event makes stale', () => {
       ['workload', W],
       ['releases', W],
       ['release', W],
+      ['forecast', W],
     ]);
   });
 

@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-343 routes.
+345 routes.
 
 ## activity
 
@@ -780,6 +780,14 @@ How many of a cycle’s issues were done, and how many were planned, by the end 
 - Query: `timeZone`
 - Answers: 200
 - Name: `cycles.burnup`
+
+### `GET /workspaces/{workspaceId}/cycles/{cycleId}/forecast`
+
+The chance a cycle’s open issues are done by its last day, and the days they are likely and almost surely done by, from how many issues its board finished each week over up to twelve weeks.
+
+- Query: `timeZone`
+- Answers: 200
+- Name: `cycles.forecast`
 
 ### `POST /workspaces/{workspaceId}/cycles/{cycleId}/rollover`
 
@@ -2152,6 +2160,14 @@ Rename a release or move its day, until it ships.
 - Body: `name`, `targetOn`
 - Answers: 200
 - Name: `releases.update`
+
+### `GET /workspaces/{workspaceId}/releases/{releaseId}/forecast`
+
+When a release’s open issues are likely to be done: the days half and 85 in 100 of 2,000 simulated futures finish by, drawn from how many issues its boards finished each week over up to twelve weeks, and the chance of being done by the day it is aimed at.
+
+- Query: `timeZone`
+- Answers: 200
+- Name: `releases.forecast`
 
 ### `DELETE /workspaces/{workspaceId}/releases/{releaseId}/publication`
 

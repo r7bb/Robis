@@ -11,6 +11,7 @@ import { boardHref, issueHref } from '../../lib/links.ts';
 import { useMyId } from '../../lib/use-people.ts';
 import { ChangelogSwitch } from './changelog-switch.tsx';
 import { PublishPanel } from './publish-panel.tsx';
+import { ReleaseForecast } from './release-forecast.tsx';
 import { type Release, releasesKey, useReleases } from './use-releases.ts';
 
 const FIELD =
@@ -178,6 +179,7 @@ function ReleaseDetail({
   const mayTakeAway = Boolean(role) && (can(role!, 'project:delete') || release.createdBy === me);
   const issues = detail.data?.issues ?? [];
   const failed = ship.error ?? takeAway.error;
+  const open = release.total - release.done - release.canceled;
 
   return (
     <div className="space-y-3 border-t border-line px-4 py-3">
@@ -187,6 +189,9 @@ function ReleaseDetail({
       {detail.isSuccess && issues.length === 0 ? (
         <p className="text-xs text-faint">Nothing in it yet.</p>
       ) : null}
+      {release.shippedAt ? null : (
+        <ReleaseForecast workspaceId={workspaceId} releaseId={release.id} open={open} />
+      )}
       {release.notes ? <ReleaseNotes notes={release.notes} /> : null}
       {release.shippedAt ? (
         <PublishPanel workspaceId={workspaceId} releaseId={release.id} role={role} />
