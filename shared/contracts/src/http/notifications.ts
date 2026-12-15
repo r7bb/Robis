@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ISSUE_PRIORITIES } from '../domain.ts';
 import { uuid } from '../schemas.ts';
 import { contract, timestamp } from './contract.ts';
 
@@ -50,6 +51,19 @@ const notification = z.object({
   createdAt: timestamp,
   actorId: uuid.nullable(),
   actorName: z.string().nullable(),
+  /**
+   * Where the issue it is about stands now, read fresh, for the Priority
+   * inbox: still open or not, how many open issues wait on it (counted only
+   * while it is given to you), and its priority. Null when it names no
+   * issue, or one in a workspace you are no longer in.
+   */
+  issue: z
+    .object({
+      open: z.boolean(),
+      blocking: z.number().int(),
+      priority: z.enum(ISSUE_PRIORITIES),
+    })
+    .nullable(),
 });
 
 export const notificationContracts = {

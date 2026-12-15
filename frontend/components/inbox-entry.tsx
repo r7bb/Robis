@@ -1,5 +1,6 @@
 'use client';
 
+import { CheckIcon, ClockIcon } from '@phosphor-icons/react';
 import { contracts } from '@robis/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
@@ -8,6 +9,8 @@ import { call, type NotificationItem } from '../lib/api.ts';
 import { localToday } from '../lib/due-date.ts';
 import { isWaiting } from '../lib/inbox-tabs.ts';
 import { describeNotification, notificationHref, relativeDay } from '../lib/notification-text.ts';
+import type { PriorityWhy } from '../lib/priority-inbox.ts';
+import { PriorityReasonLine } from './priority-reason.tsx';
 import { formatWhen, SnoozeChoices } from './snooze-choices.tsx';
 
 /** Kinds whose subject is an issue key. */
@@ -66,8 +69,28 @@ const RELEASE_SAYS = {
   past: 'was due',
 } as const;
 
-function headlineFor(item: NotificationItem) {
+/** Kinds whose own words say when; in Priority the reason above says it, so they name only what. */
+const SAYS_WHEN: ReadonlySet<string> = new Set(['issue_due', 'cycle_ending', 'release_due']);
+
+/** What an entry is about, its reason above saying when ("Due today"): the issue, cycle or release. */
+function subjectOnly(item: NotificationItem) {
+  if (item.kind !== 'issue_due') {
+    const fallback = item.kind === 'release_due' ? 'A release' : 'A cycle';
+    return <span className="font-medium">{item.payload.title ?? fallback}</span>;
+  }
+  return (
+    <>
+      <span className="font-medium">{item.payload.issueTitle ?? 'An issue'}</span>
+      {item.payload.issueKey ? (
+        <span className="ml-1 font-mono text-xs text-faint">{item.payload.issueKey}</span>
+      ) : null}
+    </>
+  );
+}
+
+function headlineFor(item: NotificationItem, reasoned: boolean) {
   if (item.kind === 'nudge') return item.payload.title ?? 'Suggestion';
+  if (reasoned && SAYS_WHEN.has(item.kind)) return subjectOnly(item);
 
   if (item.kind === 'cycle_ending') {
     return (
@@ -121,7 +144,9 @@ function headlineFor(item: NotificationItem) {
   );
 }
 
-function bodyFor(item: NotificationItem): string | undefined {
+function bodyFor(item: NotificationItem, reasoned: boolean): string | undefined {
+  // Its title is the headline already.
+  if (reasoned && item.kind === 'issue_due') return undefined;
   if (item.kind === 'invitation') return 'Accept or decline it on your workspaces page.';
   if (item.kind === 'export') return 'Download it once, from the People page.';
   return item.kind === 'nudge' || item.kind === 'cycle_ending' || item.kind === 'release_due'
@@ -129,21 +154,61 @@ function bodyFor(item: NotificationItem): string | undefined {
     : describeNotification(item).body;
 }
 
+/** Under an entry's words: how many comments fold under it, and when one snoozed is back. */
+function EntryNotes({ more, backAt }: { more: number; backAt: string | null }) {
+  return (
+    <>
+      {more > 0 ? (
+        <p className="mt-1 text-[11px] text-muted">
+          and {more} more {more === 1 ? 'comment' : 'comments'} on it
+        </p>
+      ) : null}
+      {backAt ? (
+        <p className="mt-1 text-[11px] text-accent-soft">Back {formatWhen(backAt)}</p>
+      ) : null}
+    </>
+  );
+}
+
+/** Under an entry, shown as a finger moves it: what letting go there does. */
+function SwipeUnderlay({ snoozeWord }: { snoozeWord: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 flex items-center justify-between bg-surface px-5 text-xs font-medium text-faint opacity-0 group-data-[swiping]/row:opacity-100"
+    >
+      <span className="flex items-center gap-1.5 transition-colors group-data-[swipe=done]/row:text-accent-soft">
+        <CheckIcon className="h-4 w-4" weight="bold" />
+        Done
+      </span>
+      <span className="flex items-center gap-1.5 transition-colors group-data-[swipe=snooze]/row:text-accent-soft">
+        {snoozeWord}
+        <ClockIcon className="h-4 w-4" weight="bold" />
+      </span>
+    </div>
+  );
+}
+
 /**
- * One inbox entry: where it leads, put off for later, or dismissed. One
- * waiting under Later says when it is back, and can be brought back now.
+ * One inbox entry: where it leads, put off for later, or done. In Priority
+ * it says first why it is there (`why`). One waiting under Later says when
+ * it is back, and can be brought back now. On a phone it swipes: right for
+ * done, left to snooze (use-swipe-triage.ts reads the data marks here).
  */
 export function InboxEntry({
   item,
   more = 0,
+  why = null,
   onOpen,
-  onDismiss,
+  onDone,
 }: {
   item: NotificationItem;
   /** Older comments on the same issue folded under this one. */
   more?: number;
+  /** Why it is in Priority; null elsewhere. */
+  why?: PriorityWhy | null;
   onOpen: () => void;
-  onDismiss: () => void;
+  onDone: () => void;
 }) {
   const queryClient = useQueryClient();
   const [choosing, setChoosing] = useState(false);
@@ -159,66 +224,65 @@ export function InboxEntry({
       return queryClient.invalidateQueries({ queryKey: ['notifications'] });
     },
   });
+  const unread = !item.readAt && !waiting;
+  // Read, it steps back; one waiting under Later is not read yet.
+  const dim = Boolean(item.readAt) && !waiting;
+  const body = bodyFor(item, why !== null);
 
   return (
-    <li className={item.readAt && !waiting ? 'opacity-60' : ''}>
-      <div className="flex items-start hover:bg-surface">
+    <li data-inbox-row data-entry-id={item.id} className="group/row relative overflow-hidden">
+      <SwipeUnderlay snoozeWord={waiting ? 'Bring back' : 'Snooze'} />
+      <div
+        data-swipe-face
+        className="relative flex items-start bg-raised transition-colors hover:bg-surface touch-pan-y"
+      >
         <Link
           href={hrefFor(item)}
           onClick={onOpen}
           data-entry-link
-          className="min-w-0 flex-1 px-4 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-soft"
+          className={`min-w-0 flex-1 px-4 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-soft ${
+            dim ? 'opacity-60' : ''
+          }`}
         >
+          {why ? <PriorityReasonLine why={why} /> : null}
           <div className="flex items-baseline justify-between gap-2">
-            <span className="text-sm text-content">{headlineFor(item)}</span>
-            {!item.readAt && !waiting && (
+            <span className="text-sm text-content">{headlineFor(item, why !== null)}</span>
+            {unread && (
               <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent-soft" />
             )}
           </div>
-          {bodyFor(item) && <p className="mt-1 line-clamp-2 text-xs text-faint">{bodyFor(item)}</p>}
-          {more > 0 ? (
-            <p className="mt-1 text-[11px] text-muted">
-              and {more} more {more === 1 ? 'comment' : 'comments'} on it
-            </p>
-          ) : null}
-          {waiting && (
-            <p className="mt-1 text-[11px] text-accent-soft">
-              Back {formatWhen(item.snoozedUntil!)}
-            </p>
-          )}
+          {body && <p className="mt-1 line-clamp-2 text-xs text-faint">{body}</p>}
+          <EntryNotes more={more} backAt={waiting ? item.snoozedUntil : null} />
         </Link>
-        <div className="mr-2 mt-2 flex shrink-0 items-center gap-0.5">
+        <div className="mr-1.5 mt-1.5 flex shrink-0 items-center gap-0.5 md:mr-2 md:mt-2">
           <button
             type="button"
             data-snooze
             onClick={() => (waiting ? snooze.mutate(null) : setChoosing((open) => !open))}
             aria-expanded={waiting ? undefined : choosing}
             disabled={snooze.isPending}
-            className="rounded px-1.5 py-1 text-[11px] text-faint transition hover:bg-raised hover:text-content disabled:opacity-50"
+            title={waiting ? undefined : 'Snooze (H)'}
+            className="inline-flex h-9 items-center gap-1 rounded-md px-2 text-[11px] text-faint transition-colors hover:bg-surface hover:text-content disabled:opacity-50 md:h-7 md:px-1.5"
           >
-            {waiting ? 'Bring back' : 'Snooze'}
+            {waiting ? (
+              'Bring back'
+            ) : (
+              <>
+                <ClockIcon aria-hidden="true" className="h-3.5 w-3.5" />
+                <span className="sr-only md:not-sr-only">Snooze</span>
+              </>
+            )}
           </button>
-          {/* No confirmation here: dismissing an inbox entry destroys
-              nothing, and a modal per notification would be worse than
-              the mistake it prevents. */}
+          {/* No confirmation here: Undo is offered for a moment after, and
+              a modal per notification would be worse than the mistake. */}
           <button
             type="button"
-            onClick={onDismiss}
-            aria-label="Dismiss notification"
-            title="Dismiss"
-            className="rounded p-1.5 text-faint transition hover:bg-danger/10 hover:text-danger-soft"
+            onClick={onDone}
+            aria-label="Mark done"
+            title="Done (E)"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-md text-faint transition-colors hover:bg-accent/10 hover:text-content md:h-7 md:w-7"
           >
-            <svg
-              viewBox="0 0 16 16"
-              aria-hidden="true"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              className="h-3.5 w-3.5"
-            >
-              <path d="M4 4l8 8M12 4l-8 8" />
-            </svg>
+            <CheckIcon aria-hidden="true" className="h-4 w-4" weight="bold" />
           </button>
         </div>
       </div>

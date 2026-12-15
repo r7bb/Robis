@@ -1,6 +1,15 @@
-import { type Database, notifications, outsideTwoFactorWorkspaces, users } from '@robis/database';
-import { contracts, isUuid, isWithinSnooze } from '@robis/shared';
-import { and, desc, eq, isNull, lte, or, sql } from 'drizzle-orm';
+import {
+  type Database,
+  issueBlocks,
+  issues,
+  notifications,
+  outsideTwoFactorWorkspaces,
+  users,
+  workspaceMembers,
+} from '@robis/database';
+import { contracts, type IssuePriority, isUuid, isWithinSnooze } from '@robis/shared';
+import { and, desc, eq, inArray, isNull, lte, notInArray, or, sql } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
 import type { FastifyInstance } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
@@ -25,6 +34,63 @@ const notWaiting = () =>
 
 /** Newest first, one back from a snooze counted from when it came back. */
 const shownAt = sql`greatest(${notifications.createdAt}, coalesce(${notifications.snoozedUntil}, ${notifications.createdAt}))`;
+
+/** Finished one way or the other: nothing waits on it, and it asks nothing more. */
+const CLOSED_STATUSES = ['DONE', 'CANCELED'] as const;
+
+/** An issue waiting on another (the other side of a blocked-by link). */
+const waiting = alias(issues, 'waiting');
+
+type IssueStanding = { open: boolean; blocking: number; priority: IssuePriority };
+
+/**
+ * Where each issue the inbox names stands now, for the Priority inbox (see
+ * the contract): read fresh rather than kept on the notification, so a
+ * finished issue stops asking. Only issues in workspaces `userId` is still
+ * in; open issues waiting on one are counted only while it is theirs.
+ */
+async function issueStandings(
+  db: Database,
+  userId: string,
+  issueIds: readonly string[],
+): Promise<Map<string, IssueStanding>> {
+  if (issueIds.length === 0) return new Map();
+  const rows = await db
+    .select({
+      id: issues.id,
+      status: issues.status,
+      priority: issues.priority,
+      assigneeId: issues.assigneeId,
+      blocking: sql<number>`count(${waiting.id})::int`,
+    })
+    .from(issues)
+    .innerJoin(
+      workspaceMembers,
+      and(
+        eq(workspaceMembers.workspaceId, issues.workspaceId),
+        eq(workspaceMembers.userId, userId),
+      ),
+    )
+    .leftJoin(issueBlocks, eq(issueBlocks.blockerId, issues.id))
+    .leftJoin(
+      waiting,
+      and(eq(waiting.id, issueBlocks.blockedId), notInArray(waiting.status, [...CLOSED_STATUSES])),
+    )
+    .where(inArray(issues.id, [...issueIds]))
+    .groupBy(issues.id);
+  return new Map(
+    rows.map((row) => {
+      const open = !(CLOSED_STATUSES as readonly string[]).includes(row.status);
+      const theirs = open && row.assigneeId === userId;
+      return [row.id, { open, blocking: theirs ? row.blocking : 0, priority: row.priority }];
+    }),
+  );
+}
+
+/** The issue a notification's payload names, when it names one by a well-formed id. */
+function issueIdOf(payload: { issueId?: unknown }): string | null {
+  return typeof payload.issueId === 'string' && isUuid(payload.issueId) ? payload.issueId : null;
+}
 
 export async function notificationRoutes(app: FastifyInstance, opts: { db: Database }) {
   const { db } = opts;
@@ -66,7 +132,14 @@ export async function notificationRoutes(app: FastifyInstance, opts: { db: Datab
         .orderBy(desc(shownAt))
         .limit(100);
 
-      const items = rows.map((row) => ({ ...row, payload: JSON.parse(row.payload) }));
+      const parsed = rows.map((row) => ({ ...row, payload: JSON.parse(row.payload) }));
+      const named = parsed.map((row) => issueIdOf(row.payload));
+      const issueIds = [...new Set(named.filter((id): id is string => id !== null))];
+      const standings = await issueStandings(db, user.id, issueIds);
+      const items = parsed.map((row) => {
+        const issueId = issueIdOf(row.payload);
+        return { ...row, issue: (issueId && standings.get(issueId)) || null };
+      });
 
       return {
         notifications: items,

@@ -1,6 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 import { NOTIFICATION_KINDS } from '@robis/shared';
-import { groupInbox, inboxTabOf, splitInbox, unreadEntries } from '@robis/web/lib/inbox-tabs.ts';
+import {
+  groupInbox,
+  inboxTabOf,
+  splitInbox,
+  unreadAmong,
+  unreadEntries,
+} from '@robis/web/lib/inbox-tabs.ts';
 
 describe('the inbox in two', () => {
   test('what asks something of you is Priority', () => {
@@ -28,36 +34,62 @@ describe('the inbox in two', () => {
     }
   });
 
-  test('splits in order and counts what is unread in each', () => {
+  /** An entry made at `hour` o'clock today, unread unless `read`. */
+  const item = (
+    id: string,
+    kind: string,
+    hour: number,
+    extra: { read?: boolean; snoozedUntil?: string | null; dueOn?: string } = {},
+  ) => ({
+    id,
+    kind,
+    readAt: extra.read ? '2026-11-24T23:00:00Z' : null,
+    createdAt: `2026-11-24T${String(hour).padStart(2, '0')}:00:00Z`,
+    snoozedUntil: extra.snoozedUntil ?? null,
+    payload: extra.dueOn ? { dueOn: extra.dueOn } : {},
+    issue: null,
+  });
+  const now = Date.parse('2026-11-24T10:00:00Z');
+  const today = '2026-11-24';
+
+  test('Priority is ranked, Other keeps the list order, and each counts what is unread', () => {
     const items = [
-      { id: 1, kind: 'issue_comment', readAt: null },
-      { id: 2, kind: 'mention', readAt: null },
-      { id: 3, kind: 'nudge', readAt: '2026-11-19T00:00:00Z' },
-      { id: 4, kind: 'assignment', readAt: '2026-11-19T00:00:00Z' },
-      { id: 5, kind: 'meeting', readAt: null },
+      item('1', 'issue_comment', 9),
+      item('2', 'mention', 8),
+      item('3', 'nudge', 7, { read: true }),
+      item('4', 'assignment', 6, { read: true }),
+      item('5', 'meeting', 5),
+      item('6', 'issue_due', 4, { dueOn: today }),
     ];
-    const split = splitInbox(items);
-    expect(split.priority.items.map((i) => i.id)).toEqual([2, 4, 5]);
-    expect(split.priority.unread).toBe(2);
-    expect(split.other.items.map((i) => i.id)).toEqual([1, 3]);
+    const split = splitInbox(items, now, today);
+    // Due today first, then a mention, then what was given to you, then the meeting.
+    expect(split.priority.items.map((i) => i.id)).toEqual(['6', '2', '4', '5']);
+    expect(split.priority.unread).toBe(3);
+    expect(split.other.items.map((i) => i.id)).toEqual(['1', '3']);
     expect(split.other.unread).toBe(1);
   });
 
+  test('a Priority kind that asks nothing now is in Other', () => {
+    const over = { ...item('1', 'cycle_ending', 9), payload: { endsOn: '2026-11-20' } };
+    const split = splitInbox([over], now, today);
+    expect(split.priority.items).toEqual([]);
+    expect(split.other.items.map((i) => i.id)).toEqual(['1']);
+  });
+
   test('what is snoozed waits under Later, soonest first, and counts as nothing yet', () => {
-    const now = Date.parse('2026-11-24T10:00:00Z');
     const items = [
-      { id: 1, kind: 'mention', readAt: null, snoozedUntil: '2026-11-27T09:00:00Z' },
-      { id: 2, kind: 'issue_comment', readAt: null, snoozedUntil: '2026-11-25T09:00:00Z' },
+      item('1', 'mention', 1, { snoozedUntil: '2026-11-27T09:00:00Z' }),
+      item('2', 'issue_comment', 2, { snoozedUntil: '2026-11-25T09:00:00Z' }),
       // Its time has come: back where it belongs, unread.
-      { id: 3, kind: 'mention', readAt: null, snoozedUntil: '2026-11-24T09:00:00Z' },
-      { id: 4, kind: 'nudge', readAt: null, snoozedUntil: null },
+      item('3', 'mention', 3, { snoozedUntil: '2026-11-24T09:00:00Z' }),
+      item('4', 'nudge', 4),
     ];
-    const split = splitInbox(items, now);
-    expect(split.later.items.map((i) => i.id)).toEqual([2, 1]);
+    const split = splitInbox(items, now, today);
+    expect(split.later.items.map((i) => i.id)).toEqual(['2', '1']);
     expect(split.later.unread).toBe(0);
-    expect(split.priority.items.map((i) => i.id)).toEqual([3]);
+    expect(split.priority.items.map((i) => i.id)).toEqual(['3']);
     expect(split.priority.unread).toBe(1);
-    expect(split.other.items.map((i) => i.id)).toEqual([4]);
+    expect(split.other.items.map((i) => i.id)).toEqual(['4']);
   });
 });
 
@@ -123,5 +155,25 @@ describe('a tab counts entries as shown', () => {
         entry('c1', 'issue_comment', 'A', false),
       ]),
     ).toBe(1);
+  });
+});
+
+describe('what leaves the list takes off the count', () => {
+  const now = Date.parse('2026-11-24T10:00:00Z');
+  const items = [
+    { id: 'a', readAt: null, snoozedUntil: null },
+    { id: 'b', readAt: '2026-11-24T09:00:00Z', snoozedUntil: null },
+    { id: 'c', readAt: null, snoozedUntil: '2026-11-25T09:00:00Z' },
+    { id: 'd', readAt: null, snoozedUntil: '2026-11-24T09:00:00Z' },
+  ];
+
+  test('only unread entries not waiting under Later count', () => {
+    expect(unreadAmong(items, new Set(['a', 'b', 'c', 'd']), now)).toBe(2);
+    expect(unreadAmong(items, new Set(['b', 'c']), now)).toBe(0);
+  });
+
+  test('nothing named, nothing taken off', () => {
+    expect(unreadAmong(items, new Set(), now)).toBe(0);
+    expect(unreadAmong([], new Set(['a']), now)).toBe(0);
   });
 });

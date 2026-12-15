@@ -16355,6 +16355,42 @@
                               "string",
                               "null"
                             ]
+                          },
+                          "issue": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "open": {
+                                    "type": "boolean"
+                                  },
+                                  "blocking": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "priority": {
+                                    "type": "string",
+                                    "enum": [
+                                      "NONE",
+                                      "LOW",
+                                      "MEDIUM",
+                                      "HIGH",
+                                      "URGENT"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "open",
+                                  "blocking",
+                                  "priority"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -16368,7 +16404,8 @@
                           "snoozedUntil",
                           "createdAt",
                           "actorId",
-                          "actorName"
+                          "actorName",
+                          "issue"
                         ],
                         "additionalProperties": false
                       }

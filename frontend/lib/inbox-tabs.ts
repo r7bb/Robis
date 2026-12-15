@@ -1,11 +1,15 @@
 /**
- * The inbox in two (idea 4): Priority, what asks something of you (you were
- * named, given an issue, invited, a meeting you are in changed, or a cycle
- * with your work open ends tomorrow), and
- * Other, what is good to know (comments on your issues, suggestions). Any
- * kind not named here is Other, so a new kind never jumps the queue. Later
- * holds what was snoozed, until its time comes.
+ * The inbox in three: Priority, what needs you, ranked with the reason each
+ * entry is there (priority-inbox.ts: you were named, given an issue, it is
+ * due or overdue, others wait on it, your call on triage, a meeting you are
+ * in changed); Other, what is good to know (comments on issues you filed or
+ * watch, replies, suggestions); and Later, what was snoozed, until its time
+ * comes. Any kind not named in Priority is Other, so a new kind never jumps
+ * the queue.
  */
+
+import { localToday } from './due-date.ts';
+import { PRIORITY_KINDS, type Rankable, rankPriority, whyPriority } from './priority-inbox.ts';
 
 export const INBOX_TABS = ['priority', 'other', 'later'] as const;
 export type InboxTab = (typeof INBOX_TABS)[number];
@@ -16,22 +20,7 @@ export const INBOX_TAB_NAMES: Record<InboxTab, string> = {
   later: 'Later',
 };
 
-const PRIORITY_KINDS: ReadonlySet<string> = new Set([
-  'mention',
-  'assignment',
-  'invitation',
-  'meeting',
-  // You asked to be reminded, so it asks something of you.
-  'reminder',
-  // Work of yours is open in a cycle that ends, or a release due, tomorrow.
-  'cycle_ending',
-  'release_due',
-  // An issue of yours is due tomorrow.
-  'issue_due',
-  // Your week on a board's triage rota: something waits for you to decide.
-  'triage_arrival',
-]);
-
+/** The tab a kind can reach: Priority only for kinds that can ask something of you. */
 export function inboxTabOf(kind: string): InboxTab {
   return PRIORITY_KINDS.has(kind) ? 'priority' : 'other';
 }
@@ -42,30 +31,47 @@ export function isWaiting(snoozedUntil: string | null | undefined, now: number):
 }
 
 /**
- * The inbox split by tab, order kept, with each tab's unread count. What
- * waits under Later is soonest first and counts as nothing unread yet.
+ * How many of `items` named in `ids` the unread count holds: not read, and
+ * not waiting under Later. What leaves the list takes that much off it.
  */
-export function splitInbox<
-  T extends { kind: string; readAt: unknown; snoozedUntil?: string | null },
->(items: readonly T[], now: number = Date.now()): Record<InboxTab, { items: T[]; unread: number }> {
-  const split: Record<InboxTab, { items: T[]; unread: number }> = {
-    priority: { items: [], unread: 0 },
-    other: { items: [], unread: 0 },
-    later: { items: [], unread: 0 },
-  };
+export function unreadAmong(
+  items: readonly { id: string; readAt: unknown; snoozedUntil?: string | null }[],
+  ids: ReadonlySet<string>,
+  now: number = Date.now(),
+): number {
+  return items.filter(
+    (item) => ids.has(item.id) && !item.readAt && !isWaiting(item.snoozedUntil, now),
+  ).length;
+}
+
+/**
+ * The inbox split by tab, with each tab's unread count. Priority is ranked,
+ * most pressing first (priority-inbox.ts), on the reader's own `today`; an
+ * entry of a Priority kind that asks nothing now (its issue done, its cycle
+ * over) is in Other. Other keeps the list's order, newest first. What waits
+ * under Later is soonest first and counts as nothing unread yet.
+ */
+export function splitInbox<T extends Rankable>(
+  items: readonly T[],
+  now: number = Date.now(),
+  today: string = localToday(new Date(now)),
+): Record<InboxTab, { items: T[]; unread: number }> {
+  const priority: T[] = [];
+  const other: T[] = [];
+  const later: T[] = [];
   for (const item of items) {
-    if (isWaiting(item.snoozedUntil, now)) {
-      split.later.items.push(item);
-      continue;
-    }
-    const tab = split[inboxTabOf(item.kind)];
-    tab.items.push(item);
-    if (!item.readAt) tab.unread++;
+    if (isWaiting(item.snoozedUntil, now)) later.push(item);
+    else if (whyPriority(item, today)) priority.push(item);
+    else other.push(item);
   }
-  split.later.items.sort(
-    (a, b) => new Date(a.snoozedUntil!).getTime() - new Date(b.snoozedUntil!).getTime(),
-  );
-  return split;
+  const unread = (list: readonly T[]) => list.filter((item) => !item.readAt).length;
+  const soonest = (a: T, b: T) =>
+    new Date(a.snoozedUntil!).getTime() - new Date(b.snoozedUntil!).getTime();
+  return {
+    priority: { items: rankPriority(priority, today), unread: unread(priority) },
+    other: { items: other, unread: unread(other) },
+    later: { items: [...later].sort(soonest), unread: 0 },
+  };
 }
 
 /** The kinds that fold together when about one issue: a run of comments is one piece of news. */
