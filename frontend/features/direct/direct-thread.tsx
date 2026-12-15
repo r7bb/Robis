@@ -23,6 +23,7 @@ import {
   useDirectChanges,
   useDirectMessages,
   useMarkDirectRead,
+  useMarkDirectUnread,
   useSendDirect,
   useSendDirectPicture,
 } from './use-direct.ts';
@@ -48,6 +49,7 @@ export function DirectThread({
   const picture = useSendDirectPicture(workspaceId, conversationId);
   const changes = useDirectChanges(workspaceId, conversationId);
   const markRead = useMarkDirectRead(workspaceId);
+  const markUnread = useMarkDirectUnread(workspaceId, conversationId);
   const typing = useTyping(conversationId, true);
   const avatars = useMemberAvatars();
   const online = useOnline();
@@ -78,6 +80,9 @@ export function DirectThread({
 
   const name = details ? conversationName(details) : '';
   const closed = details ? closedBecause(details) : null;
+  // Set aside to come back to: closed, so opening it later is what reads it.
+  const leaveUnread = (message: DirectMessage) =>
+    markUnread.mutate(message.id, { onSuccess: onBack });
   const reply = (message: DirectMessage) => {
     setAnswering(message);
     document.querySelector<HTMLTextAreaElement>('[data-direct-box] textarea')?.focus();
@@ -105,6 +110,7 @@ export function DirectThread({
         open={Boolean(details) && !closed}
         changes={changes}
         onReply={reply}
+        onMarkUnread={leaveUnread}
         start={
           history.isSuccess ? (
             <div className="mx-auto mb-2 max-w-md py-6 text-center">
@@ -119,6 +125,11 @@ export function DirectThread({
       />
 
       <TypingLine names={typing.names} />
+      {markUnread.isError ? (
+        <p role="alert" className="px-4 pb-1 text-xs text-danger-soft">
+          That was not marked unread. Try again.
+        </p>
+      ) : null}
 
       {closed ? (
         <p className="border-t border-line bg-raised px-4 py-3 text-xs text-muted">{closed}</p>

@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Mark a direct message unread to come back to it** (2026-12-15). Mark
+  unread on someone's direct message sets the conversation aside: it and
+  what follows count as unread again, for you alone, until you open it.
 - **Message anyone from the command palette** (2026-12-15). Type a name in
   the command palette and "Message" them opens New message with them picked,
   where the workspace has direct messages on.

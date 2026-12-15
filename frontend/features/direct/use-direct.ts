@@ -82,6 +82,19 @@ export function useMarkDirectRead(workspaceId: string) {
   });
 }
 
+/** Mark a conversation unread from one of its messages, to come back to it. */
+export function useMarkDirectUnread(workspaceId: string, conversationId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (messageId: string) =>
+      call(contracts['direct.markUnread'], {
+        params: { workspaceId, conversationId },
+        body: { messageId },
+      }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: directKeys.list(workspaceId) }),
+  });
+}
+
 export function useMuteDirect(workspaceId: string, conversationId: string) {
   const queryClient = useQueryClient();
   return useMutation({

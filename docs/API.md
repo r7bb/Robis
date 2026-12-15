@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-392 routes.
+393 routes.
 
 ## activity
 
@@ -926,6 +926,14 @@ Mark a conversation read up to its newest message.
 
 - Answers: 200
 - Name: `direct.markRead`
+
+### `PUT /workspaces/{workspaceId}/direct/{conversationId}/unread`
+
+Mark a conversation unread from one of its messages, for yourself: it and what came after count as unread again, to come back to.
+
+- Body: `messageId` (required)
+- Answers: 200
+- Name: `direct.markUnread`
 
 ### `GET /workspaces/{workspaceId}/direct/blocks`
 

@@ -88,7 +88,7 @@ async function othersIn(db: Database, conversationIds: readonly string[], me: st
 }
 
 /** Messages by others since `me` last read each conversation, at most 99 each; none by anyone they blocked. */
-async function unreadIn(db: Database, conversationIds: readonly string[], me: string) {
+export async function unreadIn(db: Database, conversationIds: readonly string[], me: string) {
   if (conversationIds.length === 0) return new Map<string, number>();
   const rows = await db
     .select({

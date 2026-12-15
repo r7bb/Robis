@@ -46,6 +46,25 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-15',
     area: 'Product',
+    title: 'Mark a direct message unread to come back to it',
+    brief:
+      "Mark unread on someone's direct message sets the conversation aside: it and what follows count as unread again, for you alone, until you open it.",
+    summary:
+      "Rooms could already be marked unread from a message; direct messages now can too. Mark unread on anything someone else wrote moves your place to just before it, closes the conversation, and its count in the list and the sidebar comes back, so it waits for you like something new. It is yours alone: the other people's places do not move, and only your own tabs hear of it. Your own messages never count as unread to you, so the button is not on them, and opening the conversation again reads it as before.",
+    checked:
+      'API tests: what is marked counts again and the answer agrees with the list, your own words never count, reading clears it, the other person is untouched, and a message from another conversation is not found; the route joins the table that holds every direct route to the same 404 for anyone outside; the full suite; lint, typecheck and knip.',
+    feature: {
+      name: 'Mark a direct message unread',
+      where: "A direct message's actions: hover, right click or long press",
+      layers: [
+        "Screen: Mark unread on someone else's message, which closes the conversation and brings its count back",
+        'API: PUT /direct/:id/unread moves only your own place, to just before a message of that conversation',
+      ],
+    },
+  },
+  {
+    date: '2026-12-15',
+    area: 'Product',
     title: 'Message anyone from the command palette',
     brief:
       'Type a name in the command palette and "Message" them opens New message with them picked, where the workspace has direct messages on.',

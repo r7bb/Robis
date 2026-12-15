@@ -30,6 +30,7 @@ import {
   directReplyQuotes,
   myConversations,
   readDirectMessages,
+  unreadIn,
 } from './wire.ts';
 
 /**
@@ -395,6 +396,39 @@ export async function directRoutes(app: FastifyInstance, opts: { db: Database })
       // Your other tabs, and nobody else's: what you read is yours.
       await announce(db, workspaceId, conversation.id, [me]);
       return { lastReadAt: row.lastReadAt };
+    },
+  );
+
+  serve(
+    app,
+    contracts['direct.markUnread'],
+    { preHandler: [requireAuth, requireDirect(db, 'workspace:read'), markLimit] },
+    async (request, { params: { conversationId }, body: { messageId } }) => {
+      const { workspaceId } = currentMembership(request);
+      const me = currentUser(request).id;
+      const conversation = await loadConversation(db, workspaceId, me, conversationId);
+      // Only a message of this conversation; the same 404 as anything not yours.
+      const message = sql`(select created_at from direct_messages
+        where id = ${messageId}::uuid and conversation_id = ${conversation.id}::uuid)`;
+      // A millisecond before the message (to the millisecond, as the app reads
+      // times), so it is the first counted; asked for, so it may move back.
+      const [row] = await db
+        .update(directParticipants)
+        .set({ lastReadAt: sql`date_trunc('milliseconds', ${message}) - interval '1 millisecond'` })
+        .where(
+          and(
+            eq(directParticipants.conversationId, conversation.id),
+            eq(directParticipants.userId, me),
+            sql`${message} is not null`,
+          ),
+        )
+        .returning({ lastReadAt: directParticipants.lastReadAt });
+      if (!row?.lastReadAt) throw notThere();
+      // Counted as the list counts it, so the two never disagree.
+      const unread = (await unreadIn(db, [conversation.id], me)).get(conversation.id) ?? 0;
+      // Your other tabs, and nobody else's: where you are is yours.
+      await announce(db, workspaceId, conversation.id, [me]);
+      return { lastReadAt: row.lastReadAt, unread };
     },
   );
 

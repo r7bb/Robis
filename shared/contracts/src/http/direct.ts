@@ -208,6 +208,18 @@ export const directContracts = {
     params: conversationParams,
     response: z.object({ lastReadAt: timestamp }),
   }),
+  'direct.markUnread': contract({
+    method: 'PUT',
+    path: '/workspaces/:workspaceId/direct/:conversationId/unread',
+    summary:
+      'Mark a conversation unread from one of its messages, for yourself: it and what came after count as unread again, to come back to.',
+    params: conversationParams,
+    body: z.object({ messageId: anId }),
+    response: z.object({
+      lastReadAt: timestamp,
+      unread: z.number().int().nonnegative(),
+    }),
+  }),
   'direct.leave': contract({
     method: 'POST',
     path: '/workspaces/:workspaceId/direct/:conversationId/leave',

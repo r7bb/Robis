@@ -239,6 +239,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Mark a direct message unread to come back to it.** Mark unread on
+  someone's direct message sets the conversation aside: it and what follows
+  count as unread again, for you alone, until you open it.
 - **Message anyone from the command palette.** Type a name in the command
   palette and "Message" them opens New message with them picked, where the
   workspace has direct messages on.
@@ -246,10 +249,6 @@ no write lost and nothing done twice.
   on a board card, an issue page or the peek, and then again straight away,
   now takes you off it, as it should, instead of giving it to you a second
   time.
-- **Message someone from their profile.** A Message button on a teammate's
-  profile, and on their row on People, opens New message with them already
-  picked. It still says who can read the conversation before anything is
-  sent.
 
 <!-- latest:end -->
 

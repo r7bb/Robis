@@ -44,6 +44,7 @@ export function DirectTranscript({
   open,
   changes,
   onReply,
+  onMarkUnread,
 }: {
   workspaceId: string;
   messages: DirectMessage[];
@@ -59,6 +60,8 @@ export function DirectTranscript({
   open: boolean;
   changes: ReturnType<typeof useDirectChanges>;
   onReply: (message: DirectMessage) => void;
+  /** Leave the conversation unread from this message, to come back to it. */
+  onMarkUnread: (message: DirectMessage) => void;
 }) {
   const scroller = useRef<HTMLDivElement>(null);
   const column = useRef<HTMLDivElement>(null);
@@ -143,6 +146,7 @@ export function DirectTranscript({
                     onReply={onReply}
                     onEdit={() => setEditingId(message.id)}
                     onReport={() => setReportingId(message.id)}
+                    onMarkUnread={() => onMarkUnread(message)}
                   />
                 }
               />

@@ -11,7 +11,7 @@ import type { useDirectChanges } from './use-direct.ts';
 /**
  * What may be done with a direct message, as a room's message has it:
  * react, reply and pin for anyone in the conversation; edit and delete for
- * its author alone. Hidden until focused, and opened by a right click, a
+ * its author alone; mark unread and report for everyone else's. Hidden until focused, and opened by a right click, a
  * long press or the menu key (the chat's MessageMenu presses these).
  */
 
@@ -28,6 +28,7 @@ export function DirectTools({
   onReply,
   onEdit,
   onReport,
+  onMarkUnread,
 }: {
   message: DirectMessage;
   /** Written by the reader. */
@@ -39,6 +40,8 @@ export function DirectTools({
   onEdit: () => void;
   /** Someone else's message, to the admins. */
   onReport: () => void;
+  /** Someone else's message: it and what follows count as unread again. */
+  onMarkUnread: () => void;
 }) {
   const pinned = message.pinnedAt !== null;
   return (
@@ -80,9 +83,20 @@ export function DirectTools({
         </>
       ) : null}
       {mine ? null : (
-        <button type="button" onClick={onReport} className={TOOL}>
-          Report
-        </button>
+        <>
+          <button
+            type="button"
+            onClick={onMarkUnread}
+            title="Come back to this: it and what follows count as unread"
+            aria-label={`Mark unread from ${message.authorName}’s message`}
+            className={TOOL}
+          >
+            Mark unread
+          </button>
+          <button type="button" onClick={onReport} className={TOOL}>
+            Report
+          </button>
+        </>
       )}
       {/* Asked once more first. Taking back your own words is always yours, closed or not. */}
       <DeleteButton
