@@ -16,9 +16,9 @@ import { type ProfileData, profileKey } from './profile-model.ts';
  */
 
 const FIELD =
-  'w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-content placeholder:text-faint focus:border-accent-soft focus:outline-none';
+  'w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-content placeholder:text-faint outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60';
 const QUIET =
-  'rounded-md border border-line px-3 py-1.5 text-sm text-content transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50';
+  'rounded-md border border-line px-3 py-1.5 text-sm text-content transition-colors hover:bg-content/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50';
 
 /** A cover, as it is. */
 function putCover(workspaceId: string, image: Blob) {
@@ -85,7 +85,10 @@ export function ProfileEditor({
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4 rounded-lg border border-line bg-raised p-4">
+    <form
+      onSubmit={onSubmit}
+      className="space-y-4 rounded-xl border border-line/70 bg-raised p-4 shadow-card sm:p-5"
+    >
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor={titleId} className="mb-1 block text-xs font-medium text-muted">
@@ -193,7 +196,7 @@ export function ProfileEditor({
         <button
           type="submit"
           disabled={save.isPending}
-          className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-accent-contrast transition-[background-color,transform] hover:bg-accent-hover active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:opacity-50"
+          className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-accent-contrast shadow-card transition-[background-color,transform] hover:bg-accent-hover motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:opacity-50"
         >
           {save.isPending ? 'Saving…' : 'Save'}
         </button>

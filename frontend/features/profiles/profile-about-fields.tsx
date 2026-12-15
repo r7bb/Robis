@@ -234,10 +234,10 @@ function WriteOrPreview({
 }) {
   const button = (on: boolean) =>
     `rounded px-2 py-0.5 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
-      on ? 'bg-surface text-content' : 'text-muted hover:text-content'
+      on ? 'bg-raised text-content shadow-card' : 'text-muted hover:text-content'
     }`;
   return (
-    <span className="flex gap-1 rounded-md border border-line p-0.5">
+    <span className="flex gap-1 rounded-md border border-line/70 bg-surface/60 p-0.5">
       <button
         type="button"
         aria-pressed={!previewing}

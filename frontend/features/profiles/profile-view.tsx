@@ -54,7 +54,7 @@ export function ProfileView({ workspaceId, userId }: { workspaceId: string; user
   const mine = me.data?.user.id === person.userId;
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-6 py-8">
+    <div className="mx-auto w-full max-w-3xl px-2 pb-12 pt-4 sm:px-6 sm:pt-8">
       <Cover person={person} />
       {/* Above the cover, which a drawn band's opacity would otherwise paint over. */}
       <div className="relative z-10 -mt-12 flex flex-wrap items-end justify-between gap-4 px-4">
@@ -70,7 +70,7 @@ export function ProfileView({ workspaceId, userId }: { workspaceId: string; user
             <button
               type="button"
               onClick={() => setEditing(true)}
-              className="mb-1 rounded-md border border-line bg-raised px-3 py-1.5 text-sm text-content transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+              className="mb-1 rounded-md border border-line bg-raised px-3 py-1.5 text-sm font-medium text-content shadow-card transition-[border-color,transform] hover:border-muted/50 motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
             >
               Edit profile
             </button>
@@ -104,7 +104,7 @@ export function ProfileView({ workspaceId, userId }: { workspaceId: string; user
         ) : null}
         {person.localTimeZone ? <LocalTime zone={person.localTimeZone} /> : null}
         {person.workingOn ? (
-          <p className="mt-3 inline-flex max-w-full items-baseline gap-2 rounded-full border border-line bg-raised px-3 py-1 text-sm">
+          <p className="mt-3 inline-flex max-w-full items-baseline gap-2 rounded-full border border-line/70 bg-raised px-3 py-1 text-sm shadow-card">
             <span className="shrink-0 text-xs font-medium text-faint">Working on</span>
             <span className="min-w-0 break-words text-content">{person.workingOn}</span>
           </p>
@@ -146,7 +146,7 @@ export function ProfileView({ workspaceId, userId }: { workspaceId: string; user
 function NameLine({ person }: { person: ProfileData['profile'] }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <h1 className="text-balance text-xl font-semibold tracking-tight text-content">
+      <h1 className="text-balance text-2xl font-semibold tracking-tight text-content">
         {person.name}
       </h1>
       {person.pronouns ? <span className="text-sm text-faint">{person.pronouns}</span> : null}
@@ -183,11 +183,11 @@ function Cover({ person }: { person: ProfileData['profile'] }) {
 function Activity({ events, mine }: { events: ProfileData['activity']; mine: boolean }) {
   return (
     <section aria-labelledby="profile-activity">
-      <h2 id="profile-activity" className="text-xs font-medium text-faint">
+      <h2 id="profile-activity" className="text-sm font-semibold text-content">
         Recent activity
       </h2>
       {events.length === 0 ? (
-        <p className="mt-3 rounded-lg border border-line bg-raised px-4 py-6 text-center text-sm text-faint">
+        <p className="mt-3 rounded-xl border border-line/70 bg-raised px-4 py-6 text-center text-sm text-faint shadow-card">
           {mine ? 'What you do here shows up here.' : 'Nothing here yet.'}
         </p>
       ) : (
@@ -208,11 +208,11 @@ function Shared({
 }) {
   return (
     <section aria-labelledby="profile-shared">
-      <h2 id="profile-shared" className="text-xs font-medium text-faint">
+      <h2 id="profile-shared" className="text-sm font-semibold text-content">
         Shared
       </h2>
       {images.length === 0 ? (
-        <p className="mt-3 rounded-lg border border-line bg-raised px-4 py-6 text-center text-sm text-faint">
+        <p className="mt-3 rounded-xl border border-line/70 bg-raised px-4 py-6 text-center text-sm text-faint shadow-card">
           {mine
             ? 'Images you add to issues or post in chat gather here. Paste a screenshot into either to start.'
             : 'No images shared yet.'}
@@ -227,7 +227,7 @@ function Shared({
                     ? issueHref(workspaceId, image.issueId)
                     : channelHref(workspaceId, image.channelId ?? '')
                 }
-                className="group block overflow-hidden rounded-lg border border-line bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+                className="group block overflow-hidden rounded-lg border border-line/70 bg-raised shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
               >
                 {/* biome-ignore lint/performance/noImgElement: members-only bytes with the session cookie */}
                 <img
@@ -251,7 +251,7 @@ function Shared({
 /** The page's shape while it loads, so nothing jumps when it arrives. */
 function ProfileSkeleton() {
   return (
-    <div className="mx-auto w-full max-w-3xl px-6 py-8" aria-busy="true">
+    <div className="mx-auto w-full max-w-3xl px-2 pb-12 pt-4 sm:px-6 sm:pt-8" aria-busy="true">
       <div className="aspect-[3/1] w-full animate-pulse rounded-xl bg-raised motion-reduce:animate-none" />
       <div className="-mt-12 px-4">
         <div className="h-[7.5rem] w-[7.5rem] rounded-full border-4 border-surface bg-raised" />

@@ -8,7 +8,7 @@ type Events = ProfileData['activity'];
 /** Someone's events as lines, each with when: a profile's recent activity, or one day of it. */
 export function ActivityList({ events }: { events: Events }) {
   return (
-    <ul className="mt-3 divide-y divide-line rounded-lg border border-line bg-raised">
+    <ul className="mt-3 divide-y divide-line/60 rounded-xl border border-line/70 bg-raised shadow-card">
       {events.map((event) => (
         <li
           key={event.id}
@@ -20,7 +20,7 @@ export function ActivityList({ events }: { events: Events }) {
           <time
             dateTime={event.createdAt}
             title={formatDateTime(event.createdAt)}
-            className="shrink-0 text-xs text-faint"
+            className="shrink-0 text-xs tabular-nums text-faint"
           >
             {ago(event.createdAt)}
           </time>

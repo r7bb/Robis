@@ -36,7 +36,7 @@ export function DayActivity({
   return (
     <section aria-labelledby="profile-day" className="mt-4 px-4" data-day-activity={day}>
       <div className="flex items-baseline justify-between gap-3">
-        <h3 id="profile-day" className="text-xs font-semibold text-faint">
+        <h3 id="profile-day" className="text-sm font-semibold text-content">
           On {dayName(day)}
         </h3>
         <button
@@ -54,7 +54,7 @@ export function DayActivity({
           That day could not be loaded. Try again.
         </p>
       ) : events.length === 0 ? (
-        <p className="mt-3 rounded-lg border border-line bg-raised px-4 py-4 text-center text-sm text-faint">
+        <p className="mt-3 rounded-xl border border-line/70 bg-raised px-4 py-5 text-center text-sm text-faint shadow-card">
           Nothing you can see on that day.
         </p>
       ) : (
