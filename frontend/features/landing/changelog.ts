@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-15',
     area: 'Product',
+    title: 'Your stuck work on the home page',
+    brief:
+      'In Needs you on the home page, an issue of yours a week or more in progress or in review carries the same 9d here mark as its card.',
+    summary:
+      'The issues assigned to you on the home page said where each one was, not how long it had been there. Now one that has sat a week or more in progress or in review carries the same small mark as its card on the board, 9d here, with the whole sentence on hover, so what has stalled in your hands stands out without opening a board. It follows the one rule the board’s Stuck filter uses.',
+    checked:
+      'An API test that each issue in the home overview says since when it has been in its status, from when it was filed and again after a move; lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-15',
+    area: 'Product',
     title: 'A Stuck filter on the board',
     brief:
       'Filter a board to Stuck a week or more: only the cards a week or more in progress or in review, the ones carrying a 9d here mark.',

@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { StatusBadge } from '../../components/ui/badges.tsx';
 import { DueChip } from '../../components/ui/due-chip.tsx';
+import { StuckChip } from '../../components/ui/stuck-chip.tsx';
+import { stuckMark } from '../../lib/time-in-status.ts';
 import { type MyAsk, useMyAsks } from '../asks/use-asks.ts';
 import { useProposalsMine, type WaitingProposal } from '../workflows/use-proposals-mine.ts';
 import { AskedOfYou } from './asked-of-you.tsx';
@@ -161,6 +163,7 @@ function IssueRow({ issue, accent }: { issue: AssignedIssue; accent: string | un
           <span className="font-mono text-faint">{issue.key}</span>
           <span className="truncate">{issue.workspaceName}</span>
           {issue.dueOn ? <DueChip dueOn={issue.dueOn} finished={false} /> : null}
+          <IssueStuck status={issue.status} since={issue.statusSince} />
         </span>
       </span>
       <span className="shrink-0 pt-0.5">
@@ -168,4 +171,16 @@ function IssueRow({ issue, accent }: { issue: AssignedIssue; accent: string | un
       </span>
     </Link>
   );
+}
+
+/** The stuck mark, on one of yours a week or more in progress or in review. */
+function IssueStuck({
+  status,
+  since,
+}: {
+  status: AssignedIssue['status'];
+  since: AssignedIssue['statusSince'];
+}) {
+  const stuck = stuckMark(status, since);
+  return stuck ? <StuckChip stuck={stuck} /> : null;
 }

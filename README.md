@@ -239,15 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Your stuck work on the home page.** In Needs you on the home page, an
+  issue of yours a week or more in progress or in review carries the same 9d
+  here mark as its card.
 - **A Stuck filter on the board.** Filter a board to Stuck a week or more:
   only the cards a week or more in progress or in review, the ones carrying
   a 9d here mark.
 - **Labels you can rename, recolour and describe.** A Labels page lists
   every label with what it is for; members rename, recolour, describe or
   delete them, and the description shows on hover wherever the label is.
-- **Cards say when they have been stuck a while.** A card a week or more in
-  progress or in review shows how long, such as 9d here, so work that has
-  stalled stands out on the board.
 
 <!-- latest:end -->
 

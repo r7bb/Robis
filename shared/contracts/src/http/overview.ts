@@ -35,6 +35,8 @@ const assignedIssue = z.object({
   updatedAt: timestamp,
   /** The day it is due, `2026-11-24`, or null: what is due soonest is listed first. */
   dueOn: z.string().nullable().default(null),
+  /** Since when it has been in its status, for the mark on one stuck a week or more. */
+  statusSince: timestamp.nullable().default(null),
 });
 
 /** A board with open issues of yours on it, and how many. */

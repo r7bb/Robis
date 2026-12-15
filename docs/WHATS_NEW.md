@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Your stuck work on the home page** (2026-12-15). In Needs you on the
+  home page, an issue of yours a week or more in progress or in review
+  carries the same 9d here mark as its card.
 - **A Stuck filter on the board** (2026-12-15). Filter a board to Stuck a
   week or more: only the cards a week or more in progress or in review, the
   ones carrying a 9d here mark.

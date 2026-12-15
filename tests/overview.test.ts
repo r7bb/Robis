@@ -237,3 +237,30 @@ describe('the workspace overview', () => {
     expect((await request('/workspaces/overview')).statusCode).toBe(401);
   });
 });
+
+describe('how long your issues have sat', () => {
+  test('each issue assigned to you says since when it has been in its status', async () => {
+    const owner = await createActor('Owner');
+    const workspace = await createWorkspace(owner);
+    const project = await createProject(owner, workspace.id);
+    const stalled = await createIssue(owner, workspace.id, project.id, {
+      title: 'Stalled',
+      status: 'IN_PROGRESS',
+      assigneeId: owner.id,
+    });
+    const tenDaysAgo = new Date(Date.now() - 10 * DAY_MS);
+    const { ownerDb } = await getHarness();
+    await ownerDb.update(issues).set({ createdAt: tenDaysAgo }).where(eq(issues.id, stalled.id));
+
+    const body = (await overview(owner)).json();
+    expect(Date.parse(body.assigned[0].statusSince)).toBe(tenDaysAgo.getTime());
+
+    await request(`/workspaces/${workspace.id}/issues/${stalled.id}`, {
+      method: 'PATCH',
+      actor: owner,
+      payload: { status: 'IN_REVIEW' },
+    });
+    const moved = (await overview(owner)).json();
+    expect(Date.parse(moved.assigned[0].statusSince)).toBeGreaterThan(Date.now() - DAY_MS);
+  });
+});
