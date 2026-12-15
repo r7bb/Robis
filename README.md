@@ -239,16 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Approve an agent’s changes from your home page.** Needs you on the home
+  page now starts with the changes an agent asks you to approve, across your
+  workspaces, with Approve and Decline right there.
 - **Mark a direct message unread to come back to it.** Mark unread on
   someone's direct message sets the conversation aside: it and what follows
   count as unread again, for you alone, until you open it.
 - **Message anyone from the command palette.** Type a name in the command
   palette and "Message" them opens New message with them picked, where the
   workspace has direct messages on.
-- **I twice on an issue takes you back off it, however quickly.** Pressing I
-  on a board card, an issue page or the peek, and then again straight away,
-  now takes you off it, as it should, instead of giving it to you a second
-  time.
 
 <!-- latest:end -->
 

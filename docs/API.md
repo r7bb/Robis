@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-393 routes.
+394 routes.
 
 ## activity
 
@@ -2391,6 +2391,13 @@ Name and keep a board filter; names are unique in a project whatever their case,
 - Name: `savedViews.create`
 
 ## proposals
+
+### `GET /proposals/mine`
+
+Changes waiting for you to approve or decline, across every workspace you may see into: those you were asked, those anyone who may edit issues may answer, and all of them for an admin. Oldest first, at most fifty a workspace.
+
+- Answers: 200
+- Name: `proposals.mine`
 
 ### `GET /workspaces/{workspaceId}/proposals/{proposalId}`
 

@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { Button, InlineError } from '../../components/ui/primitives.tsx';
 import { call } from '../../lib/api.ts';
+import { PROPOSALS_MINE_KEY } from './use-proposals-mine.ts';
 
 /**
  * Answering an agent's proposal (agent workflows): Approve makes the change
@@ -47,6 +48,8 @@ export function ProposalDecision({
     client.setQueryData(['proposal', workspaceId, proposal.id], { proposal: answered });
     void client.invalidateQueries({ queryKey: ['proposals', workspaceId] });
     void client.invalidateQueries({ queryKey: ['issue', workspaceId, proposal.issueId] });
+    // Needs you on the home, wherever it was answered.
+    void client.invalidateQueries({ queryKey: PROPOSALS_MINE_KEY });
     onAnswered?.(answered);
   };
   const approve = useMutation({

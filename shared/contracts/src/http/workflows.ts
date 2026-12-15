@@ -311,6 +311,15 @@ export const workflowContracts = {
     params: issueParams,
     response: z.object({ proposals: z.array(proposal) }),
   }),
+  'proposals.mine': contract({
+    method: 'GET',
+    path: '/proposals/mine',
+    summary:
+      'Changes waiting for you to approve or decline, across every workspace you may see into: those you were asked, those anyone who may edit issues may answer, and all of them for an admin. Oldest first, at most fifty a workspace.',
+    response: z.object({
+      proposals: z.array(proposal.extend({ workspaceId: uuid, workspaceName: z.string() })),
+    }),
+  }),
   'proposals.get': contract({
     method: 'GET',
     path: '/workspaces/:workspaceId/proposals/:proposalId',

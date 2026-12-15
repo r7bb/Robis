@@ -5,20 +5,24 @@ import { useState } from 'react';
 import { StatusBadge } from '../../components/ui/badges.tsx';
 import { DueChip } from '../../components/ui/due-chip.tsx';
 import { type MyAsk, useMyAsks } from '../asks/use-asks.ts';
+import { useProposalsMine, type WaitingProposal } from '../workflows/use-proposals-mine.ts';
 import { AskedOfYou } from './asked-of-you.tsx';
+import { ChangesToApprove } from './changes-to-approve.tsx';
 import { HomeCard } from './home-card.tsx';
 import type { AssignedIssue } from './use-overview.ts';
 
 /** How many show before Show all. */
 const SHOWN = 6;
 const NO_ASKS: readonly MyAsk[] = [];
+const NO_CHANGES: readonly WaitingProposal[] = [];
 
 /**
  * What waits on you, across every workspace: the home's answer to "what
- * should I do next". First what was asked of you in chat (asks), each with
- * who asked where and by when, and Mark answered beside it; then the open
- * issues assigned to you, what is due soonest first (overdue at the top)
- * and the rest most recently touched. Each issue reads whole: its title
+ * should I do next". First the changes an agent asks you to approve, with
+ * Approve and Decline right there; then what was asked of you in chat
+ * (asks), each with who asked where and by when, and Mark answered beside
+ * it; then the open issues assigned to you, what is due soonest first
+ * (overdue at the top) and the rest most recently touched. Each issue reads whole: its title
  * over two lines at most, then its key, its workspace in that workspace's
  * colour and when it is due, with its status beside it.
  */
@@ -40,7 +44,10 @@ export function NeedsYou({
 }) {
   const asked = useMyAsks(signedIn);
   const asks = asked.data?.asks ?? NO_ASKS;
-  const waiting = total + asks.filter((ask) => ask.state === 'open').length;
+  const proposed = useProposalsMine(signedIn);
+  const changes = proposed.data?.proposals ?? NO_CHANGES;
+  const waiting = total + asks.filter((ask) => ask.state === 'open').length + changes.length;
+  const above = asks.length > 0 || changes.length > 0;
   return (
     <HomeCard
       id="home-needs-you"
@@ -51,6 +58,14 @@ export function NeedsYou({
         ) : null
       }
     >
+      {changes.length > 0 ? (
+        <section aria-labelledby="home-changes-to-approve" className="mb-4">
+          <h3 id="home-changes-to-approve" className="mb-1 text-xs font-medium text-muted">
+            Changes to approve
+          </h3>
+          <ChangesToApprove proposals={changes} accentBy={accentBy} />
+        </section>
+      ) : null}
       {asks.length > 0 ? (
         <section aria-labelledby="home-asked-of-you" className="mb-4">
           <h3 id="home-asked-of-you" className="mb-1 text-xs font-medium text-muted">
@@ -59,7 +74,7 @@ export function NeedsYou({
           <AskedOfYou asks={asks} accentBy={accentBy} />
         </section>
       ) : null}
-      {asks.length > 0 && (loading || issues.length > 0) ? (
+      {above && (loading || issues.length > 0) ? (
         <h3 className="mb-1 text-xs font-medium text-muted">Assigned to you</h3>
       ) : null}
       {loading ? (
@@ -69,10 +84,10 @@ export function NeedsYou({
           ))}
         </div>
       ) : issues.length === 0 ? (
-        asks.length > 0 ? null : (
+        above ? null : (
           <p className="text-sm leading-relaxed text-faint">
-            Nothing is waiting on you. Issues assigned to you and questions asked of you in chat
-            show up here, what is due first.
+            Nothing is waiting on you. Issues assigned to you, questions asked of you in chat and
+            changes an agent asks you to approve show up here, what is due first.
           </p>
         )
       ) : (

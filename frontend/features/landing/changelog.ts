@@ -46,6 +46,25 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-15',
     area: 'Product',
+    title: 'Approve an agent’s changes from your home page',
+    brief:
+      'Needs you on the home page now starts with the changes an agent asks you to approve, across your workspaces, with Approve and Decline right there.',
+    summary:
+      'Agent workflows ask a person before they change anything, and until now each proposal waited in the inbox or on its issue. The home page’s Needs you now gathers every change you may answer, across all your workspaces, at the top: what it would change, on which issue and workspace, and which agent asked, with Approve and Decline beside it. You see the ones you were asked, the ones anybody who may edit issues may answer, and, as an admin, all of them; never one already answered or past its seven days. Answered here, in the inbox or on the issue, it leaves the list, and its count joins the number waiting.',
+    checked:
+      'API tests: the one asked sees it with its workspace and summary, an admin sees one asked of someone else while another member and a guest do not, anyone who may edit issues sees one nobody in particular was asked, it is gone once answered and once lapsed, and someone outside the workspace sees nothing; the existing proposal tests; the full suite; lint, typecheck and knip.',
+    feature: {
+      name: 'Changes to approve',
+      where: 'Home, Needs you',
+      layers: [
+        'Screen: each waiting change with its issue, workspace and agent, and Approve or Decline in place',
+        'API: GET /proposals/mine reads only workspaces you may see into, with the same rules as deciding',
+      ],
+    },
+  },
+  {
+    date: '2026-12-15',
+    area: 'Product',
     title: 'Mark a direct message unread to come back to it',
     brief:
       "Mark unread on someone's direct message sets the conversation aside: it and what follows count as unread again, for you alone, until you open it.",

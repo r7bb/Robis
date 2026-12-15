@@ -7,13 +7,14 @@ import {
   workspaces,
 } from '@robis/database';
 import {
+  can,
   contracts,
   isUuid,
   type ProposalField,
   WORKFLOW_LIMITS,
   type WorkflowKey,
 } from '@robis/shared';
-import { and, eq, gt, sql } from 'drizzle-orm';
+import { and, eq, gt, isNull, or, sql } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
@@ -23,6 +24,7 @@ import {
   currentUser,
   requireAuth,
   requireMembership,
+  requirePicture,
 } from '../plugins/authz.ts';
 import { withIdempotency } from '../plugins/idempotency.ts';
 import { rateLimit } from '../plugins/rate-limit.ts';
@@ -38,6 +40,7 @@ import {
 } from '../workflows/proposals.ts';
 import { assertAssignable } from './issue-writes.ts';
 import { labelsStillHere } from './labels.ts';
+import { readableWorkspaces } from './overview.ts';
 
 /** Answers to proposals one person may give in a minute. */
 const DECISIONS_PER_MINUTE = 60;
@@ -231,6 +234,45 @@ export async function proposalRoutes(app: FastifyInstance, opts: { db: Database 
         viewerOf(request),
       );
       return { proposals };
+    },
+  );
+
+  serve(
+    app,
+    contracts['proposals.mine'],
+    // Ready first, as a workspace's own routes are: terms agreed, a picture set.
+    { preHandler: [requireAuth, requirePicture, readLimit] },
+    async (request) => {
+      const user = currentUser(request);
+      // A person decides: an agent's own token is waiting on nothing.
+      if (user.kind === 'agent') return { proposals: [] };
+      const now = new Date();
+      const lists = await Promise.all(
+        (await readableWorkspaces(db, user))
+          .filter((w) => can(w.role, 'issue:update'))
+          .map(async (w) => {
+            const viewer = { id: user.id, kind: user.kind, role: w.role };
+            // As mayDecide answers: an admin anything, the rest what they
+            // were asked or what nobody in particular was.
+            const mine = can(w.role, 'automation:manage')
+              ? undefined
+              : or(isNull(workflowProposals.approverId), eq(workflowProposals.approverId, user.id));
+            const waiting = await readProposals(
+              db,
+              w.id,
+              and(
+                eq(workflowProposals.status, 'pending'),
+                gt(workflowProposals.expiresAt, now),
+                mine,
+              ),
+              viewer,
+            );
+            return waiting
+              .filter((proposal) => proposal.canDecide)
+              .map((proposal) => ({ ...proposal, workspaceId: w.id, workspaceName: w.name }));
+          }),
+      );
+      return { proposals: lists.flat() };
     },
   );
 

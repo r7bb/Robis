@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Approve an agent’s changes from your home page** (2026-12-15). Needs you
+  on the home page now starts with the changes an agent asks you to approve,
+  across your workspaces, with Approve and Decline right there.
 - **Mark a direct message unread to come back to it** (2026-12-15). Mark
   unread on someone's direct message sets the conversation aside: it and
   what follows count as unread again, for you alone, until you open it.
