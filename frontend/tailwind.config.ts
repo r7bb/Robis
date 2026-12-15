@@ -22,6 +22,28 @@ export default {
       screens: {
         fit: { raw: '(min-width: 1024px) and (min-height: 680px)' },
       },
+      /*
+       * Radius and elevation read tokens the signed-in app sets on its
+       * `data-app` wrapper (docs/DESIGN.md). Outside it, on the landing
+       * pages, each falls back to Tailwind's own value, so they are unchanged.
+       */
+      borderRadius: {
+        DEFAULT: 'var(--radius-xs, 0.25rem)',
+        sm: 'var(--radius-sm, 0.125rem)',
+        md: 'var(--radius-md, 0.375rem)',
+        lg: 'var(--radius-lg, 0.5rem)',
+        xl: 'var(--radius-xl, 0.75rem)',
+        '2xl': 'var(--radius-2xl, 1rem)',
+      },
+      boxShadow: {
+        sm: 'var(--shadow-card, 0 1px 2px 0 rgb(0 0 0 / 0.05))',
+        lg: 'var(--shadow-pop, 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1))',
+        xl: 'var(--shadow-pop, 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1))',
+        '2xl': 'var(--shadow-dialog, 0 25px 50px -12px rgb(0 0 0 / 0.25))',
+        card: 'var(--shadow-card, 0 1px 2px 0 rgb(0 0 0 / 0.05))',
+        pop: 'var(--shadow-pop, 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1))',
+        dialog: 'var(--shadow-dialog, 0 25px 50px -12px rgb(0 0 0 / 0.25))',
+      },
       colors: {
         surface: token('surface'),
         raised: token('raised'),

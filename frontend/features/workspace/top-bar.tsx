@@ -64,7 +64,7 @@ export function TopBar({
      * (which opens the menu) and New, the inbox and you. Search is a tab in
      * the bar at the bottom (app-tabs.tsx).
      */
-    <header className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 border-b border-line bg-raised px-4 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] md:py-2 md:grid-cols-[minmax(6rem,1fr)_minmax(14rem,26rem)_auto] xl:grid-cols-[minmax(8rem,1fr)_minmax(18rem,34rem)_minmax(max-content,1fr)]">
+    <header className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 border-b border-line/70 bg-surface px-4 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] md:min-h-14 md:py-2.5 md:pl-5 md:grid-cols-[minmax(6rem,1fr)_minmax(14rem,26rem)_auto] xl:grid-cols-[minmax(8rem,1fr)_minmax(18rem,34rem)_minmax(max-content,1fr)]">
       {/* Every cell is placed explicitly. Left to auto-placement, the search
           box (the one item with a fixed row) claims the first column. */}
       <nav
@@ -75,7 +75,7 @@ export function TopBar({
             one letter wide, so it shrinks to a back arrow there. */}
         <Link
           href="/workspaces"
-          className="flex min-h-11 shrink-0 items-center rounded px-1 text-lg text-faint hover:text-muted md:min-h-0 md:px-0 md:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+          className="flex min-h-11 shrink-0 items-center rounded px-1 text-lg text-faint transition-colors hover:text-content md:min-h-0 md:px-0 md:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
         >
           <span aria-hidden="true" className="lg:hidden">
             ‹
@@ -107,7 +107,10 @@ export function TopBar({
             className="shrink-0 text-muted"
           />
         </button>
-        <span className="hidden truncate font-medium text-content md:inline" title={workspaceName}>
+        <span
+          className="hidden truncate font-semibold tracking-tight text-content md:inline"
+          title={workspaceName}
+        >
           {workspaceName}
         </span>
         {/* Badges only where there is room beside the name; the banner above says a demo is a demo. */}
@@ -141,7 +144,7 @@ export function TopBar({
           aria-pressed={focusOn}
           title={focusOn ? 'Leave focus mode (\\)' : 'Focus mode: hide the side panels (\\)'}
           className={`hidden items-center gap-1.5 rounded-md px-2 py-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft lg:inline-flex ${
-            focusOn ? 'bg-accent/15 text-content' : 'text-muted hover:bg-surface hover:text-content'
+            focusOn ? 'bg-accent/15 text-content' : 'text-muted hover:bg-raised hover:text-content'
           }`}
         >
           Focus
@@ -153,7 +156,7 @@ export function TopBar({
             data-chat-toggle
             onClick={onToggleChat}
             title="Show chat (Ctrl `)"
-            className="hidden rounded-md px-2 py-1 text-xs md:block text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+            className="hidden rounded-md px-2 py-1 text-xs md:block text-muted transition-colors hover:bg-raised hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           >
             Chat
           </button>
@@ -163,7 +166,7 @@ export function TopBar({
             type="button"
             onClick={() => openCapture(projectId ?? null)}
             title="New issue (C)"
-            className="inline-flex size-11 items-center justify-center rounded-full bg-accent text-accent-contrast transition-[color,border-color,transform] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft md:size-auto md:min-h-8 md:gap-1.5 md:rounded-md md:border md:border-line md:bg-transparent md:px-2.5 md:text-xs md:text-content md:hover:border-accent-soft md:active:scale-100"
+            className="inline-flex size-11 items-center justify-center rounded-full bg-accent text-accent-contrast shadow-card transition-[color,background-color,border-color,transform] duration-[var(--micro)] ease-[var(--ease)] motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft md:size-auto md:min-h-8 md:gap-1.5 md:rounded-md md:border md:border-line md:bg-raised md:px-2.5 md:text-xs md:font-medium md:text-content md:hover:border-muted/50 md:motion-safe:active:scale-[0.98]"
           >
             {/* A plus on a phone, at the top, as work apps now put Create. */}
             <PlusIcon size={20} weight="bold" aria-hidden="true" className="md:hidden" />

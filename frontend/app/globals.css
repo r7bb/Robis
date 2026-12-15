@@ -49,6 +49,84 @@ body {
 }
 
 /*
+ * The signed-in app's design tokens (docs/DESIGN.md).
+ *
+ * Set on `[data-app]`, a `display: contents` wrapper around every workspace
+ * page and the account page, and inherited from there, so the landing pages
+ * outside it keep Tailwind's defaults (tailwind.config.ts reads each token
+ * with that default as its fallback).
+ *
+ * Shadows: on dark themes a 1px highlight along the top edge and a dark
+ * shadow below; on light ones, a shadow tinted with the theme's own ink,
+ * never pure black, so it belongs to the palette.
+ */
+[data-app] {
+  font-family:
+    var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica,
+    Arial, sans-serif;
+  font-feature-settings: "calt", "kern";
+
+  --radius-xs: 0.3125rem;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.875rem;
+  --radius-2xl: 1.125rem;
+
+  --shadow-card: inset 0 1px 0 0 rgb(255 255 255 / 0.035), 0 1px 2px 0 rgb(0 0 0 / 0.32);
+  --shadow-pop:
+    inset 0 1px 0 0 rgb(255 255 255 / 0.05), 0 14px 36px -10px rgb(0 0 0 / 0.6),
+    0 3px 8px -2px rgb(0 0 0 / 0.35);
+  --shadow-dialog:
+    inset 0 1px 0 0 rgb(255 255 255 / 0.06), 0 32px 80px -16px rgb(0 0 0 / 0.7),
+    0 10px 28px -10px rgb(0 0 0 / 0.45);
+}
+
+:root[data-scheme="light"] [data-app] {
+  --shadow-card: 0 1px 2px 0 rgb(var(--content) / 0.07), 0 0 0 0.5px rgb(var(--content) / 0.02);
+  --shadow-pop:
+    0 14px 36px -10px rgb(var(--content) / 0.2), 0 3px 8px -2px rgb(var(--content) / 0.09);
+  --shadow-dialog:
+    0 32px 80px -16px rgb(var(--content) / 0.28), 0 10px 28px -10px rgb(var(--content) / 0.14);
+}
+
+/* Keys and code in the app's own mono, the pair of its sans. */
+[data-app] .font-mono {
+  font-family:
+    var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/*
+ * Base rules with no weight of their own (`:where`), so any class on the
+ * element still wins: tight headings, a selection in the accent, thin
+ * scrollbars in the theme's line colour, and a focus outline in the accent
+ * for anything that does not draw its own ring.
+ */
+:where([data-app]) :where(h1) {
+  letter-spacing: -0.02em;
+}
+:where([data-app]) :where(h2, h3) {
+  letter-spacing: -0.01em;
+}
+:where([data-app]) ::selection {
+  background-color: rgb(var(--accent) / 0.28);
+}
+:where([data-app]) * {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--border)) transparent;
+}
+:where([data-app]) :focus-visible {
+  outline: 2px solid rgb(var(--accent-soft));
+  outline-offset: 2px;
+}
+:where([data-app]) :where(input, textarea, select) {
+  transition:
+    border-color var(--micro) var(--ease),
+    box-shadow var(--micro) var(--ease),
+    background-color var(--micro) var(--ease);
+}
+
+/*
  * Inside a workspace the page is an app: the frame is the window's height,
  * the top bar and the phone's tab bar stay put, and only the middle (and
  * the panels' own lists) scroll. Locking the page itself stops the whole

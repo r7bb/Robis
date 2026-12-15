@@ -156,7 +156,7 @@ export function ActionMenu({
         transformOrigin: placed?.origin,
         visibility: placed ? 'visible' : 'hidden',
       }}
-      className="action-menu fixed inset-auto m-0 max-h-[min(36rem,calc(100dvh-16px))] w-max min-w-44 max-w-[min(18rem,calc(100vw-16px))] overflow-y-auto overscroll-contain rounded-xl border border-line bg-raised p-1 text-content shadow-xl shadow-black/40"
+      className="action-menu fixed inset-auto m-0 max-h-[min(36rem,calc(100dvh-16px))] w-max min-w-44 max-w-[min(18rem,calc(100vw-16px))] overflow-y-auto overscroll-contain rounded-xl border border-line bg-raised p-1 text-content shadow-pop"
     >
       {at ? header : null}
       {at
@@ -191,10 +191,10 @@ function MenuRow({
   onChoose: () => void;
 }) {
   const checkable = action.pressed !== undefined;
-  const className = `flex w-full items-center gap-2 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-left text-[13px] transition-colors focus:outline-none active:scale-[0.98] ${
+  const className = `flex w-full items-center gap-2 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-left text-[13px] transition-colors focus:outline-none motion-safe:active:scale-[0.98] ${
     action.danger
       ? 'text-danger-soft hover:bg-danger/10 focus:bg-danger/10'
-      : 'text-muted hover:bg-surface hover:text-content focus:bg-surface focus:text-content'
+      : 'text-muted hover:bg-content/5 hover:text-content focus:bg-content/5 focus:text-content'
   }`;
   const words = (
     <span aria-live="polite" className={flash ? 'text-accent-soft' : undefined}>
@@ -203,9 +203,9 @@ function MenuRow({
   );
   return (
     <>
-      {after ? <hr className="my-1 border-line" /> : null}
+      {after ? <hr className="my-1 border-line/60" /> : null}
       {heading ? (
-        <p className="mt-1 border-t border-line px-2.5 pb-1 pt-2 text-xs font-medium text-faint">
+        <p className="mt-1 border-t border-line/60 px-2.5 pb-1 pt-2 text-xs font-medium text-faint">
           {heading}
         </p>
       ) : null}

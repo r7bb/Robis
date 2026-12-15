@@ -188,9 +188,9 @@ export function DeleteButton({
               role="alertdialog"
               aria-modal="true"
               aria-labelledby={titleId}
-              className="modal-panel relative w-full max-w-sm rounded-xl border border-line bg-raised p-5 shadow-2xl"
+              className="modal-panel relative w-full max-w-sm rounded-2xl border border-line bg-raised p-5 shadow-dialog sm:p-6"
             >
-              <h2 id={titleId} className="text-sm font-semibold text-content">
+              <h2 id={titleId} className="text-base font-semibold text-content">
                 Delete {kind}
               </h2>
 
@@ -239,7 +239,7 @@ export function DeleteButton({
                   type="button"
                   onClick={dismiss}
                   disabled={busy}
-                  className="rounded-md border border-line px-3 py-1.5 text-sm text-muted hover:text-content disabled:opacity-50"
+                  className="rounded-md border border-line bg-raised px-3 py-1.5 text-sm text-content shadow-card transition-colors hover:border-muted/50 disabled:opacity-50"
                 >
                   Cancel
                 </button>
@@ -248,14 +248,17 @@ export function DeleteButton({
                   type="button"
                   onClick={confirm}
                   disabled={busy || (requiresPassword && !password)}
-                  className="rounded-md bg-danger px-3 py-1.5 text-sm font-medium text-danger-contrast hover:bg-danger-hover disabled:opacity-50"
+                  className="rounded-md bg-danger px-3 py-1.5 text-sm font-medium text-danger-contrast shadow-card transition-colors hover:bg-danger-hover disabled:opacity-50"
                 >
                   {busy ? 'Deleting…' : 'Delete'}
                 </button>
               </div>
             </div>
           </div>,
-          document.body,
+          // Inside the app's skin when there is one (docs/DESIGN.md), so the
+          // dialog has its type and shape; it is fixed, so where it sits in
+          // the tree does not move it.
+          document.querySelector('[data-app]') ?? document.body,
         )}
     </>
   );
