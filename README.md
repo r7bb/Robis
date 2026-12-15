@@ -222,9 +222,11 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
-- **The landing page opens on the name alone.** The first screen is only the
-  word ROBIS. Half a screen down the promise and the way in rise beneath it,
-  and the button to start or open your workspaces works again.
+- **The landing page opens on the name, with the way in beneath it.** The
+  first screen shows ROBIS, and a moment later the promise and the way in
+  rise beneath it, with no scrolling; they stay for a whole screen before
+  the letters take over. The button to start or open your workspaces works
+  again.
 - **Quieter labels and tidier edges.** Drop-down lists, roles, tags and
   headings no longer shout in capitals, and every screen lines up on one
   edge on a phone: home cards, the board toolbar, chat, the feed and the

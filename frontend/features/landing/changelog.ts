@@ -46,11 +46,11 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-15',
     area: 'Site',
-    title: 'The landing page opens on the name alone',
+    title: 'The landing page opens on the name, with the way in beneath it',
     brief:
-      'The first screen is only the word ROBIS. Half a screen down the promise and the way in rise beneath it, and the button to start or open your workspaces works again.',
+      'The first screen shows ROBIS, and a moment later the promise and the way in rise beneath it, with no scrolling; they stay for a whole screen before the letters take over. The button to start or open your workspaces works again.',
     summary:
-      "The landing page's first screen now shows the name and nothing else. Scroll half a screen and Never lose a change, a line on what Robis is and the buttons rise under it; scroll on and the letters take their turn as before. The page's heading is there for screen readers from the first moment. The button under the name had stopped working: each letter's caption shares the same spot, hidden ones still caught the click, and once the line above the buttons was made smaller the buttons sat under them. Hidden captions now let clicks through and cannot be tabbed to. Search inside the app also focuses its own field again, not the top bar's, when you press Up from the first result.",
+      "The landing page's first screen now opens on the name. A moment later Never lose a change, a line on what Robis is and the buttons rise under it, without a scroll, and they stay while you scroll almost a full screen before the letters take their turn. On a phone the name starts at the centre and moves up as they arrive. It is done in the page's styles, so it shows even before the page's script has loaded. The button under the name had stopped working: each letter's caption shares the same spot, hidden ones still caught the click, and once the line above the buttons was made smaller the buttons sat under them. Hidden captions now let clicks through and cannot be tabbed to. Search inside the app also focuses its own field again, not the top bar's, when you press Up from the first result.",
     checked:
       'Clicked with a real mouse in a browser on the local production build, as a visitor (to the intro) and signed in (to your workspaces), on a laptop and a phone; what shows at each scroll depth measured; the keyboard journey; lint and typecheck.',
   },
