@@ -35,7 +35,7 @@ export function TeamWeek({ workspaceId }: { workspaceId: string }) {
   return (
     <section
       aria-labelledby="team-week-heading"
-      className="mt-4 rounded-xl border border-line bg-raised px-4 py-3"
+      className="mt-4 rounded-xl border border-line/70 bg-raised px-4 py-3 shadow-card"
     >
       <h2 id="team-week-heading" className="text-sm font-medium text-muted">
         The team’s week

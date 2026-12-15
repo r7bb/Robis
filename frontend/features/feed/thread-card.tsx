@@ -25,7 +25,7 @@ export function ThreadCard({
   return (
     <Link
       href={threadHref(workspaceId, thread.id)}
-      className="flex items-center gap-3 rounded-xl border border-line bg-raised px-4 py-3 transition-colors hover:border-accent-soft/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+      className="flex items-center gap-3 rounded-xl border border-line/70 bg-raised px-4 py-3 shadow-card transition-[border-color,transform] duration-[var(--micro)] ease-[var(--ease)] hover:border-accent-soft/50 motion-safe:hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
     >
       <Avatar name={name} seed={thread.authorId} avatar={author?.avatar ?? null} size="md" />
       <span className="min-w-0 flex-1">

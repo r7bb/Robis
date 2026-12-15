@@ -24,7 +24,7 @@ export function FollowingEmpty({
 }) {
   const others = members.filter((m) => m.userId !== me).slice(0, SUGGESTED);
   return (
-    <div className="rounded-xl border border-dashed border-line px-5 py-6">
+    <div className="rounded-xl border border-line/60 bg-raised/60 px-5 py-6 shadow-card">
       <p className="text-sm font-medium text-content">
         {followingAnyone
           ? 'Nothing new from the people you follow'

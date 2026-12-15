@@ -54,7 +54,7 @@ export function ReactionBar({
             className={`pop relative flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-[background-color,border-color,color,transform] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
               mine
                 ? 'border-accent-soft bg-accent/15 text-content'
-                : 'border-line text-muted hover:bg-surface hover:text-content'
+                : 'border-line/80 text-muted hover:bg-content/5 hover:text-content'
             }`}
           >
             <span aria-hidden="true" data-pop-target="" className="text-[13px] leading-none">

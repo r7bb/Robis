@@ -98,7 +98,7 @@ export function useMentionSuggest({
       id={listId}
       role="listbox"
       aria-label="People to mention"
-      className={`absolute left-3 right-3 z-30 overflow-hidden rounded-lg border border-line bg-raised py-1 shadow-xl ${above ? 'bottom-full mb-1' : 'top-full mt-1'}`}
+      className={`absolute left-3 right-3 z-30 overflow-hidden rounded-lg border border-line bg-raised py-1 shadow-pop ${above ? 'bottom-full mb-1' : 'top-full mt-1'}`}
     >
       {found.map((member, at) => (
         <div

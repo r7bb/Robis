@@ -25,7 +25,7 @@ import { useMentionSuggest } from './mention-suggest.tsx';
 
 /** Photo and Poll, framed and sized as Replies beside them (and as chat's Photo and Camera). */
 const FRAMED =
-  'rounded-md border border-line px-2 py-0.5 text-[11px] text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50';
+  'rounded-md border border-line/80 px-2 py-0.5 text-[11px] text-muted transition-colors hover:bg-content/5 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50';
 
 /**
  * Post to the feed (Phase 2c): a few words, a photo, or both. A photo goes
@@ -135,7 +135,10 @@ export function PostComposer({
   }
 
   return (
-    <form onSubmit={onSubmit} className="relative rounded-xl border border-line bg-raised p-4">
+    <form
+      onSubmit={onSubmit}
+      className="relative rounded-xl border border-line/70 bg-raised p-4 shadow-card"
+    >
       <label htmlFor={fieldId} className="sr-only">
         Share something with the team
       </label>
@@ -240,7 +243,7 @@ export function PostComposer({
       {answers ? <PollAnswers answers={answers} onChange={setAnswers} /> : null}
       {/* `[&>div]:flex`: Replies comes in its own box, which as a block would
           sit its button on a text line, lower than Photo and Poll. */}
-      <div className="mt-3 flex items-center gap-1.5 border-t border-line pt-3 [&>div]:flex">
+      <div className="mt-3 flex items-center gap-1.5 border-t border-line/60 pt-3 [&>div]:flex">
         <button type="button" onClick={() => fileInput.current?.click()} className={FRAMED}>
           Photo
         </button>

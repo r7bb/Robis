@@ -27,7 +27,7 @@ import { ReactionBar } from './reaction-bar.tsx';
  */
 
 const QUIET =
-  'rounded-full border border-line px-2.5 py-1 text-xs text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50';
+  'rounded-full border border-line/80 px-2.5 py-1 text-xs text-muted transition-[color,background-color,transform] hover:bg-content/5 hover:text-content motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50';
 
 export function PostCard({
   workspaceId,
@@ -50,7 +50,7 @@ export function PostCard({
   return (
     <article
       id={`post-${post.id}`}
-      className="rounded-xl border border-line bg-raised"
+      className="rounded-xl border border-line/70 bg-raised shadow-card"
       aria-label={`Post by ${name}`}
     >
       <header className="flex items-center gap-3 px-4 pt-4">
@@ -337,7 +337,7 @@ function Comments({
   }
 
   return (
-    <div className="border-t border-line px-4 py-3">
+    <div className="border-t border-line/60 px-4 py-3">
       <ul className="space-y-3">
         {(list.data?.comments ?? []).map((comment) => {
           const by = people.get(comment.authorId);

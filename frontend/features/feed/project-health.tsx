@@ -82,7 +82,7 @@ function HealthCard({
   return (
     <Link
       href={boardHref(workspaceId, project.id)}
-      className="group block rounded-xl border border-line bg-raised p-3.5 transition-[border-color,background-color] duration-200 hover:border-accent-soft/40 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+      className="group block rounded-xl border border-line/70 bg-raised p-3.5 shadow-card transition-[border-color,transform] duration-[var(--micro)] ease-[var(--ease)] hover:border-accent-soft/40 motion-safe:hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
     >
       <div className="flex items-start justify-between gap-3">
         <p className="min-w-0 text-sm font-medium leading-tight text-content">

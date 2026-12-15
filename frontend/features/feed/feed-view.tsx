@@ -171,8 +171,8 @@ function FeedList({
           </li>
         ) : null}
         {scope === 'saved' && items.length === 0 ? (
-          <li className="rounded-xl border border-dashed border-line px-6 py-10 text-center">
-            <p className="text-sm text-content">Nothing saved yet</p>
+          <li className="rounded-xl border border-line/60 bg-raised/60 px-6 py-10 text-center shadow-card">
+            <p className="text-sm font-semibold text-content">Nothing saved yet</p>
             <p className="mt-1 text-xs text-faint">
               Press Save on a post to keep it here for later. Only you see what you save.
             </p>
@@ -228,7 +228,7 @@ export function FeedView({ workspaceId }: { workspaceId: string }) {
       {stories?.enabled || stories?.loading ? (
         // The card's own border closes it: the strip's rule underneath (it is
         // drawn for the chat) is hidden, its room kept so nothing shifts.
-        <div className="mt-4 overflow-hidden rounded-xl border border-line bg-raised [&>*]:border-b-transparent">
+        <div className="mt-4 overflow-hidden rounded-xl border border-line/70 bg-raised shadow-card [&>*]:border-b-transparent">
           <StoriesStrip members={members} />
         </div>
       ) : null}
@@ -311,7 +311,7 @@ function Highlights({
 /** The end of what is new: a place to stop, not a prompt to keep going. */
 function CaughtUp({ first }: { first: boolean }) {
   return (
-    <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-line px-6 py-8 text-center">
+    <div className="flex flex-col items-center gap-2 rounded-xl border border-line/60 bg-raised/60 px-6 py-8 text-center shadow-card">
       <span
         aria-hidden="true"
         className="grid h-9 w-9 place-items-center rounded-full bg-accent/15 text-accent-soft"
@@ -344,7 +344,7 @@ function PictureCard({
   const name = author?.name ?? 'Someone';
   return (
     <article
-      className="rounded-xl border border-line bg-raised"
+      className="rounded-xl border border-line/70 bg-raised shadow-card"
       aria-label={`Picture from ${name}`}
     >
       <header className="flex items-center gap-3 px-4 pt-4">
@@ -361,7 +361,7 @@ function PictureCard({
         </p>
         <Link
           href={channelHref(workspaceId, picture.channelId)}
-          className="rounded-full border border-line px-2.5 py-1 text-xs text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+          className="rounded-full border border-line/80 px-2.5 py-1 text-xs text-muted transition-colors hover:bg-content/5 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
         >
           Open the room
         </Link>
@@ -388,7 +388,7 @@ function FeedSkeleton() {
       {[0, 1, 2].map((n) => (
         <li
           key={n}
-          className="h-40 animate-pulse rounded-xl border border-line bg-raised motion-reduce:animate-none"
+          className="h-40 animate-pulse rounded-xl border border-line/60 bg-raised/70 motion-reduce:animate-none"
         />
       ))}
     </ul>
