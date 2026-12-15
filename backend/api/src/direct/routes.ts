@@ -12,7 +12,7 @@ import {
   workspaces,
 } from '@robis/database';
 import { contracts, isUuid } from '@robis/shared';
-import { and, desc, eq, isNull, sql } from 'drizzle-orm';
+import { and, desc, eq, isNull, type SQL, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
@@ -22,10 +22,10 @@ import { assertOpen, loadConversation, notThere, requireDirect } from './access.
 import { announce, readNotices, tellDirect } from './tell.ts';
 import {
   conversationsWire,
-  directImageOf,
   directMessageWire,
   directReplyQuotes,
   myConversations,
+  readDirectMessages,
 } from './wire.ts';
 
 /**
@@ -191,7 +191,7 @@ export async function directRoutes(app: FastifyInstance, opts: { db: Database })
       const me = currentUser(request).id;
       const conversation = await loadConversation(db, workspaceId, me, conversationId);
 
-      const filters = [eq(directMessages.conversationId, conversation.id)];
+      const filters: SQL[] = [];
       const cursorId = decodeCursor(query.cursor);
       if (cursorId && isUuid(cursorId)) {
         // Read back from a row of this same conversation, so a cursor can
@@ -204,39 +204,17 @@ export async function directRoutes(app: FastifyInstance, opts: { db: Database })
         );
       }
 
-      const rows = await db
-        .select({
-          id: directMessages.id,
-          conversationId: directMessages.conversationId,
-          body: directMessages.body,
-          createdAt: directMessages.createdAt,
-          editedAt: directMessages.editedAt,
-          pinnedAt: directMessages.pinnedAt,
-          authorId: directMessages.authorId,
-          authorName: users.name,
-          imageKey: directMessages.imageKey,
-          imageWidth: directMessages.imageWidth,
-          imageHeight: directMessages.imageHeight,
-          replyToId: directMessages.replyToId,
-        })
-        .from(directMessages)
-        .innerJoin(users, eq(users.id, directMessages.authorId))
-        .where(and(...filters))
-        .orderBy(desc(directMessages.createdAt), desc(directMessages.id))
-        .limit(query.limit);
-
+      const rows = await readDirectMessages(db, {
+        workspaceId,
+        conversationId: conversation.id,
+        me,
+        where: and(...filters),
+        orderBy: [desc(directMessages.createdAt), desc(directMessages.id)],
+        limit: query.limit,
+      });
       const last = rows.at(-1);
-      const quotes = await directReplyQuotes(
-        db,
-        conversation.id,
-        rows.map((row) => row.replyToId),
-      );
       return {
-        messages: rows.map(({ imageKey, imageWidth, imageHeight, replyToId, ...row }) => ({
-          ...row,
-          image: directImageOf(workspaceId, row.id, imageKey, imageWidth, imageHeight),
-          replyTo: quoteOf(quotes, replyToId),
-        })),
+        messages: rows,
         nextCursor: rows.length === query.limit && last ? encodeCursor(last.id) : null,
       };
     },

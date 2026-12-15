@@ -1,8 +1,10 @@
 'use client';
 
-import { contracts } from '@robis/shared';
+import { contracts, type MessageReaction } from '@robis/shared';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { call } from '../../lib/api.ts';
+import { sendImage } from '../../lib/upload.ts';
+import { uploadable } from '../issues/attachments.tsx';
 import { directKeys } from './direct-model.ts';
 
 /**
@@ -93,5 +95,75 @@ export function useMuteDirect(workspaceId: string, conversationId: string) {
         queryKey: directKeys.conversation(workspaceId, conversationId),
       });
     },
+  });
+}
+
+/** Read a conversation's messages, pins and place in the list again, after a change to one. */
+function useRefresh(workspaceId: string, conversationId: string) {
+  const queryClient = useQueryClient();
+  return () => {
+    queryClient.invalidateQueries({ queryKey: directKeys.messages(workspaceId, conversationId) });
+    queryClient.invalidateQueries({ queryKey: directKeys.list(workspaceId) });
+  };
+}
+
+/** Send a picture as its own message. No retry key: a picture sent twice is plain to see, and nothing keeps its answer. */
+export function useSendDirectPicture(workspaceId: string, conversationId: string) {
+  const refresh = useRefresh(workspaceId, conversationId);
+  return useMutation({
+    mutationFn: async (file: Blob) =>
+      sendImage(
+        'POST',
+        `/workspaces/${workspaceId}/direct/${conversationId}/images`,
+        await uploadable(file),
+      ),
+    onSuccess: refresh,
+  });
+}
+
+/** Everything one may do to a message already sent: edit, delete, react, pin. */
+export function useDirectChanges(workspaceId: string, conversationId: string) {
+  const refresh = useRefresh(workspaceId, conversationId);
+  const edit = useMutation({
+    mutationFn: ({ messageId, body }: { messageId: string; body: string }) =>
+      call(contracts['direct.update'], { params: { workspaceId, messageId }, body: { body } }),
+    onSettled: refresh,
+  });
+  const remove = useMutation({
+    mutationFn: (messageId: string) =>
+      call(contracts['direct.delete'], { params: { workspaceId, messageId } }),
+    onSettled: refresh,
+  });
+  const react = useMutation({
+    mutationFn: ({
+      messageId,
+      reaction,
+      on,
+    }: {
+      messageId: string;
+      reaction: MessageReaction;
+      on: boolean;
+    }) =>
+      call(contracts[on ? 'direct.react' : 'direct.unreact'], {
+        params: { workspaceId, messageId, reaction },
+      }),
+    onSettled: refresh,
+  });
+  const pin = useMutation({
+    mutationFn: ({ messageId, pinned }: { messageId: string; pinned: boolean }) =>
+      call(contracts[pinned ? 'direct.pin' : 'direct.unpin'], {
+        params: { workspaceId, messageId },
+      }),
+    onSettled: refresh,
+  });
+  return { edit, remove, react, pin };
+}
+
+/** A conversation's pins, under its messages' key so every change reads them again. */
+export function useDirectPins(workspaceId: string, conversationId: string) {
+  return useQuery({
+    queryKey: [...directKeys.messages(workspaceId, conversationId), 'pins'],
+    queryFn: () => call(contracts['direct.pins'], { params: { workspaceId, conversationId } }),
+    retry: false,
   });
 }

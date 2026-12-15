@@ -1,0 +1,137 @@
+'use client';
+
+import { MESSAGE_MAX_LENGTH, type MessageReaction } from '@robis/shared';
+import { DeleteButton } from '../../components/delete-button.tsx';
+import { InlineEdit } from '../../components/inline-edit.tsx';
+import { ReactionChips, ReactionPicker } from '../../components/reactions.tsx';
+import { quotePreview } from '../../lib/quote-preview.ts';
+import type { DirectMessage } from './direct-model.ts';
+import type { useDirectChanges } from './use-direct.ts';
+
+/**
+ * What may be done with a direct message, as a room's message has it:
+ * react, reply and pin for anyone in the conversation; edit and delete for
+ * its author alone. Hidden until focused, and opened by a right click, a
+ * long press or the menu key (the chat's MessageMenu presses these).
+ */
+
+type Changes = ReturnType<typeof useDirectChanges>;
+
+const TOOL =
+  'rounded px-1.5 py-0.5 text-[10px] text-faint hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50';
+
+export function DirectTools({
+  message,
+  mine,
+  open,
+  changes,
+  onReply,
+  onEdit,
+}: {
+  message: DirectMessage;
+  /** Written by the reader. */
+  mine: boolean;
+  /** The conversation still takes new words. */
+  open: boolean;
+  changes: Changes;
+  onReply: (message: DirectMessage) => void;
+  onEdit: () => void;
+}) {
+  const pinned = message.pinnedAt !== null;
+  return (
+    <div
+      data-message-actions
+      className="pointer-events-none absolute right-1 top-0 z-10 flex -translate-y-1/2 items-center gap-0.5 whitespace-nowrap rounded-md border border-line bg-raised px-0.5 opacity-0 shadow-sm transition-opacity focus-within:pointer-events-auto focus-within:opacity-100"
+    >
+      {open ? (
+        <>
+          {/* The menu has its own row of reactions. */}
+          <span data-proxy-skip className="contents">
+            <ReactionPicker
+              onPick={(reaction) =>
+                changes.react.mutate({ messageId: message.id, reaction, on: true })
+              }
+            />
+          </span>
+          <button
+            type="button"
+            onClick={() => onReply(message)}
+            aria-label={`Reply to ${message.authorName}`}
+            className={TOOL}
+          >
+            Reply
+          </button>
+          {mine && message.body ? (
+            <button type="button" onClick={onEdit} className={TOOL}>
+              Edit
+            </button>
+          ) : null}
+          <button
+            type="button"
+            onClick={() => changes.pin.mutate({ messageId: message.id, pinned: !pinned })}
+            disabled={changes.pin.isPending}
+            className={TOOL}
+          >
+            {pinned ? 'Unpin' : 'Pin'}
+          </button>
+        </>
+      ) : null}
+      {/* Asked once more first. Taking back your own words is always yours, closed or not. */}
+      <DeleteButton
+        allowed={mine}
+        kind="message"
+        name={quotePreview(message.body || 'a picture')}
+        onConfirm={async () => {
+          await changes.remove.mutateAsync(message.id);
+        }}
+        menuLabel="Delete"
+        className="rounded px-1"
+      />
+    </div>
+  );
+}
+
+/** What is on a message, each a toggle for you while the conversation is open. */
+export function DirectReactions({
+  message,
+  open,
+  changes,
+}: {
+  message: DirectMessage;
+  open: boolean;
+  changes: Changes;
+}) {
+  return (
+    <ReactionChips
+      reactions={message.reactions}
+      canReact={open}
+      pending={changes.react.isPending}
+      onToggle={(reaction: MessageReaction, on: boolean) =>
+        changes.react.mutate({ messageId: message.id, reaction, on })
+      }
+    />
+  );
+}
+
+/** Your own message's words, changed in place. */
+export function DirectEdit({
+  message,
+  changes,
+  onDone,
+}: {
+  message: DirectMessage;
+  changes: Changes;
+  onDone: () => void;
+}) {
+  return (
+    <InlineEdit
+      initial={message.body}
+      label="Edit your message"
+      maxLength={MESSAGE_MAX_LENGTH}
+      onDone={onDone}
+      onSave={async (body) => {
+        await changes.edit.mutateAsync({ messageId: message.id, body });
+      }}
+    />
+  );
+}

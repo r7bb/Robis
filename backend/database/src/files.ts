@@ -4,6 +4,7 @@ import type { Executor } from './index.ts';
 import { enqueue } from './queue.ts';
 import {
   attachments,
+  directMessages,
   messages,
   posts,
   stories,
@@ -104,14 +105,15 @@ export async function workspaceStorageQuota(db: Executor, workspaceId: string): 
   return row?.sandbox ? SANDBOX_STORAGE_QUOTA_BYTES : WORKSPACE_STORAGE_QUOTA_BYTES;
 }
 
-/** Bytes a workspace's files take, as stored: images on issues, story photos, chat pictures (B2) and feed photos. */
+/** Bytes a workspace's files take, as stored: images on issues, story photos, chat pictures (B2), feed photos and pictures in direct messages. */
 export async function workspaceStorageUsed(db: Executor, workspaceId: string): Promise<number> {
   const [row] = await db
     .select({
       used: sql<number>`coalesce((select sum(${attachments.bytes}) from ${attachments} where ${attachments.workspaceId} = ${workspaceId}), 0)::bigint
         + coalesce((select sum(${stories.bytes}) from ${stories} where ${stories.workspaceId} = ${workspaceId}), 0)::bigint
         + coalesce((select sum(${messages.imageBytes}) from ${messages} where ${messages.workspaceId} = ${workspaceId}), 0)::bigint
-        + coalesce((select sum(${posts.photoBytes}) from ${posts} where ${posts.workspaceId} = ${workspaceId}), 0)::bigint`,
+        + coalesce((select sum(${posts.photoBytes}) from ${posts} where ${posts.workspaceId} = ${workspaceId}), 0)::bigint
+        + coalesce((select sum(${directMessages.imageBytes}) from ${directMessages} where ${directMessages.workspaceId} = ${workspaceId}), 0)::bigint`,
     })
     .from(sql`(select 1) as one`);
   return Number(row?.used ?? 0);

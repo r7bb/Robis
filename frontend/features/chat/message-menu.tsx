@@ -1,13 +1,17 @@
 'use client';
 
-import { MESSAGE_REACTIONS } from '@robis/shared';
+import { MESSAGE_REACTIONS, type MessageReaction } from '@robis/shared';
 import { type RefObject, useCallback, useEffect, useRef, useState } from 'react';
 import { ActionMenu, type MenuClose, type MenuPoint } from '../../components/action-menu.tsx';
 import { actionsIn, type MenuAction } from '../../lib/proxy-actions.ts';
 import { markTipSeen, messageMenuTip, TIP_SEEN_EVENT, tipSeen } from '../../lib/tips.ts';
 import { MESSAGE_REACTION_FACES } from './chat-place.ts';
-import { useReactTo } from './message-reactions.tsx';
-import type { ChatMessage } from './types.ts';
+
+/** What the menu needs of a message: which it is, and the reactions on it. */
+type MenuMessage = {
+  id: string;
+  reactions?: readonly { reaction: MessageReaction; mine: boolean }[] | null;
+};
 
 /** How long a finger rests on a message before its menu opens. */
 const HOLD_MS = 480;
@@ -38,16 +42,16 @@ type Open = {
  * Shift with the click.
  */
 export function MessageMenu({
-  workspaceId,
   column,
   messages,
-  canReact,
+  onReact,
 }: {
-  workspaceId: string;
   /** The column of messages it listens on. */
   column: RefObject<HTMLElement | null>;
-  messages: readonly ChatMessage[];
-  canReact: boolean;
+  /** A room's messages or a conversation's: what the reactions row needs of each. */
+  messages: readonly MenuMessage[];
+  /** Adds or takes off a reaction; none when the reader may not react, and the row is left out. */
+  onReact?: (messageId: string, reaction: MessageReaction, on: boolean) => void;
 }) {
   const [open, setOpen] = useState<Open | null>(null);
   const showing = useRef<Open | null>(null);
@@ -75,10 +79,10 @@ export function MessageMenu({
       label="Message actions"
       onClose={onClose}
       header={
-        canReact && message ? (
+        onReact && message ? (
           <QuickReactions
-            workspaceId={workspaceId}
             message={message}
+            onReact={(reaction, on) => onReact(message.id, reaction, on)}
             onDone={() => {
               setOpen(null);
               open?.back?.focus({ preventScroll: true });
@@ -125,15 +129,14 @@ export function MenuTip() {
 
 /** Every reaction in one row, yours marked; one press adds it or takes it off. */
 function QuickReactions({
-  workspaceId,
   message,
+  onReact,
   onDone,
 }: {
-  workspaceId: string;
-  message: ChatMessage;
+  message: MenuMessage;
+  onReact: (reaction: MessageReaction, on: boolean) => void;
   onDone: () => void;
 }) {
-  const react = useReactTo(workspaceId);
   const mine = new Set((message.reactions ?? []).filter((r) => r.mine).map((r) => r.reaction));
   return (
     <div className="mb-1 flex items-center gap-0.5 border-b border-line px-0.5 pb-1">
@@ -150,7 +153,7 @@ function QuickReactions({
             title={face.name}
             tabIndex={-1}
             onClick={() => {
-              react.mutate({ message, reaction, on: !on });
+              onReact(reaction, !on);
               onDone();
             }}
             className={`grid h-8 w-8 place-items-center rounded-lg text-lg transition-transform duration-150 hover:scale-125 hover:bg-surface focus:scale-125 focus:bg-surface focus:outline-none active:scale-95 ${

@@ -1,4 +1,5 @@
 import { eq } from 'drizzle-orm';
+import { queueDirectImagePurge } from './direct.ts';
 import {
   queueAttachmentPurge,
   queueExportPurge,
@@ -7,7 +8,15 @@ import {
 } from './files.ts';
 import type { Tx } from './index.ts';
 import { queueCoverPurge } from './profiles.ts';
-import { attachments, messages, posts, stories, workspaceMembers, workspaces } from './schema.ts';
+import {
+  attachments,
+  directMessages,
+  messages,
+  posts,
+  stories,
+  workspaceMembers,
+  workspaces,
+} from './schema.ts';
 import { queueStoryPurge } from './stories.ts';
 
 /**
@@ -22,6 +31,7 @@ export async function removeWorkspace(tx: Tx, workspaceId: string): Promise<void
   await queueStoryPurge(tx, eq(stories.workspaceId, workspaceId));
   await queueCoverPurge(tx, eq(workspaceMembers.workspaceId, workspaceId));
   await queueMessageImagePurge(tx, eq(messages.workspaceId, workspaceId));
+  await queueDirectImagePurge(tx, eq(directMessages.workspaceId, workspaceId));
   await queuePostPhotoPurge(tx, eq(posts.workspaceId, workspaceId));
   await queueExportPurge(tx, workspaceId);
   await tx.delete(workspaces).where(eq(workspaces.id, workspaceId));

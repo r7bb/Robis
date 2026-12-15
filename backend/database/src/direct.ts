@@ -1,6 +1,13 @@
+import type { SQL } from 'drizzle-orm';
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
+import { queueKeysPurge } from './files.ts';
 import type { Executor } from './index.ts';
-import { directConversations, directParticipants, notifications } from './schema.ts';
+import {
+  directConversations,
+  directMessages,
+  directParticipants,
+  notifications,
+} from './schema.ts';
 
 /**
  * Direct messages, the parts more than the API's routes need: what happens
@@ -75,4 +82,41 @@ export async function dropNotices(
         inArray(notifications.entityId, [...conversationIds]),
       ),
     );
+}
+
+/**
+ * Unread notices of this conversation whose reason is gone: nothing by
+ * anyone else waits unread for their holder any more (the message that
+ * made one was deleted, say). A notice pointing at nothing new is noise.
+ */
+export async function settleNotices(tx: Executor, conversationId: string): Promise<void> {
+  await tx.execute(sql`
+    delete from ${notifications} n
+    where n.kind = 'direct_message'
+      and n.entity_id = ${conversationId}
+      and n.read_at is null
+      and not exists (
+        select 1 from ${directMessages} m
+        join ${directParticipants} p
+          on p.conversation_id = m.conversation_id and p.user_id = n.user_id
+        where m.conversation_id = ${conversationId}::uuid
+          and m.author_id <> n.user_id
+          and (p.last_read_at is null or m.created_at > p.last_read_at)
+      )
+  `);
+}
+
+/**
+ * Queue removal of the pictures on the direct messages `where` selects,
+ * before they are deleted: a cascade removes rows, never stored files.
+ */
+export async function queueDirectImagePurge(tx: Executor, where: SQL): Promise<number> {
+  const rows = await tx
+    .select({ key: directMessages.imageKey })
+    .from(directMessages)
+    .where(sql`${where} and ${directMessages.imageKey} is not null`);
+  return queueKeysPurge(
+    tx,
+    rows.flatMap((row) => (row.key ? [row.key] : [])),
+  );
 }

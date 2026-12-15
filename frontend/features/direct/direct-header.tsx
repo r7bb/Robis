@@ -1,0 +1,90 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { reveal } from '../../lib/use-scroll-to-hash.ts';
+import { PinsDialog } from '../chat/message-pins.tsx';
+import type { Conversation } from './direct-model.ts';
+import { useDirectPins, useMuteDirect } from './use-direct.ts';
+
+const HEADER_BUTTON =
+  'shrink-0 rounded-md px-2 py-1 text-xs text-muted transition-colors hover:bg-raised hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50';
+
+/** Over a conversation: back (on a phone), who it is with, its pins, and mute. */
+export function DirectHeader({
+  workspaceId,
+  conversationId,
+  name,
+  details,
+  onBack,
+}: {
+  workspaceId: string;
+  conversationId: string;
+  name: string;
+  details: Conversation | undefined;
+  onBack: () => void;
+}) {
+  const mute = useMuteDirect(workspaceId, conversationId);
+  return (
+    <header className="flex items-center gap-2 border-b border-line px-4 py-3">
+      <button
+        type="button"
+        onClick={onBack}
+        className="rounded-md px-1.5 py-0.5 text-sm text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft md:hidden"
+        aria-label="Back to conversations"
+      >
+        ‹
+      </button>
+      <h2 className="min-w-0 flex-1 truncate text-sm font-semibold text-content">{name || ' '}</h2>
+      <DirectPins workspaceId={workspaceId} conversationId={conversationId} />
+      {details ? (
+        <button
+          type="button"
+          onClick={() => mute.mutate(!details.muted)}
+          disabled={mute.isPending}
+          aria-pressed={details.muted}
+          title="A muted conversation still counts unread, but does not tell you"
+          className={HEADER_BUTTON}
+        >
+          {details.muted ? 'Unmute' : 'Mute'}
+        </button>
+      ) : null}
+    </header>
+  );
+}
+
+/** A count when anything is pinned, opening the list; choosing one goes to it. */
+function DirectPins({
+  workspaceId,
+  conversationId,
+}: {
+  workspaceId: string;
+  conversationId: string;
+}) {
+  const pins = useDirectPins(workspaceId, conversationId);
+  const [open, setOpen] = useState(false);
+  // The pin chosen, gone to once the list has closed and handed focus back.
+  const [goTo, setGoTo] = useState<string | null>(null);
+  useEffect(() => {
+    if (open || !goTo) return;
+    const target = document.getElementById(`message-${goTo}`);
+    if (target) reveal(target);
+    setGoTo(null);
+  }, [open, goTo]);
+  const count = pins.data?.pins.length ?? 0;
+  if (count === 0) return null;
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)} className={HEADER_BUTTON}>
+        Pinned {count}
+      </button>
+      {open && pins.data ? (
+        <PinsDialog
+          pins={pins.data.pins}
+          title="Pinned in this conversation"
+          onChoose={setGoTo}
+          onClose={() => setOpen(false)}
+        />
+      ) : null}
+    </>
+  );
+}

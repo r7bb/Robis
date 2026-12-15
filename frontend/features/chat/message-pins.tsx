@@ -101,16 +101,22 @@ export function PinnedList({
   );
 }
 
-type Pin = ChatMessage & { pinnedAt: string; pinnedByName: string | null };
+/** A pinned message as the list shows it: a room's or a direct conversation's. */
+type Pin = Pick<ChatMessage, 'id' | 'authorName' | 'body' | 'replyTo'> & {
+  pinnedByName: string | null;
+};
 
-function PinsDialog({
+/** The pins, as a list to choose one from; the chosen one is gone to once it closes. */
+export function PinsDialog({
   pins,
   onChoose,
   onClose,
+  title = 'Pinned in this room',
 }: {
   pins: readonly Pin[];
   onChoose: (id: string) => void;
   onClose: () => void;
+  title?: string;
 }) {
   const { leave, dialogProps } = useModalDialog(onClose);
   const titleId = useId();
@@ -126,7 +132,7 @@ function PinsDialog({
     >
       <div className="flex items-center justify-between border-b border-line px-5 py-3">
         <h2 id={titleId} className="text-sm font-semibold">
-          Pinned in this room
+          {title}
         </h2>
         <button
           type="button"

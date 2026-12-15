@@ -1,6 +1,7 @@
 import {
   type Database,
   directConversations,
+  directMessages,
   directParticipants,
   type Executor,
   workspaceMembers,
@@ -150,4 +151,30 @@ export function assertOpen(conversation: Conversation) {
   if (conversation.closedAt) {
     throw ApiError.conflict('This conversation is closed to new messages', 'direct_closed');
   }
+}
+
+/**
+ * A direct message, found through its conversation: the caller must be a
+ * current participant there (`loadConversation`), or it is the same 404 as
+ * a message that does not exist. Its author too, for whoever needs it.
+ */
+export async function loadDirectMessage(
+  db: Executor,
+  workspaceId: string,
+  userId: string,
+  messageId: string,
+): Promise<{ id: string; authorId: string; conversation: Conversation }> {
+  if (!isUuid(messageId)) throw notThere();
+  const [message] = await db
+    .select({
+      id: directMessages.id,
+      authorId: directMessages.authorId,
+      conversationId: directMessages.conversationId,
+    })
+    .from(directMessages)
+    .where(and(eq(directMessages.id, messageId), eq(directMessages.workspaceId, workspaceId)))
+    .limit(1);
+  if (!message) throw notThere();
+  const conversation = await loadConversation(db, workspaceId, userId, message.conversationId);
+  return { id: message.id, authorId: message.authorId, conversation };
 }

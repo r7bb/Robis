@@ -1,20 +1,30 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { ApiError } from '../../lib/api.ts';
 import { useMemberAvatars } from '../../lib/use-member-avatars.ts';
 import { useOnline } from '../../lib/use-online.ts';
+import { useMyId } from '../../lib/use-people.ts';
 import { TypingLine } from '../chat/chat-view.tsx';
 import { Composer } from '../chat/composer.tsx';
+import { MenuTip } from '../chat/message-menu.tsx';
+import { ReplyBar } from '../chat/message-reply.tsx';
 import { useTyping } from '../chat/use-typing.ts';
-import { closedBecause, conversationName, flattenDirect } from './direct-model.ts';
+import { DirectHeader } from './direct-header.tsx';
+import {
+  closedBecause,
+  conversationName,
+  type DirectMessage,
+  flattenDirect,
+} from './direct-model.ts';
 import { DirectTranscript } from './direct-transcript.tsx';
 import {
   useConversation,
+  useDirectChanges,
   useDirectMessages,
   useMarkDirectRead,
-  useMuteDirect,
   useSendDirect,
+  useSendDirectPicture,
 } from './use-direct.ts';
 
 /**
@@ -35,14 +45,19 @@ export function DirectThread({
   const conversation = useConversation(workspaceId, conversationId);
   const history = useDirectMessages(workspaceId, conversationId);
   const send = useSendDirect(workspaceId, conversationId);
+  const picture = useSendDirectPicture(workspaceId, conversationId);
+  const changes = useDirectChanges(workspaceId, conversationId);
   const markRead = useMarkDirectRead(workspaceId);
-  const mute = useMuteDirect(workspaceId, conversationId);
   const typing = useTyping(conversationId, true);
   const avatars = useMemberAvatars();
   const online = useOnline();
+  const me = useMyId();
   const messages = flattenDirect(history.data?.pages);
   const newest = messages.at(-1)?.id;
   const { mutate: markReadNow } = markRead;
+  const [answering, setAnswering] = useState<DirectMessage | null>(null);
+  // Only while the message answered is still there to answer.
+  const replyingTo = messages.find((m) => m.id === answering?.id) ?? null;
 
   // Read once it is open and whenever something new arrives while it is.
   useEffect(() => {
@@ -63,29 +78,20 @@ export function DirectThread({
 
   const name = details ? conversationName(details) : '';
   const closed = details ? closedBecause(details) : null;
+  const reply = (message: DirectMessage) => {
+    setAnswering(message);
+    document.querySelector<HTMLTextAreaElement>('[data-direct-box] textarea')?.focus();
+  };
 
   return (
     <section className="flex min-h-0 min-w-0 flex-1 flex-col bg-surface" aria-label={name}>
-      <header className="flex items-center gap-3 border-b border-line px-4 py-3">
-        <button
-          type="button"
-          onClick={onBack}
-          className="rounded-md px-1.5 py-0.5 text-sm text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft md:hidden"
-          aria-label="Back to conversations"
-        >
-          ‹
-        </button>
-        <h2 className="min-w-0 flex-1 truncate text-sm font-semibold text-content">
-          {name || ' '}
-        </h2>
-        {details ? (
-          <MuteButton
-            muted={details.muted}
-            busy={mute.isPending}
-            onToggle={() => mute.mutate(!details.muted)}
-          />
-        ) : null}
-      </header>
+      <DirectHeader
+        workspaceId={workspaceId}
+        conversationId={conversationId}
+        name={name}
+        details={details}
+        onBack={onBack}
+      />
 
       <DirectTranscript
         workspaceId={workspaceId}
@@ -94,6 +100,10 @@ export function DirectThread({
         hasOlder={Boolean(history.hasNextPage)}
         loadingOlder={history.isFetchingNextPage}
         onLoadOlder={() => history.fetchNextPage({ cancelRefetch: false })}
+        me={me}
+        open={Boolean(details) && !closed}
+        changes={changes}
+        onReply={reply}
         start={
           history.isSuccess ? (
             <div className="mx-auto mb-2 max-w-md py-6 text-center">
@@ -112,18 +122,32 @@ export function DirectThread({
       {closed ? (
         <p className="border-t border-line bg-raised px-4 py-3 text-xs text-muted">{closed}</p>
       ) : (
-        <Composer
-          key={`direct:${conversationId}`}
-          workspaceId={workspaceId}
-          channelName={name}
-          label={name}
-          disabled={!details || !online}
-          offline={!online}
-          sending={send.isPending}
-          error={sendFailure(send.error)}
-          onTyping={typing.typed}
-          onSend={(body) => send.mutate({ body })}
-        />
+        <div data-direct-box>
+          <MenuTip />
+          <Composer
+            key={`direct:${conversationId}`}
+            workspaceId={workspaceId}
+            channelName={name}
+            label={name}
+            disabled={!details || !online}
+            offline={!online}
+            sending={send.isPending}
+            error={sendFailure(send.error ?? picture.error)}
+            above={
+              replyingTo ? (
+                <ReplyBar message={replyingTo} onCancel={() => setAnswering(null)} />
+              ) : null
+            }
+            onEscape={replyingTo ? () => setAnswering(null) : undefined}
+            onTyping={typing.typed}
+            onPicture={(image) => picture.mutate(image)}
+            sendingPicture={picture.isPending}
+            onSend={(body) => {
+              send.mutate({ body, replyToId: replyingTo?.id });
+              setAnswering(null);
+            }}
+          />
+        </div>
       )}
     </section>
   );
@@ -134,27 +158,4 @@ function sendFailure(error: Error | null): string | null {
   if (!error) return null;
   if (error instanceof ApiError) return error.message;
   return 'Could not send that message. Check your connection and try again.';
-}
-
-function MuteButton({
-  muted,
-  busy,
-  onToggle,
-}: {
-  muted: boolean;
-  busy: boolean;
-  onToggle: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onToggle}
-      disabled={busy}
-      aria-pressed={muted}
-      title="A muted conversation still counts unread, but does not tell you"
-      className="rounded-md px-2 py-1 text-xs text-muted transition-colors hover:bg-raised hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50"
-    >
-      {muted ? 'Unmute' : 'Mute'}
-    </button>
-  );
 }

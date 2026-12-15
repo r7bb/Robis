@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-364 routes.
+372 routes.
 
 ## activity
 
@@ -868,6 +868,14 @@ One of your conversations.
 - Answers: 200
 - Name: `direct.get`
 
+### `POST /workspaces/{workspaceId}/direct/{conversationId}/images`
+
+Send a picture in a conversation as its own message; re-encoded and stripped of metadata, within the workspace’s storage limit. Served to its participants only.
+
+- Body: the file itself, as `image/*`
+- Answers: 201
+- Name: `direct.createImage`
+
 ### `GET /workspaces/{workspaceId}/direct/{conversationId}/messages`
 
 A page of a conversation's messages, newest first, with a cursor for the next.
@@ -898,12 +906,64 @@ Mute a conversation for yourself: its messages wait unread but tell you nothing.
 - Answers: 204
 - Name: `direct.mute`
 
+### `GET /workspaces/{workspaceId}/direct/{conversationId}/pins`
+
+A conversation's pinned messages, the latest pinned first.
+
+- Answers: 200
+- Name: `direct.pins`
+
 ### `PUT /workspaces/{workspaceId}/direct/{conversationId}/read`
 
 Mark a conversation read up to its newest message.
 
 - Answers: 200
 - Name: `direct.markRead`
+
+## direct-messages
+
+### `DELETE /workspaces/{workspaceId}/direct-messages/{messageId}`
+
+Delete your own direct message, and its picture. Nobody else may, admins and owners included.
+
+- Answers: 204
+- Name: `direct.delete`
+
+### `PATCH /workspaces/{workspaceId}/direct-messages/{messageId}`
+
+Change the words of your own direct message; it is marked as edited.
+
+- Body: `body` (required)
+- Answers: 200
+- Name: `direct.update`
+
+### `DELETE /workspaces/{workspaceId}/direct-messages/{messageId}/pin`
+
+Take a pin off a message in your conversation.
+
+- Answers: 200
+- Name: `direct.unpin`
+
+### `PUT /workspaces/{workspaceId}/direct-messages/{messageId}/pin`
+
+Pin a message to its conversation for everyone in it.
+
+- Answers: 200
+- Name: `direct.pin`
+
+### `DELETE /workspaces/{workspaceId}/direct-messages/{messageId}/reactions/{reaction}`
+
+Take your reaction off a direct message.
+
+- Answers: 200
+- Name: `direct.unreact`
+
+### `PUT /workspaces/{workspaceId}/direct-messages/{messageId}/reactions/{reaction}`
+
+Add your reaction to a direct message; adding it twice is one.
+
+- Answers: 200
+- Name: `direct.react`
 
 ## direct-messages-enabled
 

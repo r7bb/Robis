@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MESSAGE_REACTIONS } from '../limits.ts';
 import { createMessageSchema, listMessagesQuerySchema, uuid } from '../schemas.ts';
 import { messageImage, messageReactionSummary, replyQuote } from './channels.ts';
 import { workspaceParams } from './common.ts';
@@ -18,6 +19,9 @@ export const DIRECT_STARTS_PER_DAY = 20;
 
 /** Ids stay plain strings: one that is not a conversation is a 404, not a 400. */
 const conversationParams = workspaceParams.extend({ conversationId: z.string() });
+/** A message's id, plain for the same reason. */
+const directMessageParams = workspaceParams.extend({ messageId: z.string() });
+const directReactionParams = directMessageParams.extend({ reaction: z.enum(MESSAGE_REACTIONS) });
 
 /** Someone else in a conversation, as its list and header show them. */
 const directPerson = z.object({
@@ -56,6 +60,12 @@ const directMessage = z.object({
   reactions: z.array(messageReactionSummary).default([]),
   pinnedAt: timestamp.nullable().default(null),
   replyTo: replyQuote.nullable().default(null),
+});
+
+/** A pinned message, with who pinned it; null once their account is gone. */
+const directPin = directMessage.extend({
+  pinnedAt: timestamp,
+  pinnedByName: z.string().nullable(),
 });
 
 export const directContracts = {
@@ -135,5 +145,67 @@ export const directContracts = {
     params: conversationParams,
     status: 204,
     response: null,
+  }),
+  'direct.createImage': contract({
+    method: 'POST',
+    path: '/workspaces/:workspaceId/direct/:conversationId/images',
+    summary:
+      'Send a picture in a conversation as its own message; re-encoded and stripped of metadata, within the workspace’s storage limit. Served to its participants only.',
+    params: conversationParams,
+    rawBody: 'image/*',
+    status: 201,
+    response: z.object({ message: directMessage }),
+  }),
+  'direct.update': contract({
+    method: 'PATCH',
+    path: '/workspaces/:workspaceId/direct-messages/:messageId',
+    summary: 'Change the words of your own direct message; it is marked as edited.',
+    params: directMessageParams,
+    body: createMessageSchema,
+    response: z.object({ message: directMessage }),
+  }),
+  'direct.delete': contract({
+    method: 'DELETE',
+    path: '/workspaces/:workspaceId/direct-messages/:messageId',
+    summary:
+      'Delete your own direct message, and its picture. Nobody else may, admins and owners included.',
+    params: directMessageParams,
+    status: 204,
+    response: null,
+  }),
+  'direct.react': contract({
+    method: 'PUT',
+    path: '/workspaces/:workspaceId/direct-messages/:messageId/reactions/:reaction',
+    summary: 'Add your reaction to a direct message; adding it twice is one.',
+    params: directReactionParams,
+    response: z.object({ reactions: z.array(messageReactionSummary) }),
+  }),
+  'direct.unreact': contract({
+    method: 'DELETE',
+    path: '/workspaces/:workspaceId/direct-messages/:messageId/reactions/:reaction',
+    summary: 'Take your reaction off a direct message.',
+    params: directReactionParams,
+    response: z.object({ reactions: z.array(messageReactionSummary) }),
+  }),
+  'direct.pin': contract({
+    method: 'PUT',
+    path: '/workspaces/:workspaceId/direct-messages/:messageId/pin',
+    summary: 'Pin a message to its conversation for everyone in it.',
+    params: directMessageParams,
+    response: z.object({ message: directMessage }),
+  }),
+  'direct.unpin': contract({
+    method: 'DELETE',
+    path: '/workspaces/:workspaceId/direct-messages/:messageId/pin',
+    summary: 'Take a pin off a message in your conversation.',
+    params: directMessageParams,
+    response: z.object({ message: directMessage }),
+  }),
+  'direct.pins': contract({
+    method: 'GET',
+    path: '/workspaces/:workspaceId/direct/:conversationId/pins',
+    summary: "A conversation's pinned messages, the latest pinned first.",
+    params: conversationParams,
+    response: z.object({ pins: z.array(directPin) }),
   }),
 } as const;

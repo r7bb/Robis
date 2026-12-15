@@ -9,6 +9,8 @@ import Fastify, {
   type FastifyReply,
   type FastifyServerOptions,
 } from 'fastify';
+import { directImageRoutes } from './direct/images.ts';
+import { directMessageRoutes } from './direct/message-routes.ts';
 import { directRoutes } from './direct/routes.ts';
 import type { Env } from './env.ts';
 import { ApiError } from './errors.ts';
@@ -410,6 +412,8 @@ export function buildApp({
   app.register(notificationRoutes, { db });
   app.register(chatReadRoutes, { db });
   app.register(directRoutes, { db });
+  app.register(directMessageRoutes, { db });
+  app.register(directImageRoutes, { db, storage });
   app.register(commentReactionRoutes, { db });
   app.register(starRoutes, { db });
   app.register(issueHistoryRoutes, { db });

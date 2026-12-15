@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
 import { type Contract, contracts, pathFor } from '@robis/shared';
-import { directWorkspace, joined, say, startWith } from './direct-harness.ts';
+import { directWorkspace, joined, say, sendPicture, startWith } from './direct-harness.ts';
 import {
   ACTOR_PASSWORD,
   type Actor,
@@ -36,6 +36,14 @@ const TABLE: Record<string, { scope: Scope; body?: unknown }> = {
   'direct.markRead': { scope: 'conversation' },
   'direct.mute': { scope: 'conversation' },
   'direct.unmute': { scope: 'conversation' },
+  'direct.pins': { scope: 'conversation' },
+  'direct.createImage': { scope: 'conversation' },
+  'direct.update': { scope: 'message', body: { body: 'Changed' } },
+  'direct.delete': { scope: 'message' },
+  'direct.react': { scope: 'message' },
+  'direct.unreact': { scope: 'message' },
+  'direct.pin': { scope: 'message' },
+  'direct.unpin': { scope: 'message' },
   // Workspace-wide: yours alone, so a member who is in nothing reads an
   // empty list; tokens and outsiders are refused all the same.
   'direct.list': { scope: 'workspace' },
@@ -44,7 +52,13 @@ const TABLE: Record<string, { scope: Scope; body?: unknown }> = {
 };
 
 /** Direct routes outside the contracts (they answer with bytes): asked the same way. */
-const RAW: { method: 'GET'; path: string; scope: Scope }[] = [];
+const RAW: { method: 'GET'; path: string; scope: Scope }[] = [
+  {
+    method: 'GET',
+    path: '/workspaces/:workspaceId/direct-messages/:messageId/image',
+    scope: 'message',
+  },
+];
 
 /** Every direct route lives under one prefix: `/direct`, `/direct-messages`, `/direct-reports`. */
 const isDirect = (route: Contract) => route.path.startsWith('/workspaces/:workspaceId/direct');
@@ -131,7 +145,11 @@ describe('the access table', () => {
     const member = await joined(owner, workspace.id, 'Member', 'MEMBER');
     const guest = await joined(owner, workspace.id, 'Guest', 'GUEST');
     const id = await startWith(sam, workspace.id, ana);
-    const message = await say(sam, workspace.id, id, 'Only for Ana');
+    await say(sam, workspace.id, id, 'Only for Ana');
+    // The message every keyed route is asked about carries a picture, so its route is asked too.
+    const sent = await sendPicture(sam, workspace.id, id);
+    expect(sent.statusCode).toBe(201);
+    const message = sent.json().message as { id: string };
     const target = { workspaceId: workspace.id, conversationId: id, messageId: message.id };
 
     // What an id that names nothing gets, asked by a participant.

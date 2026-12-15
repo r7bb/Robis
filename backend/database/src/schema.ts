@@ -3515,3 +3515,26 @@ export const directMessages = pgTable(
       .where(sql`${t.pinnedAt} is not null`),
   ],
 );
+
+/**
+ * A quick reaction on a direct message, as `message_reactions` is on a
+ * room's: the same fixed set, one of each per person. Apart from it so a
+ * query over room reactions can never count a conversation's.
+ */
+export const directReactions = pgTable(
+  'direct_reactions',
+  {
+    messageId: uuid('message_id')
+      .notNull()
+      .references(() => directMessages.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    reaction: text('reaction', { enum: MESSAGE_REACTIONS }).notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.messageId, t.userId, t.reaction] }),
+    index('direct_reactions_user_idx').on(t.userId),
+  ],
+);

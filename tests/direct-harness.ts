@@ -1,5 +1,16 @@
 import { expect } from 'bun:test';
-import { type Actor, addMember, createActor, createWorkspace, request } from './harness.ts';
+import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import sharp from 'sharp';
+import {
+  type Actor,
+  addMember,
+  createActor,
+  createWorkspace,
+  getHarness,
+  MEDIA_ROOT,
+  request,
+} from './harness.ts';
 
 /** Helpers the direct message suites share: a workspace with them on, and talk. */
 
@@ -63,4 +74,37 @@ export async function joined(owner: Actor, workspaceId: string, name: string, ro
   const person = await createActor(name);
   await addMember(owner, workspaceId, person, role);
   return person;
+}
+
+/** A small picture, with a note in its metadata that must never survive. */
+export function picture(note = 'EXIF-NOTE-direct') {
+  return sharp({ create: { width: 64, height: 48, channels: 3, background: '#0ea5e9' } })
+    .png()
+    .withExif({ IFD0: { Artist: note } })
+    .toBuffer();
+}
+
+/** Send a picture in a conversation; the raw answer. */
+export async function sendPicture(
+  actor: Actor,
+  workspaceId: string,
+  conversationId: string,
+  body?: Buffer,
+) {
+  const { app } = await getHarness();
+  return app.inject({
+    method: 'POST',
+    url: `/workspaces/${workspaceId}/direct/${conversationId}/images`,
+    headers: { cookie: actor.cookie, 'content-type': 'image/png' },
+    payload: body ?? (await picture()),
+  });
+}
+
+/** The files a workspace's direct messages hold in storage. */
+export function directFiles(workspaceId: string): string[] {
+  try {
+    return readdirSync(join(MEDIA_ROOT, 'direct', workspaceId));
+  } catch {
+    return [];
+  }
 }

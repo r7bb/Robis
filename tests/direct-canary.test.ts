@@ -1,11 +1,11 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
 import { runApiJobs } from '@robis/api/automation-runner';
 import { runExportJob } from '@robis/api/export-job';
-import { WORKSPACE_EXPORT_JOB } from '@robis/database';
+import { DIGEST_HOUR_UTC, scanDigests, WORKSPACE_EXPORT_JOB } from '@robis/database';
 import { WEBHOOK_EVENT_NAMES } from '@robis/shared';
 import { localDiskStorage, readZip } from '@robis/storage';
 import { sql } from 'drizzle-orm';
-import { directWorkspace, joined, say, startWith } from './direct-harness.ts';
+import { directWorkspace, joined, say, sendPicture, startWith } from './direct-harness.ts';
 import {
   type Actor,
   closeHarness,
@@ -105,7 +105,23 @@ describe('a direct message never shows anywhere else', () => {
     const id = await startWith(sam, workspace.id, ana);
     const words = `${CANARY} about ${issue.key}, @${ana.username} @${admin.username}`;
     const message = await say(sam, workspace.id, id, words);
-    await say(ana, workspace.id, id, `${CANARY} back at you`);
+    // Everything that can happen to a message, so each has its chance to leak.
+    await request(`/workspaces/${workspace.id}/direct/${id}/messages`, {
+      method: 'POST',
+      actor: ana,
+      payload: { body: `${CANARY} back at you`, replyToId: message.id },
+    });
+    await request(`/workspaces/${workspace.id}/direct-messages/${message.id}`, {
+      method: 'PATCH',
+      actor: sam,
+      payload: { body: `${words} (edited)` },
+    });
+    const base = `/workspaces/${workspace.id}/direct-messages/${message.id}`;
+    await request(`${base}/reactions/love`, { method: 'PUT', actor: ana });
+    await request(`${base}/pin`, { method: 'PUT', actor: ana });
+    const sentPicture = await sendPicture(sam, workspace.id, id);
+    expect(sentPicture.statusCode).toBe(201);
+    const pictureId = sentPicture.json().message.id as string;
 
     // A positive control: the participants do read it.
     const read = await request(`/workspaces/${workspace.id}/direct/${id}/messages`, { actor: ana });
@@ -137,15 +153,24 @@ describe('a direct message never shows anywhere else', () => {
         const body = path.includes('/search?') ? JSON.stringify(got.json().results) : got.body;
         expect({ path, holds: body.includes(CANARY) }).toEqual({ path, holds: false });
         expect({ path, names: body.includes(message.id) }).toEqual({ path, names: false });
+        expect({ path, picture: body.includes(pictureId) }).toEqual({ path, picture: false });
       }
     }
 
     const everything = await exported(admin, workspace.id);
     expect(everything).not.toContain(CANARY);
     expect(everything).not.toContain(message.id);
+    expect(everything).not.toContain(pictureId);
+    expect(everything).not.toContain(`direct/${workspace.id}`);
 
+    // The day's mail, rendered: who wrote, never what.
+    const { workerDb } = await getHarness();
+    const digestHour = String(DIGEST_HOUR_UTC).padStart(2, '0');
+    await scanDigests(workerDb, new Date(`2026-11-20T${digestHour}:30:00Z`));
     const mailer = await getMailer();
+    expect(mailer.sent.some((mail) => mail.text.includes('sent you a message'))).toBe(true);
     expect(JSON.stringify(mailer.sent)).not.toContain(CANARY);
+    expect(JSON.stringify(mailer.sent)).not.toContain(issue.key);
 
     // The sweep itself works: a word said in a room is found where rooms keep words.
     await request(`/workspaces/${workspace.id}/channels/${general}/messages`, {
@@ -156,5 +181,6 @@ describe('a direct message never shows anywhere else', () => {
     expect(await tablesHolding('roomcontrolword')).toContain('messages');
     expect(await tablesHolding(CANARY)).toEqual([]);
     expect(await tablesHolding(message.id)).toEqual([]);
+    expect(await tablesHolding(pictureId)).toEqual([]);
   });
 });

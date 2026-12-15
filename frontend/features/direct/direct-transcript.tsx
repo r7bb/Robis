@@ -1,12 +1,17 @@
 'use client';
 
 import type { Avatar as AvatarRef } from '@robis/shared';
-import { Fragment, type ReactNode, useEffect, useRef } from 'react';
+import { Fragment, type ReactNode, useEffect, useRef, useState } from 'react';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { formatDaySeparator, formatExact, formatTime, isSameDay } from '../../lib/time.ts';
 import { MessageBody } from '../chat/message-body.tsx';
+import { MessagePicture } from '../chat/message-list.tsx';
+import { MessageMenu } from '../chat/message-menu.tsx';
+import { PinnedMark } from '../chat/message-pins.tsx';
 import { ReplyQuote } from '../chat/message-reply.tsx';
 import type { DirectMessage } from './direct-model.ts';
+import { DirectEdit, DirectReactions, DirectTools } from './direct-tools.tsx';
+import type { useDirectChanges } from './use-direct.ts';
 
 /**
  * A conversation's words, oldest at the top, as a room's are: a line for
@@ -34,7 +39,10 @@ export function DirectTranscript({
   loadingOlder,
   onLoadOlder,
   start,
-  actionsFor,
+  me,
+  open,
+  changes,
+  onReply,
 }: {
   workspaceId: string;
   messages: DirectMessage[];
@@ -44,10 +52,17 @@ export function DirectTranscript({
   onLoadOlder: () => void;
   /** What shows above the first message once nothing older is left. */
   start: ReactNode;
-  /** Whatever may be done with one message, beside it. */
-  actionsFor?: (message: DirectMessage) => ReactNode;
+  /** The reader, whose own messages they may change. */
+  me: string | null;
+  /** The conversation still takes new words, reactions and pins. */
+  open: boolean;
+  changes: ReturnType<typeof useDirectChanges>;
+  onReply: (message: DirectMessage) => void;
 }) {
   const scroller = useRef<HTMLDivElement>(null);
+  const column = useRef<HTMLDivElement>(null);
+  // The message whose words are open to change: one at a time.
+  const [editingId, setEditingId] = useState<string | null>(null);
   const lastId = messages.at(-1)?.id;
   const landed = useRef(false);
 
@@ -86,29 +101,59 @@ export function DirectTranscript({
         start
       )}
 
-      {messages.map((message, index) => {
-        const previous = messages[index - 1];
-        const newDay = !previous || !isSameDay(previous.createdAt, message.createdAt);
-        const grouped = !newDay && groupsWith(message, previous);
-        return (
-          <Fragment key={message.id}>
-            {newDay ? (
-              <p className="my-4 flex items-center gap-3 text-[11px] font-medium text-faint">
-                <span className="h-px flex-1 bg-line" aria-hidden />
-                {formatDaySeparator(message.createdAt)}
-                <span className="h-px flex-1 bg-line" aria-hidden />
-              </p>
-            ) : null}
-            <MessageRow
-              workspaceId={workspaceId}
-              message={message}
-              grouped={grouped}
-              avatar={avatars.get(message.authorId) ?? null}
-              actions={actionsFor?.(message)}
-            />
-          </Fragment>
-        );
-      })}
+      <div ref={column}>
+        {messages.map((message, index) => {
+          const previous = messages[index - 1];
+          const newDay = !previous || !isSameDay(previous.createdAt, message.createdAt);
+          const grouped = !newDay && groupsWith(message, previous);
+          return (
+            <Fragment key={message.id}>
+              {newDay ? (
+                <p className="my-4 flex items-center gap-3 text-[11px] font-medium text-faint">
+                  <span className="h-px flex-1 bg-line" aria-hidden />
+                  {formatDaySeparator(message.createdAt)}
+                  <span className="h-px flex-1 bg-line" aria-hidden />
+                </p>
+              ) : null}
+              <MessageRow
+                workspaceId={workspaceId}
+                message={message}
+                grouped={grouped}
+                avatar={avatars.get(message.authorId) ?? null}
+                editing={
+                  editingId === message.id ? (
+                    <DirectEdit
+                      message={message}
+                      changes={changes}
+                      onDone={() => setEditingId(null)}
+                    />
+                  ) : null
+                }
+                below={<DirectReactions message={message} open={open} changes={changes} />}
+                tools={
+                  <DirectTools
+                    message={message}
+                    mine={message.authorId === me}
+                    open={open}
+                    changes={changes}
+                    onReply={onReply}
+                    onEdit={() => setEditingId(message.id)}
+                  />
+                }
+              />
+            </Fragment>
+          );
+        })}
+      </div>
+      <MessageMenu
+        column={column}
+        messages={messages}
+        onReact={
+          open
+            ? (messageId, reaction, on) => changes.react.mutate({ messageId, reaction, on })
+            : undefined
+        }
+      />
     </div>
   );
 }
@@ -118,17 +163,26 @@ function MessageRow({
   message,
   grouped,
   avatar,
-  actions,
+  editing,
+  below,
+  tools,
 }: {
   workspaceId: string;
   message: DirectMessage;
   grouped: boolean;
   avatar: AvatarRef;
-  actions: ReactNode;
+  /** In place of its words while they are being changed. */
+  editing: ReactNode;
+  /** Under its words: the reactions on it. */
+  below: ReactNode;
+  /** What may be done with it, floating over its corner. */
+  tools: ReactNode;
 }) {
   return (
     <div
       id={`message-${message.id}`}
+      data-message-row
+      data-message-id={message.id}
       className={`group relative flex gap-3 rounded-md px-2 py-0.5 transition-colors hover:bg-raised/60 ${grouped ? '' : 'mt-3'}`}
     >
       {grouped ? (
@@ -152,21 +206,32 @@ function MessageRow({
           </p>
         )}
         {message.replyTo ? <ReplyQuote quote={message.replyTo} /> : null}
-        {message.body ? (
-          <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-muted">
-            <MessageBody workspaceId={workspaceId} body={message.body} />
-            {message.editedAt ? (
-              <span
-                className="ml-1.5 text-[10px] text-faint"
-                title={`Edited ${formatExact(message.editedAt)}`}
-              >
-                (edited)
-              </span>
-            ) : null}
-          </p>
-        ) : null}
+        {editing ?? <Words workspaceId={workspaceId} message={message} />}
+        {message.image ? <MessagePicture image={message.image} by={message.authorName} /> : null}
+        {below}
       </div>
-      {actions}
+      {tools}
     </div>
+  );
+}
+
+/** A message's words, marked when edited or pinned. */
+function Words({ workspaceId, message }: { workspaceId: string; message: DirectMessage }) {
+  if (!message.body) {
+    return message.pinnedAt ? <PinnedMark at={message.pinnedAt} /> : null;
+  }
+  return (
+    <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-muted">
+      <MessageBody workspaceId={workspaceId} body={message.body} />
+      {message.editedAt ? (
+        <span
+          className="ml-1.5 text-[10px] text-faint"
+          title={`Edited ${formatExact(message.editedAt)}`}
+        >
+          (edited)
+        </span>
+      ) : null}
+      {message.pinnedAt ? <PinnedMark at={message.pinnedAt} /> : null}
+    </p>
   );
 }

@@ -3,12 +3,15 @@ import {
   directConversations,
   directMessages,
   directParticipants,
+  directReactions,
   users,
   workspaceMembers,
 } from '@robis/database';
-import { UNREAD_SHOWN_MAX } from '@robis/shared';
-import { and, desc, eq, gte, inArray, isNull, ne, sql } from 'drizzle-orm';
-import { excerptOf, type ReplyQuote } from '../routes/message-replies.ts';
+import { MESSAGE_REACTIONS, UNREAD_SHOWN_MAX } from '@robis/shared';
+import { and, count, desc, eq, gte, inArray, isNull, ne, type SQL, sql } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
+import type { ReactionSummary } from '../routes/chat-reads.ts';
+import { excerptOf, quoteOf, type ReplyQuote } from '../routes/message-replies.ts';
 
 /**
  * Direct conversations and messages as their participants see them. Every
@@ -20,7 +23,7 @@ import { excerptOf, type ReplyQuote } from '../routes/message-replies.ts';
 const CONVERSATIONS_LISTED = 200;
 
 /** A picture in a direct message: served by a participants-only route, never a storage key. */
-export function directImageOf(
+function directImageOf(
   workspaceId: string,
   messageId: string,
   key: string | null,
@@ -202,4 +205,107 @@ export async function directReplyQuotes(
       },
     ]),
   );
+}
+
+/** Each direct message's reactions, in the fixed order, `mine` for this person. */
+async function directReactionsFor(
+  db: Database,
+  messageIds: readonly string[],
+  me: string,
+): Promise<Map<string, ReactionSummary[]>> {
+  const result = new Map<string, ReactionSummary[]>(messageIds.map((id) => [id, []]));
+  if (messageIds.length === 0) return result;
+  const rows = await db
+    .select({
+      messageId: directReactions.messageId,
+      reaction: directReactions.reaction,
+      count: count(),
+      mine: sql<boolean>`bool_or(${directReactions.userId} = ${me})`,
+    })
+    .from(directReactions)
+    .where(inArray(directReactions.messageId, [...messageIds]))
+    .groupBy(directReactions.messageId, directReactions.reaction);
+  for (const row of rows) result.get(row.messageId)?.push({ ...row, mine: Boolean(row.mine) });
+  for (const list of result.values()) {
+    list.sort(
+      (a, b) => MESSAGE_REACTIONS.indexOf(a.reaction) - MESSAGE_REACTIONS.indexOf(b.reaction),
+    );
+  }
+  return result;
+}
+
+/** One message's reactions, as a react or unreact answers. */
+export async function directReactionsOf(db: Database, messageId: string, me: string) {
+  return (await directReactionsFor(db, [messageId], me)).get(messageId) ?? [];
+}
+
+const pinner = alias(users, 'pinner');
+
+/**
+ * Messages of one conversation, as its participants read them: author,
+ * picture, reply quote and reactions. `where` narrows within the
+ * conversation, never beyond it.
+ */
+export async function readDirectMessages(
+  db: Database,
+  input: {
+    workspaceId: string;
+    conversationId: string;
+    me: string;
+    where?: SQL;
+    orderBy: SQL[];
+    limit: number;
+  },
+) {
+  const rows = await db
+    .select({
+      id: directMessages.id,
+      conversationId: directMessages.conversationId,
+      body: directMessages.body,
+      createdAt: directMessages.createdAt,
+      editedAt: directMessages.editedAt,
+      pinnedAt: directMessages.pinnedAt,
+      pinnedByName: pinner.name,
+      authorId: directMessages.authorId,
+      authorName: users.name,
+      imageKey: directMessages.imageKey,
+      imageWidth: directMessages.imageWidth,
+      imageHeight: directMessages.imageHeight,
+      replyToId: directMessages.replyToId,
+    })
+    .from(directMessages)
+    .innerJoin(users, eq(users.id, directMessages.authorId))
+    .leftJoin(pinner, eq(pinner.id, directMessages.pinnedBy))
+    .where(and(eq(directMessages.conversationId, input.conversationId), input.where))
+    .orderBy(...input.orderBy)
+    .limit(input.limit);
+  const ids = rows.map((row) => row.id);
+  const [quotes, reactions] = await Promise.all([
+    directReplyQuotes(
+      db,
+      input.conversationId,
+      rows.map((row) => row.replyToId),
+    ),
+    directReactionsFor(db, ids, input.me),
+  ]);
+  return rows.map(({ imageKey, imageWidth, imageHeight, replyToId, ...row }) => ({
+    ...row,
+    image: directImageOf(input.workspaceId, row.id, imageKey, imageWidth, imageHeight),
+    replyTo: quoteOf(quotes, replyToId),
+    reactions: reactions.get(row.id) ?? [],
+  }));
+}
+
+/** One message of a conversation as its participants read it, or null. */
+export async function readDirectMessage(
+  db: Database,
+  input: { workspaceId: string; conversationId: string; me: string; messageId: string },
+) {
+  const [message] = await readDirectMessages(db, {
+    ...input,
+    where: eq(directMessages.id, input.messageId),
+    orderBy: [desc(directMessages.createdAt)],
+    limit: 1,
+  });
+  return message ?? null;
 }
