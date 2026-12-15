@@ -113,6 +113,11 @@ describe('what an event makes stale', () => {
     expect(staleKeys(changed)).toContainEqual(['feed-celebrations', W]);
   });
 
+  test('a label made, changed or deleted refreshes the workspace’s labels', () => {
+    const changed = { type: 'label.changed', workspaceId: W, actorId: 'u1' } as const;
+    expect(staleKeys(changed)).toEqual([['labels', W]]);
+  });
+
   test('a story refreshes the bar; the owner’s switch refreshes the workspace too (B2)', () => {
     const story = { type: 'story.changed', workspaceId: W, storyId: 's1', actorId: 'u1' } as const;
     expect(staleKeys(story)).toEqual([['stories', W]]);

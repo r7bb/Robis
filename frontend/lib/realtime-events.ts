@@ -97,6 +97,9 @@ export function staleKeys(event: ServerEvent): unknown[][] {
       ];
     case 'document.created':
       return [['documents', event.workspaceId]];
+    case 'label.changed':
+      // Every board's dots and chips, the picker and the Labels page read them.
+      return [['labels', event.workspaceId]];
     case 'feed.changed':
       return [['feed', event.workspaceId]];
     case 'celebration.changed':

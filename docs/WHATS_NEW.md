@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Label changes show at once on every open board** (2026-12-15). Making,
+  renaming, recolouring, describing or deleting a label now shows at once on
+  everyone’s open boards and issues, without a reload.
 - **Make a label, with what it is for, from the Labels page** (2026-12-15).
   The Labels page has New label: a name, a colour and what it is for, in one
   go, without opening an issue first.

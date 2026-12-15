@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-15',
     area: 'Product',
+    title: 'Label changes show at once on every open board',
+    brief:
+      'Making, renaming, recolouring, describing or deleting a label now shows at once on everyone’s open boards and issues, without a reload.',
+    summary:
+      'A label renamed on the Labels page used to keep its old name on a teammate’s open board until they reloaded. Now any change to a label (made, renamed, recoloured, described or deleted) tells every open page in the workspace, and the dots on the cards, the label list on an issue and the Labels page read the labels again. As with everything live here, only the fact that labels changed is sent; each page reads them again through the same checks as any other request.',
+    checked:
+      'A test listening to the live channel that making, changing and deleting a label each tell the workspace, and that a refused rename tells nobody; a unit test that the event refreshes the workspace’s labels; lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-15',
+    area: 'Product',
     title: 'Make a label, with what it is for, from the Labels page',
     brief:
       'The Labels page has New label: a name, a colour and what it is for, in one go, without opening an issue first.',

@@ -174,6 +174,11 @@ async function editLabel(
   return row!;
 }
 
+/** Every open page in the workspace reads its labels again: a board's dots, the picker, the Labels page. */
+function labelsChanged(db: Database, workspaceId: string, actorId: string) {
+  return publishEvent(db, { type: 'label.changed', workspaceId, actorId });
+}
+
 export async function labelRoutes(app: FastifyInstance, opts: { db: Database }) {
   const { db } = opts;
 
@@ -219,6 +224,7 @@ export async function labelRoutes(app: FastifyInstance, opts: { db: Database }) 
             });
             return row!;
           });
+          await labelsChanged(db, workspaceId, currentUser(request).id);
           return shape(contracts['labels.create'], { label });
         } catch (error) {
           return nameTaken(error);
@@ -239,6 +245,7 @@ export async function labelRoutes(app: FastifyInstance, opts: { db: Database }) 
           const label = await db.transaction((tx) =>
             editLabel(tx, auditActor(request), { workspaceId, labelId, change: body }),
           );
+          await labelsChanged(db, workspaceId, currentUser(request).id);
           return shape(contracts['labels.update'], { label });
         } catch (error) {
           return nameTaken(error);
@@ -268,6 +275,7 @@ export async function labelRoutes(app: FastifyInstance, opts: { db: Database }) 
           payload: { name: gone.name },
         });
       });
+      await labelsChanged(db, workspaceId, currentUser(request).id);
       return undefined;
     },
   );

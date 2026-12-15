@@ -57,6 +57,8 @@ export type ServerEvent =
       actorId: string;
     }
   | { type: 'member.changed'; workspaceId: string; actorId: string }
+  /** A label made, renamed, recoloured, described or deleted. Ids only. */
+  | { type: 'label.changed'; workspaceId: string; actorId: string }
   | { type: 'document.created'; workspaceId: string; documentId: string; actorId: string }
   /*
    * Chat carries no body on the wire.
