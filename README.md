@@ -239,6 +239,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **I twice on a board card takes you back off it, however quickly.**
+  Pressing I on a card and then again straight away now takes you off it, as
+  it should, instead of giving it to you a second time.
 - **Message someone from their profile.** A Message button on a teammate's
   profile opens New message with them already picked. It still says who can
   read the conversation before anything is sent.
@@ -246,10 +249,6 @@ no write lost and nothing done twice.
   are on.** Typing "automations", "rules" or "dm" in the command palette now
   goes straight to the page. Direct messages show up only in a workspace
   that has them on.
-- **Agent workflows: triage, a review chaser and a weekly update, each
-  asking before it changes anything.** Three workflows from a fixed
-  catalogue, each running as its own agent member. A change they want waits
-  for a person to approve it, and a workflow mostly declined pauses itself.
 
 <!-- latest:end -->
 

@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **I twice on a board card takes you back off it, however quickly**
+  (2026-12-15). Pressing I on a card and then again straight away now takes
+  you off it, as it should, instead of giving it to you a second time.
 - **Message someone from their profile** (2026-12-15). A Message button on a
   teammate's profile opens New message with them already picked. It still
   says who can read the conversation before anything is sent.

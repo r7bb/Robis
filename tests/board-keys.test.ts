@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { ROLES } from '@robis/shared';
 import {
+  assigneeSeen,
   assignMeNext,
   BOARD_SHORTCUTS,
   boardKeyFor,
@@ -134,6 +135,19 @@ describe('I gives the card to you', () => {
     expect(assignMeNext(null, 'me')).toBe('me');
     expect(assignMeNext('them', 'me')).toBe('me');
     expect(assignMeNext('me', 'me')).toBeNull();
+  });
+
+  test('I twice before the board reads again: the second takes you off, not on again', () => {
+    // The first I sent you, while the board still shows nobody.
+    const sent = { from: null, to: 'me' };
+    expect(assignMeNext(assigneeSeen(null, sent), 'me')).toBeNull();
+  });
+
+  test('once the board shows the change, or someone else’s, the board is believed', () => {
+    const sent = { from: null, to: 'me' };
+    expect(assigneeSeen('me', sent)).toBe('me');
+    expect(assigneeSeen('them', sent)).toBe('them');
+    expect(assigneeSeen('them', undefined)).toBe('them');
   });
 
   test('only for those who may change issues, as the assignee field is', () => {

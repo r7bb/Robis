@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-15',
     area: 'Product',
+    title: 'I twice on a board card takes you back off it, however quickly',
+    brief:
+      'Pressing I on a card and then again straight away now takes you off it, as it should, instead of giving it to you a second time.',
+    summary:
+      "I on a board card gives it to you, and I again takes you off. The second press read the card as the board last drew it, and the board only reads again once the first change is saved, so a quick second press gave the card to you again. The board now remembers what each I sent until it has read again after it, so the next I acts on that, and once the board shows anything else (someone else's change, or a refusal) the board is believed.",
+    checked:
+      'Unit tests for I pressed twice before the board reads again, and for the board being believed once it shows the change or another; the browser journey that presses I twice on a card, which had failed on this; lint and typecheck.',
+  },
+  {
+    date: '2026-12-15',
+    area: 'Product',
     title: 'Message someone from their profile',
     brief:
       "A Message button on a teammate's profile opens New message with them already picked. It still says who can read the conversation before anything is sent.",

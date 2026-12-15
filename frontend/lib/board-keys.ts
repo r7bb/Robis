@@ -180,6 +180,18 @@ export function assignMeNext(current: string | null, me: string): string | null 
   return current === me ? null : me;
 }
 
+/** What I last sent for a card, and the assignee the board showed when it did. */
+export type SentAssignee = { from: string | null; to: string | null };
+
+/**
+ * The assignee I acts on: what it last sent, while the board still shows the
+ * one that replaced, so I twice before the board reads again takes you off
+ * rather than on again. Once the board shows anything else, it is believed.
+ */
+export function assigneeSeen(current: string | null, sent: SentAssignee | undefined) {
+  return sent && sent.from === current ? sent.to : current;
+}
+
 /** The shortcuts this role may use, in the help's order. */
 export function shortcutsFor(role: Role | undefined): BoardShortcut[] {
   return BOARD_SHORTCUTS.filter((s) => !s.action || may(role, s.action));
