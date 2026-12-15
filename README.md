@@ -46,7 +46,18 @@ o'clock, meetings at their times and the gaps between them given to what is
 due first, in fifty-minute focus blocks. Workspaces keeps every workspace
 in a section of its own. And at the top of every workspace page, Next up
 names the meeting under way or starting within the hour, in any of your
-workspaces, with Join near its time.
+workspaces, with Join near its time. Edit home lets each person choose
+which cards show and in what order, kept with their account so every
+device shows the same home.
+
+The inbox's Priority tab ranks what needs you first (overdue, due today,
+work others wait on, mentions, assignments), says why on each entry, and
+clears with E, H and Undo on a laptop or a swipe on a phone. Each Monday
+every busy board gets a status draft written from its week, with a
+suggested health and why, which a member edits and approves before it is
+posted. Releases and cycles forecast when their open work is likely done,
+from a Monte Carlo run over the team's own weekly throughput, and say so
+plainly when there is too little history.
 
 <p align="center">
   <img src="imgs/motion-home.webp" alt="The signed-in home: a teammate opens an issue in another session, a spark flies to the Engineering workspace and the live feed updates" width="100%">
@@ -222,17 +233,16 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
-- **The landing page opens on the name alone.** The first screen is only the
-  word ROBIS. Half a screen down the promise and the way in rise beneath it,
-  and the button to start or open your workspaces works again.
-- **Quieter labels and tidier edges.** Drop-down lists, roles, tags and
-  headings no longer shout in capitals, and every screen lines up on one
-  edge on a phone: home cards, the board toolbar, chat, the feed and the
-  issue page.
-- **The phone app, finished off.** On a phone, Search now opens inside the
-  app with the tab bar still under it, the inbox opens as a card above the
-  tab bar, and the top bar shows only the round plus. The calendar no longer
-  redraws itself as it opens.
+- **Forecasts for releases and cycles.** A release still to ship now says
+  when its open work is likely done, and a running cycle says the chance of
+  finishing by its last day, both worked out from how much its boards
+  actually finished each week.
+- **A priority inbox you can trust first thing.** Priority now ranks what
+  needs you, says why, and clears with a key or a swipe.
+- **A weekly status draft for each board, posted only once someone approves
+  it.** Every Monday each busy board gets a draft update written from its
+  week, with a suggested health and why. Edit it, approve it, and it posts;
+  or discard it.
 
 <!-- latest:end -->
 

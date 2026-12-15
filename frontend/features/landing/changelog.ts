@@ -45,6 +45,86 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-15',
+    area: 'Product',
+    title: 'Forecasts for releases and cycles',
+    brief:
+      'A release still to ship now says when its open work is likely done, and a running cycle says the chance of finishing by its last day, both worked out from how much its boards actually finished each week.',
+    summary:
+      "Open a release and a Forecast card says, for example, Likely by Mon 11 Jan, almost surely by Mon 25 Jan, with the chance of being done by the day it is aimed at. The board's cycle bar says the chance its open issues are done by the cycle's last day, and when that is short of even odds, when they are likely done instead. Both come from the team's own history: issues finished each week on the boards involved, over up to twelve weeks and never before a board began. The coming weeks are played out 2,000 times, each week taking the count from one past week picked at random, and the dates are where half and 85 in 100 of those runs had finished. Each forecast says how many weeks it rests on, and How is this worked out? explains the method in two sentences. With fewer than three weeks of finished work it says there is too little history rather than inventing a date.",
+    checked:
+      'Unit tests for the seeded runs, percentiles and edge cases (no throughput, more open than the whole history, weeks with nothing finished, too little history); API tests for both forecasts, who may ask and the rate limit; tests for the wording; lint, typecheck and the full suite.',
+    feature: {
+      name: 'Forecasts',
+      where: "A release's panel on the Releases page, and the cycle bar on a board",
+      layers: [
+        "Screen: a release card with two dates, the chance by its day and the weekly bars; one line under a running cycle's bar",
+        'API: releases/:id/forecast and cycles/:id/forecast, members only, rate limited',
+        'Model: a seeded Monte Carlo over issues finished per week, worked out on each request',
+        'Database: done issues counted by week on the existing index; nothing stored',
+      ],
+    },
+  },
+  {
+    date: '2026-12-15',
+    area: 'Product',
+    title: 'A priority inbox you can trust first thing',
+    brief: 'Priority now ranks what needs you, says why, and clears with a key or a swipe.',
+    summary:
+      "The inbox's Priority tab used to list kinds of notification newest first. Now it ranks what needs you, most pressing first: anything overdue, then due today, then your work that other issues are waiting on, then mentions, reminders, triage arrivals in your rota week, issues given to you, invitations and meeting changes, then what is due tomorrow or soon. Each entry says why in a few words (Overdue, holding up 2 issues, urgent; Mentioned you; Assigned to you), and a line at the top sums up the morning. Work that has been finished or cancelled since leaves Priority on its own. E or Delete marks an entry done, with Undo (or Z) for five seconds, and H still snoozes. On a phone, swipe an entry right for done or left to snooze. Comments, watched issues, replies and suggestions stay in Other.",
+    checked:
+      "24 unit tests of the ranking (every reason, ties, finished work leaving Priority, the summary line); 5 API tests of each entry's issue state, including a workspace you have left; swipe and key tests; lint, typecheck and the full suite.",
+    feature: {
+      name: 'Priority inbox',
+      where: 'The inbox, Priority tab',
+      layers: [
+        'Screen: entries ranked with a reason line, a summary line, E to mark done with Undo, H to snooze, swipes on a phone',
+        "API: each notification carries its issue's state (open, how many it holds up, its priority), worked out fresh; nothing new stored",
+      ],
+    },
+  },
+  {
+    date: '2026-12-15',
+    area: 'Product',
+    title: 'A weekly status draft for each board, posted only once someone approves it',
+    brief:
+      'Every Monday each busy board gets a draft update written from its week, with a suggested health and why. Edit it, approve it, and it posts; or discard it.',
+    summary:
+      "Writing a board's weekly update meant going back over the week by hand. Now, every Monday morning (or whenever you press Draft this week in a board's Updates), Robis writes the board's last seven days out as a draft: what shipped, what was started, what slipped past its due day and what is blocked, a few of each named, with how much was filed and logged. It suggests a health, with the reason in a sentence. It is worked out from the board's own issues, never sent to a model, and never posted by itself. Someone who may write updates reads it, changes the words and the health, and approves it; it then posts as an ordinary update, on the board and the feed, marked as approved by them. A discarded draft is not written again that week. Guests do not see drafts.",
+    checked:
+      'Unit tests for the drafting and the health rules; route tests for drafting, approving, discarding, guests, strangers and other workspaces, and the weekly look; lint, typecheck and the full suite.',
+    feature: {
+      name: 'Weekly status drafts',
+      where: "A board's Updates panel, and the feed",
+      layers: [
+        'Screen: Draft this week, a draft to edit with a health picker, Approve and post, Discard, Draft again',
+        'API: update drafts prepared, approved and discarded by those who may write updates, rate limited and audited',
+        'Job: each Monday a draft for every board busy that week, never over one waiting',
+        'Database: project_update_drafts, one waiting draft per board',
+      ],
+    },
+  },
+  {
+    date: '2026-12-15',
+    area: 'Product',
+    title: 'Make the home yours',
+    brief:
+      'Choose which cards your home shows and in what order; it follows you to every device. Two new cards: Meetings today and Yours by board.',
+    summary:
+      'Edit home lists every card on your home with a switch to show or hide it and arrows to move it, by keyboard or by touch; on a laptop you can drag them too. Reset puts the usual home back. Two new cards join the others: Meetings today, with a way in once one is about to start, and Yours by board, how many of your open issues each board holds. Your arrangement is kept with your account (only which cards, in which order), so your phone and laptop show the same home, and a card added later appears in its usual place.',
+    checked:
+      "Unit tests for merging, moving and resetting; route tests that only known cards are saved, that saves are rate limited, and that nobody can read or change another person's home; checked in the browser on a laptop and a phone; lint, typecheck and the full suite.",
+    feature: {
+      name: 'Edit home',
+      where: 'The home, Today, Edit home',
+      layers: [
+        'Screen: show, hide and order the cards; Meetings today and Yours by board',
+        'API: auth/me/home-layout, your own layout only, known cards only, rate limited',
+        'Database: users.home_layout, card ids and whether each is shown; cleared when the account is deleted',
+      ],
+    },
+  },
+  {
+    date: '2026-12-15',
     area: 'Site',
     title: 'The landing page opens on the name alone',
     brief:

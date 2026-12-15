@@ -6,6 +6,19 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Forecasts for releases and cycles** (2026-12-15). A release still to
+  ship now says when its open work is likely done, and a running cycle says
+  the chance of finishing by its last day, both worked out from how much its
+  boards actually finished each week.
+- **A priority inbox you can trust first thing** (2026-12-15). Priority now
+  ranks what needs you, says why, and clears with a key or a swipe.
+- **A weekly status draft for each board, posted only once someone approves
+  it** (2026-12-15). Every Monday each busy board gets a draft update
+  written from its week, with a suggested health and why. Edit it, approve
+  it, and it posts; or discard it.
+- **Make the home yours** (2026-12-15). Choose which cards your home shows
+  and in what order; it follows you to every device. Two new cards: Meetings
+  today and Yours by board.
 - **The landing page opens on the name alone** (2026-12-15). The first
   screen is only the word ROBIS. Half a screen down the promise and the way
   in rise beneath it, and the button to start or open your workspaces works
