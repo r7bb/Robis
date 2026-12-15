@@ -21,6 +21,8 @@ const ACTIVITY_DAYS = 14;
 const MEMBERS_SHOWN = 5;
 /** Open issues on the "needs you" list, across every workspace. */
 const ASSIGNED_SHOWN = 12;
+/** Boards on the "yours by board" card, the most open first. */
+const BOARDS_SHOWN = 12;
 /** An issue is open until it is finished one way or the other. */
 const CLOSED_STATUSES = ['DONE', 'CANCELED'] as const;
 
@@ -97,7 +99,9 @@ export async function overviewRoutes(app: FastifyInstance, opts: { db: Database 
       const user = currentUser(request);
 
       const mine = await readableWorkspaces(db, user);
-      if (mine.length === 0) return { workspaces: [], assigned: [], assignedTotal: 0 };
+      if (mine.length === 0) {
+        return { workspaces: [], assigned: [], assignedTotal: 0, assignedByBoard: [] };
+      }
       const ids = mine.map((w) => w.id);
 
       // Open, yours, and in a workspace you are still in: an issue left
@@ -108,21 +112,22 @@ export async function overviewRoutes(app: FastifyInstance, opts: { db: Database 
         notInArray(issues.status, [...CLOSED_STATUSES]),
       );
 
-      const [open, members, activity, latest, assigned, [assignedCount]] = await Promise.all([
-        db
-          .select({ workspaceId: issues.workspaceId, n: sql<number>`count(*)::int` })
-          .from(issues)
-          .where(
-            and(
-              inArray(issues.workspaceId, ids),
-              notInArray(issues.status, [...CLOSED_STATUSES]),
-              // Waiting in triage is not open work yet.
-              isNull(issues.triageEnteredAt),
-            ),
-          )
-          .groupBy(issues.workspaceId),
+      const [open, members, activity, latest, assigned, [assignedCount], byBoard] =
+        await Promise.all([
+          db
+            .select({ workspaceId: issues.workspaceId, n: sql<number>`count(*)::int` })
+            .from(issues)
+            .where(
+              and(
+                inArray(issues.workspaceId, ids),
+                notInArray(issues.status, [...CLOSED_STATUSES]),
+                // Waiting in triage is not open work yet.
+                isNull(issues.triageEnteredAt),
+              ),
+            )
+            .groupBy(issues.workspaceId),
 
-        db.execute<MemberRow>(sql`
+          db.execute<MemberRow>(sql`
         SELECT workspace_id AS "workspaceId", user_id AS "userId", name,
                avatar_kind AS "avatarKind", avatar_ref AS "avatarRef",
                avatar_updated_at AS "avatarUpdatedAt", total
@@ -137,9 +142,9 @@ export async function overviewRoutes(app: FastifyInstance, opts: { db: Database 
         WHERE rn <= ${MEMBERS_SHOWN}
         ORDER BY workspace_id, rn`),
 
-        // Days counted in UTC, today as 0. An edit counts once it is more than
-        // a moment after creation, so making an issue is not counted twice.
-        db.execute<ActivityRow>(sql`
+          // Days counted in UTC, today as 0. An edit counts once it is more than
+          // a moment after creation, so making an issue is not counted twice.
+          db.execute<ActivityRow>(sql`
         SELECT workspace_id AS "workspaceId", days_ago AS "daysAgo", count(*)::int AS n
         FROM (
           SELECT workspace_id,
@@ -160,9 +165,9 @@ export async function overviewRoutes(app: FastifyInstance, opts: { db: Database 
         WHERE days_ago BETWEEN 0 AND ${ACTIVITY_DAYS - 1}
         GROUP BY 1, 2`),
 
-        // The newest issue or comment per workspace: one probe each of the
-        // (workspace_id, created_at) indexes.
-        db.execute<LatestRow>(sql`
+          // The newest issue or comment per workspace: one probe each of the
+          // (workspace_id, created_at) indexes.
+          db.execute<LatestRow>(sql`
         SELECT w.id AS "workspaceId", l.kind, u.name AS "actorName",
                l.issue_id AS "issueId", i.title AS "issueTitle", l.at
         FROM unnest(${uuidArray(ids)}) AS w(id)
@@ -177,29 +182,51 @@ export async function overviewRoutes(app: FastifyInstance, opts: { db: Database 
         JOIN issues i ON i.id = l.issue_id
         LEFT JOIN users u ON u.id = l.actor_id`),
 
-        db
-          .select({
-            id: issues.id,
-            workspaceId: issues.workspaceId,
-            workspaceName: workspaces.name,
-            key: sql<string>`${projects.key} || '-' || ${issues.number}`,
-            title: issues.title,
-            status: issues.status,
-            updatedAt: issues.updatedAt,
-            dueOn: issues.dueOn,
-          })
-          .from(issues)
-          .innerJoin(projects, eq(projects.id, issues.projectId))
-          .innerJoin(workspaces, eq(workspaces.id, issues.workspaceId))
-          .where(assignedToMe)
-          // Due soonest first, overdue at the top; the undated after, newest
-          // first. Created in the same millisecond, the later number is the newer.
-          .orderBy(sql`${issues.dueOn} asc nulls last`, desc(issues.updatedAt), desc(issues.number))
-          .limit(ASSIGNED_SHOWN),
+          db
+            .select({
+              id: issues.id,
+              workspaceId: issues.workspaceId,
+              workspaceName: workspaces.name,
+              key: sql<string>`${projects.key} || '-' || ${issues.number}`,
+              title: issues.title,
+              status: issues.status,
+              updatedAt: issues.updatedAt,
+              dueOn: issues.dueOn,
+            })
+            .from(issues)
+            .innerJoin(projects, eq(projects.id, issues.projectId))
+            .innerJoin(workspaces, eq(workspaces.id, issues.workspaceId))
+            .where(assignedToMe)
+            // Due soonest first, overdue at the top; the undated after, newest
+            // first. Created in the same millisecond, the later number is the newer.
+            .orderBy(
+              sql`${issues.dueOn} asc nulls last`,
+              desc(issues.updatedAt),
+              desc(issues.number),
+            )
+            .limit(ASSIGNED_SHOWN),
 
-        // The list stops at five; the count the home says out loud does not.
-        db.select({ n: sql<number>`count(*)::int` }).from(issues).where(assignedToMe),
-      ]);
+          // The list stops at five; the count the home says out loud does not.
+          db.select({ n: sql<number>`count(*)::int` }).from(issues).where(assignedToMe),
+
+          // Where they are: each board with open issues of yours, the most first.
+          db
+            .select({
+              workspaceId: issues.workspaceId,
+              workspaceName: workspaces.name,
+              projectId: projects.id,
+              name: projects.name,
+              key: projects.key,
+              open: sql<number>`count(*)::int`,
+            })
+            .from(issues)
+            .innerJoin(projects, eq(projects.id, issues.projectId))
+            .innerJoin(workspaces, eq(workspaces.id, issues.workspaceId))
+            .where(assignedToMe)
+            .groupBy(issues.workspaceId, workspaces.name, projects.id, projects.name, projects.key)
+            .orderBy(sql`count(*) desc`, projects.name, projects.id)
+            .limit(BOARDS_SHOWN),
+        ]);
 
       const openBy = new Map(open.map((row) => [row.workspaceId, row.n]));
       // How much each owned workspace stores, for its owners only (stage 1,
@@ -259,6 +286,7 @@ export async function overviewRoutes(app: FastifyInstance, opts: { db: Database 
         }),
         assigned,
         assignedTotal: assignedCount?.n ?? 0,
+        assignedByBoard: byBoard,
       };
     },
   );

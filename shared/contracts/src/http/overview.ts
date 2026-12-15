@@ -37,6 +37,16 @@ const assignedIssue = z.object({
   dueOn: z.string().nullable().default(null),
 });
 
+/** A board with open issues of yours on it, and how many. */
+const boardOfMine = z.object({
+  workspaceId: uuid,
+  workspaceName: z.string(),
+  projectId: uuid,
+  name: z.string(),
+  key: z.string(),
+  open: z.number().int(),
+});
+
 export const overviewContracts = {
   'workspaces.overview': contract({
     method: 'GET',
@@ -49,6 +59,8 @@ export const overviewContracts = {
       assigned: z.array(assignedIssue),
       /** All of them, which the hero says. */
       assignedTotal: z.number().int(),
+      /** Where they all are: each board with open issues of yours, the most first. */
+      assignedByBoard: z.array(boardOfMine).default([]),
     }),
   }),
 } as const;

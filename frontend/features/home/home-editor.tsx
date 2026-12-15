@@ -1,0 +1,298 @@
+'use client';
+
+import {
+  ArrowCounterClockwiseIcon,
+  CaretDownIcon,
+  CaretUpIcon,
+  DotsSixVerticalIcon,
+} from '@phosphor-icons/react';
+import {
+  defaultHomeLayout,
+  type HomeLayout,
+  type HomeLayoutEntry,
+  type HomeWidget,
+  isDefaultHomeLayout,
+  moveWidget,
+  moveWidgetTo,
+  shownWidgets,
+  showWidget,
+} from '@robis/shared';
+import { type DragEvent, type KeyboardEvent, useEffect, useRef, useState } from 'react';
+import { Button } from '../../components/ui/primitives.tsx';
+import { Switch } from '../../components/ui/switch.tsx';
+import { columnsOf, WIDGET_NAMES } from './home-widgets.ts';
+
+type Step = -1 | 1;
+const stepName = (step: Step) => (step === -1 ? 'up' : 'down');
+
+/**
+ * Edit home: each card in order, shown or hidden with a switch, moved with
+ * the arrows beside it (by keyboard and by finger too) or dragged by its
+ * handle on a laptop. Done saves it to your account; Cancel or Escape
+ * leaves the home as it was.
+ */
+export function HomeEditor({
+  initial,
+  saving,
+  error,
+  onDone,
+  onCancel,
+}: {
+  initial: HomeLayout;
+  saving: boolean;
+  error: string | null;
+  onDone: (layout: HomeLayout) => void;
+  onCancel: () => void;
+}) {
+  const [draft, setDraft] = useState<HomeLayout>(initial);
+  const [dragging, setDragging] = useState<HomeWidget | null>(null);
+  const [said, setSaid] = useState('');
+  const [refocus, setRefocus] = useState<{ id: HomeWidget; step: Step } | null>(null);
+  const arrows = useRef(new Map<string, HTMLButtonElement | null>());
+  const heading = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => heading.current?.focus(), []);
+
+  // A moved card's arrow keeps the focus; at an end, the other arrow takes it.
+  useEffect(() => {
+    if (!refocus) return;
+    const at = draft.findIndex((entry) => entry.id === refocus.id);
+    const blocked = refocus.step === -1 ? at === 0 : at === draft.length - 1;
+    const step = blocked ? -refocus.step : refocus.step;
+    arrows.current.get(`${refocus.id}:${step}`)?.focus();
+    setRefocus(null);
+  }, [refocus, draft]);
+
+  const place = (layout: HomeLayout, id: HomeWidget) =>
+    `${WIDGET_NAMES[id].name}, ${layout.findIndex((entry) => entry.id === id) + 1} of ${layout.length}`;
+
+  function move(id: HomeWidget, step: Step) {
+    const next = moveWidget(draft, id, step);
+    setDraft(next);
+    setSaid(`Moved ${stepName(step)}: ${place(next, id)}`);
+    setRefocus({ id, step });
+  }
+
+  function show(id: HomeWidget, shown: boolean) {
+    setDraft(showWidget(draft, id, shown));
+    setSaid(`${WIDGET_NAMES[id].name} ${shown ? 'shown' : 'hidden'}`);
+  }
+
+  function dragOver(event: DragEvent, over: HomeWidget) {
+    if (!dragging) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'move';
+    if (dragging === over) return;
+    setDraft((was) =>
+      moveWidgetTo(
+        was,
+        dragging,
+        was.findIndex((entry) => entry.id === over),
+      ),
+    );
+  }
+
+  function dragEnd() {
+    if (dragging) setSaid(`Moved: ${place(draft, dragging)}`);
+    setDragging(null);
+  }
+
+  function onKeyDown(event: KeyboardEvent) {
+    if (event.key !== 'Escape' || saving) return;
+    event.preventDefault();
+    onCancel();
+  }
+
+  return (
+    <section
+      aria-labelledby="home-editor-heading"
+      onKeyDown={onKeyDown}
+      className="home-editor home-feed-item grid w-full max-w-5xl items-start gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]"
+    >
+      <div className="glance-card min-w-0 rounded-2xl border border-line bg-raised p-4 shadow-[0_12px_40px_rgb(8_9_12/0.45)] sm:p-6">
+        <h2
+          id="home-editor-heading"
+          ref={heading}
+          tabIndex={-1}
+          className="text-base font-semibold text-content focus:outline-none"
+        >
+          Edit home
+        </h2>
+        <p className="mt-1 text-sm text-muted">
+          Choose the cards you want and their order. Your home looks the same on every device.
+        </p>
+
+        <ol className="glance-card-body -mx-2 mt-4 space-y-1">
+          {draft.map((entry, index) => (
+            <EditorRow
+              key={entry.id}
+              entry={entry}
+              first={index === 0}
+              last={index === draft.length - 1}
+              dragging={dragging === entry.id}
+              arrows={arrows.current}
+              onMove={move}
+              onShow={show}
+              onDragStart={() => setDragging(entry.id)}
+              onDragOver={dragOver}
+              onDragEnd={dragEnd}
+            />
+          ))}
+        </ol>
+
+        <p aria-live="polite" className="sr-only">
+          {said}
+        </p>
+        {error ? (
+          <p role="alert" className="mt-3 text-sm text-danger-soft">
+            {error}
+          </p>
+        ) : null}
+
+        <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-line pt-4">
+          <Button
+            variant="ghost"
+            // Its words on the card's edge, like the list above it.
+            className="-ml-3 min-h-11 sm:min-h-0"
+            disabled={saving || isDefaultHomeLayout(draft)}
+            onClick={() => {
+              setDraft(defaultHomeLayout());
+              setSaid('Back to the usual home: every card, in the usual order');
+            }}
+          >
+            <ArrowCounterClockwiseIcon aria-hidden="true" className="h-4 w-4" />
+            Reset to default
+          </Button>
+          <span className="ml-auto flex gap-2">
+            <Button className="min-h-11 sm:min-h-0" disabled={saving} onClick={onCancel}>
+              Cancel
+            </Button>
+            <Button
+              variant="primary"
+              className="min-h-11 min-w-20 sm:min-h-0"
+              disabled={saving}
+              onClick={() => onDone(draft)}
+            >
+              {saving ? 'Saving' : 'Done'}
+            </Button>
+          </span>
+        </div>
+      </div>
+
+      <Preview layout={draft} />
+    </section>
+  );
+}
+
+function EditorRow({
+  entry,
+  first,
+  last,
+  dragging,
+  arrows,
+  onMove,
+  onShow,
+  onDragStart,
+  onDragOver,
+  onDragEnd,
+}: {
+  entry: HomeLayoutEntry;
+  first: boolean;
+  last: boolean;
+  dragging: boolean;
+  arrows: Map<string, HTMLButtonElement | null>;
+  onMove: (id: HomeWidget, step: Step) => void;
+  onShow: (id: HomeWidget, shown: boolean) => void;
+  onDragStart: () => void;
+  onDragOver: (event: DragEvent, over: HomeWidget) => void;
+  onDragEnd: () => void;
+}) {
+  const { id, shown } = entry;
+  const { name, about } = WIDGET_NAMES[id];
+  const nameId = `home-editor-${id}`;
+  return (
+    <li
+      draggable
+      onDragStart={(event) => {
+        event.dataTransfer.effectAllowed = 'move';
+        // Firefox starts a drag only with something to carry.
+        event.dataTransfer.setData('text/plain', name);
+        onDragStart();
+      }}
+      onDragOver={(event) => onDragOver(event, id)}
+      onDrop={(event) => event.preventDefault()}
+      onDragEnd={onDragEnd}
+      className={`flex items-center gap-2 rounded-xl px-2 py-2 transition-[background-color,box-shadow,opacity] duration-200 sm:gap-3 ${
+        dragging ? 'bg-surface opacity-70 ring-1 ring-accent/50' : 'hover:bg-surface/60'
+      }`}
+    >
+      <DotsSixVerticalIcon
+        aria-hidden="true"
+        className="hidden h-5 w-5 shrink-0 cursor-grab text-faint active:cursor-grabbing md:block"
+      />
+      <span className="min-w-0 flex-1">
+        <span
+          id={nameId}
+          className={`block truncate text-sm font-medium ${shown ? 'text-content' : 'text-muted'}`}
+        >
+          {name}
+        </span>
+        <span className="line-clamp-2 block text-xs text-faint sm:truncate">
+          {shown ? about : 'Hidden from your home'}
+        </span>
+      </span>
+      <Switch checked={shown} onChange={(next) => onShow(id, next)} labelledBy={nameId} />
+      <span className="flex shrink-0">
+        {([-1, 1] as const).map((step) => {
+          const Icon = step === -1 ? CaretUpIcon : CaretDownIcon;
+          return (
+            <button
+              key={step}
+              ref={(element) => {
+                arrows.set(`${id}:${step}`, element);
+              }}
+              type="button"
+              aria-label={`Move ${name} ${stepName(step)}`}
+              disabled={step === -1 ? first : last}
+              onClick={() => onMove(id, step)}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-muted transition-colors hover:bg-raised hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:opacity-30 disabled:hover:bg-transparent sm:h-8 sm:w-8"
+            >
+              <Icon aria-hidden="true" className="h-4 w-4" />
+            </button>
+          );
+        })}
+      </span>
+    </li>
+  );
+}
+
+/** A small picture of the home as arranged: the columns a wide screen shows. */
+function Preview({ layout }: { layout: HomeLayout }) {
+  const columns = columnsOf(shownWidgets(layout));
+  return (
+    <aside
+      aria-label="Preview"
+      className="hidden rounded-2xl border border-line bg-raised/60 p-4 lg:block"
+    >
+      <p className="text-xs font-medium text-muted">On a wide screen</p>
+      {columns.length === 0 ? (
+        <p className="mt-3 text-sm text-faint">No cards shown. Your home will be empty.</p>
+      ) : (
+        <div className="mt-3 flex gap-2">
+          {columns.map((column) => (
+            <div key={column.join()} className="flex min-w-0 flex-1 flex-col gap-2">
+              {column.map((id) => (
+                <span
+                  key={id}
+                  className="home-expand flex min-h-14 flex-1 items-start rounded-lg border border-line bg-surface/70 p-2 text-[11px] leading-tight text-muted"
+                >
+                  {WIDGET_NAMES[id].name}
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
+    </aside>
+  );
+}
