@@ -68,7 +68,7 @@ export function SaveBoardTemplate({
       {open ? (
         <section
           aria-label="Save as template"
-          className="pop-in absolute left-1.5 top-full z-20 mt-1 w-[min(22rem,calc(100%-0.75rem))] space-y-2 rounded-lg border border-line bg-raised p-3 shadow-xl"
+          className="pop-in absolute left-1.5 top-full z-20 mt-1 w-[min(22rem,calc(100%-0.75rem))] space-y-2 rounded-xl border border-line bg-raised p-3 shadow-pop"
         >
           {save.isSuccess ? (
             <p role="status" className="text-xs text-muted">

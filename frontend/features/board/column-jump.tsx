@@ -64,10 +64,10 @@ export function ColumnJump({
   return (
     <nav
       aria-label="Columns"
-      className="segmented mt-5 grid gap-1 rounded-xl border border-line bg-raised p-1 md:hidden"
+      className="segmented mt-5 grid gap-1 rounded-xl border border-line/70 bg-surface p-1 md:hidden"
       style={{
         gridTemplateColumns: `repeat(${columns.length}, minmax(0, 1fr))`,
-        ...segmentedStyle(columns.length, inView, { radius: '8px', pill: 'surface' }),
+        ...segmentedStyle(columns.length, inView, { radius: '10px', pill: 'raised' }),
       }}
     >
       {columns.map((column, index) => (

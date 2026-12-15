@@ -39,10 +39,11 @@ export function ViewSwitch({
       role="tablist"
       aria-label="Show the board as"
       onKeyDown={keys}
-      className="segmented grid shrink-0 grid-cols-3 gap-1 rounded-lg border border-line bg-raised p-1"
+      // A recessed track with the chosen view lifted out of it (docs/DESIGN.md).
+      className="segmented grid shrink-0 grid-cols-3 gap-1 rounded-lg border border-line/70 bg-surface p-1"
       style={segmentedStyle(BOARD_VIEWS.length, BOARD_VIEWS.indexOf(view), {
         radius: '6px',
-        pill: 'surface',
+        pill: 'raised',
       })}
     >
       {BOARD_VIEWS.map((id) => {

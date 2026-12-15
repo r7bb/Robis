@@ -295,14 +295,14 @@ export function ProjectBoard({
   }
 
   return (
-    <div ref={boardRoot} className="relative px-6 py-6">
+    <div ref={boardRoot} className="relative px-4 py-5 sm:px-6 sm:py-6">
       {/* Said aloud as a card is lifted, moved and dropped by keyboard. */}
       <p className="sr-only" aria-live="assertive">
         {drag.said}
       </p>
       <div className="flex items-center justify-between gap-4">
         <span className="flex min-w-0 items-center gap-1">
-          <h1 className="truncate text-lg font-semibold tracking-tight text-content">
+          <h1 className="truncate text-xl font-semibold tracking-tight text-content">
             {projectName}
           </h1>
           <DeleteBoard
@@ -509,7 +509,7 @@ export function ProjectBoard({
                                   // still opens the issue's own page, as a link does.
                                   onClick={(event) => peekOnPlainClick(event, issue.id)}
                                   aria-current={peek.peeked === issue.id || undefined}
-                                  className="mt-1 block text-sm text-content hover:text-content hover:underline"
+                                  className="mt-1.5 block text-pretty text-sm font-medium leading-snug text-content decoration-muted/50 underline-offset-2 hover:underline"
                                 >
                                   {issue.title}
                                 </Link>
@@ -603,7 +603,9 @@ function CardHeader({
             className="accent-accent"
           />
         )}
-        <span className="whitespace-nowrap font-mono text-[10px] text-faint">{issue.key}</span>
+        <span className="whitespace-nowrap font-mono text-[10.5px] tracking-tight text-faint">
+          {issue.key}
+        </span>
         {canEdit && (
           <span className={lifted ? '' : QUIET}>
             <MoveButton
@@ -719,7 +721,7 @@ function SortChoice({
         <select
           value={sort}
           onChange={(event) => onChange(event.target.value as BoardSort)}
-          className="h-11 rounded-full border border-line bg-surface px-3.5 text-sm text-content focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft sm:h-8 sm:px-3 sm:text-xs"
+          className="h-11 rounded-full border border-line bg-raised px-3.5 text-sm text-content shadow-card focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft sm:h-8 sm:px-3 sm:text-xs"
         >
           {BOARD_SORTS.map((option) => (
             <option key={option} value={option}>

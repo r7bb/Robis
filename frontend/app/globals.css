@@ -1030,7 +1030,7 @@ select:not([multiple]):not([size]):disabled {
   transform: translateX(calc(var(--index) * (100% + 4px)));
   border-radius: var(--seg-radius, 6px);
   background: rgb(var(--seg-pill, var(--raised)));
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+  box-shadow: var(--shadow-card, 0 1px 2px rgb(0 0 0 / 0.25));
   transition: transform 260ms var(--ease);
 }
 

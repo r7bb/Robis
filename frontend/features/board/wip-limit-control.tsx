@@ -104,7 +104,7 @@ export function WipLimitControl({
               setOpen(false);
             }
           }}
-          className="absolute right-0 top-full z-20 mt-1 w-48 space-y-2 rounded-lg border border-line bg-raised p-3 shadow-lg"
+          className="absolute right-0 top-full z-20 mt-1 w-48 space-y-2 rounded-xl border border-line bg-raised p-3 shadow-pop"
         >
           <label className="block text-xs text-muted">
             At most, in {STATUS_NAMES[status]}

@@ -73,7 +73,7 @@ export function ExportTime({
       {open ? (
         <section
           aria-label="Export time"
-          className="pop-in absolute left-1.5 top-full z-20 mt-1 w-[min(18rem,calc(100%-0.75rem))] space-y-2 rounded-lg border border-line bg-raised p-3 shadow-xl"
+          className="pop-in absolute left-1.5 top-full z-20 mt-1 w-[min(18rem,calc(100%-0.75rem))] space-y-2 rounded-xl border border-line bg-raised p-3 shadow-pop"
         >
           <p className="text-xs text-faint">The time logged on this board, as a CSV file.</p>
           <div className="flex flex-wrap gap-1">
