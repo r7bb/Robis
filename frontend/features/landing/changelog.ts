@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-16',
+    area: 'Security',
+    title: 'One message tells at most twenty people',
+    brief:
+      'A comment, post, chat message, thread or reply now tells at most the first twenty people it @names, so one message cannot send a notice to everyone in a workspace.',
+    summary:
+      'Every @name in a comment, a post, a chat message or a space tells that person, by inbox, mail and push. Until now there was no limit: one long message naming everyone would have reached the whole workspace at once. Now the first twenty people named are told and the rest are not, everywhere a mention tells someone, decided in one place so no corner of the app can forget it. A name repeated counts once. Names past the twentieth still show in the words; nobody hears of them. The chat mark that says a message names you follows the same rule, so it never claims you were told when you were not.',
+    checked:
+      'Unit tests that only the first twenty handles are read and resolved, and that a repeated name counts once; the existing mention tests for comments, posts, chat and spaces; the full test suite; lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-16',
     area: 'Product',
     title: 'Search from the Spaces page',
     brief:

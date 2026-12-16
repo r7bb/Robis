@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { parseMentions, resolveMentions, splitMentions } from '@robis/shared';
+import { MENTIONS_MAX, parseMentions, resolveMentions, splitMentions } from '@robis/shared';
 
 /**
  * Mention parsing decides who gets notified, so its failure modes are
@@ -13,6 +13,27 @@ describe('parseMentions', () => {
 
   test('finds several, in order, deduplicated', () => {
     expect(parseMentions('@ada and @grace, also @ada again')).toEqual(['ada', 'grace']);
+  });
+
+  test('tells only the first twenty named, so one message cannot page everyone', () => {
+    const names = Array.from({ length: MENTIONS_MAX + 5 }, (_, i) => `person${i}`);
+    const text = names.map((name) => `@${name}`).join(' ');
+    expect(MENTIONS_MAX).toBe(20);
+    expect(parseMentions(text)).toEqual(names.slice(0, MENTIONS_MAX));
+    // A name repeated counts once, so it does not use up the twenty.
+    expect(parseMentions(`@ada @ada @ada ${text}`)).toHaveLength(MENTIONS_MAX);
+    expect(parseMentions(`@ada @ada @ada ${text}`)[0]).toBe('ada');
+  });
+
+  test('resolves only the first twenty named too', () => {
+    const members = Array.from({ length: MENTIONS_MAX + 5 }, (_, i) => ({
+      id: `u${i}`,
+      username: `person${i}`,
+    }));
+    const text = members.map((member) => `@${member.username}`).join(' ');
+    expect(resolveMentions(text, members).map((member) => member.id)).toEqual(
+      members.slice(0, MENTIONS_MAX).map((member) => member.id),
+    );
   });
 
   test('is case-insensitive and normalises to lowercase', () => {

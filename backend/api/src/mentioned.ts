@@ -12,10 +12,8 @@ export async function mentionedMembers(
   workspaceId: string,
   text: string,
   authorId: string,
-  /** At most this many handles are read, the first ones written; all when left out. */
-  max?: number,
 ): Promise<{ id: string; username: string }[]> {
-  const handles = parseMentions(text).slice(0, max);
+  const handles = parseMentions(text);
   if (handles.length === 0) return [];
   // Only the members a handle could mean, not the whole member list.
   const members = await db

@@ -1,3 +1,5 @@
+import { MENTIONS_MAX } from './limits.ts';
+
 /**
  * `@mention` extraction.
  *
@@ -58,12 +60,17 @@ export function splitMentions(text: string): MentionSegment[] {
   return segments;
 }
 
-/** Handles referenced in `text`, lowercased, in first-seen order, deduplicated. */
+/**
+ * Handles referenced in `text`, lowercased, in first-seen order,
+ * deduplicated, and only the first `MENTIONS_MAX`: the people it tells.
+ */
 export function parseMentions(text: string): string[] {
   const seen = new Set<string>();
 
   for (const segment of splitMentions(text)) {
-    if (segment.handle) seen.add(segment.handle);
+    if (!segment.handle) continue;
+    seen.add(segment.handle);
+    if (seen.size >= MENTIONS_MAX) break;
   }
 
   return [...seen];

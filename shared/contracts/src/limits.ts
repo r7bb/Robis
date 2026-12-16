@@ -126,8 +126,6 @@ export const THREAD_TITLE_MAX_LENGTH = 160;
 export const SPACE_PINS_MAX = 3;
 export const THREAD_BODY_MAX_LENGTH = 5000;
 export const SPACE_REPLY_MAX_LENGTH = 3000;
-/** People one thread or reply in a space can name and tell, so one post cannot page the whole workspace. */
-export const SPACE_MENTIONS_MAX = 20;
 /** How deep replies nest before a reply answers its parent's level instead. */
 export const SPACE_REPLY_DEPTH_MAX = 6;
 /** Replies a thread holds, all read with it at once. */
@@ -160,3 +158,10 @@ export const SAVED_REPLIES_MAX = 50;
 export const SAVED_REPLY_TITLE_MAX = 60;
 /** A saved reply's words: as long as a comment may be. */
 export const SAVED_REPLY_BODY_MAX = 4000;
+
+/**
+ * People one piece of writing (a comment, post, message, thread or reply)
+ * can name and tell: the first ones written. Names after these still show,
+ * but nobody hears of them, so one message cannot page the whole workspace.
+ */
+export const MENTIONS_MAX = 20;
