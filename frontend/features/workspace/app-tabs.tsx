@@ -15,10 +15,12 @@ import {
   type AppTab,
   badgeText,
   chatWaiting,
+  TAB_NAMES,
   tabAt,
   tabHref,
   tabTap,
 } from '../../lib/app-tabs.ts';
+import { useTabOrder } from '../../lib/tab-order.ts';
 import { useFeedNews } from '../../lib/use-feed-news.ts';
 import { useInbox } from '../../lib/use-inbox.ts';
 import { useUnread } from '../chat/use-reads.ts';
@@ -40,11 +42,11 @@ const TAB =
   'relative z-10 flex select-none [-webkit-touch-callout:none] min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-medium transition-[color,transform] duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';
 
 const FACES: Record<AppTab, { icon: Icon; label: string }> = {
-  feed: { icon: NewspaperIcon, label: 'Feed' },
-  boards: { icon: KanbanIcon, label: 'Boards' },
-  chat: { icon: ChatsCircleIcon, label: 'Chat' },
-  inbox: { icon: TrayIcon, label: 'Inbox' },
-  search: { icon: MagnifyingGlassIcon, label: 'Search' },
+  feed: { icon: NewspaperIcon, label: TAB_NAMES.feed },
+  boards: { icon: KanbanIcon, label: TAB_NAMES.boards },
+  chat: { icon: ChatsCircleIcon, label: TAB_NAMES.chat },
+  inbox: { icon: TrayIcon, label: TAB_NAMES.inbox },
+  search: { icon: MagnifyingGlassIcon, label: TAB_NAMES.search },
 };
 
 function Face({
@@ -82,8 +84,8 @@ function Face({
 }
 
 /** The highlight behind the current tab, sliding along as the screen changes. */
-function Highlight({ at }: { at: AppTab | null }) {
-  const index = at ? APP_TABS.indexOf(at) : -1;
+function Highlight({ at, order }: { at: AppTab | null; order: readonly AppTab[] }) {
+  const index = at ? order.indexOf(at) : -1;
   return (
     <span
       aria-hidden="true"
@@ -100,6 +102,7 @@ function Highlight({ at }: { at: AppTab | null }) {
 export function AppTabs({ workspaceId }: { workspaceId: string }) {
   const pathname = usePathname();
   const current = tabAt(pathname, workspaceId);
+  const order = useTabOrder();
   const inbox = useInbox();
   const unread = useUnread(workspaceId);
   const feedNews = useFeedNews(workspaceId);
@@ -119,8 +122,8 @@ export function AppTabs({ workspaceId }: { workspaceId: string }) {
       className="app-tabs shrink-0 bg-surface px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-1.5 md:hidden"
     >
       <div className="relative flex items-stretch rounded-full border border-line bg-raised/85 p-1 shadow-lg shadow-black/20 backdrop-blur-xl">
-        <Highlight at={current} />
-        {APP_TABS.map((tab) => {
+        <Highlight at={current} order={order} />
+        {order.map((tab) => {
           const here = current === tab;
           // Boards, Chat and Search, held, list boards, rooms or recent searches: a
           // touch shortcut only, so no menu is announced; each screen reaches the same places.

@@ -22,10 +22,11 @@ export function tabSwipeOutcome(
   ms: number,
   width: number,
   tab: AppTab,
+  order?: readonly AppTab[],
 ): 'next' | 'previous' | 'drawer' | null {
   const far = Math.abs(dx) >= width * TURN_SHARE;
   const quick = Math.abs(dx) / Math.max(ms, 1) >= FLICK_SPEED;
   if (dx === 0 || !(far || quick)) return null;
-  if (dx < 0) return tabBeside(tab, 'next') ? 'next' : null;
-  return tabBeside(tab, 'previous') ? 'previous' : 'drawer';
+  if (dx < 0) return tabBeside(tab, 'next', order) ? 'next' : null;
+  return tabBeside(tab, 'previous', order) ? 'previous' : 'drawer';
 }

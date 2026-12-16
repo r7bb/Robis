@@ -8,6 +8,15 @@
 export const APP_TABS = ['feed', 'boards', 'chat', 'inbox', 'search'] as const;
 export type AppTab = (typeof APP_TABS)[number];
 
+/** Each screen's name, on its tab and wherever the tabs are listed. */
+export const TAB_NAMES: Record<AppTab, string> = {
+  feed: 'Feed',
+  boards: 'Boards',
+  chat: 'Chat',
+  inbox: 'Inbox',
+  search: 'Search',
+};
+
 /** The most a badge spells out; past it, "99+". */
 const BADGE_MAX = 99;
 
@@ -46,9 +55,13 @@ export function tabTap(pathname: string, tab: AppTab, workspaceId: string): 'go'
 }
 
 /** The screen beside `tab` that way, or null past either end. */
-export function tabBeside(tab: AppTab, way: 'next' | 'previous'): AppTab | null {
-  const index = APP_TABS.indexOf(tab) + (way === 'next' ? 1 : -1);
-  return APP_TABS[index] ?? null;
+export function tabBeside(
+  tab: AppTab,
+  way: 'next' | 'previous',
+  order: readonly AppTab[] = APP_TABS,
+): AppTab | null {
+  const index = order.indexOf(tab) + (way === 'next' ? 1 : -1);
+  return order[index] ?? null;
 }
 
 export function badgeText(count: number): string | null {

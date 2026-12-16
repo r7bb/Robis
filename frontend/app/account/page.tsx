@@ -15,6 +15,7 @@ import { NotificationSettings } from '../../features/account/notification-settin
 import { PasskeySettings } from '../../features/account/passkeys.tsx';
 import { PushPauseSetting } from '../../features/account/push-pause-setting.tsx';
 import { QuietHoursSetting } from '../../features/account/quiet-hours-setting.tsx';
+import { TabOrderSetting } from '../../features/account/tab-order-setting.tsx';
 import { TwoFactorSettings } from '../../features/account/two-factor.tsx';
 import { UsernameField } from '../../features/account/username-field.tsx';
 import { WeeklySummarySetting } from '../../features/account/weekly-summary.tsx';
@@ -143,6 +144,9 @@ function FullAccount({ user, onSaved }: { user: Me['user']; onSaved: () => void 
       </Section>
       <Section title="Language" id="language">
         <LanguagePicker />
+      </Section>
+      <Section title="Phone tabs" id="phone-tabs">
+        <TabOrderSetting />
       </Section>
       <Section title="Notifications">
         <NotificationSettings />

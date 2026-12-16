@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-16',
     area: 'Product',
+    title: 'Put the phone’s tabs in your own order',
+    brief:
+      'Your account page has a new Phone tabs setting: move Feed, Boards, Chat, Inbox and Search up or down, and the bar along the foot of the screen, and the order a swipe moves in, follow.',
+    summary:
+      'Not everyone starts the day in the same place, so the five tabs on a phone can now be put in the order that suits you, as Linear lets its mobile app’s bar be rearranged. On your account page, under Phone tabs, each tab has buttons to move it earlier or later, and Usual order puts them back. The bar changes at once, the highlight slides to match, and swiping between screens follows the new order, so the screen beside Inbox is the one beside it on the bar. The order is kept on that device, so a phone and a tablet can each have their own.',
+    checked:
+      'Unit tests that a kept order naming every tab once is read back and anything else falls back to the usual order; that a tab moves one place earlier or later and stays put at either end; that the usual order is recognised; that swiping finds its neighbours in the chosen order; lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-16',
+    area: 'Product',
     title: 'Steadier menus on the phone’s tabs',
     brief:
       'Holding a phone tab before its list has loaded no longer swallows the tap or opens a menu seconds later, and the menus go away and give focus back as they should.',

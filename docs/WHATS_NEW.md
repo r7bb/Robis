@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Put the phone’s tabs in your own order** (2026-12-16). Your account page
+  has a new Phone tabs setting: move Feed, Boards, Chat, Inbox and Search up
+  or down, and the bar along the foot of the screen, and the order a swipe
+  moves in, follow.
 - **Steadier menus on the phone’s tabs** (2026-12-16). Holding a phone tab
   before its list has loaded no longer swallows the tap or opens a menu
   seconds later, and the menus go away and give focus back as they should.

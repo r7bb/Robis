@@ -239,15 +239,16 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Put the phone’s tabs in your own order.** Your account page has a new
+  Phone tabs setting: move Feed, Boards, Chat, Inbox and Search up or down,
+  and the bar along the foot of the screen, and the order a swipe moves in,
+  follow.
 - **Steadier menus on the phone’s tabs.** Holding a phone tab before its
   list has loaded no longer swallows the tap or opens a menu seconds later,
   and the menus go away and give focus back as they should.
 - **Hold the phone’s Search tab to search again.** On a phone, holding the
   Search tab lists your recent searches in the workspace, so running one
   again is a hold and a tap, with New search to start afresh.
-- **Hold the phone’s Chat tab to go to a room.** On a phone, holding the
-  Chat tab lists the rooms, those with messages waiting first, so the room
-  that needs you is a hold and a tap away.
 
 <!-- latest:end -->
 

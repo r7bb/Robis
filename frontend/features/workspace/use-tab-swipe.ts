@@ -2,7 +2,8 @@
 
 import { useRouter } from 'next/navigation';
 import { type RefObject, useEffect, useRef } from 'react';
-import { APP_TABS, type AppTab, tabBeside, tabHref } from '../../lib/app-tabs.ts';
+import { type AppTab, tabBeside, tabHref } from '../../lib/app-tabs.ts';
+import { currentTabOrder } from '../../lib/tab-order.ts';
 import { tabSwipeIntent, tabSwipeOutcome } from '../../lib/tab-swipe.ts';
 
 /** The phone's width, where the five screens and their swipe live (Tailwind's `md` is above it). */
@@ -72,9 +73,10 @@ function letGo(
   current: AppTab,
   then: { go: (to: AppTab) => void; openMenu: () => void },
 ) {
-  const outcome = tabSwipeOutcome(dx, ms, page.offsetWidth, current);
+  const order = currentTabOrder();
+  const outcome = tabSwipeOutcome(dx, ms, page.offsetWidth, current, order);
   if (outcome === 'next' || outcome === 'previous') {
-    const to = tabBeside(current, outcome);
+    const to = tabBeside(current, outcome, order);
     if (to) {
       // Off it goes that way, faded, until the next screen takes its place.
       if (keepsStill()) place(page, 0, false);
@@ -122,7 +124,7 @@ class TabSwipe {
       this.mode = tabSwipeIntent(this.dx, touch.clientY - this.start.y);
     if (this.mode !== 'swipe') return;
     if (event.cancelable) event.preventDefault();
-    const beside = tabBeside(this.current, this.dx < 0 ? 'next' : 'previous');
+    const beside = tabBeside(this.current, this.dx < 0 ? 'next' : 'previous', currentTabOrder());
     place(this.page, beside ? this.dx : this.dx * RUBBER, false);
   };
 
@@ -215,5 +217,6 @@ export function useTabSwipe(
 /** A tab tapped: the screen it opens comes in from its side of the bar, as a swipe's would. */
 export function noteTabMove(from: AppTab | null, to: AppTab) {
   if (!from || from === to) return;
-  arriving = APP_TABS.indexOf(to) > APP_TABS.indexOf(from) ? 'next' : 'previous';
+  const order = currentTabOrder();
+  arriving = order.indexOf(to) > order.indexOf(from) ? 'next' : 'previous';
 }
