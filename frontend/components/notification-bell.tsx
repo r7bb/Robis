@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { type PanelPlace, panelBelow } from '../lib/panel-place.ts';
 import { useUnreadInTitle } from '../lib/unread-title.ts';
 import { useInboxView } from '../lib/use-inbox-view.ts';
 import { InboxList } from './inbox-list.tsx';
@@ -15,6 +16,7 @@ export function NotificationBell() {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const view = useInboxView(open);
+  const place = usePanelPlace(open, containerRef);
 
   // Close on an outside click or Escape, the way a menu is expected to behave.
   useEffect(() => {
@@ -27,9 +29,16 @@ export function NotificationBell() {
       if (event.key === 'Escape') setOpen(false);
     };
 
+    // The panel stays where it opened, so moving the page or the window under it closes it.
+    const onMoved = () => setOpen(false);
+
     document.addEventListener('mousedown', onPointerDown);
     document.addEventListener('keydown', onKeyDown);
+    window.addEventListener('scroll', onMoved);
+    window.addEventListener('resize', onMoved);
     return () => {
+      window.removeEventListener('scroll', onMoved);
+      window.removeEventListener('resize', onMoved);
       document.removeEventListener('mousedown', onPointerDown);
       document.removeEventListener('keydown', onKeyDown);
     };
@@ -69,7 +78,13 @@ export function NotificationBell() {
       </button>
 
       {open && (
-        <div className="fixed inset-x-2 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 overflow-hidden rounded-2xl border border-line bg-raised shadow-xl md:absolute md:inset-x-auto md:bottom-auto md:right-0 md:z-10 md:mt-2 md:w-96 md:rounded-lg">
+        // In the top layer, above every card and banner on the page, whatever they stack in.
+        <div
+          ref={place.panel}
+          popover="manual"
+          style={place.style}
+          className="fixed inset-auto z-50 m-0 overflow-hidden rounded-2xl border border-line bg-raised p-0 text-content shadow-xl md:rounded-lg"
+        >
           <InboxList
             view={view}
             layout="panel"
@@ -92,4 +107,42 @@ function useBumpOnRise(count: number | null): { on: boolean; done: () => void } 
     last.current = count;
   }, [count]);
   return { on, done: () => setOn(false) };
+}
+
+/**
+ * The open panel lifted into the browser's top layer and set just under
+ * the button (panel-place.ts). Lifted, nothing on the page can cover it:
+ * a hero that stacks on its own, or a card that rises in, once drew over
+ * the panel on a phone. A browser without popovers still gets it fixed
+ * on top, as before.
+ */
+function usePanelPlace(open: boolean, anchor: React.RefObject<HTMLElement | null>) {
+  const panel = useRef<HTMLDivElement>(null);
+  const [at, setAt] = useState<PanelPlace | null>(null);
+
+  useLayoutEffect(() => {
+    const element = panel.current;
+    const button = anchor.current;
+    if (!open || !element || !button) {
+      setAt(null);
+      return;
+    }
+    setAt(panelBelow(button.getBoundingClientRect(), window.innerWidth));
+    try {
+      element.showPopover?.();
+    } catch {
+      // Already open, or popovers unknown here: the fixed panel shows as it is.
+    }
+  }, [open, anchor]);
+
+  const style: React.CSSProperties = at
+    ? {
+        top: at.top,
+        left: at.left ?? 'auto',
+        right: at.right,
+        width: at.width ?? 'auto',
+        maxHeight: `calc(100dvh - ${at.top + 8}px)`,
+      }
+    : { visibility: 'hidden' };
+  return { panel, style };
 }

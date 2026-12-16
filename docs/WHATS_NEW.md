@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The inbox opens above everything on the home page** (2026-12-16). On a
+  phone, the inbox opened from the home page no longer shows behind Catch me
+  up and the activity river; it opens on top, just under its button.
 - **Tap a tab to go back to the top** (2026-12-16). On a phone, tapping the
   tab of the screen you are on scrolls it back to the top; from a board,
   tapping Boards goes back to the list of boards.

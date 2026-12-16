@@ -239,15 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **The inbox opens above everything on the home page.** On a phone, the
+  inbox opened from the home page no longer shows behind Catch me up and the
+  activity river; it opens on top, just under its button.
 - **Tap a tab to go back to the top.** On a phone, tapping the tab of the
   screen you are on scrolls it back to the top; from a board, tapping Boards
   goes back to the list of boards.
 - **Five screens on the phone.** On a phone, Feed, Boards, Chat, Inbox and
   Search are now five full screens: swipe sideways between them, or tap the
   bar at the bottom, which shows where you are.
-- **A link that starts an issue.** Opening /share with a title, words or a
-  web address in the link fills in a new issue, ready to pick a board for,
-  as a share from another app does.
 
 <!-- latest:end -->
 
