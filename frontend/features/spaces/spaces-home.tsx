@@ -8,6 +8,7 @@ import { type FormEvent, useState } from 'react';
 import { ApiError, call } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { spaceHref } from '../../lib/links.ts';
+import { searchHref } from '../../lib/search-links.ts';
 import { ago } from '../../lib/time.ts';
 import { usePeople } from '../../lib/use-people.ts';
 import { useWorkspaceRole } from '../workspace/page-frame.tsx';
@@ -123,6 +124,43 @@ function StartSpace({ workspaceId, onDone }: { workspaceId: string; onDone: () =
   );
 }
 
+/** Search across every space's threads and replies, on the search page's Spaces tab. */
+function SearchSpaces({ workspaceId }: { workspaceId: string }) {
+  const router = useRouter();
+  const { t } = useT();
+  const [q, setQ] = useState('');
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    if (q.trim()) router.push(searchHref(workspaceId, q, 'thread'));
+  }
+  return (
+    <search className="mt-4 block">
+      <form onSubmit={submit} className="flex gap-2">
+        <label className="sr-only" htmlFor="spaces-search">
+          {t('spaces.searchLabel')}
+        </label>
+        <input
+          id="spaces-search"
+          type="search"
+          name="q"
+          autoComplete="off"
+          className={FIELD}
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder={t('spaces.searchPlaceholder')}
+        />
+        <button
+          type="submit"
+          disabled={!q.trim()}
+          className="shrink-0 rounded-lg border border-line px-3.5 py-2 text-sm text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50"
+        >
+          {t('spaces.search')}
+        </button>
+      </form>
+    </search>
+  );
+}
+
 export function SpacesHome({ workspaceId }: { workspaceId: string }) {
   const { role } = useWorkspaceRole();
   const { people } = usePeople(workspaceId);
@@ -155,6 +193,7 @@ export function SpacesHome({ workspaceId }: { workspaceId: string }) {
             </button>
           ) : null}
         </div>
+        {spaces.length > 0 ? <SearchSpaces workspaceId={workspaceId} /> : null}
         {starting ? (
           <div className="mt-4">
             <StartSpace workspaceId={workspaceId} onDone={() => setStarting(false)} />

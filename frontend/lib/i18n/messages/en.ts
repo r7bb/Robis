@@ -83,6 +83,9 @@ export const en = {
   'spaces.theAnswer': 'the answer',
   'spaces.inSpace': '{name} in {space}',
   'spaces.someone': 'Someone',
+  'spaces.searchLabel': 'Search threads and replies',
+  'spaces.searchPlaceholder': 'Search every space',
+  'spaces.search': 'Search',
 };
 
 export type MessageKey = keyof typeof en;

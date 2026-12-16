@@ -239,15 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Search from the Spaces page.** The Spaces page has its own search box,
+  which looks through every space’s threads and replies and opens the
+  results on search’s Spaces tab.
 - **Mention someone in a reply in a space.** Writing @ and a name in a reply
   in a space suggests teammates, and whoever is named hears of it in their
   inbox, leading straight to the reply.
 - **Rename a space.** Admins can rename a space or change what it is for
   from the pencil beside its name, and the change is written to the audit
   log with the old name.
-- **Pin a thread to the top of a space.** Admins can pin up to three threads
-  to the top of a space, such as a welcome or a question everyone asks, and
-  they stay first whichever way the space is sorted.
 
 <!-- latest:end -->
 

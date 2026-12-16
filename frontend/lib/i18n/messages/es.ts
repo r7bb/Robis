@@ -81,4 +81,7 @@ export const es: Record<MessageKey, string> = {
   'spaces.theAnswer': 'la respuesta',
   'spaces.inSpace': '{name} en {space}',
   'spaces.someone': 'Alguien',
+  'spaces.searchLabel': 'Buscar hilos y respuestas',
+  'spaces.searchPlaceholder': 'Buscar en todos los espacios',
+  'spaces.search': 'Buscar',
 };

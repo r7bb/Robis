@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-16',
     area: 'Product',
+    title: 'Search from the Spaces page',
+    brief:
+      'The Spaces page has its own search box, which looks through every space’s threads and replies and opens the results on search’s Spaces tab.',
+    summary:
+      'Before asking a question it helps to know whether it has been answered. Search already reached into spaces, but you had to know to go there and pick the Spaces tab. Now the Spaces page has a search box under its heading: type what you are after and press Enter, and search opens with the matching threads and replies, best first, each leading to the thread or the reply. It shows once a workspace has a space, and works in English and Spanish.',
+    checked:
+      'A unit test that the box’s address opens search on the Spaces tab with the words given; the translation tests; lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-16',
+    area: 'Product',
     title: 'Mention someone in a reply in a space',
     brief:
       'Writing @ and a name in a reply in a space suggests teammates, and whoever is named hears of it in their inbox, leading straight to the reply.',

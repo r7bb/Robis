@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Search from the Spaces page** (2026-12-16). The Spaces page has its own
+  search box, which looks through every space’s threads and replies and
+  opens the results on search’s Spaces tab.
 - **Mention someone in a reply in a space** (2026-12-16). Writing @ and a
   name in a reply in a space suggests teammates, and whoever is named hears
   of it in their inbox, leading straight to the reply.

@@ -23,6 +23,10 @@ describe('search links', () => {
       '/workspaces/ws-1/search?q=token+%26+%22refresh%22',
     );
     expect(searchHref(WS, 'token', 'comment')).toBe('/workspaces/ws-1/search?q=token&type=comment');
+    // The Spaces page searches threads and replies, on the search page's Spaces tab.
+    expect(searchHref(WS, 'vpn drops', 'thread')).toBe(
+      '/workspaces/ws-1/search?q=vpn+drops&type=thread',
+    );
     expect(searchHref(WS, '')).toBe('/workspaces/ws-1/search');
   });
 
