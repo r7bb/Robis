@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-16',
     area: 'Product',
+    title: 'Hold the phone’s Chat tab to go to a room',
+    brief:
+      'On a phone, holding the Chat tab lists the rooms, those with messages waiting first, so the room that needs you is a hold and a tap away.',
+    summary:
+      'Like the Boards tab, the Chat tab now opens a menu when held. Rooms with messages waiting come first, the most waiting at the top and each saying how many are new; the rest follow by name, with the room you are in marked. Tapping one opens it on the Chat screen. A muted room counts nothing waiting, as on the tab’s badge. A plain tap on the tab still opens the room you were last in.',
+    checked:
+      'Unit tests that rooms with messages waiting come first, most waiting at the top, and say how many; that the rest follow by name with the open room marked; that past ninety-nine it says 99+; that the open room is kept when there are more rooms than the menu shows; that no rooms offer nothing; lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-16',
+    area: 'Product',
     title: 'Hold the Robis icon for Inbox, Chat, Feed or Search',
     brief:
       'With Robis added to a phone’s home screen, holding its icon now offers Inbox, Chat, Feed and Search, each opening straight into the workspace you last had open.',

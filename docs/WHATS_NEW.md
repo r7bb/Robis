@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Hold the phone’s Chat tab to go to a room** (2026-12-16). On a phone,
+  holding the Chat tab lists the rooms, those with messages waiting first,
+  so the room that needs you is a hold and a tap away.
 - **Hold the Robis icon for Inbox, Chat, Feed or Search** (2026-12-16). With
   Robis added to a phone’s home screen, holding its icon now offers Inbox,
   Chat, Feed and Search, each opening straight into the workspace you last
