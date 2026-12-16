@@ -28,6 +28,15 @@ export function tabAt(pathname: string, workspaceId: string): AppTab | null {
   return null;
 }
 
+/**
+ * What tapping `tab` does, as tab bars in apps behave: another screen is
+ * gone to; the screen already showing goes back to its top; and from a
+ * page deeper in it (a board, a saved search) back to the screen itself.
+ */
+export function tabTap(pathname: string, tab: AppTab, workspaceId: string): 'go' | 'top' {
+  return pathname === tabHref(tab, workspaceId) ? 'top' : 'go';
+}
+
 /** The screen beside `tab` that way, or null past either end. */
 export function tabBeside(tab: AppTab, way: 'next' | 'previous'): AppTab | null {
   const index = APP_TABS.indexOf(tab) + (way === 'next' ? 1 : -1);

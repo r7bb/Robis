@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Tap a tab to go back to the top** (2026-12-16). On a phone, tapping the
+  tab of the screen you are on scrolls it back to the top; from a board,
+  tapping Boards goes back to the list of boards.
 - **Five screens on the phone** (2026-12-16). On a phone, Feed, Boards,
   Chat, Inbox and Search are now five full screens: swipe sideways between
   them, or tap the bar at the bottom, which shows where you are.

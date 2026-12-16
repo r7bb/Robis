@@ -6,6 +6,7 @@ import {
   tabAt,
   tabBeside,
   tabHref,
+  tabTap,
 } from '@robis/web/lib/app-tabs.ts';
 
 const ws = 'w1';
@@ -72,5 +73,21 @@ describe('the five screens, in the order a finger moves through them', () => {
     expect(tabBeside('boards', 'previous')).toBe('feed');
     expect(tabBeside('search', 'next')).toBeNull();
     expect(tabBeside('feed', 'previous')).toBeNull();
+  });
+});
+
+describe('a tab tapped', () => {
+  test('another screen is gone to', () => {
+    expect(tabTap(`/workspaces/${ws}/feed`, 'chat', ws)).toBe('go');
+  });
+
+  test('the screen already showing, at its top level, goes back to the top', () => {
+    expect(tabTap(`/workspaces/${ws}/feed`, 'feed', ws)).toBe('top');
+    expect(tabTap(`/workspaces/${ws}`, 'boards', ws)).toBe('top');
+  });
+
+  test('from a page deeper in the same screen, it goes back to the screen itself', () => {
+    expect(tabTap(`/workspaces/${ws}/projects/p1`, 'boards', ws)).toBe('go');
+    expect(tabTap(`/workspaces/${ws}/search/saved`, 'search', ws)).toBe('go');
   });
 });

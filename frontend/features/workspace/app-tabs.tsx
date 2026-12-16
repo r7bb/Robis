@@ -17,6 +17,7 @@ import {
   chatWaiting,
   tabAt,
   tabHref,
+  tabTap,
 } from '../../lib/app-tabs.ts';
 import { useInbox } from '../../lib/use-inbox.ts';
 import { useUnread } from '../chat/use-reads.ts';
@@ -101,7 +102,12 @@ export function AppTabs({ workspaceId }: { workspaceId: string }) {
             <Link
               key={tab}
               href={tabHref(tab, workspaceId)}
-              onClick={() => noteTabMove(current, tab)}
+              onClick={(event) => {
+                if (tabTap(pathname, tab, workspaceId) === 'top') {
+                  event.preventDefault();
+                  backToTop();
+                } else noteTabMove(current, tab);
+              }}
               aria-current={here ? 'page' : undefined}
               className={`${TAB} ${here ? 'text-content' : 'text-muted hover:text-content'}`}
             >
@@ -112,4 +118,10 @@ export function AppTabs({ workspaceId }: { workspaceId: string }) {
       </div>
     </nav>
   );
+}
+
+/** The screen showing, scrolled back to its top: gliding there, unless asked to keep still. */
+function backToTop() {
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.getElementById('main')?.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
 }

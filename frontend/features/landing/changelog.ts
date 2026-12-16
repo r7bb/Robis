@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-16',
     area: 'Product',
+    title: 'Tap a tab to go back to the top',
+    brief:
+      'On a phone, tapping the tab of the screen you are on scrolls it back to the top; from a board, tapping Boards goes back to the list of boards.',
+    summary:
+      'Far down the feed or a long list, tap the tab you are already on in the bar at the bottom and the screen glides back to its top, as tab bars in phone apps do. From a page deeper in a screen, such as a board, tapping its tab goes back to the screen itself. Under reduced motion the screen moves at once instead of gliding.',
+    checked:
+      'Unit tests that tapping another screen’s tab goes to it, that tapping the screen showing goes back to its top, and that from a page deeper in it the tap goes back to the screen itself; lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-16',
+    area: 'Product',
     title: 'Five screens on the phone',
     brief:
       'On a phone, Feed, Boards, Chat, Inbox and Search are now five full screens: swipe sideways between them, or tap the bar at the bottom, which shows where you are.',
