@@ -35,6 +35,9 @@ const WRITTEN = [
   'member.role_changed',
   'member.removed',
   'member.left',
+  'space.updated',
+  'space.thread_pinned',
+  'space.thread_unpinned',
 ];
 
 describe('describing audit events', () => {
@@ -63,6 +66,18 @@ describe('describing audit events', () => {
     );
     expect(describeEvent('member.removed', { email: 'old@robis.test' })).toBe(
       'removed old@robis.test',
+    );
+  });
+
+  test('renaming a space names the old and new names; other edits name the space', () => {
+    expect(describeEvent('space.updated', { name: 'Help', renamedTo: 'Help desk' })).toBe(
+      'renamed the space Help to Help desk',
+    );
+    expect(describeEvent('space.updated', { name: 'Help', descriptionChanged: true })).toBe(
+      'edited the space Help',
+    );
+    expect(describeEvent('space.updated', { renamedTo: 'IT help' })).toBe(
+      'renamed a space to IT help',
     );
   });
 

@@ -1,9 +1,10 @@
 'use client';
 
+import { PencilSimpleIcon } from '@phosphor-icons/react';
 import { can, contracts } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
-import { useState } from 'react';
+import { type RefObject, useRef, useState } from 'react';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { call, type Member } from '../../lib/api.ts';
 import { spacesHref, threadHref } from '../../lib/links.ts';
@@ -14,6 +15,7 @@ import { usePeople } from '../../lib/use-people.ts';
 import { REACTION_MARKS, type Reaction } from '../feed/feed-model.ts';
 import { useWorkspaceRole } from '../workspace/page-frame.tsx';
 import { PinnedChip, SolvedChip } from './solved-chip.tsx';
+import { SpaceEdit } from './space-edit.tsx';
 import {
   KINDS,
   repliesLine,
@@ -121,7 +123,7 @@ function FollowSpace({ workspaceId, space }: { workspaceId: string; space: Space
       disabled={toggle.isPending}
       onClick={() => toggle.mutate(!space.following)}
       title="New threads here come to your Following feed"
-      className={`ml-auto shrink-0 rounded-full border px-3 py-1.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50 ${
+      className={`shrink-0 rounded-full border px-3 py-1.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50 ${
         space.following
           ? 'border-line text-muted hover:text-content'
           : 'border-accent/40 bg-accent/10 font-medium text-accent-soft hover:bg-accent/20'
@@ -132,7 +134,50 @@ function FollowSpace({ workspaceId, space }: { workspaceId: string; space: Space
   );
 }
 
-function SpaceHeading({ workspaceId, space }: { workspaceId: string; space: Space | undefined }) {
+function EditSpaceButton({
+  onClick,
+  opener,
+}: {
+  onClick: () => void;
+  opener: RefObject<HTMLButtonElement | null>;
+}) {
+  return (
+    <button
+      ref={opener}
+      type="button"
+      onClick={onClick}
+      aria-label="Edit the space"
+      title="Rename it or change what it is for"
+      className="shrink-0 rounded-full border border-line p-2 text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+    >
+      <PencilSimpleIcon aria-hidden="true" className="h-4 w-4" />
+    </button>
+  );
+}
+
+function SpaceHeading({
+  workspaceId,
+  space,
+  mayEdit,
+}: {
+  workspaceId: string;
+  space: Space | undefined;
+  mayEdit: boolean;
+}) {
+  const [editing, setEditing] = useState(false);
+  const opener = useRef<HTMLButtonElement>(null);
+  if (space && editing) {
+    return (
+      <SpaceEdit
+        workspaceId={workspaceId}
+        space={space}
+        onDone={() => {
+          setEditing(false);
+          requestAnimationFrame(() => opener.current?.focus());
+        }}
+      />
+    );
+  }
   return (
     <div className="mt-2 flex items-center gap-3">
       {space ? (
@@ -149,7 +194,12 @@ function SpaceHeading({ workspaceId, space }: { workspaceId: string; space: Spac
         </h1>
         {space?.description ? <p className="text-sm text-muted">{space.description}</p> : null}
       </div>
-      {space ? <FollowSpace workspaceId={workspaceId} space={space} /> : null}
+      {space ? (
+        <div className="ml-auto flex shrink-0 items-center gap-2">
+          {mayEdit ? <EditSpaceButton onClick={() => setEditing(true)} opener={opener} /> : null}
+          <FollowSpace workspaceId={workspaceId} space={space} />
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -167,6 +217,7 @@ export function SpaceView({ workspaceId, spaceId }: { workspaceId: string; space
   usePageTitle(space?.name, 'Spaces');
   const threads = page.data?.threads ?? [];
   const mayAsk = role ? can(role, 'post:create') : false;
+  const mayEdit = role ? can(role, 'post:delete_any') : false;
 
   return (
     <div className="mx-auto w-full max-w-3xl px-6 py-8">
@@ -175,7 +226,7 @@ export function SpaceView({ workspaceId, spaceId }: { workspaceId: string; space
           Spaces
         </Link>
       </nav>
-      <SpaceHeading workspaceId={workspaceId} space={space} />
+      <SpaceHeading workspaceId={workspaceId} space={space} mayEdit={mayEdit} />
 
       {mayAsk && space ? (
         <div className="mt-5">

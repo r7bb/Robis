@@ -470,3 +470,66 @@ describe('pinned threads', () => {
     expect(pinned).toHaveLength(3);
   });
 });
+
+describe('editing a space', () => {
+  const edit = (actor: Actor, ws: string, spaceId: string, payload: Record<string, string>) =>
+    request(`${ws}/spaces/${spaceId}`, { method: 'PATCH', actor, payload });
+
+  test('an admin renames a space and changes its description; a member may not', async () => {
+    const { owner, member, ws } = await team();
+    const desk = await space(member, ws);
+
+    expect((await edit(member, ws, desk.id, { name: 'Mine now' })).statusCode).toBe(403);
+    const renamed = await edit(owner, ws, desk.id, { name: '  IT help  ' });
+    expect(renamed.statusCode).toBe(200);
+    expect(renamed.json<{ space: { name: string } }>().space.name).toBe('IT help');
+    await edit(owner, ws, desk.id, { description: 'Laptops, VPN and passwords' });
+
+    const { spaces } = (await request(`${ws}/spaces`, { actor: member })).json<{
+      spaces: { id: string; name: string; description: string }[];
+    }>();
+    expect(spaces.find((one) => one.id === desk.id)).toMatchObject({
+      name: 'IT help',
+      description: 'Laptops, VPN and passwords',
+    });
+  });
+
+  test('a name taken by another space, whatever the case, is refused', async () => {
+    const { owner, ws } = await team();
+    await space(owner, ws, 'Design');
+    const desk = await space(owner, ws);
+    const clash = await edit(owner, ws, desk.id, { name: 'design' });
+    expect(clash.statusCode).toBe(409);
+    expect(clash.json<{ error: string }>().error).toBe('space_exists');
+    // Changing only the case of its own name is fine.
+    expect((await edit(owner, ws, desk.id, { name: 'HELP DESK' })).statusCode).toBe(200);
+  });
+
+  test('a description can be cleared, and saving nothing new changes nothing', async () => {
+    const { owner, ws } = await team();
+    const desk = await space(owner, ws);
+    await edit(owner, ws, desk.id, { description: 'Laptops and VPN' });
+    const cleared = await edit(owner, ws, desk.id, { description: '' });
+    expect(cleared.json<{ space: { description: string } }>().space.description).toBe('');
+    const same = await edit(owner, ws, desk.id, { name: 'Help desk' });
+    expect(same.statusCode).toBe(200);
+    expect(same.json<{ space: { name: string } }>().space.name).toBe('Help desk');
+  });
+
+  test('an empty change or an empty name is refused', async () => {
+    const { owner, ws } = await team();
+    const desk = await space(owner, ws);
+    expect((await edit(owner, ws, desk.id, {})).statusCode).toBe(400);
+    expect((await edit(owner, ws, desk.id, { name: '   ' })).statusCode).toBe(400);
+  });
+
+  test('nobody outside the workspace, or naming another workspace’s space, can edit', async () => {
+    const theirs = await team();
+    const elsewhere = await space(theirs.owner, theirs.ws);
+    const { owner, ws } = await team();
+    const stranger = await createActor('Stranger');
+    expect((await edit(stranger, theirs.ws, elsewhere.id, { name: 'Taken' })).statusCode).toBe(404);
+    expect((await edit(owner, ws, elsewhere.id, { name: 'Taken' })).statusCode).toBe(404);
+    expect((await edit(owner, ws, 'not-a-space', { name: 'Taken' })).statusCode).toBe(404);
+  });
+});

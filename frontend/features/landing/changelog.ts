@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-16',
     area: 'Product',
+    title: 'Rename a space',
+    brief:
+      'Admins can rename a space or change what it is for from the pencil beside its name, and the change is written to the audit log with the old name.',
+    summary:
+      'Spaces outgrow their first names: Help becomes IT help, Ideas becomes Product ideas. An admin opening a space now sees a pencil beside Follow; it turns the heading into a small form with the name and what the space is for, with Save and Cancel, and Escape leaves it as it was. A name another space already has, whatever the case, is refused with a note saying so. The workspace activity and security views read the change as renamed the space Help to IT help. Only admins and owners see the pencil, and the server refuses anyone else.',
+    checked:
+      'Integration tests against Postgres that an admin renames a space and changes its description while a member is refused; that a name another space has, in any case, is refused while changing the case of its own is fine; that an empty change or an empty name is refused; that someone outside the workspace, or an admin naming another workspace’s space, is told it does not exist; that a description can be cleared; unit tests that the audit log reads a rename with both names; a separate security review, whose findings are fixed; lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-16',
+    area: 'Product',
     title: 'Pin a thread to the top of a space',
     brief:
       'Admins can pin up to three threads to the top of a space, such as a welcome or a question everyone asks, and they stay first whichever way the space is sorted.',

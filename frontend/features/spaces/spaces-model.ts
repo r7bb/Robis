@@ -110,3 +110,7 @@ export function leaderLine(helpful: number, answers: number): string {
   ].filter(Boolean);
   return parts.join(' · ');
 }
+
+/** A text field in the spaces forms. */
+export const FIELD =
+  'w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-content outline-none placeholder:text-faint focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60';

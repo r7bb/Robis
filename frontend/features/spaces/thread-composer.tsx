@@ -7,12 +7,9 @@ import { type FormEvent, useState } from 'react';
 import { ApiError, call } from '../../lib/api.ts';
 import { threadHref } from '../../lib/links.ts';
 import { AskedBefore } from './asked-before.tsx';
-import { KINDS, spacesKey, type ThreadKind } from './spaces-model.ts';
+import { FIELD, KINDS, spacesKey, type ThreadKind } from './spaces-model.ts';
 
 /** Asking or sharing in a space: what kind of thread, a title, and the details. */
-
-const FIELD =
-  'w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-content outline-none placeholder:text-faint focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60';
 
 export function ThreadComposer({
   workspaceId,

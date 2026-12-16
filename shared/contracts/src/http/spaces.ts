@@ -117,6 +117,22 @@ export const spaceContracts = {
     status: 201,
     response: z.object({ space }),
   }),
+  'spaces.update': contract({
+    method: 'PATCH',
+    path: '/workspaces/:workspaceId/spaces/:spaceId',
+    summary:
+      'Rename a space or change its description: for admins, and the name still once per workspace, whatever the case.',
+    params: spaceParams,
+    body: z
+      .object({
+        name: words(SPACE_NAME_MAX_LENGTH).optional(),
+        description: z.string().trim().max(SPACE_DESCRIPTION_MAX_LENGTH).optional(),
+      })
+      .refine((body) => Object.values(body).some((value) => value !== undefined), {
+        message: 'Say what to change',
+      }),
+    response: z.object({ space: space.pick({ id: true, name: true, description: true }) }),
+  }),
   'spaces.threads': contract({
     method: 'GET',
     path: '/workspaces/:workspaceId/spaces/:spaceId/threads',

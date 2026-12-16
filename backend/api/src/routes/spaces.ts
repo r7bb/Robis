@@ -22,6 +22,7 @@ import {
   requireMembership,
 } from '../plugins/authz.ts';
 import { rateLimit } from '../plugins/rate-limit.ts';
+import { spaceEditRoutes } from '../spaces/edit-routes.ts';
 import { leadingPeople, leadingReplies, sinceOf } from '../spaces/leaders.ts';
 import { spacePinRoutes } from '../spaces/pin-routes.ts';
 import { spaceReplyRoutes } from '../spaces/reply-routes.ts';
@@ -333,5 +334,6 @@ export async function spaceRoutes(app: FastifyInstance, opts: { db: Database }) 
 
   await spaceReplyRoutes(app, { db, notify, writeLimit });
   await spacePinRoutes(app, { db, notify, writeLimit });
+  await spaceEditRoutes(app, { db, notify, writeLimit });
   await similarThreadRoutes(app, { db });
 }

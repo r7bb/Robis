@@ -12,16 +12,13 @@ import { ago } from '../../lib/time.ts';
 import { usePeople } from '../../lib/use-people.ts';
 import { useWorkspaceRole } from '../workspace/page-frame.tsx';
 import { MostHelpful } from './leaders.tsx';
-import { type Space, spacesKey, tileTone } from './spaces-model.ts';
+import { FIELD, type Space, spacesKey, tileTone } from './spaces-model.ts';
 
 /**
  * Spaces: the workspace's topics, each a place to ask and to share what
  * worked, with the most helpful people beside them. Anyone who may post
  * on the feed may start one.
  */
-
-const FIELD =
-  'w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-content outline-none placeholder:text-faint focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60';
 
 function SpaceCard({ workspaceId, space }: { workspaceId: string; space: Space }) {
   const { t, plural } = useT();

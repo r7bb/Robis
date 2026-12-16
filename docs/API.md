@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-400 routes.
+401 routes.
 
 ## activity
 
@@ -2762,6 +2762,14 @@ Start a space: a topic for threads, named once per workspace.
 - Body: `name` (required), `description`
 - Answers: 201
 - Name: `spaces.create`
+
+### `PATCH /workspaces/{workspaceId}/spaces/{spaceId}`
+
+Rename a space or change its description: for admins, and the name still once per workspace, whatever the case.
+
+- Body: `name`, `description`
+- Answers: 200
+- Name: `spaces.update`
 
 ### `DELETE /workspaces/{workspaceId}/spaces/{spaceId}/follow`
 

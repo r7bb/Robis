@@ -239,16 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Rename a space.** Admins can rename a space or change what it is for
+  from the pencil beside its name, and the change is written to the audit
+  log with the old name.
 - **Pin a thread to the top of a space.** Admins can pin up to three threads
   to the top of a space, such as a welcome or a question everyone asks, and
   they stay first whichever way the space is sorted.
 - **Make an issue from a thread in a space.** A thread in a space now has
   Make an issue, which opens quick capture with the thread’s title ready to
   edit and a link back to the thread in the new issue’s description.
-- **Put the phone’s tabs in your own order.** Your account page has a new
-  Phone tabs setting: move Feed, Boards, Chat, Inbox and Search up or down,
-  and the bar along the foot of the screen, and the order a swipe moves in,
-  follow.
 
 <!-- latest:end -->
 

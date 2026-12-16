@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Rename a space** (2026-12-16). Admins can rename a space or change what
+  it is for from the pencil beside its name, and the change is written to
+  the audit log with the old name.
 - **Pin a thread to the top of a space** (2026-12-16). Admins can pin up to
   three threads to the top of a space, such as a welcome or a question
   everyone asks, and they stay first whichever way the space is sorted.
