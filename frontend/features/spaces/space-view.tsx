@@ -13,7 +13,7 @@ import { ago } from '../../lib/time.ts';
 import { usePeople } from '../../lib/use-people.ts';
 import { REACTION_MARKS, type Reaction } from '../feed/feed-model.ts';
 import { useWorkspaceRole } from '../workspace/page-frame.tsx';
-import { SolvedChip } from './solved-chip.tsx';
+import { PinnedChip, SolvedChip } from './solved-chip.tsx';
 import {
   KINDS,
   repliesLine,
@@ -70,6 +70,7 @@ function ThreadRow({
     >
       <div className="flex flex-wrap items-center gap-1.5">
         <KindChip kind={thread.kind} />
+        {thread.pinnedAt ? <PinnedChip /> : null}
         {thread.solved ? <SolvedChip /> : null}
       </div>
       <h3 className="mt-2 text-pretty text-[15px] font-semibold leading-snug text-content">

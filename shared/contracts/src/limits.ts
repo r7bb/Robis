@@ -122,6 +122,8 @@ export const SPACE_NAME_MAX_LENGTH = 40;
 export const SPACE_DESCRIPTION_MAX_LENGTH = 200;
 export const SPACES_PER_WORKSPACE_MAX = 100;
 export const THREAD_TITLE_MAX_LENGTH = 160;
+/** Threads pinned to the top of one space, at most: a pin stands out only while there are few. */
+export const SPACE_PINS_MAX = 3;
 export const THREAD_BODY_MAX_LENGTH = 5000;
 export const SPACE_REPLY_MAX_LENGTH = 3000;
 /** How deep replies nest before a reply answers its parent's level instead. */

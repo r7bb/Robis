@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-16',
     area: 'Product',
+    title: 'Pin a thread to the top of a space',
+    brief:
+      'Admins can pin up to three threads to the top of a space, such as a welcome or a question everyone asks, and they stay first whichever way the space is sorted.',
+    summary:
+      'Every space has a thread or two people should see first: how to ask well, or the answer to the question that comes up each week. An admin opening a thread now has Pin to the top, and the thread stays first in the space, marked Pinned, whether it is sorted by Active, New or Top, newest pin first. Unanswered still lists only the questions waiting for a reply. A space holds three pins at most, so the top stays short; a fourth is refused with a note to unpin one first. Unpin puts the thread back where it belongs. Pins and unpins are written to the audit log, and only admins and owners can make them.',
+    checked:
+      'Integration tests against Postgres that an admin pins and a member is refused; that pinned threads come first for Active, New and Top; that pinning twice is the same as once and unpinning restores the order; that a fourth pin is refused, even when three are asked for at once; that someone outside the workspace, or an admin naming another workspace’s thread, is told it does not exist; a separate security review, whose findings are fixed; lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-16',
+    area: 'Product',
     title: 'Make an issue from a thread in a space',
     brief:
       'A thread in a space now has Make an issue, which opens quick capture with the thread’s title ready to edit and a link back to the thread in the new issue’s description.',

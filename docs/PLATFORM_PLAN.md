@@ -296,15 +296,15 @@ company relies on it for anything beyond a thank you.
 
 Built since: the asker is told in the inbox when their question gets a
 reply, and the answerer when theirs is marked the answer; a space can be
-followed; similar threads show while a question is typed; and Make an
-issue on a thread opens quick capture with its title and a link back.
+followed; similar threads show while a question is typed; Make an
+issue on a thread opens quick capture with its title and a link back; and
+admins can pin up to three threads to the top of a space.
 
 Ideas for the next slices of Spaces, not built yet:
 
 - A weekly digest of unanswered questions for those who follow a space.
 - Link an existing issue to a thread, beside making a new one.
-- Pin a thread to the top of a space, and admins able to rename or
-  archive a space.
+- Admins able to rename or archive a space.
 - @mentions in replies, and search across threads and replies.
 - A space shown on the Feed when it is busy, and the week’s best answer
   as a celebration.

@@ -1,3 +1,5 @@
+import { PushPinIcon } from '@phosphor-icons/react';
+
 /** A question whose answer is marked. */
 export function SolvedChip() {
   return (
@@ -12,6 +14,16 @@ export function SolvedChip() {
         />
       </svg>
       Solved
+    </span>
+  );
+}
+
+/** A thread an admin pinned to the top of its space. */
+export function PinnedChip() {
+  return (
+    <span className="inline-flex items-center gap-1 rounded-full bg-accent/15 px-2 py-0.5 text-[11px] font-medium text-accent-soft ring-1 ring-accent/30">
+      <PushPinIcon aria-hidden="true" weight="fill" className="h-3 w-3" />
+      Pinned
     </span>
   );
 }

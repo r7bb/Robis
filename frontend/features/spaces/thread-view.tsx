@@ -20,7 +20,7 @@ import { ReactionBar } from '../feed/reaction-bar.tsx';
 import { RemindMe } from '../reminders/remind-me.tsx';
 import { useWorkspaceRole } from '../workspace/page-frame.tsx';
 import { ReplyBox, ReplyList, type TreeContext } from './reply-tree.tsx';
-import { SolvedChip } from './solved-chip.tsx';
+import { PinnedChip, SolvedChip } from './solved-chip.tsx';
 import { KindChip } from './space-view.tsx';
 import {
   nestReplies,
@@ -45,6 +45,7 @@ function ThreadArticle({
   me,
   mayRemove,
   mayFile,
+  mayPin,
 }: {
   workspaceId: string;
   thread: Thread;
@@ -53,6 +54,8 @@ function ThreadArticle({
   mayRemove: boolean;
   /** Whether you can file issues, so can make one of this thread. */
   mayFile: boolean;
+  /** Whether you moderate spaces, so can pin a thread to the top of its own. */
+  mayPin: boolean;
 }) {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -71,11 +74,23 @@ function ThreadArticle({
       router.push(spaceHref(workspaceId, thread.spaceId));
     },
   });
+  const pin = useMutation({
+    mutationFn: async (on: boolean) => {
+      const params = { workspaceId, threadId: thread.id };
+      if (on) await call(contracts['spaces.pin'], { params });
+      else await call(contracts['spaces.unpin'], { params });
+    },
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: threadKey(workspaceId, thread.id) });
+      void queryClient.invalidateQueries({ queryKey: spacesKey(workspaceId) });
+    },
+  });
   const author = people.get(thread.authorId);
   return (
     <article className="mt-3 rounded-2xl border border-line bg-raised p-5 shadow-sm">
       <div className="flex flex-wrap items-center gap-1.5">
         <KindChip kind={thread.kind} />
+        {thread.pinnedAt ? <PinnedChip /> : null}
         {thread.solved ? <SolvedChip /> : null}
       </div>
       <h1 className="mt-2 text-pretty text-xl font-semibold tracking-tight text-content">
@@ -110,6 +125,17 @@ function ThreadArticle({
         />
         <div className="ml-auto flex items-center gap-1">
           <RemindMe workspaceId={workspaceId} about="thread" id={thread.id} />
+          {mayPin ? (
+            <button
+              type="button"
+              onClick={() => pin.mutate(!thread.pinnedAt)}
+              disabled={pin.isPending}
+              aria-pressed={Boolean(thread.pinnedAt)}
+              className="rounded-md px-2 py-1 text-xs text-muted hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50"
+            >
+              {thread.pinnedAt ? 'Unpin' : 'Pin to the top'}
+            </button>
+          ) : null}
           {mayFile ? (
             <button
               type="button"
@@ -139,6 +165,11 @@ function ThreadArticle({
           ) : null}
         </div>
       </div>
+      {pin.error ? (
+        <p role="alert" className="mt-2 text-xs text-danger-soft">
+          {pin.error.message}
+        </p>
+      ) : null}
     </article>
   );
 }
@@ -215,6 +246,7 @@ function Loaded({
         me={me}
         mayRemove={mayRemove}
         mayFile={role ? can(role, 'issue:create') : false}
+        mayPin={may.mayModerate}
       />
       {answer ? <AnswerCard answer={answer} people={people} /> : null}
       {ctx.mayReply ? (

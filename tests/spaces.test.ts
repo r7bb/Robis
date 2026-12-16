@@ -377,3 +377,96 @@ describe('what the review asked for', () => {
     expect(read.thread.solved).toBe(false);
   });
 });
+
+describe('pinned threads', () => {
+  const pin = (actor: Actor, ws: string, threadId: string, on = true) =>
+    request(`${ws}/space-threads/${threadId}/pin`, { method: on ? 'PUT' : 'DELETE', actor });
+  const listed = async (actor: Actor, ws: string, spaceId: string, sort = 'active') =>
+    (await request(`${ws}/spaces/${spaceId}/threads?sort=${sort}`, { actor })).json<{
+      threads: { id: string; pinnedAt: string | null }[];
+    }>().threads;
+
+  test('an admin pins a thread to the top of its space; a member may not', async () => {
+    const { owner, member, ws } = await team();
+    const desk = await space(owner, ws);
+    const older = await thread(member, ws, desk.id, 'Older question');
+    const newer = await thread(member, ws, desk.id, 'Newer question');
+
+    expect((await pin(member, ws, older.id)).statusCode).toBe(403);
+    const pinned = await pin(owner, ws, older.id);
+    expect(pinned.statusCode).toBe(200);
+    expect(pinned.json<{ pinnedAt: string }>().pinnedAt).toBeString();
+
+    for (const sort of ['active', 'new', 'top']) {
+      const threads = await listed(member, ws, desk.id, sort);
+      expect(threads.map((t) => t.id)).toEqual([older.id, newer.id]);
+    }
+    expect((await listed(member, ws, desk.id))[0]?.pinnedAt).toBeString();
+  });
+
+  test('pinning twice is once, and unpinning puts it back in its place', async () => {
+    const { owner, member, ws } = await team();
+    const desk = await space(owner, ws);
+    const older = await thread(member, ws, desk.id, 'Older question');
+    const newer = await thread(member, ws, desk.id, 'Newer question');
+    const first = (await pin(owner, ws, older.id)).json<{ pinnedAt: string }>().pinnedAt;
+    expect((await pin(owner, ws, older.id)).json<{ pinnedAt: string }>().pinnedAt).toBe(first);
+
+    expect((await pin(owner, ws, older.id, false)).statusCode).toBe(204);
+    expect((await pin(owner, ws, older.id, false)).statusCode).toBe(204);
+    expect((await listed(member, ws, desk.id)).map((t) => t.id)).toEqual([newer.id, older.id]);
+  });
+
+  test('a space holds three pinned threads at most', async () => {
+    const { owner, ws } = await team();
+    const desk = await space(owner, ws);
+    const threads = [];
+    for (const title of ['One', 'Two', 'Three', 'Four']) {
+      threads.push(await thread(owner, ws, desk.id, title));
+    }
+    for (const one of threads.slice(0, 3)) {
+      expect((await pin(owner, ws, one.id)).statusCode).toBe(200);
+    }
+    const fourth = await pin(owner, ws, threads[3]!.id);
+    expect(fourth.statusCode).toBe(409);
+    expect(fourth.json<{ error: string }>().error).toBe('too_many_pins');
+  });
+
+  test('nobody outside the workspace can pin', async () => {
+    const { owner, ws } = await team();
+    const desk = await space(owner, ws);
+    const asked = await thread(owner, ws, desk.id);
+    const stranger = await createActor('Stranger');
+    // Not told the workspace or the thread is there at all.
+    expect((await pin(stranger, ws, asked.id)).statusCode).toBe(404);
+  });
+
+  test('an admin cannot pin a thread from another workspace, or one that is no thread', async () => {
+    const theirs = await team();
+    const elsewhere = await thread(
+      theirs.owner,
+      theirs.ws,
+      (await space(theirs.owner, theirs.ws)).id,
+    );
+    const { owner, ws } = await team();
+    expect((await pin(owner, ws, elsewhere.id)).statusCode).toBe(404);
+    expect((await pin(owner, ws, elsewhere.id, false)).statusCode).toBe(404);
+    expect((await pin(owner, ws, 'not-a-thread')).statusCode).toBe(404);
+  });
+
+  test('pins made at once still stop at three', async () => {
+    const { owner, member, ws } = await team();
+    const desk = await space(owner, ws);
+    const threads = [];
+    for (const title of ['One', 'Two', 'Three', 'Four', 'Five']) {
+      threads.push(await thread(owner, ws, desk.id, title));
+    }
+    for (const one of threads.slice(0, 2)) await pin(owner, ws, one.id);
+    const codes = (await Promise.all(threads.slice(2).map((one) => pin(owner, ws, one.id)))).map(
+      (reply) => reply.statusCode,
+    );
+    expect([...codes].sort()).toEqual([200, 409, 409]);
+    const pinned = (await listed(member, ws, desk.id)).filter((t) => t.pinnedAt);
+    expect(pinned).toHaveLength(3);
+  });
+});

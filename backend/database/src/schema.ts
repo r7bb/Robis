@@ -1798,6 +1798,8 @@ export const spaceThreads = pgTable(
     }),
     /** When the answer was marked, for counting answers by week or month. */
     solvedAt: timestamp('solved_at', { withTimezone: true }),
+    /** When a moderator pinned it to the top of its space; null when it is not pinned. */
+    pinnedAt: timestamp('pinned_at', { withTimezone: true }),
     lastActivityAt: timestamp('last_activity_at', { withTimezone: true }).notNull().defaultNow(),
     createdAt: createdAt(),
     /** For search: the title weighs more than the body. */

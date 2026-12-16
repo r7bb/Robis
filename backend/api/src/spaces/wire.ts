@@ -124,6 +124,7 @@ export async function threadSummaries(db: Database, rows: ThreadRow[]) {
     lastActivityAt: row.lastActivityAt,
     replyCount: counts.get(row.id) ?? 0,
     solved: row.solvedReplyId !== null,
+    pinnedAt: row.pinnedAt,
     reactions: reactions.get(row.id)!,
   }));
 }

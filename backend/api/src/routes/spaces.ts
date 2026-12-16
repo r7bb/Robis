@@ -23,6 +23,7 @@ import {
 } from '../plugins/authz.ts';
 import { rateLimit } from '../plugins/rate-limit.ts';
 import { leadingPeople, leadingReplies, sinceOf } from '../spaces/leaders.ts';
+import { spacePinRoutes } from '../spaces/pin-routes.ts';
 import { spaceReplyRoutes } from '../spaces/reply-routes.ts';
 import { similarThreadRoutes } from '../spaces/similar.ts';
 import {
@@ -180,9 +181,15 @@ export async function spaceRoutes(app: FastifyInstance, opts: { db: Database }) 
         .limit(THREADS_SHOWN);
     }
     const order = sort === 'new' ? spaceThreads.createdAt : spaceThreads.lastActivityAt;
+    // Pinned threads first, the latest pinned at the top; then the order asked for.
     return base
       .where(eq(spaceThreads.spaceId, spaceId))
-      .orderBy(desc(order), desc(spaceThreads.id))
+      .orderBy(
+        sql`${spaceThreads.pinnedAt} is null`,
+        desc(spaceThreads.pinnedAt),
+        desc(order),
+        desc(spaceThreads.id),
+      )
       .limit(sort === 'top' ? TOP_CANDIDATES : THREADS_SHOWN);
   }
 
@@ -197,7 +204,11 @@ export async function spaceRoutes(app: FastifyInstance, opts: { db: Database }) 
       let threads = await threadSummaries(db, rows);
       if (query.sort === 'top') {
         threads = threads
-          .sort((a, b) => reactionTotal(b.reactions) - reactionTotal(a.reactions))
+          .sort(
+            (a, b) =>
+              Number(b.pinnedAt !== null) - Number(a.pinnedAt !== null) ||
+              reactionTotal(b.reactions) - reactionTotal(a.reactions),
+          )
           .slice(0, THREADS_SHOWN);
       }
       const [listed] = await spaceList(workspaceId, currentUser(request).id, space.id);
@@ -321,5 +332,6 @@ export async function spaceRoutes(app: FastifyInstance, opts: { db: Database }) 
   );
 
   await spaceReplyRoutes(app, { db, notify, writeLimit });
+  await spacePinRoutes(app, { db, notify, writeLimit });
   await similarThreadRoutes(app, { db });
 }

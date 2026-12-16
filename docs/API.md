@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-398 routes.
+400 routes.
 
 ## activity
 
@@ -2715,6 +2715,20 @@ Mark the reply that answered a question, or clear it: for whoever asked, or an a
 - Body: `replyId` (required)
 - Answers: 200
 - Name: `spaces.solve`
+
+### `DELETE /workspaces/{workspaceId}/space-threads/{threadId}/pin`
+
+Unpin a thread, for an admin.
+
+- Answers: 204
+- Name: `spaces.unpin`
+
+### `PUT /workspaces/{workspaceId}/space-threads/{threadId}/pin`
+
+Pin a thread to the top of its space, for an admin; pinning it twice is once. At most 3 a space.
+
+- Answers: 200
+- Name: `spaces.pin`
 
 ### `POST /workspaces/{workspaceId}/space-threads/{threadId}/replies`
 

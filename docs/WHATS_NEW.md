@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Pin a thread to the top of a space** (2026-12-16). Admins can pin up to
+  three threads to the top of a space, such as a welcome or a question
+  everyone asks, and they stay first whichever way the space is sorted.
 - **Make an issue from a thread in a space** (2026-12-16). A thread in a
   space now has Make an issue, which opens quick capture with the thread’s
   title ready to edit and a link back to the thread in the new issue’s

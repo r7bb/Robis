@@ -2,6 +2,7 @@ import { z } from 'zod';
 import {
   SPACE_DESCRIPTION_MAX_LENGTH,
   SPACE_NAME_MAX_LENGTH,
+  SPACE_PINS_MAX,
   SPACE_REPLY_MAX_LENGTH,
   SPACE_THREAD_KINDS,
   THREAD_BODY_MAX_LENGTH,
@@ -51,6 +52,8 @@ const threadSummary = z.object({
   lastActivityAt: timestamp,
   replyCount: z.number().int().nonnegative(),
   solved: z.boolean(),
+  /** When a moderator pinned it to the top of its space; pinned threads list first. */
+  pinnedAt: timestamp.nullable(),
   reactions,
 });
 
@@ -177,6 +180,21 @@ export const spaceContracts = {
     params: threadParams,
     body: z.object({ replyId: uuid.nullable() }),
     response: z.object({ solvedReplyId: uuid.nullable() }),
+  }),
+  'spaces.pin': contract({
+    method: 'PUT',
+    path: '/workspaces/:workspaceId/space-threads/:threadId/pin',
+    summary: `Pin a thread to the top of its space, for an admin; pinning it twice is once. At most ${SPACE_PINS_MAX} a space.`,
+    params: threadParams,
+    response: z.object({ pinnedAt: timestamp }),
+  }),
+  'spaces.unpin': contract({
+    method: 'DELETE',
+    path: '/workspaces/:workspaceId/space-threads/:threadId/pin',
+    summary: 'Unpin a thread, for an admin.',
+    params: threadParams,
+    status: 204,
+    response: null,
   }),
   'spaces.react': contract({
     method: 'PUT',
