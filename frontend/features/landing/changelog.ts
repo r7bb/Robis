@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-16',
     area: 'Product',
+    title: 'Hold Boards to switch board',
+    brief:
+      'On a phone, holding the Boards tab opens a list of the workspace’s boards above it, the one open marked, so moving to another board is a hold and a tap.',
+    summary:
+      'The Boards tab opens the board you were last on, which left no quick way across to another one on a phone. Now rest a finger on the tab for half a second: a small buzz, where the phone has one, and a menu of the open boards appears above the bar, with the one showing marked. Tap one to go straight there. A quick tap on the tab still opens your last board, and on a board it scrolls back up. The phone’s own menu for links no longer appears over the tab. The list shows up to ten boards, always including the one open.',
+    checked:
+      'Unit tests that the menu lists the open boards in their order with the one showing marked, none marked elsewhere, and a long list cut to ten that still keeps the one showing; that the board a page shows is read from its address; and that tapping Boards on a board goes back to the top; lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-16',
+    area: 'Product',
     title: 'Tap Search again to type',
     brief:
       'On a phone, tapping the Search tab while on Search goes straight to the search box, with the keyboard up and the last words picked to replace.',
@@ -92,11 +103,11 @@ export const CHANGELOG: readonly Entry[] = [
     area: 'Product',
     title: 'Tap a tab to go back to the top',
     brief:
-      'On a phone, tapping the tab of the screen you are on scrolls it back to the top; from a board, tapping Boards goes back to the list of boards.',
+      'On a phone, tapping the tab of the screen you are on scrolls it back to the top; on a board, tapping Boards scrolls the board back up.',
     summary:
-      'Far down the feed or a long list, tap the tab you are already on in the bar at the bottom and the screen glides back to its top, as tab bars in phone apps do. From a page deeper in a screen, such as a board, tapping its tab goes back to the screen itself. Under reduced motion the screen moves at once instead of gliding.',
+      'Far down the feed or a long list, tap the tab you are already on in the bar at the bottom and the screen glides back to its top, as tab bars in phone apps do. On a board, Boards counts as the screen you are on, since the tab opens the board you were last on. From a page deeper in a screen, such as a saved search, tapping its tab goes back to the screen itself. Under reduced motion the screen moves at once instead of gliding.',
     checked:
-      'Unit tests that tapping another screen’s tab goes to it, that tapping the screen showing goes back to its top, and that from a page deeper in it the tap goes back to the screen itself; lint, typecheck and knip.',
+      'Unit tests that tapping another screen’s tab goes to it, that tapping the screen showing goes back to its top, and that on a board Boards goes back to the top, while from a page deeper in another screen the tap goes back to that screen; lint, typecheck and knip.',
   },
   {
     date: '2026-12-16',

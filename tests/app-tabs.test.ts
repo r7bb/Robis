@@ -86,8 +86,11 @@ describe('a tab tapped', () => {
     expect(tabTap(`/workspaces/${ws}`, 'boards', ws)).toBe('top');
   });
 
+  test('on a board, Boards goes back to the top: the screen is the board', () => {
+    expect(tabTap(`/workspaces/${ws}/projects/p1`, 'boards', ws)).toBe('top');
+  });
+
   test('from a page deeper in the same screen, it goes back to the screen itself', () => {
-    expect(tabTap(`/workspaces/${ws}/projects/p1`, 'boards', ws)).toBe('go');
     expect(tabTap(`/workspaces/${ws}/search/saved`, 'search', ws)).toBe('go');
   });
 });

@@ -31,11 +31,17 @@ export function tabAt(pathname: string, workspaceId: string): AppTab | null {
 /**
  * What tapping `tab` does, as tab bars in apps behave: another screen is
  * gone to; the screen already showing goes back to its top; and from a
- * page deeper in it (a board, a saved search) back to the screen itself.
+ * page deeper in it (a saved search) back to the screen itself. Boards
+ * opens the last board, so on any board it is the screen showing.
  * Search, tapped again where it is, goes to its box, ready to type.
  */
 export function tabTap(pathname: string, tab: AppTab, workspaceId: string): 'go' | 'top' | 'find' {
-  if (pathname !== tabHref(tab, workspaceId)) return 'go';
+  // The Boards tab opens the board you were on, so on any board you are already there.
+  const here =
+    tab === 'boards'
+      ? tabAt(pathname, workspaceId) === 'boards'
+      : pathname === tabHref(tab, workspaceId);
+  if (!here) return 'go';
   return tab === 'search' ? 'find' : 'top';
 }
 

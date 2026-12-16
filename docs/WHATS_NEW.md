@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Hold Boards to switch board** (2026-12-16). On a phone, holding the
+  Boards tab opens a list of the workspace’s boards above it, the one open
+  marked, so moving to another board is a hold and a tap.
 - **Tap Search again to type** (2026-12-16). On a phone, tapping the Search
   tab while on Search goes straight to the search box, with the keyboard up
   and the last words picked to replace.
@@ -19,8 +22,8 @@ what each layer does. Back to the [README](../README.md).
   phone, the inbox opened from the home page no longer shows behind Catch me
   up and the activity river; it opens on top, just under its button.
 - **Tap a tab to go back to the top** (2026-12-16). On a phone, tapping the
-  tab of the screen you are on scrolls it back to the top; from a board,
-  tapping Boards goes back to the list of boards.
+  tab of the screen you are on scrolls it back to the top; on a board,
+  tapping Boards scrolls the board back up.
 - **Five screens on the phone** (2026-12-16). On a phone, Feed, Boards,
   Chat, Inbox and Search are now five full screens: swipe sideways between
   them, or tap the bar at the bottom, which shows where you are.

@@ -22,6 +22,7 @@ import {
 import { useFeedNews } from '../../lib/use-feed-news.ts';
 import { useInbox } from '../../lib/use-inbox.ts';
 import { useUnread } from '../chat/use-reads.ts';
+import { useBoardsHold } from './boards-hold.tsx';
 import { noteTabMove } from './use-tab-swipe.ts';
 
 /**
@@ -34,7 +35,7 @@ import { noteTabMove } from './use-tab-swipe.ts';
  */
 
 const TAB =
-  'relative z-10 flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-medium transition-[color,transform] duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';
+  'relative z-10 flex select-none [-webkit-touch-callout:none] min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-medium transition-[color,transform] duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';
 
 const FACES: Record<AppTab, { icon: Icon; label: string }> = {
   feed: { icon: NewspaperIcon, label: 'Feed' },
@@ -100,6 +101,7 @@ export function AppTabs({ workspaceId }: { workspaceId: string }) {
   const inbox = useInbox();
   const unread = useUnread(workspaceId);
   const feedNews = useFeedNews(workspaceId);
+  const boards = useBoardsHold(workspaceId);
   const badges: Partial<Record<AppTab, string | null>> = {
     chat: badgeText(chatWaiting(unread)),
     inbox: badgeText(inbox.data?.unreadCount ?? 0),
@@ -115,18 +117,20 @@ export function AppTabs({ workspaceId }: { workspaceId: string }) {
         <Highlight at={current} />
         {APP_TABS.map((tab) => {
           const here = current === tab;
+          // Boards, held, lists the boards to move between (boards-hold.tsx).
+          const held = tab === 'boards' ? boards : null;
           return (
             <Link
               key={tab}
               href={tabHref(tab, workspaceId)}
+              ref={held?.opener}
+              {...held?.handlers}
               onClick={(event) => {
-                const tap = tabTap(pathname, tab, workspaceId);
-                if (tap === 'go') return noteTabMove(current, tab);
-                event.preventDefault();
-                backToTop();
-                if (tap === 'find') toSearchBox();
+                if (held?.swallowed()) return event.preventDefault();
+                tapTab(event, tabTap(pathname, tab, workspaceId), () => noteTabMove(current, tab));
               }}
               aria-current={here ? 'page' : undefined}
+              aria-haspopup={held ? 'menu' : undefined}
               className={`${TAB} ${here ? 'text-content' : 'text-muted hover:text-content'}`}
             >
               <Face
@@ -139,8 +143,17 @@ export function AppTabs({ workspaceId }: { workspaceId: string }) {
           );
         })}
       </div>
+      {boards.menu}
     </nav>
   );
+}
+
+/** A tab tapped: off to its screen, or, where you already are, back to the top (and Search's box). */
+function tapTab(event: { preventDefault: () => void }, tap: 'go' | 'top' | 'find', go: () => void) {
+  if (tap === 'go') return go();
+  event.preventDefault();
+  backToTop();
+  if (tap === 'find') toSearchBox();
 }
 
 /** The screen showing, scrolled back to its top: gliding there, unless asked to keep still. */

@@ -239,15 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Hold Boards to switch board.** On a phone, holding the Boards tab opens
+  a list of the workspace’s boards above it, the one open marked, so moving
+  to another board is a hold and a tap.
 - **Tap Search again to type.** On a phone, tapping the Search tab while on
   Search goes straight to the search box, with the keyboard up and the last
   words picked to replace.
 - **A dot on the Feed tab when there is something new.** On a phone, the
   Feed tab shows a dot when someone has posted since you last caught up, as
   Chat and Inbox show their counts.
-- **Pull down to refresh on the phone.** On a phone, pulling the top of a
-  screen down fetches it afresh: an arrow comes down as you pull and turns
-  while the screen catches up.
 
 <!-- latest:end -->
 
