@@ -606,3 +606,37 @@ describe('archiving a space', () => {
     expect((await archive(owner, ws, 'not-a-space')).statusCode).toBe(404);
   });
 });
+
+describe('questions waiting in a space', () => {
+  test('the list counts questions with no answer marked, as Unanswered does', async () => {
+    const { owner, member, ws } = await team();
+    const desk = await space(owner, ws);
+    const first = await thread(member, ws, desk.id, 'First question');
+    await thread(member, ws, desk.id, 'Second question');
+    await made(
+      member,
+      `${ws}/spaces/${desk.id}/threads`,
+      { kind: 'idea', title: 'Not a question', body: '' },
+      'thread',
+    );
+    const waiting = async () =>
+      (await request(`${ws}/spaces`, { actor: owner }))
+        .json<{ spaces: { id: string; unansweredCount: number }[] }>()
+        .spaces.find((one) => one.id === desk.id)?.unansweredCount;
+    expect(await waiting()).toBe(2);
+
+    const answer = await made<{ body: string }>(
+      owner,
+      `${ws}/space-threads/${first.id}/replies`,
+      { body: 'Turn off the noon backup.' },
+      'reply',
+    );
+    const marked = await request(`${ws}/space-threads/${first.id}/answer`, {
+      method: 'PUT',
+      actor: member,
+      payload: { replyId: answer.id },
+    });
+    expect(marked.statusCode).toBe(200);
+    expect(await waiting()).toBe(1);
+  });
+});

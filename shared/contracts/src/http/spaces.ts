@@ -34,6 +34,8 @@ const space = z.object({
   createdBy: uuid,
   createdAt: timestamp,
   threadCount: z.number().int().nonnegative(),
+  /** Its questions with no reply marked as the answer, as Unanswered lists them. */
+  unansweredCount: z.number().int().nonnegative(),
   /** When anything in it last happened; null for an empty space. */
   lastActivityAt: timestamp.nullable(),
   /** Whether you follow it: its new threads come to your Following feed. */

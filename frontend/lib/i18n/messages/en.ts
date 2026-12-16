@@ -87,6 +87,8 @@ export const en = {
   'spaces.searchPlaceholder': 'Search every space',
   'spaces.search': 'Search',
   'spaces.archived': 'Archived ({count})',
+  'spaces.waiting.one': '{count} question waiting for an answer',
+  'spaces.waiting.other': '{count} questions waiting for an answer',
 };
 
 export type MessageKey = keyof typeof en;

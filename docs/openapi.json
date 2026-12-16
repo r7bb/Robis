@@ -37569,6 +37569,11 @@
                             "minimum": 0,
                             "maximum": 9007199254740991
                           },
+                          "unansweredCount": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
                           "lastActivityAt": {
                             "anyOf": [
                               {
@@ -37620,6 +37625,7 @@
                           "createdBy",
                           "createdAt",
                           "threadCount",
+                          "unansweredCount",
                           "lastActivityAt",
                           "following",
                           "archivedAt"
@@ -37724,6 +37730,11 @@
                           "minimum": 0,
                           "maximum": 9007199254740991
                         },
+                        "unansweredCount": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
                         "lastActivityAt": {
                           "anyOf": [
                             {
@@ -37775,6 +37786,7 @@
                         "createdBy",
                         "createdAt",
                         "threadCount",
+                        "unansweredCount",
                         "lastActivityAt",
                         "following",
                         "archivedAt"
@@ -38054,6 +38066,11 @@
                           "minimum": 0,
                           "maximum": 9007199254740991
                         },
+                        "unansweredCount": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
                         "lastActivityAt": {
                           "anyOf": [
                             {
@@ -38105,6 +38122,7 @@
                         "createdBy",
                         "createdAt",
                         "threadCount",
+                        "unansweredCount",
                         "lastActivityAt",
                         "following",
                         "archivedAt"

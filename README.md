@@ -239,15 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **See where questions are waiting.** Each space on the Spaces page now
+  says how many of its questions are waiting for an answer, so it is plain
+  at a glance where help is needed.
 - **Archive a space.** Admins can archive a space that has run its course:
   its threads still read and turn up in search, but nobody can start a
   thread or reply until it is opened again.
 - **One message tells at most twenty people.** A comment, post, chat
   message, thread or reply now tells at most the first twenty people it
   @names, so one message cannot send a notice to everyone in a workspace.
-- **Search from the Spaces page.** The Spaces page has its own search box,
-  which looks through every space’s threads and replies and opens the
-  results on search’s Spaces tab.
 
 <!-- latest:end -->
 

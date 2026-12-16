@@ -75,6 +75,8 @@ export async function spaceRoutes(app: FastifyInstance, opts: { db: Database }) 
   /** Each space with how many threads it has and when it last moved. */
   async function spaceList(workspaceId: string, userId: string, only?: string) {
     const lastActivity = max(spaceThreads.lastActivityAt);
+    // Counted as the Unanswered sort lists them: questions with no answer marked.
+    const unanswered = sql<number>`(count(*) filter (where ${spaceThreads.kind} = 'question' and ${spaceThreads.solvedReplyId} is null))::int`;
     const followed = new Set(
       (
         await db
@@ -84,15 +86,21 @@ export async function spaceRoutes(app: FastifyInstance, opts: { db: Database }) 
       ).map((row) => row.id),
     );
     const rows = await db
-      .select({ space: spaces, threadCount: count(spaceThreads.id), lastActivityAt: lastActivity })
+      .select({
+        space: spaces,
+        threadCount: count(spaceThreads.id),
+        unansweredCount: unanswered,
+        lastActivityAt: lastActivity,
+      })
       .from(spaces)
       .leftJoin(spaceThreads, eq(spaceThreads.spaceId, spaces.id))
       .where(and(eq(spaces.workspaceId, workspaceId), only ? eq(spaces.id, only) : undefined))
       .groupBy(spaces.id)
       .orderBy(desc(sql`coalesce(${lastActivity}, ${spaces.createdAt})`));
-    return rows.map(({ space, threadCount, lastActivityAt }) => ({
+    return rows.map(({ space, threadCount, unansweredCount, lastActivityAt }) => ({
       ...wireSpace(space),
       threadCount,
+      unansweredCount,
       lastActivityAt: lastActivityAt ? new Date(lastActivityAt) : null,
       following: followed.has(space.id),
     }));
@@ -164,7 +172,13 @@ export async function spaceRoutes(app: FastifyInstance, opts: { db: Database }) 
       }
       await notify(request, created.id, null);
       return {
-        space: { ...wireSpace(created), threadCount: 0, lastActivityAt: null, following: true },
+        space: {
+          ...wireSpace(created),
+          threadCount: 0,
+          unansweredCount: 0,
+          lastActivityAt: null,
+          following: true,
+        },
       };
     },
   );

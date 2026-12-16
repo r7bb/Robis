@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **See where questions are waiting** (2026-12-16). Each space on the Spaces
+  page now says how many of its questions are waiting for an answer, so it
+  is plain at a glance where help is needed.
 - **Archive a space** (2026-12-16). Admins can archive a space that has run
   its course: its threads still read and turn up in search, but nobody can
   start a thread or reply until it is opened again.

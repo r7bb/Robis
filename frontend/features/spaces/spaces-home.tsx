@@ -1,5 +1,6 @@
 'use client';
 
+import { QuestionIcon } from '@phosphor-icons/react';
 import { can, contracts, SPACE_DESCRIPTION_MAX_LENGTH, SPACE_NAME_MAX_LENGTH } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
@@ -49,6 +50,12 @@ function SpaceCard({ workspaceId, space }: { workspaceId: string; space: Space }
       </div>
       {space.description ? (
         <p className="mt-3 line-clamp-2 text-sm text-muted">{space.description}</p>
+      ) : null}
+      {space.unansweredCount > 0 && !space.archivedAt ? (
+        <p className="mt-auto flex items-center gap-1.5 pt-3 text-xs font-medium text-accent-soft">
+          <QuestionIcon aria-hidden="true" className="h-3.5 w-3.5" />
+          {plural('spaces.waiting', space.unansweredCount)}
+        </p>
       ) : null}
     </Link>
   );

@@ -85,4 +85,6 @@ export const es: Record<MessageKey, string> = {
   'spaces.searchPlaceholder': 'Buscar en todos los espacios',
   'spaces.search': 'Buscar',
   'spaces.archived': 'Archivados ({count})',
+  'spaces.waiting.one': '{count} pregunta espera respuesta',
+  'spaces.waiting.other': '{count} preguntas esperan respuesta',
 };

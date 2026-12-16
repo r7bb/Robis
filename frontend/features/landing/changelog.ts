@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-16',
     area: 'Product',
+    title: 'See where questions are waiting',
+    brief:
+      'Each space on the Spaces page now says how many of its questions are waiting for an answer, so it is plain at a glance where help is needed.',
+    summary:
+      'Someone with a few minutes to help should not have to open every space to find a question nobody has answered. Each space’s card now ends with a short line, such as 3 questions waiting for an answer, counted the way the Unanswered sort lists them: questions with no reply marked as the answer. Spaces with nothing waiting say nothing, and an archived space never asks. It works in English and Spanish.',
+    checked:
+      'An integration test against Postgres that the count takes in questions only, not ideas, and drops by one when an answer is marked; lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-16',
+    area: 'Product',
     title: 'Archive a space',
     brief:
       'Admins can archive a space that has run its course: its threads still read and turn up in search, but nobody can start a thread or reply until it is opened again.',
