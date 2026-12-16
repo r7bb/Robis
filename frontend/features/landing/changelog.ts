@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-16',
     area: 'Product',
+    title: 'Steadier menus on the phone’s tabs',
+    brief:
+      'Holding a phone tab before its list has loaded no longer swallows the tap or opens a menu seconds later, and the menus go away and give focus back as they should.',
+    summary:
+      'A review of the held tabs found some rough edges, now smoothed. Held before its boards or rooms had arrived, a tab used to open nothing, eat the tap, and then show its menu out of nowhere once the list came; now a hold with nothing to offer counts as a tap and goes. A menu whose list grows after opening is placed again, so it stays on screen. Tapping the tab again while its menu is up puts the menu away. A menu put away gives focus back to its tab. Turning the phone closes an open menu, as was always meant; the phone’s bars sliding away no longer could. The new version notice is now read out by screen readers when it appears. And the tabs no longer tell screen readers they have a menu, since only a held finger opens one; every place in them is on its screen too.',
+    checked:
+      'Read through by a separate reviewer, who found the issues fixed here; lint, typecheck and knip; the journeys in CI.',
+  },
+  {
+    date: '2026-12-16',
+    area: 'Product',
     title: 'Hold the phone’s Search tab to search again',
     brief:
       'On a phone, holding the Search tab lists your recent searches in the workspace, so running one again is a hold and a tap, with New search to start afresh.',

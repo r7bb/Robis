@@ -3,12 +3,11 @@
 import { contracts } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import { usePathname, useRouter } from 'next/navigation';
-import { useRef, useState } from 'react';
-import { ActionMenu, type MenuPoint } from '../../components/action-menu.tsx';
+import { useState } from 'react';
 import { call } from '../../lib/api.ts';
 import { boardAt, boardsToSwitch } from '../../lib/board-switch.ts';
 import { boardHref } from '../../lib/links.ts';
-import { useTabHold } from './use-tab-hold.ts';
+import { useHoldMenu } from './use-hold-menu.tsx';
 
 /**
  * The phone's Boards tab, held: a menu of the workspace's open boards
@@ -18,8 +17,6 @@ import { useTabHold } from './use-tab-hold.ts';
 export function useBoardsHold(workspaceId: string) {
   const router = useRouter();
   const pathname = usePathname();
-  const opener = useRef<HTMLAnchorElement>(null);
-  const [at, setAt] = useState<MenuPoint | null>(null);
   // Asked for once a finger lands on the tab, so the list is there by the time the hold takes.
   const [wanted, setWanted] = useState(false);
   const projects = useQuery({
@@ -27,11 +24,6 @@ export function useBoardsHold(workspaceId: string) {
     queryFn: () => call(contracts['projects.list'], { params: { workspaceId } }),
     enabled: wanted,
   });
-
-  const { handlers, swallowed } = useTabHold(
-    (point) => setAt(point),
-    () => setWanted(true),
-  );
 
   const actions = boardsToSwitch(projects.data?.projects ?? [], boardAt(pathname, workspaceId)).map(
     (board) => ({
@@ -41,15 +33,5 @@ export function useBoardsHold(workspaceId: string) {
       run: () => router.push(boardHref(workspaceId, board.id)),
     }),
   );
-
-  const menu = (
-    <ActionMenu
-      at={at && actions.length > 0 ? at : null}
-      actions={actions}
-      label="Go to a board"
-      opener={opener}
-      onClose={() => setAt(null)}
-    />
-  );
-  return { opener, handlers, swallowed, menu };
+  return useHoldMenu(actions, 'Go to a board', () => setWanted(true));
 }

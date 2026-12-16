@@ -9,6 +9,8 @@ const HOLD_MS = 480;
 const DRIFT = 10;
 /** The buzz as the hold takes, where the phone has one. */
 const BUZZ_MS = 8;
+/** How long after the finger lifts a hold still swallows the tap; a browser that sends none forgets it. */
+const SWALLOW_MS = 600;
 
 type Hold = { timer: number; x: number; y: number };
 
@@ -16,8 +18,10 @@ type Hold = { timer: number; x: number; y: number };
  * A tab held by a finger opens a menu above it (`onHold`), as some apps'
  * tabs do; a quick tap still just goes. The tap that follows a hold is
  * swallowed: `swallowed()` says so, once, for the tab's click to check.
+ * `onHold` says whether it opened anything; a hold that opened nothing is
+ * not one, and its tap goes as any tap does.
  */
-export function useTabHold(onHold: (at: MenuPoint) => void, onStart?: () => void) {
+export function useTabHold(onHold: (at: MenuPoint) => boolean, onStart?: () => void) {
   const hold = useRef<Hold | null>(null);
   const held = useRef(false);
   const latest = useRef(onHold);
@@ -44,10 +48,10 @@ export function useTabHold(onHold: (at: MenuPoint) => void, onStart?: () => void
       const box = event.currentTarget.getBoundingClientRect();
       const timer = window.setTimeout(() => {
         hold.current = null;
+        // Above the tab, opening upwards: the bar sits at the foot of the screen.
+        if (!latest.current({ x: box.left, y: box.top - 8 })) return;
         held.current = true;
         navigator.vibrate?.(BUZZ_MS);
-        // Above the tab, opening upwards: the bar sits at the foot of the screen.
-        latest.current({ x: box.left, y: box.top - 8 });
       }, HOLD_MS);
       hold.current = { timer, x: event.clientX, y: event.clientY };
     },
@@ -55,7 +59,10 @@ export function useTabHold(onHold: (at: MenuPoint) => void, onStart?: () => void
       const now = hold.current;
       if (now && Math.hypot(event.clientX - now.x, event.clientY - now.y) > DRIFT) letGo();
     },
-    onPointerUp: letGo,
+    onPointerUp: () => {
+      letGo();
+      if (held.current) window.setTimeout(() => (held.current = false), SWALLOW_MS);
+    },
     onPointerCancel: letGo,
     // A held link would otherwise open the phone's own menu for it.
     onContextMenu: (event: { preventDefault: () => void }) => event.preventDefault(),

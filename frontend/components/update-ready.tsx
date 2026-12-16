@@ -47,13 +47,25 @@ export function UpdateReady() {
     };
   }, []);
 
-  if (!ready) return null;
+  // The status is always there, empty until news comes: one that arrives already
+  // holding its words is often not read out.
   return (
-    <div
-      role="status"
-      data-print-hide=""
-      className="fixed inset-x-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-50 mx-auto flex max-w-sm items-center gap-3 rounded-2xl border border-line bg-raised px-4 py-3 text-sm text-content shadow-xl md:bottom-6 md:left-auto md:right-6 md:mx-0"
-    >
+    <div role="status" data-print-hide="">
+      {ready ? (
+        <ReadyNote
+          onLater={() => {
+            dismissed.current = ready;
+            setReady(null);
+          }}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+function ReadyNote({ onLater }: { onLater: () => void }) {
+  return (
+    <div className="fixed inset-x-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-50 mx-auto flex max-w-sm items-center gap-3 rounded-2xl border border-line bg-raised px-4 py-3 text-sm text-content shadow-xl md:bottom-6 md:left-auto md:right-6 md:mx-0">
       <span className="min-w-0 flex-1">A new version of Robis is ready.</span>
       <button
         type="button"
@@ -64,10 +76,7 @@ export function UpdateReady() {
       </button>
       <button
         type="button"
-        onClick={() => {
-          dismissed.current = ready;
-          setReady(null);
-        }}
+        onClick={onLater}
         className="shrink-0 rounded-lg px-2 py-1.5 text-muted hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
       >
         Later

@@ -122,7 +122,8 @@ export function AppTabs({ workspaceId }: { workspaceId: string }) {
         <Highlight at={current} />
         {APP_TABS.map((tab) => {
           const here = current === tab;
-          // Boards, Chat and Search, held, list boards, rooms or recent searches.
+          // Boards, Chat and Search, held, list boards, rooms or recent searches: a
+          // touch shortcut only, so no menu is announced; each screen reaches the same places.
           const held = holds[tab] ?? null;
           return (
             <Link
@@ -132,10 +133,10 @@ export function AppTabs({ workspaceId }: { workspaceId: string }) {
               {...held?.handlers}
               onClick={(event) => {
                 if (held?.swallowed()) return event.preventDefault();
+                held?.close();
                 tapTab(event, tabTap(pathname, tab, workspaceId), () => noteTabMove(current, tab));
               }}
               aria-current={here ? 'page' : undefined}
-              aria-haspopup={held ? 'menu' : undefined}
               className={`${TAB} ${here ? 'text-content' : 'text-muted hover:text-content'}`}
             >
               <Face

@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Steadier menus on the phone’s tabs** (2026-12-16). Holding a phone tab
+  before its list has loaded no longer swallows the tap or opens a menu
+  seconds later, and the menus go away and give focus back as they should.
 - **Hold the phone’s Search tab to search again** (2026-12-16). On a phone,
   holding the Search tab lists your recent searches in the workspace, so
   running one again is a hold and a tap, with New search to start afresh.

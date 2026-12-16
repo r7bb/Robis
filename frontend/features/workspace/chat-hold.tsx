@@ -1,14 +1,12 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useRef, useState } from 'react';
-import { ActionMenu, type MenuPoint } from '../../components/action-menu.tsx';
 import { tabHref } from '../../lib/app-tabs.ts';
 import { CHANNEL_PARAM } from '../../lib/links.ts';
 import { roomsToSwitch } from '../../lib/room-switch.ts';
 import { useUnread } from '../chat/use-reads.ts';
 import { useFrameChat } from './frame-chat.tsx';
-import { useTabHold } from './use-tab-hold.ts';
+import { useHoldMenu } from './use-hold-menu.tsx';
 
 /**
  * The phone's Chat tab, held: a menu of the rooms above it, those with
@@ -19,9 +17,6 @@ export function useChatHold(workspaceId: string) {
   const router = useRouter();
   const chat = useFrameChat();
   const unread = useUnread(workspaceId);
-  const opener = useRef<HTMLAnchorElement>(null);
-  const [at, setAt] = useState<MenuPoint | null>(null);
-  const { handlers, swallowed } = useTabHold((point) => setAt(point));
 
   const actions = roomsToSwitch(chat?.rooms ?? [], unread, chat?.channel?.id ?? null).map(
     (room) => ({
@@ -35,15 +30,5 @@ export function useChatHold(workspaceId: string) {
         ),
     }),
   );
-
-  const menu = (
-    <ActionMenu
-      at={at && actions.length > 0 ? at : null}
-      actions={actions}
-      label="Go to a room"
-      opener={opener}
-      onClose={() => setAt(null)}
-    />
-  );
-  return { opener, handlers, swallowed, menu };
+  return useHoldMenu(actions, 'Go to a room');
 }

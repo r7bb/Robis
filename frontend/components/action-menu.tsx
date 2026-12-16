@@ -75,6 +75,14 @@ export function ActionMenu({
     setPlaced(placeAt(at, element.getBoundingClientRect()));
   }, [at]);
 
+  // Actions that arrive after it opened (a list still loading) change its size: placed again.
+  const count = actions.length;
+  useLayoutEffect(() => {
+    const element = menu.current;
+    if (!at || !element || !isOpen(element) || count === 0) return;
+    setPlaced(placeAt(at, element.getBoundingClientRect()));
+  }, [at, count]);
+
   // Focus goes in once it is placed and shown; a hidden menu cannot take it.
   useEffect(() => {
     const element = menu.current;
@@ -270,17 +278,22 @@ function useLetGo(
       if (to === null) return;
       close.current('dismissed');
     };
+    // A phone's bars sliding away change only the height: only a new width moves things.
+    const width = window.innerWidth;
+    const resized = () => {
+      if (!busy.current && window.innerWidth !== width) close.current('dismissed');
+    };
     const element = menu.current;
     document.addEventListener('pointerdown', away, true);
     window.addEventListener('wheel', away, { capture: true, passive: true });
     window.addEventListener('touchmove', away, { capture: true, passive: true });
-    window.addEventListener('resize', away);
+    window.addEventListener('resize', resized);
     element?.addEventListener('focusout', left);
     return () => {
       document.removeEventListener('pointerdown', away, true);
       window.removeEventListener('wheel', away, true);
       window.removeEventListener('touchmove', away, true);
-      window.removeEventListener('resize', away);
+      window.removeEventListener('resize', resized);
       element?.removeEventListener('focusout', left);
     };
   }, [menu, open, busy, close, opener]);
