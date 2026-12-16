@@ -239,15 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Hold the phone’s Search tab to search again.** On a phone, holding the
+  Search tab lists your recent searches in the workspace, so running one
+  again is a hold and a tap, with New search to start afresh.
 - **Hold the phone’s Chat tab to go to a room.** On a phone, holding the
   Chat tab lists the rooms, those with messages waiting first, so the room
   that needs you is a hold and a tap away.
 - **Hold the Robis icon for Inbox, Chat, Feed or Search.** With Robis added
   to a phone’s home screen, holding its icon now offers Inbox, Chat, Feed
   and Search, each opening straight into the workspace you last had open.
-- **What’s new marks what arrived since your last visit.** Coming back to
-  this page, the entries added since you last opened it on that device carry
-  a small New mark, so catching up does not mean reading dates.
 
 <!-- latest:end -->
 

@@ -24,6 +24,7 @@ import { useInbox } from '../../lib/use-inbox.ts';
 import { useUnread } from '../chat/use-reads.ts';
 import { useBoardsHold } from './boards-hold.tsx';
 import { useChatHold } from './chat-hold.tsx';
+import { useSearchHold } from './search-hold.tsx';
 import { noteTabMove } from './use-tab-swipe.ts';
 
 /**
@@ -104,7 +105,8 @@ export function AppTabs({ workspaceId }: { workspaceId: string }) {
   const feedNews = useFeedNews(workspaceId);
   const boards = useBoardsHold(workspaceId);
   const rooms = useChatHold(workspaceId);
-  const holds: Partial<Record<AppTab, typeof boards>> = { boards, chat: rooms };
+  const searches = useSearchHold(workspaceId);
+  const holds: Partial<Record<AppTab, typeof boards>> = { boards, chat: rooms, search: searches };
   const badges: Partial<Record<AppTab, string | null>> = {
     chat: badgeText(chatWaiting(unread)),
     inbox: badgeText(inbox.data?.unreadCount ?? 0),
@@ -120,7 +122,7 @@ export function AppTabs({ workspaceId }: { workspaceId: string }) {
         <Highlight at={current} />
         {APP_TABS.map((tab) => {
           const here = current === tab;
-          // Boards and Chat, held, list the boards or rooms to move between.
+          // Boards, Chat and Search, held, list boards, rooms or recent searches.
           const held = holds[tab] ?? null;
           return (
             <Link
@@ -148,6 +150,7 @@ export function AppTabs({ workspaceId }: { workspaceId: string }) {
       </div>
       {boards.menu}
       {rooms.menu}
+      {searches.menu}
     </nav>
   );
 }

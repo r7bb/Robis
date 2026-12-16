@@ -16,6 +16,19 @@ export function withSearch(list: readonly string[], query: string): string[] {
 
 const keyFor = (workspaceId: string) => `recent-searches:${workspaceId}`;
 
+/** What was kept, as a list of searches: anything else in it is passed over. */
+export function keptSearches(kept: unknown): string[] {
+  if (!Array.isArray(kept)) return [];
+  return kept.filter((one): one is string => typeof one === 'string').slice(0, RECENT_MAX);
+}
+
+/** Your recent searches in this workspace, read afresh; none when they cannot be. */
+export function recallRecentSearches(workspaceId: string): Promise<string[]> {
+  return getSyncEngine()
+    .recall<unknown>(keyFor(workspaceId))
+    .then(keptSearches, () => []);
+}
+
 /**
  * Your recent searches in this workspace, on this device: kept as drafts
  * are, through the sync engine, so they go when you sign out and a shared
@@ -25,16 +38,9 @@ export function useRecentSearches(workspaceId: string) {
   const [recent, setRecent] = useState<string[]>([]);
   useEffect(() => {
     let live = true;
-    getSyncEngine()
-      .recall<unknown>(keyFor(workspaceId))
-      .catch(() => undefined)
-      .then((kept) => {
-        if (live && Array.isArray(kept)) {
-          setRecent(
-            kept.filter((one): one is string => typeof one === 'string').slice(0, RECENT_MAX),
-          );
-        }
-      });
+    void recallRecentSearches(workspaceId).then((kept) => {
+      if (live) setRecent(kept);
+    });
     return () => {
       live = false;
     };

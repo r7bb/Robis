@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-16',
     area: 'Product',
+    title: 'Hold the phone’s Search tab to search again',
+    brief:
+      'On a phone, holding the Search tab lists your recent searches in the workspace, so running one again is a hold and a tap, with New search to start afresh.',
+    summary:
+      'Following Boards and Chat, the Search tab opens a menu when held: your last five searches in this workspace, newest first, and New search, which opens the search box empty. Tapping a search runs it again. The list is the same one the search box offers, read afresh each time, so a search just made is in it. It is kept only on your device and goes when you sign out.',
+    checked:
+      'Unit tests that a kept list of searches is read back; that anything in it that is not a search is passed over; that something kept that is not a list reads as none; that at most five are read; lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-16',
+    area: 'Product',
     title: 'Hold the phone’s Chat tab to go to a room',
     brief:
       'On a phone, holding the Chat tab lists the rooms, those with messages waiting first, so the room that needs you is a hold and a tap away.',

@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Hold the phone’s Search tab to search again** (2026-12-16). On a phone,
+  holding the Search tab lists your recent searches in the workspace, so
+  running one again is a hold and a tap, with New search to start afresh.
 - **Hold the phone’s Chat tab to go to a room** (2026-12-16). On a phone,
   holding the Chat tab lists the rooms, those with messages waiting first,
   so the room that needs you is a hold and a tap away.

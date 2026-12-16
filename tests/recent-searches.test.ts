@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { RECENT_MAX, withSearch } from '@robis/web/lib/recent-searches.ts';
+import { keptSearches, RECENT_MAX, withSearch } from '@robis/web/lib/recent-searches.ts';
 
 describe('recent searches', () => {
   test('the newest first, each kept once whatever its case', () => {
@@ -20,5 +20,28 @@ describe('recent searches', () => {
     expect(next).toHaveLength(RECENT_MAX);
     expect(next[0]).toBe('newest');
     expect(next).not.toContain(`query ${RECENT_MAX - 1}`);
+  });
+});
+
+describe('keptSearches', () => {
+  test('reads a kept list of searches', () => {
+    expect(keptSearches(['roadmap', 'login bug'])).toEqual(['roadmap', 'login bug']);
+  });
+
+  test('passes over anything in it that is not a search', () => {
+    expect(keptSearches(['roadmap', 7, null, { q: 'x' }, 'login bug'])).toEqual([
+      'roadmap',
+      'login bug',
+    ]);
+  });
+
+  test('reads nothing from what is not a list', () => {
+    expect(keptSearches(undefined)).toEqual([]);
+    expect(keptSearches('roadmap')).toEqual([]);
+  });
+
+  test('keeps at most the most searches kept', () => {
+    const many = Array.from({ length: RECENT_MAX + 3 }, (_, at) => `search ${at}`);
+    expect(keptSearches(many)).toHaveLength(RECENT_MAX);
   });
 });
