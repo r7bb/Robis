@@ -73,6 +73,11 @@ export function threadHref(workspaceId: string, threadId: string): string {
   return `/workspaces/${workspaceId}/spaces/threads/${threadId}`;
 }
 
+/** One reply in a thread: the thread opens scrolled to it. */
+export function replyHref(workspaceId: string, threadId: string, replyId: string): string {
+  return `${threadHref(workspaceId, threadId)}#reply-${replyId}`;
+}
+
 /** New message with this person picked: from Message on their profile. */
 export function directWithHref(workspaceId: string, userId: string): string {
   return `/workspaces/${workspaceId}/direct?${DIRECT_WITH_PARAM}=${encodeURIComponent(userId)}`;

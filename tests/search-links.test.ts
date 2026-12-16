@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { replyHref } from '@robis/web/lib/links.ts';
 import { hitHref, kindFromParam, searchHref } from '@robis/web/lib/search-links.ts';
 
 /** Where search leads (C1): each result's page, and the results page itself. */
@@ -34,5 +35,11 @@ describe('search links', () => {
     expect(kindFromParam('issue')).toBe('issue');
     expect(kindFromParam('planet')).toBeNull();
     expect(kindFromParam(null)).toBeNull();
+  });
+});
+
+describe('a reply’s own address', () => {
+  test('opens its thread scrolled to it, as search and the leaders link it', () => {
+    expect(replyHref('w', 't', 'r')).toBe('/workspaces/w/spaces/threads/t#reply-r');
   });
 });

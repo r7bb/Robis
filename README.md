@@ -239,15 +239,14 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Share a thread or one reply.** Threads and replies in Spaces now have
+  Copy link, so you can point a colleague straight at the answer.
 - **Link the issues a question led to.** A thread in Spaces can now link
   existing issues, so whoever asked can see the work their question started
   and where it stands.
 - **Edit your own questions and replies.** In Spaces you can now fix a typo
   or add a detail to a thread you started or a reply you wrote, and it is
   marked as edited.
-- **Half-written questions and replies wait for you.** A question or reply
-  you started in Spaces is kept on your device, so leaving the page,
-  reloading or closing the box no longer loses it.
 
 <!-- latest:end -->
 

@@ -6,6 +6,7 @@ import { type FormEvent, type KeyboardEvent, useRef, useState } from 'react';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { ApiError, call, type Member } from '../../lib/api.ts';
 import { replyDraftBox } from '../../lib/kept-draft.ts';
+import { replyHref } from '../../lib/links.ts';
 import { factsOf, personTitle } from '../../lib/person-title.ts';
 import { ago } from '../../lib/time.ts';
 import { useKeptDraft } from '../../lib/use-kept-draft.ts';
@@ -14,6 +15,7 @@ import type { Reaction } from '../feed/feed-model.ts';
 import { useMentionSuggest } from '../feed/mention-suggest.tsx';
 import { MentionText } from '../feed/mention-text.tsx';
 import { ReactionBar } from '../feed/reaction-bar.tsx';
+import { CopySpaceLink } from './copy-space-link.tsx';
 import { mentionFieldProps } from './mention-field.ts';
 import { descendants, type ReplyNode, threadKey } from './spaces-model.ts';
 import { EditedMark, ReplyEditor } from './word-edit.tsx';
@@ -201,6 +203,7 @@ function ReplyActions({
           ) : null}
         </button>
       ) : null}
+      <CopySpaceLink href={replyHref(ctx.workspaceId, ctx.threadId, node.id)} />
       {mine && ctx.mayReply ? (
         <button type="button" className={QUIET} onClick={onEdit}>
           Edit

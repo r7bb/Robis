@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-16',
     area: 'Product',
+    title: 'Share a thread or one reply',
+    brief:
+      'Threads and replies in Spaces now have Copy link, so you can point a colleague straight at the answer.',
+    summary:
+      'Each thread has Copy link beside Remind me, and each reply has its own beside Reply. A reply’s link opens its thread scrolled to that reply, the way search results and the most helpful lists already do. On a phone the button says Share and opens the phone’s own share sheet; elsewhere it copies the link and says Copied for a moment.',
+    checked:
+      'A unit test that a reply’s address opens its thread at that reply, now shared by search and the most helpful lists; lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-16',
+    area: 'Product',
     title: 'Link the issues a question led to',
     brief:
       'A thread in Spaces can now link existing issues, so whoever asked can see the work their question started and where it stands.',

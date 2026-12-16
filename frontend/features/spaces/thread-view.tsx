@@ -21,6 +21,7 @@ import { MentionText } from '../feed/mention-text.tsx';
 import { ReactionBar } from '../feed/reaction-bar.tsx';
 import { RemindMe } from '../reminders/remind-me.tsx';
 import { useWorkspaceRole } from '../workspace/page-frame.tsx';
+import { CopySpaceLink } from './copy-space-link.tsx';
 import { LinkedIssues } from './linked-issues.tsx';
 import { ReplyBox, ReplyList, type TreeContext } from './reply-tree.tsx';
 import { PinnedChip, SolvedChip } from './solved-chip.tsx';
@@ -167,6 +168,7 @@ function ThreadArticle({
         />
         <div className="ml-auto flex items-center gap-1">
           <RemindMe workspaceId={workspaceId} about="thread" id={thread.id} />
+          <CopySpaceLink href={threadHref(workspaceId, thread.id)} title={thread.title} />
           {mayEdit && !editing ? (
             <button
               type="button"

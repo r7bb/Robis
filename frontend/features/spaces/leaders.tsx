@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { call, type Member } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
-import { threadHref } from '../../lib/links.ts';
+import { replyHref } from '../../lib/links.ts';
 import { type LeaderPeriod, leadersKey, PERIODS } from './spaces-model.ts';
 
 /**
@@ -124,7 +124,7 @@ export function MostHelpful({
             {replies.map((top) => (
               <li key={top.replyId}>
                 <Link
-                  href={`${threadHref(workspaceId, top.threadId)}#reply-${top.replyId}`}
+                  href={replyHref(workspaceId, top.threadId, top.replyId)}
                   className="block rounded-lg border border-line bg-surface p-2.5 transition-colors hover:border-accent-soft/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
                 >
                   <p className="line-clamp-2 text-xs text-content">{top.excerpt}</p>

@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Share a thread or one reply** (2026-12-16). Threads and replies in
+  Spaces now have Copy link, so you can point a colleague straight at the
+  answer.
 - **Link the issues a question led to** (2026-12-16). A thread in Spaces can
   now link existing issues, so whoever asked can see the work their question
   started and where it stands.
