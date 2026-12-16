@@ -1450,6 +1450,25 @@ select:not([multiple]):not([size]):disabled {
     animation: tab-enter-previous var(--quick) var(--ease);
   }
 }
+
+/* Pull to refresh (use-pull-refresh.ts): the arrow turns with the pull, and
+   spins only while the screen fetches, never at rest. */
+.pull-turn {
+  rotate: var(--pull-turn, 0deg);
+}
+@keyframes pull-spin {
+  from {
+    rotate: 0deg;
+  }
+  to {
+    rotate: 360deg;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pull-mark[data-state="turning"] .pull-turn {
+    animation: pull-spin 0.8s linear infinite;
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   dialog[open]:not(.palette):not(.story-viewer):not([data-sheet]):not(.action-sheet) {
     animation: dialog-in var(--quick) var(--ease);

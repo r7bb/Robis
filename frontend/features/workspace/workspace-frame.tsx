@@ -22,6 +22,7 @@ import { type ChatControls, ChatControlsProvider, type ChatDraft } from './chat-
 import { ChatPanel } from './chat-panel.tsx';
 import { type FrameChat, FrameChatProvider } from './frame-chat.tsx';
 import { type Live, LiveProvider } from './live.tsx';
+import { PullToRefresh } from './pull-to-refresh.tsx';
 import { Sidebar } from './sidebar.tsx';
 import { TopBar } from './top-bar.tsx';
 import { TwoFactorNeeded } from './two-factor-needed.tsx';
@@ -302,6 +303,7 @@ export function WorkspaceFrame({ children }: { children: ReactNode }) {
                   >
                     {children}
                   </main>
+                  <PullToRefresh page={middle} />
                   <IssuePeek />
                 </div>
                 <QuickCapture workspaceId={workspaceId} role={role} />

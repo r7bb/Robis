@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Pull down to refresh on the phone** (2026-12-16). On a phone, pulling
+  the top of a screen down fetches it afresh: an arrow comes down as you
+  pull and turns while the screen catches up.
 - **The inbox opens above everything on the home page** (2026-12-16). On a
   phone, the inbox opened from the home page no longer shows behind Catch me
   up and the activity river; it opens on top, just under its button.

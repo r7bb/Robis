@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-16',
     area: 'Product',
+    title: 'Pull down to refresh on the phone',
+    brief:
+      'On a phone, pulling the top of a screen down fetches it afresh: an arrow comes down as you pull and turns while the screen catches up.',
+    summary:
+      'An app added to a phone’s home screen has no refresh button, and the browser’s own pull does nothing inside a workspace, where the screen scrolls on its own. Now, at the top of any screen, pull down: an arrow comes down from under the bar, slowing as it comes, and let go once it is fully round, every list on the screen is fetched again while it spins. Short of that it goes back up and nothing happens. A list already scrolled down, such as a chat’s messages, scrolls back up first; a sideways swipe still moves between screens, and a carried card or a field is left alone. Screen readers hear Refreshing, then Done; offline, it stops turning after a few seconds rather than wait for the network. A dialog or sheet open over the screen keeps its own touches. Under reduced motion the arrow does not spin or glide.',
+    checked:
+      'Unit tests that a mostly downward move is a pull and an upward or sideways one is not; that the arrow comes less far than the finger, slows towards its most and never goes past it; that letting go past the trigger refreshes and short of it does not, and that a long pull reaches the trigger; lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-16',
+    area: 'Product',
     title: 'The inbox opens above everything on the home page',
     brief:
       'On a phone, the inbox opened from the home page no longer shows behind Catch me up and the activity river; it opens on top, just under its button.',

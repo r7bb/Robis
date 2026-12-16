@@ -29,7 +29,11 @@ const scrollsSideways = (node: Element) => {
 /** A touch with something of its own to do: a field, a strip that scrolls sideways, a story. */
 function busyAt(target: EventTarget | null, page: HTMLElement): boolean {
   if (!(target instanceof Element)) return true;
-  if (target.closest('input, textarea, select, [contenteditable="true"], [data-no-tab-swipe]')) {
+  if (
+    target.closest(
+      'input, textarea, select, [contenteditable="true"], [data-no-tab-swipe], dialog, [role="dialog"], [data-sheet]',
+    )
+  ) {
     return true;
   }
   for (let node: Element | null = target; node && node !== page; node = node.parentElement) {
