@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Archive a space** (2026-12-16). Admins can archive a space that has run
+  its course: its threads still read and turn up in search, but nobody can
+  start a thread or reply until it is opened again.
 - **One message tells at most twenty people** (2026-12-16). A comment, post,
   chat message, thread or reply now tells at most the first twenty people it
   @names, so one message cannot send a notice to everyone in a workspace.

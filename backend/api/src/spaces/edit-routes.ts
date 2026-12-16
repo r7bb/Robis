@@ -1,6 +1,6 @@
 import { type Database, pgErrorCode, recordAudit, spaces, UNIQUE_VIOLATION } from '@robis/database';
 import { contracts } from '@robis/shared';
-import { eq } from 'drizzle-orm';
+import { and, eq, isNotNull, isNull } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest, preHandlerHookHandler } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
@@ -49,8 +49,8 @@ async function editUnderLock(
 }
 
 /**
- * Renaming a space or changing its description: for admins, who moderate
- * spaces. The name stays unique in the workspace, whatever the case, and
+ * Renaming a space or changing its description, and archiving it or opening
+ * it again: for admins, who moderate spaces. The name stays unique in the workspace, whatever the case, and
  * the change is audited with what it was before.
  */
 export async function spaceEditRoutes(
@@ -80,4 +80,56 @@ export async function spaceEditRoutes(
       }
     },
   );
+
+  const admins = [requireAuth, requireMembership(db, 'post:delete_any'), writeLimit];
+
+  serve(app, contracts['spaces.archive'], { preHandler: admins }, async (request, { params }) => {
+    const { workspaceId } = currentMembership(request);
+    const space = await spaceIn(db, workspaceId, params.spaceId);
+    if (space.archivedAt) return { archivedAt: space.archivedAt };
+    const archivedAt = new Date();
+    const changed = await db.transaction(async (tx) => {
+      // Only the call that finds it open archives it, so two at once audit once.
+      const rows = await tx
+        .update(spaces)
+        .set({ archivedAt })
+        .where(and(eq(spaces.id, space.id), isNull(spaces.archivedAt)))
+        .returning({ archivedAt: spaces.archivedAt });
+      if (rows.length === 0) return null;
+      await recordAudit(tx, auditActor(request), {
+        workspaceId,
+        entityType: 'space',
+        entityId: space.id,
+        eventType: 'space.archived',
+        payload: { name: space.name },
+      });
+      return rows[0]!.archivedAt;
+    });
+    if (changed) await notify(request, space.id, null);
+    return { archivedAt: changed ?? (await spaceIn(db, workspaceId, space.id)).archivedAt! };
+  });
+
+  serve(app, contracts['spaces.unarchive'], { preHandler: admins }, async (request, { params }) => {
+    const { workspaceId } = currentMembership(request);
+    const space = await spaceIn(db, workspaceId, params.spaceId);
+    if (!space.archivedAt) return undefined;
+    const opened = await db.transaction(async (tx) => {
+      const rows = await tx
+        .update(spaces)
+        .set({ archivedAt: null })
+        .where(and(eq(spaces.id, space.id), isNotNull(spaces.archivedAt)))
+        .returning({ id: spaces.id });
+      if (rows.length === 0) return false;
+      await recordAudit(tx, auditActor(request), {
+        workspaceId,
+        entityType: 'space',
+        entityId: space.id,
+        eventType: 'space.unarchived',
+        payload: { name: space.name },
+      });
+      return true;
+    });
+    if (opened) await notify(request, space.id, null);
+    return undefined;
+  });
 }

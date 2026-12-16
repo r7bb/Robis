@@ -86,6 +86,7 @@ export const en = {
   'spaces.searchLabel': 'Search threads and replies',
   'spaces.searchPlaceholder': 'Search every space',
   'spaces.search': 'Search',
+  'spaces.archived': 'Archived ({count})',
 };
 
 export type MessageKey = keyof typeof en;

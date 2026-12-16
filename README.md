@@ -239,15 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Archive a space.** Admins can archive a space that has run its course:
+  its threads still read and turn up in search, but nobody can start a
+  thread or reply until it is opened again.
 - **One message tells at most twenty people.** A comment, post, chat
   message, thread or reply now tells at most the first twenty people it
   @names, so one message cannot send a notice to everyone in a workspace.
 - **Search from the Spaces page.** The Spaces page has its own search box,
   which looks through every space’s threads and replies and opens the
   results on search’s Spaces tab.
-- **Mention someone in a space.** Writing @ and a name in a new thread or a
-  reply in a space suggests teammates, and whoever is named hears of it in
-  their inbox, leading straight there.
 
 <!-- latest:end -->
 

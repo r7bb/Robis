@@ -21,7 +21,7 @@ import { RemindMe } from '../reminders/remind-me.tsx';
 import { useWorkspaceRole } from '../workspace/page-frame.tsx';
 import { ReplyBox, ReplyList, type TreeContext } from './reply-tree.tsx';
 import { PinnedChip, SolvedChip } from './solved-chip.tsx';
-import { KindChip } from './space-view.tsx';
+import { ArchivedNote, KindChip } from './space-view.tsx';
 import {
   nestReplies,
   type Reply,
@@ -195,7 +195,8 @@ function permissionsOn(thread: Thread, me: string | null, role: Role | undefined
   return {
     mayMark: thread.kind === 'question' && (asker || moderator),
     mayModerate: moderator,
-    mayReply: role ? can(role, 'post:comment') : false,
+    // An archived space reads, but takes no replies.
+    mayReply: !thread.spaceArchived && (role ? can(role, 'post:comment') : false),
     mayRemove: asker || moderator,
   };
 }
@@ -254,6 +255,7 @@ function Loaded({
           <ReplyBox ctx={ctx} label="Reply to the thread" />
         </div>
       ) : null}
+      {thread.spaceArchived ? <ArchivedNote what="thread" /> : null}
       <section aria-label="Replies" className="mt-6">
         {tree.length === 0 ? (
           <p className="text-sm text-faint">No replies yet.</p>

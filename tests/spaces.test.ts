@@ -533,3 +533,76 @@ describe('editing a space', () => {
     expect((await edit(owner, ws, 'not-a-space', { name: 'Taken' })).statusCode).toBe(404);
   });
 });
+
+describe('archiving a space', () => {
+  const archive = (actor: Actor, ws: string, spaceId: string, on = true) =>
+    request(`${ws}/spaces/${spaceId}/archive`, { method: on ? 'PUT' : 'DELETE', actor });
+
+  test('an admin archives a space; a member may not', async () => {
+    const { owner, member, ws } = await team();
+    const desk = await space(owner, ws);
+    expect((await archive(member, ws, desk.id)).statusCode).toBe(403);
+    const done = await archive(owner, ws, desk.id);
+    expect(done.statusCode).toBe(200);
+    expect(done.json<{ archivedAt: string }>().archivedAt).toBeString();
+    const { spaces } = (await request(`${ws}/spaces`, { actor: member })).json<{
+      spaces: { id: string; archivedAt: string | null }[];
+    }>();
+    expect(spaces.find((one) => one.id === desk.id)?.archivedAt).toBeString();
+  });
+
+  test('an archived space takes no threads or replies, but still reads', async () => {
+    const { owner, member, ws } = await team();
+    const desk = await space(owner, ws);
+    const asked = await thread(member, ws, desk.id);
+    await archive(owner, ws, desk.id);
+
+    const started = await request(`${ws}/spaces/${desk.id}/threads`, {
+      method: 'POST',
+      actor: member,
+      payload: { kind: 'question', title: 'Too late?', body: '' },
+    });
+    expect(started.statusCode).toBe(409);
+    expect(started.json<{ error: string }>().error).toBe('space_archived');
+    const replied = await request(`${ws}/space-threads/${asked.id}/replies`, {
+      method: 'POST',
+      actor: member,
+      payload: { body: 'Still here?' },
+    });
+    expect(replied.statusCode).toBe(409);
+
+    const page = await request(`${ws}/space-threads/${asked.id}`, { actor: member });
+    expect(page.statusCode).toBe(200);
+    expect(page.json<{ thread: { spaceArchived: boolean } }>().thread.spaceArchived).toBe(true);
+  });
+
+  test('archiving twice is once, and opening it again lets people reply', async () => {
+    const { owner, member, ws } = await team();
+    const desk = await space(owner, ws);
+    const asked = await thread(member, ws, desk.id);
+    const first = (await archive(owner, ws, desk.id)).json<{ archivedAt: string }>().archivedAt;
+    expect((await archive(owner, ws, desk.id)).json<{ archivedAt: string }>().archivedAt).toBe(
+      first,
+    );
+    expect((await archive(owner, ws, desk.id, false)).statusCode).toBe(204);
+    expect((await archive(owner, ws, desk.id, false)).statusCode).toBe(204);
+    const replied = await request(`${ws}/space-threads/${asked.id}/replies`, {
+      method: 'POST',
+      actor: member,
+      payload: { body: 'Back again' },
+    });
+    expect(replied.statusCode).toBe(201);
+    const page = await request(`${ws}/space-threads/${asked.id}`, { actor: member });
+    expect(page.json<{ thread: { spaceArchived: boolean } }>().thread.spaceArchived).toBe(false);
+  });
+
+  test('nobody outside the workspace, or naming another workspace’s space, can archive', async () => {
+    const theirs = await team();
+    const elsewhere = await space(theirs.owner, theirs.ws);
+    const { owner, ws } = await team();
+    const stranger = await createActor('Stranger');
+    expect((await archive(stranger, theirs.ws, elsewhere.id)).statusCode).toBe(404);
+    expect((await archive(owner, ws, elsewhere.id)).statusCode).toBe(404);
+    expect((await archive(owner, ws, 'not-a-space')).statusCode).toBe(404);
+  });
+});

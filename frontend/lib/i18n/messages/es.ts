@@ -84,4 +84,5 @@ export const es: Record<MessageKey, string> = {
   'spaces.searchLabel': 'Buscar hilos y respuestas',
   'spaces.searchPlaceholder': 'Buscar en todos los espacios',
   'spaces.search': 'Buscar',
+  'spaces.archived': 'Archivados ({count})',
 };

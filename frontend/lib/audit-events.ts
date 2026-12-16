@@ -68,6 +68,8 @@ const PHRASES: Record<string, (payload: Payload) => string> = {
     if (to) return from ? `renamed the space ${from} to ${to}` : `renamed a space to ${to}`;
     return named('edited the space', from);
   },
+  'space.archived': (p) => named('archived the space', text(p, 'name')),
+  'space.unarchived': (p) => named('reopened the space', text(p, 'name')),
   'space.thread_pinned': () => 'pinned a thread to the top of a space',
   'space.thread_unpinned': () => 'unpinned a thread in a space',
   'space.thread_created': (p) =>

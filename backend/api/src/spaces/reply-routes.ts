@@ -30,6 +30,7 @@ import {
 } from '../plugins/authz.ts';
 import { rateLimit } from '../plugins/rate-limit.ts';
 import {
+  assertSpaceOpen,
   type ReplyRow,
   replyIn,
   replyReactions,
@@ -81,7 +82,10 @@ export async function spaceReplyRoutes(
           .where(eq(spaceReplies.threadId, thread.id))
           .orderBy(asc(spaceReplies.createdAt), asc(spaceReplies.id))
           .limit(SPACE_REPLIES_SHOWN_MAX + 1),
-        db.select({ name: spaces.name }).from(spaces).where(eq(spaces.id, thread.spaceId)),
+        db
+          .select({ name: spaces.name, archivedAt: spaces.archivedAt })
+          .from(spaces)
+          .where(eq(spaces.id, thread.spaceId)),
         threadSummaries(db, [thread]),
       ]);
       const shown = rows.slice(0, SPACE_REPLIES_SHOWN_MAX);
@@ -96,6 +100,7 @@ export async function spaceReplyRoutes(
           body: thread.body,
           solvedReplyId: thread.solvedReplyId,
           spaceName: space?.name ?? '',
+          spaceArchived: Boolean(space?.archivedAt),
         },
         replies: shown.map((row) => replyWire(row, reactions.get(row.id)!)),
         truncated: rows.length > SPACE_REPLIES_SHOWN_MAX,
@@ -111,6 +116,7 @@ export async function spaceReplyRoutes(
       const { workspaceId } = currentMembership(request);
       const user = currentUser(request);
       const thread = await threadIn(db, workspaceId, threadId);
+      await assertSpaceOpen(db, thread.spaceId);
       let parent: ReplyRow | null = null;
       if (body.parentId) {
         parent = await replyIn(db, workspaceId, body.parentId);

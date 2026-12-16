@@ -114,3 +114,13 @@ export function leaderLine(helpful: number, answers: number): string {
 /** A text field in the spaces forms. */
 export const FIELD =
   'w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-content outline-none placeholder:text-faint focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60';
+
+/** Open spaces first, as listed; archived ones apart, for the fold at the foot. */
+export function openAndArchived<T extends { archivedAt: string | Date | null }>(
+  spaces: readonly T[],
+): { open: T[]; archived: T[] } {
+  return {
+    open: spaces.filter((space) => !space.archivedAt),
+    archived: spaces.filter((space) => space.archivedAt),
+  };
+}

@@ -38,6 +38,8 @@ const WRITTEN = [
   'space.updated',
   'space.thread_pinned',
   'space.thread_unpinned',
+  'space.archived',
+  'space.unarchived',
 ];
 
 describe('describing audit events', () => {
@@ -79,6 +81,11 @@ describe('describing audit events', () => {
     expect(describeEvent('space.updated', { renamedTo: 'IT help' })).toBe(
       'renamed a space to IT help',
     );
+  });
+
+  test('archiving a space names it', () => {
+    expect(describeEvent('space.archived', { name: 'Help' })).toBe('archived the space Help');
+    expect(describeEvent('space.unarchived', { name: 'Help' })).toBe('reopened the space Help');
   });
 
   test('a status move names both ends', () => {

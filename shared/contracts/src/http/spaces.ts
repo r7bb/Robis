@@ -38,6 +38,8 @@ const space = z.object({
   lastActivityAt: timestamp.nullable(),
   /** Whether you follow it: its new threads come to your Following feed. */
   following: z.boolean(),
+  /** When an admin archived it, so it is read-only; null while open. */
+  archivedAt: timestamp.nullable(),
 });
 
 const threadSummary = z.object({
@@ -61,6 +63,8 @@ const thread = threadSummary.omit({ excerpt: true }).extend({
   body: z.string(),
   solvedReplyId: uuid.nullable(),
   spaceName: z.string(),
+  /** Its space is archived: the thread reads, but takes no replies. */
+  spaceArchived: z.boolean(),
 });
 
 const reply = z.object({
@@ -132,6 +136,22 @@ export const spaceContracts = {
         message: 'Say what to change',
       }),
     response: z.object({ space: space.pick({ id: true, name: true, description: true }) }),
+  }),
+  'spaces.archive': contract({
+    method: 'PUT',
+    path: '/workspaces/:workspaceId/spaces/:spaceId/archive',
+    summary:
+      'Archive a space, for admins: its threads still read and are found by search, but nobody starts a thread or replies there until it is opened again.',
+    params: spaceParams,
+    response: z.object({ archivedAt: timestamp }),
+  }),
+  'spaces.unarchive': contract({
+    method: 'DELETE',
+    path: '/workspaces/:workspaceId/spaces/:spaceId/archive',
+    summary: 'Open an archived space again, for admins.',
+    params: spaceParams,
+    status: 204,
+    response: null,
   }),
   'spaces.threads': contract({
     method: 'GET',

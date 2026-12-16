@@ -1750,6 +1750,13 @@ export const spaces = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: 'restrict' }),
     createdAt: createdAt(),
+    /**
+     * When an admin archived it; null while open. Archived, it takes nothing
+     * new: its threads still read and are found by search, but nobody starts
+     * a thread or replies there until it is opened again. Reactions, marking
+     * an answer, pins and taking things down still work on what is there.
+     */
+    archivedAt: timestamp('archived_at', { withTimezone: true }),
   },
   (t) => [uniqueIndex('spaces_workspace_name_key').on(t.workspaceId, sql`lower(${t.name})`)],
 );

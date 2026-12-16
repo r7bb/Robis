@@ -40,6 +40,21 @@ export async function spaceIn(db: Database, workspaceId: string, spaceId: string
   return row;
 }
 
+/** A space taking no new threads or replies, as an archived one does: 409 then. */
+export async function assertSpaceOpen(db: Database, spaceId: string): Promise<void> {
+  const [row] = await db
+    .select({ archivedAt: spaces.archivedAt })
+    .from(spaces)
+    .where(eq(spaces.id, spaceId))
+    .limit(1);
+  if (row?.archivedAt) {
+    throw ApiError.conflict(
+      'This space is archived, so it takes no new threads or replies',
+      'space_archived',
+    );
+  }
+}
+
 export async function threadIn(db: Database, workspaceId: string, threadId: string) {
   if (!isUuid(threadId)) throw ApiError.notFound('Thread not found');
   const [row] = await db

@@ -4,6 +4,7 @@ import {
   descendants,
   leaderLine,
   nestReplies,
+  openAndArchived,
   type Reply,
   repliesLine,
   tileTone,
@@ -56,5 +57,18 @@ describe('the words around it', () => {
 
   test('gives a space the same tile colour every time', () => {
     expect(tileTone('space-1')).toBe(tileTone('space-1'));
+  });
+});
+
+describe('open and archived spaces', () => {
+  test('open spaces keep their order, and archived ones go apart', () => {
+    const spaces = [
+      { id: 'a', archivedAt: null },
+      { id: 'b', archivedAt: '2026-12-16T10:00:00Z' },
+      { id: 'c', archivedAt: null },
+    ];
+    const { open, archived } = openAndArchived(spaces);
+    expect(open.map((space) => space.id)).toEqual(['a', 'c']);
+    expect(archived.map((space) => space.id)).toEqual(['b']);
   });
 });

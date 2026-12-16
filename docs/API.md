@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-401 routes.
+403 routes.
 
 ## activity
 
@@ -2770,6 +2770,20 @@ Rename a space or change its description: for admins, and the name still once pe
 - Body: `name`, `description`
 - Answers: 200
 - Name: `spaces.update`
+
+### `DELETE /workspaces/{workspaceId}/spaces/{spaceId}/archive`
+
+Open an archived space again, for admins.
+
+- Answers: 204
+- Name: `spaces.unarchive`
+
+### `PUT /workspaces/{workspaceId}/spaces/{spaceId}/archive`
+
+Archive a space, for admins: its threads still read and are found by search, but nobody starts a thread or replies there until it is opened again.
+
+- Answers: 200
+- Name: `spaces.archive`
 
 ### `DELETE /workspaces/{workspaceId}/spaces/{spaceId}/follow`
 

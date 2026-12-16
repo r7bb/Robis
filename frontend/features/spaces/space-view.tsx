@@ -1,6 +1,6 @@
 'use client';
 
-import { PencilSimpleIcon } from '@phosphor-icons/react';
+import { ArchiveIcon, PencilSimpleIcon } from '@phosphor-icons/react';
 import { can, contracts } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
@@ -155,6 +155,46 @@ function EditSpaceButton({
   );
 }
 
+/** Says a space is archived, on its page or one of its threads. */
+export function ArchivedNote({ what }: { what: 'space' | 'thread' }) {
+  return (
+    <p className="mt-5 flex items-start gap-2 rounded-xl border border-line bg-raised px-4 py-3 text-sm text-muted">
+      <ArchiveIcon aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
+      {what === 'space'
+        ? 'This space is archived. Its threads still read and turn up in search, but nobody can start one or reply.'
+        : 'This thread’s space is archived, so it takes no more replies.'}
+    </p>
+  );
+}
+
+function ArchiveSpace({ workspaceId, space }: { workspaceId: string; space: Space }) {
+  const queryClient = useQueryClient();
+  const archived = Boolean(space.archivedAt);
+  const toggle = useMutation({
+    mutationFn: () =>
+      call(contracts[archived ? 'spaces.unarchive' : 'spaces.archive'], {
+        params: { workspaceId, spaceId: space.id },
+      }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: spacesKey(workspaceId) }),
+  });
+  return (
+    <button
+      type="button"
+      onClick={() => toggle.mutate()}
+      disabled={toggle.isPending}
+      aria-pressed={archived}
+      title={
+        archived
+          ? 'Open it again for new threads and replies'
+          : 'Keep it to read, with no new threads or replies'
+      }
+      className="shrink-0 rounded-full border border-line px-3 py-1.5 text-sm text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50"
+    >
+      {archived ? 'Open again' : 'Archive'}
+    </button>
+  );
+}
+
 function SpaceHeading({
   workspaceId,
   space,
@@ -197,6 +237,7 @@ function SpaceHeading({
       {space ? (
         <div className="ml-auto flex shrink-0 items-center gap-2">
           {mayEdit ? <EditSpaceButton onClick={() => setEditing(true)} opener={opener} /> : null}
+          {mayEdit ? <ArchiveSpace workspaceId={workspaceId} space={space} /> : null}
           <FollowSpace workspaceId={workspaceId} space={space} />
         </div>
       ) : null}
@@ -228,7 +269,8 @@ export function SpaceView({ workspaceId, spaceId }: { workspaceId: string; space
       </nav>
       <SpaceHeading workspaceId={workspaceId} space={space} mayEdit={mayEdit} />
 
-      {mayAsk && space ? (
+      {space?.archivedAt ? <ArchivedNote what="space" /> : null}
+      {mayAsk && space && !space.archivedAt ? (
         <div className="mt-5">
           <ThreadComposer workspaceId={workspaceId} spaceId={spaceId} spaceName={space.name} />
         </div>

@@ -13,7 +13,7 @@ import { ago } from '../../lib/time.ts';
 import { usePeople } from '../../lib/use-people.ts';
 import { useWorkspaceRole } from '../workspace/page-frame.tsx';
 import { MostHelpful } from './leaders.tsx';
-import { FIELD, type Space, spacesKey, tileTone } from './spaces-model.ts';
+import { FIELD, openAndArchived, type Space, spacesKey, tileTone } from './spaces-model.ts';
 
 /**
  * Spaces: the workspace's topics, each a place to ask and to share what
@@ -161,6 +161,39 @@ function SearchSpaces({ workspaceId }: { workspaceId: string }) {
   );
 }
 
+function SpaceGrid({ workspaceId, spaces }: { workspaceId: string; spaces: readonly Space[] }) {
+  return (
+    <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+      {spaces.map((space) => (
+        <li key={space.id}>
+          <SpaceCard workspaceId={workspaceId} space={space} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Open spaces, then archived ones folded away at the foot. */
+function SpaceLists({ workspaceId, spaces }: { workspaceId: string; spaces: readonly Space[] }) {
+  const { t } = useT();
+  const { open, archived } = openAndArchived(spaces);
+  return (
+    <>
+      {open.length > 0 ? <SpaceGrid workspaceId={workspaceId} spaces={open} /> : null}
+      {archived.length > 0 ? (
+        <details className="group mt-6">
+          <summary className="cursor-pointer select-none text-sm text-muted hover:text-content">
+            {t('spaces.archived', { count: archived.length })}
+          </summary>
+          <div className="opacity-80">
+            <SpaceGrid workspaceId={workspaceId} spaces={archived} />
+          </div>
+        </details>
+      ) : null}
+    </>
+  );
+}
+
 export function SpacesHome({ workspaceId }: { workspaceId: string }) {
   const { role } = useWorkspaceRole();
   const { people } = usePeople(workspaceId);
@@ -212,13 +245,7 @@ export function SpacesHome({ workspaceId }: { workspaceId: string }) {
             <p className="mx-auto mt-1 max-w-[42ch] text-sm text-muted">{t('spaces.noneLead')}</p>
           </div>
         ) : (
-          <ul className="mt-5 grid gap-3 sm:grid-cols-2">
-            {spaces.map((space) => (
-              <li key={space.id}>
-                <SpaceCard workspaceId={workspaceId} space={space} />
-              </li>
-            ))}
-          </ul>
+          <SpaceLists workspaceId={workspaceId} spaces={spaces} />
         )}
         {list.isError ? (
           <p role="alert" className="mt-3 text-sm text-muted">

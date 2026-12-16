@@ -29,6 +29,7 @@ import { spaceReplyRoutes } from '../spaces/reply-routes.ts';
 import { similarThreadRoutes } from '../spaces/similar.ts';
 import { notifyThreadMentions } from '../spaces/thread-mentions.ts';
 import {
+  assertSpaceOpen,
   reactionTotal,
   type SpaceRow,
   spaceIn,
@@ -103,6 +104,7 @@ export async function spaceRoutes(app: FastifyInstance, opts: { db: Database }) 
     description: space.description,
     createdBy: space.createdBy,
     createdAt: space.createdAt,
+    archivedAt: space.archivedAt,
   });
 
   serve(
@@ -226,6 +228,7 @@ export async function spaceRoutes(app: FastifyInstance, opts: { db: Database }) 
       const { workspaceId } = currentMembership(request);
       const user = currentUser(request);
       const space = await spaceIn(db, workspaceId, spaceId);
+      await assertSpaceOpen(db, space.id);
       const row = await db.transaction(async (tx) => {
         const [created] = await tx
           .insert(spaceThreads)
@@ -263,7 +266,13 @@ export async function spaceRoutes(app: FastifyInstance, opts: { db: Database }) 
       const [summary] = await threadSummaries(db, [row]);
       const { excerpt: _excerpt, ...rest } = summary!;
       return {
-        thread: { ...rest, body: row.body, solvedReplyId: null, spaceName: space.name },
+        thread: {
+          ...rest,
+          body: row.body,
+          solvedReplyId: null,
+          spaceName: space.name,
+          spaceArchived: false,
+        },
       };
     },
   );

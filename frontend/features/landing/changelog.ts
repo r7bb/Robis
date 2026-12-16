@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-16',
+    area: 'Product',
+    title: 'Archive a space',
+    brief:
+      'Admins can archive a space that has run its course: its threads still read and turn up in search, but nobody can start a thread or reply until it is opened again.',
+    summary:
+      'Spaces come and go: a project ends, a launch is over, a question desk moves elsewhere. Deleting one would lose the answers in it, so an admin can now archive it instead, with Archive beside the space’s name. An archived space says so at the top, with no box to ask in, and its threads say so in place of the reply box; everything in it still reads, and search still finds it. On the Spaces page archived spaces fold away under Archived at the foot, out of the way but a click from view. Open again puts everything back. Both are written to the audit log, and only admins and owners can do either.',
+    checked:
+      'Integration tests against Postgres that an admin archives a space and a member is refused; that an archived space refuses new threads and replies while its threads still read and say so; that archiving twice is once and opening it again lets people reply; that someone outside the workspace, or an admin naming another workspace’s space, is told it does not exist; unit tests that the Spaces page puts archived spaces apart and that the audit log reads both; lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-16',
     area: 'Security',
     title: 'One message tells at most twenty people',
     brief:
