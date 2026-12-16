@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-16',
     area: 'Product',
+    title: 'Share a post or a profile from the phone',
+    brief:
+      'On a phone, a feed post’s link and a profile’s link now open the phone’s own share sheet, as an issue’s already did; elsewhere they are copied as before.',
+    summary:
+      'An app added to a phone’s home screen has no address bar to share from, so the button that copied a link now says Share on a phone and hands it to the phone’s share sheet: messages, mail, or whatever else is installed. It does this for posts on the feed and for people’s profiles, as Share already did for an issue. With a mouse, or where the phone has no share sheet, the button says Copy link and copies it, as before; if the share sheet fails it copies instead, and putting the sheet away says nothing.',
+    checked:
+      'Unit tests that the share sheet is used where there is one and a finger is the pointer, and copying otherwise; and that a sheet put away says nothing while one that failed falls back to copying; lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-16',
+    area: 'Product',
     title: 'Hold Boards to switch board',
     brief:
       'On a phone, holding the Boards tab opens a list of the workspace’s boards above it, the one open marked, so moving to another board is a hold and a tap.',

@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { issueLink, markdownLink, shareWay } from '@robis/web/features/issues/share-link.ts';
+import { issueLink, markdownLink } from '@robis/web/features/issues/share-link.ts';
+import { afterShareFailed, shareWay } from '@robis/web/lib/share-way.ts';
 
 describe('the link to an issue', () => {
   test('its own page, on the address the app is served from', () => {
@@ -23,6 +24,12 @@ describe('how an issue is shared', () => {
   test('copied otherwise: no share sheet, or a mouse, where copying is what people expect', () => {
     expect(shareWay({ canShare: false, coarsePointer: true })).toBe('copy');
     expect(shareWay({ canShare: true, coarsePointer: false })).toBe('copy');
+  });
+
+  test('a share sheet put away says nothing; one that failed falls back to copying', () => {
+    expect(afterShareFailed(new DOMException('dismissed', 'AbortError'))).toBe('quiet');
+    expect(afterShareFailed(new DOMException('no', 'NotAllowedError'))).toBe('copy');
+    expect(afterShareFailed(new Error('broken'))).toBe('copy');
   });
 });
 

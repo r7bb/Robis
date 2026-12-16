@@ -6,14 +6,6 @@ export function issueLink(origin: string, workspaceId: string, issueId: string):
 }
 
 /**
- * The phone's share sheet where there is one and a finger is the pointer;
- * copied otherwise, which is what a desktop's share sheet would do less well.
- */
-export function shareWay(device: { canShare: boolean; coarsePointer: boolean }): 'share' | 'copy' {
-  return device.canShare && device.coarsePointer ? 'share' : 'copy';
-}
-
-/**
  * The issue as a Markdown link, `[WEB-12 Fix the login](https://…)`, for a
  * doc, a pull request or a chat that renders Markdown. Brackets and
  * backslashes in the title are escaped so they cannot end the link early.

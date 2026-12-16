@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { issueLink, shareWay } from './share-link.ts';
+import { afterShareFailed, shareWay } from '../../lib/share-way.ts';
+import { issueLink } from './share-link.ts';
 import { useOnIssueKey } from './use-issue-keys.ts';
 
 /** How long "Copied" stays on the button. */
@@ -68,7 +69,7 @@ export function ShareIssue({
         return;
       } catch (error) {
         // Put away by the person: nothing to say. Anything else falls back to copying.
-        if (error instanceof DOMException && error.name === 'AbortError') return;
+        if (afterShareFailed(error) === 'quiet') return;
       }
     }
     setSaid(await copyIssueLink(workspaceId, issueId));
