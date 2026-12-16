@@ -8,6 +8,7 @@ import {
   useId,
   useState,
 } from 'react';
+import { lastSeenEntry, newSince, rememberSeenEntry } from '../../lib/whats-new-seen.ts';
 import type { Area, Entry } from './changelog.ts';
 import { entrySlug, matchesSearch } from './whats-new-search.ts';
 
@@ -48,6 +49,7 @@ export function WhatsNewList({
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState<string | null>(rows[0]?.title ?? null);
   useAddress(linked, rows, areas, { query, area, open }, { setQuery, setArea, setOpen });
+  const fresh = useFreshSinceLastVisit(rows);
   const baseId = useId();
 
   // The search narrows every area alike; the counts say what each holds of it.
@@ -108,6 +110,7 @@ export function WhatsNewList({
             body={bodies[at]}
             index={index}
             panelId={`${baseId}-${index}`}
+            fresh={fresh.has(row.title)}
             expanded={open === row.title}
             onToggle={() => setOpen(open === row.title ? null : row.title)}
           />
@@ -245,11 +248,33 @@ function useAddress(
   }, [linked, read, rows, now.query, now.area, now.open]);
 }
 
+/**
+ * The entries added since this device last opened the page, read once on
+ * arrival; the newest is then remembered, so the next visit starts there.
+ */
+function useFreshSinceLastVisit(rows: readonly Row[]): ReadonlySet<string> {
+  const [fresh, setFresh] = useState<ReadonlySet<string>>(() => new Set());
+  // The rows come from the server once, so this runs once per visit.
+  useEffect(() => {
+    const newest = rows[0]?.title;
+    if (!newest) return;
+    setFresh(
+      newSince(
+        rows.map((row) => row.title),
+        lastSeenEntry(),
+      ),
+    );
+    rememberSeenEntry(newest);
+  }, [rows]);
+  return fresh;
+}
+
 function EntryRow({
   entry,
   body,
   index,
   panelId,
+  fresh,
   expanded,
   onToggle,
 }: {
@@ -257,6 +282,8 @@ function EntryRow({
   body: ReactNode;
   index: number;
   panelId: string;
+  /** Added since this device last opened the page. */
+  fresh: boolean;
   expanded: boolean;
   onToggle: () => void;
 }) {
@@ -288,7 +315,14 @@ function EntryRow({
           >
             {entry.title}
           </span>
-          <span className="mt-1 block text-xs text-faint">{entry.area}</span>
+          <span className="mt-1 flex items-center gap-2 text-xs text-faint">
+            {entry.area}
+            {fresh ? (
+              <span className="rounded-full border border-accent-soft/40 px-1.5 py-px text-[0.6875rem] font-medium text-accent-soft">
+                New<span className="sr-only"> since your last visit</span>
+              </span>
+            ) : null}
+          </span>
         </span>
         <span
           aria-hidden="true"

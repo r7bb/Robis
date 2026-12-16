@@ -239,15 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **What’s new marks what arrived since your last visit.** Coming back to
+  this page, the entries added since you last opened it on that device carry
+  a small New mark, so catching up does not mean reading dates.
 - **Robis says when a new version is ready.** A Robis left open, on a
   phone’s home screen above all, now says when a newer version has been
   released and offers to reload, so fixes show without guessing.
 - **Share a comment or a message from the phone.** On a phone, a comment’s
   link and a chat message’s link now open the phone’s share sheet too, so
   every link button in Robis shares the same way.
-- **Share a post or a profile from the phone.** On a phone, a feed post’s
-  link and a profile’s link now open the phone’s own share sheet, as an
-  issue’s already did; elsewhere they are copied as before.
 
 <!-- latest:end -->
 

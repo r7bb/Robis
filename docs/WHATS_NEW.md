@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **What’s new marks what arrived since your last visit** (2026-12-16).
+  Coming back to this page, the entries added since you last opened it on
+  that device carry a small New mark, so catching up does not mean reading
+  dates.
 - **Robis says when a new version is ready** (2026-12-16). A Robis left
   open, on a phone’s home screen above all, now says when a newer version
   has been released and offers to reload, so fixes show without guessing.

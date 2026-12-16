@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-16',
+    area: 'Site',
+    title: 'What’s new marks what arrived since your last visit',
+    brief:
+      'Coming back to this page, the entries added since you last opened it on that device carry a small New mark, so catching up does not mean reading dates.',
+    summary:
+      'Each visit, the page remembers on your device the newest entry it showed, and nothing else. Next time, every entry above that one is marked New, next to its area. A first visit marks nothing, since everything would be new, and if an entry was reworded since, nothing is marked rather than everything. A screen reader hears it as new since your last visit. In a private window nothing is kept, so nothing is marked.',
+    checked:
+      'Unit tests that a first visit marks nothing; that the entries above the last one seen are marked; that nothing is marked when the newest was already seen, when the last seen entry is no longer there, or when there are no entries; lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-16',
     area: 'Product',
     title: 'Robis says when a new version is ready',
     brief:
