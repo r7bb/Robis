@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Find a label, or see the most used first** (2026-12-15). Once a
+  workspace has six labels or more, the Labels page has a box to find one by
+  name or description, and can list the most used first.
 - **See which issues carry a label** (2026-12-15). On the Labels page, the
   count beside a label opens the issues that carry it, across every project,
   open work first.

@@ -239,15 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Find a label, or see the most used first.** Once a workspace has six
+  labels or more, the Labels page has a box to find one by name or
+  description, and can list the most used first.
 - **See which issues carry a label.** On the Labels page, the count beside a
   label opens the issues that carry it, across every project, open work
   first.
 - **Merge two labels that mean the same.** On the Labels page, Merge folds
   one label into another: its issues get the other label instead, and the
   first one goes.
-- **The Labels page says how much each label is used.** Each label on the
-  Labels page says how many issues carry it, and deleting one says how many
-  it comes off.
 
 <!-- latest:end -->
 

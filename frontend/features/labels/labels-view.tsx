@@ -13,6 +13,7 @@ import { DeleteButton } from '../../components/delete-button.tsx';
 import { LabelChip } from '../../components/ui/badges.tsx';
 import { Button, ErrorState, InlineError } from '../../components/ui/primitives.tsx';
 import { call } from '../../lib/api.ts';
+import { findLabels, type LabelOrder } from '../../lib/label-filter.ts';
 import { labelCascade, labelUse } from '../../lib/label-title.ts';
 import { LabelIssues } from './label-issues.tsx';
 import { MergePanel } from './merge-label.tsx';
@@ -44,13 +45,64 @@ export function LabelsView({ workspaceId, canEdit }: { workspaceId: string; canE
             : 'Members add them, here or from any issue.'}
         </p>
       ) : (
+        <LabelList workspaceId={workspaceId} labels={labels.data.labels} canEdit={canEdit} />
+      )}
+    </div>
+  );
+}
+
+/** From this many labels, the page offers a box to find one and a choice of order. */
+const FIND_FROM = 6;
+
+/** The labels, found and ordered as asked once there are enough to need it. */
+function LabelList({
+  workspaceId,
+  labels,
+  canEdit,
+}: {
+  workspaceId: string;
+  labels: readonly Label[];
+  canEdit: boolean;
+}) {
+  const [find, setFind] = useState('');
+  const [order, setOrder] = useState<LabelOrder>('name');
+  const shown = findLabels(labels, find, order);
+  return (
+    <div className="space-y-3">
+      {labels.length >= FIND_FROM ? (
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <input
+            type="search"
+            value={find}
+            onChange={(event) => setFind(event.target.value)}
+            placeholder="Find a label by name or what it is for…"
+            aria-label="Find a label"
+            autoComplete="off"
+            className="min-w-0 flex-1 rounded-md border border-line bg-surface px-3 py-2 text-sm text-content outline-none placeholder:text-faint focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
+          />
+          <select
+            value={order}
+            onChange={(event) => setOrder(event.target.value as LabelOrder)}
+            aria-label="Order labels"
+            className={`${FIELD} text-muted`}
+          >
+            <option value="name">By name</option>
+            <option value="use">Most used first</option>
+          </select>
+        </div>
+      ) : null}
+      {shown.length === 0 ? (
+        <p className="rounded-xl border border-line/70 bg-raised px-4 py-6 text-center text-sm text-faint shadow-card">
+          No label matches that.
+        </p>
+      ) : (
         <ul className="divide-y divide-line/60 rounded-xl border border-line/70 bg-raised shadow-card">
-          {labels.data.labels.map((label) => (
+          {shown.map((label) => (
             <LabelRow
               key={label.id}
               workspaceId={workspaceId}
               label={label}
-              others={labels.data.labels.filter((other) => other.id !== label.id)}
+              others={labels.filter((other) => other.id !== label.id)}
               canEdit={canEdit}
             />
           ))}

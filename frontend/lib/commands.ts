@@ -1,4 +1,5 @@
 import type { Role } from '@robis/shared';
+import { fold } from './fold.ts';
 import { type Action, may } from './permissions.ts';
 import { nearWord } from './typo-match.ts';
 
@@ -45,11 +46,6 @@ export type Command = {
   /** Let a search find the children on their own ("done" finds "Change status to Done"). */
   flatten?: boolean;
 };
-
-/** Lowercase without accents, so "zoe" finds "Zoë". */
-function fold(text: string): string {
-  return text.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase();
-}
 
 const START_OF_TITLE = 3;
 const START_OF_WORD = 2;

@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-15',
     area: 'Product',
+    title: 'Find a label, or see the most used first',
+    brief:
+      'Once a workspace has six labels or more, the Labels page has a box to find one by name or description, and can list the most used first.',
+    summary:
+      'A long list of labels is slow to scan. From six labels on, the Labels page has a find box that matches every word typed against a label’s name and what it is for, accents aside, so cafe finds Café. Beside it, the list can be put in order by name or with the most used first, which brings the labels that matter to the top and leaves the unused ones together at the bottom, ready to merge or delete.',
+    checked:
+      'Unit tests that nothing typed shows every label by name; that every word must be in the name or description, accents and capitals aside; that most used comes first with ties by name; and that the list given is left as it was; the People page and palette tests still pass on the shared accent folding; lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-15',
+    area: 'Product',
     title: 'See which issues carry a label',
     brief:
       'On the Labels page, the count beside a label opens the issues that carry it, across every project, open work first.',

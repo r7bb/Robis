@@ -1,3 +1,5 @@
+import { fold } from './fold.ts';
+
 /** What a member can be found by on the People page. */
 type Findable = {
   name: string;
@@ -5,11 +7,6 @@ type Findable = {
   title?: string | null;
   bio?: string | null;
 };
-
-/** Lowercase without accents, so "zoe" finds "Zoë". */
-function fold(text: string): string {
-  return text.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase();
-}
 
 /**
  * The members whose name, username, title or bio holds every word typed,
