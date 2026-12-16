@@ -303,12 +303,12 @@ archive one; @mentions in threads and replies tell whoever is named;
 the Spaces page has its own search box over every thread and reply;
 each space says how many questions wait for an answer; half-written
 questions and replies are kept on the device; and writers can edit
-their own threads and replies, which are then marked as edited.
+their own threads and replies, which are then marked as edited; and a
+thread can link the existing issues it led to, showing their status.
 
 Ideas for the next slices of Spaces, not built yet:
 
 - A weekly digest of unanswered questions for those who follow a space.
-- Link an existing issue to a thread, beside making a new one.
 - A space shown on the Feed when it is busy, and the week’s best answer
   as a celebration.
 - Badges earned slowly (first answer, ten Helpful marks) that live on a

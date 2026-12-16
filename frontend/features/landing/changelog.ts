@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-16',
     area: 'Product',
+    title: 'Link the issues a question led to',
+    brief:
+      'A thread in Spaces can now link existing issues, so whoever asked can see the work their question started and where it stands.',
+    summary:
+      'Make an issue already turned a thread into new work; now a thread can point at work that exists too. Link an issue this led to opens a small finder under the thread: type words from an issue’s title, or its key such as WEB-12, and pick it, or press Enter for the first match. Linked issues show their key, title and status, and open the issue on a click, so the status changes as the work moves. Anyone who may reply can link, ten issues a thread at most; whoever linked one, whoever started the thread or an admin can take it off, and the issue itself stays. An issue deleted leaves the thread with it, and an archived space takes no new links. The audit trail records each link and unlink.',
+    checked:
+      'Integration tests against Postgres that linking twice is once and the thread shows the key and status; who may take a link off; that ten links at once never pass the limit; that a deleted issue leaves the thread; that an archived space refuses with 409; and that nobody outside the workspace, nor another workspace’s issue, can be linked. Unit tests for the finder’s order (a typed key first, then the search, none already linked, six at most); lint, typecheck and knip. A security review found nothing critical or high; it led to a clean not found when an issue is deleted mid-link, and a workspace check on every linked issue shown.',
+  },
+  {
+    date: '2026-12-16',
+    area: 'Product',
     title: 'Edit your own questions and replies',
     brief:
       'In Spaces you can now fix a typo or add a detail to a thread you started or a reply you wrote, and it is marked as edited.',

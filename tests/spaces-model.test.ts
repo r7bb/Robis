@@ -2,7 +2,9 @@ import { describe, expect, test } from 'bun:test';
 import { noReactions } from '@robis/shared';
 import {
   descendants,
+  issueChoices,
   leaderLine,
+  looksLikeIssueKey,
   nestReplies,
   openAndArchived,
   type Reply,
@@ -90,5 +92,30 @@ describe('a space’s sort in its address', () => {
       '/workspaces/ws-1/spaces/sp-1?sort=unanswered',
     );
     expect(sortedSpaceHref('ws-1', 'sp-1', 'active')).toBe('/workspaces/ws-1/spaces/sp-1');
+  });
+});
+
+describe('picking an issue to link', () => {
+  const issue = (id: string, key: string | null = null) => ({ id, title: `Issue ${id}`, key });
+
+  test('a typed key reads as one, in any case, and words do not', () => {
+    expect(looksLikeIssueKey(' web-12 ')).toBe(true);
+    expect(looksLikeIssueKey('WEB-12')).toBe(true);
+    expect(looksLikeIssueKey('vpn drops')).toBe(false);
+    expect(looksLikeIssueKey('web-')).toBe(false);
+  });
+
+  test('the issue a key names comes first, then the search, each once, none already linked', () => {
+    const choices = issueChoices(
+      issue('a', 'WEB-1'),
+      [issue('b'), issue('a'), issue('c'), issue('d')],
+      new Set(['c']),
+    );
+    expect(choices.map((c) => c.id)).toEqual(['a', 'b', 'd']);
+  });
+
+  test('a few at most are offered', () => {
+    const many = Array.from({ length: 12 }, (_, at) => issue(String(at)));
+    expect(issueChoices(null, many, new Set())).toHaveLength(6);
   });
 });

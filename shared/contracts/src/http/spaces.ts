@@ -1,9 +1,11 @@
 import { z } from 'zod';
+import { ISSUE_STATUSES } from '../domain.ts';
 import {
   SPACE_DESCRIPTION_MAX_LENGTH,
   SPACE_NAME_MAX_LENGTH,
   SPACE_PINS_MAX,
   SPACE_REPLY_MAX_LENGTH,
+  SPACE_THREAD_ISSUES_MAX,
   SPACE_THREAD_KINDS,
   THREAD_BODY_MAX_LENGTH,
   THREAD_TITLE_MAX_LENGTH,
@@ -63,12 +65,24 @@ const threadSummary = z.object({
   reactions,
 });
 
+/** An issue linked to a thread, with enough to show where the work stands. */
+const linkedIssue = z.object({
+  id: uuid,
+  projectId: uuid,
+  key: z.string(),
+  title: z.string(),
+  status: z.enum(ISSUE_STATUSES),
+  linkedBy: uuid,
+});
+
 const thread = threadSummary.omit({ excerpt: true }).extend({
   body: z.string(),
   solvedReplyId: uuid.nullable(),
   spaceName: z.string(),
   /** Its space is archived: the thread reads, but takes no replies. */
   spaceArchived: z.boolean(),
+  /** Issues linked to it, oldest link first. */
+  linkedIssues: z.array(linkedIssue).max(SPACE_THREAD_ISSUES_MAX),
 });
 
 const reply = z.object({
@@ -240,6 +254,23 @@ export const spaceContracts = {
     params: replyParams,
     body: z.object({ body: words(SPACE_REPLY_MAX_LENGTH) }),
     response: z.object({ reply: reply.pick({ id: true, body: true, editedAt: true }) }),
+  }),
+  'spaces.linkIssue': contract({
+    method: 'PUT',
+    path: '/workspaces/:workspaceId/space-threads/:threadId/issues/:issueId',
+    summary: `Link an issue in this workspace to a thread, so its readers can follow the work; linking twice is once. Anyone who may reply may link, ${SPACE_THREAD_ISSUES_MAX} issues at most, and not in an archived space.`,
+    params: threadParams.extend({ issueId: z.string() }),
+    status: 204,
+    response: null,
+  }),
+  'spaces.unlinkIssue': contract({
+    method: 'DELETE',
+    path: '/workspaces/:workspaceId/space-threads/:threadId/issues/:issueId',
+    summary:
+      'Take an issue off a thread: whoever linked it, whoever started the thread, or an admin. The issue itself stays.',
+    params: threadParams.extend({ issueId: z.string() }),
+    status: 204,
+    response: null,
   }),
   'spaces.solve': contract({
     method: 'PUT',

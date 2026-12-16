@@ -21,6 +21,7 @@ import { MentionText } from '../feed/mention-text.tsx';
 import { ReactionBar } from '../feed/reaction-bar.tsx';
 import { RemindMe } from '../reminders/remind-me.tsx';
 import { useWorkspaceRole } from '../workspace/page-frame.tsx';
+import { LinkedIssues } from './linked-issues.tsx';
 import { ReplyBox, ReplyList, type TreeContext } from './reply-tree.tsx';
 import { PinnedChip, SolvedChip } from './solved-chip.tsx';
 import { ArchivedNote, KindChip } from './space-view.tsx';
@@ -301,6 +302,15 @@ function Loaded({
         mayRemove={mayRemove}
         mayFile={role ? can(role, 'issue:create') : false}
         mayPin={may.mayModerate}
+      />
+      <LinkedIssues
+        workspaceId={workspaceId}
+        threadId={thread.id}
+        threadAuthorId={thread.authorId}
+        issues={thread.linkedIssues}
+        me={me}
+        mayLink={may.mayReply}
+        mayModerate={may.mayModerate}
       />
       {answer ? <AnswerCard answer={answer} people={people} /> : null}
       {ctx.mayReply ? (

@@ -23,6 +23,7 @@ import {
 } from '../plugins/authz.ts';
 import { rateLimit } from '../plugins/rate-limit.ts';
 import { spaceEditRoutes } from '../spaces/edit-routes.ts';
+import { spaceIssueLinkRoutes } from '../spaces/issue-link-routes.ts';
 import { leadingPeople, leadingReplies, sinceOf } from '../spaces/leaders.ts';
 import { spacePinRoutes } from '../spaces/pin-routes.ts';
 import { spaceReplyRoutes } from '../spaces/reply-routes.ts';
@@ -287,6 +288,7 @@ export async function spaceRoutes(app: FastifyInstance, opts: { db: Database }) 
           solvedReplyId: null,
           spaceName: space.name,
           spaceArchived: false,
+          linkedIssues: [],
         },
       };
     },
@@ -373,5 +375,6 @@ export async function spaceRoutes(app: FastifyInstance, opts: { db: Database }) 
   await spacePinRoutes(app, { db, notify, writeLimit });
   await spaceEditRoutes(app, { db, notify, writeLimit });
   await spaceWordEditRoutes(app, { db, notify, writeLimit });
+  await spaceIssueLinkRoutes(app, { db, notify, writeLimit });
   await similarThreadRoutes(app, { db });
 }

@@ -8,6 +8,7 @@ import {
   addMember,
   closeHarness,
   createActor,
+  createProject,
   createWorkspace,
   getHarness,
   request,
@@ -742,5 +743,119 @@ describe('editing your own words', () => {
     expect((await editReply(stranger, elsewhere, mine.id, { body: 'x' })).statusCode).toBe(404);
     expect((await editReply(member, ws, 'not-a-reply', { body: 'x' })).statusCode).toBe(404);
     expect((await editThread(member, ws, 'not-a-thread', { title: 'x' })).statusCode).toBe(404);
+  });
+});
+
+describe('issues linked to a thread', () => {
+  const link = (actor: Actor, ws: string, threadId: string, issueId: string, on = true) =>
+    request(`${ws}/space-threads/${threadId}/issues/${issueId}`, {
+      method: on ? 'PUT' : 'DELETE',
+      actor,
+    });
+  async function anIssue(actor: Actor, ws: string, title = 'Fix the noon VPN drop') {
+    // A project of its own, named for the issue, so each name is new.
+    const project = await createProject(actor, ws.split('/')[2]!, title);
+    const made = await request(`${ws}/projects/${project.id}/issues`, {
+      method: 'POST',
+      actor,
+      payload: { title },
+    });
+    return { ...(made.json().issue as { id: string; key: string }), projectId: project.id };
+  }
+  const linked = async (actor: Actor, ws: string, threadId: string) =>
+    (await request(`${ws}/space-threads/${threadId}`, { actor })).json<{
+      thread: { linkedIssues: { id: string; key: string; title: string; status: string }[] };
+    }>().thread.linkedIssues;
+
+  test('anyone who may reply links an issue, once, and the thread shows its key and status', async () => {
+    const { owner, guest, ws } = await team();
+    const desk = await space(owner, ws);
+    const asked = await thread(owner, ws, desk.id);
+    const issue = await anIssue(owner, ws);
+
+    expect((await link(guest, ws, asked.id, issue.id)).statusCode).toBe(204);
+    expect((await link(guest, ws, asked.id, issue.id)).statusCode).toBe(204);
+    const shown = await linked(owner, ws, asked.id);
+    expect(shown).toHaveLength(1);
+    expect(shown[0]).toMatchObject({
+      id: issue.id,
+      key: issue.key,
+      title: 'Fix the noon VPN drop',
+      status: 'TODO',
+    });
+  });
+
+  test('whoever linked it, the thread’s writer or an admin takes it off; others may not', async () => {
+    const { owner, member, guest, ws } = await team();
+    const desk = await space(owner, ws);
+    const asked = await thread(member, ws, desk.id);
+    const issue = await anIssue(owner, ws);
+    const other = await anIssue(owner, ws, 'Another');
+    await link(guest, ws, asked.id, issue.id);
+    await link(member, ws, asked.id, other.id);
+
+    expect((await link(guest, ws, asked.id, other.id, false)).statusCode).toBe(403);
+    expect((await link(member, ws, asked.id, issue.id, false)).statusCode).toBe(204);
+    expect((await link(owner, ws, asked.id, other.id, false)).statusCode).toBe(204);
+    expect(await linked(owner, ws, asked.id)).toEqual([]);
+    // Taking off what is not there is done already.
+    expect((await link(guest, ws, asked.id, issue.id, false)).statusCode).toBe(204);
+    const kept = await request(`${ws}/issues/${issue.id}`, { actor: owner });
+    expect(kept.statusCode).toBe(200);
+  });
+
+  test('a thread links ten issues at most, and links at once never pass that', async () => {
+    const { owner, ws } = await team();
+    const desk = await space(owner, ws);
+    const asked = await thread(owner, ws, desk.id);
+    const project = await createProject(owner, ws.split('/')[2]!);
+    const made: string[] = [];
+    for (let i = 0; i < 13; i += 1) {
+      const response = await request(`${ws}/projects/${project.id}/issues`, {
+        method: 'POST',
+        actor: owner,
+        payload: { title: `Issue ${i}` },
+      });
+      made.push(response.json().issue.id);
+    }
+    for (const id of made.slice(0, 8)) await link(owner, ws, asked.id, id);
+    const codes = await Promise.all(made.slice(8).map((id) => link(owner, ws, asked.id, id)));
+    expect(codes.map((r) => r.statusCode).sort()).toEqual([204, 204, 409, 409, 409]);
+    const refused = codes.find((r) => r.statusCode === 409);
+    expect(refused?.json<{ error: string }>().error).toBe('too_many_issues');
+    expect(await linked(owner, ws, asked.id)).toHaveLength(10);
+  });
+
+  test('an issue deleted goes from the thread; an archived space takes no new links', async () => {
+    const { owner, ws } = await team();
+    const desk = await space(owner, ws);
+    const asked = await thread(owner, ws, desk.id);
+    const issue = await anIssue(owner, ws);
+    const later = await anIssue(owner, ws, 'Later');
+    await link(owner, ws, asked.id, issue.id);
+    await request(`${ws}/issues/${issue.id}`, { method: 'DELETE', actor: owner });
+    expect(await linked(owner, ws, asked.id)).toEqual([]);
+
+    await request(`${ws}/spaces/${desk.id}/archive`, { method: 'PUT', actor: owner });
+    const refused = await link(owner, ws, asked.id, later.id);
+    expect(refused.statusCode).toBe(409);
+    expect(refused.json<{ error: string }>().error).toBe('space_archived');
+  });
+
+  test('nobody outside the workspace links, and another workspace’s issue cannot be linked', async () => {
+    const { owner, ws } = await team();
+    const desk = await space(owner, ws);
+    const asked = await thread(owner, ws, desk.id);
+    const mine = await anIssue(owner, ws);
+    const stranger = await createActor('Stranger');
+    const theirs = `/workspaces/${(await createWorkspace(stranger)).id}`;
+    const foreign = await anIssue(stranger, theirs, 'Their issue');
+
+    expect((await link(stranger, ws, asked.id, mine.id)).statusCode).toBe(404);
+    expect((await link(stranger, theirs, asked.id, foreign.id)).statusCode).toBe(404);
+    expect((await link(owner, ws, asked.id, foreign.id)).statusCode).toBe(404);
+    expect((await link(owner, ws, asked.id, 'not-an-issue')).statusCode).toBe(404);
+    expect((await link(owner, ws, 'not-a-thread', mine.id)).statusCode).toBe(404);
+    expect(await linked(owner, ws, asked.id)).toEqual([]);
   });
 });

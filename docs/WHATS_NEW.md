@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Link the issues a question led to** (2026-12-16). A thread in Spaces can
+  now link existing issues, so whoever asked can see the work their question
+  started and where it stands.
 - **Edit your own questions and replies** (2026-12-16). In Spaces you can
   now fix a typo or add a detail to a thread you started or a reply you
   wrote, and it is marked as edited.

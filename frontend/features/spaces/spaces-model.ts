@@ -135,3 +135,34 @@ export function openAndArchived<T extends { archivedAt: string | Date | null }>(
     archived: spaces.filter((space) => space.archivedAt),
   };
 }
+
+/** An issue someone could link to a thread, as the picker lists it. */
+export type IssueChoice = { id: string; title: string; key: string | null };
+
+/** How many issues the link picker lists at once. */
+const ISSUE_CHOICES_SHOWN = 6;
+
+/** Whether typed words are an issue key, such as web-12. */
+export function looksLikeIssueKey(typed: string): boolean {
+  return /^[A-Za-z][A-Za-z0-9]{0,9}-\d{1,9}$/.test(typed.trim());
+}
+
+/**
+ * The issues the link picker offers: the one a typed key names first, then
+ * what the search found, each once, none already linked, a few at most.
+ */
+export function issueChoices(
+  byKey: IssueChoice | null,
+  found: readonly IssueChoice[],
+  linkedIds: ReadonlySet<string>,
+): IssueChoice[] {
+  const seen = new Set<string>();
+  const choices: IssueChoice[] = [];
+  for (const choice of [...(byKey ? [byKey] : []), ...found]) {
+    if (seen.has(choice.id) || linkedIds.has(choice.id)) continue;
+    seen.add(choice.id);
+    choices.push(choice);
+    if (choices.length === ISSUE_CHOICES_SHOWN) break;
+  }
+  return choices;
+}

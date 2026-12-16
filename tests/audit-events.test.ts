@@ -42,6 +42,8 @@ const WRITTEN = [
   'space.unarchived',
   'space.thread_edited',
   'space.reply_edited',
+  'space.issue_linked',
+  'space.issue_unlinked',
 ];
 
 describe('describing audit events', () => {

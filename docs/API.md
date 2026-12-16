@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-405 routes.
+407 routes.
 
 ## activity
 
@@ -2731,6 +2731,20 @@ Mark the reply that answered a question, or clear it: for whoever asked, or an a
 - Body: `replyId` (required)
 - Answers: 200
 - Name: `spaces.solve`
+
+### `DELETE /workspaces/{workspaceId}/space-threads/{threadId}/issues/{issueId}`
+
+Take an issue off a thread: whoever linked it, whoever started the thread, or an admin. The issue itself stays.
+
+- Answers: 204
+- Name: `spaces.unlinkIssue`
+
+### `PUT /workspaces/{workspaceId}/space-threads/{threadId}/issues/{issueId}`
+
+Link an issue in this workspace to a thread, so its readers can follow the work; linking twice is once. Anyone who may reply may link, 10 issues at most, and not in an archived space.
+
+- Answers: 204
+- Name: `spaces.linkIssue`
 
 ### `DELETE /workspaces/{workspaceId}/space-threads/{threadId}/pin`
 

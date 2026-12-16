@@ -1859,6 +1859,30 @@ export const spaceReplies = pgTable(
   ],
 );
 
+/** Issues linked to a thread, so the people asking can follow the work on it. */
+export const spaceThreadIssues = pgTable(
+  'space_thread_issues',
+  {
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    threadId: uuid('thread_id')
+      .notNull()
+      .references(() => spaceThreads.id, { onDelete: 'cascade' }),
+    issueId: uuid('issue_id')
+      .notNull()
+      .references(() => issues.id, { onDelete: 'cascade' }),
+    linkedBy: uuid('linked_by')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.threadId, t.issueId] }),
+    index('space_thread_issues_issue_idx').on(t.issueId),
+  ],
+);
+
 /** Reactions on a thread itself. */
 export const spaceThreadReactions = pgTable(
   'space_thread_reactions',

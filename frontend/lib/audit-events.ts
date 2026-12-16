@@ -72,6 +72,8 @@ const PHRASES: Record<string, (payload: Payload) => string> = {
   'space.unarchived': (p) => named('reopened the space', text(p, 'name')),
   'space.thread_pinned': () => 'pinned a thread to the top of a space',
   'space.thread_unpinned': () => 'unpinned a thread in a space',
+  'space.issue_linked': () => 'linked an issue to a thread',
+  'space.issue_unlinked': () => 'took an issue off a thread',
   'space.thread_created': (p) =>
     text(p, 'space') ? `started a thread in ${text(p, 'space')}` : 'started a thread',
   'space.thread_deleted': (p) => removal(p, 'thread'),
