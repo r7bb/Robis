@@ -3,6 +3,7 @@ import { NOTIFICATION_KINDS } from '@robis/shared';
 import {
   groupInbox,
   inboxTabOf,
+  shownUnread,
   splitInbox,
   unreadAmong,
   unreadEntries,
@@ -175,5 +176,28 @@ describe('what leaves the list takes off the count', () => {
   test('nothing named, nothing taken off', () => {
     expect(unreadAmong(items, new Set(), now)).toBe(0);
     expect(unreadAmong([], new Set(['a']), now)).toBe(0);
+  });
+});
+
+describe('the unread count shown', () => {
+  const now = Date.parse('2026-11-24T10:00:00Z');
+  const notifications = [
+    { id: 'a', readAt: null, snoozedUntil: null },
+    { id: 'b', readAt: null, snoozedUntil: null },
+    { id: 'c', readAt: '2026-11-24T09:00:00Z', snoozedUntil: null },
+  ];
+
+  test('nothing until the inbox has been read', () => {
+    expect(shownUnread(undefined, new Set(), now)).toBeNull();
+    expect(shownUnread(null, new Set(['a']), now)).toBeNull();
+  });
+
+  test("the server's count, less unread entries held as done", () => {
+    expect(shownUnread({ notifications, unreadCount: 2 }, new Set(), now)).toBe(2);
+    expect(shownUnread({ notifications, unreadCount: 2 }, new Set(['a', 'c']), now)).toBe(1);
+  });
+
+  test('never below nothing, though the server count lags', () => {
+    expect(shownUnread({ notifications, unreadCount: 1 }, new Set(['a', 'b']), now)).toBe(0);
   });
 });

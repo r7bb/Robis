@@ -75,7 +75,7 @@ export function SaphaPanel({
         event.preventDefault();
         leave();
       }}
-      className="fixed inset-y-0 right-0 m-0 ml-auto flex h-[100dvh] max-h-none w-[min(28rem,100vw)] flex-col border-l border-line bg-raised p-0 text-content shadow-2xl backdrop:bg-black/30"
+      className="fixed inset-y-0 right-0 m-0 ml-auto flex h-[100dvh] max-h-none w-[min(28rem,100%)] max-w-none flex-col border-l border-line bg-raised p-0 text-content shadow-2xl backdrop:bg-black/30"
     >
       <header className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
         <h2 className="text-sm font-semibold">Sapha</h2>

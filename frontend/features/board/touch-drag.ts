@@ -192,6 +192,8 @@ export function startTouchDrag(
   const selecting = document.body.style.userSelect;
   function lift() {
     document.body.style.userSelect = 'none';
+    // Told to the five screens' swipe (use-tab-swipe.ts), so carrying a card never turns the screen.
+    document.body.dataset.cardLifted = '';
     ghost = makeGhost(card);
     handlers.lift();
     navigator.vibrate?.(LIFT_BUZZ_MS);
@@ -257,6 +259,7 @@ export function startTouchDrag(
     clearTimeout(timer);
     cancelAnimationFrame(frame);
     document.body.style.userSelect = selecting;
+    delete document.body.dataset.cardLifted;
     window.removeEventListener('touchmove', onMove);
     window.removeEventListener('touchend', onEnd);
     window.removeEventListener('touchcancel', onCancel);

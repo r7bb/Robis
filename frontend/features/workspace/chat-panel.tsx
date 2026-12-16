@@ -1,28 +1,12 @@
 'use client';
 
-import type { Avatar as AvatarRef, Role } from '@robis/shared';
-import { can } from '@robis/shared';
 import { type KeyboardEvent, type PointerEvent, type RefObject, useEffect, useRef } from 'react';
-import { OverflowBar } from '../../components/overflow-bar.tsx';
 import { Kbd } from '../../components/ui/kbd.tsx';
-import { ApiError, type Member } from '../../lib/api.ts';
-import { channelHref } from '../../lib/links.ts';
 import { useLeaving } from '../../lib/use-leaving.ts';
 import { useOverlay } from '../../lib/use-overlay.ts';
 import { useSwipeAway } from '../../lib/use-swipe-away.ts';
-import { isMarkAllReadKey, isNextUnreadKey } from '../../lib/workspace-keys.ts';
-import { nextWaitingRoom, roomsWaiting } from '../chat/chat-place.ts';
-import { ChatView } from '../chat/chat-view.tsx';
-import { PinnedList } from '../chat/message-pins.tsx';
-import { MuteRoom } from '../chat/mute-room.tsx';
-import { PeopleStack } from '../chat/people-stack.tsx';
-import { RoomInsights } from '../chat/room-insights.tsx';
-import { RoomPicker } from '../chat/room-picker.tsx';
-import type { ChannelSummary } from '../chat/types.ts';
-import { useCreateChannel } from '../chat/use-chat.ts';
-import { useMarkAllRead, useMutedRooms, useMuteRoom, useUnread } from '../chat/use-reads.ts';
-import { StoriesStrip } from '../stories/stories-strip.tsx';
-import type { ChatDraft } from './chat-controls.tsx';
+import { ChatBody } from './chat-body.tsx';
+import type { FrameChat } from './frame-chat.tsx';
 import { CHAT_MIN_WIDTH, CHAT_STEP, isChatShortcut, type useChatPanel } from './use-chat-panel.ts';
 
 type Panel = ReturnType<typeof useChatPanel>;
@@ -101,62 +85,26 @@ function ResizeEdge({ panel }: { panel: Panel }) {
   );
 }
 
-/**
- * Alt-Shift-Down, while the chat is open, as Slack has it: on to the next
- * room with messages waiting, even from the message box.
- */
-function useNextRoomKey(
-  open: boolean,
-  rooms: readonly ChannelSummary[],
-  unread: ReadonlyMap<string, number>,
-  openId: string | null,
-  onSelect: (id: string) => void,
-) {
-  const latest = useRef({ rooms, unread, openId, onSelect });
-  latest.current = { rooms, unread, openId, onSelect };
-  useEffect(() => {
-    if (!open) return;
-    // The page's own key event, not React's: this listens on the window.
-    const onKey = (event: globalThis.KeyboardEvent) => {
-      if (!isNextUnreadKey(event)) return;
-      const now = latest.current;
-      const next = nextWaitingRoom(now.rooms, now.unread, now.openId);
-      if (!next) return;
-      event.preventDefault();
-      now.onSelect(next);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open]);
-}
-
-/**
- * Shift-Escape, while the chat is open, as Slack has it: every other room
- * with messages waiting marked read at once (the open one reads itself).
- * Heard before anything else, so Escape's own uses (closing the chat over
- * the page) are not set off by it.
- */
-function useMarkAllReadKey(
-  open: boolean,
-  rooms: readonly ChannelSummary[],
-  unread: ReadonlyMap<string, number>,
-  openId: string | null,
-  markAll: (channelIds: string[]) => void,
-) {
-  const latest = useRef({ rooms, unread, openId, markAll });
-  latest.current = { rooms, unread, openId, markAll };
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (event: globalThis.KeyboardEvent) => {
-      if (!isMarkAllReadKey(event)) return;
-      event.preventDefault();
-      const now = latest.current;
-      const waiting = roomsWaiting(now.rooms, now.unread, now.openId);
-      if (waiting.length > 0) now.markAll(waiting);
-    };
-    window.addEventListener('keydown', onKey, true);
-    return () => window.removeEventListener('keydown', onKey, true);
-  }, [open]);
+/** The header's way out, with its shortcut shown on a wide screen. */
+function HideChatButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      title="Hide chat (Ctrl `)"
+      className="flex shrink-0 items-center gap-1 rounded-md px-1.5 py-1 text-xs text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+    >
+      {/* Named by hidden text, with the shortcut shown but not read (C9). */}
+      <span className="sr-only">Hide chat</span>
+      <span aria-hidden="true" className="hidden xl:inline-flex">
+        <Kbd>Ctrl</Kbd>
+        <Kbd>`</Kbd>
+      </span>
+      <span aria-hidden="true" className="px-0.5 text-sm leading-none">
+        ×
+      </span>
+    </button>
+  );
 }
 
 /**
@@ -166,49 +114,15 @@ function useMarkAllReadKey(
  * slides back out to its edge as it closes and a finger can swipe it
  * there. Ctrl ` opens and closes it from anywhere.
  */
-export function ChatPanel({
-  workspaceId,
-  panel,
-  rooms,
-  channel,
-  onSelect,
-  role,
-  currentUserId,
-  avatars,
-  members,
-  onlineIds,
-  draft,
-  onDraftUsed,
-}: {
-  workspaceId: string;
-  panel: Panel;
-  rooms: ChannelSummary[];
-  channel: ChannelSummary | null;
-  onSelect: (id: string) => void;
-  role: Role;
-  currentUserId: string | null;
-  avatars: ReadonlyMap<string, AvatarRef>;
-  members: Member[];
-  onlineIds: Set<string>;
-  draft: ChatDraft | null;
-  onDraftUsed: () => void;
-}) {
+export function ChatPanel({ panel, ...chat }: FrameChat & { panel: Panel }) {
   const body = useRef<HTMLDivElement>(null);
   const aside = useRef<HTMLElement>(null);
-  const createRoom = useCreateChannel(workspaceId);
-  const unread = useUnread(workspaceId);
-  const muted = useMutedRooms(workspaceId);
-  const muteRoom = useMuteRoom(workspaceId);
   const overlaid = panel.open && panel.overlay;
   const slideOut = useLeaving(aside, () => closeChat(panel), overlaid ? 'chat' : null);
   // Over the page it slides away; beside the board it simply goes.
   const shut = overlaid ? slideOut : () => closeChat(panel);
   useSwipeAway(aside, shut, overlaid ? 'chat' : null);
   useChatShortcut(panel, body, shut);
-  const openId = channel?.id ?? null;
-  useNextRoomKey(panel.open, rooms, unread, openId, onSelect);
-  const markAllRead = useMarkAllRead(workspaceId);
-  useMarkAllReadKey(panel.open, rooms, unread, openId, (ids) => markAllRead.mutate(ids));
   useOverlay({
     active: overlaid,
     onClose: shut,
@@ -242,65 +156,12 @@ export function ChatPanel({
       }`}
     >
       {panel.overlay ? null : <ResizeEdge panel={panel} />}
-
-      <header className="flex h-12 shrink-0 items-center gap-2 border-b border-line px-2">
-        <RoomPicker
-          rooms={rooms}
-          unread={unread}
-          muted={muted}
-          active={channel}
-          onSelect={onSelect}
-          canCreate={can(role, 'channel:create')}
-          creating={createRoom.isPending}
-          createError={createRoom.error instanceof ApiError ? createRoom.error.message : null}
-          onCreate={async (name) => {
-            const made = await createRoom.mutateAsync(name);
-            onSelect(made.channel.id);
-          }}
-          onMarkAllRead={(ids) => markAllRead.mutate(ids)}
-          onMute={(channelId, mute) => muteRoom.mutate({ channelId, mute })}
-          linkOf={(channelId) => channelHref(workspaceId, channelId)}
-        />
-        <OverflowBar label="room actions">
-          <MuteRoom workspaceId={workspaceId} channelId={openId} />
-          <PinnedList workspaceId={workspaceId} channelId={openId} />
-          <RoomInsights workspaceId={workspaceId} channelId={openId} />
-        </OverflowBar>
-        <PeopleStack workspaceId={workspaceId} members={members} onlineIds={onlineIds} />
-        <button
-          type="button"
-          onClick={shut}
-          title="Hide chat (Ctrl `)"
-          className="flex shrink-0 items-center gap-1 rounded-md px-1.5 py-1 text-xs text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
-        >
-          {/* Named by hidden text, with the shortcut shown but not read (C9). */}
-          <span className="sr-only">Hide chat</span>
-          <span aria-hidden="true" className="hidden xl:inline-flex">
-            <Kbd>Ctrl</Kbd>
-            <Kbd>`</Kbd>
-          </span>
-          <span aria-hidden="true" className="px-0.5 text-sm leading-none">
-            ×
-          </span>
-        </button>
-      </header>
-
-      <StoriesStrip members={members} />
-
-      <RoomTopic topic={channel?.topic} loading={rooms.length === 0} />
-
-      <div ref={body} className="flex min-h-0 flex-1">
-        <ChatView
-          workspaceId={workspaceId}
-          channel={channel}
-          role={role}
-          currentUserId={currentUserId}
-          avatars={avatars}
-          showHeader={false}
-          draft={draft}
-          onDraftUsed={onDraftUsed}
-        />
-      </div>
+      <ChatBody
+        {...chat}
+        keysActive={panel.open}
+        headerEnd={<HideChatButton onClick={shut} />}
+        messagesRef={body}
+      />
     </aside>
   );
 
@@ -317,16 +178,4 @@ export function ChatPanel({
       {content}
     </>
   );
-}
-
-/**
- * The open room's topic, under the stories. While the rooms load (every
- * workspace has #general) its room is kept, so the chat below does not jump.
- */
-function RoomTopic({ topic, loading }: { topic: string | null | undefined; loading: boolean }) {
-  if (topic) {
-    return <p className="truncate border-b border-line px-4 py-1.5 text-xs text-faint">{topic}</p>;
-  }
-  if (loading) return <p aria-hidden="true" className="h-[29px] shrink-0 border-b border-line" />;
-  return null;
 }

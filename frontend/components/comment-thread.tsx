@@ -323,7 +323,7 @@ export function CommentThread({
                 }}
               />
             ) : (
-              <p className="mt-2 whitespace-pre-wrap text-sm text-muted">
+              <p className="mt-2 whitespace-pre-wrap break-words text-sm text-muted">
                 <Mentions text={comment.body} mentions={comment.mentions ?? []} />
                 {comment.editedAt ? (
                   <span
@@ -363,7 +363,9 @@ export function CommentThread({
               <span className="text-xs text-faint">
                 Not sent yet; it goes when you are back online
               </span>
-              <p className="mt-2 whitespace-pre-wrap text-sm text-muted">{waiting.body}</p>
+              <p className="mt-2 whitespace-pre-wrap break-words text-sm text-muted">
+                {waiting.body}
+              </p>
             </li>
           ))}
         </ul>
@@ -376,7 +378,7 @@ export function CommentThread({
           className="mt-3 rounded-lg border border-danger/40 bg-raised p-4 text-sm"
         >
           <p className="text-danger-soft">Not sent: {refused.reason}</p>
-          <p className="mt-2 whitespace-pre-wrap text-muted">{refused.body}</p>
+          <p className="mt-2 whitespace-pre-wrap break-words text-muted">{refused.body}</p>
           <div className="mt-3 flex gap-3">
             {canComment ? (
               <button

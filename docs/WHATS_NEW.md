@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Five screens on the phone** (2026-12-16). On a phone, Feed, Boards,
+  Chat, Inbox and Search are now five full screens: swipe sideways between
+  them, or tap the bar at the bottom, which shows where you are.
 - **A link that starts an issue** (2026-12-15). Opening /share with a title,
   words or a web address in the link fills in a new issue, ready to pick a
   board for, as a share from another app does.

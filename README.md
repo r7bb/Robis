@@ -239,15 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Five screens on the phone.** On a phone, Feed, Boards, Chat, Inbox and
+  Search are now five full screens: swipe sideways between them, or tap the
+  bar at the bottom, which shows where you are.
 - **A link that starts an issue.** Opening /share with a title, words or a
   web address in the link fills in a new issue, ready to pick a board for,
   as a share from another app does.
 - **Label an issue from the palette.** On an issue’s page, the palette
   offers Add label and Remove label for each of the workspace’s labels,
   found by typing the label’s name.
-- **L opens an issue’s labels.** On an issue’s page, or in its peek over the
-  board, L opens its labels with the first one ready to tick, and Escape
-  closes them.
 
 <!-- latest:end -->
 

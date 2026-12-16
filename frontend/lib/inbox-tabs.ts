@@ -45,6 +45,25 @@ export function unreadAmong(
 }
 
 /**
+ * The unread count to show: the server's, less what is held as done while
+ * Undo is offered; null until the inbox has been read at all.
+ */
+export function shownUnread(
+  inbox:
+    | {
+        notifications: readonly { id: string; readAt: unknown; snoozedUntil?: string | null }[];
+        unreadCount: number;
+      }
+    | null
+    | undefined,
+  held: ReadonlySet<string>,
+  now: number = Date.now(),
+): number | null {
+  if (!inbox) return null;
+  return Math.max(0, inbox.unreadCount - unreadAmong(inbox.notifications, held, now));
+}
+
+/**
  * The inbox split by tab, with each tab's unread count. Priority is ranked,
  * most pressing first (priority-inbox.ts), on the reader's own `today`; an
  * entry of a Priority kind that asks nothing now (its issue done, its cycle

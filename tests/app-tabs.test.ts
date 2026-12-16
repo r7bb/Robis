@@ -1,5 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { badgeText, chatWaiting, tabAt } from '@robis/web/lib/app-tabs.ts';
+import {
+  APP_TABS,
+  badgeText,
+  chatWaiting,
+  tabAt,
+  tabBeside,
+  tabHref,
+} from '@robis/web/lib/app-tabs.ts';
 
 const ws = 'w1';
 
@@ -13,6 +20,11 @@ describe('the tab a phone shows as current', () => {
   test('feed and search, and pages under them', () => {
     expect(tabAt('/workspaces/w1/feed', ws)).toBe('feed');
     expect(tabAt('/workspaces/w1/search', ws)).toBe('search');
+  });
+
+  test('chat and the inbox are screens of their own now', () => {
+    expect(tabAt('/workspaces/w1/chat', ws)).toBe('chat');
+    expect(tabAt('/workspaces/w1/inbox', ws)).toBe('inbox');
   });
 
   test('pages with no tab of their own leave none lit', () => {
@@ -40,5 +52,25 @@ describe('badges', () => {
         ]),
       ),
     ).toBe(5);
+  });
+});
+
+describe('the five screens, in the order a finger moves through them', () => {
+  test('feed, boards, chat, inbox, search, each at its own address', () => {
+    expect(APP_TABS).toEqual(['feed', 'boards', 'chat', 'inbox', 'search']);
+    expect(APP_TABS.map((tab) => tabHref(tab, ws))).toEqual([
+      '/workspaces/w1/feed',
+      '/workspaces/w1',
+      '/workspaces/w1/chat',
+      '/workspaces/w1/inbox',
+      '/workspaces/w1/search',
+    ]);
+  });
+
+  test('the screen beside, either way, and none past the ends', () => {
+    expect(tabBeside('boards', 'next')).toBe('chat');
+    expect(tabBeside('boards', 'previous')).toBe('feed');
+    expect(tabBeside('search', 'next')).toBeNull();
+    expect(tabBeside('feed', 'previous')).toBeNull();
   });
 });

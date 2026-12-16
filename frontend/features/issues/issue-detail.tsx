@@ -419,7 +419,7 @@ function EditableTitle({
     return (
       <h1
         className={[
-          'mt-4 text-2xl font-semibold tracking-tight text-content',
+          'mt-4 break-words text-2xl font-semibold tracking-tight text-content',
           canEdit ? 'cursor-text rounded-md px-1 -mx-1 transition-colors hover:bg-content/5' : '',
         ].join(' ')}
         onClick={() => canEdit && onStart()}

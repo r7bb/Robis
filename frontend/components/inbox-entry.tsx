@@ -265,7 +265,7 @@ export function InboxEntry({
             aria-expanded={waiting ? undefined : choosing}
             disabled={snooze.isPending}
             title={waiting ? undefined : 'Snooze (H)'}
-            className="inline-flex h-9 items-center gap-1 rounded-md px-2 text-[11px] text-faint transition-colors hover:bg-surface hover:text-content disabled:opacity-50 md:h-7 md:px-1.5"
+            className="inline-flex h-11 min-w-11 items-center justify-center gap-1 rounded-md px-2 text-[11px] text-faint transition-colors hover:bg-surface hover:text-content disabled:opacity-50 md:h-7 md:min-w-0 md:px-1.5"
           >
             {waiting ? (
               'Bring back'
@@ -283,7 +283,7 @@ export function InboxEntry({
             onClick={onDone}
             aria-label="Mark done"
             title="Done (E)"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-md text-faint transition-colors hover:bg-accent/10 hover:text-content md:h-7 md:w-7"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-md text-faint transition-colors hover:bg-accent/10 hover:text-content md:h-7 md:w-7"
           >
             <CheckIcon aria-hidden="true" className="h-4 w-4" weight="bold" />
           </button>

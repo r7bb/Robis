@@ -44,6 +44,17 @@ export type Entry = {
 
 export const CHANGELOG: readonly Entry[] = [
   {
+    date: '2026-12-16',
+    area: 'Product',
+    title: 'Five screens on the phone',
+    brief:
+      'On a phone, Feed, Boards, Chat, Inbox and Search are now five full screens: swipe sideways between them, or tap the bar at the bottom, which shows where you are.',
+    summary:
+      'The phone used to open chat as a sheet from the side and the inbox as a panel that could slip behind the page. Now each is a screen of its own, with its own address, so the back button, a shared link and a refresh all land where you expect. Swipe left or right anywhere on a screen to move to the one beside it; swiping right from Feed opens the side menu, where the calendar, people, documents and the rest live. A swipe inside a chat message or an inbox entry still replies or files it, as before, and typing or scrolling a row sideways never turns the screen. The bar at the bottom slides its highlight to the screen you are on and keeps the unread counts for chat and the inbox. Pages no longer spill sideways past the screen edge: long titles and comments wrap, and the notch and rounded corners are kept clear. Under reduced motion the screens change without sliding. A wider screen keeps the chat sheet and the inbox panel as they were.',
+    checked:
+      'Unit tests for the order of the five screens, the address of each, which screen an address belongs to and which screen sits beside it; that a swipe turns the screen only past a quarter of the width or as a quick flick, opens the menu from the first screen and does nothing past the last; that the keyboard’s cover is measured for the chat screen; that the inbox counts what is shown; lint, typecheck and knip.',
+  },
+  {
     date: '2026-12-15',
     area: 'Product',
     title: 'A link that starts an issue',

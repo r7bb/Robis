@@ -501,7 +501,9 @@ export function ProjectBoard({
                               {/* Offline-created issues have no server row yet, so
                             there is nothing to open until they sync. */}
                               {issue.pending ? (
-                                <p className="mt-1 text-sm text-content">{issue.title}</p>
+                                <p className="mt-1 break-words text-sm text-content">
+                                  {issue.title}
+                                </p>
                               ) : (
                                 <Link
                                   href={`/workspaces/${workspaceId}/issues/${issue.id}`}
@@ -509,7 +511,7 @@ export function ProjectBoard({
                                   // still opens the issue's own page, as a link does.
                                   onClick={(event) => peekOnPlainClick(event, issue.id)}
                                   aria-current={peek.peeked === issue.id || undefined}
-                                  className="mt-1.5 block text-pretty text-sm font-medium leading-snug text-content decoration-muted/50 underline-offset-2 hover:underline"
+                                  className="mt-1.5 block break-words text-pretty text-sm font-medium leading-snug text-content decoration-muted/50 underline-offset-2 hover:underline"
                                 >
                                   {issue.title}
                                 </Link>
