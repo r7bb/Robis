@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-16',
     area: 'Product',
+    title: 'Mention someone in a reply in a space',
+    brief:
+      'Writing @ and a name in a reply in a space suggests teammates, and whoever is named hears of it in their inbox, leading straight to the reply.',
+    summary:
+      'Sometimes the person who knows the answer has not seen the question. A reply in a space can now bring them in: type @ and the start of a name, pick a teammate from the list with the arrow keys and Enter, and send. They hear of it as a mention, with the same settings, mail and push as a mention anywhere else, and the notice opens the thread at that reply. Names in replies are marked and link to the person’s profile. Someone both named and already following the thread, such as whoever asked, hears once, as the mention; someone who turned mention notices off still hears of a reply to their own question. Nobody hears of naming themselves, a name of someone outside the workspace stays plain text, and one reply tells at most twenty people.',
+    checked:
+      'Integration tests against Postgres that someone named in a reply is told, as a mention leading to the reply, while whoever asked still hears of the reply; that whoever asked, named, hears once; that naming yourself or someone outside the workspace tells no one; that with mention notices off whoever asked still hears of the reply; that a job run twice tells once; a separate security review, whose findings are fixed; lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-16',
+    area: 'Product',
     title: 'Rename a space',
     brief:
       'Admins can rename a space or change what it is for from the pencil beside its name, and the change is written to the audit log with the old name.',

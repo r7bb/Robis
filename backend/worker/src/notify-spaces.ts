@@ -1,4 +1,5 @@
 import {
+  channelsFor,
   type Database,
   NOTIFY_SPACE_JOB,
   notify,
@@ -8,6 +9,7 @@ import {
   users,
   workspaceMembers,
 } from '@robis/database';
+import { parseMentions, resolveMentions, SPACE_REPLY_MENTIONS_MAX } from '@robis/shared';
 import { and, eq, inArray } from 'drizzle-orm';
 import type { JobHandler } from './runner.ts';
 
@@ -81,6 +83,33 @@ async function parentAuthor(db: Database, parentId: string | null): Promise<stri
   return row && !row.deletedAt ? [row.authorId] : [];
 }
 
+/**
+ * The people an @username in a reply means: members of the workspace, not
+ * agents, never its writer. Whoever turned mention notices off is left out,
+ * so they still hear of a reply to their own question or reply.
+ */
+async function mentionedIn(db: Database, reply: Reply, actorId: string): Promise<string[]> {
+  // The first few named, so one reply cannot page the whole workspace.
+  const handles = parseMentions(reply.body).slice(0, SPACE_REPLY_MENTIONS_MAX);
+  if (handles.length === 0) return [];
+  const members = await db
+    .select({ id: users.id, username: users.username })
+    .from(workspaceMembers)
+    .innerJoin(users, eq(users.id, workspaceMembers.userId))
+    .where(
+      and(
+        eq(workspaceMembers.workspaceId, reply.workspaceId),
+        inArray(users.username, handles),
+        eq(users.kind, 'human'),
+      ),
+    );
+  const named = resolveMentions(reply.body, members)
+    .map((member) => member.id)
+    .filter((id) => id !== actorId);
+  const channels = await channelsFor(db, named, 'mention');
+  return named.filter((id) => Object.values(channels.get(id) ?? {}).some((on) => on));
+}
+
 /** Who hears of this, and as what; nothing when the news is stale. */
 async function recipients(db: Database, job: SpaceJob, reply: Reply) {
   if (job.event === 'answer') {
@@ -94,8 +123,9 @@ async function recipients(db: Database, job: SpaceJob, reply: Reply) {
 
 /**
  * Tell people what happened in a space. Each reply tells each person once,
- * and a reply marked as the answer tells its author once ever, however many
- * times it is unmarked and marked again.
+ * as a mention if it names them and as a reply otherwise, and a reply
+ * marked as the answer tells its author once ever, however many times it
+ * is unmarked and marked again.
  */
 export const notifySpace: JobHandler = async (payload, { db }: { db: Database }) => {
   const job = (payload ?? {}) as Partial<SpaceJob>;
@@ -107,23 +137,45 @@ export const notifySpace: JobHandler = async (payload, { db }: { db: Database })
   if (!reply || reply.deletedAt) return;
   const who = await recipients(db, full, reply);
   if (!who) return;
-  const people = await peopleToTell(db, reply.workspaceId, who.userIds, full.actorId);
+  // Someone a reply names hears once, as the mention, not as a reply too.
+  const mentioned = full.event === 'reply' ? await mentionedIn(db, reply, full.actorId) : [];
+  const people = (await peopleToTell(db, reply.workspaceId, who.userIds, full.actorId)).filter(
+    (id) => !mentioned.includes(id),
+  );
+  const about = {
+    threadId: reply.threadId,
+    replyId: reply.id,
+    title: reply.threadTitle,
+    excerpt: reply.body.slice(0, EXCERPT_LENGTH),
+  };
+  const base = {
+    workspaceId: reply.workspaceId,
+    actorId: full.actorId,
+    entityType: 'space_reply',
+    entityId: reply.id,
+  };
+  await notify(
+    db,
+    mentioned.map((userId) => ({
+      ...base,
+      userId,
+      kind: 'mention',
+      // Keyed on the reply, so a redelivered job is a no-op.
+      dedupeKey: `mention:space_reply:${reply.id}`,
+      payload: about,
+    })),
+  );
   await notify(
     db,
     people.map((userId) => ({
+      ...base,
       userId,
-      workspaceId: reply.workspaceId,
-      actorId: full.actorId,
       kind: who.kind,
-      entityType: 'space_reply',
-      entityId: reply.id,
       dedupeKey: `${who.kind}:${reply.id}`,
-      payload: {
-        threadId: reply.threadId,
-        replyId: reply.id,
-        title: reply.threadTitle,
-        ...(who.kind === 'space_reply' ? { excerpt: reply.body.slice(0, EXCERPT_LENGTH) } : {}),
-      },
+      payload:
+        who.kind === 'space_reply'
+          ? about
+          : { threadId: reply.threadId, replyId: reply.id, title: reply.threadTitle },
     })),
   );
 };

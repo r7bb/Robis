@@ -150,6 +150,79 @@ describe('replies in spaces', () => {
   });
 });
 
+describe('mentions in replies', () => {
+  test('someone a reply names hears of it as a mention, leading to the reply', async () => {
+    const { asker, helper, third, ws, workspaceId } = await team();
+    const asked = await question(asker, ws);
+    const named = await reply(helper, ws, asked.id, `@${third.username} knows the VPN well`);
+    await runJobs();
+
+    const [item, ...rest] = await inbox(third);
+    expect(rest).toEqual([]);
+    expect(item).toMatchObject({
+      kind: 'mention',
+      actorName: 'Helper',
+      payload: { threadId: asked.id, replyId: named.id, title: 'VPN drops at noon' },
+    });
+    expect(describeNotification(item!)).toMatchObject({
+      did: 'mentioned you',
+      subject: 'VPN drops at noon',
+    });
+    expect(notificationHref(item!)).toBe(
+      `/workspaces/${workspaceId}/spaces/threads/${asked.id}#reply-${named.id}`,
+    );
+    // Whoever asked still hears of the reply, as a reply.
+    expect((await inbox(asker)).map((n) => n.kind)).toEqual(['space_reply']);
+  });
+
+  test('whoever asked, named in a reply, hears once, as the mention', async () => {
+    const { asker, helper, ws } = await team();
+    const asked = await question(asker, ws);
+    await reply(helper, ws, asked.id, `@${asker.username} is it every day?`);
+    await runJobs();
+    expect((await inbox(asker)).map((n) => n.kind)).toEqual(['mention']);
+  });
+
+  test('a mention is told once, even when the job runs again', async () => {
+    const { asker, helper, third, ws } = await team();
+    const asked = await question(asker, ws);
+    const named = await reply(helper, ws, asked.id, `@${third.username} knows the VPN well`);
+    await runJobs();
+    const { workerDb } = await getHarness();
+    // Run again as a redelivered job would, straight through the handler.
+    await handlers['notify.space']!(
+      { replyId: named.id, event: 'reply', actorId: helper.id },
+      { db: workerDb },
+    );
+    expect((await inbox(third)).map((n) => n.kind)).toEqual(['mention']);
+  });
+
+  test('naming yourself or someone outside the workspace tells no one', async () => {
+    const { asker, helper, ws } = await team();
+    const stranger = await createActor('Stranger');
+    const asked = await question(asker, ws);
+    await reply(helper, ws, asked.id, `@${helper.username} and @${stranger.username} agree`);
+    await runJobs();
+    expect(await inbox(helper)).toEqual([]);
+    expect(await inbox(stranger)).toEqual([]);
+  });
+
+  test('with mention notices off, whoever asked still hears of the reply', async () => {
+    const { asker, helper, ws } = await team();
+    for (const channel of ['in_app', 'email', 'push']) {
+      await request('/me/notification-settings', {
+        method: 'PUT',
+        actor: asker,
+        payload: { kind: 'mention', channel, enabled: false },
+      });
+    }
+    const asked = await question(asker, ws);
+    await reply(helper, ws, asked.id, `@${asker.username} is it every day?`);
+    await runJobs();
+    expect((await inbox(asker)).map((n) => n.kind)).toEqual(['space_reply']);
+  });
+});
+
 describe('answers marked', () => {
   test('whoever answered hears once, however often it is marked again', async () => {
     const { asker, helper, ws } = await team();

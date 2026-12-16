@@ -2,13 +2,15 @@
 
 import { contracts, SPACE_REPLY_MAX_LENGTH } from '@robis/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { type FormEvent, type KeyboardEvent, useState } from 'react';
-import { LinkedText } from '../../components/linked-text.tsx';
+import { type FormEvent, type KeyboardEvent, useRef, useState } from 'react';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { ApiError, call, type Member } from '../../lib/api.ts';
 import { factsOf, personTitle } from '../../lib/person-title.ts';
 import { ago } from '../../lib/time.ts';
+import { usePeople } from '../../lib/use-people.ts';
 import type { Reaction } from '../feed/feed-model.ts';
+import { useMentionSuggest } from '../feed/mention-suggest.tsx';
+import { MentionText } from '../feed/mention-text.tsx';
 import { ReactionBar } from '../feed/reaction-bar.tsx';
 import { descendants, type ReplyNode, threadKey } from './spaces-model.ts';
 
@@ -50,6 +52,10 @@ export function ReplyBox({
 }) {
   const queryClient = useQueryClient();
   const [body, setBody] = useState('');
+  const field = useRef<HTMLTextAreaElement>(null);
+  const { list: members } = usePeople(ctx.workspaceId);
+  // @name suggests a teammate, who hears of the reply as a mention.
+  const mention = useMentionSuggest({ field, value: body, onChange: setBody, members, me: ctx.me });
   const send = useMutation({
     mutationFn: () =>
       call(contracts['spaces.reply'], {
@@ -68,22 +74,37 @@ export function ReplyBox({
   }
   // Cmd or Ctrl with Enter sends, as in chat; Escape closes a nested box.
   function keys(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (mention.onKeyDown(event)) return;
     if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) submit(event);
     if (event.key === 'Escape' && onDone) onDone();
   }
   return (
-    <form onSubmit={submit} aria-label={label} className="space-y-2">
+    <form onSubmit={submit} aria-label={label} className="relative space-y-2">
       <textarea
+        ref={field}
         aria-label={label}
         // biome-ignore lint/a11y/noAutofocus: opened by pressing Reply, so focus belongs in it
         autoFocus={autoFocus}
         value={body}
-        onChange={(e) => setBody(e.target.value)}
+        onChange={(e) => {
+          setBody(e.target.value);
+          mention.track();
+        }}
         onKeyDown={keys}
+        onKeyUp={(event) => {
+          if (event.key.startsWith('Arrow') || event.key === 'Home' || event.key === 'End') {
+            mention.track();
+          }
+        }}
+        onClick={mention.track}
+        onBlur={() => requestAnimationFrame(mention.track)}
+        aria-autocomplete="list"
+        {...mention.field}
         maxLength={SPACE_REPLY_MAX_LENGTH}
-        placeholder="Write a reply"
+        placeholder="Write a reply, @name to bring someone in"
         className="min-h-20 w-full resize-y rounded-lg border border-line bg-surface px-3 py-2 text-sm text-content outline-none placeholder:text-faint focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
       />
+      {mention.menu}
       <div className="flex items-center gap-2">
         <button
           type="submit"
@@ -217,7 +238,12 @@ function ReplyBody({
   return (
     <>
       <p className="mt-1.5 whitespace-pre-wrap break-words text-sm leading-relaxed text-content">
-        <LinkedText text={node.body} />
+        <MentionText
+          text={node.body}
+          workspaceId={ctx.workspaceId}
+          people={ctx.people}
+          me={ctx.me}
+        />
       </p>
       <div className="mt-2">
         <ReactionBar

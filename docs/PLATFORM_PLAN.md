@@ -299,14 +299,14 @@ reply, and the answerer when theirs is marked the answer; a space can be
 followed; similar threads show while a question is typed; Make an
 issue on a thread opens quick capture with its title and a link back; and
 admins can pin up to three threads to the top of a space and rename
-a space.
+a space; and @mentions in replies tell whoever is named.
 
 Ideas for the next slices of Spaces, not built yet:
 
 - A weekly digest of unanswered questions for those who follow a space.
 - Link an existing issue to a thread, beside making a new one.
 - Admins able to archive a space.
-- @mentions in replies, and search across threads and replies.
+- Search across threads and replies.
 - A space shown on the Feed when it is busy, and the week’s best answer
   as a celebration.
 - Badges earned slowly (first answer, ten Helpful marks) that live on a

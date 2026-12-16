@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Mention someone in a reply in a space** (2026-12-16). Writing @ and a
+  name in a reply in a space suggests teammates, and whoever is named hears
+  of it in their inbox, leading straight to the reply.
 - **Rename a space** (2026-12-16). Admins can rename a space or change what
   it is for from the pencil beside its name, and the change is written to
   the audit log with the old name.
