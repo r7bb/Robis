@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Share a comment or a message from the phone** (2026-12-16). On a phone,
+  a comment’s link and a chat message’s link now open the phone’s share
+  sheet too, so every link button in Robis shares the same way.
 - **Share a post or a profile from the phone** (2026-12-16). On a phone, a
   feed post’s link and a profile’s link now open the phone’s own share
   sheet, as an issue’s already did; elsewhere they are copied as before.

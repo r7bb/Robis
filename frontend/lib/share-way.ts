@@ -11,3 +11,14 @@ export function shareWay(device: { canShare: boolean; coarsePointer: boolean }):
 export function afterShareFailed(error: unknown): 'quiet' | 'copy' {
   return error instanceof DOMException && error.name === 'AbortError' ? 'quiet' : 'copy';
 }
+
+/** What a share button says: Share or Copy link, then how a copy went for a moment. */
+export function shareLabel(
+  said: 'copied' | 'failed' | null,
+  way: 'share' | 'copy',
+  copied = 'Copied',
+): string {
+  if (said === 'copied') return copied;
+  if (said === 'failed') return 'Could not copy';
+  return way === 'share' ? 'Share' : 'Copy link';
+}

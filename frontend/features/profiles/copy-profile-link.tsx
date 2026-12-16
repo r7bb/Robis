@@ -1,6 +1,7 @@
 'use client';
 
 import { personHref } from '../../lib/links.ts';
+import { shareLabel } from '../../lib/share-way.ts';
 import { useShare } from '../../lib/use-share.ts';
 
 /**
@@ -10,16 +11,13 @@ import { useShare } from '../../lib/use-share.ts';
  */
 export function CopyProfileLink({ workspaceId, userId }: { workspaceId: string; userId: string }) {
   const { way, said, share } = useShare();
-  const idle = way === 'share' ? 'Share' : 'Copy link';
   return (
     <button
       type="button"
       onClick={() => void share(`${window.location.origin}${personHref(workspaceId, userId)}`)}
       className="mb-1 rounded-md border border-line bg-raised px-3 py-1.5 text-sm text-content shadow-card transition-[border-color,transform] hover:border-muted/50 motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
     >
-      <span aria-live="polite">
-        {said === 'copied' ? 'Link copied' : said === 'failed' ? 'Could not copy' : idle}
-      </span>
+      <span aria-live="polite">{shareLabel(said, way, 'Link copied')}</span>
     </button>
   );
 }

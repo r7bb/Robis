@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { issueLink, markdownLink } from '@robis/web/features/issues/share-link.ts';
-import { afterShareFailed, shareWay } from '@robis/web/lib/share-way.ts';
+import { afterShareFailed, shareLabel, shareWay } from '@robis/web/lib/share-way.ts';
 
 describe('the link to an issue', () => {
   test('its own page, on the address the app is served from', () => {
@@ -50,5 +50,18 @@ describe('an issue as a Markdown link', () => {
 
   test('a title over several lines stays on one', () => {
     expect(markdownLink('WEB-4', 'One\n two', url)).toBe(`[WEB-4 One two](${url})`);
+  });
+});
+
+describe('what a share button says', () => {
+  test('Share on a phone, Copy link elsewhere, until pressed', () => {
+    expect(shareLabel(null, 'share')).toBe('Share');
+    expect(shareLabel(null, 'copy')).toBe('Copy link');
+  });
+
+  test('then how the copy went, for a moment', () => {
+    expect(shareLabel('copied', 'copy')).toBe('Copied');
+    expect(shareLabel('failed', 'share')).toBe('Could not copy');
+    expect(shareLabel('copied', 'copy', 'Link copied')).toBe('Link copied');
   });
 });

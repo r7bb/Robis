@@ -1,12 +1,14 @@
 'use client';
 
 import { messageHref } from '../../lib/links.ts';
+import { shareLabel } from '../../lib/share-way.ts';
 import { useCopy } from '../../lib/use-copy.ts';
+import { useShare } from '../../lib/use-share.ts';
 import type { ChatMessage } from './types.ts';
 
 /**
- * Copy a link to a message: it opens its room, scrolled to the message and
- * marked, for anyone in the workspace.
+ * A link to a message: it opens its room, scrolled to the message and
+ * marked, for anyone in the workspace. Shared on a phone, copied elsewhere.
  */
 export function CopyMessageLink({
   workspaceId,
@@ -15,18 +17,16 @@ export function CopyMessageLink({
   workspaceId: string;
   message: ChatMessage;
 }) {
-  const { said, copy } = useCopy();
+  const { way, said, share } = useShare();
   const link = () =>
     `${window.location.origin}${messageHref(workspaceId, message.channelId, message.id)}`;
   return (
     <button
       type="button"
-      onClick={() => void copy(link())}
+      onClick={() => void share(link())}
       className="rounded px-1.5 py-0.5 text-[10px] text-faint hover:text-content"
     >
-      <span aria-live="polite">
-        {said === 'copied' ? 'Copied' : said === 'failed' ? 'Could not copy' : 'Copy link'}
-      </span>
+      <span aria-live="polite">{shareLabel(said, way)}</span>
     </button>
   );
 }

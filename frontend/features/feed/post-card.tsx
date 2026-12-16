@@ -10,6 +10,7 @@ import { formatDateTime } from '../../lib/i18n/format.ts';
 import { personHref } from '../../lib/links.ts';
 import { factsOf, personTitle } from '../../lib/person-title.ts';
 import { popEnded, popOnPress } from '../../lib/press-pop.ts';
+import { shareLabel } from '../../lib/share-way.ts';
 import { ago } from '../../lib/time.ts';
 import { useShare } from '../../lib/use-share.ts';
 import { StatusEmoji } from '../status/status-emoji.tsx';
@@ -421,7 +422,6 @@ function Comments({
  */
 function CopyPostLink({ workspaceId, postId }: { workspaceId: string; postId: string }) {
   const { way, said, share } = useShare();
-  const idle = way === 'share' ? 'Share' : 'Copy link';
   return (
     <button
       type="button"
@@ -430,9 +430,7 @@ function CopyPostLink({ workspaceId, postId }: { workspaceId: string; postId: st
       }
       className="shrink-0 rounded px-1.5 py-0.5 text-xs text-faint transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
     >
-      <span aria-live="polite">
-        {said === 'copied' ? 'Copied' : said === 'failed' ? 'Could not copy' : idle}
-      </span>
+      <span aria-live="polite">{shareLabel(said, way)}</span>
     </button>
   );
 }

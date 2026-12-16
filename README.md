@@ -239,15 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Share a comment or a message from the phone.** On a phone, a comment’s
+  link and a chat message’s link now open the phone’s share sheet too, so
+  every link button in Robis shares the same way.
 - **Share a post or a profile from the phone.** On a phone, a feed post’s
   link and a profile’s link now open the phone’s own share sheet, as an
   issue’s already did; elsewhere they are copied as before.
 - **Hold Boards to switch board.** On a phone, holding the Boards tab opens
   a list of the workspace’s boards above it, the one open marked, so moving
   to another board is a hold and a tap.
-- **Tap Search again to type.** On a phone, tapping the Search tab while on
-  Search goes straight to the search box, with the keyboard up and the last
-  words picked to replace.
 
 <!-- latest:end -->
 

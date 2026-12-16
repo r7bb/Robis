@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-16',
     area: 'Product',
+    title: 'Share a comment or a message from the phone',
+    brief:
+      'On a phone, a comment’s link and a chat message’s link now open the phone’s share sheet too, so every link button in Robis shares the same way.',
+    summary:
+      'Following posts and profiles, the link buttons on an issue’s comments and on chat messages say Share on a phone and hand the link to the phone’s share sheet; it opens the issue at the comment, or the room at the message, for anyone in the workspace. A message’s hold menu offers Share in the same way. With a mouse they still say Copy link and copy it. All of them now word their buttons from one place, so they never drift apart.',
+    checked:
+      'Unit tests that a share button says Share on a phone and Copy link elsewhere, then Copied, Could not copy or its own words for a moment once pressed; lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-16',
+    area: 'Product',
     title: 'Share a post or a profile from the phone',
     brief:
       'On a phone, a feed post’s link and a profile’s link now open the phone’s own share sheet, as an issue’s already did; elsewhere they are copied as before.',
