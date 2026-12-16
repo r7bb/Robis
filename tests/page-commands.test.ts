@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import type { IssueStatus } from '@robis/shared';
+import { ISSUE_LABELS_MAX, type IssueStatus } from '@robis/shared';
 import { allowedCommands, rankCommands } from '@robis/web/lib/commands.ts';
-import { boardCommands, issueCommands } from '@robis/web/lib/page-commands.ts';
+import { boardCommands, issueCommands, issueLabelCommands } from '@robis/web/lib/page-commands.ts';
 
 /** What the board and the issue page add to the palette (C2). */
 
@@ -133,5 +133,56 @@ describe('the board', () => {
       'Clear filters',
     ]);
     expect(commands.map((c) => c.title)).toContain('Stop selecting issues');
+  });
+});
+
+describe("the open issue's labels", () => {
+  const LABELS = [
+    { id: 'a', name: 'Bug' },
+    { id: 'b', name: 'Design' },
+  ];
+
+  test('offers to add the labels it lacks and remove those it has, and sets the result', () => {
+    const set: string[][] = [];
+    const [parent] = issueLabelCommands({
+      issueKey: 'REL-2',
+      labels: LABELS,
+      current: ['b'],
+      setLabels: (ids) => set.push(ids),
+    });
+    expect(parent?.title).toBe('Labels of REL-2…');
+    expect(parent?.children?.map((c) => c.title)).toEqual(['Add label Bug', 'Remove label Design']);
+    parent?.children?.[0]?.run?.();
+    parent?.children?.[1]?.run?.();
+    expect(set).toEqual([['b', 'a'], []]);
+  });
+
+  test('found by the label’s name, and never offered to a guest', () => {
+    const commands = issueLabelCommands({
+      issueKey: 'REL-2',
+      labels: LABELS,
+      current: [],
+      setLabels: () => undefined,
+    });
+    expect(rankCommands(commands, 'design').map((c) => c.id)).toEqual(['issue-label:b']);
+    expect(allowedCommands(commands, 'GUEST')).toEqual([]);
+  });
+
+  test('no labels in the workspace, nothing; at the most an issue carries, only removing', () => {
+    expect(
+      issueLabelCommands({ issueKey: 'REL-2', labels: [], current: [], setLabels: () => {} }),
+    ).toEqual([]);
+    const many = Array.from({ length: ISSUE_LABELS_MAX + 1 }, (_, i) => ({
+      id: `l${i}`,
+      name: `L${i}`,
+    }));
+    const [parent] = issueLabelCommands({
+      issueKey: 'REL-2',
+      labels: many,
+      current: many.slice(0, ISSUE_LABELS_MAX).map((l) => l.id),
+      setLabels: () => undefined,
+    });
+    expect(parent?.children?.every((c) => c.title.startsWith('Remove'))).toBe(true);
+    expect(parent?.children).toHaveLength(ISSUE_LABELS_MAX);
   });
 });

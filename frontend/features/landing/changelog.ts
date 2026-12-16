@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-15',
     area: 'Product',
+    title: 'Label an issue from the palette',
+    brief:
+      'On an issue’s page, the palette offers Add label and Remove label for each of the workspace’s labels, found by typing the label’s name.',
+    summary:
+      'With an issue open, press Command K and type a label’s name: the palette offers to add it, or to take it off if the issue already has it, and does so at once. Labels of the issue lists them all together. It stops offering to add once an issue carries the most labels it may, and someone who may only read the issue is offered none of it, as the picker’s button is hidden from them too.',
+    checked:
+      'Unit tests that the palette offers to add each label the issue lacks and remove each it has, and sets the result; that typing a label’s name finds it; that a guest is offered none of it; that a workspace with no labels offers nothing; and that at the most an issue carries, only removing is offered; lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-15',
+    area: 'Product',
     title: 'L opens an issue’s labels',
     brief:
       'On an issue’s page, or in its peek over the board, L opens its labels with the first one ready to tick, and Escape closes them.',

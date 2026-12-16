@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Label an issue from the palette** (2026-12-15). On an issue’s page, the
+  palette offers Add label and Remove label for each of the workspace’s
+  labels, found by typing the label’s name.
 - **L opens an issue’s labels** (2026-12-15). On an issue’s page, or in its
   peek over the board, L opens its labels with the first one ready to tick,
   and Escape closes them.

@@ -1,4 +1,4 @@
-import { BOARD_COLUMNS, type IssueStatus, NO_ASSIGNEE } from '@robis/shared';
+import { BOARD_COLUMNS, ISSUE_LABELS_MAX, type IssueStatus, NO_ASSIGNEE } from '@robis/shared';
 import type { Command } from './commands.ts';
 
 /**
@@ -85,6 +85,54 @@ export function issueCommands({
         hint: issueKey,
         run: () => setStatus(next),
       })),
+    },
+  ];
+}
+
+/**
+ * The open issue's labels: add any it lacks, take off any it has, by name
+ * from the palette. Nothing in a workspace with no labels, and no adding
+ * once it carries the most an issue may.
+ */
+export function issueLabelCommands({
+  issueKey,
+  labels,
+  current,
+  setLabels,
+}: {
+  issueKey: string;
+  labels: readonly { id: string; name: string }[];
+  current: readonly string[];
+  setLabels: (labelIds: string[]) => void;
+}): Command[] {
+  const full = current.length >= ISSUE_LABELS_MAX;
+  const children = labels.flatMap((label): Command[] => {
+    const has = current.includes(label.id);
+    if (!has && full) return [];
+    return [
+      {
+        id: `issue-label:${label.id}`,
+        title: `${has ? 'Remove' : 'Add'} label ${label.name}`,
+        group: 'Actions',
+        action: 'editIssue',
+        keywords: [issueKey, 'label', 'tag'],
+        hint: issueKey,
+        run: () =>
+          setLabels(has ? current.filter((id) => id !== label.id) : [...current, label.id]),
+      },
+    ];
+  });
+  if (children.length === 0) return [];
+  return [
+    {
+      id: 'issue-labels',
+      title: `Labels of ${issueKey}…`,
+      group: 'Actions',
+      action: 'editIssue',
+      keywords: ['label', 'labels', 'tag'],
+      hint: 'L',
+      flatten: true,
+      children,
     },
   ];
 }

@@ -52,6 +52,7 @@ import { copyIssueLink, ShareIssue } from './share-issue.tsx';
 import { StarIssue } from './star-issue.tsx';
 import { TimeSpent } from './time-spent.tsx';
 import { useOnIssueKey } from './use-issue-keys.ts';
+import { useIssueLabelCommands } from './use-label-commands.ts';
 import { useNoteVisit } from './use-note-visit.ts';
 import { WatchIssue } from './watch-issue.tsx';
 
@@ -135,6 +136,7 @@ export function IssueDetail({
   const askThis = useIssuePageCommands(workspaceId, issueId, data, (status) =>
     update.mutate({ status }),
   );
+  useIssueLabelCommands(workspaceId, issueId, data);
 
   if (issue.isError) return <ErrorState message={(issue.error as Error).message} />;
 

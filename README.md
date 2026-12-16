@@ -239,15 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Label an issue from the palette.** On an issue’s page, the palette
+  offers Add label and Remove label for each of the workspace’s labels,
+  found by typing the label’s name.
 - **L opens an issue’s labels.** On an issue’s page, or in its peek over the
   board, L opens its labels with the first one ready to tick, and Escape
   closes them.
 - **Find a label, or see the most used first.** Once a workspace has six
   labels or more, the Labels page has a box to find one by name or
   description, and can list the most used first.
-- **See which issues carry a label.** On the Labels page, the count beside a
-  label opens the issues that carry it, across every project, open work
-  first.
 
 <!-- latest:end -->
 
