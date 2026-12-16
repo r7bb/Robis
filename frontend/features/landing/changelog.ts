@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-16',
     area: 'Product',
+    title: 'Robis says when a new version is ready',
+    brief:
+      'A Robis left open, on a phone’s home screen above all, now says when a newer version has been released and offers to reload, so fixes show without guessing.',
+    summary:
+      'An app that stays open keeps the code it opened with until it is reloaded, so a fix released meanwhile would not show, and a phone app added to the home screen may stay open for days. Now Robis looks, each time it comes back into view and every quarter of an hour while it is showing, whether a newer version is being served. If one is, a small note at the foot of the screen says so, with Reload to load it and Later to put the note away. It never looks while the app is hidden, so a phone in a pocket does no work for it. Each release is named by when it was made, nothing more.',
+    checked:
+      'Unit tests that a different release served than the one running counts as newer and the same one does not; that a build without a name (a local or test build) never asks; that an answer with no name, or something that is not a name, is ignored; the check that the web app reads no secrets from its settings now lists the release name; lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-16',
+    area: 'Product',
     title: 'Share a comment or a message from the phone',
     brief:
       'On a phone, a comment’s link and a chat message’s link now open the phone’s share sheet too, so every link button in Robis shares the same way.',

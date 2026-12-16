@@ -230,6 +230,8 @@ services:
     build:
       context: ..
       dockerfile: deploy/docker/web.Dockerfile
+      # Names the build for open pages to notice a newer one (web.Dockerfile).
+      args: { ROBIS_BUILD_ID: "${ROBIS_BUILD_ID:-}" }
     image: robis-web:stack
     environment:
       # The API as the web server reaches it inside the stack, for the pages

@@ -278,6 +278,13 @@ answers() {
 start() {
   if [ -f "$ENV_FILE" ]; then warn_if_lock_changed; else first_start; fi
   host="$(start_tunnel)"
+  # Each build named by when it was made, so pages left open on the old one
+  # offer to reload (frontend/lib/build-version.ts). No commit is named.
+  ROBIS_BUILD_ID="${ROBIS_BUILD_ID:-$(date -u +%Y%m%d%H%M%S)}"
+  case "$ROBIS_BUILD_ID" in
+    *[!A-Za-z0-9._-]* | "") echo "ROBIS_BUILD_ID may hold only letters, digits, dots, dashes and underscores" >&2; return 1 ;;
+  esac
+  export ROBIS_BUILD_ID
   compose up -d --build --wait
   echo
   if answers "$host"; then

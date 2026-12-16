@@ -239,15 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Robis says when a new version is ready.** A Robis left open, on a
+  phone’s home screen above all, now says when a newer version has been
+  released and offers to reload, so fixes show without guessing.
 - **Share a comment or a message from the phone.** On a phone, a comment’s
   link and a chat message’s link now open the phone’s share sheet too, so
   every link button in Robis shares the same way.
 - **Share a post or a profile from the phone.** On a phone, a feed post’s
   link and a profile’s link now open the phone’s own share sheet, as an
   issue’s already did; elsewhere they are copied as before.
-- **Hold Boards to switch board.** On a phone, holding the Boards tab opens
-  a list of the workspace’s boards above it, the one open marked, so moving
-  to another board is a hold and a tap.
 
 <!-- latest:end -->
 

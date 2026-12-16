@@ -3,6 +3,7 @@ import { connection } from 'next/server';
 import type { ReactNode } from 'react';
 import './globals.css';
 import { ServiceWorker } from '../components/service-worker.tsx';
+import { UpdateReady } from '../components/update-ready.tsx';
 import { siteOrigin } from '../lib/site-origin.ts';
 import { Providers } from './providers.tsx';
 
@@ -65,6 +66,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       <body suppressHydrationWarning>
         <ServiceWorker />
         <Providers>{children}</Providers>
+        <UpdateReady />
       </body>
     </html>
   );

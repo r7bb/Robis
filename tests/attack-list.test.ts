@@ -98,6 +98,8 @@ describe('3. an API key in the browser', () => {
     }
     expect([...publicNames].sort()).toEqual([
       'NEXT_PUBLIC_API_URL',
+      // When the build was made, and nothing more: for an open page to notice a newer one.
+      'NEXT_PUBLIC_BUILD_ID',
       'NEXT_PUBLIC_ENABLE_SW',
       'NEXT_PUBLIC_REALTIME_URL',
     ]);

@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Robis says when a new version is ready** (2026-12-16). A Robis left
+  open, on a phone’s home screen above all, now says when a newer version
+  has been released and offers to reload, so fixes show without guessing.
 - **Share a comment or a message from the phone** (2026-12-16). On a phone,
   a comment’s link and a chat message’s link now open the phone’s share
   sheet too, so every link button in Robis shares the same way.

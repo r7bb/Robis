@@ -29,8 +29,12 @@ RUN bun install --frozen-lockfile --filter '@robis/web'
 # A production build refuses either one naming localhost (next.config.ts).
 ARG NEXT_PUBLIC_API_URL=
 ARG NEXT_PUBLIC_REALTIME_URL=
+# The build's name, so a page left open can see a newer one was deployed
+# (frontend/lib/build-version.ts). Empty, as in CI, names it dev: never asks.
+ARG ROBIS_BUILD_ID=
 ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL} \
     NEXT_PUBLIC_REALTIME_URL=${NEXT_PUBLIC_REALTIME_URL} \
+    NEXT_PUBLIC_BUILD_ID=${ROBIS_BUILD_ID} \
     NEXT_OUTPUT=standalone \
     NEXT_TELEMETRY_DISABLED=1
 RUN bun --filter '@robis/web' build
