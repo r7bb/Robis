@@ -239,15 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Tap Search again to type.** On a phone, tapping the Search tab while on
+  Search goes straight to the search box, with the keyboard up and the last
+  words picked to replace.
 - **A dot on the Feed tab when there is something new.** On a phone, the
   Feed tab shows a dot when someone has posted since you last caught up, as
   Chat and Inbox show their counts.
 - **Pull down to refresh on the phone.** On a phone, pulling the top of a
   screen down fetches it afresh: an arrow comes down as you pull and turns
   while the screen catches up.
-- **The inbox opens above everything on the home page.** On a phone, the
-  inbox opened from the home page no longer shows behind Catch me up and the
-  activity river; it opens on top, just under its button.
 
 <!-- latest:end -->
 

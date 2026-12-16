@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Tap Search again to type** (2026-12-16). On a phone, tapping the Search
+  tab while on Search goes straight to the search box, with the keyboard up
+  and the last words picked to replace.
 - **A dot on the Feed tab when there is something new** (2026-12-16). On a
   phone, the Feed tab shows a dot when someone has posted since you last
   caught up, as Chat and Inbox show their counts.

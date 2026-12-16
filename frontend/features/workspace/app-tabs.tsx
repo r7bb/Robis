@@ -120,10 +120,11 @@ export function AppTabs({ workspaceId }: { workspaceId: string }) {
               key={tab}
               href={tabHref(tab, workspaceId)}
               onClick={(event) => {
-                if (tabTap(pathname, tab, workspaceId) === 'top') {
-                  event.preventDefault();
-                  backToTop();
-                } else noteTabMove(current, tab);
+                const tap = tabTap(pathname, tab, workspaceId);
+                if (tap === 'go') return noteTabMove(current, tab);
+                event.preventDefault();
+                backToTop();
+                if (tap === 'find') toSearchBox();
               }}
               aria-current={here ? 'page' : undefined}
               className={`${TAB} ${here ? 'text-content' : 'text-muted hover:text-content'}`}
@@ -146,4 +147,11 @@ export function AppTabs({ workspaceId }: { workspaceId: string }) {
 function backToTop() {
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.getElementById('main')?.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
+}
+
+/** Search's box, focused and its words picked, so the next search replaces them. */
+function toSearchBox() {
+  const box = document.querySelector<HTMLInputElement>('#main input[type="search"]');
+  box?.focus({ preventScroll: true });
+  box?.select();
 }

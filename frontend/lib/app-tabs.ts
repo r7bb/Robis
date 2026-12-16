@@ -32,9 +32,11 @@ export function tabAt(pathname: string, workspaceId: string): AppTab | null {
  * What tapping `tab` does, as tab bars in apps behave: another screen is
  * gone to; the screen already showing goes back to its top; and from a
  * page deeper in it (a board, a saved search) back to the screen itself.
+ * Search, tapped again where it is, goes to its box, ready to type.
  */
-export function tabTap(pathname: string, tab: AppTab, workspaceId: string): 'go' | 'top' {
-  return pathname === tabHref(tab, workspaceId) ? 'top' : 'go';
+export function tabTap(pathname: string, tab: AppTab, workspaceId: string): 'go' | 'top' | 'find' {
+  if (pathname !== tabHref(tab, workspaceId)) return 'go';
+  return tab === 'search' ? 'find' : 'top';
 }
 
 /** The screen beside `tab` that way, or null past either end. */

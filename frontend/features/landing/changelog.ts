@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-16',
     area: 'Product',
+    title: 'Tap Search again to type',
+    brief:
+      'On a phone, tapping the Search tab while on Search goes straight to the search box, with the keyboard up and the last words picked to replace.',
+    summary:
+      'On the Search screen, tap its tab again and the screen goes back to its top with the search box ready: focused, the keyboard up, and the words already there picked, so typing starts a new search at once. Every other tab still goes back to the top of its screen when tapped where you are.',
+    checked:
+      'Unit tests that tapping Search where you already are goes to its box, and that from elsewhere it goes to the screen as any tab does; lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-16',
+    area: 'Product',
     title: 'A dot on the Feed tab when there is something new',
     brief:
       'On a phone, the Feed tab shows a dot when someone has posted since you last caught up, as Chat and Inbox show their counts.',

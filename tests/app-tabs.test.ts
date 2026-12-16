@@ -91,3 +91,13 @@ describe('a tab tapped', () => {
     expect(tabTap(`/workspaces/${ws}/search/saved`, 'search', ws)).toBe('go');
   });
 });
+
+describe('Search tapped again', () => {
+  test('on the Search screen itself, a tap goes to the search box', () => {
+    expect(tabTap(`/workspaces/${ws}/search`, 'search', ws)).toBe('find');
+  });
+
+  test('from elsewhere it is gone to as any screen is', () => {
+    expect(tabTap(`/workspaces/${ws}/feed`, 'search', ws)).toBe('go');
+  });
+});
