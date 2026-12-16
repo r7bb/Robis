@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-15',
     area: 'Product',
+    title: 'L opens an issue’s labels',
+    brief:
+      'On an issue’s page, or in its peek over the board, L opens its labels with the first one ready to tick, and Escape closes them.',
+    summary:
+      'Labelling an issue no longer needs the mouse. Press L on an issue’s page, or in its peek over the board, and its labels open with focus on the first, so Tab and Space tick the ones it needs; Escape closes them and puts you back on the button. The key is listed under ? with the issue’s other keys, and it does nothing for someone who may only read the issue.',
+    checked:
+      'Unit tests that L in either case opens the labels, that it does nothing with Command held, and that the ? list names it and it does what the list says; lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-15',
+    area: 'Product',
     title: 'Find a label, or see the most used first',
     brief:
       'Once a workspace has six labels or more, the Labels page has a box to find one by name or description, and can list the most used first.',

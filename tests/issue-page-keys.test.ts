@@ -31,6 +31,12 @@ describe('issue page keys', () => {
     expect(press('r', { metaKey: true })).toBeNull();
   });
 
+  test('L, either case, opens its labels', () => {
+    expect(press('l')).toBe('labels');
+    expect(press('L')).toBe('labels');
+    expect(press('l', { metaKey: true })).toBeNull();
+  });
+
   test('with Command, Ctrl or Alt, held down, or another key: nothing', () => {
     expect(press('s', { metaKey: true })).toBeNull();
     expect(press('w', { ctrlKey: true })).toBeNull();
@@ -41,7 +47,7 @@ describe('issue page keys', () => {
 
   test('the ? list names a key for each of them, and each key does what it says', () => {
     const named = ISSUE_PAGE_SHORTCUTS.map((shortcut) => shortcut.keys.at(-1));
-    expect(named).toEqual(['S', 'W', 'I', '1', 'Y', 'Y', 'R', 'E']);
+    expect(named).toEqual(['S', 'W', 'I', '1', 'L', 'Y', 'Y', 'R', 'E']);
     expect(
       ISSUE_PAGE_SHORTCUTS.map((s) =>
         s.keys.includes('Shift') ? press('Y') : press(s.keys[0]!.toLowerCase()),
@@ -51,6 +57,7 @@ describe('issue page keys', () => {
       'watch',
       'assign-me',
       'priority',
+      'labels',
       'copy-link',
       'copy-branch',
       'reply',

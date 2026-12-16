@@ -3,10 +3,11 @@
 import { contracts, LABEL_COLOURS, type LabelColour } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { LabelChip } from '../../components/ui/badges.tsx';
 import { call } from '../../lib/api.ts';
 import { SOLID_DISABLED } from '../board/board-classes.ts';
+import { useOnIssueKey } from './use-issue-keys.ts';
 
 /**
  * An issue's labels (C1): its chips, and for anyone who may edit it, a list
@@ -27,6 +28,7 @@ export function LabelPicker({
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
   const [colour, setColour] = useState<LabelColour>('sky');
+  const { panel, toggleButton, closeOnEscape } = usePickerKeys(open, setOpen, canEdit);
 
   const labels = useQuery({
     queryKey: ['labels', workspaceId],
@@ -80,8 +82,10 @@ export function LabelPicker({
         ))}
         {canEdit && (
           <button
+            ref={toggleButton}
             type="button"
             aria-expanded={open}
+            aria-keyshortcuts="L"
             onClick={() => setOpen(!open)}
             className="rounded px-1.5 py-0.5 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft"
           >
@@ -91,7 +95,12 @@ export function LabelPicker({
       </div>
 
       {open && (
-        <div className="mt-2 rounded-lg border border-line bg-raised p-3">
+        // biome-ignore lint/a11y/noStaticElementInteractions: Escape from any field inside closes it.
+        <div
+          ref={panel}
+          onKeyDown={closeOnEscape}
+          className="mt-2 rounded-lg border border-line bg-raised p-3"
+        >
           <ul className="flex flex-wrap gap-2">
             {all.map((label) => (
               <li key={label.id}>
@@ -157,4 +166,33 @@ export function LabelPicker({
       )}
     </div>
   );
+}
+
+/**
+ * The picker's keys: L (the issue page's key) opens it with focus on the
+ * first label, and Escape from inside closes it and hands focus back to
+ * its button. Only for those who may edit, as the button is.
+ */
+function usePickerKeys(open: boolean, setOpen: (open: boolean) => void, canEdit: boolean) {
+  const panel = useRef<HTMLDivElement>(null);
+  const toggleButton = useRef<HTMLButtonElement>(null);
+  // Set by L, so the panel takes focus once open; a click leaves focus be.
+  const [focusOnOpen, setFocusOnOpen] = useState(false);
+  useOnIssueKey('labels', () => {
+    if (!canEdit) return;
+    setOpen(true);
+    setFocusOnOpen(true);
+  });
+  useEffect(() => {
+    if (!open || !focusOnOpen) return;
+    setFocusOnOpen(false);
+    panel.current?.querySelector<HTMLElement>('input')?.focus();
+  }, [open, focusOnOpen]);
+  const closeOnEscape = (event: KeyboardEvent) => {
+    if (event.key !== 'Escape') return;
+    event.stopPropagation();
+    setOpen(false);
+    toggleButton.current?.focus();
+  };
+  return { panel, toggleButton, closeOnEscape };
 }

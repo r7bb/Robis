@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **L opens an issue’s labels** (2026-12-15). On an issue’s page, or in its
+  peek over the board, L opens its labels with the first one ready to tick,
+  and Escape closes them.
 - **Find a label, or see the most used first** (2026-12-15). Once a
   workspace has six labels or more, the Labels page has a box to find one by
   name or description, and can list the most used first.
