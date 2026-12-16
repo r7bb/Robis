@@ -3,12 +3,15 @@
 import Link from 'next/link';
 import { useEffect, useId, useRef, useState } from 'react';
 import { formatRelative } from '../../lib/time.ts';
+import { usePanelPlace } from '../../lib/use-panel-place.ts';
 import type { FeedItem } from './describe.ts';
 
 /** How often the "2m" labels move on, so a quiet strip does not go stale. */
 const TICK_MS = 30_000;
 /** The earlier events the strip keeps to hand. */
 const EARLIER_SHOWN = 12;
+/** The earlier list's width on a wider screen (Tailwind's `32rem`). */
+const EARLIER_WIDTH = 512;
 
 /** One event: its workspace's colour, what happened and where, and when. */
 function FeedLine({ item, accentBy }: { item: FeedItem; accentBy: ReadonlyMap<string, string> }) {
@@ -52,6 +55,8 @@ function Earlier({
   const box = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const listId = useId();
+  // Lifted above the page: the banner it opens in stacks on its own, and clips.
+  const place = usePanelPlace<HTMLOListElement>(open, box, EARLIER_WIDTH);
 
   useEffect(() => {
     if (!open) return;
@@ -64,9 +69,14 @@ function Earlier({
       setOpen(false);
       trigger.current?.focus();
     }
+    const onMoved = () => setOpen(false);
     document.addEventListener('pointerdown', onPointer);
     document.addEventListener('keydown', onKey, true);
+    window.addEventListener('scroll', onMoved);
+    window.addEventListener('resize', onMoved);
     return () => {
+      window.removeEventListener('scroll', onMoved);
+      window.removeEventListener('resize', onMoved);
       document.removeEventListener('pointerdown', onPointer);
       document.removeEventListener('keydown', onKey, true);
     };
@@ -87,8 +97,11 @@ function Earlier({
       </button>
       {open ? (
         <ol
+          ref={place.panel}
           id={listId}
-          className="absolute right-0 top-full z-20 mt-2 w-[min(32rem,80vw)] space-y-0.5 rounded-xl border border-line bg-raised p-2 shadow-pop"
+          popover="manual"
+          style={place.style}
+          className="fixed inset-auto z-50 m-0 space-y-0.5 overflow-y-auto rounded-xl border border-line bg-raised p-2 text-content shadow-pop"
         >
           {items.map((item) => (
             <li key={item.id} className="text-sm">

@@ -23,4 +23,9 @@ describe('a panel opened from a button', () => {
   test('a panel never ends up wider than the screen leaves room for', () => {
     expect(panelBelow({ ...button, right: 790 }, 800).width).toBeLessThanOrEqual(800 - 16);
   });
+
+  test('a panel can ask for its own width on a wider screen', () => {
+    expect(panelBelow({ ...button, right: 1200 }, 1280, 512).width).toBe(512);
+    expect(panelBelow(button, 390, 512).width).toBeUndefined();
+  });
 });

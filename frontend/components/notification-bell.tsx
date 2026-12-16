@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { type PanelPlace, panelBelow } from '../lib/panel-place.ts';
+import { useEffect, useRef, useState } from 'react';
 import { useUnreadInTitle } from '../lib/unread-title.ts';
 import { useInboxView } from '../lib/use-inbox-view.ts';
+import { usePanelPlace } from '../lib/use-panel-place.ts';
 import { InboxList } from './inbox-list.tsx';
 
 /**
@@ -107,42 +107,4 @@ function useBumpOnRise(count: number | null): { on: boolean; done: () => void } 
     last.current = count;
   }, [count]);
   return { on, done: () => setOn(false) };
-}
-
-/**
- * The open panel lifted into the browser's top layer and set just under
- * the button (panel-place.ts). Lifted, nothing on the page can cover it:
- * a hero that stacks on its own, or a card that rises in, once drew over
- * the panel on a phone. A browser without popovers still gets it fixed
- * on top, as before.
- */
-function usePanelPlace(open: boolean, anchor: React.RefObject<HTMLElement | null>) {
-  const panel = useRef<HTMLDivElement>(null);
-  const [at, setAt] = useState<PanelPlace | null>(null);
-
-  useLayoutEffect(() => {
-    const element = panel.current;
-    const button = anchor.current;
-    if (!open || !element || !button) {
-      setAt(null);
-      return;
-    }
-    setAt(panelBelow(button.getBoundingClientRect(), window.innerWidth));
-    try {
-      element.showPopover?.();
-    } catch {
-      // Already open, or popovers unknown here: the fixed panel shows as it is.
-    }
-  }, [open, anchor]);
-
-  const style: React.CSSProperties = at
-    ? {
-        top: at.top,
-        left: at.left ?? 'auto',
-        right: at.right,
-        width: at.width ?? 'auto',
-        maxHeight: `calc(100dvh - ${at.top + 8}px)`,
-      }
-    : { visibility: 'hidden' };
-  return { panel, style };
 }

@@ -9,18 +9,18 @@
 const WIDE_FROM = 768;
 /** The gap between the button and the panel, and the least margin from the screen's edges. */
 const GAP = 8;
-/** The panel's width on a wider screen (Tailwind's `w-96`). */
+/** The panel's usual width on a wider screen (Tailwind's `w-96`). */
 const WIDTH = 384;
 
 type Box = { top: number; bottom: number; right: number };
 export type PanelPlace = { top: number; left?: number; right: number; width?: number };
 
-export function panelBelow(button: Box, viewportWidth: number): PanelPlace {
+export function panelBelow(button: Box, viewportWidth: number, width = WIDTH): PanelPlace {
   const top = button.bottom + GAP;
   if (viewportWidth < WIDE_FROM) return { top, left: GAP, right: GAP };
   return {
     top,
     right: Math.max(GAP, viewportWidth - button.right),
-    width: Math.min(WIDTH, viewportWidth - GAP * 2),
+    width: Math.min(width, viewportWidth - GAP * 2),
   };
 }

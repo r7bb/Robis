@@ -50,9 +50,9 @@ export const CHANGELOG: readonly Entry[] = [
     brief:
       'On a phone, the inbox opened from the home page no longer shows behind Catch me up and the activity river; it opens on top, just under its button.',
     summary:
-      'The home page’s banner stacks on its own, so the inbox panel opened inside it was drawn under the cards that follow, Catch me up and the activity river among them, and on a phone it was hard to read at all. The panel now opens in the browser’s top layer, above anything on the page, set just under the Inbox button: across the screen on a phone, lined up with the button on a wider one. Scrolling the page or turning the phone closes it, as it no longer moves with the button.',
+      'The home page’s banner stacks on its own, so the inbox panel opened inside it was drawn under the cards that follow, Catch me up and the activity river among them, and on a phone it was hard to read at all. The panel now opens in the browser’s top layer, above anything on the page, set just under the Inbox button: across the screen on a phone, lined up with the button on a wider one. The list of earlier events under the greeting, opened by Earlier, had the same fault and opens the same way now. Scrolling the page or turning the phone closes either, as they no longer move with their buttons.',
     checked:
-      'Unit tests that the panel opens just under its button, across a phone’s screen with a margin each side, and on a wider screen lined up with the button’s right edge at its usual width, never wider than the screen leaves room for; lint, typecheck and knip.',
+      'Unit tests that the panel opens just under its button, across a phone’s screen with a margin each side, and on a wider screen lined up with the button’s right edge at its usual width, never wider than the screen leaves room for, and at a width of its own when it asks for one; lint, typecheck and knip.',
   },
   {
     date: '2026-12-16',
