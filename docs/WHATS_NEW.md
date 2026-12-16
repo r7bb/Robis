@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Hold the Robis icon for Inbox, Chat, Feed or Search** (2026-12-16). With
+  Robis added to a phone’s home screen, holding its icon now offers Inbox,
+  Chat, Feed and Search, each opening straight into the workspace you last
+  had open.
 - **What’s new marks what arrived since your last visit** (2026-12-16).
   Coming back to this page, the entries added since you last opened it on
   that device carry a small New mark, so catching up does not mean reading

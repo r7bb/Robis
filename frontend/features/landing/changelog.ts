@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-16',
+    area: 'Product',
+    title: 'Hold the Robis icon for Inbox, Chat, Feed or Search',
+    brief:
+      'With Robis added to a phone’s home screen, holding its icon now offers Inbox, Chat, Feed and Search, each opening straight into the workspace you last had open.',
+    summary:
+      'Phones list an installed app’s shortcuts when its icon is held, as they do for mail and messaging apps. Robis now offers four: Inbox, Chat, Feed and Search. Each opens that screen in the workspace last open on that phone, which Robis notes on the device as you move between workspaces; with none noted yet, it opens your list of workspaces. Only the workspace’s id is kept. A phone that installed Robis before this picks the shortcuts up when it next refreshes the app’s details, which some do only after a reinstall.',
+    checked:
+      'Unit tests that a shortcut opens its screen in the last workspace; that with no workspace noted, or a kept value that is not a workspace id, or an unknown screen, it opens the list of workspaces; that every shortcut in the app’s manifest lands on a screen the shortcut page knows; lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-16',
     area: 'Site',
     title: 'What’s new marks what arrived since your last visit',
     brief:

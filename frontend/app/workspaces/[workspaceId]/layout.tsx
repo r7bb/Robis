@@ -3,6 +3,7 @@ import { RequireAvatar } from '../../../components/require-avatar.tsx';
 import { CommandProvider } from '../../../features/command/command-provider.tsx';
 import { SaphaPanelProvider } from '../../../features/sapha/panel/sapha-panel-provider.tsx';
 import { GoToKeys } from '../../../features/workspace/go-to-keys.tsx';
+import { RememberWorkspace } from '../../../features/workspace/remember-workspace.tsx';
 import { SearchKey } from '../../../features/workspace/search-key.tsx';
 
 /**
@@ -17,6 +18,7 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
         <RequireAvatar>{children}</RequireAvatar>
         <GoToKeys />
         <SearchKey />
+        <RememberWorkspace />
       </CommandProvider>
     </SaphaPanelProvider>
   );

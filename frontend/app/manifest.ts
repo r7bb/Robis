@@ -1,4 +1,13 @@
 import type { MetadataRoute } from 'next';
+import type { AppTab } from '../lib/app-tabs.ts';
+
+/** The home screen icon's shortcuts, in the order a phone lists them. */
+const SHORTCUTS: readonly { place: AppTab; name: string; description: string }[] = [
+  { place: 'inbox', name: 'Inbox', description: 'What needs you' },
+  { place: 'chat', name: 'Chat', description: 'Your rooms and messages' },
+  { place: 'feed', name: 'Feed', description: 'What the team is sharing' },
+  { place: 'search', name: 'Search', description: 'Find an issue, a document or a message' },
+];
 
 /**
  * The web app manifest (C8): what a phone needs to install Robis to its
@@ -24,6 +33,15 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
       { src: '/icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
     ],
+    // Hold the icon on the home screen for these; each opens in the workspace
+    // last open on the device (app/go/[place]).
+    shortcuts: SHORTCUTS.map(({ place, name, description }) => ({
+      name,
+      short_name: name,
+      description,
+      url: `/go/${place}`,
+      icons: [{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }],
+    })),
     // Share a photo, a PDF, a link or some words to Robis from another app (C8): the
     // service worker keeps them and the share page makes an issue of them.
     share_target: {

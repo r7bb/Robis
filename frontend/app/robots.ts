@@ -14,7 +14,7 @@ export const dynamic = 'force-dynamic';
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: '*', disallow: ['/api/', '/workspaces/', '/account'] },
+    rules: { userAgent: '*', disallow: ['/api/', '/workspaces/', '/account', '/go/'] },
     sitemap: `${siteOrigin().origin}/sitemap.xml`,
   };
 }

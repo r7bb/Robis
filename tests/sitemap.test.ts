@@ -51,7 +51,10 @@ describe('robots.txt', () => {
   test('keeps the private parts out and points to the sitemap on the site’s own address', () => {
     process.env.WEB_ORIGIN = 'https://robis.example';
     const made = robots();
-    expect(made.rules).toEqual({ userAgent: '*', disallow: ['/api/', '/workspaces/', '/account'] });
+    expect(made.rules).toEqual({
+      userAgent: '*',
+      disallow: ['/api/', '/workspaces/', '/account', '/go/'],
+    });
     expect(made.sitemap).toBe('https://robis.example/sitemap.xml');
   });
 });

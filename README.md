@@ -239,15 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Hold the Robis icon for Inbox, Chat, Feed or Search.** With Robis added
+  to a phone’s home screen, holding its icon now offers Inbox, Chat, Feed
+  and Search, each opening straight into the workspace you last had open.
 - **What’s new marks what arrived since your last visit.** Coming back to
   this page, the entries added since you last opened it on that device carry
   a small New mark, so catching up does not mean reading dates.
 - **Robis says when a new version is ready.** A Robis left open, on a
   phone’s home screen above all, now says when a newer version has been
   released and offers to reload, so fixes show without guessing.
-- **Share a comment or a message from the phone.** On a phone, a comment’s
-  link and a chat message’s link now open the phone’s share sheet too, so
-  every link button in Robis shares the same way.
 
 <!-- latest:end -->
 
