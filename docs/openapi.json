@@ -35424,6 +35424,46 @@
         }
       }
     },
+    "/workspaces/{workspaceId}/feed/news": {
+      "get": {
+        "operationId": "feed.news",
+        "summary": "Whether the feed has something new for you since you last caught up: a post or a picture from a room by someone else you have not muted.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "news": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "news"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/workspaces/{workspaceId}/posts": {
       "post": {
         "operationId": "posts.create",

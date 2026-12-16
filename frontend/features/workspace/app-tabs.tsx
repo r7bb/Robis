@@ -19,6 +19,7 @@ import {
   tabHref,
   tabTap,
 } from '../../lib/app-tabs.ts';
+import { useFeedNews } from '../../lib/use-feed-news.ts';
 import { useInbox } from '../../lib/use-inbox.ts';
 import { useUnread } from '../chat/use-reads.ts';
 import { noteTabMove } from './use-tab-swipe.ts';
@@ -43,7 +44,18 @@ const FACES: Record<AppTab, { icon: Icon; label: string }> = {
   search: { icon: MagnifyingGlassIcon, label: 'Search' },
 };
 
-function Face({ tab, current, badge }: { tab: AppTab; current: boolean; badge: string | null }) {
+function Face({
+  tab,
+  current,
+  badge,
+  dot = false,
+}: {
+  tab: AppTab;
+  current: boolean;
+  badge: string | null;
+  /** Something new, without a count: the feed's posts since you last caught up. */
+  dot?: boolean;
+}) {
   const { icon: Glyph, label } = FACES[tab];
   return (
     <>
@@ -55,9 +67,13 @@ function Face({ tab, current, badge }: { tab: AppTab; current: boolean; badge: s
             {badge}
           </span>
         ) : null}
+        {!badge && dot ? (
+          <span className="absolute -right-1 -top-0.5 size-2.5 rounded-full bg-accent ring-2 ring-raised" />
+        ) : null}
       </span>
       <span>{label}</span>
       {badge ? <span className="sr-only">, {badge} waiting</span> : null}
+      {!badge && dot ? <span className="sr-only">, new posts</span> : null}
     </>
   );
 }
@@ -83,6 +99,7 @@ export function AppTabs({ workspaceId }: { workspaceId: string }) {
   const current = tabAt(pathname, workspaceId);
   const inbox = useInbox();
   const unread = useUnread(workspaceId);
+  const feedNews = useFeedNews(workspaceId);
   const badges: Partial<Record<AppTab, string | null>> = {
     chat: badgeText(chatWaiting(unread)),
     inbox: badgeText(inbox.data?.unreadCount ?? 0),
@@ -111,7 +128,12 @@ export function AppTabs({ workspaceId }: { workspaceId: string }) {
               aria-current={here ? 'page' : undefined}
               className={`${TAB} ${here ? 'text-content' : 'text-muted hover:text-content'}`}
             >
-              <Face tab={tab} current={here} badge={badges[tab] ?? null} />
+              <Face
+                tab={tab}
+                current={here}
+                badge={badges[tab] ?? null}
+                dot={tab === 'feed' && feedNews && !here}
+              />
             </Link>
           );
         })}

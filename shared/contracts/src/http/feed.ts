@@ -143,6 +143,14 @@ export const feedContracts = {
     params: workspaceParams,
     response: z.object({ seenAt: timestamp }),
   }),
+  'feed.news': contract({
+    method: 'GET',
+    path: '/workspaces/:workspaceId/feed/news',
+    summary:
+      'Whether the feed has something new for you since you last caught up: a post or a picture from a room by someone else you have not muted.',
+    params: workspaceParams,
+    response: z.object({ news: z.boolean() }),
+  }),
   'posts.create': contract({
     method: 'POST',
     path: '/workspaces/:workspaceId/posts',

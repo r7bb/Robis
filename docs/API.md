@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-397 routes.
+398 routes.
 
 ## activity
 
@@ -1173,6 +1173,13 @@ React to one of this week’s celebrations, the same reactions a post has.
 
 - Answers: 204
 - Name: `feed.reactToCelebration`
+
+### `GET /workspaces/{workspaceId}/feed/news`
+
+Whether the feed has something new for you since you last caught up: a post or a picture from a room by someone else you have not muted.
+
+- Answers: 200
+- Name: `feed.news`
 
 ### `GET /workspaces/{workspaceId}/feed/projects`
 

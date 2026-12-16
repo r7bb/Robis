@@ -239,15 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A dot on the Feed tab when there is something new.** On a phone, the
+  Feed tab shows a dot when someone has posted since you last caught up, as
+  Chat and Inbox show their counts.
 - **Pull down to refresh on the phone.** On a phone, pulling the top of a
   screen down fetches it afresh: an arrow comes down as you pull and turns
   while the screen catches up.
 - **The inbox opens above everything on the home page.** On a phone, the
   inbox opened from the home page no longer shows behind Catch me up and the
   activity river; it opens on top, just under its button.
-- **Tap a tab to go back to the top.** On a phone, tapping the tab of the
-  screen you are on scrolls it back to the top; from a board, tapping Boards
-  goes back to the list of boards.
 
 <!-- latest:end -->
 

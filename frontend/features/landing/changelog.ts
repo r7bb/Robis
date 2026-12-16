@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-16',
     area: 'Product',
+    title: 'A dot on the Feed tab when there is something new',
+    brief:
+      'On a phone, the Feed tab shows a dot when someone has posted since you last caught up, as Chat and Inbox show their counts.',
+    summary:
+      'The bar at the bottom of the phone already counts the rooms and notifications waiting; now the Feed tab says when there is something new on the feed too. A small dot appears once someone else posts, or shares a picture in a room, after you last caught up with the feed, and goes as soon as you open it. Your own posts never light it, nor does anyone you muted, and it reads the same way the Everyone tab does. It arrives the moment the post does, with no checking in the background. Screen readers hear new posts on the tab.',
+    checked:
+      'Integration tests that a quiet feed has nothing new; that someone else’s post is new until you catch up, and the next one is new again; that your own posts never are; that a muted person’s are not; that another workspace’s posts are not new here; and that someone outside the workspace is turned away; lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-16',
+    area: 'Product',
     title: 'Pull down to refresh on the phone',
     brief:
       'On a phone, pulling the top of a screen down fetches it afresh: an arrow comes down as you pull and turns while the screen catches up.',

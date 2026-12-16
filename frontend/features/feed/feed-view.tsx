@@ -1,7 +1,7 @@
 'use client';
 
 import { can, contracts } from '@robis/shared';
-import { useInfiniteQuery, useMutation } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { Avatar } from '../../components/ui/avatar.tsx';
@@ -10,6 +10,7 @@ import { channelHref } from '../../lib/links.ts';
 import { factsOf, personTitle } from '../../lib/person-title.ts';
 import { ago } from '../../lib/time.ts';
 import { useArrivals } from '../../lib/use-arrivals.ts';
+import { feedNewsKey } from '../../lib/use-feed-news.ts';
 import { useMyId, usePeople } from '../../lib/use-people.ts';
 import { useScrollToHash } from '../../lib/use-scroll-to-hash.ts';
 import { useStories } from '../stories/stories-context.tsx';
@@ -69,8 +70,11 @@ function useFeed(workspaceId: string, me: string | null, scope: FeedScope) {
     seenOnArrival.current = firstPage.seenAt;
     arrivedAt.current = Date.now();
   }
+  const queries = useQueryClient();
   const { mutate: markSeen } = useMutation({
     mutationFn: () => call(contracts['feed.seen'], { params: { workspaceId } }),
+    // Caught up: the dot on the phone's Feed tab goes at once.
+    onSuccess: () => queries.setQueryData(feedNewsKey(workspaceId), { news: false }),
   });
   const marked = useRef(false);
   useEffect(() => {

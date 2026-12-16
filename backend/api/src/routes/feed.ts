@@ -14,6 +14,7 @@ import {
   and,
   desc,
   eq,
+  gt,
   gte,
   inArray,
   isNotNull,
@@ -271,6 +272,74 @@ export async function feedRoutes(app: FastifyInstance, opts: { db: Database }) {
         nextCursor:
           merged.length > FEED_PAGE && last ? encodeCursor({ at: last.at, id: last.id }) : null,
       };
+    },
+  );
+
+  /** Anything newer than `seenAt` (or ever, never caught up) by these authors: a post, or a room's picture. */
+  async function anyNewer(
+    workspaceId: string,
+    seenAt: Date | null,
+    authors: Authors,
+    withPictures: boolean,
+  ): Promise<boolean> {
+    const [post, picture] = await Promise.all([
+      db
+        .select({ id: posts.id })
+        .from(posts)
+        .where(
+          and(
+            eq(posts.workspaceId, workspaceId),
+            seenAt ? gt(posts.createdAt, seenAt) : undefined,
+            byAuthors(posts.authorId, authors),
+          ),
+        )
+        .limit(1),
+      withPictures
+        ? db
+            .select({ id: messages.id })
+            .from(messages)
+            .where(
+              and(
+                eq(messages.workspaceId, workspaceId),
+                isNotNull(messages.imageKey),
+                seenAt ? gt(messages.createdAt, seenAt) : undefined,
+                byAuthors(messages.authorId, authors),
+              ),
+            )
+            .limit(1)
+        : [],
+    ]);
+    return post.length > 0 || picture.length > 0;
+  }
+
+  serve(
+    app,
+    contracts['feed.news'],
+    { preHandler: [requireAuth, requireMembership(db, 'workspace:read')] },
+    async (request) => {
+      const { workspaceId, role } = currentMembership(request);
+      const user = currentUser(request);
+      const [choices, [membership]] = await Promise.all([
+        feedChoices(db, workspaceId, user.id),
+        db
+          .select({ seenAt: workspaceMembers.feedSeenAt })
+          .from(workspaceMembers)
+          .where(
+            and(
+              eq(workspaceMembers.workspaceId, workspaceId),
+              eq(workspaceMembers.userId, user.id),
+            ),
+          ),
+      ]);
+      // As the Everyone tab reads: all but those you muted, and never your own.
+      const authors: Authors = { except: [user.id, ...choices.muted] };
+      const news = await anyNewer(
+        workspaceId,
+        membership?.seenAt ?? null,
+        authors,
+        can(role, 'channel:read'),
+      );
+      return { news };
     },
   );
 
