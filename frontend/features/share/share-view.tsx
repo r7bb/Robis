@@ -4,11 +4,12 @@ import { contracts } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { type FormEvent, useEffect, useMemo, useState } from 'react';
+import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { ApiError, call } from '../../lib/api.ts';
 import { attachableKind, titleFromFileName } from '../../lib/attachable.ts';
 import { boardHref } from '../../lib/links.ts';
 import { remembered } from '../../lib/remembered.ts';
+import { type LinkShare, shareFromQuery } from '../../lib/share-link.ts';
 import { getSyncEngine } from '../../lib/sync.ts';
 import { AttachmentFiles } from '../issues/attachment-files.tsx';
 
@@ -58,6 +59,32 @@ async function readShare(): Promise<Shared | null> {
     }
   }
   return { title: head.title, text: head.text, url: head.url, images, pdfs };
+}
+
+/**
+ * Keep a share made by a link where a share from another app waits, so it
+ * lasts through signing in. Never in place of photos or PDFs still waiting
+ * to be filed: a link cannot throw those away.
+ */
+async function keepLinkedShare(linked: LinkShare) {
+  if (typeof caches === 'undefined') return;
+  const cache = await caches.open(SHARE_CACHE);
+  const waiting = await cache.match('/share/inbox/meta');
+  if (waiting && ((await waiting.json()) as { files?: number }).files) return;
+  for (const key of await cache.keys()) await cache.delete(key);
+  await cache.put('/share/inbox/meta', Response.json({ ...linked, files: 0, names: [] }));
+}
+
+/** What waits to be filed: a link's share kept first, or whatever another app shared. */
+async function loadShare(linked: LinkShare | null): Promise<Shared | null> {
+  const fromLink = linked ? { ...linked, images: [], pdfs: [] } : null;
+  try {
+    if (linked) await keepLinkedShare(linked);
+    return (await readShare()) ?? fromLink;
+  } catch {
+    // No cache to keep it in (a private window, say): it is still shown.
+    return fromLink;
+  }
 }
 
 async function forgetShare() {
@@ -142,16 +169,20 @@ export function ShareView() {
   const [title, setTitle] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Read once: a second run (a remount, strict mode) would race the first's keeping.
+  const loaded = useRef(false);
   const { boards, ready, signedOut } = useBoards();
 
   useEffect(() => {
-    readShare().then(
-      (found) => {
-        setShared(found);
-        if (found) setTitle(firstTitle(found));
-      },
-      () => setShared(null),
-    );
+    if (loaded.current) return;
+    loaded.current = true;
+    const linked = shareFromQuery(window.location.search);
+    // Read once and kept: the address is left plain, so a reload shows what is kept.
+    if (linked) window.history.replaceState(null, '', '/share');
+    loadShare(linked).then((found) => {
+      setShared(found);
+      if (found) setTitle(firstTitle(found));
+    });
   }, []);
 
   const chosen = boards.find((b) => `${b.workspaceId}:${b.projectId}` === picked) ?? boards[0];
@@ -199,7 +230,8 @@ export function ShareView() {
     return (
       <p className="text-sm text-muted">
         Nothing is waiting. Share a photo, a PDF or a link to Robis from another app, and it arrives
-        here.
+        here. A link can fill it in too:{' '}
+        <code className="break-all font-mono text-xs text-content">/share?title=…&amp;url=…</code>
       </p>
     );
   }

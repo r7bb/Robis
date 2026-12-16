@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A link that starts an issue** (2026-12-15). Opening /share with a title,
+  words or a web address in the link fills in a new issue, ready to pick a
+  board for, as a share from another app does.
 - **Label an issue from the palette** (2026-12-15). On an issue’s page, the
   palette offers Add label and Remove label for each of the workspace’s
   labels, found by typing the label’s name.

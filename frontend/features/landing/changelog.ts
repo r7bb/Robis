@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-15',
     area: 'Product',
+    title: 'A link that starts an issue',
+    brief:
+      'Opening /share with a title, words or a web address in the link fills in a new issue, ready to pick a board for, as a share from another app does.',
+    summary:
+      'Anything that can open a link can now start an issue: a bookmark, a script, a button in another tool. Open /share?title=…&text=…&url=… and the share page is filled in from it: the title as the issue’s title, the words and the address as its first comment. Pick the board and it is filed, offline too. It waits through signing in like a share from another app, but never in place of photos or PDFs still waiting to be filed. Only an address on the web is kept (never javascript:, data: or one hiding a name before the host), control and hidden direction marks come out, and the address bar is cleared once it is read.',
+    checked:
+      'Unit tests that a link’s title, words and web address are read and trimmed; that a link carrying none is no share; that only http and https addresses are kept, without a name or password or a line break in them; that control and direction marks come out while the words keep their line breaks; that each part is cut to the length a share from another app keeps, never between the halves of a character; lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-15',
+    area: 'Product',
     title: 'Label an issue from the palette',
     brief:
       'On an issue’s page, the palette offers Add label and Remove label for each of the workspace’s labels, found by typing the label’s name.',

@@ -239,15 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A link that starts an issue.** Opening /share with a title, words or a
+  web address in the link fills in a new issue, ready to pick a board for,
+  as a share from another app does.
 - **Label an issue from the palette.** On an issue’s page, the palette
   offers Add label and Remove label for each of the workspace’s labels,
   found by typing the label’s name.
 - **L opens an issue’s labels.** On an issue’s page, or in its peek over the
   board, L opens its labels with the first one ready to tick, and Escape
   closes them.
-- **Find a label, or see the most used first.** Once a workspace has six
-  labels or more, the Labels page has a box to find one by name or
-  description, and can list the most used first.
 
 <!-- latest:end -->
 
