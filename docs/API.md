@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-403 routes.
+405 routes.
 
 ## activity
 
@@ -2692,6 +2692,14 @@ Take down a reply you wrote, or as an admin, any. Its words go; the replies unde
 - Answers: 204
 - Name: `spaces.deleteReply`
 
+### `PATCH /workspaces/{workspaceId}/space-replies/{replyId}`
+
+Change the words of a reply you wrote; it is marked as edited. Anyone it newly @mentions is told. Only its writer may, admins included, and not in an archived space.
+
+- Body: `body` (required)
+- Answers: 200
+- Name: `spaces.editReply`
+
 ## space-threads
 
 ### `DELETE /workspaces/{workspaceId}/space-threads/{threadId}`
@@ -2707,6 +2715,14 @@ A thread and its replies, oldest first, each with the reply it answers.
 
 - Answers: 200
 - Name: `spaces.thread`
+
+### `PATCH /workspaces/{workspaceId}/space-threads/{threadId}`
+
+Change the title or words of a thread you started; it is marked as edited. Anyone it newly @mentions is told. Only its writer may, admins included, and not in an archived space.
+
+- Body: `title`, `body`
+- Answers: 200
+- Name: `spaces.editThread`
 
 ### `PUT /workspaces/{workspaceId}/space-threads/{threadId}/answer`
 

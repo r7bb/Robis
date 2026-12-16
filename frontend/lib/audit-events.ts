@@ -75,8 +75,13 @@ const PHRASES: Record<string, (payload: Payload) => string> = {
   'space.thread_created': (p) =>
     text(p, 'space') ? `started a thread in ${text(p, 'space')}` : 'started a thread',
   'space.thread_deleted': (p) => removal(p, 'thread'),
+  'space.thread_edited': (p) =>
+    p.titleChanged === true && p.bodyChanged !== true
+      ? 'retitled a thread in a space'
+      : 'edited a thread in a space',
   'space.replied': () => 'replied in a space',
   'space.reply_deleted': (p) => removal(p, 'reply in a space'),
+  'space.reply_edited': () => 'edited a reply in a space',
   'issue.created': (p) => issue(p, 'created'),
   'issue.status_changed': (p) => `moved ${text(p, 'key') ?? 'an issue'} ${moved(p)}`,
   'issue.updated': (p) => `edited ${text(p, 'key') ?? 'an issue'}`,

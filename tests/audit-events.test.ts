@@ -40,6 +40,8 @@ const WRITTEN = [
   'space.thread_unpinned',
   'space.archived',
   'space.unarchived',
+  'space.thread_edited',
+  'space.reply_edited',
 ];
 
 describe('describing audit events', () => {
@@ -80,6 +82,18 @@ describe('describing audit events', () => {
     );
     expect(describeEvent('space.updated', { renamedTo: 'IT help' })).toBe(
       'renamed a space to IT help',
+    );
+  });
+
+  test('a thread edit says whether only its title changed, never the words', () => {
+    expect(describeEvent('space.thread_edited', { titleChanged: true })).toBe(
+      'retitled a thread in a space',
+    );
+    expect(describeEvent('space.thread_edited', { titleChanged: true, bodyChanged: true })).toBe(
+      'edited a thread in a space',
+    );
+    expect(describeEvent('space.reply_edited', { threadId: 't' })).toBe(
+      'edited a reply in a space',
     );
   });
 

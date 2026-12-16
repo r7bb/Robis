@@ -299,8 +299,11 @@ reply, and the answerer when theirs is marked the answer; a space can be
 followed; similar threads show while a question is typed; Make an issue
 on a thread opens quick capture with its title and a link back; admins
 can pin up to three threads to the top of a space, rename a space and
-archive one; @mentions in threads and replies tell whoever is named; and
-the Spaces page has its own search box over every thread and reply.
+archive one; @mentions in threads and replies tell whoever is named;
+the Spaces page has its own search box over every thread and reply;
+each space says how many questions wait for an answer; half-written
+questions and replies are kept on the device; and writers can edit
+their own threads and replies, which are then marked as edited.
 
 Ideas for the next slices of Spaces, not built yet:
 

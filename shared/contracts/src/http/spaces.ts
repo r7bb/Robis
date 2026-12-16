@@ -58,6 +58,8 @@ const threadSummary = z.object({
   solved: z.boolean(),
   /** When a moderator pinned it to the top of its space; pinned threads list first. */
   pinnedAt: timestamp.nullable(),
+  /** When its writer last changed its title or words; null if never. */
+  editedAt: timestamp.nullable(),
   reactions,
 });
 
@@ -78,6 +80,8 @@ const reply = z.object({
   deleted: z.boolean(),
   depth: z.number().int().nonnegative(),
   createdAt: timestamp,
+  /** When its writer last changed its words; null if never, or once taken down. */
+  editedAt: timestamp.nullable(),
   reactions,
 });
 
@@ -209,6 +213,33 @@ export const spaceContracts = {
     params: replyParams,
     status: 204,
     response: null,
+  }),
+  'spaces.editThread': contract({
+    method: 'PATCH',
+    path: '/workspaces/:workspaceId/space-threads/:threadId',
+    summary:
+      'Change the title or words of a thread you started; it is marked as edited. Anyone it newly @mentions is told. Only its writer may, admins included, and not in an archived space.',
+    params: threadParams,
+    body: z
+      .object({
+        title: words(THREAD_TITLE_MAX_LENGTH).optional(),
+        body: z.string().trim().max(THREAD_BODY_MAX_LENGTH).optional(),
+      })
+      .refine((change) => change.title !== undefined || change.body !== undefined, {
+        message: 'Change the title, the words, or both',
+      }),
+    response: z.object({
+      thread: thread.pick({ id: true, title: true, body: true, editedAt: true }),
+    }),
+  }),
+  'spaces.editReply': contract({
+    method: 'PATCH',
+    path: '/workspaces/:workspaceId/space-replies/:replyId',
+    summary:
+      'Change the words of a reply you wrote; it is marked as edited. Anyone it newly @mentions is told. Only its writer may, admins included, and not in an archived space.',
+    params: replyParams,
+    body: z.object({ body: words(SPACE_REPLY_MAX_LENGTH) }),
+    response: z.object({ reply: reply.pick({ id: true, body: true, editedAt: true }) }),
   }),
   'spaces.solve': contract({
     method: 'PUT',

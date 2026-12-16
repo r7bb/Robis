@@ -640,3 +640,107 @@ describe('questions waiting in a space', () => {
     expect(await waiting()).toBe(1);
   });
 });
+
+describe('editing your own words', () => {
+  const editThread = (actor: Actor, ws: string, threadId: string, payload: unknown) =>
+    request(`${ws}/space-threads/${threadId}`, { method: 'PATCH', actor, payload });
+  const editReply = (actor: Actor, ws: string, replyId: string, payload: unknown) =>
+    request(`${ws}/space-replies/${replyId}`, { method: 'PATCH', actor, payload });
+  const read = async (actor: Actor, ws: string, threadId: string) =>
+    (await request(`${ws}/space-threads/${threadId}`, { actor })).json<{
+      thread: { title: string; body: string; editedAt: string | null };
+      replies: { id: string; body: string; editedAt: string | null }[];
+    }>();
+
+  test('the writer changes a thread’s title and words, and it reads as edited', async () => {
+    const { member, ws } = await team();
+    const desk = await space(member, ws);
+    const asked = await thread(member, ws, desk.id);
+    expect((await read(member, ws, asked.id)).thread.editedAt).toBeNull();
+
+    const done = await editThread(member, ws, asked.id, {
+      title: '  VPN drops at noon and one  ',
+      body: 'Only on Wi-Fi.',
+    });
+    expect(done.statusCode).toBe(200);
+    expect(done.json<{ thread: { title: string } }>().thread.title).toBe(
+      'VPN drops at noon and one',
+    );
+    const after = await read(member, ws, asked.id);
+    expect(after.thread).toMatchObject({
+      title: 'VPN drops at noon and one',
+      body: 'Only on Wi-Fi.',
+    });
+    expect(after.thread.editedAt).toBeString();
+  });
+
+  test('the writer changes a reply’s words; nobody else may, admins included', async () => {
+    const { owner, member, guest, ws } = await team();
+    const desk = await space(owner, ws);
+    const asked = await thread(owner, ws, desk.id);
+    const answer = await reply(guest, ws, asked.id, 'Turn off the backup.');
+
+    expect((await editReply(owner, ws, answer.id, { body: 'Rewritten' })).statusCode).toBe(403);
+    expect((await editReply(member, ws, answer.id, { body: 'Rewritten' })).statusCode).toBe(403);
+    expect((await editThread(member, ws, asked.id, { title: 'Mine' })).statusCode).toBe(403);
+    const done = await editReply(guest, ws, answer.id, { body: 'Turn off the noon backup.' });
+    expect(done.statusCode).toBe(200);
+    const [shown] = (await read(owner, ws, asked.id)).replies;
+    expect(shown).toMatchObject({ body: 'Turn off the noon backup.' });
+    expect(shown?.editedAt).toBeString();
+  });
+
+  test('the same words again change nothing and are not marked as edited', async () => {
+    const { member, ws } = await team();
+    const desk = await space(member, ws);
+    const asked = await thread(member, ws, desk.id);
+    const mine = await reply(member, ws, asked.id, 'Same words');
+    expect((await editReply(member, ws, mine.id, { body: '  Same words ' })).statusCode).toBe(200);
+    expect(
+      (await editThread(member, ws, asked.id, { title: 'VPN drops at noon' })).statusCode,
+    ).toBe(200);
+    const after = await read(member, ws, asked.id);
+    expect(after.thread.editedAt).toBeNull();
+    expect(after.replies[0]?.editedAt).toBeNull();
+  });
+
+  test('empty words, no change at all, or a reply taken down are refused', async () => {
+    const { member, ws } = await team();
+    const desk = await space(member, ws);
+    const asked = await thread(member, ws, desk.id);
+    const mine = await reply(member, ws, asked.id, 'Soon gone');
+    expect((await editReply(member, ws, mine.id, { body: '   ' })).statusCode).toBe(400);
+    expect((await editThread(member, ws, asked.id, { title: ' ' })).statusCode).toBe(400);
+    expect((await editThread(member, ws, asked.id, {})).statusCode).toBe(400);
+    await request(`${ws}/space-replies/${mine.id}`, { method: 'DELETE', actor: member });
+    expect((await editReply(member, ws, mine.id, { body: 'Back again' })).statusCode).toBe(404);
+  });
+
+  test('an archived space takes no edits', async () => {
+    const { owner, member, ws } = await team();
+    const desk = await space(owner, ws);
+    const asked = await thread(member, ws, desk.id);
+    const mine = await reply(member, ws, asked.id, 'Before the archive');
+    await request(`${ws}/spaces/${desk.id}/archive`, { method: 'PUT', actor: owner });
+    const thrown = await editThread(member, ws, asked.id, { title: 'After' });
+    expect(thrown.statusCode).toBe(409);
+    expect(thrown.json<{ error: string }>().error).toBe('space_archived');
+    expect((await editReply(member, ws, mine.id, { body: 'After' })).statusCode).toBe(409);
+  });
+
+  test('nobody outside the workspace, or naming another workspace’s thread, can edit', async () => {
+    const { member, ws } = await team();
+    const desk = await space(member, ws);
+    const asked = await thread(member, ws, desk.id);
+    const mine = await reply(member, ws, asked.id, 'Mine');
+    const stranger = await createActor('Stranger');
+    const theirs = await createWorkspace(stranger);
+    const elsewhere = `/workspaces/${theirs.id}`;
+    expect((await editThread(stranger, ws, asked.id, { title: 'x' })).statusCode).toBe(404);
+    expect((await editReply(stranger, ws, mine.id, { body: 'x' })).statusCode).toBe(404);
+    expect((await editThread(stranger, elsewhere, asked.id, { title: 'x' })).statusCode).toBe(404);
+    expect((await editReply(stranger, elsewhere, mine.id, { body: 'x' })).statusCode).toBe(404);
+    expect((await editReply(member, ws, 'not-a-reply', { body: 'x' })).statusCode).toBe(404);
+    expect((await editThread(member, ws, 'not-a-thread', { title: 'x' })).statusCode).toBe(404);
+  });
+});

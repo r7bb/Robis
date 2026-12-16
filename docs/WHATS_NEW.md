@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Edit your own questions and replies** (2026-12-16). In Spaces you can
+  now fix a typo or add a detail to a thread you started or a reply you
+  wrote, and it is marked as edited.
 - **Half-written questions and replies wait for you** (2026-12-16). A
   question or reply you started in Spaces is kept on your device, so leaving
   the page, reloading or closing the box no longer loses it.

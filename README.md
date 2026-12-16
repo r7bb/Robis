@@ -239,15 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Edit your own questions and replies.** In Spaces you can now fix a typo
+  or add a detail to a thread you started or a reply you wrote, and it is
+  marked as edited.
 - **Half-written questions and replies wait for you.** A question or reply
   you started in Spaces is kept on your device, so leaving the page,
   reloading or closing the box no longer loses it.
 - **See where questions are waiting.** Each space on the Spaces page now
   says how many of its questions are waiting for an answer, and a click on
   that opens just those questions.
-- **Archive a space.** Admins can archive a space that has run its course:
-  its threads still read and turn up in search, but nobody can start a
-  thread or reply until it is opened again.
 
 <!-- latest:end -->
 

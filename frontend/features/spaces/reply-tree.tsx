@@ -16,6 +16,7 @@ import { MentionText } from '../feed/mention-text.tsx';
 import { ReactionBar } from '../feed/reaction-bar.tsx';
 import { mentionFieldProps } from './mention-field.ts';
 import { descendants, type ReplyNode, threadKey } from './spaces-model.ts';
+import { EditedMark, ReplyEditor } from './word-edit.tsx';
 
 /**
  * A thread's replies as a tree: each reply with its reactions, Reply, and
@@ -179,14 +180,17 @@ function ReplyActions({
   node,
   ctx,
   onReply,
+  onEdit,
 }: {
   node: ReplyNode;
   ctx: TreeContext;
   onReply: () => void;
+  onEdit: () => void;
 }) {
   const { mark, remove } = useReplyActions(ctx);
   const isAnswer = ctx.solvedReplyId === node.id;
-  const mayRemove = ctx.me === node.authorId || ctx.mayModerate;
+  const mine = ctx.me === node.authorId;
+  const mayRemove = mine || ctx.mayModerate;
   return (
     <div className="mt-1.5 flex flex-wrap items-center gap-0.5">
       {ctx.mayReply ? (
@@ -195,6 +199,11 @@ function ReplyActions({
           {ctx.drafts.has(replyDraftBox(ctx.threadId, node.id)) ? (
             <span className="ml-1 text-[10px] text-accent-soft">Draft</span>
           ) : null}
+        </button>
+      ) : null}
+      {mine && ctx.mayReply ? (
+        <button type="button" className={QUIET} onClick={onEdit}>
+          Edit
         </button>
       ) : null}
       {ctx.mayMark ? (
@@ -231,6 +240,19 @@ function ReplyBody({
   onReply: () => void;
 }) {
   const { react } = useReplyActions(ctx);
+  const [editing, setEditing] = useState(false);
+  if (editing) {
+    return (
+      <ReplyEditor
+        workspaceId={ctx.workspaceId}
+        threadId={ctx.threadId}
+        replyId={node.id}
+        words={node.body}
+        me={ctx.me}
+        onDone={() => setEditing(false)}
+      />
+    );
+  }
   return (
     <>
       <p className="mt-1.5 whitespace-pre-wrap break-words text-sm leading-relaxed text-content">
@@ -240,6 +262,7 @@ function ReplyBody({
           people={ctx.people}
           me={ctx.me}
         />
+        <EditedMark at={node.editedAt} />
       </p>
       <div className="mt-2">
         <ReactionBar
@@ -251,7 +274,7 @@ function ReplyBody({
           only={['helpful', 'thanks', 'insightful', 'celebrate']}
         />
       </div>
-      <ReplyActions node={node} ctx={ctx} onReply={onReply} />
+      <ReplyActions node={node} ctx={ctx} onReply={onReply} onEdit={() => setEditing(true)} />
     </>
   );
 }

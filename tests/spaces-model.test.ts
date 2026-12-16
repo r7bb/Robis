@@ -20,6 +20,7 @@ const reply = (id: string, parentId: string | null): Reply => ({
   authorId: '00000000-0000-4000-8000-000000000001',
   body: id,
   deleted: false,
+  editedAt: null,
   depth: 0,
   createdAt: '2026-11-23T09:00:00.000Z',
   reactions: noReactions(),

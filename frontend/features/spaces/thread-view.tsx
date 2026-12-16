@@ -4,7 +4,7 @@ import { can, contracts, type Role } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { call, type Member } from '../../lib/api.ts';
 import { replyDraftBox } from '../../lib/kept-draft.ts';
@@ -32,6 +32,7 @@ import {
   type ThreadPage,
   threadKey,
 } from './spaces-model.ts';
+import { EditedMark, ThreadEditor } from './word-edit.tsx';
 
 /**
  * A thread: what was asked or shared, the reply marked as the answer
@@ -39,6 +40,56 @@ import {
  */
 
 type Thread = ThreadPage['thread'];
+
+/** A thread's title, who started it and when, and its words; or the editor in their place. */
+function ThreadWords({
+  workspaceId,
+  thread,
+  people,
+  me,
+  editing,
+  onDone,
+}: {
+  workspaceId: string;
+  thread: Thread;
+  people: ReadonlyMap<string, Member>;
+  me: string | null;
+  editing: boolean;
+  onDone: () => void;
+}) {
+  const author = people.get(thread.authorId);
+  return (
+    <>
+      {editing ? (
+        <ThreadEditor workspaceId={workspaceId} thread={thread} me={me} onDone={onDone} />
+      ) : (
+        <h1 className="mt-2 text-pretty text-xl font-semibold tracking-tight text-content">
+          {thread.title}
+        </h1>
+      )}
+      <div className="mt-2 flex items-center gap-2 text-xs text-faint">
+        <Avatar
+          name={author?.name ?? 'Someone'}
+          seed={thread.authorId}
+          avatar={author?.avatar ?? null}
+          size="sm"
+        />
+        <span>
+          <span title={personTitle(author?.name ?? 'Someone', factsOf(author), new Date())}>
+            {author?.name ?? 'Someone'}
+          </span>{' '}
+          · {ago(thread.createdAt)} · {repliesLine(thread.replyCount)}
+        </span>
+        <EditedMark at={thread.editedAt} />
+      </div>
+      {thread.body && !editing ? (
+        <p className="mt-4 whitespace-pre-wrap break-words text-sm leading-relaxed text-content">
+          <MentionText text={thread.body} workspaceId={workspaceId} people={people} me={me} />
+        </p>
+      ) : null}
+    </>
+  );
+}
 
 function ThreadArticle({
   workspaceId,
@@ -60,6 +111,9 @@ function ThreadArticle({
   mayPin: boolean;
 }) {
   const router = useRouter();
+  const [editing, setEditing] = useState(false);
+  // Only whoever started it changes its words, and not once its space is archived.
+  const mayEdit = me === thread.authorId && !thread.spaceArchived;
   const queryClient = useQueryClient();
   const react = useMutation({
     mutationFn: ({ reaction, on }: { reaction: Reaction; on: boolean }) =>
@@ -87,7 +141,6 @@ function ThreadArticle({
       void queryClient.invalidateQueries({ queryKey: spacesKey(workspaceId) });
     },
   });
-  const author = people.get(thread.authorId);
   return (
     <article className="mt-3 rounded-2xl border border-line bg-raised p-5 shadow-sm">
       <div className="flex flex-wrap items-center gap-1.5">
@@ -95,28 +148,14 @@ function ThreadArticle({
         {thread.pinnedAt ? <PinnedChip /> : null}
         {thread.solved ? <SolvedChip /> : null}
       </div>
-      <h1 className="mt-2 text-pretty text-xl font-semibold tracking-tight text-content">
-        {thread.title}
-      </h1>
-      <div className="mt-2 flex items-center gap-2 text-xs text-faint">
-        <Avatar
-          name={author?.name ?? 'Someone'}
-          seed={thread.authorId}
-          avatar={author?.avatar ?? null}
-          size="sm"
-        />
-        <span>
-          <span title={personTitle(author?.name ?? 'Someone', factsOf(author), new Date())}>
-            {author?.name ?? 'Someone'}
-          </span>{' '}
-          · {ago(thread.createdAt)} · {repliesLine(thread.replyCount)}
-        </span>
-      </div>
-      {thread.body ? (
-        <p className="mt-4 whitespace-pre-wrap break-words text-sm leading-relaxed text-content">
-          <MentionText text={thread.body} workspaceId={workspaceId} people={people} me={me} />
-        </p>
-      ) : null}
+      <ThreadWords
+        workspaceId={workspaceId}
+        thread={thread}
+        people={people}
+        me={me}
+        editing={editing}
+        onDone={() => setEditing(false)}
+      />
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <ReactionBar
           reactions={thread.reactions}
@@ -127,6 +166,15 @@ function ThreadArticle({
         />
         <div className="ml-auto flex items-center gap-1">
           <RemindMe workspaceId={workspaceId} about="thread" id={thread.id} />
+          {mayEdit && !editing ? (
+            <button
+              type="button"
+              onClick={() => setEditing(true)}
+              className="rounded-md px-2 py-1 text-xs text-muted hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+            >
+              Edit
+            </button>
+          ) : null}
           {mayPin ? (
             <button
               type="button"

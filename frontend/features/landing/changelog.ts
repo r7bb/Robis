@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-16',
     area: 'Product',
+    title: 'Edit your own questions and replies',
+    brief:
+      'In Spaces you can now fix a typo or add a detail to a thread you started or a reply you wrote, and it is marked as edited.',
+    summary:
+      'A thread you started now has an Edit button beside Remind me, which lets you change its title and details in place; each reply you wrote has Edit beside Reply. Cmd or Ctrl with Enter saves and Escape leaves the words as they were. Changed words carry a small (edited) mark, with when on hover. Only whoever wrote something can change it: an admin can still take a reply down, but never rewrite it. An archived space takes no edits. Someone an edit newly @mentions hears of it once; nobody already told hears again. Saving the same words changes nothing and adds no mark. Notices already sent keep the words they went out with, so check before you post anything private. Edits are limited to 30 an hour, so editing cannot be used to ping people over and over. The audit trail records that a thread or reply was edited, never the words.',
+    checked:
+      'Integration tests against Postgres that only the writer may edit, admins included; that empty words or no change at all are refused; that a reply taken down stays down; that an archived space refuses edits with 409; that nobody outside the workspace or naming another workspace’s thread can edit; and that an edit tells someone newly mentioned once and tells nobody else again. A security review found nothing critical or high; it led to the hourly edit limit. A unit test for the audit wording; lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-16',
+    area: 'Product',
     title: 'Half-written questions and replies wait for you',
     brief:
       'A question or reply you started in Spaces is kept on your device, so leaving the page, reloading or closing the box no longer loses it.',

@@ -140,6 +140,7 @@ export async function threadSummaries(db: Database, rows: ThreadRow[]) {
     replyCount: counts.get(row.id) ?? 0,
     solved: row.solvedReplyId !== null,
     pinnedAt: row.pinnedAt,
+    editedAt: row.editedAt,
     reactions: reactions.get(row.id)!,
   }));
 }
@@ -155,6 +156,7 @@ export function replyWire(row: ReplyRow, reactions: Reactions) {
     deleted,
     depth: row.depth,
     createdAt: row.createdAt,
+    editedAt: deleted ? null : row.editedAt,
     reactions: deleted ? noReactions() : reactions,
   };
 }

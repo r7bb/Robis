@@ -257,6 +257,46 @@ describe('mentions in a new thread', () => {
   });
 });
 
+describe('mentions added by an edit', () => {
+  test('a reply edited to name someone tells them once; others hear nothing again', async () => {
+    const { asker, helper, third, ws } = await team();
+    const asked = await question(asker, ws);
+    const first = await reply(helper, ws, asked.id, 'Is it the backup?');
+    await runJobs();
+    const edit = (body: string) =>
+      request(`${ws}/space-replies/${first.id}`, {
+        method: 'PATCH',
+        actor: helper,
+        payload: { body },
+      });
+    expect((await edit(`Is it the backup? @${third.username} would know`)).statusCode).toBe(200);
+    await runJobs();
+    expect((await edit(`Is it the backup, @${third.username}?`)).statusCode).toBe(200);
+    await runJobs();
+
+    expect((await inbox(third)).map((n) => n.kind)).toEqual(['mention']);
+    expect((await inbox(asker)).map((n) => n.kind)).toEqual(['space_reply']);
+    expect(await inbox(helper)).toEqual([]);
+  });
+
+  test('a thread edited to name someone tells them once', async () => {
+    const { asker, third, ws } = await team();
+    const asked = await question(asker, ws);
+    const edit = (body: string) =>
+      request(`${ws}/space-threads/${asked.id}`, {
+        method: 'PATCH',
+        actor: asker,
+        payload: { body },
+      });
+    expect((await edit(`Every day. @${third.username} seen this?`)).statusCode).toBe(200);
+    expect((await edit(`Every day at noon. @${third.username} seen this?`)).statusCode).toBe(200);
+    await runJobs();
+    const items = await inbox(third);
+    expect(items.map((n) => n.kind)).toEqual(['mention']);
+    expect(items[0]?.payload).toMatchObject({ threadId: asked.id });
+  });
+});
+
 describe('answers marked', () => {
   test('whoever answered hears once, however often it is marked again', async () => {
     const { asker, helper, ws } = await team();

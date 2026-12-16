@@ -37,6 +37,7 @@ import {
   threadIn,
   threadSummaries,
 } from '../spaces/wire.ts';
+import { spaceWordEditRoutes } from '../spaces/word-edit-routes.ts';
 
 /** Spaces, threads and replies a person may write in an hour, as on the feed. */
 const WRITES_PER_HOUR = 60;
@@ -371,5 +372,6 @@ export async function spaceRoutes(app: FastifyInstance, opts: { db: Database }) 
   await spaceReplyRoutes(app, { db, notify, writeLimit });
   await spacePinRoutes(app, { db, notify, writeLimit });
   await spaceEditRoutes(app, { db, notify, writeLimit });
+  await spaceWordEditRoutes(app, { db, notify, writeLimit });
   await similarThreadRoutes(app, { db });
 }

@@ -1807,6 +1807,8 @@ export const spaceThreads = pgTable(
     solvedAt: timestamp('solved_at', { withTimezone: true }),
     /** When a moderator pinned it to the top of its space; null when it is not pinned. */
     pinnedAt: timestamp('pinned_at', { withTimezone: true }),
+    /** When its writer last changed its title or words; null if never. */
+    editedAt: timestamp('edited_at', { withTimezone: true }),
     lastActivityAt: timestamp('last_activity_at', { withTimezone: true }).notNull().defaultNow(),
     createdAt: createdAt(),
     /** For search: the title weighs more than the body. */
@@ -1842,6 +1844,8 @@ export const spaceReplies = pgTable(
     body: text('body').notNull(),
     depth: integer('depth').notNull().default(0),
     deletedAt: timestamp('deleted_at', { withTimezone: true }),
+    /** When its writer last changed its words; null if never. */
+    editedAt: timestamp('edited_at', { withTimezone: true }),
     createdAt: createdAt(),
     /** For search; empty once taken down, as the body is. */
     searchVector: tsvector('search_vector').generatedAlwaysAs(
