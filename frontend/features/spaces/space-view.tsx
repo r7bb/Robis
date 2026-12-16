@@ -4,6 +4,7 @@ import { ArchiveIcon, PencilSimpleIcon } from '@phosphor-icons/react';
 import { can, contracts } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { type RefObject, useRef, useState } from 'react';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { call, type Member } from '../../lib/api.ts';
@@ -21,6 +22,8 @@ import {
   repliesLine,
   SORTS,
   type Space,
+  sortedSpaceHref,
+  sortFrom,
   spacesKey,
   type ThreadSort,
   type ThreadSummary,
@@ -248,7 +251,11 @@ function SpaceHeading({
 export function SpaceView({ workspaceId, spaceId }: { workspaceId: string; spaceId: string }) {
   const { role } = useWorkspaceRole();
   const { people } = usePeople(workspaceId);
-  const [sort, setSort] = useState<ThreadSort>('active');
+  const router = useRouter();
+  // The sort lives in the address, so Unanswered can be linked to and kept on reload.
+  const sort = sortFrom(useSearchParams().get('sort'));
+  const setSort = (next: ThreadSort) =>
+    router.replace(sortedSpaceHref(workspaceId, spaceId, next), { scroll: false });
   const page = useQuery({
     queryKey: [...spacesKey(workspaceId), spaceId, sort],
     queryFn: () =>

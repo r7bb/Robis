@@ -7,6 +7,8 @@ import {
   openAndArchived,
   type Reply,
   repliesLine,
+  sortedSpaceHref,
+  sortFrom,
   tileTone,
 } from '@robis/web/features/spaces/spaces-model.ts';
 
@@ -70,5 +72,22 @@ describe('open and archived spaces', () => {
     const { open, archived } = openAndArchived(spaces);
     expect(open.map((space) => space.id)).toEqual(['a', 'c']);
     expect(archived.map((space) => space.id)).toEqual(['b']);
+  });
+});
+
+describe('a space’s sort in its address', () => {
+  test('reads a known sort, and Active for anything else', () => {
+    expect(sortFrom('unanswered')).toBe('unanswered');
+    expect(sortFrom('top')).toBe('top');
+    expect(sortFrom(null)).toBe('active');
+    expect(sortFrom('toString')).toBe('active');
+    expect(sortFrom('loudest')).toBe('active');
+  });
+
+  test('writes the sort, leaving Active unsaid', () => {
+    expect(sortedSpaceHref('ws-1', 'sp-1', 'unanswered')).toBe(
+      '/workspaces/ws-1/spaces/sp-1?sort=unanswered',
+    );
+    expect(sortedSpaceHref('ws-1', 'sp-1', 'active')).toBe('/workspaces/ws-1/spaces/sp-1');
   });
 });

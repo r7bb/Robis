@@ -240,8 +240,8 @@ no write lost and nothing done twice.
 <!-- latest:start -->
 
 - **See where questions are waiting.** Each space on the Spaces page now
-  says how many of its questions are waiting for an answer, so it is plain
-  at a glance where help is needed.
+  says how many of its questions are waiting for an answer, and a click on
+  that opens just those questions.
 - **Archive a space.** Admins can archive a space that has run its course:
   its threads still read and turn up in search, but nobody can start a
   thread or reply until it is opened again.

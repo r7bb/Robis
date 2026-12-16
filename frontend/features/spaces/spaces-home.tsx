@@ -14,7 +14,14 @@ import { ago } from '../../lib/time.ts';
 import { usePeople } from '../../lib/use-people.ts';
 import { useWorkspaceRole } from '../workspace/page-frame.tsx';
 import { MostHelpful } from './leaders.tsx';
-import { FIELD, openAndArchived, type Space, spacesKey, tileTone } from './spaces-model.ts';
+import {
+  FIELD,
+  openAndArchived,
+  type Space,
+  sortedSpaceHref,
+  spacesKey,
+  tileTone,
+} from './spaces-model.ts';
 
 /**
  * Spaces: the workspace's topics, each a place to ask and to share what
@@ -24,11 +31,10 @@ import { FIELD, openAndArchived, type Space, spacesKey, tileTone } from './space
 
 function SpaceCard({ workspaceId, space }: { workspaceId: string; space: Space }) {
   const { t, plural } = useT();
+  const waiting = space.unansweredCount > 0 && !space.archivedAt;
+  // The whole card opens the space; the waiting line, above it, opens Unanswered.
   return (
-    <Link
-      href={spaceHref(workspaceId, space.id)}
-      className="group flex h-full flex-col rounded-xl border border-line bg-raised p-4 shadow-sm transition-[border-color,transform,box-shadow] hover:-translate-y-0.5 hover:border-accent-soft/50 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
-    >
+    <article className="group relative flex h-full flex-col rounded-xl border border-line bg-raised p-4 shadow-sm transition-[border-color,transform,box-shadow] focus-within:ring-2 focus-within:ring-accent-soft hover:-translate-y-0.5 hover:border-accent-soft/50 hover:shadow-md">
       <div className="flex items-center gap-3">
         <span
           aria-hidden="true"
@@ -38,7 +44,12 @@ function SpaceCard({ workspaceId, space }: { workspaceId: string; space: Space }
         </span>
         <div className="min-w-0">
           <h3 className="truncate text-sm font-semibold text-content group-hover:text-accent-soft">
-            {space.name}
+            <Link
+              href={spaceHref(workspaceId, space.id)}
+              className="outline-none after:absolute after:inset-0 after:rounded-xl"
+            >
+              {space.name}
+            </Link>
           </h3>
           <p className="text-xs text-faint">
             {plural('spaces.threads', space.threadCount)}
@@ -51,13 +62,16 @@ function SpaceCard({ workspaceId, space }: { workspaceId: string; space: Space }
       {space.description ? (
         <p className="mt-3 line-clamp-2 text-sm text-muted">{space.description}</p>
       ) : null}
-      {space.unansweredCount > 0 && !space.archivedAt ? (
-        <p className="mt-auto flex items-center gap-1.5 pt-3 text-xs font-medium text-accent-soft">
+      {waiting ? (
+        <Link
+          href={sortedSpaceHref(workspaceId, space.id, 'unanswered')}
+          className="relative z-10 mt-auto flex w-fit items-center gap-1.5 rounded-md pt-3 text-xs font-medium text-accent-soft hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+        >
           <QuestionIcon aria-hidden="true" className="h-3.5 w-3.5" />
           {plural('spaces.waiting', space.unansweredCount)}
-        </p>
+        </Link>
       ) : null}
-    </Link>
+    </article>
   );
 }
 

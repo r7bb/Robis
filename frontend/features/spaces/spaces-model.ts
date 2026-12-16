@@ -49,6 +49,17 @@ export const SORTS: Record<ThreadSort, string> = {
   unanswered: 'Unanswered',
 };
 
+/** The sort named in a space's address, or Active when it names none we know. */
+export function sortFrom(param: string | null): ThreadSort {
+  return param && Object.hasOwn(SORTS, param) ? (param as ThreadSort) : 'active';
+}
+
+/** A space's address with its sort, leaving Active, the usual one, unsaid. */
+export function sortedSpaceHref(workspaceId: string, spaceId: string, sort: ThreadSort): string {
+  const base = `/workspaces/${workspaceId}/spaces/${spaceId}`;
+  return sort === 'active' ? base : `${base}?sort=${sort}`;
+}
+
 export const PERIODS: Record<LeaderPeriod, string> = {
   week: 'This week',
   month: 'This month',
