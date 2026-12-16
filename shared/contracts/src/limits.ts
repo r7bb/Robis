@@ -126,8 +126,8 @@ export const THREAD_TITLE_MAX_LENGTH = 160;
 export const SPACE_PINS_MAX = 3;
 export const THREAD_BODY_MAX_LENGTH = 5000;
 export const SPACE_REPLY_MAX_LENGTH = 3000;
-/** People one reply in a space can name and tell, so one reply cannot page the whole workspace. */
-export const SPACE_REPLY_MENTIONS_MAX = 20;
+/** People one thread or reply in a space can name and tell, so one post cannot page the whole workspace. */
+export const SPACE_MENTIONS_MAX = 20;
 /** How deep replies nest before a reply answers its parent's level instead. */
 export const SPACE_REPLY_DEPTH_MAX = 6;
 /** Replies a thread holds, all read with it at once. */

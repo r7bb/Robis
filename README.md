@@ -242,9 +242,9 @@ no write lost and nothing done twice.
 - **Search from the Spaces page.** The Spaces page has its own search box,
   which looks through every space’s threads and replies and opens the
   results on search’s Spaces tab.
-- **Mention someone in a reply in a space.** Writing @ and a name in a reply
-  in a space suggests teammates, and whoever is named hears of it in their
-  inbox, leading straight to the reply.
+- **Mention someone in a space.** Writing @ and a name in a new thread or a
+  reply in a space suggests teammates, and whoever is named hears of it in
+  their inbox, leading straight there.
 - **Rename a space.** Admins can rename a space or change what it is for
   from the pencil beside its name, and the change is written to the audit
   log with the old name.

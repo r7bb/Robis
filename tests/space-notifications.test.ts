@@ -223,6 +223,40 @@ describe('mentions in replies', () => {
   });
 });
 
+describe('mentions in a new thread', () => {
+  async function asking(asker: Actor, ws: string, body: string) {
+    const space = await post(asker, `${ws}/spaces`, { name: 'Help desk' }, 'space');
+    return post(
+      asker,
+      `${ws}/spaces/${space.id}/threads`,
+      { kind: 'question', title: 'Who runs the VPN?', body },
+      'thread',
+    );
+  }
+
+  test('someone a new thread names hears of it, leading to the thread', async () => {
+    const { asker, helper, workspaceId, ws } = await team();
+    const asked = await asking(asker, ws, `@${helper.username} would you know?`);
+
+    const [item, ...rest] = await inbox(helper);
+    expect(rest).toEqual([]);
+    expect(item).toMatchObject({
+      kind: 'mention',
+      actorName: 'Asker',
+      payload: { threadId: asked.id, title: 'Who runs the VPN?' },
+    });
+    expect(notificationHref(item!)).toBe(`/workspaces/${workspaceId}/spaces/threads/${asked.id}`);
+  });
+
+  test('naming yourself or someone outside the workspace in a thread tells no one', async () => {
+    const { asker, ws } = await team();
+    const stranger = await createActor('Stranger');
+    await asking(asker, ws, `@${asker.username} and @${stranger.username}, any ideas?`);
+    expect(await inbox(asker)).toEqual([]);
+    expect(await inbox(stranger)).toEqual([]);
+  });
+});
+
 describe('answers marked', () => {
   test('whoever answered hears once, however often it is marked again', async () => {
     const { asker, helper, ws } = await team();

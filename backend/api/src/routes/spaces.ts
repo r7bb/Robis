@@ -27,6 +27,7 @@ import { leadingPeople, leadingReplies, sinceOf } from '../spaces/leaders.ts';
 import { spacePinRoutes } from '../spaces/pin-routes.ts';
 import { spaceReplyRoutes } from '../spaces/reply-routes.ts';
 import { similarThreadRoutes } from '../spaces/similar.ts';
+import { notifyThreadMentions } from '../spaces/thread-mentions.ts';
 import {
   reactionTotal,
   type SpaceRow,
@@ -247,6 +248,18 @@ export async function spaceRoutes(app: FastifyInstance, opts: { db: Database }) 
         return created!;
       });
       await notify(request, space.id, row.id);
+      try {
+        await notifyThreadMentions(db, {
+          workspaceId,
+          actorId: user.id,
+          threadId: row.id,
+          title: row.title,
+          body: row.body,
+        });
+      } catch (error) {
+        // The thread is saved: a missed notice must not make it look failed, or a retry doubles it.
+        request.log.error({ err: error, threadId: row.id }, 'thread mention notices failed');
+      }
       const [summary] = await threadSummaries(db, [row]);
       const { excerpt: _excerpt, ...rest } = summary!;
       return {

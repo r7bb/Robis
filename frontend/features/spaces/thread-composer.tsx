@@ -3,10 +3,13 @@
 import { contracts, THREAD_BODY_MAX_LENGTH, THREAD_TITLE_MAX_LENGTH } from '@robis/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useRef, useState } from 'react';
 import { ApiError, call } from '../../lib/api.ts';
 import { threadHref } from '../../lib/links.ts';
+import { useMyId, usePeople } from '../../lib/use-people.ts';
+import { useMentionSuggest } from '../feed/mention-suggest.tsx';
 import { AskedBefore } from './asked-before.tsx';
+import { mentionFieldProps } from './mention-field.ts';
 import { FIELD, KINDS, spacesKey, type ThreadKind } from './spaces-model.ts';
 
 /** Asking or sharing in a space: what kind of thread, a title, and the details. */
@@ -26,6 +29,17 @@ export function ThreadComposer({
   const [kind, setKind] = useState<ThreadKind>('question');
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
+  const details = useRef<HTMLTextAreaElement>(null);
+  const { list: members } = usePeople(workspaceId);
+  const me = useMyId();
+  // @name in the details tells that teammate, as in a reply.
+  const mention = useMentionSuggest({
+    field: details,
+    value: body,
+    onChange: setBody,
+    members,
+    me,
+  });
   const start = useMutation({
     mutationFn: () =>
       call(contracts['spaces.createThread'], {
@@ -97,16 +111,20 @@ export function ThreadComposer({
         />
       </label>
       <AskedBefore workspaceId={workspaceId} title={title} />
-      <label className="mt-3 block text-xs font-medium text-muted">
-        Details
-        <textarea
-          className={`${FIELD} mt-1 min-h-28 resize-y`}
-          value={body}
-          onChange={(e) => setBody(e.target.value)}
-          maxLength={THREAD_BODY_MAX_LENGTH}
-          placeholder="What you tried, what you saw, links: whatever helps someone answer"
-        />
-      </label>
+      <div className="relative mt-3">
+        <label className="block text-xs font-medium text-muted">
+          Details
+          <textarea
+            ref={details}
+            className={`${FIELD} mt-1 min-h-28 resize-y`}
+            value={body}
+            {...mentionFieldProps(mention, setBody)}
+            maxLength={THREAD_BODY_MAX_LENGTH}
+            placeholder="What you tried, what you saw, links, or @name to ask someone"
+          />
+        </label>
+        {mention.menu}
+      </div>
       <div className="mt-3 flex items-center gap-3">
         <button
           type="submit"

@@ -9,7 +9,7 @@ import {
   users,
   workspaceMembers,
 } from '@robis/database';
-import { parseMentions, resolveMentions, SPACE_REPLY_MENTIONS_MAX } from '@robis/shared';
+import { parseMentions, resolveMentions, SPACE_MENTIONS_MAX } from '@robis/shared';
 import { and, eq, inArray } from 'drizzle-orm';
 import type { JobHandler } from './runner.ts';
 
@@ -90,7 +90,7 @@ async function parentAuthor(db: Database, parentId: string | null): Promise<stri
  */
 async function mentionedIn(db: Database, reply: Reply, actorId: string): Promise<string[]> {
   // The first few named, so one reply cannot page the whole workspace.
-  const handles = parseMentions(reply.body).slice(0, SPACE_REPLY_MENTIONS_MAX);
+  const handles = parseMentions(reply.body).slice(0, SPACE_MENTIONS_MAX);
   if (handles.length === 0) return [];
   const members = await db
     .select({ id: users.id, username: users.username })

@@ -5,7 +5,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo } from 'react';
-import { LinkedText } from '../../components/linked-text.tsx';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { call, type Member } from '../../lib/api.ts';
 import { spaceHref, spacesHref, threadHref } from '../../lib/links.ts';
@@ -16,6 +15,7 @@ import { useMyId, usePeople } from '../../lib/use-people.ts';
 import { useScrollToHash } from '../../lib/use-scroll-to-hash.ts';
 import { openCapture, threadIssueStart } from '../capture/capture.ts';
 import type { Reaction } from '../feed/feed-model.ts';
+import { MentionText } from '../feed/mention-text.tsx';
 import { ReactionBar } from '../feed/reaction-bar.tsx';
 import { RemindMe } from '../reminders/remind-me.tsx';
 import { useWorkspaceRole } from '../workspace/page-frame.tsx';
@@ -112,7 +112,7 @@ function ThreadArticle({
       </div>
       {thread.body ? (
         <p className="mt-4 whitespace-pre-wrap break-words text-sm leading-relaxed text-content">
-          <LinkedText text={thread.body} />
+          <MentionText text={thread.body} workspaceId={workspaceId} people={people} me={me} />
         </p>
       ) : null}
       <div className="mt-4 flex flex-wrap items-center gap-2">
