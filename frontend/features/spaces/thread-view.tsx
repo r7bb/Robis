@@ -7,10 +7,12 @@ import { useRouter } from 'next/navigation';
 import { useMemo } from 'react';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { call, type Member } from '../../lib/api.ts';
+import { replyDraftBox } from '../../lib/kept-draft.ts';
 import { spaceHref, spacesHref, threadHref } from '../../lib/links.ts';
 import { usePageTitle } from '../../lib/page-title.ts';
 import { factsOf, personTitle } from '../../lib/person-title.ts';
 import { ago } from '../../lib/time.ts';
+import { useKeptDraftBoxes } from '../../lib/use-kept-draft.ts';
 import { useMyId, usePeople } from '../../lib/use-people.ts';
 import { useScrollToHash } from '../../lib/use-scroll-to-hash.ts';
 import { openCapture, threadIssueStart } from '../capture/capture.ts';
@@ -217,7 +219,10 @@ function Loaded({
   const { thread, replies, truncated } = page;
   const tree = useMemo(() => nestReplies(replies), [replies]);
   const { mayRemove, ...may } = permissionsOn(thread, me, role);
+  // Replies with a half-written answer waiting beneath them on this device.
+  const drafts = useKeptDraftBoxes(replies.map((reply) => replyDraftBox(thread.id, reply.id)));
   const ctx: TreeContext = {
+    drafts,
     workspaceId,
     threadId: thread.id,
     people,

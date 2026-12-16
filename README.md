@@ -239,15 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Half-written questions and replies wait for you.** A question or reply
+  you started in Spaces is kept on your device, so leaving the page,
+  reloading or closing the box no longer loses it.
 - **See where questions are waiting.** Each space on the Spaces page now
   says how many of its questions are waiting for an answer, and a click on
   that opens just those questions.
 - **Archive a space.** Admins can archive a space that has run its course:
   its threads still read and turn up in search, but nobody can start a
   thread or reply until it is opened again.
-- **One message tells at most twenty people.** A comment, post, chat
-  message, thread or reply now tells at most the first twenty people it
-  @names, so one message cannot send a notice to everyone in a workspace.
 
 <!-- latest:end -->
 

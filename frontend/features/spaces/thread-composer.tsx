@@ -5,7 +5,9 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { type FormEvent, useRef, useState } from 'react';
 import { ApiError, call } from '../../lib/api.ts';
+import { threadDraftBoxes } from '../../lib/kept-draft.ts';
 import { threadHref } from '../../lib/links.ts';
+import { useKeptDraft } from '../../lib/use-kept-draft.ts';
 import { useMyId, usePeople } from '../../lib/use-people.ts';
 import { useMentionSuggest } from '../feed/mention-suggest.tsx';
 import { AskedBefore } from './asked-before.tsx';
@@ -30,6 +32,11 @@ export function ThreadComposer({
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const details = useRef<HTMLTextAreaElement>(null);
+  // Half-written words wait on this device until they are posted.
+  const boxes = threadDraftBoxes(spaceId);
+  useKeptDraft(boxes.title, title, setTitle);
+  useKeptDraft(boxes.body, body, setBody);
+  const hasDraft = title.trim() !== '' || body.trim() !== '';
   const { list: members } = usePeople(workspaceId);
   const me = useMyId();
   // @name in the details tells that teammate, as in a reply.
@@ -47,6 +54,8 @@ export function ThreadComposer({
         body: { kind, title: title.trim(), body: body.trim() || undefined },
       }),
     onSuccess: ({ thread }) => {
+      setTitle('');
+      setBody('');
       void queryClient.invalidateQueries({ queryKey: spacesKey(workspaceId) });
       router.push(threadHref(workspaceId, thread.id));
     },
@@ -70,7 +79,14 @@ export function ThreadComposer({
         >
           +
         </span>
-        Ask a question or share something in {spaceName}
+        {hasDraft ? (
+          <span className="min-w-0 truncate text-muted">
+            Carry on with your draft
+            {title.trim() ? <span className="text-faint">: {title.trim()}</span> : null}
+          </span>
+        ) : (
+          <>Ask a question or share something in {spaceName}</>
+        )}
       </button>
     );
   }

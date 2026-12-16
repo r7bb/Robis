@@ -5,8 +5,10 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, type KeyboardEvent, useRef, useState } from 'react';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { ApiError, call, type Member } from '../../lib/api.ts';
+import { replyDraftBox } from '../../lib/kept-draft.ts';
 import { factsOf, personTitle } from '../../lib/person-title.ts';
 import { ago } from '../../lib/time.ts';
+import { useKeptDraft } from '../../lib/use-kept-draft.ts';
 import { usePeople } from '../../lib/use-people.ts';
 import type { Reaction } from '../feed/feed-model.ts';
 import { useMentionSuggest } from '../feed/mention-suggest.tsx';
@@ -36,6 +38,8 @@ export type TreeContext = {
   /** May reply at all. */
   mayReply: boolean;
   solvedReplyId: string | null;
+  /** Reply boxes with a kept draft on this device, by box name. */
+  drafts: ReadonlySet<string>;
 };
 
 export function ReplyBox({
@@ -54,6 +58,8 @@ export function ReplyBox({
   const queryClient = useQueryClient();
   const [body, setBody] = useState('');
   const field = useRef<HTMLTextAreaElement>(null);
+  // A half-written reply waits on this device, even when its box is closed.
+  useKeptDraft(ctx.mayReply ? replyDraftBox(ctx.threadId, parentId) : null, body, setBody);
   const { list: members } = usePeople(ctx.workspaceId);
   // @name suggests a teammate, who hears of the reply as a mention.
   const mention = useMentionSuggest({ field, value: body, onChange: setBody, members, me: ctx.me });
@@ -186,6 +192,9 @@ function ReplyActions({
       {ctx.mayReply ? (
         <button type="button" className={QUIET} onClick={onReply}>
           Reply
+          {ctx.drafts.has(replyDraftBox(ctx.threadId, node.id)) ? (
+            <span className="ml-1 text-[10px] text-accent-soft">Draft</span>
+          ) : null}
         </button>
       ) : null}
       {ctx.mayMark ? (

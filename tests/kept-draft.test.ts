@@ -6,6 +6,8 @@ import {
   draftKey,
   draftToKeep,
   draftToRestore,
+  replyDraftBox,
+  threadDraftBoxes,
   whenLeaving,
 } from '@robis/web/lib/kept-draft.ts';
 
@@ -29,6 +31,19 @@ describe('kept drafts', () => {
   test('an issue’s comment box has one name, shared by the thread and the board', () => {
     expect(commentDraftBox('i-1')).toBe('comment:i-1');
     expect(commentDraftBox('i-1')).not.toBe(chatDraftBox('i-1'));
+  });
+
+  test('a new thread keeps its title and details in two boxes of its own space', () => {
+    const boxes = threadDraftBoxes('s-1');
+    expect(boxes.title).not.toBe(boxes.body);
+    expect(threadDraftBoxes('s-2').body).not.toBe(boxes.body);
+    expect(boxes.body).not.toBe(chatDraftBox('s-1'));
+  });
+
+  test('a thread has one reply box, and each reply its own box beneath', () => {
+    expect(replyDraftBox('t-1')).toBe('reply:t-1');
+    expect(replyDraftBox('t-1', 'r-1')).toBe('reply:t-1:r-1');
+    expect(replyDraftBox('t-1', 'r-1')).not.toBe(replyDraftBox('t-1', 'r-2'));
   });
 
   test('words are kept as typed, with when; a blank box keeps nothing', () => {

@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-16',
     area: 'Product',
+    title: 'Half-written questions and replies wait for you',
+    brief:
+      'A question or reply you started in Spaces is kept on your device, so leaving the page, reloading or closing the box no longer loses it.',
+    summary:
+      'Spaces now keeps drafts the way chat, comments and the feed already do. The title and details of a new thread, the reply box at the foot of a thread and the box under each reply are each kept on this device as you type, and come back when you return. The new thread button says Carry on with your draft, with the title, while words are waiting, and a reply with a draft beneath it shows a small Draft mark by its Reply button. Posting empties the box and forgets the draft; drafts nobody comes back to are forgotten after two weeks. Nothing is sent anywhere until you post.',
+    checked:
+      'Unit tests that each new thread keeps its title and details in two boxes of its own space, and that a thread’s reply box and each reply’s box have names of their own; lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-16',
+    area: 'Product',
     title: 'See where questions are waiting',
     brief:
       'Each space on the Spaces page now says how many of its questions are waiting for an answer, and a click on that opens just those questions.',

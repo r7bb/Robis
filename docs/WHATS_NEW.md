@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Half-written questions and replies wait for you** (2026-12-16). A
+  question or reply you started in Spaces is kept on your device, so leaving
+  the page, reloading or closing the box no longer loses it.
 - **See where questions are waiting** (2026-12-16). Each space on the Spaces
   page now says how many of its questions are waiting for an answer, and a
   click on that opens just those questions.

@@ -28,6 +28,16 @@ export function commentDraftBox(issueId: string): string {
   return `comment:${issueId}`;
 }
 
+/** A space's new-thread boxes: the title and the details are kept apart. */
+export function threadDraftBoxes(spaceId: string): { title: string; body: string } {
+  return { title: `thread-title:${spaceId}`, body: `thread:${spaceId}` };
+}
+
+/** A thread's reply box, or the box under one reply when answering it. */
+export function replyDraftBox(threadId: string, parentId?: string): string {
+  return parentId ? `reply:${threadId}:${parentId}` : `reply:${threadId}`;
+}
+
 /** The snapshot key for one box's draft. */
 export function draftKey(box: string): string {
   return `draft:${box}`;
