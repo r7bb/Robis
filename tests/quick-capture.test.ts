@@ -5,6 +5,7 @@ import {
   isCaptureKey,
   readCapture,
   startingBoard,
+  threadIssueStart,
 } from '@robis/web/features/capture/capture.ts';
 
 const boards = [
@@ -84,5 +85,23 @@ describe('a priority typed with the title', () => {
   test('the last one typed wins, and a title of nothing but the token stays empty', () => {
     expect(readCapture('Bug !low !high')).toEqual({ title: 'Bug', priority: 'HIGH' });
     expect(readCapture('!high')).toEqual({ title: '', priority: 'HIGH' });
+  });
+});
+
+describe('an issue made from a thread', () => {
+  const url = 'https://robis.me/workspaces/w/spaces/threads/t';
+
+  test('starts with the thread title and a description linking back', () => {
+    const start = threadIssueStart('How do we  rotate keys?', url);
+    expect(start.title).toBe('How do we rotate keys?');
+    expect(start.description).toBe(`From the thread “How do we rotate keys?” in Spaces:\n${url}`);
+    expect(start.from).toBe('the thread');
+  });
+
+  test('cuts a long title to what the API takes, keeping it whole in the description', () => {
+    const long = 'x'.repeat(CAPTURE_TITLE_MAX + 40);
+    const start = threadIssueStart(long, url);
+    expect(start.title).toHaveLength(CAPTURE_TITLE_MAX);
+    expect(start.description).toContain(long);
   });
 });

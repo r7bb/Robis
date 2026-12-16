@@ -46,6 +46,8 @@ class FakeTransport implements SyncTransport {
   failWith: SyncError | null = null;
   /** Simulates a response lost in transit: the server applied it, client didn't hear. */
   dropNextResponse = false;
+  /** The description each create carried, in order. */
+  descriptions: (string | undefined)[] = [];
   /** The server sends the next new issue to its board's triage, off the board. */
   triageNext = false;
   private nextNumber = 1;
@@ -53,11 +55,12 @@ class FakeTransport implements SyncTransport {
   async createIssue(
     _workspaceId: string,
     projectId: string,
-    body: { id: string; title: string; status?: LocalIssue['status'] },
+    body: { id: string; title: string; description?: string; status?: LocalIssue['status'] },
     idempotencyKey: string,
     queuedForMs?: number,
   ) {
     this.calls.push({ method: 'create', key: idempotencyKey });
+    this.descriptions.push(body.description);
     this.waited.push(queuedForMs);
     if (this.failWith) throw this.failWith;
 
@@ -260,6 +263,15 @@ describe('writing while offline', () => {
 });
 
 describe('flushing', () => {
+  test('a description given when filing reaches the server with the issue', async () => {
+    await engine.createIssue(WORKSPACE, PROJECT, {
+      title: 'From a thread',
+      description: 'Asked in a space.',
+    });
+    await engine.flush();
+    expect(transport.descriptions).toEqual(['Asked in a space.']);
+  });
+
   test('reconnecting drains the queue and clears pending flags', async () => {
     await engine.createIssue(WORKSPACE, PROJECT, { title: 'One' });
     await engine.createIssue(WORKSPACE, PROJECT, { title: 'Two' });

@@ -8,12 +8,13 @@ import { useMemo } from 'react';
 import { LinkedText } from '../../components/linked-text.tsx';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { call, type Member } from '../../lib/api.ts';
-import { spaceHref, spacesHref } from '../../lib/links.ts';
+import { spaceHref, spacesHref, threadHref } from '../../lib/links.ts';
 import { usePageTitle } from '../../lib/page-title.ts';
 import { factsOf, personTitle } from '../../lib/person-title.ts';
 import { ago } from '../../lib/time.ts';
 import { useMyId, usePeople } from '../../lib/use-people.ts';
 import { useScrollToHash } from '../../lib/use-scroll-to-hash.ts';
+import { openCapture, threadIssueStart } from '../capture/capture.ts';
 import type { Reaction } from '../feed/feed-model.ts';
 import { ReactionBar } from '../feed/reaction-bar.tsx';
 import { RemindMe } from '../reminders/remind-me.tsx';
@@ -43,12 +44,15 @@ function ThreadArticle({
   people,
   me,
   mayRemove,
+  mayFile,
 }: {
   workspaceId: string;
   thread: Thread;
   people: ReadonlyMap<string, Member>;
   me: string | null;
   mayRemove: boolean;
+  /** Whether you can file issues, so can make one of this thread. */
+  mayFile: boolean;
 }) {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -106,6 +110,23 @@ function ThreadArticle({
         />
         <div className="ml-auto flex items-center gap-1">
           <RemindMe workspaceId={workspaceId} about="thread" id={thread.id} />
+          {mayFile ? (
+            <button
+              type="button"
+              onClick={() =>
+                openCapture(
+                  null,
+                  threadIssueStart(
+                    thread.title,
+                    new URL(threadHref(workspaceId, thread.id), window.location.origin).href,
+                  ),
+                )
+              }
+              className="rounded-md px-2 py-1 text-xs text-muted hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+            >
+              Make an issue
+            </button>
+          ) : null}
           {mayRemove ? (
             <button
               type="button"
@@ -193,6 +214,7 @@ function Loaded({
         people={people}
         me={me}
         mayRemove={mayRemove}
+        mayFile={role ? can(role, 'issue:create') : false}
       />
       {answer ? <AnswerCard answer={answer} people={people} /> : null}
       {ctx.mayReply ? (

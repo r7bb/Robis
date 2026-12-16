@@ -15,6 +15,7 @@ import { getSyncEngine } from '../../lib/sync.ts';
 import { useModalDialog } from '../../lib/use-modal-dialog.ts';
 import {
   CAPTURE_TITLE_MAX,
+  type CaptureStart,
   isCaptureKey,
   onCaptureAsked,
   readCapture,
@@ -53,11 +54,14 @@ const FIELD =
 function CaptureSheet({
   workspaceId,
   asked,
+  start,
   onAdded,
   onClose,
 }: {
   workspaceId: string;
   asked: string | null;
+  /** Words to start with, and a description filed with the first issue. */
+  start: CaptureStart | null;
   onAdded: (added: Added) => void;
   onClose: () => void;
 }) {
@@ -73,7 +77,9 @@ function CaptureSheet({
   // Read once, when the sheet opens: only a filed issue changes it.
   const [lastUsed] = useState(() => remembered(workspaceId));
   const board = picked ?? startingBoard(boards, asked, lastUsed);
-  const [title, setTitle] = useState('');
+  const [title, setTitle] = useState(start?.title ?? '');
+  // Filed with the first issue only: an issue added after it starts from nothing.
+  const [carried, setCarried] = useState(start);
   const [more, setMore] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -92,7 +98,9 @@ function CaptureSheet({
       const issue = await engine.createIssue(workspaceId, board, {
         title: text,
         ...(priority ? { priority } : {}),
+        ...(carried ? { description: carried.description } : {}),
       });
+      setCarried(null);
       remember(workspaceId, board);
       announceFiled(board);
       // Kept on the device if the network is not there: the board's own retry sends it.
@@ -146,6 +154,11 @@ function CaptureSheet({
           className={`${FIELD} text-base sm:text-sm`}
         />
         <PriorityRead typed={title} />
+        {carried ? (
+          <p className="text-xs text-muted">
+            With a link back to {carried.from} in its description.
+          </p>
+        ) : null}
         {boards.length === 0 && projects.isSuccess ? (
           <p className="text-sm text-muted">
             Make a board first; then issues have somewhere to go.
@@ -288,14 +301,17 @@ export function QuickCapture({
 }) {
   const { projectId } = useParams<{ projectId?: string }>();
   const allowed = may(role, 'newIssue');
-  const [asked, setAsked] = useState<{ projectId: string | null } | null>(null);
+  const [asked, setAsked] = useState<{
+    projectId: string | null;
+    start: CaptureStart | null;
+  } | null>(null);
   const [added, setAdded] = useState<Added | null>(null);
   // The same across renders, so the note's countdown is not restarted by each one.
   const dismiss = useCallback(() => setAdded(null), []);
 
   useEffect(() => {
     if (!allowed) return;
-    return onCaptureAsked((id) => setAsked({ projectId: id }));
+    return onCaptureAsked(setAsked);
   }, [allowed]);
 
   useEffect(() => {
@@ -304,7 +320,7 @@ export function QuickCapture({
       if (!isCaptureKey(event) || busyElsewhere(event)) return;
       if (document.querySelector(BOARD_COMPOSE)) return;
       event.preventDefault();
-      setAsked({ projectId: projectId ?? null });
+      setAsked({ projectId: projectId ?? null, start: null });
     }
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
@@ -316,6 +332,7 @@ export function QuickCapture({
         <CaptureSheet
           workspaceId={workspaceId}
           asked={asked.projectId}
+          start={asked.start}
           onAdded={setAdded}
           onClose={() => setAsked(null)}
         />

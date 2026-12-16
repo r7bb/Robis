@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-16',
     area: 'Product',
+    title: 'Make an issue from a thread in a space',
+    brief:
+      'A thread in a space now has Make an issue, which opens quick capture with the thread’s title ready to edit and a link back to the thread in the new issue’s description.',
+    summary:
+      'Sometimes a question in a space turns out to need work. Make an issue, beside Remind me on the thread, opens the same quick capture as the New button, starting with the thread’s title. Edit it, pick the board, and add it: the issue’s description says which thread it came from, with a link back, so whoever picks it up can read the conversation. It works offline like any quick capture, filed when the network returns. Only people who can file issues see it. Adding another issue after it starts from nothing, as usual.',
+    checked:
+      'Unit tests that an issue made from a thread starts with its title, tidied, and a description linking back; that a long title is cut to what an issue takes while the description keeps it whole; that a description given when filing, offline or not, reaches the server with the issue; lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-16',
+    area: 'Product',
     title: 'Put the phone’s tabs in your own order',
     brief:
       'Your account page has a new Phone tabs setting: move Feed, Boards, Chat, Inbox and Search up or down, and the bar along the foot of the screen, and the order a swipe moves in, follow.',

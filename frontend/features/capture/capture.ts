@@ -13,17 +13,43 @@ export const CAPTURE_TITLE_MAX = 200;
 /** What asks for the sheet: the palette, the top bar's New button, or the C key. */
 const ASKED = 'robis:capture';
 
-/** Ask for the sheet, starting on `projectId` when given. */
-export function openCapture(projectId: string | null = null) {
-  window.dispatchEvent(new CustomEvent(ASKED, { detail: { projectId } }));
+/**
+ * Words the sheet starts with, from somewhere an issue is being made out of
+ * (a thread in a space): a title to edit, and a description filed with it.
+ */
+export type CaptureStart = { title: string; description: string; from: string };
+
+type Asked = { projectId: string | null; start: CaptureStart | null };
+
+/** Ask for the sheet, starting on `projectId` when given, and with `start`'s words when given. */
+export function openCapture(projectId: string | null = null, start: CaptureStart | null = null) {
+  window.dispatchEvent(new CustomEvent<Asked>(ASKED, { detail: { projectId, start } }));
 }
 
 /** Hear the sheet being asked for; returns how to stop. */
-export function onCaptureAsked(handler: (projectId: string | null) => void): () => void {
-  const listener = (event: Event) =>
-    handler((event as CustomEvent<{ projectId: string | null }>).detail?.projectId ?? null);
+export function onCaptureAsked(handler: (asked: Asked) => void): () => void {
+  const listener = (event: Event) => {
+    const detail = (event as CustomEvent<Partial<Asked>>).detail;
+    handler({ projectId: detail?.projectId ?? null, start: detail?.start ?? null });
+  };
   window.addEventListener(ASKED, listener);
   return () => window.removeEventListener(ASKED, listener);
+}
+
+/** The longest description the API takes. */
+const DESCRIPTION_MAX = 20_000;
+
+/**
+ * An issue made from a thread in a space: its title, cut to fit, and a
+ * description that says where it came from, with a link back.
+ */
+export function threadIssueStart(threadTitle: string, threadUrl: string): CaptureStart {
+  const title = threadTitle.replace(/\s+/g, ' ').trim();
+  return {
+    title: captureTitle(title),
+    description: `From the thread “${title}” in Spaces:\n${threadUrl}`.slice(0, DESCRIPTION_MAX),
+    from: 'the thread',
+  };
 }
 
 /**

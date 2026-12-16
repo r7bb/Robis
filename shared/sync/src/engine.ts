@@ -90,7 +90,13 @@ export interface SyncTransport {
   createIssue(
     workspaceId: string,
     projectId: string,
-    body: { id: string; title: string; status?: IssueStatus; priority?: IssuePriority },
+    body: {
+      id: string;
+      title: string;
+      description?: string;
+      status?: IssueStatus;
+      priority?: IssuePriority;
+    },
     idempotencyKey: string,
     queuedForMs?: number,
   ): Promise<{ issue: IssueAnswer }>;
@@ -430,7 +436,13 @@ export class SyncEngine {
   async createIssue(
     workspaceId: string,
     projectId: string,
-    input: { title: string; status?: IssueStatus; priority?: IssuePriority; triage?: boolean },
+    input: {
+      title: string;
+      description?: string;
+      status?: IssueStatus;
+      priority?: IssuePriority;
+      triage?: boolean;
+    },
   ): Promise<LocalIssue> {
     const id = this.newId();
 

@@ -294,15 +294,15 @@ their replies were received; workspace members can see it, and it is
 flagged with the rest of Phase 2b for legal and HR review before a
 company relies on it for anything beyond a thank you.
 
-Ideas for the next slices of Spaces, none built yet:
+Built since: the asker is told in the inbox when their question gets a
+reply, and the answerer when theirs is marked the answer; a space can be
+followed; similar threads show while a question is typed; and Make an
+issue on a thread opens quick capture with its title and a link back.
 
-- Tell the asker when their question gets a reply, and the answerer
-  when theirs is marked the answer, through the existing inbox.
-- Follow a space, with new threads in the inbox, and a weekly digest of
-  unanswered questions.
-- Similar threads shown while a question is typed, from the duplicate
-  finder issues already use, so the same question is not asked twice.
-- Turn a thread into an issue, or link one, when an answer needs work.
+Ideas for the next slices of Spaces, not built yet:
+
+- A weekly digest of unanswered questions for those who follow a space.
+- Link an existing issue to a thread, beside making a new one.
 - Pin a thread to the top of a space, and admins able to rename or
   archive a space.
 - @mentions in replies, and search across threads and replies.
