@@ -62,6 +62,7 @@ import type { AnyPgColumn } from 'drizzle-orm/pg-core';
 import type { FastifyInstance } from 'fastify';
 import { serve, shape } from '../contract.ts';
 import { ApiError } from '../errors.ts';
+import { queueBoardArrival } from '../issues/board-arrival.ts';
 import { statusSinceSql, stuckCondition } from '../issues/status-since.ts';
 import { statusHistory } from '../issues/status-times.ts';
 import { waitingSql } from '../issues/waiting.ts';
@@ -158,6 +159,7 @@ export async function fileIssue(
     input,
     toTriage = false,
     onlyTriage = false,
+    quiet = false,
   }: {
     user: { id: string; kind: string };
     workspaceId: string;
@@ -167,6 +169,8 @@ export async function fileIssue(
     toTriage?: boolean;
     /** Only into triage: refused if the project has it off (a guest's suggestion). */
     onlyTriage?: boolean;
+    /** Not told to the board's watchers: one of many brought in at once (an import). */
+    quiet?: boolean;
   },
 ) {
   // The tree lock before the project row, the order every parent change takes.
@@ -244,11 +248,7 @@ export async function fileIssue(
     },
   });
   await queueTriage(tx, { workspaceId, issueId: created!.id }, user.id, bumped.triageEnabled);
-  // Whoever's week it is on the board's triage rota hears it arrived.
-  if (waits) {
-    const arrival: TriageArrivalJob = { issueId: created!.id };
-    await enqueue(tx, NOTIFY_TRIAGE_ARRIVAL_JOB, arrival);
-  }
+  await queueArrival(tx, { issueId: created!.id, projectId, actorId: user.id, waits, quiet });
   await queueAssignment(tx, actor, created!.id, created!.assigneeId);
   if (user.kind === 'agent') {
     await recordAgentChanges(tx, [
@@ -265,6 +265,29 @@ export async function fileIssue(
   }
 
   return { ...created!, key: `${bumped.key}-${bumped.number}` };
+}
+
+/**
+ * Who hears a new issue arrived: into triage, whoever's week it is on the
+ * board's rota; straight onto the board, whoever watches it (from triage,
+ * they hear on acceptance), unless it is one of many brought in at once.
+ */
+async function queueArrival(
+  tx: Tx,
+  {
+    issueId,
+    projectId,
+    actorId,
+    waits,
+    quiet,
+  }: { issueId: string; projectId: string; actorId: string; waits: boolean; quiet: boolean },
+) {
+  if (waits) {
+    const arrival: TriageArrivalJob = { issueId };
+    await enqueue(tx, NOTIFY_TRIAGE_ARRIVAL_JOB, arrival);
+  } else if (!quiet) {
+    await queueBoardArrival(tx, { issueId, projectId, actorId });
+  }
 }
 
 /** Whether a new issue waits in triage, as the held project row has it now. */

@@ -131,6 +131,7 @@ async function fileOne(tx: Tx, actor: AuditActor, target: Target, issue: Importe
       status: issue.status,
       priority: issue.priority,
     },
+    quiet: true,
   });
   await tx
     .insert(issueImports)

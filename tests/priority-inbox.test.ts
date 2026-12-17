@@ -102,6 +102,7 @@ describe('why an entry is in Priority', () => {
       'nudge',
       'triage_outcome',
       'issue_blocked',
+      'board_issue',
       'export',
       'something_new',
     ]) {

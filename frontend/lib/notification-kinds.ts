@@ -49,6 +49,10 @@ export const NOTIFICATION_KIND_NAMES: Record<NotificationKind, { name: string; w
     name: 'Now blocked',
     when: 'Someone else made an issue given to you wait on another one that is not done yet.',
   },
+  board_issue: {
+    name: 'New on boards you watch',
+    when: 'Someone else filed an issue straight onto a board you watch, or accepted one onto it from triage.',
+  },
   issue_unblocked: {
     name: 'No longer blocked',
     when: 'An issue given to you was waiting on others, and the last of them is done or cancelled.',

@@ -54,6 +54,7 @@ export const NOTIFICATION_KINDS = [
   'issue_due',
   'issue_unblocked',
   'issue_blocked',
+  'board_issue',
   'ask',
   'direct_message',
   'proposal',

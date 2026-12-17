@@ -11,10 +11,11 @@ import { ROW_OF_TOOLS, TOOL_BUTTON } from './board-classes.ts';
 import { ExportTime } from './export-time.tsx';
 import { RepeatsPanel } from './repeats-panel.tsx';
 import { SaveBoardTemplate } from './save-board-template.tsx';
+import { WatchBoard } from './watch-board.tsx';
 
 /**
  * The board's own actions, in one row above its columns: the everyday ones
- * first (Triage, Select issues), then the rarer ones. It starts at the
+ * first (Triage, Select issues, Watch), then the rarer ones. It starts at the
  * board's text edge and wraps from there, so on a phone it reads as one
  * block rather than words scattered to the right. The row is the anchor of
  * the panels its buttons open, so they stay on the screen wherever the
@@ -74,6 +75,7 @@ export function BoardToolbar({
           Import
         </Link>
       )}
+      <WatchBoard workspaceId={workspaceId} projectId={projectId} />
       <TemplatesPanel workspaceId={workspaceId} projectId={projectId} role={role} />
       <RepeatsPanel workspaceId={workspaceId} projectId={projectId} allowed={canCreate} />
       <ExportTime workspaceId={workspaceId} projectId={projectId} boardName={boardName} />

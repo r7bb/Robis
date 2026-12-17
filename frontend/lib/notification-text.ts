@@ -114,6 +114,7 @@ const ABOUT_ISSUE: Readonly<Record<string, string>> = {
   review_chase: 'asks about',
   issue_unblocked: 'finished what was blocking',
   issue_blocked: 'blocked',
+  board_issue: 'added',
 };
 
 /** Kinds whose own words say what happened, rather than the issue's title. */
@@ -128,6 +129,7 @@ function issueBody(item: Item): string | undefined {
   if (SAYS_ITS_OWN.has(item.kind) && payload.body) return payload.body;
   if (item.kind === 'issue_unblocked') return `${payload.issueTitle ?? 'It'} can start now`;
   if (item.kind === 'issue_blocked') return waitsOnLine(payload);
+  if (item.kind === 'board_issue') return onBoardLine(payload);
   return payload.issueTitle ?? undefined;
 }
 
@@ -135,6 +137,12 @@ function issueBody(item: Item): string | undefined {
 function waitsOnLine(payload: Item['payload']): string {
   const blocker = payload.blockerKey ?? 'another issue';
   return `Now waits on ${blocker}${payload.blockerTitle ? `: ${payload.blockerTitle}` : ''}`;
+}
+
+/** "On Web App: Fix the login loop", for an issue new on a board the reader watches. */
+function onBoardLine(payload: Item['payload']): string | undefined {
+  if (!payload.title) return payload.issueTitle ?? undefined;
+  return `On ${payload.title}${payload.issueTitle ? `: ${payload.issueTitle}` : ''}`;
 }
 
 function issueLine(item: Item, actor: string) {

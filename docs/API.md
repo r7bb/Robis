@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-411 routes.
+414 routes.
 
 ## activity
 
@@ -2419,6 +2419,27 @@ Name and keep a board filter; names are unique in a project whatever their case,
 - Body: `name` (required), `filter` (required)
 - Answers: 201
 - Name: `savedViews.create`
+
+### `DELETE /workspaces/{workspaceId}/projects/{projectId}/watch`
+
+Stop watching a board.
+
+- Answers: 200
+- Name: `projects.unwatch`
+
+### `GET /workspaces/{workspaceId}/projects/{projectId}/watch`
+
+Whether you watch this board: told of each issue that arrives on it.
+
+- Answers: 200
+- Name: `projects.watching`
+
+### `PUT /workspaces/{workspaceId}/projects/{projectId}/watch`
+
+Watch a board: be told of each issue filed straight onto it or accepted from its triage.
+
+- Answers: 200
+- Name: `projects.watch`
 
 ## proposals
 

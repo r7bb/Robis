@@ -11,6 +11,7 @@
     "./sapha-reply": "./src/sapha-reply.ts",
     "./audit-stream": "./src/audit-stream.ts",
     "./handlers": "./src/handlers.ts",
+    "./notify-board-issue": "./src/notify-board-issue.ts",
     "./heartbeat": "./src/heartbeat.ts",
     "./mail": "./src/mail.ts",
     "./notification-mail": "./src/notification-mail.ts",

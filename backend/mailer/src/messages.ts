@@ -316,6 +316,8 @@ export function notificationLine(item: NotificationLine): string {
       return `${issue} is due tomorrow${said(c.issueTitle)}`;
     case 'issue_blocked':
       return `${c.actor} made ${issue} wait on another issue${said(c.issueTitle)}`;
+    case 'board_issue':
+      return `${c.actor} added ${issue} to ${c.title || 'a board you watch'}${said(c.issueTitle)}`;
     case 'issue_unblocked':
       return `${c.actor} finished what was blocking ${issue}${said(c.issueTitle)}`;
     case 'release_due':

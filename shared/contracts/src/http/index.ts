@@ -8,6 +8,7 @@ import { auditContracts } from './audit.ts';
 import { authContracts } from './auth.ts';
 import { automationContracts } from './automation.ts';
 import { boardTemplateContracts } from './board-templates.ts';
+import { boardWatchContracts } from './board-watch.ts';
 import { boardWeekContracts } from './board-week.ts';
 import { calendarContracts } from './calendar.ts';
 import { catchUpContracts } from './catch-up.ts';
@@ -235,6 +236,7 @@ export const contracts = {
   ...chatReadContracts,
   ...directContracts,
   ...starContracts,
+  ...boardWatchContracts,
   ...issueHistoryContracts,
   ...meetingContracts,
   ...notificationContracts,

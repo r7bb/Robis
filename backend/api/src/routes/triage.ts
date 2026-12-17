@@ -38,6 +38,7 @@ import {
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
+import { queueBoardArrival } from '../issues/board-arrival.ts';
 import {
   auditActor,
   currentMembership,
@@ -280,6 +281,11 @@ export async function triageRoutes(
             })
             .where(eq(issues.id, issue.id));
           await queueAssignment(tx, auditActor(request), issue.id, body.assigneeId);
+          await queueBoardArrival(tx, {
+            issueId: issue.id,
+            projectId: issue.projectId,
+            actorId: currentUser(request).id,
+          });
           return {
             eventType: 'issue.triage_accepted',
             payload: { fields: Object.keys(body) },

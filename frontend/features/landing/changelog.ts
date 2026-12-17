@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-17',
     area: 'Product',
+    title: 'Watch a board to hear of new issues',
+    brief:
+      'A Watch button on each board tells you of every issue that arrives on it, filed straight onto the board or accepted from its triage.',
+    summary:
+      'Watching an issue told you of its comments, but there was no way to keep an eye on a whole board without opening it, so a lead or a tester missed new work until they next looked. Each board now has Watch in its row of tools. While you watch, each issue someone else files straight onto the board, or accepts onto it from triage, reaches your inbox as “added WEB-12, On Web App: its title”, by email and push too unless you turn them off under New on boards you watch. You never hear of an issue you brought yourself, the person it was given to hears of it as theirs instead, an issue still waiting in triage says nothing until it is accepted, an import of many issues at once tells no one, and a burst stops reaching you after 20 notices in an hour. Watching is yours alone, and anyone who can read the board, a guest included, can watch it.',
+    checked:
+      'API and worker tests against Postgres: watch, read back and stop; another workspace’s board or a stranger gets not found; a watcher hears once while the filer and the assignee do not; nothing after stopping or after leaving the workspace; from triage only on acceptance; an import tells nobody; a burst stops at the hourly share; the inbox and mail lines. The notification settings and priority tests list the new kind. Lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-17',
+    area: 'Product',
     title: 'Insights shows where work waits',
     brief:
       'Each board’s card on Insights now gives the median time its finished issues spent in progress and in review.',

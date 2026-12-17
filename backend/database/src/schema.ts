@@ -2481,7 +2481,7 @@ export const notificationSettings = pgTable(
     primaryKey({ columns: [t.userId, t.kind, t.channel] }),
     check(
       'notification_settings_kind',
-      sql`${t.kind} in ('mention', 'assignment', 'issue_comment', 'meeting', 'nudge', 'space_reply', 'space_answer', 'space_duplicate', 'cycle_ending', 'release_due', 'triage_outcome', 'triage_arrival', 'story_reply', 'issue_due', 'issue_unblocked', 'issue_blocked', 'ask', 'direct_message', 'proposal', 'review_chase', 'update_draft')`,
+      sql`${t.kind} in ('mention', 'assignment', 'issue_comment', 'meeting', 'nudge', 'space_reply', 'space_answer', 'space_duplicate', 'cycle_ending', 'release_due', 'triage_outcome', 'triage_arrival', 'story_reply', 'issue_due', 'issue_unblocked', 'issue_blocked', 'board_issue', 'ask', 'direct_message', 'proposal', 'review_chase', 'update_draft')`,
     ),
     check('notification_settings_channel', sql`${t.channel} in ('in_app', 'email', 'push')`),
   ],
@@ -2660,6 +2660,31 @@ export const issueWatchers = pgTable(
   (t) => [
     primaryKey({ columns: [t.userId, t.issueId] }),
     index('issue_watchers_issue_idx').on(t.issueId),
+  ],
+);
+
+/**
+ * Someone watching a board: told of each issue that arrives on it, filed
+ * straight onto the board or accepted from its triage. Theirs alone; goes
+ * with the board by cascade, and with the account when it is deleted.
+ */
+export const boardWatchers = pgTable(
+  'board_watchers',
+  {
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    projectId: uuid('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.projectId] }),
+    index('board_watchers_project_idx').on(t.projectId),
   ],
 );
 

@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Watch a board to hear of new issues** (2026-12-17). A Watch button on
+  each board tells you of every issue that arrives on it, filed straight
+  onto the board or accepted from its triage.
 - **Insights shows where work waits** (2026-12-17). Each board’s card on
   Insights now gives the median time its finished issues spent in progress
   and in review.

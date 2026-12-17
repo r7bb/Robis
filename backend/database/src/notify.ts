@@ -383,6 +383,10 @@ export type IssueUnblockedJob = { issueId: string; actorId: string | null };
 export const NOTIFY_ISSUE_BLOCKED_JOB = 'notify.issue_blocked';
 export type IssueBlockedJob = { issueId: string; blockerId: string; actorId: string };
 
+/** An issue arrived on a board, filed straight onto it or accepted from triage: its watchers hear. */
+export const NOTIFY_BOARD_ISSUE_JOB = 'notify.board_issue';
+export type BoardIssueJob = { issueId: string; actorId: string };
+
 /**
  * A decision on an issue that waited in triage, for whoever filed it to hear
  * (Product, triage inbox): accepted onto the board, declined with a reason,

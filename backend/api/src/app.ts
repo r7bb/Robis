@@ -49,6 +49,7 @@ import { authRecoveryRoutes } from './routes/auth-recovery.ts';
 import { automationRoutes } from './routes/automations.ts';
 import { avatarRoutes } from './routes/avatars.ts';
 import { boardTemplateRoutes } from './routes/board-templates.ts';
+import { boardWatchRoutes } from './routes/board-watch.ts';
 import { boardWeekRoutes } from './routes/board-week.ts';
 import { calendarRoutes } from './routes/calendar.ts';
 import { calendarImportRoutes } from './routes/calendar-import.ts';
@@ -426,6 +427,7 @@ export function buildApp({
   app.register(directArchiveRoutes, { db });
   app.register(commentReactionRoutes, { db });
   app.register(starRoutes, { db });
+  app.register(boardWatchRoutes, { db });
   app.register(issueHistoryRoutes, { db });
   app.register(issueDuplicateRoutes, { db });
   app.register(cycleRoutes, { db });

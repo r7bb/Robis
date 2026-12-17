@@ -26,6 +26,8 @@ issue, and whoever has the issue hears when it becomes blocked and when it is
 free to start. Under its status, the issue page says how long it has been there
 and opens to the time spent in each status all told, read from the moves the
 audit trail keeps.
+Anyone can watch a board to hear of each issue that arrives on it, filed
+straight onto it or accepted from its triage.
 
 ![The issue board](../frontend/public/shots/board.webp)
 
