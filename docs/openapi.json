@@ -9706,13 +9706,20 @@
                               "DONE",
                               "CANCELED"
                             ]
+                          },
+                          "dueOn": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           }
                         },
                         "required": [
                           "id",
                           "key",
                           "title",
-                          "status"
+                          "status",
+                          "dueOn"
                         ],
                         "additionalProperties": false
                       }
@@ -9742,13 +9749,20 @@
                               "DONE",
                               "CANCELED"
                             ]
+                          },
+                          "dueOn": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           }
                         },
                         "required": [
                           "id",
                           "key",
                           "title",
-                          "status"
+                          "status",
+                          "dueOn"
                         ],
                         "additionalProperties": false
                       }
@@ -9778,13 +9792,20 @@
                               "DONE",
                               "CANCELED"
                             ]
+                          },
+                          "dueOn": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           }
                         },
                         "required": [
                           "id",
                           "key",
                           "title",
-                          "status"
+                          "status",
+                          "dueOn"
                         ],
                         "additionalProperties": false
                       }
@@ -9882,13 +9903,20 @@
                               "DONE",
                               "CANCELED"
                             ]
+                          },
+                          "dueOn": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           }
                         },
                         "required": [
                           "id",
                           "key",
                           "title",
-                          "status"
+                          "status",
+                          "dueOn"
                         ],
                         "additionalProperties": false
                       }
@@ -9918,13 +9946,20 @@
                               "DONE",
                               "CANCELED"
                             ]
+                          },
+                          "dueOn": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           }
                         },
                         "required": [
                           "id",
                           "key",
                           "title",
-                          "status"
+                          "status",
+                          "dueOn"
                         ],
                         "additionalProperties": false
                       }
@@ -9954,13 +9989,20 @@
                               "DONE",
                               "CANCELED"
                             ]
+                          },
+                          "dueOn": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           }
                         },
                         "required": [
                           "id",
                           "key",
                           "title",
-                          "status"
+                          "status",
+                          "dueOn"
                         ],
                         "additionalProperties": false
                       }
@@ -10045,13 +10087,20 @@
                               "DONE",
                               "CANCELED"
                             ]
+                          },
+                          "dueOn": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           }
                         },
                         "required": [
                           "id",
                           "key",
                           "title",
-                          "status"
+                          "status",
+                          "dueOn"
                         ],
                         "additionalProperties": false
                       }
@@ -10081,13 +10130,20 @@
                               "DONE",
                               "CANCELED"
                             ]
+                          },
+                          "dueOn": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           }
                         },
                         "required": [
                           "id",
                           "key",
                           "title",
-                          "status"
+                          "status",
+                          "dueOn"
                         ],
                         "additionalProperties": false
                       }
@@ -10117,13 +10173,20 @@
                               "DONE",
                               "CANCELED"
                             ]
+                          },
+                          "dueOn": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           }
                         },
                         "required": [
                           "id",
                           "key",
                           "title",
-                          "status"
+                          "status",
+                          "dueOn"
                         ],
                         "additionalProperties": false
                       }

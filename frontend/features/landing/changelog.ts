@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-17',
     area: 'Product',
+    title: 'See when a blocker is due after your issue',
+    brief:
+      'On an issue with a due day, anything it waits on that is due later is now marked Due later, so a date that cannot hold shows early.',
+    summary:
+      'An issue due Wednesday that waits on one due Friday will slip unless something moves, and nothing said so. Now, under Blocked by on the issue page, each open issue it waits on that is due after it carries a small Due later mark; pointing at it, or reading it aloud, gives both days. The same goes for the issues at the start of a chain of waiting. It is quiet when either issue has no due day, when the blocker is due the same day or earlier, and once the blocker is done or cancelled.',
+    checked:
+      'Tests that an open blocker due later is marked and one due the same day or earlier is not, and that nothing is said without both days or once the blocker is finished; API tests against Postgres that both sides of a link, and the issue at the root of a chain, come with their due days. Lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-17',
+    area: 'Product',
     title: 'Order a board by what holds others up',
     brief:
       'Boards can now be ordered by Holding up others, so the cards that free the most waiting work sit at the top of each column.',

@@ -5,13 +5,20 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { type FormEvent, useState } from 'react';
 import { call } from '../../lib/api.ts';
+import { dateFormat } from '../../lib/i18n/format.ts';
 import { issueHref } from '../../lib/links.ts';
 import { BLOCK_WAYS, type BlockWay, blockLink } from './block-link.ts';
+import { dueAfterThis } from './due-risk.ts';
 
 type Blocks = ResponseOf<(typeof contracts)['issues.blocks']>;
 type Related = Blocks['blockedBy'][number];
 
 const FINISHED = new Set(['DONE', 'CANCELED']);
+
+const DAY = dateFormat({ weekday: 'short', day: 'numeric', month: 'short' });
+
+/** "Fri 9 Jan", read at midday so no time zone moves the day. */
+const dayName = (day: string) => DAY.format(new Date(`${day}T12:00`));
 
 /**
  * Blocked by, on an issue: what it waits on and what waits on it, either
@@ -23,10 +30,13 @@ export function BlockedBy({
   workspaceId,
   issueId,
   canEdit,
+  dueOn = null,
 }: {
   workspaceId: string;
   issueId: string;
   canEdit: boolean;
+  /** This issue's own due day, to point out a blocker due after it. */
+  dueOn?: string | null;
 }) {
   const queryClient = useQueryClient();
   const key = ['issue-blocks', workspaceId, issueId];
@@ -85,6 +95,7 @@ export function BlockedBy({
               key={issue.id}
               workspaceId={workspaceId}
               issue={issue}
+              ownDueOn={dueOn}
               removeLabel={`No longer waits on ${issue.key}`}
               onRemove={
                 canEdit ? () => remove.mutate(blockLink('waits', issueId, issue.id)) : undefined
@@ -100,7 +111,7 @@ export function BlockedBy({
           <p className="text-xs text-faint">Further back in the chain, it all waits on</p>
           <ul className="space-y-1">
             {atRoot.map((issue) => (
-              <RelatedRow key={issue.id} workspaceId={workspaceId} issue={issue} />
+              <RelatedRow key={issue.id} workspaceId={workspaceId} issue={issue} ownDueOn={dueOn} />
             ))}
           </ul>
         </div>
@@ -167,15 +178,19 @@ export function BlockedBy({
 function RelatedRow({
   workspaceId,
   issue,
+  ownDueOn,
   removeLabel,
   onRemove,
 }: {
   workspaceId: string;
   issue: Related;
+  /** The waiting issue's due day: a blocker due after it is marked. */
+  ownDueOn?: string | null;
   removeLabel?: string;
   onRemove?: () => void;
 }) {
   const finished = FINISHED.has(issue.status);
+  const late = dueAfterThis(issue, ownDueOn) && issue.dueOn && ownDueOn;
   return (
     <li className="flex items-baseline gap-2 text-sm">
       <Link
@@ -185,6 +200,17 @@ function RelatedRow({
         <span className="mr-1.5 font-mono text-xs text-faint">{issue.key}</span>
         {issue.title}
       </Link>
+      {late ? (
+        <span
+          title={`Due ${dayName(issue.dueOn ?? '')}, after this issue is due (${dayName(ownDueOn ?? '')})`}
+          className="shrink-0 rounded-full bg-amber-400/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-200"
+        >
+          Due later
+          <span className="sr-only">
+            : due {dayName(issue.dueOn ?? '')}, after this issue is due
+          </span>
+        </span>
+      ) : null}
       {onRemove ? (
         <button
           type="button"

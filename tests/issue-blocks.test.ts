@@ -243,3 +243,40 @@ describe('where a chain of waiting ends', () => {
     expect(await rootsOf(owner, ws, other.id)).toEqual([]);
   });
 });
+
+describe('due days on linked issues', () => {
+  test('each side says when it is due, so a blocker due later can be pointed out', async () => {
+    const { owner, ws, file } = await board();
+    const screen = await file('Ship the screen');
+    const api = await file('Ship the API');
+    await request(`${ws}/issues/${api.id}`, {
+      method: 'PATCH',
+      actor: owner,
+      payload: { dueOn: '2027-01-09' },
+    });
+    await link(owner, ws, screen.id, api.id);
+    type Due = { blockedBy: { dueOn: string | null }[]; blocking: { dueOn: string | null }[] };
+    const mine = (await request(`${ws}/issues/${screen.id}/blocks`, { actor: owner })).json<Due>();
+    expect(mine.blockedBy.map((b) => b.dueOn)).toEqual(['2027-01-09']);
+    const theirs = (await request(`${ws}/issues/${api.id}/blocks`, { actor: owner })).json<Due>();
+    expect(theirs.blocking.map((b) => b.dueOn)).toEqual([null]);
+  });
+
+  test('the issue at the root of a chain says when it is due too', async () => {
+    const { owner, ws, file } = await board();
+    const screen = await file('Ship the screen');
+    const api = await file('Ship the API');
+    const schema = await file('Settle the schema');
+    await request(`${ws}/issues/${schema.id}`, {
+      method: 'PATCH',
+      actor: owner,
+      payload: { dueOn: '2027-02-01' },
+    });
+    await link(owner, ws, screen.id, api.id);
+    await link(owner, ws, api.id, schema.id);
+    const roots = (await request(`${ws}/issues/${screen.id}/blocks`, { actor: owner })).json<{
+      atRoot: { dueOn: string | null }[];
+    }>().atRoot;
+    expect(roots.map((r) => r.dueOn)).toEqual(['2027-02-01']);
+  });
+});

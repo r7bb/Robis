@@ -19,6 +19,8 @@ const related = z.object({
   key: z.string(),
   title: z.string(),
   status: z.enum(ISSUE_STATUSES),
+  /** Its due day, if set, so a blocker due after the issue it holds up can be pointed out. */
+  dueOn: z.string().nullable(),
 });
 
 const blocks = z.object({

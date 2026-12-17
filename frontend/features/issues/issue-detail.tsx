@@ -299,7 +299,12 @@ export function IssueDetail({
             </Field>
 
             <Field label="Blocked by" wide>
-              <BlockedBy workspaceId={workspaceId} issueId={issueId} canEdit={canEdit} />
+              <BlockedBy
+                workspaceId={workspaceId}
+                issueId={issueId}
+                canEdit={canEdit}
+                dueOn={data.dueOn}
+              />
             </Field>
 
             <Field label="Part of" wide>

@@ -57,6 +57,7 @@ export async function issueBlockRoutes(app: FastifyInstance, opts: { db: Databas
         key: sql<string>`${projects.key} || '-' || ${issues.number}`,
         title: issues.title,
         status: issues.status,
+        dueOn: issues.dueOn,
       })
       .from(issueBlocks)
       .innerJoin(issues, eq(issues.id, other))
@@ -81,7 +82,13 @@ export async function issueBlockRoutes(app: FastifyInstance, opts: { db: Databas
    * so they are left out; a chain broken by a finished issue ends there.
    */
   async function rootsOf(issueId: string) {
-    const rows = await db.execute<{ id: string; key: string; title: string; status: string }>(sql`
+    const rows = await db.execute<{
+      id: string;
+      key: string;
+      title: string;
+      status: string;
+      due_on: string | null;
+    }>(sql`
       with recursive chain(id, depth) as (
         select b.blocker_id, 1 from issue_blocks b
           join issues i on i.id = b.blocker_id
@@ -92,7 +99,8 @@ export async function issueBlockRoutes(app: FastifyInstance, opts: { db: Databas
           join issues i on i.id = b.blocker_id
          where i.status not in ('DONE', 'CANCELED') and c.depth < ${LOOP_SEARCH_DEPTH}
       )
-      select distinct i.id, p.key || '-' || i.number as key, i.title, i.status, p.key as pkey, i.number
+      select distinct i.id, p.key || '-' || i.number as key, i.title, i.status,
+             to_char(i.due_on, 'YYYY-MM-DD') as due_on, p.key as pkey, i.number
         from chain c
         join issues i on i.id = c.id
         join projects p on p.id = i.project_id
@@ -110,6 +118,7 @@ export async function issueBlockRoutes(app: FastifyInstance, opts: { db: Databas
       key: row.key,
       title: row.title,
       status: row.status as IssueStatus,
+      dueOn: row.due_on,
     }));
   }
 

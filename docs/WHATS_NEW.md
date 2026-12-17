@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **See when a blocker is due after your issue** (2026-12-17). On an issue
+  with a due day, anything it waits on that is due later is now marked Due
+  later, so a date that cannot hold shows early.
 - **Order a board by what holds others up** (2026-12-17). Boards can now be
   ordered by Holding up others, so the cards that free the most waiting work
   sit at the top of each column.
