@@ -104,6 +104,11 @@ body::after {
 @view-transition {
   navigation: auto;
 }
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}
 
 /* Selection outside the app (the public pages) in the accent too. */
 ::selection {
