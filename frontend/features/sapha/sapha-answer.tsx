@@ -34,7 +34,7 @@ async function readIssue(workspaceId: string, issueKey: string) {
     call(contracts['members.list'], { params: { workspaceId } }),
   ]);
   const assignee = members.find((m) => m.userId === issue.assigneeId)?.name ?? null;
-  return { issue, waiting: blocks.blockedBy, assignee };
+  return { issue, waiting: blocks.blockedBy, atRoot: blocks.atRoot, assignee };
 }
 
 type Read = Awaited<ReturnType<typeof readIssue>>;
@@ -150,21 +150,12 @@ function IssueAnswer({
               ? `${issueKey} is not waiting on anything.`
               : `${issueKey} waits on ${open.length === 1 ? 'one issue' : `${open.length} issues`}:`}
           </p>
-          {read.waiting.length > 0 ? (
-            <ul className="space-y-1">
-              {read.waiting.map((blocker) => (
-                <li key={blocker.id} className="text-sm">
-                  <Link
-                    href={issueHref(workspaceId, blocker.id)}
-                    onClick={onClose}
-                    className={`hover:underline ${FINISHED.has(blocker.status) ? 'text-faint line-through' : 'text-content'}`}
-                  >
-                    <span className="mr-1.5 font-mono text-xs text-faint">{blocker.key}</span>
-                    {blocker.title}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+          <IssueLinks workspaceId={workspaceId} issues={read.waiting} onClose={onClose} />
+          {read.atRoot.length > 0 ? (
+            <>
+              <p className="text-sm text-muted">Further back in the chain, it all waits on:</p>
+              <IssueLinks workspaceId={workspaceId} issues={read.atRoot} onClose={onClose} />
+            </>
           ) : null}
           <Link
             href={issueHref(workspaceId, read.issue.id)}
@@ -176,5 +167,34 @@ function IssueAnswer({
         </div>
       ) : null}
     </>
+  );
+}
+
+/** Issues as links, finished ones struck through. */
+function IssueLinks({
+  workspaceId,
+  issues,
+  onClose,
+}: {
+  workspaceId: string;
+  issues: Read['waiting'];
+  onClose: () => void;
+}) {
+  if (issues.length === 0) return null;
+  return (
+    <ul className="space-y-1">
+      {issues.map((blocker) => (
+        <li key={blocker.id} className="text-sm">
+          <Link
+            href={issueHref(workspaceId, blocker.id)}
+            onClick={onClose}
+            className={`hover:underline ${FINISHED.has(blocker.status) ? 'text-faint line-through' : 'text-content'}`}
+          >
+            <span className="mr-1.5 font-mono text-xs text-faint">{blocker.key}</span>
+            {blocker.title}
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }

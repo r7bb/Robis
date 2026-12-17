@@ -200,3 +200,46 @@ describe('the board’s open links', () => {
     expect(theirs.links.map((l) => l.blockedId)).toEqual([app.id]);
   });
 });
+
+describe('where a chain of waiting ends', () => {
+  type Roots = { atRoot: { title: string }[] };
+  const rootsOf = async (actor: Actor, ws: string, issueId: string) =>
+    (await request(`${ws}/issues/${issueId}/blocks`, { actor }))
+      .json<Roots>()
+      .atRoot.map((r) => r.title);
+  const finish = (actor: Actor, ws: string, issueId: string, status: string) =>
+    request(`${ws}/issues/${issueId}`, { method: 'PATCH', actor, payload: { status } });
+
+  test('names the open issue at the end, past a blocker that waits too', async () => {
+    const { owner, ws, file } = await board();
+    const screen = await file('Ship the screen');
+    const api = await file('Ship the API');
+    const schema = await file('Settle the schema');
+    const review = await file('Review the plan');
+    await link(owner, ws, screen.id, api.id);
+    await link(owner, ws, api.id, schema.id);
+    await link(owner, ws, schema.id, review.id);
+    // A finished link further on does not count: the chain ends at review.
+    expect(await rootsOf(owner, ws, screen.id)).toEqual(['Review the plan']);
+    await finish(owner, ws, review.id, 'DONE');
+    expect(await rootsOf(owner, ws, screen.id)).toEqual(['Settle the schema']);
+    // A blocker that waits on nothing open is its own root: nothing more to say.
+    expect(await rootsOf(owner, ws, api.id)).toEqual([]);
+  });
+
+  test('a chain broken by a finished blocker ends there, and a direct blocker is not named twice', async () => {
+    const { owner, ws, file } = await board();
+    const screen = await file('Ship the screen');
+    const api = await file('Ship the API');
+    const schema = await file('Settle the schema');
+    await link(owner, ws, screen.id, api.id);
+    await link(owner, ws, api.id, schema.id);
+    await link(owner, ws, screen.id, schema.id);
+    expect(await rootsOf(owner, ws, screen.id)).toEqual([]);
+    const other = await file('Another screen');
+    await link(owner, ws, other.id, api.id);
+    expect(await rootsOf(owner, ws, other.id)).toEqual(['Settle the schema']);
+    await finish(owner, ws, api.id, 'CANCELED');
+    expect(await rootsOf(owner, ws, other.id)).toEqual([]);
+  });
+});

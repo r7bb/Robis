@@ -7,7 +7,7 @@ import {
   publishEvent,
   recordAudit,
 } from '@robis/database';
-import { BLOCKERS_MAX, contracts, isUuid } from '@robis/shared';
+import { BLOCKERS_MAX, contracts, type IssueStatus, isUuid } from '@robis/shared';
 import { and, count, eq, sql } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
@@ -66,11 +66,51 @@ export async function issueBlockRoutes(app: FastifyInstance, opts: { db: Databas
   };
 
   async function blocksOf(issueId: string) {
-    const [blockedBy, blocking] = await Promise.all([
+    const [blockedBy, blocking, atRoot] = await Promise.all([
       related('blocker', issueId),
       related('blocked', issueId),
+      rootsOf(issueId),
     ]);
-    return { blockedBy, blocking };
+    return { blockedBy, blocking, atRoot };
+  }
+
+  /**
+   * Follow open blockers from an issue as far as they go (each link is in one
+   * workspace, so the walk stays in it) and keep where each chain ends: an
+   * open issue waiting on nothing open. Direct blockers are already listed,
+   * so they are left out; a chain broken by a finished issue ends there.
+   */
+  async function rootsOf(issueId: string) {
+    const rows = await db.execute<{ id: string; key: string; title: string; status: string }>(sql`
+      with recursive chain(id, depth) as (
+        select b.blocker_id, 1 from issue_blocks b
+          join issues i on i.id = b.blocker_id
+         where b.blocked_id = ${issueId} and i.status not in ('DONE', 'CANCELED')
+        union
+        select b.blocker_id, c.depth + 1 from issue_blocks b
+          join chain c on b.blocked_id = c.id
+          join issues i on i.id = b.blocker_id
+         where i.status not in ('DONE', 'CANCELED') and c.depth < ${LOOP_SEARCH_DEPTH}
+      )
+      select distinct i.id, p.key || '-' || i.number as key, i.title, i.status, p.key as pkey, i.number
+        from chain c
+        join issues i on i.id = c.id
+        join projects p on p.id = i.project_id
+       where c.id not in (select blocker_id from issue_blocks where blocked_id = ${issueId})
+         and not exists (
+           select 1 from issue_blocks more
+             join issues ahead on ahead.id = more.blocker_id
+            where more.blocked_id = c.id and ahead.status not in ('DONE', 'CANCELED')
+         )
+       order by pkey, i.number
+       limit ${BLOCKERS_MAX}
+    `);
+    return [...rows].map((row) => ({
+      id: row.id,
+      key: row.key,
+      title: row.title,
+      status: row.status as IssueStatus,
+    }));
   }
 
   /**

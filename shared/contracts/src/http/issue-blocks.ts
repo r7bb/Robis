@@ -26,6 +26,12 @@ const blocks = z.object({
   blockedBy: z.array(related),
   /** What waits on this issue. */
   blocking: z.array(related),
+  /**
+   * Where a chain of waiting ends: open issues reached through an open
+   * blocker that waits itself, and that wait on nothing open. What really
+   * holds this issue up. Empty when every open blocker waits on nothing.
+   */
+  atRoot: z.array(related),
 });
 
 export const issueBlockContracts = {

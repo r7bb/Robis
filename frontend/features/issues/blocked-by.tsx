@@ -74,6 +74,7 @@ export function BlockedBy({
 
   const waitingOn = blocks.data?.blockedBy ?? [];
   const holdingUp = blocks.data?.blocking ?? [];
+  const atRoot = blocks.data?.atRoot ?? [];
   const chosen = BLOCK_WAYS.find((option) => option.way === way) ?? BLOCK_WAYS[0];
   return (
     <div className="space-y-1.5">
@@ -94,6 +95,16 @@ export function BlockedBy({
       ) : (
         <p className="text-xs text-faint">Not waiting on anything.</p>
       )}
+      {atRoot.length > 0 ? (
+        <div className="space-y-1">
+          <p className="text-xs text-faint">Further back in the chain, it all waits on</p>
+          <ul className="space-y-1">
+            {atRoot.map((issue) => (
+              <RelatedRow key={issue.id} workspaceId={workspaceId} issue={issue} />
+            ))}
+          </ul>
+        </div>
+      ) : null}
       {holdingUp.length > 0 ? (
         <div className="space-y-1">
           <p className="text-xs text-faint">Holding up</p>
@@ -161,7 +172,7 @@ function RelatedRow({
 }: {
   workspaceId: string;
   issue: Related;
-  removeLabel: string;
+  removeLabel?: string;
   onRemove?: () => void;
 }) {
   const finished = FINISHED.has(issue.status);

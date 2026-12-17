@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-17',
     area: 'Product',
+    title: 'See where a chain of blocked work starts',
+    brief:
+      'When what an issue waits on is waiting too, the issue page and Sapha now name the issue at the start of the chain.',
+    summary:
+      'Work often waits in a line: the screen waits on the API, which waits on the schema, which waits on a review. The issue page showed only the first step, so finding what really held it up meant clicking down the line. Now Blocked by also says, further back in the chain, what it all waits on: the open issues at the end of each line, waiting on nothing themselves. Asking Sapha what an issue is waiting on gives the same answer. A step that is done or cancelled ends the line there, an issue already listed as a direct blocker is not named twice, and when nothing further back waits, nothing more is said.',
+    checked:
+      'API tests against Postgres that a three-step chain names its last open issue, that finishing it moves the answer one step closer, that a blocker waiting on nothing open adds nothing, that a cancelled step breaks the chain, and that a direct blocker is not repeated. Lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-17',
+    area: 'Product',
     title: 'Cards say what they wait on and what they hold up',
     brief:
       'A Blocked card now names what it waits on, and a card others wait on says Holds up 2, so the work to finish first stands out.',

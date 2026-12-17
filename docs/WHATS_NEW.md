@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **See where a chain of blocked work starts** (2026-12-17). When what an
+  issue waits on is waiting too, the issue page and Sapha now name the issue
+  at the start of the chain.
 - **Cards say what they wait on and what they hold up** (2026-12-17). A
   Blocked card now names what it waits on, and a card others wait on says
   Holds up 2, so the work to finish first stands out.
