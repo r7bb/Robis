@@ -49,8 +49,14 @@ async function choose(
     .values({ ...follow, following })
     .onConflictDoUpdate({
       target: [spaceThreadFollows.threadId, spaceThreadFollows.userId],
-      // Following again counts from now, so older replies stay old news.
-      set: following ? { following, createdAt: sql`now()` } : { following },
+      // Following again after not counts from now, so older replies stay old
+      // news; pressing Follow twice keeps the first time, and nothing queued is lost.
+      set: following
+        ? {
+            following,
+            createdAt: sql`case when ${spaceThreadFollows.following} then ${spaceThreadFollows.createdAt} else now() end`,
+          }
+        : { following },
     });
 }
 

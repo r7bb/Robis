@@ -141,7 +141,7 @@ async function recipients(db: Database, job: SpaceJob, reply: Reply) {
     .map((row) => row.userId);
   return {
     kind: 'space_reply' as const,
-    // A reply to your own reply still tells you, as a mention would.
+    // Someone answering your reply tells you even unfollowed, as a mention would.
     userIds: [...(askerLeft ? [] : [reply.threadAuthorId]), ...parent, ...followers],
   };
 }

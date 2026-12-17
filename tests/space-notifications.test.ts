@@ -363,6 +363,16 @@ describe('following a thread', () => {
     expect(items[0]?.actorName).toBe('Third');
   });
 
+  test('pressing Follow again keeps news already on its way', async () => {
+    const { asker, helper, third, ws } = await team();
+    const asked = await question(asker, ws);
+    await follow(third, ws, asked.id);
+    await reply(helper, ws, asked.id, 'Turn off the noon backup.');
+    await follow(third, ws, asked.id);
+    await runJobs();
+    expect((await inbox(third)).map((n) => n.kind)).toEqual(['space_reply']);
+  });
+
   test('unfollowing is kept: a later reply does not follow again', async () => {
     const { asker, helper, third, ws } = await team();
     const asked = await question(asker, ws);
