@@ -218,17 +218,17 @@ describe('runs', () => {
       ).json().issue;
       await handler({ workspaceId: workspace.id, issueId: issue.id }, { db: workerDb });
     }
-    // read_issue is two calls (the issue, its comments), then suggest and comment.
+    // read_issue is three calls (the issue, its comments, its blocks), then suggest and comment.
     // A priority proposal follows only when suggest scored one, which depends on
     // the model in reach, so it is left out of the count.
-    await stepsIn(workspace.id, 8);
+    await stepsIn(workspace.id, 10);
     const runs = await ownerDb
       .select()
       .from(agentRuns)
       .where(eq(agentRuns.workspaceId, workspace.id));
     expect(runs.map((r) => r.source)).toEqual(['triage', 'triage']);
-    const steps = (await stepsIn(workspace.id, 8)).filter((s) => s.tool !== 'propose_change');
+    const steps = (await stepsIn(workspace.id, 10)).filter((s) => s.tool !== 'propose_change');
     const perRun = runs.map((run) => steps.filter((s) => s.runId === run.id).length);
-    expect(perRun).toEqual([4, 4]);
+    expect(perRun).toEqual([5, 5]);
   });
 });

@@ -239,15 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Agents read what an issue waits on.** An agent reading an issue through
+  the MCP server now also learns what it waits on, what waits on it, and
+  where a chain of waiting starts.
 - **See when a blocker is due after your issue.** On an issue with a due
   day, anything it waits on that is due later is now marked Due later, so a
   date that cannot hold shows early.
 - **Order a board by what holds others up.** Boards can now be ordered by
   Holding up others, so the cards that free the most waiting work sit at the
   top of each column.
-- **See where a chain of blocked work starts.** When what an issue waits on
-  is waiting too, the issue page and Sapha now name the issue at the start
-  of the chain.
 
 <!-- latest:end -->
 

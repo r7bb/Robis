@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-17',
     area: 'Product',
+    title: 'Agents read what an issue waits on',
+    brief:
+      'An agent reading an issue through the MCP server now also learns what it waits on, what waits on it, and where a chain of waiting starts.',
+    summary:
+      'Agents connected through the MCP server read an issue with its comments, but not its blocks, so an agent asked why something had not moved could not say. Reading an issue now also returns what it waits on, what waits on it, and the open issues at the start of a chain of waiting, each with its key, status and due day, exactly as a person sees them on the issue page. It is read with the agent’s own access, like every other tool, and adds no new tool or permission; on the Agents page, each read now shows one more call, for the blocks.',
+    checked:
+      'MCP tests driven by the SDK’s own client: an issue with nothing linked reads with empty lists, and one waiting on an issue that itself waits names both the blocker and the issue at the root; agent run and workflow tests count the extra call. Lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-17',
+    area: 'Product',
     title: 'See when a blocker is due after your issue',
     brief:
       'On an issue with a due day, anything it waits on that is due later is now marked Due later, so a date that cannot hold shows early.',

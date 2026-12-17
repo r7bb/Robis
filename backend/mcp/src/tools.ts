@@ -12,7 +12,8 @@ import { z } from 'zod';
 import { type ApiClient, ApiRefusal } from './api-client.ts';
 
 /**
- * The tools an agent sees (B5): search, read an issue, create one, update
+ * The tools an agent sees (B5): search, read an issue (with what it waits
+ * on and holds up), create one, update
  * one, comment, and two reads besides: suggestions for a title (the hints
  * the composer shows a person) and the list of projects (an issue belongs
  * to one), and a project's triage inbox. Every tool is a call to the API as the agent; the
@@ -169,16 +170,19 @@ export function createToolServer(
   server.registerTool(
     'read_issue',
     {
-      description: 'One issue with its comments.',
+      description:
+        'One issue with its comments, and its blocks: what it waits on (blockedBy), what waits on it (blocking), and the open issues at the start of a chain of waiting (atRoot), each with key, status and due day.',
       inputSchema: { issueId: uuid },
     },
     ({ issueId }) =>
       run('read_issue', observe, async () => {
-        const [{ issue }, { comments }] = await Promise.all([
-          api.call('issues.get', { tool: 'read_issue', params: { ...params, issueId } }),
-          api.call('comments.list', { tool: 'read_issue', params: { ...params, issueId } }),
+        const on = { tool: 'read_issue' as const, params: { ...params, issueId } };
+        const [{ issue }, { comments }, blocks] = await Promise.all([
+          api.call('issues.get', on),
+          api.call('comments.list', on),
+          api.call('issues.blocks', on),
         ]);
-        return { issue, comments };
+        return { issue, comments, blocks };
       }),
   );
 

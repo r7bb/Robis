@@ -107,9 +107,43 @@ describe('the MCP server', () => {
     );
     expect(read.issue.title).toBe('Login fails on Safari');
     expect(read.comments.map((c: { body: string }) => c.body)).toEqual(['Seen on 17.1']);
+    expect(read.blocks).toEqual({ blockedBy: [], blocking: [], atRoot: [] });
 
     const found = parsed(await client.callTool({ name: 'search', arguments: { query: 'Safari' } }));
     expect(found.results.map((r: { id: string }) => r.id)).toContain(created.issue.id);
+    await client.close();
+  });
+
+  test('reading an issue says what it waits on, as far back as the chain goes', async () => {
+    const { owner, workspace, project, token } = await setUp();
+    const ws = `/workspaces/${workspace.id}`;
+    const file = async (title: string) =>
+      (
+        await request(`${ws}/projects/${project.id}/issues`, {
+          method: 'POST',
+          actor: owner,
+          payload: { title },
+        })
+      ).json().issue as { id: string };
+    const screen = await file('Ship the screen');
+    const api = await file('Ship the API');
+    const schema = await file('Settle the schema');
+    const wait = (issueId: string, blockerId: string) =>
+      request(`${ws}/issues/${issueId}/blocked-by`, {
+        method: 'POST',
+        actor: owner,
+        payload: { blockerId },
+      });
+    await wait(screen.id, api.id);
+    await wait(api.id, schema.id);
+
+    const client = await connect(workspace.id, token.secret);
+    const read = parsed(
+      await client.callTool({ name: 'read_issue', arguments: { issueId: screen.id } }),
+    );
+    const titles = (list: { title: string }[]) => list.map((i) => i.title);
+    expect(titles(read.blocks.blockedBy)).toEqual(['Ship the API']);
+    expect(titles(read.blocks.atRoot)).toEqual(['Settle the schema']);
     await client.close();
   });
 

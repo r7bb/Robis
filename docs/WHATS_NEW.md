@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Agents read what an issue waits on** (2026-12-17). An agent reading an
+  issue through the MCP server now also learns what it waits on, what waits
+  on it, and where a chain of waiting starts.
 - **See when a blocker is due after your issue** (2026-12-17). On an issue
   with a due day, anything it waits on that is due later is now marked Due
   later, so a date that cannot hold shows early.

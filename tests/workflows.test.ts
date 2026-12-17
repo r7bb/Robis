@@ -261,7 +261,8 @@ describe('a run', () => {
     const activity = (
       await request(`/workspaces/${workspace.id}/agents/activity`, { actor: owner })
     ).json();
-    expect(activity.runs[0]).toMatchObject({ source: 'workflow:triage', stepCount: 2 });
+    // read_issue: the issue, its comments and its blocks.
+    expect(activity.runs[0]).toMatchObject({ source: 'workflow:triage', stepCount: 3 });
   });
 
   test('stops at its bound of calls and says so; an inactive workflow does not run', async () => {
