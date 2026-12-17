@@ -22,8 +22,6 @@ import { may } from '../../lib/permissions.ts';
 import { forgetVisit } from '../../lib/recent-issues.ts';
 import { remembered } from '../../lib/remembered.ts';
 import { STATUS_NAMES } from '../../lib/status-names.ts';
-import { formatExact } from '../../lib/time.ts';
-import { timeInStatus } from '../../lib/time-in-status.ts';
 import { useCommands } from '../command/command-provider.tsx';
 import { CyclePicker } from '../cycles/cycle-picker.tsx';
 import { ReleasePicker } from '../releases/release-picker.tsx';
@@ -50,6 +48,7 @@ import { LabelPicker } from './label-picker.tsx';
 import { PullRequests } from './pull-requests.tsx';
 import { copyIssueLink, ShareIssue } from './share-issue.tsx';
 import { StarIssue } from './star-issue.tsx';
+import { StatusSince } from './status-since.tsx';
 import { TimeSpent } from './time-spent.tsx';
 import { useOnIssueKey } from './use-issue-keys.ts';
 import { useIssueLabelCommands } from './use-label-commands.ts';
@@ -216,7 +215,11 @@ export function IssueDetail({
                   label: STATUS_NAMES[status],
                 }))}
               />
-              <StatusSince since={data.statusSince} />
+              <StatusSince
+                since={data.statusSince}
+                status={data.status}
+                earlier={data.statusTimes}
+              />
             </Field>
 
             <Field label="Priority">
@@ -591,20 +594,6 @@ function DescriptionText({
 function editUnlessSelecting(onEdit: () => void) {
   if (window.getSelection()?.isCollapsed === false) return;
   onEdit();
-}
-
-/** How long the issue has been in its status, under the status itself. */
-function StatusSince({ since }: { since: string | undefined }) {
-  if (!since) return null;
-  return (
-    <time
-      dateTime={new Date(since).toISOString()}
-      title={`Since ${formatExact(since)}`}
-      className="mt-1 block text-xs tabular-nums text-muted"
-    >
-      for {timeInStatus(since)}
-    </time>
-  );
 }
 
 function Field({

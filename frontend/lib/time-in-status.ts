@@ -17,7 +17,12 @@ function counted(count: number, unit: string): string {
 }
 
 export function timeInStatus(since: string | Date, now: Date = new Date()): string {
-  const span = Math.max(0, now.getTime() - new Date(since).getTime());
+  return spanInWords(now.getTime() - new Date(since).getTime());
+}
+
+/** A span in milliseconds as words, by the same steps: "less than an hour", "3 days". */
+export function spanInWords(ms: number): string {
+  const span = Math.max(0, ms);
   if (span < HOUR) return 'less than an hour';
   if (span < DAY) return counted(Math.floor(span / HOUR), 'hour');
   if (span < 2 * WEEK) return counted(Math.floor(span / DAY), 'day');

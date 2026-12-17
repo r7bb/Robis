@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-17',
     area: 'Product',
+    title: 'See how long an issue spent in each status',
+    brief:
+      'Under an issue’s status, the line saying how long it has been there now opens to the time it has spent in each status, all told.',
+    summary:
+      'An issue’s page said how long it had sat in its current status, and nothing about where it had been before, so a week spent waiting in review vanished once the issue moved on. Once an issue has been in more than one status, the line under its status opens to a short list: each status it has been in and the time spent there all told, longest first, with the status it is in now picked out and still counting while the page is open. The times come from the status moves its history already keeps, so issues moved before today are counted too. An issue that never moved shows the plain line as before.',
+    checked:
+      'Unit tests for how stretches are counted (filing to first move, a status visited twice added up, an unreadable move or a backwards clock costing only its stretch, unread oldest moves not guessed) and for adding the current stretch; an API test against Postgres that an issue moved back and forth reports each status it left, adding up to the time before its last move. Lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-17',
+    area: 'Product',
     title: 'B goes to Blocked by on an issue',
     brief:
       'On an issue’s page, or in its peek over the board, pressing B now jumps to Blocked by, ready to type the key of what it waits on.',

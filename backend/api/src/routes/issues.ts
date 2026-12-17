@@ -1,6 +1,5 @@
 import {
   type AuditActor,
-  auditEvents,
   comments,
   type Database,
   decodeCursor,
@@ -64,6 +63,7 @@ import type { FastifyInstance } from 'fastify';
 import { serve, shape } from '../contract.ts';
 import { ApiError } from '../errors.ts';
 import { statusSinceSql, stuckCondition } from '../issues/status-since.ts';
+import { statusHistory } from '../issues/status-times.ts';
 import { waitingSql } from '../issues/waiting.ts';
 import {
   auditActor,
@@ -568,18 +568,7 @@ export async function issueRoutes(
         parentId: issue.parentId,
         projectKey: project.key,
       });
-      const [lastMove] = await db
-        .select({ at: auditEvents.createdAt })
-        .from(auditEvents)
-        .where(
-          and(
-            eq(auditEvents.workspaceId, workspaceId),
-            eq(auditEvents.entityId, issueId),
-            eq(auditEvents.eventType, 'issue.status_changed'),
-          ),
-        )
-        .orderBy(desc(auditEvents.seq))
-        .limit(1);
+      const history = await statusHistory(db, issue);
 
       return {
         issue: {
@@ -587,7 +576,7 @@ export async function issueRoutes(
           key: `${project.key}-${issue.number}`,
           labelIds: tagged.map((t) => t.labelId),
           ...relatives,
-          statusSince: lastMove?.at ?? issue.createdAt,
+          ...history,
         },
       };
     },

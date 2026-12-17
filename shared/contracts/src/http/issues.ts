@@ -194,6 +194,10 @@ export const issueContracts = {
         copies: z.array(relative).default([]),
         /** When it moved to its status: its last move, or when it was filed if it never moved. */
         statusSince: timestamp,
+        /** Time spent in each status before its last move, in board order; the stretch it is in now is not counted. */
+        statusTimes: z
+          .array(z.object({ status: z.enum(ISSUE_STATUSES), ms: z.number().int().nonnegative() }))
+          .default([]),
       }),
     }),
   }),

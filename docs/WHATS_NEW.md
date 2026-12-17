@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **See how long an issue spent in each status** (2026-12-17). Under an
+  issue’s status, the line saying how long it has been there now opens to
+  the time it has spent in each status, all told.
 - **B goes to Blocked by on an issue** (2026-12-17). On an issue’s page, or
   in its peek over the board, pressing B now jumps to Blocked by, ready to
   type the key of what it waits on.

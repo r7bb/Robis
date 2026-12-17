@@ -23,7 +23,9 @@ Blocked and what it waits on, a card others wait on says Holds up 2, and the
 board can be filtered to blocked work or ordered by what frees the most. The
 issue page names where a chain of waiting starts and any blocker due after the
 issue, and whoever has the issue hears when it becomes blocked and when it is
-free to start.
+free to start. Under its status, the issue page says how long it has been there
+and opens to the time spent in each status all told, read from the moves the
+audit trail keeps.
 
 ![The issue board](../frontend/public/shots/board.webp)
 

@@ -36,6 +36,7 @@ async function setUp() {
     (await request(`${ws}/issues/${issue.id}`, { actor: owner })).json().issue as {
       statusSince: string;
       createdAt: string;
+      statusTimes: { status: string; ms: number }[];
     };
   const change = (payload: Record<string, unknown>) =>
     request(`${ws}/issues/${issue.id}`, { method: 'PATCH', actor: owner, payload });
@@ -61,6 +62,28 @@ describe('how long an issue has been in its status', () => {
     await Bun.sleep(5);
     await change({ status: 'IN_REVIEW' });
     expect(Date.parse((await read()).statusSince)).toBeGreaterThan(Date.parse(moved.statusSince));
+  });
+});
+
+describe('time in each status before the last move', () => {
+  test('never moved: none counted', async () => {
+    const { read } = await setUp();
+    expect((await read()).statusTimes).toEqual([]);
+  });
+
+  test('each status it left, added up when it comes back', async () => {
+    const { read, change } = await setUp();
+    await Bun.sleep(5);
+    await change({ status: 'IN_PROGRESS' });
+    await Bun.sleep(5);
+    await change({ status: 'TODO' });
+    await Bun.sleep(5);
+    await change({ status: 'IN_PROGRESS' });
+    const { statusTimes, statusSince, createdAt } = await read();
+    expect(statusTimes.map((time) => time.status)).toEqual(['TODO', 'IN_PROGRESS']);
+    expect(statusTimes.every((time) => time.ms > 0)).toBe(true);
+    const total = statusTimes.reduce((sum, time) => sum + time.ms, 0);
+    expect(total).toBe(Date.parse(statusSince) - Date.parse(createdAt));
   });
 });
 

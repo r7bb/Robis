@@ -239,15 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **See how long an issue spent in each status.** Under an issue’s status,
+  the line saying how long it has been there now opens to the time it has
+  spent in each status, all told.
 - **B goes to Blocked by on an issue.** On an issue’s page, or in its peek
   over the board, pressing B now jumps to Blocked by, ready to type the key
   of what it waits on.
 - **Your blocked work is marked on the home page.** Issues of yours on the
   home page that still wait on another now carry the same Blocked mark as on
   the board.
-- **Hear when an issue of yours becomes blocked.** When someone makes an
-  issue given to you wait on another, you now hear what it waits on, with a
-  link to it.
 
 <!-- latest:end -->
 
