@@ -152,7 +152,7 @@ export async function spaceWordEditRoutes(
           eventType: 'space.reply_edited',
           payload: { threadId: thread.id },
         });
-        const job: SpaceJob = { replyId: reply.id, event: 'reply', actorId: user.id };
+        const job: SpaceJob = { replyId: reply.id, event: 'reply', actorId: user.id, edit: true };
         await enqueue(tx, NOTIFY_SPACE_JOB, job);
         return updated;
       });

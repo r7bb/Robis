@@ -29,6 +29,7 @@ import { leadingPeople, leadingReplies, sinceOf } from '../spaces/leaders.ts';
 import { spacePinRoutes } from '../spaces/pin-routes.ts';
 import { spaceReplyRoutes } from '../spaces/reply-routes.ts';
 import { similarThreadRoutes } from '../spaces/similar.ts';
+import { spaceThreadFollowRoutes } from '../spaces/thread-follow-routes.ts';
 import { notifyThreadMentions } from '../spaces/thread-mentions.ts';
 import {
   assertSpaceOpen,
@@ -293,6 +294,7 @@ export async function spaceRoutes(app: FastifyInstance, opts: { db: Database }) 
           spaceArchived: false,
           linkedIssues: [],
           duplicateOf: null,
+          followingThread: false,
         },
       };
     },
@@ -387,5 +389,6 @@ export async function spaceRoutes(app: FastifyInstance, opts: { db: Database }) 
   await spaceWordEditRoutes(app, { db, notify, writeLimit });
   await spaceIssueLinkRoutes(app, { db, notify, writeLimit });
   await spaceDuplicateRoutes(app, { db, notify, writeLimit });
+  await spaceThreadFollowRoutes(app, { db, writeLimit });
   await similarThreadRoutes(app, { db });
 }

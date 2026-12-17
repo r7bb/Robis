@@ -1863,6 +1863,27 @@ export const spaceReplies = pgTable(
   ],
 );
 
+/** Who follows a thread: each new reply in it comes to their inbox. */
+export const spaceThreadFollows = pgTable(
+  'space_thread_follows',
+  {
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    threadId: uuid('thread_id')
+      .notNull()
+      .references(() => spaceThreads.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.threadId, t.userId] }),
+    index('space_thread_follows_user_idx').on(t.workspaceId, t.userId),
+  ],
+);
+
 /** Issues linked to a thread, so the people asking can follow the work on it. */
 export const spaceThreadIssues = pgTable(
   'space_thread_issues',

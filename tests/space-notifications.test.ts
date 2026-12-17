@@ -297,6 +297,67 @@ describe('mentions added by an edit', () => {
   });
 });
 
+describe('following a thread', () => {
+  const follow = (actor: Actor, ws: string, threadId: string, on = true) =>
+    request(`${ws}/space-threads/${threadId}/follow`, { method: on ? 'PUT' : 'DELETE', actor });
+  const following = async (actor: Actor, ws: string, threadId: string) =>
+    (await request(`${ws}/space-threads/${threadId}`, { actor })).json<{
+      thread: { followingThread: boolean };
+    }>().thread.followingThread;
+
+  test('a follower hears of each new reply, once, and not of their own', async () => {
+    const { asker, helper, third, ws } = await team();
+    const asked = await question(asker, ws);
+    expect(await following(third, ws, asked.id)).toBe(false);
+    expect((await follow(third, ws, asked.id)).statusCode).toBe(204);
+    expect((await follow(third, ws, asked.id)).statusCode).toBe(204);
+    expect(await following(third, ws, asked.id)).toBe(true);
+
+    await reply(helper, ws, asked.id, 'Turn off the noon backup.');
+    await reply(third, ws, asked.id, 'That fixed it for me too.');
+    await runJobs();
+    await runJobs();
+
+    const items = await inbox(third);
+    expect(items.map((n) => n.kind)).toEqual(['space_reply']);
+    expect(items[0]?.actorName).toBe('Helper');
+  });
+
+  test('unfollowed, the replies stop', async () => {
+    const { asker, helper, third, ws } = await team();
+    const asked = await question(asker, ws);
+    await follow(third, ws, asked.id);
+    expect((await follow(third, ws, asked.id, false)).statusCode).toBe(204);
+    expect(await following(third, ws, asked.id)).toBe(false);
+    await reply(helper, ws, asked.id, 'Turn off the noon backup.');
+    await runJobs();
+    expect(await inbox(third)).toEqual([]);
+  });
+
+  test('an edit tells a later follower nothing about an old reply', async () => {
+    const { asker, helper, third, ws } = await team();
+    const asked = await question(asker, ws);
+    const old = await reply(helper, ws, asked.id, 'Turn off the backup.');
+    await runJobs();
+    await follow(third, ws, asked.id);
+    await request(`${ws}/space-replies/${old.id}`, {
+      method: 'PATCH',
+      actor: helper,
+      payload: { body: 'Turn off the noon backup.' },
+    });
+    await runJobs();
+    expect(await inbox(third)).toEqual([]);
+  });
+
+  test('nobody outside the workspace follows', async () => {
+    const { asker, ws } = await team();
+    const asked = await question(asker, ws);
+    const stranger = await createActor('Stranger');
+    expect((await follow(stranger, ws, asked.id)).statusCode).toBe(404);
+    expect((await follow(asker, ws, 'not-a-thread')).statusCode).toBe(404);
+  });
+});
+
 describe('answers marked', () => {
   test('whoever answered hears once, however often it is marked again', async () => {
     const { asker, helper, ws } = await team();

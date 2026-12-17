@@ -307,6 +307,8 @@ export const WORKER_GRANTS: TableGrants = {
   // Who is told of a reply in a space, or of an answer marked (C3).
   space_threads: ['select'],
   space_replies: ['select'],
+  // Whoever follows a thread hears of its replies too.
+  space_thread_follows: ['select'],
   // Who is told a cycle ends, or a release is due, tomorrow.
   cycles: ['select'],
   releases: ['select'],

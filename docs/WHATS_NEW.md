@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Follow a thread to hear of its replies** (2026-12-16). Any thread in
+  Spaces can now be followed, so each new reply comes to your inbox even if
+  you did not ask the question.
 - **Send a repeated question to where it was asked first** (2026-12-16).
   Whoever asked a question in Spaces, or an admin, can now mark it as asked
   before, so readers go to the first thread and its answer.

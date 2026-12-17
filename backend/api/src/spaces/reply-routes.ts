@@ -30,6 +30,7 @@ import {
 } from '../plugins/authz.ts';
 import { rateLimit } from '../plugins/rate-limit.ts';
 import { linkedIssuesOf } from './issue-link-routes.ts';
+import { followsThread } from './thread-follow-routes.ts';
 import {
   assertNotDuplicate,
   assertSpaceOpen,
@@ -78,21 +79,23 @@ export async function spaceReplyRoutes(
     async (request, { params: { threadId } }) => {
       const { workspaceId } = currentMembership(request);
       const thread = await threadIn(db, workspaceId, threadId);
-      const [rows, [space], [summary], linkedIssues, duplicateOf] = await Promise.all([
-        db
-          .select()
-          .from(spaceReplies)
-          .where(eq(spaceReplies.threadId, thread.id))
-          .orderBy(asc(spaceReplies.createdAt), asc(spaceReplies.id))
-          .limit(SPACE_REPLIES_SHOWN_MAX + 1),
-        db
-          .select({ name: spaces.name, archivedAt: spaces.archivedAt })
-          .from(spaces)
-          .where(eq(spaces.id, thread.spaceId)),
-        threadSummaries(db, [thread]),
-        linkedIssuesOf(db, workspaceId, thread.id),
-        duplicateOfWire(db, thread.duplicateOfId),
-      ]);
+      const [rows, [space], [summary], linkedIssues, duplicateOf, followingThread] =
+        await Promise.all([
+          db
+            .select()
+            .from(spaceReplies)
+            .where(eq(spaceReplies.threadId, thread.id))
+            .orderBy(asc(spaceReplies.createdAt), asc(spaceReplies.id))
+            .limit(SPACE_REPLIES_SHOWN_MAX + 1),
+          db
+            .select({ name: spaces.name, archivedAt: spaces.archivedAt })
+            .from(spaces)
+            .where(eq(spaces.id, thread.spaceId)),
+          threadSummaries(db, [thread]),
+          linkedIssuesOf(db, workspaceId, thread.id),
+          duplicateOfWire(db, thread.duplicateOfId),
+          followsThread(db, thread.id, currentUser(request).id),
+        ]);
       const shown = rows.slice(0, SPACE_REPLIES_SHOWN_MAX);
       const reactions = await replyReactions(
         db,
@@ -108,6 +111,7 @@ export async function spaceReplyRoutes(
           spaceArchived: Boolean(space?.archivedAt),
           linkedIssues,
           duplicateOf,
+          followingThread,
         },
         replies: shown.map((row) => replyWire(row, reactions.get(row.id)!)),
         truncated: rows.length > SPACE_REPLIES_SHOWN_MAX,

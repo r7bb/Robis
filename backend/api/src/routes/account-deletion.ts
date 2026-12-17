@@ -23,6 +23,7 @@ import {
   STORAGE_PURGE_JOB,
   sessions,
   spaceReplyReactions,
+  spaceThreadFollows,
   spaceThreadReactions,
   stories,
   storyReactions,
@@ -107,6 +108,7 @@ async function emptyAccount(tx: Tx, userId: string) {
   // Their stars are theirs alone, and go.
   await tx.delete(issueStars).where(eq(issueStars.userId, userId));
   await tx.delete(issueWatchers).where(eq(issueWatchers.userId, userId));
+  await tx.delete(spaceThreadFollows).where(eq(spaceThreadFollows.userId, userId));
   // Every kind of reaction goes: each says who reacted, and none is anyone's words.
   for (const table of [
     commentReactions,

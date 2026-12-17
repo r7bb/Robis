@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-16',
     area: 'Product',
+    title: 'Follow a thread to hear of its replies',
+    brief:
+      'Any thread in Spaces can now be followed, so each new reply comes to your inbox even if you did not ask the question.',
+    summary:
+      'Until now only whoever asked, and whoever was replied to, heard of new replies. Follow thread, beside Copy link on every thread, changes that: each new reply then comes to your inbox, the same notice whoever asked gets. Pressed again, it says Following and stops. You never hear of your own replies, each reply tells you once however many reasons you have to hear of it, and someone who leaves the workspace hears nothing more. Editing a reply tells only whoever the edit newly names, so a follower who joined later is not told about old replies. Following a space, which brings its new threads to your Following feed, is unchanged.',
+    checked:
+      'Integration tests against Postgres that a follower hears of each new reply once and never of their own; that unfollowing stops the replies; that an edit tells a later follower nothing about an old reply; and that nobody outside the workspace can follow. The database role of the worker gains read access to who follows what, and nothing more. Lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-16',
+    area: 'Product',
     title: 'Send a repeated question to where it was asked first',
     brief:
       'Whoever asked a question in Spaces, or an admin, can now mark it as asked before, so readers go to the first thread and its answer.',

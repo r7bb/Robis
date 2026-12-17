@@ -306,7 +306,8 @@ questions and replies are kept on the device; and writers can edit
 their own threads and replies, which are then marked as edited; and a
 thread can link the existing issues it led to, showing their status;
 threads and replies have Copy link; and a repeated question can be
-marked as asked before, pointing readers to the first thread.
+marked as asked before, pointing readers to the first thread; and
+anyone can follow a thread to hear of each new reply.
 
 Ideas for the next slices of Spaces, not built yet:
 

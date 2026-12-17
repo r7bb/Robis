@@ -5,6 +5,7 @@ import {
   notify,
   type SpaceJob,
   spaceReplies,
+  spaceThreadFollows,
   spaceThreads,
   users,
   workspaceMembers,
@@ -117,8 +118,19 @@ async function recipients(db: Database, job: SpaceJob, reply: Reply) {
     if (reply.solvedReplyId !== reply.id) return null;
     return { kind: 'space_answer' as const, userIds: [reply.authorId] };
   }
-  const parent = await parentAuthor(db, reply.parentId);
-  return { kind: 'space_reply' as const, userIds: [reply.threadAuthorId, ...parent] };
+  // An edit tells only whoever it newly names; everyone else heard when it was new.
+  if (job.edit) return { kind: 'space_reply' as const, userIds: [] };
+  const [parent, followers] = await Promise.all([
+    parentAuthor(db, reply.parentId),
+    db
+      .select({ userId: spaceThreadFollows.userId })
+      .from(spaceThreadFollows)
+      .where(eq(spaceThreadFollows.threadId, reply.threadId)),
+  ]);
+  return {
+    kind: 'space_reply' as const,
+    userIds: [reply.threadAuthorId, ...parent, ...followers.map((row) => row.userId)],
+  };
 }
 
 /**

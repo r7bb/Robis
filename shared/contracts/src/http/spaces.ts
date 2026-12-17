@@ -85,6 +85,8 @@ const thread = threadSummary.omit({ excerpt: true }).extend({
   spaceArchived: z.boolean(),
   /** The thread that asked this first, to read instead; null unless it is a duplicate. */
   duplicateOf: z.object({ id: uuid, title: z.string(), solved: z.boolean() }).nullable(),
+  /** Whether you follow it, so each new reply comes to your inbox. */
+  followingThread: z.boolean(),
   /** Issues linked to it, oldest link first. */
   linkedIssues: z.array(linkedIssue).max(SPACE_THREAD_ISSUES_MAX),
 });
@@ -290,6 +292,23 @@ export const spaceContracts = {
     path: '/workspaces/:workspaceId/space-threads/:threadId/duplicate',
     summary:
       'Say a thread is not a duplicate after all, so it takes replies again: whoever started it, or an admin.',
+    params: threadParams,
+    status: 204,
+    response: null,
+  }),
+  'spaces.followThread': contract({
+    method: 'PUT',
+    path: '/workspaces/:workspaceId/space-threads/:threadId/follow',
+    summary:
+      'Follow a thread, so each new reply in it comes to your inbox, as it does for whoever asked; following twice is once.',
+    params: threadParams,
+    status: 204,
+    response: null,
+  }),
+  'spaces.unfollowThread': contract({
+    method: 'DELETE',
+    path: '/workspaces/:workspaceId/space-threads/:threadId/follow',
+    summary: 'Stop following a thread; its replies no longer come to your inbox.',
     params: threadParams,
     status: 204,
     response: null,

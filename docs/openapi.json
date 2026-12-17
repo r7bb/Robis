@@ -38621,6 +38621,9 @@
                             }
                           ]
                         },
+                        "followingThread": {
+                          "type": "boolean"
+                        },
                         "linkedIssues": {
                           "maxItems": 10,
                           "type": "array",
@@ -38690,6 +38693,7 @@
                         "spaceName",
                         "spaceArchived",
                         "duplicateOf",
+                        "followingThread",
                         "linkedIssues"
                       ],
                       "additionalProperties": false
@@ -38958,6 +38962,9 @@
                             }
                           ]
                         },
+                        "followingThread": {
+                          "type": "boolean"
+                        },
                         "linkedIssues": {
                           "maxItems": 10,
                           "type": "array",
@@ -39027,6 +39034,7 @@
                         "spaceName",
                         "spaceArchived",
                         "duplicateOf",
+                        "followingThread",
                         "linkedIssues"
                       ],
                       "additionalProperties": false
@@ -39827,6 +39835,66 @@
       "delete": {
         "operationId": "spaces.unmarkDuplicate",
         "summary": "Say a thread is not a duplicate after all, so it takes replies again: whoever started it, or an admin.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "threadId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/space-threads/{threadId}/follow": {
+      "put": {
+        "operationId": "spaces.followThread",
+        "summary": "Follow a thread, so each new reply in it comes to your inbox, as it does for whoever asked; following twice is once.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "threadId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "spaces.unfollowThread",
+        "summary": "Stop following a thread; its replies no longer come to your inbox.",
         "parameters": [
           {
             "name": "workspaceId",

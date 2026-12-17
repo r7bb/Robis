@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-409 routes.
+411 routes.
 
 ## activity
 
@@ -2746,6 +2746,20 @@ Mark a thread as a duplicate of one that asked it first, in this workspace: whoe
 - Body: `of` (required)
 - Answers: 200
 - Name: `spaces.markDuplicate`
+
+### `DELETE /workspaces/{workspaceId}/space-threads/{threadId}/follow`
+
+Stop following a thread; its replies no longer come to your inbox.
+
+- Answers: 204
+- Name: `spaces.unfollowThread`
+
+### `PUT /workspaces/{workspaceId}/space-threads/{threadId}/follow`
+
+Follow a thread, so each new reply in it comes to your inbox, as it does for whoever asked; following twice is once.
+
+- Answers: 204
+- Name: `spaces.followThread`
 
 ### `DELETE /workspaces/{workspaceId}/space-threads/{threadId}/issues/{issueId}`
 
