@@ -18,6 +18,7 @@ export const PRIORITY_REASONS = [
   'reminder',
   'your_call',
   'assigned',
+  'ready',
   'invited',
   'meeting',
   'due_tomorrow',
@@ -45,6 +46,8 @@ export const PRIORITY_KINDS: ReadonlySet<string> = new Set([
   'proposal',
   // A board's weekly update, drafted for you to post.
   'update_draft',
+  // An issue of yours that waited on others and can start now.
+  'issue_unblocked',
 ]);
 
 /** How loud a reason is: now (red for overdue), today, or in good time. */
@@ -81,13 +84,19 @@ const SETTLED_WITH_ISSUE: ReadonlySet<string> = new Set([
   'issue_due',
   'triage_arrival',
   'reminder',
+  'issue_unblocked',
 ]);
 
 /**
  * Entries about your own work, where others waiting on the issue counts: a
  * mention of it says only that you were named.
  */
-const HOLDS_UP_KINDS: ReadonlySet<string> = new Set(['assignment', 'issue_due', 'reminder']);
+const HOLDS_UP_KINDS: ReadonlySet<string> = new Set([
+  'assignment',
+  'issue_due',
+  'reminder',
+  'issue_unblocked',
+]);
 
 /** Open issues waiting on the one this entry is about, where that is your work. */
 function heldUp(item: Rankable): number {
@@ -157,6 +166,8 @@ function baseReason(item: Rankable, today: string): readonly [PriorityReason, st
     }
     case 'assignment':
       return ['assigned', 'Assigned to you'];
+    case 'issue_unblocked':
+      return ['ready', 'Ready to start'];
     case 'triage_arrival':
       // Your week on a board's triage rota: the issue waits for you to decide.
       return ['your_call', 'Waits for your call'];

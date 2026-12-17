@@ -98,7 +98,6 @@ describe('why an entry is in Priority', () => {
       'space_reply',
       'space_answer',
       'space_duplicate',
-      'issue_unblocked',
       'story_reply',
       'nudge',
       'triage_outcome',
@@ -133,6 +132,21 @@ describe('why an entry is in Priority', () => {
       'Assigned to you, high priority',
     );
     expect(label(entry('assignment', { issue: open('LOW') }))).toBe('Assigned to you');
+  });
+
+  test('an issue of yours no longer blocked is ready to start, until it is done', () => {
+    const freed = entry('issue_unblocked', { issue: open('HIGH') });
+    expect(label(freed)).toBe('Ready to start, high priority');
+    expect(reason(freed)).toBe('ready');
+    expect(whyPriority(freed, TODAY)?.tone).toBe('calm');
+    // Done or called off since: it asks nothing more.
+    expect(
+      whyPriority(entry('issue_unblocked', { issue: { ...open(), open: false } }), TODAY),
+    ).toBe(null);
+    // Others waiting on it now come first in what it says.
+    expect(label(entry('issue_unblocked', { issue: open('NONE', 2) }))).toBe(
+      'Holding up 2 issues, ready to start',
+    );
   });
 
   test('your issue holding others up comes first in what it says, and how many', () => {
