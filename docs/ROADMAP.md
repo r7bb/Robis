@@ -317,10 +317,11 @@ run on the development machine.
 | Mail deliverability | Sent over SMTP and tested against a local SMTP server only. No provider has been tried, and there is no HTML version, bounce handling or unsubscribe |
 | Object storage | The S3 driver is tested in CI against S3Mock, not against a cloud provider |
 | Deployment | Live at robis.me, run from one computer through a Cloudflare tunnel (`docs/DEPLOY.md`), so it is up only while that computer is. No hosted server yet |
-| Duplicate detection, reworded intent | Finds 0 of 7 lexical-gap duplicates on the labelled set's test half |
+| Duplicate detection, reworded intent | The served sentence model finds 1 of 10 lexical-gap duplicates on the second labelled set's test half (recall 0.66 overall, against 0.34 for word TF-IDF), and that set's author is not independent; see `robis-ml/README.md` |
 
 A hosted server waits on choosing a host and accounts. Other attachment
-kinds and duplicate recall are real work that has not been done.
+kinds, and duplicate recall for intent reworded with almost no shared words,
+are real work that has not been done.
 
 ## Waiting on legal review
 
