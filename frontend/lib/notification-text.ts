@@ -128,6 +128,11 @@ function issueLine(item: Item, actor: string) {
   };
 }
 
+/** Where a question marked as asked before was first asked, when known. */
+function firstAsked(title: string | undefined): string | undefined {
+  return title ? `First asked in ${title}` : undefined;
+}
+
 export function describeNotification(
   item: Item,
   today: string = localToday(),
@@ -187,6 +192,13 @@ export function describeNotification(
     case 'direct_message':
       // Who, never what: the words stay in the conversation.
       return { actor, did: 'sent you a message', subject: '', body: undefined };
+    case 'space_duplicate':
+      return {
+        actor,
+        did: 'marked as asked before',
+        subject: payload.title ?? 'your question',
+        body: firstAsked(payload.body),
+      };
     case 'space_answer':
       return {
         actor,

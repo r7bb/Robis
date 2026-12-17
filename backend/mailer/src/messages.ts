@@ -281,6 +281,9 @@ function cleaned(item: Omit<NotificationLine, 'kind' | 'link'>) {
   };
 }
 
+/** Where a question marked as asked before was first asked, when known. */
+const firstAsked = (title: string) => (title ? `, first asked in ${title}` : '');
+
 export function notificationLine(item: NotificationLine): string {
   const c = cleaned(item);
   const issue = c.issueKey ?? 'an issue';
@@ -298,6 +301,8 @@ export function notificationLine(item: NotificationLine): string {
       return `${c.actor} replied in ${c.title || 'a thread'}${said(c.excerpt)}`;
     case 'space_answer':
       return `${c.actor} marked your reply as the answer to ${c.title || 'a question'}`;
+    case 'space_duplicate':
+      return `${c.actor} marked ${c.title || 'your question'} as asked before${firstAsked(c.body)}`;
     case 'ask':
       return `${c.actor} asked you in ${c.title || 'chat'}${said(c.excerpt)}`;
     case 'story_reply':

@@ -21,6 +21,10 @@ export const NOTIFICATION_KIND_NAMES: Record<NotificationKind, { name: string; w
     name: 'Answers marked',
     when: 'Your reply is marked as the answer to a question.',
   },
+  space_duplicate: {
+    name: 'Asked before',
+    when: 'Someone else marks your question as asked before, pointing to where it was first asked.',
+  },
   ask: {
     name: 'Asks',
     when: 'Someone asks something of you in chat.',

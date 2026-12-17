@@ -1,4 +1,11 @@
-import { type Database, recordAudit, spaceThreads } from '@robis/database';
+import {
+  type Database,
+  enqueue,
+  NOTIFY_SPACE_DUPLICATE_JOB,
+  recordAudit,
+  type SpaceDuplicateJob,
+  spaceThreads,
+} from '@robis/database';
 import { can, contracts, type Role } from '@robis/shared';
 import { and, eq, isNotNull, sql } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest, preHandlerHookHandler } from 'fastify';
@@ -96,6 +103,9 @@ export async function spaceDuplicateRoutes(
             eventType: 'space.thread_marked_duplicate',
             payload: { spaceId: marked.spaceId, duplicateOfId: first.id },
           });
+          // Whoever asked hears, unless they marked it themselves; the worker checks.
+          const job: SpaceDuplicateJob = { threadId: marked.id, actorId: user.id };
+          await enqueue(tx, NOTIFY_SPACE_DUPLICATE_JOB, job);
         }
         return moved;
       });

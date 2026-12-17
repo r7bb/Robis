@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-16',
     area: 'Product',
+    title: 'Hear when your question is marked as asked before',
+    brief:
+      'When someone else marks your question in Spaces as asked before, you now hear of it, with the thread it was first asked in.',
+    summary:
+      'An admin who marks a question as asked before points it to the first thread, and it takes no more replies. Until now whoever asked found that out only by looking. Now they get a notice in the inbox, Asked before, naming their question and where it was first asked, and it opens their thread with the way to the first one at the top. Marking your own question tells nobody. Unmarked before the notice goes out, nothing is said, and marking it again at the same first thread does not tell you twice. Like every other kind, it can be turned off for the inbox, email or push on the account page.',
+    checked:
+      'Integration tests against Postgres that the asker hears once, with the first thread named and a link to their own thread, even when it is unmarked and marked again; that marking your own question tells nobody; and that a mark undone before the worker runs says nothing. Unit tests of the email line and the settings list. Lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-16',
+    area: 'Product',
     title: 'Follow a thread to hear of its replies',
     brief:
       'Any thread in Spaces can now be followed, so each new reply comes to your inbox even if you did not ask the question.',

@@ -363,6 +363,13 @@ export type SpaceJob = {
 };
 
 /**
+ * A thread marked as asked before by someone other than whoever asked it:
+ * the asker hears where the question was first asked. Queued with the mark.
+ */
+export const NOTIFY_SPACE_DUPLICATE_JOB = 'notify.space_duplicate';
+export type SpaceDuplicateJob = { threadId: string; actorId: string };
+
+/**
  * A decision on an issue that waited in triage, for whoever filed it to hear
  * (Product, triage inbox): accepted onto the board, declined with a reason,
  * or marked a copy of another issue. Queued with the decision.

@@ -11,6 +11,7 @@ import {
   meetings,
   NOTIFY_ASSIGNMENT_JOB,
   NOTIFY_MEETING_JOB,
+  NOTIFY_SPACE_DUPLICATE_JOB,
   NOTIFY_SPACE_JOB,
   NOTIFY_TRIAGE_ARRIVAL_JOB,
   NOTIFY_TRIAGE_OUTCOME_JOB,
@@ -20,6 +21,7 @@ import {
   workspaceMembers,
 } from '@robis/database';
 import { and, eq, inArray, ne } from 'drizzle-orm';
+import { notifySpaceDuplicate } from './notify-space-duplicate.ts';
 import { notifySpace } from './notify-spaces.ts';
 import { notifyTriageArrival, notifyTriageOutcome } from './notify-triage.ts';
 import type { Handlers } from './runner.ts';
@@ -249,6 +251,7 @@ export const notifyHandlers: Handlers = {
   [NOTIFY_ASSIGNMENT_JOB]: notifyAssignment,
   [NOTIFY_MEETING_JOB]: notifyMeeting,
   [NOTIFY_SPACE_JOB]: notifySpace,
+  [NOTIFY_SPACE_DUPLICATE_JOB]: notifySpaceDuplicate,
   [NOTIFY_TRIAGE_OUTCOME_JOB]: notifyTriageOutcome,
   [NOTIFY_TRIAGE_ARRIVAL_JOB]: notifyTriageArrival,
 };

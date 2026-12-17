@@ -42,6 +42,9 @@ describe('a line of a digest', () => {
       'Alice marked your reply as the answer to VPN drops at noon',
     );
     expect(
+      notificationLine({ ...thread, kind: 'space_duplicate', body: 'VPN cuts out at lunch' }),
+    ).toBe('Alice marked VPN drops at noon as asked before, first asked in VPN cuts out at lunch');
+    expect(
       notificationLine({
         kind: 'cycle_ending',
         actor: null,

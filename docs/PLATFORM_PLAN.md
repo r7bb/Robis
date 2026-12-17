@@ -307,7 +307,8 @@ their own threads and replies, which are then marked as edited; and a
 thread can link the existing issues it led to, showing their status;
 threads and replies have Copy link; and a repeated question can be
 marked as asked before, pointing readers to the first thread; and
-anyone can follow a thread to hear of each new reply.
+anyone can follow a thread to hear of each new reply; whoever asked
+hears when someone else marks their question as asked before.
 
 Ideas for the next slices of Spaces, not built yet:
 

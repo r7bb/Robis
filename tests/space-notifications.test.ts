@@ -358,6 +358,69 @@ describe('following a thread', () => {
   });
 });
 
+describe('asked before', () => {
+  async function twoQuestions(asker: Actor, helper: Actor, ws: string) {
+    const space = await post(asker, `${ws}/spaces`, { name: 'Help desk' }, 'space');
+    const ask = (actor: Actor, title: string) =>
+      post(
+        actor,
+        `${ws}/spaces/${space.id}/threads`,
+        { kind: 'question', title, body: 'Why?' },
+        'thread',
+      );
+    const first = await ask(asker, 'VPN drops at noon');
+    const again = await ask(helper, 'VPN cuts out at lunch');
+    return { first, again };
+  }
+  const markAsked = (actor: Actor, ws: string, threadId: string, of: string | null) =>
+    request(`${ws}/space-threads/${threadId}/duplicate`, {
+      method: of ? 'PUT' : 'DELETE',
+      actor,
+      ...(of ? { payload: { of } } : {}),
+    });
+
+  test('whoever asked hears once when an admin marks it, with where it was first asked', async () => {
+    const { asker, helper, ws, workspaceId } = await team();
+    const { first, again } = await twoQuestions(asker, helper, ws);
+    expect((await markAsked(asker, ws, again.id, first.id)).statusCode).toBe(200);
+    await runJobs();
+    // Unmarked and marked again at the same first thread: still one notice.
+    await markAsked(asker, ws, again.id, null);
+    await markAsked(asker, ws, again.id, first.id);
+    await runJobs();
+
+    const items = await inbox(helper);
+    expect(items.map((n) => n.kind)).toEqual(['space_duplicate']);
+    const [item] = items as [Item];
+    expect(item.payload).toMatchObject({ threadId: again.id, title: 'VPN cuts out at lunch' });
+    expect(describeNotification(item)).toMatchObject({
+      actor: 'Asker',
+      did: 'marked as asked before',
+      subject: 'VPN cuts out at lunch',
+      body: 'First asked in VPN drops at noon',
+    });
+    expect(notificationHref(item)).toBe(`/workspaces/${workspaceId}/spaces/threads/${again.id}`);
+  });
+
+  test('marking your own question tells nobody', async () => {
+    const { asker, helper, ws } = await team();
+    const { first, again } = await twoQuestions(asker, helper, ws);
+    expect((await markAsked(helper, ws, again.id, first.id)).statusCode).toBe(200);
+    await runJobs();
+    expect(await inbox(helper)).toEqual([]);
+    expect(await inbox(asker)).toEqual([]);
+  });
+
+  test('unmarked before the notice goes, nothing is said', async () => {
+    const { asker, helper, ws } = await team();
+    const { first, again } = await twoQuestions(asker, helper, ws);
+    await markAsked(asker, ws, again.id, first.id);
+    await markAsked(asker, ws, again.id, null);
+    await runJobs();
+    expect(await inbox(helper)).toEqual([]);
+  });
+});
+
 describe('answers marked', () => {
   test('whoever answered hears once, however often it is marked again', async () => {
     const { asker, helper, ws } = await team();

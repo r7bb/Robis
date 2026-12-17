@@ -45,6 +45,7 @@ export const NOTIFICATION_KINDS = [
   'nudge',
   'space_reply',
   'space_answer',
+  'space_duplicate',
   'cycle_ending',
   'release_due',
   'triage_outcome',

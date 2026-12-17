@@ -52,7 +52,7 @@ async function replyOf(db: Database, replyId: string): Promise<Reply | null> {
 }
 
 /** Of these, the people (not agents) still in the workspace, without whoever did it. */
-async function peopleToTell(
+export async function peopleToTell(
   db: Database,
   workspaceId: string,
   userIds: readonly string[],
