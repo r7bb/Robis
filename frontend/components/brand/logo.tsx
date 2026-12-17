@@ -1,16 +1,34 @@
 /**
- * The Robis mark.
+ * The Robis mark: an r reaching for a spark.
  *
- * Two rounded squares, offset diagonally, overlapping. That is the product:
- * a copy on your device and a copy on the server, converging on the same
- * state. The overlap is drawn as its own shape rather than left to
- * transparency, because a `mix-blend-mode` overlap turns muddy against a
- * coloured background and disappears entirely in a favicon.
+ * A lowercase r in two strokes, a Grape stem and a Rose shoulder laid over
+ * it, the shoulder reaching for a Saffron spark it has not quite touched.
+ * Two strands meeting is the product (a copy on your device and a copy on
+ * the server, converging); the gap before the spark is the work still on
+ * its way. A ring was tried first and read as a loading spinner.
  *
- * Geometry only, and deliberately so. A hand-drawn illustrative logo is the
- * thing an engineer should not attempt; two squares and a radius is a shape
- * that holds at 16px and does not pretend to be more than it is.
+ * Geometry only, in the brand's own colours rather than `currentColor`, so
+ * the full palette appears together whatever theme a workspace picks.
+ * Round strokes and a dot hold at 16px.
  */
+
+/** The brand palette (docs/DESIGN.md). */
+export const BRAND = {
+  midnight: '#22162b',
+  amethyst: '#451f55',
+  /** Dusty Grape lifted a step (#724e91 is the swatch) so the stem holds on Midnight Violet. */
+  grape: '#8d68b0',
+  rose: '#e54f6d',
+  saffron: '#f8c630',
+} as const;
+
+/** The mark on a 32 by 32 grid; app/icon.svg draws the same paths. */
+const MARK = {
+  stem: 'M9 23.5V9.5',
+  shoulder: 'M9 17.5A8 8 0 0 1 17 9.5',
+  spark: { cx: 22.5, cy: 9.5, r: 2.9 },
+  stroke: 4.6,
+} as const;
 
 function LogoMark({ size = 28, className = '' }: { size?: number; className?: string }) {
   return (
@@ -25,17 +43,9 @@ function LogoMark({ size = 28, className = '' }: { size?: number; className?: st
       aria-hidden="true"
       focusable="false"
     >
-      {/* The remote copy, behind. Raised from 0.4: against a near-black
-          page the fainter version read as a smudge rather than a second
-          square, and the whole point of the mark is that there are two. */}
-      <rect x="2" y="2" width="20" height="20" rx="6" fill="currentColor" opacity="0.55" />
-
-      {/* The local copy, in front. */}
-      <rect x="10" y="10" width="20" height="20" rx="6" fill="currentColor" />
-
-      {/* Where they agree. A square join rather than a rounded one, so the
-          overlap stays legible instead of merging into one blob. */}
-      <path d="M10 10h12v12H10z" fill="currentColor" opacity="0.75" />
+      <path d={MARK.stem} stroke={BRAND.grape} strokeWidth={MARK.stroke} strokeLinecap="round" />
+      <path d={MARK.shoulder} stroke={BRAND.rose} strokeWidth={MARK.stroke} strokeLinecap="round" />
+      <circle {...MARK.spark} fill={BRAND.saffron} />
     </svg>
   );
 }
@@ -44,7 +54,7 @@ function LogoMark({ size = 28, className = '' }: { size?: number; className?: st
 export function Logo({
   size = 32,
   className = '',
-  markClassName = 'text-accent',
+  markClassName = '',
   /** The wordmark scales with the mark rather than being set separately. */
   wordClassName = 'text-xl',
 }: {

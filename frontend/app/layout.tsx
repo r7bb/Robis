@@ -33,7 +33,7 @@ export function generateMetadata(): Metadata {
  * one.
  */
 export const viewport: Viewport = {
-  themeColor: '#0e1014',
+  themeColor: '#22162b',
   // Installed, the page runs under the notch and home bar; env(safe-area-*) keeps content clear.
   viewportFit: 'cover',
 };

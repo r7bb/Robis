@@ -59,23 +59,23 @@ export const THEMES: Record<ThemeId, Theme> = {
     id: 'midnight',
     label: 'Midnight',
     colorScheme: 'dark',
-    swatch: '#5b5dee',
-    // Softer, warmer neutrals than the blue slate it had (idea 8): the
-    // interface recedes and the work in it reads first. The accent is a
-    // shade deeper than the logo's indigo, so white on a button meets 4.5:1
-    // (C9); the logo keeps its own.
+    swatch: '#e54f6d',
+    // The brand palette (2026-12): Midnight Violet underneath, Blush Rose as
+    // the accent, with Midnight Violet text on it (4.7:1; white on this rose
+    // is 3.6:1, too faint for a label). Neutrals carry a little of the violet
+    // so the page reads as one material, not grey with pink buttons.
     tokens: {
-      surface: '15 15 17',
-      raised: '23 23 26',
-      border: '40 40 44',
-      content: '231 229 226',
-      muted: '166 162 158',
-      faint: '145 141 137',
-      accent: '91 93 238',
-      // Darker on hover, not lighter: white on the lighter shade was 3:1.
-      accentHover: '79 70 229',
-      accentSoft: '165 180 252',
-      accentContrast: '255 255 255',
+      surface: '34 22 43',
+      raised: '46 31 58',
+      border: '72 52 90',
+      content: '242 236 246',
+      muted: '192 180 204',
+      faint: '163 149 178',
+      accent: '229 79 109',
+      // Lighter on hover: the dark label only gains on it (5.9:1).
+      accentHover: '238 110 135',
+      accentSoft: '245 145 165',
+      accentContrast: '34 22 43',
     },
   },
 

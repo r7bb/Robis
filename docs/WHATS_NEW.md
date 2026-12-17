@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A new look: Midnight Violet, Blush Rose and a new mark** (2026-12-16).
+  Robis has a new palette, a new mark and texture on every page: deep violet
+  underneath, a rose accent and a saffron spark.
 - **Reply to a thread and you follow it** (2026-12-16). Replying to a thread
   in Spaces now follows it, so you hear how it ends, and unfollowing sticks
   even if you reply again.
