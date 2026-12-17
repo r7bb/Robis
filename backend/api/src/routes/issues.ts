@@ -8,6 +8,7 @@ import {
   encodeCursor,
   enqueue,
   FOREIGN_KEY_VIOLATION,
+  issueBlocks,
   issueLabels,
   issues,
   NOTIFY_TRIAGE_ARRIVAL_JOB,
@@ -331,10 +332,26 @@ function listFilters(
   if (query.releaseId) filters.push(idOrNone(issues.releaseId, query.releaseId, NO_RELEASE));
   if (query.carried) filters.push(gt(issues.carriedOver, 0));
   if (query.stuck) filters.push(stuckCondition());
+  if (query.blocked) filters.push(blockedCondition(query.blocked));
   if (query.due) filters.push(dueCondition(query.due, today));
   if (query.estimate) filters.push(estimateCondition(query.estimate));
   if (query.labelId) filters.push(labelCondition(db, workspaceId, query.labelId));
   return filters;
+}
+
+/**
+ * Held up, or not, by another issue not yet done or canceled: the same rule
+ * as the board's own blocked mark (`projects.blocked`).
+ */
+function blockedCondition(blocked: 'yes' | 'no'): SQL {
+  const waiting = sql`exists (
+    select 1 from ${issueBlocks}
+      join issues blocker on blocker.id = ${issueBlocks.blockerId}
+     where ${issueBlocks.blockedId} = ${issues.id}
+       and ${issueBlocks.workspaceId} = ${issues.workspaceId}
+       and blocker.status not in ('DONE', 'CANCELED')
+  )`;
+  return blocked === 'yes' ? waiting : sql`not ${waiting}`;
 }
 
 /** A column holding this id, or, for the word meaning none, holding nothing. */

@@ -6033,6 +6033,13 @@
                                   "yes"
                                 ]
                               },
+                              "blocked": {
+                                "type": "string",
+                                "enum": [
+                                  "yes",
+                                  "no"
+                                ]
+                              },
                               "due": {
                                 "type": "string",
                                 "enum": [
@@ -6224,6 +6231,13 @@
                           "yes"
                         ]
                       },
+                      "blocked": {
+                        "type": "string",
+                        "enum": [
+                          "yes",
+                          "no"
+                        ]
+                      },
                       "due": {
                         "type": "string",
                         "enum": [
@@ -6362,6 +6376,13 @@
                               "type": "string",
                               "enum": [
                                 "yes"
+                              ]
+                            },
+                            "blocked": {
+                              "type": "string",
+                              "enum": [
+                                "yes",
+                                "no"
                               ]
                             },
                             "due": {
@@ -6747,6 +6768,18 @@
               "type": "string",
               "enum": [
                 "yes"
+              ]
+            }
+          },
+          {
+            "name": "blocked",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "yes",
+                "no"
               ]
             }
           },

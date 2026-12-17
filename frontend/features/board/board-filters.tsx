@@ -269,6 +269,7 @@ function useFilterFields(
     { field: 'due', name: 'Due', any: 'Any due day', options: DUE_OPTIONS },
     { field: 'estimate', name: 'Estimate', any: 'Any estimate', options: ESTIMATE_OPTIONS },
     { field: 'stuck', name: 'Stuck', any: 'Any work', options: STUCK_OPTIONS },
+    { field: 'blocked', name: 'Blocked', any: 'Any work', options: BLOCKED_OPTIONS },
     ...(cycleOptions.length > 0
       ? ([
           {
@@ -311,6 +312,12 @@ const ESTIMATE_OPTIONS = [
 
 /** Work a week or more in progress or in review: what has stalled. */
 const STUCK_OPTIONS = [{ value: 'yes', label: 'Stuck a week or more' }];
+
+/** By what it waits on: held up by unfinished work, or by nothing. */
+const BLOCKED_OPTIONS = [
+  { value: 'yes', label: 'Waiting on others' },
+  { value: 'no', label: 'Not waiting' },
+];
 
 /** Work moved on from an earlier cycle unfinished: what keeps slipping. */
 const CARRIED_OPTIONS = [{ value: 'yes', label: 'Carried over' }];

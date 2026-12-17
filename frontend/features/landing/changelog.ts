@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-17',
     area: 'Product',
+    title: 'Filter a board by what is blocked',
+    brief:
+      'The board’s filters now have Blocked: show only the cards waiting on others, or only those waiting on nothing.',
+    summary:
+      'Cards held up by another issue carry a Blocked mark, but on a busy board you still had to look for them. The board’s filters now have Blocked, with two choices. Waiting on others narrows the board to the cards held up by an issue not yet done or cancelled, for a stand-up about what is in the way. Not waiting shows the rest, for picking up something that can start now. The filter and the mark use the same rule, so they never disagree, and once the last blocker is done a card leaves Waiting on others. Like every other filter it is kept in the link, so the view can be shared or saved, and it works offline.',
+    checked:
+      'An API test against Postgres that blocked=yes lists only the issue still waiting, that blocked=no lists the rest, including one whose blocker is done, that both agree with the board’s mark, and that a made-up value is refused. Board filter tests that it is kept in the link, drops a made-up value and passes or holds back cards by whether they wait. Lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-17',
+    area: 'Product',
     title: 'Hear when an issue of yours is no longer blocked',
     brief:
       'When the last issue blocking one of yours is done or cancelled, you now hear it can start, with a link straight to it.',

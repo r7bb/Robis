@@ -30,6 +30,7 @@ const URL_KEYS = {
   releaseId: 'release',
   carried: 'carried',
   stuck: 'stuck',
+  blocked: 'blocked',
   due: 'due',
   estimate: 'estimate',
 } as const satisfies Record<keyof BoardFilter, string>;
@@ -90,6 +91,8 @@ type Card = {
   statusSince?: string | Date | null;
   estimateMinutes?: number | null;
   loggedMinutes?: number;
+  /** Held up by another issue not yet done or canceled; the board learns this apart. */
+  blocked?: boolean;
 };
 
 /** Each field's test of a card, for a filter that sets it, on the asker's day. */
@@ -106,6 +109,7 @@ const TESTS: {
   releaseId: (card, value) => (value === NO_RELEASE ? !card.releaseId : card.releaseId === value),
   carried: (card) => (card.carriedOver ?? 0) > 0,
   stuck: (card) => isStuck(card),
+  blocked: (card, value) => (value === 'yes') === Boolean(card.blocked),
   due: (card, value, today) =>
     matchesDue({ dueOn: card.dueOn ?? null, status: card.status }, value, today),
   estimate: (card, value) =>

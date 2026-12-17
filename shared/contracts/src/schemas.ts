@@ -332,6 +332,11 @@ export const boardFilterSchema = z.object({
   carried: z.enum(['yes']).optional(),
   /** Only work a week or more in progress or in review: what has stalled. */
   stuck: z.enum(['yes']).optional(),
+  /**
+   * By what it waits on: `yes` for issues held up by another not yet done or
+   * canceled, `no` for those nothing holds up, ready to start.
+   */
+  blocked: z.enum(['yes', 'no']).optional(),
   /** By due day, on the asker's calendar: overdue, today, this week, or none set. */
   due: z.enum(DUE_FILTERS).optional(),
   /** By estimate: with one, without one, or over it (more logged than estimated). */

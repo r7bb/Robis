@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Filter a board by what is blocked** (2026-12-17). The board’s filters
+  now have Blocked: show only the cards waiting on others, or only those
+  waiting on nothing.
 - **Hear when an issue of yours is no longer blocked** (2026-12-17). When
   the last issue blocking one of yours is done or cancelled, you now hear it
   can start, with a link straight to it.

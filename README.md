@@ -239,15 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Filter a board by what is blocked.** The board’s filters now have
+  Blocked: show only the cards waiting on others, or only those waiting on
+  nothing.
 - **Hear when an issue of yours is no longer blocked.** When the last issue
   blocking one of yours is done or cancelled, you now hear it can start,
   with a link straight to it.
 - **Reply to a thread and you follow it.** Replying to a thread in Spaces
   now follows it, so you hear how it ends, and unfollowing sticks even if
   you reply again.
-- **Hear when your question is marked as asked before.** When someone else
-  marks your question in Spaces as asked before, you now hear of it, with
-  the thread it was first asked in.
 
 <!-- latest:end -->
 

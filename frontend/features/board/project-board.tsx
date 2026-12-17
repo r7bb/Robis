@@ -137,7 +137,9 @@ export function ProjectBoard({
   // Sorted, a column's order is the sort's, so cards are not dragged into place.
   const manual = sort === 'manual';
   const shown = sortCards(
-    board.issues.filter((issue) => matchesFilter(issue, filter)),
+    board.issues.filter((issue) =>
+      matchesFilter({ ...issue, blocked: blocked.has(issue.id) }, filter),
+    ),
     sort,
   );
   const columns = BOARD_COLUMNS.filter((column) => !filter.status || column === filter.status);

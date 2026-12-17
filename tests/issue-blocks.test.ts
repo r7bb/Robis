@@ -122,3 +122,38 @@ describe('blocked by, at the same moment', () => {
     expect([one.statusCode, two.statusCode].sort()).toEqual([201, 409]);
   });
 });
+
+describe('the board’s blocked filter', () => {
+  test('blocked=yes lists what still waits, blocked=no the rest, as the mark says', async () => {
+    const { owner, project, ws, file } = await board();
+    const api = await file('Ship the API');
+    const ui = await file('Ship the screen');
+    const docs = await file('Write the docs');
+    const notes = await file('Release notes');
+    await link(owner, ws, ui.id, api.id);
+    await link(owner, ws, notes.id, docs.id);
+    // What notes waited on is done, so notes waits no longer.
+    await request(`${ws}/issues/${docs.id}`, {
+      method: 'PATCH',
+      actor: owner,
+      payload: { status: 'DONE' },
+    });
+
+    const listed = async (blocked: string) =>
+      (await request(`${ws}/projects/${project.id}/issues?blocked=${blocked}`, { actor: owner }))
+        .json<{ issues: { title: string }[] }>()
+        .issues.map((i) => i.title)
+        .sort();
+    expect(await listed('yes')).toEqual(['Ship the screen']);
+    expect(await listed('no')).toEqual(['Release notes', 'Ship the API', 'Write the docs']);
+    const marked = (await request(`${ws}/projects/${project.id}/blocked`, { actor: owner })).json<{
+      issueIds: string[];
+    }>().issueIds;
+    expect(marked).toEqual([ui.id]);
+
+    const refused = await request(`${ws}/projects/${project.id}/issues?blocked=maybe`, {
+      actor: owner,
+    });
+    expect(refused.statusCode).toBe(400);
+  });
+});

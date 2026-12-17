@@ -158,6 +158,21 @@ describe('the stuck filter', () => {
   });
 });
 
+describe('the blocked filter', () => {
+  test('kept in the URL as blocked, and a card passes by whether it still waits', () => {
+    const waiting = { blocked: 'yes' as const };
+    const free = { blocked: 'no' as const };
+    expect(filterToQuery(waiting)).toBe('blocked=yes');
+    expect(filterFromParams(new URLSearchParams('blocked=no'))).toEqual(free);
+    expect(filterFromParams(new URLSearchParams('blocked=maybe'))).toEqual({});
+    expect(matchesFilter({ ...card, blocked: true }, waiting)).toBe(true);
+    expect(matchesFilter({ ...card, blocked: false }, waiting)).toBe(false);
+    expect(matchesFilter(card, waiting)).toBe(false);
+    expect(matchesFilter(card, free)).toBe(true);
+    expect(matchesFilter({ ...card, blocked: true }, free)).toBe(false);
+  });
+});
+
 describe('no cycle and no release', () => {
   test('kept in the URL, and only cards with none pass', () => {
     const noCycle = { cycleId: 'none' as const };
