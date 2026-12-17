@@ -141,6 +141,7 @@ export function ProjectBoard({
       matchesFilter({ ...issue, blocked: blocked.blocked.has(issue.id) }, filter),
     ),
     sort,
+    blocked.holdingUp,
   );
   const columns = BOARD_COLUMNS.filter((column) => !filter.status || column === filter.status);
   // The table and timeline show what the columns would: the same issues, in the same order.

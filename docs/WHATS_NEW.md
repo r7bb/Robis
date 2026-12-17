@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Order a board by what holds others up** (2026-12-17). Boards can now be
+  ordered by Holding up others, so the cards that free the most waiting work
+  sit at the top of each column.
 - **See where a chain of blocked work starts** (2026-12-17). When what an
   issue waits on is waiting too, the issue page and Sapha now name the issue
   at the start of the chain.

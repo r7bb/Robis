@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-17',
     area: 'Product',
+    title: 'Order a board by what holds others up',
+    brief:
+      'Boards can now be ordered by Holding up others, so the cards that free the most waiting work sit at the top of each column.',
+    summary:
+      'The Order menu on a board gains Holding up others. Each column then starts with the card the most open work waits on, then the next, with ties settled by priority and then by the order you dragged them into. Cards nothing waits on keep their priority order below. It counts work on other boards too, uses the same links as the Holds up mark on each card, and is kept in the link like every other order.',
+    checked:
+      'Board order tests that the card holding up the most comes first, that ties go to the more urgent card and then to hand order, that with nothing waiting it falls back to priority, and that the order is read from the link. Lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-17',
+    area: 'Product',
     title: 'See where a chain of blocked work starts',
     brief:
       'When what an issue waits on is waiting too, the issue page and Sapha now name the issue at the start of the chain.',

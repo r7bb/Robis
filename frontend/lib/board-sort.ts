@@ -2,13 +2,14 @@ import { ISSUE_PRIORITIES, type IssuePriority } from '@robis/shared';
 
 /**
  * How a board's columns are ordered: by hand (the order cards were dragged
- * into, the default), or by priority, estimate, due day or newest. Kept in
+ * into, the default), or by priority, estimate, due day, newest, or what
+ * holds up the most open work. Kept in
  * the address as `sort=`, beside the filter, so a sorted board is a link.
  * Ties stay in hand order; a sort returns a new list and leaves the one
  * given alone.
  */
 
-export const BOARD_SORTS = ['manual', 'priority', 'estimate', 'due', 'newest'] as const;
+export const BOARD_SORTS = ['manual', 'priority', 'estimate', 'due', 'newest', 'holding'] as const;
 export type BoardSort = (typeof BOARD_SORTS)[number];
 
 export const SORT_NAMES: Record<BoardSort, string> = {
@@ -17,9 +18,11 @@ export const SORT_NAMES: Record<BoardSort, string> = {
   estimate: 'Estimate',
   due: 'Due day',
   newest: 'Newest',
+  holding: 'Holding up others',
 };
 
 type Sortable = {
+  id: string;
   priority: IssuePriority;
   estimateMinutes?: number | null;
   dueOn?: string | null;
@@ -35,17 +38,35 @@ export function sortFromParams(params: { get(key: string): string | null }): Boa
 /** Most urgent first. */
 const rank = (priority: IssuePriority) => -ISSUE_PRIORITIES.indexOf(priority);
 
-const COMPARE: Record<Exclude<BoardSort, 'manual'>, (a: Sortable, b: Sortable) => number> = {
-  priority: (a, b) => rank(a.priority) - rank(b.priority),
+/** For each card others wait on, what waits on it; the board learns this apart. */
+type Holding = ReadonlyMap<string, readonly unknown[]>;
+
+const NOTHING_HELD: Holding = new Map();
+
+const byPriority = (a: Sortable, b: Sortable) => rank(a.priority) - rank(b.priority);
+
+const COMPARE: Record<
+  Exclude<BoardSort, 'manual'>,
+  (a: Sortable, b: Sortable, holding: Holding) => number
+> = {
+  priority: byPriority,
   // The biggest first; with no estimate, last.
   estimate: (a, b) => (b.estimateMinutes ?? -1) - (a.estimateMinutes ?? -1),
   // The soonest first; with no due day, last.
   due: (a, b) => (a.dueOn ?? '9999-12-31').localeCompare(b.dueOn ?? '9999-12-31'),
   newest: (a, b) => b.number - a.number,
+  // What frees the most waiting work first, then the most urgent.
+  holding: (a, b, holding) =>
+    (holding.get(b.id)?.length ?? 0) - (holding.get(a.id)?.length ?? 0) || byPriority(a, b),
 };
 
 /** The cards in the order asked for; `Array.prototype.sort` is stable, so ties keep hand order. */
-export function sortCards<T extends Sortable>(cards: readonly T[], sort: BoardSort): T[] {
+export function sortCards<T extends Sortable>(
+  cards: readonly T[],
+  sort: BoardSort,
+  holding: Holding = NOTHING_HELD,
+): T[] {
   if (sort === 'manual') return [...cards];
-  return [...cards].sort(COMPARE[sort]);
+  const compare = COMPARE[sort];
+  return [...cards].sort((a, b) => compare(a, b, holding));
 }

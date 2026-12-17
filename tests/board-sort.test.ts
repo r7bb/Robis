@@ -17,6 +17,34 @@ const card = (
   }> = {},
 ) => ({ id, priority: 'NONE' as const, estimateMinutes: null, dueOn: null, number: 1, ...extra });
 
+describe('ordering by what holds others up', () => {
+  test('the card freeing the most waiting work first, then the most urgent, then hand order', () => {
+    const cards = [
+      card('none'),
+      card('one-low', { priority: 'LOW' }),
+      card('two'),
+      card('one-urgent', { priority: 'URGENT' }),
+    ];
+    const holding = new Map([
+      ['two', ['REL-1', 'REL-2']],
+      ['one-low', ['REL-3']],
+      ['one-urgent', ['REL-4']],
+    ]);
+    expect(sortCards(cards, 'holding', holding).map((c) => c.id)).toEqual([
+      'two',
+      'one-urgent',
+      'one-low',
+      'none',
+    ]);
+    expect(sortFromParams(new URLSearchParams('sort=holding'))).toBe('holding');
+  });
+
+  test('with nothing known to wait, it falls back to priority', () => {
+    const cards = [card('low', { priority: 'LOW' }), card('high', { priority: 'HIGH' })];
+    expect(sortCards(cards, 'holding').map((c) => c.id)).toEqual(['high', 'low']);
+  });
+});
+
 describe('ordering a board', () => {
   test('by hand is the order given, untouched', () => {
     const cards = [card('b'), card('a')];

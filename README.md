@@ -239,15 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Order a board by what holds others up.** Boards can now be ordered by
+  Holding up others, so the cards that free the most waiting work sit at the
+  top of each column.
 - **See where a chain of blocked work starts.** When what an issue waits on
   is waiting too, the issue page and Sapha now name the issue at the start
   of the chain.
 - **Cards say what they wait on and what they hold up.** A Blocked card now
   names what it waits on, and a card others wait on says Holds up 2, so the
   work to finish first stands out.
-- **Blocked, stuck and overdue work from the palette.** On a board, the
-  command palette now has Show blocked issues, Show stuck work and Show
-  overdue issues.
 
 <!-- latest:end -->
 
