@@ -20,6 +20,12 @@ import {
   requireMembership,
 } from '../plugins/authz.ts';
 
+/**
+ * Most open links a board is sent. Far past any real board; past it only the
+ * cards' wording thins out, as which cards wait comes from its own list.
+ */
+const BOARD_LINKS_MAX = 2000;
+
 /** How far a loop is looked for: further than any real chain of waiting. */
 const LOOP_SEARCH_DEPTH = 50;
 
@@ -65,6 +71,40 @@ export async function issueBlockRoutes(app: FastifyInstance, opts: { db: Databas
       related('blocked', issueId),
     ]);
     return { blockedBy, blocking };
+  }
+
+  /**
+   * The links touching a board where both ends are still open: a finished
+   * issue neither waits nor holds anything up. Keys come with them so a card
+   * can say which, in order.
+   */
+  async function openLinksTouching(workspaceId: string, projectId: string) {
+    const rows = await db.execute<{
+      blocked_id: string;
+      blocked_key: string;
+      blocker_id: string;
+      blocker_key: string;
+    }>(sql`
+      select b.blocked_id, wp.key || '-' || waiting.number as blocked_key,
+             b.blocker_id, bp.key || '-' || blocker.number as blocker_key
+        from issue_blocks b
+        join issues waiting on waiting.id = b.blocked_id
+        join projects wp on wp.id = waiting.project_id
+        join issues blocker on blocker.id = b.blocker_id
+        join projects bp on bp.id = blocker.project_id
+       where b.workspace_id = ${workspaceId}
+         and (waiting.project_id = ${projectId} or blocker.project_id = ${projectId})
+         and waiting.status not in ('DONE', 'CANCELED')
+         and blocker.status not in ('DONE', 'CANCELED')
+       order by bp.key, blocker.number, wp.key, waiting.number
+       limit ${BOARD_LINKS_MAX}
+    `);
+    return [...rows].map((row) => ({
+      blockedId: row.blocked_id,
+      blockedKey: row.blocked_key,
+      blockerId: row.blocker_id,
+      blockerKey: row.blocker_key,
+    }));
   }
 
   /** Whether `from` already waits, however far round, on `to`. */
@@ -186,17 +226,20 @@ export async function issueBlockRoutes(app: FastifyInstance, opts: { db: Databas
     { preHandler: [requireAuth, requireMembership(db, 'issue:read')] },
     async (request, { params: { projectId } }) => {
       const { workspaceId } = currentMembership(request);
-      if (!isUuid(projectId)) return { issueIds: [] };
-      const rows = await db.execute<{ id: string }>(sql`
-        select distinct b.blocked_id as id
-          from issue_blocks b
-          join issues waiting on waiting.id = b.blocked_id
-          join issues blocker on blocker.id = b.blocker_id
-         where b.workspace_id = ${workspaceId}
-           and waiting.project_id = ${projectId}
-           and blocker.status not in ('DONE', 'CANCELED')
-      `);
-      return { issueIds: [...rows].map((row) => row.id) };
+      if (!isUuid(projectId)) return { issueIds: [], links: [] };
+      const [rows, links] = await Promise.all([
+        db.execute<{ id: string }>(sql`
+          select distinct b.blocked_id as id
+            from issue_blocks b
+            join issues waiting on waiting.id = b.blocked_id
+            join issues blocker on blocker.id = b.blocker_id
+           where b.workspace_id = ${workspaceId}
+             and waiting.project_id = ${projectId}
+             and blocker.status not in ('DONE', 'CANCELED')
+        `),
+        openLinksTouching(workspaceId, projectId),
+      ]);
+      return { issueIds: [...rows].map((row) => row.id), links };
     },
   );
 }

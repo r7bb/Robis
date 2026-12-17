@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-17',
     area: 'Product',
+    title: 'Cards say what they wait on and what they hold up',
+    brief:
+      'A Blocked card now names what it waits on, and a card others wait on says Holds up 2, so the work to finish first stands out.',
+    summary:
+      'The Blocked mark said a card was waiting but not on what, and nothing on the board showed which cards were holding the others up. Now pointing at Blocked, or reading it aloud, names the issues it waits on, like Waiting on REL-4 and REL-9. A card that open work waits on carries a quiet Holds up 2, naming those issues the same way, with a note that finishing it frees them. It counts work on other boards too, so a backend card holding up a mobile one says so. Once either end is done or cancelled the mark goes, and both marks update with every change.',
+    checked:
+      'An API test against Postgres that the board receives each open link touching it, keyed and in order, including one reaching another board, and that a cancelled end drops out; tests of how keys read (two, three, and more than three counted), the Blocked title and the Holds up chip. Lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-17',
+    area: 'Product',
     title: 'Blocked, stuck and overdue work from the palette',
     brief:
       'On a board, the command palette now has Show blocked issues, Show stuck work and Show overdue issues.',

@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Cards say what they wait on and what they hold up** (2026-12-17). A
+  Blocked card now names what it waits on, and a card others wait on says
+  Holds up 2, so the work to finish first stands out.
 - **Blocked, stuck and overdue work from the palette** (2026-12-17). On a
   board, the command palette now has Show blocked issues, Show stuck work
   and Show overdue issues.

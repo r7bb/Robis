@@ -239,15 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Cards say what they wait on and what they hold up.** A Blocked card now
+  names what it waits on, and a card others wait on says Holds up 2, so the
+  work to finish first stands out.
 - **Blocked, stuck and overdue work from the palette.** On a board, the
   command palette now has Show blocked issues, Show stuck work and Show
   overdue issues.
 - **Link blocked work from either side.** On an issue you can now say what
   it holds up, not only what it waits on, and take either kind of link off
   again.
-- **Filter a board by what is blocked.** The board’s filters now have
-  Blocked: show only the cards waiting on others, or only those waiting on
-  nothing.
 
 <!-- latest:end -->
 

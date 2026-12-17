@@ -157,3 +157,46 @@ describe('the board’s blocked filter', () => {
     expect(refused.statusCode).toBe(400);
   });
 });
+
+describe('the board’s open links', () => {
+  test('both ends open, either on the board, keyed in order; a finished end drops out', async () => {
+    const { owner, workspace, project, ws, file } = await board();
+    const api = await file('Ship the API');
+    const ui = await file('Ship the screen');
+    const docs = await file('Write the docs');
+    const old = await file('Old task');
+    const other = await createProject(owner, workspace.id, 'Mobile');
+    const app = (
+      await request(`${ws}/projects/${other.id}/issues`, {
+        method: 'POST',
+        actor: owner,
+        payload: { title: 'Ship the app' },
+      })
+    ).json().issue as { id: string };
+    await link(owner, ws, ui.id, api.id);
+    await link(owner, ws, docs.id, api.id);
+    await link(owner, ws, app.id, api.id);
+    await link(owner, ws, old.id, ui.id);
+    await request(`${ws}/issues/${old.id}`, {
+      method: 'PATCH',
+      actor: owner,
+      payload: { status: 'CANCELED' },
+    });
+
+    type Links = { links: { blockedId: string; blockedKey: string; blockerKey: string }[] };
+    const { links } = (
+      await request(`${ws}/projects/${project.id}/blocked`, { actor: owner })
+    ).json<Links>();
+    // What the API holds up, by key (the other board's app first); not the cancelled one.
+    expect(links.map((l) => l.blockedId)).toEqual([app.id, ui.id, docs.id]);
+    expect(new Set(links.map((l) => l.blockerKey)).size).toBe(1);
+    expect(links[0]?.blockedKey).toMatch(/^[A-Z]+-\d+$/);
+
+    // On the other board, the app waits on the API from this one.
+    const theirs = (await request(`${ws}/projects/${other.id}/blocked`, { actor: owner })).json<
+      Links & { issueIds: string[] }
+    >();
+    expect(theirs.issueIds).toEqual([app.id]);
+    expect(theirs.links.map((l) => l.blockedId)).toEqual([app.id]);
+  });
+});

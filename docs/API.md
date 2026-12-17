@@ -2276,7 +2276,7 @@ How many times each issue on a board was asked for again: issues from any board'
 
 ### `GET /workspaces/{workspaceId}/projects/{projectId}/blocked`
 
-The issues on a board that still wait on an issue not yet done or canceled.
+The issues on a board that still wait on an issue not yet done or canceled, and the open links touching the board.
 
 - Answers: 200
 - Name: `projects.blocked`

@@ -10,6 +10,7 @@ import { type StuckMark, stuckMark } from '../../lib/time-in-status.ts';
 import { carriedChip } from '../cycles/cycle-days.ts';
 import { checklistProgress } from '../issues/checklist.ts';
 import { StatusEmoji } from '../status/status-emoji.tsx';
+import { blockedTitle, holdsUpChip } from './board-blocks.ts';
 import type { Progress } from './sub-issue-progress.ts';
 
 /**
@@ -23,6 +24,8 @@ export function CardFooter({
   labels,
   avatars,
   blocked,
+  waitingOn,
+  holdingUp,
   askedFor,
   progress,
   statuses,
@@ -48,6 +51,10 @@ export function CardFooter({
   avatars: ReadonlyMap<string, AvatarRef>;
   /** Still waiting on an issue not yet done. */
   blocked: boolean;
+  /** The keys of what it waits on, when the board knows them. */
+  waitingOn?: readonly string[];
+  /** The keys of open issues waiting on it. */
+  holdingUp?: readonly string[];
   /** Issues from triage marked a copy of this one. */
   askedFor: number;
   /** How many of its sub-issues on this board are done, of how many; none without any. */
@@ -67,7 +74,9 @@ export function CardFooter({
   const comments = issue.commentCount ?? 0;
   const checklist = checklistProgress(issue.description);
   const stuck = stuckMark(issue.status, issue.statusSince);
+  const holds = finished ? null : holdsUpChip(holdingUp);
   const quiet = nothingToSay([
+    holds,
     issue.dueOn,
     carried,
     time,
@@ -106,6 +115,8 @@ export function CardFooter({
           finished={finished}
           carriedOver={issue.carriedOver ?? 0}
           blocked={blocked}
+          waitingOn={waitingOn}
+          holds={holds}
           askedFor={askedFor}
           comments={comments}
           stuck={stuck}
@@ -143,6 +154,8 @@ function CardChips({
   finished,
   carriedOver,
   blocked,
+  waitingOn,
+  holds,
   askedFor,
   comments,
   stuck,
@@ -153,6 +166,9 @@ function CardChips({
   finished: boolean;
   carriedOver: number;
   blocked: boolean;
+  waitingOn?: readonly string[];
+  /** Others waiting on it, as its chip says. */
+  holds: { text: string; title: string } | null;
   askedFor: number;
   /** How many comments it has. */
   comments: number;
@@ -168,8 +184,20 @@ function CardChips({
       <AskedChip askedFor={askedFor} />
       <CommentChip comments={comments} />
       {blocked && !finished ? (
-        <span className="rounded-full border border-rose-400/40 bg-rose-400/10 px-1.5 py-0.5 text-[10px] font-medium text-rose-300">
-          Blocked
+        <span
+          title={blockedTitle(waitingOn)}
+          className="rounded-full border border-rose-400/40 bg-rose-400/10 px-1.5 py-0.5 text-[10px] font-medium text-rose-300"
+        >
+          Blocked<span className="sr-only">: {blockedTitle(waitingOn)}</span>
+        </span>
+      ) : null}
+      {holds ? (
+        <span
+          title={holds.title}
+          className="rounded-full border border-line px-1.5 py-0.5 text-[10px] font-medium text-muted"
+        >
+          <span aria-hidden="true">{holds.text}</span>
+          <span className="sr-only">{holds.title}</span>
         </span>
       ) : null}
     </>

@@ -56,8 +56,23 @@ export const issueBlockContracts = {
   'projects.blocked': contract({
     method: 'GET',
     path: '/workspaces/:workspaceId/projects/:projectId/blocked',
-    summary: 'The issues on a board that still wait on an issue not yet done or canceled.',
+    summary:
+      'The issues on a board that still wait on an issue not yet done or canceled, and the open links touching the board.',
     params: workspaceParams.extend({ projectId: z.string() }),
-    response: z.object({ issueIds: z.array(uuid) }),
+    response: z.object({
+      issueIds: z.array(uuid),
+      /**
+       * Each link where both issues are still open and either is on this
+       * board, keyed for reading: what a card waits on, and what it holds up.
+       */
+      links: z.array(
+        z.object({
+          blockedId: uuid,
+          blockedKey: z.string(),
+          blockerId: uuid,
+          blockerKey: z.string(),
+        }),
+      ),
+    }),
   }),
 } as const;

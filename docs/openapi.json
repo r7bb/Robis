@@ -10034,7 +10034,7 @@
     "/workspaces/{workspaceId}/projects/{projectId}/blocked": {
       "get": {
         "operationId": "projects.blocked",
-        "summary": "The issues on a board that still wait on an issue not yet done or canceled.",
+        "summary": "The issues on a board that still wait on an issue not yet done or canceled, and the open links touching the board.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -10071,10 +10071,42 @@
                         "format": "uuid",
                         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                       }
+                    },
+                    "links": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "blockedId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "blockedKey": {
+                            "type": "string"
+                          },
+                          "blockerId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "blockerKey": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "blockedId",
+                          "blockedKey",
+                          "blockerId",
+                          "blockerKey"
+                        ],
+                        "additionalProperties": false
+                      }
                     }
                   },
                   "required": [
-                    "issueIds"
+                    "issueIds",
+                    "links"
                   ],
                   "additionalProperties": false
                 }

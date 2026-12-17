@@ -138,7 +138,7 @@ export function ProjectBoard({
   const manual = sort === 'manual';
   const shown = sortCards(
     board.issues.filter((issue) =>
-      matchesFilter({ ...issue, blocked: blocked.has(issue.id) }, filter),
+      matchesFilter({ ...issue, blocked: blocked.blocked.has(issue.id) }, filter),
     ),
     sort,
   );
@@ -525,7 +525,9 @@ export function ProjectBoard({
                                 labels={labelById}
                                 avatars={avatars}
                                 statuses={statuses}
-                                blocked={blocked.has(issue.id)}
+                                blocked={blocked.blocked.has(issue.id)}
+                                waitingOn={blocked.waitingOn.get(issue.id)}
+                                holdingUp={blocked.holdingUp.get(issue.id)}
                                 askedFor={askedFor.get(issue.id) ?? 0}
                                 progress={progress.get(issue.id)}
                                 drafted={commentDrafts.has(commentDraftBox(issue.id))}
