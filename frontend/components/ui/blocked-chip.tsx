@@ -1,0 +1,15 @@
+/**
+ * Work still waiting on an issue not yet done: "Blocked" to see, what it
+ * waits on on hover and read aloud. The same on a board card and on the
+ * home's list of what is yours.
+ */
+export function BlockedChip({ title }: { title: string }) {
+  return (
+    <span
+      title={title}
+      className="rounded-full border border-rose-400/40 bg-rose-400/10 px-1.5 py-0.5 text-[10px] font-medium text-rose-300"
+    >
+      Blocked<span className="sr-only">: {title}</span>
+    </span>
+  );
+}

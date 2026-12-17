@@ -264,3 +264,34 @@ describe('how long your issues have sat', () => {
     expect(Date.parse(moved.assigned[0].statusSince)).toBeGreaterThan(Date.now() - DAY_MS);
   });
 });
+
+describe('your issues still waiting on others', () => {
+  test('each says whether it is blocked, until what it waits on is done', async () => {
+    const owner = await createActor('Owner');
+    const workspace = await createWorkspace(owner);
+    const project = await createProject(owner, workspace.id);
+    const screen = await createIssue(owner, workspace.id, project.id, {
+      title: 'Ship the screen',
+      assigneeId: owner.id,
+    });
+    const api = await createIssue(owner, workspace.id, project.id, { title: 'Ship the API' });
+    const ws = `/workspaces/${workspace.id}`;
+    await request(`${ws}/issues/${screen.id}/blocked-by`, {
+      method: 'POST',
+      actor: owner,
+      payload: { blockerId: api.id },
+    });
+    const blockedOf = async () =>
+      ((await overview(owner)).json().assigned as { title: string; blocked: boolean }[]).find(
+        (i) => i.title === 'Ship the screen',
+      )?.blocked;
+    expect(await blockedOf()).toBe(true);
+
+    await request(`${ws}/issues/${api.id}`, {
+      method: 'PATCH',
+      actor: owner,
+      payload: { status: 'DONE' },
+    });
+    expect(await blockedOf()).toBe(false);
+  });
+});

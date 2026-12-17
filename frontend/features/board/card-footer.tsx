@@ -3,6 +3,7 @@
 import type { Avatar as AvatarRef, IssueStatus, UserStatus } from '@robis/shared';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { LabelDot } from '../../components/ui/badges.tsx';
+import { BlockedChip } from '../../components/ui/blocked-chip.tsx';
 import { DueChip } from '../../components/ui/due-chip.tsx';
 import { StuckChip } from '../../components/ui/stuck-chip.tsx';
 import { type EstimateLine, estimateLine } from '../../lib/estimate.ts';
@@ -183,14 +184,7 @@ function CardChips({
       <CarriedChip carriedOver={carriedOver} finished={finished} />
       <AskedChip askedFor={askedFor} />
       <CommentChip comments={comments} />
-      {blocked && !finished ? (
-        <span
-          title={blockedTitle(waitingOn)}
-          className="rounded-full border border-rose-400/40 bg-rose-400/10 px-1.5 py-0.5 text-[10px] font-medium text-rose-300"
-        >
-          Blocked<span className="sr-only">: {blockedTitle(waitingOn)}</span>
-        </span>
-      ) : null}
+      {blocked && !finished ? <BlockedChip title={blockedTitle(waitingOn)} /> : null}
       {holds ? (
         <span
           title={holds.title}

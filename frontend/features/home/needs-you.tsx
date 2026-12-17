@@ -3,10 +3,12 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { StatusBadge } from '../../components/ui/badges.tsx';
+import { BlockedChip } from '../../components/ui/blocked-chip.tsx';
 import { DueChip } from '../../components/ui/due-chip.tsx';
 import { StuckChip } from '../../components/ui/stuck-chip.tsx';
 import { stuckMark } from '../../lib/time-in-status.ts';
 import { type MyAsk, useMyAsks } from '../asks/use-asks.ts';
+import { blockedTitle } from '../board/board-blocks.ts';
 import { useProposalsMine, type WaitingProposal } from '../workflows/use-proposals-mine.ts';
 import { AskedOfYou } from './asked-of-you.tsx';
 import { ChangesToApprove } from './changes-to-approve.tsx';
@@ -164,6 +166,7 @@ function IssueRow({ issue, accent }: { issue: AssignedIssue; accent: string | un
           <span className="truncate">{issue.workspaceName}</span>
           {issue.dueOn ? <DueChip dueOn={issue.dueOn} finished={false} /> : null}
           <IssueStuck status={issue.status} since={issue.statusSince} />
+          {issue.blocked ? <BlockedChip title={blockedTitle(undefined)} /> : null}
         </span>
       </span>
       <span className="shrink-0 pt-0.5">

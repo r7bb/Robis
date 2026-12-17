@@ -29226,6 +29226,10 @@
                                 "type": "null"
                               }
                             ]
+                          },
+                          "blocked": {
+                            "default": false,
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -29237,7 +29241,8 @@
                           "status",
                           "updatedAt",
                           "dueOn",
-                          "statusSince"
+                          "statusSince",
+                          "blocked"
                         ],
                         "additionalProperties": false
                       }

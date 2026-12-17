@@ -8,7 +8,6 @@ import {
   encodeCursor,
   enqueue,
   FOREIGN_KEY_VIOLATION,
-  issueBlocks,
   issueLabels,
   issues,
   NOTIFY_TRIAGE_ARRIVAL_JOB,
@@ -65,6 +64,7 @@ import type { FastifyInstance } from 'fastify';
 import { serve, shape } from '../contract.ts';
 import { ApiError } from '../errors.ts';
 import { statusSinceSql, stuckCondition } from '../issues/status-since.ts';
+import { waitingSql } from '../issues/waiting.ts';
 import {
   auditActor,
   currentMembership,
@@ -339,19 +339,9 @@ function listFilters(
   return filters;
 }
 
-/**
- * Held up, or not, by another issue not yet done or canceled: the same rule
- * as the board's own blocked mark (`projects.blocked`).
- */
+/** Held up, or not, by another issue not yet done or canceled. */
 function blockedCondition(blocked: 'yes' | 'no'): SQL {
-  const waiting = sql`exists (
-    select 1 from ${issueBlocks}
-      join issues blocker on blocker.id = ${issueBlocks.blockerId}
-     where ${issueBlocks.blockedId} = ${issues.id}
-       and ${issueBlocks.workspaceId} = ${issues.workspaceId}
-       and blocker.status not in ('DONE', 'CANCELED')
-  )`;
-  return blocked === 'yes' ? waiting : sql`not ${waiting}`;
+  return blocked === 'yes' ? waitingSql() : sql`not ${waitingSql()}`;
 }
 
 /** A column holding this id, or, for the word meaning none, holding nothing. */

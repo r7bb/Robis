@@ -13,6 +13,7 @@ import { and, desc, eq, inArray, isNull, notInArray, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { serve } from '../contract.ts';
 import { statusSinceSql } from '../issues/status-since.ts';
+import { waitingSql } from '../issues/waiting.ts';
 import { avatarOf } from '../media/avatars.ts';
 import { currentUser, requireAuth, requirePicture } from '../plugins/authz.ts';
 
@@ -194,6 +195,7 @@ export async function overviewRoutes(app: FastifyInstance, opts: { db: Database 
               updatedAt: issues.updatedAt,
               dueOn: issues.dueOn,
               statusSince: statusSinceSql(),
+              blocked: waitingSql(),
             })
             .from(issues)
             .innerJoin(projects, eq(projects.id, issues.projectId))

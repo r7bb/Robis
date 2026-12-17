@@ -37,6 +37,8 @@ const assignedIssue = z.object({
   dueOn: z.string().nullable().default(null),
   /** Since when it has been in its status, for the mark on one stuck a week or more. */
   statusSince: timestamp.nullable().default(null),
+  /** Still waiting on an issue not yet done or canceled, for the Blocked mark. */
+  blocked: z.boolean().default(false),
 });
 
 /** A board with open issues of yours on it, and how many. */

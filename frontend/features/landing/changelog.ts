@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-17',
     area: 'Product',
+    title: 'Your blocked work is marked on the home page',
+    brief:
+      'Issues of yours on the home page that still wait on another now carry the same Blocked mark as on the board.',
+    summary:
+      'The home page lists the open issues given to you, due soonest first, but did not say which of them could not start yet, so it was easy to pick one up and find it waiting on someone else. Each issue there that still waits on an issue not yet done or cancelled now carries the Blocked mark, the same one its card has on the board. Once what it waits on is out of the way, the mark goes. The board’s filter, its marks and the home all use one rule, so they never disagree.',
+    checked:
+      'An API test against Postgres that an issue of yours waiting on another reads as blocked on the home, and not once its blocker is done; the board filter tests still pass on the shared rule. Lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-17',
+    area: 'Product',
     title: 'Hear when an issue of yours becomes blocked',
     brief:
       'When someone makes an issue given to you wait on another, you now hear what it waits on, with a link to it.',

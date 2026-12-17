@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Your blocked work is marked on the home page** (2026-12-17). Issues of
+  yours on the home page that still wait on another now carry the same
+  Blocked mark as on the board.
 - **Hear when an issue of yours becomes blocked** (2026-12-17). When someone
   makes an issue given to you wait on another, you now hear what it waits
   on, with a link to it.
