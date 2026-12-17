@@ -239,15 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Reply to a thread and you follow it.** Replying to a thread in Spaces
+  now follows it, so you hear how it ends, and unfollowing sticks even if
+  you reply again.
 - **Hear when your question is marked as asked before.** When someone else
   marks your question in Spaces as asked before, you now hear of it, with
   the thread it was first asked in.
 - **Follow a thread to hear of its replies.** Any thread in Spaces can now
   be followed, so each new reply comes to your inbox even if you did not ask
   the question.
-- **Send a repeated question to where it was asked first.** Whoever asked a
-  question in Spaces, or an admin, can now mark it as asked before, so
-  readers go to the first thread and its answer.
 
 <!-- latest:end -->
 

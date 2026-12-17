@@ -294,7 +294,7 @@ export async function spaceRoutes(app: FastifyInstance, opts: { db: Database }) 
           spaceArchived: false,
           linkedIssues: [],
           duplicateOf: null,
-          followingThread: false,
+          followingThread: true,
         },
       };
     },

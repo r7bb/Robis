@@ -1,6 +1,6 @@
 import { type Database, spaceThreadFollows } from '@robis/database';
 import { contracts } from '@robis/shared';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import type { FastifyInstance, preHandlerHookHandler } from 'fastify';
 import { serve } from '../contract.ts';
 import {
@@ -11,20 +11,54 @@ import {
 } from '../plugins/authz.ts';
 import { threadIn } from './wire.ts';
 
-/** Whether this person follows this thread. */
-export async function followsThread(db: Database, threadId: string, userId: string) {
+type Executor = Pick<Database, 'insert'>;
+
+/**
+ * Whether this person follows this thread: as they chose, or, never having
+ * chosen, when they asked it.
+ */
+export async function followsThread(
+  db: Database,
+  thread: { id: string; authorId: string },
+  userId: string,
+) {
   const [row] = await db
-    .select({ threadId: spaceThreadFollows.threadId })
+    .select({ following: spaceThreadFollows.following })
     .from(spaceThreadFollows)
-    .where(and(eq(spaceThreadFollows.threadId, threadId), eq(spaceThreadFollows.userId, userId)))
+    .where(and(eq(spaceThreadFollows.threadId, thread.id), eq(spaceThreadFollows.userId, userId)))
     .limit(1);
-  return row !== undefined;
+  return row ? row.following : thread.authorId === userId;
+}
+
+/** Replying follows a thread, unless its replier already chose not to. */
+export async function followOnReply(
+  tx: Executor,
+  follow: { workspaceId: string; threadId: string; userId: string },
+) {
+  await tx.insert(spaceThreadFollows).values(follow).onConflictDoNothing();
+}
+
+/** Record a choice to follow or not; the latest choice stands. */
+async function choose(
+  db: Database,
+  follow: { workspaceId: string; threadId: string; userId: string },
+  following: boolean,
+) {
+  await db
+    .insert(spaceThreadFollows)
+    .values({ ...follow, following })
+    .onConflictDoUpdate({
+      target: [spaceThreadFollows.threadId, spaceThreadFollows.userId],
+      // Following again counts from now, so older replies stay old news.
+      set: following ? { following, createdAt: sql`now()` } : { following },
+    });
 }
 
 /**
  * Following a thread: anyone who can read it may, and then hears of each
- * new reply as whoever asked does. One's own choice, so not audited, as
- * following a space is not.
+ * new reply as whoever asked does. Unfollowing is kept as a choice, so
+ * replying later does not follow again, and whoever asked can stop
+ * hearing too. One's own choice, so not audited, as following a space is not.
  */
 export async function spaceThreadFollowRoutes(
   app: FastifyInstance,
@@ -40,10 +74,7 @@ export async function spaceThreadFollowRoutes(
     async (request, { params: { threadId } }) => {
       const { workspaceId } = currentMembership(request);
       const thread = await threadIn(db, workspaceId, threadId);
-      await db
-        .insert(spaceThreadFollows)
-        .values({ workspaceId, threadId: thread.id, userId: currentUser(request).id })
-        .onConflictDoNothing();
+      await choose(db, { workspaceId, threadId: thread.id, userId: currentUser(request).id }, true);
       return undefined;
     },
   );
@@ -55,14 +86,11 @@ export async function spaceThreadFollowRoutes(
     async (request, { params: { threadId } }) => {
       const { workspaceId } = currentMembership(request);
       const thread = await threadIn(db, workspaceId, threadId);
-      await db
-        .delete(spaceThreadFollows)
-        .where(
-          and(
-            eq(spaceThreadFollows.threadId, thread.id),
-            eq(spaceThreadFollows.userId, currentUser(request).id),
-          ),
-        );
+      await choose(
+        db,
+        { workspaceId, threadId: thread.id, userId: currentUser(request).id },
+        false,
+      );
       return undefined;
     },
   );

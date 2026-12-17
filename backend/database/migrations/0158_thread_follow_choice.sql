@@ -1,0 +1,1 @@
+ALTER TABLE "space_thread_follows" ADD COLUMN "following" boolean DEFAULT true NOT NULL;

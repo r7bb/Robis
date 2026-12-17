@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Reply to a thread and you follow it** (2026-12-16). Replying to a thread
+  in Spaces now follows it, so you hear how it ends, and unfollowing sticks
+  even if you reply again.
 - **Hear when your question is marked as asked before** (2026-12-16). When
   someone else marks your question in Spaces as asked before, you now hear
   of it, with the thread it was first asked in.

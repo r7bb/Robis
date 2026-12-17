@@ -7,9 +7,10 @@ import { call } from '../../lib/api.ts';
 import { threadKey } from './spaces-model.ts';
 
 /**
- * Follow a thread: each new reply comes to your inbox, as it does for
- * whoever asked. Pressed again, the replies stop. The thread re-reads
- * after either, so the button always says what is true.
+ * Follow a thread: each new reply comes to your inbox. Whoever asked, and
+ * whoever replies, follows already; pressed again, the replies stop, and
+ * stay stopped after replying again. The thread re-reads after either, so
+ * the button always says what is true.
  */
 export function FollowThread({
   workspaceId,

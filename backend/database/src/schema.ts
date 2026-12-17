@@ -1863,7 +1863,12 @@ export const spaceReplies = pgTable(
   ],
 );
 
-/** Who follows a thread: each new reply in it comes to their inbox. */
+/**
+ * Who follows a thread, and who chose not to. Following, each new reply
+ * comes to their inbox; replying follows a thread, and whoever asked
+ * follows it without a row. A row saying not following is a choice made,
+ * kept so a later reply does not follow the thread again.
+ */
 export const spaceThreadFollows = pgTable(
   'space_thread_follows',
   {
@@ -1876,6 +1881,8 @@ export const spaceThreadFollows = pgTable(
     userId: uuid('user_id')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
+    following: boolean('following').notNull().default(true),
+    /** Since when they follow: replies older than this never tell them. */
     createdAt: createdAt(),
   },
   (t) => [

@@ -349,6 +349,45 @@ describe('following a thread', () => {
     expect(await inbox(third)).toEqual([]);
   });
 
+  test('replying follows a thread, so the next reply tells you', async () => {
+    const { asker, helper, third, ws } = await team();
+    const asked = await question(asker, ws);
+    expect(await following(asker, ws, asked.id)).toBe(true);
+    await reply(helper, ws, asked.id, 'Turn off the noon backup.');
+    expect(await following(helper, ws, asked.id)).toBe(true);
+    await runJobs();
+    await reply(third, ws, asked.id, 'Same here, and the backup was it.');
+    await runJobs();
+    const items = await inbox(helper);
+    expect(items.map((n) => n.kind)).toEqual(['space_reply']);
+    expect(items[0]?.actorName).toBe('Third');
+  });
+
+  test('unfollowing is kept: a later reply does not follow again', async () => {
+    const { asker, helper, third, ws } = await team();
+    const asked = await question(asker, ws);
+    await follow(helper, ws, asked.id, false);
+    await reply(helper, ws, asked.id, 'Turn off the noon backup.');
+    expect(await following(helper, ws, asked.id)).toBe(false);
+    await reply(third, ws, asked.id, 'Same here.');
+    await runJobs();
+    expect(await inbox(helper)).toEqual([]);
+  });
+
+  test('whoever asked can stop hearing, and follow again', async () => {
+    const { asker, helper, ws } = await team();
+    const asked = await question(asker, ws);
+    await follow(asker, ws, asked.id, false);
+    expect(await following(asker, ws, asked.id)).toBe(false);
+    await reply(helper, ws, asked.id, 'Turn off the noon backup.');
+    await runJobs();
+    expect(await inbox(asker)).toEqual([]);
+    await follow(asker, ws, asked.id);
+    await reply(helper, ws, asked.id, 'Or move it to one o clock.');
+    await runJobs();
+    expect((await inbox(asker)).map((n) => n.kind)).toEqual(['space_reply']);
+  });
+
   test('nobody outside the workspace follows', async () => {
     const { asker, ws } = await team();
     const asked = await question(asker, ws);

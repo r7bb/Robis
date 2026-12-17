@@ -30,7 +30,7 @@ import {
 } from '../plugins/authz.ts';
 import { rateLimit } from '../plugins/rate-limit.ts';
 import { linkedIssuesOf } from './issue-link-routes.ts';
-import { followsThread } from './thread-follow-routes.ts';
+import { followOnReply, followsThread } from './thread-follow-routes.ts';
 import {
   assertNotDuplicate,
   assertSpaceOpen,
@@ -94,7 +94,7 @@ export async function spaceReplyRoutes(
           threadSummaries(db, [thread]),
           linkedIssuesOf(db, workspaceId, thread.id),
           duplicateOfWire(db, thread.duplicateOfId),
-          followsThread(db, thread.id, currentUser(request).id),
+          followsThread(db, thread, currentUser(request).id),
         ]);
       const shown = rows.slice(0, SPACE_REPLIES_SHOWN_MAX);
       const reactions = await replyReactions(
@@ -167,6 +167,7 @@ export async function spaceReplyRoutes(
           eventType: 'space.replied',
           payload: { threadId: thread.id },
         });
+        await followOnReply(tx, { workspaceId, threadId: thread.id, userId: user.id });
         const job: SpaceJob = { replyId: created!.id, event: 'reply', actorId: user.id };
         await enqueue(tx, NOTIFY_SPACE_JOB, job);
         return created!;

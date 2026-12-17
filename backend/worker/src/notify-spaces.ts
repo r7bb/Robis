@@ -23,6 +23,7 @@ type Reply = {
   authorId: string;
   parentId: string | null;
   deletedAt: Date | null;
+  createdAt: Date;
   workspaceId: string;
   threadId: string;
   threadTitle: string;
@@ -38,6 +39,7 @@ async function replyOf(db: Database, replyId: string): Promise<Reply | null> {
       authorId: spaceReplies.authorId,
       parentId: spaceReplies.parentId,
       deletedAt: spaceReplies.deletedAt,
+      createdAt: spaceReplies.createdAt,
       workspaceId: spaceReplies.workspaceId,
       threadId: spaceThreads.id,
       threadTitle: spaceThreads.title,
@@ -120,16 +122,27 @@ async function recipients(db: Database, job: SpaceJob, reply: Reply) {
   }
   // An edit tells only whoever it newly names; everyone else heard when it was new.
   if (job.edit) return { kind: 'space_reply' as const, userIds: [] };
-  const [parent, followers] = await Promise.all([
+  const [parent, choices] = await Promise.all([
     parentAuthor(db, reply.parentId),
     db
-      .select({ userId: spaceThreadFollows.userId })
+      .select({
+        userId: spaceThreadFollows.userId,
+        following: spaceThreadFollows.following,
+        since: spaceThreadFollows.createdAt,
+      })
       .from(spaceThreadFollows)
       .where(eq(spaceThreadFollows.threadId, reply.threadId)),
   ]);
+  // Whoever asked follows without choosing; unfollowing is the one way out.
+  const askerLeft = choices.some((row) => row.userId === reply.threadAuthorId && !row.following);
+  // Only who followed before the reply: a late job tells no one of older news.
+  const followers = choices
+    .filter((row) => row.following && row.since <= reply.createdAt)
+    .map((row) => row.userId);
   return {
     kind: 'space_reply' as const,
-    userIds: [reply.threadAuthorId, ...parent, ...followers.map((row) => row.userId)],
+    // A reply to your own reply still tells you, as a mention would.
+    userIds: [...(askerLeft ? [] : [reply.threadAuthorId]), ...parent, ...followers],
   };
 }
 

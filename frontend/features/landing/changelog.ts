@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-16',
     area: 'Product',
+    title: 'Reply to a thread and you follow it',
+    brief:
+      'Replying to a thread in Spaces now follows it, so you hear how it ends, and unfollowing sticks even if you reply again.',
+    summary:
+      'Before, a reply only brought you news of answers to that reply itself, so whether the question was ever solved stayed out of sight. Now replying follows the thread, as pressing Follow thread does, and every later reply comes to your inbox. Whoever asked follows their own thread from the start, and the button says so. Pressing Following stops the replies for anyone, the asker included, and that choice is kept: replying again later does not follow the thread a second time. A reply to your own reply still tells you, as a mention would. Someone who starts following hears only of replies written after that, even when the inbox is running behind.',
+    checked:
+      'Integration tests against Postgres that replying follows a thread and the next reply tells you; that unfollowing is kept through a later reply; that whoever asked can stop hearing and follow again; and that a reply from before someone followed never tells them, which an existing test caught while this was built. Lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-16',
+    area: 'Product',
     title: 'Hear when your question is marked as asked before',
     brief:
       'When someone else marks your question in Spaces as asked before, you now hear of it, with the thread it was first asked in.',
