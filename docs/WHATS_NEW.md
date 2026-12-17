@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Hear when an issue of yours becomes blocked** (2026-12-17). When someone
+  makes an issue given to you wait on another, you now hear what it waits
+  on, with a link to it.
 - **Agents read what an issue waits on** (2026-12-17). An agent reading an
   issue through the MCP server now also learns what it waits on, what waits
   on it, and where a chain of waiting starts.

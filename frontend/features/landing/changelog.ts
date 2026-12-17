@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-17',
     area: 'Product',
+    title: 'Hear when an issue of yours becomes blocked',
+    brief:
+      'When someone makes an issue given to you wait on another, you now hear what it waits on, with a link to it.',
+    summary:
+      'You already heard when an issue of yours stopped waiting. The other half was missing: if a teammate said your issue waits on something else, from either issue, your plan changed and nothing told you. Now whoever has the issue gets a notice, Now blocked, naming who linked it and what it now waits on, and it opens the issue. It is quiet news, kept out of Priority. Nobody hears of a link they made themselves, an issue nobody has or one still in triage is not announced, a link taken off or a side finished before the notice goes out says nothing, and linking the same two issues again does not tell you twice. Like every other kind, it can be turned off for the inbox, email or push on the account page.',
+    checked:
+      'Integration tests against Postgres, through the API and the worker: the assignee hears once, with the blocker named, even when the link is taken off and made again; a link you make yourself, or on an issue nobody has, tells nobody; a link removed, or a blocker already done, before the worker runs says nothing. The email line, the inbox wording and that it stays out of Priority are tested, and the account page lists the new kind. Lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-17',
+    area: 'Product',
     title: 'Agents read what an issue waits on',
     brief:
       'An agent reading an issue through the MCP server now also learns what it waits on, what waits on it, and where a chain of waiting starts.',

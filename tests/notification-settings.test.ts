@@ -41,6 +41,7 @@ const KINDS = [
   'story_reply',
   'issue_due',
   'issue_unblocked',
+  'issue_blocked',
   'ask',
   'direct_message',
   'proposal',

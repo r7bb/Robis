@@ -1,8 +1,11 @@
 import {
   type Database,
   type Executor,
+  enqueue,
+  type IssueBlockedJob,
   issueBlocks,
   issues,
+  NOTIFY_ISSUE_BLOCKED_JOB,
   projects,
   publishEvent,
   recordAudit,
@@ -222,7 +225,7 @@ export async function issueBlockRoutes(app: FastifyInstance, opts: { db: Databas
         if (n >= BLOCKERS_MAX) {
           throw ApiError.conflict(`An issue waits on at most ${BLOCKERS_MAX} others`, 'too_many');
         }
-        await tx
+        const added = await tx
           .insert(issueBlocks)
           .values({
             blockerId: blocker.id,
@@ -230,7 +233,17 @@ export async function issueBlockRoutes(app: FastifyInstance, opts: { db: Databas
             workspaceId,
             createdBy: currentUser(request).id,
           })
-          .onConflictDoNothing();
+          .onConflictDoNothing()
+          .returning({ blockerId: issueBlocks.blockerId });
+        // Only a new link is news; whoever has the issue hears of it from the worker.
+        if (added.length > 0) {
+          const job: IssueBlockedJob = {
+            issueId: issue.id,
+            blockerId: blocker.id,
+            actorId: currentUser(request).id,
+          };
+          await enqueue(tx, NOTIFY_ISSUE_BLOCKED_JOB, job);
+        }
         await recordAudit(tx, auditActor(request), {
           workspaceId,
           entityType: 'issue',

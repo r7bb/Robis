@@ -29,6 +29,9 @@ type Item = {
     releaseId?: string;
     channelId?: string;
     messageId?: string;
+    /** What an issue was just made to wait on, for an issue_blocked note. */
+    blockerKey?: string;
+    blockerTitle?: string;
     /** The day an issue or a release is due (YYYY-MM-DD), for its note. */
     dueOn?: string;
     /** The day a cycle ends (YYYY-MM-DD), for a cycle_ending note. */
@@ -110,6 +113,7 @@ const ABOUT_ISSUE: Readonly<Record<string, string>> = {
   proposal: 'proposes a change to',
   review_chase: 'asks about',
   issue_unblocked: 'finished what was blocking',
+  issue_blocked: 'blocked',
 };
 
 /** Kinds whose own words say what happened, rather than the issue's title. */
@@ -123,7 +127,14 @@ function issueBody(item: Item): string | undefined {
   const { payload } = item;
   if (SAYS_ITS_OWN.has(item.kind) && payload.body) return payload.body;
   if (item.kind === 'issue_unblocked') return `${payload.issueTitle ?? 'It'} can start now`;
+  if (item.kind === 'issue_blocked') return waitsOnLine(payload);
   return payload.issueTitle ?? undefined;
+}
+
+/** "Now waits on REL-2: Settle the schema", for an issue just made to wait. */
+function waitsOnLine(payload: Item['payload']): string {
+  const blocker = payload.blockerKey ?? 'another issue';
+  return `Now waits on ${blocker}${payload.blockerTitle ? `: ${payload.blockerTitle}` : ''}`;
 }
 
 function issueLine(item: Item, actor: string) {

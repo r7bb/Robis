@@ -377,6 +377,13 @@ export const NOTIFY_ISSUE_UNBLOCKED_JOB = 'notify.issue_unblocked';
 export type IssueUnblockedJob = { issueId: string; actorId: string | null };
 
 /**
+ * Someone made an issue wait on another: whoever has the waiting issue hears
+ * what it now waits on. Queued with the link.
+ */
+export const NOTIFY_ISSUE_BLOCKED_JOB = 'notify.issue_blocked';
+export type IssueBlockedJob = { issueId: string; blockerId: string; actorId: string };
+
+/**
  * A decision on an issue that waited in triage, for whoever filed it to hear
  * (Product, triage inbox): accepted onto the board, declined with a reason,
  * or marked a copy of another issue. Queued with the decision.
