@@ -126,6 +126,20 @@ describe('the board', () => {
     expect(boardCommands(base).map((c) => c.id)).not.toContain('show-unassigned');
   });
 
+  test('quick views for blocked, stuck and overdue work, for anyone', () => {
+    const views: unknown[] = [];
+    const commands = boardCommands({ ...base, narrowTo: (view) => views.push(view) });
+    const quick = allowedCommands(commands, 'GUEST').filter((c) => c.id.startsWith('show-'));
+    expect(quick.map((c) => c.title)).toEqual([
+      'Show blocked issues',
+      'Show stuck work',
+      'Show overdue issues',
+    ]);
+    for (const command of quick) command.run?.();
+    expect(views).toEqual([{ blocked: 'yes' }, { stuck: 'yes' }, { due: 'overdue' }]);
+    expect(boardCommands(base).map((c) => c.id)).not.toContain('show-blocked');
+  });
+
   test('clearing filters only when there are some, for anyone', () => {
     const commands = boardCommands({ ...base, filtered: true, selecting: true });
     expect(allowedCommands(commands, 'GUEST').map((c) => c.title)).toEqual([

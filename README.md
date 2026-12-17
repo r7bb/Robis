@@ -239,15 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Blocked, stuck and overdue work from the palette.** On a board, the
+  command palette now has Show blocked issues, Show stuck work and Show
+  overdue issues.
 - **Link blocked work from either side.** On an issue you can now say what
   it holds up, not only what it waits on, and take either kind of link off
   again.
 - **Filter a board by what is blocked.** The board’s filters now have
   Blocked: show only the cards waiting on others, or only those waiting on
   nothing.
-- **Hear when an issue of yours is no longer blocked.** When the last issue
-  blocking one of yours is done or cancelled, you now hear it can start,
-  with a link straight to it.
 
 <!-- latest:end -->
 

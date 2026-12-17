@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Blocked, stuck and overdue work from the palette** (2026-12-17). On a
+  board, the command palette now has Show blocked issues, Show stuck work
+  and Show overdue issues.
 - **Link blocked work from either side** (2026-12-17). On an issue you can
   now say what it holds up, not only what it waits on, and take either kind
   of link off again.

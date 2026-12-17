@@ -1,4 +1,10 @@
-import { BOARD_COLUMNS, ISSUE_LABELS_MAX, type IssueStatus, NO_ASSIGNEE } from '@robis/shared';
+import {
+  BOARD_COLUMNS,
+  type BoardFilter,
+  ISSUE_LABELS_MAX,
+  type IssueStatus,
+  NO_ASSIGNEE,
+} from '@robis/shared';
 import type { Command } from './commands.ts';
 
 /**
@@ -137,6 +143,39 @@ export function issueLabelCommands({
   ];
 }
 
+/** Views a stand-up reaches for, one step from the palette instead of the filter menu. */
+const QUICK_VIEWS: readonly { id: string; title: string; keywords: string[]; view: BoardFilter }[] =
+  [
+    {
+      id: 'show-blocked',
+      title: 'Show blocked issues',
+      keywords: ['waiting', 'blocked by', 'held up', 'dependencies'],
+      view: { blocked: 'yes' },
+    },
+    {
+      id: 'show-stuck',
+      title: 'Show stuck work',
+      keywords: ['stalled', 'stale', 'slow', 'old'],
+      view: { stuck: 'yes' },
+    },
+    {
+      id: 'show-overdue',
+      title: 'Show overdue issues',
+      keywords: ['late', 'past due', 'deadline'],
+      view: { due: 'overdue' },
+    },
+  ];
+
+function quickViewCommands(narrowTo: (view: BoardFilter) => void): Command[] {
+  return QUICK_VIEWS.map(({ id, title, keywords, view }) => ({
+    id,
+    title,
+    group: 'Actions' as const,
+    keywords,
+    run: () => narrowTo(view),
+  }));
+}
+
 /** The board on screen: file an issue here, select several, drop the filter, see its keys. */
 export function boardCommands({
   projectName,
@@ -149,6 +188,7 @@ export function boardCommands({
   openTriage,
   me = null,
   narrowToAssignee,
+  narrowTo,
 }: {
   projectName: string;
   compose: () => void;
@@ -163,6 +203,8 @@ export function boardCommands({
   me?: string | null;
   /** The board narrowed to one person's issues, or to nobody's (`none`). */
   narrowToAssignee?: (assignee: string) => void;
+  /** The board narrowed by one more filter, every other kept as it was. */
+  narrowTo?: (view: BoardFilter) => void;
 }): Command[] {
   return [
     {
@@ -226,6 +268,7 @@ export function boardCommands({
           },
         ]
       : []),
+    ...(narrowTo ? quickViewCommands(narrowTo) : []),
     ...(filtered
       ? [
           {

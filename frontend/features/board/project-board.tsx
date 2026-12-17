@@ -238,6 +238,7 @@ export function ProjectBoard({
       openTriage,
       me: myId,
       narrowToAssignee: (assignee) => setFilter(withField(filter, 'assigneeId', assignee)),
+      narrowTo: (view) => setFilter({ ...filter, ...view }),
     }),
   );
 

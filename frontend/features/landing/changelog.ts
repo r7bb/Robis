@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-17',
     area: 'Product',
+    title: 'Blocked, stuck and overdue work from the palette',
+    brief:
+      'On a board, the command palette now has Show blocked issues, Show stuck work and Show overdue issues.',
+    summary:
+      'The three views a stand-up reaches for most were each a few steps into the filter menu. On a board, the command palette (Ctrl K or Cmd K) now offers Show blocked issues, Show stuck work and Show overdue issues, found by words like waiting, stalled or late too. Each adds its filter to whatever the board already shows, so a board narrowed to one person can be narrowed to their blocked work, and Clear filters undoes it. The views land in the link like any filter, so they can be shared or saved.',
+    checked:
+      'Palette tests that the three views are offered to anyone on a board, in that order, that each sets its own filter, and that they are absent where the page cannot narrow the board. Lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-17',
+    area: 'Product',
     title: 'Link blocked work from either side',
     brief:
       'On an issue you can now say what it holds up, not only what it waits on, and take either kind of link off again.',
