@@ -18,7 +18,12 @@ keystroke.
 ![Two people editing one document](../imgs/08-document-collab.webp)
 
 **Issues on a board.** Projects, statuses, priorities, assignees, comments with
-`@mentions`, and a full audit trail.
+`@mentions`, and a full audit trail. An issue can wait on others: its card says
+Blocked and what it waits on, a card others wait on says Holds up 2, and the
+board can be filtered to blocked work or ordered by what frees the most. The
+issue page names where a chain of waiting starts and any blocker due after the
+issue, and whoever has the issue hears when it becomes blocked and when it is
+free to start.
 
 ![The issue board](../frontend/public/shots/board.webp)
 
