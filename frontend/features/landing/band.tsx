@@ -17,9 +17,9 @@ import type { ReactNode } from 'react';
 
 /** Band backgrounds, darkest first. Adjacent bands never repeat. */
 export const BANDS = {
-  black: 'bg-[#1a1021]',
-  base: 'bg-[#22162b]',
-  raised: 'bg-[#2e1f3a]',
+  black: 'bg-[#08090c]',
+  base: 'bg-[#0e1014]',
+  raised: 'bg-[#14171d]',
 } as const;
 
 export const FILLED =

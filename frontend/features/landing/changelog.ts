@@ -46,17 +46,6 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-16',
     area: 'Product',
-    title: 'A new look: Midnight Violet, Blush Rose and a new mark',
-    brief:
-      'Robis has a new palette, a new mark and texture on every page: deep violet underneath, a rose accent and a saffron spark.',
-    summary:
-      'The default theme, and the public pages, now use the Robis palette: Midnight Violet underneath, Dark Amethyst and Dusty Grape in the depths, Blush Rose for the one action that matters on a screen, and Saffron for the spark. Buttons in the rose carry the violet as their label, which reads more clearly than white would. The mark is new too: a lowercase r in two strokes, a grape stem and a rose shoulder reaching for a saffron spark, on the home screen icon, the tab and the link pictures. Pages have a texture rather than a flat fill: a faint glow of the theme colours behind, a fine grain over, and a soft sheen on accent buttons, none of it moving, so it costs nothing to scroll. Workspaces that chose another theme keep it, and every theme gets its own glow and grain.',
-    checked:
-      'The theme tests hold every theme to WCAG AA contrast for body text and for labels on the accent: page text on the new theme is 14.9:1, labels on the rose 4.7:1 and 5.9:1 on hover. Icons drawn from one set of paths at 16, 180, 192 and 512 pixels, the maskable one kept inside the safe circle. Lint, typecheck and knip.',
-  },
-  {
-    date: '2026-12-16',
-    area: 'Product',
     title: 'Reply to a thread and you follow it',
     brief:
       'Replying to a thread in Spaces now follows it, so you hear how it ends, and unfollowing sticks even if you reply again.',

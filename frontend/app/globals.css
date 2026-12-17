@@ -10,24 +10,24 @@
 :root {
   color-scheme: dark;
 
-  --surface: 34 22 43;
-  --raised: 46 31 58;
-  --border: 72 52 90;
-  --content: 242 236 246;
-  --muted: 192 180 204;
+  --surface: 15 15 17;
+  --raised: 23 23 26;
+  --border: 40 40 44;
+  --content: 231 229 226;
+  --muted: 166 162 158;
   /*
    * Raised from `100 116 139`, which scored 4.00:1 against the surface and
    * 3.70:1 against raised panels. Both are under the 4.5:1 WCAG AA floor
    * for body text, and every dark theme had the same problem: timestamps,
    * helper text and empty states were the least readable things on screen
    * while also being the ones people squint at. Now well over 4.5:1; the
-   * values match the Midnight theme's.
+   * values match the Midnight theme's (warmer since idea 8).
    */
-  --faint: 163 149 178;
-  --accent: 229 79 109;
-  --accent-hover: 238 110 135;
-  --accent-soft: 245 145 165;
-  --accent-contrast: 34 22 43;
+  --faint: 145 141 137;
+  --accent: 91 93 238;
+  --accent-hover: 79 70 229;
+  --accent-soft: 165 180 252;
+  --accent-contrast: 255 255 255;
 }
 
 /*
@@ -46,73 +46,6 @@ body {
   @apply bg-surface text-content antialiased;
   font-family:
     ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-}
-
-/*
- * Texture: the page as a material rather than a flat fill (2026-12 brand).
- *
- * Two fixed layers, drawn once and never animated, so scrolling costs
- * nothing and the battery nothing. Behind everything, a glow of the theme's
- * own accent at the top right and its line colour at the bottom left, so
- * the light seems to come from somewhere; over everything, a fine grain at
- * a few percent, which takes the digital flatness off large surfaces the
- * way paper or film would. Both read the theme's tokens, so every theme
- * gets its own version. Neither catches a pointer, and neither prints.
- */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(56rem 36rem at 88% -12%, rgb(var(--accent) / 0.11), transparent 62%),
-    radial-gradient(48rem 40rem at -8% 108%, rgb(var(--border) / 0.5), transparent 64%);
-}
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  pointer-events: none;
-  opacity: 0.045;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 160px 160px;
-}
-/* On a light page white grain vanishes; the same grain, dark, at less. */
-:root[data-scheme="light"] body::after {
-  filter: invert(1);
-  opacity: 0.035;
-}
-@media print {
-  body::before,
-  body::after {
-    display: none;
-  }
-}
-
-/*
- * A sheen on solid accent fills: a soft light along the top edge, as on a
- * pressed glaze. A background image only, so the hover colour still shows
- * through it and no ring or shadow utility is overridden.
- */
-.bg-accent {
-  background-image: linear-gradient(to bottom, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0) 58%);
-}
-
-/* Whole-page loads (signing in, opening a link) cross-fade where the browser can. */
-@view-transition {
-  navigation: auto;
-}
-@media (prefers-reduced-motion: reduce) {
-  @view-transition {
-    navigation: none;
-  }
-}
-
-/* Selection outside the app (the public pages) in the accent too. */
-::selection {
-  background-color: rgb(var(--accent) / 0.3);
 }
 
 /*

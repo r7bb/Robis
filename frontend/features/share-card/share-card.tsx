@@ -1,5 +1,4 @@
 import { ImageResponse } from 'next/og';
-import { BRAND } from '../../components/brand/logo.tsx';
 import { siteOrigin } from '../../lib/site-origin.ts';
 import { cardText, DETAIL_MAX, TITLE_MAX } from './card-text.ts';
 import { cardFonts } from './fonts.ts';
@@ -16,12 +15,13 @@ export const CARD_SIZE = { width: 1200, height: 630 };
 
 // The default theme's colours (globals.css), written out: the card is drawn
 // on the server, away from the stylesheet.
-const SURFACE = '#22162b';
-const RAISED = '#2e1f3a';
-const LINE = '#48345a';
-const CONTENT = '#f2ecf6';
-const MUTED = '#c0b4cc';
-const ACCENT_SOFT = '#f591a5';
+const SURFACE = '#0f0f11';
+const RAISED = '#17171a';
+const LINE = '#2a2a2f';
+const CONTENT = '#e7e5e2';
+const MUTED = '#a6a29e';
+const ACCENT = '#5b5dee';
+const ACCENT_SOFT = '#a5b4fc';
 
 const NOTES = [
   { label: 'Plan', fill: '#fde68a', top: 40, left: 40 },
@@ -29,18 +29,13 @@ const NOTES = [
   { label: 'Ship', fill: '#a7f3d0', top: 360, left: 40 },
 ];
 
-/** The Robis mark (components/brand/logo.tsx): an r reaching for a spark. */
+/** The Robis mark (components/brand/logo.tsx): two copies converging. */
 function Mark() {
   return (
-    <svg aria-hidden="true" width="40" height="40" viewBox="0 0 32 32" fill="none">
-      <path d="M9 23.5V9.5" stroke={BRAND.grape} strokeWidth="4.6" strokeLinecap="round" />
-      <path
-        d="M9 17.5A8 8 0 0 1 17 9.5"
-        stroke={BRAND.rose}
-        strokeWidth="4.6"
-        strokeLinecap="round"
-      />
-      <circle cx="22.5" cy="9.5" r="2.9" fill={BRAND.saffron} />
+    <svg aria-hidden="true" width="38" height="38" viewBox="0 0 32 32" fill="none">
+      <rect x="2" y="2" width="20" height="20" rx="6" fill={ACCENT} opacity="0.55" />
+      <rect x="10" y="10" width="20" height="20" rx="6" fill={ACCENT} />
+      <path d="M10 10h12v12H10z" fill={ACCENT} opacity="0.75" />
     </svg>
   );
 }
@@ -116,7 +111,7 @@ export async function shareCard({
         alignItems: 'center',
         padding: '64px 72px',
         background: SURFACE,
-        backgroundImage: `radial-gradient(circle at 85% 15%, rgba(229,79,109,0.28), transparent 50%), radial-gradient(circle at 100% 100%, rgba(114,78,145,0.45), transparent 60%)`,
+        backgroundImage: `radial-gradient(circle at 85% 20%, rgba(91,93,238,0.35), transparent 55%)`,
         color: CONTENT,
         fontFamily: fonts.length > 0 ? 'Geist' : 'sans-serif',
       }}

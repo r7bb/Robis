@@ -40,25 +40,6 @@ which sit outside it, keep Tailwind's defaults. Tailwind classes read the
 tokens through `var(--token, default)`, so the same `rounded-xl` means 14px in
 the app and 12px on the landing.
 
-## Brand
-
-The brand palette, from darkest: Midnight Violet `#22162B`, Dark Amethyst
-`#451F55`, Dusty Grape `#724E91`, Blush Rose `#E54F6D` and Saffron
-`#F8C630`. The Midnight theme is built from it: Midnight Violet underneath,
-neutrals carrying a little of the violet, and Blush Rose as the accent with
-Midnight Violet text on it (white on this rose is 3.6:1, too faint for a
-label). Grape and Saffron appear in the mark and the textures rather than as
-interface colours, so the accent keeps its one job.
-
-The mark is a lowercase r in two strokes, a Grape stem and a Rose shoulder,
-reaching for a Saffron spark (`components/brand/logo.tsx`, `app/icon.svg`;
-the PNGs in `public/icons` are drawn from the same paths). On Midnight
-Violet the stem uses Grape lifted a step, `#8D68B0`, so it holds.
-
-Texture: every page has a fixed glow of the theme's accent and line colour
-behind it and a fine grain over it, both static (`globals.css`), and solid
-accent fills carry a soft sheen along the top edge.
-
 ## Type
 
 Geist Sans for everything, Geist Mono for keys and code (both from the
@@ -141,7 +122,7 @@ refresh does not change them; it changes how much of each is used.
 
 | Theme | Scheme | Accent's job | Notes |
 | --- | --- | --- | --- |
-| Midnight | dark | Blush Rose for the primary action, selection, focus | The default and the brand palette; Midnight Violet ink on the rose |
+| Midnight | dark | Indigo for the primary action, selection, focus | The default; warm neutrals |
 | Graphite | dark | Teal | Dark ink on the accent (`accent-contrast`) |
 | Forest | dark | Green | Dark ink on the accent |
 | Ember | dark | Orange | Dark ink on the accent |
