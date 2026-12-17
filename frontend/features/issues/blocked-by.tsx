@@ -3,12 +3,13 @@
 import { contracts, type ResponseOf } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useRef, useState } from 'react';
 import { call } from '../../lib/api.ts';
 import { dateFormat } from '../../lib/i18n/format.ts';
 import { issueHref } from '../../lib/links.ts';
 import { BLOCK_WAYS, type BlockWay, blockLink } from './block-link.ts';
 import { dueAfterThis } from './due-risk.ts';
+import { useOnIssueKey } from './use-issue-keys.ts';
 
 type Blocks = ResponseOf<(typeof contracts)['issues.blocks']>;
 type Related = Blocks['blockedBy'][number];
@@ -46,6 +47,14 @@ export function BlockedBy({
   });
   const [typed, setTyped] = useState('');
   const [way, setWay] = useState<BlockWay>('waits');
+  const field = useRef<HTMLInputElement>(null);
+  // B, from anywhere on the issue: straight to the box, scrolled into view.
+  useOnIssueKey('blocked-by', () => {
+    if (!canEdit) return;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    field.current?.focus({ preventScroll: true });
+    field.current?.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' });
+  });
   // Both ends of a link change, and so do the board's blocked marks.
   const settle = () => {
     void queryClient.invalidateQueries({ queryKey: ['issue-blocks', workspaceId] });
@@ -149,6 +158,7 @@ export function BlockedBy({
             ))}
           </select>
           <input
+            ref={field}
             value={typed}
             onChange={(event) => setTyped(event.target.value)}
             placeholder={chosen.placeholder}

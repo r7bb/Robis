@@ -31,6 +31,12 @@ describe('issue page keys', () => {
     expect(press('r', { metaKey: true })).toBeNull();
   });
 
+  test('B, either case, goes to what it waits on', () => {
+    expect(press('b')).toBe('blocked-by');
+    expect(press('B')).toBe('blocked-by');
+    expect(press('b', { ctrlKey: true })).toBeNull();
+  });
+
   test('L, either case, opens its labels', () => {
     expect(press('l')).toBe('labels');
     expect(press('L')).toBe('labels');
@@ -47,7 +53,7 @@ describe('issue page keys', () => {
 
   test('the ? list names a key for each of them, and each key does what it says', () => {
     const named = ISSUE_PAGE_SHORTCUTS.map((shortcut) => shortcut.keys.at(-1));
-    expect(named).toEqual(['S', 'W', 'I', '1', 'L', 'Y', 'Y', 'R', 'E']);
+    expect(named).toEqual(['S', 'W', 'I', '1', 'L', 'Y', 'Y', 'R', 'E', 'B']);
     expect(
       ISSUE_PAGE_SHORTCUTS.map((s) =>
         s.keys.includes('Shift') ? press('Y') : press(s.keys[0]!.toLowerCase()),
@@ -62,6 +68,7 @@ describe('issue page keys', () => {
       'copy-branch',
       'reply',
       'edit-description',
+      'blocked-by',
     ]);
   });
 });

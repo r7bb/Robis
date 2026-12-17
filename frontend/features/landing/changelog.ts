@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-17',
     area: 'Product',
+    title: 'B goes to Blocked by on an issue',
+    brief:
+      'On an issue’s page, or in its peek over the board, pressing B now jumps to Blocked by, ready to type the key of what it waits on.',
+    summary:
+      'Linking blocked work meant scrolling down the issue to find the Blocked by box. Now B, from anywhere on the issue’s page or in its peek, brings the box into view and puts the cursor in it, ready for a key like REL-12; the choice beside it still switches to Holds up. It stays out of the way while you type elsewhere or a dialog is open, does nothing for someone who cannot edit the issue, and scrolls without motion when reduced motion is asked for. The ? list of keys names it.',
+    checked:
+      'Key tests that B in either case asks for Blocked by, that it is ignored with Ctrl held, and that the ? list names a key for each action, B included, each doing what it says. Lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-17',
+    area: 'Product',
     title: 'Your blocked work is marked on the home page',
     brief:
       'Issues of yours on the home page that still wait on another now carry the same Blocked mark as on the board.',

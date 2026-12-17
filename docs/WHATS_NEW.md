@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **B goes to Blocked by on an issue** (2026-12-17). On an issue’s page, or
+  in its peek over the board, pressing B now jumps to Blocked by, ready to
+  type the key of what it waits on.
 - **Your blocked work is marked on the home page** (2026-12-17). Issues of
   yours on the home page that still wait on another now carry the same
   Blocked mark as on the board.

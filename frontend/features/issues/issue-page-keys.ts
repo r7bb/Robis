@@ -5,7 +5,8 @@ import { priorityAfterP } from '../../lib/board-keys.ts';
  * Single keys on an issue's own page, as Linear and GitHub have them:
  * S stars it, W watches it, I gives it to you (or takes you off it), P then
  * a number sets its priority, L opens its labels, Y copies its link and Shift-Y its branch name,
- * R answers in a comment (quoting what is selected) and E edits the description.
+ * R answers in a comment (quoting what is selected), E edits the description and
+ * B goes to what it waits on, to add one.
  * The page says which was pressed; each button listens for its own. No React.
  */
 
@@ -18,7 +19,8 @@ export type IssueKeyAction =
   | 'copy-link'
   | 'copy-branch'
   | 'reply'
-  | 'edit-description';
+  | 'edit-description'
+  | 'blocked-by';
 
 /** Said on the window, with the action, when an issue page's key is pressed. */
 export const ISSUE_KEY = 'robis:issue-key';
@@ -63,6 +65,9 @@ export function issueKeyAction(event: KeyLike): IssueKeyAction | null {
     case 'e':
     case 'E':
       return 'edit-description';
+    case 'b':
+    case 'B':
+      return 'blocked-by';
     default:
       return null;
   }
@@ -79,6 +84,7 @@ export const ISSUE_PAGE_SHORTCUTS: readonly { does: string; keys: readonly strin
   { does: 'Copy its branch name', keys: ['Shift', 'Y'] },
   { does: 'Comment, quoting any words you selected', keys: ['R'] },
   { does: 'Edit its description', keys: ['E'] },
+  { does: 'Add an issue it waits on, or holds up', keys: ['B'] },
 ];
 
 /**
