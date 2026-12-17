@@ -1809,6 +1809,10 @@ export const spaceThreads = pgTable(
     pinnedAt: timestamp('pinned_at', { withTimezone: true }),
     /** When its writer last changed its title or words; null if never. */
     editedAt: timestamp('edited_at', { withTimezone: true }),
+    /** The thread that asked this first, when it was marked a duplicate; it then takes no replies. */
+    duplicateOfId: uuid('duplicate_of_id').references((): AnyPgColumn => spaceThreads.id, {
+      onDelete: 'set null',
+    }),
     lastActivityAt: timestamp('last_activity_at', { withTimezone: true }).notNull().defaultNow(),
     createdAt: createdAt(),
     /** For search: the title weighs more than the body. */

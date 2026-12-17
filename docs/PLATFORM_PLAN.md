@@ -304,7 +304,9 @@ the Spaces page has its own search box over every thread and reply;
 each space says how many questions wait for an answer; half-written
 questions and replies are kept on the device; and writers can edit
 their own threads and replies, which are then marked as edited; and a
-thread can link the existing issues it led to, showing their status.
+thread can link the existing issues it led to, showing their status;
+threads and replies have Copy link; and a repeated question can be
+marked as asked before, pointing readers to the first thread.
 
 Ideas for the next slices of Spaces, not built yet:
 

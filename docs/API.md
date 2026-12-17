@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-407 routes.
+409 routes.
 
 ## activity
 
@@ -2731,6 +2731,21 @@ Mark the reply that answered a question, or clear it: for whoever asked, or an a
 - Body: `replyId` (required)
 - Answers: 200
 - Name: `spaces.solve`
+
+### `DELETE /workspaces/{workspaceId}/space-threads/{threadId}/duplicate`
+
+Say a thread is not a duplicate after all, so it takes replies again: whoever started it, or an admin.
+
+- Answers: 204
+- Name: `spaces.unmarkDuplicate`
+
+### `PUT /workspaces/{workspaceId}/space-threads/{threadId}/duplicate`
+
+Mark a thread as a duplicate of one that asked it first, in this workspace: whoever started it, or an admin. It then points there and takes no new replies. The first thread cannot itself be a duplicate.
+
+- Body: `of` (required)
+- Answers: 200
+- Name: `spaces.markDuplicate`
 
 ### `DELETE /workspaces/{workspaceId}/space-threads/{threadId}/issues/{issueId}`
 

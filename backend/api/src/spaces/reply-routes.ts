@@ -31,7 +31,9 @@ import {
 import { rateLimit } from '../plugins/rate-limit.ts';
 import { linkedIssuesOf } from './issue-link-routes.ts';
 import {
+  assertNotDuplicate,
   assertSpaceOpen,
+  duplicateOfWire,
   type ReplyRow,
   replyIn,
   replyReactions,
@@ -76,7 +78,7 @@ export async function spaceReplyRoutes(
     async (request, { params: { threadId } }) => {
       const { workspaceId } = currentMembership(request);
       const thread = await threadIn(db, workspaceId, threadId);
-      const [rows, [space], [summary], linkedIssues] = await Promise.all([
+      const [rows, [space], [summary], linkedIssues, duplicateOf] = await Promise.all([
         db
           .select()
           .from(spaceReplies)
@@ -89,6 +91,7 @@ export async function spaceReplyRoutes(
           .where(eq(spaces.id, thread.spaceId)),
         threadSummaries(db, [thread]),
         linkedIssuesOf(db, workspaceId, thread.id),
+        duplicateOfWire(db, thread.duplicateOfId),
       ]);
       const shown = rows.slice(0, SPACE_REPLIES_SHOWN_MAX);
       const reactions = await replyReactions(
@@ -104,6 +107,7 @@ export async function spaceReplyRoutes(
           spaceName: space?.name ?? '',
           spaceArchived: Boolean(space?.archivedAt),
           linkedIssues,
+          duplicateOf,
         },
         replies: shown.map((row) => replyWire(row, reactions.get(row.id)!)),
         truncated: rows.length > SPACE_REPLIES_SHOWN_MAX,
@@ -120,6 +124,7 @@ export async function spaceReplyRoutes(
       const user = currentUser(request);
       const thread = await threadIn(db, workspaceId, threadId);
       await assertSpaceOpen(db, thread.spaceId);
+      assertNotDuplicate(thread);
       let parent: ReplyRow | null = null;
       if (body.parentId) {
         parent = await replyIn(db, workspaceId, body.parentId);

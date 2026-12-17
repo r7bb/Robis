@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-16',
     area: 'Product',
+    title: 'Send a repeated question to where it was asked first',
+    brief:
+      'Whoever asked a question in Spaces, or an admin, can now mark it as asked before, so readers go to the first thread and its answer.',
+    summary:
+      'When the same question comes up twice, the answers end up split between two threads. Asked before? on a thread opens a finder that starts from threads sharing its words, as the hint under a new question does; pick the first thread and this one points there. It then shows a note leading to the first thread, with Solved if it is, takes no new replies, carries an Asked before mark in its space, no longer counts as waiting for an answer, and is left out of the Asked before? hints, so people find the first thread instead. Marks stay one step deep: the first thread cannot itself be a duplicate, and threads that pointed at a thread now marked as a duplicate point at the first one instead. Not the same question undoes it. If the first thread is taken down, its duplicates open again.',
+    checked:
+      'Integration tests against Postgres that only whoever asked or an admin may mark; that a duplicate refuses replies with 409 and drops out of the waiting count and the Unanswered list, and comes back when unmarked; that marks stay one step deep, a thread is never its own duplicate, and two threads marked as each other’s at once leave one mark; that taking the first thread down frees its duplicates; and that nobody outside the workspace, nor another workspace’s thread, can be used. Lint, typecheck and knip. A security review found nothing critical or high; it led to every thread moved along by a mark being written to the audit trail, and open pages refreshing when a first thread taken down frees its duplicates.',
+  },
+  {
+    date: '2026-12-16',
+    area: 'Product',
     title: 'Share a thread or one reply',
     brief:
       'Threads and replies in Spaces now have Copy link, so you can point a colleague straight at the answer.',

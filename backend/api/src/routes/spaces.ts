@@ -22,6 +22,7 @@ import {
   requireMembership,
 } from '../plugins/authz.ts';
 import { rateLimit } from '../plugins/rate-limit.ts';
+import { spaceDuplicateRoutes } from '../spaces/duplicate-routes.ts';
 import { spaceEditRoutes } from '../spaces/edit-routes.ts';
 import { spaceIssueLinkRoutes } from '../spaces/issue-link-routes.ts';
 import { leadingPeople, leadingReplies, sinceOf } from '../spaces/leaders.ts';
@@ -78,7 +79,7 @@ export async function spaceRoutes(app: FastifyInstance, opts: { db: Database }) 
   async function spaceList(workspaceId: string, userId: string, only?: string) {
     const lastActivity = max(spaceThreads.lastActivityAt);
     // Counted as the Unanswered sort lists them: questions with no answer marked.
-    const unanswered = sql<number>`(count(*) filter (where ${spaceThreads.kind} = 'question' and ${spaceThreads.solvedReplyId} is null))::int`;
+    const unanswered = sql<number>`(count(*) filter (where ${spaceThreads.kind} = 'question' and ${spaceThreads.solvedReplyId} is null and ${spaceThreads.duplicateOfId} is null))::int`;
     const followed = new Set(
       (
         await db
@@ -195,6 +196,8 @@ export async function spaceRoutes(app: FastifyInstance, opts: { db: Database }) 
             eq(spaceThreads.spaceId, spaceId),
             eq(spaceThreads.kind, 'question'),
             isNull(spaceThreads.solvedReplyId),
+            // A duplicate's answer is in the first thread, so it waits for nothing.
+            isNull(spaceThreads.duplicateOfId),
           ),
         )
         .orderBy(desc(spaceThreads.createdAt), desc(spaceThreads.id))
@@ -289,6 +292,7 @@ export async function spaceRoutes(app: FastifyInstance, opts: { db: Database }) 
           spaceName: space.name,
           spaceArchived: false,
           linkedIssues: [],
+          duplicateOf: null,
         },
       };
     },
@@ -304,6 +308,11 @@ export async function spaceRoutes(app: FastifyInstance, opts: { db: Database }) 
       const thread = await threadIn(db, workspaceId, threadId);
       const own = thread.authorId === user.id;
       if (!can(role, own ? 'post:delete_own' : 'post:delete_any')) throw ApiError.forbidden();
+      // Its duplicates open again as it goes; their spaces re-read too.
+      const freed = await db
+        .select({ id: spaceThreads.id, spaceId: spaceThreads.spaceId })
+        .from(spaceThreads)
+        .where(eq(spaceThreads.duplicateOfId, thread.id));
       await db.transaction(async (tx) => {
         // A solved thread points at one of its own replies: clear it first.
         await tx
@@ -321,6 +330,7 @@ export async function spaceRoutes(app: FastifyInstance, opts: { db: Database }) 
         });
       });
       await notify(request, thread.spaceId, thread.id);
+      for (const open of freed) await notify(request, open.spaceId, open.id);
       return undefined;
     },
   );
@@ -376,5 +386,6 @@ export async function spaceRoutes(app: FastifyInstance, opts: { db: Database }) 
   await spaceEditRoutes(app, { db, notify, writeLimit });
   await spaceWordEditRoutes(app, { db, notify, writeLimit });
   await spaceIssueLinkRoutes(app, { db, notify, writeLimit });
+  await spaceDuplicateRoutes(app, { db, notify, writeLimit });
   await similarThreadRoutes(app, { db });
 }

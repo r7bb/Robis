@@ -1,0 +1,2 @@
+ALTER TABLE "space_threads" ADD COLUMN "duplicate_of_id" uuid;--> statement-breakpoint
+ALTER TABLE "space_threads" ADD CONSTRAINT "space_threads_duplicate_of_id_space_threads_id_fk" FOREIGN KEY ("duplicate_of_id") REFERENCES "public"."space_threads"("id") ON DELETE set null ON UPDATE no action;

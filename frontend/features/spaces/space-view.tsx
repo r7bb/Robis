@@ -15,7 +15,7 @@ import { ago } from '../../lib/time.ts';
 import { usePeople } from '../../lib/use-people.ts';
 import { REACTION_MARKS, type Reaction } from '../feed/feed-model.ts';
 import { useWorkspaceRole } from '../workspace/page-frame.tsx';
-import { PinnedChip, SolvedChip } from './solved-chip.tsx';
+import { DuplicateChip, PinnedChip, SolvedChip } from './solved-chip.tsx';
 import { SpaceEdit } from './space-edit.tsx';
 import {
   KINDS,
@@ -77,6 +77,7 @@ function ThreadRow({
         <KindChip kind={thread.kind} />
         {thread.pinnedAt ? <PinnedChip /> : null}
         {thread.solved ? <SolvedChip /> : null}
+        {thread.duplicateOfId ? <DuplicateChip /> : null}
       </div>
       <h3 className="mt-2 text-pretty text-[15px] font-semibold leading-snug text-content">
         {thread.title}

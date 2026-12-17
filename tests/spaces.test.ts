@@ -859,3 +859,132 @@ describe('issues linked to a thread', () => {
     expect(await linked(owner, ws, asked.id)).toEqual([]);
   });
 });
+
+describe('threads asked before', () => {
+  const mark = (actor: Actor, ws: string, threadId: string, of: string | null) =>
+    of
+      ? request(`${ws}/space-threads/${threadId}/duplicate`, {
+          method: 'PUT',
+          actor,
+          payload: { of },
+        })
+      : request(`${ws}/space-threads/${threadId}/duplicate`, { method: 'DELETE', actor });
+  const page = async (actor: Actor, ws: string, threadId: string) =>
+    (await request(`${ws}/space-threads/${threadId}`, { actor })).json<{
+      thread: {
+        duplicateOfId: string | null;
+        duplicateOf: { id: string; title: string; solved: boolean } | null;
+      };
+    }>().thread;
+
+  test('whoever asked marks it; it points to the first and takes no new replies', async () => {
+    const { owner, member, guest, ws } = await team();
+    const desk = await space(owner, ws);
+    const first = await thread(owner, ws, desk.id, 'VPN drops at noon');
+    const again = await thread(member, ws, desk.id, 'The VPN keeps dropping');
+
+    expect((await mark(guest, ws, again.id, first.id)).statusCode).toBe(403);
+    const done = await mark(member, ws, again.id, first.id);
+    expect(done.statusCode).toBe(200);
+    expect(done.json<{ duplicateOf: { title: string } }>().duplicateOf.title).toBe(
+      'VPN drops at noon',
+    );
+    const shown = await page(guest, ws, again.id);
+    expect(shown.duplicateOfId).toBe(first.id);
+    expect(shown.duplicateOf).toMatchObject({
+      id: first.id,
+      title: 'VPN drops at noon',
+      solved: false,
+    });
+
+    const refused = await request(`${ws}/space-threads/${again.id}/replies`, {
+      method: 'POST',
+      actor: guest,
+      payload: { body: 'Same here' },
+    });
+    expect(refused.statusCode).toBe(409);
+    expect(refused.json<{ error: string }>().error).toBe('thread_duplicate');
+  });
+
+  test('a duplicate no longer waits as unanswered; unmarked, it waits and takes replies again', async () => {
+    const { owner, member, ws } = await team();
+    const desk = await space(owner, ws);
+    const first = await thread(owner, ws, desk.id, 'VPN drops at noon');
+    const again = await thread(member, ws, desk.id, 'The VPN keeps dropping');
+    const waiting = async () => {
+      const { spaces } = (await request(`${ws}/spaces`, { actor: owner })).json<{
+        spaces: { id: string; unansweredCount: number }[];
+      }>();
+      const list = (
+        await request(`${ws}/spaces/${desk.id}/threads?sort=unanswered`, { actor: owner })
+      ).json<{ threads: { id: string }[] }>().threads;
+      return {
+        count: spaces.find((one) => one.id === desk.id)?.unansweredCount,
+        ids: list.map((one) => one.id),
+      };
+    };
+    expect((await waiting()).count).toBe(2);
+
+    await mark(owner, ws, again.id, first.id);
+    expect(await waiting()).toEqual({ count: 1, ids: [first.id] });
+
+    expect((await mark(member, ws, again.id, null)).statusCode).toBe(204);
+    expect((await mark(member, ws, again.id, null)).statusCode).toBe(204);
+    expect((await waiting()).count).toBe(2);
+    expect((await page(owner, ws, again.id)).duplicateOf).toBeNull();
+    expect((await reply(owner, ws, again.id, 'Try the wired network')).depth).toBe(0);
+  });
+
+  test('marks stay one step deep, and no two threads point at each other', async () => {
+    const { owner, ws } = await team();
+    const desk = await space(owner, ws);
+    const a = await thread(owner, ws, desk.id, 'First');
+    const b = await thread(owner, ws, desk.id, 'Second');
+    const c = await thread(owner, ws, desk.id, 'Third');
+
+    await mark(owner, ws, b.id, a.id);
+    const chained = await mark(owner, ws, c.id, b.id);
+    expect(chained.statusCode).toBe(409);
+    expect(chained.json<{ error: string }>().error).toBe('duplicate_chain');
+    expect((await mark(owner, ws, a.id, b.id)).statusCode).toBe(409);
+    const self = await mark(owner, ws, a.id, a.id);
+    expect(self.statusCode).toBe(400);
+
+    // The first turns out to be a duplicate of a third: what pointed at it moves on.
+    expect((await mark(owner, ws, a.id, c.id)).statusCode).toBe(200);
+    expect((await page(owner, ws, b.id)).duplicateOfId).toBe(c.id);
+    expect((await page(owner, ws, a.id)).duplicateOfId).toBe(c.id);
+
+    const d = await thread(owner, ws, desk.id, 'Fourth');
+    const e = await thread(owner, ws, desk.id, 'Fifth');
+    const both = await Promise.all([mark(owner, ws, d.id, e.id), mark(owner, ws, e.id, d.id)]);
+    expect(both.map((r) => r.statusCode).sort()).toEqual([200, 409]);
+  });
+
+  test('a first thread taken down frees its duplicates', async () => {
+    const { owner, member, ws } = await team();
+    const desk = await space(owner, ws);
+    const first = await thread(owner, ws, desk.id, 'VPN drops at noon');
+    const again = await thread(member, ws, desk.id, 'The VPN keeps dropping');
+    await mark(member, ws, again.id, first.id);
+    await request(`${ws}/space-threads/${first.id}`, { method: 'DELETE', actor: owner });
+    expect((await page(member, ws, again.id)).duplicateOf).toBeNull();
+    expect((await reply(owner, ws, again.id, 'Back open')).depth).toBe(0);
+  });
+
+  test('nobody outside the workspace marks, nor points at another workspace’s thread', async () => {
+    const { owner, ws } = await team();
+    const desk = await space(owner, ws);
+    const mine = await thread(owner, ws, desk.id, 'Mine');
+    const stranger = await createActor('Stranger');
+    const theirsWs = `/workspaces/${(await createWorkspace(stranger)).id}`;
+    const theirDesk = await space(stranger, theirsWs);
+    const theirs = await thread(stranger, theirsWs, theirDesk.id, 'Theirs');
+
+    expect((await mark(stranger, ws, mine.id, theirs.id)).statusCode).toBe(404);
+    expect((await mark(owner, ws, mine.id, theirs.id)).statusCode).toBe(404);
+    expect((await mark(stranger, theirsWs, mine.id, theirs.id)).statusCode).toBe(404);
+    expect((await mark(owner, ws, 'not-a-thread', mine.id)).statusCode).toBe(404);
+    expect((await mark(owner, ws, mine.id, 'not-a-uuid')).statusCode).toBe(400);
+  });
+});

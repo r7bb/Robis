@@ -55,6 +55,31 @@ export async function assertSpaceOpen(db: Database, spaceId: string): Promise<vo
   }
 }
 
+/** A thread marked a duplicate points to the first one asked, and takes no replies there: 409. */
+export function assertNotDuplicate(thread: { duplicateOfId: string | null }): void {
+  if (thread.duplicateOfId) {
+    throw ApiError.conflict(
+      'This was asked before, so replies go to the first thread',
+      'thread_duplicate',
+    );
+  }
+}
+
+/** The thread a duplicate points to, as a thread page shows it; null if none. */
+export async function duplicateOfWire(db: Database, duplicateOfId: string | null) {
+  if (!duplicateOfId) return null;
+  const [row] = await db
+    .select({
+      id: spaceThreads.id,
+      title: spaceThreads.title,
+      solvedReplyId: spaceThreads.solvedReplyId,
+    })
+    .from(spaceThreads)
+    .where(eq(spaceThreads.id, duplicateOfId))
+    .limit(1);
+  return row ? { id: row.id, title: row.title, solved: row.solvedReplyId !== null } : null;
+}
+
 export async function threadIn(db: Database, workspaceId: string, threadId: string) {
   if (!isUuid(threadId)) throw ApiError.notFound('Thread not found');
   const [row] = await db
@@ -141,6 +166,7 @@ export async function threadSummaries(db: Database, rows: ThreadRow[]) {
     solved: row.solvedReplyId !== null,
     pinnedAt: row.pinnedAt,
     editedAt: row.editedAt,
+    duplicateOfId: row.duplicateOfId,
     reactions: reactions.get(row.id)!,
   }));
 }

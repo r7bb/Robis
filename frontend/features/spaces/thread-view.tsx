@@ -22,6 +22,7 @@ import { ReactionBar } from '../feed/reaction-bar.tsx';
 import { RemindMe } from '../reminders/remind-me.tsx';
 import { useWorkspaceRole } from '../workspace/page-frame.tsx';
 import { CopySpaceLink } from './copy-space-link.tsx';
+import { DuplicateNote, MarkDuplicate } from './duplicate-thread.tsx';
 import { LinkedIssues } from './linked-issues.tsx';
 import { ReplyBox, ReplyList, type TreeContext } from './reply-tree.tsx';
 import { PinnedChip, SolvedChip } from './solved-chip.tsx';
@@ -101,6 +102,7 @@ function ThreadArticle({
   mayRemove,
   mayFile,
   mayPin,
+  onMarkDuplicate,
 }: {
   workspaceId: string;
   thread: Thread;
@@ -111,6 +113,8 @@ function ThreadArticle({
   mayFile: boolean;
   /** Whether you moderate spaces, so can pin a thread to the top of its own. */
   mayPin: boolean;
+  /** Opens the finder for the thread that asked this first; null when you may not. */
+  onMarkDuplicate: (() => void) | null;
 }) {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
@@ -189,6 +193,15 @@ function ThreadArticle({
               {thread.pinnedAt ? 'Unpin' : 'Pin to the top'}
             </button>
           ) : null}
+          {onMarkDuplicate ? (
+            <button
+              type="button"
+              onClick={onMarkDuplicate}
+              className="rounded-md px-2 py-1 text-xs text-muted hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+            >
+              Asked before?
+            </button>
+          ) : null}
           {mayFile ? (
             <button
               type="button"
@@ -248,8 +261,10 @@ function permissionsOn(thread: Thread, me: string | null, role: Role | undefined
   return {
     mayMark: thread.kind === 'question' && (asker || moderator),
     mayModerate: moderator,
-    // An archived space reads, but takes no replies.
-    mayReply: !thread.spaceArchived && (role ? can(role, 'post:comment') : false),
+    // An archived space reads, but takes no replies; nor does a thread asked before.
+    mayReply:
+      !thread.spaceArchived && !thread.duplicateOfId && (role ? can(role, 'post:comment') : false),
+    mayMarkDuplicate: asker || moderator,
     mayRemove: asker || moderator,
   };
 }
@@ -269,7 +284,8 @@ function Loaded({
 }) {
   const { thread, replies, truncated } = page;
   const tree = useMemo(() => nestReplies(replies), [replies]);
-  const { mayRemove, ...may } = permissionsOn(thread, me, role);
+  const { mayRemove, mayMarkDuplicate, ...may } = permissionsOn(thread, me, role);
+  const [markingDuplicate, setMarkingDuplicate] = useState(false);
   // Replies with a half-written answer waiting beneath them on this device.
   const drafts = useKeptDraftBoxes(replies.map((reply) => replyDraftBox(thread.id, reply.id)));
   const ctx: TreeContext = {
@@ -304,7 +320,28 @@ function Loaded({
         mayRemove={mayRemove}
         mayFile={role ? can(role, 'issue:create') : false}
         mayPin={may.mayModerate}
+        onMarkDuplicate={
+          mayMarkDuplicate && !thread.duplicateOfId && !markingDuplicate
+            ? () => setMarkingDuplicate(true)
+            : null
+        }
       />
+      {thread.duplicateOf ? (
+        <DuplicateNote
+          workspaceId={workspaceId}
+          threadId={thread.id}
+          first={thread.duplicateOf}
+          mayMark={mayMarkDuplicate}
+        />
+      ) : null}
+      {markingDuplicate ? (
+        <MarkDuplicate
+          workspaceId={workspaceId}
+          threadId={thread.id}
+          title={thread.title}
+          onClose={() => setMarkingDuplicate(false)}
+        />
+      ) : null}
       <LinkedIssues
         workspaceId={workspaceId}
         threadId={thread.id}

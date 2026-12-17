@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Send a repeated question to where it was asked first** (2026-12-16).
+  Whoever asked a question in Spaces, or an admin, can now mark it as asked
+  before, so readers go to the first thread and its answer.
 - **Share a thread or one reply** (2026-12-16). Threads and replies in
   Spaces now have Copy link, so you can point a colleague straight at the
   answer.

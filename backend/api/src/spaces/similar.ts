@@ -50,6 +50,8 @@ export async function similarThreadRoutes(app: FastifyInstance, opts: { db: Data
           from ${spaceThreads} t
           join ${spaces} s on s.id = t.space_id
          where t.workspace_id = ${workspaceId}
+           -- A duplicate sends people to the first thread, which is listed instead.
+           and t.duplicate_of_id is null
            and coalesce(array_length(${words}, 1), 0) >= ${WORDS_IN_COMMON}
            and t.search_vector @@ ${anyWord}
            -- At least two of the draft's words in the thread, not one.

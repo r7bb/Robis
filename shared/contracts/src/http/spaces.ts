@@ -62,6 +62,8 @@ const threadSummary = z.object({
   pinnedAt: timestamp.nullable(),
   /** When its writer last changed its title or words; null if never. */
   editedAt: timestamp.nullable(),
+  /** The thread that asked this first, when it is marked a duplicate; null otherwise. */
+  duplicateOfId: uuid.nullable(),
   reactions,
 });
 
@@ -81,6 +83,8 @@ const thread = threadSummary.omit({ excerpt: true }).extend({
   spaceName: z.string(),
   /** Its space is archived: the thread reads, but takes no replies. */
   spaceArchived: z.boolean(),
+  /** The thread that asked this first, to read instead; null unless it is a duplicate. */
+  duplicateOf: z.object({ id: uuid, title: z.string(), solved: z.boolean() }).nullable(),
   /** Issues linked to it, oldest link first. */
   linkedIssues: z.array(linkedIssue).max(SPACE_THREAD_ISSUES_MAX),
 });
@@ -269,6 +273,24 @@ export const spaceContracts = {
     summary:
       'Take an issue off a thread: whoever linked it, whoever started the thread, or an admin. The issue itself stays.',
     params: threadParams.extend({ issueId: z.string() }),
+    status: 204,
+    response: null,
+  }),
+  'spaces.markDuplicate': contract({
+    method: 'PUT',
+    path: '/workspaces/:workspaceId/space-threads/:threadId/duplicate',
+    summary:
+      'Mark a thread as a duplicate of one that asked it first, in this workspace: whoever started it, or an admin. It then points there and takes no new replies. The first thread cannot itself be a duplicate.',
+    params: threadParams,
+    body: z.object({ of: uuid }),
+    response: z.object({ duplicateOf: z.object({ id: uuid, title: z.string() }) }),
+  }),
+  'spaces.unmarkDuplicate': contract({
+    method: 'DELETE',
+    path: '/workspaces/:workspaceId/space-threads/:threadId/duplicate',
+    summary:
+      'Say a thread is not a duplicate after all, so it takes replies again: whoever started it, or an admin.',
+    params: threadParams,
     status: 204,
     response: null,
   }),
