@@ -314,7 +314,7 @@ run on the development machine.
 | Gap | Why |
 | --- | --- |
 | Attachments beyond images, PDFs and text | Images, PDFs and text files (.txt, .log, .csv, .md) are accepted (a PDF is rewritten without its metadata, scripts or embedded files, pictures inside it kept as they are; a text file is kept as it came once shown to be UTF-8 text); other files, such as office documents and archives, are not, because they cannot be read and cleaned the same way |
-| Mail deliverability | Sent over SMTP and tested against a local SMTP server only. No provider has been tried, and there is no HTML version, bounce handling or unsubscribe |
+| Mail deliverability | Sent over SMTP and tested against a local SMTP server only; plain text by choice. Notification mail carries an unsubscribe link and a `List-Unsubscribe` header, but no provider has been tried and bounces are not handled |
 | Object storage | The S3 driver is tested in CI against S3Mock, not against a cloud provider |
 | Deployment | Live at robis.me, run from one computer through a Cloudflare tunnel (`docs/DEPLOY.md`), so it is up only while that computer is. No hosted server yet |
 | Duplicate detection, reworded intent | The served sentence model finds 1 of 10 lexical-gap duplicates on the second labelled set's test half (recall 0.66 overall, against 0.34 for word TF-IDF), and that set's author is not independent; see `robis-ml/README.md` |
