@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Insights shows where work waits** (2026-12-17). Each board’s card on
+  Insights now gives the median time its finished issues spent in progress
+  and in review.
 - **See how long an issue spent in each status** (2026-12-17). Under an
   issue’s status, the line saying how long it has been there now opens to
   the time it has spent in each status, all told.

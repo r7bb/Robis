@@ -23,11 +23,12 @@ import {
   type IssueSpan,
   issueSpan,
   projectFlow,
-  type StatusMove,
   windowStart,
+  workStretches,
 } from '../insights/flow.ts';
 import { acceptanceOf, readingOf } from '../insights/health.ts';
 import { isOperator } from '../insights/operators.ts';
+import type { StatusMove } from '../issues/status-stretches.ts';
 import {
   currentMembership,
   currentUser,
@@ -129,7 +130,9 @@ function spansByProject(rows: readonly MoveRow[], log: FastifyBaseLogger) {
   const byProject = new Map<string, IssueSpan[]>();
   for (const { projectId, issue } of byIssue.values()) {
     const span = issueSpan(issue);
-    if (span) byProject.set(projectId, [...(byProject.get(projectId) ?? []), span]);
+    if (!span) continue;
+    const timed = { ...span, work: workStretches(issue) };
+    byProject.set(projectId, [...(byProject.get(projectId) ?? []), timed]);
   }
   return byProject;
 }

@@ -23,7 +23,7 @@
     "./feed-health": "./src/feed/health.ts",
     "./feed-week": "./src/feed/week.ts",
     "./workload": "./src/routes/workload.ts",
-    "./status-times": "./src/issues/status-times.ts",
+    "./status-stretches": "./src/issues/status-stretches.ts",
     "./message-replies": "./src/routes/message-replies.ts",
     "./repeats-run": "./src/repeats/run.ts",
     "./update-drafts-model": "./src/update-drafts/model.ts",

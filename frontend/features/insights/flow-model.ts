@@ -1,5 +1,6 @@
 import type { contracts, ResponseOf } from '@robis/shared';
 import { dateFormat } from '../../lib/i18n/format.ts';
+import { STATUS_NAMES } from '../../lib/status-names.ts';
 
 /**
  * Cycle time and throughput as the Insights page words them (Phase 6):
@@ -87,4 +88,23 @@ export function weekEnding(since: string | Date, index: number): string {
 export function throughputLabel(counts: readonly number[]): string {
   const total = counts.reduce((sum, n) => sum + n, 0);
   return `${plural(total, 'issue')} finished over ${counts.length} weeks, ${counts.at(-1) ?? 0} in the last seven days`;
+}
+
+/** A status where work waits, and the median time finished issues spent there. */
+export type WaitLine = { status: string; seconds: number };
+
+/**
+ * Where a project's finished work waited, in board order: in progress, then
+ * in review, each only once enough issues spent time there to say.
+ */
+export function waitLines(project: ProjectFlow): WaitLine[] {
+  const { inProgressSeconds, inReviewSeconds } = project.waits;
+  return [
+    ...(inProgressSeconds === null
+      ? []
+      : [{ status: STATUS_NAMES.IN_PROGRESS, seconds: inProgressSeconds }]),
+    ...(inReviewSeconds === null
+      ? []
+      : [{ status: STATUS_NAMES.IN_REVIEW, seconds: inReviewSeconds }]),
+  ];
 }

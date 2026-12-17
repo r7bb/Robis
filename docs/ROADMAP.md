@@ -59,8 +59,9 @@ day separators and author grouping, realtime delivery carrying ids only.
 
 **Insights.** Cycle time and throughput per project from the status
 changes in the audit trail: the median, its spread and the issues behind
-it, and below ten finished issues the counts instead of a figure. Tested
-against a seeded history with hand-worked answers. System health beside
+it, the median time spent in progress and in review, and below ten
+finished issues the counts instead of a figure. Tested against a seeded
+history with hand-worked answers. System health beside
 it: hint acceptance for admins, and for the server's operators the job
 queue, sync lag and live-update latency, from timings the services record
 as they work.

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { finishedStatusTimes } from '@robis/api/status-times';
+import { finishedStatusTimes } from '@robis/api/status-stretches';
 import { allStatusTimes } from '@robis/web/lib/status-times.ts';
 import { spanInWords } from '@robis/web/lib/time-in-status.ts';
 

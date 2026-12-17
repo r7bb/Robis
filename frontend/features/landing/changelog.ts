@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-17',
     area: 'Product',
+    title: 'Insights shows where work waits',
+    brief:
+      'Each board’s card on Insights now gives the median time its finished issues spent in progress and in review.',
+    summary:
+      'Insights said how long a board’s work took from start to finish, but not where that time went, so a team could not tell slow building from slow review. Each board’s card now adds a short line: the median time its finished issues spent in progress, and in review, every visit added up, a reopened issue’s earlier visits included. Each figure appears only once enough finished issues spent time there to say, by the same minimum as the other figures, and it is worked out from the status moves already kept, by the same rule as an issue’s own time in each status. How these are worked out on the page says so.',
+    checked:
+      'Unit tests that every visit to progress and review adds up, an issue filed done waited nothing, and the median needs the minimum sample; a wording test for the card; the seeded history test against Postgres now checks the median time in progress against the hand-worked answer, with nothing in review. Lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-17',
+    area: 'Product',
     title: 'See how long an issue spent in each status',
     brief:
       'Under an issue’s status, the line saying how long it has been there now opens to the time it has spent in each status, all told.',

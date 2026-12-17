@@ -42514,6 +42514,42 @@
                                 "type": "null"
                               }
                             ]
+                          },
+                          "waits": {
+                            "default": {
+                              "inProgressSeconds": null,
+                              "inReviewSeconds": null
+                            },
+                            "type": "object",
+                            "properties": {
+                              "inProgressSeconds": {
+                                "anyOf": [
+                                  {
+                                    "type": "number",
+                                    "minimum": 0
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "inReviewSeconds": {
+                                "anyOf": [
+                                  {
+                                    "type": "number",
+                                    "minimum": 0
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "inProgressSeconds",
+                              "inReviewSeconds"
+                            ],
+                            "additionalProperties": false
                           }
                         },
                         "required": [
@@ -42523,7 +42559,8 @@
                           "finished",
                           "measured",
                           "throughput",
-                          "cycleTime"
+                          "cycleTime",
+                          "waits"
                         ],
                         "additionalProperties": false
                       }

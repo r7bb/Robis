@@ -44,6 +44,16 @@ const projectFlow = z.object({
   throughput: z.array(z.number().int().nonnegative()).length(INSIGHT_WEEKS).nullable(),
   /** Null when fewer than the minimum sample have a recorded start. */
   cycleTime: cycleTime.nullable(),
+  /**
+   * The median time spent in progress and in review, every visit added up,
+   * of finished issues that spent any there; each null below the minimum sample.
+   */
+  waits: z
+    .object({
+      inProgressSeconds: z.number().nonnegative().nullable(),
+      inReviewSeconds: z.number().nonnegative().nullable(),
+    })
+    .default({ inProgressSeconds: null, inReviewSeconds: null }),
 });
 
 /**

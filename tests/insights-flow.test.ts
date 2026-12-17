@@ -6,7 +6,9 @@ import {
   projectFlow,
   quantile,
   WEEK_MS,
+  waitsOf,
   weeklyCounts,
+  workStretches,
 } from '@robis/api/insights-flow';
 import { auditEvents, issues } from '@robis/database';
 import { and, asc, eq, sql } from 'drizzle-orm';
@@ -148,7 +150,60 @@ describe('the rules, without a database', () => {
       ],
       NOW,
     );
-    expect(flow).toEqual({ finished: 1, measured: 0, throughput: null, cycleTime: null });
+    expect(flow).toEqual({
+      finished: 1,
+      measured: 0,
+      throughput: null,
+      cycleTime: null,
+      waits: { inProgressSeconds: null, inReviewSeconds: null },
+    });
+  });
+});
+
+describe('where work waits', () => {
+  const created = at(30);
+
+  test('every visit to progress and review adds up, a reopened one included', () => {
+    const issue = {
+      createdAt: created,
+      completedAt: at(2),
+      moves: [
+        move(28, 'TODO', 'IN_PROGRESS'),
+        move(25, 'IN_PROGRESS', 'IN_REVIEW'),
+        move(24, 'IN_REVIEW', 'DONE'),
+        move(20, 'DONE', 'IN_PROGRESS'),
+        move(18, 'IN_PROGRESS', 'IN_REVIEW'),
+        move(16, 'IN_REVIEW', 'DONE'),
+      ],
+    };
+    expect(workStretches(issue)).toEqual({ inProgressMs: 5 * DAY, inReviewMs: 3 * DAY });
+  });
+
+  test('filed already done: nothing waited', () => {
+    expect(workStretches({ createdAt: created, completedAt: created, moves: [] })).toEqual({
+      inProgressMs: 0,
+      inReviewMs: 0,
+    });
+  });
+
+  test('the median of those that spent time there, from ten of them', () => {
+    const span = (inProgressDays: number, inReviewDays: number): IssueSpan => ({
+      startedAt: at(20),
+      doneAt: at(1),
+      work: { inProgressMs: inProgressDays * DAY, inReviewMs: inReviewDays * DAY },
+    });
+    // Ten spent 1 to 10 days in progress; nine spent a day in review, one none.
+    const spans = Array.from({ length: 10 }, (_, i) => span(i + 1, i === 0 ? 0 : 1));
+    const waits = waitsOf(spans);
+    expect(waits.inProgressSeconds! / 86_400).toBeCloseTo(5.5, 6);
+    // Nine is below the minimum sample, so review says nothing yet.
+    expect(waits.inReviewSeconds).toBeNull();
+    expect(waitsOf([...spans, span(1, 3)]).inReviewSeconds! / 86_400).toBeCloseTo(1, 6);
+    // A span read without its stretches does not make up the number.
+    expect(waitsOf(spans.slice(0, 9).concat({ startedAt: null, doneAt: at(1) }))).toEqual({
+      inProgressSeconds: null,
+      inReviewSeconds: null,
+    });
   });
 });
 
@@ -224,6 +279,7 @@ type Flow = {
   measured: number;
   throughput: number[] | null;
   cycleTime: Record<string, number> | null;
+  waits: { inProgressSeconds: number | null; inReviewSeconds: number | null };
 };
 
 async function flowOf(actor: Actor, workspaceId: string) {
@@ -300,6 +356,9 @@ describe('over a seeded history', () => {
     expect(days(webFlow!.cycleTime!.p25Seconds!)).toBeCloseTo(3.25, 3);
     expect(days(webFlow!.cycleTime!.p75Seconds!)).toBeCloseTo(7.75, 3);
     expect(days(webFlow!.cycleTime!.p90Seconds!)).toBeCloseTo(9.1, 3);
+    // Each timed issue spent all its days in progress and none in review.
+    expect(days(webFlow!.waits.inProgressSeconds!)).toBeCloseTo(5.5, 3);
+    expect(webFlow!.waits.inReviewSeconds).toBeNull();
 
     expect(apiFlow).toMatchObject({ finished: 4, measured: 3, throughput: null, cycleTime: null });
     expect(docsFlow).toMatchObject({ finished: 0, measured: 0, throughput: null, cycleTime: null });

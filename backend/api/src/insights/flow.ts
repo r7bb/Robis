@@ -1,4 +1,5 @@
 import { INSIGHT_MIN_SAMPLE, INSIGHT_WEEKS, type IssueStatus } from '@robis/shared';
+import { finishedStatusTimes, type StatusMove } from '../issues/status-stretches.ts';
 
 /**
  * Cycle time and throughput (Phase 6), from the status changes the audit
@@ -22,11 +23,14 @@ export const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
 const IN_WORK: ReadonlySet<string> = new Set<IssueStatus>(['IN_PROGRESS', 'IN_REVIEW']);
 
-/** One status change, as the audit trail records it, in trail order. */
-export type StatusMove = { at: Date; from: string | null; to: string | null };
+/** Time spent in each status where work waits, all told, in milliseconds. */
+export type WorkStretches = { inProgressMs: number; inReviewMs: number };
 
-/** When an issue was finished and, if the trail shows it, started. */
-export type IssueSpan = { startedAt: Date | null; doneAt: Date };
+/**
+ * When an issue was finished and, if the trail shows it, started; and,
+ * where read, the time it spent in progress and in review on the way.
+ */
+export type IssueSpan = { startedAt: Date | null; doneAt: Date; work?: WorkStretches };
 
 /** What the trail and the row say about one done issue. */
 export type DoneIssue = { createdAt: Date; completedAt: Date | null; moves: readonly StatusMove[] };
@@ -50,6 +54,17 @@ export function issueSpan({ createdAt, completedAt, moves }: DoneIssue): IssueSp
   }
   const start = stretch.find((move) => move.to !== null && IN_WORK.has(move.to));
   return { startedAt: start?.at ?? null, doneAt: last.at };
+}
+
+/**
+ * Time a done issue spent in progress and in review before its last move,
+ * every visit added up, by the same rule as the issue page's time in each
+ * status. A reopened issue's earlier visits count too: the wait was real.
+ */
+export function workStretches({ createdAt, moves }: DoneIssue): WorkStretches {
+  const times = finishedStatusTimes(createdAt, moves);
+  const of = (status: IssueStatus) => times.find((time) => time.status === status)?.ms ?? 0;
+  return { inProgressMs: of('IN_PROGRESS'), inReviewMs: of('IN_REVIEW') };
 }
 
 /**
@@ -114,12 +129,33 @@ export function weeklyCounts(doneAts: readonly Date[], now: Date): number[] {
   return counts;
 }
 
+/** The median time in each status where work waits, of issues that spent any there. */
+export type Waits = { inProgressSeconds: number | null; inReviewSeconds: number | null };
+
 export type ProjectFlow = {
   finished: number;
   measured: number;
   throughput: number[] | null;
   cycleTime: CycleTime | null;
+  waits: Waits;
 };
+
+/** The median of the spans that spent time there, or null below the minimum sample. */
+function medianWait(spans: readonly IssueSpan[], pick: (work: WorkStretches) => number) {
+  const seconds = spans
+    .map((span) => (span.work ? pick(span.work) / 1000 : 0))
+    .filter((value) => value > 0)
+    .sort((a, b) => a - b);
+  return seconds.length < INSIGHT_MIN_SAMPLE ? null : quantile(seconds, MEDIAN);
+}
+
+/** Where a project's finished work waited, in progress and in review. */
+export function waitsOf(spans: readonly IssueSpan[]): Waits {
+  return {
+    inProgressSeconds: medianWait(spans, (work) => work.inProgressMs),
+    inReviewSeconds: medianWait(spans, (work) => work.inReviewMs),
+  };
+}
 
 /** One project's figures from its issues' spans, keeping those finished in the window. */
 export function projectFlow(spans: readonly IssueSpan[], now: Date): ProjectFlow {
@@ -138,5 +174,6 @@ export function projectFlow(spans: readonly IssueSpan[], now: Date): ProjectFlow
             now,
           ),
     cycleTime: cycleTimeOf(inWindow),
+    waits: waitsOf(inWindow),
   };
 }

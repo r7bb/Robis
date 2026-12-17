@@ -6,6 +6,7 @@ import {
   spreadSentence,
   throughputLabel,
   untimedNote,
+  waitLines,
   weekEnding,
   weekLines,
 } from '@robis/web/features/insights/flow-model.ts';
@@ -33,6 +34,7 @@ const project = (fields: Partial<ProjectFlow>): ProjectFlow => ({
   measured: 12,
   throughput: new Array(12).fill(1),
   cycleTime: cycle,
+  waits: { inProgressSeconds: null, inReviewSeconds: null },
   ...fields,
 });
 
@@ -108,5 +110,20 @@ describe('the smaller print', () => {
     expect(throughputLabel([0, 2, 1, 3])).toBe(
       '6 issues finished over 4 weeks, 3 in the last seven days',
     );
+  });
+});
+
+describe('where work waited', () => {
+  test('in progress, then in review, each only once there is enough to say', () => {
+    expect(waitLines(project({}))).toEqual([]);
+    expect(
+      waitLines(project({ waits: { inProgressSeconds: 2 * DAY, inReviewSeconds: null } })),
+    ).toEqual([{ status: 'In Progress', seconds: 2 * DAY }]);
+    expect(
+      waitLines(project({ waits: { inProgressSeconds: 2 * DAY, inReviewSeconds: HOUR } })),
+    ).toEqual([
+      { status: 'In Progress', seconds: 2 * DAY },
+      { status: 'In Review', seconds: HOUR },
+    ]);
   });
 });

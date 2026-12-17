@@ -14,6 +14,7 @@ import {
   sampleNote,
   spreadSentence,
   untimedNote,
+  waitLines,
 } from './flow-model.ts';
 import { ThroughputBars } from './throughput-bars.tsx';
 
@@ -120,8 +121,28 @@ function FlowCard({
       ) : (
         <p className="mt-3 text-pretty text-xs leading-relaxed text-muted">{note}</p>
       )}
+      <WaitsOf project={project} />
       {untimed ? <p className="mt-2 text-xs text-faint">{untimed}</p> : null}
     </article>
+  );
+}
+
+/** Where finished work waited: the median time in progress and in review. */
+function WaitsOf({ project }: { project: ProjectFlow }) {
+  const lines = waitLines(project);
+  if (lines.length === 0) return null;
+  return (
+    <div className="mt-4 border-t border-line/60 pt-3">
+      <p className="text-xs text-faint">Median time spent in</p>
+      <dl className="mt-1 flex flex-wrap gap-x-6 gap-y-1 text-xs tabular-nums">
+        {lines.map((line) => (
+          <div key={line.status} className="flex items-baseline gap-2">
+            <dt className="text-muted">{line.status}</dt>
+            <dd className="font-medium text-content">{durationLabel(line.seconds)}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
   );
 }
 
@@ -141,6 +162,10 @@ function HowItIsWorkedOut({ minSample }: { minSample: number }) {
           One created already in work starts when it was created; one reopened starts again from the
           reopen. One that never moved into work, or was filed already done, is counted but not
           timed.
+        </li>
+        <li>
+          Time spent in progress or in review adds up every visit an issue made there, a reopened
+          one included, and the median is of the finished issues that spent any time there.
         </li>
         <li>
           Throughput is finishes per seven days, counted back from now, so the last bar is the last
