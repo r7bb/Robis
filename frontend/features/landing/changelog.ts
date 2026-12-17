@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-17',
     area: 'Product',
+    title: 'Link blocked work from either side',
+    brief:
+      'On an issue you can now say what it holds up, not only what it waits on, and take either kind of link off again.',
+    summary:
+      'Blocked by, on the issue page, let you add only what the issue waits on, so linking from the blocker meant opening every issue it held up. Now a small choice beside the box picks the way: Waits on, as before, or Holds up, which makes the issue you typed wait on this one. What it holds up is listed under Holding up with titles, struck through once done or cancelled, and each row can be removed there, as waits-on rows already could. Both issues, and the board’s Blocked marks, update at once. A loop or the issue itself is still refused, with the reason.',
+    checked:
+      'Tests that a link made from either side names the right issue as waiting and the right one as blocking, and that both ways are offered with their own hint; the existing API tests cover adding, removing and refusing loops whichever issue asks. Lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-17',
+    area: 'Product',
     title: 'Filter a board by what is blocked',
     brief:
       'The board’s filters now have Blocked: show only the cards waiting on others, or only those waiting on nothing.',

@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Link blocked work from either side** (2026-12-17). On an issue you can
+  now say what it holds up, not only what it waits on, and take either kind
+  of link off again.
 - **Filter a board by what is blocked** (2026-12-17). The board’s filters
   now have Blocked: show only the cards waiting on others, or only those
   waiting on nothing.
