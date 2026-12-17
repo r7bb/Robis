@@ -18,6 +18,9 @@ describe('a line of a digest', () => {
     expect(notificationLine({ ...base, kind: 'assignment', issueTitle: 'Fix export' })).toBe(
       'Alice gave you REL-4: Fix export',
     );
+    expect(
+      notificationLine({ ...base, kind: 'issue_unblocked', issueTitle: 'Ship the screen' }),
+    ).toBe('Alice finished what was blocking REL-4: Ship the screen');
     expect(notificationLine({ ...base, kind: 'issue_comment', excerpt: 'Any news?' })).toBe(
       'Alice commented on REL-4: Any news?',
     );

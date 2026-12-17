@@ -314,6 +314,8 @@ export function notificationLine(item: NotificationLine): string {
       return `${c.title || 'A cycle'} ends tomorrow${said(c.body)}`;
     case 'issue_due':
       return `${issue} is due tomorrow${said(c.issueTitle)}`;
+    case 'issue_unblocked':
+      return `${c.actor} finished what was blocking ${issue}${said(c.issueTitle)}`;
     case 'release_due':
       return `${c.title || 'A release'} is due tomorrow${said(c.body)}`;
     case 'triage_outcome':

@@ -5,8 +5,10 @@ import {
   type Executor,
   enqueue,
   ISSUE_FIELDS,
+  type IssueUnblockedJob,
   issues,
   NOTIFY_ASSIGNMENT_JOB,
+  NOTIFY_ISSUE_UNBLOCKED_JOB,
   noticeWindow,
   queueAttachmentPurge,
   recordAgentChanges,
@@ -152,6 +154,20 @@ export async function queueAssignment(
   await enqueue(tx, NOTIFY_ASSIGNMENT_JOB, job);
 }
 
+/** Done or cancelled: no longer in the way of what it was blocking. */
+function isOutOfTheWay(status: string | undefined): boolean {
+  return status === 'DONE' || status === 'CANCELED';
+}
+
+/**
+ * Queue the notice for issues this one was the last open blocker of. The
+ * worker reads the links when it runs, so a move undone by then says nothing.
+ */
+async function queueUnblocked(tx: Tx, actor: AuditActor, issueId: string) {
+  const job: IssueUnblockedJob = { issueId, actorId: actor.kind === 'rule' ? null : actor.id };
+  await enqueue(tx, NOTIFY_ISSUE_UNBLOCKED_JOB, job);
+}
+
 /**
  * Apply an edit and record it, in the caller's transaction.
  *
@@ -208,6 +224,9 @@ export async function applyIssueUpdate(tx: Tx, actor: AuditActor, update: IssueU
   if (!row) throw ApiError.notFound('Issue not found');
   if (input.assigneeId !== current.assigneeId) {
     await queueAssignment(tx, actor, issueId, input.assigneeId);
+  }
+  if (statusChanged && isOutOfTheWay(input.status)) {
+    await queueUnblocked(tx, actor, issueId);
   }
 
   // What an agent changed, with the value before, so a person's later undo

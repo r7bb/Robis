@@ -370,6 +370,13 @@ export const NOTIFY_SPACE_DUPLICATE_JOB = 'notify.space_duplicate';
 export type SpaceDuplicateJob = { threadId: string; actorId: string };
 
 /**
+ * An issue moved into Done or Cancelled: whoever has an issue it was the
+ * last open blocker of hears that issue can start. Queued with the move.
+ */
+export const NOTIFY_ISSUE_UNBLOCKED_JOB = 'notify.issue_unblocked';
+export type IssueUnblockedJob = { issueId: string; actorId: string | null };
+
+/**
  * A decision on an issue that waited in triage, for whoever filed it to hear
  * (Product, triage inbox): accepted onto the board, declined with a reason,
  * or marked a copy of another issue. Queued with the decision.

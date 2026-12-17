@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Hear when an issue of yours is no longer blocked** (2026-12-17). When
+  the last issue blocking one of yours is done or cancelled, you now hear it
+  can start, with a link straight to it.
 - **Reply to a thread and you follow it** (2026-12-16). Replying to a thread
   in Spaces now follows it, so you hear how it ends, and unfollowing sticks
   even if you reply again.

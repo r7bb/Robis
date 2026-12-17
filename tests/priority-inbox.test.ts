@@ -98,6 +98,7 @@ describe('why an entry is in Priority', () => {
       'space_reply',
       'space_answer',
       'space_duplicate',
+      'issue_unblocked',
       'story_reply',
       'nudge',
       'triage_outcome',

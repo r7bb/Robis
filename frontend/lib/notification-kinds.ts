@@ -45,6 +45,10 @@ export const NOTIFICATION_KIND_NAMES: Record<NotificationKind, { name: string; w
     name: 'Issues due',
     when: 'The morning before an issue given to you is due, while it is still open.',
   },
+  issue_unblocked: {
+    name: 'No longer blocked',
+    when: 'An issue given to you was waiting on others, and the last of them is done or cancelled.',
+  },
   release_due: {
     name: 'Releases due',
     when: 'The day before a release is due, while issues of yours in it are still open.',

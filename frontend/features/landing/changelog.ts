@@ -44,6 +44,17 @@ export type Entry = {
 
 export const CHANGELOG: readonly Entry[] = [
   {
+    date: '2026-12-17',
+    area: 'Product',
+    title: 'Hear when an issue of yours is no longer blocked',
+    brief:
+      'When the last issue blocking one of yours is done or cancelled, you now hear it can start, with a link straight to it.',
+    summary:
+      'An issue can wait on others (Blocked by, on the issue page), and the board marks it Blocked until they are out of the way. Until now, nobody was told when that happened: whoever had the issue found out by looking. Now, when the last open issue blocking it moves to Done or Cancelled, whoever it is given to gets a notice, No longer blocked, naming who finished what and that their issue can start, and it opens that issue. An issue still waiting on something else says nothing yet. Nobody hears of a move they made themselves, an issue nobody has is not announced, and a blocker moved out of Done and back again does not tell you twice. Like every other kind, it can be turned off for the inbox, email or push on the account page.',
+    checked:
+      'Integration tests against Postgres, through the API and the worker: the assignee hears once when the blocker is done, even after it leaves Done and returns; an issue with a second open blocker waits until that one is cancelled; finishing a blocker of your own issue tells you nothing; unassigned and already finished issues tell nobody; a move undone before the notice goes says nothing. The email line and the inbox wording are tested, and the account page lists the new kind. Lint, typecheck and knip.',
+  },
+  {
     date: '2026-12-16',
     area: 'Product',
     title: 'Reply to a thread and you follow it',

@@ -239,15 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Hear when an issue of yours is no longer blocked.** When the last issue
+  blocking one of yours is done or cancelled, you now hear it can start,
+  with a link straight to it.
 - **Reply to a thread and you follow it.** Replying to a thread in Spaces
   now follows it, so you hear how it ends, and unfollowing sticks even if
   you reply again.
 - **Hear when your question is marked as asked before.** When someone else
   marks your question in Spaces as asked before, you now hear of it, with
   the thread it was first asked in.
-- **Follow a thread to hear of its replies.** Any thread in Spaces can now
-  be followed, so each new reply comes to your inbox even if you did not ask
-  the question.
 
 <!-- latest:end -->
 

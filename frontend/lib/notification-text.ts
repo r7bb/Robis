@@ -109,23 +109,27 @@ const ABOUT_ISSUE: Readonly<Record<string, string>> = {
   triage_arrival: 'filed into triage, your week to decide:',
   proposal: 'proposes a change to',
   review_chase: 'asks about',
+  issue_unblocked: 'finished what was blocking',
 };
 
 /** Kinds whose own words say what happened, rather than the issue's title. */
 const SAYS_ITS_OWN: ReadonlySet<string> = new Set(['proposal', 'review_chase']);
 
+/**
+ * What a line about an issue says under its key: a proposal's own words
+ * say the change, a freed issue that it can start, the others its title.
+ */
+function issueBody(item: Item): string | undefined {
+  const { payload } = item;
+  if (SAYS_ITS_OWN.has(item.kind) && payload.body) return payload.body;
+  if (item.kind === 'issue_unblocked') return `${payload.issueTitle ?? 'It'} can start now`;
+  return payload.issueTitle ?? undefined;
+}
+
 function issueLine(item: Item, actor: string) {
   const did = ABOUT_ISSUE[item.kind];
   if (!did) return null;
-  const { payload } = item;
-  // A proposal's own words say the change; the others, the issue's title.
-  const said = SAYS_ITS_OWN.has(item.kind) ? payload.body : undefined;
-  return {
-    actor,
-    did,
-    subject: payload.issueKey ?? null,
-    body: said ?? payload.issueTitle ?? undefined,
-  };
+  return { actor, did, subject: item.payload.issueKey ?? null, body: issueBody(item) };
 }
 
 /** Where a question marked as asked before was first asked, when known. */
