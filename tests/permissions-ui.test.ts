@@ -28,6 +28,7 @@ describe('may', () => {
     expect(may('GUEST', 'editIssue')).toBe(false);
     expect(may('GUEST', 'deleteIssue')).toBe(false);
     expect(may('GUEST', 'saveView')).toBe(false);
+    expect(may('GUEST', 'describeBoard')).toBe(false);
   });
 
   test('a member does all of it', () => {

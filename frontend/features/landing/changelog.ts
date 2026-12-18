@@ -44,6 +44,17 @@ export type Entry = {
 
 export const CHANGELOG: readonly Entry[] = [
   {
+    date: '2026-12-18',
+    area: 'Product',
+    title: 'Say what a board is for',
+    brief:
+      'A board can now carry a line or two under its name on what it is for, written by any member and read by everyone.',
+    summary:
+      'A board had a name and nothing else, so someone new to it, or a guest invited to report bugs, had to guess what belonged there. Under each board’s name, a member can now choose Add a description and write a line or two: what the board is for and what goes on it. Web addresses in it are links, line breaks are kept, and Edit changes it while clearing the box takes it off. Ctrl or Cmd with Enter saves, Escape leaves it as it was. Guests read it but cannot change it, and a board with none shows nothing to them.',
+    checked:
+      'Unit tests for what a save sends (trimmed words, none for an empty box, nothing when unchanged) and the save keys; API tests against Postgres that a member writes and clears it, a guest reads it and cannot change it, and an over-long one is refused; the permission check matches the server for every role. Lint, typecheck and knip.',
+  },
+  {
     date: '2026-12-17',
     area: 'Product',
     title: 'Watch a board to hear of new issues',

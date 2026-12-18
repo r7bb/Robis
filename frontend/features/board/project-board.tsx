@@ -54,6 +54,7 @@ import { ProjectUpdates } from '../projects/project-updates.tsx';
 import { SuggestIssue } from '../triage/suggest-issue.tsx';
 import { useTriageOpener } from '../triage/triage-link.tsx';
 import { useLive, useLiveEvents } from '../workspace/live.tsx';
+import { BoardAbout } from './board-about.tsx';
 import {
   canMoveCards,
   cardClass,
@@ -321,6 +322,12 @@ export function ProjectBoard({
           <ViewSwitch view={views.view} onChange={views.setView} />
         </span>
       </div>
+      <BoardAbout
+        workspaceId={workspaceId}
+        projectId={projectId}
+        description={thisProject?.description}
+        canEdit={may(role, 'describeBoard')}
+      />
 
       <SuggestIssue
         workspaceId={workspaceId}

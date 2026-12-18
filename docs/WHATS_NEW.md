@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Say what a board is for** (2026-12-18). A board can now carry a line or
+  two under its name on what it is for, written by any member and read by
+  everyone.
 - **Watch a board to hear of new issues** (2026-12-17). A Watch button on
   each board tells you of every issue that arrives on it, filed straight
   onto the board or accepted from its triage.

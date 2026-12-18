@@ -1,0 +1,140 @@
+'use client';
+
+import { contracts, PROJECT_DESCRIPTION_MAX } from '@robis/shared';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { type FormEvent, useEffect, useRef, useState } from 'react';
+import { LinkedText } from '../../components/linked-text.tsx';
+import { ApiError, call } from '../../lib/api.ts';
+import { descriptionChange, isSaveKey } from './board-description.ts';
+
+const LINK_BUTTON =
+  'rounded-sm text-xs text-faint underline-offset-4 transition-colors hover:text-muted hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';
+
+/**
+ * What a board is for, in a line or two under its name, so someone new to
+ * it knows what belongs here. Whoever may change the board can add it, edit
+ * it, or clear it; everyone else reads it, or sees nothing when there is none.
+ */
+export function BoardAbout({
+  workspaceId,
+  projectId,
+  description,
+  canEdit,
+}: {
+  workspaceId: string;
+  projectId: string;
+  description: string | null | undefined;
+  canEdit: boolean;
+}) {
+  const [editing, setEditing] = useState(false);
+  if (editing) {
+    return (
+      <DescriptionForm
+        workspaceId={workspaceId}
+        projectId={projectId}
+        description={description}
+        onDone={() => setEditing(false)}
+      />
+    );
+  }
+  if (!description) {
+    return canEdit ? (
+      <button type="button" onClick={() => setEditing(true)} className={`mt-1 ${LINK_BUTTON}`}>
+        Add a description
+      </button>
+    ) : null;
+  }
+  return (
+    <div className="mt-1 flex max-w-[65ch] items-baseline gap-2">
+      <p className="min-w-0 whitespace-pre-line text-pretty text-sm leading-relaxed text-muted">
+        <LinkedText text={description} />
+      </p>
+      {canEdit ? (
+        <button
+          type="button"
+          onClick={() => setEditing(true)}
+          className={`shrink-0 ${LINK_BUTTON}`}
+        >
+          Edit
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+function DescriptionForm({
+  workspaceId,
+  projectId,
+  description,
+  onDone,
+}: {
+  workspaceId: string;
+  projectId: string;
+  description: string | null | undefined;
+  onDone: () => void;
+}) {
+  const queryClient = useQueryClient();
+  const [typed, setTyped] = useState(description ?? '');
+  const box = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => box.current?.focus(), []);
+  const save = useMutation({
+    mutationFn: (next: string | null) =>
+      call(contracts['projects.update'], {
+        params: { workspaceId, projectId },
+        body: { description: next },
+      }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['projects', workspaceId] });
+      onDone();
+    },
+  });
+  function submit(event?: FormEvent) {
+    event?.preventDefault();
+    if (save.isPending) return;
+    const next = descriptionChange(description, typed);
+    if (next === undefined) onDone();
+    else save.mutate(next);
+  }
+  return (
+    <form
+      onSubmit={submit}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') onDone();
+        if (isSaveKey(event)) submit();
+      }}
+      aria-label="Describe the board"
+      className="mt-2 max-w-[65ch]"
+    >
+      <label htmlFor="board-description" className="sr-only">
+        What this board is for
+      </label>
+      <textarea
+        id="board-description"
+        ref={box}
+        rows={2}
+        value={typed}
+        onChange={(event) => setTyped(event.target.value)}
+        maxLength={PROJECT_DESCRIPTION_MAX}
+        placeholder="What this board is for, and what belongs on it"
+        className="w-full resize-y rounded-lg border border-line bg-surface px-3 py-2 text-sm text-content outline-none placeholder:text-faint focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
+      />
+      <div className="mt-2 flex items-center gap-3">
+        <button
+          type="submit"
+          disabled={save.isPending}
+          className="rounded-lg bg-accent px-3 py-1.5 text-sm font-medium text-accent-contrast transition-[background-color,transform] hover:bg-accent-hover active:scale-[0.98] disabled:opacity-50"
+        >
+          {save.isPending ? 'Saving…' : 'Save'}
+        </button>
+        <button type="button" onClick={onDone} className="text-sm text-muted hover:text-content">
+          Cancel
+        </button>
+      </div>
+      {save.error ? (
+        <p role="alert" className="mt-2 text-sm text-danger-soft">
+          {save.error instanceof ApiError ? save.error.message : 'That did not save. Try again.'}
+        </p>
+      ) : null}
+    </form>
+  );
+}

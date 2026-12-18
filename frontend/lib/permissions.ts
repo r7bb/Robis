@@ -20,6 +20,8 @@ export const ACTIONS = {
   newBoard: 'project:create',
   /** Keep the board's filter as a saved view. */
   saveView: 'project:update',
+  /** Say what a board is for: its description under its name. */
+  describeBoard: 'project:update',
   /** Accept or decline what waits in a board's triage. */
   decideTriage: 'project:update',
   /** Start a direct message: New message, Message on a profile; a guest answers only. */

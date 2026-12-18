@@ -194,6 +194,9 @@ export const setMemberRoleSchema = z.object({
   role: z.enum(ROLES),
 });
 
+/** The most a board's description says: a line or two on what the board is for. */
+export const PROJECT_DESCRIPTION_MAX = 2000;
+
 export const createProjectSchema = z
   .object({
     name: z.string().trim().min(1).max(80),
@@ -203,7 +206,7 @@ export const createProjectSchema = z
       .max(6)
       .regex(/^[A-Z][A-Z0-9]*$/, 'Key must be uppercase letters and digits, starting with a letter')
       .optional(),
-    description: z.string().max(2000).trim().optional(),
+    description: z.string().max(PROJECT_DESCRIPTION_MAX).trim().optional(),
     /** Start it with a template's issues (C5). */
     template: z.enum(PROJECT_TEMPLATES).optional(),
     /** Or with a board template the workspace saved: its issues, and triage if it used it. */
@@ -224,7 +227,7 @@ export const wipLimitsSchema = z.partialRecord(
 export const updateProjectSchema = z
   .object({
     name: z.string().trim().min(1).max(80),
-    description: z.string().max(2000).trim().nullable(),
+    description: z.string().max(PROJECT_DESCRIPTION_MAX).trim().nullable(),
     archived: z.boolean(),
     /** Turn the project's triage inbox on or off. */
     triageEnabled: z.boolean(),
