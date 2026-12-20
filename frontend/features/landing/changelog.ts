@@ -46,6 +46,16 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-21',
     area: 'Product',
+    title: 'The sidebar marks the boards you watch',
+    brief: 'Boards you watch now show a small eye beside their name in the sidebar.',
+    summary:
+      'Which boards you watched could only be told by opening each one, or from your account page. Now each board you watch carries a small eye in the sidebar, read aloud as Watching. Starting or stopping a watch, on the board or from your account page, moves the mark at once.',
+    checked:
+      'Tests that the marks are the boards you watch in the workspace shown, none while loading and none elsewhere. Lint, typecheck, knip and the full suite.',
+  },
+  {
+    date: '2026-12-21',
+    area: 'Product',
     title: 'Leaving a workspace ends your board watches there',
     brief:
       'When you leave a workspace, or are removed, the boards you watched there are no longer watched.',

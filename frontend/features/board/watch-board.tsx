@@ -3,6 +3,7 @@
 import { contracts } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { call } from '../../lib/api.ts';
+import { BOARD_WATCHES_KEY } from '../../lib/watched-boards.ts';
 import { TOOL_BUTTON } from './board-classes.ts';
 
 /**
@@ -23,7 +24,11 @@ export function useBoardWatch(workspaceId: string, projectId: string) {
       call(contracts[on ? 'projects.watch' : 'projects.unwatch'], {
         params: { workspaceId, projectId },
       }),
-    onSuccess: (answer) => queryClient.setQueryData(key, answer),
+    onSuccess: (answer) => {
+      queryClient.setQueryData(key, answer);
+      // The sidebar's marks and the account page's list follow at once.
+      queryClient.invalidateQueries({ queryKey: BOARD_WATCHES_KEY });
+    },
   });
   const ready = state.isSuccess && !change.isPending;
   const toggle = () => {

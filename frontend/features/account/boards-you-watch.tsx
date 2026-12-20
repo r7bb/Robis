@@ -1,29 +1,26 @@
 'use client';
 
 import { contracts } from '@robis/shared';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { call } from '../../lib/api.ts';
 import { boardHref } from '../../lib/links.ts';
+import { BOARD_WATCHES_KEY } from '../../lib/watched-boards.ts';
+import { useBoardWatches } from '../board/use-watched-boards.ts';
 
 /**
  * The boards you watch, in every workspace you are in, so a watch can be
  * seen and stopped here without visiting each board.
  */
 
-const KEY = ['board-watches'];
-
 export function BoardsYouWatch() {
   const queryClient = useQueryClient();
-  const list = useQuery({
-    queryKey: KEY,
-    queryFn: () => call(contracts['boardWatches.list']),
-  });
+  const list = useBoardWatches();
   const stop = useMutation({
     mutationFn: (board: { workspaceId: string; projectId: string }) =>
       call(contracts['projects.unwatch'], { params: board }),
     onSuccess: (_answer, board) => {
-      queryClient.invalidateQueries({ queryKey: KEY });
+      queryClient.invalidateQueries({ queryKey: BOARD_WATCHES_KEY });
       queryClient.setQueryData(['project', board.workspaceId, board.projectId, 'watching'], {
         watching: false,
       });

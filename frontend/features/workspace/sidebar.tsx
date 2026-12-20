@@ -1,5 +1,6 @@
 'use client';
 
+import { EyeIcon } from '@phosphor-icons/react';
 import {
   can,
   contracts,
@@ -24,6 +25,7 @@ import { useLeaving } from '../../lib/use-leaving.ts';
 import { useOverlay } from '../../lib/use-overlay.ts';
 import { useMyId } from '../../lib/use-people.ts';
 import { useSwipeAway } from '../../lib/use-swipe-away.ts';
+import { useWatchedBoards } from '../board/use-watched-boards.ts';
 import { waitingCount } from '../direct/direct-model.ts';
 import { useConversations } from '../direct/use-direct.ts';
 import { BoardStartChoice } from './board-start-choice.tsx';
@@ -186,6 +188,7 @@ function Boards({
   const rows = (projects.data?.projects ?? []).filter((project) => !project.archived);
   const { t } = useT();
   const me = useMyId();
+  const watched = useWatchedBoards(workspaceId);
 
   return (
     <AddableSection
@@ -215,6 +218,12 @@ function Boards({
             >
               <span className="min-w-0 flex-1 truncate">{project.name}</span>
               <HereStack location={project.id} me={me} />
+              {watched.has(project.id) ? (
+                <span className="shrink-0 text-faint" title="You watch this board">
+                  <EyeIcon aria-hidden size={12} />
+                  <span className="sr-only">Watching,</span>
+                </span>
+              ) : null}
               {project.triagePending > 0 ? (
                 <span className="shrink-0 rounded-full bg-accent/15 px-1.5 text-[11px] font-medium tabular-nums text-accent-soft">
                   {project.triagePending}

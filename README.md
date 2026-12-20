@@ -239,13 +239,13 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **The sidebar marks the boards you watch.** Boards you watch now show a
+  small eye beside their name in the sidebar.
 - **Leaving a workspace ends your board watches there.** When you leave a
   workspace, or are removed, the boards you watched there are no longer
   watched.
 - **See every board you watch in one place.** Your account page now lists
   the boards you watch, with a way to stop watching each one.
-- **Watch a board from the command palette.** On a board, the command
-  palette now offers Watch, or Stop watching, by the board’s name.
 
 <!-- latest:end -->
 
