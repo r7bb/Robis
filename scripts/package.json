@@ -6,6 +6,9 @@
   "exports": {
     "./*": "./*"
   },
+  "scripts": {
+    "webkit:install": "playwright install --with-deps webkit"
+  },
   "devDependencies": {
     "@robis/auth": "workspace:*",
     "@robis/database": "workspace:*",
