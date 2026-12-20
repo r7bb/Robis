@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-20',
     area: 'Product',
+    title: 'See every board you watch in one place',
+    brief:
+      'Your account page now lists the boards you watch, with a way to stop watching each one.',
+    summary:
+      'Watches were set board by board, and the only way to see them was to visit each board. Now the Notifications part of your account page lists every board you watch, in every workspace you are in, by workspace then board name. Each one links to its board and has a Stop watching button. Archived boards, and boards in workspaces you have left, are left out.',
+    checked:
+      'API tests that the list holds only your own watches, in order, leaves out archived boards and workspaces you have left, and needs you to be signed in. Lint, typecheck, knip and the full suite.',
+  },
+  {
+    date: '2026-12-20',
+    area: 'Product',
     title: 'Watch a board from the command palette',
     brief:
       'On a board, the command palette now offers Watch, or Stop watching, by the board’s name.',

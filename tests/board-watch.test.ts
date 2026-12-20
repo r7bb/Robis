@@ -105,6 +105,48 @@ describe('watching a board', () => {
   });
 });
 
+describe('the boards you watch', () => {
+  type Listed = { workspaceName: string; key: string; name: string; projectId: string };
+  const listed = async (actor: Actor) =>
+    (await request('/me/board-watches', { actor })).json().boards as Listed[];
+
+  test('lists only your own watches, by workspace then board name', async () => {
+    const { lead, dev, guest, ws, project, watchUrl, workspaceId } = await team();
+    const api = await createProject(lead, workspaceId, 'Api');
+    await request(watchUrl, { method: 'PUT', actor: dev });
+    await request(`${ws}/projects/${api.id}/watch`, { method: 'PUT', actor: dev });
+    await request(watchUrl, { method: 'PUT', actor: guest });
+    const mine = await listed(dev);
+    expect(mine.map((b) => b.name)).toEqual(['Api', 'Web App']);
+    expect(mine[1]).toMatchObject({ projectId: project.id, key: project.key });
+    expect((await listed(guest)).map((b) => b.name)).toEqual(['Web App']);
+    expect(await listed(lead)).toEqual([]);
+  });
+
+  test('leaves out archived boards and workspaces you have left', async () => {
+    const { lead, dev, ws, project, watchUrl, workspaceId } = await team();
+    const api = await createProject(lead, workspaceId, 'Api');
+    await request(watchUrl, { method: 'PUT', actor: dev });
+    await request(`${ws}/projects/${api.id}/watch`, { method: 'PUT', actor: dev });
+    const archived = await request(`${ws}/projects/${api.id}`, {
+      method: 'PATCH',
+      actor: lead,
+      payload: { archived: true },
+    });
+    expect(archived.statusCode).toBe(200);
+    expect((await listed(dev)).map((b) => b.projectId)).toEqual([project.id]);
+    await request(`/workspaces/${workspaceId}/members/${dev.id}`, {
+      method: 'DELETE',
+      actor: lead,
+    });
+    expect(await listed(dev)).toEqual([]);
+  });
+
+  test('needs you to be signed in', async () => {
+    expect((await request('/me/board-watches')).statusCode).toBe(401);
+  });
+});
+
 describe('new on a board you watch', () => {
   test('a watcher hears once of an issue filed onto it; the filer and assignee do not', async () => {
     const { lead, dev, guest, watchUrl, file, workspaceId } = await team();

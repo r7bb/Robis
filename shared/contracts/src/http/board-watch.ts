@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { uuid } from '../schemas.ts';
 import { workspaceParams } from './common.ts';
 import { contract } from './contract.ts';
 
@@ -22,6 +23,23 @@ export const boardWatchContracts = {
       'Watch a board: be told of each issue filed straight onto it or accepted from its triage.',
     params: boardParams,
     response: watching,
+  }),
+  'boardWatches.list': contract({
+    method: 'GET',
+    path: '/me/board-watches',
+    summary:
+      'The boards you watch, in every workspace you are still in, by workspace then board name; archived boards are left out.',
+    response: z.object({
+      boards: z.array(
+        z.object({
+          workspaceId: uuid,
+          workspaceName: z.string(),
+          projectId: uuid,
+          key: z.string(),
+          name: z.string(),
+        }),
+      ),
+    }),
   }),
   'projects.unwatch': contract({
     method: 'DELETE',

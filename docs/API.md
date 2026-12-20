@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-414 routes.
+415 routes.
 
 ## activity
 
@@ -1664,6 +1664,13 @@ Merge a label into another: every issue with it gets the other instead, and it i
 - Name: `labels.merge`
 
 ## me
+
+### `GET /me/board-watches`
+
+The boards you watch, in every workspace you are still in, by workspace then board name; archived boards are left out.
+
+- Answers: 200
+- Name: `boardWatches.list`
 
 ### `DELETE /me/calendar-feed`
 

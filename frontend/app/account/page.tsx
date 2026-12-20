@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { type FormEvent, useEffect, useId, useState } from 'react';
 import { ACCOUNT_EVENTS_KEY, AccountActivity } from '../../features/account/account-activity.tsx';
 import { ApiTokens } from '../../features/account/api-tokens.tsx';
+import { BoardsYouWatch } from '../../features/account/boards-you-watch.tsx';
 import { CalendarFeed } from '../../features/account/calendar-feed.tsx';
 import { DeleteAccount } from '../../features/account/delete-account.tsx';
 import { LanguagePicker } from '../../features/account/language-picker.tsx';
@@ -149,7 +150,10 @@ function FullAccount({ user, onSaved }: { user: Me['user']; onSaved: () => void 
         <TabOrderSetting />
       </Section>
       <Section title="Notifications">
-        <NotificationSettings />
+        <div className="space-y-6">
+          <NotificationSettings />
+          <BoardsYouWatch />
+        </div>
       </Section>
       <Section title="Quiet hours" id="quiet-hours">
         <div className="space-y-4">

@@ -6,6 +6,8 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **See every board you watch in one place** (2026-12-20). Your account page
+  now lists the boards you watch, with a way to stop watching each one.
 - **Watch a board from the command palette** (2026-12-20). On a board, the
   command palette now offers Watch, or Stop watching, by the board’s name.
 - **Say what a board is for** (2026-12-18). A board can now carry a line or
