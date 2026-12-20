@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-21',
     area: 'Product',
+    title: 'Stop watching a board from the inbox',
+    brief:
+      'A notice that a board you watch has a new issue now offers to stop watching that board, right there.',
+    summary:
+      'When a watched board grows noisy, the notice itself is where you find out. Now each one carries a Stop watching link with the board’s name, so you can stop without opening the board. It says once it is done, and the sidebar’s mark and your account page follow at once. Notices from before this change do not carry the board, so they do not offer it.',
+    checked:
+      'API tests that a board notice carries its board. Lint, typecheck, knip and the full suite.',
+  },
+  {
+    date: '2026-12-21',
+    area: 'Product',
     title: 'The sidebar marks the boards you watch',
     brief: 'Boards you watch now show a small eye beside their name in the sidebar.',
     summary:

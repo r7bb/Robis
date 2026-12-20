@@ -170,7 +170,7 @@ describe('the boards you watch', () => {
 
 describe('new on a board you watch', () => {
   test('a watcher hears once of an issue filed onto it; the filer and assignee do not', async () => {
-    const { lead, dev, guest, watchUrl, file, workspaceId } = await team();
+    const { lead, dev, guest, watchUrl, file, workspaceId, project } = await team();
     for (const actor of [lead, dev, guest]) await request(watchUrl, { method: 'PUT', actor });
     const issue = await file(lead, { title: 'Fix the login loop', assigneeId: dev.id });
     await runJobs();
@@ -181,7 +181,12 @@ describe('new on a board you watch', () => {
       entityId: issue.id,
       workspaceId,
       actorName: 'Lead',
-      payload: { issueKey: issue.key, issueTitle: 'Fix the login loop', title: 'Web App' },
+      payload: {
+        issueKey: issue.key,
+        issueTitle: 'Fix the login loop',
+        title: 'Web App',
+        projectId: project.id,
+      },
     });
     expect(await boardNotices(lead)).toHaveLength(0);
     expect(await boardNotices(dev)).toHaveLength(0);

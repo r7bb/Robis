@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Stop watching a board from the inbox** (2026-12-21). A notice that a
+  board you watch has a new issue now offers to stop watching that board,
+  right there.
 - **The sidebar marks the boards you watch** (2026-12-21). Boards you watch
   now show a small eye beside their name in the sidebar.
 - **Leaving a workspace ends your board watches there** (2026-12-21). When

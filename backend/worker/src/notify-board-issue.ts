@@ -126,6 +126,8 @@ export const notifyBoardIssue: JobHandler = async (payload, { db }: { db: Databa
         issueTitle: issue.title,
         // The board's name, in the field every line's mail reads.
         title: issue.boardName,
+        // So the inbox can offer to stop watching the board it came from.
+        projectId: issue.projectId,
       },
     })),
   );

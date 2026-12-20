@@ -5,6 +5,7 @@ import { contracts } from '@robis/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useState } from 'react';
+import { StopWatchingFromInbox } from '../features/board/stop-watching-from-inbox.tsx';
 import { ProposalAnswer } from '../features/workflows/proposal-answer.tsx';
 import { call, type NotificationItem } from '../lib/api.ts';
 import { localToday } from '../lib/due-date.ts';
@@ -193,6 +194,34 @@ function SwipeUnderlay({ snoozeWord }: { snoozeWord: string }) {
 }
 
 /**
+ * What a kind of entry lets you do in place: answer a proposal, or stop
+ * watching the board a new issue arrived on.
+ */
+function EntryAction({ item, onDone }: { item: NotificationItem; onDone: () => void }) {
+  const { workspaceId, payload } = item;
+  if (!workspaceId) return null;
+  if (item.kind === 'proposal' && payload.proposalId) {
+    return (
+      <ProposalAnswer
+        workspaceId={workspaceId}
+        proposalId={String(payload.proposalId)}
+        onAnswered={onDone}
+      />
+    );
+  }
+  if (item.kind === 'board_issue' && payload.projectId) {
+    return (
+      <StopWatchingFromInbox
+        workspaceId={workspaceId}
+        projectId={String(payload.projectId)}
+        boardName={payload.title ? String(payload.title) : undefined}
+      />
+    );
+  }
+  return null;
+}
+
+/**
  * One inbox entry: where it leads, put off for later, or done. In Priority
  * it says first why it is there (`why`). One waiting under Later says when
  * it is back, and can be brought back now. On a phone it swipes: right for
@@ -289,13 +318,7 @@ export function InboxEntry({
           </button>
         </div>
       </div>
-      {item.kind === 'proposal' && item.workspaceId && item.payload.proposalId ? (
-        <ProposalAnswer
-          workspaceId={item.workspaceId}
-          proposalId={String(item.payload.proposalId)}
-          onAnswered={onDone}
-        />
-      ) : null}
+      <EntryAction item={item} onDone={onDone} />
       {choosing && !waiting && (
         <SnoozeChoices
           pending={snooze.isPending}
