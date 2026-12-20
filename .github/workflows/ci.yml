@@ -316,8 +316,10 @@ jobs:
       # The journeys' phone runs are Chrome pretending to be an iPhone; this
       # is Safari's own engine. Playwright's WebKit (a dev dependency, pinned
       # in bun.lock), with the system libraries it needs, installed here only.
+      # The installed copy's own command, not bunx: bunx can fetch a newer
+      # Playwright whose WebKit build the pinned one then cannot find.
       - name: Install WebKit for the Safari smoke test
-        run: bunx playwright install --with-deps webkit
+        run: node_modules/.bin/playwright install --with-deps webkit
 
       # As an iPhone 15 and as desktop Safari, in a visitor sandbox: the
       # landing page, the tour, What's new and a board load with no uncaught
