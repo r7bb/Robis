@@ -29,6 +29,7 @@ import { and, eq, inArray } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
+import { forgetBoardWatches } from '../issues/board-watches.ts';
 import { avatarOf } from '../media/avatars.ts';
 import {
   auditActor,
@@ -453,6 +454,7 @@ export async function agentRoutes(app: FastifyInstance, opts: { db: Database }) 
       await stopTriaging(tx, workspaceId, agent.id);
       // Its cover and any stories go with it (B2), before the row does.
       await clearMembershipMedia(tx, workspaceId, agent.id);
+      await forgetBoardWatches(tx, workspaceId, agent.id);
       await tx
         .delete(workspaceMembers)
         .where(

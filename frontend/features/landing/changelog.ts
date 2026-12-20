@@ -44,6 +44,17 @@ export type Entry = {
 
 export const CHANGELOG: readonly Entry[] = [
   {
+    date: '2026-12-21',
+    area: 'Product',
+    title: 'Leaving a workspace ends your board watches there',
+    brief:
+      'When you leave a workspace, or are removed, the boards you watched there are no longer watched.',
+    summary:
+      'A watch used to stay behind, quiet, when someone left a workspace, and it would start telling them about new issues again if they ever came back. Now leaving, being removed, or an agent being removed clears every board watch in that workspace, so coming back starts with none.',
+    checked:
+      'API tests that a person who leaves, and one who is removed, watch nothing there after being added again, and that their account list is empty. Lint, typecheck, knip and the member and agent tests.',
+  },
+  {
     date: '2026-12-20',
     area: 'Product',
     title: 'See every board you watch in one place',

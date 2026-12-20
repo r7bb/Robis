@@ -239,12 +239,13 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Leaving a workspace ends your board watches there.** When you leave a
+  workspace, or are removed, the boards you watched there are no longer
+  watched.
 - **See every board you watch in one place.** Your account page now lists
   the boards you watch, with a way to stop watching each one.
 - **Watch a board from the command palette.** On a board, the command
   palette now offers Watch, or Stop watching, by the board’s name.
-- **Say what a board is for.** A board can now carry a line or two under its
-  name on what it is for, written by any member and read by everyone.
 
 <!-- latest:end -->
 

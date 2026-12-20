@@ -14,6 +14,7 @@ import { and, count, eq } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
+import { forgetBoardWatches } from '../issues/board-watches.ts';
 import { avatarOf } from '../media/avatars.ts';
 import {
   auditActor,
@@ -227,6 +228,7 @@ export async function memberRoutes(app: FastifyInstance, opts: { db: Database })
         await clearMembershipMedia(tx, workspaceId, userId);
         // Their direct conversations end for them, and stay ended if they come back.
         await leaveAllConversations(tx, workspaceId, userId);
+        await forgetBoardWatches(tx, workspaceId, userId);
         const removed = await tx
           .delete(workspaceMembers)
           .where(
@@ -292,6 +294,7 @@ export async function memberRoutes(app: FastifyInstance, opts: { db: Database })
       await db.transaction(async (tx) => {
         await clearMembershipMedia(tx, workspaceId, actor.id);
         await leaveAllConversations(tx, workspaceId, actor.id);
+        await forgetBoardWatches(tx, workspaceId, actor.id);
         const left = await tx
           .delete(workspaceMembers)
           .where(

@@ -142,6 +142,27 @@ describe('the boards you watch', () => {
     expect(await listed(dev)).toEqual([]);
   });
 
+  test('leaving or being removed ends your watches there; coming back does not bring them', async () => {
+    const { lead, dev, guest, watchUrl, workspaceId } = await team();
+    await request(watchUrl, { method: 'PUT', actor: dev });
+    await request(watchUrl, { method: 'PUT', actor: guest });
+    const left = await request(`/workspaces/${workspaceId}/members/me`, {
+      method: 'DELETE',
+      actor: guest,
+    });
+    expect(left.statusCode).toBe(204);
+    await request(`/workspaces/${workspaceId}/members/${dev.id}`, {
+      method: 'DELETE',
+      actor: lead,
+    });
+    await addMember(lead, workspaceId, dev, 'MEMBER');
+    await addMember(lead, workspaceId, guest, 'GUEST');
+    for (const actor of [dev, guest]) {
+      expect((await request(watchUrl, { actor })).json() as unknown).toEqual({ watching: false });
+      expect(await listed(actor)).toEqual([]);
+    }
+  });
+
   test('needs you to be signed in', async () => {
     expect((await request('/me/board-watches')).statusCode).toBe(401);
   });

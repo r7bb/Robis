@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Leaving a workspace ends your board watches there** (2026-12-21). When
+  you leave a workspace, or are removed, the boards you watched there are no
+  longer watched.
 - **See every board you watch in one place** (2026-12-20). Your account page
   now lists the boards you watch, with a way to stop watching each one.
 - **Watch a board from the command palette** (2026-12-20). On a board, the
