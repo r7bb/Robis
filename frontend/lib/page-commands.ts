@@ -189,6 +189,7 @@ export function boardCommands({
   me = null,
   narrowToAssignee,
   narrowTo,
+  watch,
 }: {
   projectName: string;
   compose: () => void;
@@ -205,6 +206,8 @@ export function boardCommands({
   narrowToAssignee?: (assignee: string) => void;
   /** The board narrowed by one more filter, every other kept as it was. */
   narrowTo?: (view: BoardFilter) => void;
+  /** Whether you watch the board, once known, and the way to start or stop. */
+  watch?: { watching: boolean; toggle: () => void } | undefined;
 }): Command[] {
   return [
     {
@@ -265,6 +268,17 @@ export function boardCommands({
             group: 'Actions' as const,
             keywords: ['unassigned', 'no one', 'nobody', 'free'],
             run: () => narrowToAssignee(NO_ASSIGNEE),
+          },
+        ]
+      : []),
+    ...(watch
+      ? [
+          {
+            id: 'watch-board',
+            title: watch.watching ? `Stop watching ${projectName}` : `Watch ${projectName}`,
+            group: 'Actions' as const,
+            keywords: ['follow', 'subscribe', 'notify', 'new issues', 'unwatch'],
+            run: watch.toggle,
           },
         ]
       : []),

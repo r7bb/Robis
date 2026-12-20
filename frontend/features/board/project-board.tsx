@@ -92,6 +92,7 @@ import { useBoardView } from './use-board-view.ts';
 import { useCardFlip } from './use-card-flip.ts';
 import { useSelection } from './use-selection.ts';
 import { VIEW_PANEL_ID, ViewSwitch } from './view-switch.tsx';
+import { useBoardWatch } from './watch-board.tsx';
 import { useColumnLimits, WipLimitControl } from './wip-limit-control.tsx';
 
 /**
@@ -228,6 +229,7 @@ export function ProjectBoard({
   };
   const [helpOpen, setHelpOpen] = useState(false);
   const openTriage = useTriageOpener(workspaceId, projectId, thisProject);
+  const watch = useBoardWatch(workspaceId, projectId);
   useCommands(
     boardCommands({
       projectName,
@@ -241,6 +243,7 @@ export function ProjectBoard({
       me: myId,
       narrowToAssignee: (assignee) => setFilter(withField(filter, 'assigneeId', assignee)),
       narrowTo: (view) => setFilter({ ...filter, ...view }),
+      watch: watch.command,
     }),
   );
 

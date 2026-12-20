@@ -239,13 +239,13 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Watch a board from the command palette.** On a board, the command
+  palette now offers Watch, or Stop watching, by the board’s name.
 - **Say what a board is for.** A board can now carry a line or two under its
   name on what it is for, written by any member and read by everyone.
 - **Watch a board to hear of new issues.** A Watch button on each board
   tells you of every issue that arrives on it, filed straight onto the board
   or accepted from its triage.
-- **Insights shows where work waits.** Each board’s card on Insights now
-  gives the median time its finished issues spent in progress and in review.
 
 <!-- latest:end -->
 

@@ -6,10 +6,11 @@ import { call } from '../../lib/api.ts';
 import { TOOL_BUTTON } from './board-classes.ts';
 
 /**
- * Watch a board to hear of each issue that arrives on it, filed straight
- * onto it or accepted from its triage, or stop. Yours alone.
+ * Whether you watch a board, and a way to start or stop: to hear of each
+ * issue that arrives on it, filed straight onto it or accepted from its
+ * triage. Yours alone. The button and the palette share one answer.
  */
-export function WatchBoard({ workspaceId, projectId }: { workspaceId: string; projectId: string }) {
+export function useBoardWatch(workspaceId: string, projectId: string) {
   const queryClient = useQueryClient();
   const key = ['project', workspaceId, projectId, 'watching'] as const;
   const state = useQuery({
@@ -17,20 +18,36 @@ export function WatchBoard({ workspaceId, projectId }: { workspaceId: string; pr
     queryFn: () => call(contracts['projects.watching'], { params: { workspaceId, projectId } }),
   });
   const watching = state.data?.watching ?? false;
-  const toggle = useMutation({
+  const change = useMutation({
     mutationFn: (on: boolean) =>
       call(contracts[on ? 'projects.watch' : 'projects.unwatch'], {
         params: { workspaceId, projectId },
       }),
     onSuccess: (answer) => queryClient.setQueryData(key, answer),
   });
+  const ready = state.isSuccess && !change.isPending;
+  const toggle = () => {
+    if (ready) change.mutate(!watching);
+  };
+  return {
+    watching,
+    ready,
+    error: change.isError ? (change.error as Error).message : null,
+    toggle,
+    /** For the palette: offered only once it is known whether you watch. */
+    command: state.isSuccess ? { watching, toggle } : undefined,
+  };
+}
+
+export function WatchBoard({ workspaceId, projectId }: { workspaceId: string; projectId: string }) {
+  const { watching, ready, error, toggle } = useBoardWatch(workspaceId, projectId);
   return (
     <>
       <button
         type="button"
         aria-pressed={watching}
-        disabled={!state.isSuccess || toggle.isPending}
-        onClick={() => toggle.mutate(!watching)}
+        disabled={!ready}
+        onClick={toggle}
         title={
           watching
             ? 'Watching: you hear of every new issue here'
@@ -40,9 +57,9 @@ export function WatchBoard({ workspaceId, projectId }: { workspaceId: string; pr
       >
         {watching ? 'Watching' : 'Watch'}
       </button>
-      {toggle.isError ? (
+      {error ? (
         <span role="alert" className="text-danger-soft">
-          {(toggle.error as Error).message}
+          {error}
         </span>
       ) : null}
     </>

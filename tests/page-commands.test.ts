@@ -113,6 +113,19 @@ describe('the board', () => {
     expect(boardCommands(base).map((c) => c.id)).not.toContain('open-triage');
   });
 
+  test('watch the board, or stop, for anyone, once it is known which', () => {
+    const toggled: string[] = [];
+    const toggle = () => toggled.push('toggle');
+    expect(boardCommands(base).map((c) => c.id)).not.toContain('watch-board');
+    const off = boardCommands({ ...base, watch: { watching: false, toggle } });
+    const watch = allowedCommands(off, 'GUEST').find((c) => c.id === 'watch-board');
+    expect(watch?.title).toBe('Watch Release');
+    watch?.run?.();
+    expect(toggled).toEqual(['toggle']);
+    const on = boardCommands({ ...base, watch: { watching: true, toggle } });
+    expect(on.find((c) => c.id === 'watch-board')?.title).toBe('Stop watching Release');
+  });
+
   test('show my issues once it is known who I am, and the issues nobody has taken', () => {
     const narrowed: string[] = [];
     const narrowToAssignee = (assignee: string) => narrowed.push(assignee);

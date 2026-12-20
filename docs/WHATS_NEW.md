@@ -6,6 +6,8 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Watch a board from the command palette** (2026-12-20). On a board, the
+  command palette now offers Watch, or Stop watching, by the board’s name.
 - **Say what a board is for** (2026-12-18). A board can now carry a line or
   two under its name on what it is for, written by any member and read by
   everyone.

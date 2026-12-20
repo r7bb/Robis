@@ -44,6 +44,17 @@ export type Entry = {
 
 export const CHANGELOG: readonly Entry[] = [
   {
+    date: '2026-12-20',
+    area: 'Product',
+    title: 'Watch a board from the command palette',
+    brief:
+      'On a board, the command palette now offers Watch, or Stop watching, by the board’s name.',
+    summary:
+      'Watching a board meant finding the Watch button in its row of tools. Now, on any board, the command palette offers Watch Web App, or Stop watching Web App once you do, found by words like follow, subscribe or notify too. It and the button share one answer, so they never disagree, and it appears only once it is known whether you watch.',
+    checked:
+      'Palette tests that the command is offered to anyone once the answer is known, says Watch or Stop watching by the board’s name, and runs the same change as the button. Lint, typecheck and knip.',
+  },
+  {
     date: '2026-12-18',
     area: 'Product',
     title: 'Say what a board is for',
