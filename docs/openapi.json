@@ -45182,6 +45182,12 @@
                                 "type": "null"
                               }
                             ]
+                          },
+                          "joinUrl": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           }
                         },
                         "required": [
@@ -45191,7 +45197,8 @@
                           "durationMinutes",
                           "week",
                           "repeatCount",
-                          "myResponse"
+                          "myResponse",
+                          "joinUrl"
                         ],
                         "additionalProperties": false
                       }

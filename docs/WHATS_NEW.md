@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Join a meeting from its card on the calendar** (2026-12-21). A meeting’s
+  card on the calendar now has a Join button when the meeting has a link,
+  until the meeting is over.
 - **Join the meeting starting now from the palette** (2026-12-21). When a
   meeting with a join link is under way or about to start, the palette
   offers Join first, saying how soon.

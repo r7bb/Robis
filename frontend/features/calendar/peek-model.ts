@@ -3,6 +3,8 @@
  * block that opened it, and how its repeat is put. Pure, for the tests.
  */
 
+import { meetingState } from '../../lib/today.ts';
+
 type Box = { left: number; top: number; right: number; bottom: number };
 
 /** Space kept between the card and the block, and from the window's edges. */
@@ -31,4 +33,19 @@ export function repeatLine(
 ): { at: number; count: number } | null {
   if (repeatCount === null || repeatCount < 2) return null;
   return { at: week + 1, count: repeatCount };
+}
+
+/**
+ * The link the card's Join opens: the meeting's own, from any time before
+ * it until it ends, as a calendar's event card has it; null without a link
+ * or once it is over.
+ */
+export function joinLinkOf(
+  meeting: { startsAt: string; durationMinutes: number; joinUrl: string | null },
+  now: Date,
+): string | null {
+  if (!meeting.joinUrl) return null;
+  if (meetingState(new Date(meeting.startsAt), meeting.durationMinutes, now) === 'over')
+    return null;
+  return meeting.joinUrl;
 }

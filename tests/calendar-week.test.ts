@@ -90,7 +90,13 @@ describe('the week over HTTP', () => {
     await request(`/workspaces/${workspace.id}/meetings`, {
       method: 'POST',
       actor: ada,
-      payload: { title: 'Weekly', startsAt: '2026-10-22T13:00:00Z', timeZone: NY, repeatCount: 4 },
+      payload: {
+        title: 'Weekly',
+        startsAt: '2026-10-22T13:00:00Z',
+        timeZone: NY,
+        repeatCount: 4,
+        joinUrl: 'https://meet.example/weekly',
+      },
     });
     const filed = await request(`/workspaces/${workspace.id}/projects/${project.id}/issues`, {
       method: 'POST',
@@ -120,6 +126,8 @@ describe('the week over HTTP', () => {
         m.myResponse,
       ]),
     ).toEqual([['2026-10-29T13:00:00.000Z', 1, null]]);
+    // Its join link comes too, for the card's Join: anyone who reads meetings sees it there.
+    expect(body.meetings[0].joinUrl).toBe('https://meet.example/weekly');
     expect(body.issues.map((i: { title: string; dueOn: string }) => [i.title, i.dueOn])).toEqual([
       ['Due Sunday', '2026-11-01'],
     ]);

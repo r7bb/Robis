@@ -60,6 +60,8 @@ export const en = {
   'calendar.peekNotInvited': 'You are not invited to this one.',
   'calendar.peekUnsaved': 'Your answer could not be saved. Try again in a moment.',
   'calendar.peekMore': 'Agenda, notes and who is coming',
+  'calendar.peekJoin': 'Join',
+  'calendar.peekJoinTip': 'Opens the meeting’s link in a new tab',
   'calendar.repeat': 'Weekly, {at} of {count}',
   'calendar.pickWeek': 'Pick a week',
   'calendar.monthBefore': 'Previous month',

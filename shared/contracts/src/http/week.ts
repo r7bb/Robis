@@ -24,6 +24,8 @@ const occurrence = z.object({
   repeatCount: z.number().int().nullable(),
   /** Your answer, or null when you were not invited. */
   myResponse: z.enum(['pending', 'yes', 'no', 'maybe']).nullable(),
+  /** Where to join it, an https link, or null for a meeting held in a room. */
+  joinUrl: z.string().nullable(),
 });
 
 const dueIssue = z.object({

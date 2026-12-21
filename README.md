@@ -239,14 +239,14 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Join a meeting from its card on the calendar.** A meeting’s card on the
+  calendar now has a Join button when the meeting has a link, until the
+  meeting is over.
 - **Join the meeting starting now from the palette.** When a meeting with a
   join link is under way or about to start, the palette offers Join first,
   saying how soon.
 - **M starts a new meeting on the calendar.** On the calendar, M opens a new
   meeting, as C does in Google Calendar, for anyone who may schedule one.
-- **Every room in one list when the tabs run out of room.** When a workspace
-  has more rooms than fit across the chat, a small arrow after the tabs
-  lists them all, with what waits in each.
 
 <!-- latest:end -->
 

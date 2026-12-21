@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { peekPlace, repeatLine } from '@robis/web/features/calendar/peek-model.ts';
+import { joinLinkOf, peekPlace, repeatLine } from '@robis/web/features/calendar/peek-model.ts';
 
 /** A meeting in the week opens a small card beside it, never off the screen. */
 
@@ -34,5 +34,23 @@ describe('how a repeat is put', () => {
   test('says nothing for a meeting held once', () => {
     expect(repeatLine(0, null)).toBeNull();
     expect(repeatLine(0, 1)).toBeNull();
+  });
+});
+
+describe('the card’s Join', () => {
+  const at = '2026-12-21T15:00:00.000Z';
+  const meeting = (joinUrl: string | null) => ({ startsAt: at, durationMinutes: 30, joinUrl });
+
+  test('a meeting with a link: Join, before it starts and while it runs', () => {
+    const link = 'https://meet.example/review';
+    expect(joinLinkOf(meeting(link), new Date('2026-12-20T09:00:00Z'))).toBe(link);
+    expect(joinLinkOf(meeting(link), new Date('2026-12-21T15:20:00Z'))).toBe(link);
+  });
+
+  test('no Join without a link, or once it is over', () => {
+    expect(joinLinkOf(meeting(null), new Date('2026-12-21T15:10:00Z'))).toBeNull();
+    expect(
+      joinLinkOf(meeting('https://meet.example/x'), new Date('2026-12-21T15:30:00Z')),
+    ).toBeNull();
   });
 });

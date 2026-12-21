@@ -57,6 +57,8 @@ export const es: Record<MessageKey, string> = {
   'calendar.peekNotInvited': 'No estás invitado a esta.',
   'calendar.peekUnsaved': 'No se pudo guardar tu respuesta. Inténtalo de nuevo en un momento.',
   'calendar.peekMore': 'Orden del día, notas y quién viene',
+  'calendar.peekJoin': 'Unirse',
+  'calendar.peekJoinTip': 'Abre el enlace de la reunión en otra pestaña',
   'calendar.repeat': 'Semanal, {at} de {count}',
   'calendar.pickWeek': 'Elegir una semana',
   'calendar.monthBefore': 'Mes anterior',

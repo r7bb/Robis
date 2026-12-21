@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-21',
     area: 'Product',
+    title: 'Join a meeting from its card on the calendar',
+    brief:
+      'A meeting’s card on the calendar now has a Join button when the meeting has a link, until the meeting is over.',
+    summary:
+      'Pressing a meeting on the calendar opens a card with its time, its repeats and your answer, but joining it meant going on to the Meetings page or waiting for the top bar’s Next up. Now the card has a Join button whenever the meeting has a link and is not over yet, as a calendar app’s event card does; it opens the link in a new tab. The week the calendar reads now carries each meeting’s link, which anyone who may read the workspace’s meetings already sees on the Meetings page.',
+    checked:
+      'Tests for when the card offers Join (a link before the meeting and while it runs; none without a link or once over) and for the week’s meetings carrying their link over HTTP, run in CI. Lint, typecheck, knip, docs:links and the API reference regenerated.',
+  },
+  {
+    date: '2026-12-21',
+    area: 'Product',
     title: 'Join the meeting starting now from the palette',
     brief:
       'When a meeting with a join link is under way or about to start, the palette offers Join first, saying how soon.',

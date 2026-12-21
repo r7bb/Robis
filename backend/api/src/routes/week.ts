@@ -50,6 +50,7 @@ async function weekMeetings(
       durationMinutes: meetings.durationMinutes,
       timeZone: meetings.timeZone,
       repeatCount: meetings.repeatCount,
+      joinUrl: meetings.joinUrl,
       myResponse: meetingAttendees.response,
     })
     .from(meetings)

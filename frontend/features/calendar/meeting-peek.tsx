@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import type { MeetingAnswer } from '../meetings/types.ts';
 import { useRespondToMeeting } from '../meetings/use-meetings.ts';
-import { peekPlace, repeatLine } from './peek-model.ts';
+import { joinLinkOf, peekPlace, repeatLine } from './peek-model.ts';
 import { dayLabel, wallToday } from './week-model.ts';
 import { type Occurrence, time, toneOf } from './week-parts.tsx';
 
@@ -98,6 +98,8 @@ export function MeetingPeek({
   const start = new Date(meeting.startsAt);
   const ends = new Date(start.getTime() + meeting.durationMinutes * 60_000);
   const repeat = repeatLine(meeting.week, meeting.repeatCount);
+  // The card is open for moments, so the time it opened is time enough.
+  const joinLink = joinLinkOf(meeting, new Date());
   // The answer just given stands while it is sent and after; a failed one
   // falls back to what was saved.
   const answer =
@@ -129,6 +131,17 @@ export function MeetingPeek({
         <p className="mt-0.5 text-xs text-faint">
           {t('calendar.repeat', { at: repeat.at, count: repeat.count })}
         </p>
+      ) : null}
+      {joinLink ? (
+        <a
+          href={joinLink}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={t('calendar.peekJoinTip')}
+          className="mt-3 inline-flex h-8 items-center rounded-lg bg-accent px-3 text-xs font-semibold text-accent-contrast shadow-card transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft motion-safe:active:scale-[0.98]"
+        >
+          {t('calendar.peekJoin')}
+        </a>
       ) : null}
 
       <div className="mt-4">
