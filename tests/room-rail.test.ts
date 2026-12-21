@@ -84,6 +84,25 @@ describe('the order of the chat’s rooms', () => {
 });
 
 describe('how a room is drawn on the rail', () => {
+  test('the card on hover says what waits, where you are, pins and mutes, and the topic', () => {
+    const tiles = roomTiles(
+      [
+        { id: 'a', name: 'launch', topic: '  Ship it  ' },
+        { id: 'b', name: 'general', topic: null },
+        { id: 'c', name: 'ops' },
+      ],
+      new Map([['a', 3]]),
+      new Set(['c']),
+      'b',
+      ['a'],
+    );
+    expect(tiles.map((tile) => [tile.facts, tile.topic])).toEqual([
+      [['3 unread', 'Pinned'], 'Ship it'],
+      [['Open'], null],
+      [['Muted'], null],
+    ]);
+  });
+
   test('two letters: the first of two words, or the first two of one', () => {
     expect(lettersOf('general')).toBe('Ge');
     expect(lettersOf('design-system')).toBe('DS');

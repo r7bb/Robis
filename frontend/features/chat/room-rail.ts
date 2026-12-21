@@ -27,8 +27,12 @@ export type RoomTile = {
   muted: boolean;
   pinned: boolean;
   here: boolean;
-  /** What a screen reader hears for it, and the tip on a pointer. */
+  /** What a screen reader hears for it. */
   label: string;
+  /** The room's topic, for the card on hover. */
+  topic: string | null;
+  /** What the card on hover says under the name: "3 unread", "Pinned", "Muted". */
+  facts: string[];
 };
 
 /** Names from the panel's measured width; letters until it is measured, as most panels are narrow. */
@@ -61,8 +65,18 @@ function labelOf(
   return parts.join(', ');
 }
 
+/** The short facts on a room's hover card, most telling first. */
+function factsOf(tile: { waiting: number; muted: boolean; here: boolean; pinned: boolean }) {
+  const facts: string[] = [];
+  if (tile.waiting > 0) facts.push(`${badgeOf(tile.waiting)} unread`);
+  if (tile.here) facts.push('Open');
+  if (tile.pinned) facts.push('Pinned');
+  if (tile.muted) facts.push('Muted');
+  return facts;
+}
+
 export function roomTiles(
-  rooms: readonly { id: string; name: string }[],
+  rooms: readonly { id: string; name: string; topic?: string | null }[],
   unread: ReadonlyMap<string, number>,
   muted: ReadonlySet<string>,
   openId: string | null,
@@ -85,6 +99,8 @@ export function roomTiles(
       ...facts,
       badge: badgeOf(waiting),
       label: labelOf(room.name, facts),
+      topic: room.topic?.trim() || null,
+      facts: factsOf(facts),
     };
   });
 }

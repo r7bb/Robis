@@ -28,7 +28,7 @@ import {
 } from './room-rail.ts';
 import type { ChannelSummary } from './types.ts';
 
-type Tip = { label: string; top: number; left: number };
+type Tip = { tile: RoomTile; drafted: boolean; top: number; left: number };
 
 /**
  * Every room once, down the side of the chat, as Discord lists channels:
@@ -129,10 +129,10 @@ export function RoomRail({
     buttons[to]?.focus();
   };
 
-  const showTip = (event: { currentTarget: HTMLElement }, label: string) => {
+  const showTip = (event: { currentTarget: HTMLElement }, tile: RoomTile, drafted: boolean) => {
     if (mode !== 'letters') return;
     const box = event.currentTarget.getBoundingClientRect();
-    setTip({ label, top: box.top + box.height / 2, left: box.right + 12 });
+    setTip({ tile, drafted, top: box.top + box.height / 2, left: box.right + 12 });
   };
 
   return (
@@ -143,7 +143,7 @@ export function RoomRail({
       onFocus={hold}
       onBlur={letGo}
       className={`relative flex shrink-0 flex-col border-r border-line bg-surface/40 ${
-        mode === 'letters' ? 'w-[3.75rem]' : 'w-44'
+        mode === 'letters' ? 'w-11' : 'w-44'
       }`}
     >
       <ul
@@ -151,7 +151,7 @@ export function RoomRail({
         onScroll={() => setTip(null)}
         className={`min-h-0 flex-1 overflow-y-auto overscroll-contain ${
           mode === 'letters'
-            ? 'room-rail flex flex-col items-center gap-2 py-2'
+            ? 'room-rail flex flex-col items-center gap-1.5 py-2'
             : 'space-y-px p-1.5'
         }`}
       >
@@ -169,7 +169,7 @@ export function RoomRail({
               setMenu({ at: { x: event.clientX, y: event.clientY }, id: tile.id });
             },
             onKey: (event: KeyboardEvent<HTMLButtonElement>) => onKey(event, tile),
-            onTip: (event: { currentTarget: HTMLElement }) => showTip(event, label),
+            onTip: (event: { currentTarget: HTMLElement }) => showTip(event, tile, drafted),
             onTipOff: () => setTip(null),
           };
           return (
@@ -189,15 +189,7 @@ export function RoomRail({
           onCreate={onCreate}
         />
       ) : null}
-      {tip ? (
-        <span
-          role="tooltip"
-          className="pointer-events-none fixed z-50 -translate-y-1/2 whitespace-nowrap rounded-md border border-line bg-raised px-2 py-1 text-xs font-medium text-content shadow-pop"
-          style={{ top: tip.top, left: tip.left }}
-        >
-          {tip.label.split(', ')[0]}
-        </span>
-      ) : null}
+      {tip ? <RoomCard tip={tip} /> : null}
       <ActionMenu
         at={menu?.at ?? null}
         actions={choices}
@@ -205,6 +197,35 @@ export function RoomRail({
         onClose={() => setMenu(null)}
       />
     </nav>
+  );
+}
+
+/** A room's card beside its tile on hover or focus: its name, what waits there, and its topic. */
+function RoomCard({ tip }: { tip: Tip }) {
+  const facts = tip.drafted ? [...tip.tile.facts, 'Draft'] : tip.tile.facts;
+  return (
+    <span
+      role="tooltip"
+      className="pop-in pointer-events-none fixed z-50 w-max max-w-[15rem] -translate-y-1/2 rounded-lg border border-line bg-raised px-3 py-2 text-xs text-content shadow-pop"
+      style={{ top: tip.top, left: tip.left }}
+    >
+      <span className="block truncate text-sm font-semibold">
+        <span aria-hidden="true" className="mr-0.5 text-faint">
+          #
+        </span>
+        {tip.tile.name}
+      </span>
+      {facts.length > 0 ? (
+        <span
+          className={`mt-0.5 block ${tip.tile.waiting > 0 ? 'font-medium text-accent-soft' : 'text-muted'}`}
+        >
+          {facts.join(', ')}
+        </span>
+      ) : null}
+      {tip.tile.topic ? (
+        <span className="mt-1 line-clamp-2 block text-faint">{tip.tile.topic}</span>
+      ) : null}
+    </span>
   );
 }
 
@@ -231,7 +252,7 @@ type TileProps = {
 
 /** The pill on the rail's left edge: tall for the open room, a dot for news. */
 function NewsPill({ tile }: { tile: RoomTile }) {
-  const height = tile.here ? 'h-8' : tile.waiting > 0 ? 'h-2' : 'h-0 group-hover:h-4';
+  const height = tile.here ? 'h-6' : tile.waiting > 0 ? 'h-2' : 'h-0 group-hover:h-3';
   return (
     <span
       aria-hidden="true"
@@ -248,7 +269,7 @@ function Badge({ tile, className }: { tile: RoomTile; className: string }) {
       aria-hidden="true"
       data-bump={bump.on ? 'true' : undefined}
       onAnimationEnd={bump.done}
-      className={`count-bump rounded-full bg-accent px-1 text-center text-[10px] font-semibold leading-4 tabular-nums text-accent-contrast ${className}`}
+      className={`count-bump rounded-full px-1 text-center font-semibold tabular-nums ${className}`}
     >
       {tile.badge}
     </span>
@@ -256,11 +277,14 @@ function Badge({ tile, className }: { tile: RoomTile; className: string }) {
 }
 
 function LetterTile({ tile, label, drafted, onPick, onMenu, onKey, onTip, onTipOff }: TileProps) {
-  const lit = tile.here
-    ? 'rounded-xl bg-accent text-accent-contrast'
-    : tile.waiting > 0
-      ? 'rounded-2xl bg-content/10 text-content hover:rounded-xl'
-      : 'rounded-2xl bg-content/[0.06] text-muted hover:rounded-xl hover:bg-content/10 hover:text-content';
+  // Colour is for news alone; every other room wears the same quiet grey,
+  // and the open one is told by its ring and the tall pill beside it.
+  const lit =
+    tile.waiting > 0
+      ? 'rounded-lg bg-accent text-accent-contrast'
+      : tile.here
+        ? 'rounded-lg bg-content/15 text-content ring-1 ring-content/30'
+        : 'rounded-xl bg-content/[0.07] text-muted hover:rounded-lg hover:bg-content/[0.12] hover:text-content';
   return (
     <div className="group relative flex justify-center">
       <NewsPill tile={tile} />
@@ -276,18 +300,18 @@ function LetterTile({ tile, label, drafted, onPick, onMenu, onKey, onTip, onTipO
         onPointerLeave={onTipOff}
         onFocus={onTip}
         onBlur={onTipOff}
-        className={`relative grid h-10 w-10 place-items-center text-[13px] font-semibold transition-[border-radius,background-color,color] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${lit} ${tile.muted ? 'opacity-50' : ''}`}
+        className={`relative grid h-8 w-8 place-items-center text-[11px] font-semibold transition-[border-radius,background-color,color] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${lit} ${tile.muted ? 'opacity-50' : ''}`}
       >
         {tile.letters}
         {drafted ? (
           <span
             aria-hidden="true"
-            className="absolute -left-0.5 -top-0.5 h-2 w-2 rounded-full bg-accent-soft ring-2 ring-surface"
+            className="absolute -left-0.5 -top-0.5 h-1.5 w-1.5 rounded-full bg-accent-soft ring-2 ring-surface"
           />
         ) : null}
         <Badge
           tile={tile}
-          className="absolute -bottom-1 -right-1.5 min-w-[1.125rem] ring-2 ring-surface"
+          className="absolute -bottom-1 -right-1.5 min-w-[0.9375rem] bg-content text-[9px] leading-[0.9375rem] text-surface ring-2 ring-surface"
         />
       </button>
     </div>
@@ -300,7 +324,7 @@ function NameRow({ tile, label, drafted, onPick, onMenu, onKey }: TileProps) {
     : tile.muted
       ? 'text-faint hover:bg-content/5'
       : tile.waiting > 0
-        ? 'font-semibold text-content hover:bg-content/5'
+        ? 'font-semibold text-accent-soft hover:bg-content/5'
         : 'text-muted hover:bg-content/5 hover:text-content';
   return (
     <div className="group relative">
@@ -323,7 +347,10 @@ function NameRow({ tile, label, drafted, onPick, onMenu, onKey }: TileProps) {
         {tile.pinned ? (
           <PushPinSimpleIcon aria-hidden="true" size={12} className="shrink-0 text-faint" />
         ) : null}
-        <Badge tile={tile} className="min-w-[1.125rem] shrink-0" />
+        <Badge
+          tile={tile}
+          className="min-w-[1.125rem] shrink-0 bg-accent text-[10px] leading-4 text-accent-contrast"
+        />
       </button>
     </div>
   );
@@ -383,11 +410,11 @@ function NewRoom({
         onClick={() => onOpen(!open)}
         className={
           mode === 'letters'
-            ? 'grid h-10 w-10 place-items-center rounded-2xl border border-dashed border-line text-muted transition-[border-radius,color] hover:rounded-xl hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft'
+            ? 'grid h-8 w-8 place-items-center rounded-xl border border-dashed border-line text-muted transition-[border-radius,color] hover:rounded-lg hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft'
             : 'flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-sm text-muted transition-colors hover:bg-content/5 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft'
         }
       >
-        <PlusIcon aria-hidden="true" size={16} weight="bold" />
+        <PlusIcon aria-hidden="true" size={mode === 'letters' ? 14 : 16} weight="bold" />
         {mode === 'names' ? 'New room' : null}
       </button>
       {open ? (
