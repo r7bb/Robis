@@ -1,22 +1,22 @@
 'use client';
 
-import { contracts } from '@robis/shared';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { type DragEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { contracts, instantOf } from '@robis/shared';
+import { useQuery } from '@tanstack/react-query';
+import { type DragEvent, useEffect, useMemo, useState } from 'react';
 import { call } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { busyElsewhere } from '../../lib/key-guard.ts';
 import { may } from '../../lib/permissions.ts';
-import { useMyId, usePeople } from '../../lib/use-people.ts';
 import { useTimeZone } from '../../lib/use-time-zone.ts';
-import { ScheduleDialog } from '../meetings/schedule-dialog.tsx';
-import { useScheduleMeeting } from '../meetings/use-meetings.ts';
 import { useWorkspaceRole } from '../workspace/page-frame.tsx';
 import { weekStepFor } from './calendar-keys.ts';
 import { carriesDue, DUE_TYPE } from './due-drag.ts';
+import { hourWindow } from './hour-window.ts';
 import { MeetingPeek } from './meeting-peek.tsx';
-import type { Span } from './use-create-drag.ts';
 import { useDueMove } from './use-due-move.ts';
+import { useFitHours } from './use-fit-hours.ts';
+import { useWeekScheduling } from './use-week-scheduling.tsx';
+import { useWeekSlide } from './use-week-slide.ts';
 import {
   type Day,
   dateKey,
@@ -31,15 +31,8 @@ import {
   weekOf,
   weekTitle,
 } from './week-model.ts';
-import {
-  DAY_PX,
-  DayColumn,
-  DueStrip,
-  HourRail,
-  type Occurrence,
-  time,
-  toneOf,
-} from './week-parts.tsx';
+import { DayColumn, DueStrip, HourRail, type Occurrence, time, toneOf } from './week-parts.tsx';
+import { WeekPicker } from './week-picker.tsx';
 
 /**
  * The week (B8): the workspace's meetings laid out in your own time zone,
@@ -48,8 +41,6 @@ import {
  * shows the time now.
  */
 
-/** The working day starts here, so the grid opens scrolled to it. */
-const FIRST_HOUR_SHOWN = 7;
 const MINUTE_MS = 60_000;
 const shortDay = weekdayLabel;
 
@@ -200,61 +191,11 @@ function PhoneDay({
   );
 }
 
-/**
- * Making a meeting from the week: one drawn on a day's empty time, or from
- * the New meeting button, named in the usual dialog. The drawn block stays
- * in view until the dialog closes, and the week reloads once it is made.
- */
-function useWeekScheduling(workspaceId: string) {
-  const queryClient = useQueryClient();
-  const schedule = useScheduleMeeting(workspaceId);
-  const { list: members } = usePeople(workspaceId);
-  const me = useMyId();
-  // The span drawn (null start for the button: the dialog picks the next slot).
-  // Kept after closing, so the dialog's lengths do not change while it leaves.
-  const [drafting, setDrafting] = useState<{ span: Span | null; open: boolean } | null>(null);
-  const close = () => {
-    setDrafting((now) => (now ? { ...now, open: false } : null));
-    schedule.reset();
-  };
-  const dialog = (
-    <ScheduleDialog
-      open={drafting?.open === true}
-      initialStart={drafting?.span?.start ?? null}
-      initialMinutes={drafting?.span?.minutes ?? null}
-      members={members}
-      currentUserId={me}
-      saving={schedule.isPending}
-      error={schedule.error ? (schedule.error as Error).message : null}
-      onCancel={close}
-      onSubmit={(meeting) =>
-        schedule.mutate(meeting, {
-          onSuccess: () => {
-            close();
-            void queryClient.invalidateQueries({ queryKey: ['calendar-week', workspaceId] });
-          },
-        })
-      }
-    />
-  );
-  return {
-    dialog,
-    /** The drawn span waiting to be named, to keep on its day meanwhile. */
-    pending: drafting?.open ? drafting.span : null,
-    draw: (span: Span) => setDrafting({ span, open: true }),
-    fresh: () => setDrafting({ span: null, open: true }),
-  };
-}
-
 export function WeekView({ workspaceId }: { workspaceId: string }) {
   const { t, plural } = useT();
   const zone = useTimeZone();
   const now = useNow();
   const today = wallToday(now, zone);
-  const grid = useRef<HTMLElement>(null);
-  useEffect(() => {
-    if (grid.current) grid.current.scrollTop = (DAY_PX * FIRST_HOUR_SHOWN) / 24;
-  }, []);
   const [anchor, setAnchor] = useState(() => new Date());
   useWeekKeys(setAnchor);
   const week = useMemo(() => weekOf(anchor, zone), [anchor, zone]);
@@ -312,6 +253,15 @@ export function WeekView({ workspaceId }: { workspaceId: string }) {
   const meetingsOn = (day: Day) =>
     meetings.filter((m) => placeOn(day, new Date(m.startsAt), m.durationMinutes, zone));
   const onThisWeek = week.days.some((day) => sameDay(day, today));
+  const hours = hourWindow({
+    meetings: meetings.map((m) => ({ start: new Date(m.startsAt), minutes: m.durationMinutes })),
+    days: week.days,
+    now,
+    zone,
+  });
+  const fit = useFitHours(hours.end - hours.start);
+  const slide = useWeekSlide(week.firstDay, zone);
+  const sliding = slide ? `week-slide-${slide}` : '';
   const step =
     'grid h-8 place-items-center rounded-md px-2.5 text-xs font-medium text-muted transition hover:bg-content/5 hover:text-content motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';
 
@@ -323,7 +273,12 @@ export function WeekView({ workspaceId }: { workspaceId: string }) {
             data-week-start={week.firstDay}
             className="text-2xl font-semibold tracking-tight text-content"
           >
-            {weekTitle(week.days, (start, end) => t('calendar.span', { start, end }))}
+            <WeekPicker
+              title={weekTitle(week.days, (start, end) => t('calendar.span', { start, end }))}
+              days={week.days}
+              today={today}
+              onPick={(day) => setAnchor(instantOf({ ...day, hour: 12 }, zone))}
+            />
           </h2>
           <p className="mt-0.5 text-xs text-faint">
             {[
@@ -389,7 +344,10 @@ export function WeekView({ workspaceId }: { workspaceId: string }) {
 
       {/* Wider screens: the grid. */}
       <div className="hidden overflow-hidden rounded-xl border border-line/70 bg-surface shadow-card sm:block">
-        <div className="grid grid-cols-[3.5rem_repeat(7,minmax(0,1fr))] border-b border-line/70 bg-raised">
+        <div
+          key={`head-${week.firstDay}`}
+          className={`grid grid-cols-[3.5rem_repeat(7,minmax(0,1fr))] border-b border-line/70 bg-raised ${sliding}`}
+        >
           <div />
           {week.days.map((day) => (
             <div
@@ -409,21 +367,30 @@ export function WeekView({ workspaceId }: { workspaceId: string }) {
             </div>
           ))}
         </div>
-        {/* Reachable by Tab, so the hours can be scrolled from the keyboard (C9). */}
+        {/*
+          The week's hours fill the screen with no scrolling; only a short
+          window that cannot give each hour room scrolls, and only then is it
+          reachable by Tab to be scrolled from the keyboard (C9).
+        */}
         <section
-          ref={grid}
-          // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrollable area must take focus to be scrolled without a mouse (WCAG 2.1.1)
-          tabIndex={0}
+          ref={fit.ref}
+          tabIndex={fit.scrolls ? 0 : undefined}
           aria-label={t('calendar.hours')}
-          className="max-h-[36rem] overflow-y-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-soft"
+          className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-soft ${fit.scrolls ? 'overflow-y-auto' : 'overflow-hidden'}`}
+          style={{ height: fit.boxPx }}
         >
-          <div className="grid grid-cols-[3.5rem_repeat(7,minmax(0,1fr))]">
-            <HourRail />
+          <div
+            key={`days-${week.firstDay}`}
+            className={`grid grid-cols-[3.5rem_repeat(7,minmax(0,1fr))] ${sliding}`}
+            style={{ height: fit.gridPx }}
+          >
+            <HourRail hours={hours} />
             {week.days.map((day) => (
               <DayColumn
                 key={dateKey(day)}
                 day={day}
                 zone={zone}
+                hours={hours}
                 meetings={meetingsOn(day)}
                 now={now}
                 isToday={sameDay(day, today)}

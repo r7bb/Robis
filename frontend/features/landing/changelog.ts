@@ -46,6 +46,36 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-21',
     area: 'Product',
+    title: 'The calendar’s week on one screen',
+    brief:
+      'The calendar’s week now fits on one screen: it shows the working day, widened for early or late meetings, and folds busy due days under +N more.',
+    summary:
+      'The week view was a box of all 24 hours to scroll, opened at seven in the morning, so a week could not be taken in at a glance. Now it shows the working day, eight to seven, widened to take in the week’s earliest and latest meetings and the hour now, and the hours share out the height the screen has. Due issues show two a day, with +N more to see the rest and Show fewer to fold them again. Drawing a meeting, the hover time and the now line all follow the shorter day. On a screen too short to give every hour a readable height, the hours scroll rather than squash.',
+    checked:
+      'Tests that the window is eight to seven on a quiet week, widens for a 7 am meeting and for one running to 22:30, takes in the hour now, stays within the day, and holds on a 25 hour day when the clocks change. Checked in the browser at 1440 by 900 and 1280 by 800: neither the page nor the hours scroll. Lint, typecheck, knip and the tests the change touches.',
+  },
+  {
+    date: '2026-12-21',
+    area: 'Product',
+    title: 'Go straight to any week from a small month',
+    brief:
+      'The calendar’s title opens a small month to jump to any week, and the week now slides in from the side it came from.',
+    summary:
+      'Reaching a week a few months off meant pressing Next week again and again. Now the week’s title in the calendar is a button that opens a small month, with the week on show marked and today in the accent. Pick any day to go to its week. The arrows move a day or a week, Home and End go to the week’s ends, and Page Up and Page Down turn the month, as in a date picker. When the week changes, by the buttons, J and K or the small month, the grid slides in from the side it came from, unless you have asked for less motion.',
+    checked:
+      'Tests that the small month starts on a Monday and ends on a Sunday, keeps six rows when a month needs them and only four when February fits, steps across years, and that the keys move by a day, a week, to the week’s ends and by a month inside shorter months and leap years. Lint, typecheck, knip and the full suite.',
+    feature: {
+      name: 'Pick a week',
+      where: 'Calendar, the week’s title',
+      layers: [
+        'Screen: the title opens a small month; pick a day to see its week, by pointer or by the keys',
+        'API: none new, the week view asks for the picked week as it does for any other',
+      ],
+    },
+  },
+  {
+    date: '2026-12-21',
+    area: 'Product',
     title: 'Draw a meeting on the calendar, answer it from its card',
     brief:
       'Press and drag on empty time in the calendar to make a meeting, and open any meeting as a card to answer yes, maybe or no.',
@@ -65,13 +95,21 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-21',
     area: 'Product',
-    title: 'Every chat room in a row, with what waits in each',
+    title: 'Chat rooms down the side, with #general always on top',
     brief:
-      'The chat now shows all its rooms in a row under its header, each with its unread count, one tap to switch.',
+      'Every chat room now sits once in a rail down the side of the chat: #general on top, then the rooms you pin, then the ones with messages waiting.',
     summary:
-      'Rooms were chosen from a list under the open room’s name, so a busy #general could go unseen while you sat in another room. Now every room sits in a row across the top of the chat, on the panel and on a phone alike, in the same order as the list. A room with messages waiting is in bold with its count, and the count gives a small bump when a new message lands there. Muted rooms stay quiet and dimmed. Left and Right move along the row, and the open room is always kept in view.',
+      'Rooms were chosen from a list under the open room’s name, so a busy #general could go unseen while you sat in another room, and the name showed in more than one place. Now every room sits once in a rail down the side of the chat, as Discord lists its channels. On a narrow panel each room is a tile with its letters, on a wide one its name. #general is always first; then the rooms you pinned, in the order you pinned them; then rooms with messages waiting, most first, with a count that gives a small bump when a new one lands; then the quiet ones by name, and muted rooms last. The order holds still while the pointer or the focus is on the rail, so a room never slides from under a click. Right click a room (or Shift-F10) to open it, mark it read, mute it, pin it to the top or copy its link, and + makes a new room. The header names the open room only when the rail shows letters, so no name is said twice.',
     checked:
-      'Tests that the row keeps the list’s order, counts only rooms you are not in, leaves muted rooms without a count and caps large counts. Lint, typecheck, knip and the full suite.',
+      'Tests that #general stays first even when pinned, that pinned rooms keep the order they were pinned in, that waiting rooms come most first and muted rooms last, that a held order keeps rooms in place and puts a new room at the end, that pins read from the device are checked and capped, and that the room menu offers pin and unpin. Lint, typecheck, knip and the full suite.',
+    feature: {
+      name: 'Room rail',
+      where: 'The chat panel, and the Chat screen on a phone',
+      layers: [
+        'Screen: a rail of rooms beside the conversation, letters when narrow and names when wide; right click for a room’s menu, + for a new room',
+        'Device: pinned rooms are kept on this device per workspace; unread counts and mutes come from the same room reads as before',
+      ],
+    },
   },
   {
     date: '2026-12-21',

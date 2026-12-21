@@ -1225,12 +1225,37 @@ select:not([multiple]):not([size]):disabled {
   }
 }
 
-/* The chat's row of rooms (features/chat/room-bar.tsx) scrolls sideways without a bar of its own. */
-.room-bar {
+/* The chat's rail of rooms (features/chat/room-rail.tsx) scrolls without a bar of its own. */
+.room-rail {
   scrollbar-width: none;
 }
-.room-bar::-webkit-scrollbar {
+.room-rail::-webkit-scrollbar {
   display: none;
+}
+
+/* The calendar's week slides in from the side it came from. */
+@media (prefers-reduced-motion: no-preference) {
+  .week-slide-next {
+    animation: week-in-next 260ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .week-slide-previous {
+    animation: week-in-previous 260ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+@keyframes week-in-next {
+  from {
+    opacity: 0.35;
+    transform: translateX(1.5rem);
+  }
+}
+
+@keyframes week-in-previous {
+  from {
+    opacity: 0.35;
+    transform: translateX(-1.5rem);
+  }
 }
 
 @keyframes count-bump {

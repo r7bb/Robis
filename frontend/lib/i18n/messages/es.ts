@@ -58,6 +58,11 @@ export const es: Record<MessageKey, string> = {
   'calendar.peekUnsaved': 'No se pudo guardar tu respuesta. Inténtalo de nuevo en un momento.',
   'calendar.peekMore': 'Orden del día, notas y quién viene',
   'calendar.repeat': 'Semanal, {at} de {count}',
+  'calendar.pickWeek': 'Elegir una semana',
+  'calendar.monthBefore': 'Mes anterior',
+  'calendar.monthAfter': 'Mes siguiente',
+  'calendar.dueMore': '+{count} más',
+  'calendar.dueFewer': 'Mostrar menos',
 
   'spaces.title': 'Espacios',
   'spaces.lead':

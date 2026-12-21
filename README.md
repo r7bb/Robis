@@ -239,14 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **The calendar’s week on one screen.** The calendar’s week now fits on one
+  screen: it shows the working day, widened for early or late meetings, and
+  folds busy due days under +N more.
+- **Go straight to any week from a small month.** The calendar’s title opens
+  a small month to jump to any week, and the week now slides in from the
+  side it came from.
 - **Draw a meeting on the calendar, answer it from its card.** Press and
   drag on empty time in the calendar to make a meeting, and open any meeting
   as a card to answer yes, maybe or no.
-- **Every chat room in a row, with what waits in each.** The chat now shows
-  all its rooms in a row under its header, each with its unread count, one
-  tap to switch.
-- **Stop watching a board from the inbox.** A notice that a board you watch
-  has a new issue now offers to stop watching that board, right there.
 
 <!-- latest:end -->
 

@@ -6,12 +6,19 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The calendar’s week on one screen** (2026-12-21). The calendar’s week
+  now fits on one screen: it shows the working day, widened for early or
+  late meetings, and folds busy due days under +N more.
+- **Go straight to any week from a small month** (2026-12-21). The
+  calendar’s title opens a small month to jump to any week, and the week now
+  slides in from the side it came from.
 - **Draw a meeting on the calendar, answer it from its card** (2026-12-21).
   Press and drag on empty time in the calendar to make a meeting, and open
   any meeting as a card to answer yes, maybe or no.
-- **Every chat room in a row, with what waits in each** (2026-12-21). The
-  chat now shows all its rooms in a row under its header, each with its
-  unread count, one tap to switch.
+- **Chat rooms down the side, with #general always on top** (2026-12-21).
+  Every chat room now sits once in a rail down the side of the chat:
+  #general on top, then the rooms you pin, then the ones with messages
+  waiting.
 - **Stop watching a board from the inbox** (2026-12-21). A notice that a
   board you watch has a new issue now offers to stop watching that board,
   right there.

@@ -61,6 +61,11 @@ export const en = {
   'calendar.peekUnsaved': 'Your answer could not be saved. Try again in a moment.',
   'calendar.peekMore': 'Agenda, notes and who is coming',
   'calendar.repeat': 'Weekly, {at} of {count}',
+  'calendar.pickWeek': 'Pick a week',
+  'calendar.monthBefore': 'Previous month',
+  'calendar.monthAfter': 'Next month',
+  'calendar.dueMore': '+{count} more',
+  'calendar.dueFewer': 'Show fewer',
 
   // Spaces.
   'spaces.title': 'Spaces',

@@ -33,15 +33,9 @@ function durationsWith(drawn: number | null): number[] {
     .sort((a, b) => a - b);
 }
 
-/** "75 minutes", or "1 hour 15 minutes" past an hour, for the length list. */
+/** In minutes, as the usual lengths are, so a drawn 75 sits plainly between 60 and 90. */
 function durationName(minutes: number): string {
-  if (minutes < 60 || minutes % 15 !== 0 || DURATIONS.includes(minutes as never)) {
-    return `${minutes} minutes`;
-  }
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-  const hourWord = `${hours} ${hours === 1 ? 'hour' : 'hours'}`;
-  return rest === 0 ? hourWord : `${hourWord} ${rest} minutes`;
+  return `${minutes} minutes`;
 }
 
 const INPUT =

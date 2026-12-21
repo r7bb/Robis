@@ -27,12 +27,16 @@ export function useCreateDrag({
   zone,
   enabled,
   onDrafted,
+  toDay = (fraction) => fraction,
 }: {
   day: Day;
   zone: string;
   enabled: boolean;
   onDrafted: (span: Span) => void;
+  /** A fraction of the column to a fraction of the day, when the column shows only some hours. */
+  toDay?: (fraction: number) => number;
 }) {
+  const at = (event: PointerEvent<HTMLElement>) => toDay(fractionOf(event));
   const [drag, setDrag] = useState<{ from: number; to: number } | null>(null);
   // The quarter hour under the mouse, as a time, so a move within the same
   // quarter hour leaves the column as it is.
@@ -56,26 +60,26 @@ export function useCreateDrag({
           if (event.button !== 0 || event.pointerType === 'touch' || !onEmptyTime(event)) return;
           event.preventDefault();
           event.currentTarget.setPointerCapture(event.pointerId);
-          const at = fractionOf(event);
-          setDrag({ from: at, to: at });
+          const from = at(event);
+          setDrag({ from, to: from });
           setHover(null);
         },
         onPointerMove: (event: PointerEvent<HTMLElement>) => {
-          const at = fractionOf(event);
+          const to = at(event);
           if (drag) {
-            setDrag({ ...drag, to: at });
+            setDrag({ ...drag, to });
             return;
           }
           setHover(
             event.pointerType === 'mouse' && onEmptyTime(event)
-              ? snapAt(day, at, zone).getTime()
+              ? snapAt(day, to, zone).getTime()
               : null,
           );
         },
         onPointerUp: (event: PointerEvent<HTMLElement>) => {
           if (!drag) return;
           setDrag(null);
-          onDrafted(draftSpan(day, zone, drag.from, fractionOf(event)));
+          onDrafted(draftSpan(day, zone, drag.from, at(event)));
         },
         onPointerCancel: () => setDrag(null),
         onPointerLeave: () => setHover(null),
