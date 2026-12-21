@@ -118,39 +118,40 @@ export function ChatBody({
 
   return (
     <>
-      <header className="flex h-11 shrink-0 items-stretch gap-1 border-b border-line pl-1.5 pr-2">
-        <RoomTabs
-          workspaceId={workspaceId}
-          rooms={rooms}
-          unread={unread}
-          muted={muted}
-          openId={openId}
-          onSelect={onSelect}
-          canCreate={can(role, 'channel:create')}
-          creating={createRoom.isPending}
-          createError={createRoom.error instanceof ApiError ? createRoom.error.message : null}
-          onCreate={async (name) => {
-            const made = await createRoom.mutateAsync(name);
-            onSelect(made.channel.id);
-          }}
-          onMarkRead={(ids) => markAllRead.mutate(ids)}
-          onMute={(channelId, mute) => muteRoom.mutate({ channelId, mute })}
-          linkOf={(channelId) => channelHref(workspaceId, channelId)}
-        />
-        <div className="flex shrink-0 items-center gap-1">
-          <PeopleStack workspaceId={workspaceId} members={members} onlineIds={onlineIds} />
-          {headerEnd}
+      <header className="shrink-0 border-b border-line">
+        <div className="flex h-11 items-stretch gap-1 border-b border-line pl-1.5 pr-2">
+          <RoomTabs
+            workspaceId={workspaceId}
+            rooms={rooms}
+            unread={unread}
+            muted={muted}
+            openId={openId}
+            onSelect={onSelect}
+            canCreate={can(role, 'channel:create')}
+            creating={createRoom.isPending}
+            createError={createRoom.error instanceof ApiError ? createRoom.error.message : null}
+            onCreate={async (name) => {
+              const made = await createRoom.mutateAsync(name);
+              onSelect(made.channel.id);
+            }}
+            onMarkRead={(ids) => markAllRead.mutate(ids)}
+            onMute={(channelId, mute) => muteRoom.mutate({ channelId, mute })}
+            linkOf={(channelId) => channelHref(workspaceId, channelId)}
+          />
+          <div className="flex shrink-0 items-center gap-1">
+            <PeopleStack workspaceId={workspaceId} members={members} onlineIds={onlineIds} />
+            {headerEnd}
+          </div>
+        </div>
+        <div className="flex h-9 items-center gap-3 pl-4 pr-2">
+          <RoomTopic topic={channel?.topic} />
+          <OverflowBar label="room actions">
+            <MuteRoom workspaceId={workspaceId} channelId={openId} />
+            <PinnedList workspaceId={workspaceId} channelId={openId} />
+            <RoomInsights workspaceId={workspaceId} channelId={openId} />
+          </OverflowBar>
         </div>
       </header>
-
-      <div className="flex h-9 shrink-0 items-center gap-3 border-b border-line pl-4 pr-2">
-        <RoomTopic topic={channel?.topic} />
-        <OverflowBar label="room actions">
-          <MuteRoom workspaceId={workspaceId} channelId={openId} />
-          <PinnedList workspaceId={workspaceId} channelId={openId} />
-          <RoomInsights workspaceId={workspaceId} channelId={openId} />
-        </OverflowBar>
-      </div>
 
       <StoriesStrip members={members} />
 
