@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Alt-Up and Alt-Down move between chat rooms** (2026-12-21). With the
+  chat open, Alt-Up and Alt-Down open the room before or after this one,
+  along the tabs, as in Slack.
 - **The time now beside the calendar’s hours** (2026-12-21). On this week’s
   calendar the time now sits in the column of hours, level with its red
   line, so it no longer covers a meeting.

@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-21',
     area: 'Product',
+    title: 'Alt-Up and Alt-Down move between chat rooms',
+    brief:
+      'With the chat open, Alt-Up and Alt-Down open the room before or after this one, along the tabs, as in Slack.',
+    summary:
+      'Moving between rooms by keyboard meant tabbing to the room tabs first, and Alt-Shift-Down only went to rooms with something new. Now, whenever the chat is open, Alt-Up opens the room before this one and Alt-Down the one after (Option on a Mac), in the order the tabs show them: #general, then pinned rooms, then rooms with messages waiting. It goes round from the last room to the first, and held down it keeps stepping. In the message box with words in it the keys are left alone, as there they move the caret. It is listed with the other keys on ?.',
+    checked:
+      'Tests that Alt with the down arrow steps forward and with the up arrow back, that Shift, Command, Ctrl or another arrow do nothing, that the step follows the tabs and goes round at either end, starts from the first room when none is open, and has nowhere to go with one room, and that ? lists it. Lint, typecheck, knip and the tests the change touches.',
+  },
+  {
+    date: '2026-12-21',
+    area: 'Product',
     title: 'The time now beside the calendar’s hours',
     brief:
       'On this week’s calendar the time now sits in the column of hours, level with its red line, so it no longer covers a meeting.',

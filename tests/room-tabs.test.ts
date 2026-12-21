@@ -1,5 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { heldOrder, previewOf, roomTabs, tabOrder } from '@robis/web/features/chat/room-tabs.ts';
+import {
+  heldOrder,
+  previewOf,
+  roomTabs,
+  stepRoom,
+  tabOrder,
+} from '@robis/web/features/chat/room-tabs.ts';
 import { PINNED_ROOMS_MAX, pinnedFrom, togglePinned } from '@robis/web/lib/pinned-rooms.ts';
 
 const rooms = [
@@ -122,5 +128,28 @@ describe('pinned rooms kept on this device', () => {
     expect(togglePinned(['a', 'b'], 'a')).toEqual(['b']);
     const full = Array.from({ length: PINNED_ROOMS_MAX }, (_, i) => `r${i}`);
     expect(togglePinned(full, 'extra')).toBe(full);
+  });
+});
+
+describe('the room either side of the open one', () => {
+  const order = ['general', 'ops', 'design'];
+
+  test('steps along the tabs as they are shown', () => {
+    expect(stepRoom(order, 'general', 1)).toBe('ops');
+    expect(stepRoom(order, 'design', -1)).toBe('ops');
+  });
+
+  test('goes round from the last to the first, and back', () => {
+    expect(stepRoom(order, 'design', 1)).toBe('general');
+    expect(stepRoom(order, 'general', -1)).toBe('design');
+  });
+
+  test('with no room open, starts from the first', () => {
+    expect(stepRoom(order, null, 1)).toBe('general');
+  });
+
+  test('has nowhere to go with one room or none', () => {
+    expect(stepRoom(['general'], 'general', 1)).toBeNull();
+    expect(stepRoom([], null, 1)).toBeNull();
   });
 });

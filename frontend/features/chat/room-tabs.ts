@@ -136,3 +136,19 @@ export function previewOf(message: { authorName: string; body: string; image: un
   const cut = words.length > PREVIEW_MAX ? `${words.slice(0, PREVIEW_MAX - 1).trimEnd()}…` : words;
   return `${who}: ${cut}`;
 }
+
+/**
+ * The room a step before (-1) or after (1) the open one, along the tabs in
+ * the order they are shown, round from the last to the first; from the
+ * first when none is open. Null with fewer than two rooms.
+ */
+export function stepRoom(
+  order: readonly string[],
+  openId: string | null,
+  by: 1 | -1,
+): string | null {
+  if (order.length === 0 || (order.length === 1 && order[0] === openId)) return null;
+  const here = openId === null ? -1 : order.indexOf(openId);
+  if (here === -1) return order[0] ?? null;
+  return order[(here + by + order.length) % order.length] ?? null;
+}

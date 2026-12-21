@@ -52,6 +52,7 @@ export function RoomTabs({
   onMarkRead,
   onMute,
   linkOf,
+  heldByKeys = null,
 }: {
   workspaceId: string;
   rooms: readonly ChannelSummary[];
@@ -66,6 +67,8 @@ export function RoomTabs({
   onMarkRead: (channelIds: string[]) => void;
   onMute: (channelId: string, mute: boolean) => void;
   linkOf: (channelId: string) => string;
+  /** The order kept while the rooms are stepped through by keyboard, so none jumps mid-way. */
+  heldByKeys?: readonly string[] | null;
 }) {
   const { pinned, toggle } = usePinnedRooms(workspaceId);
   const strip = useRef<HTMLUListElement>(null);
@@ -76,7 +79,7 @@ export function RoomTabs({
   const drafts = useKeptDraftBoxes(rooms.map((room) => chatDraftBox(room.id)));
 
   const ordered = tabOrder(roomTabs(rooms, unread, muted, openId, pinned), pinned);
-  const tabs = heldOrder(ordered, held);
+  const tabs = heldOrder(ordered, held ?? heldByKeys);
   const hold = () => setHeld((was) => was ?? ordered.map((tab) => tab.id));
   const letGo = (event: { currentTarget: HTMLElement; relatedTarget: EventTarget | null }) => {
     if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;

@@ -1,17 +1,19 @@
 'use client';
 
 import { can } from '@robis/shared';
-import { type ReactNode, type Ref, useEffect, useRef } from 'react';
+import { type ReactNode, type Ref, useEffect, useRef, useState } from 'react';
 import { OverflowBar } from '../../components/overflow-bar.tsx';
 import { ApiError } from '../../lib/api.ts';
 import { channelHref } from '../../lib/links.ts';
-import { isMarkAllReadKey, isNextUnreadKey } from '../../lib/workspace-keys.ts';
+import { usePinnedRooms } from '../../lib/pinned-rooms.ts';
+import { isMarkAllReadKey, isNextUnreadKey, roomStepOf } from '../../lib/workspace-keys.ts';
 import { nextWaitingRoom, roomsWaiting } from '../chat/chat-place.ts';
 import { ChatView } from '../chat/chat-view.tsx';
 import { PinnedList } from '../chat/message-pins.tsx';
 import { MuteRoom } from '../chat/mute-room.tsx';
 import { PeopleStack } from '../chat/people-stack.tsx';
 import { RoomInsights } from '../chat/room-insights.tsx';
+import { roomTabs, stepRoom, tabOrder } from '../chat/room-tabs.ts';
 import { RoomTabs } from '../chat/room-tabs.tsx';
 import type { ChannelSummary } from '../chat/types.ts';
 import { useCreateChannel } from '../chat/use-chat.ts';
@@ -46,6 +48,60 @@ function useNextRoomKey(
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [active]);
+}
+
+/** Whether a key pressed here belongs to a field with words in it, which moves its caret with it. */
+function inFieldWithWords(target: EventTarget | null): boolean {
+  if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) {
+    return target.value.length > 0;
+  }
+  return target instanceof HTMLElement && target.isContentEditable && target.textContent !== '';
+}
+
+/** How long the tabs keep their order after the last Alt-Up or Alt-Down, so a room just read does not jump. */
+const STEP_HOLD_MS = 1500;
+
+/**
+ * Alt-Up and Alt-Down, while the chat is on show, as Slack has it: the room
+ * before or after the open one, along the tabs as they are shown. While
+ * stepping, the order is held (a room opened is read and would otherwise
+ * drop back among the quiet ones, so the next step would skip a room), and
+ * let go a moment after the last step. In a box with words in it the keys
+ * are left to it, as Option-Up and Option-Down move its caret on a Mac.
+ * Gives the held order, for the tabs to show.
+ */
+function useRoomStepKey(
+  active: boolean,
+  order: readonly string[],
+  openId: string | null,
+  onSelect: (id: string) => void,
+): readonly string[] | null {
+  const [held, setHeld] = useState<readonly string[] | null>(null);
+  const latest = useRef({ order, held, openId, onSelect });
+  latest.current = { order, held, openId, onSelect };
+  useEffect(() => {
+    if (!active) return;
+    let letGo: ReturnType<typeof setTimeout> | undefined;
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      const by = roomStepOf(event);
+      if (by === null || inFieldWithWords(event.target)) return;
+      const now = latest.current;
+      const along = now.held ?? now.order;
+      const to = stepRoom(along, now.openId, by);
+      if (!to) return;
+      event.preventDefault();
+      setHeld(along);
+      clearTimeout(letGo);
+      letGo = setTimeout(() => setHeld(null), STEP_HOLD_MS);
+      now.onSelect(to);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      clearTimeout(letGo);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [active]);
+  return held;
 }
 
 /**
@@ -113,7 +169,12 @@ export function ChatBody({
   const muteRoom = useMuteRoom(workspaceId);
   const markAllRead = useMarkAllRead(workspaceId);
   const openId = channel?.id ?? null;
+  const { pinned } = usePinnedRooms(workspaceId);
+  const order = tabOrder(roomTabs(rooms, unread, muted, openId, pinned), pinned).map(
+    (tab) => tab.id,
+  );
   useNextRoomKey(keysActive, rooms, unread, openId, onSelect);
+  const heldByKeys = useRoomStepKey(keysActive, order, openId, onSelect);
   useMarkAllReadKey(keysActive, rooms, unread, openId, (ids) => markAllRead.mutate(ids));
 
   return (
@@ -137,6 +198,7 @@ export function ChatBody({
             onMarkRead={(ids) => markAllRead.mutate(ids)}
             onMute={(channelId, mute) => muteRoom.mutate({ channelId, mute })}
             linkOf={(channelId) => channelHref(workspaceId, channelId)}
+            heldByKeys={heldByKeys}
           />
           <div className="flex shrink-0 items-center gap-1">
             <PeopleStack workspaceId={workspaceId} members={members} onlineIds={onlineIds} />

@@ -7,16 +7,18 @@ import {
   isMarkAllReadKey,
   isNextUnreadKey,
   isSearchKey,
+  roomStepOf,
 } from '@robis/web/lib/workspace-keys.ts';
 
 describe('the shortcuts that work on any page', () => {
-  test('a member is told of the palette, search, a new issue, focus mode, the chat, the next room, all read, a message’s actions and this list', () => {
+  test('a member is told of the palette, search, a new issue, focus mode, the chat, the rooms either side, the next room, all read, a message’s actions and this list', () => {
     expect(anywhereShortcuts('MEMBER').map((s) => s.does)).toEqual([
       'The palette',
       'Search',
       'New issue',
       'Focus mode: hide the side panels',
       'Open or close the chat',
+      'Chat room before or after this one',
       'Next chat room with messages waiting',
       'Mark every chat room read',
       'A chat message’s actions (or right-click it)',
@@ -167,5 +169,34 @@ describe('every room read, on Shift-Escape', () => {
 
   test('listed among the keys on any page', () => {
     expect(anywhereShortcuts('GUEST').map((s) => s.does)).toContain('Mark every chat room read');
+  });
+});
+
+describe('the room either side, on Alt-Up and Alt-Down', () => {
+  const press = (over: Partial<Parameters<typeof roomStepOf>[0]>) => ({
+    key: 'ArrowDown',
+    altKey: true,
+    shiftKey: false,
+    metaKey: false,
+    ctrlKey: false,
+    repeat: false,
+    ...over,
+  });
+
+  test('Alt and down is the room after; Alt and up the one before', () => {
+    expect(roomStepOf(press({}))).toBe(1);
+    expect(roomStepOf(press({ key: 'ArrowUp' }))).toBe(-1);
+  });
+
+  test('held down, it keeps stepping', () => {
+    expect(roomStepOf(press({ repeat: true }))).toBe(1);
+  });
+
+  test('with Shift it is the next waiting room instead; without Alt, or with Command or Ctrl, nothing', () => {
+    expect(roomStepOf(press({ shiftKey: true }))).toBeNull();
+    expect(roomStepOf(press({ altKey: false }))).toBeNull();
+    expect(roomStepOf(press({ metaKey: true }))).toBeNull();
+    expect(roomStepOf(press({ ctrlKey: true }))).toBeNull();
+    expect(roomStepOf(press({ key: 'ArrowLeft' }))).toBeNull();
   });
 });
