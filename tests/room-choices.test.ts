@@ -40,4 +40,14 @@ describe('a chat room’s menu', () => {
       roomChoices({ waiting: 2, muted: false, here: false }, none).map((c) => c.label),
     ).toEqual(['Open']);
   });
+
+  test('a room can be pinned to the top, and a pinned one unpinned', () => {
+    const log: string[] = [];
+    const withPin: RoomActs = { ...acts(log), pin: (on) => log.push(on ? 'pin' : 'unpin') };
+    const loose = roomChoices({ waiting: 0, muted: false, here: true }, withPin);
+    expect(loose.map((c) => c.label)).toEqual(['Mute', 'Pin to top', 'Copy link']);
+    const held = roomChoices({ waiting: 0, muted: false, here: true, pinned: true }, withPin);
+    void held.find((c) => c.label === 'Unpin')?.run();
+    expect(log).toEqual(['unpin']);
+  });
 });

@@ -5,15 +5,16 @@ import { type ReactNode, type Ref, useEffect, useRef } from 'react';
 import { OverflowBar } from '../../components/overflow-bar.tsx';
 import { ApiError } from '../../lib/api.ts';
 import { channelHref } from '../../lib/links.ts';
+import { useBoxSize } from '../../lib/use-box-size.ts';
 import { isMarkAllReadKey, isNextUnreadKey } from '../../lib/workspace-keys.ts';
 import { nextWaitingRoom, roomsWaiting } from '../chat/chat-place.ts';
 import { ChatView } from '../chat/chat-view.tsx';
 import { PinnedList } from '../chat/message-pins.tsx';
 import { MuteRoom } from '../chat/mute-room.tsx';
 import { PeopleStack } from '../chat/people-stack.tsx';
-import { RoomBar } from '../chat/room-bar.tsx';
 import { RoomInsights } from '../chat/room-insights.tsx';
-import { RoomPicker } from '../chat/room-picker.tsx';
+import { type RailMode, railMode } from '../chat/room-rail.ts';
+import { RoomRail } from '../chat/room-rail.tsx';
 import type { ChannelSummary } from '../chat/types.ts';
 import { useCreateChannel } from '../chat/use-chat.ts';
 import { useMarkAllRead, useMutedRooms, useMuteRoom, useUnread } from '../chat/use-reads.ts';
@@ -79,8 +80,8 @@ function useMarkAllReadKey(
 }
 
 /**
- * The chat itself, wherever it is shown: the open room (chosen at its top,
- * the one place rooms are listed) with its pins, mute and insights, the
+ * The chat itself, wherever it is shown: the rail of rooms down its side
+ * (the one place rooms are listed), the open room with its pins, mute and insights, the
  * people in the workspace, the stories, and the conversation. The panel
  * beside the board and the Chat screen on a phone both draw this; what is
  * around it (a close button, a resize edge) is theirs.
@@ -117,26 +118,13 @@ export function ChatBody({
   useNextRoomKey(keysActive, rooms, unread, openId, onSelect);
   useMarkAllReadKey(keysActive, rooms, unread, openId, (ids) => markAllRead.mutate(ids));
 
+  const [body, size] = useBoxSize<HTMLDivElement>();
+  const mode = railMode(size?.width ?? null);
+
   return (
     <>
-      <header className="flex h-12 shrink-0 items-center gap-2 border-b border-line px-2">
-        <RoomPicker
-          rooms={rooms}
-          unread={unread}
-          muted={muted}
-          active={channel}
-          onSelect={onSelect}
-          canCreate={can(role, 'channel:create')}
-          creating={createRoom.isPending}
-          createError={createRoom.error instanceof ApiError ? createRoom.error.message : null}
-          onCreate={async (name) => {
-            const made = await createRoom.mutateAsync(name);
-            onSelect(made.channel.id);
-          }}
-          onMarkAllRead={(ids) => markAllRead.mutate(ids)}
-          onMute={(channelId, mute) => muteRoom.mutate({ channelId, mute })}
-          linkOf={(channelId) => channelHref(workspaceId, channelId)}
-        />
+      <header className="flex h-12 shrink-0 items-center gap-2 border-b border-line px-3">
+        <RoomHeading mode={mode} channel={channel} loading={rooms.length === 0} />
         <OverflowBar label="room actions">
           <MuteRoom workspaceId={workspaceId} channelId={openId} />
           <PinnedList workspaceId={workspaceId} channelId={openId} />
@@ -146,36 +134,76 @@ export function ChatBody({
         {headerEnd}
       </header>
 
-      <RoomBar rooms={rooms} unread={unread} muted={muted} openId={openId} onSelect={onSelect} />
-
-      <StoriesStrip members={members} />
-
-      <RoomTopic topic={channel?.topic} loading={rooms.length === 0} />
-
-      <div ref={messagesRef} className="flex min-h-0 flex-1">
-        <ChatView
+      <div ref={body} className="flex min-h-0 flex-1">
+        <RoomRail
           workspaceId={workspaceId}
-          channel={channel}
-          role={role}
-          currentUserId={currentUserId}
-          avatars={avatars}
-          showHeader={false}
-          draft={draft}
-          onDraftUsed={onDraftUsed}
+          mode={mode}
+          rooms={rooms}
+          unread={unread}
+          muted={muted}
+          openId={openId}
+          onSelect={onSelect}
+          canCreate={can(role, 'channel:create')}
+          creating={createRoom.isPending}
+          createError={createRoom.error instanceof ApiError ? createRoom.error.message : null}
+          onCreate={async (name) => {
+            const made = await createRoom.mutateAsync(name);
+            onSelect(made.channel.id);
+          }}
+          onMarkRead={(ids) => markAllRead.mutate(ids)}
+          onMute={(channelId, mute) => muteRoom.mutate({ channelId, mute })}
+          linkOf={(channelId) => channelHref(workspaceId, channelId)}
         />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <StoriesStrip members={members} />
+          <div ref={messagesRef} className="flex min-h-0 flex-1">
+            <ChatView
+              workspaceId={workspaceId}
+              channel={channel}
+              role={role}
+              currentUserId={currentUserId}
+              avatars={avatars}
+              showHeader={false}
+              draft={draft}
+              onDraftUsed={onDraftUsed}
+            />
+          </div>
+        </div>
       </div>
     </>
   );
 }
 
 /**
- * The open room's topic, under the stories. While the rooms load (every
- * workspace has #general) its room is kept, so the chat below does not jump.
+ * The header's left: on a narrow panel, where the rail shows only letters,
+ * the open room's name and topic; on a wide one, whose rail names every
+ * room, the topic alone, so no name is said twice.
  */
-function RoomTopic({ topic, loading }: { topic: string | null | undefined; loading: boolean }) {
-  if (topic) {
-    return <p className="truncate border-b border-line px-4 py-1.5 text-xs text-faint">{topic}</p>;
-  }
-  if (loading) return <p aria-hidden="true" className="h-[29px] shrink-0 border-b border-line" />;
-  return null;
+function RoomHeading({
+  mode,
+  channel,
+  loading,
+}: {
+  mode: RailMode;
+  channel: ChannelSummary | null;
+  loading: boolean;
+}) {
+  if (loading || !channel) return <span className="min-w-0 flex-1" />;
+  return (
+    <h2 className="flex min-w-0 flex-1 items-baseline gap-2">
+      {mode === 'letters' ? (
+        <span className="shrink-0 text-sm font-semibold text-content">
+          <span aria-hidden="true" className="mr-0.5 text-faint">
+            #
+          </span>
+          {channel.name}
+        </span>
+      ) : (
+        <span className="sr-only">#{channel.name}</span>
+      )}
+      {channel.topic ? (
+        <span className="min-w-0 truncate text-xs text-faint">{channel.topic}</span>
+      ) : null}
+    </h2>
+  );
 }
