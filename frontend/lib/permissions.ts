@@ -26,6 +26,8 @@ export const ACTIONS = {
   decideTriage: 'project:update',
   /** Start a direct message: New message, Message on a profile; a guest answers only. */
   startDirect: 'direct:create',
+  /** Draw a meeting on the calendar, or make one from its button. */
+  scheduleMeeting: 'meeting:create',
 } as const satisfies Record<string, Permission>;
 
 export type Action = keyof typeof ACTIONS;

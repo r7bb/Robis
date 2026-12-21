@@ -239,13 +239,14 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Draw a meeting on the calendar, answer it from its card.** Press and
+  drag on empty time in the calendar to make a meeting, and open any meeting
+  as a card to answer yes, maybe or no.
+- **Every chat room in a row, with what waits in each.** The chat now shows
+  all its rooms in a row under its header, each with its unread count, one
+  tap to switch.
 - **Stop watching a board from the inbox.** A notice that a board you watch
   has a new issue now offers to stop watching that board, right there.
-- **The sidebar marks the boards you watch.** Boards you watch now show a
-  small eye beside their name in the sidebar.
-- **Leaving a workspace ends your board watches there.** When you leave a
-  workspace, or are removed, the boards you watched there are no longer
-  watched.
 
 <!-- latest:end -->
 

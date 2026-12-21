@@ -46,6 +46,36 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-21',
     area: 'Product',
+    title: 'Draw a meeting on the calendar, answer it from its card',
+    brief:
+      'Press and drag on empty time in the calendar to make a meeting, and open any meeting as a card to answer yes, maybe or no.',
+    summary:
+      'The calendar showed meetings but every new one started on the Meetings page. Now pressing on empty time in the week view and dragging down draws a meeting in quarter hours, with its start, end and length shown as you go, and letting go opens the schedule form already filled in. A single press makes half an hour, and a faint line follows the pointer with the time under it. A New meeting button does the same from the next free slot. Pressing a meeting opens a small card beside it with its time, where it sits in a weekly series and your answer, which you can change there. The red now line also shows the time.',
+    checked:
+      'Tests that a drag snaps to quarter hours in either direction, that a press makes half an hour, that a drawn meeting stops at the end of the day including a 25 hour day when the clocks change, that the card sits beside the meeting and inside the window, and that the weekly line counts the right meeting. Lint, typecheck, knip and the full suite.',
+    feature: {
+      name: 'Draw a meeting',
+      where: 'Calendar, week view',
+      layers: [
+        'Screen: press and drag on empty time, or press New meeting, and the schedule form opens with the drawn start and length; press a meeting for its card',
+        'API: the existing schedule and answer routes, so who may make a meeting and who may answer is checked as before',
+      ],
+    },
+  },
+  {
+    date: '2026-12-21',
+    area: 'Product',
+    title: 'Every chat room in a row, with what waits in each',
+    brief:
+      'The chat now shows all its rooms in a row under its header, each with its unread count, one tap to switch.',
+    summary:
+      'Rooms were chosen from a list under the open room’s name, so a busy #general could go unseen while you sat in another room. Now every room sits in a row across the top of the chat, on the panel and on a phone alike, in the same order as the list. A room with messages waiting is in bold with its count, and the count gives a small bump when a new message lands there. Muted rooms stay quiet and dimmed. Left and Right move along the row, and the open room is always kept in view.',
+    checked:
+      'Tests that the row keeps the list’s order, counts only rooms you are not in, leaves muted rooms without a count and caps large counts. Lint, typecheck, knip and the full suite.',
+  },
+  {
+    date: '2026-12-21',
+    area: 'Product',
     title: 'Stop watching a board from the inbox',
     brief:
       'A notice that a board you watch has a new issue now offers to stop watching that board, right there.',

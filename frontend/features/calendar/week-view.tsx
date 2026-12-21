@@ -1,16 +1,21 @@
 'use client';
 
 import { contracts } from '@robis/shared';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { type DragEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { call } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { busyElsewhere } from '../../lib/key-guard.ts';
 import { may } from '../../lib/permissions.ts';
+import { useMyId, usePeople } from '../../lib/use-people.ts';
 import { useTimeZone } from '../../lib/use-time-zone.ts';
+import { ScheduleDialog } from '../meetings/schedule-dialog.tsx';
+import { useScheduleMeeting } from '../meetings/use-meetings.ts';
 import { useWorkspaceRole } from '../workspace/page-frame.tsx';
 import { weekStepFor } from './calendar-keys.ts';
 import { carriesDue, DUE_TYPE } from './due-drag.ts';
+import { MeetingPeek } from './meeting-peek.tsx';
+import type { Span } from './use-create-drag.ts';
 import { useDueMove } from './use-due-move.ts';
 import {
   type Day,
@@ -195,6 +200,52 @@ function PhoneDay({
   );
 }
 
+/**
+ * Making a meeting from the week: one drawn on a day's empty time, or from
+ * the New meeting button, named in the usual dialog. The drawn block stays
+ * in view until the dialog closes, and the week reloads once it is made.
+ */
+function useWeekScheduling(workspaceId: string) {
+  const queryClient = useQueryClient();
+  const schedule = useScheduleMeeting(workspaceId);
+  const { list: members } = usePeople(workspaceId);
+  const me = useMyId();
+  // The span drawn (null start for the button: the dialog picks the next slot).
+  // Kept after closing, so the dialog's lengths do not change while it leaves.
+  const [drafting, setDrafting] = useState<{ span: Span | null; open: boolean } | null>(null);
+  const close = () => {
+    setDrafting((now) => (now ? { ...now, open: false } : null));
+    schedule.reset();
+  };
+  const dialog = (
+    <ScheduleDialog
+      open={drafting?.open === true}
+      initialStart={drafting?.span?.start ?? null}
+      initialMinutes={drafting?.span?.minutes ?? null}
+      members={members}
+      currentUserId={me}
+      saving={schedule.isPending}
+      error={schedule.error ? (schedule.error as Error).message : null}
+      onCancel={close}
+      onSubmit={(meeting) =>
+        schedule.mutate(meeting, {
+          onSuccess: () => {
+            close();
+            void queryClient.invalidateQueries({ queryKey: ['calendar-week', workspaceId] });
+          },
+        })
+      }
+    />
+  );
+  return {
+    dialog,
+    /** The drawn span waiting to be named, to keep on its day meanwhile. */
+    pending: drafting?.open ? drafting.span : null,
+    draw: (span: Span) => setDrafting({ span, open: true }),
+    fresh: () => setDrafting({ span: null, open: true }),
+  };
+}
+
 export function WeekView({ workspaceId }: { workspaceId: string }) {
   const { t, plural } = useT();
   const zone = useTimeZone();
@@ -226,6 +277,15 @@ export function WeekView({ workspaceId }: { workspaceId: string }) {
   const dueOn = (day: Day) => issues.filter((issue) => issue.dueOn === dateKey(day));
   const { role } = useWorkspaceRole();
   const canMove = may(role, 'editIssue');
+  const canSchedule = may(role, 'scheduleMeeting');
+  const scheduling = useWeekScheduling(workspaceId);
+  // The meeting whose card is open, and the block it opened from.
+  // Tied to the week it was opened in: stepping to another week closes it.
+  const [peek, setPeek] = useState<{
+    meeting: Occurrence;
+    block: HTMLElement;
+    firstDay: string;
+  } | null>(null);
   const move = useDueMove(workspaceId, weekKey);
   // The day a dragged issue is over, lit so it is plain where it will land.
   const [over, setOver] = useState<string | null>(null);
@@ -274,6 +334,16 @@ export function WeekView({ workspaceId }: { workspaceId: string }) {
             ].join(' · ')}
           </p>
         </div>
+        {canSchedule ? (
+          <button
+            type="button"
+            onClick={scheduling.fresh}
+            className="h-9 rounded-lg bg-accent px-3 text-xs font-semibold text-accent-contrast shadow-card transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft motion-safe:active:scale-[0.98]"
+            title={t('calendar.newMeetingTip')}
+          >
+            {t('calendar.newMeeting')}
+          </button>
+        ) : null}
         <div className="inline-flex items-center gap-0.5 rounded-lg border border-line/70 bg-raised p-0.5 shadow-card">
           <button
             type="button"
@@ -357,6 +427,18 @@ export function WeekView({ workspaceId }: { workspaceId: string }) {
                 meetings={meetingsOn(day)}
                 now={now}
                 isToday={sameDay(day, today)}
+                canCreate={canSchedule}
+                pending={
+                  scheduling.pending && placeOn(day, scheduling.pending.start, 1, zone)
+                    ? scheduling.pending
+                    : null
+                }
+                onDrafted={scheduling.draw}
+                onOpenMeeting={(meeting, block) =>
+                  setPeek((open) =>
+                    open?.block === block ? null : { meeting, block, firstDay: week.firstDay },
+                  )
+                }
               />
             ))}
           </div>
@@ -367,6 +449,17 @@ export function WeekView({ workspaceId }: { workspaceId: string }) {
           </p>
         ) : null}
       </div>
+      {scheduling.dialog}
+      {peek && peek.firstDay === week.firstDay && peek.block.isConnected ? (
+        <MeetingPeek
+          key={`${peek.meeting.meetingId}-${peek.meeting.week}`}
+          workspaceId={workspaceId}
+          meeting={peek.meeting}
+          anchor={peek.block}
+          zone={zone}
+          onClose={() => setPeek(null)}
+        />
+      ) : null}
     </section>
   );
 }

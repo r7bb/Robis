@@ -47,8 +47,20 @@ export const en = {
   'calendar.hours': 'The week, hour by hour',
   'calendar.nothing': 'Nothing planned',
   'calendar.dueItem': 'Due:',
-  'calendar.noMeetings': 'No meetings this week. Schedule one from Meetings and it appears here.',
+  'calendar.noMeetings':
+    'No meetings this week. Press and drag on empty time to make one, or use New meeting.',
   'calendar.span': '{start} to {end}',
+  'calendar.newMeeting': 'New meeting',
+  'calendar.newMeetingTip': 'New meeting, or press and drag on empty time',
+  'calendar.peekGoing': 'Going?',
+  'calendar.peekAnswer': 'Your answer',
+  'calendar.peekYes': 'Yes',
+  'calendar.peekMaybe': 'Maybe',
+  'calendar.peekNo': 'No',
+  'calendar.peekNotInvited': 'You are not invited to this one.',
+  'calendar.peekUnsaved': 'Your answer could not be saved. Try again in a moment.',
+  'calendar.peekMore': 'Agenda, notes and who is coming',
+  'calendar.repeat': 'Weekly, {at} of {count}',
 
   // Spaces.
   'spaces.title': 'Spaces',

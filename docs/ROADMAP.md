@@ -158,7 +158,9 @@ workflow builder, by decision.
 **Calendar (B8).** A private feed per person, revocable; weekly
 repeating meetings kept at the organiser's local time across clock
 changes; .ics import, with invitees matched to the roster for admins; and
-a week view of meetings and due issues in the viewer's own zone.
+a week view of meetings and due issues in the viewer's own zone, where
+pressing and dragging on empty time draws a meeting in quarter hours and
+a meeting opens as a card to answer yes, maybe or no.
 
 **Direct messages.** One to one, or groups of three to eight, behind an
 owner's switch that starts off. Their own tables, reached only through

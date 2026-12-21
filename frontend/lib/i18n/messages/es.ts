@@ -45,8 +45,19 @@ export const es: Record<MessageKey, string> = {
   'calendar.nothing': 'Nada previsto',
   'calendar.dueItem': 'Vence:',
   'calendar.noMeetings':
-    'No hay reuniones esta semana. Programa una desde Reuniones y aparecerá aquí.',
+    'No hay reuniones esta semana. Pulsa y arrastra sobre un hueco libre para crear una, o usa Nueva reunión.',
   'calendar.span': '{start} a {end}',
+  'calendar.newMeeting': 'Nueva reunión',
+  'calendar.newMeetingTip': 'Nueva reunión, o pulsa y arrastra sobre un hueco libre',
+  'calendar.peekGoing': '¿Vas?',
+  'calendar.peekAnswer': 'Tu respuesta',
+  'calendar.peekYes': 'Sí',
+  'calendar.peekMaybe': 'Quizá',
+  'calendar.peekNo': 'No',
+  'calendar.peekNotInvited': 'No estás invitado a esta.',
+  'calendar.peekUnsaved': 'No se pudo guardar tu respuesta. Inténtalo de nuevo en un momento.',
+  'calendar.peekMore': 'Orden del día, notas y quién viene',
+  'calendar.repeat': 'Semanal, {at} de {count}',
 
   'spaces.title': 'Espacios',
   'spaces.lead':

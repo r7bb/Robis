@@ -4,7 +4,9 @@ import type { contracts, ResponseOf } from '@robis/shared';
 import Link from 'next/link';
 import { formatClock } from '../../lib/i18n/format.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
+import { spanWords } from './create-drag.ts';
 import { DUE_TYPE } from './due-drag.ts';
+import { type Span, useCreateDrag } from './use-create-drag.ts';
 import { type Day, hourAt, isWeekend, lanes, nowOn, placeOn, toneIndex } from './week-model.ts';
 
 /**
@@ -48,19 +50,25 @@ function MeetingBlock({
   meeting,
   at,
   lane,
+  onOpen,
 }: {
   meeting: Occurrence;
   at: { top: number; height: number };
   lane: { lane: number; lanes: number };
+  /** Opens its card, beside the block. */
+  onOpen?: (meeting: Occurrence, block: HTMLElement) => void;
 }) {
   const { t } = useT();
   const tone = toneOf(meeting);
   const short = at.height * 24 < 0.75;
   const ends = new Date(new Date(meeting.startsAt).getTime() + meeting.durationMinutes * 60_000);
   return (
-    <div
+    <button
+      type="button"
+      data-meeting
+      onClick={(event) => onOpen?.(meeting, event.currentTarget)}
       title={`${meeting.title}, ${t('calendar.span', { start: time.format(new Date(meeting.startsAt)), end: time.format(ends) })}`}
-      className={`absolute overflow-hidden rounded-md pl-2.5 pr-1.5 py-1 text-[11px] leading-tight text-content shadow-card ring-1 ring-line/50 transition hover:z-10 hover:shadow-pop ${tone.wash} ${standing(meeting)}`}
+      className={`absolute cursor-pointer overflow-hidden rounded-md pl-2.5 pr-1.5 py-1 text-left text-[11px] leading-tight text-content shadow-card ring-1 ring-line/50 transition hover:z-10 hover:shadow-pop focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${tone.wash} ${standing(meeting)}`}
       style={{
         top: `calc(${at.top * 100}% + 1px)`,
         height: `max(calc(${at.height * 100}% - 2px), 1.25rem)`,
@@ -72,15 +80,55 @@ function MeetingBlock({
         aria-hidden="true"
         className={`absolute inset-y-1 left-1 w-[3px] rounded-full ${tone.bar}`}
       />
-      <p className="truncate font-medium">{meeting.title}</p>
+      <span className="block truncate font-medium">{meeting.title}</span>
       {short ? null : (
-        <p className="truncate tabular-nums text-muted">
+        <span className="block truncate tabular-nums text-muted">
           {t('calendar.span', {
             start: time.format(new Date(meeting.startsAt)),
             end: time.format(ends),
           })}
-        </p>
+        </span>
       )}
+    </button>
+  );
+}
+
+/**
+ * The meeting being drawn, or waiting to be named: a dashed block with
+ * its times and length, so it is plain what a release will make.
+ */
+function DraftBlock({ day, zone, span }: { day: Day; zone: string; span: Span }) {
+  const { t } = useT();
+  const at = placeOn(day, span.start, span.minutes, zone);
+  if (!at) return null;
+  const ends = new Date(span.start.getTime() + span.minutes * 60_000);
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-x-0.5 z-10 overflow-hidden rounded-md border border-dashed border-accent-soft bg-accent/15 px-2 py-1 text-[11px] leading-tight text-content shadow-pop"
+      style={{ top: `${at.top * 100}%`, height: `max(${at.height * 100}%, 1.25rem)` }}
+    >
+      <p className="truncate font-medium tabular-nums">
+        {t('calendar.span', { start: time.format(span.start), end: time.format(ends) })}
+      </p>
+      <p className="truncate tabular-nums text-muted">{spanWords(span.minutes)}</p>
+    </div>
+  );
+}
+
+/** A faint line and time under a resting mouse: where a press would start. */
+function HoverHint({ day, zone, at }: { day: Day; zone: string; at: Date }) {
+  const place = placeOn(day, at, 15, zone);
+  if (!place) return null;
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-x-0 z-[5] border-t border-accent-soft/50"
+      style={{ top: `${place.top * 100}%` }}
+    >
+      <span className="absolute left-1 top-0.5 rounded bg-raised/90 px-1 text-[10px] tabular-nums text-muted shadow-card">
+        {time.format(at)}
+      </span>
     </div>
   );
 }
@@ -91,13 +139,30 @@ export function DayColumn({
   meetings,
   now,
   isToday,
+  canCreate = false,
+  pending = null,
+  onDrafted,
+  onOpenMeeting,
 }: {
   day: Day;
   zone: string;
   meetings: Occurrence[];
   now: Date;
   isToday: boolean;
+  /** Whether pressing on empty time draws a new meeting. */
+  canCreate?: boolean;
+  /** A drawn meeting waiting to be named in the dialog, kept in view meanwhile. */
+  pending?: Span | null;
+  onDrafted?: (span: Span) => void;
+  onOpenMeeting?: (meeting: Occurrence, block: HTMLElement) => void;
 }) {
+  const create = useCreateDrag({
+    day,
+    zone,
+    enabled: canCreate && onDrafted !== undefined,
+    onDrafted: (span) => onDrafted?.(span),
+  });
+  const draft = create.live ?? pending;
   const placed = meetings
     .map((meeting) => ({
       meeting,
@@ -111,7 +176,12 @@ export function DayColumn({
   const nowAt = isToday ? nowOn(day, now, zone) : null;
   const shade = isToday ? 'bg-accent/[0.04]' : isWeekend(day) ? 'bg-raised/50' : '';
   return (
-    <div className={`relative border-l border-line/60 ${shade}`} style={{ height: DAY_PX }}>
+    // A mouse enhancement: the New meeting button makes the same from the keyboard.
+    <div
+      className={`relative border-l border-line/60 ${shade} ${canCreate ? 'cursor-crosshair' : ''}`}
+      style={{ height: DAY_PX }}
+      {...create.handlers}
+    >
       {HOURS.map((hour) => (
         <div
           key={hour}
@@ -125,6 +195,7 @@ export function DayColumn({
           meeting={meeting}
           at={at}
           lane={laid[i]!}
+          onOpen={onOpenMeeting}
         />
       ))}
       {nowAt === null ? null : (
@@ -134,8 +205,13 @@ export function DayColumn({
           style={{ top: `${nowAt * 100}%` }}
         >
           <span className="absolute -left-[5px] -top-[6px] h-2.5 w-2.5 rounded-full bg-rose-500" />
+          <span className="absolute right-1 -top-[9px] rounded bg-surface px-1 text-[10px] font-semibold leading-4 tabular-nums text-rose-300 ring-1 ring-rose-500/50">
+            {time.format(now)}
+          </span>
         </div>
       )}
+      {draft ? <DraftBlock day={day} zone={zone} span={draft} /> : null}
+      {create.hoverAt ? <HoverHint day={day} zone={zone} at={create.hoverAt} /> : null}
     </div>
   );
 }

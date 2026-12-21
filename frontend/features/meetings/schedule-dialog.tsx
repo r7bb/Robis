@@ -24,6 +24,26 @@ const REPEATS = [4, 8, 13, 26, 52] as const;
 
 const DURATIONS = [15, 30, 45, 60, 90, 120] as const;
 
+/** The lengths on offer, with one drawn on the calendar among them in order. */
+function durationsWith(drawn: number | null): number[] {
+  const all = new Set<number>(DURATIONS);
+  if (drawn !== null) all.add(drawn);
+  return [...all]
+    .filter((minutes) => minutes >= MEETING_MIN_MINUTES && minutes <= MEETING_MAX_MINUTES)
+    .sort((a, b) => a - b);
+}
+
+/** "75 minutes", or "1 hour 15 minutes" past an hour, for the length list. */
+function durationName(minutes: number): string {
+  if (minutes < 60 || minutes % 15 !== 0 || DURATIONS.includes(minutes as never)) {
+    return `${minutes} minutes`;
+  }
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  const hourWord = `${hours} ${hours === 1 ? 'hour' : 'hours'}`;
+  return rest === 0 ? hourWord : `${hourWord} ${rest} minutes`;
+}
+
 const INPUT =
   'w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-content placeholder:text-faint outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60';
 
@@ -81,8 +101,14 @@ export function ScheduleDialog({
   error,
   onCancel,
   onSubmit,
+  initialStart = null,
+  initialMinutes = null,
 }: {
   open: boolean;
+  /** Where it starts when it opens, as drawn on the calendar; else the next half hour. */
+  initialStart?: Date | null;
+  /** How long, as drawn on the calendar; else half an hour. */
+  initialMinutes?: number | null;
   members: Member[];
   currentUserId: string | null;
   saving: boolean;
@@ -127,11 +153,11 @@ export function ScheduleDialog({
 
     setTitle('');
     setAgenda('');
-    setStartsAt(toLocalInputValue(nextSlot()));
-    setDurationMinutes(30);
+    setStartsAt(toLocalInputValue(initialStart ?? nextSlot()));
+    setDurationMinutes(initialMinutes ?? 30);
     setJoinUrl('');
     setInvited(new Set());
-  }, [open]);
+  }, [open, initialStart, initialMinutes]);
 
   function toggle(userId: string) {
     setInvited((current) => {
@@ -226,11 +252,9 @@ export function ScheduleDialog({
               onChange={(event) => setDurationMinutes(Number(event.target.value))}
               className={INPUT}
             >
-              {DURATIONS.filter(
-                (minutes) => minutes >= MEETING_MIN_MINUTES && minutes <= MEETING_MAX_MINUTES,
-              ).map((minutes) => (
+              {durationsWith(initialMinutes).map((minutes) => (
                 <option key={minutes} value={minutes}>
-                  {minutes} minutes
+                  {durationName(minutes)}
                 </option>
               ))}
             </select>
