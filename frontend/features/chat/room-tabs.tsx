@@ -1,21 +1,17 @@
 'use client';
 
-import { PlusIcon, PushPinSimpleIcon } from '@phosphor-icons/react';
+import { PushPinSimpleIcon } from '@phosphor-icons/react';
 import { contracts } from '@robis/shared';
-import { CHANNEL_NAME_MAX_LENGTH } from '@robis/shared/limits';
 import { useQuery } from '@tanstack/react-query';
 import {
-  type FormEvent,
   type KeyboardEvent,
   type MouseEvent,
   useEffect,
-  useId,
   useLayoutEffect,
   useRef,
   useState,
 } from 'react';
 import { ActionMenu, type MenuPoint } from '../../components/action-menu.tsx';
-import { InlineError } from '../../components/ui/primitives.tsx';
 import { call } from '../../lib/api.ts';
 import { formatClock } from '../../lib/i18n/format.ts';
 import { chatDraftBox } from '../../lib/kept-draft.ts';
@@ -23,6 +19,7 @@ import { usePinnedRooms } from '../../lib/pinned-rooms.ts';
 import { useBumpOnRise } from '../../lib/use-bump-on-rise.ts';
 import { useKeptDraftBoxes } from '../../lib/use-kept-draft.ts';
 import { roomChoices } from './room-choices.ts';
+import { AllRooms, NewRoom } from './room-tab-tools.tsx';
 import { HOME_ROOM, heldOrder, previewOf, type RoomTab, roomTabs, tabOrder } from './room-tabs.ts';
 import type { ChannelSummary } from './types.ts';
 
@@ -86,7 +83,7 @@ export function RoomTabs({
     if (event.currentTarget.matches(':hover')) return;
     setHeld(null);
   };
-  const edges = useScrollEdges(strip);
+  const edges = useScrollEdges(strip, tabs.map((tab) => tab.label).join('|'));
   const bar = useOpenBar(strip, openId, tabs.map((tab) => tab.id).join());
 
   const stopPeek = () => {
@@ -191,6 +188,7 @@ export function RoomTabs({
           />
         ) : null}
       </ul>
+      {edges.left || edges.right ? <AllRooms tabs={tabs} onSelect={onSelect} /> : null}
       {canCreate ? (
         <NewRoom creating={creating} createError={createError} onCreate={onCreate} />
       ) : null}
@@ -215,8 +213,12 @@ function stepTo(key: string, at: number, count: number): number | null {
   return null;
 }
 
-/** Whether the strip has more to either side, to fade that edge. */
-function useScrollEdges(strip: React.RefObject<HTMLUListElement | null>) {
+/**
+ * Whether the strip has more to either side, to fade that edge. Measured on
+ * every resize and whenever the tabs change, as rooms that load after the
+ * strip is drawn widen what it holds without resizing it.
+ */
+function useScrollEdges(strip: React.RefObject<HTMLUListElement | null>, tabsKey: string) {
   const [edges, setEdges] = useState({ left: false, right: false });
   const measure = () => {
     const box = strip.current;
@@ -233,6 +235,8 @@ function useScrollEdges(strip: React.RefObject<HTMLUListElement | null>) {
     observer.observe(box);
     return () => observer.disconnect();
   }, []);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: tabsKey is what changes the strip's contents
+  useEffect(measure, [tabsKey]);
   return { ...edges, measure };
 }
 
@@ -406,93 +410,6 @@ function RoomPreview({ workspaceId, peek }: { workspaceId: string; peek: Peek })
           <p className="text-faint">No messages yet.</p>
         )}
       </div>
-    </div>
-  );
-}
-
-/** + after the tabs: a name, then Enter, makes the room and opens it. */
-function NewRoom({
-  creating,
-  createError,
-  onCreate,
-}: {
-  creating: boolean;
-  createError: string | null;
-  onCreate: (name: string) => Promise<unknown>;
-}) {
-  const [open, setOpen] = useState(false);
-  const [name, setName] = useState('');
-  const fieldId = useId();
-  const box = useRef<HTMLDivElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const onPointer = (event: PointerEvent) => {
-      if (!box.current?.contains(event.target as Node)) setOpen(false);
-    };
-    document.addEventListener('pointerdown', onPointer);
-    return () => document.removeEventListener('pointerdown', onPointer);
-  }, [open]);
-
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    const trimmed = name.trim();
-    if (!trimmed || creating) return;
-    try {
-      await onCreate(trimmed);
-      setName('');
-      setOpen(false);
-    } catch {
-      // The reason shows below the field; it stays open to fix it.
-    }
-  }
-
-  return (
-    <div ref={box} className="relative flex shrink-0 items-center">
-      <button
-        ref={trigger}
-        type="button"
-        aria-expanded={open}
-        aria-label="New room"
-        title="New room"
-        onClick={() => setOpen((was) => !was)}
-        className="grid h-7 w-7 place-items-center rounded-md text-muted transition-colors hover:bg-content/5 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
-      >
-        <PlusIcon aria-hidden="true" size={14} weight="bold" />
-      </button>
-      {open ? (
-        <form
-          onSubmit={submit}
-          onKeyDown={(event) => {
-            if (event.key !== 'Escape') return;
-            event.preventDefault();
-            event.stopPropagation();
-            setOpen(false);
-            trigger.current?.focus();
-          }}
-          className="pop-in absolute right-0 top-full z-30 mt-1 w-60 rounded-lg border border-line bg-raised p-2 shadow-pop"
-        >
-          <label htmlFor={fieldId} className="mb-1 block text-xs font-medium text-muted">
-            New room
-          </label>
-          <input
-            id={fieldId}
-            // biome-ignore lint/a11y/noAutofocus: opened by asking for it, so the name is typed at once
-            autoFocus
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            maxLength={CHANNEL_NAME_MAX_LENGTH}
-            name="room"
-            autoComplete="off"
-            placeholder="A name, then Enter…"
-            className="w-full rounded-md border border-line bg-surface px-2 py-1.5 text-sm text-content placeholder:text-faint focus:border-accent-soft focus:outline-none"
-          />
-          <div aria-live="polite">
-            {createError ? <InlineError>{createError}</InlineError> : null}
-          </div>
-        </form>
-      ) : null}
     </div>
   );
 }

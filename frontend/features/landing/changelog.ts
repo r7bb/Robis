@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-21',
     area: 'Product',
+    title: 'Every room in one list when the tabs run out of room',
+    brief:
+      'When a workspace has more rooms than fit across the chat, a small arrow after the tabs lists them all, with what waits in each.',
+    summary:
+      'With many rooms, or a narrow chat, the tabs ran past the edge, and a room out of sight could only be found by scrolling them sideways. Now, whenever any tab is out of view, an arrow after the tabs opens a list of every room in the same order, #general first, each saying whether it is pinned, muted or has messages waiting, with a tick by the open one. Picking a room opens it. While every tab fits, the arrow is not there. The faded edge that hints at more tabs also now shows as soon as the rooms load, where before it waited for the tabs to be scrolled.',
+    checked:
+      'Checked in the browser on a fresh load with the chat at 300 pixels: the arrow appears, lists #general with a tick then #design and #launch, and picking #design opens it; at 480 pixels the arrow is gone. Lint, typecheck, knip and the tests the change touches.',
+  },
+  {
+    date: '2026-12-21',
+    area: 'Product',
     title: 'Alt-Up and Alt-Down move between chat rooms',
     brief:
       'With the chat open, Alt-Up and Alt-Down open the room before or after this one, along the tabs, as in Slack.',

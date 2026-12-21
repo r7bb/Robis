@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import {
   heldOrder,
+  listedLabelOf,
   previewOf,
   roomTabs,
   stepRoom,
@@ -151,5 +152,15 @@ describe('the room either side of the open one', () => {
   test('has nowhere to go with one room or none', () => {
     expect(stepRoom(['general'], 'general', 1)).toBeNull();
     expect(stepRoom([], null, 1)).toBeNull();
+  });
+});
+
+describe('a room in the list of every room', () => {
+  test('leaves out "open", since the list ticks the open room', () => {
+    expect(listedLabelOf({ label: '#general, open, 3 unread' })).toBe('#general, 3 unread');
+  });
+
+  test('keeps every other fact', () => {
+    expect(listedLabelOf({ label: '#design, pinned, muted' })).toBe('#design, pinned, muted');
   });
 });

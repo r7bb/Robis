@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Every room in one list when the tabs run out of room** (2026-12-21).
+  When a workspace has more rooms than fit across the chat, a small arrow
+  after the tabs lists them all, with what waits in each.
 - **Alt-Up and Alt-Down move between chat rooms** (2026-12-21). With the
   chat open, Alt-Up and Alt-Down open the room before or after this one,
   along the tabs, as in Slack.

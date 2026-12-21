@@ -44,6 +44,17 @@ function labelOf(name: string, tab: Facts) {
   return parts.join(', ');
 }
 
+/**
+ * A room's name in the list of every room: its label without "open", since
+ * the list ticks the open room.
+ */
+export function listedLabelOf(tab: Pick<RoomTab, 'label'>): string {
+  return tab.label
+    .split(', ')
+    .filter((part) => part !== 'open')
+    .join(', ');
+}
+
 /** The short facts on a room's preview, most telling first. */
 function factsOf(tab: Facts) {
   const facts: string[] = [];
