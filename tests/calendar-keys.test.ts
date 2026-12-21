@@ -17,6 +17,13 @@ describe('the week by keyboard', () => {
     expect(press('t')).toBe('today');
   });
 
+  test('M a new meeting, either case', () => {
+    expect(press('m')).toBe('newMeeting');
+    expect(press('M')).toBe('newMeeting');
+    expect(press('m', { metaKey: true })).toBeNull();
+    expect(press('m', { repeat: true })).toBeNull();
+  });
+
   test('nothing with Command, Ctrl or Alt, held down, or another key', () => {
     expect(press('j', { metaKey: true })).toBeNull();
     expect(press('k', { ctrlKey: true })).toBeNull();
@@ -30,7 +37,7 @@ describe('the week by keyboard', () => {
 describe('the ? list on the calendar', () => {
   test('names each key, and each key does what it says', () => {
     const steps = CALENDAR_SHORTCUTS.map((s) => press(s.keys[0]!.toLowerCase()));
-    expect(steps).toEqual(['next', 'previous', 'today']);
+    expect(steps).toEqual(['next', 'previous', 'today', 'newMeeting']);
   });
 
   test('only on the calendar', () => {

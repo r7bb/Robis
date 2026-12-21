@@ -239,15 +239,14 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **M starts a new meeting on the calendar.** On the calendar, M opens a new
+  meeting, as C does in Google Calendar, for anyone who may schedule one.
 - **Every room in one list when the tabs run out of room.** When a workspace
   has more rooms than fit across the chat, a small arrow after the tabs
   lists them all, with what waits in each.
 - **Alt-Up and Alt-Down move between chat rooms.** With the chat open,
   Alt-Up and Alt-Down open the room before or after this one, along the
   tabs, as in Slack.
-- **The time now beside the calendar’s hours.** On this week’s calendar the
-  time now sits in the column of hours, level with its red line, so it no
-  longer covers a meeting.
 
 <!-- latest:end -->
 

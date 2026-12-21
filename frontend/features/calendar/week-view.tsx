@@ -2,7 +2,7 @@
 
 import { contracts, instantOf } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
-import { type DragEvent, useEffect, useMemo, useState } from 'react';
+import { type DragEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { call } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { busyElsewhere } from '../../lib/key-guard.ts';
@@ -55,16 +55,34 @@ function useNow() {
   return now;
 }
 
-/** J or N, K or P, and T move the week, unless typing or a dialog has the key. */
-function useWeekKeys(setAnchor: (next: (anchor: Date) => Date) => void) {
+function moveWeek(
+  setAnchor: (next: (anchor: Date) => Date) => void,
+  step: 'next' | 'previous' | 'today',
+) {
+  if (step === 'today') setAnchor(() => new Date());
+  else setAnchor((anchor) => shiftWeeks(anchor, step === 'next' ? 1 : -1));
+}
+
+/**
+ * J or N, K or P, and T move the week, and M opens a new meeting for whoever
+ * may schedule one (newMeeting null otherwise), unless typing or a dialog
+ * has the key.
+ */
+function useWeekKeys(
+  setAnchor: (next: (anchor: Date) => Date) => void,
+  newMeeting: (() => void) | null,
+) {
+  const startMeeting = useRef(newMeeting);
+  startMeeting.current = newMeeting;
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       if (busyElsewhere(event)) return;
       const step = weekStepFor(event);
       if (!step) return;
+      const run = step === 'newMeeting' ? startMeeting.current : () => moveWeek(setAnchor, step);
+      if (!run) return;
       event.preventDefault();
-      if (step === 'today') setAnchor(() => new Date());
-      else setAnchor((anchor) => shiftWeeks(anchor, step === 'next' ? 1 : -1));
+      run();
     }
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
@@ -198,7 +216,6 @@ export function WeekView({ workspaceId }: { workspaceId: string }) {
   const now = useNow();
   const today = wallToday(now, zone);
   const [anchor, setAnchor] = useState(() => new Date());
-  useWeekKeys(setAnchor);
   const week = useMemo(() => weekOf(anchor, zone), [anchor, zone]);
   const weekKey = ['calendar-week', workspaceId, week.firstDay, zone];
   const data = useQuery({
@@ -221,6 +238,7 @@ export function WeekView({ workspaceId }: { workspaceId: string }) {
   const canMove = may(role, 'editIssue');
   const canSchedule = may(role, 'scheduleMeeting');
   const scheduling = useWeekScheduling(workspaceId);
+  useWeekKeys(setAnchor, canSchedule ? scheduling.fresh : null);
   // The meeting whose card is open, and the block it opened from.
   // Tied to the week it was opened in: stepping to another week closes it.
   const [peek, setPeek] = useState<{
@@ -298,6 +316,7 @@ export function WeekView({ workspaceId }: { workspaceId: string }) {
           <button
             type="button"
             onClick={scheduling.fresh}
+            aria-keyshortcuts="M"
             className="h-9 rounded-lg bg-accent px-3 text-xs font-semibold text-accent-contrast shadow-card transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft motion-safe:active:scale-[0.98]"
             title={t('calendar.newMeetingTip')}
           >

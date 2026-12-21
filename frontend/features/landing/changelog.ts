@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-21',
     area: 'Product',
+    title: 'M starts a new meeting on the calendar',
+    brief:
+      'On the calendar, M opens a new meeting, as C does in Google Calendar, for anyone who may schedule one.',
+    summary:
+      'Making a meeting from the calendar meant reaching for the New meeting button or drawing on the week. Now M opens the same form from the keyboard, its title ready to type in. C, which Google Calendar uses, already starts a new issue everywhere in Robis, so the calendar takes M for meeting. It works only for people who may schedule meetings, never while typing or with a dialog open, and the ? list on the calendar names it beside J, K and T. The New meeting button says so in its tip and to screen readers.',
+    checked:
+      'Checked in the browser on the calendar: M opened Schedule a meeting with an empty title in focus, Escape closed it, and ? listed the key under On the calendar. Tests for the key with and without Command or a held key, the ? list matching what each key does, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-21',
+    area: 'Product',
     title: 'Every room in one list when the tabs run out of room',
     brief:
       'When a workspace has more rooms than fit across the chat, a small arrow after the tabs lists them all, with what waits in each.',

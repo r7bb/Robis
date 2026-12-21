@@ -1,10 +1,11 @@
 /**
- * The week's single keys, as Google Calendar has them: J or N for the next
- * week, K or P for the one before, T back to this week. Never with Command,
- * Ctrl or Alt held, and never a held key repeating.
+ * The calendar's single keys, as Google Calendar has them: J or N for the
+ * next week, K or P for the one before, T back to this week, and M for a
+ * new meeting (Google's C is already New issue everywhere here). Never with
+ * Command, Ctrl or Alt held, and never a held key repeating.
  */
 
-export type WeekStep = 'next' | 'previous' | 'today';
+export type CalendarAct = 'next' | 'previous' | 'today' | 'newMeeting';
 
 type KeyLike = {
   key: string;
@@ -14,12 +15,13 @@ type KeyLike = {
   repeat: boolean;
 };
 
-const STEPS: Readonly<Record<string, WeekStep>> = {
+const STEPS: Readonly<Record<string, CalendarAct>> = {
   j: 'next',
   n: 'next',
   k: 'previous',
   p: 'previous',
   t: 'today',
+  m: 'newMeeting',
 };
 
 /** The week's keys as the ? list shows them. */
@@ -27,6 +29,7 @@ export const CALENDAR_SHORTCUTS: readonly { does: string; keys: readonly string[
   { does: 'The next week', keys: ['J'] },
   { does: 'The week before', keys: ['K'] },
   { does: 'Back to this week', keys: ['T'] },
+  { does: 'New meeting, if you may schedule', keys: ['M'] },
 ];
 
 /** A profile's key as the ? list shows it (use-edit-key.ts). */
@@ -45,7 +48,7 @@ export function pageShortcutsFor(
   return undefined;
 }
 
-export function weekStepFor(event: KeyLike): WeekStep | null {
+export function weekStepFor(event: KeyLike): CalendarAct | null {
   if (event.metaKey || event.ctrlKey || event.altKey || event.repeat) return null;
   return STEPS[event.key.toLowerCase()] ?? null;
 }

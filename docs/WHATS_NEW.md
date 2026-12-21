@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **M starts a new meeting on the calendar** (2026-12-21). On the calendar,
+  M opens a new meeting, as C does in Google Calendar, for anyone who may
+  schedule one.
 - **Every room in one list when the tabs run out of room** (2026-12-21).
   When a workspace has more rooms than fit across the chat, a small arrow
   after the tabs lists them all, with what waits in each.

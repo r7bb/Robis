@@ -48,7 +48,7 @@ export const es: Record<MessageKey, string> = {
     'No hay reuniones esta semana. Pulsa y arrastra sobre un hueco libre para crear una, o usa Nueva reunión.',
   'calendar.span': '{start} a {end}',
   'calendar.newMeeting': 'Nueva reunión',
-  'calendar.newMeetingTip': 'Nueva reunión, o pulsa y arrastra sobre un hueco libre',
+  'calendar.newMeetingTip': 'Nueva reunión (M), o pulsa y arrastra sobre un hueco libre',
   'calendar.peekGoing': '¿Vas?',
   'calendar.peekAnswer': 'Tu respuesta',
   'calendar.peekYes': 'Sí',
