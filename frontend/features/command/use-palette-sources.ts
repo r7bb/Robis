@@ -5,11 +5,13 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { call } from '../../lib/api.ts';
+import { joinableMeeting } from '../../lib/next-meeting.ts';
 import { recentIssues } from '../../lib/recent-issues.ts';
 import { useDebounced } from '../../lib/use-debounced.ts';
 import { type WorkspaceSources, workspaceCommands } from '../../lib/workspace-commands.ts';
 import { openCapture } from '../capture/capture.ts';
 import { useChannels } from '../chat/use-chat.ts';
+import { useMinute, useTodayMeetings } from '../home/use-today-meetings.ts';
 import { openShortcuts } from '../workspace/workspace-shortcuts.tsx';
 
 /** Wait this long after typing stops before searching, as the search box does: searches are rate limited. */
@@ -69,6 +71,11 @@ export function usePaletteSources(
     placeholderData: keepPreviousData,
   });
 
+  // The same day's meetings as the top bar's Next up, so rarely a request.
+  const now = useMinute();
+  const today = useTodayMeetings(now);
+  const joinable = now && today.data ? joinableMeeting(today.data.meetings, now) : null;
+
   const sources: WorkspaceSources = {
     workspaceId,
     projects: projects.data?.projects ?? [],
@@ -88,6 +95,13 @@ export function usePaletteSources(
     capture: openCapture,
     ...(pageListsShortcuts ? {} : { help: openShortcuts }),
     recent,
+    join: joinable
+      ? {
+          title: joinable.meeting.title,
+          when: joinable.when,
+          run: () => window.open(joinable.meeting.joinUrl, '_blank', 'noopener,noreferrer'),
+        }
+      : null,
   };
   return {
     ...workspaceCommands(sources),

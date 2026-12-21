@@ -279,3 +279,25 @@ describe('pages', () => {
     expect(visited).toEqual(['/status']);
   });
 });
+
+describe('joining a meeting', () => {
+  test('a meeting to join now is offered first, saying when', () => {
+    let joined = 0;
+    const { s } = sources({
+      join: { title: 'Design review', when: 'in 5 min', run: () => joined++ },
+    });
+    const { local } = workspaceCommands(s);
+    const join = byId(local, 'join-meeting');
+    expect(join.group).toBe('Now');
+    expect(join.title).toBe('Join Design review');
+    expect(join.hint).toBe('in 5 min');
+    expect(join.keywords).toContain('call');
+    join.run?.();
+    expect(joined).toBe(1);
+  });
+
+  test('nothing to join, no command', () => {
+    const { local } = workspaceCommands(sources({ join: null }).s);
+    expect(local.some((c) => c.id === 'join-meeting')).toBe(false);
+  });
+});

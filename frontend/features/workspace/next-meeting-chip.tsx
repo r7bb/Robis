@@ -1,8 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { nextMeeting } from '../../lib/next-meeting.ts';
-import { meetingState } from '../../lib/today.ts';
+import { joinableMeeting, nextMeeting, whenOf } from '../../lib/next-meeting.ts';
 import { useMinute, useTodayMeetings } from '../home/use-today-meetings.ts';
 
 /**
@@ -17,10 +16,8 @@ export function NextMeetingChip() {
   const next = now && meetings.data ? nextMeeting(meetings.data.meetings, now) : null;
   if (!now || !next) return null;
   const { meeting } = next;
-  const joinable =
-    meeting.joinUrl &&
-    meetingState(new Date(meeting.startsAt), meeting.durationMinutes, now) !== 'later';
-  const when = next.state === 'now' ? `${next.minutesLeft} min left` : `in ${next.minutesAway} min`;
+  const joinable = joinableMeeting([meeting], now) !== null;
+  const when = whenOf(next);
   return (
     <span className="crumb-next ml-2 min-w-0 shrink items-center gap-1.5 rounded-full border border-accent/40 bg-accent/10 py-0.5 pl-2.5 pr-1 text-xs">
       <span

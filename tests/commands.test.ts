@@ -125,6 +125,20 @@ describe('laying the list out', () => {
     ]);
   });
 
+  test('a meeting to join now leads, before anything is typed too', () => {
+    const withJoin = [
+      ...list,
+      command('recent:i1', 'REL-4 Fix the lift', { group: 'Recent' }),
+      command('join-meeting', 'Join Design review', { group: 'Now' }),
+    ];
+    expect(arrangeCommands(withJoin, { browsing: true }).map((s) => s.group)).toEqual([
+      'Now',
+      'Recent',
+      'Actions',
+      'Boards',
+    ]);
+  });
+
   test('asking Sapha in words waits below a command that matched, and leads when none did', () => {
     const ask = command('sapha-ask', 'Ask Sapha: “ask sapha”', { group: 'Sapha' });
     const read = command('sapha', 'Move REL-2 to Done', { group: 'Sapha' });

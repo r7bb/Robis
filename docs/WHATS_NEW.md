@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Join the meeting starting now from the palette** (2026-12-21). When a
+  meeting with a join link is under way or about to start, the palette
+  offers Join first, saying how soon.
 - **M starts a new meeting on the calendar** (2026-12-21). On the calendar,
   M opens a new meeting, as C does in Google Calendar, for anyone who may
   schedule one.

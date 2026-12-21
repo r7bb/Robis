@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-21',
     area: 'Product',
+    title: 'Join the meeting starting now from the palette',
+    brief:
+      'When a meeting with a join link is under way or about to start, the palette offers Join first, saying how soon.',
+    summary:
+      'The Join for a meeting lived only on the top bar’s Next up, which steps aside when the bar is short of room. Now, from a few minutes before a meeting with a link starts until it ends, the palette (Command-K) leads with a Now line, Join and the meeting’s name, saying “in 5 min” or “20 min left”. Enter opens the link in a new tab. It finds the same meeting as Next up, in any of your workspaces, and also answers to words like call, video and meeting. With nothing to join, there is no Now line.',
+    checked:
+      'Checked in the browser with a meeting made to start five minutes on: the palette opened on Now, Join Launch go/no-go, in 5 min, and typing call found it; the meeting was then deleted. Tests for which meeting can be joined (under way, a few minutes off, further off, no link, over), the command and its place above recent issues, lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-21',
+    area: 'Product',
     title: 'M starts a new meeting on the calendar',
     brief:
       'On the calendar, M opens a new meeting, as C does in Google Calendar, for anyone who may schedule one.',

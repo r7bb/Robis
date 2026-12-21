@@ -47,6 +47,8 @@ export type WorkspaceSources = {
   help?: () => void;
   /** Issues opened lately on this device, newest first (recent-issues.ts). */
   recent?: readonly RecentIssue[];
+  /** A meeting under way or about to start that has a link (next-meeting.ts); none when null. */
+  join?: { title: string; when: string; run: () => void } | null;
   go: (href: string) => void;
 };
 
@@ -245,6 +247,19 @@ function hitCommands(s: WorkspaceSources): Command[] {
 export function workspaceCommands(s: WorkspaceSources): { local: Command[]; found: Command[] } {
   const open = s.projects.filter((project) => !project.archived);
   const local: Command[] = [
+    // The palette's Join, as Notion Calendar has one for the next meeting.
+    ...(s.join
+      ? [
+          {
+            id: 'join-meeting',
+            title: `Join ${s.join.title}`,
+            group: 'Now' as const,
+            keywords: ['meeting', 'call', 'video', 'join'],
+            hint: s.join.when,
+            run: s.join.run,
+          },
+        ]
+      : []),
     ...(s.recent ?? []).map<Command>((issue) => ({
       id: `recent:${issue.id}`,
       title: `${issue.key} ${issue.title}`,

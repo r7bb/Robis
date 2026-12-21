@@ -1,5 +1,7 @@
 /** The meeting worth a line in the top bar: one under way, or one starting within the hour. */
 
+import { meetingState } from './today.ts';
+
 const MINUTE = 60_000;
 /** Further off than this, a meeting is not news yet. */
 const SOON_MINUTES = 60;
@@ -40,4 +42,27 @@ export function nextMeeting<M extends Meeting>(
     .sort((a, b) => a.start - b.start)[0];
   if (!soon) return null;
   return { meeting: soon.m, state: 'soon', minutesAway: Math.ceil((soon.start - at) / MINUTE) };
+}
+
+/** How the top bar and the palette say when it is: "12 min left", "in 5 min". */
+export function whenOf(next: NextMeeting<Meeting>): string {
+  return next.state === 'now' ? `${next.minutesLeft} min left` : `in ${next.minutesAway} min`;
+}
+
+/**
+ * The meeting there is a Join for: the one next (as above), when it has a
+ * link and is under way or about to start (today.ts's lead); null otherwise.
+ */
+export function joinableMeeting<M extends Meeting & { joinUrl?: string | null }>(
+  meetings: readonly M[],
+  now: Date,
+): { meeting: M & { joinUrl: string }; when: string } | null {
+  const next = nextMeeting(meetings, now);
+  if (!next) return null;
+  const { meeting } = next;
+  const { joinUrl } = meeting;
+  if (!joinUrl) return null;
+  if (meetingState(new Date(meeting.startsAt), meeting.durationMinutes, now) === 'later')
+    return null;
+  return { meeting: { ...meeting, joinUrl }, when: whenOf(next) };
 }
