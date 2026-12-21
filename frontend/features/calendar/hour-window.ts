@@ -88,3 +88,28 @@ export function clipToWindow(
   const bottom = Math.min(1, intoWindow(at.top + at.height, edges));
   return bottom > top ? { top, height: bottom - top } : null;
 }
+
+/** Where now sits in the window, or null when it is outside it (or not today). */
+export function nowInWindow(nowAt: number | null, edges: Edges): number | null {
+  if (nowAt === null) return null;
+  const at = intoWindow(nowAt, edges);
+  return at >= 0 && at <= 1 ? at : null;
+}
+
+/** The height of an hour's label, and of the time now beside them, in pixels. */
+const HOUR_LABEL_PX = 16;
+
+/**
+ * The hours whose labels the time now would print over, at this many pixels
+ * to the hour, so they step aside for it: the nearest on a roomy screen,
+ * both neighbours when the hours are short. The window's own edges carry no
+ * label, so only the hours inside it count.
+ */
+export function hoursCoveredByNow(window: HourWindow, nowAt: number, hourPx: number): number[] {
+  const nowHour = window.start + nowAt * (window.end - window.start);
+  const covered: number[] = [];
+  for (let hour = window.start + 1; hour < window.end; hour += 1) {
+    if (Math.abs(nowHour - hour) * hourPx < HOUR_LABEL_PX) covered.push(hour);
+  }
+  return covered;
+}

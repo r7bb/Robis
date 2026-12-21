@@ -12,7 +12,9 @@ import {
   clipToWindow,
   type Edges,
   type HourWindow,
+  hoursCoveredByNow,
   intoWindow,
+  nowInWindow,
   outOfWindow,
   windowEdges,
 } from './hour-window.ts';
@@ -181,8 +183,6 @@ export function DayColumn({
   onDrafted?: (span: Span) => void;
   onOpenMeeting?: (meeting: Occurrence, block: HTMLElement) => void;
 }) {
-  // The server tells the time in its own zone: the label waits for the page.
-  const hydrated = useHydrated();
   const edges = windowEdges(day, hours, zone);
   const create = useCreateDrag({
     day,
@@ -236,11 +236,6 @@ export function DayColumn({
           style={{ top: `${nowAt * 100}%` }}
         >
           <span className="absolute -left-[5px] -top-[6px] h-2.5 w-2.5 rounded-full bg-rose-500" />
-          {hydrated ? (
-            <span className="absolute right-1 -top-[9px] rounded bg-surface px-1 text-[10px] font-semibold leading-4 tabular-nums text-rose-300 ring-1 ring-rose-500/50">
-              {time.format(now)}
-            </span>
-          ) : null}
         </div>
       )}
       {draft ? <DraftBlock day={day} zone={zone} span={draft} edges={edges} /> : null}
@@ -251,26 +246,50 @@ export function DayColumn({
   );
 }
 
-/** Where now sits in the window, or null when it is outside it (or not today). */
-function nowInWindow(nowAt: number | null, edges: Edges): number | null {
-  if (nowAt === null) return null;
-  const at = intoWindow(nowAt, edges);
-  return at >= 0 && at <= 1 ? at : null;
-}
-
-export function HourRail({ hours }: { hours: HourWindow }) {
+/**
+ * The hours down the grid's side. Today, the time now sits here too, level
+ * with its line, in place of the hour it would cover; on the grid it would
+ * cover a meeting instead.
+ */
+export function HourRail({
+  hours,
+  hourPx,
+  now,
+  nowAt,
+}: {
+  hours: HourWindow;
+  /** How tall an hour is drawn, so the time now moves aside only the labels it would touch. */
+  hourPx: number;
+  now: Date;
+  /** Where now is in the window, or null when it is not shown this week. */
+  nowAt: number | null;
+}) {
+  // The server tells the time in its own zone: the time waits for the page.
+  const hydrated = useHydrated();
   const length = hours.end - hours.start;
+  const shownAt = hydrated ? nowAt : null;
+  const covered = shownAt === null ? [] : hoursCoveredByNow(hours, shownAt, hourPx);
   return (
     <div className="relative h-full" aria-hidden="true">
-      {hoursWithin(hours).map((hour) => (
+      {shownAt === null ? null : (
         <span
-          key={hour}
-          className="absolute right-2 -translate-y-1/2 text-[10px] tabular-nums text-faint"
-          style={{ top: `${((hour - hours.start) / length) * 100}%` }}
+          className="absolute right-1 z-10 -translate-y-1/2 rounded bg-rose-600 px-1 text-[10px] font-semibold leading-4 tabular-nums text-danger-contrast"
+          style={{ top: `${shownAt * 100}%` }}
         >
-          {String(hour).padStart(2, '0')}:00
+          {time.format(now)}
         </span>
-      ))}
+      )}
+      {hoursWithin(hours)
+        .filter((hour) => !covered.includes(hour))
+        .map((hour) => (
+          <span
+            key={hour}
+            className="absolute right-2 -translate-y-1/2 text-[10px] tabular-nums text-faint"
+            style={{ top: `${((hour - hours.start) / length) * 100}%` }}
+          >
+            {String(hour).padStart(2, '0')}:00
+          </span>
+        ))}
     </div>
   );
 }

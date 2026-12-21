@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The time now beside the calendar’s hours** (2026-12-21). On this week’s
+  calendar the time now sits in the column of hours, level with its red
+  line, so it no longer covers a meeting.
 - **The calendar’s week on one screen** (2026-12-21). The calendar’s week
   now fits on one screen: it shows the working day, widened for early or
   late meetings, and folds busy due days under +N more.

@@ -11,7 +11,7 @@ import { useTimeZone } from '../../lib/use-time-zone.ts';
 import { useWorkspaceRole } from '../workspace/page-frame.tsx';
 import { weekStepFor } from './calendar-keys.ts';
 import { carriesDue, DUE_TYPE } from './due-drag.ts';
-import { hourWindow } from './hour-window.ts';
+import { hourWindow, nowInWindow, windowEdges } from './hour-window.ts';
 import { MeetingPeek } from './meeting-peek.tsx';
 import { useDueMove } from './use-due-move.ts';
 import { useFitHours } from './use-fit-hours.ts';
@@ -23,6 +23,7 @@ import {
   dayLabel,
   isoWeek,
   isWeekend,
+  nowOn,
   placeOn,
   sameDay,
   shiftWeeks,
@@ -260,6 +261,10 @@ export function WeekView({ workspaceId }: { workspaceId: string }) {
     zone,
   });
   const fit = useFitHours(hours.end - hours.start);
+  const todayHere = week.days.find((day) => sameDay(day, today));
+  const nowAt = todayHere
+    ? nowInWindow(nowOn(todayHere, now, zone), windowEdges(todayHere, hours, zone))
+    : null;
   const slide = useWeekSlide(week.firstDay, zone);
   const sliding = slide ? `week-slide-${slide}` : '';
   const step =
@@ -384,7 +389,12 @@ export function WeekView({ workspaceId }: { workspaceId: string }) {
             className={`grid grid-cols-[3.5rem_repeat(7,minmax(0,1fr))] ${sliding}`}
             style={{ height: fit.gridPx }}
           >
-            <HourRail hours={hours} />
+            <HourRail
+              hours={hours}
+              hourPx={fit.gridPx / (hours.end - hours.start)}
+              now={now}
+              nowAt={nowAt}
+            />
             {week.days.map((day) => (
               <DayColumn
                 key={dateKey(day)}

@@ -2,8 +2,10 @@ import { describe, expect, test } from 'bun:test';
 import { instantOf } from '@robis/shared';
 import {
   clipToWindow,
+  hoursCoveredByNow,
   hourWindow,
   intoWindow,
+  nowInWindow,
   outOfWindow,
   windowEdges,
 } from '@robis/web/features/calendar/hour-window.ts';
@@ -81,5 +83,43 @@ describe('placing the day in the window', () => {
     expect(edges.from).toBeCloseTo(9 / 25);
     expect(edges.to).toBeCloseTo(20 / 25);
     expect(windowEdges(day, { start: 0, end: 24 }, ZONE)).toEqual({ from: 0, to: 1 });
+  });
+});
+
+describe('the time now, beside the hours', () => {
+  const window = { start: 8, end: 19 };
+  const edges = windowEdges(week.days[2]!, window, ZONE);
+
+  test('sits where now is in the window', () => {
+    const noon = hourAt(week.days[2]!, 12, ZONE);
+    expect(nowInWindow(noon, edges)).toBeCloseTo(4 / 11, 5);
+  });
+
+  test('is not shown before the window, after it, or on another day', () => {
+    expect(nowInWindow(hourAt(week.days[2]!, 6, ZONE), edges)).toBeNull();
+    expect(nowInWindow(hourAt(week.days[2]!, 21, ZONE), edges)).toBeNull();
+    expect(nowInWindow(null, edges)).toBeNull();
+  });
+
+  // The time now and an hour's label are each 16 pixels tall.
+  const at = (hour: number, minute: number) => (hour + minute / 60 - 8) / 11;
+
+  test('takes the place of the hour it would cover, on a roomy screen', () => {
+    expect(hoursCoveredByNow(window, at(12, 10), 40)).toEqual([12]);
+    expect(hoursCoveredByNow(window, at(11, 50), 40)).toEqual([12]);
+  });
+
+  test('leaves the hours alone at half past, when there is room', () => {
+    expect(hoursCoveredByNow(window, at(12, 30), 40)).toEqual([]);
+  });
+
+  test('moves both neighbours aside when the hours are short', () => {
+    // At 20 pixels an hour, 12:25 is 8 pixels from 12:00 and 12 from 13:00.
+    expect(hoursCoveredByNow(window, at(12, 25), 20)).toEqual([12, 13]);
+  });
+
+  test('covers no label at the window’s own edges, which carry none', () => {
+    expect(hoursCoveredByNow(window, 0, 20)).toEqual([]);
+    expect(hoursCoveredByNow(window, 1, 20)).toEqual([]);
   });
 });

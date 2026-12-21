@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-21',
     area: 'Product',
+    title: 'The time now beside the calendar’s hours',
+    brief:
+      'On this week’s calendar the time now sits in the column of hours, level with its red line, so it no longer covers a meeting.',
+    summary:
+      'The time now was drawn on the grid at the end of its red line, so in the evening it sat on top of whatever meeting was on, and a meeting at that hour lost its name under it. Now the time sits in the column of hours, in red, level with the line, and takes the place of the hour label it would cover, so the two never print over each other. The line itself still runs across today, with its dot.',
+    checked:
+      'Tests that the time sits where now is in the window, is not shown before or after it or on another day, takes the place of the hour it would print over, both neighbours when the hours are short, and leaves the hours alone at half past when there is room. White on the red is 4.7 to 1. Checked in the browser. Lint, typecheck, knip and the tests the change touches.',
+  },
+  {
+    date: '2026-12-21',
+    area: 'Product',
     title: 'The calendar’s week on one screen',
     brief:
       'The calendar’s week now fits on one screen: it shows the working day, widened for early or late meetings, and folds busy due days under +N more.',
