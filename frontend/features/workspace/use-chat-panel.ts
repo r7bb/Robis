@@ -11,12 +11,12 @@ import { useCallback, useEffect, useState } from 'react';
 
 const STORAGE_KEY = 'robis.chat-panel';
 /**
- * A phone's width for the conversation (390) and the rail of rooms beside
- * it (44), so the chat reads as it does on a phone until it is dragged.
+ * A large phone's width, all of it the conversation's (the rooms are tabs
+ * along the top), so the chat reads as it does on a phone until it is dragged.
  */
-const DEFAULT_WIDTH = 432;
-/** The width the panel opened at before the rail; kept by every device that opened it then. */
-const EARLIER_DEFAULT_WIDTH = 360;
+const DEFAULT_WIDTH = 480;
+/** Widths the panel opened at before; kept by every device that opened it then. */
+const EARLIER_DEFAULT_WIDTHS: ReadonlySet<number> = new Set([360, 432]);
 export const CHAT_MIN_WIDTH = 300;
 /** The board keeps at least this share of the window. */
 const MAX_SHARE = 0.5;
@@ -35,7 +35,7 @@ function read(): PanelState {
       open: typeof parsed.open === 'boolean' ? parsed.open : DEFAULT_STATE.open,
       // The earlier default was never a choice: it moves to the new one.
       width:
-        typeof parsed.width === 'number' && parsed.width !== EARLIER_DEFAULT_WIDTH
+        typeof parsed.width === 'number' && !EARLIER_DEFAULT_WIDTHS.has(parsed.width)
           ? parsed.width
           : DEFAULT_STATE.width,
     };

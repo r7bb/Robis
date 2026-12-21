@@ -95,18 +95,19 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-21',
     area: 'Product',
-    title: 'Chat rooms down the side, with #general always on top',
+    title: 'Chat rooms as tabs, with #general always first',
     brief:
-      'Every chat room now sits once in a rail down the side of the chat: #general on top, then the rooms you pin, then the ones with messages waiting.',
+      'Every chat room is now a tab along the top of the chat: #general first, then the rooms you pin, then the ones with messages waiting, in colour with a count.',
     summary:
-      'Rooms were chosen from a list under the open room’s name, so a busy #general could go unseen while you sat in another room, and the name showed in more than one place. Now every room sits once in a rail down the side of the chat, as Discord lists its channels. On a narrow panel each room is a small tile with its letters, in colour only when messages wait there, and a card on hover says what waits, whether it is pinned or muted, and its topic; on a wide one each room shows its name. The chat panel now opens at a phone’s width for the conversation, plus the rail. #general is always first; then the rooms you pinned, in the order you pinned them; then rooms with messages waiting, most first, with a count that gives a small bump when a new one lands; then the quiet ones by name, and muted rooms last. The order holds still while the pointer or the focus is on the rail, so a room never slides from under a click. Right click a room (or Shift-F10) to open it, mark it read, mute it, pin it to the top or copy its link, and + makes a new room. The header names the open room only when the rail shows letters, so no name is said twice.',
+      'Rooms were chosen from a list under the open room’s name, so a busy #general could go unseen while you sat in another room, and the name showed in more than one place. Now every room is a tab along the top of the chat, and the conversation below gets the whole width of the panel. #general is always first; then the rooms you pinned, in the order you pinned them; then rooms with messages waiting, most first, in colour with a count that gives a small bump when a new one lands; then the quiet ones by name, and muted rooms last, greyed. A bar slides under the open tab as you move between rooms. Rest the pointer on a tab, or reach it with the keyboard, and a card shows the room’s last message, who wrote it and when, with what waits there and its topic. The order holds still while the pointer or the focus is on the tabs, so a room never slides from under a click, and the left and right arrows, Home and End move between them. Right click a tab (or Shift-F10) to open it, mark it read, mute it, pin it to the top or copy its link, and + makes a new room. The open room’s topic sits on one line under the tabs, beside its Mute, Pinned and Insights, so no name is said twice, and the chat panel opens wider than before. A screen reader hears each tab by the name it shows, then what its colour and marks say.',
     checked:
-      'Tests that #general stays first even when pinned, that pinned rooms keep the order they were pinned in, that waiting rooms come most first and muted rooms last, that a held order keeps rooms in place and puts a new room at the end, that pins read from the device are checked and capped, and that the room menu offers pin and unpin. Lint, typecheck, knip and the full suite.',
+      'Tests that #general stays first even when pinned, that pinned rooms keep the order they were pinned in, that waiting rooms come most first and muted rooms last, that a held order keeps rooms in place and puts a new room at the end, that the card’s line names the writer, cuts a long message and says when a picture was sent, that pins read from the device are checked and capped, and that the room menu offers pin and unpin. Lint, typecheck, knip and the full suite.',
     feature: {
-      name: 'Room rail',
+      name: 'Room tabs',
       where: 'The chat panel, and the Chat screen on a phone',
       layers: [
-        'Screen: a rail of rooms beside the conversation, letters when narrow and names when wide; right click for a room’s menu, + for a new room',
+        'Screen: a row of room tabs above the conversation with a sliding bar under the open one; a card on hover with the last message; right click for a room’s menu, + for a new room',
+        'API: the card reads a room’s latest message from the same message list the conversation uses, one message at a time, kept for half a minute',
         'Device: pinned rooms are kept on this device per workspace; unread counts and mutes come from the same room reads as before',
       ],
     },

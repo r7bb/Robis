@@ -1225,11 +1225,11 @@ select:not([multiple]):not([size]):disabled {
   }
 }
 
-/* The chat's rail of rooms (features/chat/room-rail.tsx) scrolls without a bar of its own. */
-.room-rail {
+/* The chat's room tabs (features/chat/room-tabs.tsx) scroll sideways without a bar of their own. */
+.room-tabs {
   scrollbar-width: none;
 }
-.room-rail::-webkit-scrollbar {
+.room-tabs::-webkit-scrollbar {
   display: none;
 }
 

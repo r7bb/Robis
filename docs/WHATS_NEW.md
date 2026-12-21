@@ -15,10 +15,10 @@ what each layer does. Back to the [README](../README.md).
 - **Draw a meeting on the calendar, answer it from its card** (2026-12-21).
   Press and drag on empty time in the calendar to make a meeting, and open
   any meeting as a card to answer yes, maybe or no.
-- **Chat rooms down the side, with #general always on top** (2026-12-21).
-  Every chat room now sits once in a rail down the side of the chat:
-  #general on top, then the rooms you pin, then the ones with messages
-  waiting.
+- **Chat rooms as tabs, with #general always first** (2026-12-21). Every
+  chat room is now a tab along the top of the chat: #general first, then the
+  rooms you pin, then the ones with messages waiting, in colour with a
+  count.
 - **Stop watching a board from the inbox** (2026-12-21). A notice that a
   board you watch has a new issue now offers to stop watching that board,
   right there.

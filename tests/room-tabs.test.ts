@@ -1,12 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  heldOrder,
-  lettersOf,
-  railMode,
-  railOrder,
-  roomsWithNews,
-  roomTiles,
-} from '@robis/web/features/chat/room-rail.ts';
+import { heldOrder, previewOf, roomTabs, tabOrder } from '@robis/web/features/chat/room-tabs.ts';
 import { PINNED_ROOMS_MAX, pinnedFrom, togglePinned } from '@robis/web/lib/pinned-rooms.ts';
 
 const rooms = [
@@ -26,15 +19,15 @@ describe('the order of the chat’s rooms', () => {
       ['r-ops', 7],
       ['r-general', 4],
     ]);
-    const tiles = roomTiles(rooms, unread, new Set(), 'r-launch', []);
-    expect(names(railOrder(tiles, []))).toEqual(['general', 'ops', 'design', 'launch', 'random']);
+    const tiles = roomTabs(rooms, unread, new Set(), 'r-launch', []);
+    expect(names(tabOrder(tiles, []))).toEqual(['general', 'ops', 'design', 'launch', 'random']);
   });
 
   test('pinned rooms come next after #general, in the order pinned, waiting or not', () => {
     const unread = new Map([['r-ops', 9]]);
     const pinned = ['r-random', 'r-design'];
-    const tiles = roomTiles(rooms, unread, new Set(), null, pinned);
-    expect(names(railOrder(tiles, pinned))).toEqual([
+    const tiles = roomTabs(rooms, unread, new Set(), null, pinned);
+    expect(names(tabOrder(tiles, pinned))).toEqual([
       'general',
       'random',
       'design',
@@ -44,8 +37,8 @@ describe('the order of the chat’s rooms', () => {
   });
 
   test('#general stays at the top even when pinned or quiet, and is never marked pinned', () => {
-    const tiles = roomTiles(rooms, new Map([['r-ops', 1]]), new Set(), null, ['r-general']);
-    const ordered = railOrder(tiles, ['r-general']);
+    const tiles = roomTabs(rooms, new Map([['r-ops', 1]]), new Set(), null, ['r-general']);
+    const ordered = tabOrder(tiles, ['r-general']);
     expect(ordered[0]?.name).toBe('general');
     expect(ordered[0]?.pinned).toBe(false);
   });
@@ -55,37 +48,37 @@ describe('the order of the chat’s rooms', () => {
       ['r-ops', 5],
       ['r-design', 3],
     ]);
-    const tiles = roomTiles(rooms, unread, new Set(['r-ops']), 'r-design', []);
-    const ordered = railOrder(tiles, []);
+    const tiles = roomTabs(rooms, unread, new Set(['r-ops']), 'r-design', []);
+    const ordered = tabOrder(tiles, []);
     expect(names(ordered).at(-1)).toBe('ops');
     expect(ordered.find((tile) => tile.name === 'ops')?.waiting).toBe(0);
     expect(ordered.find((tile) => tile.name === 'design')?.waiting).toBe(0);
-    expect(roomsWithNews(ordered)).toBe(0);
+    expect(ordered.every((tab) => tab.waiting === 0)).toBe(true);
   });
 
   test('a held order keeps rooms where they were, and puts a new room at the end', () => {
-    const tiles = roomTiles(rooms, new Map([['r-random', 3]]), new Set(), null, []);
+    const tiles = roomTabs(rooms, new Map([['r-random', 3]]), new Set(), null, []);
     const held = ['r-general', 'r-design', 'r-launch', 'r-random'];
-    expect(names(heldOrder(railOrder(tiles, []), held))).toEqual([
+    expect(names(heldOrder(tabOrder(tiles, []), held))).toEqual([
       'general',
       'design',
       'launch',
       'random',
       'ops',
     ]);
-    expect(names(heldOrder(railOrder(tiles, []), null))[1]).toBe('random');
+    expect(names(heldOrder(tabOrder(tiles, []), null))[1]).toBe('random');
   });
 
   test('each tile says what a screen reader needs, with large counts capped', () => {
-    const tiles = roomTiles(rooms, new Map([['r-ops', 500]]), new Set(), 'r-general', ['r-ops']);
+    const tiles = roomTabs(rooms, new Map([['r-ops', 500]]), new Set(), 'r-general', ['r-ops']);
     expect(tiles.find((tile) => tile.name === 'ops')?.label).toBe('#ops, pinned, 99+ unread');
     expect(tiles.find((tile) => tile.name === 'general')?.label).toBe('#general, open');
   });
 });
 
-describe('how a room is drawn on the rail', () => {
+describe('what a room’s tab says', () => {
   test('the card on hover says what waits, where you are, pins and mutes, and the topic', () => {
-    const tiles = roomTiles(
+    const tiles = roomTabs(
       [
         { id: 'a', name: 'launch', topic: '  Ship it  ' },
         { id: 'b', name: 'general', topic: null },
@@ -103,17 +96,16 @@ describe('how a room is drawn on the rail', () => {
     ]);
   });
 
-  test('two letters: the first of two words, or the first two of one', () => {
-    expect(lettersOf('general')).toBe('Ge');
-    expect(lettersOf('design-system')).toBe('DS');
-    expect(lettersOf('q4_launch_plan')).toBe('QL');
-    expect(lettersOf('x')).toBe('X');
-  });
-
-  test('names from a wide panel, letters when narrow or not yet measured', () => {
-    expect(railMode(640)).toBe('names');
-    expect(railMode(360)).toBe('letters');
-    expect(railMode(null)).toBe('letters');
+  test('a room’s last message is its writer’s first name and words, cut when long', () => {
+    expect(
+      previewOf({ authorName: 'Mia Lindqvist', body: 'Standup  moved\nto 10:15', image: null }),
+    ).toBe('Mia: Standup moved to 10:15');
+    expect(previewOf({ authorName: 'John', body: '', image: { id: 'x' } })).toBe(
+      'John sent a picture',
+    );
+    const long = previewOf({ authorName: 'Ada', body: 'word '.repeat(40), image: null });
+    expect(long.length).toBeLessThanOrEqual('Ada: '.length + 90);
+    expect(long.endsWith('\u2026')).toBe(true);
   });
 });
 
