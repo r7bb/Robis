@@ -11,6 +11,7 @@ import { ChatView } from '../chat/chat-view.tsx';
 import { PinnedList } from '../chat/message-pins.tsx';
 import { MuteRoom } from '../chat/mute-room.tsx';
 import { PeopleStack } from '../chat/people-stack.tsx';
+import { RoomBar } from '../chat/room-bar.tsx';
 import { RoomInsights } from '../chat/room-insights.tsx';
 import { RoomPicker } from '../chat/room-picker.tsx';
 import type { ChannelSummary } from '../chat/types.ts';
@@ -144,6 +145,8 @@ export function ChatBody({
         <PeopleStack workspaceId={workspaceId} members={members} onlineIds={onlineIds} />
         {headerEnd}
       </header>
+
+      <RoomBar rooms={rooms} unread={unread} muted={muted} openId={openId} onSelect={onSelect} />
 
       <StoriesStrip members={members} />
 

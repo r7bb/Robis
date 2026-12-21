@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useUnreadInTitle } from '../lib/unread-title.ts';
+import { useBumpOnRise } from '../lib/use-bump-on-rise.ts';
 import { useInboxView } from '../lib/use-inbox-view.ts';
 import { usePanelPlace } from '../lib/use-panel-place.ts';
 import { InboxList } from './inbox-list.tsx';
@@ -95,16 +96,4 @@ export function NotificationBell() {
       )}
     </div>
   );
-}
-
-/** True for one bump each time `count` rises, after the first value it is given. */
-function useBumpOnRise(count: number | null): { on: boolean; done: () => void } {
-  const last = useRef<number | null>(null);
-  const [on, setOn] = useState(false);
-  useEffect(() => {
-    if (count === null) return;
-    if (last.current !== null && count > last.current) setOn(true);
-    last.current = count;
-  }, [count]);
-  return { on, done: () => setOn(false) };
 }

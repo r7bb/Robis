@@ -1225,6 +1225,14 @@ select:not([multiple]):not([size]):disabled {
   }
 }
 
+/* The chat's row of rooms (features/chat/room-bar.tsx) scrolls sideways without a bar of its own. */
+.room-bar {
+  scrollbar-width: none;
+}
+.room-bar::-webkit-scrollbar {
+  display: none;
+}
+
 @keyframes count-bump {
   0% {
     transform: scale(1);
