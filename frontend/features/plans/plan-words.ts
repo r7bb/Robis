@@ -73,6 +73,28 @@ export function awayNote(
   return parts.length ? `Days away worked round: ${parts.join(', ')}.` : null;
 }
 
+/** How many days away a lane names before it says how many more. */
+const AWAY_DAYS_SHOWN = 3;
+
+/**
+ * A person's days away while the plan runs, for the top of their lane:
+ * "Away Thu 24 Dec" or "Away Thu 24 Dec; Mon 28 Dec and 2 more". Semicolons
+ * between days, as a date may hold a comma of its own.
+ * Null when they are not away before it finishes.
+ */
+export function laneAwayLine(
+  days: ReadonlySet<number> | undefined,
+  finishDay: number,
+  start: string,
+  off?: DaysOff,
+): string | null {
+  const during = [...(days ?? [])].filter((day) => day < finishDay).sort((a, b) => a - b);
+  if (!during.length) return null;
+  const shown = during.slice(0, AWAY_DAYS_SHOWN).map((day) => planDay(workDayOn(start, day, off)));
+  const more = during.length - shown.length;
+  return `Away ${shown.join('; ')}${more ? ` and ${more} more` : ''}`;
+}
+
 /** Why a plan could not be drafted or filed, in words for the person waiting. */
 export function planProblem(code: string | undefined, fallback: string): string {
   if (code === 'planner_unavailable')

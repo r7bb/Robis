@@ -1,5 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { awayNote, daysLabel } from '@robis/web/features/plans/plan-words.ts';
+import {
+  awayNote,
+  daysLabel,
+  laneAwayLine,
+  planDay,
+} from '@robis/web/features/plans/plan-words.ts';
 
 const people = [
   { id: 'ana', name: 'Ana' },
@@ -48,5 +53,26 @@ describe('a count of days', () => {
     expect(daysLabel(1)).toBe('1 day');
     expect(daysLabel(2.5)).toBe('2.5 days');
     expect(daysLabel(14.5, 'working day')).toBe('14.5 working days');
+  });
+});
+
+describe('a lane’s days away', () => {
+  // Monday 4 January 2027 is day 0.
+  test('names the days away before the plan finishes, as dates', () => {
+    expect(laneAwayLine(new Set([1, 9]), 5, '2027-01-04')).toBe(`Away ${planDay('2027-01-05')}`);
+  });
+
+  test('names three and counts the rest', () => {
+    expect(laneAwayLine(new Set([4, 0, 1, 2, 3]), 10, '2027-01-04')).toBe(
+      `Away ${['2027-01-04', '2027-01-05', '2027-01-06'].map(planDay).join('; ')} and 2 more`,
+    );
+  });
+
+  test('steps over days off, and says nothing when nobody is away', () => {
+    expect(laneAwayLine(new Set([1]), 5, '2027-01-04', new Set(['2027-01-05']))).toBe(
+      `Away ${planDay('2027-01-06')}`,
+    );
+    expect(laneAwayLine(undefined, 5, '2027-01-04')).toBeNull();
+    expect(laneAwayLine(new Set([7]), 5, '2027-01-04')).toBeNull();
   });
 });

@@ -274,6 +274,7 @@ export function PlanWizard({
           error={error}
           notReady={notReadyReason(title, tasks)}
           onFile={file}
+          away={away}
           awayNote={awayNote(
             away,
             plan.tasks,

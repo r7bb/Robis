@@ -5,11 +5,11 @@ import { type FormEvent, useId, useState } from 'react';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { Button, InlineError } from '../../components/ui/primitives.tsx';
 import type { Member } from '../../lib/api.ts';
-import { lanesOf, type Schedule } from '../../lib/plan-model.ts';
+import { type AwayDays, lanesOf, type Schedule } from '../../lib/plan-model.ts';
 import { daysOffOf, endDayOf, usableStart } from '../../lib/work-days.ts';
 import { PlanDates } from './plan-dates.tsx';
 import { PlanTaskCard, type TaskEdits } from './plan-task.tsx';
-import { daysLabel, FIELD, planDay, ROLE_LABELS } from './plan-words.ts';
+import { daysLabel, FIELD, laneAwayLine, planDay, ROLE_LABELS } from './plan-words.ts';
 
 /**
  * The last step: the plan as lanes, one per person, each task placed in
@@ -37,6 +37,7 @@ export function PlanReview({
   notReady,
   onFile,
   awayNote = null,
+  away,
 }: {
   title: string;
   onTitle: (title: string) => void;
@@ -65,6 +66,8 @@ export function PlanReview({
   onFile: () => void;
   /** Whose days away the dates work round, in words; null for nobody's. */
   awayNote?: string | null;
+  /** Each person's days away as the plan's working days. */
+  away?: AwayDays;
 }) {
   const [open, setOpen] = useState<string | null>(null);
   const byId = new Map(people.map((member) => [member.userId, member]));
@@ -108,7 +111,8 @@ export function PlanReview({
         onDaysOff={onDaysOff}
       />
       <p className="text-sm text-muted">
-        {plan.tasks.length} tasks, about {daysLabel(plan.finishDay, 'working day')} from start to finish
+        {plan.tasks.length} tasks, about {daysLabel(plan.finishDay, 'working day')} from start to
+        finish
         {start && plan.tasks.length
           ? `, done by ${planDay(endDayOf(start, 0, plan.finishDay, off))}.`
           : '.'}
@@ -133,6 +137,10 @@ export function PlanReview({
         {lanes.map((lane) => {
           const member = lane.assigneeId ? byId.get(lane.assigneeId) : undefined;
           const name = member?.name ?? 'Nobody yet';
+          const awayLine =
+            start && lane.assigneeId
+              ? laneAwayLine(away?.get(lane.assigneeId), plan.finishDay, start, off)
+              : null;
           return (
             <section key={lane.assigneeId ?? 'nobody'} aria-label={name} className="space-y-2">
               <h3 className="flex items-center gap-2 text-sm font-medium text-content">
@@ -148,6 +156,9 @@ export function PlanReview({
                 <span className="text-xs font-normal text-muted">
                   {lane.tasks.length} {lane.tasks.length === 1 ? 'task' : 'tasks'}
                 </span>
+                {awayLine ? (
+                  <span className="text-xs font-normal text-muted">{awayLine}</span>
+                ) : null}
               </h3>
               {lane.tasks.length ? (
                 <ol className="space-y-2">
