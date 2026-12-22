@@ -241,7 +241,8 @@ workspace's (People page), a plan starts with those from its start day and
 may change its own, and moving what waits on a late issue steps over them.
 Nothing knows public holidays by itself. People add their own days away on
 their account page (shown on the calendar and on name hovers to those who
-share a workspace with them); a plan does not yet schedule round them.
+share a workspace with them), and a plan dates each person's tasks round
+them.
 
 ---
 

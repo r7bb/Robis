@@ -32,6 +32,28 @@ function workDayFrom(day: string, off: DaysOff = NO_DAYS_OFF): string {
   return at;
 }
 
+/** How far ahead a day is looked for among a plan's working days: past any plan's end. */
+const DAY_INDEX_HORIZON = 800;
+
+/**
+ * Which working day of a plan `day` is, counting the plan's first as 0; null
+ * for a day before it, a weekend, a day off, or one further than any plan.
+ */
+export function workDayIndex(
+  start: string,
+  day: string,
+  off: DaysOff = NO_DAYS_OFF,
+): number | null {
+  if (!isWorkDay(day, off)) return null;
+  let at = workDayFrom(start, off);
+  if (day < at) return null;
+  for (let index = 0; index <= DAY_INDEX_HORIZON; index += 1) {
+    if (at === day) return index;
+    at = workDayFrom(addDays(at, 1), off);
+  }
+  return null;
+}
+
 /** Where a plan starts unless told otherwise: the next working day after today. */
 export function nextWorkDay(today: string): string {
   return workDayFrom(addDays(today, 1));

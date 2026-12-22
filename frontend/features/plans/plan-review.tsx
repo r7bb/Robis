@@ -6,7 +6,7 @@ import { Avatar } from '../../components/ui/avatar.tsx';
 import { Button, InlineError } from '../../components/ui/primitives.tsx';
 import type { Member } from '../../lib/api.ts';
 import { lanesOf, type Schedule } from '../../lib/plan-model.ts';
-import { endDayOf, usableStart } from '../../lib/work-days.ts';
+import { daysOffOf, endDayOf, usableStart } from '../../lib/work-days.ts';
 import { PlanDates } from './plan-dates.tsx';
 import { PlanTaskCard, type TaskEdits } from './plan-task.tsx';
 import { daysLabel, FIELD, planDay, ROLE_LABELS } from './plan-words.ts';
@@ -36,6 +36,7 @@ export function PlanReview({
   error,
   notReady,
   onFile,
+  awayNote = null,
 }: {
   title: string;
   onTitle: (title: string) => void;
@@ -62,6 +63,8 @@ export function PlanReview({
   /** Why it cannot be added yet; null when it can. */
   notReady: string | null;
   onFile: () => void;
+  /** Whose days away the dates work round, in words; null for nobody's. */
+  awayNote?: string | null;
 }) {
   const [open, setOpen] = useState<string | null>(null);
   const byId = new Map(people.map((member) => [member.userId, member]));
@@ -69,7 +72,8 @@ export function PlanReview({
   // One person, or one long chain: marking every task would say nothing.
   const everyTaskSetsTheEnd = plan.tasks.every((task) => task.critical);
   const start = usableStart(startOn);
-  const off = new Set(daysOff);
+  // Read as the planner reads them, so the dates shown are the dates filed.
+  const off = new Set(daysOffOf(daysOff));
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (!notReady && !busy) onFile();
@@ -111,6 +115,7 @@ export function PlanReview({
         {everyTaskSetsTheEnd
           ? ' One after another, every task moves the finish day if it runs late.'
           : ' Tasks marked as setting the finish day move it if they run late.'}
+        {awayNote ? ` ${awayNote}` : null}
         {questionsLeft > 0 ? (
           <>
             {' '}

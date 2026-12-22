@@ -8,6 +8,7 @@ import { ApiError, call } from '../../lib/api.ts';
 import { localToday } from '../../lib/due-date.ts';
 import { issueHref } from '../../lib/links.ts';
 import {
+  awayDaysOf,
   fromDraft,
   notReadyReason,
   type PlanTask,
@@ -15,6 +16,7 @@ import {
   planTitle,
   redrafted,
   schedule,
+  type TimeOff,
   toCreateBody,
   withoutTask,
   withoutWait,
@@ -28,7 +30,7 @@ import { PlanDescribe, type PlanPerson } from './plan-describe.tsx';
 import { PlanQuestions } from './plan-questions.tsx';
 import { PlanReview } from './plan-review.tsx';
 import type { TaskEdits } from './plan-task.tsx';
-import { planProblem } from './plan-words.ts';
+import { awayNote, planProblem } from './plan-words.ts';
 
 type Platform = (typeof PLAN_PLATFORMS)[number];
 type Step = 'describe' | 'questions' | 'review';
@@ -142,7 +144,13 @@ export function PlanWizard({
   const [filed, setFiled] = useState(false);
   useLeaveWarning(step === 'review' && !filed);
 
-  const plan = useMemo(() => schedule(tasks), [tasks]);
+  // Each person's days away, so their tasks are dated round them.
+  const timeOff: TimeOff = useMemo(
+    () => new Map(members.filter((m) => m.timeOff.length).map((m) => [m.userId, m.timeOff])),
+    [members],
+  );
+  const away = useMemo(() => awayDaysOf(startOn, daysOff, timeOff), [startOn, daysOff, timeOff]);
+  const plan = useMemo(() => schedule(tasks, away), [tasks, away]);
   const assignable = members.filter((member) => member.kind === 'human' && member.role !== 'GUEST');
   const unanswered = (draft?.questions ?? []).filter((q) =>
     q.id === 'platform' ? platform === null : !(q.id in answers),
@@ -174,7 +182,7 @@ export function PlanWizard({
     try {
       const made = await call(contracts['plans.create'], {
         params: { workspaceId, projectId },
-        body: toCreateBody({ planId, title, description, startOn, daysOff }, tasks),
+        body: toCreateBody({ planId, title, description, startOn, daysOff, timeOff }, tasks),
       });
       // Not awaited: the plan is filed whether or not the board's lists refresh.
       void client.invalidateQueries({ queryKey: ['issues'] });
@@ -266,6 +274,11 @@ export function PlanWizard({
           error={error}
           notReady={notReadyReason(title, tasks)}
           onFile={file}
+          awayNote={awayNote(
+            away,
+            plan.tasks,
+            assignable.map((member) => ({ id: member.userId, name: member.name })),
+          )}
         />
       )}
     </div>

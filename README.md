@@ -239,6 +239,8 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Plans work round days away.** A new plan dates each person’s tasks round
+  the days they said they are away, and says whose days it worked round.
 - **Say when you are away.** Add your holiday and other days away on your
   account page; your teammates see who is away on the calendar and when they
   point at your name.
@@ -246,9 +248,6 @@ no write lost and nothing done twice.
   workspace’s public holidays and other days off once; the calendar marks
   them, new plans start with them and due days moved along with what they
   wait on step over them.
-- **Move what waits on an issue when its due day slips.** Moving an issue’s
-  due day later offers to move the issues waiting on it by the same number
-  of working days, once you have seen which.
 
 <!-- latest:end -->
 

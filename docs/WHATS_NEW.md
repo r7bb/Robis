@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Plans work round days away** (2026-12-22). A new plan dates each
+  person’s tasks round the days they said they are away, and says whose days
+  it worked round.
 - **Say when you are away** (2026-12-22). Add your holiday and other days
   away on your account page; your teammates see who is away on the calendar
   and when they point at your name.

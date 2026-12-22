@@ -61,6 +61,74 @@ describe('the schedule', () => {
   });
 });
 
+describe('days away', () => {
+  test('a person’s days away push their tasks on, and the next task waits for them', () => {
+    const away = new Map([['ana', new Set([1, 2])]]);
+    const { tasks, finishDay } = schedule(
+      [
+        task('contract', { days: 2, assigneeId: 'ana' }),
+        task('api', { days: 1, assigneeId: 'ana', waitsFor: ['contract'] }),
+        task('screens', { days: 2, assigneeId: 'ben' }),
+      ],
+      away,
+    );
+    const at = Object.fromEntries(tasks.map((t) => [t.key, [t.start, t.end, t.critical]]));
+    // Ana works day 0, is away days 1 and 2, then finishes on day 3.
+    expect(at.contract).toEqual([0, 4, true]);
+    expect(at.api).toEqual([4, 5, true]);
+    // Ben is not held up by Ana's days away.
+    expect(at.screens).toEqual([0, 2, false]);
+    expect(finishDay).toBe(5);
+  });
+
+  test('a task waiting on someone away waits for them, across their day away', () => {
+    const { tasks } = schedule(
+      [
+        task('api', { days: 1, assigneeId: 'ana' }),
+        task('screens', { days: 1, assigneeId: 'ben', waitsFor: ['api'] }),
+      ],
+      new Map([['ana', new Set([0])]]),
+    );
+    const at = Object.fromEntries(tasks.map((t) => [t.key, [t.start, t.end, t.critical]]));
+    expect(at.api).toEqual([1, 2, true]);
+    expect(at.screens).toEqual([2, 3, true]);
+  });
+
+  test('a task starting on a day away starts after it, half days and all', () => {
+    const { tasks } = schedule(
+      [task('a', { days: 0.5, assigneeId: 'ana' })],
+      new Map([['ana', new Set([0])]]),
+    );
+    expect([tasks[0]!.start, tasks[0]!.end]).toEqual([1, 1.5]);
+  });
+
+  test('due days step over days away on weekdays only, from the dates given', () => {
+    // Monday 4 January 2027; Ana is away Tuesday, and on Saturday, which changes nothing.
+    const tasks = [task('a', { days: 3, assigneeId: 'ana' })];
+    const timeOff = new Map([['ana', ['2027-01-05', '2027-01-09', '2026-12-30']]]);
+    const due = dueDays(tasks, '2027-01-04', [], timeOff);
+    expect(due?.byKey.get('a')).toBe('2027-01-07');
+    expect(dueDays(tasks, '2027-01-04')?.byKey.get('a')).toBe('2027-01-06');
+    // A day off for everyone and a day away on it count once.
+    const both = dueDays(tasks, '2027-01-04', ['2027-01-05'], timeOff);
+    expect(both?.byKey.get('a')).toBe('2027-01-07');
+  });
+
+  test('the filed plan carries the due days worked round days away', () => {
+    const body = toCreateBody(
+      {
+        planId: '00000000-0000-4000-8000-000000000001',
+        title: 'Plan',
+        startOn: '2027-01-04',
+        timeOff: new Map([['ana', ['2027-01-05']]]),
+      },
+      [task('a', { days: 2, assigneeId: 'ana' })],
+    );
+    expect(body.tasks[0]?.dueOn).toBe('2027-01-06');
+    expect(body.dueOn).toBe('2027-01-06');
+  });
+});
+
 describe('editing', () => {
   test('a wait that would close a loop is refused, and a fine one is added once', () => {
     const tasks = [task('a'), task('b', { waitsFor: ['a'] })];

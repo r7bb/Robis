@@ -6,6 +6,7 @@ import {
   nextWorkDay,
   upcomingDaysOff,
   usableStart,
+  workDayIndex,
   workDayOn,
 } from '@robis/web/lib/work-days.ts';
 
@@ -82,5 +83,24 @@ describe('working days', () => {
       new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10),
     );
     expect(daysOffOf(many, 60)).toHaveLength(50);
+  });
+});
+
+describe('a date as a plan’s working day', () => {
+  test('counts working days from the start, stepping over weekends and days off', () => {
+    expect(workDayIndex('2027-01-04', '2027-01-04')).toBe(0);
+    expect(workDayIndex('2027-01-04', '2027-01-11')).toBe(5);
+    expect(workDayIndex('2027-01-04', '2027-01-11', new Set(['2027-01-05']))).toBe(4);
+  });
+
+  test('a start on a weekend counts from the Monday after', () => {
+    expect(workDayIndex('2027-01-02', '2027-01-04')).toBe(0);
+  });
+
+  test('is null for a weekend, a day off, a day before the start or one too far ahead', () => {
+    expect(workDayIndex('2027-01-04', '2027-01-09')).toBeNull();
+    expect(workDayIndex('2027-01-04', '2027-01-05', new Set(['2027-01-05']))).toBeNull();
+    expect(workDayIndex('2027-01-04', '2027-01-01')).toBeNull();
+    expect(workDayIndex('2027-01-04', '2031-01-06')).toBeNull();
   });
 });

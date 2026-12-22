@@ -51,6 +51,28 @@ export function dateRange(start: string, from: number, end: number, off?: DaysOf
   return first === last ? planDay(first) : `${planDay(first)} to ${planDay(last)}`;
 }
 
+/**
+ * Whose days away the plan works round: "Days away worked round: Ana
+ * (2 days), Ben (1 day)." A day counts when it falls between that
+ * person's first task starting and their last ending, so a day away before
+ * their work begins is left out. Null when nobody with a task is away then.
+ */
+export function awayNote(
+  away: ReadonlyMap<string, ReadonlySet<number>>,
+  tasks: readonly { assigneeId: string | null; start: number; end: number }[],
+  people: readonly { id: string; name: string }[],
+): string | null {
+  const parts = people.flatMap(({ id, name }) => {
+    const theirs = tasks.filter((t) => t.assigneeId === id);
+    if (!theirs.length) return [];
+    const from = Math.floor(Math.min(...theirs.map((t) => t.start)));
+    const until = Math.max(...theirs.map((t) => t.end));
+    const during = [...(away.get(id) ?? [])].filter((day) => day >= from && day < until).length;
+    return during ? [`${name} (${during} ${during === 1 ? 'day' : 'days'})`] : [];
+  });
+  return parts.length ? `Days away worked round: ${parts.join(', ')}.` : null;
+}
+
 /** Why a plan could not be drafted or filed, in words for the person waiting. */
 export function planProblem(code: string | undefined, fallback: string): string {
   if (code === 'planner_unavailable')

@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-22',
     area: 'Product',
+    title: 'Plans work round days away',
+    brief:
+      'A new plan dates each person’s tasks round the days they said they are away, and says whose days it worked round.',
+    summary:
+      'A plan already stepped over weekends and the workspace’s days off, but not over a teammate’s holiday, so their tasks could be due on days they were not there. Now the planner reads each person’s time off: their tasks start after a day away and run on past it, half days included, and a task that waits on theirs waits too, while everyone else carries on. The review says whose days it worked round, such as “Days away worked round: Ana (2 days)”, counting only days between that person’s first task starting and their last ending. A day away on a weekend or on a day off changes nothing, and the due days filed on the board match the dates shown.',
+    checked:
+      'Tests that days away push a person’s tasks on and hold up what waits on them but not anyone else, that a half day starting on a day away starts after it, that due days step over weekday days away only and count a day off and a day away on the same day once, that the filed plan carries those due days, that a task waiting on someone away waits across their day away, for turning a date into a plan’s working day, and for the note naming who was away. A code review (no critical or high findings; the note no longer counts days away before someone’s work begins, and the review reads days off as the planner does). Lint, typecheck, knip and docs:links.',
+  },
+  {
+    date: '2026-12-22',
+    area: 'Product',
     title: 'Say when you are away',
     brief:
       'Add your holiday and other days away on your account page; your teammates see who is away on the calendar and when they point at your name.',

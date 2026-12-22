@@ -7,7 +7,7 @@ import {
   planOrder,
   planWouldLoop,
 } from '@robis/shared';
-import { daysOffOf, endDayOf, usableStart } from './work-days.ts';
+import { daysOffOf, endDayOf, usableStart, workDayIndex } from './work-days.ts';
 
 /**
  * A drafted project plan as the review step edits it: tasks with who does
@@ -66,47 +66,94 @@ function ordered(tasks: readonly PlanTask[]): PlanTask[] {
 }
 
 /**
+ * Each person's days away, as the plan's working days (0 is the first):
+ * assignee id to the days they do no work on it.
+ */
+export type AwayDays = ReadonlyMap<string, ReadonlySet<number>>;
+const NOBODY_AWAY: AwayDays = new Map();
+const NO_DAYS: ReadonlySet<number> = new Set();
+
+/** Nearly equal, as days are added up from fractions. */
+const EPSILON = 1e-6;
+
+/** `at`, or the start of the next day its person is not away when `at` falls on one. */
+function firstFree(at: number, away: ReadonlySet<number>): number {
+  let day = Math.floor(at + EPSILON);
+  if (!away.has(day)) return at;
+  while (away.has(day)) day += 1;
+  return day;
+}
+
+/** Where `days` of work from `start` ends, stepping over the person's days away. */
+function finishOf(start: number, days: number, away: ReadonlySet<number>): number {
+  if (!away.size) return start + days;
+  let at = firstFree(start, away);
+  let left = days;
+  while (left > EPSILON) {
+    const day = Math.floor(at + EPSILON);
+    if (away.has(day)) {
+      at = day + 1;
+      continue;
+    }
+    const used = Math.min(day + 1 - at, left);
+    at += used;
+    left -= used;
+  }
+  return at;
+}
+
+/**
  * When each task starts and ends, in working days: after everything it
  * waits for, and after its person's previous task, as one person does one
- * task at a time. A task nobody has yet waits only for its waits.
+ * task at a time, and round the days they are away. A task nobody has yet
+ * waits only for its waits.
  */
-export function schedule(tasks: readonly PlanTask[]): Schedule {
+export function schedule(tasks: readonly PlanTask[], away: AwayDays = NOBODY_AWAY): Schedule {
   const ends = new Map<string, number>();
   const free = new Map<string, number>();
   const placed = ordered(tasks).map((task) => {
+    const theirs = (task.assigneeId && away.get(task.assigneeId)) || NO_DAYS;
     const ready = Math.max(0, ...task.waitsFor.map((key) => ends.get(key) ?? 0));
-    const start = Math.max(ready, task.assigneeId ? (free.get(task.assigneeId) ?? 0) : 0);
-    const end = start + task.days;
+    const start = firstFree(
+      Math.max(ready, task.assigneeId ? (free.get(task.assigneeId) ?? 0) : 0),
+      theirs,
+    );
+    const end = finishOf(start, task.days, theirs);
     ends.set(task.key, end);
     if (task.assigneeId) free.set(task.assigneeId, end);
     return { ...task, start, end, critical: false };
   });
   const finishDay = Math.max(0, ...placed.map((task) => task.end));
-  const critical = criticalKeys(placed, finishDay);
+  const critical = criticalKeys(placed, finishDay, away);
   return {
     tasks: placed.map((task) => ({ ...task, critical: critical.has(task.key) })),
     finishDay,
   };
 }
 
-/** Nearly equal, as days are added up from fractions. */
-const touches = (a: number, b: number) => Math.abs(a - b) < 1e-6;
+const touches = (a: number, b: number) => Math.abs(a - b) < EPSILON;
 
 /**
  * The tasks that would push the finish day back if they ran late: those
  * ending on it, and, going back, whatever each of those started right after
- * (a wait, or the same person's task before).
+ * (a wait, or the same person's task before), days away between them
+ * counting as right after.
  */
-function criticalKeys(placed: readonly ScheduledTask[], finishDay: number): Set<string> {
+function criticalKeys(
+  placed: readonly ScheduledTask[],
+  finishDay: number,
+  away: AwayDays,
+): Set<string> {
   const keys = new Set<string>();
   const queue = placed.filter((task) => finishDay > 0 && touches(task.end, finishDay));
   while (queue.length) {
     const task = queue.pop() as ScheduledTask;
     if (keys.has(task.key)) continue;
     keys.add(task.key);
+    const theirs = (task.assigneeId && away.get(task.assigneeId)) || NO_DAYS;
     const before = placed.filter(
       (other) =>
-        touches(other.end, task.start) &&
+        touches(firstFree(other.end, theirs), task.start) &&
         (task.waitsFor.includes(other.key) ||
           (task.assigneeId !== null && other.assigneeId === task.assigneeId)),
     );
@@ -203,11 +250,13 @@ export function toCreateBody(
     description?: string;
     startOn?: string | null;
     daysOff?: readonly string[];
+    /** Each person's days away, by assignee id, worked round. */
+    timeOff?: TimeOff;
   },
   tasks: readonly PlanTask[],
 ): PlanCreateRequest {
   const titles = new Map(tasks.map((task) => [task.key, task.title]));
-  const due = dueDays(tasks, plan.startOn ?? null, plan.daysOff);
+  const due = dueDays(tasks, plan.startOn ?? null, plan.daysOff, plan.timeOff);
   return {
     planId: plan.planId,
     title: plan.title.trim(),
@@ -225,21 +274,48 @@ export function toCreateBody(
   };
 }
 
+/** Each person's days away as dates, by assignee id. */
+export type TimeOff = ReadonlyMap<string, readonly string[]>;
+
+/**
+ * Each person's days away as the plan's working days, when it starts on
+ * `startOn` with `daysOff`: a day away on a weekend, a day off or before the
+ * start changes nothing, so it is left out.
+ */
+export function awayDaysOf(
+  startOn: string | null,
+  daysOff: readonly string[],
+  timeOff: TimeOff,
+): AwayDays {
+  const start = startOn ? usableStart(startOn) : null;
+  if (!start) return NOBODY_AWAY;
+  const off = new Set(daysOffOf(daysOff));
+  const away = new Map<string, ReadonlySet<number>>();
+  for (const [person, days] of timeOff) {
+    const indices = days
+      .map((day) => workDayIndex(start, day, off))
+      .filter((index): index is number => index !== null);
+    if (indices.length) away.set(person, new Set(indices));
+  }
+  return away;
+}
+
 /**
  * The day each task is due when the plan starts on `startOn`: the working
- * day its stretch of the schedule ends on, skipping weekends and the days
- * off given, and the plan's last for the whole. None without a usable start
- * day.
+ * day its stretch of the schedule ends on, skipping weekends, the days off
+ * given and each person's days away, and the plan's last for the whole.
+ * None without a usable start day.
  */
 export function dueDays(
   tasks: readonly PlanTask[],
   startOn: string | null,
   daysOff: readonly string[] = [],
+  timeOff: TimeOff = new Map(),
 ): { byKey: Map<string, string>; finish: string } | null {
   const start = startOn ? usableStart(startOn) : null;
   const off = new Set(daysOffOf(daysOff));
   if (!start || !tasks.length) return null;
-  const plan = schedule(tasks);
+  const plan = schedule(tasks, awayDaysOf(start, daysOff, timeOff));
   const byKey = new Map(
     plan.tasks.map((task) => [task.key, endDayOf(start, task.start, task.end, off)]),
   );
