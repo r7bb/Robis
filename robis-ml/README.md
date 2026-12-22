@@ -415,7 +415,7 @@ from anyone's workspace.
 
 54 descriptions and 30 added tasks in everyday words
 (`datasets/planner/eval_*.json`), each put in `dev` or `test` when written.
-Figures below are the 27 test descriptions and 15 test tasks; brackets are
+Figures below are the 27 descriptions and 15 tasks in the test half; brackets are
 95% intervals, and for F1 they resample whole descriptions, which is wider
 and more honest than treating every feature as independent.
 
@@ -426,7 +426,7 @@ input.** Five reasons, each found in review:
   and these sets. The labels follow the training lists' habits (a to-do list
   "saves"), and the keyword lists were written after reading the sets, which
   flatters the baseline.
-- 8 of the 27 test descriptions name an app from the training lists. On
+- 8 of the 27 descriptions in the test half name an app from the training lists. On
   those the draft is near perfect; the rows below give the other 19 apart.
 - The platform fix was worked out while reading sentences that are also in
   these sets, and the test half has now been read. A clean figure needs a
@@ -456,7 +456,7 @@ Asking more (0.80 and 0.15) raised the answered figure to 0.83 on dev for
 about one more question a description; how many questions people will
 answer is a product choice, so the narrower band stayed.
 
-Platform: of 17 test descriptions that say where it runs, it settled 11 and
+Platform: of 17 descriptions in the test half that say where it runs, it settled 11 and
 got all 11 right, and asked about 6; its best guess, counting those 6, was
 right for 15 of 17. It asked for 8 of the 10 that do not say. Keyword
 matching, which never asks, was right for 14 of 17.
@@ -469,7 +469,7 @@ counts as right, since the order it gives is right):
 | Template plus the feature the title is about | 0.94 [0.82-0.98] | 0.70 [0.52-0.83] | **0.80** |
 | Catalogue template alone | 0.95 [0.84-0.99] | 0.50 [0.33-0.67] | 0.66 |
 
-The anchor can only fire in a plan with features: 9 of the 15 test tasks,
+The anchor can only fire in a plan with features: 9 of the 15 tasks in the test half,
 where recall goes from 8 of 18 arrows to 14 of 18. The features are the
 plan's own, as when someone adds a task to a plan in front of them. The
 threshold is barely constrained: dev F1 moved between 0.76 and 0.78 across
