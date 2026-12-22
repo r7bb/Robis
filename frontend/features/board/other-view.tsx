@@ -48,6 +48,8 @@ export function OtherView({
         workspaceId={workspaceId}
         rows={views.rows}
         groups={views.tableGroups}
+        folded={views.foldedGroups}
+        onFold={views.toggleGroup}
         sort={views.tableSort}
         onSort={views.setTableSort}
         group={views.tableGroup}

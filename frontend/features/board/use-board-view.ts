@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useToday } from '../../lib/use-today.ts';
 import type { Cycle } from '../cycles/use-cycles.ts';
 import { type BoardView, switchView, viewFromParams, withParams } from './board-view.ts';
+import { openRows, useFoldedGroups } from './folded-groups.ts';
 import { groupRows, type TableGroup, tableGroupFromParams } from './table-group.ts';
 import { sortRows, type TableSort, tableSortFromParams, tableSortParams } from './table-sort.ts';
 import {
@@ -18,11 +19,15 @@ import {
 /**
  * The board's view (board, table or timeline) and each view's settings, as
  * the address has them, with what the chosen view draws: the table's rows
- * in order (and in groups, when asked), or the timeline laid out. `issues`
+ * in order (and in groups, when asked, some folded), or the timeline laid out. `issues`
  * are the board's as filtered, in its own order. `order` is every issue as the view shows it, top to
  * bottom, for J and K to step through; null on the board, which has columns.
  */
-export function useBoardView(issues: readonly LocalIssue[], cycles: readonly Cycle[]) {
+export function useBoardView(
+  projectId: string,
+  issues: readonly LocalIssue[],
+  cycles: readonly Cycle[],
+) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -30,6 +35,7 @@ export function useBoardView(issues: readonly LocalIssue[], cycles: readonly Cyc
   const tableSort = tableSortFromParams(params);
   const tableGroup = tableGroupFromParams(params);
   const group = groupFromParams(params);
+  const folds = useFoldedGroups(projectId, tableGroup);
   // Null until the page is on the device: the server cannot know its day.
   const today = useToday();
 
@@ -47,12 +53,13 @@ export function useBoardView(issues: readonly LocalIssue[], cycles: readonly Cyc
   const cycleOrder = new Map(cycles.map((cycle, index) => [cycle.id, index]));
   const cycleNames = new Map(cycles.map((cycle) => [cycle.id, cycle.name]));
   const sorted = view === 'table' ? sortRows(issues, tableSort, cycleOrder) : [];
-  // In groups, each group keeps the table's order, and J and K go group by group.
+  // In groups, each group keeps the table's order, and J and K go group by
+  // group, past the folded ones.
   const tableGroups =
     tableGroup && sorted.length > 0
       ? groupRows(sorted, tableGroup, { cycleNames, cycleOrder })
       : null;
-  const rows = tableGroups ? tableGroups.flatMap((group) => group.rows) : sorted;
+  const rows = tableGroups ? openRows(tableGroups, folds.folded) : sorted;
   const span =
     view === 'timeline' && today
       ? timelineSpan(
@@ -79,6 +86,8 @@ export function useBoardView(issues: readonly LocalIssue[], cycles: readonly Cyc
     tableGroup,
     setTableGroup,
     tableGroups,
+    foldedGroups: folds.folded,
+    toggleGroup: folds.toggle,
     cycleNames,
     group,
     setGroup,

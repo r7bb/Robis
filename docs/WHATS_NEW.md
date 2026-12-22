@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Fold a group in the table view** (2026-12-22). A group in the board’s
+  table view now folds to its heading, kept per board on this device, and
+  the heading shows the group’s estimate total.
 - **Group the table view** (2026-12-22). A board’s table view can now be
   split into groups by status, priority, assignee or cycle, each with a
   heading and how many issues it holds.

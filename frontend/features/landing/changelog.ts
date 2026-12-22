@@ -46,6 +46,25 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-22',
     area: 'Product',
+    title: 'Fold a group in the table view',
+    brief:
+      'A group in the board’s table view now folds to its heading, kept per board on this device, and the heading shows the group’s estimate total.',
+    summary:
+      'A grouped table showed every group open, so a long Done pushed the rest of the work down the page. Now the heading of each group folds it to one line, and again opens it. What is folded is kept for that board and that grouping on this device, so it stays folded after a reload. J and K step past a folded group’s issues. Each heading also shows the group’s estimates added up, such as Todo 3 · ~6h, when its issues carry any. On a phone the list folds the same way.',
+    checked:
+      'Unit tests that folding and unfolding leave the list given alone, that what is kept is read back safely (not a list, not JSON, too long), that J and K skip a folded group, and that the estimate total adds up and is left out when there is none. The table grouping and board view tests still pass. Lint, typecheck and knip.',
+    feature: {
+      name: 'Folded table groups',
+      where: 'A board’s table view, grouped, each group’s heading',
+      layers: [
+        'Screen: a group heading that folds and opens its group, with its count and estimate total',
+        'Device: what is folded kept per board and grouping in this browser',
+      ],
+    },
+  },
+  {
+    date: '2026-12-22',
+    area: 'Product',
     title: 'Group the table view',
     brief:
       'A board’s table view can now be split into groups by status, priority, assignee or cycle, each with a heading and how many issues it holds.',

@@ -154,6 +154,7 @@ export function ProjectBoard({
   // The table and timeline show what the columns would: the same issues, in the same order.
   const cycles = useCycles(workspaceId, projectId).data?.cycles ?? [];
   const views = useBoardView(
+    projectId,
     shown.filter((issue) => columns.includes(issue.status)),
     cycles,
   );

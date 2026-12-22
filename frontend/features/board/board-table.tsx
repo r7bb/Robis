@@ -3,6 +3,7 @@
 import {
   ArrowsDownUpIcon,
   CaretDownIcon,
+  CaretRightIcon,
   CaretUpDownIcon,
   CaretUpIcon,
 } from '@phosphor-icons/react';
@@ -15,6 +16,7 @@ import { PriorityBadge, StatusBadge } from '../../components/ui/badges.tsx';
 import { DueChip } from '../../components/ui/due-chip.tsx';
 import { estimateLine } from '../../lib/estimate.ts';
 import { useBoxSize } from '../../lib/use-box-size.ts';
+import { groupEstimate } from './folded-groups.ts';
 import { type RowGroup, TABLE_GROUP_NAMES, TABLE_GROUPS, type TableGroup } from './table-group.ts';
 import {
   ariaSort,
@@ -72,6 +74,9 @@ type Shared = {
   onSelect: (id: string) => void;
   /** The rows in groups, each in the table's order; null when not grouped. */
   groups: readonly RowGroup<LocalIssue>[] | null;
+  /** The groups folded to their heading, by key. */
+  folded: readonly string[];
+  onFold: (key: string) => void;
 };
 
 type GroupChoice = { group: TableGroup | null; onGroup: (next: TableGroup | null) => void };
@@ -93,7 +98,7 @@ export function BoardTable({
   const fit = tableFit(size?.width ?? null);
   return (
     <div ref={box} className="mt-6">
-      {shared.rows.length === 0 ? (
+      {(shared.groups?.length ?? shared.rows.length) === 0 ? (
         <p className="text-sm text-faint">No issues to show.</p>
       ) : fit === 'list' ? (
         <PhoneList sort={sort} onSort={onSort} group={group} onGroup={onGroup} {...shared} />
@@ -133,13 +138,38 @@ function GroupPick({ group, onGroup, tall = false }: GroupChoice & { tall?: bool
   );
 }
 
-/** A group's heading: its name and how many rows it has. */
-function GroupHeading({ label, count }: { label: string; count: number }) {
+/**
+ * A group's heading, which folds it: its name, how many rows it has and,
+ * when they carry estimates, their total.
+ */
+function GroupHeading({
+  group,
+  open,
+  onFold,
+}: {
+  group: RowGroup<LocalIssue>;
+  open: boolean;
+  onFold: (key: string) => void;
+}) {
+  const hours = groupEstimate(group.rows);
+  const Caret = open ? CaretDownIcon : CaretRightIcon;
   return (
-    <>
-      <span className="font-medium text-content">{label}</span>{' '}
-      <span className="tabular-nums text-faint">{count}</span>
-    </>
+    <button
+      type="button"
+      aria-expanded={open}
+      onClick={() => onFold(group.key)}
+      className="-mx-1 flex items-center gap-1.5 rounded px-1 py-0.5 text-left transition-colors duration-[var(--micro)] hover:bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+    >
+      <Caret size={12} weight="bold" aria-hidden="true" className="text-faint" />
+      <span className="font-medium text-content">{group.label}</span>
+      <span className="tabular-nums text-faint">{group.rows.length}</span>
+      {hours ? (
+        <span className="tabular-nums text-faint" title={hours.title}>
+          <span aria-hidden="true">· {hours.text}</span>
+          <span className="sr-only">, {hours.title}</span>
+        </span>
+      ) : null}
+    </button>
   );
 }
 
@@ -169,6 +199,8 @@ function WideTable({
   onSort,
   cycleNames,
   groups,
+  folded,
+  onFold,
 }: Shared & {
   fit: 'full' | 'compact';
   sort: TableSort;
@@ -214,22 +246,27 @@ function WideTable({
           </tr>
         </thead>
         {groups ? (
-          groups.map((group) => (
-            <tbody key={group.key} className="divide-y divide-line/60 border-t border-line">
-              <tr>
-                <th
-                  scope="rowgroup"
-                  colSpan={TABLE_COLUMNS.length + (selecting ? 1 : 0)}
-                  className="bg-surface/60 px-3 py-2 text-left text-xs font-normal"
-                >
-                  <GroupHeading label={group.label} count={group.rows.length} />
-                </th>
-              </tr>
-              {group.rows.map((issue) => (
-                <WideRow key={issue.id} issue={issue} {...rowProps} />
-              ))}
-            </tbody>
-          ))
+          groups.map((group) => {
+            const open = !folded.includes(group.key);
+            return (
+              <tbody key={group.key} className="divide-y divide-line/60 border-t border-line">
+                <tr>
+                  <th
+                    scope="rowgroup"
+                    colSpan={TABLE_COLUMNS.length + (selecting ? 1 : 0)}
+                    className="bg-surface/60 px-3 py-1.5 text-left text-xs font-normal"
+                  >
+                    <GroupHeading group={group} open={open} onFold={onFold} />
+                  </th>
+                </tr>
+                {open
+                  ? group.rows.map((issue) => (
+                      <WideRow key={issue.id} issue={issue} {...rowProps} />
+                    ))
+                  : null}
+              </tbody>
+            );
+          })
         ) : (
           <tbody className="divide-y divide-line/60">
             {rows.map((issue) => (
@@ -242,7 +279,7 @@ function WideTable({
   );
 }
 
-type RowProps = Omit<Shared, 'rows' | 'groups'> & {
+type RowProps = Omit<Shared, 'rows' | 'groups' | 'folded' | 'onFold'> & {
   fit: 'full' | 'compact';
   cycleNames: ReadonlyMap<string, string>;
 };
@@ -444,6 +481,8 @@ function PhoneList({
   onSort,
   group,
   onGroup,
+  folded,
+  onFold,
   ...item
 }: Shared & GroupChoice & { sort: TableSort; onSort: (next: TableSort) => void }) {
   const list = 'divide-y divide-line/60 overflow-hidden rounded-lg border border-line bg-raised/50';
@@ -454,18 +493,23 @@ function PhoneList({
         <GroupPick group={group} onGroup={onGroup} tall />
       </div>
       {groups ? (
-        groups.map((part) => (
-          <section key={part.key} aria-label={part.label} className="mt-4">
-            <h3 className="mb-1.5 px-1 text-sm">
-              <GroupHeading label={part.label} count={part.rows.length} />
-            </h3>
-            <ul className={list}>
-              {part.rows.map((issue) => (
-                <PhoneItem key={issue.id} issue={issue} {...item} />
-              ))}
-            </ul>
-          </section>
-        ))
+        groups.map((part) => {
+          const open = !folded.includes(part.key);
+          return (
+            <section key={part.key} aria-label={part.label} className="mt-4">
+              <h3 className="mb-1.5 px-1 text-sm">
+                <GroupHeading group={part} open={open} onFold={onFold} />
+              </h3>
+              {open ? (
+                <ul className={list}>
+                  {part.rows.map((issue) => (
+                    <PhoneItem key={issue.id} issue={issue} {...item} />
+                  ))}
+                </ul>
+              ) : null}
+            </section>
+          );
+        })
       ) : (
         <ul className={`mt-3 ${list}`}>
           {rows.map((issue) => (
@@ -488,7 +532,7 @@ function PhoneItem({
   selecting,
   isSelected,
   onSelect,
-}: Omit<Shared, 'rows' | 'groups' | 'onOpen'> & { issue: LocalIssue }) {
+}: Omit<Shared, 'rows' | 'groups' | 'folded' | 'onFold' | 'onOpen'> & { issue: LocalIssue }) {
   return (
     <li
       data-card={issue.id}
