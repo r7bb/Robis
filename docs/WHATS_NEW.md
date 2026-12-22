@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Sign out one session** (2026-12-22). Each other browser in Active
+  sessions has its own Sign out, so a lost phone can be signed out without
+  signing out everywhere else.
 - **Find a setting on your account page** (2026-12-22). Your account page
   opens with Jump to a setting, its sections now sit in four groups, and the
   command palette finds every one of them by name.

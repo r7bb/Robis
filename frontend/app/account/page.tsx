@@ -418,19 +418,32 @@ function SessionsSection() {
     },
   });
 
+  const endOne = useMutation({
+    mutationFn: (sessionId: string) =>
+      call(contracts['auth.revokeSession'], { params: { sessionId } }).catch((error: unknown) => {
+        // Already gone (a second click, or ended elsewhere): what was asked is done.
+        if (error instanceof ApiError && error.status === 404) return { ok: true as const };
+        throw error;
+      }),
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ['sessions'] });
+      queryClient.invalidateQueries({ queryKey: ACCOUNT_EVENTS_KEY });
+    },
+  });
+
   const rows = sessions.data?.sessions ?? [];
   const others = rows.filter((row) => !row.current).length;
 
   return (
     <Section title="Active sessions" id="sessions">
       <p className="mb-3 text-sm text-faint">
-        Every browser signed in to this account. Sessions are held server-side, so revoking one
+        Every browser signed in to this account. Sessions are held server-side, so signing one out
         takes effect immediately rather than waiting for a token to expire.
       </p>
 
       <ul className="divide-y divide-line/60 rounded-lg border border-line/70 bg-surface">
         {rows.map((session) => (
-          <li key={session.id} className="flex items-baseline justify-between gap-3 px-4 py-2.5">
+          <li key={session.id} className="flex items-center justify-between gap-3 px-4 py-2.5">
             <span className="min-w-0">
               <span className="block truncate text-sm text-content">
                 {describeAgent(session.userAgent)}
@@ -440,10 +453,20 @@ function SessionsSection() {
               </span>
             </span>
 
-            {session.current && (
+            {session.current ? (
               <span className="shrink-0 rounded-full bg-accent/15 px-2 py-0.5 text-[10px] font-semibold text-accent-soft">
                 This device
               </span>
+            ) : (
+              <button
+                type="button"
+                disabled={endOne.isPending}
+                onClick={() => endOne.mutate(session.id)}
+                aria-label={`Sign out ${describeAgent(session.userAgent)}, last used ${formatDateTime(session.lastUsedAt)}`}
+                className="shrink-0 rounded-md border border-line px-2.5 py-1 text-xs text-muted transition-colors hover:border-danger hover:text-danger-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50"
+              >
+                Sign out
+              </button>
             )}
           </li>
         ))}
@@ -456,9 +479,11 @@ function SessionsSection() {
           onClick={() => revoke.mutate()}
           className="rounded-md border border-line bg-surface px-4 py-2 text-sm text-muted transition-colors hover:border-danger hover:text-danger-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50 disabled:hover:border-line disabled:hover:text-muted"
         >
-          {others === 0 ? 'No other sessions' : `Sign out ${others} other session(s)`}
+          {others === 0
+            ? 'No other sessions'
+            : `Sign out ${others} other ${others === 1 ? 'session' : 'sessions'}`}
         </button>
-        <Failure error={revoke.error} />
+        <Failure error={revoke.error ?? endOne.error} />
       </Row>
     </Section>
   );

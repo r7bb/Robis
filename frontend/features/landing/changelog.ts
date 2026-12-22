@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-22',
+    area: 'Security',
+    title: 'Sign out one session',
+    brief:
+      'Each other browser in Active sessions has its own Sign out, so a lost phone can be signed out without signing out everywhere else.',
+    summary:
+      'Active sessions on your account page could only sign out every other browser at once, so ending a lost phone also signed you out of your work laptop. Now each browser that is not this one has its own Sign out, which ends that session at once. The one you are using is marked This device and is ended by signing out as usual; another account’s session cannot be ended from yours, and either answers as if there were no such session. Your sign-in history records which browser was signed out, such as Chrome on macOS. The button for all the others now says “1 other session” or “3 other sessions” rather than “session(s)”.',
+    checked:
+      'Tests through the API that ending one of two other sessions signs out exactly that browser and keeps this one and the other, that the trail names the browser, that this session cannot be ended this way, that another account’s session is refused the same way and stays signed in, and that it needs you signed in and a real session id. A security review found no critical, high or medium issues; a second click on Sign out no longer shows an error. The earlier session tests still pass. Lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-22',
     area: 'Product',
     title: 'Find a setting on your account page',
     brief:

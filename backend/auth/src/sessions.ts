@@ -230,6 +230,31 @@ export async function revokeOtherSessions(
   return removed.length;
 }
 
+/**
+ * End one of your other sessions: a lost phone, a borrowed laptop. Never
+ * the one asking (signing out is for that) and never anyone else's; both
+ * end nothing and answer null, as an unknown id does. Gives back the
+ * browser it was, for the account's trail.
+ */
+export async function revokeSessionById(
+  db: Executor,
+  userId: string,
+  sessionId: string,
+  currentToken: string,
+): Promise<{ userAgent: string | null } | null> {
+  const [removed] = await db
+    .delete(sessions)
+    .where(
+      and(
+        eq(sessions.id, sessionId),
+        eq(sessions.userId, userId),
+        ne(sessions.tokenHash, hashSessionToken(currentToken)),
+      ),
+    )
+    .returning({ userAgent: sessions.userAgent });
+  return removed ?? null;
+}
+
 export type SessionSummary = {
   id: string;
   createdAt: Date;

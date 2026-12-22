@@ -274,6 +274,71 @@ describe('revoking other sessions', () => {
   });
 });
 
+describe('signing out one session', () => {
+  const sessionsOf = async (actor: Actor) =>
+    (await request('/auth/sessions', { actor })).json().sessions as {
+      id: string;
+      current: boolean;
+    }[];
+
+  test('ends that session alone and keeps this one and the rest', async () => {
+    const actor = await createActor('Holder');
+    const lost = await secondSession(actor);
+    const kept = await secondSession(actor);
+    // The newest is listed first: the one made last is kept, the other ended.
+    const others = (await sessionsOf(actor)).filter((s) => !s.current);
+    expect(others).toHaveLength(2);
+    const ended = others[1]!;
+
+    const response = await request(`/auth/sessions/${ended.id}`, { method: 'DELETE', actor });
+    expect(response.statusCode).toBe(200);
+
+    const left = await sessionsOf(actor);
+    expect(left.map((s) => s.id)).not.toContain(ended.id);
+    expect(left).toHaveLength(2);
+    expect((await request('/auth/me', { actor })).statusCode).toBe(200);
+    // Exactly one of the two other browsers is signed out.
+    const answers = [(await meWith(lost)).statusCode, (await meWith(kept)).statusCode].sort();
+    expect(answers).toEqual([200, 401]);
+
+    // The account's own trail says a session was ended, and in which browser.
+    const events = (await request('/auth/me/events', { actor })).json().events as {
+      type: string;
+      payload: { browser?: string };
+    }[];
+    const entry = events.find((e) => e.type === 'auth.session_revoked');
+    expect(typeof entry?.payload.browser).toBe('string');
+  });
+
+  test('this session cannot be ended here; signing out is for that', async () => {
+    const actor = await createActor('Holder');
+    const here = (await sessionsOf(actor)).find((s) => s.current)!;
+    const response = await request(`/auth/sessions/${here.id}`, { method: 'DELETE', actor });
+    expect(response.statusCode).toBe(404);
+    expect((await request('/auth/me', { actor })).statusCode).toBe(200);
+  });
+
+  test('needs you signed in, and a session id', async () => {
+    const actor = await createActor('Holder');
+    const id = (await sessionsOf(actor))[0]!.id;
+    expect((await request(`/auth/sessions/${id}`, { method: 'DELETE' })).statusCode).toBe(401);
+    expect(
+      (await request('/auth/sessions/not-an-id', { method: 'DELETE', actor })).statusCode,
+    ).toBe(400);
+  });
+
+  test("another account's session answers as if it did not exist", async () => {
+    const actor = await createActor('Holder');
+    const stranger = await createActor('Stranger');
+    const theirs = await secondSession(stranger);
+    const id = (await sessionsOf(stranger)).find((s) => !s.current)!.id;
+
+    const response = await request(`/auth/sessions/${id}`, { method: 'DELETE', actor });
+    expect(response.statusCode).toBe(404);
+    expect((await meWith(theirs)).statusCode).toBe(200);
+  });
+});
+
 describe('the audit trail', () => {
   /**
    * These payloads record the values as they were, so an entry stays truthful

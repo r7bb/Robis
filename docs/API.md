@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-424 routes.
+425 routes.
 
 ## activity
 
@@ -487,6 +487,13 @@ Where you are signed in.
 
 - Answers: 200
 - Name: `auth.sessions`
+
+### `DELETE /auth/sessions/{sessionId}`
+
+Sign out one of your other sessions, such as a lost phone. Not this one, nor anyone else’s: both answer 404.
+
+- Answers: 200
+- Name: `auth.revokeSession`
 
 ### `POST /auth/signup`
 

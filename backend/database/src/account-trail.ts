@@ -27,6 +27,8 @@ export const ACCOUNT_EVENT_TYPES = [
   'auth.password_changed',
   'auth.password_reset',
   'auth.sessions_revoked',
+  // One other session, signed out from the sessions list.
+  'auth.session_revoked',
   'auth.username_changed',
   'auth.username_confirmed',
   'auth.terms_accepted',

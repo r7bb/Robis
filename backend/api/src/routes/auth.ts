@@ -9,6 +9,7 @@ import {
   revokeAuthTokens,
   revokeOtherSessions,
   revokeSession,
+  revokeSessionById,
   revokeSignInChallenges,
   verifyPassword,
 } from '@robis/auth';
@@ -30,6 +31,7 @@ import {
   usernameClaim,
   users,
 } from '@robis/database';
+import { describeBrowser } from '@robis/mailer';
 import {
   canonicalZone,
   contracts,
@@ -696,6 +698,23 @@ export async function authRoutes(
         });
       }
       return { revoked };
+    },
+  );
+
+  serve(
+    app,
+    contracts['auth.revokeSession'],
+    { preHandler: [requireAuth, profileLimit] },
+    async (request, { params }) => {
+      const user = currentUser(request);
+      const token = sessionToken(request)!;
+      const ended = await revokeSessionById(db, user.id, params.sessionId, token);
+      if (!ended) throw ApiError.notFound('No such session');
+      await recordAccountEventSafely(user.id, 'auth.session_revoked', {
+        requestId: request.id,
+        payload: { browser: describeBrowser(ended.userAgent) },
+      });
+      return { ok: true as const };
     },
   );
 }

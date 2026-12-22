@@ -193,4 +193,12 @@ export const authContracts = {
     summary: 'Sign out everywhere but here.',
     response: z.object({ revoked: z.number().int() }),
   }),
+  'auth.revokeSession': contract({
+    method: 'DELETE',
+    path: '/auth/sessions/:sessionId',
+    summary:
+      'Sign out one of your other sessions, such as a lost phone. Not this one, nor anyone else’s: both answer 404.',
+    params: z.object({ sessionId: uuid }),
+    response: z.object({ ok: z.literal(true) }),
+  }),
 } as const;
