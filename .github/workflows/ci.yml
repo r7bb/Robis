@@ -206,7 +206,8 @@ jobs:
   # Linux runner, as well as on the development machine.
   containers:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # Room for one slow Ubuntu mirror before the WebKit cache is warm.
+    timeout-minutes: 40
 
     env:
       COMPOSE_FILE: deploy/compose.yaml
@@ -318,8 +319,27 @@ jobs:
       # in bun.lock), with the system libraries it needs, installed here only.
       # The scripts workspace's own Playwright, not bunx: bunx can fetch a
       # newer one whose WebKit build the pinned one then cannot find.
+      # The system packages come from the runner's Ubuntu mirror, which has
+      # served them at 164 kB/s (14 minutes, the job's whole margin), so the
+      # downloaded packages and the browser are kept between runs. apt-get
+      # keeps what it downloads; they are copied out after and back before.
+      - name: Restore WebKit's packages and browser
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/webkit-debs
+            ~/.cache/ms-playwright
+          key: webkit-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+
       - name: Install WebKit for the Safari smoke test
-        run: bun run --cwd scripts webkit:install
+        timeout-minutes: 15
+        run: |
+          if ls ~/webkit-debs/*.deb >/dev/null 2>&1; then
+            sudo cp ~/webkit-debs/*.deb /var/cache/apt/archives/
+          fi
+          bun run --cwd scripts webkit:install
+          mkdir -p ~/webkit-debs
+          cp /var/cache/apt/archives/*.deb ~/webkit-debs/ 2>/dev/null || true
 
       # As an iPhone 15 and as desktop Safari, in a visitor sandbox: the
       # landing page, the tour, What's new and a board load with no uncaught
