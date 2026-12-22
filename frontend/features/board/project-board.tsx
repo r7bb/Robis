@@ -43,7 +43,11 @@ import { concernsBoard } from '../../lib/realtime-events.ts';
 import { useRememberedScroll } from '../../lib/remembered-scroll.ts';
 import { useCoarsePointer } from '../../lib/use-coarse-pointer.ts';
 import { useKeptDraftBoxes } from '../../lib/use-kept-draft.ts';
-import { useMemberAvatars, useMemberStatuses } from '../../lib/use-member-avatars.ts';
+import {
+  useMemberAvatars,
+  useMemberStatuses,
+  useMemberTimeOff,
+} from '../../lib/use-member-avatars.ts';
 import { useOfflineBoard } from '../../lib/use-offline-board.ts';
 import { useMyId } from '../../lib/use-people.ts';
 import { useCommands, useOpenPalette } from '../command/command-provider.tsx';
@@ -108,6 +112,7 @@ export function ProjectBoard({
 }) {
   const avatars = useMemberAvatars();
   const statuses = useMemberStatuses();
+  const timeOff = useMemberTimeOff();
   const [title, setTitle] = useState('');
   // Picked from the priority hint, never guessed; kept with the title it was
   // picked for, so rewriting the title drops it rather than filing it stale.
@@ -537,6 +542,7 @@ export function ProjectBoard({
                                 labels={labelById}
                                 avatars={avatars}
                                 statuses={statuses}
+                                timeOff={timeOff}
                                 blocked={blocked.blocked.has(issue.id)}
                                 waitingOn={blocked.waitingOn.get(issue.id)}
                                 holdingUp={blocked.holdingUp.get(issue.id)}

@@ -8,12 +8,31 @@ import {
   awayOnDueLine,
   backMorning,
   backOn,
+  cardAwayLine,
   dueWhileAway,
   movedLine,
   movesToBack,
   pickerName,
   shortDay,
 } from '@robis/web/lib/time-off.ts';
+
+describe('the Away mark on a board card', () => {
+  const timeOff = new Map([['ana', ['2027-01-05']]]);
+  const card = { assigneeId: 'ana', assigneeName: 'Ana', dueOn: '2027-01-05' };
+
+  test('says the assignee is away on the due day while the issue is open', () => {
+    expect(cardAwayLine(card, timeOff, false)).toBe('Ana is away on the day it is due.');
+  });
+
+  test('quiet once finished, on another day, unassigned, or with no days away known', () => {
+    expect(cardAwayLine(card, timeOff, true)).toBeNull();
+    expect(cardAwayLine({ ...card, dueOn: '2027-01-06' }, timeOff, false)).toBeNull();
+    expect(cardAwayLine({ ...card, dueOn: null }, timeOff, false)).toBeNull();
+    expect(cardAwayLine({ ...card, assigneeId: null }, timeOff, false)).toBeNull();
+    expect(cardAwayLine(card, undefined, false)).toBeNull();
+    expect(cardAwayLine(card, new Map(), false)).toBeNull();
+  });
+});
 
 describe('moving what falls due while you are away to when you are back', () => {
   // Tue 5 Jan alone; Fri 8 and Mon 11 Jan are one break across the weekend.

@@ -42,6 +42,23 @@ export function useMemberAvatars(): ReadonlyMap<string, Avatar> {
   );
 }
 
+/**
+ * Every member's days away in the current workspace, by user id; only those
+ * with some. Members only: the list leaves them out for a guest.
+ */
+export function useMemberTimeOff(): ReadonlyMap<string, readonly string[]> {
+  const members = useMembersHere();
+  return useMemo(
+    () =>
+      new Map(
+        (members.data?.members ?? []).flatMap((member) =>
+          member.timeOff?.length ? [[member.userId, member.timeOff] as const] : [],
+        ),
+      ),
+    [members.data],
+  );
+}
+
 /** Every member's status in the current workspace, by user id; only those with one. */
 export function useMemberStatuses(): ReadonlyMap<string, UserStatus> {
   const members = useMembersHere();

@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-22',
     area: 'Product',
+    title: 'Board cards say when the assignee is away on the due day',
+    brief:
+      'An open card whose assignee said they are away on its due day carries an Away mark beside the date.',
+    summary:
+      'The issue page already said when an issue’s assignee is away on the day it is due, but on a board that meant opening each card. Now an open card shows a small Away mark beside its due date when that is so, and pointing at it, or a screen reader, says who: “Ana is away on the day it is due.” Done and cancelled cards stay quiet. It reads the days away people add on their account page, which only members see, so a guest’s board shows no mark.',
+    checked:
+      'Tests that the mark speaks for an open card whose assignee is away that day, and stays quiet once finished, on another day, with no due day, unassigned, or with no days away known. Lint, typecheck, knip and docs:links. Not yet seen in a browser.',
+  },
+  {
+    date: '2026-12-22',
+    area: 'Product',
     title: 'Move what falls due while you are away',
     brief:
       'One button on the home page moves each of your issues due on a day away to the first working day you are back, with Undo.',

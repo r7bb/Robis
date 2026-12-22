@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Board cards say when the assignee is away on the due day** (2026-12-22).
+  An open card whose assignee said they are away on its due day carries an
+  Away mark beside the date.
 - **Move what falls due while you are away** (2026-12-22). One button on the
   home page moves each of your issues due on a day away to the first working
   day you are back, with Undo.

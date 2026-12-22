@@ -71,6 +71,20 @@ export function awayOnDueLine(
 }
 
 /**
+ * The same for a board card, whose issue names its assignee by id and name
+ * and whose members' days away come by id: null once it is finished.
+ */
+export function cardAwayLine(
+  issue: { assigneeId?: string | null; assigneeName?: string | null; dueOn?: string | null },
+  timeOff: ReadonlyMap<string, readonly string[]> | undefined,
+  finished: boolean,
+): string | null {
+  if (finished || !issue.assigneeId || !issue.assigneeName) return null;
+  const assignee = { name: issue.assigneeName, timeOff: timeOff?.get(issue.assigneeId) };
+  return awayOnDueLine(assignee, issue.dueOn ?? null);
+}
+
+/**
  * A person's name as an assignee picker shows it: "Ana (away today, back
  * Tue 12 Jan)" or "Ana (away tomorrow)", so work is not handed to someone
  * who is not there. Just the name otherwise.

@@ -8,6 +8,7 @@ import { DueChip } from '../../components/ui/due-chip.tsx';
 import { StuckChip } from '../../components/ui/stuck-chip.tsx';
 import { type EstimateLine, estimateLine } from '../../lib/estimate.ts';
 import { type StuckMark, stuckMark } from '../../lib/time-in-status.ts';
+import { cardAwayLine } from '../../lib/time-off.ts';
 import { carriedChip } from '../cycles/cycle-days.ts';
 import { checklistProgress } from '../issues/checklist.ts';
 import { StatusEmoji } from '../status/status-emoji.tsx';
@@ -30,6 +31,7 @@ export function CardFooter({
   askedFor,
   progress,
   statuses,
+  timeOff,
   drafted = false,
 }: {
   issue: {
@@ -62,6 +64,8 @@ export function CardFooter({
   progress?: Progress;
   /** Members' statuses, to show the assignee's beside their picture. */
   statuses?: ReadonlyMap<string, UserStatus>;
+  /** Members' days away, to say when the assignee is away on the due day. */
+  timeOff?: ReadonlyMap<string, readonly string[]>;
   /** A comment on it started here and not sent. */
   drafted?: boolean;
 }) {
@@ -121,6 +125,7 @@ export function CardFooter({
           askedFor={askedFor}
           comments={comments}
           stuck={stuck}
+          away={cardAwayLine(issue, timeOff, finished)}
         />
       </span>
       <Assignee
@@ -160,6 +165,7 @@ function CardChips({
   askedFor,
   comments,
   stuck,
+  away,
 }: {
   dueOn: string | null;
   /** Logged against estimated, when either is set. */
@@ -175,10 +181,21 @@ function CardChips({
   comments: number;
   /** A week or more in progress or in review. */
   stuck: StuckMark | null;
+  /** Said when the assignee is away on the due day. */
+  away: string | null;
 }) {
   return (
     <>
       {dueOn ? <DueChip dueOn={dueOn} finished={finished} /> : null}
+      {away ? (
+        <span
+          title={away}
+          className="rounded-full border border-line px-1.5 py-0.5 text-[10px] font-medium text-muted"
+        >
+          <span aria-hidden="true">Away</span>
+          <span className="sr-only">{away}</span>
+        </span>
+      ) : null}
       {time ? <TimeChip time={time} /> : null}
       {stuck ? <StuckChip stuck={stuck} /> : null}
       <CarriedChip carriedOver={carriedOver} finished={finished} />
