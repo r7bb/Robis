@@ -49,3 +49,4 @@ export * from './user-status.ts';
 export * from './usernames.ts';
 export * from './uuid.ts';
 export * from './when.ts';
+export * from './work-days.ts';

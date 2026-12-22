@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-417 routes.
+419 routes.
 
 ## activity
 
@@ -1578,6 +1578,21 @@ Hide an issue in triage until a moment up to 90 days ahead.
 - Body: `until` (required)
 - Answers: 200
 - Name: `triage.snooze`
+
+### `GET /workspaces/{workspaceId}/issues/{issueId}/waiting-due`
+
+The open issues with a due day that wait on this one, however far round: what would move if its due day moved.
+
+- Answers: 200
+- Name: `issues.waitingDue`
+
+### `POST /workspaces/{workspaceId}/issues/{issueId}/waiting-due`
+
+Move the due days of open issues waiting on this one later by working days. Each is named with the due day it was seen with, and only moved if it still waits on this one and is still due then, so sending it twice moves nothing twice.
+
+- Body: `workDays` (required), `issues` (required)
+- Answers: 200
+- Name: `issues.shiftWaitingDue`
 
 ### `DELETE /workspaces/{workspaceId}/issues/{issueId}/watch`
 

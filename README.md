@@ -239,6 +239,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Move what waits on an issue when its due day slips.** Moving an issue’s
+  due day later offers to move the issues waiting on it by the same number
+  of working days, once you have seen which.
 - **See when each sub-issue is due and who has it.** An issue’s list of
   sub-issues now shows each one’s due day and who has it, and counts those
   running late beside how many are done.
@@ -246,9 +249,6 @@ no write lost and nothing done twice.
   is building it, answer a few questions, and get the tasks, who does each,
   what waits for what and a finish day, to change before it goes on the
   board as an issue with its tasks as sub-issues.
-- **Move between meetings on the calendar with the arrow keys.** With a
-  meeting on the calendar in focus, the arrow keys go to the meeting above
-  or below it that day, or on the nearest day beside it.
 
 <!-- latest:end -->
 

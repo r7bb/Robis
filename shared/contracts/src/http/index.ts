@@ -142,7 +142,7 @@ export {
   SUGGESTION_DAYS,
   TRIAGE_INSIGHT_DAYS,
 } from './insights.ts';
-export { BLOCKERS_MAX } from './issue-blocks.ts';
+export { BLOCKERS_MAX, WAITING_SHIFT_MAX } from './issue-blocks.ts';
 export { HISTORY_SHOWN } from './issue-history.ts';
 export { ISSUE_TEMPLATES_MAX } from './issue-templates.ts';
 export {

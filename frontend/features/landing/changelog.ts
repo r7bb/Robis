@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-22',
     area: 'Product',
+    title: 'Move what waits on an issue when its due day slips',
+    brief:
+      'Moving an issue’s due day later offers to move the issues waiting on it by the same number of working days, once you have seen which.',
+    summary:
+      'When one piece of work slips, everything waiting on it slips too, and moving each due day by hand meant finding them all first. Now, when an issue’s due day is moved later on its page, Robis looks for the open issues with a due day that wait on it, however far round the chain goes, and offers to move them by the same number of working days, weekends skipped, naming the first few. Nothing moves until you say so, and leaving them is one tap. Each issue is moved only if it is still due on the day you saw, so pressing twice, or someone editing one meanwhile, does not move it twice; each move is in that issue’s history as an ordinary change. Moves of more than 60 working days are not offered, and at most 100 issues move at once.',
+    checked:
+      'API tests for which issues are offered (open, dated, waiting however far round, soonest first; not finished work, undated work or unrelated issues), for moving by working days, for a second send and a repeated issue moving nothing again, for a guest who may look but not move and an outsider who finds nothing, and for refusing moves of no days, too many days, part days, no issues or a day that is not one. Tests for counting and adding working days. A security review of the route (no critical or high findings; an edit landing during a move is now seen rather than overwritten, and two moves of the same issues queue instead of deadlocking). Lint, typecheck, knip and docs:links.',
+    feature: {
+      name: 'Move what waits',
+      where: 'An issue’s page, after moving its due day later',
+      layers: [
+        'Screen: an offer under the due day naming the issues that wait on it, to move or leave',
+        'API: lists the open dated issues waiting on it and moves those still due as seen, by working days, in one transaction',
+        'Database: blocked by links followed however far round, each move recorded in the issue’s history',
+      ],
+    },
+  },
+  {
+    date: '2026-12-22',
+    area: 'Product',
     title: 'See when each sub-issue is due and who has it',
     brief:
       'An issue’s list of sub-issues now shows each one’s due day and who has it, and counts those running late beside how many are done.',

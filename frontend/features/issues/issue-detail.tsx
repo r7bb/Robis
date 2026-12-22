@@ -38,7 +38,7 @@ import { CopyKey } from './copy-key.tsx';
 import { CopyMarkdown } from './copy-markdown.tsx';
 import { ChecklistDescription } from './description-checklist.tsx';
 import { DescriptionEditor } from './description-editor.tsx';
-import { DueField } from './due-field.tsx';
+import { DueAndWaiting } from './due-and-waiting.tsx';
 import { DuplicateIssue, useDuplicateIssue } from './duplicate-issue.tsx';
 import { EstimateField } from './estimate-field.tsx';
 import { IssueHistory } from './issue-history.tsx';
@@ -262,11 +262,13 @@ export function IssueDetail({
             </Field>
 
             <Field label="Due">
-              <DueField
+              <DueAndWaiting
+                workspaceId={workspaceId}
+                issueId={issueId}
                 dueOn={data.dueOn}
                 finished={data.status === 'DONE' || data.status === 'CANCELED'}
                 canEdit={canEdit}
-                onChange={(dueOn) => update.mutate({ dueOn })}
+                onChange={(dueOn) => update.mutateAsync({ dueOn })}
               />
             </Field>
 

@@ -127,6 +127,7 @@ import { triageRoutes } from './routes/triage.ts';
 import { twoFactorRoutes } from './routes/two-factor.ts';
 import { updateDraftRoutes } from './routes/update-drafts.ts';
 import { userStatusRoutes } from './routes/user-status.ts';
+import { waitingDueRoutes } from './routes/waiting-due.ts';
 import { webhookRoutes } from './routes/webhooks.ts';
 import { weekRoutes } from './routes/week.ts';
 import { workflowRoutes } from './routes/workflows.ts';
@@ -467,6 +468,7 @@ export function buildApp({
   app.register(repeatRoutes, { db });
   app.register(workloadRoutes, { db });
   app.register(issueBlockRoutes, { db });
+  app.register(waitingDueRoutes, { db });
   app.register(reminderRoutes, { db });
   app.register(notificationSettingRoutes, { db, limits });
   app.register(userStatusRoutes, { db });

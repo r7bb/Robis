@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Move what waits on an issue when its due day slips** (2026-12-22).
+  Moving an issue’s due day later offers to move the issues waiting on it by
+  the same number of working days, once you have seen which.
 - **See when each sub-issue is due and who has it** (2026-12-22). An issue’s
   list of sub-issues now shows each one’s due day and who has it, and counts
   those running late beside how many are done.
