@@ -1,5 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { endDayOf, nextWorkDay, usableStart, workDayOn } from '@robis/web/lib/work-days.ts';
+import {
+  DAYS_OFF_MAX,
+  daysOffOf,
+  endDayOf,
+  nextWorkDay,
+  usableStart,
+  workDayOn,
+} from '@robis/web/lib/work-days.ts';
 
 /** A plan's working days on a calendar: weekdays only. 2027-01-04 is a Monday. */
 
@@ -34,5 +41,27 @@ describe('working days', () => {
     expect(usableStart('1999-12-31')).toBeNull();
     expect(usableStart('2950-01-01')).toBeNull();
     expect(usableStart('2027-13-40')).toBeNull();
+    expect(usableStart('2027-02-30')).toBeNull();
+  });
+
+  test('days off are skipped as weekends are', () => {
+    // Christmas on Friday 25 December 2026, New Year on Friday 1 January 2027.
+    const off = new Set(['2026-12-25', '2027-01-01']);
+    expect(workDayOn('2026-12-24', 1, off)).toBe('2026-12-28');
+    expect(workDayOn('2026-12-25', 0, off)).toBe('2026-12-28');
+    expect(workDayOn('2026-12-22', 8, off)).toBe('2027-01-05');
+    expect(workDayOn('2026-12-22', 8)).toBe('2027-01-01');
+    expect(endDayOf('2026-12-22', 2, 4, off)).toBe('2026-12-28');
+  });
+
+  test('days off are kept only when real, once each, in order, and capped', () => {
+    expect(daysOffOf(['2027-01-01', 'soon', '2026-12-25', '2027-01-01'])).toEqual([
+      '2026-12-25',
+      '2027-01-01',
+    ]);
+    const many = Array.from({ length: 40 }, (_, i) => `2027-02-${String(i + 1).padStart(2, '0')}`);
+    expect(daysOffOf(many.filter((day) => usableStart(day)))).toHaveLength(
+      Math.min(DAYS_OFF_MAX, 28),
+    );
   });
 });

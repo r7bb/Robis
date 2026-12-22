@@ -7,7 +7,7 @@ import {
   planOrder,
   planWouldLoop,
 } from '@robis/shared';
-import { endDayOf, usableStart } from './work-days.ts';
+import { daysOffOf, endDayOf, usableStart } from './work-days.ts';
 
 /**
  * A drafted project plan as the review step edits it: tasks with who does
@@ -197,11 +197,17 @@ function noteOf(task: PlanTask, titles: Map<string, string>): string | undefined
 
 /** The request that files the plan, its tasks in the order they can be done. */
 export function toCreateBody(
-  plan: { planId: string; title: string; description?: string; startOn?: string | null },
+  plan: {
+    planId: string;
+    title: string;
+    description?: string;
+    startOn?: string | null;
+    daysOff?: readonly string[];
+  },
   tasks: readonly PlanTask[],
 ): PlanCreateRequest {
   const titles = new Map(tasks.map((task) => [task.key, task.title]));
-  const due = dueDays(tasks, plan.startOn ?? null);
+  const due = dueDays(tasks, plan.startOn ?? null, plan.daysOff);
   return {
     planId: plan.planId,
     title: plan.title.trim(),
@@ -221,20 +227,23 @@ export function toCreateBody(
 
 /**
  * The day each task is due when the plan starts on `startOn`: the working
- * day its stretch of the schedule ends on, and the plan's last for the
- * whole. None without a usable start day.
+ * day its stretch of the schedule ends on, skipping weekends and the days
+ * off given, and the plan's last for the whole. None without a usable start
+ * day.
  */
 export function dueDays(
   tasks: readonly PlanTask[],
   startOn: string | null,
+  daysOff: readonly string[] = [],
 ): { byKey: Map<string, string>; finish: string } | null {
   const start = startOn ? usableStart(startOn) : null;
+  const off = new Set(daysOffOf(daysOff));
   if (!start || !tasks.length) return null;
   const plan = schedule(tasks);
   const byKey = new Map(
-    plan.tasks.map((task) => [task.key, endDayOf(start, task.start, task.end)]),
+    plan.tasks.map((task) => [task.key, endDayOf(start, task.start, task.end, off)]),
   );
-  return { byKey, finish: endDayOf(start, 0, plan.finishDay) };
+  return { byKey, finish: endDayOf(start, 0, plan.finishDay, off) };
 }
 
 /** One row per person on the plan, in the order given, then tasks nobody has. */

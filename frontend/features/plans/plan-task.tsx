@@ -5,6 +5,7 @@ import { useId } from 'react';
 import { Button } from '../../components/ui/primitives.tsx';
 import type { Member } from '../../lib/api.ts';
 import { clampDays, type PlanTask, type ScheduledTask } from '../../lib/plan-model.ts';
+import type { DaysOff } from '../../lib/work-days.ts';
 import { dateRange, dayRange, daysLabel, FIELD, ROLE_LABELS, TOGGLE_CHIP } from './plan-words.ts';
 
 export type TaskEdits = {
@@ -23,6 +24,7 @@ export function PlanTaskCard({
   all,
   finishDay,
   start,
+  off,
   markCritical,
   people,
   open,
@@ -34,6 +36,8 @@ export function PlanTaskCard({
   finishDay: number;
   /** The day the plan starts, to show its dates; null to count days instead. */
   start: string | null;
+  /** Days nobody works, which the dates step over. */
+  off: DaysOff;
   /** Off when every task sets the finish day, so the mark would mean nothing. */
   markCritical: boolean;
   people: readonly Member[];
@@ -58,7 +62,7 @@ export function PlanTaskCard({
             {task.title || 'Untitled task'}
           </span>
           <span className="shrink-0 text-xs text-muted tabular-nums">
-            {start ? dateRange(start, task.start, task.end) : dayRange(task.start, task.end)}
+            {start ? dateRange(start, task.start, task.end, off) : dayRange(task.start, task.end)}
           </span>
         </span>
         <span className="block h-1 rounded-full" aria-hidden="true">

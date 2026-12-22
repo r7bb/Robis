@@ -7,6 +7,7 @@ import { Button, InlineError } from '../../components/ui/primitives.tsx';
 import type { Member } from '../../lib/api.ts';
 import { lanesOf, type Schedule } from '../../lib/plan-model.ts';
 import { endDayOf, usableStart } from '../../lib/work-days.ts';
+import { PlanDates } from './plan-dates.tsx';
 import { PlanTaskCard, type TaskEdits } from './plan-task.tsx';
 import { daysLabel, FIELD, planDay, ROLE_LABELS } from './plan-words.ts';
 
@@ -20,6 +21,8 @@ export function PlanReview({
   onTitle,
   startOn,
   onStartOn,
+  daysOff,
+  onDaysOff,
   plan,
   people,
   laneIds,
@@ -39,6 +42,9 @@ export function PlanReview({
   /** The day work starts, as typed; empty for no due days. */
   startOn: string;
   onStartOn: (day: string) => void;
+  /** Days nobody works besides weekends, in order. */
+  daysOff: readonly string[];
+  onDaysOff: (days: string[]) => void;
   plan: Schedule;
   /** Everyone who may be given a task. */
   people: readonly Member[];
@@ -63,6 +69,7 @@ export function PlanReview({
   // One person, or one long chain: marking every task would say nothing.
   const everyTaskSetsTheEnd = plan.tasks.every((task) => task.critical);
   const start = usableStart(startOn);
+  const off = new Set(daysOff);
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (!notReady && !busy) onFile();
@@ -89,28 +96,17 @@ export function PlanReview({
           onChange={(event) => onTitle(event.target.value)}
         />
       </div>
-      <div className="space-y-2">
-        <label htmlFor="plan-start" className="text-sm font-medium text-content">
-          Work starts on
-        </label>
-        <input
-          id="plan-start"
-          type="date"
-          className={`${FIELD} sm:max-w-[14rem]`}
-          value={startOn}
-          aria-describedby="plan-start-hint"
-          onChange={(event) => onStartOn(event.target.value)}
-        />
-        <p id="plan-start-hint" className="text-xs text-muted">
-          {start
-            ? 'Each task is due on the working day it should end, weekends skipped. Clear the day to add the tasks without due days.'
-            : 'No due days: the tasks go on the board undated. Pick a day to date them.'}
-        </p>
-      </div>
+      <PlanDates
+        startOn={startOn}
+        onStartOn={onStartOn}
+        usable={start !== null}
+        daysOff={daysOff}
+        onDaysOff={onDaysOff}
+      />
       <p className="text-sm text-muted">
         {plan.tasks.length} tasks, about {daysLabel(plan.finishDay)} of work from start to finish
         {start && plan.tasks.length
-          ? `, done by ${planDay(endDayOf(start, 0, plan.finishDay))}.`
+          ? `, done by ${planDay(endDayOf(start, 0, plan.finishDay, off))}.`
           : '.'}
         {everyTaskSetsTheEnd
           ? ' One after another, every task moves the finish day if it runs late.'
@@ -157,6 +153,7 @@ export function PlanReview({
                       all={plan.tasks}
                       finishDay={plan.finishDay}
                       start={start}
+                      off={off}
                       markCritical={!everyTaskSetsTheEnd}
                       people={people}
                       open={open === task.key}

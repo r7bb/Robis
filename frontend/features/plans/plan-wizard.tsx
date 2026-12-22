@@ -118,6 +118,7 @@ export function PlanWizard({
   const [title, setTitle] = useState('');
   // The day work starts, which dates each task; cleared, nothing is dated.
   const [startOn, setStartOn] = useState(() => nextWorkDay(localToday()));
+  const [daysOff, setDaysOff] = useState<string[]>([]);
   // One per plan, kept across retries: filing the same plan twice is refused.
   const [planId] = useState(() => crypto.randomUUID());
   const [busy, setBusy] = useState(false);
@@ -166,7 +167,7 @@ export function PlanWizard({
     try {
       const made = await call(contracts['plans.create'], {
         params: { workspaceId, projectId },
-        body: toCreateBody({ planId, title, description, startOn }, tasks),
+        body: toCreateBody({ planId, title, description, startOn, daysOff }, tasks),
       });
       // Not awaited: the plan is filed whether or not the board's lists refresh.
       void client.invalidateQueries({ queryKey: ['issues'] });
@@ -235,6 +236,8 @@ export function PlanWizard({
           onTitle={setTitle}
           startOn={startOn}
           onStartOn={setStartOn}
+          daysOff={daysOff}
+          onDaysOff={setDaysOff}
           plan={plan}
           people={assignable}
           laneIds={people.map((person) => person.userId)}

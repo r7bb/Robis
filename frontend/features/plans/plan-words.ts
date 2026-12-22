@@ -1,6 +1,6 @@
 import type { PlanRole } from '@robis/shared';
 import { dateFormat } from '../../lib/i18n/format.ts';
-import { endDayOf, workDayOn } from '../../lib/work-days.ts';
+import { type DaysOff, endDayOf, workDayOn } from '../../lib/work-days.ts';
 
 /** The words the plan screens share, so each kind of work reads the same everywhere. */
 
@@ -45,9 +45,9 @@ export function planDay(day: string): string {
 }
 
 /** The days a task runs, on the calendar, when the plan starts on `start`. */
-export function dateRange(start: string, from: number, end: number): string {
-  const first = workDayOn(start, from);
-  const last = endDayOf(start, from, end);
+export function dateRange(start: string, from: number, end: number, off?: DaysOff): string {
+  const first = workDayOn(start, from, off);
+  const last = endDayOf(start, from, end, off);
   return first === last ? planDay(first) : `${planDay(first)} to ${planDay(last)}`;
 }
 

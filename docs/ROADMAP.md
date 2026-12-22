@@ -236,8 +236,8 @@ assignees, estimates and due days counted in working days from the day work
 starts, blocked-by links). A board's Plan a project button, the command
 palette and Sapha ("plan a calculator app on Web") open it: describe the app
 and the people, answer its questions, then edit a lane per person before
-adding it. Working days skip weekends only; holidays and time off are not
-counted.
+adding it. Working days skip weekends and any days off picked on the plan;
+nothing knows public holidays or a person's time off by itself.
 
 ---
 

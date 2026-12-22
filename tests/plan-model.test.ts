@@ -140,6 +140,22 @@ describe('filing', () => {
     expect(dueDays(tasks, '2027-01-04')?.finish).toBe('2027-01-11');
   });
 
+  test('days off move the due days past them, as weekends do', () => {
+    // From Tuesday 22 December 2026, with Christmas and New Year off.
+    const tasks = [task('api', { days: 3 }), task('ui', { days: 5, waitsFor: ['api'] })];
+    const daysOff = ['2026-12-25', '2027-01-01'];
+    const body = toCreateBody(
+      { planId: 'p', title: 'Build it', startOn: '2026-12-22', daysOff },
+      tasks,
+    );
+    expect(Object.fromEntries(body.tasks.map((t) => [t.key, t.dueOn]))).toEqual({
+      api: '2026-12-24',
+      ui: '2027-01-04',
+    });
+    expect(body.dueOn).toBe('2027-01-04');
+    expect(dueDays(tasks, '2026-12-22')?.finish).toBe('2026-12-31');
+  });
+
   test('without a usable start day, nothing is given a due day', () => {
     for (const startOn of [null, '', '1999-01-01']) {
       const body = toCreateBody({ planId: 'p', title: 'Build it', startOn }, [task('a')]);

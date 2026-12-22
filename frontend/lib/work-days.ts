@@ -14,15 +14,21 @@ const WORK_WEEK = 5;
 const START_YEAR_MIN = 2000;
 const START_YEAR_MAX = 2900;
 
-function isWorkDay(day: string): boolean {
+/** Days nobody works on a plan besides weekends, such as public holidays. */
+export type DaysOff = ReadonlySet<string>;
+const NO_DAYS_OFF: DaysOff = new Set();
+/** At most this many days off on one plan. */
+export const DAYS_OFF_MAX = 30;
+
+function isWorkDay(day: string, off: DaysOff): boolean {
   const weekday = new Date(`${day}T00:00:00Z`).getUTCDay();
-  return weekday !== SATURDAY && weekday !== SUNDAY;
+  return weekday !== SATURDAY && weekday !== SUNDAY && !off.has(day);
 }
 
-/** `day` itself on a weekday, or the Monday after a weekend. */
-function workDayFrom(day: string): string {
+/** `day` itself on a working day, or the next one after a weekend or day off. */
+function workDayFrom(day: string, off: DaysOff = NO_DAYS_OFF): string {
   let at = day;
-  while (!isWorkDay(at)) at = addDays(at, 1);
+  while (!isWorkDay(at, off)) at = addDays(at, 1);
   return at;
 }
 
@@ -31,13 +37,20 @@ export function nextWorkDay(today: string): string {
   return workDayFrom(addDays(today, 1));
 }
 
-/** The working day `count` on from `start`, which is day 0 (a weekend start means its Monday). */
-export function workDayOn(start: string, count: number): string {
-  let at = workDayFrom(start);
+/**
+ * The working day `count` on from `start`, which is day 0 (a start on a
+ * weekend or a day off means the next working day).
+ */
+export function workDayOn(start: string, count: number, off: DaysOff = NO_DAYS_OFF): string {
+  let at = workDayFrom(start, off);
   const whole = Math.max(0, Math.floor(count));
-  // A whole working week is a calendar week, weekday to the same weekday.
-  at = addDays(at, Math.floor(whole / WORK_WEEK) * WEEK);
-  for (let left = whole % WORK_WEEK; left > 0; left -= 1) at = workDayFrom(addDays(at, 1));
+  if (off.size === 0) {
+    // A whole working week is a calendar week, weekday to the same weekday.
+    at = addDays(at, Math.floor(whole / WORK_WEEK) * WEEK);
+    for (let left = whole % WORK_WEEK; left > 0; left -= 1) at = workDayFrom(addDays(at, 1));
+    return at;
+  }
+  for (let left = whole; left > 0; left -= 1) at = workDayFrom(addDays(at, 1), off);
   return at;
 }
 
@@ -46,13 +59,28 @@ export function workDayOn(start: string, count: number): string {
  * from the start, so a task from 0 to 1 ends on day 0, and one from 1 to
  * 2.5 on day 2. Never before the day it starts.
  */
-export function endDayOf(start: string, from: number, end: number): string {
-  return workDayOn(start, Math.max(Math.floor(from), Math.ceil(end) - 1));
+export function endDayOf(
+  start: string,
+  from: number,
+  end: number,
+  off: DaysOff = NO_DAYS_OFF,
+): string {
+  return workDayOn(start, Math.max(Math.floor(from), Math.ceil(end) - 1), off);
+}
+
+/** The days off as given, kept only if real days, each once, in order, at most the cap. */
+export function daysOffOf(days: readonly string[]): string[] {
+  const kept = days.filter((day) => usableStart(day) !== null);
+  return [...new Set(kept)].sort().slice(0, DAYS_OFF_MAX);
 }
 
 /** The start day typed in, when it is a day a plan can be dated from; null otherwise. */
 export function usableStart(day: string): string | null {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || Number.isNaN(Date.parse(`${day}T00:00:00Z`))) return null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
+  // Parsing rolls a day that does not exist (30 February) over to the next
+  // month, so it must come back the same to count.
+  const parsed = new Date(`${day}T00:00:00Z`);
+  if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== day) return null;
   const year = Number(day.slice(0, 4));
   return year >= START_YEAR_MIN && year <= START_YEAR_MAX ? day : null;
 }
