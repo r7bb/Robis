@@ -102,6 +102,16 @@ describe('the board', () => {
     ]);
   });
 
+  test('plan a project on the board, for members only', () => {
+    const opened: string[] = [];
+    const commands = boardCommands({ ...base, planProject: () => opened.push('plan') });
+    const plan = allowedCommands(commands, 'MEMBER').find((c) => c.id === 'plan-project');
+    expect(plan?.title).toBe('Plan a project on Release');
+    plan?.run?.();
+    expect(opened).toEqual(['plan']);
+    expect(allowedCommands(commands, 'GUEST').map((c) => c.id)).not.toContain('plan-project');
+  });
+
   test('triage, where the board has it on, for members only', () => {
     const opened: string[] = [];
     const commands = boardCommands({ ...base, openTriage: () => opened.push('triage') });

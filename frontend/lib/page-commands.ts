@@ -190,6 +190,7 @@ export function boardCommands({
   narrowToAssignee,
   narrowTo,
   watch,
+  planProject,
 }: {
   projectName: string;
   compose: () => void;
@@ -208,6 +209,8 @@ export function boardCommands({
   narrowTo?: (view: BoardFilter) => void;
   /** Whether you watch the board, once known, and the way to start or stop. */
   watch?: { watching: boolean; toggle: () => void } | undefined;
+  /** The board's project planner: tasks, who does each and what waits for what. */
+  planProject?: () => void;
 }): Command[] {
   return [
     {
@@ -236,6 +239,25 @@ export function boardCommands({
       hint: '?',
       run: showShortcuts,
     },
+    ...(planProject
+      ? [
+          {
+            id: 'plan-project',
+            title: `Plan a project on ${projectName}`,
+            group: 'Actions' as const,
+            action: 'newIssue' as const,
+            keywords: [
+              'planner',
+              'build an app',
+              'tasks',
+              'dependencies',
+              'roadmap',
+              'who does what',
+            ],
+            run: planProject,
+          },
+        ]
+      : []),
     ...(openTriage
       ? [
           {

@@ -34,7 +34,7 @@ import {
   sortFromParams,
 } from '../../lib/board-sort.ts';
 import { commentDraftBox } from '../../lib/kept-draft.ts';
-import { COMPOSE_PARAM } from '../../lib/links.ts';
+import { COMPOSE_PARAM, planHref } from '../../lib/links.ts';
 import { boardCommands } from '../../lib/page-commands.ts';
 import { usePageTitle } from '../../lib/page-title.ts';
 import { may } from '../../lib/permissions.ts';
@@ -244,6 +244,7 @@ export function ProjectBoard({
       narrowToAssignee: (assignee) => setFilter(withField(filter, 'assigneeId', assignee)),
       narrowTo: (view) => setFilter({ ...filter, ...view }),
       watch: watch.command,
+      planProject: () => router.push(planHref(workspaceId, projectId)),
     }),
   );
 

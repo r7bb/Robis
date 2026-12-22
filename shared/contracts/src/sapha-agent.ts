@@ -42,6 +42,7 @@ const CHANGE_KINDS = [
   'newCycle',
   'newRelease',
   'newBoard',
+  'projectPlan',
   'remind',
   'schedule',
 ] as const;

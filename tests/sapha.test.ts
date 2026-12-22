@@ -555,6 +555,31 @@ describe('planning a project', () => {
     expect(read('plan the launch party')).toBeNull();
   });
 
+  test('the assistant’s parts read the same way, with nothing invented', () => {
+    const parts = {
+      kind: 'projectPlan',
+      issueKey: null,
+      status: null,
+      priority: null,
+      person: null,
+      title: '  a booking site  ',
+      board: 'Web',
+      when: null,
+      query: null,
+      place: null,
+    } as const;
+    expect(intentFromParts(parts, NOW)).toEqual({
+      kind: 'projectPlan',
+      about: 'a booking site',
+      board: 'Web',
+    });
+    expect(intentFromParts({ ...parts, title: null, board: null }, NOW)).toEqual({
+      kind: 'projectPlan',
+      about: '',
+      board: null,
+    });
+  });
+
   test('says what it will do', () => {
     expect(describeIntent({ kind: 'projectPlan', about: 'Calculator app', board: 'Web' })).toBe(
       'Plan the Calculator app on Web',

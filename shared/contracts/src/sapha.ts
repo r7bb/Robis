@@ -708,6 +708,7 @@ export const SAPHA_KINDS = [
   'newCycle',
   'newRelease',
   'newBoard',
+  'projectPlan',
   'remind',
   'schedule',
   'open',
@@ -876,6 +877,12 @@ function elsewhereFromParts(parts: SaphaParts, now: Date): SaphaIntent | null {
   switch (parts.kind) {
     case 'newBoard':
       return boardFromParts(parts);
+    case 'projectPlan':
+      return {
+        kind: 'projectPlan',
+        about: words(parts.title, PLAN_ABOUT_MAX) ?? '',
+        board: words(parts.board, 80),
+      };
     case 'schedule': {
       const title = words(parts.title, 200);
       const at = parts.when ? parseWhen(parts.when, now) : null;
