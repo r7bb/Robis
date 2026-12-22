@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-429 routes.
+431 routes.
 
 ## activity
 
@@ -818,6 +818,20 @@ Change the words of your own comment; it is marked as edited. Anyone it newly @m
 - Body: `body` (required)
 - Answers: 200
 - Name: `comments.update`
+
+### `DELETE /workspaces/{workspaceId}/comments/{commentId}/pin`
+
+Take a comment off the top of its issue. Members and admins.
+
+- Answers: 200
+- Name: `comments.unpin`
+
+### `PUT /workspaces/{workspaceId}/comments/{commentId}/pin`
+
+Pin a comment to the top of its issue, in place of any comment pinned there before. Members and admins.
+
+- Answers: 200
+- Name: `comments.pin`
 
 ### `DELETE /workspaces/{workspaceId}/comments/{commentId}/reactions/{reaction}`
 

@@ -16,6 +16,7 @@ import {
 } from '@robis/database';
 import { can, contracts, isUuid, parseMentions, resolveMentions } from '@robis/shared';
 import { and, asc, eq, inArray, sql } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
 import type { FastifyInstance } from 'fastify';
 import { serve, shape } from '../contract.ts';
 import { ApiError } from '../errors.ts';
@@ -100,6 +101,9 @@ async function mentionsFor(db: Database, workspaceId: string, commentIds: string
   return byComment;
 }
 
+/** Whoever pinned a comment, beside its author in the same read. */
+const pinner = alias(users, 'pinner');
+
 /** Comment edits one person may make in a minute: each reads its mentions again. */
 const EDITS_PER_MINUTE = 30;
 
@@ -121,6 +125,8 @@ export async function commentRoutes(app: FastifyInstance, opts: { db: Database }
           id: comments.id,
           body: comments.body,
           editedAt: comments.editedAt,
+          pinnedAt: comments.pinnedAt,
+          pinnedByName: pinner.name,
           createdAt: comments.createdAt,
           authorId: comments.authorId,
           authorName: users.name,
@@ -128,6 +134,7 @@ export async function commentRoutes(app: FastifyInstance, opts: { db: Database }
         })
         .from(comments)
         .innerJoin(users, eq(users.id, comments.authorId))
+        .leftJoin(pinner, eq(pinner.id, comments.pinnedBy))
         .where(and(eq(comments.issueId, issueId), eq(comments.workspaceId, workspaceId)))
         .orderBy(asc(comments.createdAt));
 
@@ -287,6 +294,7 @@ export async function commentRoutes(app: FastifyInstance, opts: { db: Database }
           id: updated.id,
           body: updated.body,
           editedAt: updated.editedAt,
+          pinnedAt: updated.pinnedAt,
           createdAt: updated.createdAt,
           authorId: updated.authorId,
           authorName: user.name,

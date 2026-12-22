@@ -81,6 +81,10 @@ const comment = z.object({
   mentions: z.array(mention),
   /** When its author last changed its words, or null. */
   editedAt: timestamp.nullable().default(null),
+  /** When it was pinned to the top of the issue, or null; at most one an issue is. */
+  pinnedAt: timestamp.nullable().default(null),
+  /** Who pinned it, by name, while it is pinned. */
+  pinnedByName: z.string().nullable().default(null),
   /** The quick reactions on it, the same six as chat, `mine` for whoever asks. */
   reactions: z
     .array(
@@ -261,6 +265,21 @@ export const issueContracts = {
     summary: 'Take your reaction off a comment on an issue.',
     params: commentReactionParams,
     response: z.object({ reactions: comment.shape.reactions }),
+  }),
+  'comments.pin': contract({
+    method: 'PUT',
+    path: '/workspaces/:workspaceId/comments/:commentId/pin',
+    summary:
+      'Pin a comment to the top of its issue, in place of any comment pinned there before. Members and admins.',
+    params: workspaceParams.extend({ commentId: z.string() }),
+    response: z.object({ ok: z.literal(true) }),
+  }),
+  'comments.unpin': contract({
+    method: 'DELETE',
+    path: '/workspaces/:workspaceId/comments/:commentId/pin',
+    summary: 'Take a comment off the top of its issue. Members and admins.',
+    params: workspaceParams.extend({ commentId: z.string() }),
+    response: z.object({ ok: z.literal(true) }),
   }),
   'comments.delete': contract({
     method: 'DELETE',

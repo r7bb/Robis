@@ -398,6 +398,7 @@ export function IssueDetail({
             workspaceId={workspaceId}
             issueId={issueId}
             canComment={role !== undefined}
+            canPin={canEdit}
           />
 
           <IssueInChat workspaceId={workspaceId} issueId={issueId} issueKey={data.key} />

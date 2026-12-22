@@ -239,6 +239,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Pin a comment to the top of an issue.** A member can pin one comment to
+  the top of an issue, so the answer a long thread came to is the first
+  thing anyone reads.
 - **Change your email address.** Your account page can now move your account
   to a new email address: a link goes to the new one, and the old one is
   warned with a way to stop it.
@@ -246,8 +249,6 @@ no write lost and nothing done twice.
   turned on or off, new recovery codes, a passkey added or an API token
   made: each is emailed to you, with a link to undo every way in if it was
   not you.
-- **Rename a passkey.** Each passkey on your account page has Rename, so
-  “Phone” can become “Work phone” without removing it and adding it again.
 
 <!-- latest:end -->
 

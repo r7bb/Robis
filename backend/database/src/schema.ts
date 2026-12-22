@@ -1318,6 +1318,12 @@ export const comments = pgTable(
     body: text('body').notNull(),
     /** Null until its author changes its words, so "(edited)" is a fact about the row. */
     editedAt: timestamp('edited_at', { withTimezone: true }),
+    /**
+     * When it was pinned to the top of its issue, and by whom: the answer or
+     * the decision a long thread came to. Null when it is not pinned.
+     */
+    pinnedAt: timestamp('pinned_at', { withTimezone: true }),
+    pinnedBy: uuid('pinned_by').references(() => users.id, { onDelete: 'set null' }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
     searchVector: tsvector('search_vector').generatedAlwaysAs(
@@ -1326,6 +1332,10 @@ export const comments = pgTable(
   },
   (t) => [
     index('comments_issue_id_idx').on(t.issueId, t.createdAt),
+    // One pinned comment an issue, held by the database, not by care.
+    uniqueIndex('comments_one_pinned_per_issue')
+      .on(t.issueId)
+      .where(sql`${t.pinnedAt} is not null`),
     // The home's overview, as for issues.
     index('comments_workspace_created_idx').on(t.workspaceId, t.createdAt),
     index('comments_search_idx').using('gin', t.searchVector),

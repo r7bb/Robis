@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Pin a comment to the top of an issue** (2026-12-22). A member can pin
+  one comment to the top of an issue, so the answer a long thread came to is
+  the first thing anyone reads.
 - **Change your email address** (2026-12-22). Your account page can now move
   your account to a new email address: a link goes to the new one, and the
   old one is warned with a way to stop it.

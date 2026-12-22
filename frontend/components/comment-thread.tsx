@@ -8,6 +8,7 @@ import { isEditLastKey, lastOwnMessage } from '../features/chat/chat-place.ts';
 import { useMentionSuggest } from '../features/feed/mention-suggest.tsx';
 import { AttachmentFiles } from '../features/issues/attachment-files.tsx';
 import { type Attachment, uploadable } from '../features/issues/attachments.tsx';
+import { PinnedComment, PinnedMark, PinToggle } from '../features/issues/pinned-comment.tsx';
 import { quoteForReply } from '../features/issues/quote-reply.ts';
 import { useOnIssueKey } from '../features/issues/use-issue-keys.ts';
 import { ReplyPicker } from '../features/replies/reply-picker.tsx';
@@ -55,10 +56,13 @@ export function CommentThread({
   workspaceId,
   issueId,
   canComment,
+  canPin = false,
 }: {
   workspaceId: string;
   issueId: string;
   canComment: boolean;
+  /** Whoever may change the issue may pin one comment to its top. */
+  canPin?: boolean;
 }) {
   const queryClient = useQueryClient();
   const [body, setBody] = useState('');
@@ -204,6 +208,14 @@ export function CommentThread({
     onSuccess: () => queryClient.invalidateQueries({ queryKey: key }),
   });
 
+  const pinning = useMutation({
+    mutationFn: ({ commentId, on }: { commentId: string; on: boolean }) =>
+      call(contracts[on ? 'comments.pin' : 'comments.unpin'], {
+        params: { workspaceId, commentId },
+      }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: key }),
+  });
+
   function onSubmit(event: FormEvent) {
     event.preventDefault();
     const text = body.trim();
@@ -212,6 +224,7 @@ export function CommentThread({
   }
 
   const items = comments.data?.comments ?? [];
+  const pinned = items.find((comment) => comment.pinnedAt);
 
   return (
     <section className="mt-12">
@@ -233,6 +246,14 @@ export function CommentThread({
           </span>
         ) : null}
       </div>
+
+      <PinnedComment
+        comment={pinned}
+        onUnpin={
+          canPin && pinned ? () => pinning.mutate({ commentId: pinned.id, on: false }) : undefined
+        }
+        unpinning={pinning.isPending}
+      />
 
       <ul className="mt-3 space-y-3">
         {items.map((comment) => (
@@ -267,6 +288,7 @@ export function CommentThread({
               </span>
 
               <span className="flex min-w-0 flex-1 items-center justify-end gap-3">
+                <PinnedMark pinnedAt={comment.pinnedAt} />
                 {/* The time is the comment's own link, as on GitHub. */}
                 <a
                   href={`#comment-${comment.id}`}
@@ -281,6 +303,14 @@ export function CommentThread({
                     workspaceId={workspaceId}
                     issueId={issueId}
                     commentId={comment.id}
+                  />
+                  <PinToggle
+                    allowed={canPin}
+                    pinned={Boolean(comment.pinnedAt)}
+                    busy={pinning.isPending}
+                    onToggle={() =>
+                      pinning.mutate({ commentId: comment.id, on: !comment.pinnedAt })
+                    }
                   />
                   {/* Own comments only; the API also refuses others unless you
                       are an admin, so this just avoids offering a dead control. */}

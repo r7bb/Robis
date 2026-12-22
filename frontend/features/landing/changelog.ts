@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-22',
     area: 'Product',
+    title: 'Pin a comment to the top of an issue',
+    brief:
+      'A member can pin one comment to the top of an issue, so the answer a long thread came to is the first thing anyone reads.',
+    summary:
+      'A long thread on an issue often settles on one comment: the workaround, the decision, the date the engineer comes. Finding it meant reading from the top. Now a member or admin can choose Pin in a comment’s actions, and the issue shows it above the thread, with who wrote it, who pinned it, its first two lines and a link down to it; in the thread it is marked Pinned. An issue has one pinned comment at most: pinning another takes its place, and Unpin, at the top or on the comment, clears it. Guests see the pin but cannot change it, as they cannot change the issue. Each pin and unpin goes in the workspace’s audit log, and everyone looking at the issue sees the change at once.',
+    checked:
+      'Tests through the API: a member pins a comment and a guest sees it with who pinned it; pinning another takes its place; pinning it again keeps who pinned it first; unpinning clears it; two pins at once leave one (the database also allows only one); a guest cannot pin or unpin; and a comment in another workspace is not found. The comment editing, link and reaction tests still pass. Lint, typecheck and knip.',
+    feature: {
+      name: 'Pinned comments',
+      where: 'An issue’s comments, in each comment’s actions',
+      layers: [
+        'Screen: Pin and Unpin in a comment’s actions, the pinned comment above the thread and a Pinned mark on it',
+        'API: pin and unpin a comment, for whoever may change the issue',
+        'Database: when a comment was pinned and by whom, one an issue at most',
+      ],
+    },
+  },
+  {
+    date: '2026-12-22',
+    area: 'Product',
     title: 'Change your email address',
     brief:
       'Your account page can now move your account to a new email address: a link goes to the new one, and the old one is warned with a way to stop it.',

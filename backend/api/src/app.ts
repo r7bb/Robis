@@ -59,6 +59,7 @@ import { catchUpRoutes } from './routes/catch-up.ts';
 import { channelInsightRoutes } from './routes/channel-insights.ts';
 import { channelRoutes } from './routes/channels.ts';
 import { chatReadRoutes } from './routes/chat-reads.ts';
+import { commentPinRoutes } from './routes/comment-pins.ts';
 import { commentReactionRoutes } from './routes/comment-reactions.ts';
 import { commentRoutes } from './routes/comments.ts';
 import { consentRoutes } from './routes/consent.ts';
@@ -428,6 +429,7 @@ export function buildApp({
   app.register(agentUndoRoutes, { db });
   app.register(myMeetingRoutes, { db });
   app.register(commentRoutes, { db });
+  app.register(commentPinRoutes, { db });
   app.register(documentRoutes, { db });
   app.register(documentVersionRoutes, { db });
   app.register(channelRoutes, { db });
