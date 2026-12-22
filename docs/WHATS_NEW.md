@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Group the table view** (2026-12-22). A board’s table view can now be
+  split into groups by status, priority, assignee or cycle, each with a
+  heading and how many issues it holds.
 - **Change an automation rule** (2026-12-22). An automation rule can now be
   changed in place: Edit opens it in the same form it was written in, and
   Try it works there too before saving.

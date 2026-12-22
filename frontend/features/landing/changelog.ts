@@ -46,6 +46,25 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-22',
     area: 'Product',
+    title: 'Group the table view',
+    brief:
+      'A board’s table view can now be split into groups by status, priority, assignee or cycle, each with a heading and how many issues it holds.',
+    summary:
+      'The table view showed one long list, sorted by a column. Now Group by above it splits the list by status, priority, assignee or cycle. Each group has a heading with its count, and keeps the table’s sort inside it. Statuses run as the board’s columns do, priorities from urgent down, people by name and cycles by when they run, with no one, no priority or no cycle last. J and K step through the issues group by group, the grouping is kept in the page’s address so a link shares it, and it is dropped on leaving the table. On a phone the list is split the same way, with the choice beside its sort.',
+    checked:
+      'Unit tests for each grouping’s order and labels, that each group keeps the table’s order, that no rows make no groups, that the address is read and that leaving the table drops the grouping. The board view tests still pass. Lint, typecheck and knip.',
+    feature: {
+      name: 'Table groups',
+      where: 'A board’s table view, Group by above the table',
+      layers: [
+        'Screen: Group by status, priority, assignee or cycle, with a heading and count for each group',
+        'Address: the grouping kept in the page’s address, so a link opens the table grouped',
+      ],
+    },
+  },
+  {
+    date: '2026-12-22',
+    area: 'Product',
     title: 'Change an automation rule',
     brief:
       'An automation rule can now be changed in place: Edit opens it in the same form it was written in, and Try it works there too before saving.',

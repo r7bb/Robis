@@ -47,9 +47,12 @@ export function OtherView({
       <BoardTable
         workspaceId={workspaceId}
         rows={views.rows}
+        groups={views.tableGroups}
         sort={views.tableSort}
         onSort={views.setTableSort}
-        cycleNames={new Map(cycles.map((cycle) => [cycle.id, cycle.name]))}
+        group={views.tableGroup}
+        onGroup={views.setTableGroup}
+        cycleNames={views.cycleNames}
         avatars={avatars}
         peeked={peeked}
         onRowKey={onRowKey}

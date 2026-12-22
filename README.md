@@ -239,6 +239,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Group the table view.** A board’s table view can now be split into
+  groups by status, priority, assignee or cycle, each with a heading and how
+  many issues it holds.
 - **Change an automation rule.** An automation rule can now be changed in
   place: Edit opens it in the same form it was written in, and Try it works
   there too before saving.
@@ -246,9 +249,6 @@ no write lost and nothing done twice.
   sandbox the Automations page now says up front that rules cannot be added
   there, instead of after a filled-in form is sent, and a rule’s buttons say
   when they fail.
-- **The demo workspace comes with an automation.** A new demo workspace, and
-  the visitor sandbox, now has one automation rule that has already run, so
-  its Automations page shows what a rule does.
 
 <!-- latest:end -->
 

@@ -20,7 +20,7 @@ type Params = { get(key: string): string | null };
 /** The address keys each view keeps for itself. */
 const OWN_KEYS: Record<BoardView, readonly string[]> = {
   board: [],
-  table: ['by', 'dir'],
+  table: ['by', 'dir', 'grouped'],
   timeline: ['group'],
 };
 const VIEW_KEY = 'view';

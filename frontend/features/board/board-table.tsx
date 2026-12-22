@@ -15,6 +15,7 @@ import { PriorityBadge, StatusBadge } from '../../components/ui/badges.tsx';
 import { DueChip } from '../../components/ui/due-chip.tsx';
 import { estimateLine } from '../../lib/estimate.ts';
 import { useBoxSize } from '../../lib/use-box-size.ts';
+import { type RowGroup, TABLE_GROUP_NAMES, TABLE_GROUPS, type TableGroup } from './table-group.ts';
 import {
   ariaSort,
   COLUMN_NAMES,
@@ -69,18 +70,25 @@ type Shared = {
   selecting: boolean;
   isSelected: (id: string) => boolean;
   onSelect: (id: string) => void;
+  /** The rows in groups, each in the table's order; null when not grouped. */
+  groups: readonly RowGroup<LocalIssue>[] | null;
 };
+
+type GroupChoice = { group: TableGroup | null; onGroup: (next: TableGroup | null) => void };
 
 export function BoardTable({
   sort,
   onSort,
   cycleNames,
+  group,
+  onGroup,
   ...shared
-}: Shared & {
-  sort: TableSort;
-  onSort: (next: TableSort) => void;
-  cycleNames: ReadonlyMap<string, string>;
-}) {
+}: Shared &
+  GroupChoice & {
+    sort: TableSort;
+    onSort: (next: TableSort) => void;
+    cycleNames: ReadonlyMap<string, string>;
+  }) {
   const [box, size] = useBoxSize<HTMLDivElement>();
   const fit = tableFit(size?.width ?? null);
   return (
@@ -88,11 +96,50 @@ export function BoardTable({
       {shared.rows.length === 0 ? (
         <p className="text-sm text-faint">No issues to show.</p>
       ) : fit === 'list' ? (
-        <PhoneList sort={sort} onSort={onSort} {...shared} />
+        <PhoneList sort={sort} onSort={onSort} group={group} onGroup={onGroup} {...shared} />
       ) : (
-        <WideTable fit={fit} sort={sort} onSort={onSort} cycleNames={cycleNames} {...shared} />
+        <>
+          <GroupPick group={group} onGroup={onGroup} />
+          <WideTable fit={fit} sort={sort} onSort={onSort} cycleNames={cycleNames} {...shared} />
+        </>
       )}
     </div>
+  );
+}
+
+/** How the table is split into groups, or not at all. */
+function GroupPick({ group, onGroup, tall = false }: GroupChoice & { tall?: boolean }) {
+  const size = tall
+    ? 'h-11 min-w-0 flex-1 rounded-full px-3.5 text-sm'
+    : 'h-8 rounded-md px-2 text-xs';
+  return (
+    <label
+      className={`flex items-center gap-2 text-muted ${tall ? 'text-sm' : 'mb-3 justify-end text-xs'}`}
+    >
+      <span>Group by</span>
+      <select
+        value={group ?? ''}
+        onChange={(event) => onGroup((event.target.value || null) as TableGroup | null)}
+        className={`${size} border border-line bg-surface text-content focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft`}
+      >
+        <option value="">Nothing</option>
+        {TABLE_GROUPS.map((choice) => (
+          <option key={choice} value={choice}>
+            {TABLE_GROUP_NAMES[choice]}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+/** A group's heading: its name and how many rows it has. */
+function GroupHeading({ label, count }: { label: string; count: number }) {
+  return (
+    <>
+      <span className="font-medium text-content">{label}</span>{' '}
+      <span className="tabular-nums text-faint">{count}</span>
+    </>
   );
 }
 
@@ -121,6 +168,7 @@ function WideTable({
   sort,
   onSort,
   cycleNames,
+  groups,
 }: Shared & {
   fit: 'full' | 'compact';
   sort: TableSort;
@@ -128,6 +176,19 @@ function WideTable({
   cycleNames: ReadonlyMap<string, string>;
 }) {
   const widths = WIDTHS[fit];
+  const rowProps = {
+    workspaceId,
+    avatars,
+    peeked,
+    onRowKey,
+    onTitleClick,
+    onOpen,
+    selecting,
+    isSelected,
+    onSelect,
+    fit,
+    cycleNames,
+  };
   return (
     <div className="overflow-x-auto overscroll-x-contain rounded-xl border border-line/70 bg-raised/60 shadow-card">
       <table className="w-full table-fixed border-collapse text-left text-sm">
@@ -152,73 +213,108 @@ function WideTable({
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-line/60">
-          {rows.map((issue) => {
-            const finished = issue.status === 'DONE' || issue.status === 'CANCELED';
-            const time = estimateLine(issue.estimateMinutes, issue.loggedMinutes);
-            return (
-              <tr
-                key={issue.id}
-                data-card={issue.id}
-                data-status={issue.status}
-                tabIndex={-1}
-                aria-label={`${issue.key} ${issue.title}`}
-                aria-current={peeked === issue.id || undefined}
-                onKeyDown={(event) => onRowKey(event, issue)}
-                onClick={(event) => onRowClick(event, issue, onOpen)}
-                className={ROW}
-              >
-                {selecting ? (
-                  <td className="px-3 py-2">
-                    <PickBox issue={issue} picked={isSelected(issue.id)} onPick={onSelect} />
-                  </td>
-                ) : null}
-                <td className="whitespace-nowrap px-3 py-2 font-mono text-[11px] text-faint">
-                  {issue.key}
-                </td>
-                <td className="px-3 py-2">
-                  <Title
-                    workspaceId={workspaceId}
-                    issue={issue}
-                    peeked={peeked}
-                    onClick={onTitleClick}
-                  />
-                </td>
-                <td className="px-3 py-2">
-                  <span className="flex">
-                    <StatusBadge status={issue.status} />
-                  </span>
-                </td>
-                <td className="px-3 py-2">
-                  <span className="flex">
-                    <PriorityBadge priority={issue.priority} />
-                  </span>
-                </td>
-                <td className="px-3 py-2">
-                  <Assignee issue={issue} avatars={avatars} named={fit === 'full'} />
-                </td>
-                <td className="whitespace-nowrap px-3 py-2">
-                  <span className="flex">
-                    {issue.dueOn ? <DueChip dueOn={issue.dueOn} finished={finished} /> : null}
-                  </span>
-                </td>
-                <td
-                  title={time?.title}
-                  className={`whitespace-nowrap px-3 py-2 text-xs tabular-nums ${
-                    time?.over ? 'text-amber-300' : 'text-muted'
-                  }`}
+        {groups ? (
+          groups.map((group) => (
+            <tbody key={group.key} className="divide-y divide-line/60 border-t border-line">
+              <tr>
+                <th
+                  scope="rowgroup"
+                  colSpan={TABLE_COLUMNS.length + (selecting ? 1 : 0)}
+                  className="bg-surface/60 px-3 py-2 text-left text-xs font-normal"
                 >
-                  {time?.text}
-                </td>
-                <td className="truncate px-3 py-2 text-xs text-muted">
-                  {issue.cycleId ? cycleNames.get(issue.cycleId) : null}
-                </td>
+                  <GroupHeading label={group.label} count={group.rows.length} />
+                </th>
               </tr>
-            );
-          })}
-        </tbody>
+              {group.rows.map((issue) => (
+                <WideRow key={issue.id} issue={issue} {...rowProps} />
+              ))}
+            </tbody>
+          ))
+        ) : (
+          <tbody className="divide-y divide-line/60">
+            {rows.map((issue) => (
+              <WideRow key={issue.id} issue={issue} {...rowProps} />
+            ))}
+          </tbody>
+        )}
       </table>
     </div>
+  );
+}
+
+type RowProps = Omit<Shared, 'rows' | 'groups'> & {
+  fit: 'full' | 'compact';
+  cycleNames: ReadonlyMap<string, string>;
+};
+
+/** One issue as a row of the table. */
+function WideRow({
+  issue,
+  workspaceId,
+  avatars,
+  peeked,
+  onRowKey,
+  onTitleClick,
+  onOpen,
+  selecting,
+  isSelected,
+  onSelect,
+  fit,
+  cycleNames,
+}: RowProps & { issue: LocalIssue }) {
+  const finished = issue.status === 'DONE' || issue.status === 'CANCELED';
+  const time = estimateLine(issue.estimateMinutes, issue.loggedMinutes);
+  return (
+    <tr
+      key={issue.id}
+      data-card={issue.id}
+      data-status={issue.status}
+      tabIndex={-1}
+      aria-label={`${issue.key} ${issue.title}`}
+      aria-current={peeked === issue.id || undefined}
+      onKeyDown={(event) => onRowKey(event, issue)}
+      onClick={(event) => onRowClick(event, issue, onOpen)}
+      className={ROW}
+    >
+      {selecting ? (
+        <td className="px-3 py-2">
+          <PickBox issue={issue} picked={isSelected(issue.id)} onPick={onSelect} />
+        </td>
+      ) : null}
+      <td className="whitespace-nowrap px-3 py-2 font-mono text-[11px] text-faint">{issue.key}</td>
+      <td className="px-3 py-2">
+        <Title workspaceId={workspaceId} issue={issue} peeked={peeked} onClick={onTitleClick} />
+      </td>
+      <td className="px-3 py-2">
+        <span className="flex">
+          <StatusBadge status={issue.status} />
+        </span>
+      </td>
+      <td className="px-3 py-2">
+        <span className="flex">
+          <PriorityBadge priority={issue.priority} />
+        </span>
+      </td>
+      <td className="px-3 py-2">
+        <Assignee issue={issue} avatars={avatars} named={fit === 'full'} />
+      </td>
+      <td className="whitespace-nowrap px-3 py-2">
+        <span className="flex">
+          {issue.dueOn ? <DueChip dueOn={issue.dueOn} finished={finished} /> : null}
+        </span>
+      </td>
+      <td
+        title={time?.title}
+        className={`whitespace-nowrap px-3 py-2 text-xs tabular-nums ${
+          time?.over ? 'text-amber-300' : 'text-muted'
+        }`}
+      >
+        {time?.text}
+      </td>
+      <td className="truncate px-3 py-2 text-xs text-muted">
+        {issue.cycleId ? cycleNames.get(issue.cycleId) : null}
+      </td>
+    </tr>
   );
 }
 
@@ -342,8 +438,49 @@ function PickBox({
 
 /** The table on a phone: a row an issue, its key, title, status and who has it. */
 function PhoneList({
-  workspaceId,
   rows,
+  groups,
+  sort,
+  onSort,
+  group,
+  onGroup,
+  ...item
+}: Shared & GroupChoice & { sort: TableSort; onSort: (next: TableSort) => void }) {
+  const list = 'divide-y divide-line/60 overflow-hidden rounded-lg border border-line bg-raised/50';
+  return (
+    <>
+      <PhoneSort sort={sort} onSort={onSort} />
+      <div className="mt-2">
+        <GroupPick group={group} onGroup={onGroup} tall />
+      </div>
+      {groups ? (
+        groups.map((part) => (
+          <section key={part.key} aria-label={part.label} className="mt-4">
+            <h3 className="mb-1.5 px-1 text-sm">
+              <GroupHeading label={part.label} count={part.rows.length} />
+            </h3>
+            <ul className={list}>
+              {part.rows.map((issue) => (
+                <PhoneItem key={issue.id} issue={issue} {...item} />
+              ))}
+            </ul>
+          </section>
+        ))
+      ) : (
+        <ul className={`mt-3 ${list}`}>
+          {rows.map((issue) => (
+            <PhoneItem key={issue.id} issue={issue} {...item} />
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}
+
+/** One issue in the phone's list. */
+function PhoneItem({
+  issue,
+  workspaceId,
   avatars,
   peeked,
   onRowKey,
@@ -351,37 +488,25 @@ function PhoneList({
   selecting,
   isSelected,
   onSelect,
-  sort,
-  onSort,
-}: Shared & { sort: TableSort; onSort: (next: TableSort) => void }) {
+}: Omit<Shared, 'rows' | 'groups' | 'onOpen'> & { issue: LocalIssue }) {
   return (
-    <>
-      <PhoneSort sort={sort} onSort={onSort} />
-      <ul className="mt-3 divide-y divide-line/60 overflow-hidden rounded-lg border border-line bg-raised/50">
-        {rows.map((issue) => (
-          <li
-            key={issue.id}
-            data-card={issue.id}
-            data-status={issue.status}
-            tabIndex={-1}
-            aria-label={`${issue.key} ${issue.title}`}
-            onKeyDown={(event) => onRowKey(event, issue)}
-            className="flex min-h-14 items-center gap-3 px-3 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-soft"
-          >
-            {selecting ? (
-              <PickBox issue={issue} picked={isSelected(issue.id)} onPick={onSelect} />
-            ) : null}
-            <PhoneRow
-              workspaceId={workspaceId}
-              issue={issue}
-              avatars={avatars}
-              peeked={peeked}
-              onClick={onTitleClick}
-            />
-          </li>
-        ))}
-      </ul>
-    </>
+    <li
+      data-card={issue.id}
+      data-status={issue.status}
+      tabIndex={-1}
+      aria-label={`${issue.key} ${issue.title}`}
+      onKeyDown={(event) => onRowKey(event, issue)}
+      className="flex min-h-14 items-center gap-3 px-3 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-soft"
+    >
+      {selecting ? <PickBox issue={issue} picked={isSelected(issue.id)} onPick={onSelect} /> : null}
+      <PhoneRow
+        workspaceId={workspaceId}
+        issue={issue}
+        avatars={avatars}
+        peeked={peeked}
+        onClick={onTitleClick}
+      />
+    </li>
   );
 }
 
