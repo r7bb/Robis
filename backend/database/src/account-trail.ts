@@ -45,6 +45,8 @@ export const ACCOUNT_EVENT_TYPES = [
   // Personal access tokens for the API (C7).
   'auth.token_created',
   'auth.token_revoked',
+  // A copy of the account, downloaded by its holder.
+  'auth.account_exported',
 ] as const;
 
 export type AccountEventType = (typeof ACCOUNT_EVENT_TYPES)[number];

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { accountContracts } from './account.ts';
+import { accountExportContracts } from './account-export.ts';
 import { agentContracts } from './agents.ts';
 import { askContracts } from './asks.ts';
 import { assistContracts } from './assist.ts';
@@ -292,6 +293,7 @@ export const contracts = {
   ...automationContracts,
   ...weekContracts,
   ...accountContracts,
+  ...accountExportContracts,
   ...exportContracts,
   ...importContracts,
   ...webhookContracts,

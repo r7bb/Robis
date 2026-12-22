@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { type FormEvent, useEffect, useId, useState } from 'react';
 import { ACCOUNT_EVENTS_KEY, AccountActivity } from '../../features/account/account-activity.tsx';
+import { AccountCopy } from '../../features/account/account-copy.tsx';
 import { ApiTokens } from '../../features/account/api-tokens.tsx';
 import { BoardsYouWatch } from '../../features/account/boards-you-watch.tsx';
 import { CalendarFeed } from '../../features/account/calendar-feed.tsx';
@@ -174,6 +175,9 @@ function FullAccount({ user, onSaved }: { user: Me['user']; onSaved: () => void 
       </Section>
       <Section title="Sign-in history">
         <AccountActivity />
+      </Section>
+      <Section title="A copy of your account" id="copy">
+        <AccountCopy />
       </Section>
       <DeleteAccount me={{ user }} />
     </>

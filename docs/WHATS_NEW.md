@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Download a copy of your account** (2026-12-22). Your account page can
+  hand you one JSON file with the details Robis keeps on your account, after
+  your password.
 - **The worker and the live gateway no longer read password hashes**
   (2026-12-22). The two background services that look people up may read
   every column of an account but the password hash, which only the API

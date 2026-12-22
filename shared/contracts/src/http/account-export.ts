@@ -1,0 +1,108 @@
+import { z } from 'zod';
+import { ROLES } from '../rbac.ts';
+import { uuid } from '../schemas.ts';
+import { contract, timestamp } from './contract.ts';
+
+const when = timestamp.nullable();
+
+/**
+ * The details Robis keeps on your account itself, as one file: never a password,
+ * a hash, a sealed secret or a key, only what each is called and when it was
+ * used. What you wrote in a workspace (issues, comments, messages) belongs
+ * to the workspace and leaves in its own export.
+ */
+const accountCopy = z.object({
+  format: z.literal('robis-account'),
+  version: z.literal(1),
+  exportedAt: timestamp,
+  account: z.object({
+    id: uuid,
+    email: z.string(),
+    emailConfirmedAt: when,
+    name: z.string(),
+    username: z.string(),
+    createdAt: timestamp,
+    localTimeZone: z.string().nullable(),
+    status: z
+      .object({ emoji: z.string().nullable(), text: z.string().nullable(), until: when })
+      .nullable(),
+    quietHours: z
+      .object({ from: z.number(), until: z.number(), zone: z.string().nullable() })
+      .nullable(),
+    pushPausedUntil: when,
+    weeklySummary: z.boolean(),
+    timeOff: z.array(z.string()),
+    ageConfirmedAt: when,
+    termsVersion: z.string().nullable(),
+    termsAcceptedAt: when,
+  }),
+  workspaces: z.array(
+    z.object({
+      id: uuid,
+      name: z.string(),
+      role: z.enum(ROLES),
+      joinedAt: timestamp,
+      profile: z.object({
+        title: z.string().nullable(),
+        workingOn: z.string().nullable(),
+        bio: z.string().nullable(),
+        pronouns: z.string().nullable(),
+        company: z.string().nullable(),
+        school: z.string().nullable(),
+        location: z.string().nullable(),
+        website: z.string().nullable(),
+        links: z.array(z.string()),
+        intro: z.string().nullable(),
+      }),
+    }),
+  ),
+  sessions: z.array(
+    z.object({
+      createdAt: timestamp,
+      lastUsedAt: timestamp,
+      expiresAt: timestamp,
+      userAgent: z.string().nullable(),
+    }),
+  ),
+  tokens: z.array(
+    z.object({
+      name: z.string(),
+      scopes: z.array(z.string()),
+      createdAt: timestamp,
+      lastUsedAt: when,
+      expiresAt: when,
+      revokedAt: when,
+      /** The workspaces it is kept to, by name; null for every one. */
+      workspaces: z.array(z.string()).nullable(),
+    }),
+  ),
+  passkeys: z.array(z.object({ name: z.string(), createdAt: timestamp, lastUsedAt: when })),
+  twoFactor: z.object({ on: z.boolean(), since: when }),
+  notificationSettings: z.array(
+    z.object({ kind: z.string(), channel: z.string(), enabled: z.boolean() }),
+  ),
+  savedReplies: z.array(z.object({ title: z.string(), body: z.string(), createdAt: timestamp })),
+  boardWatches: z.array(z.object({ workspace: z.string(), board: z.string() })),
+  calendarFeed: z.object({ createdAt: timestamp, dueIssues: z.boolean() }).nullable(),
+  trail: z.array(
+    z.object({
+      seq: z.number(),
+      event: z.string(),
+      at: timestamp,
+      details: z.record(z.string(), z.unknown()),
+    }),
+  ),
+  /** False when the trail was longer than a copy holds, and its oldest entries were left out. */
+  trailComplete: z.boolean(),
+});
+
+export const accountExportContracts = {
+  'account.export': contract({
+    method: 'POST',
+    path: '/me/export',
+    summary:
+      'A copy of your account details, settings, workspaces, sign-ins, tokens and trail, as JSON, after your password: never a password, hash or secret. Workspace content leaves in its workspace export.',
+    body: z.object({ password: z.string().min(1).max(1024) }).strict(),
+    response: accountCopy,
+  }),
+} as const;

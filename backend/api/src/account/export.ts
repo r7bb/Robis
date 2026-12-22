@@ -1,0 +1,258 @@
+import {
+  accountEvents,
+  boardWatchers,
+  calendarFeeds,
+  type Executor,
+  notificationSettings,
+  passkeys,
+  personalAccessTokens,
+  projects,
+  savedReplies,
+  sessions,
+  twoFactor,
+  users,
+  workspaceMembers,
+  workspaces,
+} from '@robis/database';
+import { and, asc, desc, eq, gt } from 'drizzle-orm';
+
+/**
+ * A copy of the account details Robis keeps about one person, gathered for
+ * the account holder. Each read names its columns, so nothing secret can come along by
+ * accident: no password hash, token or session hash, sealed two-factor
+ * secret, recovery code, passkey key or calendar link. What the person wrote
+ * inside a workspace belongs to that workspace and leaves in its export.
+ */
+
+/** The trail's newest entries kept in a copy; far beyond any real account. */
+const TRAIL_MAX = 10_000;
+/** More than any account can hold of each list below; a bound all the same. */
+const LIST_MAX = 1_000;
+
+async function accountOf(db: Executor, userId: string) {
+  const [row] = await db
+    .select({
+      id: users.id,
+      email: users.email,
+      emailConfirmedAt: users.emailVerifiedAt,
+      name: users.name,
+      username: users.username,
+      createdAt: users.createdAt,
+      localTimeZone: users.localTimeZone,
+      statusEmoji: users.statusEmoji,
+      statusText: users.statusText,
+      statusUntil: users.statusUntil,
+      quietFrom: users.quietFrom,
+      quietUntil: users.quietUntil,
+      quietZone: users.quietZone,
+      pushPausedUntil: users.pushPausedUntil,
+      weeklySummary: users.weeklySummary,
+      timeOff: users.timeOff,
+      ageConfirmedAt: users.ageConfirmedAt,
+      termsVersion: users.termsVersion,
+      termsAcceptedAt: users.termsAcceptedAt,
+    })
+    .from(users)
+    .where(eq(users.id, userId))
+    .limit(1);
+  if (!row) return null;
+  const { statusEmoji, statusText, statusUntil, quietFrom, quietUntil, quietZone, ...rest } = row;
+  return {
+    ...rest,
+    status:
+      statusEmoji || statusText
+        ? { emoji: statusEmoji, text: statusText, until: statusUntil }
+        : null,
+    quietHours:
+      quietFrom !== null && quietUntil !== null
+        ? { from: quietFrom, until: quietUntil, zone: quietZone }
+        : null,
+  };
+}
+
+async function workspacesOf(db: Executor, userId: string) {
+  const rows = await db
+    .select({
+      id: workspaces.id,
+      name: workspaces.name,
+      role: workspaceMembers.role,
+      joinedAt: workspaceMembers.createdAt,
+      title: workspaceMembers.title,
+      workingOn: workspaceMembers.workingOn,
+      bio: workspaceMembers.bio,
+      pronouns: workspaceMembers.pronouns,
+      company: workspaceMembers.company,
+      school: workspaceMembers.school,
+      location: workspaceMembers.location,
+      website: workspaceMembers.website,
+      links: workspaceMembers.links,
+      intro: workspaceMembers.intro,
+    })
+    .from(workspaceMembers)
+    .innerJoin(workspaces, eq(workspaces.id, workspaceMembers.workspaceId))
+    .where(eq(workspaceMembers.userId, userId))
+    .orderBy(asc(workspaceMembers.createdAt))
+    .limit(LIST_MAX);
+  return rows.map(({ id, name, role, joinedAt, ...profile }) => ({
+    id,
+    name,
+    role,
+    joinedAt,
+    profile,
+  }));
+}
+
+async function tokensOf(db: Executor, userId: string, names: ReadonlyMap<string, string>) {
+  const rows = await db
+    .select({
+      name: personalAccessTokens.name,
+      scopes: personalAccessTokens.scopes,
+      createdAt: personalAccessTokens.createdAt,
+      lastUsedAt: personalAccessTokens.lastUsedAt,
+      expiresAt: personalAccessTokens.expiresAt,
+      revokedAt: personalAccessTokens.revokedAt,
+      workspaceIds: personalAccessTokens.workspaceIds,
+    })
+    .from(personalAccessTokens)
+    .where(eq(personalAccessTokens.userId, userId))
+    .orderBy(asc(personalAccessTokens.createdAt))
+    .limit(LIST_MAX);
+  return rows.map(({ workspaceIds, scopes, ...token }) => ({
+    ...token,
+    scopes: [...scopes],
+    // A workspace since left is named as such, never by its id.
+    workspaces: workspaceIds
+      ? workspaceIds.map((id) => names.get(id) ?? 'a workspace you have left')
+      : null,
+  }));
+}
+
+function sessionsOf(db: Executor, userId: string) {
+  return db
+    .select({
+      createdAt: sessions.createdAt,
+      lastUsedAt: sessions.lastUsedAt,
+      expiresAt: sessions.expiresAt,
+      userAgent: sessions.userAgent,
+    })
+    .from(sessions)
+    .where(and(eq(sessions.userId, userId), gt(sessions.expiresAt, new Date())))
+    .orderBy(asc(sessions.createdAt))
+    .limit(LIST_MAX);
+}
+
+async function securityOf(db: Executor, userId: string) {
+  const [keys, [second]] = await Promise.all([
+    db
+      .select({
+        name: passkeys.name,
+        createdAt: passkeys.createdAt,
+        lastUsedAt: passkeys.lastUsedAt,
+      })
+      .from(passkeys)
+      .where(eq(passkeys.userId, userId))
+      .orderBy(asc(passkeys.createdAt))
+      .limit(LIST_MAX),
+    db
+      .select({ confirmedAt: twoFactor.confirmedAt })
+      .from(twoFactor)
+      .where(eq(twoFactor.userId, userId))
+      .limit(1),
+  ]);
+  const since = second?.confirmedAt ?? null;
+  return { passkeys: keys, twoFactor: { on: since !== null, since } };
+}
+
+async function settingsOf(db: Executor, userId: string) {
+  const [settings, replies, watches, [feed]] = await Promise.all([
+    db
+      .select({
+        kind: notificationSettings.kind,
+        channel: notificationSettings.channel,
+        enabled: notificationSettings.enabled,
+      })
+      .from(notificationSettings)
+      .where(eq(notificationSettings.userId, userId))
+      .limit(LIST_MAX),
+    db
+      .select({
+        title: savedReplies.title,
+        body: savedReplies.body,
+        createdAt: savedReplies.createdAt,
+      })
+      .from(savedReplies)
+      .where(eq(savedReplies.userId, userId))
+      .orderBy(asc(savedReplies.createdAt))
+      .limit(LIST_MAX),
+    db
+      .select({ workspace: workspaces.name, board: projects.name })
+      .from(boardWatchers)
+      .innerJoin(projects, eq(projects.id, boardWatchers.projectId))
+      .innerJoin(workspaces, eq(workspaces.id, boardWatchers.workspaceId))
+      .where(eq(boardWatchers.userId, userId))
+      .limit(LIST_MAX),
+    db
+      .select({ createdAt: calendarFeeds.createdAt, dueIssues: calendarFeeds.dueIssues })
+      .from(calendarFeeds)
+      .where(eq(calendarFeeds.userId, userId))
+      .limit(1),
+  ]);
+  return {
+    notificationSettings: settings,
+    savedReplies: replies,
+    boardWatches: watches,
+    calendarFeed: feed ?? null,
+  };
+}
+
+async function trailOf(db: Executor, userId: string) {
+  // The newest, so a copy always ends with itself; one past the most says
+  // whether older entries were left out.
+  const rows = await db
+    .select({
+      seq: accountEvents.seq,
+      event: accountEvents.eventType,
+      at: accountEvents.createdAt,
+      payload: accountEvents.payload,
+    })
+    .from(accountEvents)
+    .where(eq(accountEvents.userId, userId))
+    .orderBy(desc(accountEvents.seq))
+    .limit(TRAIL_MAX + 1);
+  const complete = rows.length <= TRAIL_MAX;
+  const trail = rows
+    .slice(0, TRAIL_MAX)
+    .reverse()
+    .map(({ payload, ...event }) => ({
+      ...event,
+      details: JSON.parse(payload) as Record<string, unknown>,
+    }));
+  return { trail, trailComplete: complete };
+}
+
+/** Everything above, for one account; null if it is gone. */
+export async function accountCopy(db: Executor, userId: string, now: Date = new Date()) {
+  const account = await accountOf(db, userId);
+  if (!account) return null;
+  const joined = await workspacesOf(db, userId);
+  const names = new Map(joined.map((w) => [w.id, w.name]));
+  const [tokens, open, security, settings, trail] = await Promise.all([
+    tokensOf(db, userId, names),
+    sessionsOf(db, userId),
+    securityOf(db, userId),
+    settingsOf(db, userId),
+    trailOf(db, userId),
+  ]);
+  return {
+    format: 'robis-account' as const,
+    version: 1 as const,
+    exportedAt: now,
+    account,
+    workspaces: joined,
+    sessions: open,
+    tokens,
+    ...security,
+    ...settings,
+    ...trail,
+  };
+}

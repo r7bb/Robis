@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-22',
     area: 'Security',
+    title: 'Download a copy of your account',
+    brief:
+      'Your account page can hand you one JSON file with the details Robis keeps on your account, after your password.',
+    summary:
+      'There was no way to see in one place what Robis holds about you. Now A copy of your account, near the end of your account page, asks for your password and saves a JSON file with the details kept on the account itself: your name, address, username and settings (status, quiet hours, time off, weekly summary), the workspaces you are in with your role and your profile in each, where you are signed in now, your API tokens, passkeys and two-factor sign-in by name and date, your notification choices, saved replies, the boards you watch, whether you have a calendar feed, and your sign-in history, newest 10,000 entries, with a line saying whether any older ones were left out. It never holds a password, a hash, a token, a passkey key or the calendar link. Your pictures and notifications are not in it, nor the issues, comments and messages you wrote: those belong to their workspace, and its owner or admin can export them. Each copy goes into your sign-in history, a few may be made an hour, and a visitor’s sandbox cannot make one. This reads personal data and hands it only to the account holder; it is not a claim of compliance with any law.',
+    checked:
+      'Tests through the API that a wrong password is refused without a word of the account, that the copy holds the account, its workspace and role, a token by name and the workspace it is kept to, sessions, a saved reply, time off, a watched board and the trail, that it holds no token secret, password hash or any field named for a hash, key or credential, that it holds nothing of another member of the same workspace, and that the copy is recorded in the account’s own trail and ends with that entry; the sandbox test refuses it with the other refused routes. A security review found no critical or high issues; its points on wording that claimed everything, a trail cut without saying so, and reading while holding the trail’s lock are fixed here, and wrong passwords counting toward the hourly limit is kept on purpose. Lint, typecheck, knip and docs:links. Not yet seen in a browser: the visitor sandbox cannot make a copy.',
+    feature: {
+      name: 'A copy of your account',
+      where: 'Account page, A copy of your account',
+      layers: [
+        'Screen: a password field and Download a copy, which saves robis-account-<date>.json',
+        'API: POST /me/export checks the password, records the copy in your trail and answers no-store',
+        'Database: each read names its columns, so no secret column can come along',
+      ],
+    },
+  },
+  {
+    date: '2026-12-22',
+    area: 'Security',
     title: 'The worker and the live gateway no longer read password hashes',
     brief:
       'The two background services that look people up may read every column of an account but the password hash, which only the API needs.',

@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-423 routes.
+424 routes.
 
 ## activity
 
@@ -1725,6 +1725,14 @@ Make your calendar feed, replacing any other; its address is shown this once.
 
 - Answers: 201
 - Name: `calendar.createFeed`
+
+### `POST /me/export`
+
+A copy of your account details, settings, workspaces, sign-ins, tokens and trail, as JSON, after your password: never a password, hash or secret. Workspace content leaves in its workspace export.
+
+- Body: `password` (required)
+- Answers: 200
+- Name: `account.export`
 
 ### `GET /me/meetings`
 

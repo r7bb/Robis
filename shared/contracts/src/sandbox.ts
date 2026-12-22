@@ -55,6 +55,7 @@ export const SANDBOX_REFUSED = [
   'releases.publish',
   'releases.publishChangelog',
   'tokens.create',
+  'account.export',
   'agents.create',
   'agents.issueToken',
   'passkeys.registerOptions',

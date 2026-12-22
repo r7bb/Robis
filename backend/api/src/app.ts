@@ -38,6 +38,7 @@ import { registerSyncLag } from './plugins/sync-lag.ts';
 import { registerTracing } from './plugins/tracing.ts';
 import { accountDeletionRoutes } from './routes/account-deletion.ts';
 import { accountEventRoutes } from './routes/account-events.ts';
+import { accountExportRoutes } from './routes/account-export.ts';
 import { agentUndoRoutes } from './routes/agent-undo.ts';
 import { agentRoutes } from './routes/agents.ts';
 import { askedForRoutes } from './routes/asked-for.ts';
@@ -502,6 +503,7 @@ export function buildApp({
   app.register(importRoutes, { db });
   app.register(webhookRoutes, { db });
   app.register(personalTokenRoutes, { db });
+  app.register(accountExportRoutes, { db });
   app.register(githubRoutes, { db });
   app.register(searchRoutes, { db, limits });
 

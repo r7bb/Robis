@@ -239,15 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Download a copy of your account.** Your account page can hand you one
+  JSON file with the details Robis keeps on your account, after your
+  password.
 - **The worker and the live gateway no longer read password hashes.** The
   two background services that look people up may read every column of an
   account but the password hash, which only the API needs.
 - **An email a week before a token stops.** When one of your personal access
   tokens is a week from stopping, you get one email naming it, so a script
   that uses it can get a new one in time.
-- **Keep a token to the workspaces it is for.** A personal access token can
-  be kept to some of your workspaces; anywhere else it is refused as if it
-  were no token.
 
 <!-- latest:end -->
 

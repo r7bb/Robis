@@ -56,6 +56,7 @@ const LABELS: Record<string, Label> = {
     text: (payload) =>
       `API token revoked${typeof payload.name === 'string' ? `: ${payload.name}` : ''}${payload.reason === 'left_workspace' ? ', as you left the one workspace it was kept to' : ''}`,
   },
+  'auth.account_exported': { text: () => 'A copy of your account downloaded' },
   'auth.not_me': {
     text: () => 'Not me: signed out everywhere and passkeys removed, from the new-browser email',
     flag: true,
