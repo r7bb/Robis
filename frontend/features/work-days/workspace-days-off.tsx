@@ -49,12 +49,11 @@ export function WorkspaceDaysOff({ workspaceId }: { workspaceId: string }) {
       </p>
       <DaysOffField
         days={days}
-        onChange={(next) => set.mutate(next)}
+        onChange={(next) => set.mutateAsync(next)}
         max={WORKSPACE_DAYS_OFF_MAX}
         hint="Pick a day and add it; take one out with its cross."
         fullHint={`At most ${WORKSPACE_DAYS_OFF_MAX} days off. Take out past ones to add more.`}
         dayLabel={dayOffLabel}
-        disabled={set.isPending}
       />
       <div aria-live="polite">
         {set.error ? (

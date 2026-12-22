@@ -1,7 +1,7 @@
 'use client';
 
 import { XIcon } from '@phosphor-icons/react';
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Button } from '../../components/ui/primitives.tsx';
 import { daysOffOf, usableStart } from '../../lib/work-days.ts';
 
@@ -20,10 +20,10 @@ export function DaysOffField({
   hint,
   fullHint,
   dayLabel,
-  disabled = false,
 }: {
   days: readonly string[];
-  onChange: (days: string[]) => void;
+  /** Saves the days; a rejection keeps the day typed in, to try again. */
+  onChange: (days: string[]) => unknown;
   /** At most this many days. */
   max: number;
   hint: string;
@@ -31,24 +31,40 @@ export function DaysOffField({
   fullHint: string;
   /** How a day reads on its chip. */
   dayLabel: (day: string) => string;
-  disabled?: boolean;
 }) {
   const hintId = useId();
   const [day, setDay] = useState('');
+  // One change at a time, without disabling anything: focus stays put.
+  const saving = useRef(false);
+  // Where focus goes once a chip, or the day typed in, is gone.
+  const input = useRef<HTMLInputElement>(null);
   const full = days.length >= max;
+  const save = async (next: string[], typed: boolean) => {
+    if (saving.current) return;
+    saving.current = true;
+    try {
+      await onChange(next);
+      if (typed) setDay('');
+      input.current?.focus();
+    } catch {
+      // Not saved: the caller says why, and the day typed in stays.
+    } finally {
+      saving.current = false;
+    }
+  };
   const add = () => {
     if (!usableStart(day) || full) return;
-    onChange(daysOffOf([...days, day], max));
-    setDay('');
+    void save(daysOffOf([...days, day], max), true);
   };
   return (
-    <fieldset className="space-y-2" disabled={disabled}>
+    <fieldset className="space-y-2">
       <legend className="text-sm font-medium text-content">Days off</legend>
       <p id={hintId} className="text-xs text-muted">
         {full ? fullHint : hint}
       </p>
       <div className="flex gap-2">
         <input
+          ref={input}
           type="date"
           aria-label="A day off"
           aria-describedby={hintId}
@@ -76,7 +92,12 @@ export function DaysOffField({
                 <button
                   type="button"
                   aria-label={`Work on ${dayLabel(off)} after all`}
-                  onClick={() => onChange(days.filter((other) => other !== off))}
+                  onClick={() =>
+                    void save(
+                      days.filter((other) => other !== off),
+                      false,
+                    )
+                  }
                   className="rounded-full p-0.5 text-muted hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
                 >
                   <XIcon size={12} aria-hidden="true" />
