@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-22',
     area: 'Product',
+    title: 'See what falls due while you are away',
+    brief:
+      'Needs you, on the home page, says which of your issues are due on a day you said you are away.',
+    summary:
+      'Adding days away did not say what they clashed with, so an issue could fall due in the middle of a holiday unnoticed. Now, under the issues assigned to you in Needs you, a line names those due on one of your days away from today on, such as “Due while you are away: WR-25 (Thu 24 Dec)”, three at most and how many more, so each can be moved or handed on before you go. It reads the issues Needs you lists, those due soonest.',
+    checked:
+      'Tests that the line names issues due on a day away from today on, not those due on other days, past days away or with no due day, three by name and then how many more, and says nothing with no days away. Lint, typecheck, knip and docs:links.',
+  },
+  {
+    date: '2026-12-22',
+    area: 'Product',
     title: 'Pause pushes until you are back',
     brief:
       'On a day you said you are away, pausing pushes offers “Until I am back”, which ends at nine in the morning of your first working day back.',

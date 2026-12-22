@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **See what falls due while you are away** (2026-12-22). Needs you, on the
+  home page, says which of your issues are due on a day you said you are
+  away.
 - **Pause pushes until you are back** (2026-12-22). On a day you said you
   are away, pausing pushes offers “Until I am back”, which ends at nine in
   the morning of your first working day back.

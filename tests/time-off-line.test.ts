@@ -7,9 +7,42 @@ import {
   awayOnDueLine,
   backMorning,
   backOn,
+  dueWhileAway,
   pickerName,
   shortDay,
 } from '@robis/web/lib/time-off.ts';
+
+describe('your issues due while you are away', () => {
+  const timeOff = ['2027-01-05', '2027-01-08', '2027-01-11'];
+  const issue = (key: string, dueOn: string | null) => ({ key, dueOn });
+
+  test('names those due on a day away from today on, then counts the rest', () => {
+    const issues = [
+      issue('WR-1', '2027-01-08'),
+      issue('WR-2', '2027-01-06'),
+      issue('WR-3', '2027-01-05'),
+      issue('WR-4', null),
+      issue('WR-5', '2027-01-11'),
+    ];
+    expect(dueWhileAway(issues, timeOff, '2027-01-06')).toBe(
+      'Due while you are away: WR-1 (Fri 8 Jan), WR-5 (Mon 11 Jan).',
+    );
+    expect(
+      dueWhileAway(
+        [...issues, issue('WR-6', '2027-01-08'), issue('WR-7', '2027-01-11')],
+        timeOff,
+        '2027-01-06',
+      ),
+    ).toBe(
+      'Due while you are away: WR-1 (Fri 8 Jan), WR-5 (Mon 11 Jan), WR-6 (Fri 8 Jan) and 1 more.',
+    );
+  });
+
+  test('says nothing with no days away or none due on them', () => {
+    expect(dueWhileAway([issue('WR-1', '2027-01-08')], [], '2027-01-06')).toBeNull();
+    expect(dueWhileAway([issue('WR-1', '2027-01-07')], timeOff, '2027-01-06')).toBeNull();
+  });
+});
 
 describe('pausing pushes until you are back', () => {
   // Friday 8 January 2027, at noon on the local clock.

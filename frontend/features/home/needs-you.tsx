@@ -1,12 +1,18 @@
 'use client';
 
+import { contracts } from '@robis/shared';
+import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useState } from 'react';
 import { StatusBadge } from '../../components/ui/badges.tsx';
 import { BlockedChip } from '../../components/ui/blocked-chip.tsx';
 import { DueChip } from '../../components/ui/due-chip.tsx';
 import { StuckChip } from '../../components/ui/stuck-chip.tsx';
+import { call } from '../../lib/api.ts';
+import { localToday } from '../../lib/due-date.ts';
 import { stuckMark } from '../../lib/time-in-status.ts';
+import { dueWhileAway } from '../../lib/time-off.ts';
+import { TIME_OFF_KEY } from '../account/time-off-setting.tsx';
 import { type MyAsk, useMyAsks } from '../asks/use-asks.ts';
 import { blockedTitle } from '../board/board-blocks.ts';
 import { useProposalsMine, type WaitingProposal } from '../workflows/use-proposals-mine.ts';
@@ -97,8 +103,26 @@ export function NeedsYou({
       ) : (
         <AssignedList issues={issues} total={total} accentBy={accentBy} />
       )}
+      <DueWhileAway issues={issues} signedIn={signedIn} />
     </HomeCard>
   );
+}
+
+/** Under the list: which of your issues fall due on a day you said you are away. */
+function DueWhileAway({
+  issues,
+  signedIn,
+}: {
+  issues: readonly AssignedIssue[];
+  signedIn: boolean;
+}) {
+  const timeOff = useQuery({
+    queryKey: TIME_OFF_KEY,
+    queryFn: () => call(contracts['timeOff.get']),
+    enabled: signedIn,
+  });
+  const line = dueWhileAway(issues, timeOff.data?.days, localToday());
+  return line ? <p className="mt-3 text-xs text-muted">{line}</p> : null;
 }
 
 /** The rows: the first few, then the rest on asking, and how many more wait elsewhere. */

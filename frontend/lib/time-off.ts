@@ -126,6 +126,32 @@ export function backMorning(
   return at.getTime() - now.getTime() <= maxDays * DAY_MS ? { day, at } : null;
 }
 
+/** How many issues the line names before it says how many more. */
+const DUE_AWAY_SHOWN = 3;
+
+/**
+ * Your open issues due on a day you said you are away, from today on, so
+ * they can be moved or handed on before you go: "Due while you are away:
+ * WR-25 (Thu 24 Dec), WR-31 (Mon 28 Dec)." Null when none are.
+ */
+export function dueWhileAway(
+  issues: readonly { key: string; dueOn: string | null }[],
+  timeOff: readonly string[] | undefined,
+  today: string,
+): string | null {
+  if (!timeOff?.length) return null;
+  const away = new Set(timeOff);
+  const due = issues.filter(
+    (issue) => issue.dueOn && issue.dueOn >= today && away.has(issue.dueOn),
+  );
+  if (!due.length) return null;
+  const named = due
+    .slice(0, DUE_AWAY_SHOWN)
+    .map((issue) => `${issue.key} (${shortDay(issue.dueOn ?? today)})`);
+  const more = due.length - named.length;
+  return `Due while you are away: ${named.join(', ')}${more ? ` and ${more} more` : ''}.`;
+}
+
 /** "Wed 23 Dec", as the away lines say a day. */
 export function shortDay(day: string): string {
   return dayName.format(new Date(`${day}T00:00:00Z`));
