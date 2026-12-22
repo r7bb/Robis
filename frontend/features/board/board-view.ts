@@ -1,3 +1,11 @@
+import {
+  BOARD_LAYOUT_KEYS,
+  BOARD_VIEWS,
+  type BoardLayout,
+  boardLayoutSchema,
+  plainLayout,
+} from '@robis/shared';
+
 /**
  * How a board is shown: as columns (the board), as a table of rows, or on a
  * timeline of weeks. Kept in the address as `view=`, beside the filter, so
@@ -6,7 +14,6 @@
  * the address too, and are dropped on leaving the view they belong to.
  */
 
-export const BOARD_VIEWS = ['board', 'table', 'timeline'] as const;
 export type BoardView = (typeof BOARD_VIEWS)[number];
 
 export const VIEW_NAMES: Record<BoardView, string> = {
@@ -63,4 +70,23 @@ export function withParams(search: string, changes: Record<string, string | null
     else next.set(key, value);
   }
   return next.toString();
+}
+
+/**
+ * The layout the address shows, with only what its view uses; a value that
+ * is not one (an old link, a mangled word) is left out, not an error.
+ */
+export function layoutFromParams(params: Params): BoardLayout {
+  const read: Record<string, string> = {};
+  for (const key of BOARD_LAYOUT_KEYS) {
+    const value = params.get(key);
+    if (value !== null && boardLayoutSchema.shape[key].safeParse(value).success) read[key] = value;
+  }
+  return plainLayout(read as BoardLayout);
+}
+
+/** The address changes that show `layout`: each of its keys set, every other layout key taken out. */
+export function layoutParams(layout: BoardLayout): Record<string, string | null> {
+  const plain = plainLayout(layout);
+  return Object.fromEntries(BOARD_LAYOUT_KEYS.map((key) => [key, plain[key] ?? null]));
 }

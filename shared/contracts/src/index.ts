@@ -3,6 +3,7 @@ import './no-eval.ts';
 
 export * from './asks.ts';
 export * from './avatars.ts';
+export * from './board-layout.ts';
 export * from './burn-up.ts';
 export * from './calendar.ts';
 export * from './consent.ts';

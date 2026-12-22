@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Saved views keep their layout** (2026-12-22). A saved view now keeps how
+  the board was laid out as well as its filters: board, table or timeline,
+  the order, and the table’s sort and grouping.
 - **Saved views keep every filter** (2026-12-22). A saved view now keeps
   every filter it was saved with, including cycle, release, stuck, blocked,
   due and estimate, where before only status, priority, person and label

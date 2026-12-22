@@ -10,13 +10,16 @@ import {
 } from '@robis/database';
 import {
   type BoardFilter,
+  type BoardLayout,
   boardFilterSchema,
+  boardLayoutSchema,
   contracts,
   isUuid,
   NO_ASSIGNEE,
   NO_CYCLE,
   NO_LABEL,
   NO_RELEASE,
+  plainLayout,
   SAVED_VIEWS_PER_PROJECT,
 } from '@robis/shared';
 import { and, asc, eq, sql } from 'drizzle-orm';
@@ -46,11 +49,12 @@ const columns = {
   projectId: savedViews.projectId,
   name: savedViews.name,
   filter: savedViews.filter,
+  layout: savedViews.layout,
   createdBy: savedViews.createdBy,
   createdAt: savedViews.createdAt,
 };
 
-type Row = { filter: string } & Record<string, unknown>;
+type Row = { filter: string; layout: string | null } & Record<string, unknown>;
 
 /**
  * A stored filter read back. One that no longer parses (from a later schema,
@@ -75,7 +79,26 @@ const FILTER_FIELDS = Object.keys(boardFilterSchema.shape) as (keyof BoardFilter
 const canonical = (filter: BoardFilter) =>
   JSON.stringify(Object.fromEntries(FILTER_FIELDS.map((field) => [field, filter[field]])));
 
-const present = <T extends Row>(row: T) => ({ ...row, filter: readFilter(row.filter) });
+/** A stored layout read back; none, or one that no longer parses, is the plain board. */
+function readLayout(raw: string | null): BoardLayout {
+  if (!raw) return {};
+  try {
+    const parsed = boardLayoutSchema.safeParse(JSON.parse(raw));
+    return parsed.success ? plainLayout(parsed.data) : {};
+  } catch {
+    return {};
+  }
+}
+
+/** A view's filter and layout as one string, so two views can be compared. */
+const canonicalView = (filter: BoardFilter, layout: BoardLayout) =>
+  `${canonical(filter)}|${JSON.stringify(plainLayout(layout))}`;
+
+const present = <T extends Row>(row: T) => ({
+  ...row,
+  filter: readFilter(row.filter),
+  layout: readLayout(row.layout),
+});
 
 /**
  * A filter may only name this workspace's labels and people, so a saved
@@ -173,7 +196,11 @@ export async function savedViewRoutes(app: FastifyInstance, opts: { db: Database
             // pass the checks below and go over the cap or keep one filter twice.
             await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${projectId}))`);
             const kept = await tx
-              .select({ name: savedViews.name, filter: savedViews.filter })
+              .select({
+                name: savedViews.name,
+                filter: savedViews.filter,
+                layout: savedViews.layout,
+              })
               .from(savedViews)
               .where(eq(savedViews.projectId, projectId));
             if (kept.length >= SAVED_VIEWS_PER_PROJECT) {
@@ -182,10 +209,16 @@ export async function savedViewRoutes(app: FastifyInstance, opts: { db: Database
                 'too_many_views',
               );
             }
-            const wanted = canonical(body.filter);
-            const twin = kept.find((view) => canonical(readFilter(view.filter)) === wanted);
+            const layout = plainLayout(body.layout);
+            const wanted = canonicalView(body.filter, layout);
+            const twin = kept.find(
+              (view) => canonicalView(readFilter(view.filter), readLayout(view.layout)) === wanted,
+            );
             if (twin) {
-              throw ApiError.conflict(`“${twin.name}” shows these issues already`, 'view_exists');
+              throw ApiError.conflict(
+                `“${twin.name}” shows these issues this way already`,
+                'view_exists',
+              );
             }
             const [row] = await tx
               .insert(savedViews)
@@ -193,7 +226,8 @@ export async function savedViewRoutes(app: FastifyInstance, opts: { db: Database
                 workspaceId,
                 projectId,
                 name: body.name,
-                filter: wanted,
+                filter: canonical(body.filter),
+                layout: Object.keys(layout).length > 0 ? JSON.stringify(layout) : null,
                 createdBy: currentUser(request).id,
               })
               .returning(columns);
@@ -202,7 +236,7 @@ export async function savedViewRoutes(app: FastifyInstance, opts: { db: Database
               entityType: 'saved_view',
               entityId: row!.id,
               eventType: 'saved_view.created',
-              payload: { name: row!.name, projectId, filter: body.filter },
+              payload: { name: row!.name, projectId, filter: body.filter, layout },
             });
             return present(row!);
           });

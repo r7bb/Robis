@@ -3,14 +3,17 @@
 import {
   BOARD_COLUMNS,
   type BoardFilter,
+  type BoardLayout,
   contracts,
   ISSUE_PRIORITIES,
   type IssuePriority,
   type IssueStatus,
+  isLaidOut,
   NO_ASSIGNEE,
   NO_CYCLE,
   NO_LABEL,
   NO_RELEASE,
+  plainLayout,
 } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -80,6 +83,8 @@ export function BoardFilters({
   projectId,
   filter,
   onChange,
+  layout,
+  onPickView,
   canEdit,
   labels,
   children,
@@ -88,6 +93,10 @@ export function BoardFilters({
   projectId: string;
   filter: BoardFilter;
   onChange: (next: BoardFilter) => void;
+  /** How the board is laid out now, which a view saved here keeps. */
+  layout: BoardLayout;
+  /** Open a saved view: its filter, in its layout. */
+  onPickView: (filter: BoardFilter, layout: BoardLayout) => void;
   canEdit: boolean;
   labels: readonly { id: string; name: string }[];
   /** At the end of the bar: the board's order. */
@@ -121,7 +130,9 @@ export function BoardFilters({
           workspaceId={workspaceId}
           projectId={projectId}
           filter={filter}
+          layout={layout}
           onChange={onChange}
+          onPickView={onPickView}
           canEdit={canEdit}
         />
         <MineButton filter={filter} onChange={onChange} />
@@ -356,18 +367,25 @@ function FilterSelect({
   );
 }
 
-/** The project's saved views: pick one, keep the current filter, or delete the one in use. */
+/**
+ * The project's saved views: pick one (its filter, in its layout), keep the
+ * current filter and layout, or delete the one in use.
+ */
 function SavedViews({
   workspaceId,
   projectId,
   filter,
+  layout,
   onChange,
+  onPickView,
   canEdit,
 }: {
   workspaceId: string;
   projectId: string;
   filter: BoardFilter;
+  layout: BoardLayout;
   onChange: (next: BoardFilter) => void;
+  onPickView: (filter: BoardFilter, layout: BoardLayout) => void;
   canEdit: boolean;
 }) {
   const queryClient = useQueryClient();
@@ -384,10 +402,11 @@ function SavedViews({
   });
 
   const all = views.data?.views ?? [];
-  // Filters are unique per project, so at most one view matches; the bare
-  // board is never a view.
-  const current = isFiltered(filter)
-    ? all.find((view) => sameFilter(view.filter, filter))
+  // A filter and layout together are unique per project, so at most one view
+  // matches; the plain board is never a view.
+  const shaped = isFiltered(filter) || isLaidOut(layout);
+  const current = shaped
+    ? all.find((view) => sameFilter(view.filter, filter) && sameLayout(view.layout, layout))
     : undefined;
 
   let action: ReactNode = null;
@@ -399,9 +418,15 @@ function SavedViews({
         onConfirm={() => remove.mutateAsync(current.id).then(() => undefined)}
       />
     );
-  } else if (canEdit && isFiltered(filter)) {
+  } else if (canEdit && shaped) {
     action = (
-      <SaveView workspaceId={workspaceId} projectId={projectId} filter={filter} onSaved={refresh} />
+      <SaveView
+        workspaceId={workspaceId}
+        projectId={projectId}
+        filter={filter}
+        layout={layout}
+        onSaved={refresh}
+      />
     );
   }
 
@@ -412,7 +437,8 @@ function SavedViews({
           value={current?.id ?? ''}
           onChange={(event) => {
             const view = all.find((v) => v.id === event.target.value);
-            onChange(view ? view.filter : {});
+            if (view) onPickView(view.filter, view.layout);
+            else onChange({});
           }}
           aria-label="Saved view"
           data-shortcut="views"
@@ -422,9 +448,7 @@ function SavedViews({
             current ? 'border-accent/60 text-content' : '',
           ].join(' ')}
         >
-          <option value="">
-            {isFiltered(filter) && !current ? 'Unsaved filter' : 'All issues'}
-          </option>
+          <option value="">{shaped && !current ? 'Unsaved view' : 'All issues'}</option>
           {all.map((view) => (
             <option key={view.id} value={view.id}>
               {view.name}
@@ -442,16 +466,23 @@ function SavedViews({
   );
 }
 
-/** Name the current filter and keep it as a view. */
+/** Two layouts that show the board the same way. */
+function sameLayout(a: BoardLayout, b: BoardLayout): boolean {
+  return JSON.stringify(plainLayout(a)) === JSON.stringify(plainLayout(b));
+}
+
+/** Name the current filter and layout and keep them as a view. */
 function SaveView({
   workspaceId,
   projectId,
   filter,
+  layout,
   onSaved,
 }: {
   workspaceId: string;
   projectId: string;
   filter: BoardFilter;
+  layout: BoardLayout;
   onSaved: () => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -460,7 +491,7 @@ function SaveView({
     mutationFn: () =>
       call(contracts['savedViews.create'], {
         params: { workspaceId, projectId },
-        body: { name: name.trim(), filter },
+        body: { name: name.trim(), filter, layout },
       }),
     onSuccess: () => {
       setName('');

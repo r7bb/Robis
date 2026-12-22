@@ -6176,6 +6176,67 @@
                             },
                             "additionalProperties": false
                           },
+                          "layout": {
+                            "type": "object",
+                            "properties": {
+                              "view": {
+                                "type": "string",
+                                "enum": [
+                                  "board",
+                                  "table",
+                                  "timeline"
+                                ]
+                              },
+                              "sort": {
+                                "type": "string",
+                                "enum": [
+                                  "manual",
+                                  "priority",
+                                  "estimate",
+                                  "due",
+                                  "newest",
+                                  "holding"
+                                ]
+                              },
+                              "by": {
+                                "type": "string",
+                                "enum": [
+                                  "key",
+                                  "title",
+                                  "status",
+                                  "priority",
+                                  "assignee",
+                                  "due",
+                                  "estimate",
+                                  "cycle"
+                                ]
+                              },
+                              "dir": {
+                                "type": "string",
+                                "enum": [
+                                  "asc",
+                                  "desc"
+                                ]
+                              },
+                              "grouped": {
+                                "type": "string",
+                                "enum": [
+                                  "status",
+                                  "priority",
+                                  "assignee",
+                                  "cycle"
+                                ]
+                              },
+                              "group": {
+                                "type": "string",
+                                "enum": [
+                                  "assignee",
+                                  "status"
+                                ]
+                              }
+                            },
+                            "additionalProperties": false
+                          },
                           "createdBy": {
                             "anyOf": [
                               {
@@ -6207,6 +6268,7 @@
                           "projectId",
                           "name",
                           "filter",
+                          "layout",
                           "createdBy",
                           "createdAt"
                         ],
@@ -6226,7 +6288,7 @@
       },
       "post": {
         "operationId": "savedViews.create",
-        "summary": "Name and keep a board filter; names are unique in a project whatever their case, and so are filters.",
+        "summary": "Name and keep a board filter and layout; names are unique in a project whatever their case, and so are filter and layout together.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -6369,6 +6431,67 @@
                           "set",
                           "none",
                           "over"
+                        ]
+                      }
+                    }
+                  },
+                  "layout": {
+                    "default": {},
+                    "type": "object",
+                    "properties": {
+                      "view": {
+                        "type": "string",
+                        "enum": [
+                          "board",
+                          "table",
+                          "timeline"
+                        ]
+                      },
+                      "sort": {
+                        "type": "string",
+                        "enum": [
+                          "manual",
+                          "priority",
+                          "estimate",
+                          "due",
+                          "newest",
+                          "holding"
+                        ]
+                      },
+                      "by": {
+                        "type": "string",
+                        "enum": [
+                          "key",
+                          "title",
+                          "status",
+                          "priority",
+                          "assignee",
+                          "due",
+                          "estimate",
+                          "cycle"
+                        ]
+                      },
+                      "dir": {
+                        "type": "string",
+                        "enum": [
+                          "asc",
+                          "desc"
+                        ]
+                      },
+                      "grouped": {
+                        "type": "string",
+                        "enum": [
+                          "status",
+                          "priority",
+                          "assignee",
+                          "cycle"
+                        ]
+                      },
+                      "group": {
+                        "type": "string",
+                        "enum": [
+                          "assignee",
+                          "status"
                         ]
                       }
                     }
@@ -6521,6 +6644,67 @@
                           },
                           "additionalProperties": false
                         },
+                        "layout": {
+                          "type": "object",
+                          "properties": {
+                            "view": {
+                              "type": "string",
+                              "enum": [
+                                "board",
+                                "table",
+                                "timeline"
+                              ]
+                            },
+                            "sort": {
+                              "type": "string",
+                              "enum": [
+                                "manual",
+                                "priority",
+                                "estimate",
+                                "due",
+                                "newest",
+                                "holding"
+                              ]
+                            },
+                            "by": {
+                              "type": "string",
+                              "enum": [
+                                "key",
+                                "title",
+                                "status",
+                                "priority",
+                                "assignee",
+                                "due",
+                                "estimate",
+                                "cycle"
+                              ]
+                            },
+                            "dir": {
+                              "type": "string",
+                              "enum": [
+                                "asc",
+                                "desc"
+                              ]
+                            },
+                            "grouped": {
+                              "type": "string",
+                              "enum": [
+                                "status",
+                                "priority",
+                                "assignee",
+                                "cycle"
+                              ]
+                            },
+                            "group": {
+                              "type": "string",
+                              "enum": [
+                                "assignee",
+                                "status"
+                              ]
+                            }
+                          },
+                          "additionalProperties": false
+                        },
                         "createdBy": {
                           "anyOf": [
                             {
@@ -6552,6 +6736,7 @@
                         "projectId",
                         "name",
                         "filter",
+                        "layout",
                         "createdBy",
                         "createdAt"
                       ],

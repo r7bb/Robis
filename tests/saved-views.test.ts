@@ -165,6 +165,74 @@ describe('saved views', () => {
     expect(twin.json().message).toContain('Stalled');
   });
 
+  test('keep the layout too, with only what its view uses, and tell views apart by it', async () => {
+    const { save, views, owner } = await setUp();
+    const table = await save('Done by person', { status: 'DONE' });
+    expect(table.statusCode).toBe(201);
+    expect(table.json().view.layout).toEqual({});
+
+    const grouped = await request(views, {
+      method: 'POST',
+      actor: owner,
+      payload: {
+        name: 'Done, as a table',
+        filter: { status: 'DONE' },
+        // The timeline's rows mean nothing on a table, and by hand is the default: both dropped.
+        layout: {
+          view: 'table',
+          grouped: 'assignee',
+          by: 'due',
+          dir: 'asc',
+          group: 'status',
+          sort: 'manual',
+        },
+      },
+    });
+    expect(grouped.statusCode).toBe(201);
+    expect(grouped.json().view.layout).toEqual({
+      view: 'table',
+      by: 'due',
+      dir: 'asc',
+      grouped: 'assignee',
+    });
+
+    // No filter, but a layout: a view of its own.
+    const timeline = await request(views, {
+      method: 'POST',
+      actor: owner,
+      payload: {
+        name: 'Timeline by status',
+        filter: {},
+        layout: { view: 'timeline', group: 'status' },
+      },
+    });
+    expect(timeline.statusCode).toBe(201);
+
+    const twin = await request(views, {
+      method: 'POST',
+      actor: owner,
+      payload: {
+        name: 'Same again',
+        filter: { status: 'DONE' },
+        layout: { view: 'table', grouped: 'assignee', by: 'due', dir: 'asc' },
+      },
+    });
+    expect(twin.statusCode).toBe(409);
+    expect(twin.json().message).toContain('Done, as a table');
+
+    const listed = (await request(views, { actor: owner })).json().views;
+    expect(listed.find((v: { name: string }) => v.name === 'Timeline by status').layout).toEqual({
+      view: 'timeline',
+      group: 'status',
+    });
+    const bad = await request(views, {
+      method: 'POST',
+      actor: owner,
+      payload: { name: 'Odd', filter: {}, layout: { view: 'calendar' } },
+    });
+    expect(bad.statusCode).toBe(400);
+  });
+
   test('an empty filter is the board itself, and is not saved', async () => {
     const { save } = await setUp();
     expect((await save('Everything', {})).statusCode).toBe(400);

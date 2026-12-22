@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { BOARD_SORTS, sortCards, sortFromParams } from '@robis/web/lib/board-sort.ts';
+import { BOARD_SORTS } from '@robis/shared';
+import { sortCards, sortFromParams } from '@robis/web/lib/board-sort.ts';
 
 /**
  * Ordering a board's columns: by hand (the order dragged into), or by

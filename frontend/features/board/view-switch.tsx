@@ -1,9 +1,10 @@
 'use client';
 
 import { ChartBarHorizontalIcon, KanbanIcon, TableIcon } from '@phosphor-icons/react';
+import { BOARD_VIEWS } from '@robis/shared';
 import { type KeyboardEvent, useRef } from 'react';
 import { segmentedStyle } from '../../lib/segmented.ts';
-import { BOARD_VIEWS, type BoardView, VIEW_NAMES } from './board-view.ts';
+import { type BoardView, VIEW_NAMES } from './board-view.ts';
 
 /** The element the switch's tabs control: the board, the table or the timeline. */
 export const VIEW_PANEL_ID = 'board-view-panel';

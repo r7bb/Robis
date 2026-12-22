@@ -3,6 +3,7 @@ import {
   ISSUE_STATUSES,
   type IssuePriority,
   type IssueStatus,
+  TABLE_COLUMNS,
 } from '@robis/shared';
 
 /**
@@ -14,16 +15,6 @@ import {
  * Ties keep the order the rows came in, and the list given is left alone.
  */
 
-export const TABLE_COLUMNS = [
-  'key',
-  'title',
-  'status',
-  'priority',
-  'assignee',
-  'due',
-  'estimate',
-  'cycle',
-] as const;
 export type TableColumn = (typeof TABLE_COLUMNS)[number];
 
 type Direction = 'asc' | 'desc';

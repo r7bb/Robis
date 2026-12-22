@@ -1,7 +1,7 @@
 'use client';
 
 import { CaretLeftIcon, CaretRightIcon } from '@phosphor-icons/react';
-import type { Avatar as AvatarRef } from '@robis/shared';
+import { type Avatar as AvatarRef, TIMELINE_GROUPS } from '@robis/shared';
 import type { LocalIssue } from '@robis/sync';
 import Link from 'next/link';
 import { type CSSProperties, type MouseEvent, type ReactNode, useEffect } from 'react';
@@ -19,7 +19,6 @@ import {
   NO_ONE,
   type Placed,
   type Span,
-  TIMELINE_GROUPS,
   type TimelineGroup,
   type TimelineRow,
   weekStarts,

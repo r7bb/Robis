@@ -1,6 +1,13 @@
 'use client';
 
-import { BOARD_COLUMNS, type BoardFilter, contracts, type IssuePriority } from '@robis/shared';
+import {
+  BOARD_COLUMNS,
+  BOARD_SORTS,
+  type BoardFilter,
+  type BoardLayout,
+  contracts,
+  type IssuePriority,
+} from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -26,13 +33,7 @@ import {
   matchesFilter,
   withField,
 } from '../../lib/board-filter.ts';
-import {
-  BOARD_SORTS,
-  type BoardSort,
-  SORT_NAMES,
-  sortCards,
-  sortFromParams,
-} from '../../lib/board-sort.ts';
+import { type BoardSort, SORT_NAMES, sortCards, sortFromParams } from '../../lib/board-sort.ts';
 import { commentDraftBox } from '../../lib/kept-draft.ts';
 import { COMPOSE_PARAM, planHref } from '../../lib/links.ts';
 import { boardCommands } from '../../lib/page-commands.ts';
@@ -70,7 +71,7 @@ import {
 import { useBoardDrag } from './board-drag.ts';
 import { BoardFilters } from './board-filters.tsx';
 import { BoardToolbar } from './board-toolbar.tsx';
-import { keepView, VIEW_NAMES } from './board-view.ts';
+import { keepView, layoutFromParams, layoutParams, VIEW_NAMES, withParams } from './board-view.ts';
 import { BulkBar } from './bulk-bar.tsx';
 import { CardContextMenu } from './card-context-menu.tsx';
 import { cardEvents } from './card-events.ts';
@@ -141,6 +142,11 @@ export function ProjectBoard({
     router.replace(text ? `${pathname}?${text}` : pathname, { scroll: false });
   };
   const setFilter = (next: BoardFilter) => go(next, sort);
+  // A saved view brings its own layout: the view, order and grouping it was kept in.
+  const pickView = (next: BoardFilter, layout: BoardLayout) => {
+    const text = withParams(filterToQuery(next), layoutParams(layout));
+    router.replace(text ? `${pathname}?${text}` : pathname, { scroll: false });
+  };
   // Sorted, a column's order is the sort's, so cards are not dragged into place.
   const manual = sort === 'manual';
   const shown = sortCards(
@@ -363,6 +369,8 @@ export function ProjectBoard({
         projectId={projectId}
         filter={filter}
         onChange={setFilter}
+        layout={layoutFromParams(params)}
+        onPickView={pickView}
         canEdit={may(role, 'saveView')}
         labels={labels.data?.labels ?? []}
       >

@@ -3422,6 +3422,8 @@ export const savedViews = pgTable(
     name: text('name').notNull(),
     /** JSON of the board filter (`boardFilterSchema`). */
     filter: text('filter').notNull(),
+    /** JSON of the board's layout (`boardLayoutSchema`): view, order, grouping; null for the plain board. */
+    layout: text('layout'),
     createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
     createdAt: createdAt(),
   },

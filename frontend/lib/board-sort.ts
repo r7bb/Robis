@@ -1,4 +1,4 @@
-import { ISSUE_PRIORITIES, type IssuePriority } from '@robis/shared';
+import { BOARD_SORTS, ISSUE_PRIORITIES, type IssuePriority } from '@robis/shared';
 
 /**
  * How a board's columns are ordered: by hand (the order cards were dragged
@@ -9,7 +9,6 @@ import { ISSUE_PRIORITIES, type IssuePriority } from '@robis/shared';
  * given alone.
  */
 
-export const BOARD_SORTS = ['manual', 'priority', 'estimate', 'due', 'newest', 'holding'] as const;
 export type BoardSort = (typeof BOARD_SORTS)[number];
 
 export const SORT_NAMES: Record<BoardSort, string> = {

@@ -8,7 +8,7 @@ import {
   CaretUpIcon,
   ColumnsIcon,
 } from '@phosphor-icons/react';
-import type { Avatar as AvatarRef } from '@robis/shared';
+import { type Avatar as AvatarRef, TABLE_COLUMNS, TABLE_GROUPS } from '@robis/shared';
 import type { LocalIssue } from '@robis/sync';
 import Link from 'next/link';
 import { type KeyboardEvent, type MouseEvent, useId, useState } from 'react';
@@ -19,12 +19,11 @@ import { estimateLine } from '../../lib/estimate.ts';
 import { useBoxSize } from '../../lib/use-box-size.ts';
 import { groupEstimate } from './folded-groups.ts';
 import { HIDEABLE_COLUMNS, shownColumns } from './table-columns.ts';
-import { type RowGroup, TABLE_GROUP_NAMES, TABLE_GROUPS, type TableGroup } from './table-group.ts';
+import { type RowGroup, TABLE_GROUP_NAMES, type TableGroup } from './table-group.ts';
 import {
   ariaSort,
   COLUMN_NAMES,
   nextTableSort,
-  TABLE_COLUMNS,
   type TableColumn,
   type TableSort,
   tableFit,
@@ -119,7 +118,8 @@ export function BoardTable({
             sort={sort}
             onSort={onSort}
             cycleNames={cycleNames}
-            columns={shownColumns(hidden)}
+            // The column it is sorted by shows, even hidden here, so the order can be read.
+            columns={shownColumns(hidden.filter((column) => column !== sort?.column))}
             {...shared}
           />
         </>

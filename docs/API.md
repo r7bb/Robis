@@ -2555,9 +2555,9 @@ A project's saved board views, by name.
 
 ### `POST /workspaces/{workspaceId}/projects/{projectId}/views`
 
-Name and keep a board filter; names are unique in a project whatever their case, and so are filters.
+Name and keep a board filter and layout; names are unique in a project whatever their case, and so are filter and layout together.
 
-- Body: `name` (required), `filter` (required)
+- Body: `name` (required), `filter` (required), `layout`
 - Answers: 201
 - Name: `savedViews.create`
 

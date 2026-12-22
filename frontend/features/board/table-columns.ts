@@ -1,7 +1,8 @@
 'use client';
 
+import { TABLE_COLUMNS } from '@robis/shared';
 import { useStoredList } from '../../lib/use-stored-list.ts';
-import { TABLE_COLUMNS, type TableColumn } from './table-sort.ts';
+import type { TableColumn } from './table-sort.ts';
 
 /**
  * The table view's columns, some hidden (no estimates kept, say, or no

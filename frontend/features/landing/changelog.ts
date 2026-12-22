@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-22',
     area: 'Product',
+    title: 'Saved views keep their layout',
+    brief:
+      'A saved view now keeps how the board was laid out as well as its filters: board, table or timeline, the order, and the table’s sort and grouping.',
+    summary:
+      'A saved view kept only its filters, so a view meant as a table grouped by person opened as the plain board, and had to be laid out again each time. Now saving a view keeps the layout it was saved in: board, table or timeline, the board’s order, the table’s sort and grouping, and the timeline’s rows. Picking it opens the board that way. Only what the view uses is kept, so a table view does not carry the timeline’s rows. Two views may share a filter if they lay it out differently, and a view may be a layout alone, such as the timeline by status. The list says Unsaved view when the board is narrowed or laid out but not saved.',
+    checked:
+      'An API test that a view keeps its layout with only what its view uses, that a layout alone can be a view, that the same filter and layout twice is refused, and that a view name that is not one is refused. Unit tests that a layout keeps one order and leaves out defaults, and that it is read from and written to the address. The saved view and board view tests still pass. Lint, typecheck and knip.',
+    feature: {
+      name: 'View layouts',
+      where: 'A board’s saved views, beside Mine and Filter',
+      layers: [
+        'Screen: picking a saved view opens it in its layout, and Save view keeps the layout in use',
+        'API: saved views carry a layout, checked and kept with only what its view uses',
+        'Database: a layout column on saved views (migration 0170)',
+      ],
+    },
+  },
+  {
+    date: '2026-12-22',
+    area: 'Product',
     title: 'Saved views keep every filter',
     brief:
       'A saved view now keeps every filter it was saved with, including cycle, release, stuck, blocked, due and estimate, where before only status, priority, person and label were kept.',

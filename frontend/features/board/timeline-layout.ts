@@ -1,4 +1,4 @@
-import { ISSUE_STATUSES, type IssueStatus } from '@robis/shared';
+import { ISSUE_STATUSES, type IssueStatus, type TIMELINE_GROUPS } from '@robis/shared';
 import { addDays, daysBetween } from '../../lib/due-date.ts';
 
 /**
@@ -9,7 +9,6 @@ import { addDays, daysBetween } from '../../lib/due-date.ts';
  * first day shown, for the view to multiply by its own day width.
  */
 
-export const TIMELINE_GROUPS = ['assignee', 'status'] as const;
 export type TimelineGroup = (typeof TIMELINE_GROUPS)[number];
 
 export const GROUP_NAMES: Record<TimelineGroup, string> = {

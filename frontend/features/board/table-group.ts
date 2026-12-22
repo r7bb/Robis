@@ -3,6 +3,7 @@ import {
   ISSUE_STATUSES,
   type IssuePriority,
   type IssueStatus,
+  TABLE_GROUPS,
 } from '@robis/shared';
 import { STATUS_NAMES } from '../../lib/status-names.ts';
 
@@ -14,7 +15,6 @@ import { STATUS_NAMES } from '../../lib/status-names.ts';
  * of none (no one assigned, no cycle) last. Only groups with rows are made.
  */
 
-export const TABLE_GROUPS = ['status', 'priority', 'assignee', 'cycle'] as const;
 export type TableGroup = (typeof TABLE_GROUPS)[number];
 
 export const TABLE_GROUP_NAMES: Record<TableGroup, string> = {
