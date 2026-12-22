@@ -2,7 +2,7 @@ import { contracts, type SaphaIntent, TEMPLATE_DETAILS } from '@robis/shared';
 import { ApiError, call } from '../../lib/api.ts';
 import { localToday } from '../../lib/due-date.ts';
 import { dayLine } from '../../lib/i18n/format.ts';
-import { boardHref, issueHref } from '../../lib/links.ts';
+import { boardHref, issueHref, planHref } from '../../lib/links.ts';
 import { newBoardBody } from '../../lib/new-board.ts';
 import { searchHref } from '../../lib/search-links.ts';
 import { addDays, firstFreeDay } from '../cycles/cycle-days.ts';
@@ -239,6 +239,17 @@ async function schedule(workspaceId: string, intent: Extract<Change, { kind: 'sc
   };
 }
 
+/** The planner on the board said, or the only one; it drafts nothing until asked. */
+async function openPlanner(workspaceId: string, intent: Extract<Change, { kind: 'projectPlan' }>) {
+  const { projects } = await call(contracts['projects.list'], { params: { workspaceId } });
+  const board = findBoard(projects, intent.board);
+  if (!board.ok) throw new Error(board.reason);
+  return {
+    said: `The planner is ready on ${board.value.name}.`,
+    href: planHref(workspaceId, board.value.id, intent.about),
+  };
+}
+
 export function runIntent(workspaceId: string, intent: Change, myId: string | null): Promise<Done> {
   switch (intent.kind) {
     case 'status':
@@ -268,6 +279,8 @@ export function runIntent(workspaceId: string, intent: Change, myId: string | nu
       return newRelease(workspaceId, intent);
     case 'newBoard':
       return newBoard(workspaceId, intent);
+    case 'projectPlan':
+      return openPlanner(workspaceId, intent);
     case 'unplan':
       return changeIssue(
         workspaceId,

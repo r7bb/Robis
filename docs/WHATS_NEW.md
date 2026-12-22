@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Plan a project from a description of the app** (2026-12-22). Describe
+  the app and who is building it, answer a few questions, and get the tasks,
+  who does each, what waits for what and a finish day, to change before it
+  goes on the board as an issue with its tasks as sub-issues.
 - **Move between meetings on the calendar with the arrow keys**
   (2026-12-22). With a meeting on the calendar in focus, the arrow keys go
   to the meeting above or below it that day, or on the nearest day beside

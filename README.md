@@ -239,15 +239,16 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Plan a project from a description of the app.** Describe the app and who
+  is building it, answer a few questions, and get the tasks, who does each,
+  what waits for what and a finish day, to change before it goes on the
+  board as an issue with its tasks as sub-issues.
 - **Move between meetings on the calendar with the arrow keys.** With a
   meeting on the calendar in focus, the arrow keys go to the meeting above
   or below it that day, or on the nearest day beside it.
 - **A message of emoji alone is shown large.** In chat rooms and direct
   messages, a message of one to three emoji and nothing else is now shown
   larger.
-- **Join a meeting from its card on the calendar.** A meeting’s card on the
-  calendar now has a Join button when the meeting has a link, until the
-  meeting is over.
 
 <!-- latest:end -->
 

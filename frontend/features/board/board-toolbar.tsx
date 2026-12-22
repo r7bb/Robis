@@ -4,6 +4,7 @@ import type { Role } from '@robis/shared';
 import Link from 'next/link';
 import type { RefObject } from 'react';
 import { Kbd } from '../../components/ui/kbd.tsx';
+import { planHref } from '../../lib/links.ts';
 import { may } from '../../lib/permissions.ts';
 import { TemplatesPanel } from '../templates/templates-panel.tsx';
 import { TriageLink } from '../triage/triage-link.tsx';
@@ -73,6 +74,11 @@ export function BoardToolbar({
           className={TOOL_BUTTON}
         >
           Import
+        </Link>
+      )}
+      {canCreate && (
+        <Link href={planHref(workspaceId, projectId)} className={TOOL_BUTTON}>
+          Plan a project
         </Link>
       )}
       <WatchBoard workspaceId={workspaceId} projectId={projectId} />

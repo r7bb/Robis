@@ -57,6 +57,12 @@ export function personHref(workspaceId: string, userId: string): string {
 }
 
 /** An issue's own page. */
+/** A board's project planner, with what to build filled in when it is known. */
+export function planHref(workspaceId: string, projectId: string, about = ''): string {
+  const base = `/workspaces/${workspaceId}/projects/${projectId}/plan`;
+  return about ? `${base}?${new URLSearchParams({ about })}` : base;
+}
+
 export function issueHref(workspaceId: string, issueId: string): string {
   return `/workspaces/${workspaceId}/issues/${issueId}`;
 }

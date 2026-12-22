@@ -1,0 +1,173 @@
+import { describe, expect, test } from 'bun:test';
+import {
+  clampDays,
+  lanesOf,
+  notReadyReason,
+  type PlanTask,
+  patchTask,
+  redrafted,
+  schedule,
+  toCreateBody,
+  withoutTask,
+  withTask,
+  withWait,
+} from '@robis/web/lib/plan-model.ts';
+
+/** The plan the review step edits: its schedule, its edits, and what it files. */
+
+const task = (key: string, over: Partial<PlanTask> = {}): PlanTask => ({
+  key,
+  title: key.toUpperCase(),
+  role: 'backend',
+  days: 1,
+  assigneeId: null,
+  waitsFor: [],
+  because: {},
+  extra: false,
+  ...over,
+});
+
+describe('the schedule', () => {
+  test('a task starts after what it waits for and after its person is free', () => {
+    const { tasks, finishDay } = schedule([
+      task('contract', { days: 2, assigneeId: 'ana' }),
+      task('api', { days: 3, assigneeId: 'ana', waitsFor: ['contract'] }),
+      task('screens', { days: 2, assigneeId: 'ben' }),
+      task('connect', { days: 1, assigneeId: 'ben', waitsFor: ['api', 'screens'] }),
+    ]);
+    const at = Object.fromEntries(tasks.map((t) => [t.key, [t.start, t.end, t.critical]]));
+    expect(at.contract).toEqual([0, 2, true]);
+    expect(at.api).toEqual([2, 5, true]);
+    expect(at.screens).toEqual([0, 2, false]);
+    expect(at.connect).toEqual([5, 6, true]);
+    expect(finishDay).toBe(6);
+  });
+
+  test('one person does one task at a time, so their tasks line up', () => {
+    const { tasks } = schedule([
+      task('a', { assigneeId: 'ana', days: 2 }),
+      task('b', { assigneeId: 'ana', days: 2 }),
+    ]);
+    expect(tasks.map((t) => [t.start, t.critical])).toEqual([
+      [0, true],
+      [2, true],
+    ]);
+  });
+
+  test('an empty plan finishes on day 0', () => {
+    expect(schedule([])).toEqual({ tasks: [], finishDay: 0 });
+  });
+});
+
+describe('editing', () => {
+  test('a wait that would close a loop is refused, and a fine one is added once', () => {
+    const tasks = [task('a'), task('b', { waitsFor: ['a'] })];
+    expect(withWait(tasks, 'a', 'b')).toBeNull();
+    expect(withWait(tasks, 'a', 'a')).toBeNull();
+    const added = withWait([task('a'), task('b')], 'b', 'a');
+    expect(added?.[1]?.waitsFor).toEqual(['a']);
+    expect(withWait(added as PlanTask[], 'b', 'a')?.[1]?.waitsFor).toEqual(['a']);
+  });
+
+  test('removing a task frees whatever waited for it', () => {
+    const left = withoutTask([task('a'), task('b', { waitsFor: ['a'] })], 'a');
+    expect(left).toEqual([task('b')]);
+  });
+
+  test('a task added by hand gets a fresh key and waits for nothing', () => {
+    const tasks = withTask([task('added-1')], {
+      title: ' Logo ',
+      role: 'design',
+      assigneeId: null,
+    });
+    expect(tasks[1]).toMatchObject({ key: 'added-2', title: 'Logo', days: 1, extra: true });
+  });
+
+  test('edits leave the list they came from as it was', () => {
+    const before = [task('a')];
+    const after = patchTask(before, 'a', { title: 'Renamed' });
+    expect(before[0]?.title).toBe('A');
+    expect(after[0]?.title).toBe('Renamed');
+  });
+
+  test('days are kept to half days within the limit', () => {
+    expect(clampDays(1.3)).toBe(1.5);
+    expect(clampDays(0)).toBe(0.5);
+    expect(clampDays(Number.NaN)).toBe(0.5);
+    expect(clampDays(500)).toBe(60);
+  });
+});
+
+describe('filing', () => {
+  test('tasks go in an order they can be done in, with why each waits as its note', () => {
+    const body = toCreateBody({ planId: 'p', title: ' Build it ', description: ' ' }, [
+      task('ui', { waitsFor: ['api'], because: { api: 'the screens read its data' } }),
+      task('api'),
+    ]);
+    expect(body).toEqual({
+      planId: 'p',
+      title: 'Build it',
+      tasks: [
+        { key: 'api', title: 'API', assigneeId: null, days: 1 },
+        {
+          key: 'ui',
+          title: 'UI',
+          assigneeId: null,
+          days: 1,
+          waitsFor: ['api'],
+          note: 'Waits for API: the screens read its data',
+        },
+      ],
+    });
+  });
+
+  test('a plan says why it cannot be added yet', () => {
+    expect(notReadyReason(' ', [task('a')])).toBe('Give the issue it goes under a title.');
+    expect(notReadyReason('Plan', [])).toBe('Add a task first.');
+    expect(notReadyReason('Plan', [task('a', { title: ' ' })])).toBe('Give every task a title.');
+    expect(
+      notReadyReason('Plan', [task('a', { waitsFor: ['b'] }), task('b', { waitsFor: ['a'] })]),
+    ).toBe('Some tasks wait for each other in a loop.');
+    expect(notReadyReason('Plan', [task('a')])).toBeNull();
+  });
+
+  test('lanes follow the people chosen, then tasks nobody has', () => {
+    const lanes = lanesOf(
+      [task('a', { assigneeId: 'ben' }), task('b'), task('c', { assigneeId: 'gone' })],
+      ['ana', 'ben'],
+    );
+    expect(lanes.map((lane) => [lane.assigneeId, lane.tasks.map((t) => t.key)])).toEqual([
+      ['ana', []],
+      ['ben', ['a']],
+      [null, ['b', 'c']],
+    ]);
+  });
+});
+
+describe('drafting again after more answers', () => {
+  test('keeps changed tasks, added tasks and removals, and drops waits on what left', () => {
+    const before = [
+      task('api', { title: 'My API', days: 4, edited: true }),
+      task('screens', { assigneeId: 'ana' }),
+      task('added-1', { title: 'Logo', extra: true, waitsFor: ['gone'] }),
+    ];
+    const fresh = [
+      task('api'),
+      task('screens', { assigneeId: 'ben' }),
+      task('tests'),
+      task('gone'),
+    ];
+    const after = redrafted(fresh, before, new Set(['gone']));
+    expect(after.map((t) => [t.key, t.title, t.days, t.assigneeId, t.waitsFor])).toEqual([
+      ['api', 'My API', 4, null, []],
+      ['screens', 'SCREENS', 1, 'ben', []],
+      ['tests', 'TESTS', 1, null, []],
+      ['added-1', 'Logo', 1, null, []],
+    ]);
+  });
+
+  test('edits mark a task as changed', () => {
+    expect(patchTask([task('a')], 'a', { days: 2 })[0]?.edited).toBe(true);
+    expect(withWait([task('a'), task('b')], 'b', 'a')?.[1]?.edited).toBe(true);
+  });
+});

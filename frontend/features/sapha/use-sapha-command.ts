@@ -61,6 +61,7 @@ function actionFor(intent: SaphaIntent): Action | undefined {
       return 'editIssue';
     case 'create':
     case 'template':
+    case 'projectPlan':
       return 'newIssue';
     case 'newBoard':
       return 'newBoard';

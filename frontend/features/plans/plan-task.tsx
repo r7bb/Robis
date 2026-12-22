@@ -1,0 +1,192 @@
+'use client';
+
+import { planWouldLoop } from '@robis/shared';
+import { useId } from 'react';
+import { Button } from '../../components/ui/primitives.tsx';
+import type { Member } from '../../lib/api.ts';
+import { clampDays, type PlanTask, type ScheduledTask } from '../../lib/plan-model.ts';
+import { dayRange, daysLabel, FIELD, ROLE_LABELS, TOGGLE_CHIP } from './plan-words.ts';
+
+export type TaskEdits = {
+  patch: (key: string, patch: Partial<Pick<PlanTask, 'title' | 'days' | 'assigneeId'>>) => void;
+  toggleWait: (waiting: string, on: string) => void;
+  remove: (key: string) => void;
+};
+
+/**
+ * One task in a person's lane: what it is, when, and what it waits for;
+ * opened, every part of it can be changed. Where it sits in the plan shows
+ * as a short bar, so a lane reads as a timeline at a glance.
+ */
+export function PlanTaskCard({
+  task,
+  all,
+  finishDay,
+  people,
+  open,
+  onOpen,
+  edits,
+}: {
+  task: ScheduledTask;
+  all: readonly ScheduledTask[];
+  finishDay: number;
+  people: readonly Member[];
+  open: boolean;
+  onOpen: (key: string | null) => void;
+  edits: TaskEdits;
+}) {
+  const titles = new Map(all.map((t) => [t.key, t.title]));
+  const waits = task.waitsFor.map((key) => titles.get(key) ?? key);
+  const span = finishDay > 0 ? finishDay : 1;
+  return (
+    <li
+      className={`rounded-lg border bg-raised ${task.critical ? 'border-accent/60' : 'border-line'}`}
+    >
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => onOpen(open ? null : task.key)}
+        className="w-full space-y-1.5 px-3 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+      >
+        <span className="flex items-baseline justify-between gap-2">
+          <span className="min-w-0 break-words text-sm font-medium text-content">
+            {task.title || 'Untitled task'}
+          </span>
+          <span className="shrink-0 text-xs text-muted tabular-nums">
+            {dayRange(task.start, task.end)}
+          </span>
+        </span>
+        <span className="block h-1 rounded-full" aria-hidden="true">
+          <span
+            className={`block h-1 rounded-full ${task.critical ? 'bg-accent' : 'bg-muted/40'}`}
+            style={{
+              marginLeft: `${(task.start / span) * 100}%`,
+              width: `${Math.max(2, (task.days / span) * 100)}%`,
+            }}
+          />
+        </span>
+        <span className="flex flex-wrap gap-x-3 text-xs text-muted">
+          <span>{ROLE_LABELS[task.role]}</span>
+          <span>{daysLabel(task.days)}</span>
+          {task.critical ? <span className="text-content">Sets the finish day</span> : null}
+          {waits.length ? <span>Waits for {waits.join(', ')}</span> : null}
+        </span>
+      </button>
+      {open ? (
+        <TaskEditor task={task} all={all} people={people} edits={edits} onOpen={onOpen} />
+      ) : null}
+    </li>
+  );
+}
+
+function TaskEditor({
+  task,
+  all,
+  people,
+  edits,
+  onOpen,
+}: {
+  task: ScheduledTask;
+  all: readonly ScheduledTask[];
+  people: readonly Member[];
+  edits: TaskEdits;
+  onOpen: (key: string | null) => void;
+}) {
+  const id = useId();
+  const others = all.filter((other) => other.key !== task.key);
+  return (
+    <div className="space-y-3 border-t border-line px-3 py-3">
+      <div className="grid gap-3 sm:grid-cols-[1fr_12rem_6rem]">
+        <div className="space-y-1">
+          <label htmlFor={`${id}-title`} className="text-xs text-muted">
+            Title
+          </label>
+          <input
+            id={`${id}-title`}
+            className={FIELD}
+            maxLength={200}
+            value={task.title}
+            onChange={(event) => edits.patch(task.key, { title: event.target.value })}
+          />
+        </div>
+        <div className="space-y-1">
+          <label htmlFor={`${id}-who`} className="text-xs text-muted">
+            Who
+          </label>
+          <select
+            id={`${id}-who`}
+            className={FIELD}
+            value={task.assigneeId ?? ''}
+            onChange={(event) => edits.patch(task.key, { assigneeId: event.target.value || null })}
+          >
+            <option value="">Nobody yet</option>
+            {people.map((member) => (
+              <option key={member.userId} value={member.userId}>
+                {member.name}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="space-y-1">
+          <label htmlFor={`${id}-days`} className="text-xs text-muted">
+            Days
+          </label>
+          <input
+            id={`${id}-days`}
+            className={FIELD}
+            type="number"
+            inputMode="decimal"
+            min={0.5}
+            max={60}
+            step={0.5}
+            // Kept as typed until it is left, so "1." on the way to "1.5" stays.
+            key={task.days}
+            defaultValue={task.days}
+            onBlur={(event) => {
+              const days = clampDays(Number(event.target.value));
+              if (days !== task.days) edits.patch(task.key, { days });
+              else event.target.value = String(days);
+            }}
+            onKeyDown={(event) => {
+              if (event.key !== 'Enter') return;
+              event.preventDefault();
+              event.currentTarget.blur();
+            }}
+          />
+        </div>
+      </div>
+      {others.length ? (
+        <fieldset className="space-y-1">
+          <legend className="text-xs text-muted">Waits for</legend>
+          <div className="flex flex-wrap gap-1.5">
+            {others.map((other) => {
+              const waiting = task.waitsFor.includes(other.key);
+              const loops = !waiting && planWouldLoop(all, task.key, other.key);
+              return (
+                <button
+                  key={other.key}
+                  type="button"
+                  aria-pressed={waiting}
+                  disabled={loops}
+                  title={loops ? `${other.title} already waits for this task` : undefined}
+                  onClick={() => edits.toggleWait(task.key, other.key)}
+                  className={TOGGLE_CHIP}
+                >
+                  {other.title || 'Untitled task'}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+      ) : null}
+      <div className="flex gap-2">
+        <Button size="sm" onClick={() => onOpen(null)}>
+          Done
+        </Button>
+        <Button size="sm" variant="danger" onClick={() => edits.remove(task.key)}>
+          Remove task
+        </Button>
+      </div>
+    </div>
+  );
+}

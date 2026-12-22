@@ -533,6 +533,36 @@ describe('asking how the cycle is going', () => {
   });
 });
 
+describe('planning a project', () => {
+  test('something to build, as typed, and the board when one is said', () => {
+    expect(read('plan a Calculator app on Web')).toEqual({
+      kind: 'projectPlan',
+      about: 'Calculator app',
+      board: 'Web',
+    });
+    expect(read('Sapha, draft a plan for our booking website')).toEqual({
+      kind: 'projectPlan',
+      about: 'booking website',
+      board: null,
+    });
+    expect(read('plan an app')).toEqual({ kind: 'projectPlan', about: '', board: null });
+  });
+
+  test('a cycle, a release or an issue key is not a project', () => {
+    expect(read('plan a 2 week cycle')?.kind).toBe('newCycle');
+    expect(read('plan release Spring')?.kind).toBe('newRelease');
+    expect(read('plan ABC-12 into the cycle')?.kind).toBe('plan');
+    expect(read('plan the launch party')).toBeNull();
+  });
+
+  test('says what it will do', () => {
+    expect(describeIntent({ kind: 'projectPlan', about: 'Calculator app', board: 'Web' })).toBe(
+      'Plan the Calculator app on Web',
+    );
+    expect(describeIntent({ kind: 'projectPlan', about: '', board: null })).toBe('Plan a project');
+  });
+});
+
 describe('making a board', () => {
   test('a name as typed, empty unless a built-in template is named', () => {
     expect(read('create a board called Summer party')).toEqual({

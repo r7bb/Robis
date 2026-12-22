@@ -46,6 +46,27 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-22',
     area: 'Product',
+    title: 'Plan a project from a description of the app',
+    brief:
+      'Describe the app and who is building it, answer a few questions, and get the tasks, who does each, what waits for what and a finish day, to change before it goes on the board as an issue with its tasks as sub-issues.',
+    summary:
+      'Plan a project, on a board or by asking Sapha (“plan a calculator app on Web”), takes a sentence or two about the app and the people building it, each with the kinds of work they do: design, front end, back end or testing. A planner trained here, with no paid service behind it, picks the parts the app needs, asks about the ones it is unsure of (at most five questions, the least sure first), and lays the work out contract first, so the front end builds against an agreed API instead of waiting for the back end. The plan shows one lane per person, each task placed in time with what it waits for and why, and the tasks that set the finish day marked. Titles, people, days and waits can all be changed, a wait that would make a loop is not offered, and the dates follow every change. Adding it makes one issue with every task as a sub-issue, assigned, estimated and linked by blocked by, all in one step or not at all; sending the same plan twice adds it once. The planner sees member ids and roles, never names.',
+    checked:
+      'The planner’s own tests and an evaluation on descriptions it was not trained on, with its figures and their limits in robis-ml/README.md (it picks parts less well than a keyword list before questions and about as well after them; its waits beat the fixed template). API tests for drafting (members only, a down or refusing planner), for filing (order, assignees, estimates, links, notes), and for refusing a loop, an unknown wait, an outsider, a token, another workspace’s board and a second copy, with a task waiting on more than 20 others. Tests for the review step’s schedule, edits and request, and for Sapha reading the request. A security review of the routes (no critical or high findings; the double submit and live update findings fixed). Lint, typecheck and knip.',
+    feature: {
+      name: 'Plan a project',
+      where: 'A board’s Plan a project button, or ask Sapha to plan an app',
+      layers: [
+        'Screen: describe the app and pick people and roles, answer the questions, then a lane per person to edit before adding it to the board',
+        'API: a draft from the planner, asked with member ids and roles only; filing checks order, people and waits and adds everything in one transaction',
+        'ML: a planner trained on written descriptions picks the parts, asks what it is unsure of, and orders the work with the waits between tasks',
+        'Database: an issue, its tasks as sub-issues with estimates, and blocked by links between them',
+      ],
+    },
+  },
+  {
+    date: '2026-12-22',
+    area: 'Product',
     title: 'Move between meetings on the calendar with the arrow keys',
     brief:
       'With a meeting on the calendar in focus, the arrow keys go to the meeting above or below it that day, or on the nearest day beside it.',

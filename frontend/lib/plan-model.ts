@@ -1,0 +1,264 @@
+import {
+  PLAN_TASK_DAYS_MAX,
+  PLAN_TASKS_MAX,
+  type PlanCreateRequest,
+  type PlanDraft,
+  type PlanRole,
+  planOrder,
+  planWouldLoop,
+} from '@robis/shared';
+
+/**
+ * A drafted project plan as the review step edits it: tasks with who does
+ * each, how long, and what each waits for. Every edit returns a new list;
+ * the schedule is worked out again from the list, so it never goes stale.
+ */
+
+export type PlanTask = {
+  key: string;
+  title: string;
+  role: PlanRole;
+  days: number;
+  assigneeId: string | null;
+  waitsFor: string[];
+  /** Why it waits for each, from the draft: key to a short sentence. */
+  because: Record<string, string>;
+  /** Added by hand rather than drafted. */
+  extra: boolean;
+  /** Changed on the review step: kept as it is when the plan is drafted again. */
+  edited?: true;
+};
+
+export type ScheduledTask = PlanTask & { start: number; end: number; critical: boolean };
+
+export type Schedule = { tasks: ScheduledTask[]; finishDay: number };
+
+/** Days a task added by hand starts at. */
+const ADDED_TASK_DAYS = 1;
+
+export function fromDraft(draft: PlanDraft): PlanTask[] {
+  return draft.tasks.map((task) => ({
+    key: task.key,
+    title: task.title,
+    role: task.role,
+    days: clampDays(task.days),
+    assigneeId: task.assigneeId,
+    waitsFor: task.waitsFor.map((wait) => wait.key),
+    because: Object.fromEntries(task.waitsFor.map((wait) => [wait.key, wait.because])),
+    extra: task.extra,
+  }));
+}
+
+/** The tasks in an order they can be done in, or as given if they cannot. */
+function ordered(tasks: readonly PlanTask[]): PlanTask[] {
+  const order = planOrder(tasks);
+  if (!order.ok) return [...tasks];
+  const byKey = new Map(tasks.map((task) => [task.key, task]));
+  return order.order.map((key) => byKey.get(key) as PlanTask);
+}
+
+/**
+ * When each task starts and ends, in working days: after everything it
+ * waits for, and after its person's previous task, as one person does one
+ * task at a time. A task nobody has yet waits only for its waits.
+ */
+export function schedule(tasks: readonly PlanTask[]): Schedule {
+  const ends = new Map<string, number>();
+  const free = new Map<string, number>();
+  const placed = ordered(tasks).map((task) => {
+    const ready = Math.max(0, ...task.waitsFor.map((key) => ends.get(key) ?? 0));
+    const start = Math.max(ready, task.assigneeId ? (free.get(task.assigneeId) ?? 0) : 0);
+    const end = start + task.days;
+    ends.set(task.key, end);
+    if (task.assigneeId) free.set(task.assigneeId, end);
+    return { ...task, start, end, critical: false };
+  });
+  const finishDay = Math.max(0, ...placed.map((task) => task.end));
+  const critical = criticalKeys(placed, finishDay);
+  return {
+    tasks: placed.map((task) => ({ ...task, critical: critical.has(task.key) })),
+    finishDay,
+  };
+}
+
+/** Nearly equal, as days are added up from fractions. */
+const touches = (a: number, b: number) => Math.abs(a - b) < 1e-6;
+
+/**
+ * The tasks that would push the finish day back if they ran late: those
+ * ending on it, and, going back, whatever each of those started right after
+ * (a wait, or the same person's task before).
+ */
+function criticalKeys(placed: readonly ScheduledTask[], finishDay: number): Set<string> {
+  const keys = new Set<string>();
+  const queue = placed.filter((task) => finishDay > 0 && touches(task.end, finishDay));
+  while (queue.length) {
+    const task = queue.pop() as ScheduledTask;
+    if (keys.has(task.key)) continue;
+    keys.add(task.key);
+    const before = placed.filter(
+      (other) =>
+        touches(other.end, task.start) &&
+        (task.waitsFor.includes(other.key) ||
+          (task.assigneeId !== null && other.assigneeId === task.assigneeId)),
+    );
+    queue.push(...before);
+  }
+  return keys;
+}
+
+export function patchTask(
+  tasks: readonly PlanTask[],
+  key: string,
+  patch: Partial<Pick<PlanTask, 'title' | 'days' | 'assigneeId'>>,
+): PlanTask[] {
+  return tasks.map((task) => (task.key === key ? { ...task, ...patch, edited: true } : task));
+}
+
+/** Days as typed, kept within what a task may be planned at. */
+export function clampDays(days: number): number {
+  if (!Number.isFinite(days) || days <= 0) return 0.5;
+  return Math.min(PLAN_TASK_DAYS_MAX, Math.round(days * 2) / 2);
+}
+
+/** `waiting` waits for `on` too; null if that would close a loop. */
+export function withWait(
+  tasks: readonly PlanTask[],
+  waiting: string,
+  on: string,
+): PlanTask[] | null {
+  if (waiting === on || planWouldLoop(tasks, waiting, on)) return null;
+  return tasks.map((task) =>
+    task.key === waiting && !task.waitsFor.includes(on)
+      ? { ...task, waitsFor: [...task.waitsFor, on], edited: true }
+      : task,
+  );
+}
+
+export function withoutWait(tasks: readonly PlanTask[], waiting: string, on: string): PlanTask[] {
+  return tasks.map((task) =>
+    task.key === waiting
+      ? { ...task, waitsFor: task.waitsFor.filter((key) => key !== on), edited: true }
+      : task,
+  );
+}
+
+/** Without the task, and nothing waits for it any more. */
+export function withoutTask(tasks: readonly PlanTask[], key: string): PlanTask[] {
+  return tasks
+    .filter((task) => task.key !== key)
+    .map((task) =>
+      task.waitsFor.includes(key)
+        ? { ...task, waitsFor: task.waitsFor.filter((on) => on !== key) }
+        : task,
+    );
+}
+
+/** A task typed in on the review step, at the end, waiting for nothing yet. */
+export function withTask(
+  tasks: readonly PlanTask[],
+  added: { title: string; role: PlanRole; assigneeId: string | null },
+): PlanTask[] {
+  if (tasks.length >= PLAN_TASKS_MAX) return [...tasks];
+  const taken = new Set(tasks.map((task) => task.key));
+  let n = 1;
+  while (taken.has(`added-${n}`)) n += 1;
+  return [
+    ...tasks,
+    {
+      key: `added-${n}`,
+      title: added.title.trim(),
+      role: added.role,
+      days: ADDED_TASK_DAYS,
+      assigneeId: added.assigneeId,
+      waitsFor: [],
+      because: {},
+      extra: true,
+    },
+  ];
+}
+
+/** What the task's issue says: why it waits, in the draft's words. */
+function noteOf(task: PlanTask, titles: Map<string, string>): string | undefined {
+  const lines = task.waitsFor.flatMap((key) => {
+    const why = task.because[key];
+    return why ? [`Waits for ${titles.get(key) ?? key}: ${why}`] : [];
+  });
+  return lines.length ? lines.join('\n') : undefined;
+}
+
+/** The request that files the plan, its tasks in the order they can be done. */
+export function toCreateBody(
+  plan: { planId: string; title: string; description?: string },
+  tasks: readonly PlanTask[],
+): PlanCreateRequest {
+  const titles = new Map(tasks.map((task) => [task.key, task.title]));
+  return {
+    planId: plan.planId,
+    title: plan.title.trim(),
+    ...(plan.description?.trim() ? { description: plan.description.trim() } : {}),
+    tasks: ordered(tasks).map((task) => ({
+      key: task.key,
+      title: task.title.trim(),
+      assigneeId: task.assigneeId,
+      days: task.days,
+      ...(task.waitsFor.length ? { waitsFor: task.waitsFor } : {}),
+      ...(noteOf(task, titles) ? { note: noteOf(task, titles) } : {}),
+    })),
+  };
+}
+
+/** One row per person on the plan, in the order given, then tasks nobody has. */
+export function lanesOf<T extends PlanTask>(
+  tasks: readonly T[],
+  people: readonly string[],
+): { assigneeId: string | null; tasks: T[] }[] {
+  const lanes = people.map((assigneeId) => ({
+    assigneeId: assigneeId as string | null,
+    tasks: tasks.filter((task) => task.assigneeId === assigneeId),
+  }));
+  const nobody = tasks.filter((task) => !task.assigneeId || !people.includes(task.assigneeId));
+  return [...lanes, ...(nobody.length ? [{ assigneeId: null, tasks: nobody }] : [])];
+}
+
+/** A title the board's new parent issue starts with. */
+export function planTitle(app: string): string {
+  const name = app.trim() || 'project';
+  return `Build the ${name}`.slice(0, 200);
+}
+
+/**
+ * A new draft, after more answers, that keeps what the person already did:
+ * tasks they changed stay as they left them, tasks they added stay, and
+ * tasks they took out stay out. Waits on a task no longer in the plan go.
+ */
+export function redrafted(
+  fresh: readonly PlanTask[],
+  previous: readonly PlanTask[],
+  dropped: ReadonlySet<string>,
+): PlanTask[] {
+  const edited = new Map(previous.filter((task) => task.edited).map((task) => [task.key, task]));
+  const kept = fresh
+    .filter((task) => !dropped.has(task.key))
+    .map((task) => edited.get(task.key) ?? task);
+  const added = previous.filter(
+    (task) => task.key.startsWith('added-') && !kept.some((k) => k.key === task.key),
+  );
+  const all = [...kept, ...added];
+  const keys = new Set(all.map((task) => task.key));
+  const merged = all.map((task) =>
+    task.waitsFor.every((key) => keys.has(key))
+      ? task
+      : { ...task, waitsFor: task.waitsFor.filter((key) => keys.has(key)) },
+  );
+  return planOrder(merged).ok ? merged : [...fresh];
+}
+
+/** Why the plan cannot be added yet, in words; null when it can. */
+export function notReadyReason(title: string, tasks: readonly PlanTask[]): string | null {
+  if (!title.trim()) return 'Give the issue it goes under a title.';
+  if (!tasks.length) return 'Add a task first.';
+  if (tasks.some((task) => !task.title.trim())) return 'Give every task a title.';
+  if (!planOrder(tasks).ok) return 'Some tasks wait for each other in a loop.';
+  return null;
+}

@@ -30,6 +30,8 @@ export type SaphaIntent =
   | { kind: 'newRelease'; name: string; targetOn: string | null }
   /** Make a board by name, empty or with a built-in template's starter issues. */
   | { kind: 'newBoard'; name: string; template: ProjectTemplate | null }
+  /** A project plan drafted from a description, on a board's planner page. */
+  | { kind: 'projectPlan'; about: string; board: string | null }
   /** Take an issue out of its cycle or release. */
   | { kind: 'unplan'; issueKey: string; from: 'cycle' | 'release' }
   /** A new issue from a template, by the template's name, with its own title or one given. */
@@ -287,6 +289,30 @@ function newBoard(text: string, request: string): SaphaIntent | null {
   return m ? boardParts(asTyped(request, m[1]!)) : null;
 }
 
+const PROJECT_PLAN =
+  /^(?:plan|draft a plan for|make a plan for|draft a project plan for|make a project plan for) (?:a |an |the |my |our )?(.+?)(?: on (?:the )?(.+?)(?: board)?)?$/;
+/** What a plan is for ends in a kind of thing that gets built. */
+const BUILT_THING =
+  /(?:^|\s)(?:app|application|website|site|web app|api|game|tool|service|platform|project|product)$/;
+/** The longest description carried to the planner. */
+const PLAN_ABOUT_MAX = 2000;
+
+/**
+ * "Plan a calculator app on Web": the planner's page on that board, with
+ * the description filled in. Only something built ("app", "site", "API")
+ * reads as this, so "plan the release" stays a release.
+ */
+function projectPlan(text: string, request: string): SaphaIntent | null {
+  const m = PROJECT_PLAN.exec(text);
+  if (!m || !BUILT_THING.test(m[1]!)) return null;
+  const about = /^(?:an? )?(?:app|project)$/.test(m[1]!) ? '' : asTyped(request, m[1]!);
+  return {
+    kind: 'projectPlan',
+    about: about.slice(0, PLAN_ABOUT_MAX),
+    board: m[2] ? asTyped(request, m[2]) : null,
+  };
+}
+
 /** Into a cycle or release, or out of one; null when the words are not that. */
 function planning(text: string, request: string): SaphaIntent | null {
   const into = PLAN_INTO.exec(text);
@@ -528,6 +554,7 @@ export function interpret(request: string, now: Date = new Date()): SaphaIntent 
     newCycle(text, request) ??
     newRelease(text, request, now) ??
     newBoard(text, request) ??
+    projectPlan(text, request) ??
     issueChange(text, request, now) ??
     triageDecision(text, request) ??
     fromTemplate(text, request) ??
@@ -632,6 +659,10 @@ export function describeIntent(intent: SaphaIntent, _now: Date = new Date()): st
           ? `, with the ${TEMPLATE_DETAILS[intent.template].label} starter issues`
           : ''
       }`;
+    case 'projectPlan': {
+      const on = intent.board ? ` on ${intent.board}` : '';
+      return intent.about ? `Plan the ${intent.about}${on}` : `Plan a project${on}`;
+    }
     case 'accept':
       return `Accept ${intent.issueKey} from triage onto its board`;
     case 'decline':
