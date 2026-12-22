@@ -46,6 +46,25 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-22',
     area: 'Product',
+    title: 'Change an automation rule',
+    brief:
+      'An automation rule can now be changed in place: Edit opens it in the same form it was written in, and Try it works there too before saving.',
+    summary:
+      'Changing a rule used to mean deleting it and writing it again, which lost its runs and, for a webhook, gave it a new signing secret. Now Edit on a rule opens the rule form filled in with its name, trigger, condition and action. Try it on the last two weeks works on the change before it is saved, and Save the rule keeps its runs and its webhook secret. A rule made through the API with more than the form can show (two conditions, say, or a condition that matches part of a title) has no Edit, so a change never drops part of a rule unseen.',
+    checked:
+      'Unit tests that a rule the form can show comes back from the form unchanged, and that one it cannot show is not offered; an API test that a changed webhook rule keeps its signing secret. The automation tests still pass. Lint, typecheck and knip.',
+    feature: {
+      name: 'Edit a rule',
+      where: 'Automations page, Edit on each rule',
+      layers: [
+        'Screen: Edit on a rule, opening the rule form filled in, with Try it and Save the rule',
+        'API: changing a rule keeps its runs and its webhook signing secret',
+      ],
+    },
+  },
+  {
+    date: '2026-12-22',
+    area: 'Product',
     title: 'The sandbox says what it cannot do before you try',
     brief:
       'In a visitor sandbox the Automations page now says up front that rules cannot be added there, instead of after a filled-in form is sent, and a rule’s buttons say when they fail.',

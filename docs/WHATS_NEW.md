@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Change an automation rule** (2026-12-22). An automation rule can now be
+  changed in place: Edit opens it in the same form it was written in, and
+  Try it works there too before saving.
 - **The sandbox says what it cannot do before you try** (2026-12-22). In a
   visitor sandbox the Automations page now says up front that rules cannot
   be added there, instead of after a filled-in form is sent, and a rule’s

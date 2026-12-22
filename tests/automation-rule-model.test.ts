@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { actionOf, conditionsOf, draftOf } from '@robis/web/features/automations/rule-draft.ts';
 import {
   actionLabel,
   previewLine,
@@ -91,5 +92,64 @@ describe('what a rule did', () => {
     const runs = [run('unmatched'), run('applied'), run('own_change'), run('failed')];
     expect(runsWorthShowing(runs, false).map((r) => r.outcome)).toEqual(['applied', 'failed']);
     expect(runsWorthShowing(runs, true)).toHaveLength(4);
+  });
+});
+
+describe('changing a rule in the form', () => {
+  const base = { name: 'Urgent first', trigger: 'issue.created' as const };
+  test('a rule the form can say comes back as the same rule', () => {
+    const rule = {
+      ...base,
+      conditions: [{ field: 'priority' as const, op: 'is' as const, value: 'URGENT' }],
+      action: { kind: 'assign' as const, userId: 'u1' },
+    };
+    const draft = draftOf(rule);
+    expect(draft).toEqual({
+      name: 'Urgent first',
+      trigger: 'issue.created',
+      field: 'priority',
+      value: 'URGENT',
+      action: 'assign',
+      text: 'u1',
+    });
+    expect(conditionsOf(draft!)).toEqual(rule.conditions);
+    expect(actionOf(draft!)).toEqual(rule.action);
+  });
+
+  test('no condition, and nobody to assign, come back as blanks', () => {
+    const draft = draftOf({ ...base, conditions: [], action: { kind: 'assign', userId: null } });
+    expect(draft).toMatchObject({ field: '', value: '', text: '' });
+    expect(actionOf(draft!)).toEqual({ kind: 'assign', userId: null });
+  });
+
+  test('a webhook comes back by its address, its secret left to the server', () => {
+    const draft = draftOf({
+      ...base,
+      conditions: [],
+      action: { kind: 'webhook', url: 'https://hooks.example.com/a', secret: 's' },
+    });
+    expect(actionOf(draft!)).toEqual({ kind: 'webhook', url: 'https://hooks.example.com/a' });
+  });
+
+  test('a rule the form cannot say in full is not offered', () => {
+    const two = [
+      { field: 'priority' as const, op: 'is' as const, value: 'URGENT' },
+      { field: 'status' as const, op: 'is' as const, value: 'TODO' },
+    ];
+    const action = { kind: 'comment' as const, body: 'Hi' };
+    expect(draftOf({ ...base, conditions: two, action })).toBeNull();
+    expect(
+      draftOf({ ...base, conditions: [{ field: 'title', op: 'contains', value: 'x' }], action }),
+    ).toBeNull();
+    expect(
+      draftOf({ ...base, conditions: [{ field: 'assignee', op: 'is', value: 'nobody' }], action }),
+    ).toBeNull();
+    expect(
+      draftOf({
+        ...base,
+        conditions: [],
+        action: { kind: 'notify', who: 'reporter', message: 'x' },
+      }),
+    ).toBeNull();
   });
 });

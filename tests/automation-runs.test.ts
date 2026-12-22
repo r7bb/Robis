@@ -102,3 +102,39 @@ describe("a rule's runs", () => {
     expect((await runsOf(stranger, workspace.id, ruleId)).statusCode).toBe(404);
   });
 });
+
+describe('changing a rule', () => {
+  test('a webhook rule keeps its signing secret when its conditions change', async () => {
+    const owner = await createActor('Owner');
+    const workspace = await createWorkspace(owner);
+    const base = `/workspaces/${workspace.id}/automations`;
+    const made = await request(base, {
+      method: 'POST',
+      actor: owner,
+      payload: {
+        name: 'Tell the build',
+        trigger: 'issue.created',
+        action: { kind: 'webhook', url: 'https://hooks.example.com/robis' },
+      },
+    });
+    const before = made.json().rule as { id: string; action: { secret: string } };
+    const changed = await request(`${base}/${before.id}`, {
+      method: 'PATCH',
+      actor: owner,
+      payload: {
+        name: 'Tell the build of bugs',
+        trigger: 'issue.label_added',
+        conditions: [{ field: 'label', op: 'is', value: 'bug' }],
+        action: { kind: 'webhook', url: 'https://hooks.example.com/robis' },
+      },
+    });
+    expect(changed.statusCode).toBe(200);
+    const after = changed.json().rule;
+    expect(after).toMatchObject({
+      name: 'Tell the build of bugs',
+      trigger: 'issue.label_added',
+      conditions: [{ field: 'label', op: 'is', value: 'bug' }],
+    });
+    expect(after.action.secret).toBe(before.action.secret);
+  });
+});
