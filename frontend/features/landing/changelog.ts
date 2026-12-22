@@ -52,7 +52,7 @@ export const CHANGELOG: readonly Entry[] = [
     summary:
       'The issue page said “Ana is away on the day it is due.” and left the rest to you. Now, for whoever may change the issue, the line ends with Move to Tue 12 Jan: the first working day after the break that takes in the due day, a weekend between two days away counting as part of it. It moves the day as picking it would, so if other issues wait on this one with due days of their own, you are then offered to move those by the same working days.',
     checked:
-      'Tests that the day is the first working day after the break that takes in the due day (a Friday and the Monday after being one break), and that there is none when the assignee is not away that day, or with no assignee or no due day. Lint, typecheck, knip and docs:links. Not yet seen in a browser.',
+      'Tests that the day is the first working day after the break that takes in the due day (a Friday and the Monday after being one break), and that there is none when the assignee is not away that day, or with no assignee or no due day. Lint, typecheck, knip and docs:links. Checked on robis.me in the visitor sandbox, away on Thu 24 Dec: WR-25, due that day, read “Visitor is away on the day it is due. Move to Fri 25 Dec”, and the button moved it to 25 Dec and the line went.',
   },
   {
     date: '2026-12-22',
@@ -63,7 +63,7 @@ export const CHANGELOG: readonly Entry[] = [
     summary:
       'The issue page already said when an issue’s assignee is away on the day it is due, but on a board that meant opening each card. Now an open card shows a small Away mark beside its due date when that is so, and pointing at it, or a screen reader, says who: “Ana is away on the day it is due.” Done and cancelled cards stay quiet. It reads the days away people add on their account page, which only members see, so a guest’s board shows no mark.',
     checked:
-      'Tests that the mark speaks for an open card whose assignee is away that day, and stays quiet once finished, on another day, with no due day, unassigned, or with no days away known. Lint, typecheck, knip and docs:links. Not yet seen in a browser.',
+      'Tests that the mark speaks for an open card whose assignee is away that day, and stays quiet once finished, on another day, with no due day, unassigned, or with no days away known. Lint, typecheck, knip and docs:links. Checked on robis.me in the visitor sandbox, away today and Thu 24 Dec: WR-14, WR-15 and WR-25 carried Away beside their due dates, titled “Visitor is away on the day it is due.”, and no other card did.',
   },
   {
     date: '2026-12-22',
@@ -74,7 +74,7 @@ export const CHANGELOG: readonly Entry[] = [
     summary:
       'Needs you, on the home page, already said which of your issues fall due on a day you said you are away. Now it ends with Move to when I am back: each of those issues moves to the first working day after its own break, so one due in the middle of a week off goes to the Monday you return, and a weekend between two days away counts as part of the break. It says what it did, “Moved 2 issues to Tue 29 Dec.”, with an Undo that puts each due day back. Each issue moves on its own, so if one cannot be changed the rest still move and the note says how many did not. Workspace days off are not counted, since the list reaches across workspaces.',
     checked:
-      'Tests that each issue goes to the first working day after its own break (a Friday and the Monday after are one break), that days already past and no days away move nothing, and the three ways the note says what moved. Lint, typecheck, knip and docs:links. Not yet seen in a browser.',
+      'Tests that each issue goes to the first working day after its own break (a Friday and the Monday after are one break), that days already past and no days away move nothing, and the three ways the note says what moved. Lint, typecheck, knip and docs:links. Checked on robis.me in the visitor sandbox: with WR-14 due today and WR-15 due Thu 24 Dec, both days away, the button said “Moved 2 issues to the first day back from each break.” (Wed 23 and Fri 25 Dec), and Undo said “Put 2 back.” and brought the note and the button back.',
   },
   {
     date: '2026-12-22',
@@ -85,7 +85,7 @@ export const CHANGELOG: readonly Entry[] = [
     summary:
       'The calendar feed on your account page gave any calendar app your meetings. Now it has a switch, Add issues due to you: when it is on, each open issue assigned to you with a due day shows as an all-day event on that day, titled with its key and linking back to it. Done and cancelled issues, archived boards, issues still in triage, workspaces you have left and workspaces that ask for two-factor sign-in before you have it are left out, the same as for meetings. It is off by default, so an address you already shared shows no more than it did; it carries issue keys and titles, which is why the switch is yours to turn on. A new address keeps the choice.',
     checked:
-      'Tests that the feed shows no issues until the switch is on, then only the owner’s open issues with a due day as all-day DATE events ending the next day (also across a month end), that a finished issue drops out, that a new address keeps the choice and turning it off removes them, that a left workspace or one needing two-factor shows none, and that the switch needs a feed, a signed-in owner and nothing but its one field. Lint, typecheck, knip and docs:links. Not yet seen in a browser.',
+      'Tests that the feed shows no issues until the switch is on, then only the owner’s open issues with a due day as all-day DATE events ending the next day (also across a month end), that a finished issue drops out, that a new address keeps the choice and turning it off removes them, that a left workspace or one needing two-factor shows none, and that the switch needs a feed, a signed-in owner and nothing but its one field. Lint, typecheck, knip and docs:links. Deployed to robis.me with its migration; not seen in a browser, as the visitor sandbox has no calendar feed (it refuses to make one).',
   },
   {
     date: '2026-12-22',
