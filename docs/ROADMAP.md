@@ -239,8 +239,9 @@ and the people, answer its questions, then edit a lane per person before
 adding it. Working days skip weekends and days off: an admin keeps the
 workspace's (People page), a plan starts with those from its start day and
 may change its own, and moving what waits on a late issue steps over them.
-Nothing knows public holidays by itself, and a person's own time off is not
-counted yet.
+Nothing knows public holidays by itself. People add their own days away on
+their account page (shown on the calendar and on name hovers to those who
+share a workspace with them); a plan does not yet schedule round them.
 
 ---
 

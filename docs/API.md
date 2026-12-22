@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-420 routes.
+422 routes.
 
 ## activity
 
@@ -1830,6 +1830,21 @@ Change a saved reply’s name or words.
 - Body: `title`, `body`
 - Answers: 200
 - Name: `savedReplies.update`
+
+### `GET /me/time-off`
+
+The days you are away, in order.
+
+- Answers: 200
+- Name: `timeOff.get`
+
+### `PUT /me/time-off`
+
+Set the days you are away, such as a holiday; kept each once and in order, and shown to the members of workspaces you share.
+
+- Body: `days` (required)
+- Answers: 200
+- Name: `timeOff.set`
 
 ### `GET /me/tokens`
 

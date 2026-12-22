@@ -21,6 +21,7 @@ export function DaysOffField({
   fullHint,
   dayLabel,
   quietLegend = false,
+  legend = 'Days off',
 }: {
   days: readonly string[];
   /** Saves the days; a rejection keeps the day typed in, to try again. */
@@ -32,8 +33,10 @@ export function DaysOffField({
   fullHint: string;
   /** How a day reads on its chip. */
   dayLabel: (day: string) => string;
-  /** For screen readers only, where a heading above already says Days off. */
+  /** For screen readers only, where a heading above already names the days. */
   quietLegend?: boolean;
+  /** What the days are, named for the field and its list. */
+  legend?: string;
 }) {
   const hintId = useId();
   const [day, setDay] = useState('');
@@ -62,7 +65,7 @@ export function DaysOffField({
   return (
     <fieldset className="space-y-2">
       <legend className={quietLegend ? 'sr-only' : 'text-sm font-medium text-content'}>
-        Days off
+        {legend}
       </legend>
       <p id={hintId} className="text-xs text-muted">
         {full ? fullHint : hint}
@@ -71,7 +74,7 @@ export function DaysOffField({
         <input
           ref={input}
           type="date"
-          aria-label="A day off"
+          aria-label="Day to add"
           aria-describedby={hintId}
           className={FIELD}
           value={day}
@@ -89,14 +92,14 @@ export function DaysOffField({
         </Button>
       </div>
       {days.length ? (
-        <ul className="flex flex-wrap gap-2" aria-label="Days off">
+        <ul className="flex flex-wrap gap-2" aria-label={legend}>
           {days.map((off) => (
             <li key={off}>
               <span className="inline-flex items-center gap-1 rounded-full border border-line py-0.5 pl-2 pr-1 text-xs text-content">
                 <time dateTime={off}>{dayLabel(off)}</time>
                 <button
                   type="button"
-                  aria-label={`Work on ${dayLabel(off)} after all`}
+                  aria-label={`Take out ${dayLabel(off)}`}
                   onClick={() =>
                     void save(
                       days.filter((other) => other !== off),

@@ -44,6 +44,8 @@ export const en = {
   'calendar.thisWeek': 'This week',
   'calendar.today': '(today)',
   'calendar.dayOff': 'Day off',
+  'calendar.awayOne': '{name} away',
+  'calendar.awayMany': '{count} away',
   'calendar.unloaded': 'The week could not be loaded. Try again in a moment.',
   'calendar.hours': 'The week, hour by hour',
   'calendar.nothing': 'Nothing planned',

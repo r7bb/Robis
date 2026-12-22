@@ -1,0 +1,59 @@
+import { addDays } from './due-date.ts';
+
+const SATURDAY = 6;
+const SUNDAY = 0;
+
+function isWeekend(day: string): boolean {
+  const weekday = new Date(`${day}T00:00:00Z`).getUTCDay();
+  return weekday === SATURDAY || weekday === SUNDAY;
+}
+
+const dayName = new Intl.DateTimeFormat('en-GB', {
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'UTC',
+});
+
+/**
+ * The first working day back after a stretch away that takes in `today`: a
+ * weekend between two days away is part of the stretch, so Friday and the
+ * Monday after are one break, back on Tuesday.
+ */
+export function backOn(days: ReadonlySet<string>, today: string): string {
+  let at = today;
+  for (;;) {
+    const next = addDays(at, 1);
+    if (days.has(next)) {
+      at = next;
+      continue;
+    }
+    if (!isWeekend(next)) return next;
+    // A weekend: part of the stretch only if more days away follow it.
+    let after = next;
+    while (isWeekend(after)) after = addDays(after, 1);
+    if (!days.has(after)) return after;
+    at = after;
+  }
+}
+
+/**
+ * What a name says about time away: away today (and when back), away
+ * tomorrow, or nothing. `today` is the viewer's own day.
+ */
+export function awayLine(timeOff: readonly string[] | undefined, today: string): string | null {
+  if (!timeOff?.length) return null;
+  const days = new Set(timeOff);
+  if (days.has(today)) {
+    return `Away today, back ${dayName.format(new Date(`${backOn(days, today)}T00:00:00Z`))}`;
+  }
+  return days.has(addDays(today, 1)) ? 'Away tomorrow' : null;
+}
+
+/** Who of `people` is away on `day`, in the order given. */
+export function awayOn<T extends { timeOff?: readonly string[] }>(
+  people: readonly T[],
+  day: string,
+): T[] {
+  return people.filter((person) => person.timeOff?.includes(day));
+}

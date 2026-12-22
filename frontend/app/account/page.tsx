@@ -17,6 +17,7 @@ import { PasskeySettings } from '../../features/account/passkeys.tsx';
 import { PushPauseSetting } from '../../features/account/push-pause-setting.tsx';
 import { QuietHoursSetting } from '../../features/account/quiet-hours-setting.tsx';
 import { TabOrderSetting } from '../../features/account/tab-order-setting.tsx';
+import { TimeOffSetting } from '../../features/account/time-off-setting.tsx';
 import { TwoFactorSettings } from '../../features/account/two-factor.tsx';
 import { UsernameField } from '../../features/account/username-field.tsx';
 import { WeeklySummarySetting } from '../../features/account/weekly-summary.tsx';
@@ -160,6 +161,9 @@ function FullAccount({ user, onSaved }: { user: Me['user']; onSaved: () => void 
           <PushPauseSetting />
           <QuietHoursSetting />
         </div>
+      </Section>
+      <Section title="Time off" id="time-off">
+        <TimeOffSetting />
       </Section>
       <Section title="Weekly summary" id="weekly-summary">
         <WeeklySummarySetting />

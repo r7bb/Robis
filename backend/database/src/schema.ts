@@ -143,6 +143,13 @@ export const users = pgTable(
     statusText: text('status_text'),
     statusUntil: timestamp('status_until', { withTimezone: true }),
     /**
+     * The days the person is away (holiday, leave), in order, each once, at
+     * most TIME_OFF_MAX: shown to the members of workspaces they share, on
+     * the calendar and beside their name. Theirs to set; emptied when the
+     * account is deleted.
+     */
+    timeOff: date('time_off', { mode: 'string' }).array().notNull().default(sql`'{}'::date[]`),
+    /**
      * Whether the Monday summary email is wanted: what was finished, what is
      * due, and any triage week. Off (the default) until the person asks.
      */
@@ -204,6 +211,8 @@ export const users = pgTable(
     updatedAt: updatedAt(),
   },
   (t) => [
+    // The route caps the list too; this keeps any other writer within it.
+    check('users_time_off_max', sql`cardinality(${t.timeOff}) <= 60`),
     // For the hourly removal of sandboxes past their time.
     index('users_sandbox_until_idx').on(t.sandboxUntil).where(sql`sandbox_until is not null`),
     uniqueIndex('users_email_key').on(t.email),

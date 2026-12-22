@@ -122,6 +122,7 @@ import { statusRoutes } from './routes/status.ts';
 import { storyRoutes } from './routes/stories.ts';
 import { subIssuesFromListRoutes } from './routes/sub-issues-from-list.ts';
 import { timeEntryRoutes } from './routes/time-entries.ts';
+import { timeOffRoutes } from './routes/time-off.ts';
 import { todayRoutes } from './routes/today.ts';
 import { triageRoutes } from './routes/triage.ts';
 import { twoFactorRoutes } from './routes/two-factor.ts';
@@ -469,6 +470,7 @@ export function buildApp({
   app.register(workloadRoutes, { db });
   app.register(issueBlockRoutes, { db });
   app.register(waitingDueRoutes, { db });
+  app.register(timeOffRoutes, { db });
   app.register(reminderRoutes, { db });
   app.register(notificationSettingRoutes, { db, limits });
   app.register(userStatusRoutes, { db });

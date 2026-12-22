@@ -1,0 +1,42 @@
+import { describe, expect, test } from 'bun:test';
+import { personTitle } from '@robis/web/lib/person-title.ts';
+import { awayLine, awayOn, backOn } from '@robis/web/lib/time-off.ts';
+
+/** 2027-01-08 is a Friday. */
+
+describe('time away beside a name', () => {
+  test('back on the next working day, a weekend inside a break counted as part of it', () => {
+    expect(backOn(new Set(['2027-01-06']), '2027-01-06')).toBe('2027-01-07');
+    expect(backOn(new Set(['2027-01-08']), '2027-01-08')).toBe('2027-01-11');
+    expect(backOn(new Set(['2027-01-08', '2027-01-11']), '2027-01-08')).toBe('2027-01-12');
+    expect(backOn(new Set(['2027-01-07', '2027-01-08']), '2027-01-07')).toBe('2027-01-11');
+  });
+
+  test('says away today and when back, away tomorrow, or nothing', () => {
+    expect(awayLine(['2027-01-08', '2027-01-11'], '2027-01-08')).toBe(
+      'Away today, back Tue 12 Jan',
+    );
+    expect(awayLine(['2027-01-08'], '2027-01-07')).toBe('Away tomorrow');
+    expect(awayLine(['2027-01-20'], '2027-01-07')).toBeNull();
+    expect(awayLine([], '2027-01-07')).toBeNull();
+    expect(awayLine(undefined, '2027-01-07')).toBeNull();
+  });
+
+  test('a name hover carries the line, on the viewer’s own day', () => {
+    const now = new Date(2027, 0, 8, 10);
+    expect(personTitle('Ana', { timeOff: ['2027-01-08'] }, now)).toBe(
+      'Ana\nAway today, back Mon 11 Jan',
+    );
+    expect(personTitle('Ana', { timeOff: [] }, now)).toBeUndefined();
+  });
+
+  test('who is away on a day, in the order given', () => {
+    const people = [
+      { name: 'Ana', timeOff: ['2027-01-08'] },
+      { name: 'Ben', timeOff: [] },
+      { name: 'Cleo', timeOff: ['2027-01-07', '2027-01-08'] },
+    ];
+    expect(awayOn(people, '2027-01-08').map((p) => p.name)).toEqual(['Ana', 'Cleo']);
+    expect(awayOn(people, '2027-01-09')).toEqual([]);
+  });
+});

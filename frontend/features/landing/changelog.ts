@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-22',
     area: 'Product',
+    title: 'Say when you are away',
+    brief:
+      'Add your holiday and other days away on your account page; your teammates see who is away on the calendar and when they point at your name.',
+    summary:
+      'Knowing a teammate was on holiday meant asking or remembering. Now your account page has Time off, where you add the days you are away one at a time and take them out with a cross, up to 60. The members of the workspaces you share, not guests, see them: the calendar names who is away each day (the count when more than one, with the names on hover), and pointing at your name says “Away today, back Tue 12 Jan” or “Away tomorrow”, a weekend inside a break counted as part of it. Past days drop off as you save, only days from yesterday on are shown to anyone, and deleting your account empties the list. Your days away are personal; they are shown only to the members of workspaces you share.',
+    checked:
+      'API tests that you set and read your days away, each once and in order, past ones dropped; that a teammate sees the days ahead, and a guest or someone outside the workspace sees nothing; that a day that is not one, a word, more than 60 days or no session are refused; and that deleting an account empties them. Tests for when you are back (a weekend inside a break is part of it), for the line beside a name, and for who is away on a day. A security review (no critical or high findings; guests no longer see days away, and past days no longer fill the list). Lint, typecheck, knip and docs:links.',
+    feature: {
+      name: 'Time off',
+      where: 'Your account page, Time off; seen on the calendar and on name hovers',
+      layers: [
+        'Screen: a Time off section to add and remove days, who is away on each calendar day, and away lines on name hovers',
+        'API: your own days, each once and in order, and each member’s days ahead on the member list',
+        'Database: a list of days on your account, at most 60, emptied when it is deleted',
+      ],
+    },
+  },
+  {
+    date: '2026-12-22',
+    area: 'Product',
     title: 'Keep the workspace’s days off in one place',
     brief:
       'An admin lists the workspace’s public holidays and other days off once; the calendar marks them, new plans start with them and due days moved along with what they wait on step over them.',

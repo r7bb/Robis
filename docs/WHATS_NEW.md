@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Say when you are away** (2026-12-22). Add your holiday and other days
+  away on your account page; your teammates see who is away on the calendar
+  and when they point at your name.
 - **Keep the workspace’s days off in one place** (2026-12-22). An admin
   lists the workspace’s public holidays and other days off once; the
   calendar marks them, new plans start with them and due days moved along

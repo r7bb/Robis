@@ -24,6 +24,7 @@ import {
   requireMembership,
 } from '../plugins/authz.ts';
 import { isAgentRole, stopTriaging } from './agents.ts';
+import { timeOffFrom } from './time-off.ts';
 
 async function ownerCount(db: Executor, workspaceId: string): Promise<number> {
   const [row] = await db
@@ -105,6 +106,7 @@ export async function memberRoutes(app: FastifyInstance, opts: { db: Database })
           statusEmoji: users.statusEmoji,
           statusText: users.statusText,
           statusUntil: users.statusUntil,
+          timeOff: users.timeOff,
         })
         .from(workspaceMembers)
         .innerJoin(users, eq(users.id, workspaceMembers.userId))
@@ -118,6 +120,9 @@ export async function memberRoutes(app: FastifyInstance, opts: { db: Database })
        */
       const seesEmail = can(role, 'member:invite');
       const now = new Date();
+      // Days away from yesterday on, and not to guests: a team's own business.
+      const fromDay = timeOffFrom(now);
+      const seesTimeOff = role !== 'GUEST';
       return {
         members: members.map(
           ({
@@ -127,10 +132,12 @@ export async function memberRoutes(app: FastifyInstance, opts: { db: Database })
             statusEmoji,
             statusText,
             statusUntil,
+            timeOff,
             ...member
           }) => ({
             ...member,
             status: liveStatus({ statusEmoji, statusText, statusUntil }, now),
+            timeOff: seesTimeOff ? timeOff.filter((day) => day >= fromDay) : [],
             // An agent's address is a placeholder nobody reads (B5).
             email: seesEmail && member.kind === 'human' ? member.email : null,
             avatar: avatarOf({ id: member.userId, avatarKind, avatarRef, avatarUpdatedAt }),

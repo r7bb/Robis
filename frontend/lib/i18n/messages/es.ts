@@ -41,6 +41,8 @@ export const es: Record<MessageKey, string> = {
   'calendar.thisWeek': 'Esta semana',
   'calendar.today': '(hoy)',
   'calendar.dayOff': 'Día libre',
+  'calendar.awayOne': '{name} fuera',
+  'calendar.awayMany': '{count} fuera',
   'calendar.unloaded': 'No se pudo cargar la semana. Inténtalo de nuevo en un momento.',
   'calendar.hours': 'La semana, hora a hora',
   'calendar.nothing': 'Nada previsto',

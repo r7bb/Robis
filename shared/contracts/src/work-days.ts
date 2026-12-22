@@ -14,6 +14,9 @@ export const SHIFT_WORK_DAYS_MAX = 60;
 /** At most this many days off, such as public holidays, kept for a workspace. */
 export const WORKSPACE_DAYS_OFF_MAX = 60;
 
+/** At most this many days away kept for one person. */
+export const TIME_OFF_MAX = 60;
+
 /** Days nobody works besides weekends, such as public holidays. */
 type DaysOff = ReadonlySet<string>;
 const NO_DAYS_OFF: DaysOff = new Set();

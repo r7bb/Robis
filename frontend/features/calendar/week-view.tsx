@@ -8,7 +8,7 @@ import { useT } from '../../lib/i18n/locale-context.tsx';
 import { busyElsewhere } from '../../lib/key-guard.ts';
 import { may } from '../../lib/permissions.ts';
 import { useTimeZone } from '../../lib/use-time-zone.ts';
-import { useWorkspaceDaysOff } from '../work-days/use-days-off.ts';
+import { useAwayOn, useWorkspaceDaysOff } from '../work-days/use-days-off.ts';
 import { useWorkspaceRole } from '../workspace/page-frame.tsx';
 import { weekStepFor } from './calendar-keys.ts';
 import { carriesDue, DUE_TYPE } from './due-drag.ts';
@@ -102,7 +102,34 @@ const Chevron = ({ back }: { back?: boolean }) => (
   </svg>
 );
 
-function DayHeading({ day, today, off }: { day: Day; today: boolean; off: boolean }) {
+/** Who is away on a day, in a few words: the name when one, the count when more. */
+function AwayLine({ names }: { names: readonly string[] }) {
+  const { t } = useT();
+  if (!names.length) return null;
+  const words =
+    names.length === 1
+      ? t('calendar.awayOne', { name: names[0]! })
+      : t('calendar.awayMany', { count: names.length });
+  return (
+    <p className="truncate text-[11px] text-muted" title={names.join(', ')}>
+      {words}
+      {names.length > 1 ? <span className="sr-only">: {names.join(', ')}</span> : null}
+    </p>
+  );
+}
+
+function DayHeading({
+  day,
+  today,
+  off,
+  away,
+}: {
+  day: Day;
+  today: boolean;
+  off: boolean;
+  /** The names of those away that day. */
+  away: readonly string[];
+}) {
   const { t } = useT();
   return (
     <div className="px-2 pb-1 pt-2">
@@ -121,6 +148,7 @@ function DayHeading({ day, today, off }: { day: Day; today: boolean; off: boolea
       </p>
       {/* Its own line, so a narrow column shows the words, not a clipped mark. */}
       {off ? <p className="truncate text-[11px] text-muted">{t('calendar.dayOff')}</p> : null}
+      <AwayLine names={away} />
     </div>
   );
 }
@@ -133,12 +161,14 @@ function PhoneList({
   meetingsOn,
   dueOn,
   isOff,
+  awayOn,
 }: {
   days: Day[];
   today: Day;
   meetingsOn: (day: Day) => Occurrence[];
   dueOn: (day: Day) => DueItem[];
   isOff: (day: Day) => boolean;
+  awayOn: (day: Day) => string[];
 }) {
   return (
     <ol className="space-y-2 sm:hidden">
@@ -150,6 +180,7 @@ function PhoneList({
           meetings={meetingsOn(day)}
           due={dueOn(day)}
           off={isOff(day)}
+          away={awayOn(day)}
         />
       ))}
     </ol>
@@ -167,6 +198,7 @@ function PhoneDay({
   meetings,
   due,
   off,
+  away,
 }: {
   day: Day;
   isToday: boolean;
@@ -174,6 +206,8 @@ function PhoneDay({
   due: DueItem[];
   /** One of the workspace's days off. */
   off: boolean;
+  /** The names of those away that day. */
+  away: readonly string[];
 }) {
   const { t } = useT();
   if (!isToday && meetings.length + due.length === 0) {
@@ -184,6 +218,9 @@ function PhoneDay({
           <span className="text-sm font-semibold tabular-nums text-muted">{day.day}</span>
         </span>
         <span className="text-faint">{t(off ? 'calendar.dayOff' : 'calendar.nothing')}</span>
+        <span className="ml-auto min-w-0">
+          <AwayLine names={away} />
+        </span>
       </li>
     );
   }
@@ -197,6 +234,7 @@ function PhoneDay({
         </p>
         <p className="text-xl font-semibold tabular-nums text-content">{day.day}</p>
         {off ? <p className="text-[11px] text-muted">{t('calendar.dayOff')}</p> : null}
+        <AwayLine names={away} />
       </div>
       <ul className="min-w-0 flex-1 space-y-1.5 text-sm">
         {meetings.map((m) => (
@@ -250,6 +288,7 @@ export function WeekView({ workspaceId }: { workspaceId: string }) {
   const canMove = may(role, 'editIssue');
   const canSchedule = may(role, 'scheduleMeeting');
   const scheduling = useWeekScheduling(workspaceId);
+  const awayOn = useAwayOn(workspaceId);
   const daysOff = useWorkspaceDaysOff(workspaceId);
   const isOff = useMemo(() => {
     const off = new Set(daysOff);
@@ -387,6 +426,7 @@ export function WeekView({ workspaceId }: { workspaceId: string }) {
         meetingsOn={meetingsOn}
         dueOn={dueOn}
         isOff={isOff}
+        awayOn={awayOn}
       />
 
       {/* Wider screens: the grid. */}
@@ -409,7 +449,12 @@ export function WeekView({ workspaceId }: { workspaceId: string }) {
                     : ''
               }`}
             >
-              <DayHeading day={day} today={sameDay(day, today)} off={isOff(day)} />
+              <DayHeading
+                day={day}
+                today={sameDay(day, today)}
+                off={isOff(day)}
+                away={awayOn(day)}
+              />
               <DueStrip workspaceId={workspaceId} issues={dueOn(day)} movable={canMove} />
             </div>
           ))}

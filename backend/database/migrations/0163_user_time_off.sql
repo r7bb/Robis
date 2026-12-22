@@ -1,0 +1,2 @@
+ALTER TABLE "users" ADD COLUMN "time_off" date[] DEFAULT '{}'::date[] NOT NULL;--> statement-breakpoint
+ALTER TABLE "users" ADD CONSTRAINT "users_time_off_max" CHECK (cardinality("users"."time_off") <= 60);

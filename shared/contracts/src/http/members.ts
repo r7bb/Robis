@@ -31,6 +31,8 @@ const member = z.object({
   bio: z.string().nullable().default(null),
   /** Their pronouns, as they wrote them on their profile here; null for none. */
   pronouns: z.string().nullable().default(null),
+  /** The days they are away, from yesterday on, in order; none when they set none. */
+  timeOff: z.array(z.string()).default([]),
 });
 
 /** An invitation as the workspace that sent it sees it. */

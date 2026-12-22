@@ -59,6 +59,7 @@ import { starContracts } from './stars.ts';
 import { statusContracts } from './status.ts';
 import { storyContracts } from './stories.ts';
 import { timeEntryContracts } from './time-entries.ts';
+import { timeOffContracts } from './time-off.ts';
 import { todayContracts } from './today.ts';
 import { triageContracts } from './triage.ts';
 import { twoFactorContracts } from './two-factor.ts';
@@ -261,6 +262,7 @@ export const contracts = {
   ...forecastContracts,
   ...triageContracts,
   ...timeEntryContracts,
+  ...timeOffContracts,
   ...notificationSettingContracts,
   ...unsubscribeContracts,
   ...pushContracts,

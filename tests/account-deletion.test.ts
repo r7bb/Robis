@@ -160,12 +160,15 @@ describe('deleting your account', () => {
       payload: { title: 'Written before leaving' },
     });
     expect(issue.statusCode).toBe(201);
+    await request('/me/time-off', { method: 'PUT', actor, payload: { days: ['2027-01-08'] } });
 
     await deleteAccount(actor, { password: ACTOR_PASSWORD, workspaces: [] });
     const { ownerDb } = await getHarness();
     const [row] = await ownerDb.select().from(users).where(eq(users.id, actor.id));
     expect(row!.name).toBe('Deleted user');
     expect(row!.deletedAt).not.toBeNull();
+    // Days away are theirs: emptied with the rest.
+    expect(row!.timeOff).toEqual([]);
   });
 
   test('takes your reactions on comments and in chat with you', async () => {

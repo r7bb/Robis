@@ -163,6 +163,7 @@ async function emptyAccount(tx: Tx, userId: string) {
       termsAcceptedAt: null,
       usernameConfirmedAt: null,
       homeLayout: null,
+      timeOff: [],
       deletedAt: sql`now()`,
     })
     .where(eq(users.id, userId));
