@@ -51,7 +51,7 @@ export const CHANGELOG: readonly Entry[] = [
     summary:
       'Days away showed on the calendar, on name hovers and when assigning work, but not on the list of who is in the workspace. Now the People page puts a small mark beside each name: “Away today, back Wed 23 Dec” or “Away tomorrow”, by the same rule as the line on name hovers. Only members see it; a guest’s list shows no days away.',
     checked:
-      'The mark uses the line already tested for name hovers: away today with the day back, a weekend inside a break counted as part of it, or away tomorrow. Lint, typecheck, knip and docs:links.',
+      'The mark uses the line already tested for name hovers: away today with the day back, a weekend inside a break counted as part of it, or away tomorrow. Lint, typecheck, knip and docs:links. Checked on robis.me in the visitor sandbox: the visitor, away today, showed “Away today, back Wed 23 Dec” beside their name.',
   },
   {
     date: '2026-12-22',
