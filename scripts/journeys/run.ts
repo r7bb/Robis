@@ -25,6 +25,7 @@
 import { WEB } from '../smoke/browser-session.ts';
 import { a11yJourney } from './a11y.ts';
 import { accountJourney } from './account.ts';
+import { awayJourney } from './away.ts';
 import { Checks } from './checks.ts';
 import { demoWorkspaceJourney, emptyViewsJourney } from './empty-views.ts';
 import { exportJourney } from './export.ts';
@@ -74,6 +75,7 @@ const JOURNEYS: Record<string, (checks: Checks) => Promise<void>> = {
   'year-review': (checks) => yearReviewJourney(checks, [FIRST_PORT + 31, FIRST_PORT + 32]),
   sandbox: (checks) => sandboxJourney(checks, FIRST_PORT + 33),
   'issue-files': (checks) => issueFilesJourney(checks, FIRST_PORT + 34),
+  away: (checks) => awayJourney(checks, [FIRST_PORT + 35, FIRST_PORT + 36]),
 };
 
 async function main() {
