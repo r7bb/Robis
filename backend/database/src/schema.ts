@@ -3645,6 +3645,8 @@ export const personalAccessTokens = pgTable(
      * in. Never empty: a token that reaches nothing is not made.
      */
     workspaceIds: uuid('workspace_ids').array(),
+    /** When its owner was told it stops soon: once per token. */
+    expiryWarnedAt: timestamp('expiry_warned_at', { withTimezone: true }),
   },
   (t) => [
     uniqueIndex('personal_access_tokens_hash_key').on(t.tokenHash),

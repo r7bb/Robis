@@ -239,15 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **An email a week before a token stops.** When one of your personal access
+  tokens is a week from stopping, you get one email naming it, so a script
+  that uses it can get a new one in time.
 - **Keep a token to the workspaces it is for.** A personal access token can
   be kept to some of your workspaces; anywhere else it is refused as if it
   were no token.
 - **Move an issue to when its assignee is back.** On an issue whose assignee
   is away on its due day, one click moves the day to the first working day
   they are back.
-- **Board cards say when the assignee is away on the due day.** An open card
-  whose assignee said they are away on its due day carries an Away mark
-  beside the date.
 
 <!-- latest:end -->
 

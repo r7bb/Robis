@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-22',
     area: 'Security',
+    title: 'An email a week before a token stops',
+    brief:
+      'When one of your personal access tokens is a week from stopping, you get one email naming it, so a script that uses it can get a new one in time.',
+    summary:
+      'A token made for 30, 90 or 365 days stopped on its day without a word, and whatever used it simply began to fail. Now the worker looks each hour for tokens that stop within the next seven days and emails each owner once, to the address on their account: the token’s name, the day it stops, and a link to the account page to make a new one. The token itself is never in the mail. Nothing is sent for a token that never stops, one already revoked or stopped, or an account that was deleted; an address not yet confirmed hears once it is, if the token has not stopped by then; and the mail checks again when it is sent, so a token revoked in between says nothing. Each token is marked as it is told, so no one hears twice. On the account page, a token in its last week says “stops in 3 days” in amber instead of its date. This uses the email address you already gave and stores only the time the reminder went out.',
+    checked:
+      'Tests through the worker scan and the mail queue that a token eight days from stopping is not told, one three days away is told once with its name and the account link, and a later scan does not tell it again; that a token that never stops, one that stops later and a revoked one are not told; that a stopped one is not told; that an unconfirmed address hears nothing until it is confirmed and then hears once, and a token revoked after the mail was queued and a deleted account hear nothing; that the mail keeps the name to one line and gives the day in full in UTC; and that the token line gives the date until the last week and whole days left within it. A security review found no critical or high issues; its point that an unconfirmed owner would never be told after confirming is fixed here. The earlier token and account deletion tests still pass. Lint, typecheck, knip and docs:links. Not seen in an inbox: the visitor sandbox cannot make tokens.',
+  },
+  {
+    date: '2026-12-22',
+    area: 'Security',
     title: 'Keep a token to the workspaces it is for',
     brief:
       'A personal access token can be kept to some of your workspaces; anywhere else it is refused as if it were no token.',

@@ -31,6 +31,8 @@ export const MAIL_DIGEST_JOB = 'mail.digest';
 export const MAIL_NEW_DEVICE_JOB = 'mail.new_device';
 /** One person's Monday summary, if they asked for it. */
 export const MAIL_WEEKLY_SUMMARY_JOB = 'mail.weekly_summary';
+/** A personal access token of theirs stops within the week. */
+export const MAIL_TOKEN_EXPIRY_JOB = 'mail.token_expiry';
 
 export const MAIL_JOBS = [
   MAIL_PASSWORD_RESET_JOB,
@@ -42,6 +44,7 @@ export const MAIL_JOBS = [
   MAIL_DIGEST_JOB,
   MAIL_NEW_DEVICE_JOB,
   MAIL_WEEKLY_SUMMARY_JOB,
+  MAIL_TOKEN_EXPIRY_JOB,
 ] as const;
 
 /** A sign-up waiting for its link: the job names the row, never the address. */
@@ -59,6 +62,8 @@ export type NotificationMailPayload = { notificationId: string };
 export type DigestMailPayload = { userId: string; day: string };
 /** A week's summary for one person: the week is its Monday, a UTC date. */
 export type WeeklySummaryMailPayload = { userId: string; week: string };
+/** The token about to stop: its name, owner and day are read from it at send time. */
+export type TokenExpiryMailPayload = { tokenId: string };
 /** The session the new browser started: its browser and time are read from it. */
 export type NewDeviceMailPayload = { sessionId: string };
 
@@ -104,6 +109,22 @@ export async function queueNewDeviceMail(db: Executor, sessionId: string) {
     })
     .onConflictDoNothing();
   await wakeWorkers(db, MAIL_NEW_DEVICE_JOB);
+}
+
+/** Tell a token's owner it stops soon. */
+export async function queueTokenExpiryMail(db: Executor, tokenId: string) {
+  const payload: TokenExpiryMailPayload = { tokenId };
+  await db
+    .insert(jobs)
+    .values({
+      kind: MAIL_TOKEN_EXPIRY_JOB,
+      payload: JSON.stringify(payload),
+      runAt: new Date(),
+      maxAttempts: MAIL_ATTEMPTS,
+      traceParent: currentTraceparent(),
+    })
+    .onConflictDoNothing();
+  await wakeWorkers(db, MAIL_TOKEN_EXPIRY_JOB);
 }
 
 export function queueVerificationMail(db: Executor, userId: string) {

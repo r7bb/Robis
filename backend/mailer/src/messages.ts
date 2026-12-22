@@ -104,6 +104,41 @@ export function newDeviceMail(
   };
 }
 
+/** A day as the mail says it, in UTC: "Tue 29 Dec 2026". */
+function dayInUtc(at: Date): string {
+  return new Intl.DateTimeFormat('en-GB', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(at);
+}
+
+/**
+ * A personal access token stops soon. Its name is the owner's own words,
+ * kept to one line; the token itself is never in the mail.
+ */
+export function tokenExpiryMail(
+  to: string,
+  token: { name: string; expiresAt: Date },
+  accountLink: string,
+): Mail {
+  return {
+    to,
+    subject: 'A Robis API token of yours stops working soon',
+    text: [
+      `Your Robis API token "${oneLine(token.name)}" stops working on ${dayInUtc(token.expiresAt)} (UTC).`,
+      '',
+      'If a script still uses it, make a new token on your account page and put',
+      'it in place of the old one before then:',
+      accountLink,
+      '',
+      'If nothing uses it any more, there is nothing to do: it stops by itself.',
+    ].join('\n'),
+  };
+}
+
 /**
  * A reset link.
  *

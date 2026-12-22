@@ -18,3 +18,25 @@ export function reachLine(
   const gone = workspaceIds.length - known.length;
   return [...known, ...(gone ? [`${gone} you are not in`] : [])].join(', ');
 }
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+/** Within this many days of stopping, a token says so plainly. */
+const TOKEN_SOON_DAYS = 7;
+
+/**
+ * When a token stops, as its line says it: soon, in days ("stops today",
+ * "stops in 3 days"), the same week the owner is emailed; later, the date.
+ * `soon` lets the line stand out.
+ */
+export function untilLine(
+  expiresAt: string | null,
+  dateOf: (iso: string) => string,
+  now: Date = new Date(),
+): { text: string; soon: boolean } {
+  if (!expiresAt) return { text: 'until revoked', soon: false };
+  const left = new Date(expiresAt).getTime() - now.getTime();
+  if (left > TOKEN_SOON_DAYS * DAY_MS) return { text: `until ${dateOf(expiresAt)}`, soon: false };
+  const days = Math.floor(left / DAY_MS);
+  if (days < 1) return { text: 'stops within a day', soon: true };
+  return { text: `stops in ${days} ${days === 1 ? 'day' : 'days'}`, soon: true };
+}

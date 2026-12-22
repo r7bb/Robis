@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **An email a week before a token stops** (2026-12-22). When one of your
+  personal access tokens is a week from stopping, you get one email naming
+  it, so a script that uses it can get a new one in time.
 - **Keep a token to the workspaces it is for** (2026-12-22). A personal
   access token can be kept to some of your workspaces; anywhere else it is
   refused as if it were no token.

@@ -6,7 +6,7 @@ import { type FormEvent, useState } from 'react';
 import { ApiError, call } from '../../lib/api.ts';
 import { formatDate } from '../../lib/i18n/format.ts';
 import { ACCOUNT_EVENTS_KEY } from './account-activity.tsx';
-import { reachLine } from './token-reach.ts';
+import { reachLine, untilLine } from './token-reach.ts';
 import { TokenWorkspaces, useMyWorkspaces } from './token-workspaces.tsx';
 
 /**
@@ -26,6 +26,12 @@ const KEY = ['api-tokens'] as const;
 type Lifetime = (typeof TOKEN_LIFETIMES)[number] | null;
 
 const dateOf = (iso: string) => formatDate(iso);
+
+/** When a token stops; within the week, in days and in a colour that stands out. */
+function UntilLine({ expiresAt }: { expiresAt: string | null }) {
+  const until = untilLine(expiresAt, dateOf);
+  return until.soon ? <span className="text-amber-300">{until.text}</span> : until.text;
+}
 
 /** " in Engineering, Design", or nothing while that is not known yet. */
 const reachOf = (ids: readonly string[] | null, names: ReadonlyMap<string, string> | null) => {
@@ -105,7 +111,7 @@ export function ApiTokens() {
                   {token.scopes.includes('write') ? 'Reads and writes' : 'Reads only'}
                   {reachOf(token.workspaceIds, names)} ·{' '}
                   {token.lastUsedAt ? `used ${dateOf(token.lastUsedAt)}` : 'never used'} ·{' '}
-                  {token.expiresAt ? `until ${dateOf(token.expiresAt)}` : 'until revoked'}
+                  <UntilLine expiresAt={token.expiresAt} />
                 </span>
               </span>
               <button

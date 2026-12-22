@@ -366,6 +366,12 @@ export const WORKER_GRANTS: TableGrants = {
     'select',
     'update (status, attempts, last_status_code, last_error, delivered_at)',
   ],
+  // A person's token that stops within the week: its owner is told once.
+  // Never its hash, nor where it reaches; only the mark that they were told.
+  personal_access_tokens: [
+    'select (id, user_id, name, expires_at, revoked_at, expiry_warned_at)',
+    'update (expiry_warned_at)',
+  ],
   agent_tokens: [
     'select (id, agent_id, workspace_id, revoked_at, expires_at)',
     // Every column, as an insert names them all; the defaults fill the rest.

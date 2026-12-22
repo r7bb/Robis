@@ -53,6 +53,7 @@ import {
   providerRewriter,
   providerSummarizer,
 } from './summary-provider.ts';
+import { TOKEN_EXPIRY_JOB } from './token-expiry.ts';
 import { SUMMARIES_PER_WORKSPACE_PER_DAY, triageHandler } from './triage.ts';
 import { weeklyRewordHandler } from './workflows/reword.ts';
 import { staleReviewsHandler } from './workflows/stale-reviews.ts';
@@ -149,6 +150,8 @@ async function scheduleMaintenance() {
     { kind: RELEASE_DUE_JOB, delayMs: HOUR_MS },
     // And an issue's, to its assignee, the morning before it is due.
     { kind: ISSUE_DUE_JOB, delayMs: HOUR_MS },
+    // And a personal token's owner, once, the week before it stops.
+    { kind: TOKEN_EXPIRY_JOB, delayMs: HOUR_MS },
     // Conversations with Sapha past their 30 days.
     { kind: SAPHA_RETENTION_JOB, delayMs: HOUR_MS },
     // Direct messages past their workspace's retention period, if it set one.
@@ -281,6 +284,7 @@ reschedule(STORY_EXPIRY_JOB, STORY_EXPIRY_INTERVAL_MS);
 reschedule(CYCLE_ENDING_JOB, HOUR_MS);
 reschedule(RELEASE_DUE_JOB, HOUR_MS);
 reschedule(ISSUE_DUE_JOB, HOUR_MS);
+reschedule(TOKEN_EXPIRY_JOB, HOUR_MS);
 reschedule(SAPHA_RETENTION_JOB, HOUR_MS);
 reschedule(DIRECT_RETENTION_JOB, HOUR_MS);
 
