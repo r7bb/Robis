@@ -52,7 +52,7 @@ export const CHANGELOG: readonly Entry[] = [
     summary:
       'Adding days away did not say what they clashed with, so an issue could fall due in the middle of a holiday unnoticed. Now, under the issues assigned to you in Needs you, a line names those due on one of your days away from today on, such as “Due while you are away: WR-25 (Thu 24 Dec)”, three at most and how many more, so each can be moved or handed on before you go. It reads the issues Needs you lists, those due soonest.',
     checked:
-      'Tests that the line names issues due on a day away from today on, not those due on other days, past days away or with no due day, three by name and then how many more, and says nothing with no days away. Lint, typecheck, knip and docs:links.',
+      'Tests that the line names issues due on a day away from today on, not those due on other days, past days away or with no due day, three by name and then how many more, and says nothing with no days away. Lint, typecheck, knip and docs:links. Checked on robis.me in the visitor sandbox, away today and on 24 December: Needs you said “Due while you are away: WR-14 (Tue 22 Dec), WR-25 (Thu 24 Dec), WR-15 (Thu 24 Dec).” That check found a key broken over two lines at its hyphen, so each key and its day now keep to one line.',
   },
   {
     date: '2026-12-22',

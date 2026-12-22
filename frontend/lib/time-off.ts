@@ -139,6 +139,21 @@ export function dueWhileAway(
   timeOff: readonly string[] | undefined,
   today: string,
 ): string | null {
+  const parts = dueWhileAwayParts(issues, timeOff, today);
+  if (!parts) return null;
+  const more = parts.more ? ` and ${parts.more} more` : '';
+  return `Due while you are away: ${parts.named.join(', ')}${more}.`;
+}
+
+/**
+ * The same, in pieces: each named issue as "WR-25 (Thu 24 Dec)", to be kept
+ * on one line, and how many more there are.
+ */
+export function dueWhileAwayParts(
+  issues: readonly { key: string; dueOn: string | null }[],
+  timeOff: readonly string[] | undefined,
+  today: string,
+): { named: string[]; more: number } | null {
   if (!timeOff?.length) return null;
   const away = new Set(timeOff);
   const due = issues.filter(
@@ -148,8 +163,7 @@ export function dueWhileAway(
   const named = due
     .slice(0, DUE_AWAY_SHOWN)
     .map((issue) => `${issue.key} (${shortDay(issue.dueOn ?? today)})`);
-  const more = due.length - named.length;
-  return `Due while you are away: ${named.join(', ')}${more ? ` and ${more} more` : ''}.`;
+  return { named, more: due.length - named.length };
 }
 
 /** "Wed 23 Dec", as the away lines say a day. */

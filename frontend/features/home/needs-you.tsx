@@ -11,7 +11,7 @@ import { StuckChip } from '../../components/ui/stuck-chip.tsx';
 import { call } from '../../lib/api.ts';
 import { localToday } from '../../lib/due-date.ts';
 import { stuckMark } from '../../lib/time-in-status.ts';
-import { dueWhileAway } from '../../lib/time-off.ts';
+import { dueWhileAwayParts } from '../../lib/time-off.ts';
 import { TIME_OFF_KEY } from '../account/time-off-setting.tsx';
 import { type MyAsk, useMyAsks } from '../asks/use-asks.ts';
 import { blockedTitle } from '../board/board-blocks.ts';
@@ -121,8 +121,21 @@ function DueWhileAway({
     queryFn: () => call(contracts['timeOff.get']),
     enabled: signedIn,
   });
-  const line = dueWhileAway(issues, timeOff.data?.days, localToday());
-  return line ? <p className="mt-3 text-xs text-muted">{line}</p> : null;
+  const parts = dueWhileAwayParts(issues, timeOff.data?.days, localToday());
+  if (!parts) return null;
+  return (
+    <p className="mt-3 text-xs text-muted">
+      Due while you are away:{' '}
+      {parts.named.map((named, at) => (
+        <span key={named}>
+          {/* A key and its day on one line, never broken at the key's hyphen. */}
+          <span className="whitespace-nowrap">{named}</span>
+          {at < parts.named.length - 1 ? ', ' : ''}
+        </span>
+      ))}
+      {parts.more ? ` and ${parts.more} more` : ''}.
+    </p>
+  );
 }
 
 /** The rows: the first few, then the rest on asking, and how many more wait elsewhere. */
