@@ -239,14 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A message of emoji alone is shown large.** In chat rooms and direct
+  messages, a message of one to three emoji and nothing else is now shown
+  larger.
 - **Join a meeting from its card on the calendar.** A meeting’s card on the
   calendar now has a Join button when the meeting has a link, until the
   meeting is over.
 - **Join the meeting starting now from the palette.** When a meeting with a
   join link is under way or about to start, the palette offers Join first,
   saying how soon.
-- **M starts a new meeting on the calendar.** On the calendar, M opens a new
-  meeting, as C does in Google Calendar, for anyone who may schedule one.
 
 <!-- latest:end -->
 

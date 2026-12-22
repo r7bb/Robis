@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A message of emoji alone is shown large** (2026-12-22). In chat rooms
+  and direct messages, a message of one to three emoji and nothing else is
+  now shown larger.
 - **Join a meeting from its card on the calendar** (2026-12-21). A meeting’s
   card on the calendar now has a Join button when the meeting has a link,
   until the meeting is over.

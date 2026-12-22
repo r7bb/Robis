@@ -44,6 +44,17 @@ export type Entry = {
 
 export const CHANGELOG: readonly Entry[] = [
   {
+    date: '2026-12-22',
+    area: 'Product',
+    title: 'A message of emoji alone is shown large',
+    brief:
+      'In chat rooms and direct messages, a message of one to three emoji and nothing else is now shown larger.',
+    summary:
+      'A lone 👍 or 🎉 sent as an answer sat at the size of words and was easy to miss among longer messages. Now a message of one to three emoji, with nothing beside them but spaces, is shown about twice as large, as WhatsApp and Slack show it. An emoji made of several parts (a skin tone, a flag, a family, a keycap) counts as one. Any word, digit or mark keeps the message at the usual size, as do symbols such as © that are drawn as text. Its Edited and Pinned marks stay small.',
+    checked:
+      'Tests for which messages are shown large (one to three emoji, with spaces; four or more; emoji of several parts; a heart written as an emoji; words, digits, marks and text symbols; an empty message) and for the classes either way, with lint, typecheck, knip and docs:links. Not checked in a browser.',
+  },
+  {
     date: '2026-12-21',
     area: 'Product',
     title: 'Join a meeting from its card on the calendar',

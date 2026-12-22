@@ -22,6 +22,7 @@ import { IssueFromMessage } from '../assist/issue-from-message.tsx';
 import { RemindMe } from '../reminders/remind-me.tsx';
 import { StatusEmoji } from '../status/status-emoji.tsx';
 import { StoryRing } from '../stories/story-ring.tsx';
+import { messageWordsLook } from './big-emoji.ts';
 import {
   EDIT_LAST_MESSAGE,
   firstUnread,
@@ -501,10 +502,10 @@ function MessageRow({
   );
 }
 
-/** A message's words, marked when edited or pinned. */
+/** A message's words, marked when edited or pinned; a few emoji alone are shown large. */
 function MessageWords({ workspaceId, message }: { workspaceId: string; message: ChatMessage }) {
   return (
-    <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-muted">
+    <p className={messageWordsLook(message.body)}>
       <MessageBody workspaceId={workspaceId} body={message.body} />
       {message.editedAt ? (
         <span

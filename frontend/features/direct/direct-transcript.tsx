@@ -4,6 +4,7 @@ import type { Avatar as AvatarRef } from '@robis/shared';
 import { Fragment, type ReactNode, useEffect, useRef, useState } from 'react';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { formatDaySeparator, formatExact, formatTime, isSameDay } from '../../lib/time.ts';
+import { messageWordsLook } from '../chat/big-emoji.ts';
 import { MessageBody } from '../chat/message-body.tsx';
 import { MessagePicture } from '../chat/message-list.tsx';
 import { MessageMenu } from '../chat/message-menu.tsx';
@@ -264,7 +265,7 @@ function Words({ workspaceId, message }: { workspaceId: string; message: DirectM
     return message.pinnedAt ? <PinnedMark at={message.pinnedAt} /> : null;
   }
   return (
-    <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-muted">
+    <p className={messageWordsLook(message.body)}>
       <MessageBody workspaceId={workspaceId} body={message.body} />
       {message.editedAt ? (
         <span
