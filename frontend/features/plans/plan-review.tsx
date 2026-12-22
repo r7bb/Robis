@@ -143,7 +143,7 @@ export function PlanReview({
               : null;
           return (
             <section key={lane.assigneeId ?? 'nobody'} aria-label={name} className="space-y-2">
-              <h3 className="flex items-center gap-2 text-sm font-medium text-content">
+              <h3 className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium text-content">
                 {member ? (
                   <Avatar
                     name={member.name}
