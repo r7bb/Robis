@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-22',
     area: 'Product',
+    title: 'See when an issue is due on its assignee’s day away',
+    brief:
+      'An open issue’s page says when the person it is assigned to is away on the day it is due.',
+    summary:
+      'An issue could be due on a day its assignee had said they would be away, and nothing pointed it out until the day came. Now, under the due day on an open issue’s page, a line says so, such as “Ana is away on the day it is due.”, so the day can be moved or the work handed on in time. It reads the days away people add on their account page, which only members of the workspace see, and it goes once the issue is done or canceled.',
+    checked:
+      'Tests that the line shows when the due day is one of the assignee’s days away, and not for another day, no due day, nobody assigned or no days away. Lint, typecheck, knip and docs:links.',
+  },
+  {
+    date: '2026-12-22',
+    area: 'Product',
     title: 'Plans work round days away',
     brief:
       'A new plan dates each person’s tasks round the days they said they are away, and says whose days it worked round.',

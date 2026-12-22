@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **See when an issue is due on its assignee’s day away** (2026-12-22). An
+  open issue’s page says when the person it is assigned to is away on the
+  day it is due.
 - **Plans work round days away** (2026-12-22). A new plan dates each
   person’s tasks round the days they said they are away, and says whose days
   it worked round.

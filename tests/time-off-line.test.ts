@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { personTitle } from '@robis/web/lib/person-title.ts';
-import { awayLine, awayOn, backOn } from '@robis/web/lib/time-off.ts';
+import { awayLine, awayOn, awayOnDueLine, backOn } from '@robis/web/lib/time-off.ts';
 
 /** 2027-01-08 is a Friday. */
 
@@ -38,5 +38,20 @@ describe('time away beside a name', () => {
     ];
     expect(awayOn(people, '2027-01-08').map((p) => p.name)).toEqual(['Ana', 'Cleo']);
     expect(awayOn(people, '2027-01-09')).toEqual([]);
+  });
+});
+
+describe('an assignee away on the due day', () => {
+  const ana = { name: 'Ana', timeOff: ['2027-01-08', '2027-01-11'] };
+
+  test('is said when the due day is one of their days away', () => {
+    expect(awayOnDueLine(ana, '2027-01-08')).toBe('Ana is away on the day it is due.');
+  });
+
+  test('says nothing for another day, no due day, nobody assigned or no days away', () => {
+    expect(awayOnDueLine(ana, '2027-01-07')).toBeNull();
+    expect(awayOnDueLine(ana, null)).toBeNull();
+    expect(awayOnDueLine(null, '2027-01-08')).toBeNull();
+    expect(awayOnDueLine({ name: 'Ben' }, '2027-01-08')).toBeNull();
   });
 });

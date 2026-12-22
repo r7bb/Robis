@@ -239,15 +239,13 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **See when an issue is due on its assignee’s day away.** An open issue’s
+  page says when the person it is assigned to is away on the day it is due.
 - **Plans work round days away.** A new plan dates each person’s tasks round
   the days they said they are away, and says whose days it worked round.
 - **Say when you are away.** Add your holiday and other days away on your
   account page; your teammates see who is away on the calendar and when they
   point at your name.
-- **Keep the workspace’s days off in one place.** An admin lists the
-  workspace’s public holidays and other days off once; the calendar marks
-  them, new plans start with them and due days moved along with what they
-  wait on step over them.
 
 <!-- latest:end -->
 

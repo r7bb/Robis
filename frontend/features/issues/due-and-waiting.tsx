@@ -5,6 +5,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Button } from '../../components/ui/primitives.tsx';
 import { call } from '../../lib/api.ts';
+import { awayOnDueLine } from '../../lib/time-off.ts';
 import { useWorkspaceDaysOff } from '../work-days/use-days-off.ts';
 import { DueField } from './due-field.tsx';
 
@@ -27,6 +28,7 @@ export function DueAndWaiting({
   finished,
   canEdit,
   onChange,
+  assignee = null,
 }: {
   workspaceId: string;
   issueId: string;
@@ -35,6 +37,8 @@ export function DueAndWaiting({
   canEdit: boolean;
   /** Saves the new day; rejects when it could not, which the page shows. */
   onChange: (dueOn: string | null) => Promise<unknown>;
+  /** Who it is assigned to, with their days away; null for nobody. */
+  assignee?: { name: string; timeOff?: readonly string[] } | null;
 }) {
   const client = useQueryClient();
   const daysOff = useWorkspaceDaysOff(workspaceId);
@@ -90,6 +94,7 @@ export function DueAndWaiting({
   return (
     <div className="flex flex-col gap-2">
       <DueField dueOn={dueOn} finished={finished} canEdit={canEdit} onChange={change} />
+      {finished ? null : <AwayOnDue line={awayOnDueLine(assignee, dueOn)} />}
       <div aria-live="polite" className="empty:hidden">
         {offer ? (
           <WaitingOffer offer={offer} busy={busy} onMove={move} onLeave={() => setOffer(null)} />
@@ -99,6 +104,10 @@ export function DueAndWaiting({
       </div>
     </div>
   );
+}
+
+function AwayOnDue({ line }: { line: string | null }) {
+  return line ? <p className="text-xs text-muted">{line}</p> : null;
 }
 
 function WaitingOffer({

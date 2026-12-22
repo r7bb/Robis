@@ -57,3 +57,15 @@ export function awayOn<T extends { timeOff?: readonly string[] }>(
 ): T[] {
   return people.filter((person) => person.timeOff?.includes(day));
 }
+
+/**
+ * A word on an open issue whose assignee is away the day it is due, so the
+ * day can be moved or the work handed on in time. Null otherwise.
+ */
+export function awayOnDueLine(
+  assignee: { name: string; timeOff?: readonly string[] } | null | undefined,
+  dueOn: string | null,
+): string | null {
+  if (!assignee || !dueOn || !assignee.timeOff?.includes(dueOn)) return null;
+  return `${assignee.name} is away on the day it is due.`;
+}

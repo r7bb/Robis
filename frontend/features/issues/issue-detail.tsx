@@ -269,6 +269,7 @@ export function IssueDetail({
                 finished={data.status === 'DONE' || data.status === 'CANCELED'}
                 canEdit={canEdit}
                 onChange={(dueOn) => update.mutateAsync({ dueOn })}
+                assignee={members.data?.members.find((m) => m.userId === data.assigneeId)}
               />
             </Field>
 
