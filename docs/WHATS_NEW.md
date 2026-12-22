@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Saved views keep every filter** (2026-12-22). A saved view now keeps
+  every filter it was saved with, including cycle, release, stuck, blocked,
+  due and estimate, where before only status, priority, person and label
+  were kept.
 - **Choose the table view’s columns** (2026-12-22). Columns above a board’s
   table view now hides the columns a board does not use, such as Estimate or
   Cycle, kept per board on this device.

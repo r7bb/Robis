@@ -149,6 +149,22 @@ describe('saved views', () => {
     expect(twin.json().message).toContain('Mine');
   });
 
+  test('keep every kind of filter, not only status, priority, person and label', async () => {
+    const { save } = await setUp();
+    const stuck = await save('Stalled', { stuck: 'yes' });
+    expect(stuck.statusCode).toBe(201);
+    expect(stuck.json().view.filter).toEqual({ stuck: 'yes' });
+    const late = await save('Late and waiting', { due: 'overdue', blocked: 'yes' });
+    expect(late.statusCode).toBe(201);
+    expect(late.json().view.filter).toEqual({ due: 'overdue', blocked: 'yes' });
+    // Different filters are different views, whichever fields they use.
+    expect((await save('No cycle', { cycleId: 'none' })).statusCode).toBe(201);
+    expect((await save('Over estimate', { estimate: 'over' })).statusCode).toBe(201);
+    const twin = await save('Stalled again', { stuck: 'yes' });
+    expect(twin.statusCode).toBe(409);
+    expect(twin.json().message).toContain('Stalled');
+  });
+
   test('an empty filter is the board itself, and is not saved', async () => {
     const { save } = await setUp();
     expect((await save('Everything', {})).statusCode).toBe(400);
@@ -167,6 +183,26 @@ describe('saved views', () => {
     ).json().label;
     expect((await save('Probe', { labelId: theirs.id })).json().error).toBe('bad_filter');
     expect((await save('Probe', { assigneeId: stranger.id })).json().error).toBe('bad_filter');
+    // A cycle or release must be this board's, so ids from elsewhere are refused too.
+    const strangerProject = await createProject(stranger, elsewhere.id);
+    const cycle = (
+      await request(`/workspaces/${elsewhere.id}/projects/${strangerProject.id}/cycles`, {
+        method: 'POST',
+        actor: stranger,
+        payload: { name: 'Theirs', startsOn: '2026-12-01', endsOn: '2026-12-14' },
+      })
+    ).json().cycle;
+    expect(cycle?.id).toBeDefined();
+    expect((await save('Probe', { cycleId: cycle.id })).json().error).toBe('bad_filter');
+    const release = (
+      await request(`/workspaces/${elsewhere.id}/releases`, {
+        method: 'POST',
+        actor: stranger,
+        payload: { name: 'Theirs' },
+      })
+    ).json().release;
+    expect(release?.id).toBeDefined();
+    expect((await save('Probe', { releaseId: release.id })).json().error).toBe('bad_filter');
     expect((await save('Bad', { priority: 'SOMEDAY' })).statusCode).toBe(400);
   });
 

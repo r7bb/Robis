@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-22',
     area: 'Product',
+    title: 'Saved views keep every filter',
+    brief:
+      'A saved view now keeps every filter it was saved with, including cycle, release, stuck, blocked, due and estimate, where before only status, priority, person and label were kept.',
+    summary:
+      'Saving a board view kept only four of its filters: status, priority, person and label. A view saved as Stuck, Blocked, Overdue, a cycle, a release or an estimate filter was kept with nothing in it, so picking it showed the whole board. A second such view was also refused, as if it showed the same issues as the first. Now every filter is kept and compared, so each of those views opens as it was saved. A view naming a cycle from another board, or a release from another workspace, is refused, as a label or person from elsewhere already was. Views saved before this fix lost those filters when they were saved and cannot be restored; saving them again fixes them.',
+    checked:
+      'API tests that views of stuck, overdue and blocked, no cycle and over-estimate work are each kept whole and told apart, that the same filter twice is still refused, and that another workspace’s cycle or release is refused. The other saved view tests still pass. Lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-22',
+    area: 'Product',
     title: 'Choose the table view’s columns',
     brief:
       'Columns above a board’s table view now hides the columns a board does not use, such as Estimate or Cycle, kept per board on this device.',

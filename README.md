@@ -239,15 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Saved views keep every filter.** A saved view now keeps every filter it
+  was saved with, including cycle, release, stuck, blocked, due and
+  estimate, where before only status, priority, person and label were kept.
 - **Choose the table view’s columns.** Columns above a board’s table view
   now hides the columns a board does not use, such as Estimate or Cycle,
   kept per board on this device.
 - **Fold a group in the table view.** A group in the board’s table view now
   folds to its heading, kept per board on this device, and the heading shows
   the group’s estimate total.
-- **Group the table view.** A board’s table view can now be split into
-  groups by status, priority, assignee or cycle, each with a heading and how
-  many issues it holds.
 
 <!-- latest:end -->
 

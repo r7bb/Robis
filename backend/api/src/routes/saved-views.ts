@@ -1,8 +1,10 @@
 import {
+  cycles,
   type Database,
   labels,
   pgErrorCode,
   recordAudit,
+  releases,
   savedViews,
   workspaceMembers,
 } from '@robis/database';
@@ -12,7 +14,9 @@ import {
   contracts,
   isUuid,
   NO_ASSIGNEE,
+  NO_CYCLE,
   NO_LABEL,
+  NO_RELEASE,
   SAVED_VIEWS_PER_PROJECT,
 } from '@robis/shared';
 import { and, asc, eq, sql } from 'drizzle-orm';
@@ -61,14 +65,15 @@ function readFilter(raw: string): BoardFilter {
   }
 }
 
-/** A filter as one string, its fields in a fixed order, so two can be compared. */
+/** Every field a board filter has, in the schema's order. */
+const FILTER_FIELDS = Object.keys(boardFilterSchema.shape) as (keyof BoardFilter)[];
+
+/**
+ * A filter as one string, every field in a fixed order (those not set left
+ * out), so two can be compared and the whole filter is kept.
+ */
 const canonical = (filter: BoardFilter) =>
-  JSON.stringify({
-    status: filter.status,
-    priority: filter.priority,
-    assigneeId: filter.assigneeId,
-    labelId: filter.labelId,
-  });
+  JSON.stringify(Object.fromEntries(FILTER_FIELDS.map((field) => [field, filter[field]])));
 
 const present = <T extends Row>(row: T) => ({ ...row, filter: readFilter(row.filter) });
 
@@ -101,6 +106,36 @@ async function assertFilterInWorkspace(db: Database, workspaceId: string, filter
   }
 }
 
+/** A cycle the filter names must be this board's, and a release this workspace's. */
+async function assertPlansInWorkspace(
+  db: Database,
+  workspaceId: string,
+  projectId: string,
+  filter: BoardFilter,
+) {
+  if (filter.cycleId && filter.cycleId !== NO_CYCLE) {
+    const [cycle] = await db
+      .select({ id: cycles.id })
+      .from(cycles)
+      .where(
+        and(
+          eq(cycles.id, filter.cycleId),
+          eq(cycles.workspaceId, workspaceId),
+          eq(cycles.projectId, projectId),
+        ),
+      );
+    if (!cycle) throw ApiError.badRequest('That cycle is not one of this board’s', 'bad_filter');
+  }
+  if (filter.releaseId && filter.releaseId !== NO_RELEASE) {
+    const [release] = await db
+      .select({ id: releases.id })
+      .from(releases)
+      .where(and(eq(releases.id, filter.releaseId), eq(releases.workspaceId, workspaceId)));
+    if (!release)
+      throw ApiError.badRequest('That release is not one of this workspace’s', 'bad_filter');
+  }
+}
+
 export async function savedViewRoutes(app: FastifyInstance, opts: { db: Database }) {
   const { db } = opts;
 
@@ -128,6 +163,7 @@ export async function savedViewRoutes(app: FastifyInstance, opts: { db: Database
       const { workspaceId } = currentMembership(request);
       await loadProject(db, workspaceId, projectId);
       await assertFilterInWorkspace(db, workspaceId, body.filter);
+      await assertPlansInWorkspace(db, workspaceId, projectId, body.filter);
       const actor = auditActor(request);
 
       return withIdempotency(db, request, reply, 201, async () => {
