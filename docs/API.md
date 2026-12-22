@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-415 routes.
+417 routes.
 
 ## activity
 
@@ -2119,6 +2119,16 @@ Set the cover photo on your profile here; re-encoded and stripped of metadata.
 - Answers: 200
 - Name: `profiles.setCover`
 
+## plans
+
+### `POST /workspaces/{workspaceId}/plans/draft`
+
+Draft a project plan from a description of an app and the members building it: tasks, who does each, what waits for what, and when. Files nothing.
+
+- Body: `description` (required), `platform`, `answers`, `people`, `extras`
+- Answers: 200
+- Name: `plans.draft`
+
 ## post-comments
 
 ### `DELETE /workspaces/{workspaceId}/post-comments/{commentId}`
@@ -2350,6 +2360,14 @@ File an issue; it takes the next number in its project.
 - Body: `id`, `title` (required), `description`, `status`, `priority`, `assigneeId`, `dueOn`, `estimateMinutes`, `parentId`, `triage`
 - Answers: 201
 - Name: `issues.create`
+
+### `POST /workspaces/{workspaceId}/projects/{projectId}/plans`
+
+File a plan on a board in one step: an issue, its tasks as sub-issues with assignees and estimates, and blocked-by links between them; refused if the links make a loop, and with 409 if a plan with the same planId is already filed.
+
+- Body: `planId`, `title` (required), `description`, `tasks` (required)
+- Answers: 201
+- Name: `plans.create`
 
 ### `GET /workspaces/{workspaceId}/projects/{projectId}/repeats`
 

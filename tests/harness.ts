@@ -13,6 +13,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { buildApp } from '@robis/api/app';
 import { loadEnv } from '@robis/api/env';
+import type { PlanAsk, PlanClient, PlanResult } from '@robis/api/planner';
 import { resetRateLimits } from '@robis/api/rate-limit';
 import type { SimilarIssue, Suggestions, TriageSuggestion } from '@robis/api/suggestions';
 import {
@@ -222,6 +223,28 @@ export function breakSuggestions() {
   suggestionThrows = true;
   suggestionCalls.length = 0;
 }
+
+/**
+ * What the project planner "answers", and what it was asked. Like the
+ * suggestion stub: the app is shared, so a test sets the answer and reads
+ * the calls back, which is how "a non-member never reaches the planner" is
+ * asserted.
+ */
+export const planCalls: PlanAsk[] = [];
+let planAnswer: PlanResult = { kind: 'unavailable' };
+
+/** Set what the next plans return, and forget earlier calls. */
+export function setPlan(answer: PlanResult) {
+  planAnswer = answer;
+  planCalls.length = 0;
+}
+
+const planStub: PlanClient = {
+  async plan(ask) {
+    planCalls.push(ask);
+    return planAnswer;
+  },
+};
 
 /**
  * The language-model provider for assistance (D3): never the real one, so
@@ -436,6 +459,7 @@ async function buildHarness(): Promise<Harness> {
     // service being up, and must never reach the network. `suggestStub`
     // below lets one test decide what it answers.
     suggestions: { suggest: suggestStub },
+    planner: planStub,
     // Uploads go to a throwaway directory, never into the repository.
     storage: localDiskStorage(MEDIA_ROOT),
     signupFloorMs: 0,

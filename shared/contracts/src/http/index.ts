@@ -41,6 +41,7 @@ import { notificationContracts } from './notifications.ts';
 import { overviewContracts } from './overview.ts';
 import { passkeyContracts } from './passkeys.ts';
 import { personalTokenContracts } from './personal-tokens.ts';
+import { planContracts } from './plans.ts';
 import { profileContracts } from './profiles.ts';
 import { projectUpdateContracts } from './project-updates.ts';
 import { projectContracts } from './projects.ts';
@@ -152,6 +153,19 @@ export {
 export { ISSUE_LABELS_MAX, LABEL_DESCRIPTION_MAX, LABEL_ISSUES_SHOWN } from './labels.ts';
 export { MY_MEETINGS_LIMIT, MY_MEETINGS_MAX_HOURS } from './meetings.ts';
 export { TOKEN_LIFETIMES, TOKEN_SCOPES, TOKENS_MAX } from './personal-tokens.ts';
+export {
+  PLAN_EXTRAS_MAX,
+  PLAN_HOURS_PER_DAY,
+  PLAN_PEOPLE_MAX,
+  PLAN_PLATFORMS,
+  PLAN_ROLES,
+  PLAN_TASK_DAYS_MAX,
+  PLAN_TASKS_MAX,
+  type PlanCreateRequest,
+  type PlanDraft,
+  type PlanDraftRequest,
+  type PlanRole,
+} from './plans.ts';
 export {
   PROJECT_UPDATE_FRESH_DAYS,
   PROJECT_UPDATE_HEALTH,
@@ -277,6 +291,7 @@ export const contracts = {
   ...personalTokenContracts,
   ...githubContracts,
   ...workflowContracts,
+  ...planContracts,
 } as const satisfies Record<string, Contract>;
 
 export type ContractName = keyof typeof contracts;

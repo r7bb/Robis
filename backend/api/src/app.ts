@@ -29,6 +29,7 @@ import { operatorsFrom } from './insights/operators.ts';
 import { DECODE_RETRY_AFTER_SECONDS, ImagesBusyError } from './media/images.ts';
 import { meetingNotesRoutes } from './meetings/notes.ts';
 import { createMetrics, registerMetrics } from './metrics.ts';
+import { createPlanClient, type PlanClient } from './planner.ts';
 import { recordAgentSteps } from './plugins/agent-steps.ts';
 import { attachUser } from './plugins/authz.ts';
 import { processRateStore } from './plugins/rate-limit.ts';
@@ -96,6 +97,7 @@ import { notificationRoutes } from './routes/notifications.ts';
 import { overviewRoutes } from './routes/overview.ts';
 import { passkeyRoutes } from './routes/passkeys.ts';
 import { personalTokenRoutes } from './routes/personal-tokens.ts';
+import { planRoutes } from './routes/plans.ts';
 import { postRoutes } from './routes/posts.ts';
 import { profileRoutes } from './routes/profiles.ts';
 import { projectUpdateRoutes } from './routes/project-updates.ts';
@@ -200,6 +202,8 @@ export type AppDeps = {
    * the ML service exists.
    */
   suggestions?: SuggestionClient;
+  /** The project planner on the same service; a stub in tests. */
+  planner?: PlanClient;
   /** Uploaded files: the driver `STORAGE_DRIVER` names, unless a test supplies one. */
   storage?: MediaStorage;
   /** Visitors' sandbox limits: tests start many from one address. */
@@ -232,6 +236,7 @@ export function buildApp({
   rateLimits,
   rateStore = rateStoreFromEnv(env, db),
   suggestions,
+  planner,
   storage = storageFromEnv(env),
   signupFloorMs,
   sandbox,
@@ -304,6 +309,17 @@ export function buildApp({
         url: env.ML_SERVICE_URL || null,
         token: env.ML_SERVICE_TOKEN || null,
         timeoutMs: env.ML_TIMEOUT_MS,
+      },
+      app.log,
+      (outcome) => metrics.mlCalls.inc({ outcome }),
+    );
+  const plans =
+    planner ??
+    createPlanClient(
+      {
+        url: env.ML_SERVICE_URL || null,
+        token: env.ML_SERVICE_TOKEN || null,
+        timeoutMs: env.ML_PLAN_TIMEOUT_MS,
       },
       app.log,
       (outcome) => metrics.mlCalls.inc({ outcome }),
@@ -402,6 +418,7 @@ export function buildApp({
   app.register(projectRoutes, { db });
   app.register(issueRoutes, { db, suggestions: suggest });
   app.register(subIssuesFromListRoutes, { db });
+  app.register(planRoutes, { db, planner: plans });
   app.register(discussionRoutes, { db });
   app.register(agentUndoRoutes, { db });
   app.register(myMeetingRoutes, { db });

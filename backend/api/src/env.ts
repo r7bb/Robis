@@ -120,6 +120,11 @@ const envSchema = z.object({
   S3_REGION: z.string().default('us-east-1'),
   /** Short: this sits between a keystroke and a hint. */
   ML_TIMEOUT_MS: z.coerce.number().int().min(50).max(5000).default(600),
+  /**
+   * For a project plan: someone pressed a button and waits for it, and the
+   * service's first plan fits its model (about a second), so longer.
+   */
+  ML_PLAN_TIMEOUT_MS: z.coerce.number().int().min(500).max(30_000).default(8000),
 });
 
 export type Env = z.infer<typeof envSchema>;

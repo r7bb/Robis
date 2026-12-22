@@ -378,7 +378,9 @@ their roles (design, frontend, backend, testing), and any tasks added by hand.
 It returns the platform and features it settled on, the questions worth asking
 (at most five), and the tasks in an order they can be done in, each with its
 assignee, start and end day, and what it waits for and why. It reads no
-workspace data, and it is not called from the API yet.
+workspace data. The API asks it for drafts (`POST /workspaces/:id/plans/draft`,
+sending member ids and roles, never names) and files an edited draft on a
+board in one step (`POST /workspaces/:id/projects/:id/plans`).
 
 **How it is built.** Nothing here is a paid service, and nothing is learned
 from anyone's workspace.
