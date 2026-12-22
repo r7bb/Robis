@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { awayNote } from '../frontend/features/plans/plan-words.ts';
+import { awayNote } from '@robis/web/features/plans/plan-words.ts';
 
 const people = [
   { id: 'ana', name: 'Ana' },
