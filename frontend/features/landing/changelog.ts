@@ -63,7 +63,7 @@ export const CHANGELOG: readonly Entry[] = [
     summary:
       'Writing to someone on holiday meant waiting on a reply that was not coming. Now a direct conversation says, above the box, when someone in it is away: “Ana is away today, back Wed 23 Dec.”, or each name when more than one is. And when you start an @mention, in a room, a post, a comment or a space’s thread, the people suggested show “Away today” with the day back, or “Away tomorrow”. Both read the days away people add on their account page, which only members of the workspace see.',
     checked:
-      'Tests for the line above a conversation: one person away with the day back, each named when more than one is, and nothing when nobody is. The suggestions use the line already tested for name hovers. Lint, typecheck, knip and docs:links. Not yet seen in a browser: the visitor sandbox holds one person, and neither shows you to yourself.',
+      'Tests for the line above a conversation: one person away with the day back, each named when more than one is, and nothing when nobody is. The suggestions use the line already tested for name hovers. Lint, typecheck, knip and docs:links. The visitor sandbox holds one person, and neither shows you to yourself, so a browser journey in CI checks both instead: with Ben away today, Ada’s @mention suggestion for him said “Away today”, and her conversation with him said he “is away today, back” on his day back.',
   },
   {
     date: '2026-12-22',
