@@ -1,7 +1,14 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
-import { consumeAuthToken, forgetStaleEmailChanges, issueAuthToken } from '@robis/auth';
-import { accountEvents, users } from '@robis/database';
+import {
+  consumeAuthToken,
+  forgetStaleEmailChanges,
+  generateSessionToken,
+  hashSessionToken,
+  issueAuthToken,
+} from '@robis/auth';
+import { accountEvents, signups, users } from '@robis/database';
 import { emailChangeLinkMail, emailChangeWarningMail, maskAddress } from '@robis/mailer';
+import { TERMS_VERSION } from '@robis/shared';
 import { and, eq } from 'drizzle-orm';
 import {
   ACTOR_PASSWORD,
@@ -253,6 +260,43 @@ describe('after a change', () => {
     const [note] = await mailsTo(ana.email, 'Your Robis email address');
     expect(note!.text).toContain('already belongs to a Robis account');
     expect(await mailsTo(ana.email, LINK)).toEqual([]);
+  });
+
+  test('sign-up cannot take an address just left, from a new link or an old one', async () => {
+    const ana = await createActor('Ana');
+    await move(ana, freshAddress());
+    // Ana's own sign-up was mailed there too; only what comes after counts.
+    const before = (await getMailer()).sent.length;
+
+    const started = await request('/auth/signup', {
+      method: 'POST',
+      payload: { email: ana.email },
+    });
+    // The same answer as ever, and nothing sent.
+    expect(started.statusCode).toBe(202);
+    expect((await getMailer()).sent.slice(before).filter((m) => m.to === ana.email)).toEqual([]);
+
+    // A link made before the move, finished after it.
+    const { ownerDb } = await getHarness();
+    const token = generateSessionToken();
+    await ownerDb.insert(signups).values({
+      email: ana.email,
+      tokenHash: hashSessionToken(token),
+      expiresAt: new Date(Date.now() + DAY),
+    });
+    const finished = await request('/auth/register', {
+      method: 'POST',
+      payload: {
+        token,
+        name: 'Someone Else',
+        username: `else_${Date.now()}`,
+        password: ACTOR_PASSWORD,
+        ageConfirmed: true,
+        termsVersion: TERMS_VERSION,
+      },
+    });
+    expect(finished.statusCode).toBe(409);
+    expect(finished.json().error).toBe('email_held');
   });
 
   test('changes nobody confirmed, and old addresses past their week, are forgotten', async () => {

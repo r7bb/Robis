@@ -64,6 +64,24 @@ export async function spendAuthToken(
 }
 
 /**
+ * Whether an account moved away from this address within the week: its
+ * warning link may yet put it back, so no one else may take it meanwhile.
+ */
+export async function addressKeptForLastOwner(
+  db: Executor,
+  address: string,
+  now: Date = new Date(),
+): Promise<boolean> {
+  const recently = new Date(now.getTime() - NOT_ME_TTL_MS);
+  const [holder] = await db
+    .select({ id: users.id })
+    .from(users)
+    .where(and(eq(users.previousEmail, address), gt(users.emailChangedAt, recently)))
+    .limit(1);
+  return Boolean(holder);
+}
+
+/**
  * Whether an address belongs to an account other than this one, or is one
  * another account left within the week: that owner's warning link may yet
  * put it back.

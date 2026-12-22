@@ -1,4 +1,5 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
+import { addressKeptForLastOwner } from '@robis/auth';
 import {
   type Database,
   queueSignupExistingMail,
@@ -158,6 +159,10 @@ export async function signupRoutes(
 
         if (account) {
           await queueSignupExistingMail(db, account.id);
+        } else if (await addressKeptForLastOwner(db, email)) {
+          // Left by an account within the week, and kept for it: nothing is
+          // sent, and the answer is the same as ever.
+          request.log.info('sign-up for an address kept for its last owner');
         } else if (!(await mayStart(request, email, inviteCode))) {
           // By invitation only, and none was given: nothing is sent, and the
           // answer is the same as ever, so it says nothing about the address.

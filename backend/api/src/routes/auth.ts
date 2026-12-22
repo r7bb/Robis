@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import {
+  addressKeptForLastOwner,
   changeStillWaiting,
   createSignInChallenge,
   hashPassword,
@@ -65,7 +66,7 @@ const FAILED_SIGN_IN_WINDOW_MS = 5 * 60_000;
  */
 class RegistrationRefused extends Error {
   constructor(
-    readonly reason: 'held' | 'taken',
+    readonly reason: 'held' | 'taken' | 'kept',
     readonly email: string,
   ) {
     super(`registration refused: ${reason}`);
@@ -189,6 +190,13 @@ export async function authRoutes(
       'terms_changed',
     );
 
+  // Said only to the holder of the link, who owns the inbox it names.
+  const addressKept = () =>
+    ApiError.conflict(
+      'That address left another Robis account this week and is kept for it for now; try again in a few days',
+      'email_held',
+    );
+
   const usernameHeld = () =>
     ApiError.conflict(
       'That username was let go recently, and is held for its last owner for now',
@@ -263,6 +271,10 @@ export async function authRoutes(
           // finds it used. Thrown refusals below roll the claim back.
           const email = await claimSignup(tx, tokenHash);
           if (!email) throw signupLinkInvalid();
+          // Left by an account within the week, whose warning may yet put it back.
+          if (await addressKeptForLastOwner(tx, email)) {
+            throw new RegistrationRefused('kept', email);
+          }
 
           // A held name is refused here; a taken one (or a lookalike of one)
           // is left to the unique indexes below, which cannot lose a race.
@@ -310,6 +322,9 @@ export async function authRoutes(
           throw error;
         });
 
+      if (outcome instanceof RegistrationRefused && outcome.reason === 'kept') {
+        throw addressKept();
+      }
       if (outcome instanceof RegistrationRefused) {
         // Only the holder of the link sees email_taken, and they own the
         // inbox it names, so this tells nobody else anything. The address is
