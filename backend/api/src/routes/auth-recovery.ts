@@ -4,6 +4,7 @@ import {
   hashPassword,
   removeAllPasskeys,
   revokeAllSessions,
+  revokeAuthTokens,
   revokeSignInChallenges,
 } from '@robis/auth';
 import { type Database, queuePasswordResetMail, recordAccountEvent, users } from '@robis/database';
@@ -211,6 +212,8 @@ export async function authRecoveryRoutes(app: FastifyInstance, opts: RecoveryDep
       const ended = await db.transaction(async (tx) => {
         const userId = await consumeAuthToken(tx, input.token, 'not_me');
         if (!userId) return false;
+        // Every other alert's link too: what they would do is done.
+        await revokeAuthTokens(tx, userId, 'not_me');
         await revokeAllSessions(tx, userId);
         await revokeSignInChallenges(tx, userId);
         await forgetDevices(tx, userId);

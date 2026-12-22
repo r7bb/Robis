@@ -33,6 +33,8 @@ export const MAIL_NEW_DEVICE_JOB = 'mail.new_device';
 export const MAIL_WEEKLY_SUMMARY_JOB = 'mail.weekly_summary';
 /** A personal access token of theirs stops within the week. */
 export const MAIL_TOKEN_EXPIRY_JOB = 'mail.token_expiry';
+/** How they sign in just changed: a password, two-factor, a passkey or a token. */
+export const MAIL_ACCOUNT_CHANGE_JOB = 'mail.account_change';
 
 export const MAIL_JOBS = [
   MAIL_PASSWORD_RESET_JOB,
@@ -45,6 +47,7 @@ export const MAIL_JOBS = [
   MAIL_NEW_DEVICE_JOB,
   MAIL_WEEKLY_SUMMARY_JOB,
   MAIL_TOKEN_EXPIRY_JOB,
+  MAIL_ACCOUNT_CHANGE_JOB,
 ] as const;
 
 /** A sign-up waiting for its link: the job names the row, never the address. */
@@ -64,6 +67,16 @@ export type DigestMailPayload = { userId: string; day: string };
 export type WeeklySummaryMailPayload = { userId: string; week: string };
 /** The token about to stop: its name, owner and day are read from it at send time. */
 export type TokenExpiryMailPayload = { tokenId: string };
+/**
+ * A change to how an account signs in, as its trail recorded it: what, when,
+ * and the name its owner gave a passkey or token. Never a secret.
+ */
+export type AccountChangeMailPayload = {
+  userId: string;
+  change: string;
+  at: string;
+  name: string | null;
+};
 /** The session the new browser started: its browser and time are read from it. */
 export type NewDeviceMailPayload = { sessionId: string };
 
@@ -109,6 +122,21 @@ export async function queueNewDeviceMail(db: Executor, sessionId: string) {
     })
     .onConflictDoNothing();
   await wakeWorkers(db, MAIL_NEW_DEVICE_JOB);
+}
+
+/** Tell an account's owner how they sign in just changed, with a way back if it was not them. */
+export async function queueAccountChangeMail(db: Executor, payload: AccountChangeMailPayload) {
+  await db
+    .insert(jobs)
+    .values({
+      kind: MAIL_ACCOUNT_CHANGE_JOB,
+      payload: JSON.stringify(payload),
+      runAt: new Date(),
+      maxAttempts: MAIL_ATTEMPTS,
+      traceParent: currentTraceparent(),
+    })
+    .onConflictDoNothing();
+  await wakeWorkers(db, MAIL_ACCOUNT_CHANGE_JOB);
 }
 
 /** Tell a token's owner it stops soon. */

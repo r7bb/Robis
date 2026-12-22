@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **An email when how you sign in changes** (2026-12-22). A new password,
+  two-factor turned on or off, new recovery codes, a passkey added or an API
+  token made: each is emailed to you, with a link to undo every way in if it
+  was not you.
 - **Rename a passkey** (2026-12-22). Each passkey on your account page has
   Rename, so “Phone” can become “Work phone” without removing it and adding
   it again.

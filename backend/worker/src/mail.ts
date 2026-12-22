@@ -27,6 +27,7 @@ import {
   workspaceInvitationMail,
 } from '@robis/mailer';
 import { eq } from 'drizzle-orm';
+import { accountChangeMailHandlers } from './account-change-mail.ts';
 import { notificationMailHandlers } from './notification-mail.ts';
 import type { Handlers } from './runner.ts';
 import { tokenExpiryMailHandlers } from './token-expiry.ts';
@@ -56,6 +57,7 @@ export function mailHandlers(deps: { mailer: Mailer; webOrigin: string }): Handl
     ...notificationMailHandlers(deps),
     ...weeklySummaryHandlers(deps),
     ...tokenExpiryMailHandlers(deps),
+    ...accountChangeMailHandlers(deps),
 
     [MAIL_PASSWORD_RESET_JOB]: async (payload, { db }) => {
       const { userId } = payload as AccountMailPayload;

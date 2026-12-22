@@ -2,6 +2,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import { and, asc, desc, eq, gt, lt, sql } from 'drizzle-orm';
 import { AUDIT_KEY_ID, auditKeyring } from './audit-keys.ts';
 import type { Database, Executor, Tx } from './index.ts';
+import { type AccountChangeMailPayload, queueAccountChangeMail } from './mail-jobs.ts';
 import { accountEvents } from './schema.ts';
 
 /**
@@ -53,6 +54,37 @@ export const ACCOUNT_EVENT_TYPES = [
 ] as const;
 
 export type AccountEventType = (typeof ACCOUNT_EVENT_TYPES)[number];
+
+/**
+ * The changes to how an account signs in that its owner is also told of by
+ * email, with a way back if it was not them: each one is a new way in, or
+ * one fewer lock. Taking a way in away (a passkey removed, a token revoked)
+ * is not mailed; nor is anything the owner only reads.
+ */
+function changeMailOf(
+  userId: string,
+  change: AccountEventType,
+  options: AccountEventOptions,
+  at: Date,
+): AccountChangeMailPayload {
+  const name = options.payload?.name;
+  return {
+    userId: userId.toLowerCase(),
+    change,
+    at: at.toISOString(),
+    name: typeof name === 'string' ? name : null,
+  };
+}
+
+export const MAILED_ACCOUNT_CHANGES: ReadonlySet<AccountEventType> = new Set([
+  'auth.password_changed',
+  'auth.password_reset',
+  'auth.two_factor_enabled',
+  'auth.two_factor_disabled',
+  'auth.recovery_codes_replaced',
+  'auth.passkey_added',
+  'auth.token_created',
+]);
 
 const HASH_TAG = 'acct-v1';
 const SEPARATOR = '\x1f';
@@ -146,6 +178,10 @@ export async function recordAccountEvent(
     keyId: auditKeyring().currentId,
   };
   await tx.insert(accountEvents).values({ ...fields, hash: accountHash(fields) });
+  // In the same transaction: told if and only if it was recorded.
+  if (MAILED_ACCOUNT_CHANGES.has(eventType)) {
+    await queueAccountChangeMail(tx, changeMailOf(id, eventType, options, fields.createdAt));
+  }
 }
 
 /** The same, in a transaction of its own, for callers outside one. */
@@ -155,7 +191,17 @@ export function recordAccountEventNow(
   eventType: AccountEventType,
   options: AccountEventOptions = {},
 ) {
-  return db.transaction((tx) => recordAccountEvent(tx, userId, eventType, options));
+  return db
+    .transaction((tx) => recordAccountEvent(tx, userId, eventType, options))
+    .catch(async (error: unknown) => {
+      // The change it records has already happened; if the trail could not
+      // take it (its lock timed out under a flood of failed sign-ins), the
+      // owner is still told. The error still reaches the caller.
+      if (MAILED_ACCOUNT_CHANGES.has(eventType)) {
+        await queueAccountChangeMail(db, changeMailOf(userId, eventType, options, new Date()));
+      }
+      throw error;
+    });
 }
 
 /** Writes scheduled for after a reply, so a caller can wait for them. */

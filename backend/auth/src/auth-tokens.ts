@@ -1,6 +1,6 @@
 import { type AuthTokenPurpose, authTokens, type Executor } from '@robis/database';
 import { EMAIL_VERIFICATION_TTL_MINUTES, PASSWORD_RESET_TTL_MINUTES } from '@robis/shared';
-import { and, eq, gt, lt } from 'drizzle-orm';
+import { and, desc, eq, gt, lt, notInArray, sql } from 'drizzle-orm';
 import { generateSessionToken, hashSessionToken } from './tokens.ts';
 
 /**
@@ -46,8 +46,12 @@ export function ttlMinutesFor(purpose: AuthTokenPurpose): number {
 
 export type IssuedToken = { token: string; expiresAt: Date };
 
+/** The "not me" links an account may hold at once: the newest, from its latest alerts. */
+export const NOT_ME_LINKS_MAX = 20;
+
 /**
- * Issue a token, replacing any earlier one for the same user and purpose.
+ * Issue a token, replacing any earlier one for the same user and purpose
+ * ("not me" links aside: those are kept side by side).
  *
  * The replacement matters: without it, asking for a second reset link leaves
  * the first live for the rest of its own lifetime, so an older message that
@@ -71,16 +75,37 @@ export async function issueAuthToken(
 ): Promise<IssuedToken> {
   const token = generateSessionToken();
   const expiresAt = new Date(issuedAt.getTime() + ttlFor(purpose));
+  const row = { userId, purpose, tokenHash: hashSessionToken(token), expiresAt };
+
+  if (purpose === 'not_me') {
+    // One more beside the others: each alert's link stays good until one
+    // is spent, which spends them all. Only the newest few are kept.
+    await db.insert(authTokens).values({ ...row, createdAt: issuedAt });
+    await keepNewestNotMe(db, userId);
+    return { token, expiresAt };
+  }
 
   await db
     .insert(authTokens)
-    .values({ userId, purpose, tokenHash: hashSessionToken(token), expiresAt })
+    .values(row)
     .onConflictDoUpdate({
       target: [authTokens.userId, authTokens.purpose],
-      set: { tokenHash: hashSessionToken(token), expiresAt, createdAt: issuedAt },
+      targetWhere: sql`${authTokens.purpose} <> 'not_me'`,
+      set: { tokenHash: row.tokenHash, expiresAt, createdAt: issuedAt },
     });
 
   return { token, expiresAt };
+}
+
+async function keepNewestNotMe(db: Executor, userId: string) {
+  const mine = and(eq(authTokens.userId, userId), eq(authTokens.purpose, 'not_me'));
+  const newest = db
+    .select({ id: authTokens.id })
+    .from(authTokens)
+    .where(mine)
+    .orderBy(desc(authTokens.createdAt), desc(authTokens.id))
+    .limit(NOT_ME_LINKS_MAX);
+  await db.delete(authTokens).where(and(mine, notInArray(authTokens.id, newest)));
 }
 
 /** Drop a user's tokens for one purpose, without issuing a replacement. */

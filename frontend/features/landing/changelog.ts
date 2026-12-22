@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-22',
     area: 'Security',
+    title: 'An email when how you sign in changes',
+    brief:
+      'A new password, two-factor turned on or off, new recovery codes, a passkey added or an API token made: each is emailed to you, with a link to undo every way in if it was not you.',
+    summary:
+      'Robis emailed you about a sign-in from a new browser, but not when someone already signed in changed how the account is reached. Now each of those is emailed to your confirmed address as it happens: the password changed or reset, two-factor sign-in turned on or off, recovery codes replaced, a passkey added or an API token made, naming the passkey or token and the time in UTC. If it was not you, the link in the mail signs out everywhere, revokes every API token and removes every passkey, after asking first; then reset your password. Each mail’s link stays good when a later one arrives, so a second change cannot bury the first warning, and using any one of them spends the rest. Taking a way in away (removing a passkey, revoking a token) is not mailed. The mail goes out with the record in your sign-in history and, if that record could not be written, is sent anyway. An address never confirmed gets none, so an account made with someone else’s address cannot fill their inbox. This uses the email address you already gave.',
+    checked:
+      'Tests through the API that a new token is mailed once by name without its secret, that its link signs out here and stops the token, that a new password is mailed and a revoked token is not, that an earlier mail’s link still works after a later mail and spends the later one, that an unconfirmed address gets nothing, that at most 20 such links are kept per account, and that the mail names a passkey on one line, says the time in UTC and, for two-factor turned off, to turn it back on. The new-browser, reset, verification, two-factor, passkey, token, trail and sign-in tests still pass. A security review found no critical or high issues; its points on one mail voiding another’s link, a mail lost when the trail could not be written, and mail to unconfirmed addresses are fixed here. Lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-22',
+    area: 'Security',
     title: 'Rename a passkey',
     brief:
       'Each passkey on your account page has Rename, so “Phone” can become “Work phone” without removing it and adding it again.',

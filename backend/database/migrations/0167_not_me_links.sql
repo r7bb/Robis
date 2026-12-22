@@ -1,0 +1,2 @@
+DROP INDEX "auth_tokens_user_purpose_key";--> statement-breakpoint
+CREATE UNIQUE INDEX "auth_tokens_user_purpose_key" ON "auth_tokens" USING btree ("user_id","purpose") WHERE "auth_tokens"."purpose" <> 'not_me';

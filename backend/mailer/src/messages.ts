@@ -104,6 +104,83 @@ export function newDeviceMail(
   };
 }
 
+/** What changed, as each account-change mail says it, by the trail's word for it. */
+const ACCOUNT_CHANGES: Readonly<
+  Record<string, { subject: string; said: (name: string | null) => string; after?: string }>
+> = {
+  'auth.password_changed': {
+    subject: 'Your Robis password was changed',
+    said: () => 'The password for your Robis account was changed',
+  },
+  'auth.password_reset': {
+    subject: 'Your Robis password was reset',
+    said: () => 'The password for your Robis account was reset from an email link',
+  },
+  'auth.two_factor_enabled': {
+    subject: 'Two-factor sign-in was turned on',
+    said: () => 'Two-factor sign-in was turned on for your Robis account',
+  },
+  'auth.two_factor_disabled': {
+    subject: 'Two-factor sign-in was turned off',
+    said: () => 'Two-factor sign-in was turned off for your Robis account',
+    after: ', and turn two-factor sign-in back on',
+  },
+  'auth.recovery_codes_replaced': {
+    subject: 'New recovery codes for your Robis account',
+    said: () =>
+      'New two-factor recovery codes were made for your Robis account, and the old ones stopped working',
+  },
+  'auth.passkey_added': {
+    subject: 'A passkey was added to your Robis account',
+    said: (name) =>
+      name
+        ? `A passkey called "${oneLine(name)}" was added to your Robis account`
+        : 'A passkey was added to your Robis account',
+  },
+  'auth.token_created': {
+    subject: 'An API token was made for your Robis account',
+    said: (name) =>
+      name
+        ? `An API token called "${oneLine(name)}" was made for your Robis account`
+        : 'An API token was made for your Robis account',
+  },
+};
+
+/** Whether there is a mail for this change. */
+export function isMailedAccountChange(change: string): boolean {
+  return Object.hasOwn(ACCOUNT_CHANGES, change);
+}
+
+/**
+ * How an account signs in just changed. If it was not its owner, the link
+ * signs out everywhere, revokes every API token and removes every passkey;
+ * like the new-browser mail's, it leads to a page that asks first.
+ */
+export function accountChangeMail(
+  to: string,
+  change: { change: string; at: Date; name: string | null },
+  notMeLink: string,
+  expiresInMinutes: number,
+): Mail {
+  const words = ACCOUNT_CHANGES[change.change];
+  if (!words) throw new Error(`No account-change mail for ${change.change}`);
+  return {
+    to,
+    subject: words.subject,
+    text: [
+      `${words.said(change.name)}, on ${whenInUtc(change.at)}.`,
+      '',
+      'If that was you, there is nothing to do.',
+      '',
+      'If it was not, open this link to sign out of Robis everywhere, revoke every',
+      'API token and remove every passkey:',
+      notMeLink,
+      '',
+      `The link works once, for ${humanDuration(expiresInMinutes)}. Then reset your password${words.after ?? ''}.`,
+    ].join('\n'),
+  };
+}
+
 /** A day as the mail says it, in UTC: "Tue 29 Dec 2026". */
 function dayInUtc(at: Date): string {
   return new Intl.DateTimeFormat('en-GB', {

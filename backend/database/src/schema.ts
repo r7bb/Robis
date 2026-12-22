@@ -324,8 +324,15 @@ export const authTokens = pgTable(
      * under READ COMMITTED lets two concurrent requests both delete nothing
      * and both insert, leaving two live links. A unique index turns that into
      * an upsert with one winner.
+     *
+     * Not for "this was not me" links: each alert mail carries its own, and
+     * a later mail must not void the link in an earlier one (an intruder's
+     * second change would otherwise bury the first warning). Spending one
+     * spends them all; issuing keeps the newest few.
      */
-    uniqueIndex('auth_tokens_user_purpose_key').on(t.userId, t.purpose),
+    uniqueIndex('auth_tokens_user_purpose_key')
+      .on(t.userId, t.purpose)
+      .where(sql`${t.purpose} <> 'not_me'`),
     // The cleanup job sweeps by expiry.
     index('auth_tokens_expires_at_idx').on(t.expiresAt),
   ],

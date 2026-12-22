@@ -239,14 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **An email when how you sign in changes.** A new password, two-factor
+  turned on or off, new recovery codes, a passkey added or an API token
+  made: each is emailed to you, with a link to undo every way in if it was
+  not you.
 - **Rename a passkey.** Each passkey on your account page has Rename, so
   “Phone” can become “Work phone” without removing it and adding it again.
 - **Sign out one session.** Each other browser in Active sessions has its
   own Sign out, so a lost phone can be signed out without signing out
   everywhere else.
-- **Find a setting on your account page.** Your account page opens with Jump
-  to a setting, its sections now sit in four groups, and the command palette
-  finds every one of them by name.
 
 <!-- latest:end -->
 
