@@ -232,9 +232,12 @@ the arrows for a task added by hand score 0.80 F1 against 0.66 for the
 template alone. A first model for "does task A wait for task B" lost to the
 plain template (0.49) and was removed. The API drafts a plan through it and files an
 edited plan on a board in one step (an issue, its tasks as sub-issues with
-assignees and estimates, blocked-by links). A board's Plan a project button
-and Sapha ("plan a calculator app on Web") open it: describe the app and the
-people, answer its questions, then edit a lane per person before adding it.
+assignees, estimates and due days counted in working days from the day work
+starts, blocked-by links). A board's Plan a project button, the command
+palette and Sapha ("plan a calculator app on Web") open it: describe the app
+and the people, answer its questions, then edit a lane per person before
+adding it. Working days skip weekends only; holidays and time off are not
+counted.
 
 ---
 
