@@ -17,7 +17,7 @@ import {
   planOrder,
   positionBetween,
 } from '@robis/shared';
-import { and, asc, eq, sql } from 'drizzle-orm';
+import { and, asc, eq, ne, sql } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
@@ -106,11 +106,11 @@ async function openBoard(tx: Tx, workspaceId: string, projectId: string) {
 type Filed = { planKey: string; id: string; key: string; title: string };
 
 /** The board's top card before the plan goes in, so the plan can sit above it. */
-async function topOf(tx: Tx, projectId: string): Promise<string | null> {
+async function topOf(tx: Tx, projectId: string, besides: string): Promise<string | null> {
   const [first] = await tx
     .select({ position: issues.position })
     .from(issues)
-    .where(eq(issues.projectId, projectId))
+    .where(and(eq(issues.projectId, projectId), ne(issues.id, besides)))
     .orderBy(asc(issues.position))
     .limit(1);
   return first?.position ?? null;
@@ -142,11 +142,13 @@ async function fileAll(
       input: createIssueSchema.parse(input),
       quiet,
     });
-  const below = await topOf(tx, projectId);
   const parent = await file(
-    { id: body.planId, title: body.title, description: body.description },
+    { id: body.planId, title: body.title, description: body.description, dueOn: body.dueOn },
     false,
   );
+  // Read after the parent is filed: filing it took the board's issue
+  // counter, so no other card can land on top while the tasks are stacked.
+  const below = await topOf(tx, projectId, parent.id);
   const byKey = new Map(body.tasks.map((task) => [task.key, task]));
   const filed = new Map<string, Filed>();
   let above = parent.position;
@@ -159,6 +161,7 @@ async function fileAll(
         parentId: parent.id,
         assigneeId: task.assigneeId ?? null,
         estimateMinutes: task.days ? planEstimateMinutes(task.days) : null,
+        dueOn: task.dueOn,
       },
       true,
     );

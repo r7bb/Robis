@@ -1,4 +1,6 @@
 import type { PlanRole } from '@robis/shared';
+import { dateFormat } from '../../lib/i18n/format.ts';
+import { endDayOf, workDayOn } from '../../lib/work-days.ts';
 
 /** The words the plan screens share, so each kind of work reads the same everywhere. */
 
@@ -33,6 +35,20 @@ export function dayRange(start: number, end: number): string {
   const first = Math.floor(start) + 1;
   const last = Math.max(first, Math.ceil(end));
   return first === last ? `Day ${first}` : `Days ${first} to ${last}`;
+}
+
+/** A day on the plan's calendar, as "Mon 4 Jan". */
+export function planDay(day: string): string {
+  return dateFormat({ weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(
+    new Date(`${day}T00:00:00Z`),
+  );
+}
+
+/** The days a task runs, on the calendar, when the plan starts on `start`. */
+export function dateRange(start: string, from: number, end: number): string {
+  const first = workDayOn(start, from);
+  const last = endDayOf(start, from, end);
+  return first === last ? planDay(first) : `${planDay(first)} to ${planDay(last)}`;
 }
 
 /** Why a plan could not be drafted or filed, in words for the person waiting. */

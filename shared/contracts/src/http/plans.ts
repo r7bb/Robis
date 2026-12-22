@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { uuid } from '../schemas.ts';
+import { dueDateSchema, uuid } from '../schemas.ts';
 import { workspaceParams } from './common.ts';
 import { contract } from './contract.ts';
 
@@ -121,6 +121,8 @@ const createBody = z.object({
   /** The issue the tasks become sub-issues of. */
   title,
   description: z.string().max(20_000).optional(),
+  /** When the whole plan should be done: the parent issue's due day. */
+  dueOn: dueDateSchema.optional(),
   tasks: z
     .array(
       z.object({
@@ -128,6 +130,8 @@ const createBody = z.object({
         title,
         assigneeId: uuid.nullable().optional(),
         days: days.nullable().optional(),
+        /** The working day it should end on, from the plan's start day. */
+        dueOn: dueDateSchema.optional(),
         /** Keys of tasks in this plan it waits for. */
         waitsFor: z.array(planKey).max(PLAN_TASKS_MAX).optional(),
         /** Its description, such as why it waits. */
@@ -168,7 +172,7 @@ export const planContracts = {
     method: 'POST',
     path: '/workspaces/:workspaceId/projects/:projectId/plans',
     summary:
-      'File a plan on a board in one step: an issue, its tasks as sub-issues with assignees and estimates, and blocked-by links between them; refused if the links make a loop, and with 409 if a plan with the same planId is already filed.',
+      'File a plan on a board in one step: an issue, its tasks as sub-issues with assignees, estimates and due days, and blocked-by links between them; refused if the links make a loop, and with 409 if a plan with the same planId is already filed.',
     params: workspaceParams.extend({ projectId: z.string() }),
     body: createBody,
     status: 201,

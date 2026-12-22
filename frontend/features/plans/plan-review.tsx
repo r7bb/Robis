@@ -6,8 +6,9 @@ import { Avatar } from '../../components/ui/avatar.tsx';
 import { Button, InlineError } from '../../components/ui/primitives.tsx';
 import type { Member } from '../../lib/api.ts';
 import { lanesOf, type Schedule } from '../../lib/plan-model.ts';
+import { endDayOf, usableStart } from '../../lib/work-days.ts';
 import { PlanTaskCard, type TaskEdits } from './plan-task.tsx';
-import { daysLabel, FIELD, ROLE_LABELS } from './plan-words.ts';
+import { daysLabel, FIELD, planDay, ROLE_LABELS } from './plan-words.ts';
 
 /**
  * The last step: the plan as lanes, one per person, each task placed in
@@ -17,6 +18,8 @@ import { daysLabel, FIELD, ROLE_LABELS } from './plan-words.ts';
 export function PlanReview({
   title,
   onTitle,
+  startOn,
+  onStartOn,
   plan,
   people,
   laneIds,
@@ -33,6 +36,9 @@ export function PlanReview({
 }: {
   title: string;
   onTitle: (title: string) => void;
+  /** The day work starts, as typed; empty for no due days. */
+  startOn: string;
+  onStartOn: (day: string) => void;
   plan: Schedule;
   /** Everyone who may be given a task. */
   people: readonly Member[];
@@ -56,6 +62,7 @@ export function PlanReview({
   const lanes = lanesOf(plan.tasks, laneIds);
   // One person, or one long chain: marking every task would say nothing.
   const everyTaskSetsTheEnd = plan.tasks.every((task) => task.critical);
+  const start = usableStart(startOn);
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (!notReady && !busy) onFile();
@@ -82,8 +89,29 @@ export function PlanReview({
           onChange={(event) => onTitle(event.target.value)}
         />
       </div>
+      <div className="space-y-2">
+        <label htmlFor="plan-start" className="text-sm font-medium text-content">
+          Work starts on
+        </label>
+        <input
+          id="plan-start"
+          type="date"
+          className={`${FIELD} sm:max-w-[14rem]`}
+          value={startOn}
+          aria-describedby="plan-start-hint"
+          onChange={(event) => onStartOn(event.target.value)}
+        />
+        <p id="plan-start-hint" className="text-xs text-muted">
+          {start
+            ? 'Each task is due on the working day it should end, weekends skipped. Clear the day to add the tasks without due days.'
+            : 'No due days: the tasks go on the board undated. Pick a day to date them.'}
+        </p>
+      </div>
       <p className="text-sm text-muted">
-        {plan.tasks.length} tasks, about {daysLabel(plan.finishDay)} of work from start to finish.
+        {plan.tasks.length} tasks, about {daysLabel(plan.finishDay)} of work from start to finish
+        {start && plan.tasks.length
+          ? `, done by ${planDay(endDayOf(start, 0, plan.finishDay))}.`
+          : '.'}
         {everyTaskSetsTheEnd
           ? ' One after another, every task moves the finish day if it runs late.'
           : ' Tasks marked as setting the finish day move it if they run late.'}
@@ -128,6 +156,7 @@ export function PlanReview({
                       task={task}
                       all={plan.tasks}
                       finishDay={plan.finishDay}
+                      start={start}
                       markCritical={!everyTaskSetsTheEnd}
                       people={people}
                       open={open === task.key}

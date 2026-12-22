@@ -2363,9 +2363,9 @@ File an issue; it takes the next number in its project.
 
 ### `POST /workspaces/{workspaceId}/projects/{projectId}/plans`
 
-File a plan on a board in one step: an issue, its tasks as sub-issues with assignees and estimates, and blocked-by links between them; refused if the links make a loop, and with 409 if a plan with the same planId is already filed.
+File a plan on a board in one step: an issue, its tasks as sub-issues with assignees, estimates and due days, and blocked-by links between them; refused if the links make a loop, and with 409 if a plan with the same planId is already filed.
 
-- Body: `planId`, `title` (required), `description`, `tasks` (required)
+- Body: `planId`, `title` (required), `description`, `dueOn`, `tasks` (required)
 - Answers: 201
 - Name: `plans.create`
 

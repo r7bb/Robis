@@ -7,6 +7,7 @@ import {
   planOrder,
   planWouldLoop,
 } from '@robis/shared';
+import { endDayOf, usableStart } from './work-days.ts';
 
 /**
  * A drafted project plan as the review step edits it: tasks with who does
@@ -196,23 +197,44 @@ function noteOf(task: PlanTask, titles: Map<string, string>): string | undefined
 
 /** The request that files the plan, its tasks in the order they can be done. */
 export function toCreateBody(
-  plan: { planId: string; title: string; description?: string },
+  plan: { planId: string; title: string; description?: string; startOn?: string | null },
   tasks: readonly PlanTask[],
 ): PlanCreateRequest {
   const titles = new Map(tasks.map((task) => [task.key, task.title]));
+  const due = dueDays(tasks, plan.startOn ?? null);
   return {
     planId: plan.planId,
     title: plan.title.trim(),
     ...(plan.description?.trim() ? { description: plan.description.trim() } : {}),
+    ...(due ? { dueOn: due.finish } : {}),
     tasks: ordered(tasks).map((task) => ({
       key: task.key,
       title: task.title.trim(),
       assigneeId: task.assigneeId,
       days: task.days,
+      ...(due?.byKey.has(task.key) ? { dueOn: due.byKey.get(task.key) } : {}),
       ...(task.waitsFor.length ? { waitsFor: task.waitsFor } : {}),
       ...(noteOf(task, titles) ? { note: noteOf(task, titles) } : {}),
     })),
   };
+}
+
+/**
+ * The day each task is due when the plan starts on `startOn`: the working
+ * day its stretch of the schedule ends on, and the plan's last for the
+ * whole. None without a usable start day.
+ */
+export function dueDays(
+  tasks: readonly PlanTask[],
+  startOn: string | null,
+): { byKey: Map<string, string>; finish: string } | null {
+  const start = startOn ? usableStart(startOn) : null;
+  if (!start || !tasks.length) return null;
+  const plan = schedule(tasks);
+  const byKey = new Map(
+    plan.tasks.map((task) => [task.key, endDayOf(start, task.start, task.end)]),
+  );
+  return { byKey, finish: endDayOf(start, 0, plan.finishDay) };
 }
 
 /** One row per person on the plan, in the order given, then tasks nobody has. */
@@ -251,14 +273,29 @@ export function redrafted(
   const added = previous.filter(
     (task) => task.key.startsWith('added-') && !kept.some((k) => k.key === task.key),
   );
-  const all = [...kept, ...added];
-  const keys = new Set(all.map((task) => task.key));
-  const merged = all.map((task) =>
+  const merged = withKnownWaits([...kept, ...added]);
+  if (planOrder(merged).ok) return merged;
+  // Their arrows and the new draft's make a loop: keep what they changed and
+  // added, with the new draft's arrows on its own tasks. The draft never
+  // waits for a task added by hand, so this cannot loop.
+  const freshWaits = new Map(fresh.map((task) => [task.key, task.waitsFor]));
+  const calmer = withKnownWaits(
+    merged.map((task) => {
+      const waitsFor = freshWaits.get(task.key);
+      return waitsFor ? { ...task, waitsFor } : task;
+    }),
+  );
+  return planOrder(calmer).ok ? calmer : [...fresh];
+}
+
+/** Waits on a task no longer in the plan go. */
+function withKnownWaits(tasks: readonly PlanTask[]): PlanTask[] {
+  const keys = new Set(tasks.map((task) => task.key));
+  return tasks.map((task) =>
     task.waitsFor.every((key) => keys.has(key))
       ? task
       : { ...task, waitsFor: task.waitsFor.filter((key) => keys.has(key)) },
   );
-  return planOrder(merged).ok ? merged : [...fresh];
 }
 
 /** Why the plan cannot be added yet, in words; null when it can. */

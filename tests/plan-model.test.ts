@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import {
   clampDays,
+  dueDays,
   fromDraft,
   lanesOf,
   notReadyReason,
@@ -122,6 +123,31 @@ describe('filing', () => {
     });
   });
 
+  test('with a start day, each task is due on the working day it ends and the issue on the last', () => {
+    // Monday 4 January 2027; Ana does the API (3 days), then the screens (2.5).
+    const tasks = [
+      task('api', { days: 3, assigneeId: 'ana' }),
+      task('ui', { days: 2.5, assigneeId: 'ana', waitsFor: ['api'] }),
+      task('docs', { days: 0.5 }),
+    ];
+    const body = toCreateBody({ planId: 'p', title: 'Build it', startOn: '2027-01-04' }, tasks);
+    expect(body.dueOn).toBe('2027-01-11');
+    expect(Object.fromEntries(body.tasks.map((t) => [t.key, t.dueOn]))).toEqual({
+      api: '2027-01-06',
+      docs: '2027-01-04',
+      ui: '2027-01-11',
+    });
+    expect(dueDays(tasks, '2027-01-04')?.finish).toBe('2027-01-11');
+  });
+
+  test('without a usable start day, nothing is given a due day', () => {
+    for (const startOn of [null, '', '1999-01-01']) {
+      const body = toCreateBody({ planId: 'p', title: 'Build it', startOn }, [task('a')]);
+      expect(body.dueOn).toBeUndefined();
+      expect(body.tasks[0]?.dueOn).toBeUndefined();
+    }
+  });
+
   test('a plan says why it cannot be added yet', () => {
     expect(notReadyReason(' ', [task('a')])).toBe('Give the issue it goes under a title.');
     expect(notReadyReason('Plan', [])).toBe('Add a task first.');
@@ -164,6 +190,21 @@ describe('drafting again after more answers', () => {
       ['screens', 'SCREENS', 1, 'ben', []],
       ['tests', 'TESTS', 1, null, []],
       ['added-1', 'Logo', 1, null, []],
+    ]);
+  });
+
+  test('when their arrows and the new draft loop, their changes stay with the draft arrows', () => {
+    const before = [
+      task('a', { title: 'My A', edited: true, waitsFor: ['b'] }),
+      task('b'),
+      task('added-1', { title: 'Logo', waitsFor: ['a'] }),
+    ];
+    const fresh = [task('a'), task('b', { waitsFor: ['a'] })];
+    const after = redrafted(fresh, before, new Set());
+    expect(after.map((t) => [t.key, t.title, t.waitsFor])).toEqual([
+      ['a', 'My A', []],
+      ['b', 'B', ['a']],
+      ['added-1', 'Logo', ['a']],
     ]);
   });
 

@@ -50585,7 +50585,7 @@
     "/workspaces/{workspaceId}/projects/{projectId}/plans": {
       "post": {
         "operationId": "plans.create",
-        "summary": "File a plan on a board in one step: an issue, its tasks as sub-issues with assignees and estimates, and blocked-by links between them; refused if the links make a loop, and with 409 if a plan with the same planId is already filed.",
+        "summary": "File a plan on a board in one step: an issue, its tasks as sub-issues with assignees, estimates and due days, and blocked-by links between them; refused if the links make a loop, and with 409 if a plan with the same planId is already filed.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -50628,6 +50628,11 @@
                     "type": "string",
                     "maxLength": 20000
                   },
+                  "dueOn": {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                  },
                   "tasks": {
                     "minItems": 1,
                     "maxItems": 80,
@@ -50667,6 +50672,11 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "dueOn": {
+                          "type": "string",
+                          "format": "date",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
                         },
                         "waitsFor": {
                           "maxItems": 80,

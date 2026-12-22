@@ -132,6 +132,7 @@ describe('filing a plan', () => {
       payload: {
         title: 'Plan: calculator',
         description: 'Finishes in about 6 working days.',
+        dueOn: '2027-01-12',
         tasks: [
           { key: 'contract', title: 'Agree the API contract', assigneeId: ben.id, days: 0.5 },
           {
@@ -148,6 +149,7 @@ describe('filing a plan', () => {
             days: 3,
             waitsFor: ['contract'],
             note: 'Waits for the contract: needs the agreed API contract.',
+            dueOn: '2027-01-07',
           },
           { key: 'connect', title: 'Connect them', waitsFor: ['core-api', 'core-ui'] },
         ],
@@ -191,6 +193,12 @@ describe('filing a plan', () => {
     expect(coreUi.assigneeId).toBe(owner.id);
     expect(coreUi.estimateMinutes).toBe(3 * 8 * 60);
     expect(coreUi.description).toContain('needs the agreed API contract');
+    expect(coreUi.dueOn).toBe('2027-01-07');
+    const parent = (await request(`${ws}/issues/${body.parent.id}`, { actor: owner })).json().issue;
+    expect(parent.dueOn).toBe('2027-01-12');
+    const connect = (await request(`${ws}/issues/${byPlan.connect}`, { actor: owner })).json()
+      .issue;
+    expect(connect.dueOn).toBeNull();
 
     const blocks = (
       await request(`${ws}/issues/${byPlan.connect}/blocks`, { actor: owner })

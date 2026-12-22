@@ -5,6 +5,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ApiError, call } from '../../lib/api.ts';
+import { localToday } from '../../lib/due-date.ts';
 import { issueHref } from '../../lib/links.ts';
 import {
   fromDraft,
@@ -21,6 +22,7 @@ import {
   withWait,
 } from '../../lib/plan-model.ts';
 import { usePeople } from '../../lib/use-people.ts';
+import { nextWorkDay } from '../../lib/work-days.ts';
 import { PlanDescribe, type PlanPerson } from './plan-describe.tsx';
 import { PlanQuestions } from './plan-questions.tsx';
 import { PlanReview } from './plan-review.tsx';
@@ -41,6 +43,9 @@ function leavesThisPage(event: MouseEvent): boolean {
   const link = (event.target as Element | null)?.closest?.('a[href]');
   if (!(link instanceof HTMLAnchorElement) || (link.target && link.target !== '_self'))
     return false;
+  // Elsewhere on the web, the tab's own leave warning asks; mail, phone
+  // and download links do not leave at all.
+  if (link.origin !== window.location.origin || link.hasAttribute('download')) return false;
   return link.pathname !== window.location.pathname;
 }
 
@@ -111,6 +116,8 @@ export function PlanWizard({
   const [draft, setDraft] = useState<PlanDraft | null>(null);
   const [tasks, setTasks] = useState<PlanTask[]>([]);
   const [title, setTitle] = useState('');
+  // The day work starts, which dates each task; cleared, nothing is dated.
+  const [startOn, setStartOn] = useState(() => nextWorkDay(localToday()));
   // One per plan, kept across retries: filing the same plan twice is refused.
   const [planId] = useState(() => crypto.randomUUID());
   const [busy, setBusy] = useState(false);
@@ -159,7 +166,7 @@ export function PlanWizard({
     try {
       const made = await call(contracts['plans.create'], {
         params: { workspaceId, projectId },
-        body: toCreateBody({ planId, title, description }, tasks),
+        body: toCreateBody({ planId, title, description, startOn }, tasks),
       });
       // Not awaited: the plan is filed whether or not the board's lists refresh.
       void client.invalidateQueries({ queryKey: ['issues'] });
@@ -226,6 +233,8 @@ export function PlanWizard({
         <PlanReview
           title={title}
           onTitle={setTitle}
+          startOn={startOn}
+          onStartOn={setStartOn}
           plan={plan}
           people={assignable}
           laneIds={people.map((person) => person.userId)}

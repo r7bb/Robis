@@ -5,7 +5,7 @@ import { useId } from 'react';
 import { Button } from '../../components/ui/primitives.tsx';
 import type { Member } from '../../lib/api.ts';
 import { clampDays, type PlanTask, type ScheduledTask } from '../../lib/plan-model.ts';
-import { dayRange, daysLabel, FIELD, ROLE_LABELS, TOGGLE_CHIP } from './plan-words.ts';
+import { dateRange, dayRange, daysLabel, FIELD, ROLE_LABELS, TOGGLE_CHIP } from './plan-words.ts';
 
 export type TaskEdits = {
   patch: (key: string, patch: Partial<Pick<PlanTask, 'title' | 'days' | 'assigneeId'>>) => void;
@@ -22,6 +22,7 @@ export function PlanTaskCard({
   task,
   all,
   finishDay,
+  start,
   markCritical,
   people,
   open,
@@ -31,6 +32,8 @@ export function PlanTaskCard({
   task: ScheduledTask;
   all: readonly ScheduledTask[];
   finishDay: number;
+  /** The day the plan starts, to show its dates; null to count days instead. */
+  start: string | null;
   /** Off when every task sets the finish day, so the mark would mean nothing. */
   markCritical: boolean;
   people: readonly Member[];
@@ -55,7 +58,7 @@ export function PlanTaskCard({
             {task.title || 'Untitled task'}
           </span>
           <span className="shrink-0 text-xs text-muted tabular-nums">
-            {dayRange(task.start, task.end)}
+            {start ? dateRange(start, task.start, task.end) : dayRange(task.start, task.end)}
           </span>
         </span>
         <span className="block h-1 rounded-full" aria-hidden="true">
