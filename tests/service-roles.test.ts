@@ -52,3 +52,16 @@ describe('the worker', () => {
     }
   });
 });
+
+describe('password hashes', () => {
+  test('neither the gateway nor the worker can read one, though both read people', async () => {
+    const { gatewayDb, workerDb } = await getHarness();
+    for (const db of [gatewayDb, workerDb]) {
+      expect(await refused(db, sql.raw('select password_hash from users limit 1'))).toBe(true);
+      expect(await refused(db, sql.raw('select * from users limit 1'))).toBe(true);
+      expect(await refused(db, sql.raw('select id, email, deleted_at from users limit 1'))).toBe(
+        false,
+      );
+    }
+  });
+});

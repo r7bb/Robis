@@ -1,5 +1,6 @@
-import { sql } from 'drizzle-orm';
+import { getTableColumns, sql } from 'drizzle-orm';
 import type { Executor } from './index.ts';
+import { users } from './schema.ts';
 
 /**
  * The role the application connects as.
@@ -195,12 +196,22 @@ type Right = Privilege | `${Exclude<Privilege, 'delete'>} (${string})`;
 type TableGrants = Readonly<Record<string, readonly Right[]>>;
 
 /**
+ * Who people are, for a service that reads them: every column of `users`
+ * but the password hash, which only the API needs. Read from the schema, so
+ * a column added later is readable without a change here.
+ */
+const PEOPLE_READ: Right = `select (${Object.values(getTableColumns(users))
+  .map((column) => column.name)
+  .filter((name) => name !== 'password_hash')
+  .join(', ')})`;
+
+/**
  * The realtime gateway's grants (stage 1, item 8): it resolves a session
  * cookie, checks membership, and serves documents. Nothing else.
  */
 export const GATEWAY_GRANTS: TableGrants = {
   sessions: ['select', 'update'],
-  users: ['select'],
+  users: [PEOPLE_READ],
   // Whether a person has two-factor on, for a workspace that requires it
   // (C4): never the sealed secret.
   two_factor: ['select (user_id, confirmed_at)'],
@@ -255,7 +266,7 @@ export const WORKER_GRANTS: TableGrants = {
   direct_reports: ['select (workspace_id, resolved_at)', 'delete'],
   // What an issue waits on, for Sapha to say.
   issue_blocks: ['select'],
-  users: ['select'],
+  users: [PEOPLE_READ],
   // As the gateway's: no mail or push from a workspace that requires
   // two-factor to someone without it (C4).
   two_factor: ['select (user_id, confirmed_at)'],

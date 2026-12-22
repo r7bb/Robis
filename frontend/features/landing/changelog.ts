@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-22',
     area: 'Security',
+    title: 'The worker and the live gateway no longer read password hashes',
+    brief:
+      'The two background services that look people up may read every column of an account but the password hash, which only the API needs.',
+    summary:
+      'The worker, which sends mail and notifications, and the realtime gateway, which serves live documents, each connect to the database as a role of their own with only the grants their code uses. Both could still read whole rows of the people table, password hashes included, though neither ever needs one. Now each may read every other column and is refused the hash. The list is read from the schema, so a column added later is readable without a change to the grants, and the hash stays out. Nothing changes for anyone using Robis; it narrows what either service could give away if it were ever misused.',
+    checked:
+      'A test that, connected as each service, reading the hash is refused, a select of every column is refused, and reading names, addresses and deleted marks works. The suites that run as those services (mail, sign-in alerts, notifications, nudges, pushes, Sapha, weekly summaries, due reminders, token warnings and live documents) still pass. Lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-22',
+    area: 'Security',
     title: 'An email a week before a token stops',
     brief:
       'When one of your personal access tokens is a week from stopping, you get one email naming it, so a script that uses it can get a new one in time.',

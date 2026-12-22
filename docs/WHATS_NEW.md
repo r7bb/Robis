@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The worker and the live gateway no longer read password hashes**
+  (2026-12-22). The two background services that look people up may read
+  every column of an account but the password hash, which only the API
+  needs.
 - **An email a week before a token stops** (2026-12-22). When one of your
   personal access tokens is a week from stopping, you get one email naming
   it, so a script that uses it can get a new one in time.
