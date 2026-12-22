@@ -1,0 +1,1 @@
+ALTER TABLE "calendar_feeds" ADD COLUMN "due_issues" boolean DEFAULT false NOT NULL;

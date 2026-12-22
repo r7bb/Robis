@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-422 routes.
+423 routes.
 
 ## activity
 
@@ -1710,6 +1710,14 @@ Whether you have a calendar feed, and since when; never its address.
 
 - Answers: 200
 - Name: `calendar.feed`
+
+### `PATCH /me/calendar-feed`
+
+Choose whether your calendar feed also carries your open issues, each on the day it is due.
+
+- Body: `dueIssues` (required)
+- Answers: 200
+- Name: `calendar.updateFeed`
 
 ### `POST /me/calendar-feed`
 

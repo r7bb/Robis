@@ -3,16 +3,23 @@
  * is its own event at a UTC instant, worked out in the meeting's own zone,
  * so a calendar app shows it at the right local time for whoever reads it
  * with no time-zone tables in the file and no repeat rules to misread.
+ * An issue's due day is an all-day event on that date.
  */
 
 const CRLF = '\r\n';
 /** Lines are folded at 75 octets; a continuation starts with one space. */
 const FOLD_OCTETS = 75;
 
+/**
+ * When an event happens: at an instant for a while, or all of one day (a
+ * date, YYYY-MM-DD, with no time and no zone, so it sits on that date
+ * wherever it is read).
+ */
+export type FeedWhen = { start: Date; minutes: number } | { day: string };
+
 export type FeedEvent = {
   uid: string;
-  start: Date;
-  minutes: number;
+  when: FeedWhen;
   title: string;
   description: string;
   url: string | null;
@@ -63,16 +70,31 @@ export function fold(line: string): string {
   return pieces.join(`${CRLF} `);
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** A date as iCalendar writes it: 20261224. */
+export function dateStamp(day: string): string {
+  return day.replace(/-/g, '');
+}
+
+/** DTSTART and DTEND for an event; an all-day one ends the next day, exclusive. */
+function whenLines(when: FeedWhen): string[] {
+  if ('day' in when) {
+    const next = new Date(Date.parse(`${when.day}T00:00:00Z`) + DAY_MS).toISOString().slice(0, 10);
+    return [`DTSTART;VALUE=DATE:${dateStamp(when.day)}`, `DTEND;VALUE=DATE:${dateStamp(next)}`];
+  }
+  const end = new Date(when.start.getTime() + when.minutes * 60_000);
+  return [`DTSTART:${utcStamp(when.start)}`, `DTEND:${utcStamp(end)}`];
+}
+
 function eventLines(event: FeedEvent): string[] {
-  const end = new Date(event.start.getTime() + event.minutes * 60_000);
   return [
     'BEGIN:VEVENT',
     `UID:${event.uid}`,
     `DTSTAMP:${utcStamp(event.updatedAt)}`,
     // Later edits win in the reader's calendar.
     `SEQUENCE:${Math.floor(event.updatedAt.getTime() / 1000)}`,
-    `DTSTART:${utcStamp(event.start)}`,
-    `DTEND:${utcStamp(end)}`,
+    ...whenLines(event.when),
     `SUMMARY:${escapeText(event.title)}`,
     ...(event.description ? [`DESCRIPTION:${escapeText(event.description)}`] : []),
     ...(event.url ? [`URL:${event.url}`] : []),

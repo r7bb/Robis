@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Issues due to you in your calendar app** (2026-12-22). Your calendar
+  feed can carry the open issues assigned to you, each as an all-day event
+  on its due day.
 - **Workload says who is away this week** (2026-12-22). Each person’s load
   in Insights says how many working days they are away in the week ahead.
 - **See what falls due while you are away** (2026-12-22). Needs you, on the

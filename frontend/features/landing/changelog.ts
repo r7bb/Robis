@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-22',
     area: 'Product',
+    title: 'Issues due to you in your calendar app',
+    brief:
+      'Your calendar feed can carry the open issues assigned to you, each as an all-day event on its due day.',
+    summary:
+      'The calendar feed on your account page gave any calendar app your meetings. Now it has a switch, Add issues due to you: when it is on, each open issue assigned to you with a due day shows as an all-day event on that day, titled with its key and linking back to it. Done and cancelled issues, archived boards, issues still in triage, workspaces you have left and workspaces that ask for two-factor sign-in before you have it are left out, the same as for meetings. It is off by default, so an address you already shared shows no more than it did; it carries issue keys and titles, which is why the switch is yours to turn on. A new address keeps the choice.',
+    checked:
+      'Tests that the feed shows no issues until the switch is on, then only the owner’s open issues with a due day as all-day DATE events ending the next day (also across a month end), that a finished issue drops out, that a new address keeps the choice and turning it off removes them, that a left workspace or one needing two-factor shows none, and that the switch needs a feed, a signed-in owner and nothing but its one field. Lint, typecheck, knip and docs:links. Not yet seen in a browser.',
+  },
+  {
+    date: '2026-12-22',
+    area: 'Product',
     title: 'Workload says who is away this week',
     brief:
       'Each person’s load in Insights says how many working days they are away in the week ahead.',

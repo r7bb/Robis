@@ -3,6 +3,7 @@ import { calendarFeeds, type Database, twoFactor, users } from '@robis/database'
 import { contracts } from '@robis/shared';
 import { and, eq, isNotNull, isNull } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
+import { dueEvent, myDueIssues } from '../calendar/due-issues.ts';
 import { calendarFile, type FeedEvent } from '../calendar/ics.ts';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
@@ -19,6 +20,8 @@ import { rateLimit } from '../plugins/rate-limit.ts';
  * What the feed shows to whoever holds the address: the titles, agendas,
  * times and join links of that person's meetings, and each workspace's
  * name. That is the point of it, and why it can be revoked at any moment.
+ * If they turn it on, also the keys, titles and due days of their open
+ * issues; off by default, so an older address never shows more than it did.
  */
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -40,8 +43,7 @@ function feedEvent(occurrence: Occurrence, webOrigin: string): FeedEvent {
   ];
   return {
     uid: `${occurrence.id}-${occurrence.week}@robis`,
-    start: occurrence.startsAt,
-    minutes: occurrence.durationMinutes,
+    when: { start: occurrence.startsAt, minutes: occurrence.durationMinutes },
     title: occurrence.title,
     description: lines.filter((line) => line).join('\n\n'),
     url: webOrigin ? `${webOrigin}/workspaces/${occurrence.workspaceId}/meetings` : null,
@@ -50,32 +52,43 @@ function feedEvent(occurrence: Occurrence, webOrigin: string): FeedEvent {
   };
 }
 
+type FeedOwner = { id: string; hasTwoFactor: boolean; dueIssues: boolean };
+
+/** A UTC instant's date, YYYY-MM-DD. */
+const dayOf = (instant: Date) => instant.toISOString().slice(0, 10);
+
 /**
  * The feed's text for one person at a moment: their meetings from a month
- * before `now` to half a year after, each occurrence its own event. Apart
+ * before `now` to half a year after, each occurrence its own event, and,
+ * when they asked for them, their open issues due in the same days. Apart
  * from the route so a test can fix `now` either side of a clock change.
  */
 export async function feedText(
   db: Database,
-  owner: { id: string; hasTwoFactor: boolean },
+  owner: FeedOwner,
   now: Date,
   webOrigin: string,
 ): Promise<string> {
-  const occurrences = await myOccurrences(db, owner, {
-    from: new Date(now.getTime() - FEED_PAST_DAYS * DAY_MS),
-    to: new Date(now.getTime() + FEED_AHEAD_DAYS * DAY_MS),
-    includeCanceled: true,
-  });
-  return calendarFile(
-    'Robis meetings',
-    occurrences.map((occurrence) => feedEvent(occurrence, webOrigin)),
-  );
+  const from = new Date(now.getTime() - FEED_PAST_DAYS * DAY_MS);
+  const to = new Date(now.getTime() + FEED_AHEAD_DAYS * DAY_MS);
+  const [occurrences, due] = await Promise.all([
+    myOccurrences(db, owner, { from, to, includeCanceled: true }),
+    owner.dueIssues ? myDueIssues(db, owner, { from: dayOf(from), to: dayOf(to) }) : [],
+  ]);
+  return calendarFile(owner.dueIssues ? 'Robis meetings and due issues' : 'Robis meetings', [
+    ...occurrences.map((occurrence) => feedEvent(occurrence, webOrigin)),
+    ...due.map((issue) => dueEvent(issue, webOrigin)),
+  ]);
 }
 
-/** Whose feed this token opens, and whether they have two-factor on; null for none. */
-async function feedOwner(db: Database, token: string) {
+/** Whose feed this token opens, whether they have two-factor on, and what it carries; null for none. */
+async function feedOwner(db: Database, token: string): Promise<FeedOwner | null> {
   const [row] = await db
-    .select({ userId: calendarFeeds.userId, confirmedAt: twoFactor.confirmedAt })
+    .select({
+      userId: calendarFeeds.userId,
+      dueIssues: calendarFeeds.dueIssues,
+      confirmedAt: twoFactor.confirmedAt,
+    })
     .from(calendarFeeds)
     // A deleted account's feed is no feed, whatever is left behind.
     .innerJoin(users, and(eq(users.id, calendarFeeds.userId), isNull(users.deletedAt)))
@@ -85,7 +98,9 @@ async function feedOwner(db: Database, token: string) {
     )
     .where(eq(calendarFeeds.tokenHash, hashSessionToken(token)))
     .limit(1);
-  return row ? { id: row.userId, hasTwoFactor: row.confirmedAt !== null } : null;
+  return row
+    ? { id: row.userId, hasTwoFactor: row.confirmedAt !== null, dueIssues: row.dueIssues }
+    : null;
 }
 
 export async function calendarRoutes(
@@ -93,10 +108,11 @@ export async function calendarRoutes(
   opts: { db: Database; webOrigin: string },
 ) {
   const { db, webOrigin } = opts;
+  const shown = { createdAt: calendarFeeds.createdAt, dueIssues: calendarFeeds.dueIssues };
 
   serve(app, contracts['calendar.feed'], { preHandler: [requireAuth] }, async (request) => {
     const [feed] = await db
-      .select({ createdAt: calendarFeeds.createdAt })
+      .select(shown)
       .from(calendarFeeds)
       .where(eq(calendarFeeds.userId, currentUser(request).id));
     return { feed: feed ?? null };
@@ -116,9 +132,24 @@ export async function calendarRoutes(
           target: calendarFeeds.userId,
           set: { tokenHash: hashSessionToken(token), createdAt: new Date() },
         })
-        .returning({ createdAt: calendarFeeds.createdAt });
+        .returning(shown);
       reply.headers(PRIVATE_URL_HEADERS);
       return { feed: feed!, url: `${webOrigin}/api/calendar/${token}.ics` };
+    },
+  );
+
+  serve(
+    app,
+    contracts['calendar.updateFeed'],
+    { preHandler: [requireAuth] },
+    async (request, { body }) => {
+      const [feed] = await db
+        .update(calendarFeeds)
+        .set({ dueIssues: body.dueIssues })
+        .where(eq(calendarFeeds.userId, currentUser(request).id))
+        .returning(shown);
+      if (!feed) throw ApiError.notFound('You have no calendar feed');
+      return { feed };
     },
   );
 

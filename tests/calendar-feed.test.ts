@@ -1,8 +1,8 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
 import { feedText } from '@robis/api/calendar';
-import { escapeText, fold } from '@robis/api/ics';
+import { calendarFile, escapeText, fold } from '@robis/api/ics';
 import { loggableUrl } from '@robis/api/tracing';
-import { users } from '@robis/database';
+import { users, workspaces } from '@robis/database';
 import { wallOf } from '@robis/shared';
 import { eq } from 'drizzle-orm';
 import {
@@ -10,6 +10,7 @@ import {
   addMember,
   closeHarness,
   createActor,
+  createProject,
   createWorkspace,
   getHarness,
   request,
@@ -88,7 +89,7 @@ describe('across the November clock change', () => {
     const { ownerDb } = await getHarness();
     const ics = await feedText(
       ownerDb,
-      { id: ben.id, hasTwoFactor: false },
+      { id: ben.id, hasTwoFactor: false, dueIssues: false },
       new Date('2026-10-20T00:00:00Z'),
       'http://localhost:3000',
     );
@@ -173,7 +174,7 @@ describe('the feed over HTTP', () => {
     expect((await request('/me/calendar-feed')).statusCode).toBe(401);
     await makeFeed(ben);
     const status = (await request('/me/calendar-feed', { actor: ben })).json();
-    expect(Object.keys(status.feed)).toEqual(['createdAt']);
+    expect(Object.keys(status.feed).sort()).toEqual(['createdAt', 'dueIssues']);
   });
 });
 
@@ -286,5 +287,141 @@ describe('what the review asked for', () => {
     const { ownerDb } = await getHarness();
     await ownerDb.update(users).set({ deletedAt: new Date() }).where(eq(users.id, ben.id));
     expect((await request(pathOf(url))).statusCode).toBe(404);
+  });
+});
+
+describe('issues due, when asked for', () => {
+  const pathOf = (url: string) => url.replace(/^https?:\/\/[^/]+\/api/, '');
+  /** A UTC date some days from today, YYYY-MM-DD. */
+  const daysAhead = (days: number) => new Date(Date.now() + days * DAY).toISOString().slice(0, 10);
+
+  async function issue(actor: Actor, workspaceId: string, projectId: string, body: object) {
+    const made = await request(`/workspaces/${workspaceId}/projects/${projectId}/issues`, {
+      method: 'POST',
+      actor,
+      payload: body,
+    });
+    expect(made.statusCode).toBe(201);
+    return made.json().issue as { id: string; number: number };
+  }
+
+  async function dueSetup() {
+    const { ada, ben, workspace } = await pair();
+    const project = await createProject(ada, workspace.id);
+    const url = (await request('/me/calendar-feed', { method: 'POST', actor: ben })).json()
+      .url as string;
+    const due = daysAhead(3);
+    const mine = await issue(ada, workspace.id, project.id, {
+      title: 'Ship the banner',
+      assigneeId: ben.id,
+      dueOn: due,
+    });
+    await issue(ada, workspace.id, project.id, { title: 'Not Ben at all', dueOn: due });
+    await issue(ada, workspace.id, project.id, { title: 'No day yet', assigneeId: ben.id });
+    return { ada, ben, workspace, project, url, due, mine };
+  }
+
+  const turn = (actor: Actor, dueIssues: boolean) =>
+    request('/me/calendar-feed', { method: 'PATCH', actor, payload: { dueIssues } });
+
+  test('off by default: an address shows meetings only until its owner turns issues on', async () => {
+    const { ben, project, url, due } = await dueSetup();
+    const before = await request(pathOf(url));
+    expect(before.body).not.toContain('Ship the banner');
+    expect((await request('/me/calendar-feed', { actor: ben })).json().feed.dueIssues).toBe(false);
+
+    const on = await turn(ben, true);
+    expect(on.statusCode).toBe(200);
+    expect(on.json().feed.dueIssues).toBe(true);
+
+    const body = (await request(pathOf(url))).body.replace(/\r\n /g, '');
+    expect(body).toContain(`SUMMARY:Due: ${project.key}-1 Ship the banner`);
+    expect(body).toContain(`DTSTART;VALUE=DATE:${due.replace(/-/g, '')}`);
+    expect(body).toContain('X-WR-CALNAME:Robis meetings and due issues');
+    expect(body).not.toContain('Not Ben at all');
+    expect(body).not.toContain('No day yet');
+  });
+
+  test('a finished issue leaves the feed', async () => {
+    const { ada, ben, workspace, url, mine } = await dueSetup();
+    await turn(ben, true);
+    expect((await request(pathOf(url))).body).toContain('Ship the banner');
+
+    const done = await request(`/workspaces/${workspace.id}/issues/${mine.id}`, {
+      method: 'PATCH',
+      actor: ada,
+      payload: { status: 'DONE' },
+    });
+    expect(done.statusCode).toBe(200);
+    expect((await request(pathOf(url))).body).not.toContain('Ship the banner');
+  });
+
+  test('a new address keeps the choice; turning it off removes the issues', async () => {
+    const { ben, url } = await dueSetup();
+    await turn(ben, true);
+    const next = (await request('/me/calendar-feed', { method: 'POST', actor: ben })).json();
+    expect(next.feed.dueIssues).toBe(true);
+    expect((await request(pathOf(next.url as string))).body).toContain('Ship the banner');
+    expect((await request(pathOf(url))).statusCode).toBe(404);
+
+    await turn(ben, false);
+    expect((await request(pathOf(next.url as string))).body).not.toContain('Ship the banner');
+  });
+
+  test('a workspace left or one that needs two-factor shows none of its issues', async () => {
+    const { ada, ben, workspace, url } = await dueSetup();
+    await turn(ben, true);
+    const { ownerDb } = await getHarness();
+    await ownerDb
+      .update(workspaces)
+      .set({ requireTwoFactor: true })
+      .where(eq(workspaces.id, workspace.id));
+    expect((await request(pathOf(url))).body).not.toContain('Ship the banner');
+    await ownerDb
+      .update(workspaces)
+      .set({ requireTwoFactor: false })
+      .where(eq(workspaces.id, workspace.id));
+    expect((await request(pathOf(url))).body).toContain('Ship the banner');
+
+    await request(`/workspaces/${workspace.id}/members/${ben.id}`, {
+      method: 'DELETE',
+      actor: ada,
+    });
+    expect((await request(pathOf(url))).body).not.toContain('Ship the banner');
+  });
+
+  test('no feed, no switch; only its owner, signed in, may flip it; nothing else is taken', async () => {
+    const { ben } = await pair();
+    expect((await turn(ben, true)).statusCode).toBe(404);
+    expect(
+      (await request('/me/calendar-feed', { method: 'PATCH', payload: { dueIssues: true } }))
+        .statusCode,
+    ).toBe(401);
+    await request('/me/calendar-feed', { method: 'POST', actor: ben });
+    const extra = await request('/me/calendar-feed', {
+      method: 'PATCH',
+      actor: ben,
+      payload: { dueIssues: true, userId: 'x' },
+    });
+    expect(extra.statusCode).toBe(400);
+  });
+});
+
+describe('an all-day event in the file', () => {
+  test('a due day is a DATE value that ends the next day, across a month end', () => {
+    const ics = calendarFile('Test', [
+      {
+        uid: 'issue-x-due@robis',
+        when: { day: '2026-12-31' },
+        title: 'Due: WR-1 Year end',
+        description: '',
+        url: null,
+        canceled: false,
+        updatedAt: new Date('2026-12-01T00:00:00Z'),
+      },
+    ]);
+    expect(ics).toContain('DTSTART;VALUE=DATE:20261231\r\n');
+    expect(ics).toContain('DTEND;VALUE=DATE:20270101\r\n');
+    expect(ics).not.toContain('DTSTART:');
   });
 });

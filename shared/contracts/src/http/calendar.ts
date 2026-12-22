@@ -10,7 +10,8 @@ import { contract, timestamp } from './contract.ts';
  * and revoking it turns the address into a 404.
  */
 
-const feed = z.object({ createdAt: timestamp });
+/** `dueIssues`: whether the feed also carries your open issues on their due days. */
+const feed = z.object({ createdAt: timestamp, dueIssues: z.boolean() });
 
 export const calendarContracts = {
   'calendar.feed': contract({
@@ -47,6 +48,14 @@ export const calendarContracts = {
        */
       attendeesLeftOff: z.boolean(),
     }),
+  }),
+  'calendar.updateFeed': contract({
+    method: 'PATCH',
+    path: '/me/calendar-feed',
+    summary:
+      'Choose whether your calendar feed also carries your open issues, each on the day it is due.',
+    body: z.object({ dueIssues: z.boolean() }).strict(),
+    response: z.object({ feed }),
   }),
   'calendar.revokeFeed': contract({
     method: 'DELETE',

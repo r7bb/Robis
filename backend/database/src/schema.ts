@@ -3003,6 +3003,12 @@ export const calendarFeeds = pgTable('calendar_feeds', {
     .primaryKey()
     .references(() => users.id, { onDelete: 'cascade' }),
   tokenHash: text('token_hash').notNull().unique(),
+  /**
+   * Whether the feed also carries the person's open issues on the days
+   * they are due. Off unless they turn it on: it widens what the address
+   * shows, so an address made before it existed shows no more than it did.
+   */
+  dueIssues: boolean('due_issues').notNull().default(false),
   createdAt: createdAt(),
 });
 
