@@ -20,6 +20,7 @@ export function DaysOffField({
   hint,
   fullHint,
   dayLabel,
+  quietLegend = false,
 }: {
   days: readonly string[];
   /** Saves the days; a rejection keeps the day typed in, to try again. */
@@ -31,6 +32,8 @@ export function DaysOffField({
   fullHint: string;
   /** How a day reads on its chip. */
   dayLabel: (day: string) => string;
+  /** For screen readers only, where a heading above already says Days off. */
+  quietLegend?: boolean;
 }) {
   const hintId = useId();
   const [day, setDay] = useState('');
@@ -58,7 +61,9 @@ export function DaysOffField({
   };
   return (
     <fieldset className="space-y-2">
-      <legend className="text-sm font-medium text-content">Days off</legend>
+      <legend className={quietLegend ? 'sr-only' : 'text-sm font-medium text-content'}>
+        Days off
+      </legend>
       <p id={hintId} className="text-xs text-muted">
         {full ? fullHint : hint}
       </p>

@@ -54,6 +54,7 @@ export function WorkspaceDaysOff({ workspaceId }: { workspaceId: string }) {
         hint="Pick a day and add it; take one out with its cross."
         fullHint={`At most ${WORKSPACE_DAYS_OFF_MAX} days off. Take out past ones to add more.`}
         dayLabel={dayOffLabel}
+        quietLegend
       />
       <div aria-live="polite">
         {set.error ? (

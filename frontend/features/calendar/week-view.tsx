@@ -105,24 +105,23 @@ const Chevron = ({ back }: { back?: boolean }) => (
 function DayHeading({ day, today, off }: { day: Day; today: boolean; off: boolean }) {
   const { t } = useT();
   return (
-    <p className="flex items-baseline gap-1.5 px-2 pb-1 pt-2">
-      <span
-        className={`text-xs font-medium ${today ? 'text-accent-soft' : isWeekend(day) || off ? 'text-faint' : 'text-muted'}`}
-      >
-        {shortDay(day)}
-      </span>
-      <span
-        className={`grid h-7 min-w-7 place-items-center rounded-full px-1 text-base font-semibold tabular-nums ${today ? 'bg-accent text-accent-contrast' : 'text-content'}`}
-      >
-        {day.day}
-      </span>
-      {today ? <span className="sr-only">{t('calendar.today')}</span> : null}
-      {off ? (
-        <span className="truncate rounded-full border border-line/70 px-1.5 text-[11px] text-muted">
-          {t('calendar.dayOff')}
+    <div className="px-2 pb-1 pt-2">
+      <p className="flex items-baseline gap-1.5">
+        <span
+          className={`text-xs font-medium ${today ? 'text-accent-soft' : isWeekend(day) || off ? 'text-faint' : 'text-muted'}`}
+        >
+          {shortDay(day)}
         </span>
-      ) : null}
-    </p>
+        <span
+          className={`grid h-7 min-w-7 place-items-center rounded-full px-1 text-base font-semibold tabular-nums ${today ? 'bg-accent text-accent-contrast' : 'text-content'}`}
+        >
+          {day.day}
+        </span>
+        {today ? <span className="sr-only">{t('calendar.today')}</span> : null}
+      </p>
+      {/* Its own line, so a narrow column shows the words, not a clipped mark. */}
+      {off ? <p className="truncate text-[11px] text-muted">{t('calendar.dayOff')}</p> : null}
+    </div>
   );
 }
 
