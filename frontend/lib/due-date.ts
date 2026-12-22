@@ -84,3 +84,14 @@ export function quickDueDays(today: string): { label: string; day: string }[] {
   ];
   return days.filter((one, index) => days.findIndex((other) => other.day === one.day) === index);
 }
+
+/** How many of these are past their due day and not yet done or cancelled. */
+export function lateCount(
+  items: readonly { dueOn?: string | null; status: string }[],
+  today: string,
+): number {
+  return items.filter(
+    (item) =>
+      item.dueOn && item.dueOn < today && item.status !== 'DONE' && item.status !== 'CANCELED',
+  ).length;
+}

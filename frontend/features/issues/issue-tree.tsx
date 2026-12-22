@@ -4,8 +4,12 @@ import { contracts, type IssueStatus } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { type FormEvent, useMemo, useState } from 'react';
+import { Avatar } from '../../components/ui/avatar.tsx';
 import { StatusBadge } from '../../components/ui/badges.tsx';
+import { DueChip } from '../../components/ui/due-chip.tsx';
 import { call } from '../../lib/api.ts';
+import { lateCount, localToday } from '../../lib/due-date.ts';
+import { usePeople } from '../../lib/use-people.ts';
 import { SOLID_DISABLED } from '../board/board-classes.ts';
 import { SubIssuesFromList } from './sub-issues-from-list.tsx';
 
@@ -17,6 +21,8 @@ import { SubIssuesFromList } from './sub-issues-from-list.tsx';
  */
 
 type Relative = { id: string; key: string; title: string; status: IssueStatus };
+/** A sub-issue also says, where known, when it is due and who has it. */
+type SubIssue = Relative & { dueOn?: string | null; assigneeId?: string | null };
 
 const FIELD_CLASS =
   'w-full rounded-md border border-line bg-surface px-2 py-1.5 text-sm text-content outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60 disabled:opacity-60';
@@ -90,7 +96,7 @@ export function SubIssues({
   projectId: string;
   issueId: string;
   parent: Relative | null;
-  items: readonly Relative[];
+  items: readonly SubIssue[];
   canEdit: boolean;
   /** The issue's description, whose list can be made sub-issues. */
   description?: string | null;
@@ -98,6 +104,7 @@ export function SubIssues({
   canMakeFromList?: boolean;
 }) {
   const queryClient = useQueryClient();
+  const { list: people } = usePeople(workspaceId);
   const [title, setTitle] = useState('');
   const add = useMutation({
     mutationFn: () =>
@@ -121,6 +128,8 @@ export function SubIssues({
 
   if (!canEdit && items.length === 0 && !parent) return null;
   const done = items.filter((i) => i.status === 'DONE' || i.status === 'CANCELED').length;
+  const late = lateCount(items, localToday());
+  const byId = new Map(people.map((member) => [member.userId, member]));
 
   return (
     <section className="mt-8" aria-labelledby="sub-issues-heading">
@@ -131,6 +140,7 @@ export function SubIssues({
             {done} of {items.length} done
           </span>
         )}
+        {late > 0 && <span className="ml-2 tabular-nums text-rose-300">{late} late</span>}
       </h2>
       {parent && (
         <p className="mt-2 text-sm text-muted">
@@ -145,18 +155,40 @@ export function SubIssues({
       )}
       {items.length > 0 && (
         <ul className="mt-2 divide-y divide-line rounded-lg border border-line bg-raised">
-          {items.map((item) => (
-            <li key={item.id}>
-              <Link
-                href={`/workspaces/${workspaceId}/issues/${item.id}`}
-                className="flex items-center gap-3 px-3 py-2 text-sm transition-colors hover:bg-surface"
-              >
-                <span className="shrink-0 font-mono text-[10px] text-faint">{item.key}</span>
-                <span className="min-w-0 flex-1 truncate text-content">{item.title}</span>
-                <StatusBadge status={item.status} />
-              </Link>
-            </li>
-          ))}
+          {items.map((item) => {
+            const owner = item.assigneeId ? byId.get(item.assigneeId) : undefined;
+            return (
+              <li key={item.id}>
+                <Link
+                  href={`/workspaces/${workspaceId}/issues/${item.id}`}
+                  className="flex items-center gap-3 px-3 py-2 text-sm transition-colors hover:bg-surface"
+                >
+                  <span className="shrink-0 font-mono text-[10px] text-faint">{item.key}</span>
+                  <span className="min-w-0 flex-1 truncate text-content">{item.title}</span>
+                  {item.dueOn ? (
+                    <span className="hidden shrink-0 sm:inline-flex">
+                      <DueChip
+                        dueOn={item.dueOn}
+                        finished={item.status === 'DONE' || item.status === 'CANCELED'}
+                      />
+                    </span>
+                  ) : null}
+                  {owner ? (
+                    <span title={owner.name} className="shrink-0">
+                      <Avatar
+                        name={owner.name}
+                        seed={owner.userId}
+                        avatar={owner.avatar}
+                        size="sm"
+                      />
+                      <span className="sr-only">{owner.name}</span>
+                    </span>
+                  ) : null}
+                  <StatusBadge status={item.status} />
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       )}
       {canEdit && (

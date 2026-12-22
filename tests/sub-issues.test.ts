@@ -77,8 +77,24 @@ describe('sub-issues', () => {
       key: child.key,
       title: 'Write the post',
       status: 'TODO',
+      dueOn: null,
+      assigneeId: null,
     });
     expect((await get(child.id)).parent).toMatchObject({ id: parent.id, key: parent.key });
+  });
+
+  test('the parent lists when each sub-issue is due and who has it', async () => {
+    const { owner, make, get } = await setUp();
+    const parent = await make('Launch');
+    await make('Write the post', {
+      parentId: parent.id,
+      dueOn: '2027-01-08',
+      assigneeId: owner.id,
+    });
+    expect((await get(parent.id)).children[0]).toMatchObject({
+      dueOn: '2027-01-08',
+      assigneeId: owner.id,
+    });
   });
 
   test('can be moved under another issue, or set free, audited as a change', async () => {

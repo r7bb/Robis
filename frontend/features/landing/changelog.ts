@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-22',
     area: 'Product',
+    title: 'See when each sub-issue is due and who has it',
+    brief:
+      'An issue’s list of sub-issues now shows each one’s due day and who has it, and counts those running late beside how many are done.',
+    summary:
+      'An issue split into sub-issues, such as a plan added from the planner, listed each part with only its key, title and status, so finding out whether the work was on time meant opening every one. Now each row shows its due day the way cards do (louder as it nears, marked once it has passed) and the face of whoever has it, and the heading counts those past their day and not yet done or cancelled beside the number done. On a phone the due days are left off to keep rows on one line.',
+    checked:
+      'API tests that a parent lists each sub-issue’s due day and assignee, and empty ones as none; a test for which sub-issues count as late (past their day and not done or cancelled; due today is not late). Lint, typecheck, knip and docs:links. Not checked in a browser before deploying.',
+  },
+  {
+    date: '2026-12-22',
+    area: 'Product',
     title: 'Plan a project from a description of the app',
     brief:
       'Describe the app and who is building it, answer a few questions, and get the tasks, who does each, what waits for what and a finish day, to change before it goes on the board as an issue with its tasks as sub-issues.',

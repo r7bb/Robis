@@ -86,6 +86,9 @@ type Relative = {
   status: (typeof issues.$inferSelect)['status'];
 };
 
+/** A sub-issue also says when it is due and who has it. */
+type SubIssue = Relative & { dueOn: string | null; assigneeId: string | null };
+
 /** An issue's parent and sub-issues, keyed with its project's key. */
 export async function loadRelatives(
   db: Executor,
@@ -100,7 +103,7 @@ export async function loadRelatives(
     parentId: string | null;
     projectKey: string;
   },
-): Promise<{ parent: Relative | null; children: Relative[]; copies: Relative[] }> {
+): Promise<{ parent: Relative | null; children: SubIssue[]; copies: Relative[] }> {
   const columns = {
     id: issues.id,
     number: issues.number,
@@ -126,7 +129,7 @@ export async function loadRelatives(
         .where(and(eq(issues.id, parentId), eq(issues.workspaceId, workspaceId)))
     : [];
   const children = await db
-    .select(columns)
+    .select({ ...columns, dueOn: issues.dueOn, assigneeId: issues.assigneeId })
     .from(issues)
     .where(
       and(
@@ -151,7 +154,11 @@ export async function loadRelatives(
 
   return {
     parent: parent ? withKey(parent) : null,
-    children: children.map(withKey),
+    children: children.map((row) => ({
+      ...withKey(row),
+      dueOn: row.dueOn,
+      assigneeId: row.assigneeId,
+    })),
     copies: copies.map(({ projectKey: key, ...row }) => ({
       id: row.id,
       key: `${key}-${row.number}`,

@@ -61,6 +61,11 @@ const issue = z.object({
 
 /** A parent or sub-issue as its relative's page shows it (C1). */
 const relative = z.object({ id: uuid, key: z.string(), title: z.string(), status });
+/** A sub-issue as its parent's page lists it: when it is due and who has it. */
+const subIssue = relative.extend({
+  dueOn: z.string().nullable().default(null),
+  assigneeId: uuid.nullable().default(null),
+});
 
 /** Who each `@handle` in a comment meant when it was written, by today's username. */
 const mention = z.object({ handle: z.string(), userId: uuid, username: z.string() });
@@ -189,7 +194,7 @@ export const issueContracts = {
       issue: issue.extend({
         labelIds: z.array(uuid),
         parent: relative.nullable(),
-        children: z.array(relative),
+        children: z.array(subIssue),
         /** Issues declined from triage as copies of this one: others asking for it too. */
         copies: z.array(relative).default([]),
         /** When it moved to its status: its last move, or when it was filed if it never moved. */

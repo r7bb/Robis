@@ -1,5 +1,24 @@
 import { describe, expect, test } from 'bun:test';
-import { describeDue, localToday } from '@robis/web/lib/due-date.ts';
+import { describeDue, lateCount, localToday } from '@robis/web/lib/due-date.ts';
+
+describe('sub-issues running late', () => {
+  test('counts those past their day that are not done or cancelled', () => {
+    expect(
+      lateCount(
+        [
+          { dueOn: '2026-11-17', status: 'TODO' },
+          { dueOn: '2026-11-10', status: 'IN_PROGRESS' },
+          { dueOn: '2026-11-17', status: 'DONE' },
+          { dueOn: '2026-11-17', status: 'CANCELED' },
+          { dueOn: '2026-11-18', status: 'TODO' },
+          { dueOn: null, status: 'TODO' },
+          { status: 'TODO' },
+        ],
+        '2026-11-18',
+      ),
+    ).toBe(2);
+  });
+});
 
 /** How a due day reads on a card and an issue (C1). */
 

@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **See when each sub-issue is due and who has it** (2026-12-22). An issue’s
+  list of sub-issues now shows each one’s due day and who has it, and counts
+  those running late beside how many are done.
 - **Plan a project from a description of the app** (2026-12-22). Describe
   the app and who is building it, answer a few questions, and get the tasks,
   who does each, what waits for what and a finish day, to change before it
