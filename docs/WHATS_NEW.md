@@ -6,6 +6,8 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Workload says who is away this week** (2026-12-22). Each person’s load
+  in Insights says how many working days they are away in the week ahead.
 - **See what falls due while you are away** (2026-12-22). Needs you, on the
   home page, says which of your issues are due on a day you said you are
   away.

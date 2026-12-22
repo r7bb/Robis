@@ -166,6 +166,23 @@ export function dueWhileAwayParts(
   return { named, more: due.length - named.length };
 }
 
+/** The days "this week" looks across, today included, as "due this week" does. */
+const WEEK_DAYS = 7;
+
+/**
+ * How many working days in the seven from `today` a person is away, for the
+ * word beside their load: a day away on a weekend takes no work away.
+ */
+export function awayDaysThisWeek(timeOff: readonly string[] | undefined, today: string): number {
+  if (!timeOff?.length) return 0;
+  const away = new Set(timeOff);
+  let count = 0;
+  for (let at = 0, day = today; at < WEEK_DAYS; at += 1, day = addDays(day, 1)) {
+    if (away.has(day) && !isWeekend(day)) count += 1;
+  }
+  return count;
+}
+
 /** "Wed 23 Dec", as the away lines say a day. */
 export function shortDay(day: string): string {
   return dayName.format(new Date(`${day}T00:00:00Z`));

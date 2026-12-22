@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { personTitle } from '@robis/web/lib/person-title.ts';
 import {
+  awayDaysThisWeek,
   awayLine,
   awayNotice,
   awayOn,
@@ -156,5 +157,15 @@ describe('who in a conversation is away', () => {
   test('says nothing when nobody is away', () => {
     expect(awayNotice([{ name: 'Ben' }], today)).toBeNull();
     expect(awayNotice([], today)).toBeNull();
+  });
+});
+
+describe('days away this week, beside a load', () => {
+  test('counts working days away in the seven from today, weekends left out', () => {
+    // Wednesday 6 January 2027: the week runs to Tuesday 12th.
+    const timeOff = ['2027-01-06', '2027-01-08', '2027-01-09', '2027-01-12', '2027-01-13'];
+    expect(awayDaysThisWeek(timeOff, '2027-01-06')).toBe(3);
+    expect(awayDaysThisWeek([], '2027-01-06')).toBe(0);
+    expect(awayDaysThisWeek(undefined, '2027-01-06')).toBe(0);
   });
 });

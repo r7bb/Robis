@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-22',
+    area: 'Insights',
+    title: 'Workload says who is away this week',
+    brief:
+      'Each person’s load in Insights says how many working days they are away in the week ahead.',
+    summary:
+      'Workload set each person’s open issues against the busiest, with what is overdue, due this week or urgent, but a load reads differently for someone away half the week. Now the words under a person’s bar add “away 2 days this week” when they are, counting the working days they said they are away in the seven from today; a day away on a weekend does not count. It reads the days away people add on their account page, which only members see.',
+    checked:
+      'Tests that the count takes working days away in the seven days from today and leaves out weekends, days past the week and anyone with no days away. Lint, typecheck, knip and docs:links.',
+  },
+  {
+    date: '2026-12-22',
     area: 'Product',
     title: 'See what falls due while you are away',
     brief:

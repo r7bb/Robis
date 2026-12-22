@@ -239,14 +239,13 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Workload says who is away this week.** Each person’s load in Insights
+  says how many working days they are away in the week ahead.
 - **See what falls due while you are away.** Needs you, on the home page,
   says which of your issues are due on a day you said you are away.
 - **Pause pushes until you are back.** On a day you said you are away,
   pausing pushes offers “Until I am back”, which ends at nine in the morning
   of your first working day back.
-- **Know who is away before you write to them.** A direct conversation says
-  when someone in it is away, and the people suggested for an @mention say
-  so too.
 
 <!-- latest:end -->
 

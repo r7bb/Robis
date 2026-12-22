@@ -7,6 +7,8 @@ import { useState } from 'react';
 import { call } from '../../lib/api.ts';
 import { localToday } from '../../lib/due-date.ts';
 import { personHref } from '../../lib/links.ts';
+import { awayDaysThisWeek } from '../../lib/time-off.ts';
+import { usePeople } from '../../lib/use-people.ts';
 
 /**
  * Workload: what each person has open here, as a bar against the busiest,
@@ -17,6 +19,8 @@ import { personHref } from '../../lib/links.ts';
 export function WorkloadSection({ workspaceId }: { workspaceId: string }) {
   const today = localToday();
   const [scope, setScope] = useState<Scope>('all');
+  // Days away, from what each person gave on their account, beside their load.
+  const { people: members } = usePeople(workspaceId);
   const running = useQuery({
     queryKey: ['cycles-current', workspaceId, today],
     queryFn: () => call(contracts['cycles.current'], { params: { workspaceId }, query: { today } }),
@@ -77,7 +81,11 @@ export function WorkloadSection({ workspaceId }: { workspaceId: string }) {
                 style={{ width: `${(person.open / most) * 100}%` }}
               />
             </div>
-            <Notes person={person} estimating={estimating} />
+            <Notes
+              person={person}
+              estimating={estimating}
+              awayDays={awayDaysThisWeek(members.get(person.userId)?.timeOff, today)}
+            />
           </li>
         ))}
       </ul>
@@ -130,6 +138,7 @@ function formatCount(n: number): string {
 function Notes({
   person,
   estimating,
+  awayDays,
 }: {
   person: {
     overdue: number;
@@ -141,6 +150,8 @@ function Notes({
   };
   /** Whether the team estimates at all: only then is a missing one worth a word. */
   estimating: boolean;
+  /** Working days away in the seven from today, so a load is read against the time to do it. */
+  awayDays: number;
 }) {
   const unestimated = estimating && person.open > 0 ? person.unestimated : 0;
   const said = [
@@ -148,6 +159,7 @@ function Notes({
     person.dueSoon > 0 ? `${person.dueSoon} due this week` : '',
     person.urgent > 0 ? `${person.urgent} urgent` : '',
     unestimated > 0 ? `${unestimated} without an estimate` : '',
+    awayDays > 0 ? `away ${awayDays} ${awayDays === 1 ? 'day' : 'days'} this week` : '',
   ].filter(Boolean);
   if (said.length === 0 && !person.heavy) return null;
   return (
