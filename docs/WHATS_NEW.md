@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **See what an automation did** (2026-12-22). Each rule on the Automations
+  page now opens to its last runs: what it did, to which issue, when, and
+  why when it failed.
 - **Try an automation before adding it** (2026-12-22). A new automation rule
   can be tried on the last two weeks first: Robis says how often it would
   have acted, and on which issues, without changing anything.

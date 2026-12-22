@@ -102,3 +102,21 @@ export function previewLine(preview: RulePreview): string {
   }
   return `${window}, this rule would have acted ${times(preview.matched)}, out of ${changes(preview.seen)} of this kind.${partial}`;
 }
+
+export type RuleRun = ResponseOf<(typeof contracts)['automations.runs']>['runs'][number];
+
+/** What one run of a rule came to, in a few words. */
+export const RUN_LABELS: Record<RuleRun['outcome'], string> = {
+  applied: 'Acted',
+  unmatched: 'Not matched',
+  own_change: 'Its own change',
+  stopped: 'Stopped in a chain',
+  failed: 'Failed',
+};
+
+/** Runs worth reading first: what it did and what went wrong, before what it passed over. */
+export function runsWorthShowing(runs: readonly RuleRun[], showAll: boolean): RuleRun[] {
+  return showAll
+    ? [...runs]
+    : runs.filter((run) => run.outcome !== 'unmatched' && run.outcome !== 'own_change');
+}

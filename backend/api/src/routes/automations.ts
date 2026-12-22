@@ -1,8 +1,11 @@
 import { randomBytes } from 'node:crypto';
 import {
+  auditEvents,
   automationRules,
   automationRuns,
   type Database,
+  issues,
+  projects,
   recordAudit,
   workspaceMembers,
 } from '@robis/database';
@@ -222,15 +225,32 @@ export async function automationRoutes(app: FastifyInstance, opts: { db: Databas
         outcome: automationRuns.outcome,
         note: automationRuns.note,
         at: automationRuns.at,
+        issueId: issues.id,
+        projectKey: projects.key,
+        number: issues.number,
+        title: issues.title,
       })
       .from(automationRuns)
+      .leftJoin(
+        auditEvents,
+        and(eq(auditEvents.id, automationRuns.eventId), eq(auditEvents.workspaceId, workspaceId)),
+      )
+      .leftJoin(
+        issues,
+        and(eq(issues.id, auditEvents.entityId), eq(issues.workspaceId, workspaceId)),
+      )
+      .leftJoin(projects, eq(projects.id, issues.projectId))
       .where(eq(automationRuns.ruleId, params.ruleId))
       .orderBy(desc(automationRuns.at))
       .limit(RUNS_SHOWN);
     return {
-      runs: runs.map((run) => ({
+      runs: runs.map(({ issueId, projectKey, number, title, ...run }) => ({
         ...run,
         outcome: run.outcome as 'applied' | 'unmatched' | 'own_change' | 'stopped' | 'failed',
+        issue:
+          issueId && projectKey && title !== null
+            ? { id: issueId, key: `${projectKey}-${number}`, title }
+            : null,
       })),
     };
   });

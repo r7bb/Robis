@@ -46,6 +46,25 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-22',
     area: 'Product',
+    title: 'See what an automation did',
+    brief:
+      'Each rule on the Automations page now opens to its last runs: what it did, to which issue, when, and why when it failed.',
+    summary:
+      'The Automations page counted a rule’s runs but never showed them, so a rule that failed said only that it had. Now What it did opens a rule to its last fifty runs, newest first. Each names the issue the change was to, with a link, says when, and carries the note when there is one: the person it assigns to has left, say, or a chain of rules stopped. The changes it looked at and passed over are folded away until asked for, so what it did and what went wrong stand out. A run whose issue has since been removed says so.',
+    checked:
+      'Tests through the API: runs name their issues newest first, matched or not; a removed issue leaves its run unnamed; a member is refused and a stranger does not find the rule. A unit test for which runs show first. The automation tests still pass. Lint, typecheck and knip.',
+    feature: {
+      name: 'Rule runs',
+      where: 'Automations page, What it did on each rule',
+      layers: [
+        'Screen: What it did on each rule, with its last runs, their issues and notes',
+        'API: a rule’s runs now name the issue each change was to',
+      ],
+    },
+  },
+  {
+    date: '2026-12-22',
+    area: 'Product',
     title: 'Try an automation before adding it',
     brief:
       'A new automation rule can be tried on the last two weeks first: Robis says how often it would have acted, and on which issues, without changing anything.',

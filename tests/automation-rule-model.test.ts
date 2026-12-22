@@ -2,8 +2,10 @@ import { describe, expect, test } from 'bun:test';
 import {
   actionLabel,
   previewLine,
+  type RuleRun,
   ruleSentence,
   runsLine,
+  runsWorthShowing,
 } from '@robis/web/features/automations/rule-model.ts';
 
 /** What the rules page says (B9): each rule as one sentence, and a month of its runs. */
@@ -73,5 +75,21 @@ describe('trying a rule, in words', () => {
     expect(previewLine({ ...base, seen: 500, matched: 40, partial: true })).toBe(
       'In the last 14 days, this rule would have acted 40 times, out of 500 changes of this kind. Only the latest ones were looked at.',
     );
+  });
+});
+
+describe('what a rule did', () => {
+  const run = (outcome: RuleRun['outcome']): RuleRun => ({
+    eventId: '00000000-0000-4000-8000-000000000000',
+    depth: 0,
+    outcome,
+    note: null,
+    at: '2026-12-22T10:00:00.000Z',
+    issue: null,
+  });
+  test('what it passed over waits until asked for', () => {
+    const runs = [run('unmatched'), run('applied'), run('own_change'), run('failed')];
+    expect(runsWorthShowing(runs, false).map((r) => r.outcome)).toEqual(['applied', 'failed']);
+    expect(runsWorthShowing(runs, true)).toHaveLength(4);
   });
 });

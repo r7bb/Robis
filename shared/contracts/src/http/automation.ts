@@ -102,6 +102,8 @@ const run = z.object({
   outcome: z.enum(['applied', 'unmatched', 'own_change', 'stopped', 'failed']),
   note: z.string().nullable(),
   at: timestamp,
+  /** The issue the change was to, while it still exists. */
+  issue: z.object({ id: uuid, key: z.string(), title: z.string() }).nullable().default(null),
 });
 
 /** A rule not yet saved: what it listens for and when it acts. */

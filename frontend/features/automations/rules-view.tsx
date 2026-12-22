@@ -6,6 +6,7 @@ import { type FormEvent, useState } from 'react';
 import { EmptyView } from '../../components/empty-view.tsx';
 import { call } from '../../lib/api.ts';
 import { type Rule, ruleSentence, runsLine, TRIGGER_LABELS } from './rule-model.ts';
+import { RuleRuns } from './rule-runs.tsx';
 import { TryRule } from './try-rule.tsx';
 
 /**
@@ -57,11 +58,12 @@ function RuleRow({
     onSuccess: refresh,
   });
   const runs = runsLine(rule.runs);
+  const [open, setOpen] = useState(false);
   return (
     <li
       className={`rounded-xl border border-line bg-raised p-4 ${rule.enabled ? '' : 'opacity-60'}`}
     >
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-sm font-medium text-content">{rule.name}</p>
           <p className="mt-0.5 text-pretty text-xs leading-relaxed text-muted">
@@ -75,6 +77,15 @@ function RuleRow({
           ) : null}
         </div>
         <div className="flex shrink-0 gap-1.5">
+          <button
+            type="button"
+            className={QUIET}
+            aria-expanded={open}
+            aria-controls={`rule-runs-${rule.id}`}
+            onClick={() => setOpen((value) => !value)}
+          >
+            What it did
+          </button>
           <button
             type="button"
             className={QUIET}
@@ -93,6 +104,11 @@ function RuleRow({
           </button>
         </div>
       </div>
+      {open ? (
+        <div id={`rule-runs-${rule.id}`} className="mt-3 border-t border-line pt-2">
+          <RuleRuns workspaceId={workspaceId} ruleId={rule.id} />
+        </div>
+      ) : null}
     </li>
   );
 }

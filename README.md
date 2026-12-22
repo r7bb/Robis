@@ -239,15 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **See what an automation did.** Each rule on the Automations page now
+  opens to its last runs: what it did, to which issue, when, and why when it
+  failed.
 - **Try an automation before adding it.** A new automation rule can be tried
   on the last two weeks first: Robis says how often it would have acted, and
   on which issues, without changing anything.
 - **Pin a comment to the top of an issue.** A member can pin one comment to
   the top of an issue, so the answer a long thread came to is the first
   thing anyone reads.
-- **Change your email address.** Your account page can now move your account
-  to a new email address: a link goes to the new one, and the old one is
-  warned with a way to stop it.
 
 <!-- latest:end -->
 
