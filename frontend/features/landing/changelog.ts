@@ -45,7 +45,7 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-22',
-    area: 'Insights',
+    area: 'Product',
     title: 'Workload says who is away this week',
     brief:
       'Each person’s load in Insights says how many working days they are away in the week ahead.',
