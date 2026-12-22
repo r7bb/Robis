@@ -113,6 +113,20 @@ This is a demo document. Edit it freely, or open it in a second window and type 
       },
     ],
   },
+  /**
+   * An automation rule, made before the board is filled, so the rule runner
+   * meets the demo's issues as they are filed: it comments on the urgent one
+   * and passes over the rest, and the rules page has real runs to show.
+   */
+  rule: {
+    name: 'Urgent work gets a daily word',
+    trigger: 'issue.created',
+    conditions: [{ field: 'priority', op: 'is', value: 'URGENT' }],
+    action: {
+      kind: 'comment',
+      body: 'This one is urgent: a line here each day until it is fixed, please. A demo rule.',
+    },
+  },
   /** An issue filed every week, as a team would. */
   repeat: {
     title: 'Weekly check of the site on small phones',

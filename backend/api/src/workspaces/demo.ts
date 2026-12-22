@@ -1,5 +1,6 @@
 import {
   type AuditActor,
+  automationRules,
   channels,
   cycles,
   type Database,
@@ -262,6 +263,29 @@ async function fillBoardExtras(
   });
 }
 
+/** The demo's one automation rule, before any issue exists for it to meet. */
+async function addDemoRule(tx: Tx, actor: AuditActor, owner: Owner, workspaceId: string) {
+  const { rule } = DEMO_WORKSPACE;
+  const [row] = await tx
+    .insert(automationRules)
+    .values({
+      workspaceId,
+      name: rule.name,
+      trigger: rule.trigger,
+      conditions: [...rule.conditions],
+      action: rule.action,
+      createdBy: owner.id,
+    })
+    .returning({ id: automationRules.id });
+  await recordAudit(tx, actor, {
+    workspaceId,
+    entityType: 'automation',
+    entityId: row!.id,
+    eventType: 'automation.created',
+    payload: { name: rule.name, trigger: rule.trigger, action: rule.action.kind },
+  });
+}
+
 async function fillDemo(
   tx: Tx,
   actor: AuditActor,
@@ -270,6 +294,7 @@ async function fillDemo(
   zone: string,
   now: Date,
 ) {
+  await addDemoRule(tx, actor, owner, workspaceId);
   const board = await fillBoard(tx, actor, owner, workspaceId);
   await fillBoardExtras(tx, actor, owner, workspaceId, board, zone, now);
 

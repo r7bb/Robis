@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-22',
     area: 'Product',
+    title: 'The demo workspace comes with an automation',
+    brief:
+      'A new demo workspace, and the visitor sandbox, now has one automation rule that has already run, so its Automations page shows what a rule does.',
+    summary:
+      'The Automations page of a demo or a sandbox used to be empty, and a sandbox cannot add rules, so a visitor never saw one work. Now a new demo starts with a rule, Urgent work gets a daily word, made before its board is filled. The rule runner meets the demo’s issues as they are filed, as it would anyone’s: it comments on the urgent one and passes over the rest. What it did shows those runs, and the comment is on the issue, posted by the rule. Demos made before today are unchanged.',
+    checked:
+      'A test makes a demo, runs the rule runner, and finds the one rule, one run that acted on the urgent issue and the rest passed over, and the rule’s comment on that issue. The demo and sandbox tests still pass. Lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-22',
+    area: 'Product',
     title: 'See what an automation did',
     brief:
       'Each rule on the Automations page now opens to its last runs: what it did, to which issue, when, and why when it failed.',

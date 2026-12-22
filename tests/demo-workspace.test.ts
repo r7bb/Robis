@@ -1,4 +1,5 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
+import { runAutomationJobs } from '@robis/api/automation-runner';
 import { loadDocument } from '@robis/database';
 import { DEMO_WORKSPACE, demoMeetingStart, wallOf } from '@robis/shared';
 import { closeHarness, createActor, getHarness, request, resetDatabase } from './harness.ts';
@@ -216,5 +217,36 @@ describe('when the demo meeting starts', () => {
     // Tuesday in Tokyo: Wednesday 10:00 there.
     const tuesday = new Date('2026-11-24T03:00:00Z');
     expect(demoMeetingStart(tuesday, 'Asia/Tokyo').toISOString()).toBe('2026-11-25T01:00:00.000Z');
+  });
+});
+
+describe("the demo's automation rule", () => {
+  test('meets the demo issues as they were filed: it comments on the urgent one', async () => {
+    const { owner, made } = await makeDemo();
+    const { db } = await getHarness();
+    for (let pass = 0; pass < 10; pass++) {
+      if ((await runAutomationJobs(db, 'test-runner', { error() {} })) === 0) break;
+    }
+    const base = `/workspaces/${made.workspace.id}`;
+    const rules = (await request(`${base}/automations`, { actor: owner })).json().rules as {
+      id: string;
+      name: string;
+      runs: { applied: number; unmatched: number };
+    }[];
+    expect(rules.map((r) => r.name)).toEqual([DEMO_WORKSPACE.rule.name]);
+    const urgent = DEMO_WORKSPACE.issues.filter((i) => i.priority === 'URGENT');
+    expect(rules[0]!.runs).toMatchObject({
+      applied: urgent.length,
+      unmatched: DEMO_WORKSPACE.issues.length - urgent.length,
+    });
+    const runs = (
+      await request(`${base}/automations/${rules[0]!.id}/runs`, { actor: owner })
+    ).json().runs as { outcome: string; issue: { id: string; title: string } | null }[];
+    const acted = runs.filter((r) => r.outcome === 'applied');
+    expect(acted.map((r) => r.issue?.title)).toEqual(urgent.map((i) => i.title));
+    const comments = (
+      await request(`${base}/issues/${acted[0]!.issue!.id}/comments`, { actor: owner })
+    ).json().comments as { body: string }[];
+    expect(comments.map((c) => c.body).join('\n')).toContain(DEMO_WORKSPACE.rule.action.body);
   });
 });

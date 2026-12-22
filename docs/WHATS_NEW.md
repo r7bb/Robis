@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The demo workspace comes with an automation** (2026-12-22). A new demo
+  workspace, and the visitor sandbox, now has one automation rule that has
+  already run, so its Automations page shows what a rule does.
 - **See what an automation did** (2026-12-22). Each rule on the Automations
   page now opens to its last runs: what it did, to which issue, when, and
   why when it failed.

@@ -81,7 +81,7 @@ function RuleRow({
             type="button"
             className={QUIET}
             aria-expanded={open}
-            aria-controls={`rule-runs-${rule.id}`}
+            aria-controls={open ? `rule-runs-${rule.id}` : undefined}
             onClick={() => setOpen((value) => !value)}
           >
             What it did

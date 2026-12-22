@@ -239,15 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **The demo workspace comes with an automation.** A new demo workspace, and
+  the visitor sandbox, now has one automation rule that has already run, so
+  its Automations page shows what a rule does.
 - **See what an automation did.** Each rule on the Automations page now
   opens to its last runs: what it did, to which issue, when, and why when it
   failed.
 - **Try an automation before adding it.** A new automation rule can be tried
   on the last two weeks first: Robis says how often it would have acted, and
   on which issues, without changing anything.
-- **Pin a comment to the top of an issue.** A member can pin one comment to
-  the top of an issue, so the answer a long thread came to is the first
-  thing anyone reads.
 
 <!-- latest:end -->
 
