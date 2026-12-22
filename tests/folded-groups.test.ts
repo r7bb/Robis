@@ -3,14 +3,14 @@ import {
   groupEstimate,
   openRows,
   readFoldedGroups,
-  toggleGroup,
 } from '@robis/web/features/board/folded-groups.ts';
+import { toggleIn } from '@robis/web/lib/use-stored-list.ts';
 
 describe('folding a group of the table view', () => {
   test('folding adds it, folding again takes it back, the list given left as it was', () => {
     const before = ['DONE'];
-    expect(toggleGroup(before, 'TODO')).toEqual(['DONE', 'TODO']);
-    expect(toggleGroup(before, 'DONE')).toEqual([]);
+    expect(toggleIn(before, 'TODO')).toEqual(['DONE', 'TODO']);
+    expect(toggleIn(before, 'DONE')).toEqual([]);
     expect(before).toEqual(['DONE']);
   });
 

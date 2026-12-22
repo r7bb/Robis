@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Choose the table view’s columns** (2026-12-22). Columns above a board’s
+  table view now hides the columns a board does not use, such as Estimate or
+  Cycle, kept per board on this device.
 - **Fold a group in the table view** (2026-12-22). A group in the board’s
   table view now folds to its heading, kept per board on this device, and
   the heading shows the group’s estimate total.

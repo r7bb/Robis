@@ -46,6 +46,25 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-22',
     area: 'Product',
+    title: 'Choose the table view’s columns',
+    brief:
+      'Columns above a board’s table view now hides the columns a board does not use, such as Estimate or Cycle, kept per board on this device.',
+    summary:
+      'The table view always showed eight columns, so a board that keeps no estimates or runs no cycles carried empty ones, and the titles were squeezed. Now Columns above the table opens a row of ticks, one for each column but the key and title, which always show. A column unticked is hidden, the rest keep their order, and the button says how many are hidden. The choice is kept for that board in this browser. The list a phone shows is not changed.',
+    checked:
+      'Unit tests that the key and title cannot be hidden, that the columns shown keep the table’s order, and that what is kept is read back safely. The table, grouping and fold tests still pass. Lint, typecheck and knip.',
+    feature: {
+      name: 'Table columns',
+      where: 'A board’s table view, Columns above the table',
+      layers: [
+        'Screen: Columns, a tick for each column but the key and title, and a count of those hidden',
+        'Device: the hidden columns kept per board in this browser',
+      ],
+    },
+  },
+  {
+    date: '2026-12-22',
+    area: 'Product',
     title: 'Fold a group in the table view',
     brief:
       'A group in the board’s table view now folds to its heading, kept per board on this device, and the heading shows the group’s estimate total.',

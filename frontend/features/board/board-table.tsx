@@ -6,17 +6,19 @@ import {
   CaretRightIcon,
   CaretUpDownIcon,
   CaretUpIcon,
+  ColumnsIcon,
 } from '@phosphor-icons/react';
 import type { Avatar as AvatarRef } from '@robis/shared';
 import type { LocalIssue } from '@robis/sync';
 import Link from 'next/link';
-import type { KeyboardEvent, MouseEvent } from 'react';
+import { type KeyboardEvent, type MouseEvent, useId, useState } from 'react';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { PriorityBadge, StatusBadge } from '../../components/ui/badges.tsx';
 import { DueChip } from '../../components/ui/due-chip.tsx';
 import { estimateLine } from '../../lib/estimate.ts';
 import { useBoxSize } from '../../lib/use-box-size.ts';
 import { groupEstimate } from './folded-groups.ts';
+import { HIDEABLE_COLUMNS, shownColumns } from './table-columns.ts';
 import { type RowGroup, TABLE_GROUP_NAMES, TABLE_GROUPS, type TableGroup } from './table-group.ts';
 import {
   ariaSort,
@@ -80,6 +82,7 @@ type Shared = {
 };
 
 type GroupChoice = { group: TableGroup | null; onGroup: (next: TableGroup | null) => void };
+type ColumnChoice = { hidden: readonly TableColumn[]; onColumn: (column: TableColumn) => void };
 
 export function BoardTable({
   sort,
@@ -87,9 +90,12 @@ export function BoardTable({
   cycleNames,
   group,
   onGroup,
+  hidden,
+  onColumn,
   ...shared
 }: Shared &
-  GroupChoice & {
+  GroupChoice &
+  ColumnChoice & {
     sort: TableSort;
     onSort: (next: TableSort) => void;
     cycleNames: ReadonlyMap<string, string>;
@@ -104,8 +110,18 @@ export function BoardTable({
         <PhoneList sort={sort} onSort={onSort} group={group} onGroup={onGroup} {...shared} />
       ) : (
         <>
-          <GroupPick group={group} onGroup={onGroup} />
-          <WideTable fit={fit} sort={sort} onSort={onSort} cycleNames={cycleNames} {...shared} />
+          <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
+            <ColumnsPick hidden={hidden} onColumn={onColumn} />
+            <GroupPick group={group} onGroup={onGroup} />
+          </div>
+          <WideTable
+            fit={fit}
+            sort={sort}
+            onSort={onSort}
+            cycleNames={cycleNames}
+            columns={shownColumns(hidden)}
+            {...shared}
+          />
         </>
       )}
     </div>
@@ -118,9 +134,7 @@ function GroupPick({ group, onGroup, tall = false }: GroupChoice & { tall?: bool
     ? 'h-11 min-w-0 flex-1 rounded-full px-3.5 text-sm'
     : 'h-8 rounded-md px-2 text-xs';
   return (
-    <label
-      className={`flex items-center gap-2 text-muted ${tall ? 'text-sm' : 'mb-3 justify-end text-xs'}`}
-    >
+    <label className={`flex items-center gap-2 text-muted ${tall ? 'text-sm' : 'text-xs'}`}>
       <span>Group by</span>
       <select
         value={group ?? ''}
@@ -135,6 +149,45 @@ function GroupPick({ group, onGroup, tall = false }: GroupChoice & { tall?: bool
         ))}
       </select>
     </label>
+  );
+}
+
+/** Which columns the wide table shows: the key and title always, the rest ticked. */
+function ColumnsPick({ hidden, onColumn }: ColumnChoice) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  return (
+    <div className="min-w-0">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={open ? id : undefined}
+        onClick={() => setOpen((now) => !now)}
+        className="inline-flex h-8 items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 text-xs text-muted transition-colors duration-[var(--micro)] hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+      >
+        <ColumnsIcon size={14} aria-hidden="true" />
+        Columns
+        {hidden.length > 0 ? (
+          <span className="tabular-nums text-faint">{hidden.length} hidden</span>
+        ) : null}
+      </button>
+      {open ? (
+        <fieldset id={id} className="mt-2 flex flex-wrap gap-x-4 gap-y-2 px-0.5 text-xs">
+          <legend className="sr-only">Columns shown</legend>
+          {HIDEABLE_COLUMNS.map((column) => (
+            <label key={column} className="inline-flex items-center gap-1.5 text-muted">
+              <input
+                type="checkbox"
+                checked={!hidden.includes(column)}
+                onChange={() => onColumn(column)}
+                className="accent-accent"
+              />
+              {COLUMN_NAMES[column]}
+            </label>
+          ))}
+        </fieldset>
+      ) : null}
+    </div>
   );
 }
 
@@ -201,11 +254,13 @@ function WideTable({
   groups,
   folded,
   onFold,
+  columns,
 }: Shared & {
   fit: 'full' | 'compact';
   sort: TableSort;
   onSort: (next: TableSort) => void;
   cycleNames: ReadonlyMap<string, string>;
+  columns: readonly TableColumn[];
 }) {
   const widths = WIDTHS[fit];
   const rowProps = {
@@ -220,6 +275,7 @@ function WideTable({
     onSelect,
     fit,
     cycleNames,
+    columns,
   };
   return (
     <div className="overflow-x-auto overscroll-x-contain rounded-xl border border-line/70 bg-raised/60 shadow-card">
@@ -229,7 +285,7 @@ function WideTable({
         </caption>
         <colgroup>
           {selecting ? <col className="w-10" /> : null}
-          {TABLE_COLUMNS.map((column) => (
+          {columns.map((column) => (
             <col key={column} className={column === 'title' ? '' : widths[column]} />
           ))}
         </colgroup>
@@ -240,7 +296,7 @@ function WideTable({
                 <span className="sr-only">Selected</span>
               </th>
             ) : null}
-            {TABLE_COLUMNS.map((column) => (
+            {columns.map((column) => (
               <SortHeader key={column} column={column} sort={sort} onSort={onSort} />
             ))}
           </tr>
@@ -253,7 +309,7 @@ function WideTable({
                 <tr>
                   <th
                     scope="rowgroup"
-                    colSpan={TABLE_COLUMNS.length + (selecting ? 1 : 0)}
+                    colSpan={columns.length + (selecting ? 1 : 0)}
                     className="bg-surface/60 px-3 py-1.5 text-left text-xs font-normal"
                   >
                     <GroupHeading group={group} open={open} onFold={onFold} />
@@ -282,25 +338,22 @@ function WideTable({
 type RowProps = Omit<Shared, 'rows' | 'groups' | 'folded' | 'onFold'> & {
   fit: 'full' | 'compact';
   cycleNames: ReadonlyMap<string, string>;
+  /** The columns shown, in order. */
+  columns: readonly TableColumn[];
 };
 
-/** One issue as a row of the table. */
+/** One issue as a row of the table, a cell each column shown. */
 function WideRow({
   issue,
-  workspaceId,
-  avatars,
   peeked,
   onRowKey,
-  onTitleClick,
   onOpen,
   selecting,
   isSelected,
   onSelect,
-  fit,
-  cycleNames,
+  columns,
+  ...cell
 }: RowProps & { issue: LocalIssue }) {
-  const finished = issue.status === 'DONE' || issue.status === 'CANCELED';
-  const time = estimateLine(issue.estimateMinutes, issue.loggedMinutes);
   return (
     <tr
       key={issue.id}
@@ -318,40 +371,97 @@ function WideRow({
           <PickBox issue={issue} picked={isSelected(issue.id)} onPick={onSelect} />
         </td>
       ) : null}
-      <td className="whitespace-nowrap px-3 py-2 font-mono text-[11px] text-faint">{issue.key}</td>
-      <td className="px-3 py-2">
-        <Title workspaceId={workspaceId} issue={issue} peeked={peeked} onClick={onTitleClick} />
-      </td>
-      <td className="px-3 py-2">
-        <span className="flex">
-          <StatusBadge status={issue.status} />
-        </span>
-      </td>
-      <td className="px-3 py-2">
-        <span className="flex">
-          <PriorityBadge priority={issue.priority} />
-        </span>
-      </td>
-      <td className="px-3 py-2">
-        <Assignee issue={issue} avatars={avatars} named={fit === 'full'} />
-      </td>
-      <td className="whitespace-nowrap px-3 py-2">
-        <span className="flex">
-          {issue.dueOn ? <DueChip dueOn={issue.dueOn} finished={finished} /> : null}
-        </span>
-      </td>
-      <td
-        title={time?.title}
-        className={`whitespace-nowrap px-3 py-2 text-xs tabular-nums ${
-          time?.over ? 'text-amber-300' : 'text-muted'
-        }`}
-      >
-        {time?.text}
-      </td>
-      <td className="truncate px-3 py-2 text-xs text-muted">
-        {issue.cycleId ? cycleNames.get(issue.cycleId) : null}
-      </td>
+      {columns.map((column) => (
+        <Cell key={column} column={column} issue={issue} peeked={peeked} {...cell} />
+      ))}
     </tr>
+  );
+}
+
+/** One issue's cell in one column. */
+function Cell({
+  column,
+  issue,
+  workspaceId,
+  avatars,
+  peeked,
+  onTitleClick,
+  fit,
+  cycleNames,
+}: Pick<RowProps, 'workspaceId' | 'avatars' | 'peeked' | 'onTitleClick' | 'fit' | 'cycleNames'> & {
+  column: TableColumn;
+  issue: LocalIssue;
+}) {
+  switch (column) {
+    case 'key':
+      return (
+        <td className="whitespace-nowrap px-3 py-2 font-mono text-[11px] text-faint">
+          {issue.key}
+        </td>
+      );
+    case 'title':
+      return (
+        <td className="px-3 py-2">
+          <Title workspaceId={workspaceId} issue={issue} peeked={peeked} onClick={onTitleClick} />
+        </td>
+      );
+    case 'status':
+      return (
+        <td className="px-3 py-2">
+          <span className="flex">
+            <StatusBadge status={issue.status} />
+          </span>
+        </td>
+      );
+    case 'priority':
+      return (
+        <td className="px-3 py-2">
+          <span className="flex">
+            <PriorityBadge priority={issue.priority} />
+          </span>
+        </td>
+      );
+    case 'assignee':
+      return (
+        <td className="px-3 py-2">
+          <Assignee issue={issue} avatars={avatars} named={fit === 'full'} />
+        </td>
+      );
+    case 'due':
+      return <DueCell issue={issue} />;
+    case 'estimate':
+      return <EstimateCell issue={issue} />;
+    case 'cycle':
+      return (
+        <td className="truncate px-3 py-2 text-xs text-muted">
+          {issue.cycleId ? cycleNames.get(issue.cycleId) : null}
+        </td>
+      );
+  }
+}
+
+function DueCell({ issue }: { issue: LocalIssue }) {
+  const finished = issue.status === 'DONE' || issue.status === 'CANCELED';
+  return (
+    <td className="whitespace-nowrap px-3 py-2">
+      <span className="flex">
+        {issue.dueOn ? <DueChip dueOn={issue.dueOn} finished={finished} /> : null}
+      </span>
+    </td>
+  );
+}
+
+function EstimateCell({ issue }: { issue: LocalIssue }) {
+  const time = estimateLine(issue.estimateMinutes, issue.loggedMinutes);
+  return (
+    <td
+      title={time?.title}
+      className={`whitespace-nowrap px-3 py-2 text-xs tabular-nums ${
+        time?.over ? 'text-amber-300' : 'text-muted'
+      }`}
+    >
+      {time?.text}
+    </td>
   );
 }
 

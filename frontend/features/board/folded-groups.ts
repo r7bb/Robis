@@ -1,7 +1,7 @@
 'use client';
 
 import { durationText } from '@robis/shared';
-import { useCallback, useEffect, useState } from 'react';
+import { useStoredList } from '../../lib/use-stored-list.ts';
 import type { RowGroup, TableGroup } from './table-group.ts';
 
 /**
@@ -12,11 +12,6 @@ import type { RowGroup, TableGroup } from './table-group.ts';
 
 /** More than any board has groups: a kept list past it is not ours. */
 const FOLDED_MAX = 200;
-
-/** The list with `key` folded, or unfolded if it already was. */
-export function toggleGroup(folded: readonly string[], key: string): string[] {
-  return folded.includes(key) ? folded.filter((k) => k !== key) : [...folded, key];
-}
 
 /** What was kept, read back as a list of keys; anything else is nothing folded. */
 export function readFoldedGroups(stored: string | null): string[] {
@@ -45,35 +40,8 @@ export function groupEstimate(
 
 const storageKey = (projectId: string, by: TableGroup) => `robis:folded-groups:${projectId}:${by}`;
 
-/** The folded groups of this board as grouped now, read after the first paint. */
+/** The folded groups of this board as grouped now. */
 export function useFoldedGroups(projectId: string, by: TableGroup | null) {
-  const [folded, setFolded] = useState<string[]>([]);
-  useEffect(() => {
-    if (!by) {
-      setFolded([]);
-      return;
-    }
-    try {
-      setFolded(readFoldedGroups(localStorage.getItem(storageKey(projectId, by))));
-    } catch {
-      setFolded([]);
-    }
-  }, [projectId, by]);
-
-  const toggle = useCallback(
-    (key: string) =>
-      setFolded((now) => {
-        const next = toggleGroup(now, key);
-        if (!by) return next;
-        try {
-          localStorage.setItem(storageKey(projectId, by), JSON.stringify(next));
-        } catch {
-          // Blocked storage: folded for now, open again next time.
-        }
-        return next;
-      }),
-    [projectId, by],
-  );
-
-  return { folded, toggle };
+  const { list, toggle } = useStoredList(by ? storageKey(projectId, by) : null, readFoldedGroups);
+  return { folded: list, toggle };
 }

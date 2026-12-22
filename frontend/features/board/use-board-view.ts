@@ -6,6 +6,7 @@ import { useToday } from '../../lib/use-today.ts';
 import type { Cycle } from '../cycles/use-cycles.ts';
 import { type BoardView, switchView, viewFromParams, withParams } from './board-view.ts';
 import { openRows, useFoldedGroups } from './folded-groups.ts';
+import { useHiddenColumns } from './table-columns.ts';
 import { groupRows, type TableGroup, tableGroupFromParams } from './table-group.ts';
 import { sortRows, type TableSort, tableSortFromParams, tableSortParams } from './table-sort.ts';
 import {
@@ -36,6 +37,7 @@ export function useBoardView(
   const tableGroup = tableGroupFromParams(params);
   const group = groupFromParams(params);
   const folds = useFoldedGroups(projectId, tableGroup);
+  const columns = useHiddenColumns(projectId);
   // Null until the page is on the device: the server cannot know its day.
   const today = useToday();
 
@@ -88,6 +90,8 @@ export function useBoardView(
     tableGroups,
     foldedGroups: folds.folded,
     toggleGroup: folds.toggle,
+    hiddenColumns: columns.hidden,
+    toggleColumn: columns.toggle,
     cycleNames,
     group,
     setGroup,

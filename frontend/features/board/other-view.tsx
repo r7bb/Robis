@@ -50,6 +50,8 @@ export function OtherView({
         groups={views.tableGroups}
         folded={views.foldedGroups}
         onFold={views.toggleGroup}
+        hidden={views.hiddenColumns}
+        onColumn={views.toggleColumn}
         sort={views.tableSort}
         onSort={views.setTableSort}
         group={views.tableGroup}
