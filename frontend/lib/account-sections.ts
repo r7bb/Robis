@@ -84,3 +84,13 @@ export const ACCOUNT_GROUPS: readonly AccountGroup[] = [
 export const ACCOUNT_SECTIONS: readonly AccountSection[] = ACCOUNT_GROUPS.flatMap(
   (group) => group.sections,
 );
+
+/**
+ * The few a visitor's sandbox has on its account page; the rest need an
+ * account of its own, so the palette does not offer them there.
+ */
+const SANDBOX_IDS: ReadonlySet<string> = new Set(['picture', 'local-time', 'language', 'time-off']);
+
+export const SANDBOX_ACCOUNT_SECTIONS: readonly AccountSection[] = ACCOUNT_SECTIONS.filter(
+  (section) => SANDBOX_IDS.has(section.id),
+);

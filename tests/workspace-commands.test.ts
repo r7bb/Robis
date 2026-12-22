@@ -247,6 +247,21 @@ describe('pages', () => {
     expect(byId(local, 'account:quiet-hours').keywords).toContain('do not disturb');
   });
 
+  test('every account section by name, and in a sandbox only those its page has', () => {
+    const ids = (sandbox: boolean) =>
+      workspaceCommands(sources({ sandbox }).s)
+        .local.map((command) => command.id)
+        .filter((id) => id.startsWith('account:'));
+    expect(ids(false)).toContain('account:passkeys');
+    expect(ids(false)).toContain('account:copy');
+    expect(ids(true)).toEqual([
+      'account:picture',
+      'account:local-time',
+      'account:language',
+      'account:time-off',
+    ]);
+  });
+
   test('automations, by name or by the words people use for them', () => {
     const { s, visited } = sources();
     const automations = byId(workspaceCommands(s).local, 'page:automations');

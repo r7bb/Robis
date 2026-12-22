@@ -1,6 +1,6 @@
 import type { SEARCH_KINDS } from '@robis/shared';
 import { reviewYear } from '../features/year-review/year-review-model.ts';
-import { ACCOUNT_SECTIONS } from './account-sections.ts';
+import { ACCOUNT_SECTIONS, SANDBOX_ACCOUNT_SECTIONS } from './account-sections.ts';
 import type { Command } from './commands.ts';
 import { boardHref, channelHref, directWithHref, personHref } from './links.ts';
 import type { RecentIssue } from './recent-issues.ts';
@@ -36,6 +36,8 @@ export type WorkspaceSources = {
   pageFilesIssues: boolean;
   /** Who is signed in, for Your profile and Your year; unknown while loading. */
   meId?: string | null;
+  /** A visitor's sandbox, whose account page has only a few settings. */
+  sandbox?: boolean;
   /** Whether the workspace has direct messages on; off or unknown hides them. */
   directMessages?: boolean;
   /**
@@ -111,15 +113,18 @@ function pageCommands(s: WorkspaceSources): Command[] {
     hint: 'robis.me/status',
     run: () => s.go('/status'),
   };
-  // Every section of your account page, each found by its own name.
-  const account = ACCOUNT_SECTIONS.map<Command>((section) => ({
-    id: `account:${section.id}`,
-    title: section.command ?? section.title,
-    group: 'Pages',
-    keywords: [...section.keywords, 'account', 'settings'],
-    hint: 'Account',
-    run: () => s.go(`/account#${section.id}`),
-  }));
+  // Every section of your account page, each found by its own name; in a
+  // sandbox, only those its page has.
+  const account = (s.sandbox ? SANDBOX_ACCOUNT_SECTIONS : ACCOUNT_SECTIONS).map<Command>(
+    (section) => ({
+      id: `account:${section.id}`,
+      title: section.command ?? section.title,
+      group: 'Pages',
+      keywords: [...section.keywords, 'account', 'settings'],
+      hint: 'Account',
+      run: () => s.go(`/account#${section.id}`),
+    }),
+  );
   return [...places, ...mine, ...account, status];
 }
 

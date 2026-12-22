@@ -90,6 +90,7 @@ export function usePaletteSources(
     currentProjectId: projectId ?? null,
     pageFilesIssues,
     meId: me.data?.user.id ?? null,
+    sandbox: Boolean(me.data?.user.sandboxUntil),
     directMessages: workspace.data?.workspace.directMessagesEnabled ?? false,
     go: (href) => router.push(href),
     capture: openCapture,

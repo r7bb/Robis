@@ -1,7 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ACCOUNT_GROUPS, ACCOUNT_SECTIONS } from '@robis/web/lib/account-sections.ts';
+import {
+  ACCOUNT_GROUPS,
+  ACCOUNT_SECTIONS,
+  SANDBOX_ACCOUNT_SECTIONS,
+} from '@robis/web/lib/account-sections.ts';
 
 /**
  * The account page's Jump to list and the palette's account entries come
@@ -61,5 +65,12 @@ describe('the account sections', () => {
     const ids = ACCOUNT_SECTIONS.map((section) => section.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const group of ACCOUNT_GROUPS) expect(group.sections.length).toBeGreaterThan(0);
+  });
+
+  test("a sandbox's few are exactly the sections its own page has", () => {
+    const start = page.indexOf('function SandboxAccount');
+    const sandbox = page.slice(start, page.indexOf('\n}\n', start));
+    const ids = [...sandbox.matchAll(/id="([^"]+)"/g)].map((m) => m[1]!);
+    expect(SANDBOX_ACCOUNT_SECTIONS.map((section) => section.id)).toEqual(ids);
   });
 });
