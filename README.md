@@ -239,15 +239,14 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Rename a passkey.** Each passkey on your account page has Rename, so
+  “Phone” can become “Work phone” without removing it and adding it again.
 - **Sign out one session.** Each other browser in Active sessions has its
   own Sign out, so a lost phone can be signed out without signing out
   everywhere else.
 - **Find a setting on your account page.** Your account page opens with Jump
   to a setting, its sections now sit in four groups, and the command palette
   finds every one of them by name.
-- **Download a copy of your account.** Your account page can hand you one
-  JSON file with the details Robis keeps on your account, after your
-  password.
 
 <!-- latest:end -->
 

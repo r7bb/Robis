@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-22',
     area: 'Security',
+    title: 'Rename a passkey',
+    brief:
+      'Each passkey on your account page has Rename, so “Phone” can become “Work phone” without removing it and adding it again.',
+    summary:
+      'A passkey kept the name it was given when it was added, so two called “Laptop” could not be told apart without removing one. Now each has Rename beside Remove: the name becomes a field in place, Enter saves it and Escape leaves it as it was. Only the name changes; the passkey signs in as before. Your sign-in history records it as “Passkey Laptop renamed to Work laptop”, old name and new, since two can share a name. Another account cannot rename yours, and an empty name or one over 60 characters is refused.',
+    checked:
+      'Tests through the API that renaming trims the name, changes it in the list, records the old and new names in the sign-in history, and leaves the passkey signing in; that another account and an id that is not one get 404; and that an empty or 61-character name, or a field it does not know, gets 400. A security review found no critical or high issues; its points on the wording and the old name in the history are taken here. The earlier passkey tests still pass. Lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-22',
+    area: 'Security',
     title: 'Sign out one session',
     brief:
       'Each other browser in Active sessions has its own Sign out, so a lost phone can be signed out without signing out everywhere else.',

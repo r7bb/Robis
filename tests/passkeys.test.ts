@@ -298,3 +298,66 @@ describe('removing a passkey', () => {
     expect((await signInWith(key)).response.statusCode).toBe(401);
   });
 });
+
+describe('renaming a passkey', () => {
+  test('changes its name alone, keeps it signing in, and says so in the history', async () => {
+    const sam = await createActor('Sam');
+    const { key, added } = await addPasskey(sam);
+    const id = added.json().passkey.id as string;
+    const listedBefore = added.json().passkey.name as string;
+
+    const renamed = await request(`/auth/passkeys/${id}`, {
+      method: 'PATCH',
+      actor: sam,
+      payload: { name: '  Work laptop  ' },
+    });
+    expect(renamed.statusCode).toBe(200);
+    expect(renamed.json().passkey).toEqual({ id, name: 'Work laptop' });
+
+    const listed = (await request('/auth/passkeys', { actor: sam })).json().passkeys;
+    expect(listed.map((p: { name: string }) => p.name)).toEqual(['Work laptop']);
+    expect((await signInWith(key)).response.statusCode).toBe(200);
+
+    const events = (await request('/auth/me/events', { actor: sam })).json().events as {
+      type: string;
+      payload: { name?: string; from?: string };
+    }[];
+    const entry = events.find((e) => e.type === 'auth.passkey_renamed');
+    expect(entry?.payload.name).toBe('Work laptop');
+    // The name it had, as names can repeat.
+    expect(entry?.payload.from).toBe(listedBefore);
+  });
+
+  test('another account cannot rename it, and an empty or long name is refused', async () => {
+    const sam = await createActor('Sam');
+    const kim = await createActor('Kim');
+    const { added } = await addPasskey(sam);
+    const id = added.json().passkey.id as string;
+    const rename = (actor: typeof sam, name: string) =>
+      request(`/auth/passkeys/${id}`, { method: 'PATCH', actor, payload: { name } });
+
+    expect((await rename(kim, 'Mine now')).statusCode).toBe(404);
+    expect((await rename(sam, '   ')).statusCode).toBe(400);
+    expect((await rename(sam, 'x'.repeat(61))).statusCode).toBe(400);
+    expect(
+      (
+        await request(`/auth/passkeys/${id}`, {
+          method: 'PATCH',
+          actor: sam,
+          payload: { name: 'Fine', extra: true },
+        })
+      ).statusCode,
+    ).toBe(400);
+    expect(
+      (
+        await request('/auth/passkeys/not-an-id', {
+          method: 'PATCH',
+          actor: sam,
+          payload: { name: 'Fine' },
+        })
+      ).statusCode,
+    ).toBe(404);
+    const listed = (await request('/auth/passkeys', { actor: sam })).json().passkeys;
+    expect(listed[0].name).not.toBe('Mine now');
+  });
+});

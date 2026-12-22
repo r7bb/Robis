@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-425 routes.
+426 routes.
 
 ## activity
 
@@ -411,6 +411,14 @@ Remove one of your passkeys.
 
 - Answers: 200
 - Name: `passkeys.remove`
+
+### `PATCH /auth/passkeys/{passkeyId}`
+
+Rename one of your passkeys; nothing else about it changes.
+
+- Body: `name` (required)
+- Answers: 200
+- Name: `passkeys.rename`
 
 ### `POST /auth/passkeys/options`
 

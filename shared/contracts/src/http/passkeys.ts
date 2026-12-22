@@ -19,6 +19,8 @@ const credentialAnswer = z.looseObject({
 /** WebAuthn options, as JSON for the browser to hand to the authenticator. */
 const webauthnOptions = z.record(z.string(), z.unknown());
 const challengeId = z.uuid();
+/** What you call a passkey, such as Work laptop: yours to change. */
+const passkeyName = z.string().trim().min(1).max(60);
 
 export const passkeyContracts = {
   'passkeys.list': contract({
@@ -54,9 +56,17 @@ export const passkeyContracts = {
     summary: 'Finish adding a passkey with the authenticator’s answer.',
     body: z.object({
       challengeId,
-      name: z.string().trim().min(1).max(60),
+      name: passkeyName,
       response: credentialAnswer,
     }),
+    response: z.object({ passkey: z.object({ id: z.string(), name: z.string() }) }),
+  }),
+  'passkeys.rename': contract({
+    method: 'PATCH',
+    path: '/auth/passkeys/:passkeyId',
+    summary: 'Rename one of your passkeys; nothing else about it changes.',
+    params: z.object({ passkeyId: z.string() }),
+    body: z.object({ name: passkeyName }).strict(),
     response: z.object({ passkey: z.object({ id: z.string(), name: z.string() }) }),
   }),
   'passkeys.remove': contract({

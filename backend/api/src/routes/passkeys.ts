@@ -6,6 +6,7 @@ import {
   markPasskeyUsed,
   passkeyCount,
   removePasskey,
+  renamePasskey,
   savePasskey,
   savePasskeyChallenge,
   spendSecondFactor,
@@ -227,6 +228,24 @@ export async function passkeyRoutes(
       if (!saved) throw ApiError.conflict('That passkey is already added.', 'already_added');
       await record(request, user.id, 'auth.passkey_added', { name: body.name });
       return { passkey: { id: saved.id, name: body.name } };
+    },
+  );
+
+  serve(
+    app,
+    contracts['passkeys.rename'],
+    { preHandler: [requireAuth, perCaller('passkey-rename')] },
+    async (request, { params: { passkeyId }, body }) => {
+      const user = currentUser(request);
+      const renamed = isUuid(passkeyId)
+        ? await renamePasskey(db, user.id, passkeyId, body.name)
+        : null;
+      if (!renamed) throw ApiError.notFound('Passkey not found');
+      await record(request, user.id, 'auth.passkey_renamed', {
+        name: renamed.name,
+        from: renamed.from,
+      });
+      return { passkey: { id: renamed.id, name: renamed.name } };
     },
   );
 

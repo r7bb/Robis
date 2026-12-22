@@ -48,6 +48,12 @@ const LABELS: Record<string, Label> = {
       typeof payload.name === 'string' ? `Passkey added: ${payload.name}` : 'Passkey added',
   },
   'auth.passkey_removed': { text: () => 'Passkey removed' },
+  'auth.passkey_renamed': {
+    text: (payload) =>
+      typeof payload.name === 'string'
+        ? `Passkey${typeof payload.from === 'string' ? ` ${payload.from}` : ''} renamed to ${payload.name}`
+        : 'Passkey renamed',
+  },
   'auth.token_created': {
     text: (payload) =>
       `API token made${typeof payload.name === 'string' ? `: ${payload.name}` : ''}${payload.write ? ', able to write' : ', read only'}${keptToWords(payload.workspaces)}`,

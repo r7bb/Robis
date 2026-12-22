@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Rename a passkey** (2026-12-22). Each passkey on your account page has
+  Rename, so “Phone” can become “Work phone” without removing it and adding
+  it again.
 - **Sign out one session** (2026-12-22). Each other browser in Active
   sessions has its own Sign out, so a lost phone can be signed out without
   signing out everywhere else.

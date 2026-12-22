@@ -172,6 +172,28 @@ export async function removePasskey(db: Executor, userId: string, id: string): P
   return removed.length > 0;
 }
 
+/**
+ * Rename one of your passkeys; null if it is not yours, or not there. Gives
+ * back the name it had, for the trail: names can repeat, so the new one
+ * alone would not say which passkey it was.
+ */
+export async function renamePasskey(
+  db: Executor,
+  userId: string,
+  id: string,
+  name: string,
+): Promise<{ id: string; name: string; from: string } | null> {
+  const mine = and(eq(passkeys.id, id), eq(passkeys.userId, userId));
+  const [before] = await db.select({ name: passkeys.name }).from(passkeys).where(mine).limit(1);
+  if (!before) return null;
+  const [renamed] = await db
+    .update(passkeys)
+    .set({ name })
+    .where(mine)
+    .returning({ id: passkeys.id, name: passkeys.name });
+  return renamed ? { ...renamed, from: before.name } : null;
+}
+
 /** Every passkey an account has: after "this was not me", one may be the stranger's. */
 export async function removeAllPasskeys(db: Executor, userId: string): Promise<void> {
   await db.delete(passkeys).where(eq(passkeys.userId, userId));

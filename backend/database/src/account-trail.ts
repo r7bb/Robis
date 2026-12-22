@@ -44,6 +44,7 @@ export const ACCOUNT_EVENT_TYPES = [
   // Passkeys (C4).
   'auth.passkey_added',
   'auth.passkey_removed',
+  'auth.passkey_renamed',
   // Personal access tokens for the API (C7).
   'auth.token_created',
   'auth.token_revoked',
