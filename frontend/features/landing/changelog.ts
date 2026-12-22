@@ -46,13 +46,13 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-22',
     area: 'Product',
-    title: 'See when an issue is due on its assignee’s day away',
+    title: 'See who is away when you assign and date an issue',
     brief:
-      'An open issue’s page says when the person it is assigned to is away on the day it is due.',
+      'The assignee list on an issue says who is away today or tomorrow, and an open issue’s page says when its assignee is away on the day it is due.',
     summary:
-      'An issue could be due on a day its assignee had said they would be away, and nothing pointed it out until the day came. Now, under the due day on an open issue’s page, a line says so, such as “Ana is away on the day it is due.”, so the day can be moved or the work handed on in time. It reads the days away people add on their account page, which only members of the workspace see, and it goes once the issue is done or canceled.',
+      'An issue could be due on a day its assignee had said they would be away, and nothing pointed it out until the day came. Now, under the due day on an open issue’s page, a line says so, such as “Ana is away on the day it is due.”, so the day can be moved or the work handed on in time. It reads the days away people add on their account page, which only members of the workspace see, and it goes once the issue is done or canceled. The assignee list on the issue page marks who is away too, such as “Ana (away today, back Mon 11 Jan)” or “Ben (away tomorrow)”, so work is not handed to someone who is not there.',
     checked:
-      'Tests that the line shows when the due day is one of the assignee’s days away, and not for another day, no due day, nobody assigned or no days away. Lint, typecheck, knip and docs:links.',
+      'Tests that the line shows when the due day is one of the assignee’s days away, and not for another day, no due day, nobody assigned or no days away; and that a name in the assignee list says away today with the day back, or away tomorrow, and is just the name otherwise. Lint, typecheck, knip and docs:links.',
   },
   {
     date: '2026-12-22',

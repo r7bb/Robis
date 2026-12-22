@@ -17,11 +17,13 @@ import { LinkedText } from '../../components/linked-text.tsx';
 import { OverflowBar } from '../../components/overflow-bar.tsx';
 import { AgentBadge, ErrorState } from '../../components/ui/primitives.tsx';
 import { call } from '../../lib/api.ts';
+import { localToday } from '../../lib/due-date.ts';
 import { issueCommands } from '../../lib/page-commands.ts';
 import { may } from '../../lib/permissions.ts';
 import { forgetVisit } from '../../lib/recent-issues.ts';
 import { remembered } from '../../lib/remembered.ts';
 import { STATUS_NAMES } from '../../lib/status-names.ts';
+import { pickerName } from '../../lib/time-off.ts';
 import { useCommands } from '../command/command-provider.tsx';
 import { CyclePicker } from '../cycles/cycle-picker.tsx';
 import { ReleasePicker } from '../releases/release-picker.tsx';
@@ -256,7 +258,10 @@ export function IssueDetail({
                   // A person answers for the work; an agent is its delegate at most.
                   ...(members.data?.members ?? [])
                     .filter((member) => member.kind === 'human')
-                    .map((member) => ({ value: member.userId, label: member.name })),
+                    .map((member) => ({
+                      value: member.userId,
+                      label: pickerName(member, localToday()),
+                    })),
                 ]}
               />
             </Field>

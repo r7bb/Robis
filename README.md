@@ -239,8 +239,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
-- **See when an issue is due on its assignee’s day away.** An open issue’s
-  page says when the person it is assigned to is away on the day it is due.
+- **See who is away when you assign and date an issue.** The assignee list
+  on an issue says who is away today or tomorrow, and an open issue’s page
+  says when its assignee is away on the day it is due.
 - **Plans work round days away.** A new plan dates each person’s tasks round
   the days they said they are away, and says whose days it worked round.
 - **Say when you are away.** Add your holiday and other days away on your

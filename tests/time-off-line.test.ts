@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { personTitle } from '@robis/web/lib/person-title.ts';
-import { awayLine, awayOn, awayOnDueLine, backOn } from '@robis/web/lib/time-off.ts';
+import { awayLine, awayOn, awayOnDueLine, backOn, pickerName } from '@robis/web/lib/time-off.ts';
 
 /** 2027-01-08 is a Friday. */
 
@@ -53,5 +53,15 @@ describe('an assignee away on the due day', () => {
     expect(awayOnDueLine(ana, null)).toBeNull();
     expect(awayOnDueLine(null, '2027-01-08')).toBeNull();
     expect(awayOnDueLine({ name: 'Ben' }, '2027-01-08')).toBeNull();
+  });
+});
+
+describe('a name in the assignee picker', () => {
+  test('says when the person is away today or tomorrow, and is just the name otherwise', () => {
+    const ana = { name: 'Ana', timeOff: ['2027-01-08'] };
+    expect(pickerName(ana, '2027-01-08')).toBe('Ana (away today, back Mon 11 Jan)');
+    expect(pickerName(ana, '2027-01-07')).toBe('Ana (away tomorrow)');
+    expect(pickerName(ana, '2027-01-04')).toBe('Ana');
+    expect(pickerName({ name: 'Ben' }, '2027-01-08')).toBe('Ben');
   });
 });

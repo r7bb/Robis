@@ -242,7 +242,8 @@ may change its own, and moving what waits on a late issue steps over them.
 Nothing knows public holidays by itself. People add their own days away on
 their account page (shown on the calendar and on name hovers to those who
 share a workspace with them), a plan dates each person's tasks round
-them, and an issue's page says when it is due on its assignee's day away.
+them, and an issue's page says when it is due on its assignee's day away and
+marks who is away in its assignee list.
 
 ---
 

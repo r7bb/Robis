@@ -69,3 +69,16 @@ export function awayOnDueLine(
   if (!assignee || !dueOn || !assignee.timeOff?.includes(dueOn)) return null;
   return `${assignee.name} is away on the day it is due.`;
 }
+
+/**
+ * A person's name as an assignee picker shows it: "Ana (away today, back
+ * Tue 12 Jan)" or "Ana (away tomorrow)", so work is not handed to someone
+ * who is not there. Just the name otherwise.
+ */
+export function pickerName(
+  person: { name: string; timeOff?: readonly string[] },
+  today: string,
+): string {
+  const away = awayLine(person.timeOff, today);
+  return away ? `${person.name} (${away.charAt(0).toLowerCase()}${away.slice(1)})` : person.name;
+}
