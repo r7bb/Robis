@@ -64,6 +64,20 @@ const FAILED_SIGN_IN_WINDOW_MS = 5 * 60_000;
  * A sign-up refused inside its transaction, thrown so the link it claimed
  * is given back. Carries the address for the 409 the caller is shown.
  */
+/**
+ * Before a new account is made: an address another account left this week
+ * is kept for it (its warning may yet put it back), and a username let go
+ * recently is held for its last owner. A taken name (or a lookalike of one)
+ * is left to the unique indexes, which cannot lose a race.
+ */
+async function refuseIfKept(tx: Tx, email: string, username: string) {
+  if (await addressKeptForLastOwner(tx, email)) throw new RegistrationRefused('kept', email);
+  await lockUsername(tx, username);
+  if ((await usernameClaim(tx, username, null)) === 'held') {
+    throw new RegistrationRefused('held', email);
+  }
+}
+
 class RegistrationRefused extends Error {
   constructor(
     readonly reason: 'held' | 'taken' | 'kept',
@@ -271,17 +285,7 @@ export async function authRoutes(
           // finds it used. Thrown refusals below roll the claim back.
           const email = await claimSignup(tx, tokenHash);
           if (!email) throw signupLinkInvalid();
-          // Left by an account within the week, whose warning may yet put it back.
-          if (await addressKeptForLastOwner(tx, email)) {
-            throw new RegistrationRefused('kept', email);
-          }
-
-          // A held name is refused here; a taken one (or a lookalike of one)
-          // is left to the unique indexes below, which cannot lose a race.
-          await lockUsername(tx, input.username);
-          if ((await usernameClaim(tx, input.username, null)) === 'held') {
-            throw new RegistrationRefused('held', email);
-          }
+          await refuseIfKept(tx, email, input.username);
 
           const [row] = await tx
             .insert(users)
