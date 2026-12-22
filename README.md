@@ -239,16 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Try an automation before adding it.** A new automation rule can be tried
+  on the last two weeks first: Robis says how often it would have acted, and
+  on which issues, without changing anything.
 - **Pin a comment to the top of an issue.** A member can pin one comment to
   the top of an issue, so the answer a long thread came to is the first
   thing anyone reads.
 - **Change your email address.** Your account page can now move your account
   to a new email address: a link goes to the new one, and the old one is
   warned with a way to stop it.
-- **An email when how you sign in changes.** A new password, two-factor
-  turned on or off, new recovery codes, a passkey added or an API token
-  made: each is emailed to you, with a link to undo every way in if it was
-  not you.
 
 <!-- latest:end -->
 

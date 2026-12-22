@@ -15,9 +15,11 @@ import {
 } from '@robis/shared';
 import { and, count, desc, eq, gte } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
+import { previewRule } from '../automation/preview.ts';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
 import { auditActor, currentMembership, requireAuth, requireMembership } from '../plugins/authz.ts';
+import { rateLimit } from '../plugins/rate-limit.ts';
 
 /**
  * Managing automation rules (B9): administrators add, change and remove
@@ -26,6 +28,8 @@ import { auditActor, currentMembership, requireAuth, requireMembership } from '.
  */
 
 const RUNS_SHOWN = 50;
+/** Trying a rule reads up to two weeks of the trail, so it is held to a pace. */
+const PREVIEWS_PER_MINUTE = 20;
 const RECENT_DAYS = 30;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -195,6 +199,17 @@ export async function automationRoutes(app: FastifyInstance, opts: { db: Databas
       });
     });
     return undefined;
+  });
+
+  const previewGuard = {
+    preHandler: [
+      ...guard.preHandler,
+      rateLimit({ name: 'automation-previews', limit: PREVIEWS_PER_MINUTE, windowMs: 60_000 }),
+    ],
+  };
+  serve(app, contracts['automations.preview'], previewGuard, async (request, { body }) => {
+    const { workspaceId } = currentMembership(request);
+    return previewRule(db, workspaceId, body);
   });
 
   serve(app, contracts['automations.runs'], guard, async (request, { params }) => {

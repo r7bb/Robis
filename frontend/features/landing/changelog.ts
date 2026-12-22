@@ -46,6 +46,25 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-22',
     area: 'Product',
+    title: 'Try an automation before adding it',
+    brief:
+      'A new automation rule can be tried on the last two weeks first: Robis says how often it would have acted, and on which issues, without changing anything.',
+    summary:
+      'Writing an automation used to mean adding it and waiting to see what it did. Now the new rule form has Try it on the last two weeks. Robis looks back over the changes of the kind the rule listens for (issues filed, statuses changed or labels added) and judges each one with the same conditions a saved rule uses. It says how many there were, how many the rule would have acted on, and names up to ten of those issues with links. A status change is judged at the status it moved to and a label at the labels added, as the rule would have seen them; everything else is judged as the issue is now. Nothing is changed, nothing is recorded, and changing the form clears the answer so it never describes another rule. At most 500 changes are looked at, and it says so when there were more.',
+    checked:
+      'Tests through the API: a new-issue rule names the matching issues newest first; a status rule counts the move to review though the issue is done now; a label rule sees only the labels added; trying changes no issue, posts no comment and records no run; another workspace’s changes are not counted; a member is refused, a stranger is not found and an unknown trigger is turned away. Unit tests for the sentence it shows. The automation tests still pass. Lint, typecheck and knip.',
+    feature: {
+      name: 'Try a rule',
+      where: 'Automations page, the new rule form',
+      layers: [
+        'Screen: Try it on the last two weeks, with how often the rule would have acted and on which issues',
+        'API: try a rule that is not saved yet, for whoever manages rules, changing nothing',
+      ],
+    },
+  },
+  {
+    date: '2026-12-22',
+    area: 'Product',
     title: 'Pin a comment to the top of an issue',
     brief:
       'A member can pin one comment to the top of an issue, so the answer a long thread came to is the first thing anyone reads.',

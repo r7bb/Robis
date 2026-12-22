@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-431 routes.
+432 routes.
 
 ## activity
 
@@ -626,6 +626,14 @@ A rule's last fifty runs, newest first, with any note (a chain stopped, an actio
 
 - Answers: 200
 - Name: `automations.runs`
+
+### `POST /workspaces/{workspaceId}/automations/preview`
+
+Try a rule before saving it: which issues it would have acted on in the last two weeks. Changes nothing.
+
+- Body: `trigger` (required), `conditions`
+- Answers: 200
+- Name: `automations.preview`
 
 ## board-templates
 

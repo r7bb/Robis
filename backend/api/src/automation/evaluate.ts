@@ -51,7 +51,7 @@ type Event = {
   actorKind: string;
   payload: string;
 };
-type Issue = {
+export type Issue = {
   id: string;
   projectId: string;
   key: string;

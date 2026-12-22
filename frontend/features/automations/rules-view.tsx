@@ -6,11 +6,13 @@ import { type FormEvent, useState } from 'react';
 import { EmptyView } from '../../components/empty-view.tsx';
 import { call } from '../../lib/api.ts';
 import { type Rule, ruleSentence, runsLine, TRIGGER_LABELS } from './rule-model.ts';
+import { TryRule } from './try-rule.tsx';
 
 /**
  * The rules page (B9), for administrators: every rule as one sentence,
  * with a month of what it did, a switch and a delete; and a form for a new
- * one with one condition and one action, which covers most rules.
+ * one with one condition and one action, which covers most rules, and a
+ * way to try it on the last two weeks before adding it.
  */
 
 const KEY = (workspaceId: string) => ['automations', workspaceId] as const;
@@ -113,6 +115,13 @@ const START: Draft = {
   text: '',
 };
 
+/** The form's one condition, when it has a field and a value. */
+function conditionsOf(draft: Draft) {
+  return draft.field && draft.value
+    ? [{ field: draft.field, op: 'is' as const, value: draft.value }]
+    : [];
+}
+
 /** The action the form describes, from its one free field. */
 function actionOf(draft: Draft): AutomationAction {
   switch (draft.action) {
@@ -150,10 +159,7 @@ function NewRule({ workspaceId, members }: { workspaceId: string; members: Membe
         body: {
           name: draft.name,
           trigger: draft.trigger,
-          conditions:
-            draft.field && draft.value
-              ? [{ field: draft.field, op: 'is', value: draft.value }]
-              : [],
+          conditions: conditionsOf(draft),
           action: actionOf(draft),
           enabled: true,
         },
@@ -268,6 +274,13 @@ function NewRule({ workspaceId, members }: { workspaceId: string; members: Membe
           )}
         </div>
       </div>
+      <TryRule
+        key={`${draft.trigger}:${draft.field}:${draft.value}`}
+        workspaceId={workspaceId}
+        trigger={draft.trigger}
+        conditions={conditionsOf(draft)}
+        className={QUIET}
+      />
       {create.isError ? (
         <p role="alert" className="text-xs text-danger-soft">
           {(create.error as Error).message}

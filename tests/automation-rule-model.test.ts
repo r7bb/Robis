@@ -1,5 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { actionLabel, ruleSentence, runsLine } from '@robis/web/features/automations/rule-model.ts';
+import {
+  actionLabel,
+  previewLine,
+  ruleSentence,
+  runsLine,
+} from '@robis/web/features/automations/rule-model.ts';
 
 /** What the rules page says (B9): each rule as one sentence, and a month of its runs. */
 
@@ -46,5 +51,27 @@ describe('a rule in words', () => {
       'Last 30 days: acted 3 times, 1 not matched.',
     );
     expect(runsLine({ applied: 0, unmatched: 0, stopped: 0, failed: 0 })).toBeNull();
+  });
+});
+
+describe('trying a rule, in words', () => {
+  const base = { days: 14, seen: 0, matched: 0, issues: [], partial: false };
+  test('nothing to try it on', () => {
+    expect(previewLine(base)).toBe(
+      'In the last 14 days nothing of this kind happened, so there was nothing to try it on.',
+    );
+  });
+  test('changes, none matched', () => {
+    expect(previewLine({ ...base, seen: 1 })).toBe(
+      'In the last 14 days, 1 change of this kind, and this rule would have acted on none of them.',
+    );
+  });
+  test('how often it would have acted, and when not everything was looked at', () => {
+    expect(previewLine({ ...base, seen: 9, matched: 1 })).toBe(
+      'In the last 14 days, this rule would have acted 1 time, out of 9 changes of this kind.',
+    );
+    expect(previewLine({ ...base, seen: 500, matched: 40, partial: true })).toBe(
+      'In the last 14 days, this rule would have acted 40 times, out of 500 changes of this kind. Only the latest ones were looked at.',
+    );
   });
 });

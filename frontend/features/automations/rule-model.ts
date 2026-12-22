@@ -84,3 +84,21 @@ export function runsLine(runs: Rule['runs']): string | null {
   ].filter((part) => part !== null);
   return parts.length === 0 ? null : `Last 30 days: ${parts.join(', ')}.`;
 }
+
+export type RulePreview = ResponseOf<(typeof contracts)['automations.preview']>;
+
+const times = (n: number) => `${n} ${n === 1 ? 'time' : 'times'}`;
+const changes = (n: number) => `${n} ${n === 1 ? 'change' : 'changes'}`;
+
+/** What trying a rule found, in one or two sentences. */
+export function previewLine(preview: RulePreview): string {
+  const window = `In the last ${preview.days} days`;
+  const partial = preview.partial ? ' Only the latest ones were looked at.' : '';
+  if (preview.seen === 0) {
+    return `${window} nothing of this kind happened, so there was nothing to try it on.`;
+  }
+  if (preview.matched === 0) {
+    return `${window}, ${changes(preview.seen)} of this kind, and this rule would have acted on none of them.${partial}`;
+  }
+  return `${window}, this rule would have acted ${times(preview.matched)}, out of ${changes(preview.seen)} of this kind.${partial}`;
+}

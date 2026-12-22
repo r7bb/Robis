@@ -20,6 +20,9 @@ export const AUTOMATION_TRIGGERS = [
 export const AUTOMATION_MAX_DEPTH = 3;
 export const AUTOMATION_RULES_MAX = 50;
 export const AUTOMATION_CONDITIONS_MAX = 5;
+/** How far back trying a rule looks, and how many of its issues it names. */
+export const AUTOMATION_PREVIEW_DAYS = 14;
+export const AUTOMATION_PREVIEW_SHOWN = 10;
 
 export const CONDITION_FIELDS = ['status', 'priority', 'assignee', 'label', 'title'] as const;
 export const CONDITION_OPS = ['is', 'is_not', 'contains'] as const;
@@ -101,6 +104,24 @@ const run = z.object({
   at: timestamp,
 });
 
+/** A rule not yet saved: what it listens for and when it acts. */
+const previewInput = z.object({
+  trigger: z.enum(AUTOMATION_TRIGGERS),
+  conditions: z.array(condition).max(AUTOMATION_CONDITIONS_MAX).default([]),
+});
+
+const preview = z.object({
+  days: z.number().int(),
+  /** Changes of the trigger's kind in those days. */
+  seen: z.number().int(),
+  /** How many of them the rule would have acted on. */
+  matched: z.number().int(),
+  /** The issues it would have acted on, newest first, at most ten. */
+  issues: z.array(z.object({ id: uuid, key: z.string(), title: z.string() })),
+  /** Whether there were more changes than were looked at. */
+  partial: z.boolean(),
+});
+
 const ruleParams = workspaceParams.extend({ ruleId: z.string() });
 
 export const automationContracts = {
@@ -135,6 +156,15 @@ export const automationContracts = {
     params: ruleParams,
     status: 204,
     response: null,
+  }),
+  'automations.preview': contract({
+    method: 'POST',
+    path: '/workspaces/:workspaceId/automations/preview',
+    summary:
+      'Try a rule before saving it: which issues it would have acted on in the last two weeks. Changes nothing.',
+    params: workspaceParams,
+    body: previewInput,
+    response: preview,
   }),
   'automations.runs': contract({
     method: 'GET',
