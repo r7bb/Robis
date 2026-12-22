@@ -222,6 +222,17 @@ as better than the old 0.35 on test; the difference is inside the noise. A
 test keeps the default threshold equal to the dev choice. Cached models are invalidated by a `(count, max(updated_at))`
 fingerprint rather than a timer.
 
+A project planner (`robis-ml/robis_ml/planner/`, `POST /plan`) drafts a plan
+from a description of an app and the people on it: tasks from a hand-written
+catalogue, a self-trained feature model that asks where it is unsure, and
+plain scheduling with contract-first arrows so frontend and backend work side
+by side. On hand-written sets by the same author, the feature model is not
+shown to beat keyword matching (its questions do most of the work), and
+the arrows for a task added by hand score 0.80 F1 against 0.66 for the
+template alone. A first model for "does task A wait for task B" lost to the
+plain template (0.49) and was removed. The service has the endpoint; the API
+and screens come next.
+
 ---
 
 ## Pick up here next session
@@ -320,6 +331,7 @@ run on the development machine.
 | Mail deliverability | Sent over SMTP and tested against a local SMTP server only; plain text by choice. Notification mail carries an unsubscribe link and a `List-Unsubscribe` header, but no provider has been tried and bounces are not handled |
 | Object storage | The S3 driver is tested in CI against S3Mock, not against a cloud provider |
 | Deployment | Live at robis.me, run from one computer through a Cloudflare tunnel (`docs/DEPLOY.md`), so it is up only while that computer is. No hosted server yet |
+| Project planner accuracy | Measured only on small sets by the author of its training lists, partly read while it was built; not shown to beat keyword matching on features; real input not measured; see `robis-ml/README.md` |
 | Duplicate detection, reworded intent | The served sentence model finds 1 of 10 lexical-gap duplicates on the second labelled set's test half (recall 0.66 overall, against 0.34 for word TF-IDF), and that set's author is not independent; see `robis-ml/README.md` |
 
 A hosted server waits on choosing a host and accounts. Other attachment

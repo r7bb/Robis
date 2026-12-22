@@ -1,4 +1,4 @@
-"""HTTP surface for the two models.
+"""HTTP surface for the models: duplicates, triage and project plans.
 
     uvicorn robis_ml.service:app --port 8000
 
@@ -39,6 +39,7 @@ from .model import (
     TriageModel,
     compose_text,
 )
+from .planner.routes import router as planner_router
 from .telemetry import json_logging, start_tracing, trace_requests
 
 logger = logging.getLogger(__name__)
@@ -61,7 +62,7 @@ check_configuration()
 
 app = FastAPI(
     title="Robis ML",
-    summary="Duplicate detection and priority triage for Robis issues.",
+    summary="Duplicate detection, priority triage and project plans for Robis.",
     version="0.1.0",
     # Spans are exported by `telemetry.start_tracing`, not FastAPI's own
     # environment set-up, which would need the protobuf exporters.
@@ -73,6 +74,7 @@ app = FastAPI(
 json_logging()
 start_tracing()
 app.middleware("http")(trace_requests)
+app.include_router(planner_router)
 
 
 @dataclass

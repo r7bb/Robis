@@ -1,11 +1,12 @@
 # robis-ml
 
 Two models over the text of Robis issues: **find possible duplicates**, and
-**suggest a priority**.
+**suggest a priority**. A third reads a description of an app and **drafts a
+project plan**: the tasks, who does each, what waits for what, and when.
 
-Both are advisory. Nothing in Robis changes a priority or closes an issue on
-the strength of a prediction. Every response carries its score so the caller
-can disagree.
+All are advisory. Nothing in Robis changes a priority or closes an issue on
+the strength of a prediction, and a plan is a draft for a person to edit.
+Every response carries its scores or reasons so the caller can disagree.
 
 ```bash
 cd robis-ml
@@ -362,6 +363,136 @@ Two things that field is *not*:
   counted every untriaged issue as a labelled example and then scored the model
   on a class it can never output.
 
+## Project plans
+
+```bash
+curl -s localhost:8000/plan -H 'content-type: application/json' -d '{
+  "description": "I want to build a calculator app.",
+  "people": [{"id": "mia", "name": "Mia", "roles": ["frontend"]},
+             {"id": "ben", "name": "Ben", "roles": ["backend"]}]
+}'
+```
+
+`POST /plan` takes a description, any answers already given, the people and
+their roles (design, frontend, backend, testing), and any tasks added by hand.
+It returns the platform and features it settled on, the questions worth asking
+(at most five), and the tasks in an order they can be done in, each with its
+assignee, start and end day, and what it waits for and why. It reads no
+workspace data, and it is not called from the API yet.
+
+**How it is built.** Nothing here is a paid service, and nothing is learned
+from anyone's workspace.
+
+- A **catalogue** of about 38 building blocks, written by hand
+  (`datasets/planner/catalogue.json`): set up the backend, agree the API
+  contract, build the main screen, payments, search and so on, each with a
+  role, a size in days, and what it waits for and why. It is **contract
+  first**: screens wait for the agreed contract and a mock of it, not for the
+  backend, so frontend and backend people work side by side, and only
+  "Connect the screens to the real API" waits for both.
+- A **feature model** (`planner/models.py`) reads the description: for each
+  of ten features (accounts, saving, payments, notifications, search, live
+  updates, uploads, admin, offline, reports), how likely the app needs it, and
+  where it runs (web, phone, or API only). It is decided without asking only
+  above 0.75 or below 0.25; in between it is asked, and the draft follows the
+  model's lean until answered. It is trained on 3,000 descriptions composed
+  from lists in `planner/training.py`.
+- **Plain algorithms** (`planner/schedule.py`) do the rest: an order with
+  every loop refused and named, redundant arrows removed, the critical path,
+  and days, with each person doing one task at a time.
+- A **task added by hand** gets its role's arrows from the catalogue (a new
+  screen waits for the designs and the mock API; "Connect" waits for it), plus
+  one to the block of the plan's feature its title is about, as the feature
+  model reads it: "Discount codes for payments" waits for the payment work.
+
+### Measured, on sets written by hand
+
+```bash
+.venv/bin/python -m robis_ml.planner.evaluate
+```
+
+54 descriptions and 30 added tasks in everyday words
+(`datasets/planner/eval_*.json`), each put in `dev` or `test` when written.
+Figures below are the 27 test descriptions and 15 test tasks; brackets are
+95% intervals, and for F1 they resample whole descriptions, which is wider
+and more honest than treating every feature as independent.
+
+**Read these as a check that it works as designed, not as accuracy on real
+input.** Five reasons, each found in review:
+
+- The same person wrote the training lists, the labels, the keyword baseline
+  and these sets. The labels follow the training lists' habits (a to-do list
+  "saves"), and the keyword lists were written after reading the sets, which
+  flatters the baseline.
+- 8 of the 27 test descriptions name an app from the training lists. On
+  those the draft is near perfect; the rows below give the other 19 apart.
+- The platform fix was worked out while reading sentences that are also in
+  these sets, and the test half has now been read. A clean figure needs a
+  new set nobody has looked at.
+- Only the anchor threshold was chosen by sweeping dev. The others (0.75 and
+  0.25 to decide, 0.5 for the draft, 0.7 for the platform) were set by hand.
+- 27 descriptions is a small sample; the intervals say how small.
+
+Features, F1 over every yes or no:
+
+| | all 27 | 19 naming no training app |
+| --- | --- | --- |
+| Model's draft, before any answer | 0.64 [0.50-0.75] | 0.57 [0.44-0.68] |
+| Keyword matching | 0.71 [0.59-0.81] | 0.71 [0.60-0.83] |
+| Always "saving and accounts" | 0.37 [0.28-0.45] | 0.43 [0.34-0.51] |
+| Model, its questions answered right | 0.80 [0.70-0.89] | 0.77 [0.65-0.87] |
+| Keywords, as many questions at random | 0.78 [0.69-0.85] | 0.80 [0.72-0.88] |
+
+**The model is not shown to beat keyword matching.** Its draft is worse, and
+with questions answered the two are level within the noise (on dev the model
+was ahead, 0.78 against 0.73, also within it). The questions do most of the
+work, about two a description, and "answered right" is an upper bound: it
+replans with every answer correct. What it does show: the features it
+settles without asking are right 205 times of 225 (0.91 [0.87-0.94]), and
+it settles 225 of the 267 it could.
+Asking more (0.80 and 0.15) raised the answered figure to 0.83 on dev for
+about one more question a description; how many questions people will
+answer is a product choice, so the narrower band stayed.
+
+Platform: of 17 test descriptions that say where it runs, it settled 11 and
+got all 11 right, and asked about 6; its best guess, counting those 6, was
+right for 15 of 17. It asked for 8 of the 10 that do not say. Keyword
+matching, which never asks, was right for 14 of 17.
+
+Added tasks, arrows both ways (an arrow to a task further up the same chain
+counts as right, since the order it gives is right):
+
+| | precision | recall | F1 |
+| --- | --- | --- | --- |
+| Template plus the feature the title is about | 0.94 [0.82-0.98] | 0.70 [0.52-0.83] | **0.80** |
+| Catalogue template alone | 0.95 [0.84-0.99] | 0.50 [0.33-0.67] | 0.66 |
+
+The anchor can only fire in a plan with features: 9 of the 15 test tasks,
+where recall goes from 8 of 18 arrows to 14 of 18. The features are the
+plan's own, as when someone adds a task to a plan in front of them. The
+threshold is barely constrained: dev F1 moved between 0.76 and 0.78 across
+0.0 to 0.8, so 0.2 is a tie-break, not a finding. The reason given was right
+on all 7 exact matches, but reasons are nearly fixed by role, so that says
+little.
+
+### What did not work
+
+- **A model for "does task A wait for task B".** The first design trained a
+  second model on pairs of task titles, from the catalogue's own arrows. On
+  the test set it scored 0.49 F1 against 0.66 for the plain template, and
+  found 2 of 15 things an added task should wait for. It had learned the role
+  template, roughly, and nothing about which feature a title belongs to:
+  nothing in 38 titles teaches that "Profile page" goes with sign-in. It was
+  removed. The feature model already knew which feature words point to, and
+  using it for that is what the anchor rows above measure.
+- **The word "app" decided the platform.** Most of the ways the training
+  lists said "phone" contained the word "app", so "a calculator app" read as a
+  phone app at 0.87 and was never asked. Each app's name was also paired with
+  platforms at random, so names became platform cues ("recipe sharing site"
+  read as phone). Fixed by taking platforms in turn for every app, adding
+  "app" to names whatever the platform, and giving the platform its own model
+  over single words with common ones dropped. "A calculator app" now asks.
+
 ## Why TF-IDF first, and embeddings now
 
 This was written when TF-IDF was all there was; embeddings now serve (D2,
@@ -459,13 +590,16 @@ robis_ml/
   data.py            read-only Postgres loader, scoped by workspace
   evaluate.py        triage: repeated stratified k-fold against a baseline
   duplicate_eval.py  duplicates: precision and recall on the labelled set
-  datasets/          the labelled duplicate set
-  service.py         FastAPI: /health, /similar, /triage
+  datasets/          the labelled duplicate set; planner/ catalogue and eval sets
+  planner/           project plans: catalogue, training, models, plan, schedule,
+                     evaluate, routes (POST /plan)
+  service.py         FastAPI: /health, /similar, /triage, /suggestions, /plan
   auth.py            shared bearer token
 tests/
   test_model.py          the models, in memory, no database
   test_service.py        auth, tenant isolation, cache
   test_duplicate_eval.py metrics, set integrity, threshold, comparison
+  test_planner_*.py      catalogue, models, schedule, plan, evaluation, POST /plan
 ```
 
 `compose_text` is shared by the corpus and the query on purpose. They were two

@@ -1,0 +1,284 @@
+{
+  "about": "Tasks someone adds to a plan by hand, with the arrows they should get. waits_for lists the plan tasks it cannot start before, with the reason; waited_by lists the plan tasks that cannot start before it. Only direct arrows are listed: an arrow to a task further up the same chain is implied and scored as right. Written by the same author as the training data. Each was put in dev or test when written, before any score existed.",
+  "items": [
+    {
+      "split": "dev",
+      "platform": "web",
+      "features": [],
+      "title": "Settings page",
+      "role": "frontend",
+      "waits_for": [
+        { "key": "design-screens", "reason": "needs-design" },
+        { "key": "mock-api", "reason": "needs-setup" }
+      ],
+      "waited_by": ["connect"]
+    },
+    {
+      "split": "test",
+      "platform": "web",
+      "features": [],
+      "title": "Dark mode for the screens",
+      "role": "frontend",
+      "waits_for": [{ "key": "core-ui", "reason": "needs-feature" }],
+      "waited_by": ["connect"]
+    },
+    {
+      "split": "dev",
+      "platform": "web",
+      "features": ["accounts"],
+      "title": "Profile page with avatar",
+      "role": "frontend",
+      "waits_for": [{ "key": "auth-ui", "reason": "needs-feature" }],
+      "waited_by": ["connect"]
+    },
+    {
+      "split": "test",
+      "platform": "web",
+      "features": ["accounts"],
+      "title": "Rate limit the sign-in endpoint",
+      "role": "backend",
+      "waits_for": [{ "key": "auth-api", "reason": "needs-feature" }],
+      "waited_by": ["api-tests"]
+    },
+    {
+      "split": "dev",
+      "platform": "web",
+      "features": [],
+      "title": "Logging and error tracking on the server",
+      "role": "backend",
+      "waits_for": [{ "key": "setup-backend", "reason": "needs-setup" }],
+      "waited_by": ["deploy-backend"]
+    },
+    {
+      "split": "test",
+      "platform": "web",
+      "features": ["history"],
+      "title": "Export saved items as CSV",
+      "role": "backend",
+      "waits_for": [{ "key": "save-api", "reason": "needs-feature" }],
+      "waited_by": ["api-tests"]
+    },
+    {
+      "split": "dev",
+      "platform": "web",
+      "features": [],
+      "title": "Keyboard shortcuts",
+      "role": "frontend",
+      "waits_for": [{ "key": "core-ui", "reason": "needs-feature" }],
+      "waited_by": ["connect"]
+    },
+    {
+      "split": "test",
+      "platform": "web",
+      "features": [],
+      "title": "Logo and colour scheme",
+      "role": "design",
+      "waits_for": [],
+      "waited_by": ["design-screens"]
+    },
+    {
+      "split": "dev",
+      "platform": "web",
+      "features": ["payments"],
+      "title": "Discount codes at checkout",
+      "role": "backend",
+      "waits_for": [{ "key": "payments-api", "reason": "needs-feature" }],
+      "waited_by": ["api-tests"]
+    },
+    {
+      "split": "test",
+      "platform": "web",
+      "features": ["payments"],
+      "title": "Order confirmation page",
+      "role": "frontend",
+      "waits_for": [{ "key": "checkout-ui", "reason": "needs-feature" }],
+      "waited_by": ["connect"]
+    },
+    {
+      "split": "dev",
+      "platform": "web",
+      "features": [],
+      "title": "Accessibility check of every screen",
+      "role": "testing",
+      "waits_for": [{ "key": "connect", "reason": "needs-feature" }],
+      "waited_by": ["deploy-web"]
+    },
+    {
+      "split": "test",
+      "platform": "web",
+      "features": [],
+      "title": "Load test the API",
+      "role": "testing",
+      "waits_for": [{ "key": "core-api", "reason": "needs-feature" }],
+      "waited_by": ["deploy-backend"]
+    },
+    {
+      "split": "dev",
+      "platform": "web",
+      "features": [],
+      "title": "Database backups",
+      "role": "backend",
+      "waits_for": [{ "key": "setup-backend", "reason": "needs-setup" }],
+      "waited_by": ["deploy-backend"]
+    },
+    {
+      "split": "test",
+      "platform": "web",
+      "features": [],
+      "title": "Onboarding tour for new users",
+      "role": "frontend",
+      "waits_for": [{ "key": "core-ui", "reason": "needs-feature" }],
+      "waited_by": ["connect"]
+    },
+    {
+      "split": "dev",
+      "platform": "web",
+      "features": ["search"],
+      "title": "Filters on the search results",
+      "role": "frontend",
+      "waits_for": [{ "key": "search-ui", "reason": "needs-feature" }],
+      "waited_by": ["connect"]
+    },
+    {
+      "split": "test",
+      "platform": "web",
+      "features": ["search", "history"],
+      "title": "Index items for fast search",
+      "role": "backend",
+      "waits_for": [{ "key": "data-model", "reason": "needs-data" }],
+      "waited_by": ["search-api"]
+    },
+    {
+      "split": "dev",
+      "platform": "web",
+      "features": [],
+      "title": "Landing page copy",
+      "role": "design",
+      "waits_for": [],
+      "waited_by": ["core-ui"]
+    },
+    {
+      "split": "test",
+      "platform": "web",
+      "features": ["uploads"],
+      "title": "Resize uploaded images",
+      "role": "backend",
+      "waits_for": [{ "key": "upload-api", "reason": "needs-feature" }],
+      "waited_by": ["api-tests"]
+    },
+    {
+      "split": "dev",
+      "platform": "web",
+      "features": ["notifications"],
+      "title": "Email templates",
+      "role": "design",
+      "waits_for": [],
+      "waited_by": ["notify-api"]
+    },
+    {
+      "split": "test",
+      "platform": "web",
+      "features": [],
+      "title": "Empty and error states",
+      "role": "frontend",
+      "waits_for": [
+        { "key": "design-screens", "reason": "needs-design" },
+        { "key": "mock-api", "reason": "needs-setup" }
+      ],
+      "waited_by": ["connect"]
+    },
+    {
+      "split": "dev",
+      "platform": "phone",
+      "features": [],
+      "title": "App icon and splash screen",
+      "role": "design",
+      "waits_for": [],
+      "waited_by": ["release-phone"]
+    },
+    {
+      "split": "test",
+      "platform": "phone",
+      "features": ["notifications"],
+      "title": "Push notification permissions prompt",
+      "role": "frontend",
+      "waits_for": [{ "key": "notify-ui", "reason": "needs-feature" }],
+      "waited_by": ["connect"]
+    },
+    {
+      "split": "dev",
+      "platform": "phone",
+      "features": [],
+      "title": "App store screenshots and listing",
+      "role": "design",
+      "waits_for": [{ "key": "core-ui", "reason": "needs-feature" }],
+      "waited_by": ["release-phone"]
+    },
+    {
+      "split": "test",
+      "platform": "phone",
+      "features": ["history"],
+      "title": "Pull to refresh on the history list",
+      "role": "frontend",
+      "waits_for": [{ "key": "history-ui", "reason": "needs-feature" }],
+      "waited_by": ["connect"]
+    },
+    {
+      "split": "dev",
+      "platform": "api",
+      "features": [],
+      "title": "API keys for each client",
+      "role": "backend",
+      "waits_for": [
+        { "key": "setup-backend", "reason": "needs-setup" },
+        { "key": "contract", "reason": "needs-contract" }
+      ],
+      "waited_by": ["api-tests"]
+    },
+    {
+      "split": "test",
+      "platform": "api",
+      "features": [],
+      "title": "Usage limits per key",
+      "role": "backend",
+      "waits_for": [{ "key": "core-api", "reason": "needs-feature" }],
+      "waited_by": ["api-tests"]
+    },
+    {
+      "split": "dev",
+      "platform": "web",
+      "features": ["admin"],
+      "title": "Ban users from the admin page",
+      "role": "backend",
+      "waits_for": [{ "key": "admin-api", "reason": "needs-feature" }],
+      "waited_by": ["api-tests"]
+    },
+    {
+      "split": "test",
+      "platform": "web",
+      "features": ["reports"],
+      "title": "Monthly summary email",
+      "role": "backend",
+      "waits_for": [{ "key": "reports-api", "reason": "needs-feature" }],
+      "waited_by": ["api-tests"]
+    },
+    {
+      "split": "dev",
+      "platform": "web",
+      "features": [],
+      "title": "Cookie banner",
+      "role": "frontend",
+      "waits_for": [{ "key": "setup-frontend", "reason": "needs-setup" }],
+      "waited_by": ["deploy-web"]
+    },
+    {
+      "split": "test",
+      "platform": "web",
+      "features": ["realtime"],
+      "title": "Typing indicator",
+      "role": "frontend",
+      "waits_for": [{ "key": "live-ui", "reason": "needs-feature" }],
+      "waited_by": ["connect"]
+    }
+  ]
+}

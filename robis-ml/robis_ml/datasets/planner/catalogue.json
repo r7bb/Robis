@@ -1,0 +1,423 @@
+{
+  "about": "The planner's building blocks, written for Robis. A block is one task: who usually does it, roughly how many days, and what it waits for and why. {app} in a title becomes the app's name. A wait naming a block that is not in the plan is ignored, so optional features can be waited for without being required. Contract first: screens wait only for the agreed contract and a mock of it, so frontend and backend work side by side, and only 'Connect the screens to the real API' waits for the backend's work.",
+  "roles": ["design", "frontend", "backend", "testing"],
+  "fallback_roles": { "design": "frontend", "testing": "frontend" },
+  "reasons": {
+    "needs-contract": "needs the agreed API contract",
+    "needs-design": "needs the screens designed",
+    "needs-setup": "needs the project set up",
+    "needs-data": "needs the data model",
+    "needs-feature": "needs it built first"
+  },
+  "added_tasks": {
+    "about": "Arrows for a task someone adds by hand, by its role. Contract first, as for the blocks: a new screen waits for the designs and the mock API, and only 'Connect the screens to the real API' waits for it. anchors: the planner also reads which of the plan's features the title is about and makes the task wait for that feature's own block on the same side, as 'Discount codes' waits for the payment work.",
+    "design": { "waits_for": [], "waited_by": [["core-ui", "needs-design"]], "anchors": false },
+    "frontend": {
+      "waits_for": [["design-screens", "needs-design"], ["mock-api", "needs-setup"]],
+      "waited_by": [["connect", "needs-feature"]],
+      "anchors": true
+    },
+    "backend": {
+      "waits_for": [["setup-backend", "needs-setup"], ["contract", "needs-contract"]],
+      "waited_by": [["api-tests", "needs-feature"]],
+      "anchors": true
+    },
+    "testing": {
+      "waits_for": [["connect", "needs-feature"]],
+      "waited_by": [["deploy-web", "needs-feature"], ["release-phone", "needs-feature"]],
+      "anchors": false
+    }
+  },
+  "platforms": {
+    "web": { "label": "Web app" },
+    "phone": { "label": "Phone app" },
+    "api": { "label": "API only, no screens" }
+  },
+  "platform_question": "Where will people use it: in a web browser, as a phone app, or only through an API?",
+  "features": {
+    "accounts": {
+      "label": "Accounts and sign-in",
+      "question": "Do people need to sign up and sign in?"
+    },
+    "history": {
+      "label": "Saving and history",
+      "question": "Should it save what people make, like a history or saved items?"
+    },
+    "payments": { "label": "Payments", "question": "Will people pay for anything inside the app?" },
+    "notifications": {
+      "label": "Emails and notifications",
+      "question": "Should it send emails or notifications?"
+    },
+    "search": { "label": "Search", "question": "Do people need to search through things?" },
+    "realtime": {
+      "label": "Live updates",
+      "question": "Should several people see changes live, without refreshing?"
+    },
+    "uploads": {
+      "label": "File and photo uploads",
+      "question": "Will people upload files or photos?"
+    },
+    "admin": {
+      "label": "Admin dashboard",
+      "question": "Does someone need an admin dashboard to manage it?"
+    },
+    "offline": {
+      "label": "Works offline",
+      "question": "Should it keep working without an internet connection?"
+    },
+    "reports": {
+      "label": "Reports and charts",
+      "question": "Does it need reports, totals or charts?"
+    }
+  },
+  "blocks": [
+    {
+      "id": "setup-backend",
+      "title": "Set up the backend project and database",
+      "role": "backend",
+      "days": 0.5,
+      "waits": []
+    },
+    {
+      "id": "contract",
+      "title": "Agree the API contract for {app}",
+      "role": "backend",
+      "days": 0.5,
+      "waits": []
+    },
+    {
+      "id": "core-api",
+      "title": "Build the {app} core logic and endpoints",
+      "role": "backend",
+      "days": 3,
+      "waits": [["setup-backend", "needs-setup"], ["contract", "needs-contract"]]
+    },
+    {
+      "id": "design-screens",
+      "title": "Design the {app} screens",
+      "role": "design",
+      "days": 1.5,
+      "platforms": ["web", "phone"],
+      "waits": []
+    },
+    {
+      "id": "setup-frontend",
+      "title": "Set up the frontend project",
+      "titles": { "phone": "Set up the phone app project" },
+      "role": "frontend",
+      "days": 0.5,
+      "platforms": ["web", "phone"],
+      "waits": []
+    },
+    {
+      "id": "mock-api",
+      "title": "Mock the API from the contract",
+      "role": "frontend",
+      "days": 0.5,
+      "platforms": ["web", "phone"],
+      "waits": [["contract", "needs-contract"], ["setup-frontend", "needs-setup"]]
+    },
+    {
+      "id": "core-ui",
+      "title": "Build the {app} main screen",
+      "role": "frontend",
+      "days": 3,
+      "platforms": ["web", "phone"],
+      "waits": [["design-screens", "needs-design"], ["mock-api", "needs-contract"]]
+    },
+
+    {
+      "id": "data-model",
+      "title": "Data model for saved {app} items",
+      "role": "backend",
+      "days": 1,
+      "feature": "history",
+      "waits": [["setup-backend", "needs-setup"]]
+    },
+    {
+      "id": "save-api",
+      "title": "Save and list endpoints for {app} items",
+      "role": "backend",
+      "days": 1.5,
+      "feature": "history",
+      "waits": [["data-model", "needs-data"], ["contract", "needs-contract"]]
+    },
+    {
+      "id": "history-ui",
+      "title": "History screen for saved items",
+      "role": "frontend",
+      "days": 1.5,
+      "feature": "history",
+      "platforms": ["web", "phone"],
+      "waits": [["design-screens", "needs-design"], ["mock-api", "needs-contract"]]
+    },
+
+    {
+      "id": "auth-api",
+      "title": "Sign-up and sign-in API",
+      "role": "backend",
+      "days": 2,
+      "feature": "accounts",
+      "waits": [["setup-backend", "needs-setup"], ["contract", "needs-contract"]]
+    },
+    {
+      "id": "password-reset",
+      "title": "Password reset by email",
+      "role": "backend",
+      "days": 1,
+      "feature": "accounts",
+      "waits": [["auth-api", "needs-feature"]]
+    },
+    {
+      "id": "auth-ui",
+      "title": "Sign-up and sign-in screens",
+      "role": "frontend",
+      "days": 1.5,
+      "feature": "accounts",
+      "platforms": ["web", "phone"],
+      "waits": [["design-screens", "needs-design"], ["mock-api", "needs-contract"]]
+    },
+
+    {
+      "id": "payments-api",
+      "title": "Payment provider integration",
+      "role": "backend",
+      "days": 2.5,
+      "feature": "payments",
+      "waits": [["setup-backend", "needs-setup"], ["contract", "needs-contract"]]
+    },
+    {
+      "id": "receipts",
+      "title": "Receipts and refunds",
+      "role": "backend",
+      "days": 1,
+      "feature": "payments",
+      "waits": [["payments-api", "needs-feature"]]
+    },
+    {
+      "id": "checkout-ui",
+      "title": "Checkout screen",
+      "role": "frontend",
+      "days": 1.5,
+      "feature": "payments",
+      "platforms": ["web", "phone"],
+      "waits": [["design-screens", "needs-design"], ["mock-api", "needs-contract"]]
+    },
+
+    {
+      "id": "notify-api",
+      "title": "Send emails and notifications",
+      "role": "backend",
+      "days": 1.5,
+      "feature": "notifications",
+      "waits": [["setup-backend", "needs-setup"], ["contract", "needs-contract"]]
+    },
+    {
+      "id": "notify-ui",
+      "title": "Notification settings screen",
+      "role": "frontend",
+      "days": 1,
+      "feature": "notifications",
+      "platforms": ["web", "phone"],
+      "waits": [["design-screens", "needs-design"], ["mock-api", "needs-contract"]]
+    },
+
+    {
+      "id": "search-api",
+      "title": "Search endpoint",
+      "role": "backend",
+      "days": 1.5,
+      "feature": "search",
+      "waits": [
+        ["data-model", "needs-data"],
+        ["setup-backend", "needs-setup"],
+        ["contract", "needs-contract"]
+      ]
+    },
+    {
+      "id": "search-ui",
+      "title": "Search box and results",
+      "role": "frontend",
+      "days": 1,
+      "feature": "search",
+      "platforms": ["web", "phone"],
+      "waits": [["design-screens", "needs-design"], ["mock-api", "needs-contract"]]
+    },
+
+    {
+      "id": "live-api",
+      "title": "Live updates channel",
+      "role": "backend",
+      "days": 2,
+      "feature": "realtime",
+      "waits": [["core-api", "needs-feature"]]
+    },
+    {
+      "id": "live-ui",
+      "title": "Show live updates on the screens",
+      "role": "frontend",
+      "days": 1.5,
+      "feature": "realtime",
+      "platforms": ["web", "phone"],
+      "waits": [["core-ui", "needs-feature"], ["mock-api", "needs-contract"]]
+    },
+
+    {
+      "id": "upload-api",
+      "title": "File upload storage",
+      "role": "backend",
+      "days": 1.5,
+      "feature": "uploads",
+      "waits": [["setup-backend", "needs-setup"], ["contract", "needs-contract"]]
+    },
+    {
+      "id": "upload-ui",
+      "title": "Upload control with progress",
+      "role": "frontend",
+      "days": 1,
+      "feature": "uploads",
+      "platforms": ["web", "phone"],
+      "waits": [["design-screens", "needs-design"], ["mock-api", "needs-contract"]]
+    },
+
+    {
+      "id": "admin-api",
+      "title": "Admin endpoints",
+      "role": "backend",
+      "days": 1.5,
+      "feature": "admin",
+      "waits": [["core-api", "needs-feature"]]
+    },
+    {
+      "id": "admin-ui",
+      "title": "Admin dashboard",
+      "role": "frontend",
+      "days": 2,
+      "feature": "admin",
+      "platforms": ["web", "phone"],
+      "waits": [["design-screens", "needs-design"], ["mock-api", "needs-contract"]]
+    },
+
+    {
+      "id": "offline-ui",
+      "title": "Offline storage and sync",
+      "role": "frontend",
+      "days": 2,
+      "feature": "offline",
+      "platforms": ["web", "phone"],
+      "waits": [["core-ui", "needs-feature"]]
+    },
+
+    {
+      "id": "reports-api",
+      "title": "Reports and totals endpoint",
+      "role": "backend",
+      "days": 1.5,
+      "feature": "reports",
+      "waits": [
+        ["data-model", "needs-data"],
+        ["setup-backend", "needs-setup"],
+        ["contract", "needs-contract"]
+      ]
+    },
+    {
+      "id": "charts-ui",
+      "title": "Charts and reports screen",
+      "role": "frontend",
+      "days": 1.5,
+      "feature": "reports",
+      "platforms": ["web", "phone"],
+      "waits": [["design-screens", "needs-design"], ["mock-api", "needs-contract"]]
+    },
+
+    {
+      "id": "connect",
+      "title": "Connect the screens to the real API",
+      "role": "frontend",
+      "days": 1,
+      "platforms": ["web", "phone"],
+      "waits": [
+        ["core-ui", "needs-feature"],
+        ["core-api", "needs-feature"],
+        ["history-ui", "needs-feature"],
+        ["save-api", "needs-feature"],
+        ["auth-ui", "needs-feature"],
+        ["auth-api", "needs-feature"],
+        ["checkout-ui", "needs-feature"],
+        ["payments-api", "needs-feature"],
+        ["notify-ui", "needs-feature"],
+        ["notify-api", "needs-feature"],
+        ["search-ui", "needs-feature"],
+        ["search-api", "needs-feature"],
+        ["live-ui", "needs-feature"],
+        ["live-api", "needs-feature"],
+        ["upload-ui", "needs-feature"],
+        ["upload-api", "needs-feature"],
+        ["admin-ui", "needs-feature"],
+        ["admin-api", "needs-feature"],
+        ["offline-ui", "needs-feature"],
+        ["charts-ui", "needs-feature"],
+        ["reports-api", "needs-feature"]
+      ]
+    },
+    {
+      "id": "api-tests",
+      "title": "Backend tests for {app}",
+      "role": "backend",
+      "days": 1,
+      "waits": [
+        ["core-api", "needs-feature"],
+        ["save-api", "needs-feature"],
+        ["auth-api", "needs-feature"],
+        ["password-reset", "needs-feature"],
+        ["payments-api", "needs-feature"],
+        ["receipts", "needs-feature"],
+        ["notify-api", "needs-feature"],
+        ["search-api", "needs-feature"],
+        ["live-api", "needs-feature"],
+        ["upload-api", "needs-feature"],
+        ["admin-api", "needs-feature"],
+        ["reports-api", "needs-feature"]
+      ]
+    },
+    {
+      "id": "api-docs",
+      "title": "Write the API documentation",
+      "role": "backend",
+      "days": 1,
+      "platforms": ["api"],
+      "waits": [["api-tests", "needs-feature"]]
+    },
+    {
+      "id": "ui-tests",
+      "title": "Frontend tests and an end-to-end check",
+      "role": "testing",
+      "days": 1,
+      "platforms": ["web", "phone"],
+      "waits": [["connect", "needs-feature"]]
+    },
+    {
+      "id": "deploy-backend",
+      "title": "Deploy the backend",
+      "role": "backend",
+      "days": 0.5,
+      "waits": [["api-tests", "needs-feature"], ["api-docs", "needs-feature"]]
+    },
+    {
+      "id": "deploy-web",
+      "title": "Deploy the web app",
+      "role": "frontend",
+      "days": 0.5,
+      "platforms": ["web"],
+      "waits": [["ui-tests", "needs-feature"], ["deploy-backend", "needs-feature"]]
+    },
+    {
+      "id": "release-phone",
+      "title": "Release to the app stores",
+      "role": "frontend",
+      "days": 1,
+      "platforms": ["phone"],
+      "waits": [["ui-tests", "needs-feature"], ["deploy-backend", "needs-feature"]]
+    }
+  ]
+}

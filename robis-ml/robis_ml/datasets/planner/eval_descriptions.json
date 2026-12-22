@@ -1,0 +1,314 @@
+{
+  "about": "Hand-written app descriptions for measuring the planner's first model. Written in plain everyday phrasing, unlike the training templates, by the same author as the training data. features lists what the app needs to work as described: said outright, or something it cannot do without (a chat needs live updates). platform is null when the description does not say where it runs; the right answer there is to ask. Each was put in dev or test when written, before any score existed.",
+  "items": [
+    {
+      "split": "dev",
+      "text": "I want to build a calculator app.",
+      "features": [],
+      "platform": null
+    },
+    {
+      "split": "test",
+      "text": "A tip calculator for my phone so I can split restaurant bills with friends.",
+      "features": [],
+      "platform": "phone"
+    },
+    {
+      "split": "dev",
+      "text": "We'd like a website for our bakery with the menu and opening hours.",
+      "features": [],
+      "platform": "web"
+    },
+    {
+      "split": "test",
+      "text": "Something to track my habits each day and remind me in the evening if I forgot one.",
+      "features": ["history", "notifications"],
+      "platform": null
+    },
+    {
+      "split": "dev",
+      "text": "A recipe site where home cooks post their recipes with photos and others can search them.",
+      "features": ["accounts", "uploads", "search", "history"],
+      "platform": "web"
+    },
+    {
+      "split": "test",
+      "text": "Team chat for our office, like a small Slack, on the web.",
+      "features": ["accounts", "realtime", "notifications"],
+      "platform": "web"
+    },
+    {
+      "split": "dev",
+      "text": "An online shop selling handmade candles. Customers pay by card and get an email receipt.",
+      "features": ["payments", "notifications"],
+      "platform": "web"
+    },
+    {
+      "split": "test",
+      "text": "A booking system for a hair salon: clients pick a slot, pay a deposit, and get a reminder the day before.",
+      "features": ["payments", "notifications", "history"],
+      "platform": null
+    },
+    {
+      "split": "dev",
+      "text": "Expense tracker for iPhone with monthly charts of where the money went.",
+      "features": ["history", "reports"],
+      "platform": "phone"
+    },
+    {
+      "split": "test",
+      "text": "A REST API that returns the weather forecast for a postcode. No front end.",
+      "features": [],
+      "platform": "api"
+    },
+    { "split": "dev", "text": "Build a to-do list.", "features": ["history"], "platform": null },
+    {
+      "split": "test",
+      "text": "A notes app for Android that keeps working on the underground with no signal.",
+      "features": ["history", "offline"],
+      "platform": "phone"
+    },
+    {
+      "split": "dev",
+      "text": "Internal tool for our warehouse staff to log deliveries, with an admin page for managers and a weekly export.",
+      "features": ["accounts", "history", "admin", "reports"],
+      "platform": null
+    },
+    {
+      "split": "test",
+      "text": "A browser game of noughts and crosses for two people on the same computer.",
+      "features": [],
+      "platform": "web"
+    },
+    {
+      "split": "dev",
+      "text": "Fitness app for runners: record each run, see progress over time, and share it with friends.",
+      "features": ["accounts", "history", "reports"],
+      "platform": null
+    },
+    {
+      "split": "test",
+      "text": "A job board where companies post roles and candidates upload their CV and apply.",
+      "features": ["accounts", "uploads", "search", "admin"],
+      "platform": null
+    },
+    {
+      "split": "dev",
+      "text": "Our partners need a JSON API to look up product stock levels, with keys per partner.",
+      "features": ["accounts"],
+      "platform": "api"
+    },
+    {
+      "split": "test",
+      "text": "A unit converter web page, nothing fancy.",
+      "features": [],
+      "platform": "web"
+    },
+    {
+      "split": "dev",
+      "text": "Live auction site where bids update for everyone instantly and the winner pays at the end.",
+      "features": ["accounts", "realtime", "payments", "notifications"],
+      "platform": "web"
+    },
+    {
+      "split": "test",
+      "text": "A pomodoro timer that pings me when a session ends.",
+      "features": ["notifications"],
+      "platform": null
+    },
+    {
+      "split": "dev",
+      "text": "A photo sharing app for iOS and Android where people follow each other and get notified of new posts.",
+      "features": ["accounts", "uploads", "notifications", "history"],
+      "platform": "phone"
+    },
+    {
+      "split": "test",
+      "text": "Plan a portfolio website to show my design work.",
+      "features": [],
+      "platform": "web"
+    },
+    {
+      "split": "dev",
+      "text": "A school homework portal: teachers set work, pupils upload answers, parents see grades.",
+      "features": ["accounts", "uploads", "history", "admin", "reports"],
+      "platform": "web"
+    },
+    { "split": "test", "text": "Password generator.", "features": [], "platform": null },
+    {
+      "split": "dev",
+      "text": "A dashboard for our sales team showing monthly revenue charts, exported to CSV for the board.",
+      "features": ["accounts", "reports"],
+      "platform": "web"
+    },
+    {
+      "split": "test",
+      "text": "Food delivery app: browse restaurants, order, pay, and follow the driver live on a map.",
+      "features": ["accounts", "search", "payments", "realtime", "notifications"],
+      "platform": null
+    },
+    {
+      "split": "dev",
+      "text": "A flashcards app for learning Spanish on the train, offline.",
+      "features": ["history", "offline"],
+      "platform": "phone"
+    },
+    {
+      "split": "test",
+      "text": "A backend service that other apps call to send SMS and emails.",
+      "features": ["notifications"],
+      "platform": "api"
+    },
+    {
+      "split": "dev",
+      "text": "Community forum with sign-ups, moderators, and search.",
+      "features": ["accounts", "admin", "search", "history"],
+      "platform": null
+    },
+    {
+      "split": "test",
+      "text": "A wedding website with the day's schedule and an RSVP form.",
+      "features": ["history"],
+      "platform": "web"
+    },
+    { "split": "dev", "text": "A countdown timer to New Year.", "features": [], "platform": null },
+    {
+      "split": "test",
+      "text": "Gym membership app: members log in, book classes, pay monthly, and get reminders.",
+      "features": ["accounts", "payments", "notifications", "history"],
+      "platform": "phone"
+    },
+    {
+      "split": "dev",
+      "text": "A document signing tool where people upload a PDF, sign it, and everyone gets a copy by email.",
+      "features": ["accounts", "uploads", "notifications", "history"],
+      "platform": "web"
+    },
+    {
+      "split": "test",
+      "text": "Simple BMI calculator on the web.",
+      "features": [],
+      "platform": "web"
+    },
+    {
+      "split": "dev",
+      "text": "A lost and found board for our university, searchable, with photos of items.",
+      "features": ["uploads", "search", "history"],
+      "platform": null
+    },
+    {
+      "split": "test",
+      "text": "Microservice that converts currency amounts using daily rates.",
+      "features": [],
+      "platform": "api"
+    },
+    {
+      "split": "dev",
+      "text": "Plant watering reminders for my houseplants.",
+      "features": ["history", "notifications"],
+      "platform": null
+    },
+    {
+      "split": "test",
+      "text": "Event ticketing site: organisers create events, buyers pay, tickets arrive by email, organisers see sales reports.",
+      "features": ["accounts", "payments", "notifications", "reports", "admin"],
+      "platform": "web"
+    },
+    {
+      "split": "dev",
+      "text": "A shared shopping list for our family that updates on everyone's phone as we tick things off.",
+      "features": ["accounts", "realtime", "history"],
+      "platform": "phone"
+    },
+    {
+      "split": "test",
+      "text": "Make a quiz app for a pub quiz night where teams answer on their phones and scores update live on the big screen.",
+      "features": ["realtime", "history"],
+      "platform": null
+    },
+    {
+      "split": "dev",
+      "text": "A personal budget planner that works without internet on my laptop's browser.",
+      "features": ["history", "offline", "reports"],
+      "platform": "web"
+    },
+    {
+      "split": "test",
+      "text": "Help desk for our customers: they raise tickets, staff reply, and everyone gets email updates.",
+      "features": ["accounts", "history", "notifications", "admin", "search"],
+      "platform": null
+    },
+    {
+      "split": "dev",
+      "text": "A markdown note editor in the browser that saves my notes.",
+      "features": ["history"],
+      "platform": "web"
+    },
+    {
+      "split": "test",
+      "text": "A meditation app with guided sessions you can download and play offline.",
+      "features": ["offline"],
+      "platform": "phone"
+    },
+    {
+      "split": "dev",
+      "text": "Server-side API for a mobile game's leaderboards.",
+      "features": ["history"],
+      "platform": "api"
+    },
+    {
+      "split": "test",
+      "text": "A rota planner for a café: the manager sets shifts and staff see theirs and swap them.",
+      "features": ["accounts", "history", "admin", "notifications"],
+      "platform": null
+    },
+    {
+      "split": "dev",
+      "text": "Car-sharing app: owners list cars with photos, renters search by area, book, and pay.",
+      "features": ["accounts", "uploads", "search", "payments", "notifications"],
+      "platform": "phone"
+    },
+    {
+      "split": "test",
+      "text": "A digital guestbook for a holiday cottage, where guests leave a message.",
+      "features": ["history"],
+      "platform": null
+    },
+    {
+      "split": "dev",
+      "text": "A podcast player for Android that downloads episodes for offline listening and remembers where I stopped.",
+      "features": ["history", "offline"],
+      "platform": "phone"
+    },
+    {
+      "split": "test",
+      "text": "Online course platform: students sign up, pay per course, watch videos, and track progress; teachers upload lessons.",
+      "features": ["accounts", "payments", "uploads", "history", "reports", "admin"],
+      "platform": "web"
+    },
+    {
+      "split": "dev",
+      "text": "A colour palette picker for designers.",
+      "features": [],
+      "platform": null
+    },
+    {
+      "split": "test",
+      "text": "Collaborative whiteboard in the browser where several people draw at once.",
+      "features": ["accounts", "realtime"],
+      "platform": "web"
+    },
+    {
+      "split": "dev",
+      "text": "Volunteer sign-up for our charity's events, with reminder texts.",
+      "features": ["accounts", "notifications", "history"],
+      "platform": null
+    },
+    {
+      "split": "test",
+      "text": "An app to scan receipts with the camera and total up spending by month.",
+      "features": ["uploads", "history", "reports"],
+      "platform": "phone"
+    }
+  ]
+}
