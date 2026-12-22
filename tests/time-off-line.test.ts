@@ -5,9 +5,37 @@ import {
   awayNotice,
   awayOn,
   awayOnDueLine,
+  backMorning,
   backOn,
   pickerName,
+  shortDay,
 } from '@robis/web/lib/time-off.ts';
+
+describe('pausing pushes until you are back', () => {
+  // Friday 8 January 2027, at noon on the local clock.
+  const now = new Date(2027, 0, 8, 12);
+
+  test('runs to nine in the morning of the first working day back', () => {
+    const back = backMorning(['2027-01-08'], '2027-01-08', now, 7);
+    expect(back?.day).toBe('2027-01-11');
+    expect(back?.at.getTime()).toBe(new Date(2027, 0, 11, 9).getTime());
+    expect(shortDay('2027-01-11')).toBe('Mon 11 Jan');
+  });
+
+  test('is not offered when you are not away today, or are back too far off', () => {
+    expect(backMorning(['2027-01-11'], '2027-01-08', now, 7)).toBeNull();
+    expect(backMorning(undefined, '2027-01-08', now, 7)).toBeNull();
+    const fortnight = [
+      '2027-01-08',
+      '2027-01-11',
+      '2027-01-12',
+      '2027-01-13',
+      '2027-01-14',
+      '2027-01-15',
+    ];
+    expect(backMorning(fortnight, '2027-01-08', now, 7)).toBeNull();
+  });
+});
 
 /** 2027-01-08 is a Friday. */
 

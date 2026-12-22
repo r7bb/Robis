@@ -239,14 +239,14 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Pause pushes until you are back.** On a day you said you are away,
+  pausing pushes offers “Until I am back”, which ends at nine in the morning
+  of your first working day back.
 - **Know who is away before you write to them.** A direct conversation says
   when someone in it is away, and the people suggested for an @mention say
   so too.
 - **See who is away on the People page.** The People page marks who is away
   today, and when they are back, or away tomorrow.
-- **See who is away when you assign and date an issue.** The assignee list
-  on an issue says who is away today or tomorrow, and an open issue’s page
-  says when its assignee is away on the day it is due.
 
 <!-- latest:end -->
 

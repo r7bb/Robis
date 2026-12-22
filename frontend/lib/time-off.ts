@@ -103,3 +103,30 @@ export function awayNotice(
   if (away.length === 1) return `${only.name} is ${lower(only.line)}.`;
   return `Away: ${away.map(({ name, line }) => `${name}, ${lower(line)}`).join('; ')}.`;
 }
+
+/** The hour pushes start again on the day back, on the device's clock, as "until morning". */
+const BACK_HOUR = 9;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * When you are away `today`, the morning you are back: 09:00 on the local
+ * clock of the first working day back, for pausing pushes until then. Null
+ * when you are not away today, or are back further off than a pause may run.
+ */
+export function backMorning(
+  timeOff: readonly string[] | undefined,
+  today: string,
+  now: Date,
+  maxDays: number,
+): { day: string; at: Date } | null {
+  if (!timeOff?.includes(today)) return null;
+  const day = backOn(new Set(timeOff), today);
+  const [year = 0, month = 1, date = 1] = day.split('-').map(Number);
+  const at = new Date(year, month - 1, date, BACK_HOUR);
+  return at.getTime() - now.getTime() <= maxDays * DAY_MS ? { day, at } : null;
+}
+
+/** "Wed 23 Dec", as the away lines say a day. */
+export function shortDay(day: string): string {
+  return dayName.format(new Date(`${day}T00:00:00Z`));
+}

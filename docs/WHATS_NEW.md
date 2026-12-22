@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Pause pushes until you are back** (2026-12-22). On a day you said you
+  are away, pausing pushes offers “Until I am back”, which ends at nine in
+  the morning of your first working day back.
 - **Know who is away before you write to them** (2026-12-22). A direct
   conversation says when someone in it is away, and the people suggested for
   an @mention say so too.

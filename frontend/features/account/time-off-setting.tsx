@@ -6,7 +6,9 @@ import { ApiError, call } from '../../lib/api.ts';
 import { dateFormat } from '../../lib/i18n/format.ts';
 import { DaysOffField } from '../work-days/days-off-field.tsx';
 
-const KEY = ['time-off'] as const;
+/** Your own days away, shared with pausing pushes until you are back. */
+export const TIME_OFF_KEY = ['time-off'] as const;
+const KEY = TIME_OFF_KEY;
 
 /** A day away as its chip reads, with the year, since the list runs across years. */
 function dayAwayLabel(day: string): string {

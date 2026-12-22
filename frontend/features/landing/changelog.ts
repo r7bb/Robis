@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-22',
     area: 'Product',
+    title: 'Pause pushes until you are back',
+    brief:
+      'On a day you said you are away, pausing pushes offers “Until I am back”, which ends at nine in the morning of your first working day back.',
+    summary:
+      'Pausing pushes offered an hour, four hours or until morning, so a day off meant pausing again each evening or turning pushes off and remembering to turn them on. Now, on a day you said you are away, your account page offers one more choice, “Until I am back (Mon 11 Jan)”: pushes start again at nine in the morning, on your device’s clock, of the first working day after your days away, a weekend inside a break counted as part of it. Notifications still reach your inbox meanwhile. It is offered only while you are away and only when you are back within a week, the longest a pause may run.',
+    checked:
+      'Tests that the pause runs to nine in the morning of the first working day back, a weekend after a Friday away counted in, and that it is not offered when you are not away today, have no days away, or are back further off than a week. Lint, typecheck, knip and docs:links.',
+  },
+  {
+    date: '2026-12-22',
+    area: 'Product',
     title: 'Know who is away before you write to them',
     brief:
       'A direct conversation says when someone in it is away, and the people suggested for an @mention say so too.',
