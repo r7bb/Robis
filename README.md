@@ -239,14 +239,13 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **See who is away on the People page.** The People page marks who is away
+  today, and when they are back, or away tomorrow.
 - **See who is away when you assign and date an issue.** The assignee list
   on an issue says who is away today or tomorrow, and an open issue’s page
   says when its assignee is away on the day it is due.
 - **Plans work round days away.** A new plan dates each person’s tasks round
   the days they said they are away, and says whose days it worked round.
-- **Say when you are away.** Add your holiday and other days away on your
-  account page; your teammates see who is away on the calendar and when they
-  point at your name.
 
 <!-- latest:end -->
 

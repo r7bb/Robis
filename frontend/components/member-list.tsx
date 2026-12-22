@@ -12,10 +12,12 @@ import { FollowButton } from '../features/feed/follow-button.tsx';
 import { StatusEmoji } from '../features/status/status-emoji.tsx';
 import { StoryRing } from '../features/stories/story-ring.tsx';
 import { call, type Member } from '../lib/api.ts';
+import { localToday } from '../lib/due-date.ts';
 import { personHref } from '../lib/links.ts';
 import { localTimeLine } from '../lib/local-time.ts';
 import { filterMembers } from '../lib/member-filter.ts';
 import { roleLabel } from '../lib/role-label.ts';
+import { awayLine } from '../lib/time-off.ts';
 import { DeleteButton } from './delete-button.tsx';
 import { EmptyView } from './empty-view.tsx';
 import { SentInvitations } from './sent-invitations.tsx';
@@ -225,6 +227,7 @@ export function MemberList({
                       <span className="text-xs text-faint">{member.pronouns}</span>
                     ) : null}
                     <StatusEmoji status={member.status} />
+                    <AwayMark timeOff={member.timeOff} />
                     {member.kind === 'agent' && <AgentBadge />}
                     <span className="text-xs text-faint">
                       @{member.username}
@@ -310,6 +313,19 @@ export function MemberList({
 }
 
 /** What they do here and their line about themselves, from their profile, on one quiet line. */
+/** "Away today, back Tue 12 Jan" or "Away tomorrow" beside a name; nothing otherwise. */
+function AwayMark({ timeOff }: { timeOff: readonly string[] }) {
+  const line = awayLine(timeOff, localToday());
+  return line ? (
+    <span
+      className="rounded-full border border-line px-1.5 text-xs text-muted"
+      suppressHydrationWarning
+    >
+      {line}
+    </span>
+  ) : null;
+}
+
 function MemberLine({ title, bio }: { title: string | null; bio: string | null }) {
   if (!title && !bio) return null;
   return (

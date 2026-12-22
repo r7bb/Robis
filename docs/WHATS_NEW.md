@@ -6,6 +6,8 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **See who is away on the People page** (2026-12-22). The People page marks
+  who is away today, and when they are back, or away tomorrow.
 - **See who is away when you assign and date an issue** (2026-12-22). The
   assignee list on an issue says who is away today or tomorrow, and an open
   issue’s page says when its assignee is away on the day it is due.

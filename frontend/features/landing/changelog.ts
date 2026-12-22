@@ -46,6 +46,16 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-22',
     area: 'Product',
+    title: 'See who is away on the People page',
+    brief: 'The People page marks who is away today, and when they are back, or away tomorrow.',
+    summary:
+      'Days away showed on the calendar, on name hovers and when assigning work, but not on the list of who is in the workspace. Now the People page puts a small mark beside each name: “Away today, back Wed 23 Dec” or “Away tomorrow”, by the same rule as the line on name hovers. Only members see it; a guest’s list shows no days away.',
+    checked:
+      'The mark uses the line already tested for name hovers: away today with the day back, a weekend inside a break counted as part of it, or away tomorrow. Lint, typecheck, knip and docs:links.',
+  },
+  {
+    date: '2026-12-22',
+    area: 'Product',
     title: 'See who is away when you assign and date an issue',
     brief:
       'The assignee list on an issue says who is away today or tomorrow, and an open issue’s page says when its assignee is away on the day it is due.',
