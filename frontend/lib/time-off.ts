@@ -154,16 +154,62 @@ export function dueWhileAwayParts(
   timeOff: readonly string[] | undefined,
   today: string,
 ): { named: string[]; more: number } | null {
-  if (!timeOff?.length) return null;
-  const away = new Set(timeOff);
-  const due = issues.filter(
-    (issue) => issue.dueOn && issue.dueOn >= today && away.has(issue.dueOn),
-  );
+  const due = dueOnDaysAway(issues, timeOff, today);
   if (!due.length) return null;
   const named = due
     .slice(0, DUE_AWAY_SHOWN)
     .map((issue) => `${issue.key} (${shortDay(issue.dueOn ?? today)})`);
   return { named, more: due.length - named.length };
+}
+
+/** The issues due on a day away, from today on, in the order given. */
+function dueOnDaysAway<T extends { dueOn: string | null }>(
+  issues: readonly T[],
+  timeOff: readonly string[] | undefined,
+  today: string,
+): T[] {
+  if (!timeOff?.length) return [];
+  const away = new Set(timeOff);
+  return issues.filter((issue) => issue.dueOn && issue.dueOn >= today && away.has(issue.dueOn));
+}
+
+/** One issue's due day, moved off a day away. */
+export type AwayMove = { id: string; workspaceId: string; key: string; from: string; to: string };
+
+/**
+ * Where each issue due on a day away would go: the first working day back
+ * after the stretch away that takes in its due day (weekends between days
+ * away count as part of the stretch, as `backOn` has it). Workspace days
+ * off are not counted, as this reaches across workspaces.
+ */
+export function movesToBack(
+  issues: readonly { id: string; workspaceId: string; key: string; dueOn: string | null }[],
+  timeOff: readonly string[] | undefined,
+  today: string,
+): AwayMove[] {
+  const away = new Set(timeOff ?? []);
+  return dueOnDaysAway(issues, timeOff, today).map((issue) => {
+    const from = issue.dueOn ?? today;
+    return {
+      id: issue.id,
+      workspaceId: issue.workspaceId,
+      key: issue.key,
+      from,
+      to: backOn(away, from),
+    };
+  });
+}
+
+/**
+ * What was done, said after: "Moved WR-25 to Tue 29 Dec.", "Moved 3 issues
+ * to Tue 29 Dec." or, when breaks end on different days, "Moved 3 issues to
+ * the first day back from each break."
+ */
+export function movedLine(moves: readonly AwayMove[]): string {
+  const days = new Set(moves.map((move) => move.to));
+  const what = moves.length === 1 ? moves[0]!.key : `${moves.length} issues`;
+  if (days.size === 1) return `Moved ${what} to ${shortDay(moves[0]!.to)}.`;
+  return `Moved ${what} to the first day back from each break.`;
 }
 
 /** The days "this week" looks across, today included, as "due this week" does. */

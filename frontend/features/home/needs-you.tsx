@@ -11,7 +11,7 @@ import { StuckChip } from '../../components/ui/stuck-chip.tsx';
 import { call } from '../../lib/api.ts';
 import { localToday } from '../../lib/due-date.ts';
 import { stuckMark } from '../../lib/time-in-status.ts';
-import { dueWhileAwayParts } from '../../lib/time-off.ts';
+import { dueWhileAwayParts, movesToBack } from '../../lib/time-off.ts';
 import { TIME_OFF_KEY } from '../account/time-off-setting.tsx';
 import { type MyAsk, useMyAsks } from '../asks/use-asks.ts';
 import { blockedTitle } from '../board/board-blocks.ts';
@@ -19,6 +19,7 @@ import { useProposalsMine, type WaitingProposal } from '../workflows/use-proposa
 import { AskedOfYou } from './asked-of-you.tsx';
 import { ChangesToApprove } from './changes-to-approve.tsx';
 import { HomeCard } from './home-card.tsx';
+import { DueWhileAwayNote } from './move-when-back.tsx';
 import type { AssignedIssue } from './use-overview.ts';
 
 /** How many show before Show all. */
@@ -121,20 +122,13 @@ function DueWhileAway({
     queryFn: () => call(contracts['timeOff.get']),
     enabled: signedIn,
   });
-  const parts = dueWhileAwayParts(issues, timeOff.data?.days, localToday());
-  if (!parts) return null;
+  const today = localToday();
+  const days = timeOff.data?.days;
   return (
-    <p className="mt-3 text-xs text-muted">
-      Due while you are away:{' '}
-      {parts.named.map((named, at) => (
-        <span key={named}>
-          {/* A key and its day on one line, never broken at the key's hyphen. */}
-          <span className="whitespace-nowrap">{named}</span>
-          {at < parts.named.length - 1 ? ', ' : ''}
-        </span>
-      ))}
-      {parts.more ? ` and ${parts.more} more` : ''}.
-    </p>
+    <DueWhileAwayNote
+      parts={dueWhileAwayParts(issues, days, today)}
+      moves={movesToBack(issues, days, today)}
+    />
   );
 }
 

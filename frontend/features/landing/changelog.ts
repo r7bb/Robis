@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-22',
     area: 'Product',
+    title: 'Move what falls due while you are away',
+    brief:
+      'One button on the home page moves each of your issues due on a day away to the first working day you are back, with Undo.',
+    summary:
+      'Needs you, on the home page, already said which of your issues fall due on a day you said you are away. Now it ends with Move to when I am back: each of those issues moves to the first working day after its own break, so one due in the middle of a week off goes to the Monday you return, and a weekend between two days away counts as part of the break. It says what it did, “Moved 2 issues to Tue 29 Dec.”, with an Undo that puts each due day back. Each issue moves on its own, so if one cannot be changed the rest still move and the note says how many did not. Workspace days off are not counted, since the list reaches across workspaces.',
+    checked:
+      'Tests that each issue goes to the first working day after its own break (a Friday and the Monday after are one break), that days already past and no days away move nothing, and the three ways the note says what moved. Lint, typecheck, knip and docs:links. Not yet seen in a browser.',
+  },
+  {
+    date: '2026-12-22',
+    area: 'Product',
     title: 'Issues due to you in your calendar app',
     brief:
       'Your calendar feed can carry the open issues assigned to you, each as an all-day event on its due day.',

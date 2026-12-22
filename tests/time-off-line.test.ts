@@ -9,9 +9,59 @@ import {
   backMorning,
   backOn,
   dueWhileAway,
+  movedLine,
+  movesToBack,
   pickerName,
   shortDay,
 } from '@robis/web/lib/time-off.ts';
+
+describe('moving what falls due while you are away to when you are back', () => {
+  // Tue 5 Jan alone; Fri 8 and Mon 11 Jan are one break across the weekend.
+  const timeOff = ['2027-01-05', '2027-01-08', '2027-01-11'];
+  const issue = (key: string, dueOn: string | null) => ({
+    id: `id-${key}`,
+    workspaceId: 'ws',
+    key,
+    dueOn,
+  });
+
+  test('each goes to the first working day after its own break', () => {
+    const moves = movesToBack(
+      [
+        issue('WR-1', '2027-01-08'),
+        issue('WR-2', '2027-01-06'),
+        issue('WR-3', '2027-01-05'),
+        issue('WR-4', null),
+        issue('WR-5', '2027-01-11'),
+      ],
+      timeOff,
+      '2027-01-05',
+    );
+    expect(moves.map(({ key, from, to }) => [key, from, to])).toEqual([
+      ['WR-1', '2027-01-08', '2027-01-12'],
+      ['WR-3', '2027-01-05', '2027-01-06'],
+      ['WR-5', '2027-01-11', '2027-01-12'],
+    ]);
+    expect(moves[0]).toMatchObject({ id: 'id-WR-1', workspaceId: 'ws' });
+  });
+
+  test('days already past and no days away move nothing', () => {
+    expect(movesToBack([issue('WR-3', '2027-01-05')], timeOff, '2027-01-06')).toEqual([]);
+    expect(movesToBack([issue('WR-3', '2027-01-05')], undefined, '2027-01-04')).toEqual([]);
+    expect(movesToBack([issue('WR-3', '2027-01-05')], [], '2027-01-04')).toEqual([]);
+  });
+
+  test('says one key, a count to one day, or a count to each break', () => {
+    const at = (key: string, to: string) => ({ id: key, workspaceId: 'ws', key, from: to, to });
+    expect(movedLine([at('WR-1', '2027-01-12')])).toBe(`Moved WR-1 to ${shortDay('2027-01-12')}.`);
+    expect(movedLine([at('WR-1', '2027-01-12'), at('WR-5', '2027-01-12')])).toBe(
+      `Moved 2 issues to ${shortDay('2027-01-12')}.`,
+    );
+    expect(movedLine([at('WR-1', '2027-01-12'), at('WR-3', '2027-01-06')])).toBe(
+      'Moved 2 issues to the first day back from each break.',
+    );
+  });
+});
 
 describe('your issues due while you are away', () => {
   const timeOff = ['2027-01-05', '2027-01-08', '2027-01-11'];

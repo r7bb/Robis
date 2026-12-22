@@ -239,12 +239,13 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Move what falls due while you are away.** One button on the home page
+  moves each of your issues due on a day away to the first working day you
+  are back, with Undo.
 - **Issues due to you in your calendar app.** Your calendar feed can carry
   the open issues assigned to you, each as an all-day event on its due day.
 - **Workload says who is away this week.** Each person’s load in Insights
   says how many working days they are away in the week ahead.
-- **See what falls due while you are away.** Needs you, on the home page,
-  says which of your issues are due on a day you said you are away.
 
 <!-- latest:end -->
 

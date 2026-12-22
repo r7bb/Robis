@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Move what falls due while you are away** (2026-12-22). One button on the
+  home page moves each of your issues due on a day away to the first working
+  day you are back, with Undo.
 - **Issues due to you in your calendar app** (2026-12-22). Your calendar
   feed can carry the open issues assigned to you, each as an all-day event
   on its due day.
