@@ -28,14 +28,28 @@ describe('folding a group of the table view', () => {
   });
 
   test('J and K step through the open groups only, in order', () => {
+    const row = (id: string) => ({ id });
     const groups = [
-      { key: 'TODO', label: 'Todo', rows: ['a', 'b'] },
-      { key: 'IN_PROGRESS', label: 'In Progress', rows: ['c'] },
-      { key: 'DONE', label: 'Done', rows: ['d', 'e'] },
+      { key: 'TODO', label: 'Todo', rows: [row('a'), row('b')] },
+      { key: 'IN_PROGRESS', label: 'In Progress', rows: [row('c')] },
+      { key: 'DONE', label: 'Done', rows: [row('d'), row('e')] },
     ];
-    expect(openRows(groups, ['IN_PROGRESS'])).toEqual(['a', 'b', 'd', 'e']);
-    expect(openRows(groups, [])).toEqual(['a', 'b', 'c', 'd', 'e']);
-    expect(openRows(groups, ['TODO', 'IN_PROGRESS', 'DONE'])).toEqual([]);
+    const ids = (rows: { id: string }[]) => rows.map((r) => r.id);
+    expect(ids(openRows(groups, ['IN_PROGRESS']))).toEqual(['a', 'b', 'd', 'e']);
+    expect(ids(openRows(groups, []))).toEqual(['a', 'b', 'c', 'd', 'e']);
+    expect(ids(openRows(groups, ['TODO', 'IN_PROGRESS', 'DONE']))).toEqual([]);
+  });
+
+  test('the issue in the peek keeps its place in a folded group, so J and K go on from it', () => {
+    const row = (id: string) => ({ id });
+    const groups = [
+      { key: 'TODO', label: 'Todo', rows: [row('a')] },
+      { key: 'DONE', label: 'Done', rows: [row('d'), row('e')] },
+      { key: 'CANCELED', label: 'Canceled', rows: [row('f')] },
+    ];
+    const ids = (rows: { id: string }[]) => rows.map((r) => r.id);
+    expect(ids(openRows(groups, ['DONE'], 'e'))).toEqual(['a', 'e', 'f']);
+    expect(ids(openRows(groups, ['DONE'], 'a'))).toEqual(['a', 'f']);
   });
 
   test('a group’s estimate is its rows’ added up, and nothing when none carry one', () => {

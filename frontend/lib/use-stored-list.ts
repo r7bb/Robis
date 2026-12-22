@@ -30,18 +30,17 @@ export function useStoredList<T>(key: string | null, read: (stored: string | nul
   }, [key, read]);
 
   const toggle = useCallback(
-    (item: T) =>
-      setList((now) => {
-        const next = toggleIn(now, item);
-        if (!key) return next;
-        try {
-          localStorage.setItem(key, JSON.stringify(next));
-        } catch {
-          // Blocked storage: kept for now, gone next time.
-        }
-        return next;
-      }),
-    [key],
+    (item: T) => {
+      const next = toggleIn(list, item);
+      setList(next);
+      if (!key) return;
+      try {
+        localStorage.setItem(key, JSON.stringify(next));
+      } catch {
+        // Blocked storage: kept for now, gone next time.
+      }
+    },
+    [key, list],
   );
 
   return { list, toggle };

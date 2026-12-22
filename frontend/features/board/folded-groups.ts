@@ -24,9 +24,19 @@ export function readFoldedGroups(stored: string | null): string[] {
   }
 }
 
-/** The rows J and K step through: every open group's, in the table's order. */
-export function openRows<T>(groups: readonly RowGroup<T>[], folded: readonly string[]): T[] {
-  return groups.flatMap((group) => (folded.includes(group.key) ? [] : group.rows));
+/**
+ * The rows J and K step through: every open group's, in the table's order.
+ * The issue in the peek stays in its place even when its group is folded,
+ * so J and K there still go on to the next open row.
+ */
+export function openRows<T extends { id: string }>(
+  groups: readonly RowGroup<T>[],
+  folded: readonly string[],
+  peeked: string | null = null,
+): T[] {
+  return groups.flatMap((group) =>
+    folded.includes(group.key) ? group.rows.filter((row) => row.id === peeked) : group.rows,
+  );
 }
 
 /** "~6h" for a group whose rows carry estimates, in words for the title; null when none do. */

@@ -153,10 +153,12 @@ export function ProjectBoard({
   const columns = BOARD_COLUMNS.filter((column) => !filter.status || column === filter.status);
   // The table and timeline show what the columns would: the same issues, in the same order.
   const cycles = useCycles(workspaceId, projectId).data?.cycles ?? [];
+  const peek = usePeek();
   const views = useBoardView(
     projectId,
     shown.filter((issue) => columns.includes(issue.status)),
     cycles,
+    peek.peeked,
   );
   const onBoard = views.view === 'board';
   const fold = useFoldedColumns(projectId);
@@ -172,7 +174,6 @@ export function ProjectBoard({
   useRememberedScroll(strip, `board:${projectId}`, !board.loading);
   useCardFlip(boardRoot, drag.dragging !== null, views.view);
   const selection = useSelection();
-  const peek = usePeek();
   const touchFirst = useCoarsePointer();
   // Where focus goes once a bulk change is done and its picks are gone.
   const selectToggle = useRef<HTMLButtonElement>(null);

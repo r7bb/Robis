@@ -50,7 +50,7 @@ export const CHANGELOG: readonly Entry[] = [
     brief:
       'Columns above a board’s table view now hides the columns a board does not use, such as Estimate or Cycle, kept per board on this device.',
     summary:
-      'The table view always showed eight columns, so a board that keeps no estimates or runs no cycles carried empty ones, and the titles were squeezed. Now Columns above the table opens a row of ticks, one for each column but the key and title, which always show. A column unticked is hidden, the rest keep their order, and the button says how many are hidden. The choice is kept for that board in this browser. The list a phone shows is not changed.',
+      'The table view always showed eight columns, so a board that keeps no estimates or runs no cycles carried empty ones, and the titles were squeezed. Now Columns above the table opens a row of ticks, one for each column but the key and title, which always show. A column unticked is hidden, the rest keep their order, and the button says how many are hidden. Hiding the column the table is sorted by puts it back in the board’s order, since no header would show that sort. The choice is kept for that board in this browser. The list a phone shows is not changed.',
     checked:
       'Unit tests that the key and title cannot be hidden, that the columns shown keep the table’s order, and that what is kept is read back safely. The table, grouping and fold tests still pass. Lint, typecheck and knip.',
     feature: {
@@ -69,7 +69,7 @@ export const CHANGELOG: readonly Entry[] = [
     brief:
       'A group in the board’s table view now folds to its heading, kept per board on this device, and the heading shows the group’s estimate total.',
     summary:
-      'A grouped table showed every group open, so a long Done pushed the rest of the work down the page. Now the heading of each group folds it to one line, and again opens it. What is folded is kept for that board and that grouping on this device, so it stays folded after a reload. J and K step past a folded group’s issues. Each heading also shows the group’s estimates added up, such as Todo 3 · ~6h, when its issues carry any. On a phone the list folds the same way.',
+      'A grouped table showed every group open, so a long Done pushed the rest of the work down the page. Now the heading of each group folds it to one line, and again opens it. What is folded is kept for that board and that grouping on this device, so it stays folded after a reload. J and K step past a folded group’s issues, but an issue open in the peek keeps its place, so J and K there go on to the next one shown. Each heading also shows the group’s estimates added up, such as Todo 3 · ~6h, when its issues carry any. On a phone the list folds the same way.',
     checked:
       'Unit tests that folding and unfolding leave the list given alone, that what is kept is read back safely (not a list, not JSON, too long), that J and K skip a folded group, and that the estimate total adds up and is left out when there is none. The table grouping and board view tests still pass. Lint, typecheck and knip.',
     feature: {

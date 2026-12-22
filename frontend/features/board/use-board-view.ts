@@ -8,7 +8,13 @@ import { type BoardView, switchView, viewFromParams, withParams } from './board-
 import { openRows, useFoldedGroups } from './folded-groups.ts';
 import { useHiddenColumns } from './table-columns.ts';
 import { groupRows, type TableGroup, tableGroupFromParams } from './table-group.ts';
-import { sortRows, type TableSort, tableSortFromParams, tableSortParams } from './table-sort.ts';
+import {
+  sortRows,
+  type TableColumn,
+  type TableSort,
+  tableSortFromParams,
+  tableSortParams,
+} from './table-sort.ts';
 import {
   groupFromParams,
   ISSUE_DAYS,
@@ -28,6 +34,8 @@ export function useBoardView(
   projectId: string,
   issues: readonly LocalIssue[],
   cycles: readonly Cycle[],
+  /** The issue in the peek, which J and K step on from even in a folded group. */
+  peeked: string | null,
 ) {
   const router = useRouter();
   const pathname = usePathname();
@@ -48,6 +56,12 @@ export function useBoardView(
     go(withParams(window.location.search, tableSortParams(next)));
   const setTableGroup = (next: TableGroup | null) =>
     go(withParams(window.location.search, { grouped: next }));
+  // Hiding the column the table is sorted by goes back to the board's order,
+  // which no hidden header could show or undo.
+  const toggleColumn = (column: TableColumn) => {
+    if (tableSort?.column === column && !columns.hidden.includes(column)) setTableSort(null);
+    columns.toggle(column);
+  };
   const setGroup = (next: TimelineGroup) =>
     go(withParams(window.location.search, { group: next === 'assignee' ? null : next }));
 
@@ -61,7 +75,7 @@ export function useBoardView(
     tableGroup && sorted.length > 0
       ? groupRows(sorted, tableGroup, { cycleNames, cycleOrder })
       : null;
-  const rows = tableGroups ? openRows(tableGroups, folds.folded) : sorted;
+  const rows = tableGroups ? openRows(tableGroups, folds.folded, peeked) : sorted;
   const span =
     view === 'timeline' && today
       ? timelineSpan(
@@ -91,7 +105,7 @@ export function useBoardView(
     foldedGroups: folds.folded,
     toggleGroup: folds.toggle,
     hiddenColumns: columns.hidden,
-    toggleColumn: columns.toggle,
+    toggleColumn,
     cycleNames,
     group,
     setGroup,
