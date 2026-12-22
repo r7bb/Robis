@@ -2,9 +2,11 @@
 
 import { useEffect, useState } from 'react';
 import { ApiError } from '../../lib/api.ts';
+import { localToday } from '../../lib/due-date.ts';
+import { awayNotice } from '../../lib/time-off.ts';
 import { useMemberAvatars } from '../../lib/use-member-avatars.ts';
 import { useOnline } from '../../lib/use-online.ts';
-import { useMyId } from '../../lib/use-people.ts';
+import { useMyId, usePeople } from '../../lib/use-people.ts';
 import { TypingLine } from '../chat/chat-view.tsx';
 import { Composer } from '../chat/composer.tsx';
 import { MenuTip } from '../chat/message-menu.tsx';
@@ -135,6 +137,7 @@ export function DirectThread({
         <p className="border-t border-line bg-raised px-4 py-3 text-xs text-muted">{closed}</p>
       ) : (
         <div data-direct-box>
+          <AwayInConversation workspaceId={workspaceId} details={details} me={me} />
           <MenuTip />
           <Composer
             key={`direct:${conversationId}`}
@@ -163,6 +166,25 @@ export function DirectThread({
       )}
     </section>
   );
+}
+
+/** Over the box: the others still in it who are away, from the days they gave. */
+function AwayInConversation({
+  workspaceId,
+  details,
+  me,
+}: {
+  workspaceId: string;
+  details: { people: { id: string; name: string; left: boolean }[] } | undefined;
+  me: string | null;
+}) {
+  const { people: members } = usePeople(workspaceId);
+  const others = (details?.people ?? []).filter((person) => person.id !== me && !person.left);
+  const away = awayNotice(
+    others.map((person) => ({ name: person.name, timeOff: members.get(person.id)?.timeOff })),
+    localToday(),
+  );
+  return away ? <p className="px-4 pt-2 text-xs text-muted">{away}</p> : null;
 }
 
 /** Why a message did not go, in words for the person who wrote it. */

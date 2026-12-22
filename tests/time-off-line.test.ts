@@ -1,6 +1,13 @@
 import { describe, expect, test } from 'bun:test';
 import { personTitle } from '@robis/web/lib/person-title.ts';
-import { awayLine, awayOn, awayOnDueLine, backOn, pickerName } from '@robis/web/lib/time-off.ts';
+import {
+  awayLine,
+  awayNotice,
+  awayOn,
+  awayOnDueLine,
+  backOn,
+  pickerName,
+} from '@robis/web/lib/time-off.ts';
 
 /** 2027-01-08 is a Friday. */
 
@@ -63,5 +70,30 @@ describe('a name in the assignee picker', () => {
     expect(pickerName(ana, '2027-01-07')).toBe('Ana (away tomorrow)');
     expect(pickerName(ana, '2027-01-04')).toBe('Ana');
     expect(pickerName({ name: 'Ben' }, '2027-01-08')).toBe('Ben');
+  });
+});
+
+describe('who in a conversation is away', () => {
+  const today = '2027-01-08';
+
+  test('names one person away, with the day they are back', () => {
+    const people = [{ name: 'Ana', timeOff: ['2027-01-08'] }, { name: 'Ben' }];
+    expect(awayNotice(people, today)).toBe('Ana is away today, back Mon 11 Jan.');
+  });
+
+  test('lists each when more than one is away', () => {
+    const people = [
+      { name: 'Ana', timeOff: ['2027-01-08'] },
+      { name: 'Ben', timeOff: ['2027-01-11'] },
+    ];
+    expect(awayNotice(people, '2027-01-10')).toBe('Ben is away tomorrow.');
+    expect(awayNotice([...people, { name: 'Cy', timeOff: ['2027-01-09'] }], today)).toBe(
+      'Away: Ana, away today, back Mon 11 Jan; Cy, away tomorrow.',
+    );
+  });
+
+  test('says nothing when nobody is away', () => {
+    expect(awayNotice([{ name: 'Ben' }], today)).toBeNull();
+    expect(awayNotice([], today)).toBeNull();
   });
 });

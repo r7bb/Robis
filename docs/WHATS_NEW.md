@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Know who is away before you write to them** (2026-12-22). A direct
+  conversation says when someone in it is away, and the people suggested for
+  an @mention say so too.
 - **See who is away on the People page** (2026-12-22). The People page marks
   who is away today, and when they are back, or away tomorrow.
 - **See who is away when you assign and date an issue** (2026-12-22). The

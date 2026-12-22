@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-22',
     area: 'Product',
+    title: 'Know who is away before you write to them',
+    brief:
+      'A direct conversation says when someone in it is away, and the people suggested for an @mention say so too.',
+    summary:
+      'Writing to someone on holiday meant waiting on a reply that was not coming. Now a direct conversation says, above the box, when someone in it is away: “Ana is away today, back Wed 23 Dec.”, or each name when more than one is. And when you start an @mention, in a room, a post, a comment or a space’s thread, the people suggested show “Away today” with the day back, or “Away tomorrow”. Both read the days away people add on their account page, which only members of the workspace see.',
+    checked:
+      'Tests for the line above a conversation: one person away with the day back, each named when more than one is, and nothing when nobody is. The suggestions use the line already tested for name hovers. Lint, typecheck, knip and docs:links.',
+  },
+  {
+    date: '2026-12-22',
+    area: 'Product',
     title: 'See who is away on the People page',
     brief: 'The People page marks who is away today, and when they are back, or away tomorrow.',
     summary:

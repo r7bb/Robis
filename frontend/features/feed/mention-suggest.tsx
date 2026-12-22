@@ -10,6 +10,8 @@ import {
 } from 'react';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import type { Member } from '../../lib/api.ts';
+import { localToday } from '../../lib/due-date.ts';
+import { awayLine } from '../../lib/time-off.ts';
 import { StatusEmoji } from '../status/status-emoji.tsx';
 import {
   activeHandle,
@@ -124,6 +126,7 @@ export function useMentionSuggest({
             <span className="shrink-0 text-xs text-faint">{member.pronouns}</span>
           ) : null}
           <StatusEmoji status={member.status} />
+          <AwayHint timeOff={member.timeOff} />
           <span className="truncate text-xs text-faint">@{member.username}</span>
           {member.title ? (
             <span className="ml-auto shrink-0 truncate pl-2 text-xs text-faint">
@@ -142,4 +145,10 @@ export function useMentionSuggest({
     // A textbox takes these (aria-expanded is a combobox's, not a textbox's).
     field: open ? { 'aria-controls': listId, 'aria-activedescendant': `${listId}-${index}` } : {},
   };
+}
+
+/** "Away today, back Wed 23 Dec" or "Away tomorrow" beside a suggested name. */
+function AwayHint({ timeOff }: { timeOff: readonly string[] }) {
+  const line = awayLine(timeOff, localToday());
+  return line ? <span className="shrink-0 text-xs text-muted">{line}</span> : null;
 }

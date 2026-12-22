@@ -82,3 +82,24 @@ export function pickerName(
   const away = awayLine(person.timeOff, today);
   return away ? `${person.name} (${away.charAt(0).toLowerCase()}${away.slice(1)})` : person.name;
 }
+
+/**
+ * Over a conversation's box: who in it is away, so nobody waits on a reply
+ * that is not coming. "Ana is away today, back Wed 23 Dec." for one person;
+ * for more, each name with "away today" or "away tomorrow". Null when
+ * nobody is.
+ */
+export function awayNotice(
+  people: readonly { name: string; timeOff?: readonly string[] }[],
+  today: string,
+): string | null {
+  const away = people.flatMap((person) => {
+    const line = awayLine(person.timeOff, today);
+    return line ? [{ name: person.name, line }] : [];
+  });
+  const [only] = away;
+  if (!only) return null;
+  const lower = (line: string) => `${line.charAt(0).toLowerCase()}${line.slice(1)}`;
+  if (away.length === 1) return `${only.name} is ${lower(only.line)}.`;
+  return `Away: ${away.map(({ name, line }) => `${name}, ${lower(line)}`).join('; ')}.`;
+}
