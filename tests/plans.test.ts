@@ -121,6 +121,11 @@ describe('a draft', () => {
 describe('filing a plan', () => {
   test('an issue, its tasks as sub-issues in order, with assignees, estimates and links', async () => {
     const { owner, ben, ws, board } = await team();
+    await request(`${ws}/projects/${board.id}/issues`, {
+      method: 'POST',
+      actor: owner,
+      payload: { title: 'Already here' },
+    });
     const response = await request(`${ws}/projects/${board.id}/plans`, {
       method: 'POST',
       actor: owner,
@@ -157,6 +162,25 @@ describe('filing a plan', () => {
       'connect',
     ]);
     expect(body.links).toBe(4);
+
+    // Keys follow the plan, and the board reads it top down above what was there.
+    const numbers = [body.parent, ...body.issues].map((i: { key: string }) =>
+      Number(i.key.split('-')[1]),
+    );
+    expect(numbers).toEqual([...numbers].sort((a, b) => a - b));
+    const listed = (await request(`${ws}/projects/${board.id}/issues`, { actor: owner })).json()
+      .issues as { title: string; position: string }[];
+    const onBoard = [...listed]
+      .sort((a, b) => (a.position < b.position ? -1 : a.position > b.position ? 1 : 0))
+      .map((i) => i.title);
+    expect(onBoard).toEqual([
+      'Plan: calculator',
+      'Agree the API contract',
+      'Build the core endpoints',
+      'Build the main screen',
+      'Connect them',
+      'Already here',
+    ]);
 
     const byPlan = Object.fromEntries(
       body.issues.map((i: { planKey: string; id: string }) => [i.planKey, i.id]),

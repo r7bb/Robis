@@ -36,8 +36,15 @@ export type Schedule = { tasks: ScheduledTask[]; finishDay: number };
 /** Days a task added by hand starts at. */
 const ADDED_TASK_DAYS = 1;
 
+/**
+ * The draft's tasks in the order the planner started them, so the schedule
+ * worked out here matches its own (contract first) until something changes.
+ * A task starts only after what it waits for ends, so this order is one
+ * the waits allow.
+ */
 export function fromDraft(draft: PlanDraft): PlanTask[] {
-  return draft.tasks.map((task) => ({
+  const byStart = [...draft.tasks].sort((a, b) => a.start - b.start);
+  return byStart.map((task) => ({
     key: task.key,
     title: task.title,
     role: task.role,

@@ -1,6 +1,7 @@
 import {
   type Database,
   issueBlocks,
+  issues,
   pgErrorCode,
   projects,
   publishEvent,
@@ -14,8 +15,9 @@ import {
   type PlanCreateRequest,
   planEstimateMinutes,
   planOrder,
+  positionBetween,
 } from '@robis/shared';
-import { and, eq, sql } from 'drizzle-orm';
+import { and, asc, eq, sql } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
@@ -103,10 +105,24 @@ async function openBoard(tx: Tx, workspaceId: string, projectId: string) {
 
 type Filed = { planKey: string; id: string; key: string; title: string };
 
+/** The board's top card before the plan goes in, so the plan can sit above it. */
+async function topOf(tx: Tx, projectId: string): Promise<string | null> {
+  const [first] = await tx
+    .select({ position: issues.position })
+    .from(issues)
+    .where(eq(issues.projectId, projectId))
+    .orderBy(asc(issues.position))
+    .limit(1);
+  return first?.position ?? null;
+}
+
 /**
- * The parent, then the tasks as its sub-issues. Each new issue goes to the
- * top of the board, so the tasks are filed last first and read in order.
- * Only the parent tells the board's watchers; the tasks arrive with it.
+ * The parent, then the tasks as its sub-issues in the plan's order, so
+ * their keys and the parent's list of them read first to last. Each new
+ * issue lands on top of the board; the tasks are then stacked under the
+ * parent in order, above what was there before, so the board reads the
+ * same way. Only the parent tells the board's watchers; the tasks arrive
+ * with it.
  */
 async function fileAll(
   tx: Tx,
@@ -126,13 +142,15 @@ async function fileAll(
       input: createIssueSchema.parse(input),
       quiet,
     });
+  const below = await topOf(tx, projectId);
   const parent = await file(
     { id: body.planId, title: body.title, description: body.description },
     false,
   );
   const byKey = new Map(body.tasks.map((task) => [task.key, task]));
   const filed = new Map<string, Filed>();
-  for (const key of [...order].reverse()) {
+  let above = parent.position;
+  for (const key of order) {
     const task = byKey.get(key) as PlanTask;
     const issue = await file(
       {
@@ -144,6 +162,8 @@ async function fileAll(
       },
       true,
     );
+    above = positionBetween(above, below);
+    await tx.update(issues).set({ position: above }).where(eq(issues.id, issue.id));
     filed.set(key, { planKey: key, id: issue.id, key: issue.key, title: issue.title });
   }
   return { parent, filed };

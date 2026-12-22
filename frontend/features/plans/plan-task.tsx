@@ -22,6 +22,7 @@ export function PlanTaskCard({
   task,
   all,
   finishDay,
+  markCritical,
   people,
   open,
   onOpen,
@@ -30,6 +31,8 @@ export function PlanTaskCard({
   task: ScheduledTask;
   all: readonly ScheduledTask[];
   finishDay: number;
+  /** Off when every task sets the finish day, so the mark would mean nothing. */
+  markCritical: boolean;
   people: readonly Member[];
   open: boolean;
   onOpen: (key: string | null) => void;
@@ -38,10 +41,9 @@ export function PlanTaskCard({
   const titles = new Map(all.map((t) => [t.key, t.title]));
   const waits = task.waitsFor.map((key) => titles.get(key) ?? key);
   const span = finishDay > 0 ? finishDay : 1;
+  const critical = markCritical && task.critical;
   return (
-    <li
-      className={`rounded-lg border bg-raised ${task.critical ? 'border-accent/60' : 'border-line'}`}
-    >
+    <li className={`rounded-lg border bg-raised ${critical ? 'border-accent/60' : 'border-line'}`}>
       <button
         type="button"
         aria-expanded={open}
@@ -58,7 +60,7 @@ export function PlanTaskCard({
         </span>
         <span className="block h-1 rounded-full" aria-hidden="true">
           <span
-            className={`block h-1 rounded-full ${task.critical ? 'bg-accent' : 'bg-muted/40'}`}
+            className={`block h-1 rounded-full ${critical ? 'bg-accent' : 'bg-muted/40'}`}
             style={{
               marginLeft: `${(task.start / span) * 100}%`,
               width: `${Math.max(2, (task.days / span) * 100)}%`,
@@ -68,7 +70,7 @@ export function PlanTaskCard({
         <span className="flex flex-wrap gap-x-3 text-xs text-muted">
           <span>{ROLE_LABELS[task.role]}</span>
           <span>{daysLabel(task.days)}</span>
-          {task.critical ? <span className="text-content">Sets the finish day</span> : null}
+          {critical ? <span className="text-content">Sets the finish day</span> : null}
           {waits.length ? <span>Waits for {waits.join(', ')}</span> : null}
         </span>
       </button>

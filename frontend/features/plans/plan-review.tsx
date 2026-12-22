@@ -54,6 +54,8 @@ export function PlanReview({
   const [open, setOpen] = useState<string | null>(null);
   const byId = new Map(people.map((member) => [member.userId, member]));
   const lanes = lanesOf(plan.tasks, laneIds);
+  // One person, or one long chain: marking every task would say nothing.
+  const everyTaskSetsTheEnd = plan.tasks.every((task) => task.critical);
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (!notReady && !busy) onFile();
@@ -82,7 +84,9 @@ export function PlanReview({
       </div>
       <p className="text-sm text-muted">
         {plan.tasks.length} tasks, about {daysLabel(plan.finishDay)} of work from start to finish.
-        Tasks marked as setting the finish day move it if they run late.
+        {everyTaskSetsTheEnd
+          ? ' One after another, every task moves the finish day if it runs late.'
+          : ' Tasks marked as setting the finish day move it if they run late.'}
         {questionsLeft > 0 ? (
           <>
             {' '}
@@ -124,6 +128,7 @@ export function PlanReview({
                       task={task}
                       all={plan.tasks}
                       finishDay={plan.finishDay}
+                      markCritical={!everyTaskSetsTheEnd}
                       people={people}
                       open={open === task.key}
                       onOpen={setOpen}

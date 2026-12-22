@@ -34,13 +34,37 @@ function problemOf(error: unknown, fallback: string): string {
   return planProblem(error instanceof ApiError ? error.code : undefined, fallback);
 }
 
-/** Asks before the tab closes or reloads with a plan not yet on the board. */
+/** Whether a click on this link leaves the page in this tab. */
+function leavesThisPage(event: MouseEvent): boolean {
+  if (event.defaultPrevented || event.button !== 0) return false;
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return false;
+  const link = (event.target as Element | null)?.closest?.('a[href]');
+  if (!(link instanceof HTMLAnchorElement) || (link.target && link.target !== '_self'))
+    return false;
+  return link.pathname !== window.location.pathname;
+}
+
+/**
+ * Asks before a plan not yet on the board is left behind: when the tab
+ * closes or reloads, and when a link in the app is followed.
+ */
 function useLeaveWarning(unsaved: boolean) {
   useEffect(() => {
     if (!unsaved) return;
     const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    const guard = (event: MouseEvent) => {
+      if (!leavesThisPage(event)) return;
+      if (window.confirm('Leave this plan without adding it to the board?')) return;
+      event.preventDefault();
+      event.stopPropagation();
+    };
     window.addEventListener('beforeunload', warn);
-    return () => window.removeEventListener('beforeunload', warn);
+    // Captured on the document, before the app's own link handling sees the click.
+    document.addEventListener('click', guard, true);
+    return () => {
+      window.removeEventListener('beforeunload', warn);
+      document.removeEventListener('click', guard, true);
+    };
   }, [unsaved]);
 }
 

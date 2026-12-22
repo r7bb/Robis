@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import {
   clampDays,
+  fromDraft,
   lanesOf,
   notReadyReason,
   type PlanTask,
@@ -169,5 +170,48 @@ describe('drafting again after more answers', () => {
   test('edits mark a task as changed', () => {
     expect(patchTask([task('a')], 'a', { days: 2 })[0]?.edited).toBe(true);
     expect(withWait([task('a'), task('b')], 'b', 'a')?.[1]?.edited).toBe(true);
+  });
+});
+
+describe('a draft as the review step starts it', () => {
+  const drafted = (key: string, start: number, days: number, waitsFor: string[] = []) => ({
+    key,
+    title: key,
+    role: 'backend' as const,
+    days,
+    assigneeId: 'ana',
+    waitsFor: waitsFor.map((on) => ({ key: on, reason: 'needs-setup', because: 'needs it' })),
+    start,
+    end: start + days,
+    critical: false,
+    extra: false,
+  });
+
+  test('keeps the planner’s order, so the schedule here matches its own', () => {
+    const draft = {
+      app: 'calculator',
+      platform: 'web' as const,
+      platformLabel: 'Web app',
+      features: [],
+      questions: [],
+      tasks: [
+        drafted('setup', 0.5, 0.5),
+        drafted('contract', 0, 0.5),
+        drafted('api', 1, 3, ['setup', 'contract']),
+        drafted('huge', 4, 500),
+      ],
+      criticalPath: [],
+      finishDay: 504,
+    };
+    const tasks = fromDraft(draft);
+    expect(tasks.map((t) => t.key)).toEqual(['contract', 'setup', 'api', 'huge']);
+    expect(schedule(tasks).tasks.map((t) => [t.key, t.start])).toEqual([
+      ['contract', 0],
+      ['setup', 0.5],
+      ['api', 1],
+      ['huge', 4],
+    ]);
+    expect(tasks[3]?.days).toBe(60);
+    expect(tasks[2]?.because).toEqual({ setup: 'needs it', contract: 'needs it' });
   });
 });
