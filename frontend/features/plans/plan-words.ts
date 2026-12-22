@@ -25,9 +25,9 @@ export const FIELD =
 export const TOGGLE_CHIP =
   'rounded-full border border-line px-2 py-0.5 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:cursor-not-allowed disabled:opacity-40 aria-pressed:border-accent aria-pressed:bg-accent/10 aria-pressed:text-content';
 
-/** "1 day", "2.5 days". */
-export function daysLabel(days: number): string {
-  return `${days} ${days === 1 ? 'day' : 'days'}`;
+/** "1 day", "2.5 days", or of another kind: "14.5 working days". */
+export function daysLabel(days: number, unit = 'day'): string {
+  return `${days} ${days === 1 ? unit : `${unit}s`}`;
 }
 
 /** A working day counted from the start, as people say it: day 1 is the first. */

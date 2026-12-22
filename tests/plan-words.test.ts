@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { awayNote } from '@robis/web/features/plans/plan-words.ts';
+import { awayNote, daysLabel } from '@robis/web/features/plans/plan-words.ts';
 
 const people = [
   { id: 'ana', name: 'Ana' },
@@ -40,5 +40,13 @@ describe('the days away note', () => {
 
   test('says nothing when nobody is away', () => {
     expect(awayNote(new Map(), [{ assigneeId: 'ana', start: 0, end: 3 }], people)).toBeNull();
+  });
+});
+
+describe('a count of days', () => {
+  test('says one day or many, of the kind asked for', () => {
+    expect(daysLabel(1)).toBe('1 day');
+    expect(daysLabel(2.5)).toBe('2.5 days');
+    expect(daysLabel(14.5, 'working day')).toBe('14.5 working days');
   });
 });

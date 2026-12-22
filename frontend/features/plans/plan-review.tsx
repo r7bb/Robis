@@ -108,7 +108,7 @@ export function PlanReview({
         onDaysOff={onDaysOff}
       />
       <p className="text-sm text-muted">
-        {plan.tasks.length} tasks, about {daysLabel(plan.finishDay)} of work from start to finish
+        {plan.tasks.length} tasks, about {daysLabel(plan.finishDay, 'working day')} from start to finish
         {start && plan.tasks.length
           ? `, done by ${planDay(endDayOf(start, 0, plan.finishDay, off))}.`
           : '.'}
