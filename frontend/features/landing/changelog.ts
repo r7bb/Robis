@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-22',
     area: 'Product',
+    title: 'Move between meetings on the calendar with the arrow keys',
+    brief:
+      'With a meeting on the calendar in focus, the arrow keys go to the meeting above or below it that day, or on the nearest day beside it.',
+    summary:
+      'Getting from one meeting to another on the calendar by keyboard meant pressing Tab through every meeting of the week in turn. Now, with a meeting in focus, Up and Down go to the meeting before or after it on the same day, and Left and Right go to the nearest day either side that has a meeting, landing on the one closest in time of day, as a calendar app does. Empty days are skipped, and at the week’s edges the key does nothing. Enter still opens the meeting’s card. With Alt held the arrows still step through the chat rooms, and the ? list on the calendar names the new keys.',
+    checked:
+      'Tests for which arrow is which step and that Alt, Shift, Command or Ctrl leave it alone; for going along a day by time and stopping at its ends; for skipping empty days, landing on the meeting nearest in time and taking the earlier of two equally near; for two meetings at the same time; and that the ? list matches what the keys do. Lint, typecheck and knip. Not checked in a browser.',
+  },
+  {
+    date: '2026-12-22',
+    area: 'Product',
     title: 'A message of emoji alone is shown large',
     brief:
       'In chat rooms and direct messages, a message of one to three emoji and nothing else is now shown larger.',

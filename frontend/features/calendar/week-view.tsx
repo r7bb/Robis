@@ -407,6 +407,7 @@ export function WeekView({ workspaceId }: { workspaceId: string }) {
             key={`days-${week.firstDay}`}
             className={`grid grid-cols-[3.5rem_repeat(7,minmax(0,1fr))] ${sliding}`}
             style={{ height: fit.gridPx }}
+            data-meeting-grid
           >
             <HourRail
               hours={hours}

@@ -30,6 +30,7 @@ export const CALENDAR_SHORTCUTS: readonly { does: string; keys: readonly string[
   { does: 'The week before', keys: ['K'] },
   { does: 'Back to this week', keys: ['T'] },
   { does: 'New meeting, if you may schedule', keys: ['M'] },
+  { does: 'From a meeting, the one above, below or on the day beside', keys: ['↑', '↓', '←', '→'] },
 ];
 
 /** A profile's key as the ? list shows it (use-edit-key.ts). */

@@ -2,7 +2,7 @@
 
 import type { contracts, ResponseOf } from '@robis/shared';
 import Link from 'next/link';
-import { useState } from 'react';
+import { type KeyboardEvent, useState } from 'react';
 import { formatClock } from '../../lib/i18n/format.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { useHydrated } from '../../lib/use-hydrated.ts';
@@ -18,8 +18,18 @@ import {
   outOfWindow,
   windowEdges,
 } from './hour-window.ts';
+import { meetingAfter, meetingStepOf } from './meeting-keys.ts';
 import { type Span, useCreateDrag } from './use-create-drag.ts';
-import { type Day, hourAt, isWeekend, lanes, nowOn, placeOn, toneIndex } from './week-model.ts';
+import {
+  type Day,
+  dateKey,
+  hourAt,
+  isWeekend,
+  lanes,
+  nowOn,
+  placeOn,
+  toneIndex,
+} from './week-model.ts';
 
 /**
  * The pieces of the week grid: a day's column of meetings with the line for
@@ -60,13 +70,39 @@ function standing(meeting: Occurrence): string {
   return '';
 }
 
+/**
+ * From a focused meeting, an arrow moves focus to the meeting above or
+ * below it that day, or on the nearest day beside it with one. Read from
+ * the blocks the grid drew, so it follows what is on screen.
+ */
+function stepToMeeting(event: KeyboardEvent<HTMLElement>) {
+  const step = meetingStepOf(event);
+  const grid = event.currentTarget.closest('[data-meeting-grid]');
+  if (!step || !grid) return;
+  const blocks = [...grid.querySelectorAll<HTMLElement>('[data-meeting]')];
+  const to = meetingAfter(
+    blocks.map((block) => ({
+      day: block.dataset.meetingDay ?? '',
+      top: Number(block.dataset.meetingTop),
+    })),
+    blocks.indexOf(event.currentTarget),
+    step,
+  );
+  if (to === null) return;
+  event.preventDefault();
+  blocks[to]?.focus();
+}
+
 function MeetingBlock({
   meeting,
+  day,
   at,
   lane,
   onOpen,
 }: {
   meeting: Occurrence;
+  /** Its day as YYYY-MM-DD, with `at`, for the arrow keys (meeting-keys.ts). */
+  day: string;
   at: { top: number; height: number };
   lane: { lane: number; lanes: number };
   /** Opens its card, beside the block. */
@@ -80,7 +116,10 @@ function MeetingBlock({
     <button
       type="button"
       data-meeting
+      data-meeting-day={day}
+      data-meeting-top={at.top}
       onClick={(event) => onOpen?.(meeting, event.currentTarget)}
+      onKeyDown={stepToMeeting}
       title={`${meeting.title}, ${t('calendar.span', { start: time.format(new Date(meeting.startsAt)), end: time.format(ends) })}`}
       className={`absolute cursor-pointer overflow-hidden rounded-md pl-2.5 pr-1.5 py-1 text-left text-[11px] leading-tight text-content shadow-card ring-1 ring-line/50 transition hover:z-10 hover:shadow-pop focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${tone.wash} ${standing(meeting)}`}
       style={{
@@ -224,6 +263,7 @@ export function DayColumn({
         <MeetingBlock
           key={`${meeting.meetingId}-${meeting.week}`}
           meeting={meeting}
+          day={dateKey(day)}
           at={at}
           lane={laid[i]!}
           onOpen={onOpenMeeting}

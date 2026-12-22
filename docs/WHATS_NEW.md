@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Move between meetings on the calendar with the arrow keys**
+  (2026-12-22). With a meeting on the calendar in focus, the arrow keys go
+  to the meeting above or below it that day, or on the nearest day beside
+  it.
 - **A message of emoji alone is shown large** (2026-12-22). In chat rooms
   and direct messages, a message of one to three emoji and nothing else is
   now shown larger.

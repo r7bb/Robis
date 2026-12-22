@@ -4,6 +4,7 @@ import {
   pageShortcutsFor,
   weekStepFor,
 } from '@robis/web/features/calendar/calendar-keys.ts';
+import { meetingStepOf } from '@robis/web/features/calendar/meeting-keys.ts';
 
 const press = (key: string, over: Partial<Parameters<typeof weekStepFor>[0]> = {}) =>
   weekStepFor({ key, metaKey: false, ctrlKey: false, altKey: false, repeat: false, ...over });
@@ -36,8 +37,26 @@ describe('the week by keyboard', () => {
 
 describe('the ? list on the calendar', () => {
   test('names each key, and each key does what it says', () => {
-    const steps = CALENDAR_SHORTCUTS.map((s) => press(s.keys[0]!.toLowerCase()));
+    const letters = CALENDAR_SHORTCUTS.slice(0, -1);
+    const arrows = CALENDAR_SHORTCUTS.at(-1);
+    const steps = letters.map((s) => press(s.keys[0]!.toLowerCase()));
     expect(steps).toEqual(['next', 'previous', 'today', 'newMeeting']);
+    const drawn: Record<string, string> = {
+      '↑': 'ArrowUp',
+      '↓': 'ArrowDown',
+      '←': 'ArrowLeft',
+      '→': 'ArrowRight',
+    };
+    const moves = arrows!.keys.map((key) =>
+      meetingStepOf({
+        key: drawn[key] ?? key,
+        metaKey: false,
+        ctrlKey: false,
+        altKey: false,
+        shiftKey: false,
+      }),
+    );
+    expect(moves).toEqual(['up', 'down', 'left', 'right']);
   });
 
   test('only on the calendar', () => {

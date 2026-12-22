@@ -239,15 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Move between meetings on the calendar with the arrow keys.** With a
+  meeting on the calendar in focus, the arrow keys go to the meeting above
+  or below it that day, or on the nearest day beside it.
 - **A message of emoji alone is shown large.** In chat rooms and direct
   messages, a message of one to three emoji and nothing else is now shown
   larger.
 - **Join a meeting from its card on the calendar.** A meeting’s card on the
   calendar now has a Join button when the meeting has a link, until the
   meeting is over.
-- **Join the meeting starting now from the palette.** When a meeting with a
-  join link is under way or about to start, the palette offers Join first,
-  saying how soon.
 
 <!-- latest:end -->
 
