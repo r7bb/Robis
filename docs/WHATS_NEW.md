@@ -7,9 +7,9 @@ what each layer does. Back to the [README](../README.md).
 <!-- whats-new:start -->
 
 - **Keep the workspace’s days off in one place** (2026-12-22). An admin
-  lists the workspace’s public holidays and other days off once; new plans
-  start with them and due days moved along with what they wait on step over
-  them.
+  lists the workspace’s public holidays and other days off once; the
+  calendar marks them, new plans start with them and due days moved along
+  with what they wait on step over them.
 - **Move what waits on an issue when its due day slips** (2026-12-22).
   Moving an issue’s due day later offers to move the issues waiting on it by
   the same number of working days, once you have seen which.

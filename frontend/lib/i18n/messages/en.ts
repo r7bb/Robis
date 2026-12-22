@@ -43,6 +43,7 @@ export const en = {
   'calendar.next': 'Next week',
   'calendar.thisWeek': 'This week',
   'calendar.today': '(today)',
+  'calendar.dayOff': 'Day off',
   'calendar.unloaded': 'The week could not be loaded. Try again in a moment.',
   'calendar.hours': 'The week, hour by hour',
   'calendar.nothing': 'Nothing planned',

@@ -203,6 +203,7 @@ export function DayColumn({
   meetings,
   now,
   isToday,
+  dayOff = false,
   canCreate = false,
   pending = null,
   onDrafted,
@@ -215,6 +216,8 @@ export function DayColumn({
   meetings: Occurrence[];
   now: Date;
   isToday: boolean;
+  /** One of the workspace's days off, shaded as a weekend is. */
+  dayOff?: boolean;
   /** Whether pressing on empty time draws a new meeting. */
   canCreate?: boolean;
   /** A drawn meeting waiting to be named in the dialog, kept in view meanwhile. */
@@ -245,7 +248,7 @@ export function DayColumn({
     );
   const laid = lanes(placed.map(({ at }) => ({ start: at.top, end: at.top + at.height })));
   const nowAt = nowInWindow(isToday ? nowOn(day, now, zone) : null, edges);
-  const shade = isToday ? 'bg-accent/[0.04]' : isWeekend(day) ? 'bg-raised/50' : '';
+  const shade = isToday ? 'bg-accent/[0.04]' : isWeekend(day) || dayOff ? 'bg-raised/50' : '';
   return (
     // A mouse enhancement: the New meeting button makes the same from the keyboard.
     <div

@@ -8,6 +8,7 @@ import { useT } from '../../lib/i18n/locale-context.tsx';
 import { busyElsewhere } from '../../lib/key-guard.ts';
 import { may } from '../../lib/permissions.ts';
 import { useTimeZone } from '../../lib/use-time-zone.ts';
+import { useWorkspaceDaysOff } from '../work-days/use-days-off.ts';
 import { useWorkspaceRole } from '../workspace/page-frame.tsx';
 import { weekStepFor } from './calendar-keys.ts';
 import { carriesDue, DUE_TYPE } from './due-drag.ts';
@@ -101,12 +102,12 @@ const Chevron = ({ back }: { back?: boolean }) => (
   </svg>
 );
 
-function DayHeading({ day, today }: { day: Day; today: boolean }) {
+function DayHeading({ day, today, off }: { day: Day; today: boolean; off: boolean }) {
   const { t } = useT();
   return (
     <p className="flex items-baseline gap-1.5 px-2 pb-1 pt-2">
       <span
-        className={`text-xs font-medium ${today ? 'text-accent-soft' : isWeekend(day) ? 'text-faint' : 'text-muted'}`}
+        className={`text-xs font-medium ${today ? 'text-accent-soft' : isWeekend(day) || off ? 'text-faint' : 'text-muted'}`}
       >
         {shortDay(day)}
       </span>
@@ -116,6 +117,11 @@ function DayHeading({ day, today }: { day: Day; today: boolean }) {
         {day.day}
       </span>
       {today ? <span className="sr-only">{t('calendar.today')}</span> : null}
+      {off ? (
+        <span className="truncate rounded-full border border-line/70 px-1.5 text-[11px] text-muted">
+          {t('calendar.dayOff')}
+        </span>
+      ) : null}
     </p>
   );
 }
@@ -127,11 +133,13 @@ function PhoneList({
   today,
   meetingsOn,
   dueOn,
+  isOff,
 }: {
   days: Day[];
   today: Day;
   meetingsOn: (day: Day) => Occurrence[];
   dueOn: (day: Day) => DueItem[];
+  isOff: (day: Day) => boolean;
 }) {
   return (
     <ol className="space-y-2 sm:hidden">
@@ -142,6 +150,7 @@ function PhoneList({
           isToday={sameDay(day, today)}
           meetings={meetingsOn(day)}
           due={dueOn(day)}
+          off={isOff(day)}
         />
       ))}
     </ol>
@@ -158,11 +167,14 @@ function PhoneDay({
   isToday,
   meetings,
   due,
+  off,
 }: {
   day: Day;
   isToday: boolean;
   meetings: Occurrence[];
   due: DueItem[];
+  /** One of the workspace's days off. */
+  off: boolean;
 }) {
   const { t } = useT();
   if (!isToday && meetings.length + due.length === 0) {
@@ -172,7 +184,7 @@ function PhoneDay({
           {shortDay(day)}{' '}
           <span className="text-sm font-semibold tabular-nums text-muted">{day.day}</span>
         </span>
-        <span className="text-faint">{t('calendar.nothing')}</span>
+        <span className="text-faint">{t(off ? 'calendar.dayOff' : 'calendar.nothing')}</span>
       </li>
     );
   }
@@ -185,6 +197,7 @@ function PhoneDay({
           {shortDay(day)}
         </p>
         <p className="text-xl font-semibold tabular-nums text-content">{day.day}</p>
+        {off ? <p className="text-[11px] text-muted">{t('calendar.dayOff')}</p> : null}
       </div>
       <ul className="min-w-0 flex-1 space-y-1.5 text-sm">
         {meetings.map((m) => (
@@ -238,6 +251,11 @@ export function WeekView({ workspaceId }: { workspaceId: string }) {
   const canMove = may(role, 'editIssue');
   const canSchedule = may(role, 'scheduleMeeting');
   const scheduling = useWeekScheduling(workspaceId);
+  const daysOff = useWorkspaceDaysOff(workspaceId);
+  const isOff = useMemo(() => {
+    const off = new Set(daysOff);
+    return (day: Day) => off.has(dateKey(day));
+  }, [daysOff]);
   useWeekKeys(setAnchor, canSchedule ? scheduling.fresh : null);
   // The meeting whose card is open, and the block it opened from.
   // Tied to the week it was opened in: stepping to another week closes it.
@@ -364,7 +382,13 @@ export function WeekView({ workspaceId }: { workspaceId: string }) {
         </p>
       ) : null}
 
-      <PhoneList days={week.days} today={today} meetingsOn={meetingsOn} dueOn={dueOn} />
+      <PhoneList
+        days={week.days}
+        today={today}
+        meetingsOn={meetingsOn}
+        dueOn={dueOn}
+        isOff={isOff}
+      />
 
       {/* Wider screens: the grid. */}
       <div className="hidden overflow-hidden rounded-xl border border-line/70 bg-surface shadow-card sm:block">
@@ -386,7 +410,7 @@ export function WeekView({ workspaceId }: { workspaceId: string }) {
                     : ''
               }`}
             >
-              <DayHeading day={day} today={sameDay(day, today)} />
+              <DayHeading day={day} today={sameDay(day, today)} off={isOff(day)} />
               <DueStrip workspaceId={workspaceId} issues={dueOn(day)} movable={canMove} />
             </div>
           ))}
@@ -424,6 +448,7 @@ export function WeekView({ workspaceId }: { workspaceId: string }) {
                 meetings={meetingsOn(day)}
                 now={now}
                 isToday={sameDay(day, today)}
+                dayOff={isOff(day)}
                 canCreate={canSchedule}
                 pending={
                   scheduling.pending && placeOn(day, scheduling.pending.start, 1, zone)
