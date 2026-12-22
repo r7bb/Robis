@@ -45,6 +45,26 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-22',
+    area: 'Product',
+    title: 'Change your email address',
+    brief:
+      'Your account page can now move your account to a new email address: a link goes to the new one, and the old one is warned with a way to stop it.',
+    summary:
+      'The email on your account could not be changed: the page said so. Now, under Profile, Change email address takes the new address and your password. Robis tells your old address (if you confirmed it) that a change was asked for, showing the new one only in part, and sends a link to the new address; you keep signing in with the old one until that link is opened, and you can stop the change from the account page meanwhile. Opening the link makes the new address the one you sign in with and the one Robis mails. Each link answers only the latest change you asked for, works once and lasts a day. If the new address already has a Robis account, the answer you see is the same and that address gets a note instead of a link, so this cannot be used to find out who has an account. Reset and confirmation links still sitting in the old mailbox stop working when the address changes. One address can be asked for at most three times a day, from any accounts, so nobody can fill a stranger’s inbox this way. The warning carries a “not me” link: as well as signing out everywhere, revoking API tokens and removing passkeys, it stops a change still waiting and puts back the address the account had before, if it moved in the last week (unconfirmed, until you confirm it again). A second move inside that week does not change which address that is, and for that week no other account can take the address you left. The “not me” links in other warnings stop a waiting change but do not undo one. To do this the account keeps the address from before the move for that week only, and forgets a change nobody confirmed once its link has died; a copy of your account includes both while they are kept. Visitor sandboxes cannot change the address. This uses the email addresses you give it, and no other personal data.',
+    checked:
+      'Tests through the API and the worker: the password is needed and your current address is refused; the old address is warned with the new one masked and the new one gets a link that moves sign-in once (signing in with the new address works and with the old one does not); asking again leaves the first link with nothing to confirm; stopping a change voids its link; an address with an account gets a note and no link while the asker sees the same answer; an unconfirmed old address is not warned; the warning’s link stops a waiting change, and after a change puts the old address back unconfirmed, even after a second move that week; another mail’s link does not undo a move; a reset link for the old address stops working; an address just left is kept from other accounts; the clean-up, run as the worker’s own database role, forgets a change after a day and an old address after a week; and a fourth ask for one address in a day is refused. Unit tests for the masked address and the mail words. The sign-in, reset, verification, not-me, passkey, token, two-factor, sign-up, export, deletion, trail and role tests still pass. A security review found no critical issues; its two high findings (a second move could make the warning put back the intruder’s first address, and reset links outliving a move) and five of its medium ones are fixed here. A step-up for two-factor accounts is left to match password changes, which do not ask for one either. Lint, typecheck and knip.',
+    feature: {
+      name: 'Change your email address',
+      where: 'Account page, Profile',
+      layers: [
+        'Screen: Change email address under Profile on the account page, and a page that confirms the link',
+        'API: ask for, stop and confirm a change of email address',
+        'Database: the waiting address and when it was asked for, the address before, and which request a link answers',
+      ],
+    },
+  },
+  {
+    date: '2026-12-22',
     area: 'Security',
     title: 'An email when how you sign in changes',
     brief:

@@ -27,6 +27,7 @@ const TOKEN_PAGES = [
   '/verify-email',
   '/signup',
   '/not-me',
+  '/change-email',
   '/release-notes',
   '/changelog',
 ];

@@ -35,6 +35,8 @@ async function accountOf(db: Executor, userId: string) {
       id: users.id,
       email: users.email,
       emailConfirmedAt: users.emailVerifiedAt,
+      pendingEmail: users.pendingEmail,
+      previousEmail: users.previousEmail,
       name: users.name,
       username: users.username,
       createdAt: users.createdAt,

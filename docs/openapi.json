@@ -31280,6 +31280,13 @@
                             }
                           ]
                         },
+                        "pendingEmail": {
+                          "default": null,
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "sandboxUntil": {
                           "default": null,
                           "anyOf": [
@@ -31319,6 +31326,7 @@
                         "passwordChosen",
                         "emailVerified",
                         "emailVerifiedAt",
+                        "pendingEmail",
                         "sandboxUntil",
                         "twoFactorEnabled"
                       ],
@@ -46193,7 +46201,7 @@
     "/auth/not-me": {
       "post": {
         "operationId": "auth.notMe",
-        "summary": "From a new-device alert: it was not me. Every session ends and every browser is forgotten.",
+        "summary": "From a warning mail: it was not me. Every session ends, every browser is forgotten and every passkey removed; a change of email address waiting is stopped, and one made in the last week is undone.",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -46843,6 +46851,18 @@
                             }
                           ]
                         },
+                        "pendingEmail": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "previousEmail": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "name": {
                           "type": "string"
                         },
@@ -47028,6 +47048,8 @@
                         "id",
                         "email",
                         "emailConfirmedAt",
+                        "pendingEmail",
+                        "previousEmail",
                         "name",
                         "username",
                         "createdAt",
@@ -47592,6 +47614,145 @@
                     "calendarFeed",
                     "trail",
                     "trailComplete"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/me/email": {
+      "post": {
+        "operationId": "auth.changeEmail",
+        "summary": "Ask to move your account to a new email address, with your password. A link goes to the new address and a warning to the old one; you sign in with the old one until the link is opened.",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1024
+                  }
+                },
+                "required": [
+                  "email",
+                  "password"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "pendingEmail": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "pendingEmail"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "auth.cancelEmailChange",
+        "summary": "Stop a change of email address still waiting for its link.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/email/change": {
+      "post": {
+        "operationId": "auth.confirmEmailChange",
+        "summary": "Confirm a new email address from the link mailed to it. From then on you sign in with it.",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "token"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "email": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "email"
                   ],
                   "additionalProperties": false
                 }

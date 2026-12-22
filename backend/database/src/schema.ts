@@ -178,6 +178,21 @@ export const users = pgTable(
      */
     emailVerifiedAt: timestamp('email_verified_at', { withTimezone: true }),
     /**
+     * An address its owner asked to move to, waiting for the link mailed
+     * there to be opened; null when no change is asked for. Sign-in stays on
+     * `email` until then.
+     */
+    pendingEmail: text('pending_email'),
+    /** When that change was asked for: its link and its mail job are bound to this. */
+    pendingEmailAt: timestamp('pending_email_at', { withTimezone: true }),
+    /**
+     * The address before the last change, and when that was: a "this was not
+     * me" link may put it back for a week (NOT_ME_TTL_MS), as the old address
+     * was warned and the new one may be an intruder's. Null otherwise.
+     */
+    previousEmail: text('previous_email'),
+    emailChangedAt: timestamp('email_changed_at', { withTimezone: true }),
+    /**
      * What the person agreed to and when: the minimum-age confirmation and
      * the terms version (`TERMS_VERSION`), stored at sign-up and again each
      * time they are asked. Null for accounts from before this was kept, who
@@ -280,6 +295,8 @@ export const AUTH_TOKEN_PURPOSES = [
   'email_verification',
   // The "this was not me" link in a new-device alert (C4).
   'not_me',
+  // The link that moves an account to a new address, mailed there.
+  'email_change',
 ] as const;
 export type AuthTokenPurpose = (typeof AUTH_TOKEN_PURPOSES)[number];
 
@@ -311,6 +328,12 @@ export const authTokens = pgTable(
       .references(() => users.id, { onDelete: 'cascade' }),
     purpose: authTokenPurposeEnum('purpose').notNull(),
     tokenHash: text('token_hash').notNull(),
+    /**
+     * Which request the token answers: for `email_change`, when the change
+     * was asked for (`users.pending_email_at`), so a link mailed for one
+     * address can never confirm another asked for later. Null otherwise.
+     */
+    subject: text('subject'),
     expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
     createdAt: createdAt(),
   },

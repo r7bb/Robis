@@ -51,6 +51,10 @@ export const ACCOUNT_EVENT_TYPES = [
   'auth.token_revoked',
   // A copy of the account, downloaded by its holder.
   'auth.account_exported',
+  // A move to a new email address: asked for, stopped, and made.
+  'auth.email_change_asked',
+  'auth.email_change_cancelled',
+  'auth.email_changed',
 ] as const;
 
 export type AccountEventType = (typeof ACCOUNT_EVENT_TYPES)[number];

@@ -79,6 +79,7 @@ export const SANDBOX_REFUSED = [
   'auth.setWeeklySummary',
   'auth.resendVerification',
   'auth.changePassword',
+  'auth.changeEmail',
   'auth.deleteAccount',
   'profiles.setCover',
 ] as const satisfies readonly ContractKey[];

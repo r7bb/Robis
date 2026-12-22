@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-426 routes.
+429 routes.
 
 ## activity
 
@@ -207,6 +207,14 @@ Check the chain, from the last signed checkpoint, or from the start with full=1;
 
 ## auth
 
+### `POST /auth/email/change`
+
+Confirm a new email address from the link mailed to it. From then on you sign in with it.
+
+- Body: `token` (required)
+- Answers: 200
+- Name: `auth.confirmEmailChange`
+
 ### `POST /auth/email/resend`
 
 Mail the confirmation link again, unless the address is confirmed already.
@@ -292,6 +300,21 @@ Agree to the current terms.
 - Answers: 200
 - Name: `auth.consent`
 
+### `DELETE /auth/me/email`
+
+Stop a change of email address still waiting for its link.
+
+- Answers: 200
+- Name: `auth.cancelEmailChange`
+
+### `POST /auth/me/email`
+
+Ask to move your account to a new email address, with your password. A link goes to the new address and a warning to the old one; you sign in with the old one until the link is opened.
+
+- Body: `email` (required), `password` (required)
+- Answers: 200
+- Name: `auth.changeEmail`
+
 ### `GET /auth/me/events`
 
 A page of your own account's trail: sign-ins, password and username changes.
@@ -369,7 +392,7 @@ Turn the Monday summary email on or off: what you finished, what is due, and any
 
 ### `POST /auth/not-me`
 
-From a new-device alert: it was not me. Every session ends and every browser is forgotten.
+From a warning mail: it was not me. Every session ends, every browser is forgotten and every passkey removed; a change of email address waiting is stopped, and one made in the last week is undone.
 
 - Body: `token` (required)
 - Answers: 200

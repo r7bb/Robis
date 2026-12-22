@@ -70,7 +70,16 @@ const LABELS: Record<string, Label> = {
   },
   'auth.account_exported': { text: () => 'A copy of your account downloaded' },
   'auth.not_me': {
-    text: () => 'Not me: signed out everywhere and passkeys removed, from the new-browser email',
+    text: (payload) =>
+      payload.emailRestored === true
+        ? 'Not me: signed out everywhere, passkeys removed and the old email address put back'
+        : 'Not me: signed out everywhere and passkeys removed, from an email warning',
+    flag: true,
+  },
+  'auth.email_change_asked': { text: () => 'Asked to change the email address' },
+  'auth.email_change_cancelled': { text: () => 'Email address change stopped' },
+  'auth.email_changed': {
+    text: () => 'Email address changed, from a link sent to the new one',
     flag: true,
   },
   'auth.sessions_revoked': {

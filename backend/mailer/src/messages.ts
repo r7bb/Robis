@@ -181,6 +181,94 @@ export function accountChangeMail(
   };
 }
 
+/**
+ * An address shown only in part, "n***@example.com": the warning to an old
+ * address says where the account is moving without handing a full address
+ * to whoever else may read the old mailbox (a former employer's, say).
+ */
+export function maskAddress(address: string): string {
+  const at = address.lastIndexOf('@');
+  if (at < 1) return '***';
+  return `${address[0]}***${address.slice(at)}`;
+}
+
+/**
+ * The link that moves an account to this address. It may reach someone who
+ * never asked (anyone can type any address), so it says plainly that
+ * nothing changes unless the link is opened, and names no account.
+ */
+export function emailChangeLinkMail(to: string, link: string, expiresInMinutes: number): Mail {
+  return {
+    to,
+    subject: 'Confirm your new Robis email address',
+    text: [
+      'Someone asked to make this the email address of their Robis account.',
+      '',
+      'If it was you, open this link to confirm it. From then on you sign in',
+      'with this address:',
+      link,
+      '',
+      `The link works once and expires in ${humanDuration(expiresInMinutes)}.`,
+      '',
+      'If it was not you, ignore this message: nothing changes unless the link',
+      'is opened.',
+    ].join('\n'),
+  };
+}
+
+/**
+ * Asked for an address that already has an account: the same request
+ * answered the same way, so the asker learns nothing, and this note in place
+ * of a link, so its owner does.
+ */
+export function emailChangeTakenMail(to: string, signInLink: string): Mail {
+  return {
+    to,
+    subject: 'Your Robis email address',
+    text: [
+      'Someone asked to move a Robis account to this email address. This address',
+      'already belongs to a Robis account, so nothing changed.',
+      '',
+      'If it was you, sign in to the account this address already has:',
+      signInLink,
+      '',
+      'If it was not, there is nothing to do.',
+    ].join('\n'),
+  };
+}
+
+/**
+ * Warn the address an account is moving away from. It stays the sign-in
+ * address until the link sent to the new one is opened; this link stops the
+ * move, or puts this address back if it has gone through, and undoes every
+ * other way in as the other warnings' links do.
+ */
+export function emailChangeWarningMail(
+  to: string,
+  change: { newAddress: string; at: Date },
+  notMeLink: string,
+  expiresInMinutes: number,
+): Mail {
+  return {
+    to,
+    subject: 'Your Robis email address is being changed',
+    text: [
+      `On ${whenInUtc(change.at)} someone asked to change the email address of your`,
+      `Robis account to ${maskAddress(change.newAddress)}. It changes when the link sent there is`,
+      'opened; until then you still sign in with this address.',
+      '',
+      'If that was you, there is nothing to do.',
+      '',
+      'If it was not, open this link to stop it (or put this address back, if it has',
+      'already changed), sign out of Robis everywhere, revoke every API token and',
+      'remove every passkey:',
+      notMeLink,
+      '',
+      `The link works once, for ${humanDuration(expiresInMinutes)}. Then reset your password.`,
+    ].join('\n'),
+  };
+}
+
 /** A day as the mail says it, in UTC: "Tue 29 Dec 2026". */
 function dayInUtc(at: Date): string {
   return new Intl.DateTimeFormat('en-GB', {

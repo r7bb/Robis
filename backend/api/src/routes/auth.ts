@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import {
+  changeStillWaiting,
   createSignInChallenge,
   hashPassword,
   hashSessionToken,
@@ -411,6 +412,8 @@ export async function authRoutes(
     const [row] = await db
       .select({
         emailVerifiedAt: users.emailVerifiedAt,
+        pendingEmail: users.pendingEmail,
+        pendingEmailAt: users.pendingEmailAt,
         avatarKind: users.avatarKind,
         avatarRef: users.avatarRef,
         avatarUpdatedAt: users.avatarUpdatedAt,
@@ -441,6 +444,9 @@ export async function authRoutes(
         passwordChosen: !row?.passwordGivenAt,
         emailVerified: Boolean(row?.emailVerifiedAt),
         emailVerifiedAt: row?.emailVerifiedAt ?? null,
+        // A change whose link has died is no longer waiting.
+        pendingEmail:
+          row?.pendingEmail && changeStillWaiting(row.pendingEmailAt) ? row.pendingEmail : null,
         twoFactorEnabled: user.hasTwoFactor,
         // Null until a picture is chosen, which is what the app's welcome
         // step checks before letting someone in.

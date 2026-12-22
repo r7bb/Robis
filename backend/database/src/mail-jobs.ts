@@ -35,6 +35,8 @@ export const MAIL_WEEKLY_SUMMARY_JOB = 'mail.weekly_summary';
 export const MAIL_TOKEN_EXPIRY_JOB = 'mail.token_expiry';
 /** How they sign in just changed: a password, two-factor, a passkey or a token. */
 export const MAIL_ACCOUNT_CHANGE_JOB = 'mail.account_change';
+/** A new address asked for: its link, there, and a warning to the old one. */
+export const MAIL_EMAIL_CHANGE_JOB = 'mail.email_change';
 
 export const MAIL_JOBS = [
   MAIL_PASSWORD_RESET_JOB,
@@ -48,6 +50,7 @@ export const MAIL_JOBS = [
   MAIL_WEEKLY_SUMMARY_JOB,
   MAIL_TOKEN_EXPIRY_JOB,
   MAIL_ACCOUNT_CHANGE_JOB,
+  MAIL_EMAIL_CHANGE_JOB,
 ] as const;
 
 /** A sign-up waiting for its link: the job names the row, never the address. */
@@ -77,6 +80,12 @@ export type AccountChangeMailPayload = {
   at: string;
   name: string | null;
 };
+/**
+ * A change of address, by when it was asked for (`users.pending_email_at`):
+ * never the address. A job for a request since replaced or cancelled sends
+ * nothing, and each request gets its own job.
+ */
+export type EmailChangeMailPayload = { userId: string; askedAt: string };
 /** The session the new browser started: its browser and time are read from it. */
 export type NewDeviceMailPayload = { sessionId: string };
 
@@ -137,6 +146,12 @@ export async function queueAccountChangeMail(db: Executor, payload: AccountChang
     })
     .onConflictDoNothing();
   await wakeWorkers(db, MAIL_ACCOUNT_CHANGE_JOB);
+}
+
+/** Mail the link for a change of address, and warn the old one. */
+export function queueEmailChangeMail(db: Executor, userId: string, askedAt: Date) {
+  const payload: EmailChangeMailPayload = { userId, askedAt: askedAt.toISOString() };
+  return queueMail(db, MAIL_EMAIL_CHANGE_JOB, payload);
 }
 
 /** Tell a token's owner it stops soon. */

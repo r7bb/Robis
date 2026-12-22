@@ -19,7 +19,11 @@ export const ACCOUNT_GROUPS: readonly AccountGroup[] = [
   {
     name: 'You',
     sections: [
-      { id: 'profile', title: 'Profile', keywords: ['name', 'username', 'email'] },
+      {
+        id: 'profile',
+        title: 'Profile',
+        keywords: ['name', 'username', 'email', 'change email address'],
+      },
       { id: 'picture', title: 'Profile picture', keywords: ['avatar', 'photo'] },
       {
         id: 'status',

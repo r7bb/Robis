@@ -13,7 +13,7 @@ import {
 } from '../../components/auth-shell.tsx';
 import { ApiError, call } from '../../lib/api.ts';
 
-const SUBTITLE = 'A sign-in from a new browser.';
+const SUBTITLE = 'A warning about your account.';
 
 /**
  * "This was not me", from a new-device alert (C4). Opening the link changes
@@ -85,8 +85,10 @@ function NotMe() {
       <AuthShell title="Signed out everywhere" subtitle={SUBTITLE}>
         <div className="mt-3 space-y-4" role="status">
           <AuthNotice>
-            Every browser signed in to this account has been signed out, whoever was using it. Now
-            choose a new password: whoever signed in knows the old one.
+            Every browser signed in to this account has been signed out, whoever was using it, and
+            its passkeys and API tokens have stopped working. A change of email address still
+            waiting has been stopped, and one made in the last week undone. Now choose a new
+            password: whoever did this knows the old one.
           </AuthNotice>
           <Link
             href="/forgot-password"
@@ -108,7 +110,8 @@ function NotMe() {
       <div className="mt-3 space-y-3">
         <AuthNotice>
           This signs out every browser signed in to your account, this one included, and anyone else
-          with it. You can then choose a new password.
+          with it. It also removes every passkey, revokes every API token, and stops or undoes a
+          recent change of email address. You can then choose a new password.
         </AuthNotice>
         {error && <AuthError message={error} />}
         <AuthButton type="button" onClick={signOutEverywhere} disabled={submitting}>

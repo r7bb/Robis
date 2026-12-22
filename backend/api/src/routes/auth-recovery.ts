@@ -1,11 +1,14 @@
 import {
   consumeAuthToken,
+  EMAIL_CHANGE_UNDO,
   forgetDevices,
   hashPassword,
   removeAllPasskeys,
   revokeAllSessions,
   revokeAuthTokens,
   revokeSignInChallenges,
+  spendAuthToken,
+  undoEmailChange,
 } from '@robis/auth';
 import { type Database, queuePasswordResetMail, recordAccountEvent, users } from '@robis/database';
 import { contracts } from '@robis/shared';
@@ -210,8 +213,9 @@ export async function authRecoveryRoutes(app: FastifyInstance, opts: RecoveryDep
     { preHandler: perCaller('not-me') },
     async (request, { body: input }) => {
       const ended = await db.transaction(async (tx) => {
-        const userId = await consumeAuthToken(tx, input.token, 'not_me');
-        if (!userId) return false;
+        const spent = await spendAuthToken(tx, input.token, 'not_me');
+        if (!spent) return false;
+        const { userId } = spent;
         // Every other alert's link too: what they would do is done.
         await revokeAuthTokens(tx, userId, 'not_me');
         await revokeAllSessions(tx, userId);
@@ -219,7 +223,15 @@ export async function authRecoveryRoutes(app: FastifyInstance, opts: RecoveryDep
         await forgetDevices(tx, userId);
         // A passkey may be the stranger's, added with the password they had.
         await removeAllPasskeys(tx, userId);
-        await recordAccountEvent(tx, userId, 'auth.not_me', { requestId: request.id });
+        // As may a new email address: stopped if waiting and, from a change
+        // warning's own link, the address before it put back.
+        const emailRestored = await undoEmailChange(tx, userId, {
+          restore: spent.subject === EMAIL_CHANGE_UNDO,
+        });
+        await recordAccountEvent(tx, userId, 'auth.not_me', {
+          requestId: request.id,
+          payload: emailRestored ? { emailRestored } : {},
+        });
         return true;
       });
       if (!ended) {

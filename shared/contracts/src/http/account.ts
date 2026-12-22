@@ -80,7 +80,7 @@ export const accountContracts = {
     method: 'POST',
     path: '/auth/not-me',
     summary:
-      'From a new-device alert: it was not me. Every session ends and every browser is forgotten.',
+      'From a warning mail: it was not me. Every session ends, every browser is forgotten and every passkey removed; a change of email address waiting is stopped, and one made in the last week is undone.',
     body: z.object({ token: z.string().min(1).max(500) }),
     response: ok,
   }),

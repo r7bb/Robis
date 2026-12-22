@@ -29,10 +29,18 @@ export const EMAIL_VERIFICATION_TTL_MS = EMAIL_VERIFICATION_TTL_MINUTES * 60_000
  */
 export const NOT_ME_TTL_MS = 7 * 24 * 60 * 60_000;
 
+/**
+ * A day, as a welcome link has: it moves sign-in to the address it was
+ * mailed to, but only for whoever asked with the password, and the old
+ * address is warned with a way to stop it.
+ */
+const EMAIL_CHANGE_TTL_MS = EMAIL_VERIFICATION_TTL_MS;
+
 const TTL_BY_PURPOSE: Record<AuthTokenPurpose, number> = {
   password_reset: PASSWORD_RESET_TTL_MS,
   email_verification: EMAIL_VERIFICATION_TTL_MS,
   not_me: NOT_ME_TTL_MS,
+  email_change: EMAIL_CHANGE_TTL_MS,
 };
 
 export function ttlFor(purpose: AuthTokenPurpose): number {
@@ -65,17 +73,19 @@ export const NOT_ME_LINKS_MAX = 20;
  * transaction.
  *
  * `issuedAt` exists for tests that need an already-expired token; production
- * callers leave it alone.
+ * callers leave it alone. `subject` names the request a token answers, where
+ * its purpose has one (see `authTokens.subject`).
  */
 export async function issueAuthToken(
   db: Executor,
   userId: string,
   purpose: AuthTokenPurpose,
   issuedAt: Date = new Date(),
+  subject: string | null = null,
 ): Promise<IssuedToken> {
   const token = generateSessionToken();
   const expiresAt = new Date(issuedAt.getTime() + ttlFor(purpose));
-  const row = { userId, purpose, tokenHash: hashSessionToken(token), expiresAt };
+  const row = { userId, purpose, tokenHash: hashSessionToken(token), subject, expiresAt };
 
   if (purpose === 'not_me') {
     // One more beside the others: each alert's link stays good until one
@@ -91,7 +101,7 @@ export async function issueAuthToken(
     .onConflictDoUpdate({
       target: [authTokens.userId, authTokens.purpose],
       targetWhere: sql`${authTokens.purpose} <> 'not_me'`,
-      set: { tokenHash: row.tokenHash, expiresAt, createdAt: issuedAt },
+      set: { tokenHash: row.tokenHash, subject, expiresAt, createdAt: issuedAt },
     });
 
   return { token, expiresAt };

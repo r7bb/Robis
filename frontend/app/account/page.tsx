@@ -11,6 +11,7 @@ import { ApiTokens } from '../../features/account/api-tokens.tsx';
 import { BoardsYouWatch } from '../../features/account/boards-you-watch.tsx';
 import { CalendarFeed } from '../../features/account/calendar-feed.tsx';
 import { DeleteAccount } from '../../features/account/delete-account.tsx';
+import { EmailField } from '../../features/account/email-field.tsx';
 import { JumpToSetting } from '../../features/account/jump-to-setting.tsx';
 import { LanguagePicker } from '../../features/account/language-picker.tsx';
 import { LocalTimeSetting } from '../../features/account/local-time.tsx';
@@ -214,6 +215,14 @@ function ProfileSection({ user, onSaved }: { user: Me['user']; onSaved: () => vo
 
   return (
     <Section title="Profile" id="profile">
+      <div className="mb-4">
+        <EmailField
+          email={user.email}
+          pendingEmail={user.pendingEmail}
+          status={<VerificationStatus verified={user.emailVerified} />}
+          onChanged={onSaved}
+        />
+      </div>
       <form
         onSubmit={(event: FormEvent) => {
           event.preventDefault();
@@ -221,27 +230,6 @@ function ProfileSection({ user, onSaved }: { user: Me['user']; onSaved: () => vo
         }}
         className="space-y-4"
       >
-        <Labelled label="Email">
-          {(id) => (
-            <>
-              {/* Read-only rather than absent: people look here to check
-                  which account they are signed in as. */}
-              <input
-                id={id}
-                value={user.email}
-                readOnly
-                disabled
-                className="w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-faint"
-              />
-              <p className="mt-1 text-xs text-faint">
-                Email cannot be changed yet - it is the login identifier.
-              </p>
-
-              <VerificationStatus verified={user.emailVerified} />
-            </>
-          )}
-        </Labelled>
-
         <Labelled label="Display name">
           {(id) => (
             <input

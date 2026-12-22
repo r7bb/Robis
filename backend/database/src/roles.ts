@@ -266,7 +266,11 @@ export const WORKER_GRANTS: TableGrants = {
   direct_reports: ['select (workspace_id, resolved_at)', 'delete'],
   // What an issue waits on, for Sapha to say.
   issue_blocks: ['select'],
-  users: [PEOPLE_READ],
+  // Read, and a change of address forgotten once it can no longer be used.
+  users: [
+    PEOPLE_READ,
+    'update (pending_email, pending_email_at, previous_email, email_changed_at)',
+  ],
   // As the gateway's: no mail or push from a workspace that requires
   // two-factor to someone without it (C4).
   two_factor: ['select (user_id, confirmed_at)'],

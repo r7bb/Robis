@@ -4,6 +4,7 @@ import {
   deleteExpiredPasskeyChallenges,
   deleteExpiredSessions,
   deleteStaleDevices,
+  forgetStaleEmailChanges,
 } from '@robis/auth';
 import {
   type Database,
@@ -63,6 +64,8 @@ export const cleanupSessions = async (_payload: unknown, { db }: { db: Database 
   await deleteExpiredUsernameHolds(db);
   // And sign-ups nobody finished, which would otherwise name an address forever.
   await deleteStaleSignups(db);
+  // And changes of address nobody confirmed, and old addresses past their week.
+  await forgetStaleEmailChanges(db);
   // Idempotency keys past their 30-day replay window, and notifications read
   // more than 90 days ago (stage 3, item 30).
   await pruneIdempotencyLedger(db);

@@ -19,6 +19,10 @@ const accountCopy = z.object({
     id: uuid,
     email: z.string(),
     emailConfirmedAt: when,
+    /** A new address asked for and not yet confirmed. */
+    pendingEmail: z.string().nullable(),
+    /** The address before the last change, kept so a "not me" link can put it back. */
+    previousEmail: z.string().nullable(),
     name: z.string(),
     username: z.string(),
     createdAt: timestamp,

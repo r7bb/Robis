@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Change your email address** (2026-12-22). Your account page can now move
+  your account to a new email address: a link goes to the new one, and the
+  old one is warned with a way to stop it.
 - **An email when how you sign in changes** (2026-12-22). A new password,
   two-factor turned on or off, new recovery codes, a passkey added or an API
   token made: each is emailed to you, with a link to undo every way in if it

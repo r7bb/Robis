@@ -68,6 +68,7 @@ import { currentCycleRoutes } from './routes/cycles-current.ts';
 import { discussionRoutes } from './routes/discussion.ts';
 import { documentVersionRoutes } from './routes/document-versions.ts';
 import { documentRoutes } from './routes/documents.ts';
+import { emailChangeRoutes } from './routes/email-change.ts';
 import { exportRoutes } from './routes/exports.ts';
 import { feedRoutes } from './routes/feed.ts';
 import { feedHighlightRoutes } from './routes/feed-highlights.ts';
@@ -389,6 +390,7 @@ export function buildApp({
   app.register(twoFactorRoutes, { db, env, limits });
   app.register(passkeyRoutes, { db, env, limits });
   app.register(authRecoveryRoutes, { db, env, limits });
+  app.register(emailChangeRoutes, { db, limits });
   app.register(signupRoutes, {
     db,
     limits,

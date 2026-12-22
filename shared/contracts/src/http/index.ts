@@ -20,6 +20,7 @@ import { cycleContracts } from './cycles.ts';
 import { directContracts } from './direct.ts';
 import { discussionContracts } from './discussion.ts';
 import { documentContracts } from './documents.ts';
+import { emailChangeContracts } from './email-change.ts';
 import { exportContracts } from './exports.ts';
 import { feedContracts } from './feed.ts';
 import { feedHighlightContracts } from './feed-highlights.ts';
@@ -294,6 +295,7 @@ export const contracts = {
   ...weekContracts,
   ...accountContracts,
   ...accountExportContracts,
+  ...emailChangeContracts,
   ...exportContracts,
   ...importContracts,
   ...webhookContracts,
