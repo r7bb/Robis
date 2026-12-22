@@ -10,6 +10,12 @@ type AccountChain = ResponseOf<(typeof contracts)['auth.verifyEvents']>;
 
 type Label = { text: (payload: Record<string, unknown>) => string; flag?: true };
 
+/** ", kept to 2 workspaces" when a token was made for some only; nothing for every one. */
+function keptToWords(workspaces: unknown): string {
+  if (typeof workspaces !== 'number') return '';
+  return `, kept to ${workspaces} ${workspaces === 1 ? 'workspace' : 'workspaces'}`;
+}
+
 /** Plain words for each kind of event, and which ones deserve a second look. */
 const LABELS: Record<string, Label> = {
   'auth.signed_in': { text: () => 'Signed in' },
@@ -44,11 +50,11 @@ const LABELS: Record<string, Label> = {
   'auth.passkey_removed': { text: () => 'Passkey removed' },
   'auth.token_created': {
     text: (payload) =>
-      `API token made${typeof payload.name === 'string' ? `: ${payload.name}` : ''}${payload.write ? ', able to write' : ', read only'}`,
+      `API token made${typeof payload.name === 'string' ? `: ${payload.name}` : ''}${payload.write ? ', able to write' : ', read only'}${keptToWords(payload.workspaces)}`,
   },
   'auth.token_revoked': {
     text: (payload) =>
-      `API token revoked${typeof payload.name === 'string' ? `: ${payload.name}` : ''}`,
+      `API token revoked${typeof payload.name === 'string' ? `: ${payload.name}` : ''}${payload.reason === 'left_workspace' ? ', as you left the one workspace it was kept to' : ''}`,
   },
   'auth.not_me': {
     text: () => 'Not me: signed out everywhere and passkeys removed, from the new-browser email',

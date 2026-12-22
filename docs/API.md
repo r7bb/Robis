@@ -1865,7 +1865,7 @@ Your live personal access tokens, never their secrets, with when each was last u
 
 Make a personal access token, with your password: read only, or read and write. Its secret is in this answer and never again.
 
-- Body: `name` (required), `write` (required), `password` (required), `lifetimeDays` (required)
+- Body: `name` (required), `write` (required), `password` (required), `lifetimeDays` (required), `workspaceIds`
 - Answers: 201
 - Name: `tokens.create`
 

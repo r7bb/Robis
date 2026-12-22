@@ -6,6 +6,8 @@ import { type FormEvent, useState } from 'react';
 import { ApiError, call } from '../../lib/api.ts';
 import { formatDate } from '../../lib/i18n/format.ts';
 import { ACCOUNT_EVENTS_KEY } from './account-activity.tsx';
+import { reachLine } from './token-reach.ts';
+import { TokenWorkspaces, useMyWorkspaces } from './token-workspaces.tsx';
 
 /**
  * Personal access tokens (C7): keys for the REST API that act as you on
@@ -25,6 +27,12 @@ type Lifetime = (typeof TOKEN_LIFETIMES)[number] | null;
 
 const dateOf = (iso: string) => formatDate(iso);
 
+/** " in Engineering, Design", or nothing while that is not known yet. */
+const reachOf = (ids: readonly string[] | null, names: ReadonlyMap<string, string> | null) => {
+  const line = reachLine(ids, names);
+  return line ? ` in ${line}` : '';
+};
+
 const messageOf = (error: unknown) =>
   error instanceof ApiError ? error.message : 'That did not work. Try again.';
 
@@ -35,6 +43,11 @@ export function ApiTokens() {
   const [write, setWrite] = useState(false);
   const [password, setPassword] = useState('');
   const [lifetime, setLifetime] = useState<Lifetime>(90);
+  const [reach, setReach] = useState<string[] | null>(null);
+  const workspaces = useMyWorkspaces();
+  const names = workspaces.data
+    ? new Map(workspaces.data.workspaces.map((w) => [w.id, w.name]))
+    : null;
   const [shown, setShown] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const refresh = () => {
@@ -49,12 +62,13 @@ export function ApiTokens() {
     },
     mutationFn: () =>
       call(contracts['tokens.create'], {
-        body: { name: name.trim(), write, lifetimeDays: lifetime, password },
+        body: { name: name.trim(), write, lifetimeDays: lifetime, password, workspaceIds: reach },
       }),
     onSuccess: (made) => {
       setShown(made.secret);
       setName('');
       setPassword('');
+      setReach(null);
       refresh();
     },
   });
@@ -72,10 +86,10 @@ export function ApiTokens() {
   return (
     <div className="space-y-4">
       <p className="max-w-prose text-sm text-muted">
-        A token lets a script use the API as you, in your workspaces, with your role. Send it as{' '}
-        <code className="font-mono text-xs">Authorization: Bearer</code>. It can only read unless
-        you let it write, and it can never change these settings. Changing your password or signing
-        out everywhere revokes every token.
+        A token lets a script use the API as you, in your workspaces or only the ones you choose,
+        with your role. Send it as <code className="font-mono text-xs">Authorization: Bearer</code>.
+        It can only read unless you let it write, and it can never change these settings. Changing
+        your password or signing out everywhere revokes every token.
       </p>
 
       {rows.length > 0 ? (
@@ -88,7 +102,8 @@ export function ApiTokens() {
               <span className="text-sm text-content">
                 {token.name}
                 <span className="ml-2 text-xs text-faint">
-                  {token.scopes.includes('write') ? 'Reads and writes' : 'Reads only'} ·{' '}
+                  {token.scopes.includes('write') ? 'Reads and writes' : 'Reads only'}
+                  {reachOf(token.workspaceIds, names)} ·{' '}
                   {token.lastUsedAt ? `used ${dateOf(token.lastUsedAt)}` : 'never used'} ·{' '}
                   {token.expiresAt ? `until ${dateOf(token.expiresAt)}` : 'until revoked'}
                 </span>
@@ -144,6 +159,7 @@ export function ApiTokens() {
             </select>
           </label>
         </div>
+        <TokenWorkspaces value={reach} onChange={setReach} />
         <label className="block text-xs text-faint">
           Your password, to confirm
           <input
@@ -158,7 +174,7 @@ export function ApiTokens() {
         <button
           type="submit"
           className={BUTTON}
-          disabled={make.isPending || !name.trim() || !password}
+          disabled={make.isPending || !name.trim() || !password || reach?.length === 0}
         >
           {make.isPending ? 'Making…' : 'Make a token'}
         </button>

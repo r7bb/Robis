@@ -1,6 +1,8 @@
 import {
   type Executor,
   personalAccessTokens,
+  recordAccountEvent,
+  type Tx,
   twoFactor,
   users,
   workspaceMembers,
@@ -14,8 +16,9 @@ import { generateSessionToken, hashSessionToken } from './tokens.ts';
 /**
  * Personal access tokens (C7): a person's key for the REST API, built from
  * the session primitives (256 bits, shown once, stored as SHA-256). A token
- * acts as its owner, with their role, in any workspace they belong to, and
- * on workspace routes only; its scopes say whether it may write. Every
+ * acts as its owner, with their role, in any workspace they belong to (or
+ * only in those it was kept to), and on workspace routes only; its scopes
+ * say whether it may write. Every
  * request looks it up, so revoking it refuses the very next call.
  */
 
@@ -30,7 +33,14 @@ export function isPersonalToken(token: string): boolean {
 
 export async function issuePersonalToken(
   db: Executor,
-  input: { userId: string; name: string; scopes: readonly string[]; expiresAt: Date | null },
+  input: {
+    userId: string;
+    name: string;
+    scopes: readonly string[];
+    expiresAt: Date | null;
+    /** The workspaces it may reach; null for every one its owner is in. */
+    workspaceIds?: readonly string[] | null;
+  },
 ) {
   const secret = `${PERSONAL_TOKEN_PREFIX}${generateSessionToken()}`;
   const [row] = await db
@@ -41,6 +51,7 @@ export async function issuePersonalToken(
       scopes: [...input.scopes],
       tokenHash: hashSessionToken(secret),
       expiresAt: input.expiresAt,
+      workspaceIds: input.workspaceIds ? [...input.workspaceIds] : null,
     })
     .returning();
   return { token: row!, secret };
@@ -48,8 +59,8 @@ export async function issuePersonalToken(
 
 /**
  * The person a token belongs to, their role in `workspaceId` and the
- * token's scopes: null when the token is unknown, revoked or expired, or
- * its owner's account is gone.
+ * token's scopes: null when the token is unknown, revoked or expired, its
+ * owner's account is gone, or it is kept to other workspaces than this.
  */
 export async function resolvePersonalToken(
   db: Executor,
@@ -68,6 +79,7 @@ export async function resolvePersonalToken(
       tokenId: personalAccessTokens.id,
       scopes: personalAccessTokens.scopes,
       lastUsedAt: personalAccessTokens.lastUsedAt,
+      workspaceIds: personalAccessTokens.workspaceIds,
       id: users.id,
       email: users.email,
       name: users.name,
@@ -98,6 +110,8 @@ export async function resolvePersonalToken(
     .limit(1);
   // A sandbox is refused tokens; one that somehow has one is not let in by it.
   if (!row || row.sandboxUntil) return null;
+  // Kept to other workspaces: here it is no token at all, and not marked used.
+  if (row.workspaceIds && !row.workspaceIds.includes(workspaceId)) return null;
 
   if (!row.lastUsedAt || now.getTime() - row.lastUsedAt.getTime() > LAST_USED_REFRESH_MS) {
     await db
@@ -121,4 +135,34 @@ export async function resolvePersonalToken(
     requireTwoFactor: Boolean(row.requireTwoFactor),
     token: { id: row.tokenId, scopes: row.scopes },
   };
+}
+
+/**
+ * Someone leaves a workspace, or is removed from it: it comes off every
+ * token of theirs kept to it, so coming back later does not wake a token
+ * again. A token kept to that workspace alone would reach nothing, so it is
+ * revoked, and its account trail says so.
+ */
+export async function forgetTokenWorkspace(tx: Tx, userId: string, workspaceId: string) {
+  const mine = and(
+    eq(personalAccessTokens.userId, userId),
+    isNull(personalAccessTokens.revokedAt),
+    sql`${workspaceId}::uuid = any(${personalAccessTokens.workspaceIds})`,
+  );
+  const revoked = await tx
+    .update(personalAccessTokens)
+    .set({ revokedAt: new Date() })
+    .where(and(mine, sql`cardinality(${personalAccessTokens.workspaceIds}) = 1`))
+    .returning({ name: personalAccessTokens.name });
+  await tx
+    .update(personalAccessTokens)
+    .set({
+      workspaceIds: sql`array_remove(${personalAccessTokens.workspaceIds}, ${workspaceId}::uuid)`,
+    })
+    .where(mine);
+  for (const token of revoked) {
+    await recordAccountEvent(tx, userId, 'auth.token_revoked', {
+      payload: { name: token.name, reason: 'left_workspace' },
+    });
+  }
 }

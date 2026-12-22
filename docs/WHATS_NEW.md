@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Keep a token to the workspaces it is for** (2026-12-22). A personal
+  access token can be kept to some of your workspaces; anywhere else it is
+  refused as if it were no token.
 - **Move an issue to when its assignee is back** (2026-12-22). On an issue
   whose assignee is away on its due day, one click moves the day to the
   first working day they are back.

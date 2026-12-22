@@ -5,8 +5,8 @@ import { contract, timestamp } from './contract.ts';
 /**
  * Personal access tokens (C7): keys for the REST API, made and revoked by
  * their owner while signed in (a token cannot manage tokens). A token acts
- * as its owner on workspace routes only; without the write scope it may
- * only read. The secret is in the answer that makes it, and never again.
+ * as its owner on workspace routes only, and only in the workspaces it is
+ * kept to when it is; without the write scope it may only read. The secret is in the answer that makes it, and never again.
  */
 
 export const TOKEN_SCOPES = ['read', 'write'] as const;
@@ -14,6 +14,8 @@ export const TOKEN_SCOPES = ['read', 'write'] as const;
 export const TOKEN_LIFETIMES = [30, 90, 365] as const;
 /** Live tokens one person may hold. */
 export const TOKENS_MAX = 20;
+/** Workspaces one token may be kept to; the database holds the same limit. */
+export const TOKEN_WORKSPACES_MAX = 50;
 
 const token = z.object({
   id: uuid,
@@ -22,6 +24,8 @@ const token = z.object({
   createdAt: timestamp,
   lastUsedAt: timestamp.nullable(),
   expiresAt: timestamp.nullable(),
+  /** The workspaces it may reach, or null for every one its owner is in. */
+  workspaceIds: z.array(uuid).nullable(),
 });
 
 export const personalTokenContracts = {
@@ -43,6 +47,11 @@ export const personalTokenContracts = {
       password: z.string().min(1, 'Enter your password to confirm').max(1024),
       /** Days it lasts, or null for until revoked. */
       lifetimeDays: z.union([z.literal(30), z.literal(90), z.literal(365)]).nullable(),
+      /**
+       * Keep it to these of your workspaces, or null (the default) for every
+       * one you are in. Each must be one you belong to now.
+       */
+      workspaceIds: z.array(uuid).min(1).max(TOKEN_WORKSPACES_MAX).nullable().default(null),
     }),
     status: 201,
     response: z.object({ token, secret: z.string() }),

@@ -3640,10 +3640,19 @@ export const personalAccessTokens = pgTable(
     lastUsedAt: timestamp('last_used_at', { withTimezone: true }),
     expiresAt: timestamp('expires_at', { withTimezone: true }),
     revokedAt: timestamp('revoked_at', { withTimezone: true }),
+    /**
+     * The workspaces it may reach, or null for every workspace its owner is
+     * in. Never empty: a token that reaches nothing is not made.
+     */
+    workspaceIds: uuid('workspace_ids').array(),
   },
   (t) => [
     uniqueIndex('personal_access_tokens_hash_key').on(t.tokenHash),
     index('personal_access_tokens_user_idx').on(t.userId),
+    check(
+      'personal_access_tokens_workspaces',
+      sql`${t.workspaceIds} is null or cardinality(${t.workspaceIds}) between 1 and 50`,
+    ),
   ],
 );
 

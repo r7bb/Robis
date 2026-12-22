@@ -1,4 +1,4 @@
-import { revokeAllAgentTokens } from '@robis/auth';
+import { forgetTokenWorkspace, revokeAllAgentTokens } from '@robis/auth';
 import {
   clearMembershipMedia,
   type Database,
@@ -236,6 +236,7 @@ export async function memberRoutes(app: FastifyInstance, opts: { db: Database })
         // Their direct conversations end for them, and stay ended if they come back.
         await leaveAllConversations(tx, workspaceId, userId);
         await forgetBoardWatches(tx, workspaceId, userId);
+        await forgetTokenWorkspace(tx, userId, workspaceId);
         const removed = await tx
           .delete(workspaceMembers)
           .where(
@@ -302,6 +303,7 @@ export async function memberRoutes(app: FastifyInstance, opts: { db: Database })
         await clearMembershipMedia(tx, workspaceId, actor.id);
         await leaveAllConversations(tx, workspaceId, actor.id);
         await forgetBoardWatches(tx, workspaceId, actor.id);
+        await forgetTokenWorkspace(tx, actor.id, workspaceId);
         const left = await tx
           .delete(workspaceMembers)
           .where(

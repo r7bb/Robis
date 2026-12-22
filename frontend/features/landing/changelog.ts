@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-22',
+    area: 'Security',
+    title: 'Keep a token to the workspaces it is for',
+    brief:
+      'A personal access token can be kept to some of your workspaces; anywhere else it is refused as if it were no token.',
+    summary:
+      'A personal access token acted as you in every workspace you are in, so a script written for one workspace could read the others. Now, when you make a token on your account page, Where it reaches lets you choose Only some and tick the workspaces it is for. Anywhere else it is refused with 401, as if it were no token at all, and that refusal does not count as a use. Each workspace you tick must be one you are in now; one you are not in, or one that does not exist, is refused in the same words, so the answer names no workspace. The token list says where each one reaches, and the account trail records how many workspaces a token was kept to, never which. Leaving a workspace, or being removed from it, takes it off your tokens, so coming back later does not wake them; a token kept to that workspace alone is revoked, and your account trail says why. Tokens made before this reach every workspace, as they did. This narrows what a token can do; it is not a claim that a token is safe to share.',
+    checked:
+      'Tests through the API that a token kept to one workspace reaches it and is refused in another without being marked used, that a repeated workspace is kept once, that one left out reaches every workspace, that a workspace its maker is not in and one that does not exist are refused in the same words and make no token, that an empty list is refused, that leaving a workspace takes it off a token and revokes one kept to it alone, so neither reaches it after rejoining, with the reason in the trail, and that the trail records the count and not the id; and that the token line names the workspaces, counts one not among yours and says nothing while your workspaces load. A security review found no critical or high issues; its points on leaving and rejoining, the wording and the loading state are fixed here. The earlier token tests still pass. Lint, typecheck, knip and docs:links. Not yet seen in a browser.',
+  },
+  {
+    date: '2026-12-22',
     area: 'Product',
     title: 'Move an issue to when its assignee is back',
     brief:

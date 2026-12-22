@@ -4,6 +4,7 @@ import { eq } from 'drizzle-orm';
 import {
   ACTOR_PASSWORD,
   type Actor,
+  addMember,
   closeHarness,
   createActor,
   createProject,
@@ -132,6 +133,145 @@ describe('a personal access token', () => {
     const types = trail.map((e) => e.eventType);
     expect(types.filter((t) => t === 'auth.token_created')).toHaveLength(2);
     expect(types).toContain('auth.token_revoked');
+  });
+});
+
+describe('a token kept to some workspaces', () => {
+  async function keptToken(actor: Actor, workspaceIds: string[] | null) {
+    return request('/me/tokens', {
+      method: 'POST',
+      actor,
+      payload: {
+        name: 'Kept',
+        write: false,
+        lifetimeDays: null,
+        password: ACTOR_PASSWORD,
+        workspaceIds,
+      },
+    });
+  }
+
+  test('reaches only those, and is no token at all in the rest', async () => {
+    const owner = await createActor('Owner');
+    const kept = await createWorkspace(owner, 'Kept');
+    const other = await createWorkspace(owner, 'Other');
+    const made = await keptToken(owner, [kept.id, kept.id]);
+    expect(made.statusCode).toBe(201);
+    const { token, secret } = made.json() as {
+      token: { id: string; workspaceIds: string[] | null };
+      secret: string;
+    };
+    expect(token.workspaceIds).toEqual([kept.id]);
+
+    expect(
+      (await request(`/workspaces/${kept.id}`, { headers: withToken(secret) })).statusCode,
+    ).toBe(200);
+    expect(
+      (await request(`/workspaces/${other.id}`, { headers: withToken(secret) })).statusCode,
+    ).toBe(401);
+
+    // A refused call does not count as a use.
+    const { ownerDb } = await getHarness();
+    await ownerDb
+      .update(personalAccessTokens)
+      .set({ lastUsedAt: null })
+      .where(eq(personalAccessTokens.id, token.id));
+    await request(`/workspaces/${other.id}`, { headers: withToken(secret) });
+    const [row] = await ownerDb
+      .select({ lastUsedAt: personalAccessTokens.lastUsedAt })
+      .from(personalAccessTokens)
+      .where(eq(personalAccessTokens.id, token.id));
+    expect(row?.lastUsedAt).toBeNull();
+
+    const listed = (await request('/me/tokens', { actor: owner })).json() as {
+      tokens: { workspaceIds: string[] | null }[];
+    };
+    expect(listed.tokens[0]?.workspaceIds).toEqual([kept.id]);
+  });
+
+  test('left out, it reaches every workspace its owner is in', async () => {
+    const owner = await createActor('Owner');
+    const one = await createWorkspace(owner, 'One');
+    const two = await createWorkspace(owner, 'Two');
+    const { token, secret } = (await makeToken(owner, false)) as unknown as {
+      token: { workspaceIds: string[] | null };
+      secret: string;
+    };
+    expect(token.workspaceIds).toBeNull();
+    for (const workspace of [one, two]) {
+      expect(
+        (await request(`/workspaces/${workspace.id}`, { headers: withToken(secret) })).statusCode,
+      ).toBe(200);
+    }
+  });
+
+  test('refused for a workspace its maker is not in, or that does not exist, in the same words', async () => {
+    const owner = await createActor('Owner');
+    const mine = await createWorkspace(owner, 'Mine');
+    const stranger = await createActor('Stranger');
+    const theirs = await createWorkspace(stranger, 'Theirs');
+    const notIn = await keptToken(owner, [mine.id, theirs.id]);
+    const unknown = await keptToken(owner, [mine.id, crypto.randomUUID()]);
+    expect(notIn.statusCode).toBe(400);
+    expect(unknown.statusCode).toBe(400);
+    expect(notIn.json().message).toBe(unknown.json().message);
+    expect((await keptToken(owner, [])).statusCode).toBe(400);
+    const listed = (await request('/me/tokens', { actor: owner })).json() as { tokens: unknown[] };
+    expect(listed.tokens).toHaveLength(0);
+  });
+
+  test('leaving a workspace takes it off the token, and revokes one kept to it alone', async () => {
+    const owner = await createActor('Owner');
+    const host = await createActor('Host');
+    const theirs = await createWorkspace(host, 'Theirs');
+    const mine = await createWorkspace(owner, 'Mine');
+    await addMember(host, theirs.id, owner, 'MEMBER');
+    const both = (await keptToken(owner, [theirs.id, mine.id])).json() as { secret: string };
+    const alone = (await keptToken(owner, [theirs.id])).json() as { secret: string };
+
+    const left = await request(`/workspaces/${theirs.id}/members/me`, {
+      method: 'DELETE',
+      actor: owner,
+    });
+    expect(left.statusCode).toBe(204);
+
+    const listed = (await request('/me/tokens', { actor: owner })).json() as {
+      tokens: { workspaceIds: string[] | null }[];
+    };
+    expect(listed.tokens.map((token) => token.workspaceIds)).toEqual([[mine.id]]);
+
+    // Back in the workspace: neither token reaches it again.
+    await addMember(host, theirs.id, owner, 'MEMBER');
+    for (const { secret } of [both, alone]) {
+      expect(
+        (await request(`/workspaces/${theirs.id}`, { headers: withToken(secret) })).statusCode,
+      ).toBe(401);
+    }
+    expect(
+      (await request(`/workspaces/${mine.id}`, { headers: withToken(both.secret) })).statusCode,
+    ).toBe(200);
+
+    const { ownerDb } = await getHarness();
+    const trail = await ownerDb
+      .select({ payload: accountEvents.payload })
+      .from(accountEvents)
+      .where(eq(accountEvents.eventType, 'auth.token_revoked'));
+    expect(trail.map((event) => JSON.parse(event.payload))).toEqual([
+      { name: 'Kept', reason: 'left_workspace' },
+    ]);
+  });
+
+  test('the account trail says how many workspaces, never which', async () => {
+    const owner = await createActor('Owner');
+    const kept = await createWorkspace(owner, 'Kept');
+    expect((await keptToken(owner, [kept.id])).statusCode).toBe(201);
+    const { ownerDb } = await getHarness();
+    const [event] = await ownerDb
+      .select({ payload: accountEvents.payload })
+      .from(accountEvents)
+      .where(eq(accountEvents.eventType, 'auth.token_created'));
+    expect(JSON.parse(event?.payload ?? '{}')).toMatchObject({ workspaces: 1 });
+    expect(event?.payload).not.toContain(kept.id);
   });
 });
 

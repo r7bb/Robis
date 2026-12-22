@@ -1,7 +1,13 @@
 import { issuePersonalToken } from '@robis/auth';
-import { type Database, personalAccessTokens, recordAccountEvent } from '@robis/database';
+import {
+  type Database,
+  type Executor,
+  personalAccessTokens,
+  recordAccountEvent,
+  workspaceMembers,
+} from '@robis/database';
 import { contracts, TOKENS_MAX } from '@robis/shared';
-import { and, count, desc, eq, gt, isNull, or, sql } from 'drizzle-orm';
+import { and, count, desc, eq, gt, inArray, isNull, or, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { confirmPassword } from '../confirm-password.ts';
 import { serve } from '../contract.ts';
@@ -13,7 +19,8 @@ import { rateLimit } from '../plugins/rate-limit.ts';
  * Personal access tokens (C7), managed by their owner while signed in.
  * These are account routes, which a token never reaches (it is honoured
  * on workspace routes only), so a leaked token cannot make another or keep
- * itself alive. Making one asks for the password again, so a session left
+ * itself alive. A token may be kept to some of its maker's workspaces.
+ * Making one asks for the password again, so a session left
  * open cannot quietly make a lasting key; a password change or a sign-out
  * everywhere revokes them all. Making and revoking each go in the account's
  * own trail.
@@ -28,7 +35,30 @@ const wire = (row: typeof personalAccessTokens.$inferSelect) => ({
   createdAt: row.createdAt,
   lastUsedAt: row.lastUsedAt,
   expiresAt: row.expiresAt,
+  workspaceIds: row.workspaceIds ?? null,
 });
+
+/**
+ * The workspaces a new token is kept to, each one its maker belongs to now;
+ * null for every one. Any that is not theirs, or does not exist, refuses
+ * the whole token with the same words, so the answer names no workspace.
+ */
+async function keptTo(
+  db: Executor,
+  userId: string,
+  wanted: readonly string[] | null,
+): Promise<string[] | null> {
+  if (!wanted) return null;
+  const ids = [...new Set(wanted)];
+  const rows = await db
+    .select({ workspaceId: workspaceMembers.workspaceId })
+    .from(workspaceMembers)
+    .where(and(eq(workspaceMembers.userId, userId), inArray(workspaceMembers.workspaceId, ids)));
+  if (rows.length !== ids.length) {
+    throw ApiError.badRequest('Keep a token to workspaces you are in', 'token_workspaces');
+  }
+  return ids;
+}
 
 const live = (userId: string) =>
   and(
@@ -59,6 +89,7 @@ export async function personalTokenRoutes(app: FastifyInstance, opts: { db: Data
     async (request, { body }) => {
       const user = currentUser(request);
       await confirmPassword(db, user.id, body.password);
+      const workspaceIds = await keptTo(db, user.id, body.workspaceIds);
       const made = await db.transaction(async (tx) => {
         await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`tokens:${user.id}`}))`);
         const [{ n } = { n: 0 }] = await tx
@@ -76,10 +107,17 @@ export async function personalTokenRoutes(app: FastifyInstance, opts: { db: Data
           name: body.name,
           scopes: body.write ? ['read', 'write'] : ['read'],
           expiresAt: body.lifetimeDays ? new Date(Date.now() + body.lifetimeDays * DAY_MS) : null,
+          workspaceIds,
         });
         await recordAccountEvent(tx, user.id, 'auth.token_created', {
           requestId: request.id,
-          payload: { name: body.name, write: body.write, lifetimeDays: body.lifetimeDays },
+          payload: {
+            name: body.name,
+            write: body.write,
+            lifetimeDays: body.lifetimeDays,
+            // How many it was kept to, or null for every one; never which.
+            workspaces: workspaceIds ? workspaceIds.length : null,
+          },
         });
         return issued;
       });

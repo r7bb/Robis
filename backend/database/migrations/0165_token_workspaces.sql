@@ -1,0 +1,2 @@
+ALTER TABLE "personal_access_tokens" ADD COLUMN "workspace_ids" uuid[];--> statement-breakpoint
+ALTER TABLE "personal_access_tokens" ADD CONSTRAINT "personal_access_tokens_workspaces" CHECK ("personal_access_tokens"."workspace_ids" is null or cardinality("personal_access_tokens"."workspace_ids") between 1 and 50);
