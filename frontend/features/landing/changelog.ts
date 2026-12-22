@@ -52,7 +52,7 @@ export const CHANGELOG: readonly Entry[] = [
     summary:
       'An issue could be due on a day its assignee had said they would be away, and nothing pointed it out until the day came. Now, under the due day on an open issue’s page, a line says so, such as “Ana is away on the day it is due.”, so the day can be moved or the work handed on in time. It reads the days away people add on their account page, which only members of the workspace see, and it goes once the issue is done or canceled. The assignee list on the issue page marks who is away too, such as “Ana (away today, back Mon 11 Jan)” or “Ben (away tomorrow)”, so work is not handed to someone who is not there.',
     checked:
-      'Tests that the line shows when the due day is one of the assignee’s days away, and not for another day, no due day, nobody assigned or no days away; and that a name in the assignee list says away today with the day back, or away tomorrow, and is just the name otherwise. Lint, typecheck, knip and docs:links.',
+      'Tests that the line shows when the due day is one of the assignee’s days away, and not for another day, no due day, nobody assigned or no days away; and that a name in the assignee list says away today with the day back, or away tomorrow, and is just the name otherwise. Lint, typecheck, knip and docs:links. Checked on robis.me in the visitor sandbox: with the visitor away today and on 24 December, an issue due on the 24th said “Visitor is away on the day it is due.” and the assignee list read “Visitor (away today, back Wed 23 Dec)”. That check found the issue page’s lists set every word in capitals by style, which would also have changed people’s names, so priorities are now cased in their words instead.',
   },
   {
     date: '2026-12-22',

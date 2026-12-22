@@ -237,7 +237,8 @@ export function IssueDetail({
                 onChange={(value) => update.mutate({ priority: value as IssuePriority })}
                 options={ISSUE_PRIORITIES.map((priority) => ({
                   value: priority,
-                  label: priority === 'NONE' ? 'None' : priority.toLowerCase(),
+                  // Cased here, not by CSS, which would change people's names too.
+                  label: priority.charAt(0) + priority.slice(1).toLowerCase(),
                 }))}
               />
             </Field>
@@ -642,7 +643,7 @@ function Select({
       value={value}
       disabled={disabled}
       onChange={(event) => onChange(event.target.value)}
-      className="w-full rounded-md border border-line bg-raised px-2 py-1.5 text-sm capitalize text-content outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60 disabled:opacity-60"
+      className="w-full rounded-md border border-line bg-raised px-2 py-1.5 text-sm text-content outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60 disabled:opacity-60"
     >
       {options.map((option) => (
         <option key={option.value} value={option.value}>
