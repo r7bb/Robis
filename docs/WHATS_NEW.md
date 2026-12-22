@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The sandbox says what it cannot do before you try** (2026-12-22). In a
+  visitor sandbox the Automations page now says up front that rules cannot
+  be added there, instead of after a filled-in form is sent, and a rule’s
+  buttons say when they fail.
 - **The demo workspace comes with an automation** (2026-12-22). A new demo
   workspace, and the visitor sandbox, now has one automation rule that has
   already run, so its Automations page shows what a rule does.

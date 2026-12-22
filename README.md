@@ -239,15 +239,16 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **The sandbox says what it cannot do before you try.** In a visitor
+  sandbox the Automations page now says up front that rules cannot be added
+  there, instead of after a filled-in form is sent, and a rule’s buttons say
+  when they fail.
 - **The demo workspace comes with an automation.** A new demo workspace, and
   the visitor sandbox, now has one automation rule that has already run, so
   its Automations page shows what a rule does.
 - **See what an automation did.** Each rule on the Automations page now
   opens to its last runs: what it did, to which issue, when, and why when it
   failed.
-- **Try an automation before adding it.** A new automation rule can be tried
-  on the last two weeks first: Robis says how often it would have acted, and
-  on which issues, without changing anything.
 
 <!-- latest:end -->
 

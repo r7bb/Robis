@@ -2,9 +2,11 @@
 
 import { type AutomationAction, contracts } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import Link from 'next/link';
 import { type FormEvent, useState } from 'react';
 import { EmptyView } from '../../components/empty-view.tsx';
 import { call } from '../../lib/api.ts';
+import { useInSandbox } from '../sandbox/use-in-sandbox.ts';
 import { type Rule, ruleSentence, runsLine, TRIGGER_LABELS } from './rule-model.ts';
 import { RuleRuns } from './rule-runs.tsx';
 import { TryRule } from './try-rule.tsx';
@@ -59,6 +61,8 @@ function RuleRow({
   });
   const runs = runsLine(rule.runs);
   const [open, setOpen] = useState(false);
+  const sandbox = useInSandbox();
+  const failed = toggle.error ?? remove.error;
   return (
     <li
       className={`rounded-xl border border-line bg-raised p-4 ${rule.enabled ? '' : 'opacity-60'}`}
@@ -86,14 +90,16 @@ function RuleRow({
           >
             What it did
           </button>
-          <button
-            type="button"
-            className={QUIET}
-            disabled={toggle.isPending}
-            onClick={() => toggle.mutate()}
-          >
-            {rule.enabled ? 'Turn off' : 'Turn on'}
-          </button>
+          {sandbox ? null : (
+            <button
+              type="button"
+              className={QUIET}
+              disabled={toggle.isPending}
+              onClick={() => toggle.mutate()}
+            >
+              {rule.enabled ? 'Turn off' : 'Turn on'}
+            </button>
+          )}
           <button
             type="button"
             className={QUIET}
@@ -104,6 +110,11 @@ function RuleRow({
           </button>
         </div>
       </div>
+      {failed ? (
+        <p role="alert" className="mt-2 text-xs text-danger-soft">
+          {(failed as Error).message}
+        </p>
+      ) : null}
       {open ? (
         <div id={`rule-runs-${rule.id}`} className="mt-3 border-t border-line pt-2">
           <RuleRuns workspaceId={workspaceId} ruleId={rule.id} />
@@ -167,6 +178,7 @@ const ACTION_HINTS: Partial<Record<AutomationAction['kind'], string>> = {
 function NewRule({ workspaceId, members }: { workspaceId: string; members: Member[] }) {
   const client = useQueryClient();
   const [draft, setDraft] = useState<Draft>(START);
+  const sandbox = useInSandbox();
   const set = (fields: Partial<Draft>) => setDraft((current) => ({ ...current, ...fields }));
   const create = useMutation({
     mutationFn: () =>
@@ -302,13 +314,23 @@ function NewRule({ workspaceId, members }: { workspaceId: string; members: Membe
           {(create.error as Error).message}
         </p>
       ) : null}
-      <button
-        type="submit"
-        disabled={create.isPending}
-        className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
-      >
-        Add the rule
-      </button>
+      {sandbox ? (
+        <p className="max-w-[65ch] text-pretty text-xs leading-relaxed text-muted">
+          A sandbox can try a rule but not add one, since a rule acts on its own.{' '}
+          <Link href="/login?mode=register" className="text-content underline underline-offset-2">
+            Create an account
+          </Link>{' '}
+          to add rules.
+        </p>
+      ) : (
+        <button
+          type="submit"
+          disabled={create.isPending}
+          className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+        >
+          Add the rule
+        </button>
+      )}
     </form>
   );
 }

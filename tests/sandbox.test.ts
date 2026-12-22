@@ -19,6 +19,7 @@ import {
   DEMO_WORKSPACE,
   SANDBOX_HOURS,
   SANDBOX_REFUSED,
+  SANDBOX_REFUSED_MESSAGE,
   TERMS_VERSION,
 } from '@robis/shared';
 import { endsAt } from '@robis/web/features/sandbox/sandbox-model.ts';
@@ -227,6 +228,18 @@ describe('what a sandbox may not do', () => {
     expect(answers).toEqual(
       Object.fromEntries(SANDBOX_REFUSED.map((key) => [key, '403 sandbox_refused'])),
     );
+  });
+
+  test('a refusal says plainly that a sandbox cannot do it, and what to do instead', async () => {
+    const sandbox = await startSandbox();
+    const route = contracts['automations.update'];
+    const response = await request(pathFor(route.path, sandbox), {
+      method: 'PATCH',
+      actor: sandbox,
+      payload: { enabled: false },
+    });
+    expect(response.json().message).toBe(SANDBOX_REFUSED_MESSAGE);
+    expect(SANDBOX_REFUSED_MESSAGE).toStartWith('A sandbox cannot do this.');
   });
 
   test('a real account doing the same is not refused as a sandbox', async () => {

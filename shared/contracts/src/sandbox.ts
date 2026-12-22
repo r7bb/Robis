@@ -86,4 +86,4 @@ export const SANDBOX_REFUSED = [
 
 /** What a refused action says, so the app can offer signing up instead. */
 export const SANDBOX_REFUSED_MESSAGE =
-  'Not in a sandbox. Create an account to use this; your sandbox is removed either way.';
+  'A sandbox cannot do this. Create an account to use it; your sandbox is removed either way.';

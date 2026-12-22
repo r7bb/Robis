@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-22',
     area: 'Product',
+    title: 'The sandbox says what it cannot do before you try',
+    brief:
+      'In a visitor sandbox the Automations page now says up front that rules cannot be added there, instead of after a filled-in form is sent, and a rule’s buttons say when they fail.',
+    summary:
+      'A sandbox cannot add an automation rule or turn one off, since a rule acts on its own. The page used to find that out only when the form was sent. Now, in a sandbox, the new rule form keeps Try it on the last two weeks, which changes nothing, and in place of Add the rule says why not, with a link to create an account; the demo rule has no Turn off button there. For everyone, a rule’s Turn off, Turn on and Delete now say why when they fail, where before they did nothing. And the note a sandbox gets for anything it cannot do reads “A sandbox cannot do this” in place of “Not in a sandbox”.',
+    checked:
+      'A sandbox test that a refusal carries the new note, beside the test that every refused action is refused. The sandbox and automation tests still pass. Lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-22',
+    area: 'Product',
     title: 'The demo workspace comes with an automation',
     brief:
       'A new demo workspace, and the visitor sandbox, now has one automation rule that has already run, so its Automations page shows what a rule does.',
