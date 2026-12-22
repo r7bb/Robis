@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Find a setting on your account page** (2026-12-22). Your account page
+  opens with Jump to a setting, its sections now sit in four groups, and the
+  command palette finds every one of them by name.
 - **Download a copy of your account** (2026-12-22). Your account page can
   hand you one JSON file with the details Robis keeps on your account, after
   your password.

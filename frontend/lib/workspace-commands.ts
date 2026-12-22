@@ -1,5 +1,6 @@
 import type { SEARCH_KINDS } from '@robis/shared';
 import { reviewYear } from '../features/year-review/year-review-model.ts';
+import { ACCOUNT_SECTIONS } from './account-sections.ts';
 import type { Command } from './commands.ts';
 import { boardHref, channelHref, directWithHref, personHref } from './links.ts';
 import type { RecentIssue } from './recent-issues.ts';
@@ -74,17 +75,6 @@ const DIRECT_PAGE = {
   keywords: ['dm', 'private', 'message', 'conversation'],
 } as const;
 
-/** Your own settings people look for by name, each a section of Account. */
-const ACCOUNT = [
-  { id: 'status', title: 'Set a status', keywords: ['away', 'busy', 'in a meeting', 'emoji'] },
-  {
-    id: 'quiet-hours',
-    title: 'Pause notifications and quiet hours',
-    keywords: ['do not disturb', 'dnd', 'mute', 'silence', 'snooze pushes'],
-  },
-  { id: 'saved-replies', title: 'Saved replies', keywords: ['snippets', 'canned', 'templates'] },
-] as const;
-
 /** Where to go: the workspace's pages, your own profile and year, and the status page. */
 function pageCommands(s: WorkspaceSources): Command[] {
   const pages = s.directMessages ? [...PAGES, DIRECT_PAGE] : PAGES;
@@ -121,11 +111,13 @@ function pageCommands(s: WorkspaceSources): Command[] {
     hint: 'robis.me/status',
     run: () => s.go('/status'),
   };
-  const account = ACCOUNT.map<Command>((section) => ({
+  // Every section of your account page, each found by its own name.
+  const account = ACCOUNT_SECTIONS.map<Command>((section) => ({
     id: `account:${section.id}`,
-    title: section.title,
+    title: section.command ?? section.title,
     group: 'Pages',
     keywords: [...section.keywords, 'account', 'settings'],
+    hint: 'Account',
     run: () => s.go(`/account#${section.id}`),
   }));
   return [...places, ...mine, ...account, status];

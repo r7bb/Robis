@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-22',
+    area: 'Product',
+    title: 'Find a setting on your account page',
+    brief:
+      'Your account page opens with Jump to a setting, its sections now sit in four groups, and the command palette finds every one of them by name.',
+    summary:
+      'The account page had grown to twenty sections in the order they were built, so Time off sat after Quiet hours and the calendar feed among the sign-in settings. Now they follow four groups: you (profile, picture, status, saved replies, local time, language, phone tabs, time off), signing in (password, two-factor, passkeys, sessions, API tokens, sign-in history), being told of things (notifications, quiet hours, weekly summary, calendar feed) and your data (a copy of your account, deleting it). Jump to a setting, folded under the page title, lists them by group and goes straight to one. The command palette, which found three of these, now finds all twenty by name or by words such as “2fa”, “export” or “holiday”, marked Account.',
+    checked:
+      'Tests that every section the list names is on the page under the same id and in the same order, that every section of the page is in the list with an id to jump to, that none is listed twice, and that the palette still offers status, quiet hours and saved replies by their earlier names and words. The account journeys find sections by id, so the new order does not move them. Lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-22',
     area: 'Security',
     title: 'Download a copy of your account',
     brief:

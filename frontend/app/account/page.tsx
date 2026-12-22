@@ -11,6 +11,7 @@ import { ApiTokens } from '../../features/account/api-tokens.tsx';
 import { BoardsYouWatch } from '../../features/account/boards-you-watch.tsx';
 import { CalendarFeed } from '../../features/account/calendar-feed.tsx';
 import { DeleteAccount } from '../../features/account/delete-account.tsx';
+import { JumpToSetting } from '../../features/account/jump-to-setting.tsx';
 import { LanguagePicker } from '../../features/account/language-picker.tsx';
 import { LocalTimeSetting } from '../../features/account/local-time.tsx';
 import { NotificationSettings } from '../../features/account/notification-settings.tsx';
@@ -118,8 +119,11 @@ function SandboxAccount({ user }: { user: Me['user'] }) {
 }
 
 function FullAccount({ user, onSaved }: { user: Me['user']; onSaved: () => void }) {
+  // In the order and groups of the Jump to list (lib/account-sections.ts):
+  // you, signing in, being told of things, and your data.
   return (
     <>
+      <JumpToSetting />
       <ProfileSection user={user} onSaved={onSaved} />
       <Section title="Profile picture" id="picture">
         <div className="max-w-md">
@@ -132,20 +136,6 @@ function FullAccount({ user, onSaved }: { user: Me['user']; onSaved: () => void 
       <Section title="Saved replies" id="saved-replies">
         <SavedRepliesSetting />
       </Section>
-      <PasswordSection />
-      <Section title="Two-factor sign-in" id="two-factor">
-        <TwoFactorSettings />
-      </Section>
-      <Section title="Passkeys" id="passkeys">
-        <PasskeySettings />
-      </Section>
-      <SessionsSection />
-      <Section title="Calendar feed" id="calendar">
-        <CalendarFeed />
-      </Section>
-      <Section title="API tokens" id="tokens">
-        <ApiTokens />
-      </Section>
       <Section title="Local time" id="local-time">
         <LocalTimeSetting />
       </Section>
@@ -155,7 +145,24 @@ function FullAccount({ user, onSaved }: { user: Me['user']; onSaved: () => void 
       <Section title="Phone tabs" id="phone-tabs">
         <TabOrderSetting />
       </Section>
-      <Section title="Notifications">
+      <Section title="Time off" id="time-off">
+        <TimeOffSetting />
+      </Section>
+      <PasswordSection />
+      <Section title="Two-factor sign-in" id="two-factor">
+        <TwoFactorSettings />
+      </Section>
+      <Section title="Passkeys" id="passkeys">
+        <PasskeySettings />
+      </Section>
+      <SessionsSection />
+      <Section title="API tokens" id="tokens">
+        <ApiTokens />
+      </Section>
+      <Section title="Sign-in history" id="history">
+        <AccountActivity />
+      </Section>
+      <Section title="Notifications" id="notifications">
         <div className="space-y-6">
           <NotificationSettings />
           <BoardsYouWatch />
@@ -167,14 +174,11 @@ function FullAccount({ user, onSaved }: { user: Me['user']; onSaved: () => void 
           <QuietHoursSetting />
         </div>
       </Section>
-      <Section title="Time off" id="time-off">
-        <TimeOffSetting />
-      </Section>
       <Section title="Weekly summary" id="weekly-summary">
         <WeeklySummarySetting />
       </Section>
-      <Section title="Sign-in history">
-        <AccountActivity />
+      <Section title="Calendar feed" id="calendar">
+        <CalendarFeed />
       </Section>
       <Section title="A copy of your account" id="copy">
         <AccountCopy />
@@ -209,7 +213,7 @@ function ProfileSection({ user, onSaved }: { user: Me['user']; onSaved: () => vo
     name.trim() === '' || (name.trim() === user.name && nextUsername === user.username);
 
   return (
-    <Section title="Profile">
+    <Section title="Profile" id="profile">
       <form
         onSubmit={(event: FormEvent) => {
           event.preventDefault();
@@ -342,7 +346,7 @@ function PasswordSection() {
   const ready = current.length > 0 && next.length >= 12 && next === confirm;
 
   return (
-    <Section title="Password">
+    <Section title="Password" id="password">
       <form
         onSubmit={(event: FormEvent) => {
           event.preventDefault();
@@ -418,7 +422,7 @@ function SessionsSection() {
   const others = rows.filter((row) => !row.current).length;
 
   return (
-    <Section title="Active sessions">
+    <Section title="Active sessions" id="sessions">
       <p className="mb-3 text-sm text-faint">
         Every browser signed in to this account. Sessions are held server-side, so revoking one
         takes effect immediately rather than waiting for a token to expire.
