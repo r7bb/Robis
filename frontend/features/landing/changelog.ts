@@ -52,7 +52,7 @@ export const CHANGELOG: readonly Entry[] = [
     summary:
       'Workload set each person’s open issues against the busiest, with what is overdue, due this week or urgent, but a load reads differently for someone away half the week. Now the words under a person’s bar add “away 2 days this week” when they are, counting the working days they said they are away in the seven from today; a day away on a weekend does not count. It reads the days away people add on their account page, which only members see.',
     checked:
-      'Tests that the count takes working days away in the seven days from today and leaves out weekends, days past the week and anyone with no days away. Lint, typecheck, knip and docs:links.',
+      'Tests that the count takes working days away in the seven days from today and leaves out weekends, days past the week and anyone with no days away. Lint, typecheck, knip and docs:links. Checked on robis.me in the visitor sandbox, away today and on Thursday: the visitor’s load read “4 due this week · away 2 days this week”.',
   },
   {
     date: '2026-12-22',
