@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-22',
     area: 'Product',
+    title: 'Move an issue to when its assignee is back',
+    brief:
+      'On an issue whose assignee is away on its due day, one click moves the day to the first working day they are back.',
+    summary:
+      'The issue page said “Ana is away on the day it is due.” and left the rest to you. Now, for whoever may change the issue, the line ends with Move to Tue 12 Jan: the first working day after the break that takes in the due day, a weekend between two days away counting as part of it. It moves the day as picking it would, so if other issues wait on this one with due days of their own, you are then offered to move those by the same working days.',
+    checked:
+      'Tests that the day is the first working day after the break that takes in the due day (a Friday and the Monday after being one break), and that there is none when the assignee is not away that day, or with no assignee or no due day. Lint, typecheck, knip and docs:links. Not yet seen in a browser.',
+  },
+  {
+    date: '2026-12-22',
+    area: 'Product',
     title: 'Board cards say when the assignee is away on the due day',
     brief:
       'An open card whose assignee said they are away on its due day carries an Away mark beside the date.',

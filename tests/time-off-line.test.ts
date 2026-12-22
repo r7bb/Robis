@@ -6,6 +6,7 @@ import {
   awayNotice,
   awayOn,
   awayOnDueLine,
+  backAfterDue,
   backMorning,
   backOn,
   cardAwayLine,
@@ -15,6 +16,23 @@ import {
   pickerName,
   shortDay,
 } from '@robis/web/lib/time-off.ts';
+
+describe('the day an issue moves to when its assignee is away on it', () => {
+  // Fri 8 and Mon 11 Jan are one break; back Tue 12.
+  const ana = { timeOff: ['2027-01-08', '2027-01-11'] };
+
+  test('the first working day back after the break that takes in the due day', () => {
+    expect(backAfterDue(ana, '2027-01-08')).toBe('2027-01-12');
+    expect(backAfterDue(ana, '2027-01-11')).toBe('2027-01-12');
+  });
+
+  test('none when not away that day, unassigned or undated', () => {
+    expect(backAfterDue(ana, '2027-01-07')).toBeNull();
+    expect(backAfterDue(null, '2027-01-08')).toBeNull();
+    expect(backAfterDue(ana, null)).toBeNull();
+    expect(backAfterDue({}, '2027-01-08')).toBeNull();
+  });
+});
 
 describe('the Away mark on a board card', () => {
   const timeOff = new Map([['ana', ['2027-01-05']]]);

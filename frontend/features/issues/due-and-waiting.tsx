@@ -5,7 +5,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Button } from '../../components/ui/primitives.tsx';
 import { call } from '../../lib/api.ts';
-import { awayOnDueLine } from '../../lib/time-off.ts';
+import { awayOnDueLine, backAfterDue, shortDay } from '../../lib/time-off.ts';
 import { useWorkspaceDaysOff } from '../work-days/use-days-off.ts';
 import { DueField } from './due-field.tsx';
 
@@ -94,7 +94,13 @@ export function DueAndWaiting({
   return (
     <div className="flex flex-col gap-2">
       <DueField dueOn={dueOn} finished={finished} canEdit={canEdit} onChange={change} />
-      {finished ? null : <AwayOnDue line={awayOnDueLine(assignee, dueOn)} />}
+      {finished ? null : (
+        <AwayOnDue
+          line={awayOnDueLine(assignee, dueOn)}
+          back={canEdit ? backAfterDue(assignee, dueOn) : null}
+          onMove={(day) => void change(day)}
+        />
+      )}
       <div aria-live="polite" className="empty:hidden">
         {offer ? (
           <WaitingOffer offer={offer} busy={busy} onMove={move} onLeave={() => setOffer(null)} />
@@ -106,8 +112,38 @@ export function DueAndWaiting({
   );
 }
 
-function AwayOnDue({ line }: { line: string | null }) {
-  return line ? <p className="text-xs text-muted">{line}</p> : null;
+/**
+ * "Ana is away on the day it is due.", and, for whoever may change it, a
+ * move to the first working day she is back; moving it then offers to move
+ * what waits on it, as any later day does.
+ */
+function AwayOnDue({
+  line,
+  back,
+  onMove,
+}: {
+  line: string | null;
+  back: string | null;
+  onMove: (day: string) => void;
+}) {
+  if (!line) return null;
+  return (
+    <p className="text-xs text-muted">
+      {line}
+      {back ? (
+        <>
+          {' '}
+          <button
+            type="button"
+            onClick={() => onMove(back)}
+            className="rounded font-medium text-accent-soft underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+          >
+            Move to {shortDay(back)}
+          </button>
+        </>
+      ) : null}
+    </p>
+  );
 }
 
 function WaitingOffer({

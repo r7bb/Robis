@@ -71,6 +71,18 @@ export function awayOnDueLine(
 }
 
 /**
+ * The first working day the assignee is back after the break that takes in
+ * the due day, to move the issue to; null when they are not away that day.
+ */
+export function backAfterDue(
+  assignee: { timeOff?: readonly string[] } | null | undefined,
+  dueOn: string | null,
+): string | null {
+  if (!assignee || !dueOn || !assignee.timeOff?.includes(dueOn)) return null;
+  return backOn(new Set(assignee.timeOff), dueOn);
+}
+
+/**
  * The same for a board card, whose issue names its assignee by id and name
  * and whose members' days away come by id: null once it is finished.
  */

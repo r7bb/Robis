@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Move an issue to when its assignee is back** (2026-12-22). On an issue
+  whose assignee is away on its due day, one click moves the day to the
+  first working day they are back.
 - **Board cards say when the assignee is away on the due day** (2026-12-22).
   An open card whose assignee said they are away on its due day carries an
   Away mark beside the date.
