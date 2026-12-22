@@ -5,6 +5,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Button } from '../../components/ui/primitives.tsx';
 import { call } from '../../lib/api.ts';
+import { useWorkspaceDaysOff } from '../work-days/use-days-off.ts';
 import { DueField } from './due-field.tsx';
 
 type Dated = { id: string; key: string; title: string; dueOn: string };
@@ -36,6 +37,7 @@ export function DueAndWaiting({
   onChange: (dueOn: string | null) => Promise<unknown>;
 }) {
   const client = useQueryClient();
+  const daysOff = useWorkspaceDaysOff(workspaceId);
   const [offer, setOffer] = useState<Offer | null>(null);
   const [busy, setBusy] = useState(false);
   const [outcome, setOutcome] = useState<Outcome>(null);
@@ -51,7 +53,7 @@ export function DueAndWaiting({
       return;
     }
     if (!was || !next) return;
-    const workDays = workDaysBetween(was, next);
+    const workDays = workDaysBetween(was, next, new Set(daysOff));
     if (workDays < 1 || workDays > SHIFT_WORK_DAYS_MAX) return;
     try {
       const { issues } = await call(contracts['issues.waitingDue'], {

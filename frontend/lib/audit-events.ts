@@ -99,6 +99,10 @@ const PHRASES: Record<string, (payload: Payload) => string> = {
     p.required === true
       ? 'required two-factor sign-in of everyone'
       : 'stopped requiring two-factor sign-in',
+  'workspace.days_off': (p) =>
+    typeof p.count === 'number' && p.count > 0
+      ? `set the workspace’s days off (${p.count} ${p.count === 1 ? 'day' : 'days'})`
+      : 'cleared the workspace’s days off',
   'workspace.stories_enabled': (p) =>
     p.enabled === true ? 'turned stories on' : 'turned stories off',
   'workspace.direct_messages_enabled': (p) =>

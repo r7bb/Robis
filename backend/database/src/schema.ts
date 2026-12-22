@@ -611,6 +611,12 @@ export const workspaces = pgTable(
      * an ordinary workspace, deleted the ordinary way.
      */
     demo: boolean('demo').notNull().default(false),
+    /**
+     * Days nobody here works besides weekends, such as public holidays, in
+     * order, each once, at most WORKSPACE_DAYS_OFF_MAX. A plan's dates and a
+     * due day moved with what it waits on step over them.
+     */
+    daysOff: date('days_off', { mode: 'string' }).array().notNull().default(sql`'{}'::date[]`),
     createdBy: uuid('created_by')
       .notNull()
       .references(() => users.id, { onDelete: 'restrict' }),
@@ -618,6 +624,8 @@ export const workspaces = pgTable(
     updatedAt: updatedAt(),
   },
   (t) => [
+    // The route caps the list too; this keeps any other writer within it.
+    check('workspaces_days_off_max', sql`cardinality(${t.daysOff}) <= 60`),
     uniqueIndex('workspaces_changelog_token_key').on(t.changelogToken),
     uniqueIndex('workspaces_slug_key').on(t.slug),
   ],

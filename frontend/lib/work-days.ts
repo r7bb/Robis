@@ -68,10 +68,21 @@ export function endDayOf(
   return workDayOn(start, Math.max(Math.floor(from), Math.ceil(end) - 1), off);
 }
 
-/** The days off as given, kept only if real days, each once, in order, at most the cap. */
-export function daysOffOf(days: readonly string[]): string[] {
+/** The days off as given, kept only if real days, each once, in order, at most `max`. */
+export function daysOffOf(days: readonly string[], max = DAYS_OFF_MAX): string[] {
   const kept = days.filter((day) => usableStart(day) !== null);
-  return [...new Set(kept)].sort().slice(0, DAYS_OFF_MAX);
+  return [...new Set(kept)].sort().slice(0, max);
+}
+
+/**
+ * The workspace's days off a plan starts with: those on or after the day it
+ * starts, nearest first, as many as one plan holds.
+ */
+export function upcomingDaysOff(days: readonly string[], from: string): string[] {
+  return daysOffOf(
+    days.filter((day) => day >= from),
+    DAYS_OFF_MAX,
+  );
 }
 
 /** The start day typed in, when it is a day a plan can be dated from; null otherwise. */

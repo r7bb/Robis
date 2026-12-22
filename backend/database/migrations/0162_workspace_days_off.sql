@@ -1,0 +1,2 @@
+ALTER TABLE "workspaces" ADD COLUMN "days_off" date[] DEFAULT '{}'::date[] NOT NULL;--> statement-breakpoint
+ALTER TABLE "workspaces" ADD CONSTRAINT "workspaces_days_off_max" CHECK (cardinality("workspaces"."days_off") <= 60);

@@ -4,6 +4,7 @@ import {
   daysOffOf,
   endDayOf,
   nextWorkDay,
+  upcomingDaysOff,
   usableStart,
   workDayOn,
 } from '@robis/web/lib/work-days.ts';
@@ -63,5 +64,23 @@ describe('working days', () => {
     expect(daysOffOf(many.filter((day) => usableStart(day)))).toHaveLength(
       Math.min(DAYS_OFF_MAX, 28),
     );
+  });
+
+  test('a plan starts with the workspace days off from its start on, at most its cap', () => {
+    const workspace = ['2026-11-26', '2026-12-25', '2027-01-01'];
+    expect(upcomingDaysOff(workspace, '2026-12-22')).toEqual(['2026-12-25', '2027-01-01']);
+    expect(upcomingDaysOff(workspace, '2026-12-25')).toEqual(['2026-12-25', '2027-01-01']);
+    expect(upcomingDaysOff(workspace, '2027-01-02')).toEqual([]);
+    const many = Array.from({ length: 60 }, (_, i) =>
+      new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10),
+    );
+    expect(upcomingDaysOff(many, '2027-01-01')).toEqual(many.slice(0, DAYS_OFF_MAX));
+  });
+
+  test('the cap can be raised for the workspace list', () => {
+    const many = Array.from({ length: 50 }, (_, i) =>
+      new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10),
+    );
+    expect(daysOffOf(many, 60)).toHaveLength(50);
   });
 });

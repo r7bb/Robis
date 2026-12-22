@@ -62,6 +62,18 @@ describe('describing audit events', () => {
     expect(describeEvent('comment.deleted', { moderated: false })).toBe('deleted a comment');
   });
 
+  test('days off say how many, or that they were cleared', () => {
+    expect(describeEvent('workspace.days_off', { count: 2 })).toBe(
+      'set the workspace’s days off (2 days)',
+    );
+    expect(describeEvent('workspace.days_off', { count: 1 })).toBe(
+      'set the workspace’s days off (1 day)',
+    );
+    expect(describeEvent('workspace.days_off', { count: 0 })).toBe(
+      'cleared the workspace’s days off',
+    );
+  });
+
   test('an unknown type is shown as itself rather than dropped', () => {
     expect(describeEvent('agent.invented', {})).toBe('agent.invented');
     // Not fooled by names that exist on every object.

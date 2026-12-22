@@ -239,16 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Keep the workspace’s days off in one place.** An admin lists the
+  workspace’s public holidays and other days off once; new plans start with
+  them and due days moved along with what they wait on step over them.
 - **Move what waits on an issue when its due day slips.** Moving an issue’s
   due day later offers to move the issues waiting on it by the same number
   of working days, once you have seen which.
 - **See when each sub-issue is due and who has it.** An issue’s list of
   sub-issues now shows each one’s due day and who has it, and counts those
   running late beside how many are done.
-- **Plan a project from a description of the app.** Describe the app and who
-  is building it, answer a few questions, and get the tasks, who does each,
-  what waits for what and a finish day, to change before it goes on the
-  board as an issue with its tasks as sub-issues.
 
 <!-- latest:end -->
 

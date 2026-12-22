@@ -1,9 +1,7 @@
 'use client';
 
-import { XIcon } from '@phosphor-icons/react';
-import { useState } from 'react';
-import { Button } from '../../components/ui/primitives.tsx';
-import { DAYS_OFF_MAX, daysOffOf, usableStart } from '../../lib/work-days.ts';
+import { DAYS_OFF_MAX } from '../../lib/work-days.ts';
+import { DaysOffField } from '../work-days/days-off-field.tsx';
 import { FIELD, planDay } from './plan-words.ts';
 
 /**
@@ -44,77 +42,16 @@ export function PlanDates({
             : 'No due days: the tasks go on the board undated. Pick a day to date them.'}
         </p>
       </div>
-      {usable ? <PlanDaysOff days={daysOff} onChange={onDaysOff} /> : null}
-    </>
-  );
-}
-
-/**
- * Days nobody works on the plan besides weekends, such as public holidays:
- * picked one at a time, shown as chips to take out again. The dates of
- * every task step over them.
- */
-function PlanDaysOff({
-  days,
-  onChange,
-}: {
-  days: readonly string[];
-  onChange: (days: string[]) => void;
-}) {
-  const [day, setDay] = useState('');
-  const full = days.length >= DAYS_OFF_MAX;
-  const add = () => {
-    if (!usableStart(day) || full) return;
-    onChange(daysOffOf([...days, day]));
-    setDay('');
-  };
-  return (
-    <fieldset className="space-y-2">
-      <legend className="text-sm font-medium text-content">Days off</legend>
-      <p id="plan-days-off-hint" className="text-xs text-muted">
-        {full
-          ? `At most ${DAYS_OFF_MAX} days off on one plan.`
-          : 'Holidays and other days nobody works, skipped as weekends are.'}
-      </p>
-      <div className="flex gap-2">
-        <input
-          type="date"
-          aria-label="A day off"
-          aria-describedby="plan-days-off-hint"
-          className={`${FIELD} sm:max-w-[14rem]`}
-          value={day}
-          disabled={full}
-          onChange={(event) => setDay(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter') {
-              event.preventDefault();
-              add();
-            }
-          }}
+      {usable ? (
+        <DaysOffField
+          days={daysOff}
+          onChange={onDaysOff}
+          max={DAYS_OFF_MAX}
+          hint="Holidays and other days nobody works, skipped as weekends are. The workspace’s own are here to start with."
+          fullHint={`At most ${DAYS_OFF_MAX} days off on one plan.`}
+          dayLabel={planDay}
         />
-        <Button onClick={add} disabled={!usableStart(day) || full}>
-          Add
-        </Button>
-      </div>
-      {days.length ? (
-        <ul className="flex flex-wrap gap-2" aria-label="Days off">
-          {days.map((off) => (
-            <li key={off}>
-              <span className="inline-flex items-center gap-1 rounded-full border border-line py-0.5 pl-2 pr-1 text-xs text-content">
-                <time dateTime={off}>{planDay(off)}</time>
-                <button
-                  type="button"
-                  aria-label={`Work on ${planDay(off)} after all`}
-                  onClick={() => onChange(days.filter((other) => other !== off))}
-                  className="rounded-full p-0.5 text-muted hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
-                >
-                  <XIcon size={12} aria-hidden="true" />
-                </button>
-              </span>
-            </li>
-          ))}
-        </ul>
       ) : null}
-    </fieldset>
+    </>
   );
 }

@@ -22,7 +22,8 @@ import {
   withWait,
 } from '../../lib/plan-model.ts';
 import { usePeople } from '../../lib/use-people.ts';
-import { nextWorkDay } from '../../lib/work-days.ts';
+import { nextWorkDay, upcomingDaysOff, usableStart } from '../../lib/work-days.ts';
+import { useWorkspaceDaysOff } from '../work-days/use-days-off.ts';
 import { PlanDescribe, type PlanPerson } from './plan-describe.tsx';
 import { PlanQuestions } from './plan-questions.tsx';
 import { PlanReview } from './plan-review.tsx';
@@ -118,7 +119,13 @@ export function PlanWizard({
   const [title, setTitle] = useState('');
   // The day work starts, which dates each task; cleared, nothing is dated.
   const [startOn, setStartOn] = useState(() => nextWorkDay(localToday()));
-  const [daysOff, setDaysOff] = useState<string[]>([]);
+  // The workspace's own days off from the start day on, until the plan's are changed.
+  const workspaceDaysOff = useWorkspaceDaysOff(workspaceId);
+  const [ownDaysOff, setDaysOff] = useState<string[] | null>(null);
+  const daysOff = useMemo(
+    () => ownDaysOff ?? upcomingDaysOff(workspaceDaysOff, usableStart(startOn) ?? localToday()),
+    [ownDaysOff, workspaceDaysOff, startOn],
+  );
   // One per plan, kept across retries: filing the same plan twice is refused.
   const [planId] = useState(() => crypto.randomUUID());
   const [busy, setBusy] = useState(false);

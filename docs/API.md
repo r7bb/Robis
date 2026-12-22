@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-419 routes.
+420 routes.
 
 ## activity
 
@@ -843,6 +843,16 @@ The cycles running today on the workspace’s boards, each with how its issues s
 - Query: `today`
 - Answers: 200
 - Name: `cycles.current`
+
+## days-off
+
+### `PUT /workspaces/{workspaceId}/days-off`
+
+Set the days nobody in the workspace works besides weekends, such as public holidays; admins only. Plans and moved due days step over them.
+
+- Body: `days` (required)
+- Answers: 200
+- Name: `workspaces.setDaysOff`
 
 ## direct
 

@@ -171,6 +171,43 @@ export async function workspaceRoutes(app: FastifyInstance, opts: { db: Database
   );
 
   /*
+   * The workspace's days off, such as public holidays: an admin's list,
+   * kept each once and in order, so plans and moved due days step over the
+   * same days for everyone. Recorded with how many, not which.
+   */
+  serve(
+    app,
+    contracts['workspaces.setDaysOff'],
+    {
+      preHandler: [
+        requireAuth,
+        requireMembership(db, 'workspace:update'),
+        rateLimit({ name: 'workspace-days-off', limit: 30, windowMs: 60_000 }),
+      ],
+    },
+    async (request, { body: { days } }) => {
+      const { workspaceId } = currentMembership(request);
+      const daysOff = [...new Set(days)].sort();
+      await db.transaction(async (tx) => {
+        const [row] = await tx
+          .update(workspaces)
+          .set({ daysOff, updatedAt: new Date() })
+          .where(eq(workspaces.id, workspaceId))
+          .returning({ id: workspaces.id });
+        if (!row) throw ApiError.notFound('Workspace not found');
+        await recordAudit(tx, auditActor(request), {
+          workspaceId,
+          entityType: 'workspace',
+          entityId: workspaceId,
+          eventType: 'workspace.days_off',
+          payload: { count: daysOff.length },
+        });
+      });
+      return { daysOff };
+    },
+  );
+
+  /*
    * Two-factor for everyone (C4): an admin's choice, recorded. Turning it on
    * needs it on the admin's own account, so nobody turns it on and finds
    * themselves outside.

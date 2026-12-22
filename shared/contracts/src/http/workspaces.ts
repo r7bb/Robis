@@ -3,9 +3,11 @@ import { ROLES } from '../rbac.ts';
 import {
   confirmPasswordSchema,
   createWorkspaceSchema,
+  dueDateSchema,
   updateWorkspaceSchema,
   uuid,
 } from '../schemas.ts';
+import { WORKSPACE_DAYS_OFF_MAX } from '../work-days.ts';
 import { contract, timestamp } from './contract.ts';
 
 const workspaceParams = z.object({ workspaceId: uuid });
@@ -29,6 +31,8 @@ const workspace = z.object({
   directRetentionDays: z.number().int().nullable().default(null),
   /** Made with example work in it, to look around and throw away (C5). */
   demo: z.boolean().default(false),
+  /** Days nobody here works besides weekends, such as public holidays, in order. */
+  daysOff: z.array(z.string()).default([]),
   createdBy: uuid,
   createdAt: timestamp,
   updatedAt: timestamp,
@@ -99,6 +103,15 @@ export const workspaceContracts = {
     params: workspaceParams,
     body: updateWorkspaceSchema,
     response: z.object({ workspace }),
+  }),
+  'workspaces.setDaysOff': contract({
+    method: 'PUT',
+    path: '/workspaces/:workspaceId/days-off',
+    summary:
+      'Set the days nobody in the workspace works besides weekends, such as public holidays; admins only. Plans and moved due days step over them.',
+    params: workspaceParams,
+    body: z.object({ days: z.array(dueDateSchema).max(WORKSPACE_DAYS_OFF_MAX) }),
+    response: z.object({ daysOff: z.array(z.string()) }),
   }),
   'workspaces.setTwoFactorRequired': contract({
     method: 'PUT',

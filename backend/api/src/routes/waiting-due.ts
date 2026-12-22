@@ -1,4 +1,4 @@
-import { type Database, type Executor, issues, publishEvent } from '@robis/database';
+import { type Database, type Executor, issues, publishEvent, workspaces } from '@robis/database';
 import { addWorkDays, contracts, dueDateSchema, isUuid, WAITING_SHIFT_MAX } from '@robis/shared';
 import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
@@ -18,6 +18,16 @@ import { applyIssueUpdate, delegateOf } from './issue-writes.ts';
 const CHAIN_DEPTH = 50;
 /** Moves per person per minute: each can touch up to a hundred issues. */
 const SHIFTS_PER_MINUTE = 20;
+
+/** The workspace's days off, such as public holidays, stepped over as weekends are. */
+async function daysOffOf(db: Executor, workspaceId: string): Promise<ReadonlySet<string>> {
+  const [row] = await db
+    .select({ daysOff: workspaces.daysOff })
+    .from(workspaces)
+    .where(eq(workspaces.id, workspaceId))
+    .limit(1);
+  return new Set(row?.daysOff ?? []);
+}
 
 type Waiting = { id: string; key: string; title: string; dueOn: string; projectId: string };
 
@@ -121,13 +131,14 @@ export async function waitingDueRoutes(app: FastifyInstance, opts: { db: Databas
           .orderBy(asc(issues.id))
           .for('update');
         const dueNow = new Map(locked.map((row) => [row.id, row.dueOn]));
+        const off = await daysOffOf(tx, workspaceId);
         const waiting = await waitingOn(tx, workspaceId, issue.id);
         const done: Waiting[] = [];
         for (const one of waiting) {
           const seen = asked.get(one.id);
           // Not asked for, or due on another day than the one seen: moved meanwhile.
           if (!seen || seen !== one.dueOn || dueNow.get(one.id) !== seen) continue;
-          const dueOn = addWorkDays(one.dueOn, body.workDays);
+          const dueOn = addWorkDays(one.dueOn, body.workDays, off);
           if (!dueDateSchema.safeParse(dueOn).success) continue;
           await applyIssueUpdate(tx, auditActor(request), {
             workspaceId,

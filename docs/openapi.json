@@ -175,6 +175,13 @@
                           "default": false,
                           "type": "boolean"
                         },
+                        "daysOff": {
+                          "default": [],
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
                         "createdBy": {
                           "type": "string",
                           "format": "uuid",
@@ -226,6 +233,7 @@
                         "directMessagesEnabled",
                         "directRetentionDays",
                         "demo",
+                        "daysOff",
                         "createdBy",
                         "createdAt",
                         "updatedAt",
@@ -322,6 +330,13 @@
                           "default": false,
                           "type": "boolean"
                         },
+                        "daysOff": {
+                          "default": [],
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
                         "createdBy": {
                           "type": "string",
                           "format": "uuid",
@@ -373,6 +388,7 @@
                         "directMessagesEnabled",
                         "directRetentionDays",
                         "demo",
+                        "daysOff",
                         "createdBy",
                         "createdAt",
                         "updatedAt",
@@ -469,6 +485,13 @@
                           "default": false,
                           "type": "boolean"
                         },
+                        "daysOff": {
+                          "default": [],
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
                         "createdBy": {
                           "type": "string",
                           "format": "uuid",
@@ -520,6 +543,7 @@
                         "directMessagesEnabled",
                         "directRetentionDays",
                         "demo",
+                        "daysOff",
                         "createdBy",
                         "createdAt",
                         "updatedAt",
@@ -639,6 +663,13 @@
                           "default": false,
                           "type": "boolean"
                         },
+                        "daysOff": {
+                          "default": [],
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
                         "createdBy": {
                           "type": "string",
                           "format": "uuid",
@@ -681,6 +712,7 @@
                         "directMessagesEnabled",
                         "directRetentionDays",
                         "demo",
+                        "daysOff",
                         "createdBy",
                         "createdAt",
                         "updatedAt"
@@ -737,6 +769,74 @@
         "responses": {
           "204": {
             "description": "No content"
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/days-off": {
+      "put": {
+        "operationId": "workspaces.setDaysOff",
+        "summary": "Set the days nobody in the workspace works besides weekends, such as public holidays; admins only. Plans and moved due days step over them.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "days": {
+                    "maxItems": 60,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    }
+                  }
+                },
+                "required": [
+                  "days"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "daysOff": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "daysOff"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
           }
         }
       }
@@ -831,6 +931,13 @@
                           "default": false,
                           "type": "boolean"
                         },
+                        "daysOff": {
+                          "default": [],
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
                         "createdBy": {
                           "type": "string",
                           "format": "uuid",
@@ -873,6 +980,7 @@
                         "directMessagesEnabled",
                         "directRetentionDays",
                         "demo",
+                        "daysOff",
                         "createdBy",
                         "createdAt",
                         "updatedAt"

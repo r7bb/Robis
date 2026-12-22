@@ -65,6 +65,80 @@ describe('working days', () => {
     expect(workDaysBetween('2027-01-04', '2027-01-15')).toBe(9);
     expect(workDaysBetween('2027-01-04', '2099-01-01')).toBeGreaterThan(60);
   });
+
+  test('days off are skipped as weekends are, both ways', () => {
+    const off = new Set(['2026-12-25', '2027-01-01']);
+    // Tuesday 29 December 2026, four working days on with New Year's Day off.
+    expect(addWorkDays('2026-12-29', 4, off)).toBe('2027-01-05');
+    expect(addWorkDays('2026-12-24', 1, off)).toBe('2026-12-28');
+    expect(workDaysBetween('2026-12-29', '2027-01-05', off)).toBe(4);
+    expect(workDaysBetween('2026-12-24', '2026-12-28', off)).toBe(1);
+    // Without them, the same days count as working.
+    expect(addWorkDays('2026-12-29', 4)).toBe('2027-01-04');
+  });
+});
+
+describe('workspace days off', () => {
+  test('an admin sets them, each once and in order, and everyone reads them', async () => {
+    const { owner, workspace, ws } = await board();
+    const member = await createActor('Member');
+    await addMember(owner, workspace.id, member, 'MEMBER');
+
+    const set = await request(`${ws}/days-off`, {
+      method: 'PUT',
+      actor: owner,
+      payload: { days: ['2027-01-01', '2026-12-25', '2027-01-01'] },
+    });
+    expect(set.statusCode).toBe(200);
+    expect(set.json<{ daysOff: string[] }>().daysOff).toEqual(['2026-12-25', '2027-01-01']);
+
+    const read = await request(ws, { actor: member });
+    expect(read.json().workspace.daysOff).toEqual(['2026-12-25', '2027-01-01']);
+
+    const cleared = await request(`${ws}/days-off`, {
+      method: 'PUT',
+      actor: owner,
+      payload: { days: [] },
+    });
+    expect(cleared.json<{ daysOff: string[] }>().daysOff).toEqual([]);
+  });
+
+  test('a member may not set them, an outsider finds nothing, and bad days are refused', async () => {
+    const { owner, workspace, ws } = await board();
+    const member = await createActor('Member');
+    await addMember(owner, workspace.id, member, 'MEMBER');
+    const outsider = await createActor('Outsider');
+    const put = (actor: Actor, days: unknown) =>
+      request(`${ws}/days-off`, { method: 'PUT', actor, payload: { days } });
+
+    expect((await put(member, ['2026-12-25'])).statusCode).toBe(403);
+    expect((await put(outsider, ['2026-12-25'])).statusCode).toBe(404);
+    expect((await put(owner, ['2027-02-30'])).statusCode).toBe(400);
+    expect((await put(owner, ['tomorrow'])).statusCode).toBe(400);
+    const tooMany = Array.from({ length: 61 }, (_, i) =>
+      new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10),
+    );
+    expect((await put(owner, tooMany)).statusCode).toBe(400);
+  });
+
+  test('moving what waits steps over the workspace days off', async () => {
+    const { owner, ws, file, wait, shift, dueOf } = await board();
+    await request(`${ws}/days-off`, {
+      method: 'PUT',
+      actor: owner,
+      payload: { days: ['2027-01-01'] },
+    });
+    const api = await file('Ship the API', '2026-12-22');
+    const ui = await file('Build the screens', '2026-12-29');
+    await wait(ui.id, api.id);
+
+    const moved = await shift(api.id, {
+      workDays: 4,
+      issues: [{ id: ui.id, dueOn: '2026-12-29' }],
+    });
+    expect(moved.statusCode).toBe(200);
+    expect(await dueOf(ui.id)).toBe('2027-01-05');
+  });
 });
 
 describe('moving what waits', () => {
