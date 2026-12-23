@@ -97,21 +97,23 @@ export function lastDays<T extends { values: readonly number[] }>(
 }
 
 /**
- * The bands' colours, in a fixed order led by cobalt: six hues told apart
- * on the dark surface with full colour vision and with red or green colour
- * blindness (checked with the data-viz palette validator: lightness band,
- * chroma floor, neighbour separation and 3:1 contrast all pass). Theme
- * accents are not used: two workspaces can share a theme, and several of
- * the theme colours are too close to tell apart as neighbouring bands.
- * As `r g b`.
+ * The bands' colours: the colour family's mark tones (cobalt for sky, then
+ * coral, sage, amber, lilac and lime), in a fixed order led by cobalt, so
+ * the river speaks the same colours as the tinted blocks around it. Checked
+ * with the data-viz palette validator on dark and light surfaces: lightness
+ * band, chroma floor, neighbour separation for red or green colour
+ * blindness, and the normal-vision floor all pass; amber and lime sit under
+ * 3:1 on a light surface, which the legend's direct labels relieve. Theme
+ * accents are not used: two workspaces can share a theme, and several theme
+ * colours are too close to tell apart as neighbouring bands. As `r g b`.
  */
 export const RIVER_COLOURS: readonly string[] = [
   '37 99 235',
   '231 102 36',
   '0 168 136',
   '210 142 5',
-  '226 77 139',
-  '10 172 35',
+  '155 108 242',
+  '111 174 16',
 ];
 
 /**
