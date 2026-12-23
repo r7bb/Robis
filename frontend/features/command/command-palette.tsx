@@ -23,6 +23,7 @@ import { useOpenSapha } from '../sapha/panel/sapha-panel-provider.tsx';
 import { SaphaAnswer } from '../sapha/sapha-answer.tsx';
 import { SaphaCard } from '../sapha/sapha-card.tsx';
 import { type Proposal, type Question, useSaphaCommand } from '../sapha/use-sapha-command.ts';
+import { PalettePeekPane, usePalettePeek } from './palette-peek-pane.tsx';
 import { usePaletteSources } from './use-palette-sources.ts';
 
 /**
@@ -33,6 +34,10 @@ import { usePaletteSources } from './use-palette-sources.ts';
  *
  * The field is a combobox and the list its listbox, so a screen reader
  * hears the option the arrows land on while focus stays in the field.
+ *
+ * Right arrow on an issue, a document or a person opens a quick look beside
+ * the list (palette-peek.ts); the arrows still move the list, and the look
+ * follows. Left arrow or Escape closes it. Not on a narrow screen.
  */
 export function CommandPalette({
   workspaceId,
@@ -95,6 +100,9 @@ export function CommandPalette({
   const items = sections.flatMap((section) => section.commands);
   const current = Math.min(active, Math.max(items.length - 1, 0));
   const optionId = (index: number) => `${listId}-${index}`;
+  const highlighted = items[current];
+  // Only beside the list: not over a second list, or in place of it while Sapha speaks.
+  const peek = usePalettePeek(highlighted, Boolean(parent || proposal || answering));
 
   useOpenModal(dialogRef);
 
@@ -105,6 +113,7 @@ export function CommandPalette({
   }, [current]);
 
   function show(next: readonly Command[]) {
+    peek.close();
     setStack(next);
     setQuery('');
     setActive(0);
@@ -119,14 +128,16 @@ export function CommandPalette({
     requestAnimationFrame(() => command.run?.());
   }
 
-  /** Escape steps out of a second list before it closes the palette. */
+  /** Escape closes a quick look, then steps out of a second list, then closes the palette. */
   function back() {
-    if (parent) show(stack.slice(0, -1));
+    if (peek.shown) peek.close();
+    else if (parent) show(stack.slice(0, -1));
     else dismiss();
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.nativeEvent.isComposing) return;
+    if (peek.onKey(event)) return;
     // Handled here rather than left to the dialog's cancel, which Chrome
     // lets through unprevented on a second Escape with no typing between.
     if (event.key === 'Escape') {
@@ -160,7 +171,7 @@ export function CommandPalette({
       onClose={(event) => {
         if (!event.currentTarget.open) onClose();
       }}
-      className="palette m-0 mx-auto mt-[12vh] w-[min(40rem,calc(100%-2rem))] overflow-hidden rounded-xl border border-line bg-raised p-0 text-content shadow-2xl backdrop:bg-black/55 backdrop:backdrop-blur-[2px]"
+      className={`palette m-0 mx-auto mt-[12vh] ${peek.shown ? 'w-[min(62rem,calc(100%-2rem))]' : 'w-[min(40rem,calc(100%-2rem))]'} overflow-hidden rounded-xl border border-line bg-raised p-0 text-content shadow-2xl backdrop:bg-black/55 backdrop:backdrop-blur-[2px]`}
     >
       <div className="flex items-center gap-2 border-b border-line px-4">
         <SearchGlyph />
@@ -176,7 +187,8 @@ export function CommandPalette({
           autoFocus
           role="combobox"
           aria-expanded="true"
-          aria-controls={listId}
+          aria-controls={peek.shown ? `${listId} ${peek.id}` : listId}
+          aria-describedby={peek.hintId}
           aria-autocomplete="list"
           aria-activedescendant={items.length > 0 ? optionId(current) : undefined}
           aria-label={parent ? parent.title : 'Search or run a command'}
@@ -205,41 +217,90 @@ export function CommandPalette({
         }}
         onClose={onClose}
       >
-        <PaletteList
-          listRef={listRef}
-          listId={listId}
-          sections={sections}
-          current={current}
-          optionId={optionId}
-          onPoint={setActive}
-          onChoose={choose}
-          searching={searching}
-          query={query}
-        />
+        <div className="flex">
+          <div className="min-w-0 flex-1">
+            <PaletteList
+              listRef={listRef}
+              listId={listId}
+              sections={sections}
+              current={current}
+              optionId={optionId}
+              onPoint={setActive}
+              onChoose={choose}
+              searching={searching}
+              query={query}
+            />
+          </div>
+          {peek.shown ? (
+            <PalettePeekPane
+              id={peek.id}
+              workspaceId={workspaceId}
+              target={peek.target}
+              title={highlighted?.title}
+            />
+          ) : null}
+        </div>
       </SaphaPane>
+
+      {/* Read as the field's description, so a screen reader knows the look is there; hidden from view and from browsing. */}
+      <p id={peek.hintFor} hidden>
+        Right arrow looks at a highlighted issue, document or person; left arrow goes back.
+      </p>
 
       {/* Always mounted, so a change of count is announced. */}
       <p className="sr-only" aria-live="polite">
         {searching ? 'Searching' : `${items.length} ${items.length === 1 ? 'result' : 'results'}`}
       </p>
 
-      {/* Keys a touch screen does not have are not offered there. */}
-      <footer
-        className={`flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line px-4 py-2 text-[11px] text-faint ${searching ? '' : '[@media(pointer:coarse)]:hidden'}`}
-      >
-        <span className="flex items-center gap-1 [@media(pointer:coarse)]:hidden">
-          <Kbd>↑</Kbd>
-          <Kbd>↓</Kbd> to move
-        </span>
-        <span className="flex items-center gap-1 [@media(pointer:coarse)]:hidden">
-          <Kbd>↵</Kbd> to choose
-        </span>
-        <span className="flex items-center gap-1 [@media(pointer:coarse)]:hidden">
-          <Kbd>Esc</Kbd> {parent ? 'to go back' : 'to close'}
-        </span>
-        {searching && items.length > 0 && <span className="ml-auto">Searching…</span>}
-      </footer>
+      <PaletteKeys
+        searching={searching}
+        found={items.length > 0}
+        looking={peek.shown}
+        nested={Boolean(parent)}
+        offerLook={peek.offered}
+      />
     </dialog>
+  );
+}
+
+/** The keys the palette answers to, along its foot. Keys a touch screen does not have are not offered there. */
+function PaletteKeys({
+  searching,
+  found,
+  looking,
+  nested,
+  offerLook,
+}: {
+  searching: boolean;
+  found: boolean;
+  /** Whether a quick look is open, which Escape closes first. */
+  looking: boolean;
+  /** Whether this is a second list, which Escape steps out of. */
+  nested: boolean;
+  /** Whether Right arrow has something to look at. */
+  offerLook: boolean;
+}) {
+  return (
+    <footer
+      className={`flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line px-4 py-2 text-[11px] text-faint ${searching ? '' : '[@media(pointer:coarse)]:hidden'}`}
+    >
+      <span className="flex items-center gap-1 [@media(pointer:coarse)]:hidden">
+        <Kbd>↑</Kbd>
+        <Kbd>↓</Kbd> to move
+      </span>
+      <span className="flex items-center gap-1 [@media(pointer:coarse)]:hidden">
+        <Kbd>↵</Kbd> to choose
+      </span>
+      <span className="flex items-center gap-1 [@media(pointer:coarse)]:hidden">
+        <Kbd>Esc</Kbd> {looking ? 'to close the look' : nested ? 'to go back' : 'to close'}
+      </span>
+      {offerLook ? (
+        <span className="flex items-center gap-1 [@media(pointer:coarse)]:hidden">
+          <Kbd>→</Kbd> to look
+        </span>
+      ) : null}
+      {searching && found && <span className="ml-auto">Searching…</span>}
+    </footer>
   );
 }
 

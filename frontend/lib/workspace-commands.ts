@@ -193,6 +193,7 @@ function personCommand(s: WorkspaceSources, open: readonly Project[], person: Pe
     group: 'People' as const,
     hint: person.kind === 'agent' ? 'Agent' : undefined,
     keywords: ['assigned', 'issues'],
+    peek: { kind: 'person' as const, id: person.userId },
   };
   const here =
     open.find((p) => p.id === s.currentProjectId) ?? (open.length === 1 ? open[0] : undefined);
@@ -235,6 +236,8 @@ function hitCommands(s: WorkspaceSources): Command[] {
         id: `${kind}:${hit.id}`,
         title: hit.title,
         group,
+        // An issue's hit names the issue; a document's is the document.
+        peek: { kind, id: kind === 'issue' ? (hit.issueId ?? hit.id) : hit.id },
         run: () => s.go(hitHref(s.workspaceId, hit)),
       }));
   return [...of('issue', 'Issues'), ...of('document', 'Documents')];
@@ -262,6 +265,7 @@ export function workspaceCommands(s: WorkspaceSources): { local: Command[]; foun
       title: `${issue.key} ${issue.title}`,
       group: 'Recent',
       keywords: ['recent', 'last', 'opened'],
+      peek: { kind: 'issue', id: issue.id },
       run: () => s.go(`/workspaces/${s.workspaceId}/issues/${issue.id}`),
     })),
     ...newIssueCommand(s, open),

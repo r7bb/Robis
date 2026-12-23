@@ -710,6 +710,22 @@ select:not([multiple]):not([size]):disabled {
 }
 
 /*
+ * The palette's quick look slides in from the list beside it; with reduced
+ * motion it is simply there.
+ */
+@keyframes palette-peek-in {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .palette-peek {
+    animation: palette-peek-in var(--micro) var(--ease);
+  }
+}
+
+/*
  * A story's bar (B2) fills over the time it shows. With reduced motion it is
  * full at once and nothing plays on its own (see `story-viewer.tsx`).
  */

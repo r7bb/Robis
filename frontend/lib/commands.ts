@@ -1,5 +1,6 @@
 import type { Role } from '@robis/shared';
 import { fold } from './fold.ts';
+import type { PeekTarget } from './palette-peek.ts';
 import { type Action, may } from './permissions.ts';
 import { nearWord } from './typo-match.ts';
 
@@ -47,6 +48,8 @@ export type Command = {
   children?: readonly Command[];
   /** Let a search find the children on their own ("done" finds "Change status to Done"). */
   flatten?: boolean;
+  /** What Right arrow shows beside the list: an issue, a document or a person. */
+  peek?: PeekTarget;
 };
 
 const START_OF_TITLE = 3;

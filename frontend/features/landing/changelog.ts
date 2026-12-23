@@ -68,6 +68,25 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-23',
     area: 'Product',
+    title: 'Quick look in the command palette',
+    brief:
+      'In the command palette, Right arrow on an issue, a document or a person opens a pane beside the list that shows it, and Left arrow or Escape closes it.',
+    summary:
+      'With an issue, a document or a person highlighted in the command palette, Right arrow opens a pane beside the list. An issue shows its key, title, status, who has it, when it is due and the first lines of its description; a document its title and first lines; a person their name, what they do here, their bio and their local time. Up and Down still move the list and the pane follows. Left arrow or Escape closes it and leaves you in the list, and Right arrow only opens it once the caret is at the end of what you typed, so it still moves the caret while you edit. Each row is read once the arrows rest, through the same reads as the issue and document pages. On screens narrower than 768 pixels there is no pane, and under reduced motion it does not slide in.',
+    checked:
+      'Tests check which rows have a quick look (issues and documents found by search, recent issues and people, but not boards, channels, pages or the search row), what each key does (Right only on a wide screen, at the end of the field and with no modifier held; Left and Escape close it first; Up and Down left to the list), and how the first lines, the person’s details and the caret are read. Lint, typecheck and knip pass; it has not yet been looked at in a browser.',
+    feature: {
+      name: 'Quick look',
+      where: 'The command palette (Ctrl K or Cmd K), Right arrow on an issue, document or person',
+      layers: [
+        'Screen: a pane beside the list that follows the highlight, named for screen readers',
+        'Data: the issue, document and member reads the rest of the app already makes',
+      ],
+    },
+  },
+  {
+    date: '2026-12-23',
+    area: 'Product',
     title: 'A calm "You\'re clear" when the inbox\'s Priority tab is empty',
     brief:
       'When nothing is left in the inbox\'s Priority tab, it now shows a tick and "You\'re clear" with what lands there next, instead of one grey line.',
