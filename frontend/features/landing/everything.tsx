@@ -111,7 +111,7 @@ export function Everything() {
       {...auto.hostProps}
       data-tints="bright"
       aria-labelledby="everything-title"
-      className="relative px-[clamp(1rem,3vw,2.5rem)] pb-[clamp(5rem,14vh,9rem)]"
+      className="relative px-[clamp(1rem,3vw,2.5rem)] pb-[clamp(1.5rem,4vh,3rem)]"
     >
       <div className="mx-auto max-w-[1400px]">
         <h2

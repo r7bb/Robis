@@ -200,7 +200,8 @@ export function DayScene() {
         </div>
       ))}
       <span data-now="" className="pointer-events-none absolute inset-x-0 top-0 h-full">
-        <span className="absolute inset-x-0 top-0 flex items-center gap-1">
+        {/* Over the events only, its dot on their edge, so the hours stay readable. */}
+        <span className="absolute left-[3.5rem] right-0 top-0 flex items-center gap-1">
           <span className="size-2 rounded-full bg-tint-coral-ink" />
           <span className="h-0.5 flex-1 rounded-full bg-tint-coral-ink" />
         </span>
