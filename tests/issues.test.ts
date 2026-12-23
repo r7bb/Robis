@@ -286,4 +286,32 @@ describe('board order (C1)', () => {
     });
     expect(bad.statusCode).toBe(400);
   });
+
+  test('a new issue asked into a gap lands there, in its column, and a bad key is refused', async () => {
+    const owner = await createActor('Placer');
+    const workspace = await createWorkspace(owner);
+    const project = await createProject(owner, workspace.id);
+    const url = `/workspaces/${workspace.id}/projects/${project.id}/issues`;
+    const file = async (payload: Record<string, unknown>) =>
+      request(url, { method: 'POST', actor: owner, payload });
+    const lower = (await file({ title: 'Lower' })).json().issue;
+    const upper = (await file({ title: 'Upper' })).json().issue;
+
+    const between = positionBetween(upper.position, lower.position);
+    const placed = await file({ title: 'Between', status: 'IN_PROGRESS', position: between });
+    expect(placed.statusCode).toBe(201);
+    expect(placed.json().issue).toMatchObject({ position: between, status: 'IN_PROGRESS' });
+
+    // Read back as the board reads it: in its place, between the two.
+    const { issues } = (await request(url, { actor: owner })).json();
+    const order = [...issues]
+      .sort((a: { position: string }, b: { position: string }) =>
+        a.position < b.position ? -1 : 1,
+      )
+      .map((issue: { title: string }) => issue.title);
+    expect(order).toEqual(['Upper', 'Between', 'Lower']);
+
+    const bad = await file({ title: 'Nowhere', position: '<script>' });
+    expect(bad.statusCode).toBe(400);
+  });
 });

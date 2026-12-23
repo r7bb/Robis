@@ -24,7 +24,8 @@ export type BoardState = {
   pending: number;
   /** True until the first local read resolves. */
   loading: boolean;
-  createIssue: (input: { title: string; priority?: IssuePriority }) => Promise<void>;
+  /** Files an issue on this device; resolves with it once it is on the board here. */
+  createIssue: (input: NewIssue) => Promise<LocalIssue>;
   updateIssue: (
     issueId: string,
     input: Partial<{
@@ -37,6 +38,17 @@ export type BoardState = {
   deleteIssue: (issueId: string) => Promise<void>;
   /** Pull server state, e.g. after a realtime event. */
   refresh: () => Promise<void>;
+};
+
+/**
+ * A new issue from the board: its title, and a priority; added in a gap
+ * between two cards, also its column's status and its place there.
+ */
+type NewIssue = {
+  title: string;
+  priority?: IssuePriority;
+  status?: IssueStatus;
+  position?: string;
 };
 
 /**
@@ -151,11 +163,12 @@ export function useOfflineBoard(workspaceId: string, projectId: string): BoardSt
   );
 
   const createIssue = useCallback(
-    async (input: { title: string; priority?: IssuePriority }) => {
-      await engine.createIssue(workspaceId, projectId, input);
+    async (input: NewIssue) => {
+      const issue = await engine.createIssue(workspaceId, projectId, input);
       // Repaint from the local store before the network is touched.
       await readLocal();
       void sync();
+      return issue;
     },
     [engine, workspaceId, projectId, readLocal, sync],
   );

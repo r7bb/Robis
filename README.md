@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Add an issue right where it goes on the board.** On a board ordered by
+  hand, point at the gap between two cards and a thin line with a + appears:
+  press it, type a title and press Enter, and the issue lands in that column
+  at exactly that place, for everyone, offline too.
 - **Catch up one card at a time.** The Inbox page offers Catch up one at a
   time: every unread entry as a card in a stack, what needs you first. Swipe
   right for done, left to snooze till tomorrow, up or tap to open it, with
@@ -275,10 +279,6 @@ no write lost and nothing done twice.
 - **Issues open out of their card.** Opening an issue from a board card or a
   table row now grows the card into the issue, its title flying up to the
   heading, and closing it shrinks it back into the same card.
-- **Polls in chat rooms.** Start a poll from the message box in any room: a
-  question, two to ten answers, one pick each or more if you allow it, and a
-  closing time if you want one. Everyone in the room votes and sees the
-  count change as votes come in.
 
 <!-- latest:end -->
 

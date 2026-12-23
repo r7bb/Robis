@@ -21,6 +21,8 @@ export type QueuedMutation =
         description?: string;
         status?: IssueStatus;
         priority?: IssuePriority;
+        /** Where on the board it goes, when added in a gap between cards. */
+        position?: string;
         triage?: boolean;
       };
       queuedAt: number;

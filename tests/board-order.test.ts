@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { dropPosition } from '@robis/web/lib/board-order.ts';
+import { dropPosition, positionInGap } from '@robis/web/lib/board-order.ts';
 
 /** Where a dropped card lands (C1): between the cards it was dropped between. */
 
@@ -25,5 +25,30 @@ describe('dropping a card', () => {
 
   test('a slot past the end is the end', () => {
     expect(dropPosition(column, 'a', 99) > 'a2').toBe(true);
+  });
+});
+
+describe('a new card in a gap', () => {
+  test('between two cards gives a key between theirs', () => {
+    const key = positionInGap(column, 1);
+    expect(key > 'a0' && key < 'a1').toBe(true);
+  });
+
+  test('above the first, below the last, and in an empty column', () => {
+    expect(positionInGap(column, 0) < 'a0').toBe(true);
+    expect(positionInGap(column, 3) > 'a2').toBe(true);
+    expect(positionInGap([], 0)).toBe(dropPosition([], 'x', 0));
+  });
+
+  test('is the key a card from elsewhere dropped in that gap gets', () => {
+    for (const gap of [0, 1, 2, 3]) {
+      expect(positionInGap(column, gap)).toBe(dropPosition(column, 'elsewhere', gap));
+    }
+  });
+
+  test('beside a card made offline, the nearest card with a key bounds it', () => {
+    const withOffline = [card('a', 'a0'), card('new', null), card('b', 'a1')];
+    const key = positionInGap(withOffline, 2);
+    expect(key > 'a0' && key < 'a1').toBe(true);
   });
 });

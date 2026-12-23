@@ -96,6 +96,7 @@ export interface SyncTransport {
       description?: string;
       status?: IssueStatus;
       priority?: IssuePriority;
+      position?: string;
     },
     idempotencyKey: string,
     queuedForMs?: number,
@@ -441,6 +442,8 @@ export class SyncEngine {
       description?: string;
       status?: IssueStatus;
       priority?: IssuePriority;
+      /** Its place on the board, when added in a gap between two cards. */
+      position?: string;
       triage?: boolean;
     },
   ): Promise<LocalIssue> {
@@ -458,7 +461,8 @@ export class SyncEngine {
       assigneeId: null,
       assigneeName: null,
       projectId,
-      position: null,
+      // Added in a gap, it sits there at once; otherwise it has no key until it syncs.
+      position: input.position ?? null,
       updatedAt: null,
       pending: true,
     };

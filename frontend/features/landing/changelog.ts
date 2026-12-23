@@ -46,6 +46,28 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-23',
     area: 'Product',
+    title: 'Add an issue right where it goes on the board',
+    brief:
+      'On a board ordered by hand, point at the gap between two cards and a thin line with a + appears: press it, type a title and press Enter, and the issue lands in that column at exactly that place, for everyone, offline too.',
+    summary:
+      "A board ordered by hand now takes a new issue in any gap: above the first card, between two, or below the last. Point at the gap and a thin line with a small + shows there; from the keyboard, the gaps either side of the focused card show theirs, so Tab meets two more stops rather than one for every card. Each + is a button named for the cards around it, such as Add an issue between GTM-3 and GTM-7. Pressing it opens a title field in the gap itself, with a label that says where. Enter files the issue there, Escape or Shift-Enter put the field away and return to the +, and !urgent, !high, !medium or !low in the title set its priority, as quick capture reads them. The issue takes that column's status and the place a card dropped in that gap would take, worked out by the same rule a drag uses, so it lands exactly there, stays there after a reload and shows there for others as soon as it reaches the server. It goes through the same offline queue as the add at the top: with no network it shows at once in its place, marked Unsynced, and is sent later. Focus moves to the new card when it is filed. On a sorted board, where a place would mean nothing, on a touch screen with no hover, and while a card is being moved, there is no + between the cards; the add at the top is as it was. With reduced motion turned on, the line appears without growing.",
+    checked:
+      "Tests check when the gaps are offered (ordered by hand, may add issues, a pointer, nothing being moved), which gaps show a + (all while pointed at, only the two beside a focused card from the keyboard, and an open one always), how each + is named (between two keys, above the first, below the last, the column when empty, a title for a card not yet synced), the field's keys, which gap an open field stays in as cards come and go, and what is filed: the title, a !high priority taken out of it, the column's status and the very key a card dropped in that gap would get. The sync engine test files an issue into a gap with no network and checks it sits in its place at once and that the server is asked for that place; the API test on its own database files one between two cards and reads the board back in that order, and refuses a malformed place. In Chrome, on a stand-in page that draws the real column with made-up cards and no server behind it, the cards did not move when the gaps appeared, pointing at a gap showed the line and +, pressing it opened the labelled field in the gap, Fix the login !high filed a high priority issue between the two cards and focused it, Tab from that card reached the + below it, and Escape and Shift-Enter each put the field away with focus back on the +. Lint, typecheck and knip pass; it has not yet been tried in the running app.",
+    feature: {
+      name: 'Add an issue right where it goes',
+      where:
+        'A board ordered by hand: the gap between two cards, above the first or below the last',
+      layers: [
+        'Screen: a line and a + in each gap, shown on hover or beside the focused card, and a title field that opens in the gap',
+        'Sync: a new issue can carry its place, kept on the device at once and sent with it through the offline queue',
+        "API: filing an issue takes an optional place on the board, checked as a move's is; left out, it goes to the top as before",
+        "Data: nothing new is stored; the place is the card's ordinary board position",
+      ],
+    },
+  },
+  {
+    date: '2026-12-23',
+    area: 'Product',
     title: 'Catch up one card at a time',
     brief:
       'The Inbox page offers Catch up one at a time: every unread entry as a card in a stack, what needs you first. Swipe right for done, left to snooze till tomorrow, up or tap to open it, with buttons and keys for the same.',

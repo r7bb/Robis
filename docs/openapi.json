@@ -7794,6 +7794,10 @@
                       }
                     ]
                   },
+                  "position": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][0-9A-Za-z]{1,79}$"
+                  },
                   "triage": {
                     "type": "boolean"
                   }

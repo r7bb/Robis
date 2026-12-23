@@ -269,6 +269,11 @@ export const createIssueSchema = z.object({
   /** Filed as a sub-issue of this one, in the same project (C1). */
   parentId: uuid.nullable().optional(),
   /**
+   * Where the card sits on the board, when it is added in a gap between two
+   * others (see `ordering.ts`); left out, it goes to the top.
+   */
+  position: positionSchema.optional(),
+  /**
    * Asks for the triage inbox, as something shared to Robis does; honoured
    * only where the project has triage on, and ignored otherwise.
    */

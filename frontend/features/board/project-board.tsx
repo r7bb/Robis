@@ -84,6 +84,8 @@ import { ColumnHeading, ColumnOptions } from './column-head.tsx';
 import { ColumnJump } from './column-jump.tsx';
 import { FoldButton, FoldedStrip } from './folded-column.tsx';
 import { columnTemplate, useFoldedColumns } from './folded-columns.ts';
+import { offersGapAdd } from './gap-add.ts';
+import { GapList } from './gap-list.tsx';
 import { MoveUndo } from './move-undo-toast.tsx';
 import { NewIssueForm } from './new-issue-form.tsx';
 import { OtherView } from './other-view.tsx';
@@ -322,6 +324,14 @@ export function ProjectBoard({
   if (workspace.isError) return <ErrorState message={(workspace.error as Error).message} />;
 
   const movable = canMoveCards(canEdit, manual);
+  // Adding an issue in the gap between two cards (gap-list.tsx).
+  const gapAdd = offersGapAdd({
+    manual,
+    canCreate,
+    touchFirst,
+    dragging: drag.dragging,
+    lifted: drag.lifted,
+  });
   const { openOnEnter, moveByKey, peekOnPlainClick } = cardEvents(peek, drag, keepFocusOn);
 
   function onCreate(event: FormEvent) {
@@ -528,8 +538,13 @@ export function ProjectBoard({
                         </ColumnOptions>
                       </div>
 
-                      <ul className="mt-2 min-h-12 flex-1 space-y-1.5">
-                        {columnIssues.map((issue, index) => (
+                      <GapList
+                        status={column}
+                        cards={columnIssues}
+                        offered={gapAdd}
+                        onAdd={board.createIssue}
+                        end={<DropSlot shown={drag.slotAt(column, columnIssues.length)} />}
+                        items={columnIssues.map((issue, index) => (
                           <Fragment key={issue.id}>
                             <DropSlot shown={drag.slotAt(column, index)} />
                             <li
@@ -592,8 +607,7 @@ export function ProjectBoard({
                             </li>
                           </Fragment>
                         ))}
-                        <DropSlot shown={drag.slotAt(column, columnIssues.length)} />
-                      </ul>
+                      />
                     </div>
                   </section>
                 );

@@ -148,7 +148,8 @@ function removedMeanwhile(input: UpdateIssueInput, error: unknown): unknown {
 
 /**
  * File an issue in the caller's transaction: take the project's next number,
- * check its parent, put it at the top of the board, and record it.
+ * check its parent, put it where it was asked (or at the top of the board),
+ * and record it.
  */
 export async function fileIssue(
   tx: Tx,
@@ -204,13 +205,9 @@ export async function fileIssue(
   // turned off in between is seen here rather than leaving an orphan inbox.
   const waits = waitsInTriage(toTriage, onlyTriage, bumped.triageEnabled);
 
-  // A new card goes to the top of the board: before the project's first.
-  const [first] = await tx
-    .select({ position: issues.position })
-    .from(issues)
-    .where(eq(issues.projectId, projectId))
-    .orderBy(asc(issues.position))
-    .limit(1);
+  // A new card goes where it was asked to (added in a gap between two
+  // cards), else to the top of the board: before the project's first.
+  const position = input.position ?? (await topPosition(tx, projectId));
 
   const [created] = await tx
     .insert(issues)
@@ -232,7 +229,7 @@ export async function fileIssue(
       estimateMinutes: input.estimateMinutes ?? null,
       parentId: input.parentId ?? null,
       delegateId: delegateOf(user),
-      position: positionBetween(null, first?.position ?? null),
+      position,
       createdBy: user.id,
     })
     .returning();
@@ -266,6 +263,17 @@ export async function fileIssue(
   }
 
   return { ...created!, key: `${bumped.key}-${bumped.number}` };
+}
+
+/** A key above every card on a project's board. */
+async function topPosition(tx: Tx, projectId: string): Promise<string> {
+  const [first] = await tx
+    .select({ position: issues.position })
+    .from(issues)
+    .where(eq(issues.projectId, projectId))
+    .orderBy(asc(issues.position))
+    .limit(1);
+  return positionBetween(null, first?.position ?? null);
 }
 
 /**

@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Add an issue right where it goes on the board** (2026-12-23). On a board
+  ordered by hand, point at the gap between two cards and a thin line with a
+  + appears: press it, type a title and press Enter, and the issue lands in
+  that column at exactly that place, for everyone, offline too.
 - **Catch up one card at a time** (2026-12-23). The Inbox page offers Catch
   up one at a time: every unread entry as a card in a stack, what needs you
   first. Swipe right for done, left to snooze till tomorrow, up or tap to

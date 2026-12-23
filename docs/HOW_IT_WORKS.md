@@ -45,6 +45,11 @@ issue, and whoever has the issue hears when it becomes blocked and when it is
 free to start. Under its status, the issue page says how long it has been there
 and opens to the time spent in each status all told, read from the moves the
 audit trail keeps.
+An issue is added from the field at the top of a board, or, on a board ordered
+by hand, right where it goes: point at the gap between two cards (or Tab to it
+from a card) and press the + there. It takes that column's status and the place
+a card dropped in that gap would take, works offline like the field at the top,
+and shows in the same place for everyone.
 Anyone can watch a board to hear of each issue that arrives on it, filed
 straight onto it or accepted from its triage.
 

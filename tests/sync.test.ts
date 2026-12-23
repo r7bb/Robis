@@ -55,7 +55,13 @@ class FakeTransport implements SyncTransport {
   async createIssue(
     _workspaceId: string,
     projectId: string,
-    body: { id: string; title: string; description?: string; status?: LocalIssue['status'] },
+    body: {
+      id: string;
+      title: string;
+      description?: string;
+      status?: LocalIssue['status'];
+      position?: string;
+    },
     idempotencyKey: string,
     queuedForMs?: number,
   ) {
@@ -78,14 +84,16 @@ class FakeTransport implements SyncTransport {
       assigneeId: null,
       assigneeName: null,
       projectId,
-      // As the API does: a new card goes before the project's first.
-      position: positionBetween(
-        null,
-        [...this.serverIssues.values()]
-          .filter((i) => i.projectId === projectId)
-          .map((i) => i.position!)
-          .sort()[0] ?? null,
-      ),
+      // As the API does: where it was asked to go, else before the project's first.
+      position:
+        body.position ??
+        positionBetween(
+          null,
+          [...this.serverIssues.values()]
+            .filter((i) => i.projectId === projectId)
+            .map((i) => i.position!)
+            .sort()[0] ?? null,
+        ),
       updatedAt: new Date(clock).toISOString(),
       pending: false,
     };
@@ -259,6 +267,35 @@ describe('writing while offline', () => {
 
     expect(await engine.queue.size()).toBe(20);
     expect(await engine.localIssues(PROJECT)).toHaveLength(20);
+  });
+});
+
+describe('a card added in a gap', () => {
+  test('sits in its place at once, offline, and the server is asked for that place', async () => {
+    const top = await engine.createIssue(WORKSPACE, PROJECT, { title: 'Top' });
+    const bottom = await engine.createIssue(WORKSPACE, PROJECT, { title: 'Bottom' });
+    await engine.flush();
+    const [first, second] = await engine.localIssues(PROJECT);
+    expect([first!.id, second!.id]).toEqual([bottom.id, top.id]);
+
+    const between = positionBetween(first!.position, second!.position);
+    const added = await engine.createIssue(WORKSPACE, PROJECT, {
+      title: 'Between',
+      status: 'IN_PROGRESS',
+      position: between,
+    });
+    expect(added.position).toBe(between);
+    expect((await engine.localIssues(PROJECT)).map((issue) => issue.title)).toEqual([
+      'Bottom',
+      'Between',
+      'Top',
+    ]);
+
+    await engine.flush();
+    expect(transport.serverIssues.get(added.id)?.position).toBe(between);
+    expect(transport.serverIssues.get(added.id)?.status).toBe('IN_PROGRESS');
+    const [, middle] = await engine.localIssues(PROJECT);
+    expect(middle).toMatchObject({ id: added.id, position: between, pending: false });
   });
 });
 
