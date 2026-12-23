@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A card for issue keys in chat** (2026-12-23). Resting the pointer on an
+  issue key in a chat message, or reaching it with Tab, now shows a small
+  card with the title, status, assignee, due day and a Blocked mark.
 - **The name leads the opening, and the board takes a hand** (2026-12-23).
   Robis now stands large at the left of the first screen and wakes under the
   pointer, with its R in loose pieces beside it, and the tiles on the board

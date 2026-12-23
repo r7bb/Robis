@@ -2,7 +2,8 @@
 
 import { type DueTone, describeDue, localToday } from '../../lib/due-date.ts';
 
-const TONES: Record<DueTone, string> = {
+/** How each due tone looks: louder as the day nears, red once it has passed. */
+export const DUE_TONES: Record<DueTone, string> = {
   overdue: 'bg-rose-400/10 px-1.5 text-rose-300',
   soon: 'text-amber-300',
   later: 'text-muted',
@@ -15,7 +16,7 @@ export function DueChip({ dueOn, finished }: { dueOn: string; finished: boolean 
   return (
     <time
       dateTime={dueOn}
-      className={`inline-flex rounded py-0.5 text-[10px] font-medium tabular-nums ${TONES[tone]}`}
+      className={`inline-flex rounded py-0.5 text-[10px] font-medium tabular-nums ${DUE_TONES[tone]}`}
     >
       {text}
     </time>

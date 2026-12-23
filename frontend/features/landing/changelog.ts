@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-23',
+    area: 'Product',
+    title: 'A card for issue keys in chat',
+    brief:
+      'Resting the pointer on an issue key in a chat message, or reaching it with Tab, now shows a small card with the title, status, assignee, due day and a Blocked mark.',
+    summary:
+      'Issue keys in chat messages, such as REL-4, were plain buttons that opened the issue. Now, once the pointer rests on one for 300 milliseconds, or as soon as it is reached by keyboard, a card shows under it (or over it, near the bottom of the screen) with the key, the title, the status, who has it, when it is due and, if it waits on unfinished work, Blocked. It goes on leaving, on blur, on Escape and when the list scrolls. The card only describes the key, for screen readers as well, and the issue is asked for only while the card shows and kept for 30 seconds, so pressing a key already looked at opens it without asking again. A tap on a phone opens the issue as before.',
+    checked:
+      "Tests check the card's words (the status as its column names it, nobody or a former member as the assignee, due wording that never calls finished work overdue, Blocked only while a blocker is unfinished, the issue it was given left unchanged), its place (under the key, over it near the bottom of the screen, never past either side) and its timing. Lint, typecheck and knip pass; it has not yet been looked at in a browser.",
+  },
+  {
+    date: '2026-12-23',
     area: 'Site',
     title: 'The name leads the opening, and the board takes a hand',
     brief:

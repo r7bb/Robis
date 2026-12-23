@@ -1,7 +1,7 @@
 'use client';
 
 import { contracts } from '@robis/shared';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { LinkedText } from '../../components/linked-text.tsx';
@@ -10,6 +10,7 @@ import { splitIssueKeys } from '../../lib/issue-keys.ts';
 import { boardHref, PEEK_PARAM, withParam } from '../../lib/links.ts';
 import { useMyId, usePeople } from '../../lib/use-people.ts';
 import { MentionText } from '../feed/mention-text.tsx';
+import { IssueHoverCard, issueKeyQuery, useIssueHoverCard } from './issue-hover-card.tsx';
 
 /**
  * A message's text, with each web address a link, each issue key in it
@@ -52,16 +53,22 @@ export function MessageBody({ workspaceId, body }: { workspaceId: string; body: 
   );
 }
 
-/** One key: looked up when pressed, then the issue opens over its board. */
+/**
+ * One key: looked up when pressed, then the issue opens over its board.
+ * Rested on, or reached by keyboard, it shows a card with the issue's
+ * title, status, assignee, due day and whether it is blocked.
+ */
 function IssueKeyLink({ workspaceId, issueKey }: { workspaceId: string; issueKey: string }) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [missing, setMissing] = useState(false);
+  const card = useIssueHoverCard();
 
   async function open() {
+    card.close();
     try {
-      const { issue } = await call(contracts['issues.byKey'], {
-        params: { workspaceId, key: issueKey },
-      });
+      // The card's own query, so a key already looked at opens at once.
+      const { issue } = await queryClient.fetchQuery(issueKeyQuery(workspaceId, issueKey));
       router.push(withParam(boardHref(workspaceId, issue.projectId), '', PEEK_PARAM, issue.id));
     } catch {
       // Deleted since it was written, or never there: say so where it is.
@@ -70,15 +77,27 @@ function IssueKeyLink({ workspaceId, issueKey }: { workspaceId: string; issueKey
   }
 
   return (
-    <button
-      type="button"
-      onClick={() => void open()}
-      title={missing ? `${issueKey} is not an issue here any more` : `Open ${issueKey}`}
-      className={`rounded px-1 font-mono text-[0.85em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
-        missing ? 'text-faint line-through' : 'bg-accent/15 text-accent-soft hover:bg-accent/25'
-      }`}
-    >
-      {issueKey}
-    </button>
+    <>
+      <button
+        type="button"
+        onClick={() => void open()}
+        {...(missing ? {} : card.triggerProps)}
+        title={missing ? `${issueKey} is not an issue here any more` : undefined}
+        aria-label={missing ? undefined : `Open ${issueKey}`}
+        className={`rounded px-1 font-mono text-[0.85em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
+          missing ? 'text-faint line-through' : 'bg-accent/15 text-accent-soft hover:bg-accent/25'
+        }`}
+      >
+        {issueKey}
+      </button>
+      {card.place && !missing ? (
+        <IssueHoverCard
+          id={card.id}
+          workspaceId={workspaceId}
+          issueKey={issueKey}
+          place={card.place}
+        />
+      ) : null}
+    </>
   );
 }

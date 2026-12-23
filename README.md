@@ -239,6 +239,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A card for issue keys in chat.** Resting the pointer on an issue key in
+  a chat message, or reaching it with Tab, now shows a small card with the
+  title, status, assignee, due day and a Blocked mark.
 - **The name leads the opening, and the board takes a hand.** Robis now
   stands large at the left of the first screen and wakes under the pointer,
   with its R in loose pieces beside it, and the tiles on the board can be
@@ -247,9 +250,6 @@ no write lost and nothing done twice.
   tabs.** The landing page shows what Robis does in four small scenes that
   play on their own, the board under the promise fills the lower half of the
   screen, and the questions sit in a stack of coloured tabs.
-- **Your day waits for the morning.** Opened in the small hours, Your day on
-  the home now plans from nine instead of filling the night with focus
-  blocks, and it shows the first five with the rest a click away.
 
 <!-- latest:end -->
 
