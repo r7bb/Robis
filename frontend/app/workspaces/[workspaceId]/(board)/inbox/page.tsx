@@ -1,6 +1,10 @@
 'use client';
 
+import { useState } from 'react';
+import { CatchUpDeck } from '../../../../../components/catch-up-deck.tsx';
+import { CatchUpStart } from '../../../../../components/catch-up-start.tsx';
 import { InboxList } from '../../../../../components/inbox-list.tsx';
+import { catchUpCards } from '../../../../../lib/catch-up-deck.ts';
 import { usePageTitle } from '../../../../../lib/page-title.ts';
 import { useInboxView } from '../../../../../lib/use-inbox-view.ts';
 
@@ -13,19 +17,34 @@ const HEADING = (
  * rather than a panel over the page. The same list as the bell's panel
  * (components/inbox-list.tsx), with room and finger-sized targets.
  * Notifications span every workspace you belong to; each entry links back
- * into the one it came from.
+ * into the one it came from. With anything unread, it offers to go through
+ * it one card at a time (components/catch-up-deck.tsx).
  */
 export default function InboxPage() {
   usePageTitle('Inbox');
   const view = useInboxView(true);
+  const [catchingUp, setCatchingUp] = useState(false);
+  const unreadCards = catchUpCards(
+    (view.inbox.data?.notifications ?? []).filter((one) => !view.held.has(one.id)),
+  ).length;
 
   return (
     <div className="mx-auto w-full max-w-3xl pb-[max(2.5rem,env(safe-area-inset-bottom))] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-4 sm:px-6 sm:pt-8">
       {view.inbox.data ? (
-        <InboxList view={view} layout="page" heading={HEADING} />
+        <InboxList
+          view={view}
+          layout="page"
+          heading={HEADING}
+          above={
+            unreadCards > 0 || catchingUp ? (
+              <CatchUpStart count={unreadCards} onStart={() => setCatchingUp(true)} />
+            ) : null
+          }
+        />
       ) : (
         <InboxWaiting failed={view.inbox.isError} onRetry={() => void view.inbox.refetch()} />
       )}
+      {catchingUp ? <CatchUpDeck view={view} onClose={() => setCatchingUp(false)} /> : null}
     </div>
   );
 }

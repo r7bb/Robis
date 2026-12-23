@@ -22,6 +22,14 @@ whoever started it can close it.
 thread, replies nest, whoever asked marks the answer, and a thread can link
 the issues it raised.
 
+**An inbox that puts what needs you first.** Mentions, work given to you and
+anything due or waiting on you sit under Priority, most pressing first, each
+with the reason it is there; the rest is under Other, and what you snoozed
+waits under Later until its time. On the Inbox page, Catch up one at a time
+deals every unread entry as a card in a stack: swipe right for done, left to
+snooze till tomorrow, up or tap to open it, or use the buttons or keys, and
+Undo puts the last card back.
+
 **Documents that merge.** Two people can type in the same paragraph. Yjs CRDTs
 over a WebSocket gateway, so edits converge without a lock and without losing a
 keystroke.

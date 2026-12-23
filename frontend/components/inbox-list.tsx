@@ -69,12 +69,15 @@ export function InboxList({
   heading,
   layout,
   onEntryOpen,
+  above,
 }: {
   /** The inbox to show, from `useInboxView`. */
   view: InboxView;
   /** What heads it: the panel's name, or the page's own heading. */
   heading: ReactNode;
   layout: InboxLayout;
+  /** Between the heading and the list: the page's way to catch up one card at a time. */
+  above?: ReactNode;
   /** After an entry is opened (and marked read): the panel shuts. */
   onEntryOpen?: () => void;
 }) {
@@ -135,6 +138,7 @@ export function InboxList({
           </button>
         )}
       </div>
+      {above}
 
       <div className={look.body}>
         <InboxTabs current={tab} unread={tabUnread} onChoose={setTab} roomy={look.roomyTabs} />

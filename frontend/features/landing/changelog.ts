@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-23',
     area: 'Product',
+    title: 'Catch up one card at a time',
+    brief:
+      'The Inbox page offers Catch up one at a time: every unread entry as a card in a stack, what needs you first. Swipe right for done, left to snooze till tomorrow, up or tap to open it, with buttons and keys for the same.',
+    summary:
+      'With anything unread, the Inbox page (the Inbox tab on a phone) starts with Catch up one at a time. It opens a full screen stack of cards, one for each unread entry, Priority first in its order and then Other, with comments on one issue folded into one card as the list folds them. Each card says why it needs you when it is in Priority, who did what and to what, where it is (an issue and its title, a room, a thread, the feed), how long ago, and the words the entry already carries, such as a comment or a reply; a direct message still shows only who wrote. The next card peeks out behind the top one. Swipe the top card right to mark it done (read), left to snooze it till tomorrow morning, and up, or tap it, to open it where it happened, which marks it read and closes the deck. The card follows the finger and tilts a little, says what letting go will do, and springs back if the swipe was too short. Done, Snooze and Open are also buttons under the card, and the keys work at any width: Right or E for done, Left or H to snooze, Enter to open, Z to undo and Escape to close. Undo puts the last card back on top: that move is held rather than sent, so taking it back needs nothing undone on the server, and it is sent with the next move or when the deck closes. When the stack is empty the deck says All caught up, with a way back to the inbox. With reduced motion turned on, nothing flies: the next card is simply there. The deck is a dialog named Catch up, a screen reader hears the position ("3 of 12") and what was just done, the card behind is never focused or read out, and every action is a real button.',
+    checked:
+      "Tests check the cards a deck is dealt (unread only, nothing waiting under Later, Priority before Other, one card for comments on one issue carrying every id), where a card says it is from, the deck's moves (the top card and the one behind, the position, only the last move held for Undo and the one before it sent with the next, Undo once only, closing sending what is held, a card gone from the inbox meanwhile passed over, nothing changed in place), its keys, and the swipe: which way a finger is going, a third of the way or a flick acting and anything shorter springing back, what the card says it will do by distance alone, the tilt kept small, and where a card flies. In Chrome, on a stand-in page with made-up entries and no server behind it, at phone and laptop widths: the deck opened with focus on the top card and the next one showing behind it, touches dragged right and left followed the finger, tilted, showed Done or Snooze and acted, a short slow drag sprang back, a quick drag up opened the entry and closed the deck, E, H and Z did done, snooze and undo with the position read out each time, the last card led to All caught up with Undo still offered, and Escape closed it with focus back on the way in. With no server the sends failed, and the deck said so. Lint, typecheck and knip pass; it has not yet been tried in the running app.",
+    feature: {
+      name: 'Catch up one card at a time',
+      where: 'Inbox: Catch up one at a time, above the list, whenever anything is unread',
+      layers: [
+        'Screen: a full screen stack of cards that follow the finger, Done, Snooze and Open buttons, keys, Undo, and an All caught up end',
+        "API: the inbox's own routes to mark an entry read and to snooze it; nothing new",
+        'Data: nothing new is stored; the last move waits in the page until the next one or until the deck closes',
+      ],
+    },
+  },
+  {
+    date: '2026-12-23',
+    area: 'Product',
     title: 'Issues open out of their card',
     brief:
       'Opening an issue from a board card or a table row now grows the card into the issue, its title flying up to the heading, and closing it shrinks it back into the same card.',

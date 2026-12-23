@@ -40,7 +40,7 @@ const namesIssue = (item: NotificationItem) =>
  * A nudge about creating your first workspace has no workspace to link to, so
  * it falls back to the index -- which is exactly where the action is.
  */
-function hrefFor(item: NotificationItem): string {
+export function hrefFor(item: NotificationItem): string {
   // A nudge opens its guide rather than dumping the reader somewhere and
   // leaving them to work out what was being suggested.
   if (item.kind === 'nudge' && item.payload.nudge) {
@@ -106,7 +106,8 @@ function plainHeadline(item: NotificationItem): string | null {
   return item.kind === 'no_answer' ? noAnswerSentence(item) : null;
 }
 
-function headlineFor(item: NotificationItem, reasoned: boolean) {
+/** What an entry says first: who did what, and to what. The catch-up deck's cards say it too. */
+export function headlineFor(item: NotificationItem, reasoned: boolean) {
   const plain = plainHeadline(item);
   if (plain) return plain;
   if (reasoned && SAYS_WHEN.has(item.kind)) return subjectOnly(item);
@@ -163,7 +164,8 @@ function headlineFor(item: NotificationItem, reasoned: boolean) {
   );
 }
 
-function bodyFor(item: NotificationItem, reasoned: boolean): string | undefined {
+/** The words under an entry's headline: a comment's or message's own, or what it is about. */
+export function bodyFor(item: NotificationItem, reasoned: boolean): string | undefined {
   // Its title is the headline already.
   if (reasoned && item.kind === 'issue_due') return undefined;
   if (item.kind === 'invitation') return 'Accept or decline it on your workspaces page.';

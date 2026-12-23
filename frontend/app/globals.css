@@ -1420,6 +1420,44 @@ select:not([multiple]):not([size]):disabled {
     animation: pull-spin 0.8s linear infinite;
   }
 }
+
+/* Catching up one card at a time (components/catch-up-deck.tsx): the card
+   behind sits a little lower and smaller, and rises into place when the top
+   one goes; a card done or snoozed flies off the way it went, and one put
+   back by Undo comes in from there. With less motion asked for, each change
+   is instant: the deck never draws a card flying then. */
+.deck-card[data-place="peek"] {
+  translate: 0 26px;
+  scale: 0.95;
+}
+@keyframes deck-fling {
+  to {
+    translate: var(--fling-x) var(--fling-y);
+    rotate: var(--fling-turn);
+    opacity: 0;
+  }
+}
+@keyframes deck-back {
+  from {
+    translate: var(--back-x) var(--back-y);
+    rotate: var(--back-turn);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .deck-card {
+    transition:
+      translate var(--quick) var(--ease),
+      scale var(--quick) var(--ease),
+      opacity var(--quick) var(--ease);
+  }
+  .deck-fling {
+    animation: deck-fling var(--quick) cubic-bezier(0.4, 0, 1, 1) forwards;
+  }
+  .deck-card[data-returning] {
+    animation: deck-back var(--quick) var(--ease);
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   dialog[open]:not(.palette):not(.story-viewer):not([data-sheet]):not(.action-sheet) {
     animation: dialog-in var(--quick) var(--ease);
