@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-23',
     area: 'Site',
+    title: 'The How it works heading reads clearly on the light page',
+    brief:
+      'The quieter lines of the big heading on How it works were a shade too faint on the light page. They are a little darker now.',
+    summary:
+      'The heading on How it works prints its first line in full ink and the lines after it quieter. On the light page those quieter lines came to about 3.0 to 1, just under what large text needs. They are now 55 percent of the page ink instead of 45, about 4.0 to 1 on the light page and 5.2 to 1 on the dark one. The two tones still read as two.',
+    checked:
+      'A unit test reads the quieter ink from the heading and checks it clears 3 to 1 on the dark, light and on-dark pages; it failed on the light page before the change. Lighthouse on the live page found this heading as its one steady accessibility failure. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-23',
+    area: 'Site',
     title: 'The example card on the landing reads clearly when a part is lit',
     brief:
       'The small labels on the landing page example issue card were a shade too faint on the lime of a lit part. They are darker now and read clearly on lime and on white.',

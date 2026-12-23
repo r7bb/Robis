@@ -74,7 +74,7 @@ export function Opening() {
           <p className="text-base font-medium text-muted">How Robis works</p>
           <h1 className="mt-4 text-[clamp(3rem,8.5vw,8rem)] font-semibold leading-[0.95] tracking-[-0.055em] text-content">
             {LINES.map((line, index) => (
-              <span key={line} className={`block ${index === 0 ? '' : 'text-content/45'}`}>
+              <span key={line} className={`block ${index === 0 ? '' : 'text-content/55'}`}>
                 {line}
               </span>
             ))}

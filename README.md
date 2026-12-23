@@ -268,6 +268,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **The How it works heading reads clearly on the light page.** The quieter
+  lines of the big heading on How it works were a shade too faint on the
+  light page. They are a little darker now.
 - **The example card on the landing reads clearly when a part is lit.** The
   small labels on the landing page example issue card were a shade too faint
   on the lime of a lit part. They are darker now and read clearly on lime
@@ -276,10 +279,6 @@ no write lost and nothing done twice.
   more columns than the room beside it, its edge now fades where more
   columns wait, as the chat room tabs already did, so it is plain that the
   board scrolls sideways.
-- **The chat panel no longer hides the end of a board.** With the chat panel
-  open beside a board, the last column was cut off under it. Now the columns
-  narrow a little to fit, and a board too wide for the room scrolls sideways
-  within itself.
 
 <!-- latest:end -->
 

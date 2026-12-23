@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The How it works heading reads clearly on the light page** (2026-12-23).
+  The quieter lines of the big heading on How it works were a shade too
+  faint on the light page. They are a little darker now.
 - **The example card on the landing reads clearly when a part is lit**
   (2026-12-23). The small labels on the landing page example issue card were
   a shade too faint on the lime of a lit part. They are darker now and read
