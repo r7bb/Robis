@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Cobalt in place of indigo** (2026-12-23). The default look trades its
+  indigo for cobalt: the Midnight and Daylight themes, the logo, the app
+  icons and the landing page’s field.
 - **Rename a saved view** (2026-12-23). A saved view can now be renamed in
   place: Rename beside the view in use, where before it had to be deleted
   and saved again.

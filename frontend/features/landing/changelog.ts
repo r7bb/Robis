@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-23',
+    area: 'Site',
+    title: 'Cobalt in place of indigo',
+    brief:
+      'The default look trades its indigo for cobalt: the Midnight and Daylight themes, the logo, the app icons and the landing page’s field.',
+    summary:
+      'Indigo on near-black is the colour half the tools built this year share, so Robis now uses cobalt instead. The Midnight theme, which every workspace starts on, and the light Daylight theme take it for buttons, selection and focus rings; the favicon, the home-screen icons, the shared picture cards and the landing page’s moving field follow, as they read the same colour. The other six themes are unchanged, and status, priority and label colours keep their meaning.',
+    checked:
+      'The theme tests hold every text colour and button label, hovered or not, to 4.5:1 in every theme, and pass: white on the new button is 5.2:1. The icons come from the same script as before with the new colour. Lint, typecheck and knip.',
+  },
+  {
+    date: '2026-12-23',
     area: 'Product',
     title: 'Rename a saved view',
     brief:

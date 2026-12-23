@@ -20,8 +20,8 @@ const RAISED = '#17171a';
 const LINE = '#2a2a2f';
 const CONTENT = '#e7e5e2';
 const MUTED = '#a6a29e';
-const ACCENT = '#5b5dee';
-const ACCENT_SOFT = '#a5b4fc';
+const ACCENT = '#2563eb';
+const ACCENT_SOFT = '#93b2fd';
 
 const NOTES = [
   { label: 'Plan', fill: '#fde68a', top: 40, left: 40 },

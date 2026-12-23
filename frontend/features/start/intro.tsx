@@ -38,12 +38,12 @@ import { Threads, type ThreadsTint } from './threads.tsx';
 
 /** The threads' colour on each slide: the accent's family, amber underground. */
 const TINTS: Record<SlideId, ThreadsTint> = {
-  hello: [129, 140, 248],
-  plans: [165, 180, 252],
-  desk: [125, 160, 250],
-  team: [180, 170, 250],
+  hello: [96, 140, 250],
+  plans: [147, 178, 253],
+  desk: [110, 160, 245],
+  team: [160, 190, 250],
   tunnel: [251, 191, 36],
-  start: [129, 140, 248],
+  start: [96, 140, 250],
 };
 
 /** Lines and pages, as some mice and browsers report them, in pixels. */

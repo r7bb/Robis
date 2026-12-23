@@ -122,12 +122,12 @@ refresh does not change them; it changes how much of each is used.
 
 | Theme | Scheme | Accent's job | Notes |
 | --- | --- | --- | --- |
-| Midnight | dark | Indigo for the primary action, selection, focus | The default; warm neutrals |
+| Midnight | dark | Cobalt for the primary action, selection, focus (indigo until 2026-12-23) | The default; warm neutrals |
 | Graphite | dark | Teal | Dark ink on the accent (`accent-contrast`) |
 | Forest | dark | Green | Dark ink on the accent |
 | Ember | dark | Orange | Dark ink on the accent |
 | Orchid | dark | Magenta | Dark ink on the accent |
-| Daylight | light | Indigo | Tinted shadows; status colours deepen (C9) |
+| Daylight | light | Cobalt | Tinted shadows; status colours deepen (C9) |
 | Mist | light | Periwinkle | Tinted page, lighter cards |
 | Meadow | light | Deep green | Tinted page, lighter cards |
 

@@ -24,9 +24,9 @@
    * values match the Midnight theme's (warmer since idea 8).
    */
   --faint: 145 141 137;
-  --accent: 91 93 238;
-  --accent-hover: 79 70 229;
-  --accent-soft: 165 180 252;
+  --accent: 37 99 235;
+  --accent-hover: 29 78 216;
+  --accent-soft: 147 178 253;
   --accent-contrast: 255 255 255;
 }
 

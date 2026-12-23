@@ -239,14 +239,14 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Cobalt in place of indigo.** The default look trades its indigo for
+  cobalt: the Midnight and Daylight themes, the logo, the app icons and the
+  landing page’s field.
 - **Rename a saved view.** A saved view can now be renamed in place: Rename
   beside the view in use, where before it had to be deleted and saved again.
 - **Open a saved view from the palette.** On a board, the command palette
   now offers its saved views: Open a saved view lists them, and typing a
   view’s name finds it straight away.
-- **Saved views keep their layout.** A saved view now keeps how the board
-  was laid out as well as its filters: board, table or timeline, the order,
-  and the table’s sort and grouping.
 
 <!-- latest:end -->
 
