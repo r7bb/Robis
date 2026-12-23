@@ -483,15 +483,18 @@ export async function chatJourney(checks: Checks, ports: readonly [number, numbe
       JSON.stringify({ before, onEntry, snoozing, dismissed }),
     );
 
-    // Also send to: one message from #general reaches a second room too.
+    // Also send to: one message from #general reaches a second room too. Ben
+    // opens the room, as a teammate would; Ada's list hears of it, and the
+    // button shows once there is somewhere else to send to.
     const wsPath = `/workspaces/${ada.workspaceId}`;
     const { channel: launch } = await api<{ channel: { id: string } }>(
-      ada.page,
+      ben.page,
       `${wsPath}/channels`,
       'POST',
       { name: `launch-${Date.now().toString(36)}` },
     );
     const alsoButton = 'button[title="Also send to other rooms"]';
+    await waitUntil(ada.page, `!!document.querySelector('${alsoButton}')`);
     await ada.page.eval(`document.querySelector('${alsoButton}')?.click()`);
     const roomOffered = await waitUntil(
       ada.page,
