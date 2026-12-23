@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-23',
     area: 'Site',
+    title: 'Still pages report their first paint again',
+    brief:
+      'Quiet pages such as Privacy and the guides now tell the browser they have drawn their words as soon as they have, so speed checks and search engines see a fast page.',
+    summary:
+      'Every page arrives with a short fade. It started from fully see-through, and Chrome does not count anything drawn that way as content; the fade itself then runs off to the side of the page. On a page with nothing else moving, such as Privacy, Terms or a guide, the browser so never recorded a first contentful paint: in the browser it never came at all, and Lighthouse gave up after 30 seconds. The fade now starts from 1 percent instead of 0, which looks the same, and the first paint counts at once.',
+    checked:
+      'On the live Privacy page Chrome recorded a first paint but no first contentful paint after 4 seconds; the same load with the fade starting at 1 percent recorded both at 173 milliseconds. A unit test reads the fade from the style sheet and checks it starts above 0 and no higher than 2 percent; it failed before the change. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-23',
+    area: 'Site',
     title: 'The How it works heading reads clearly on the light page',
     brief:
       'The quieter lines of the big heading on How it works were a shade too faint on the light page. They are a little darker now.',

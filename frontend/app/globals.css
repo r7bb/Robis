@@ -1365,9 +1365,12 @@ select:not([multiple]):not([size]):disabled {
     transform: translateY(-4px) scale(0.97);
   }
 }
+/* From a hair above 0, not 0: Chrome does not count a paint at opacity 0 as
+   content, and this fade runs off the main thread, so a still page faded from
+   0 never reports its first contentful paint. 0.01 looks the same. */
 @keyframes page-in {
   from {
-    opacity: 0;
+    opacity: 0.01;
   }
 }
 /* One of the phone's five screens, coming in from the side it was swiped or tapped from. */

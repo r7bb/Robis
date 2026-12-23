@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Still pages report their first paint again** (2026-12-23). Quiet pages
+  such as Privacy and the guides now tell the browser they have drawn their
+  words as soon as they have, so speed checks and search engines see a fast
+  page.
 - **The How it works heading reads clearly on the light page** (2026-12-23).
   The quieter lines of the big heading on How it works were a shade too
   faint on the light page. They are a little darker now.
