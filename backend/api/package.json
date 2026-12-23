@@ -6,6 +6,7 @@
   "exports": {
     "./app": "./src/app.ts",
     "./message-post": "./src/routes/message-post.ts",
+    "./message-mentions": "./src/routes/message-mentions.ts",
     "./calendar": "./src/routes/calendar.ts",
     "./signup": "./src/routes/signup.ts",
     "./calendar-parse": "./src/calendar/parse.ts",

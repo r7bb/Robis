@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-23',
     area: 'Product',
+    title: 'A mention sent to several rooms is one notice, not one a room',
+    brief:
+      'Someone named in a message sent to several rooms at once now gets one notice, not one for each room. It opens the message in the first room and says how many more rooms the words went to.',
+    summary:
+      "Also send to puts the same words in up to ten rooms. Until now, anyone the words named with an @ was told once for every room, so a message sent to ten rooms meant ten inbox entries, and maybe ten emails or pushes, for the same words. Now each person named is told once. The notice leads to the message in the first room, the one it was sent from, and reads as Ana mentioned you on #general and 2 more rooms. The email says the same. It goes through the same path as any other mention, so each person's settings for mentions, email and push, paused pushes and quiet hours apply as before. Each room still hears of its own copy at once, as before. A message sent to one room tells whoever it names exactly as it did.",
+    checked:
+      'Integration tests run against Postgres. They check that a person named in a message sent to three rooms gets exactly one mention notice, leading to the message in the first room named and worded as that room and 2 more rooms, that one sent to two rooms says 1 more room, that a message to a single room still tells the person once with only its room named, and that someone outside the workspace is never told. Unit tests check the wording for one room, one more and several more, that the inbox and the email read it that way, and that a failure to tell anyone, or to tell a room of its copy, is logged and never fails the send. The existing chat, message and notification tests still pass. Typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-23',
+    area: 'Product',
     title: 'Send one message to several rooms at once',
     brief:
       "Also send to, under a room's message box, picks up to nine other rooms for the next message. The same words land in each of them as a message of their own, all together or not at all.",

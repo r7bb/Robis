@@ -19,8 +19,9 @@ import {
  * One message to several rooms at once: the same words land in each room
  * named, as a message of its own, or in none of them. Every room must be
  * in the caller's workspace; whoever may post a message may send one this
- * way; each copy is announced and tells whoever it names as a single
- * message does; and it has its own small budget a minute.
+ * way; each copy is announced to its room as a single message is, while
+ * whoever it names is told once, at the first room, not once per room;
+ * and it has its own small budget a minute.
  */
 
 beforeEach(resetDatabase);
@@ -47,6 +48,14 @@ async function rooms() {
   const inRoom = async (actor: Actor, channelId: string) =>
     (await request(`${ws}/channels/${channelId}/messages`, { actor })).json().messages as Sent[];
   return { owner, ana, gus, workspace, ws, design, ops, sales, broadcast, inRoom };
+}
+
+async function mentionsOf(userId: string) {
+  const { ownerDb: db } = await getHarness();
+  return db
+    .select()
+    .from(notifications)
+    .where(and(eq(notifications.userId, userId), eq(notifications.kind, 'mention')));
 }
 
 async function allMessages() {
@@ -154,21 +163,61 @@ describe('sending one message to several rooms', () => {
     expect(signedOut.statusCode).toBe(401);
   });
 
-  test('each room names its own copy for whoever it mentions', async () => {
-    const { ana, owner, design, ops, broadcast } = await rooms();
+  test('a mention is one notice, at the first room, saying how many more rooms it went to', async () => {
+    const { ana, owner, design, ops, sales, broadcast } = await rooms();
     const response = await broadcast(ana, {
       body: `@${owner.username} the release notes are up`,
-      channelIds: [design, ops],
+      channelIds: [design, ops, sales],
     });
     const sent = response.json().messages as Sent[];
-    const { ownerDb: db } = await getHarness();
-    const told = await db
-      .select()
-      .from(notifications)
-      .where(and(eq(notifications.userId, owner.id), eq(notifications.kind, 'mention')));
-    expect(told.map((row) => row.entityId).sort()).toEqual(sent.map((m) => m.id).sort());
-    const titles = told.map((row) => (JSON.parse(String(row.payload)) as { title: string }).title);
-    expect(titles.sort()).toEqual(['#design', '#ops']);
+    const told = await mentionsOf(owner.id);
+    expect(told).toHaveLength(1);
+    const [notice] = told;
+    expect(notice!.entityId).toBe(sent[0]!.id);
+    expect(notice!.dedupeKey).toBe(`mention:message:${sent[0]!.id}`);
+    expect(JSON.parse(String(notice!.payload))).toMatchObject({
+      channelId: design,
+      messageId: sent[0]!.id,
+      title: '#design and 2 more rooms',
+      excerpt: `@${owner.username} the release notes are up`,
+    });
+  });
+
+  test('sent to two rooms, the notice names the other as one more room', async () => {
+    const { ana, owner, design, ops, broadcast } = await rooms();
+    await broadcast(ana, { body: `@${owner.username} see this`, channelIds: [ops, design] });
+    const told = await mentionsOf(owner.id);
+    expect(told).toHaveLength(1);
+    expect(JSON.parse(String(told[0]!.payload))).toMatchObject({
+      channelId: ops,
+      title: '#ops and 1 more room',
+    });
+  });
+
+  test('a single message still tells whoever it names once, naming its room', async () => {
+    const { ana, owner, design, ws } = await rooms();
+    const response = await request(`${ws}/channels/${design}/messages`, {
+      method: 'POST',
+      actor: ana,
+      payload: { body: `@${owner.username} one room only` },
+    });
+    const told = await mentionsOf(owner.id);
+    expect(told).toHaveLength(1);
+    expect(told[0]!.entityId).toBe(response.json().message.id);
+    expect(JSON.parse(String(told[0]!.payload))).toMatchObject({
+      channelId: design,
+      title: '#design',
+    });
+  });
+
+  test('someone outside the workspace is never told, however many rooms it went to', async () => {
+    const { ana, design, ops, sales, broadcast } = await rooms();
+    const stranger = await createActor('Stranger');
+    await broadcast(ana, {
+      body: `@${stranger.username} hello`,
+      channelIds: [design, ops, sales],
+    });
+    expect(await mentionsOf(stranger.id)).toEqual([]);
   });
 
   test('six a minute, then it waits', async () => {

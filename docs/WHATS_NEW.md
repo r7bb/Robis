@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A mention sent to several rooms is one notice, not one a room**
+  (2026-12-23). Someone named in a message sent to several rooms at once now
+  gets one notice, not one for each room. It opens the message in the first
+  room and says how many more rooms the words went to.
 - **Send one message to several rooms at once** (2026-12-23). Also send to,
   under a room's message box, picks up to nine other rooms for the next
   message. The same words land in each of them as a message of their own,

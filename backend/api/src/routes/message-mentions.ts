@@ -6,11 +6,19 @@ import { mentionedMembers } from '../mentioned.ts';
  * mention in an issue comment or on the feed does, with the same settings,
  * mail and push, leading to the message in its room. Once per message: an
  * edit tells only whoever it newly names (the notification's own "never
- * twice" key).
+ * twice" key). Words sent to several rooms at once tell each person once,
+ * at the first room, saying how many more rooms they went to.
  */
 
 /** How much of the words a notification carries. */
 const EXCERPT_LENGTH = 140;
+
+/** The room a mention was in, and how many more the same words went to. */
+export function mentionPlace(channelName: string, alsoIn: number): string {
+  const room = `#${channelName}`;
+  if (alsoIn <= 0) return room;
+  return `${room} and ${alsoIn} more ${alsoIn === 1 ? 'room' : 'rooms'}`;
+}
 
 export async function notifyMessageMentions(
   db: Database,
@@ -21,6 +29,8 @@ export async function notifyMessageMentions(
     channelName: string;
     messageId: string;
     text: string;
+    /** For words sent to several rooms at once: how many rooms besides this one. */
+    alsoIn?: number;
   },
 ): Promise<void> {
   const mentioned = await mentionedMembers(db, input.workspaceId, input.text, input.actorId);
@@ -38,7 +48,7 @@ export async function notifyMessageMentions(
       payload: {
         channelId: input.channelId,
         messageId: input.messageId,
-        title: `#${input.channelName}`,
+        title: mentionPlace(input.channelName, input.alsoIn ?? 0),
         excerpt: input.text.slice(0, EXCERPT_LENGTH),
       },
     })),

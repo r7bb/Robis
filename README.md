@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A mention sent to several rooms is one notice, not one a room.** Someone
+  named in a message sent to several rooms at once now gets one notice, not
+  one for each room. It opens the message in the first room and says how
+  many more rooms the words went to.
 - **Send one message to several rooms at once.** Also send to, under a
   room's message box, picks up to nine other rooms for the next message. The
   same words land in each of them as a message of their own, all together or
@@ -276,11 +280,6 @@ no write lost and nothing done twice.
   your issue, a reply in a space, an ask in chat or a direct message now has
   Reply in the inbox, or R from the keyboard: the answer goes where it was
   said, the entry is marked read and See it there opens the answer.
-- **Pause everything on the landing page that moves by itself.** The landing
-  page's header now has a Pause motion button. One press holds everything
-  that moves on its own, from the opening's drifting tiles to the progress
-  lines that move the panels on, and the page remembers it on the next
-  visit.
 
 <!-- latest:end -->
 

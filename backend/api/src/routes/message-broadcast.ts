@@ -12,7 +12,7 @@ import {
 } from '../plugins/authz.ts';
 import { rateLimit } from '../plugins/rate-limit.ts';
 import { messageWire } from './channels.ts';
-import { announceMessage, storeMessage } from './message-post.ts';
+import { announceBroadcast, storeMessage } from './message-post.ts';
 
 /** Sent to several rooms a minute: a few announcements, not a script fanning out. */
 const BROADCASTS_PER_MINUTE = 6;
@@ -25,7 +25,8 @@ const MINUTE_MS = 60_000;
  * searched like any other. Whoever may post a message may do this; every
  * room must be in the caller's workspace, and one that is not refuses the
  * lot as not found, without saying which. Stored together, or not at all.
- * Words only: no picture, poll, reply or send later.
+ * Words only: no picture, poll, reply or send later. Whoever the words
+ * name is told once, at the first room, not once a room.
  */
 export async function messageBroadcastRoutes(app: FastifyInstance, opts: { db: Database }) {
   const { db } = opts;
@@ -68,20 +69,20 @@ export async function messageBroadcastRoutes(app: FastifyInstance, opts: { db: D
         return made;
       });
 
-      for (const { row, room } of posted) {
-        await announceMessage(
-          db,
-          {
-            workspaceId,
-            actorId: user.id,
+      await announceBroadcast(
+        db,
+        {
+          workspaceId,
+          actorId: user.id,
+          text: input.body,
+          rooms: posted.map(({ row, room }) => ({
             channelId: room.id,
             channelName: room.name,
             messageId: row.id,
-            text: input.body,
-          },
-          request.log,
-        );
-      }
+          })),
+        },
+        request.log,
+      );
 
       return {
         messages: posted.map(({ row }) => ({
