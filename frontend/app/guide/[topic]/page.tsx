@@ -8,10 +8,13 @@ import {
   SAMPLE_DOCUMENT_TITLE,
 } from '@robis/shared';
 import { useMutation } from '@tanstack/react-query';
+import { GeistSans } from 'geist/font/sans';
 import Link from 'next/link';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
 import { ErrorState } from '../../../components/ui/primitives.tsx';
+import { stepParts } from '../../../features/guide/step-parts.ts';
+import '../../../features/guide/guide.css';
 import { call } from '../../../lib/api.ts';
 import { lastTheme, useApplyTheme } from '../../../lib/theme.ts';
 
@@ -63,57 +66,94 @@ function Guide() {
   const guide = NUDGE_GUIDES[topic];
 
   return (
-    <main className="mx-auto max-w-2xl px-6 py-16">
-      <nav className="text-sm text-faint">
-        <Link href="/workspaces" className="hover:text-content">
-          Workspaces
-        </Link>
-        <span className="mx-2">/</span>
-        <span className="text-muted">Tips</span>
-      </nav>
+    <main className={`overflow-hidden ${GeistSans.className}`}>
+      <div className="relative isolate mx-auto max-w-2xl px-6 pb-20 pt-16 sm:pl-16">
+        <div aria-hidden="true" data-guide-ruling="" />
+        <nav className="text-sm text-faint">
+          <Link href="/workspaces" className="hover:text-content">
+            Workspaces
+          </Link>
+          <span className="mx-2">/</span>
+          <span className="text-muted">Tips</span>
+        </nav>
 
-      <h1 className="mt-6 text-3xl font-semibold tracking-tight text-content">{guide.title}</h1>
-      <p className="mt-3 text-base leading-relaxed text-muted">{guide.summary}</p>
+        <h1 className="mt-8 text-balance text-[clamp(2rem,5vw,2.75rem)] font-semibold leading-[1.08] tracking-[-0.035em] text-content">
+          {guide.title}
+        </h1>
+        <p className="mt-4 text-pretty text-lg leading-relaxed text-muted">{guide.summary}</p>
 
-      <ol className="mt-8 space-y-4">
-        {guide.steps.map((step, index) => (
-          <li key={step} className="flex gap-4">
-            <span
-              aria-hidden
-              className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-accent text-xs font-semibold text-accent-contrast"
-            >
-              {index + 1}
-            </span>
-            <span className="pt-1 text-sm leading-relaxed text-muted">{step}</span>
-          </li>
-        ))}
-      </ol>
+        <ol className="mt-10 space-y-5">
+          {guide.steps.map((step, index) => (
+            <li key={step} className="flex gap-4">
+              <span
+                aria-hidden
+                data-guide-step-key=""
+                className="shrink-0 font-mono text-sm font-semibold"
+              >
+                {index + 1}
+              </span>
+              <span className="pt-1.5 text-base leading-relaxed text-muted">
+                <StepWords step={step} />
+              </span>
+            </li>
+          ))}
+        </ol>
 
-      {guide.note && (
-        <p className="mt-8 rounded-lg border border-line bg-raised p-4 text-sm leading-relaxed text-faint">
-          {guide.note}
-        </p>
-      )}
+        {guide.note && (
+          <p className="mt-10 border-l-2 border-tint-lime-name/60 py-1 pl-4 text-sm leading-relaxed text-muted">
+            {guide.note}
+          </p>
+        )}
 
-      <div className="mt-10 flex items-center gap-3">
-        <GuideAction
-          guide={guide}
-          workspaceId={workspaceId}
-          onSample={() => createSample.mutate()}
-          pending={createSample.isPending}
-        />
+        <div className="mt-12 flex items-center gap-3">
+          <GuideAction
+            guide={guide}
+            workspaceId={workspaceId}
+            onSample={() => createSample.mutate()}
+            pending={createSample.isPending}
+          />
 
-        <Link href="/workspaces" className="text-sm text-faint hover:text-content">
-          Not now
-        </Link>
+          <Link href="/workspaces" className="text-sm text-faint hover:text-content">
+            Not now
+          </Link>
+        </div>
+
+        {createSample.isError && (
+          <p role="alert" className="mt-3 text-sm text-danger-soft">
+            {(createSample.error as Error).message}
+          </p>
+        )}
       </div>
-
-      {createSample.isError && (
-        <p role="alert" className="mt-3 text-sm text-danger-soft">
-          {(createSample.error as Error).message}
-        </p>
-      )}
     </main>
+  );
+}
+
+/** A step's words, with what to press set as a key and what to type in the mono face. */
+function StepWords({ step }: { step: string }) {
+  return (
+    <>
+      {stepParts(step).map((part, index) => {
+        const key = `${index}-${part.text}`;
+        if (part.kind === 'key') {
+          return (
+            <kbd key={key} data-guide-key="">
+              {part.text}
+            </kbd>
+          );
+        }
+        if (part.kind === 'typed') {
+          return (
+            <code
+              key={key}
+              className="rounded bg-content/[0.06] px-1 font-mono text-[0.9em] text-content"
+            >
+              {part.text}
+            </code>
+          );
+        }
+        return <span key={key}>{part.text}</span>;
+      })}
+    </>
   );
 }
 
