@@ -39,7 +39,7 @@ const STEPS = [
   },
   {
     kicker: 'Reconnected',
-    title: 'Nothing lost.',
+    title: 'Back online.',
     body: 'The queue drains in order, and a retry cannot create anything twice.',
     dot: 'bg-emerald-400',
     shot: '/shots/reconnected.webp',

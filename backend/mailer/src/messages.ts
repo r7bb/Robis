@@ -89,7 +89,7 @@ export function newDeviceMail(
     to,
     subject: 'New sign-in to your Robis account',
     text: [
-      'Your Robis account was just signed in to from a browser it had not used before:',
+      'Someone signed in to your Robis account from a browser it had not used before:',
       '',
       `  ${describeBrowser(sign.browser)}, ${whenInUtc(sign.at)}`,
       '',
@@ -325,8 +325,8 @@ export function passwordResetMail(to: string, link: string, expiresInMinutes: nu
       '',
       `The link works once and expires in ${humanDuration(expiresInMinutes)}.`,
       '',
-      "If you didn't ask for this you can ignore this message -- your password",
-      'has not changed and nobody has been signed in.',
+      'If you did not ask for this, ignore this message. Your password has not',
+      'changed and nobody has been signed in.',
     ].join('\n'),
   };
 }

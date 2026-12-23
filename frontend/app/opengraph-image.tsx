@@ -10,7 +10,7 @@ export const contentType = 'image/png';
 export default function Image() {
   return shareCard({
     eyebrow: 'Issues, documents, chat and meetings',
-    title: 'Never lose a change.',
+    title: 'Keep working offline.',
     detail:
       'One workspace for the team that keeps working when the network does not, and catches up when it is back.',
   });

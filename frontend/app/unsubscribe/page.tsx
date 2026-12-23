@@ -124,7 +124,9 @@ function Unsubscribe() {
       // The token is spent; it need not ride along in history.
       window.history.replaceState(null, '', window.location.pathname);
     } catch (cause) {
-      setError(cause instanceof ApiError ? cause.message : 'Something went wrong');
+      setError(
+        cause instanceof ApiError ? cause.message : 'Robis could not finish that. Try again.',
+      );
     } finally {
       setBusy(false);
     }

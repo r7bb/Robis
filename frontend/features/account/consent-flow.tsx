@@ -118,7 +118,7 @@ function UsernameStep({ me, onDone }: { me: Me; onDone: () => void }) {
 }
 
 function messageOf(error: unknown): string {
-  return error instanceof ApiError ? error.message : 'Something went wrong';
+  return error instanceof ApiError ? error.message : 'Robis could not finish that. Try again.';
 }
 
 export function ConsentFlow({ next }: { next: string }) {

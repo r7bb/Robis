@@ -37,7 +37,7 @@ function describe(key: string, text: string, place: Place): string {
 /** Said after every tap, so the board can be followed without seeing it. */
 function status(places: readonly Place[], moved: number | null): string {
   const done = places.filter((place) => place === 3).length;
-  if (done === NOTES.length) return 'All done. That was a week of work, sorted.';
+  if (done === NOTES.length) return 'All done: every note is on the board.';
   if (moved === null) return 'Tap a note to put it on the board.';
   const note = NOTES[moved]!;
   return `${note.key} moved to ${COLUMNS[places[moved]! - 1]}. ${done} of ${NOTES.length} done.`;

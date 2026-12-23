@@ -190,8 +190,8 @@ export function LiveParagraph() {
 
       <p className="mt-4 min-h-[2.5em] text-sm text-faint sm:min-h-0">
         {frame.done
-          ? 'Both edits are in, in the same sentence. Nobody waited for a lock.'
-          : 'Two people, one sentence, the same moment.'}
+          ? 'Both edits are in the same sentence.'
+          : 'Two people typing in one sentence at once.'}
       </p>
     </div>
   );

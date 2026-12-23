@@ -25,12 +25,12 @@ const QUESTIONS: Question[] = [
     a: 'You can try it: Robis is live at robis.me, with sign-up by invite code, and anyone can try it for a day without an account. It runs on a single computer behind Cloudflare, backed up daily, and over 2,500 tests run on every push, but there is no second server, no on-call and no legal review yet, so it is not ready to hold work you cannot afford to lose. It is a portfolio project built to be read as much as used.',
   },
   {
-    q: 'Does it genuinely work offline, or is that a cache?',
-    a: 'Genuinely. The board reads from IndexedDB rather than the network, so it renders and accepts edits with no connection. Writes go into a durable queue and drain in order on reconnect, and a server-side ledger keyed by a client-generated id means a retry after an ambiguous failure cannot create the same issue twice.',
+    q: 'Does it work offline, or is that a cache?',
+    a: 'It works offline. The board reads from IndexedDB rather than the network, so it renders and accepts edits with no connection. Writes go into a durable queue and drain in order on reconnect, and a server-side ledger keyed by a client-generated id means a retry after an ambiguous failure cannot create the same issue twice.',
   },
   {
     q: 'What happens if two people edit the same paragraph?',
-    a: 'Both edits survive. Documents are Yjs CRDTs, so convergence is a property of the data structure rather than of who reached the server first. Nobody takes a lock and nobody loses a keystroke.',
+    a: 'Both edits survive. Documents are Yjs CRDTs, so the data structure merges both edits, whichever reaches the server first.',
   },
   {
     q: 'Why no Redis, and no queue broker?',
@@ -38,7 +38,7 @@ const QUESTIONS: Question[] = [
   },
   {
     q: 'Is my data secure?',
-    a: 'That is not a claim worth making about an undeployed project, so here is what the code does instead: passwords are hashed with Argon2id, sessions are opaque and server-side so changing a password kills them immediately, every endpoint checks membership against one permission matrix, and a non-member gets 404 rather than 403 so the API never confirms what it is hiding. None of that has been independently audited.',
+    a: 'Robis makes no security claim. This is what the code does: passwords are hashed with Argon2id, sessions are opaque and server-side so changing a password kills them immediately, every endpoint checks membership against one permission matrix, and a non-member gets 404 rather than 403 so the API never confirms what it is hiding. None of that has been independently audited.',
   },
   {
     q: 'What is the machine learning for?',

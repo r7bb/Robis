@@ -28,7 +28,7 @@ const MERGE_STEPS = [
   {
     who: 'Both',
     tint: 'text-content',
-    body: 'end up with the same document. No lock, no winner, no lost keystroke.',
+    body: 'end up with the same document, with both edits kept.',
   },
 ] as const;
 
@@ -37,7 +37,7 @@ export function Documents() {
     <Chapter>
       <div className="grid items-center gap-[clamp(2.5rem,5vw,5rem)] lg:grid-cols-12">
         <div className="lg:col-span-5">
-          <ChapterTitle>Two cursors. One paragraph.</ChapterTitle>
+          <ChapterTitle>Two people typing in one paragraph.</ChapterTitle>
 
           <Reveal delay={160}>
             <dl className="mt-9 space-y-5">
@@ -187,7 +187,7 @@ function DecisionRow({ instead, choice, reason }: (typeof DECISIONS)[number]) {
 export function Stack() {
   return (
     <Chapter>
-      <ChapterTitle aside="No framework doing the hard part. The interesting pieces are the ones that are not here: no Redis, no queue broker, no search cluster.">
+      <ChapterTitle aside="Postgres does the jobs Redis, a queue broker and a search cluster usually do.">
         Built with.
       </ChapterTitle>
 
@@ -221,7 +221,7 @@ export function Closing({ href, label }: { href: string; label: string }) {
           ROBIS
         </p>
         <h2 className="mt-[clamp(1.5rem,4vh,2.5rem)] text-[clamp(1.25rem,2vw,1.75rem)] font-medium tracking-[-0.02em] text-muted">
-          Read it. Run it.
+          Read the code, or run it yourself.
         </h2>
 
         <div className="mt-9 flex flex-wrap items-center justify-center gap-4">

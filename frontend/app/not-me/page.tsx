@@ -57,7 +57,9 @@ function NotMe() {
       // now, on a page that sends no referrer and is never cached.
       setDone(true);
     } catch (cause) {
-      setError(cause instanceof ApiError ? cause.message : 'Something went wrong');
+      setError(
+        cause instanceof ApiError ? cause.message : 'Robis could not finish that. Try again.',
+      );
     } finally {
       setSubmitting(false);
     }

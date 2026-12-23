@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Every public page reread for slogans** (2026-12-23). The landing page,
+  the start slides, How it works, the download page, sign-in mail and error
+  messages now say plainly what happens, without slogans or promises nobody
+  can keep.
 - **Plainer words on the landing page** (2026-12-23). Three lines on the
   landing page now say what they mean instead of reaching for a slogan: the
   speed figure, the sync paragraph and the decisions heading.

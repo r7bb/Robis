@@ -182,8 +182,8 @@ wants.
 | Opaque sessions           | JWTs           | A session dies the moment a password changes. A signed token stays valid until it expires                        |
 | Postgres full-text search | Elasticsearch  | A stored generated `tsvector` cannot drift from the row it describes                                             |
 
-Several of these are also "one fewer thing to run on a laptop with no Docker".
-That constraint is real and is stated rather than dressed up.
+Several of these also mean one fewer thing to run, which mattered on a laptop
+with no Docker.
 
 The long version, with the rejected alternatives spelled out, is in
 **[docs/ARCHITECTURE.md](ARCHITECTURE.md)**.

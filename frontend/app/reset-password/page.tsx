@@ -88,7 +88,9 @@ function ResetForm() {
         window.history.replaceState(null, '', window.location.pathname);
       }
     } catch (cause) {
-      setError(cause instanceof ApiError ? cause.message : 'Something went wrong');
+      setError(
+        cause instanceof ApiError ? cause.message : 'Robis could not finish that. Try again.',
+      );
     } finally {
       setSubmitting(false);
     }

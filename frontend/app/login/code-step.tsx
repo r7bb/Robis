@@ -32,7 +32,8 @@ export function CodeStep({
       });
       await onSignedIn(signedIn.user.id);
     } catch (cause) {
-      const message = cause instanceof ApiError ? cause.message : 'Something went wrong';
+      const message =
+        cause instanceof ApiError ? cause.message : 'Robis could not finish that. Try again.';
       if (cause instanceof ApiError && cause.status === 401 && cause.code !== 'bad_code') {
         onRestart(message);
         return;

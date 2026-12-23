@@ -54,7 +54,9 @@ function Verify() {
       await call(contracts['auth.verifyEmail'], { body: { token } });
       setState('verified');
     } catch (cause: unknown) {
-      setMessage(cause instanceof ApiError ? cause.message : 'Something went wrong');
+      setMessage(
+        cause instanceof ApiError ? cause.message : 'Robis could not finish that. Try again.',
+      );
       setState('failed');
     }
   }

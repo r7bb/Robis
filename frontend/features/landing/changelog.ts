@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-23',
     area: 'Site',
+    title: 'Every public page reread for slogans',
+    brief:
+      'The landing page, the start slides, How it works, the download page, sign-in mail and error messages now say plainly what happens, without slogans or promises nobody can keep.',
+    summary:
+      'A second writing pass, this time over every page a visitor sees and the mail Robis sends. The tagline “Never lose a change” promised more than any software should, so the page now says what it does: keep working offline. Dares, fragments built for effect and the same line about locks five times over are gone; the start slides say what each one shows; the new sign-in mail says who signed in, without a double hyphen; and where something fails without a reason from the server, the message now says that Robis could not finish it and to try again, in place of “Something went wrong”. A typo on How it works is fixed.',
+    checked:
+      'The start slide tests (titles of eight words or fewer, no dashes), the mail tests and the landing tests pass. Lint, typecheck and the changelog test.',
+  },
+  {
+    date: '2026-12-23',
+    area: 'Site',
     title: 'Plainer words on the landing page',
     brief:
       'Three lines on the landing page now say what they mean instead of reaching for a slogan: the speed figure, the sync paragraph and the decisions heading.',

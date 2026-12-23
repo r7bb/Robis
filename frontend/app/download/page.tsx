@@ -9,7 +9,7 @@ import { PublicHeader } from '../../features/landing/public-header.tsx';
 export const metadata: Metadata = {
   title: 'Download Robis',
   description:
-    'Install Robis on your phone, tablet or computer from your browser: no app store, always up to date.',
+    'Install Robis on your phone, tablet or computer from your browser, without an app store. It updates itself when Robis does.',
 };
 
 /**
@@ -37,7 +37,8 @@ export default function DownloadPage() {
                 Download Robis
               </h1>
               <p className="mt-2 text-lg text-muted">
-                It installs from your browser in seconds. No app store, always up to date.
+                Install it from your browser, without an app store. It updates itself when Robis
+                does.
               </p>
             </div>
           </div>

@@ -274,8 +274,8 @@ export default function HowItWorks() {
 
           <Reveal delay={200}>
             <p className="mx-auto mt-8 max-w-2xl text-base leading-relaxed text-faint">
-              The second response is the interesting one. A 403 would confirm the workspace exists,
-              which is half of what somebody probisng for it wants to know.
+              Look at the second response. A 403 would confirm the workspace exists, which is half
+              of what somebody probing for it wants to know.
             </p>
           </Reveal>
         </Band>
@@ -301,8 +301,8 @@ export default function HowItWorks() {
           <Reveal>
             <Headline>What was chosen, and why.</Headline>
             <Subhead>
-              Several of these are also one fewer service to run. That constraint was real and is
-              stated rather than dressed up.
+              Several of these also mean one fewer service to run, which matters when everything
+              runs on one computer.
             </Subhead>
           </Reveal>
 
@@ -313,8 +313,8 @@ export default function HowItWorks() {
           <Reveal>
             <Headline>What is missing.</Headline>
             <Subhead>
-              Robis is live at robis.me, on one computer. These are real gaps, not an oversight, and
-              listing them is the point.
+              Robis is live at robis.me, on one computer. These are the gaps to close before it
+              holds work you cannot afford to lose.
             </Subhead>
           </Reveal>
 

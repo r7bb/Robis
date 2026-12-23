@@ -57,7 +57,9 @@ export function DeleteAccount({ me }: { me: Me }) {
       router.replace('/');
       queryClient.clear();
     } catch (caught) {
-      setError(caught instanceof ApiError ? caught.message : 'Something went wrong. Try again.');
+      setError(
+        caught instanceof ApiError ? caught.message : 'Robis could not finish that. Try again.',
+      );
       setPending(false);
     }
   }

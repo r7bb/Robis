@@ -33,8 +33,8 @@ export const SLIDES: readonly Slide[] = [
   {
     id: 'plans',
     label: 'On planning',
-    title: 'The plan will change. Plan anyway.',
-    body: 'So a plan in Robis is cheap to change: drag a card, reword a goal, and everyone sees the new version at once.',
+    title: 'Plans change, so make them cheap to change.',
+    body: 'Drag a card or reword a goal, and everyone sees the new version at once.',
   },
   {
     id: 'desk',
@@ -45,20 +45,20 @@ export const SLIDES: readonly Slide[] = [
   {
     id: 'team',
     label: 'On teams',
-    title: 'More people is not the answer.',
+    title: 'More people make a late project later.',
     body: 'Robis is built for the people already on the team: mentions, threads and one shared board, with nothing new to learn first.',
   },
   {
     id: 'tunnel',
     label: 'Into the tunnel',
-    title: 'Signal drops. Work does not.',
+    title: 'Keep working when the signal drops.',
     body: 'Take the train into the tunnel, add a few notes, and come back out. They wait on your device, then go, in order.',
   },
   {
     id: 'start',
     label: 'Get started',
-    title: 'Ready when you are.',
-    body: 'No card, no download. A few details, a couple of minutes, and you are in.',
+    title: 'Make an account.',
+    body: 'There is nothing to pay or install. An account takes a few details and a couple of minutes.',
   },
 ];
 

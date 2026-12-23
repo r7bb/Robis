@@ -572,7 +572,9 @@ function Failure({ error }: { error: unknown }) {
 
   return (
     <span role="alert" className="text-sm text-danger-soft">
-      {error instanceof ApiError || error instanceof Error ? error.message : 'Something went wrong'}
+      {error instanceof ApiError || error instanceof Error
+        ? error.message
+        : 'Robis could not finish that. Try again.'}
     </span>
   );
 }

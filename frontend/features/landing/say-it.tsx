@@ -49,7 +49,7 @@ export function SayIt() {
     <Chapter>
       <div className="grid gap-[clamp(2.5rem,5vw,5rem)] lg:grid-cols-12 lg:items-center">
         <div className="lg:col-span-5">
-          <ChapterTitle aside="Two syllables, and it already sounds conjugated. The shape a word needs to survive being texted.">
+          <ChapterTitle aside="Two syllables, short enough to use as a verb in a text.">
             Say it like a verb.
           </ChapterTitle>
 

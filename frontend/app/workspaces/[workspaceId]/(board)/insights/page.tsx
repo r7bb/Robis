@@ -14,7 +14,7 @@ export default function InsightsPage() {
   return (
     <PageFrame
       title="Insights"
-      lead="How long work takes, how much gets done and who is carrying what, from what has really happened here."
+      lead="How long work takes, how much gets done and who is carrying what, from what this workspace has done."
     >
       <InsightsView workspaceId={workspaceId} />
       <CyclesNowSection workspaceId={workspaceId} />

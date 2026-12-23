@@ -53,7 +53,8 @@ function Confirm() {
     } catch (cause: unknown) {
       setState({
         kind: 'failed',
-        message: cause instanceof ApiError ? cause.message : 'Something went wrong',
+        message:
+          cause instanceof ApiError ? cause.message : 'Robis could not finish that. Try again.',
       });
     }
   }

@@ -70,7 +70,7 @@ export function Hero({
       <div className="-mt-[100svh]">
         {/* The page's only h1, there from the first paint: the letters are
             buttons and the visible promise only rises after them. */}
-        <h1 className="sr-only">Robis. Never lose a change.</h1>
+        <h1 className="sr-only">Robis: keep working offline.</h1>
         <NameStage
           onLetter={onLetter}
           intro={<HeroIntro href={href} label={label} tryIt={tryIt} />}
@@ -84,7 +84,7 @@ export function Hero({
                 {/* The demo's own heading: the promise itself is the page's h1,
                     under the name once its letters have had their turn (HeroIntro). */}
                 <h2 className="max-w-[14ch] text-balance text-[clamp(2.25rem,4vw,3.75rem)] font-semibold leading-[1.04] tracking-[-0.04em] text-content">
-                  Cut the network. Try to lose something.
+                  Switch the network off and keep typing.
                 </h2>
               </Reveal>
 
@@ -155,7 +155,7 @@ function HeroIntro({ href, label, tryIt }: { href: string; label: string; tryIt:
     <div className="flex flex-col items-center">
       {/* Kept small so the name stays the main heading; the h1 is in Hero. */}
       <p className="text-balance text-[clamp(1.05rem,1.5vw,1.35rem)] font-medium leading-tight tracking-[-0.01em] text-content">
-        Never lose a change.
+        Keep working offline.
       </p>
       <p className="mx-auto mt-2 max-w-[44ch] text-balance text-[clamp(0.92rem,1.1vw,1.05rem)] leading-relaxed text-muted">
         Issues, documents, chat and meetings in one workspace, live for everyone and still working

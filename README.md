@@ -5,9 +5,9 @@
 <h1 align="center">Robis</h1>
 
 <p align="center">
-  <b>Your team's work, live. Even when the network is not.</b><br>
-  Issues, documents, chat and meetings in one place. Every change reaches everyone as it happens,<br>
-  and anything you do offline lands exactly once when you are back.
+  <b>Issues, documents, chat and meetings, live for everyone and working offline.</b><br>
+  Every change reaches everyone as it happens, and anything you do offline<br>
+  is sent once, in order, when you reconnect.
 </p>
 
 <p align="center">
@@ -32,7 +32,7 @@
 
 ## Your team, live
 
-Sign in to a sky of your workspaces, each in its own colour. When a
+Signing in shows your workspaces, each in its own colour. When a
 teammate changes something, a spark flies to where it happened, while it
 happens.
 
@@ -239,14 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Every public page reread for slogans.** The landing page, the start
+  slides, How it works, the download page, sign-in mail and error messages
+  now say plainly what happens, without slogans or promises nobody can keep.
 - **Plainer words on the landing page.** Three lines on the landing page now
   say what they mean instead of reaching for a slogan: the speed figure, the
   sync paragraph and the decisions heading.
 - **Cobalt in place of indigo.** The default look trades its indigo for
   cobalt: the Midnight and Daylight themes, the logo, the app icons and the
   landing page’s field.
-- **Rename a saved view.** A saved view can now be renamed in place: Rename
-  beside the view in use, where before it had to be deleted and saved again.
 
 <!-- latest:end -->
 

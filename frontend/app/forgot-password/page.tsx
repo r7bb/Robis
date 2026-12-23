@@ -41,7 +41,9 @@ export default function ForgotPasswordPage() {
     } catch (cause) {
       // Only a transport or rate-limit failure reaches here; the endpoint
       // itself does not fail on an unknown address.
-      setError(cause instanceof ApiError ? cause.message : 'Something went wrong');
+      setError(
+        cause instanceof ApiError ? cause.message : 'Robis could not finish that. Try again.',
+      );
     } finally {
       setSubmitting(false);
     }

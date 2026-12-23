@@ -363,7 +363,9 @@ export function buildApp({
     // A failed query is logged by its name and code alone: its message and
     // values may hold someone's words (a direct message's included).
     request.log.error({ err: loggableError(error) }, 'unhandled error');
-    return reply.status(500).send({ error: 'internal_error', message: 'Something went wrong' });
+    return reply
+      .status(500)
+      .send({ error: 'internal_error', message: 'Robis could not finish that. Try again.' });
   });
 
   app.setNotFoundHandler((_request, reply) =>

@@ -52,7 +52,8 @@ export function SignupForm({ token }: { token: string | null }) {
       router.replace('/first-run');
     } catch (cause) {
       setError({
-        message: cause instanceof ApiError ? cause.message : 'Something went wrong',
+        message:
+          cause instanceof ApiError ? cause.message : 'Robis could not finish that. Try again.',
         linkGone: cause instanceof ApiError && cause.code === 'signup_link_invalid',
       });
     } finally {

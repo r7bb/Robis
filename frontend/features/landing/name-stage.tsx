@@ -37,12 +37,12 @@ const LETTERS = [
   {
     letter: 'I',
     word: 'Idempotent',
-    line: 'Retry anything. A client id makes sure it lands exactly once.',
+    line: 'Retry a write and its client id stops it landing twice.',
   },
   {
     letter: 'S',
     word: 'Sync',
-    line: 'Two people in one paragraph. A CRDT merges it without a lock.',
+    line: 'A CRDT merges two people’s edits to one paragraph.',
   },
 ] as const;
 
