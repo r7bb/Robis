@@ -129,3 +129,12 @@ export function unreadEntries<
   return groupInbox(items).filter(({ lead, rest }) => [lead, ...rest].some((one) => !one.readAt))
     .length;
 }
+
+/**
+ * Whether the inbox shows itself clear: Priority, read at least once, and
+ * nothing in it. Never while the list is still on its way, so a slow first
+ * answer does not claim there is nothing waiting.
+ */
+export function isInboxClear(tab: InboxTab, shown: number, loaded: boolean): boolean {
+  return tab === 'priority' && loaded && shown === 0;
+}

@@ -3,6 +3,7 @@ import { NOTIFICATION_KINDS } from '@robis/shared';
 import {
   groupInbox,
   inboxTabOf,
+  isInboxClear,
   shownUnread,
   splitInbox,
   unreadAmong,
@@ -199,5 +200,24 @@ describe('the unread count shown', () => {
 
   test('never below nothing, though the server count lags', () => {
     expect(shownUnread({ notifications, unreadCount: 1 }, new Set(['a', 'b']), now)).toBe(0);
+  });
+});
+
+describe('a clear inbox', () => {
+  test('Priority with nothing in it, once read, is clear', () => {
+    expect(isInboxClear('priority', 0, true)).toBe(true);
+  });
+
+  test('is not clear while the list is still on its way', () => {
+    expect(isInboxClear('priority', 0, false)).toBe(false);
+  });
+
+  test('is not clear with anything left in Priority', () => {
+    expect(isInboxClear('priority', 1, true)).toBe(false);
+  });
+
+  test('only Priority says so: an empty Other or Later keeps its own line', () => {
+    expect(isInboxClear('other', 0, true)).toBe(false);
+    expect(isInboxClear('later', 0, true)).toBe(false);
   });
 });

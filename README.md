@@ -239,6 +239,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A calm "You're clear" when the inbox's Priority tab is empty.** When
+  nothing is left in the inbox's Priority tab, it now shows a tick and
+  "You're clear" with what lands there next, instead of one grey line.
 - **A card for issue keys in chat.** Resting the pointer on an issue key in
   a chat message, or reaching it with Tab, now shows a small card with the
   title, status, assignee, due day and a Blocked mark.
@@ -246,10 +249,6 @@ no write lost and nothing done twice.
   stands large at the left of the first screen and wakes under the pointer,
   with its R in loose pieces beside it, and the tiles on the board can be
   dragged from lane to lane.
-- **Scenes instead of screenshots, a bigger board, and questions as coloured
-  tabs.** The landing page shows what Robis does in four small scenes that
-  play on their own, the board under the promise fills the lower half of the
-  screen, and the questions sit in a stack of coloured tabs.
 
 <!-- latest:end -->
 

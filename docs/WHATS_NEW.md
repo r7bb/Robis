@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A calm "You're clear" when the inbox's Priority tab is empty**
+  (2026-12-23). When nothing is left in the inbox's Priority tab, it now
+  shows a tick and "You're clear" with what lands there next, instead of one
+  grey line.
 - **A card for issue keys in chat** (2026-12-23). Resting the pointer on an
   issue key in a chat message, or reaching it with Tab, now shows a small
   card with the title, status, assignee, due day and a Blocked mark.

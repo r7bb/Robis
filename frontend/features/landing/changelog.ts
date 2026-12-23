@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-23',
     area: 'Product',
+    title: 'A calm "You\'re clear" when the inbox\'s Priority tab is empty',
+    brief:
+      'When nothing is left in the inbox\'s Priority tab, it now shows a tick and "You\'re clear" with what lands there next, instead of one grey line.',
+    summary:
+      'An empty Priority tab, in the bell\'s panel and on the Inbox page, now shows a tick in the accent colour, the heading "You\'re clear" and the line on what lands there: mentions, work given to you, and anything due or waiting on you. It fades in once, and not at all under reduced motion. It shows only once the inbox has been read, so a slow first load never claims there is nothing waiting, and Other and Later keep their own lines. There is no count of what was dealt with today, because nothing records one yet.',
+    checked:
+      'Tests check when the inbox counts as clear: only on Priority, only once the list has been read, only with nothing in it, and never for an empty Other or Later. Lint, typecheck and knip pass; it has not yet been looked at in a browser.',
+  },
+  {
+    date: '2026-12-23',
+    area: 'Product',
     title: 'A card for issue keys in chat',
     brief:
       'Resting the pointer on an issue key in a chat message, or reaching it with Tab, now shows a small card with the title, status, assignee, due day and a Blocked mark.',

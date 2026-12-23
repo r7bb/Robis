@@ -10,6 +10,7 @@ import {
   INBOX_TAB_NAMES,
   INBOX_TABS,
   type InboxTab,
+  isInboxClear,
   splitInbox,
   unreadEntries,
 } from '../lib/inbox-tabs.ts';
@@ -18,6 +19,7 @@ import { priorityGlance, whyPriority } from '../lib/priority-inbox.ts';
 import type { SwipeTriage } from '../lib/swipe-triage.ts';
 import type { InboxView } from '../lib/use-inbox-view.ts';
 import { useSwipeTriage } from '../lib/use-swipe-triage.ts';
+import { InboxClear } from './inbox-clear.tsx';
 import { InboxEntry } from './inbox-entry.tsx';
 
 const EMPTY_LINES: Record<InboxTab, string> = {
@@ -143,7 +145,9 @@ export function InboxList({
           </p>
         ) : null}
 
-        {items.length === 0 ? (
+        {isInboxClear(tab, items.length, view.inbox.data !== undefined) ? (
+          <InboxClear line={EMPTY_LINES.priority} />
+        ) : items.length === 0 ? (
           <p className="px-4 py-6 text-center text-sm text-faint">{EMPTY_LINES[tab]}</p>
         ) : (
           <ul
