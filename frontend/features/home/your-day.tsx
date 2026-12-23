@@ -1,22 +1,27 @@
 'use client';
 
 import Link from 'next/link';
+import { useState } from 'react';
 import { formatClock } from '../../lib/i18n/format.ts';
 import { meetingState } from '../../lib/today.ts';
-import { type DaySlot, planDay } from './day-plan.ts';
-import { CardLoading, HomeCard } from './home-card.tsx';
+import { type DaySlot, planDay, todayAt } from './day-plan.ts';
+import { CardLoading, HomeCard, MoreToggle } from './home-card.tsx';
 import { WIDGET_TINTS } from './home-widgets.ts';
 import type { AssignedIssue } from './use-overview.ts';
 import { type TodayMeeting, useMinute, useTodayMeetings } from './use-today-meetings.ts';
 
-/** The working day ends here, on the browser's clock. */
+/** The working day, on the browser's clock. */
+const START_HOUR = 9;
 const END_HOUR = 18;
+/** Slots shown before the rest is offered: about the morning. */
+const SHOWN = 5;
 const MINUTE = 60_000;
 
 type Slot = DaySlot<AssignedIssue>;
 
 /**
- * Plan my day: the rest of today from now to six, meetings at their times
+ * Plan my day: the rest of today from now (or nine, in the small hours) to
+ * six, meetings at their times
  * and the gaps between them given to the issues assigned to you, what is
  * due first, in focus blocks with a break after each. A bar across the top
  * shows the shape of the day at a glance; the list below says what is when.
@@ -44,7 +49,7 @@ export function YourDay({
             minutes: m.durationMinutes,
           })),
           issues,
-          { endHour: END_HOUR },
+          { startHour: START_HOUR, endHour: END_HOUR },
         )
       : [];
 
@@ -79,6 +84,7 @@ function DayBody({
   byId: ReadonlyMap<string, TodayMeeting>;
   accentBy: ReadonlyMap<string, string>;
 }) {
+  const [all, setAll] = useState(false);
   if (now.getHours() >= END_HOUR) {
     return (
       <p className="text-sm leading-relaxed text-faint">
@@ -93,18 +99,32 @@ function DayBody({
       </p>
     );
   }
+  const dayStart = todayAt(now, START_HOUR);
+  const early = now < dayStart;
+  // Before the day starts the bar runs from the first thing in it.
+  const first = slots[0]?.start ?? dayStart;
+  const from = early ? (first < dayStart ? first : dayStart) : now;
+  const shown = all ? slots : slots.slice(0, SHOWN);
   return (
     <>
-      <DayBar slots={slots} now={now} />
+      {early ? (
+        <p className="mb-3 text-sm text-muted">Your day starts at {formatClock(dayStart)}.</p>
+      ) : null}
+      <DayBar slots={slots} from={from} fromLabel={early ? formatClock(from) : 'Now'} />
       <ol className="mt-4 space-y-1.5">
-        {slots.map((slot) => (
+        {shown.map((slot, index) => (
           <li
             key={`${slot.kind}-${slot.kind === 'focus' ? slot.issue.id : slot.meeting.id}`}
             className="grid grid-cols-[3rem_minmax(0,1fr)] items-start gap-3"
           >
-            <time dateTime={slot.start.toISOString()} className="pt-2 font-mono text-xs text-faint">
-              {formatClock(slot.start)}
-            </time>
+            <span className="grid pt-2 font-mono text-xs text-faint">
+              <time dateTime={slot.start.toISOString()}>{formatClock(slot.start)}</time>
+              {index === 0 ? (
+                <span className="mt-0.5 font-sans font-medium text-content">
+                  {slot.start <= now ? 'Now' : 'Next'}
+                </span>
+              ) : null}
+            </span>
             {slot.kind === 'meeting' ? (
               <MeetingBlock slot={slot} meeting={byId.get(slot.meeting.id)} now={now} />
             ) : (
@@ -113,6 +133,13 @@ function DayBody({
           </li>
         ))}
       </ol>
+      {slots.length > SHOWN ? (
+        <MoreToggle
+          open={all}
+          more={slots.length - SHOWN}
+          onToggle={() => setAll((open) => !open)}
+        />
+      ) : null}
       <p className="mt-3 text-xs text-faint">
         Focus follows what is due first, with ten minutes’ break after each block.
       </p>
@@ -123,10 +150,18 @@ function DayBody({
 const minutesOf = (slot: Slot) => Math.round((slot.end.getTime() - slot.start.getTime()) / MINUTE);
 
 /** The shape of the rest of the day: meetings solid, focus lighter, free time bare. */
-function DayBar({ slots, now }: { slots: readonly Slot[]; now: Date }) {
-  const end = new Date(now);
-  end.setHours(END_HOUR, 0, 0, 0);
-  const span = end.getTime() - now.getTime();
+function DayBar({
+  slots,
+  from,
+  fromLabel,
+}: {
+  slots: readonly Slot[];
+  /** Where the bar starts: now, or the start of the day while it is early. */
+  from: Date;
+  fromLabel: string;
+}) {
+  const end = todayAt(from, END_HOUR);
+  const span = end.getTime() - from.getTime();
   const meetings = slots.filter((s) => s.kind === 'meeting').length;
   const focus = slots.length - meetings;
   return (
@@ -137,7 +172,7 @@ function DayBar({ slots, now }: { slots: readonly Slot[]; now: Date }) {
       </p>
       <div aria-hidden="true" className="relative h-2 overflow-hidden rounded-full bg-surface">
         {slots.map((slot) => {
-          const left = Math.max(0, (slot.start.getTime() - now.getTime()) / span) * 100;
+          const left = Math.max(0, (slot.start.getTime() - from.getTime()) / span) * 100;
           const width = Math.min(
             100 - left,
             ((slot.end.getTime() - slot.start.getTime()) / span) * 100,
@@ -155,7 +190,7 @@ function DayBar({ slots, now }: { slots: readonly Slot[]; now: Date }) {
         aria-hidden="true"
         className="mt-1 flex justify-between font-mono text-[10px] text-faint"
       >
-        <span>Now</span>
+        <span>{fromLabel}</span>
         <span>{formatClock(end)}</span>
       </div>
     </div>

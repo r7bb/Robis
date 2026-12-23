@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Your day waits for the morning** (2026-12-23). Opened in the small
+  hours, Your day on the home now plans from nine instead of filling the
+  night with focus blocks, and it shows the first five with the rest a click
+  away.
 - **A new mark, a night-to-day opening, and pages that move on by
   themselves** (2026-12-23). Robis has a new logo, an R built from four
   coloured tiles, and the landing page opens at night with the name alone,

@@ -45,4 +45,25 @@ describe('a plan for the rest of the day', () => {
     expect(planDay(at(18, 30), [], [issue('A')], { endHour: 18 })).toEqual([]);
     expect(shape(planDay(at(9), [], [issue('A')], { endHour: 17 }))).toEqual(['focus 9:00-9:50 A']);
   });
+
+  test('in the small hours it waits for the working day, rather than planning the night', () => {
+    expect(shape(planDay(at(1, 43), [], [issue('A'), issue('B')], { endHour: 11 }))).toEqual([
+      'focus 9:00-9:50 A',
+      'focus 10:00-10:50 B',
+    ]);
+  });
+
+  test('the working day can start at another hour', () => {
+    expect(shape(planDay(at(6), [], [issue('A')], { startHour: 8, endHour: 10 }))).toEqual([
+      'focus 8:00-8:50 A',
+    ]);
+  });
+
+  test('an early meeting before the day starts is still in the plan', () => {
+    const meetings = [{ id: 'm', title: 'Early call', startsAt: at(8, 30), minutes: 30 }];
+    expect(shape(planDay(at(7), meetings, [issue('A')], { endHour: 10 }))).toEqual([
+      'meeting 8:30-9:00',
+      'focus 9:00-9:50 A',
+    ]);
+  });
 });

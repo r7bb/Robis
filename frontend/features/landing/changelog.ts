@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-23',
+    area: 'Product',
+    title: 'Your day waits for the morning',
+    brief:
+      'Opened in the small hours, Your day on the home now plans from nine instead of filling the night with focus blocks, and it shows the first five with the rest a click away.',
+    summary:
+      'Your day lays the rest of today out as meetings and focus blocks. Opened before nine, it used to start planning from the next quarter hour, so at two in the morning it had you working through the night. It now says when your day starts and plans from nine; a meeting earlier than that still keeps its time. The first block is marked Next (or Now, once it is under way), and a long day shows its first five blocks with Show more for the rest, like the other cards on the home.',
+    checked:
+      'Tests plan a day opened at 1:43 in the morning (focus from 9:00), a day that starts at another hour, and an early meeting before nine that stays in the plan. Opened the home in Chrome on a local build at 1:43 in the morning to check the card.',
+  },
+  {
+    date: '2026-12-23',
     area: 'Site',
     title: 'A new mark, a night-to-day opening, and pages that move on by themselves',
     brief:

@@ -239,6 +239,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Your day waits for the morning.** Opened in the small hours, Your day on
+  the home now plans from nine instead of filling the night with focus
+  blocks, and it shows the first five with the rest a click away.
 - **A new mark, a night-to-day opening, and pages that move on by
   themselves.** Robis has a new logo, an R built from four coloured tiles,
   and the landing page opens at night with the name alone, then docks it
@@ -247,10 +250,6 @@ no write lost and nothing done twice.
   workspaces start on Paper, off-white with black words and lime marks, and
   the landing page now runs from a moving tile mosaic through a dark chapter
   of questions into the real app.
-- **Lime instead of blue, and a landing page that tells one story.** The
-  blue accent is gone: Robis is now black with a bright lime, and the
-  landing page follows one issue from filed to done instead of ten separate
-  sections.
 
 <!-- latest:end -->
 

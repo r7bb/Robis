@@ -1,6 +1,6 @@
 /**
- * Plan my day: the rest of today laid out from now to the end of the working
- * day. Meetings keep their times; the gaps between them become focus blocks,
+ * Plan my day: the rest of today laid out from now (or, in the small hours,
+ * from the start of the working day) to its end. Meetings keep their times; the gaps between them become focus blocks,
  * one per assigned issue, in the order given (the home already lists the
  * issues due first). Pure, so it is tested without a page.
  */
@@ -12,7 +12,15 @@ const FOCUS_MINUTES = 50;
 const BREAK_MINUTES = 10;
 /** A gap shorter than this is left alone: too short to settle into work. */
 const SHORTEST_FOCUS_MINUTES = 25;
+const DEFAULT_START_HOUR = 9;
 const DEFAULT_END_HOUR = 18;
+
+/** Today on `now`'s local clock, at `hour` o'clock. */
+export function todayAt(now: Date, hour: number): Date {
+  const time = new Date(now);
+  time.setHours(hour, 0, 0, 0);
+  return time;
+}
 
 export type PlanMeeting = { id: string; title: string; startsAt: Date; minutes: number };
 export type PlanIssue = { id: string; title: string; key: string; workspaceId: string };
@@ -52,10 +60,12 @@ export function planDay<I extends PlanIssue>(
   now: Date,
   meetings: readonly PlanMeeting[],
   issues: readonly I[],
-  { endHour = DEFAULT_END_HOUR }: { endHour?: number } = {},
+  {
+    startHour = DEFAULT_START_HOUR,
+    endHour = DEFAULT_END_HOUR,
+  }: { startHour?: number; endHour?: number } = {},
 ): DaySlot<I>[] {
-  const dayEnd = new Date(now);
-  dayEnd.setHours(endHour, 0, 0, 0);
+  const dayEnd = todayAt(now, endHour);
   if (now >= dayEnd) return [];
 
   const ahead = meetings
@@ -65,7 +75,8 @@ export function planDay<I extends PlanIssue>(
 
   const waiting = [...issues];
   const slots: DaySlot<I>[] = [];
-  let cursor = upToQuarter(now);
+  // Focus waits for the working day; a meeting before it keeps its time.
+  let cursor = latest(upToQuarter(now), todayAt(now, startHour));
   for (const { meeting, end } of ahead) {
     slots.push(...fillGap(cursor, earliest(meeting.startsAt, dayEnd), waiting));
     // A meeting already under way is shown from now.
