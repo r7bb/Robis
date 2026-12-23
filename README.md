@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Drag the catch-up cards with a mouse.** On a computer, the top card of
+  Catch up one at a time can now be dragged with a mouse or a pen just as a
+  finger swipes it: right for done, left to snooze, up to open, and a short
+  drag springs back.
 - **A heads-up before a meeting starts.** About ten minutes before a meeting
   you are in starts, your inbox says so, such as "Design review starts in 10
   minutes", with Join when the meeting has a link. Every week of a repeating
@@ -276,10 +280,6 @@ no write lost and nothing done twice.
   hand, point at the gap between two cards and a thin line with a + appears:
   press it, type a title and press Enter, and the issue lands in that column
   at exactly that place, for everyone, offline too.
-- **Catch up one card at a time.** The Inbox page offers Catch up one at a
-  time: every unread entry as a card in a stack, what needs you first. Swipe
-  right for done, left to snooze till tomorrow, up or tap to open it, with
-  buttons and keys for the same.
 
 <!-- latest:end -->
 

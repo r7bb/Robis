@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Drag the catch-up cards with a mouse** (2026-12-23). On a computer, the
+  top card of Catch up one at a time can now be dragged with a mouse or a
+  pen just as a finger swipes it: right for done, left to snooze, up to
+  open, and a short drag springs back.
 - **A heads-up before a meeting starts** (2026-12-23). About ten minutes
   before a meeting you are in starts, your inbox says so, such as "Design
   review starts in 10 minutes", with Join when the meeting has a link. Every

@@ -38,8 +38,9 @@ import {
   topCard,
   undoLast,
 } from '../lib/catch-up-deck.ts';
-import { type CardPose, flingPose } from '../lib/deck-swipe.ts';
+import { type CardPose, type DeckGesture, flingPose } from '../lib/deck-swipe.ts';
 import { localToday } from '../lib/due-date.ts';
+import { useDeckDrag } from '../lib/use-deck-drag.ts';
 import { useDeckSending } from '../lib/use-deck-sending.ts';
 import { useDeckSwipe } from '../lib/use-deck-swipe.ts';
 import type { InboxView } from '../lib/use-inbox-view.ts';
@@ -61,6 +62,9 @@ const SAID: Record<DeckAction | 'undo', string> = {
 
 const ACTION =
   'inline-flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';
+/** The top card takes a grab cursor where there is a mouse or a pen, and a grabbing one while held (use-deck-drag.ts). */
+const GRAB =
+  '[@media(pointer:fine)]:cursor-grab [@media(pointer:fine)]:data-[dragging]:cursor-grabbing';
 const QUIET_ACTION = `${ACTION} border border-line bg-raised text-content hover:bg-surface active:bg-surface`;
 
 /** A card on its way off, as the deck has already moved on. */
@@ -102,7 +106,8 @@ function poseVars(name: 'fling' | 'back', pose: CardPose): CSSProperties {
  * mark it done, left (or Snooze, Left, H) to snooze it till tomorrow, up
  * or tap (or Open, Enter) to open it. The next card peeks out behind. Undo
  * (or Z) puts the last card back. The cards are dealt once, as it opens,
- * so nothing moves under the reader while new entries arrive.
+ * so nothing moves under the reader while new entries arrive. A mouse or
+ * a pen drags the top card the way a finger swipes it.
  */
 export function CatchUpDeck({ view, onClose }: { view: InboxView; onClose: () => void }) {
   const router = useRouter();
@@ -204,11 +209,11 @@ export function CatchUpDeck({ view, onClose }: { view: InboxView; onClose: () =>
     };
   }, []);
 
-  useDeckSwipe(
-    stage,
-    (gesture, from) => (gesture === 'open' ? openTop() : act(gesture, from)),
-    top,
-  );
+  // A finger, a mouse or a pen moves the top card by one rule (deck-swipe.ts).
+  const onGesture = (gesture: DeckGesture, from: CardPose) =>
+    gesture === 'open' ? openTop() : act(gesture, from);
+  useDeckSwipe(stage, onGesture, top);
+  useDeckDrag(stage, onGesture, top);
   useDeckFocus(stage, deck);
 
   const position = deckPosition(deck, present);
@@ -375,7 +380,7 @@ function DeckCard({
       onClick={top?.onClick}
       onAnimationEnd={returning ? top?.onReturned : undefined}
       style={returning ? poseVars('back', returning.from) : undefined}
-      className={`${CARD_LOOK} ${top ? 'z-20' : 'z-10'} touch-none select-none [-webkit-touch-callout:none] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft`}
+      className={`${CARD_LOOK} ${top ? `z-20 ${GRAB}` : 'z-10'} touch-none select-none [-webkit-touch-callout:none] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft`}
     >
       <CatchUpCardFace card={card} today={today} now={now} />
     </Link>

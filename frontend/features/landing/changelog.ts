@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-23',
     area: 'Product',
+    title: 'Drag the catch-up cards with a mouse',
+    brief:
+      'On a computer, the top card of Catch up one at a time can now be dragged with a mouse or a pen just as a finger swipes it: right for done, left to snooze, up to open, and a short drag springs back.',
+    summary:
+      'Until now the catch-up deck could only be swiped with a finger, so on a computer it took the buttons or the keys. Now the top card can be held with the main mouse button, or a pen, and dragged. It follows the pointer and tilts a little, says Done, Snooze or Open once letting go would do that, and acts when let go a third of the way across or up, or when flicked, exactly as it does under a finger, because both go by the same rule. Let go short of that and it springs back. A press that hardly moves is still a click and opens the card, while a drag never opens it as well. The other mouse buttons, a press on a control inside the card and a press on words already selected start no drag, and nothing on the page gets selected while a card is held. With a mouse or a pen the card shows a hand that grabs it while it is held. Touch works as it did, the keys and buttons are unchanged, and with reduced motion turned on nothing flies, as before.',
+    checked:
+      "Tests check which presses start a drag (the main button of a mouse or a pen, never a finger, another button, a second pointer, a control inside the card or words already selected) and that letting go is a click only when the pointer never went past the few pixels a direction takes, while the swipe's own tests cover the distances, the flick and the tilt that mouse and finger now share. In Chrome, on a stand-in page with the real swipe and drag code and no server behind it: slow mouse drags right, left and up did done, snooze and open with the card moved, tilted and marked on the way and the page unselectable only while it was held; a short slow drag sprang back; a quick short flick acted; a drag down did nothing and opened nothing; a press with no drag, and Enter on the card, still clicked it; the right button and a press on a button inside the card started no drag; a pen drag snoozed; and a finger swipe still acted once. The grab and grabbing cursor classes compile behind a fine pointer only. Lint, typecheck and knip pass.",
+    feature: {
+      name: 'Drag the catch-up cards with a mouse',
+      where: 'Inbox: Catch up one at a time, on a computer',
+      layers: [
+        'Screen: the top card follows a mouse or pen drag, tilts, says what letting go will do, and shows a grab cursor where there is a mouse',
+        'API: nothing new; done, snooze and open use the routes the buttons already use',
+        'Data: nothing new is stored',
+      ],
+    },
+  },
+  {
+    date: '2026-12-23',
+    area: 'Product',
     title: 'A heads-up before a meeting starts',
     brief:
       'About ten minutes before a meeting you are in starts, your inbox says so, such as "Design review starts in 10 minutes", with Join when the meeting has a link. Every week of a repeating meeting gets its own.',
