@@ -33,7 +33,7 @@ export function generateMetadata(): Metadata {
  * one.
  */
 export const viewport: Viewport = {
-  themeColor: '#0e1014',
+  themeColor: '#f6f6f4',
   // Installed, the page runs under the notch and home bar; env(safe-area-*) keeps content clear.
   viewportFit: 'cover',
 };
@@ -47,7 +47,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: ReactNode }) {
   await connection();
   return (
-    <html lang="en">
+    <html lang="en" data-scheme="light">
       {/*
        * Extensions write to `<body>` before React hydrates.
        *

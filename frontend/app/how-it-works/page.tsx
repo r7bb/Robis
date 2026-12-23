@@ -198,7 +198,7 @@ export default function HowItWorks() {
                   />
                 ) : null}
 
-                <span className="relative z-10 grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line bg-surface-deep text-sm font-medium tabular-nums text-content">
+                <span className="relative z-10 grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line bg-surface text-sm font-medium tabular-nums text-content">
                   {index + 1}
                 </span>
 

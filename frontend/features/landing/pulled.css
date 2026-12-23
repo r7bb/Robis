@@ -1,0 +1,236 @@
+/*
+ * The dark chapter (`pulled.tsx`).
+ *
+ * At rest, and wherever scroll-driven animation is missing, motion is
+ * reduced or the screen is small, it is a plain dark section with the two
+ * halves of the sentence and every question showing.
+ *
+ * With room and motion, the section is tall and its stage pins: the sheet
+ * comes up over the hero, the questions drop in one at a time, the
+ * sentence finishes, the questions blur away, and a lime circle opens from
+ * the middle until it fills the screen, handing over to the lime chapter
+ * that follows. One timeline, the section's own, drives all of it.
+ */
+
+/*
+ * A sheet with rounded top corners, above the hero, so it comes up over the
+ * page with a clean edge. The page never passes through a half-dark grey.
+ */
+[data-pulled] {
+  position: relative;
+  z-index: 1;
+  border-radius: 2rem 2rem 0 0;
+  background: rgb(var(--surface-deep));
+  color: rgb(250 250 248);
+}
+
+[data-pulled-stage] {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: inherit;
+}
+
+[data-pulled-dark] {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgb(var(--surface-deep));
+}
+
+/* Soft colour behind the words: the hero's tints, out of focus. */
+[data-blob] {
+  position: absolute;
+  width: 42vmax;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.32;
+}
+
+[data-blob]:nth-child(1) {
+  left: -12vmax;
+  top: -10vmax;
+}
+
+[data-blob]:nth-child(2) {
+  right: -14vmax;
+  top: 10%;
+}
+
+[data-blob]:nth-child(3) {
+  left: 30%;
+  bottom: -22vmax;
+  opacity: 0.22;
+}
+
+[data-blob]:nth-child(4) {
+  right: 18%;
+  bottom: -18vmax;
+  opacity: 0.24;
+}
+
+[data-pulled-body] {
+  position: relative;
+  display: grid;
+  gap: clamp(2rem, 6vh, 3.5rem);
+  max-width: 1400px;
+  margin-inline: auto;
+  padding: clamp(5rem, 14vh, 9rem) clamp(1rem, 3vw, 2.5rem);
+}
+
+[data-pulled-first],
+[data-pulled-last] {
+  max-width: 15ch;
+  font-size: clamp(2rem, 4.6vw, 4.25rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+[data-pulled-last] {
+  justify-self: end;
+  text-align: right;
+}
+
+[data-questions] {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.7rem 0.6rem;
+  max-width: 54rem;
+  margin-inline: auto;
+}
+
+[data-question] {
+  border-radius: 999px;
+  background: rgb(250 250 248);
+  color: rgb(20 20 20);
+  padding: 0.7em 1.3em;
+  font-size: clamp(1rem, 1.55vw, 1.4rem);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  rotate: var(--tilt);
+  box-shadow: 0 14px 30px -14px rgb(0 0 0 / 0.7);
+}
+
+[data-pulled-wipe] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-width: 64rem) and (min-height: 40rem) {
+  @supports (animation-timeline: view()) {
+    [data-pulled] {
+      height: 330svh;
+      view-timeline: --pulled block;
+    }
+
+    [data-pulled-stage] {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+    }
+
+    [data-pulled-body] {
+      height: 100%;
+      grid-template:
+        "first ." auto
+        "questions questions" 1fr
+        ". last" auto
+        / 1fr 1fr;
+      align-items: center;
+      padding-top: clamp(6rem, 14vh, 8rem);
+      padding-bottom: clamp(3rem, 8vh, 5rem);
+    }
+
+    [data-pulled-first] {
+      grid-area: first;
+      animation: pulled-rise linear both;
+      animation-timeline: --pulled;
+      animation-range: contain 0% contain 7%;
+    }
+
+    [data-questions] {
+      grid-area: questions;
+      animation: pulled-scatter linear both;
+      animation-timeline: --pulled;
+      animation-range: contain 68% contain 80%;
+    }
+
+    [data-pulled-last] {
+      grid-area: last;
+      animation: pulled-rise linear both;
+      animation-timeline: --pulled;
+      animation-range: contain 56% contain 64%;
+    }
+
+    [data-blob] {
+      animation: pulled-drift linear both;
+      animation-timeline: --pulled;
+      animation-range: entry 0% exit 0%;
+    }
+
+    [data-question] {
+      animation: pulled-drop cubic-bezier(0.34, 1.56, 0.64, 1) both;
+      animation-timeline: --pulled;
+      animation-range: contain calc(7% + var(--q) * 4.6%) contain calc(12% + var(--q) * 4.6%);
+    }
+
+    [data-pulled-wipe] {
+      display: block;
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 12vmax;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      translate: -50% -50%;
+      animation: pulled-wipe cubic-bezier(0.55, 0, 0.75, 0.3) both;
+      animation-timeline: --pulled;
+      animation-range: contain 80% contain 100%;
+    }
+  }
+}
+
+@keyframes pulled-drift {
+  from {
+    translate: 0 12vh;
+    scale: 0.8;
+  }
+  to {
+    translate: 0 -12vh;
+    scale: 1.15;
+  }
+}
+
+@keyframes pulled-rise {
+  from {
+    opacity: 0;
+    translate: 0 2.5rem;
+  }
+}
+
+@keyframes pulled-drop {
+  from {
+    opacity: 0;
+    translate: 0 -3.5rem;
+    scale: 0.7;
+  }
+}
+
+@keyframes pulled-scatter {
+  to {
+    opacity: 0;
+    filter: blur(12px);
+    scale: 1.08;
+  }
+}
+
+@keyframes pulled-wipe {
+  from {
+    scale: 0;
+  }
+  to {
+    scale: 14;
+  }
+}

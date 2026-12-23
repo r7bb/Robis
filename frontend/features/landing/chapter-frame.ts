@@ -5,7 +5,7 @@
  * rather than strings.
  */
 
-export const CHAPTER_BG = 'bg-surface-deep';
+export const CHAPTER_BG = 'bg-surface';
 
 /** Same width and gutters as the hero, so every edge lines up down the page. */
 export const CHAPTER_FRAME = 'mx-auto w-full max-w-[1400px] px-[clamp(1rem,3vw,2.5rem)]';

@@ -2,6 +2,7 @@
 
 import {
   contracts,
+  DEFAULT_THEME,
   PROJECT_TEMPLATES,
   TEMPLATE_DETAILS,
   THEME_IDS,
@@ -53,7 +54,7 @@ export function FirstRunFlow() {
   const [step, setStep] = useState<Step>('workspace');
   const [workspaceId, setWorkspaceId] = useState<string | null>(null);
   const [name, setName] = useState('');
-  const [theme, setTheme] = useState<ThemeId>('midnight');
+  const [theme, setTheme] = useState<ThemeId>(DEFAULT_THEME);
   const [username, setUsername] = useState('');
   const [invited, setInvited] = useState<string[]>([]);
   const [projectName, setProjectName] = useState('First project');

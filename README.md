@@ -239,6 +239,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Paper: a white Robis, and a landing page with some life in it.** New
+  workspaces start on Paper, off-white with black words and lime marks, and
+  the landing page now runs from a moving tile mosaic through a dark chapter
+  of questions into the real app.
 - **Lime instead of blue, and a landing page that tells one story.** The
   blue accent is gone: Robis is now black with a bright lime, and the
   landing page follows one issue from filed to done instead of ten separate
@@ -247,10 +251,6 @@ no write lost and nothing done twice.
   meetings.** The signed-in app now speaks six tints: home cards carry a
   coloured title band, boards and people get a colour of their own, and
   meetings on the calendar are solid blocks.
-- **Small questions, answered, and a stack of bright cards on the landing
-  page.** A new chapter turns nine everyday questions into the answers Robis
-  keeps on the work, as you scroll, and the list of other features is now a
-  pile of bright cards.
 
 <!-- latest:end -->
 

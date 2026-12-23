@@ -3,47 +3,91 @@
 @tailwind utilities;
 
 /*
- * Midnight, inlined as the default so the first paint is themed before any
- * JavaScript runs. `applyTheme` overwrites these on the root element once the
- * workspace's own theme is known.
+ * Paper, inlined as the default so the first paint is themed before any
+ * JavaScript runs (the layout marks `<html data-scheme="light">` to match).
+ * `applyTheme` overwrites these on the root element once the workspace's
+ * own theme is known.
  */
 :root {
+  color-scheme: light;
+
+  --surface: 246 246 244;
+  --raised: 255 255 255;
+  --border: 225 225 221;
+  --content: 20 20 20;
+  --muted: 82 82 80;
+  /*
+   * The dimmest words still clear 4.5:1 on the page and on a card
+   * (tests/themes.test.ts): timestamps and helper text are what people
+   * squint at, so they get no less contrast than anything else.
+   */
+  --faint: 102 102 99;
+  --accent: 20 20 20;
+  --accent-hover: 56 56 54;
+  --accent-soft: 56 92 12;
+  --accent-contrast: 250 250 248;
+  /*
+   * The near-black of the public pages' dark chapter. Not part of a
+   * workspace theme: `applyTheme` never sets it, so it stays this value
+   * whatever theme the signed-in app picks.
+   */
+  --surface-deep: 14 14 16;
+  /* Red words: deep on light schemes (6.5:1 on white), light on dark ones. */
+  --danger-soft: 185 28 28;
+}
+
+/*
+ * A dark band on a light page: the public footer, the landing's closing,
+ * the /start intro. Inside it the words, rules and focus rings take light
+ * values, so `text-content` stays readable whatever the page around it is.
+ */
+[data-on-dark] {
   color-scheme: dark;
 
-  --surface: 15 15 17;
-  --raised: 23 23 26;
-  --border: 40 40 44;
-  --content: 231 229 226;
-  --muted: 166 162 158;
-  /*
-   * Raised from `100 116 139`, which scored 4.00:1 against the surface and
-   * 3.70:1 against raised panels. Both are under the 4.5:1 WCAG AA floor
-   * for body text, and every dark theme had the same problem: timestamps,
-   * helper text and empty states were the least readable things on screen
-   * while also being the ones people squint at. Now well over 4.5:1; the
-   * values match the Midnight theme's (warmer since idea 8).
-   */
-  --faint: 145 141 137;
-  --accent: 190 242 70;
-  --accent-hover: 212 250 120;
-  --accent-soft: 205 245 120;
-  --accent-contrast: 18 22 6;
-  /*
-   * The public pages' near-black, under the landing field and every chapter.
-   * Not part of a workspace theme: `applyTheme` never sets it, so it stays
-   * this value whatever theme the signed-in app picks.
-   */
-  --surface-deep: 8 9 12;
+  --surface: 14 14 16;
+  --raised: 28 28 30;
+  --border: 50 50 52;
+  --content: 246 246 242;
+  --muted: 196 196 190;
+  --faint: 166 166 160;
+  --accent: 200 242 74;
+  --accent-hover: 216 248 120;
+  --accent-soft: 200 242 74;
+  --accent-contrast: 30 40 6;
+  --danger-soft: 248 113 113;
 
-  /*
-   * The colour family: blocks of colour for cards, tiles and avatars, never
-   * for running text. Each tint is a block (`--tint-x`) and the ink that
-   * goes on it (`--tint-x-ink`). Dark schemes, the default here, get deep
-   * blocks with the bright colour as ink; light schemes and anything marked
-   * `data-tints="bright"` get bright blocks with near-black ink. Every pair
-   * is over 7:1 (tests/tints.test.ts). The lime accent stays for actions
-   * and focus; these carry identity, not meaning, so none is a status.
-   */
+  /* Inherited colour is computed where it is set (on the body, dark), so it is set again here. */
+  color: rgb(var(--content));
+}
+
+/*
+ * The colour family: blocks of colour for cards, tiles and avatars, never
+ * for running text. Each tint is a block (`--tint-x`) and the ink that goes
+ * on it (`--tint-x-ink`). Light schemes, the default, and anything marked
+ * `data-tints="bright"` get bright blocks with near-black ink; dark schemes
+ * get deep blocks with the bright colour as ink. Every pair is over 7:1
+ * (tests/tints.test.ts). They carry identity, not meaning, so none is a
+ * status.
+ */
+:root,
+[data-tints="bright"] {
+  --tint-lime: 200 242 74;
+  --tint-lime-ink: 30 40 6;
+  --tint-coral: 250 146 108;
+  --tint-coral-ink: 54 18 6;
+  --tint-sky: 186 226 248;
+  --tint-sky-ink: 8 34 56;
+  --tint-sage: 172 200 172;
+  --tint-sage-ink: 16 42 26;
+  --tint-amber: 246 192 116;
+  --tint-amber-ink: 54 34 4;
+  --tint-lilac: 200 186 250;
+  --tint-lilac-ink: 36 20 76;
+}
+
+:root[data-scheme="dark"] {
+  --danger-soft: 248 113 113;
+
   --tint-lime: 40 52 14;
   --tint-lime-ink: 206 238 104;
   --tint-coral: 72 32 22;
@@ -56,22 +100,6 @@
   --tint-amber-ink: 248 208 124;
   --tint-lilac: 42 34 78;
   --tint-lilac-ink: 208 196 252;
-}
-
-:root[data-scheme="light"],
-[data-tints="bright"] {
-  --tint-lime: 206 238 96;
-  --tint-lime-ink: 30 40 6;
-  --tint-coral: 255 158 124;
-  --tint-coral-ink: 58 20 8;
-  --tint-sky: 160 208 244;
-  --tint-sky-ink: 8 34 56;
-  --tint-sage: 172 208 180;
-  --tint-sage-ink: 16 42 26;
-  --tint-amber: 246 202 110;
-  --tint-amber-ink: 54 34 4;
-  --tint-lilac: 198 182 250;
-  --tint-lilac-ink: 36 20 76;
 }
 
 /*
@@ -318,15 +346,6 @@ select:not([multiple]):not([size]):disabled {
   transform: none;
 }
 
-/* Cross-fading frames in the scroll-told sequence. */
-[data-frame] {
-  opacity: 0;
-  transform: scale(0.985);
-  transition:
-    opacity var(--entrance) var(--ease),
-    transform var(--entrance) var(--ease);
-}
-
 /*
  * The nav goes from invisible to a real surface once the page scrolls.
  *
@@ -339,11 +358,6 @@ select:not([multiple]):not([size]):disabled {
     background-color var(--entrance) var(--ease),
     border-color var(--entrance) var(--ease),
     box-shadow var(--entrance) var(--ease);
-}
-
-[data-frame][data-active="true"] {
-  opacity: 1;
-  transform: none;
 }
 
 /*
@@ -414,151 +428,10 @@ select:not([multiple]):not([size]):disabled {
  * fallback is "visible", never "hidden".
  */
 @media (prefers-reduced-motion: reduce) {
-  [data-reveal],
-  [data-frame] {
+  [data-reveal] {
     opacity: 1;
     transform: none;
     transition: none;
-  }
-}
-
-/*
- * The landing wordmark.
- *
- * Three moments, all on the compositor (transform and opacity only):
- *
- * - Arrival. The letters rise in one after another. `backwards`, not
- *   `both`: a fill that outlived the animation would pin `transform` and
- *   stop the hover below from moving anything.
- * - Hover. A letter lifts and takes the accent, so the name answers the
- *   cursor the way the field behind it does.
- * - Leaving. As the word scrolls off the top it shrinks towards the corner
- *   where the header's own "Robis" appears, so the name reads as handing
- *   over rather than vanishing. Scroll-driven, so no script runs per frame;
- *   browsers without `animation-timeline` keep it still.
- */
-[data-wordmark] [data-letter] {
-  display: inline-block;
-}
-
-/*
- * Steps. While one letter's step is showing, the rest dim and a bar sits
- * under the lit one. These carry meaning (which letter you are on), so they
- * apply under reduced motion too; only their transitions are gated below.
- */
-[data-wordmark][data-has-active="true"] [data-letter]:not([data-active="true"]) {
-  opacity: 0.18;
-}
-
-[data-wordmark] [data-letter][data-active="true"] {
-  color: rgb(var(--accent-soft));
-}
-
-[data-letter-bar] {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -0.14em;
-  height: 0.035em;
-  border-radius: 999px;
-  background: rgb(var(--accent));
-  transform: scaleX(0);
-  transform-origin: left;
-}
-
-[data-letter][data-active="true"] [data-letter-bar] {
-  transform: scaleX(1);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  [data-wordmark] [data-letter] {
-    animation: letter-rise 900ms var(--ease) backwards;
-    animation-delay: calc(var(--letter-index) * 70ms + 60ms);
-    transition:
-      transform var(--quick) var(--ease),
-      color var(--entrance) var(--ease),
-      opacity var(--entrance) var(--ease);
-  }
-
-  [data-letter-bar] {
-    transition: transform var(--entrance) var(--ease);
-  }
-
-  [data-wordmark] [data-letter]:hover {
-    transform: translateY(-7%);
-    color: rgb(var(--accent-soft));
-  }
-
-  @supports (animation-timeline: view()) {
-    [data-wordmark] {
-      transform-origin: left top;
-      animation: wordmark-exit linear both;
-      animation-timeline: view();
-      animation-range: exit 0% exit 100%;
-    }
-  }
-}
-
-@keyframes letter-rise {
-  from {
-    opacity: 0;
-    transform: translateY(22%);
-  }
-}
-
-@keyframes wordmark-exit {
-  to {
-    opacity: 0.1;
-    transform: scale(0.82) translateY(-10%);
-  }
-}
-
-/*
- * A letter's caption rises into place under it when its step begins, and
- * sinks away when the next one takes over. Stacked in one grid cell, so only
- * opacity and transform change and nothing around it moves.
- */
-[data-caption] {
-  opacity: 0;
-  transform: translateY(0.9rem);
-  /* Hidden captions share one grid cell with the shown one: they must not
-     catch its clicks. */
-  pointer-events: none;
-}
-
-[data-caption][data-active="true"] {
-  opacity: 1;
-  transform: none;
-  pointer-events: auto;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  [data-caption] {
-    transition:
-      opacity var(--entrance) var(--ease),
-      transform var(--entrance) var(--ease);
-  }
-}
-
-/*
- * The landing's first screen is the name alone, at the true centre. On a
- * phone the caption hung under it (a letter's words, then the intro) is as
- * tall as half the screen, so once one is shown the name rises to keep the
- * two together in the middle. From sm up there is room for both.
- */
-[data-name-settle][data-captioned="true"] {
-  transform: translateY(calc(-1 * min(17svh, 9rem)));
-}
-
-@media (min-width: 640px) {
-  [data-name-settle][data-captioned="true"] {
-    transform: none;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  [data-name-settle] {
-    transition: transform var(--entrance) var(--ease);
   }
 }
 
@@ -584,62 +457,6 @@ select:not([multiple]):not([size]):disabled {
   [data-words][data-shown="false"] [data-word] {
     opacity: 0;
     transform: translateY(0.45em);
-  }
-}
-
-/*
- * "The why": the alternative that was turned down gets struck through as
- * the row comes into view, so the choice reads as a decision being made
- * rather than a list of nouns. A pseudo-element line, drawn left to right.
- */
-[data-struck] {
-  position: relative;
-  display: inline-block;
-}
-
-[data-struck]::after {
-  content: "";
-  position: absolute;
-  left: -0.05em;
-  right: -0.05em;
-  top: 55%;
-  height: 0.08em;
-  border-radius: 999px;
-  background: currentColor;
-  transform-origin: left;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  [data-struck]::after {
-    transform: scaleX(0);
-    transition: transform 700ms var(--ease) 250ms;
-  }
-
-  [data-struck][data-shown="true"]::after {
-    transform: scaleX(1);
-  }
-}
-
-/*
- * The offline story's rail. The fill is a 1px line scaled to how far along
- * the three states the reader is; the steps not yet reached sit back.
- */
-[data-rail-fill] {
-  transform: scaleY(var(--progress, 0));
-}
-
-/* Dimmed, but still readable: at 0.85 the muted line stays above 4.5:1 (C9). */
-[data-step][data-active="false"] {
-  opacity: 0.85;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  [data-rail-fill] {
-    transition: transform var(--entrance) var(--ease);
-  }
-
-  [data-step] {
-    transition: opacity var(--entrance) var(--ease);
   }
 }
 

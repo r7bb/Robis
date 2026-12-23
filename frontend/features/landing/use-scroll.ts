@@ -78,121 +78,51 @@ export function useInView<T extends HTMLElement>(): [RefObject<T | null>, boolea
 }
 
 /**
- * True once the sentinel has scrolled up past the top of the viewport.
+ * Whether the element is on screen now, both ways (unlike `useInView`).
  *
- * The landing page puts the sentinel under its wordmark, so this answers
- * "has the name scrolled away", which is when the header takes over.
- *
- * Driven by an observer rather than by reading `scrollY`: it fires only when
- * the sentinel crosses the edge, where a scroll handler would run on every
- * frame to answer the same yes/no question. "Above" is checked explicitly,
- * because a sentinel below the fold, on a very short viewport, is also not
- * intersecting and must not count as scrolled.
+ * For anything that moves on its own: it runs while it can be seen and
+ * stops when scrolled away, so a page left open in a tab costs nothing.
  */
-/** Far enough below the screen to cover any page, in pixels. */
-const FAR_BELOW = 1_000_000;
-
-export function useScrolled(): [RefObject<HTMLDivElement | null>, boolean] {
-  const sentinel = useRef<HTMLDivElement>(null);
-  const [scrolled, setScrolled] = useState(false);
+export function useOnScreen<T extends HTMLElement>(): [RefObject<T | null>, boolean] {
+  const ref = useRef<T>(null);
+  const [onScreen, setOnScreen] = useState(false);
 
   useEffect(() => {
-    const element = sentinel.current;
+    const element = ref.current;
     if (!element || typeof IntersectionObserver === 'undefined') return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) =>
-        setScrolled(Boolean(entry && !entry.isIntersecting && entry.boundingClientRect.top < 0)),
-      // The root reaches far below the screen, so the sentinel counts as
-      // in view anywhere under the top edge and out only once it is above
-      // it. With the plain viewport a jump straight past it (an anchor, the
-      // End key, a fast fling) never changed its state, so the callback
-      // never fired and the header stayed see-through over the page.
-      { threshold: 0, rootMargin: `0px 0px ${FAR_BELOW}px 0px` },
+    const observer = new IntersectionObserver(([entry]) =>
+      setOnScreen(entry?.isIntersecting === true),
     );
-
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
 
-  return [sentinel, scrolled];
+  return [ref, onScreen];
 }
 
-/** Where the step line sits, as a fraction of the viewport from the top; matches the `rootMargin` below. */
-const STEP_LINE = 0.85;
+/** The band at the top of the screen the header sits in, as a share of the height. */
+const HEADER_BAND = 0.08;
 
 /**
- * The step being read: the last spacer whose top has reached the line, or
- * the first while none has. Past the end it stays on the last.
+ * Whether the element is under the header right now: it covers the thin
+ * band at the very top of the screen. The landing uses it to turn the
+ * header dark while the dark chapter is behind it.
  */
-export function stepAt(tops: readonly number[], line: number): number {
-  let step = 0;
-  for (const [index, top] of tops.entries()) {
-    if (top <= line) step = index;
-  }
-  return step;
-}
-
-/**
- * Which step of a sticky sequence is currently being read.
- *
- * The pattern: a tall container, a `position: sticky` stage that stays put,
- * and one spacer per step scrolling past behind it. Each spacer is observed,
- * and whichever is crossing the middle of the viewport is the active step.
- *
- * Discrete steps rather than a continuous 0-to-1 progress value. Continuous
- * progress needs the scroll position on every frame; this needs a callback
- * only when the reader crosses from one step into the next, and the
- * cross-fade between them is a CSS transition the compositor owns.
- */
-export function useActiveStep(count: number): [RefObject<HTMLDivElement | null>[], number] {
-  // Refs are created once and kept, so the array identity is stable across
-  // renders and the effect below does not re-subscribe on every paint.
-  const refs = useRef<RefObject<HTMLDivElement | null>[]>([]);
-  if (refs.current.length !== count) {
-    refs.current = Array.from({ length: count }, (_, i) => refs.current[i] ?? { current: null });
-  }
-
-  const [active, setActive] = useState(0);
+export function useUnderHeader<T extends HTMLElement>(): [RefObject<T | null>, boolean] {
+  const ref = useRef<T>(null);
+  const [under, setUnder] = useState(false);
 
   useEffect(() => {
-    const elements = refs.current.map((ref) => ref.current).filter((el) => el !== null);
-    if (elements.length === 0 || typeof IntersectionObserver === 'undefined') return;
-
+    const element = ref.current;
+    if (!element || typeof IntersectionObserver === 'undefined') return;
+    const bottom = `-${Math.round((1 - HEADER_BAND) * 100)}%`;
     const observer = new IntersectionObserver(
-      // Read from where the spacers are rather than from which one entered:
-      // a fast scroll or the Home key can jump clean over a short spacer, and
-      // it would never report entering. Any crossing is enough to ask.
-      () => {
-        const line = window.innerHeight * STEP_LINE;
-        setActive(
-          stepAt(
-            elements.map((element) => element.getBoundingClientRect().top),
-            line,
-          ),
-        );
-      },
-      /*
-       * A one-pixel line across the viewport. Collapsing the root to a
-       * line means exactly one spacer can intersect at a time, so there is
-       * never an ambiguous moment where two steps both claim to be active
-       * and the stage flickers between them.
-       *
-       * The line sits low, at 85%, rather than at the middle. The
-       * spacers follow a sticky stage, so scrolling stops once the
-       * container's bottom reaches the viewport's -- and everything below
-       * the line at that moment is never traversed. With the line at 50%
-       * that dead zone was half a viewport, and the last step was active
-       * for 45px of a 709px scroll: it showed for one sampled frame out
-       * of eleven. Dropping the line to 85% shrinks the dead zone to 15%
-       * of a viewport, which a short tail spacer then absorbs.
-       */
-      { rootMargin: '-85% 0px -15% 0px', threshold: 0 },
+      ([entry]) => setUnder(entry?.isIntersecting === true),
+      { rootMargin: `0px 0px ${bottom} 0px` },
     );
-
-    for (const element of elements) observer.observe(element);
+    observer.observe(element);
     return () => observer.disconnect();
   }, []);
 
-  return [refs.current, active];
+  return [ref, under];
 }

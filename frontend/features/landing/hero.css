@@ -1,0 +1,83 @@
+/*
+ * The landing's light ground and the hero's rolling phrase (`hero.tsx`).
+ */
+
+/* A dot grid on the paper: black dots, faint enough to sit behind words. */
+[data-dots] {
+  background-image: radial-gradient(rgb(var(--content) / 0.13) 1px, transparent 1.3px);
+  background-size: 22px 22px;
+  background-position: 11px 11px;
+}
+
+/*
+ * Every phrase in one grid cell, so the cell is as wide as the longest and
+ * the heading never reflows when they change. Clipped to one line, so a
+ * phrase rolling out of the way leaves through the top edge.
+ */
+[data-phrases] {
+  display: inline-grid;
+  overflow: hidden;
+  /* Room for descenders: the cell clips, and "g" and "p" hang below the line. */
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+
+[data-phrase] {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+  transition:
+    transform 700ms cubic-bezier(0.65, 0, 0.35, 1),
+    opacity 500ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+[data-phrase="here"] {
+  transform: none;
+  opacity: 1;
+}
+
+[data-phrase="next"] {
+  transform: translateY(105%);
+  opacity: 0;
+}
+
+[data-phrase="gone"] {
+  transform: translateY(-105%);
+  opacity: 0;
+}
+
+/* The one still frame reduced motion gets: no rolling. */
+@media (prefers-reduced-motion: reduce) {
+  [data-phrase] {
+    transition: none;
+  }
+}
+
+/* Buttons give under a press, like a key. */
+[data-press]:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+/*
+ * As the dark chapter slides up over it, the hero sinks back: it falls
+ * behind at half the scroll speed, shrinks a little and dims, so the sheet
+ * reads as coming over the page rather than the page simply scrolling on.
+ * The hero is one screen tall, so its exit is exactly the sheet's arrival.
+ */
+@media (prefers-reduced-motion: no-preference) and (min-width: 64rem) and (min-height: 40rem) {
+  @supports (animation-timeline: view()) {
+    [data-hero] {
+      transform-origin: 50% 100%;
+      animation: hero-sink linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+
+@keyframes hero-sink {
+  to {
+    translate: 0 45%;
+    scale: 0.92;
+    opacity: 0.3;
+  }
+}

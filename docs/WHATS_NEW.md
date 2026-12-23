@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Paper: a white Robis, and a landing page with some life in it**
+  (2026-12-23). New workspaces start on Paper, off-white with black words
+  and lime marks, and the landing page now runs from a moving tile mosaic
+  through a dark chapter of questions into the real app.
 - **Lime instead of blue, and a landing page that tells one story**
   (2026-12-23). The blue accent is gone: Robis is now black with a bright
   lime, and the landing page follows one issue from filed to done instead of

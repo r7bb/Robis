@@ -62,7 +62,7 @@ export function SiteFooter() {
   return (
     // The page's own 1400px frame, so the footer's edges line up with every
     // chapter above it rather than sitting on a narrower column of its own.
-    <footer className="border-t border-line bg-surface-deep">
+    <footer data-on-dark="" className="border-t border-line bg-surface-deep">
       <div className="mx-auto w-full max-w-[1400px] px-[clamp(1rem,3vw,2.5rem)] py-[clamp(3rem,7vh,5rem)]">
         {/* Two columns of links even on a phone, under the name, rather than one long list. */}
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 text-left lg:grid-cols-4">

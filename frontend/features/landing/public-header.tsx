@@ -3,9 +3,12 @@ import { Logo } from '../../components/brand/logo.tsx';
 import { REPO } from './repo.ts';
 
 /**
- * The one bar across every public page: the landing page, How it works,
- * What's new, Download and Status. One link set, so moving between them
- * never changes what the top of the page offers.
+ * The public pages' header: one floating pill with the mark and name, the
+ * other pages, and the way in.
+ *
+ * Frosted over whatever scrolls under it. On the landing page it turns
+ * dark while the dark chapter is behind it (`dark`), so it never sits as a
+ * pale bar over a black page.
  *
  * On a phone only Download and the button stay; the rest are in the footer.
  */
@@ -20,48 +23,52 @@ const LINKS: readonly NavLink[] = [
 ];
 
 const LINK =
-  'py-3 transition-colors duration-[var(--micro)] ease-[var(--ease)] hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft rounded';
+  'py-3 transition-colors duration-[var(--micro)] ease-[var(--ease)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft rounded';
 
 export function PublicHeader({
   cta = { href: '/start', label: 'Get started' },
   current,
   overlay = false,
-  quiet = false,
+  dark = false,
 }: {
   /** The button at the end. The landing page swaps it for signed-in visitors. */
   cta?: { href: string; label: string };
   /** The page this header sits on, marked as the current one. */
   current?: string;
-  /** Fixed over the page instead of taking room above it: the landing's field runs under it. */
+  /** Fixed over the page instead of taking room above it: the landing's hero runs under it. */
   overlay?: boolean;
-  /** No surface or rule while true, so it sits lightly over the first screen. */
-  quiet?: boolean;
+  /** Dark glass and light words, for while a dark section is behind it. */
+  dark?: boolean;
 }) {
   const place = overlay ? 'fixed inset-x-0' : 'sticky';
-  const surface = quiet
-    ? 'border-transparent bg-transparent'
-    : 'border-line/70 bg-surface/80 backdrop-blur-xl';
+  const glass = dark
+    ? 'border-[rgb(250_250_248/0.16)] bg-[rgb(20_20_20/0.84)] text-[rgb(250_250_248)]'
+    : 'border-content/15 bg-surface/75 text-content';
+  const quietLink = dark ? 'text-[rgb(250_250_248/0.86)]' : 'text-muted';
+  const loudLink = dark ? 'text-[rgb(250_250_248)]' : 'text-content';
+  const button = dark
+    ? 'bg-[rgb(250_250_248)] text-[rgb(20_20_20)] hover:bg-[rgb(230_230_226)]'
+    : 'bg-accent text-accent-contrast hover:bg-accent-hover';
 
   return (
-    <header
-      className={`${place} top-0 z-40 border-b transition-[background-color,border-color] duration-[var(--quick)] ease-[var(--ease)] ${surface}`}
-    >
+    <header className={`${place} top-0 z-40 px-[clamp(0.75rem,2vw,1.5rem)] pt-3`}>
       <nav
         aria-label="Main"
-        className="mx-auto flex h-16 max-w-[1400px] items-center gap-6 px-[clamp(1rem,3vw,2.5rem)]"
+        className={`mx-auto flex h-14 max-w-[1400px] items-center gap-6 rounded-full border pl-5 pr-2 backdrop-blur-xl transition-[background-color,border-color,color] duration-[var(--quick)] ease-[var(--ease)] ${glass}`}
       >
         <Link
           href="/"
-          className="rounded text-content transition-opacity duration-[var(--micro)] ease-[var(--ease)] hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+          className="rounded transition-opacity duration-[var(--micro)] ease-[var(--ease)] hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
         >
-          <Logo size={32} />
+          <Logo size={28} markClassName="text-current" wordClassName="text-lg" />
         </Link>
 
-        <div className="ml-auto flex items-center gap-4 whitespace-nowrap text-sm sm:gap-5">
+        <div className="ml-auto flex items-center gap-4 whitespace-nowrap text-sm sm:gap-6">
           {LINKS.map((link) => {
             const shown = link.phone ? '' : 'hidden sm:block';
             const here = link.href === current;
-            const tone = here ? 'text-content' : 'text-muted';
+            const tone = here ? loudLink : quietLink;
+            const hover = dark ? 'hover:text-[rgb(250_250_248)]' : 'hover:text-content';
 
             return link.external ? (
               <a
@@ -69,7 +76,7 @@ export function PublicHeader({
                 href={link.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`${shown} ${tone} ${LINK}`}
+                className={`${shown} ${tone} ${hover} ${LINK}`}
               >
                 {link.label}
               </a>
@@ -78,7 +85,7 @@ export function PublicHeader({
                 key={link.href}
                 href={link.href}
                 aria-current={here ? 'page' : undefined}
-                className={`${shown} ${tone} ${LINK}`}
+                className={`${shown} ${tone} ${hover} ${LINK}`}
               >
                 {link.label}
               </Link>
@@ -87,7 +94,7 @@ export function PublicHeader({
 
           <Link
             href={cta.href}
-            className="shrink-0 rounded-full bg-accent px-4 py-1.5 font-medium text-accent-contrast transition-colors duration-[var(--micro)] ease-[var(--ease)] hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+            className={`shrink-0 rounded-full px-5 py-2.5 font-medium transition-colors duration-[var(--micro)] ease-[var(--ease)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${button}`}
           >
             {cta.label}
           </Link>

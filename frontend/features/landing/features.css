@@ -1,0 +1,93 @@
+/*
+ * The feature cards (`features.tsx`).
+ *
+ * At rest, a column of cards. With room and motion they stack: each pins a
+ * little lower than the one before, and the one underneath sinks back as
+ * the next slides over it. Driven by the list's own timeline, so each card
+ * sinks during its successor's share of the scroll.
+ */
+
+[data-features] {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 1400px;
+  margin: clamp(3rem, 7vh, 4.5rem) auto 0;
+  padding-bottom: clamp(4rem, 10vh, 7rem);
+}
+
+[data-feature] {
+  display: grid;
+  overflow: hidden;
+  border-radius: 2rem;
+  background: rgb(var(--raised));
+  box-shadow:
+    0 30px 70px -44px rgb(20 20 20 / 0.45),
+    0 0 0 1px rgb(var(--border));
+  transform-origin: center top;
+}
+
+@media (min-width: 64rem) {
+  [data-feature] {
+    grid-template-columns: 1fr 1.15fr;
+    min-height: min(36rem, 76svh);
+  }
+}
+
+[data-feature-words] {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(1.75rem, 4vw, 3.5rem);
+}
+
+[data-feature-shot] {
+  display: grid;
+  place-items: center;
+  padding: clamp(1.25rem, 3vw, 2.75rem);
+}
+
+/* A window onto part of a screenshot: zoomed, then moved so the part shows. */
+[data-crop] {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  background: rgb(255 255 255);
+  box-shadow: 0 24px 50px -28px rgb(20 20 20 / 0.5);
+}
+
+[data-crop] > img {
+  position: absolute;
+  max-width: none;
+  width: calc(var(--zoom) * 100%);
+  height: auto;
+  left: calc(var(--x) * var(--zoom) * -100%);
+  /* The image is 16:10 and the window 4:3: a share of the image's height is this share of the window's. */
+  top: calc(var(--y) * var(--zoom) * -83.333%);
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-width: 64rem) and (min-height: 40rem) {
+  @supports (animation-timeline: view()) {
+    [data-features] {
+      gap: 22svh;
+      view-timeline: --features block;
+    }
+
+    [data-feature] {
+      position: sticky;
+      top: calc(6rem + var(--i) * 1.4rem);
+      animation: feature-sink linear both;
+      animation-timeline: --features;
+      animation-range: contain calc((var(--i) + 1) / var(--n) * 100%) contain
+        calc((var(--i) + 2) / var(--n) * 100%);
+    }
+  }
+}
+
+@keyframes feature-sink {
+  to {
+    scale: 0.93;
+    opacity: 0.55;
+  }
+}

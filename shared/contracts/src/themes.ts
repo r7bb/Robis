@@ -11,6 +11,7 @@
  */
 
 export const THEME_IDS = [
+  'paper',
   'midnight',
   'graphite',
   'forest',
@@ -22,7 +23,7 @@ export const THEME_IDS = [
 ] as const;
 export type ThemeId = (typeof THEME_IDS)[number];
 
-export const DEFAULT_THEME: ThemeId = 'midnight';
+export const DEFAULT_THEME: ThemeId = 'paper';
 
 export type ThemeTokens = {
   /** Page background. */
@@ -55,6 +56,31 @@ export type Theme = {
 };
 
 export const THEMES: Record<ThemeId, Theme> = {
+  // The default since 2026-12-23: near-white paper, black words and black
+  // buttons, so the colour in the interface is the work itself (labels,
+  // statuses, the colour family's bright blocks) rather than the chrome.
+  // The deep green is for accent words and focus rings: lime itself is a
+  // block colour, too pale to read as a line on white.
+  paper: {
+    id: 'paper',
+    label: 'Paper',
+    colorScheme: 'light',
+    swatch: '#141414',
+    tokens: {
+      surface: '246 246 244',
+      raised: '255 255 255',
+      border: '225 225 221',
+      content: '20 20 20',
+      muted: '82 82 80',
+      faint: '102 102 99',
+      accent: '20 20 20',
+      // Lighter on hover: the words on it are near-white.
+      accentHover: '56 56 54',
+      accentSoft: '56 92 12',
+      accentContrast: '250 250 248',
+    },
+  },
+
   midnight: {
     id: 'midnight',
     label: 'Midnight',

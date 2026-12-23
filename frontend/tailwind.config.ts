@@ -87,8 +87,13 @@ export default {
           // button label needs (500 was 3.8:1).
           DEFAULT: '#dc2626',
           hover: '#b91c1c',
-          /** Red text on a themed surface, where the solid fill is too heavy. */
-          soft: '#f87171',
+          /**
+           * Red text on a themed surface, where the solid fill is too heavy.
+           * The one red that does follow the scheme: a light red is
+           * unreadable on a white page and a deep one on a dark page
+           * (globals.css, `--danger-soft`).
+           */
+          soft: 'rgb(var(--danger-soft) / <alpha-value>)',
           contrast: '#ffffff',
         },
       },

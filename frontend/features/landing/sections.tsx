@@ -1,16 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import type { CSSProperties } from 'react';
-import { TINT_CLASSES, tintAt } from '../../lib/tints.ts';
-import { FILLED, OUTLINED } from './band.tsx';
+import type { RefObject } from 'react';
 import { Chapter, ChapterTitle } from './chapter.tsx';
-import { LazyField, WhenNear } from './lazy.tsx';
 import { LiveParagraph } from './live-paragraph.tsx';
 import { Reveal } from './motion.tsx';
 import { REPO } from './repo.ts';
 import { StackMarquee } from './stack.tsx';
-import './card-stack.css';
 
 /**
  * The chapters after the hero.
@@ -70,58 +66,6 @@ export function Documents() {
   );
 }
 
-const CAPABILITIES = [
-  { title: 'Channels', body: 'Rooms with history, day separators and moderation.' },
-  { title: 'Meetings', body: 'Schedule, invite and answer. Moving the time clears every yes.' },
-  { title: 'Four roles', body: 'One permission matrix. A stranger gets a 404, never a 403.' },
-  { title: 'Search', body: 'Issues, documents and comments, through Postgres full-text search.' },
-  {
-    title: 'Hints as you type',
-    body: 'A new issue shows likely duplicates and a suggested priority. Nothing is set until you choose.',
-  },
-  {
-    title: 'An audit trail',
-    body: 'Every change, chained and signed so an edit shows, even one made in the database. Admins check it, export it, or stream it to a SIEM.',
-  },
-] as const;
-
-/**
- * A stack of cards that pin one under the last as the reader scrolls.
- *
- * Each card sticks a tab's height lower than the one before it, so the
- * titles already read stay visible at the top like the tabs of a folder:
- * the list piles up into one thing rather than scrolling away. Plain
- * `position: sticky`, so nothing runs per frame and nothing changes under
- * reduced motion, because nothing animates; the cards simply stop.
- */
-export function Capabilities() {
-  return (
-    // No rule above it: it follows straight on from the one issue's story.
-    <Chapter ruled={false}>
-      <ChapterTitle>And the rest of the work</ChapterTitle>
-
-      <ul data-stack="" data-tints="bright" className="mt-[clamp(2.5rem,6vh,4.5rem)]">
-        {CAPABILITIES.map((item, index) => {
-          const tint = TINT_CLASSES[tintAt(index)];
-          return (
-            <li
-              key={item.title}
-              data-stack-card=""
-              style={{ '--card': index } as CSSProperties}
-              className={`${tint.block} ${tint.ink}`}
-            >
-              <h3 className="text-base font-semibold tracking-[-0.01em]">{item.title}</h3>
-              <p className="mt-auto max-w-[34ch] text-balance text-[clamp(1.35rem,2.4vw,2.1rem)] font-semibold leading-[1.1] tracking-[-0.035em]">
-                {item.body}
-              </p>
-            </li>
-          );
-        })}
-      </ul>
-    </Chapter>
-  );
-}
-
 export function Stack() {
   return (
     <Chapter>
@@ -135,42 +79,58 @@ export function Stack() {
 }
 
 /**
- * The bookend: the name again, over its field, and the two ways in.
- *
- * The page opens with the name alone and now closes with it, so the
- * reader leaves on the same note they arrived on rather than on a button
- * row in a band of colour.
+ * The way out of the page: one dark band with the sentence the page has been
+ * building to and the way in. Dark like the questions chapter, so the page
+ * ends where the trouble was, with the answer.
  */
-export function Closing({ href, label }: { href: string; label: string }) {
+export function Closing({
+  href,
+  label,
+  sectionRef,
+}: {
+  href: string;
+  label: string;
+  /** Lets the page tell when the band is under the header, to darken it. */
+  sectionRef?: RefObject<HTMLElement | null>;
+}) {
   return (
-    <section className="relative isolate grid min-h-[85svh] place-items-center overflow-hidden bg-surface-deep px-[clamp(1rem,3vw,2.5rem)] py-[clamp(5rem,14vh,10rem)]">
-      <div aria-hidden="true" className="absolute inset-0 -z-10">
-        <WhenNear className="h-full w-full">
-          <LazyField mode="merge" pulse={0} />
-        </WhenNear>
-        <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(var(--surface-deep)),transparent_30%,transparent_80%,rgb(var(--surface-deep)))]" />
-      </div>
-
-      <Reveal className="text-center">
-        <p
-          aria-hidden="true"
-          className="select-none pl-[0.34em] text-[clamp(2.25rem,5.5vw,5rem)] font-bold leading-none tracking-[0.34em] text-content"
+    <section
+      ref={sectionRef}
+      aria-labelledby="closing-title"
+      data-closing=""
+      data-on-dark=""
+      className="relative isolate overflow-hidden rounded-t-[2rem] bg-surface-deep px-[clamp(1rem,3vw,2.5rem)] py-[clamp(6rem,18vh,11rem)]"
+    >
+      <div className="mx-auto grid max-w-[1400px] justify-items-center text-center">
+        <h2
+          id="closing-title"
+          className="max-w-[16ch] text-balance text-[clamp(2.6rem,6.4vw,6rem)] font-semibold leading-[0.96] tracking-[-0.05em] text-[rgb(250_250_248)]"
         >
-          ROBIS
-        </p>
-        <h2 className="mt-[clamp(1.5rem,4vh,2.5rem)] text-[clamp(1.25rem,2vw,1.75rem)] font-medium tracking-[-0.02em] text-muted">
-          Read the code, or run it yourself
+          Spend the day on the work
         </h2>
-
-        <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
-          <Link href={href} className={FILLED}>
+        <p className="mt-6 max-w-[40ch] text-[clamp(1.05rem,1.4vw,1.25rem)] font-medium leading-snug text-[rgb(250_250_248/0.72)]">
+          Robis keeps the rest in one place. Free, and the code is open to read.
+        </p>
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+          <Link
+            href={href}
+            data-press=""
+            data-tints="bright"
+            className="rounded-full bg-tint-lime px-7 py-3.5 text-base font-semibold text-tint-lime-ink transition-[filter] duration-[var(--micro)] ease-[var(--ease)] hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(250_250_248)] focus-visible:ring-offset-2 focus-visible:ring-offset-surface-deep"
+          >
             {label}
           </Link>
-          <a href={REPO} className={OUTLINED} target="_blank" rel="noopener noreferrer">
+          <a
+            href={REPO}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-press=""
+            className="rounded-full border border-[rgb(250_250_248/0.3)] px-7 py-3.5 text-base font-medium text-[rgb(250_250_248)] transition-colors duration-[var(--micro)] ease-[var(--ease)] hover:border-[rgb(250_250_248/0.7)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(250_250_248)]"
+          >
             Source on GitHub
           </a>
         </div>
-      </Reveal>
+      </div>
     </section>
   );
 }

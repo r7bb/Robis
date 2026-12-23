@@ -8,7 +8,7 @@ import {
   workspaceMembers,
   workspaces,
 } from '@robis/database';
-import { slugify } from '@robis/shared';
+import { DEFAULT_THEME, slugify } from '@robis/shared';
 import { eq } from 'drizzle-orm';
 import { ApiError } from '../errors.ts';
 
@@ -64,7 +64,15 @@ export async function insertWorkspace(
 
   const [created] = await tx
     .insert(workspaces)
-    .values({ name: input.name, slug, createdBy: userId, demo: input.demo ?? false })
+    .values({
+      name: input.name,
+      slug,
+      createdBy: userId,
+      demo: input.demo ?? false,
+      // Set here rather than left to the column default, which still says
+      // 'midnight' from before Paper: changing it would need a migration.
+      theme: DEFAULT_THEME,
+    })
     .onConflictDoNothing({ target: workspaces.slug })
     .returning();
 

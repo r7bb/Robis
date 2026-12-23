@@ -71,48 +71,46 @@ const click = (page: Page, text: string) =>
     `[...document.querySelectorAll('button')].find((b) => b.textContent.trim().startsWith(${JSON.stringify(text)}))?.click()`,
   );
 
-/** Animation frames the page asks for in two seconds. */
-async function framesIn(page: Page): Promise<number> {
-  await page.eval('window.__frames = 0; true');
-  await Bun.sleep(2000);
-  return page.eval<number>('window.__frames');
+/** The mosaic's tiles as drawn now: shape and colour of each. */
+const TILES = `JSON.stringify([...document.querySelectorAll('[data-tile]')].map((tile) => tile.dataset.shape + ' ' + tile.className))`;
+
+/** How many of the hero mosaic's tiles change shape or colour in four seconds. */
+async function tilesChangedIn(page: Page): Promise<number> {
+  const before = JSON.parse(await page.eval<string>(TILES)) as string[];
+  await Bun.sleep(4000);
+  const after = JSON.parse(await page.eval<string>(TILES)) as string[];
+  return after.filter((tile, index) => tile !== before[index]).length;
 }
 
 /**
- * The landing page's WebGL field under reduced motion (C9): it draws one
- * still frame and asks for no more, and turning reduced motion on with the
- * page open stills it too.
+ * The landing page's moving tiles under reduced motion (C9): with motion
+ * they change every couple of seconds, turning reduced motion on with the
+ * page open stills them, and with it on from the start they never move.
  */
 async function reducedMotion(checks: Checks, page: Page) {
-  await page.send('Page.addScriptToEvaluateOnNewDocument', {
-    source: `window.__frames = 0; const raf = window.requestAnimationFrame.bind(window);
-      window.requestAnimationFrame = (cb) => { window.__frames++; return raf(cb); };`,
-  });
   const motion = (value: 'reduce' | 'no-preference') =>
     page.send('Emulation.setEmulatedMedia', {
       features: [{ name: 'prefers-reduced-motion', value }],
     });
   await motion('no-preference');
   await page.goto(`${WEB}/`);
-  await page.waitFor('!!document.querySelector("canvas")', WAIT_MS);
-  await Bun.sleep(1000);
-  const moving = await framesIn(page);
+  await page.waitFor('!!document.querySelector("[data-tile]")', WAIT_MS);
+  const moving = await tilesChangedIn(page);
   await motion('reduce');
   await Bun.sleep(500);
-  const stilled = await framesIn(page);
+  const stilled = await tilesChangedIn(page);
   checks.check(
-    'the landing field moves, and stops when reduced motion is turned on',
-    moving > 30 && stilled < 5,
-    `${moving} frames moving, ${stilled} after`,
+    'the landing tiles move, and stop when reduced motion is turned on',
+    moving > 0 && stilled === 0,
+    `${moving} tiles changed moving, ${stilled} after`,
   );
   await page.goto(`${WEB}/`);
-  await page.waitFor('!!document.querySelector("canvas")', WAIT_MS);
-  await Bun.sleep(1000);
-  const fromTheStart = await framesIn(page);
+  await page.waitFor('!!document.querySelector("[data-tile]")', WAIT_MS);
+  const fromTheStart = await tilesChangedIn(page);
   checks.check(
-    'and stays still when it was on from the start',
-    fromTheStart < 5,
-    `${fromTheStart} frames`,
+    'and stay still when it was on from the start',
+    fromTheStart === 0,
+    `${fromTheStart} tiles changed`,
   );
   await motion('no-preference');
 }
@@ -169,14 +167,14 @@ export async function a11yJourney(checks: Checks, ports: readonly [number, numbe
     );
     const ws = `/workspaces/${workspaceId}`;
 
-    for (const theme of ['midnight', 'daylight', 'mist', 'forest']) {
+    for (const theme of ['paper', 'midnight', 'daylight', 'mist', 'forest']) {
       await api(page, ws, 'PATCH', { theme });
       const on = `on ${theme}`;
       await check(checks, page, `home ${on}`, '/workspaces');
       await check(checks, page, `the board ${on}`, `${ws}/projects/${projectId}`);
       await check(checks, page, `an issue ${on}`, `${ws}/issues/${issue.id}`);
     }
-    await api(page, ws, 'PATCH', { theme: 'midnight' });
+    await api(page, ws, 'PATCH', { theme: 'paper' });
     // As the screenshots show them: a description being written.
     await check(checks, page, 'an issue', `${ws}/issues/${issue.id}`);
     await click(page, 'Add a description');

@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-23',
     area: 'Site',
+    title: 'Paper: a white Robis, and a landing page with some life in it',
+    brief:
+      'New workspaces start on Paper, off-white with black words and lime marks, and the landing page now runs from a moving tile mosaic through a dark chapter of questions into the real app.',
+    summary:
+      "Paper is the new default theme: an off-white page, black buttons and words, and a deep green for links and focus rings, with the colour family in bright blocks. The dark themes keep their deep tints and are a click away in the theme picker; workspaces that already exist keep the theme they had. The landing page starts on paper with a dot grid, a heading whose last words change every few seconds, and a strip of coloured tiles under the mark that keep changing shape. Scrolling on, the page goes dark and the questions a team asks all day drop in one by one, then a lime circle opens into the answer: the real app behind three folder tabs (your day, the board, the feed). Four cards follow, each with a piece of the real app, stacking as you scroll, then questions and a dark band with the way in. The public pages (How it works, What's new, Download, Status) moved onto the same paper, and the header is a floating pill that turns dark over the dark sections.",
+    checked:
+      "Tests hold the mosaic (the same seed draws the same tiles, a step changes three tiles and never the mark, the input is never changed), the copy (no dashes, short questions, four points per card), each card's window staying inside its screenshot, and the scroll motion staying behind reduced motion, screen size and browser support. Scrolled the whole page in Chrome on a local build at 1440 by 900 and at 390 wide, with reduced motion on and off.",
+  },
+  {
+    date: '2026-12-23',
+    area: 'Site',
     title: 'Lime instead of blue, and a landing page that tells one story',
     brief:
       'The blue accent is gone: Robis is now black with a bright lime, and the landing page follows one issue from filed to done instead of ten separate sections.',

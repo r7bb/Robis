@@ -225,7 +225,6 @@ describe('no hardcoded colours outside the palette', () => {
      * the moving field behind them, not against a workspace theme.
      */
     'frontend/features/landing/hero.tsx',
-    'frontend/features/landing/sync-demo.tsx',
     /*
      * The chapters after the hero, on the same fixed near-black, whose
      * hairline rules are white at 10% for the same reason. The say-it

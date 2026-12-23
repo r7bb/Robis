@@ -237,7 +237,10 @@ export function Intro() {
   const last = index === SLIDES.length - 1;
 
   return (
-    <section className="relative isolate flex min-h-[100dvh] flex-col overflow-hidden bg-surface-deep text-content">
+    <section
+      data-on-dark=""
+      className="relative isolate flex min-h-[100dvh] flex-col overflow-hidden bg-surface-deep text-content"
+    >
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
         <Threads tint={TINTS[slide.id]} calm={!online} />
         {/* A fade at the top and bottom, and a little shade behind the text

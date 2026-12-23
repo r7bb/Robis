@@ -12,7 +12,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 
 const ROOT = resolve(import.meta.dir, '..');
 /** Build output and other things that are not this repository's source. */
-const SKIP = /^(?:node_modules|\.next.*|\.git|\.trivy|robis-ml|public|imgs)$/;
+const SKIP = /^(?:node_modules|\.next.*|\.git|\.trivy|\.claude|robis-ml|public|imgs)$/;
 /** What the repository root may install: the tools run across every package. */
 const ROOT_TOOLING = ['@biomejs/biome', '@types/bun', 'knip', 'typescript'];
 const BUILTIN = new Set([...builtinModules, 'bun', 'bun:test', 'bun:sqlite', 'bun:ffi', 'bun:jsc']);

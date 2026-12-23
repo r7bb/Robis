@@ -1,0 +1,129 @@
+/*
+ * The lime chapter (`answers.tsx`).
+ *
+ * It starts lime from its first pixel, so the dark chapter's lime circle
+ * hands straight over to it. A wall of lighter and darker lime squares sits
+ * behind the heading; the real app rises into view under it, behind three
+ * coloured folder tabs.
+ */
+
+[data-answers] {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  background: rgb(var(--tint-lime));
+  padding-bottom: clamp(4rem, 12vh, 8rem);
+}
+
+/* Squares a step lighter or darker than the lime, laid behind everything. */
+[data-wall] {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  height: min(110svh, 64rem);
+  mask-image: linear-gradient(to bottom, black 55%, transparent);
+}
+
+[data-wall] > span {
+  aspect-ratio: 1;
+  background: rgb(255 255 255 / calc(var(--step) * 0.11));
+}
+
+[data-folder-tabs] {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  padding-inline: clamp(0.5rem, 3vw, 2.5rem);
+}
+
+/* A button centres its words; a folder tab's label sits at the top of its tab, above the frame. */
+[data-folder-tab] {
+  display: flex;
+  align-items: flex-start;
+  white-space: nowrap;
+  height: 4.25rem;
+  padding: 0.85rem 1.25rem 0;
+  border-radius: 1.5rem 1.5rem 0 0;
+  text-align: left;
+  font-size: clamp(0.9rem, 1.2vw, 1.05rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  translate: 0 0.3rem;
+  transition: translate 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* On a phone the three tabs share a narrow row: smaller, tighter, one line each. */
+@media (max-width: 40rem) {
+  [data-folder-tab] {
+    height: 3.5rem;
+    padding: 0.7rem 0.75rem 0;
+    font-size: 0.875rem;
+    border-radius: 1rem 1rem 0 0;
+  }
+}
+
+[data-folder-tab][aria-selected="true"] {
+  translate: 0 -0.25rem;
+}
+
+[data-folder-tab]:hover {
+  translate: 0 -0.1rem;
+}
+
+[data-frame] {
+  position: relative;
+  display: grid;
+  margin-top: -1.5rem;
+  padding: clamp(0.35rem, 0.8vw, 0.7rem);
+  border-radius: clamp(1rem, 2vw, 1.75rem);
+  background: rgb(255 255 255);
+  box-shadow:
+    0 50px 90px -40px rgb(30 40 6 / 0.55),
+    0 0 0 1px rgb(30 40 6 / 0.08);
+}
+
+[data-frame] > img {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: auto;
+  border-radius: clamp(0.7rem, 1.4vw, 1.2rem);
+  transition: opacity 350ms ease;
+}
+
+[data-frame] > img[data-shown="false"] {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* The app rises into place as it scrolls in. */
+    [data-frame-wrap] {
+      animation: answers-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+  }
+}
+
+@keyframes answers-rise {
+  from {
+    translate: 0 14vh;
+    scale: 0.9;
+  }
+}
+
+/* The panel is focusable (nothing inside it is), so it shows where focus is. */
+[data-frame]:focus-visible {
+  outline: 3px solid rgb(var(--tint-lime-ink));
+  outline-offset: 4px;
+}
+
+/* Reduced motion: tabs and screens change in place, without the spring or the fade. */
+@media (prefers-reduced-motion: reduce) {
+  [data-folder-tab],
+  [data-frame] > img {
+    transition: none;
+  }
+}

@@ -3,32 +3,32 @@
 import { contracts } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import { GeistSans } from 'geist/font/sans';
+import { Answers } from '../features/landing/answers.tsx';
 import { Faq } from '../features/landing/faq.tsx';
+import { Features } from '../features/landing/features.tsx';
 import { SiteFooter } from '../features/landing/footer.tsx';
 import { Hero } from '../features/landing/hero.tsx';
-import { OneIssue } from '../features/landing/one-issue.tsx';
 import { PublicHeader } from '../features/landing/public-header.tsx';
-import { Capabilities, Closing } from '../features/landing/sections.tsx';
-import { useScrolled } from '../features/landing/use-scroll.ts';
+import { Pulled } from '../features/landing/pulled.tsx';
+import { Closing } from '../features/landing/sections.tsx';
+import { useUnderHeader } from '../features/landing/use-scroll.ts';
 import { call } from '../lib/api.ts';
 
 /**
- * The landing page.
+ * The landing page, one story in one scroll:
  *
- * One story, told in order: the name, then a single issue followed from
- * filed to done (each chapter changes the same card), then the rest of the
- * work, questions, and the way in. The engineering chapters (the live
- * paragraph, the stack, the decisions) live on How it works, where a reader
- * who wants them goes looking.
+ * 1. Paper and dots: what Robis is, with the tiles turning under the mark.
+ * 2. The page goes dark and the questions a team asks all day pile up.
+ * 3. A lime circle opens into the answer, with the real app behind tabs.
+ * 4. What it does, card by card, each with a piece of the real app.
+ * 5. Questions, then a dark band with the way in.
  *
- * This route used to bounce straight to `/login`, so anyone arriving from
- * the repository met a password field and had to take the architecture on
- * faith. It now walks through the product: what it is, what happens when
- * the network dies, what it measures, and why it is built the way it is.
+ * The engineering chapters (the live paragraph, the stack, the decisions)
+ * live on How it works, where a reader who wants them goes looking.
  *
- * Every figure is measured and every screenshot is the real app. There is
- * no customer logo wall, because Robis has no customers and inventing some
- * would be the one dishonest thing on a page like this.
+ * Every screenshot is the real app. There is no customer logo wall,
+ * because Robis has no customers and inventing some would be the one
+ * dishonest thing on a page like this.
  */
 export default function Home() {
   // Whether you are signed in, as a plain yes or no: a visitor's console
@@ -39,7 +39,9 @@ export default function Home() {
     retry: false,
   });
 
-  const [sentinel, scrolled] = useScrolled();
+  // The header turns dark while a dark section is behind it.
+  const [pulledRef, underPulled] = useUnderHeader<HTMLDivElement>();
+  const [closingRef, underClosing] = useUnderHeader<HTMLElement>();
 
   const signedIn = data?.signedIn === true;
   // A visitor gets the short intro first; it ends on the sign-up form.
@@ -47,25 +49,18 @@ export default function Home() {
   const label = signedIn ? 'Open your workspaces' : 'Get started';
 
   return (
-    // Geist on the landing page only. The wordmark needs a heavy grotesk to
-    // read as deliberate, and the system stack renders it differently on
-    // every OS. The signed-in app keeps the system font it was designed in.
+    // Geist on the public pages only. The signed-in app keeps the system
+    // font it was designed in.
     <div className={`min-h-[100dvh] bg-surface ${GeistSans.className}`}>
-      {/*
-       * The header is there from the first screen, so the way in and the
-       * other pages never wait on the name's letters. It floats over the
-       * field without a surface while the name is on screen, and takes its
-       * surface and rule once the name has scrolled away (`scrolled` flips
-       * when the sentinel under the stage leaves the top of the viewport).
-       */}
-      <PublicHeader cta={{ href, label }} current="/" overlay quiet={!scrolled} />
+      <PublicHeader cta={{ href, label }} current="/" overlay dark={underPulled || underClosing} />
 
       <main>
-        <Hero href={href} label={label} tryIt={!signedIn} sentinel={sentinel} />
-        <OneIssue />
-        <Capabilities />
+        <Hero href={href} label={label} tryIt={!signedIn} />
+        <Pulled stageRef={pulledRef} />
+        <Answers />
+        <Features />
         <Faq />
-        <Closing href={href} label={label} />
+        <Closing href={href} label={label} sectionRef={closingRef} />
       </main>
 
       <SiteFooter />

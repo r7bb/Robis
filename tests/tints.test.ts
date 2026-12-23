@@ -17,8 +17,8 @@ function block(selector: string): Map<string, string> {
 }
 
 const SCHEMES = {
-  dark: block(':root {'),
-  light: block(':root[data-scheme="light"]'),
+  light: block(':root,\n[data-tints="bright"] {'),
+  dark: block(':root[data-scheme="dark"] {'),
 };
 
 describe('the colour family', () => {
@@ -39,7 +39,7 @@ describe('the colour family', () => {
   }
 
   test('the bright set is shared by light schemes and data-tints="bright"', () => {
-    expect(CSS).toContain(':root[data-scheme="light"],\n[data-tints="bright"] {');
+    expect(CSS).toContain(':root,\n[data-tints="bright"] {');
   });
 });
 
