@@ -95,3 +95,29 @@ export function lastDays<T extends { values: readonly number[] }>(
 ): T[] {
   return series.map((s) => ({ ...s, values: s.values.slice(-days) }));
 }
+
+/**
+ * The bands' colours, in a fixed order led by cobalt: six hues told apart
+ * on the dark surface with full colour vision and with red or green colour
+ * blindness (checked with the data-viz palette validator: lightness band,
+ * chroma floor, neighbour separation and 3:1 contrast all pass). Theme
+ * accents are not used: two workspaces can share a theme, and several of
+ * the theme colours are too close to tell apart as neighbouring bands.
+ * As `r g b`.
+ */
+export const RIVER_COLOURS: readonly string[] = [
+  '37 99 235',
+  '231 102 36',
+  '0 168 136',
+  '210 142 5',
+  '226 77 139',
+  '10 172 35',
+];
+
+/**
+ * New series, each coloured by its place in the river (the first six
+ * workspaces), so a colour stays with its workspace when another is hidden.
+ */
+export function riverColours<T extends { accent: string }>(series: readonly T[]): T[] {
+  return series.map((s, i) => ({ ...s, accent: RIVER_COLOURS[i % RIVER_COLOURS.length]! }));
+}

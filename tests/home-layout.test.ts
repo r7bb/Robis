@@ -11,7 +11,7 @@ import {
   shownWidgets,
   showWidget,
 } from '@robis/shared';
-import { columnsOf } from '@robis/web/features/home/home-widgets.ts';
+import { columnsOf, columnWidths } from '@robis/web/features/home/home-widgets.ts';
 
 const ids = (layout: HomeLayout) => layout.map((entry) => entry.id);
 
@@ -121,5 +121,18 @@ describe('the columns on a wide screen', () => {
     expect(columnsOf([1, 2, 3, 4, 5])).toEqual([[1, 2], [3, 4], [5]]);
     expect(columnsOf([1, 2])).toEqual([[1], [2]]);
     expect(columnsOf([])).toEqual([]);
+  });
+});
+
+describe('the width of each column', () => {
+  test('gives the column holding Needs you more room than the rest', () => {
+    expect(columnWidths([['catch-up', 'assigned'], ['your-day'], ['boards']])).toBe(
+      'minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr)',
+    );
+    expect(columnWidths([['mentions'], ['assigned']])).toBe('minmax(0,1fr) minmax(0,1.4fr)');
+  });
+
+  test('shares the room evenly when Needs you is not shown', () => {
+    expect(columnWidths([['mentions'], ['boards']])).toBe('minmax(0,1fr) minmax(0,1fr)');
   });
 });

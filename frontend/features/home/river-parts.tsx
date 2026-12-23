@@ -13,9 +13,6 @@ export type RiverSeries = {
   values: readonly number[];
 };
 
-/** The hero's own background, for the ring that keeps a marker apart from the band under it. */
-const RING = '#08090c';
-
 /** What a day says, for the tooltip and for a screen reader stepping by keyboard. */
 export function dayLine(index: number, days: number, series: readonly RiverSeries[]): string {
   const total = series.reduce((sum, s) => sum + (s.values[index] ?? 0), 0);
@@ -49,7 +46,8 @@ export function DayMarkers({
             cy={toY(band.upper[day] ?? 0)}
             r={4}
             fill={`rgb(${accent})`}
-            stroke={RING}
+            // The page's own surface, so the dot stands apart from the band under it.
+            className="stroke-surface"
             strokeWidth={2}
           />
         );

@@ -6,6 +6,8 @@ import {
   crestRoom,
   dayAfterKey,
   lastDays,
+  RIVER_COLOURS,
+  riverColours,
   riverKey,
   toggleShown,
 } from '@robis/web/features/home/river-model.ts';
@@ -128,5 +130,23 @@ describe('a shorter stretch of the river', () => {
   test('keeps all of them when asked for more than there are, and leaves the original alone', () => {
     expect(lastDays(series, 30)[0]?.values).toHaveLength(10);
     expect(series[0]?.values).toHaveLength(10);
+  });
+});
+
+describe('the colour of each band', () => {
+  const series = ['a', 'b', 'c'].map((id) => ({ id, name: id, accent: '37 99 235', values: [1] }));
+
+  test('follows the workspace by its place in the river, from the fixed order', () => {
+    expect(riverColours(series).map((s) => s.accent)).toEqual(RIVER_COLOURS.slice(0, 3));
+  });
+
+  test('gives every workspace its own colour, even when their themes share one', () => {
+    const colours = riverColours(series).map((s) => s.accent);
+    expect(new Set(colours).size).toBe(colours.length);
+  });
+
+  test('leaves the given series as they were', () => {
+    riverColours(series);
+    expect(series.every((s) => s.accent === '37 99 235')).toBe(true);
   });
 });

@@ -1,9 +1,13 @@
 'use client';
 
 import Link from 'next/link';
+import { useState } from 'react';
 import { boardHref } from '../../lib/links.ts';
-import { CardLoading, HomeCard } from './home-card.tsx';
+import { CardLoading, HomeCard, MoreToggle } from './home-card.tsx';
 import type { Overview } from './use-overview.ts';
+
+/** Boards shown before Show more. */
+const SHOWN = 6;
 
 type BoardOfMine = Overview['assignedByBoard'][number];
 
@@ -25,7 +29,9 @@ export function BoardsCard({
   myId: string;
   accentBy: ReadonlyMap<string, string>;
 }) {
+  const [all, setAll] = useState(false);
   const most = Math.max(1, ...boards.map((board) => board.open));
+  const shown = all ? boards : boards.slice(0, SHOWN);
   return (
     <HomeCard
       id="home-boards"
@@ -41,21 +47,30 @@ export function BoardsCard({
           No open issues of yours on any board. When one is assigned to you, its board shows here.
         </p>
       ) : (
-        // Rows reach out by their own padding, so their words share the card's edge.
-        <ul className="-mx-3 space-y-1">
-          {boards.map((board) => (
-            <li key={board.projectId}>
-              <BoardRow
-                board={board}
-                share={board.open / most}
-                href={boardHref(board.workspaceId, board.projectId, {
-                  filter: { assigneeId: myId },
-                })}
-                accent={accentBy.get(board.workspaceId)}
-              />
-            </li>
-          ))}
-        </ul>
+        <>
+          {/* Rows reach out by their own padding, so their words share the card's edge. */}
+          <ul className="-mx-3 space-y-1">
+            {shown.map((board) => (
+              <li key={board.projectId}>
+                <BoardRow
+                  board={board}
+                  share={board.open / most}
+                  href={boardHref(board.workspaceId, board.projectId, {
+                    filter: { assigneeId: myId },
+                  })}
+                  accent={accentBy.get(board.workspaceId)}
+                />
+              </li>
+            ))}
+          </ul>
+          {boards.length > SHOWN ? (
+            <MoreToggle
+              open={all}
+              more={boards.length - SHOWN}
+              onToggle={() => setAll((was) => !was)}
+            />
+          ) : null}
+        </>
       )}
     </HomeCard>
   );

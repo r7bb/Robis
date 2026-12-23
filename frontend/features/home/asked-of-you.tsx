@@ -74,12 +74,11 @@ export function AskedOfYou({
         </p>
       ) : null}
       <ul className="-mx-3 space-y-1">
-        {shown.map((ask, index) => (
+        {shown.map((ask) => (
           <li
             key={ask.id}
             data-leaving={leaving.has(ask.id) || undefined}
-            className="home-feed-item transition-[opacity,transform] duration-300 data-[leaving]:-translate-x-2 data-[leaving]:opacity-0"
-            style={{ animationDelay: `${Math.min(index, 8) * 50}ms` }}
+            className="transition-[opacity,transform] duration-300 data-[leaving]:-translate-x-2 data-[leaving]:opacity-0"
           >
             <AskRow
               ask={ask}

@@ -2,8 +2,9 @@ import type { ReactNode } from 'react';
 
 /**
  * The frame of each Today card on the home: a title, something beside it
- * (a count, a link), and the card's rows, which scroll inside the card
- * when the home is held to one screen.
+ * (a count, a link), and the card's rows. The card is as tall as its rows,
+ * so none is ever cut in half; a long list shows its first few and offers
+ * the rest (`MoreToggle`).
  */
 export function HomeCard({
   id,
@@ -20,17 +21,15 @@ export function HomeCard({
   return (
     <section
       aria-labelledby={id}
-      // `glance-card`: on a large screen the card fills its cell in the home's
-      // one-screen grid and its rows scroll inside it (home.css).
-      className="glance-card min-w-0 rounded-xl border border-line/70 bg-raised p-5 shadow-card sm:p-6"
+      className="min-w-0 rounded-xl border border-line/70 bg-raised p-4"
     >
-      <div className="flex min-w-0 items-center justify-between gap-3">
-        <h2 id={id} className="shrink-0 text-base font-semibold tracking-tight text-content">
+      <div className="flex min-h-6 min-w-0 items-center justify-between gap-3">
+        <h2 id={id} className="shrink-0 text-sm font-medium text-content">
           {title}
         </h2>
         {aside}
       </div>
-      <div className="glance-card-body mt-3">{children}</div>
+      <div className="mt-3">{children}</div>
     </section>
   );
 }
@@ -43,5 +42,29 @@ export function CardLoading() {
         <div key={n} className="h-9 rounded-lg bg-content/[0.04] motion-safe:animate-pulse" />
       ))}
     </div>
+  );
+}
+
+/** Under a list cut short: the rest on asking, and back to the first few. */
+export function MoreToggle({
+  open,
+  more,
+  onToggle,
+}: {
+  open: boolean;
+  /** How many are held back. */
+  more: number;
+  onToggle: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-expanded={open}
+      onClick={onToggle}
+      // Its words on the card's edge; a finger's height on a phone.
+      className="-ml-3 mt-1 inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-muted transition-colors hover:bg-content/5 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 sm:min-h-0 sm:py-1.5"
+    >
+      {open ? 'Show fewer' : `Show ${more} more`}
+    </button>
   );
 }

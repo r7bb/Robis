@@ -30,3 +30,16 @@ export function columnsOf<T>(items: readonly T[]): T[][] {
   }
   return columns;
 }
+
+/** How much wider than the others the column holding Needs you is: it has the most to read. */
+const NEEDS_YOU_SHARE = 1.4;
+
+/**
+ * The wide-screen grid's column widths, as a `grid-template-columns` value:
+ * the column holding Needs you a little wider, the rest even.
+ */
+export function columnWidths(columns: readonly (readonly HomeWidget[])[]): string {
+  return columns
+    .map((column) => `minmax(0,${column.includes('assigned') ? NEEDS_YOU_SHARE : 1}fr)`)
+    .join(' ');
+}

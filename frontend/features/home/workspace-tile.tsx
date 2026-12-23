@@ -47,7 +47,6 @@ export function WorkspaceTile({
   myId,
   live,
   signals,
-  style,
   onDelete,
 }: {
   workspace: WorkspaceSummary;
@@ -55,8 +54,6 @@ export function WorkspaceTile({
   myId: string;
   live: boolean;
   signals: TileSignals;
-  /** The page's stagger index, as `--i`. */
-  style?: CSSProperties;
   onDelete: (password: string) => Promise<void>;
 }) {
   const [pulse, setPulse] = useState(0);
@@ -86,7 +83,7 @@ export function WorkspaceTile({
   return (
     <li
       onPointerMove={trackPointer}
-      style={{ ...style, '--tile-accent': accent } as CSSProperties}
+      style={{ '--tile-accent': accent } as CSSProperties}
       className="home-tile group relative isolate flex flex-col overflow-hidden rounded-xl border border-line/70 bg-raised/70 shadow-card bg-[linear-gradient(to_bottom,rgb(var(--tile-accent)/0.1),transparent_45%)] p-5 transition-[border-color,box-shadow] duration-300 [transition-timing-function:var(--ease)] focus-within:border-[rgb(var(--tile-accent)/0.6)] hover:border-[rgb(var(--tile-accent)/0.55)] hover:shadow-[0_0_0_1px_rgb(var(--tile-accent)/0.25),0_12px_40px_-18px_rgb(var(--tile-accent)/0.55)]"
     >
       <span aria-hidden="true" className="home-tile-spot" />

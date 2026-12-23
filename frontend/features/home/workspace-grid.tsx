@@ -1,6 +1,5 @@
 'use client';
 
-import type { CSSProperties } from 'react';
 import { EmptyView } from '../../components/empty-view.tsx';
 import type { WorkspaceSummary } from '../../lib/api.ts';
 import type { WorkspaceOverview } from './use-overview.ts';
@@ -51,7 +50,7 @@ export function WorkspaceGrid({
 
   return (
     <ul
-      className={`home-tiles mt-5 grid gap-4 sm:grid-cols-2 ${workspaces.length >= 3 ? 'xl:grid-cols-3' : ''}`}
+      className={`mt-5 grid gap-4 sm:grid-cols-2 ${workspaces.length >= 3 ? 'xl:grid-cols-3' : ''}`}
     >
       {workspaces.map((workspace, index) => (
         <WorkspaceTile
@@ -61,7 +60,6 @@ export function WorkspaceGrid({
           myId={myId}
           live={index < liveCount}
           signals={signals}
-          style={{ '--i': index } as CSSProperties}
           onDelete={(password) => onDelete(workspace.id, password)}
         />
       ))}

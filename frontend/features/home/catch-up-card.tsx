@@ -1,9 +1,14 @@
 'use client';
 
 import Link from 'next/link';
+import { useState } from 'react';
 import { useInbox } from '../../lib/use-inbox.ts';
 import { type CatchUpGroup, type CatchUpLine, catchUpGroups, sinceSaying } from './catch-up.ts';
-import { CardLoading, HomeCard } from './home-card.tsx';
+import { CardLoading, HomeCard, MoreToggle } from './home-card.tsx';
+
+/** Lines each group shows before Show more: enough to read the gist, short enough to see every group. */
+const GROUP_SHOWN = 4;
+
 import { useCatchUp } from './use-catch-up.ts';
 
 /**
@@ -74,9 +79,11 @@ export function CatchUpCard({
   );
 }
 
-/** One group: its name, how many, and its lines. */
+/** One group: its name, how many, and its first lines, the rest on asking. */
 function CatchUpSection({ group }: { group: CatchUpGroup }) {
   const headingId = `home-catch-up-${group.id}`;
+  const [all, setAll] = useState(false);
+  const lines = all ? group.lines : group.lines.slice(0, GROUP_SHOWN);
   return (
     <section aria-labelledby={headingId}>
       <h3
@@ -88,12 +95,19 @@ function CatchUpSection({ group }: { group: CatchUpGroup }) {
       </h3>
       {/* Rows reach out by their own padding, so their words share the card's edge. */}
       <ul className="-mx-3 mt-1 space-y-0.5">
-        {group.lines.map((line) => (
+        {lines.map((line) => (
           <li key={line.id}>
             <CatchUpRow line={line} />
           </li>
         ))}
       </ul>
+      {group.lines.length > GROUP_SHOWN ? (
+        <MoreToggle
+          open={all}
+          more={group.lines.length - GROUP_SHOWN}
+          onToggle={() => setAll((was) => !was)}
+        />
+      ) : null}
     </section>
   );
 }
