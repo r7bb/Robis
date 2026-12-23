@@ -60,6 +60,17 @@ export default {
           contrast: token('accent-contrast'),
         },
         /**
+         * The colour family (globals.css): `bg-tint-lime` for the block,
+         * `text-tint-lime-ink` for what sits on it. Deep in dark schemes,
+         * bright in light ones and under `data-tints="bright"`.
+         */
+        tint: Object.fromEntries(
+          ['lime', 'coral', 'sky', 'sage', 'amber', 'lilac'].flatMap((name) => [
+            [name, token(`tint-${name}`)],
+            [`${name}-ink`, token(`tint-${name}-ink`)],
+          ]),
+        ),
+        /**
          * Destructive actions and errors. Literal values rather than
          * variables, for the reason above: this red means the same thing in
          * every theme, so it must not move with one.

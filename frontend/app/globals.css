@@ -34,6 +34,44 @@
    * this value whatever theme the signed-in app picks.
    */
   --surface-deep: 8 9 12;
+
+  /*
+   * The colour family: blocks of colour for cards, tiles and avatars, never
+   * for running text. Each tint is a block (`--tint-x`) and the ink that
+   * goes on it (`--tint-x-ink`). Dark schemes, the default here, get deep
+   * blocks with the bright colour as ink; light schemes and anything marked
+   * `data-tints="bright"` get bright blocks with near-black ink. Every pair
+   * is over 7:1 (tests/tints.test.ts). Cobalt stays the accent for actions
+   * and focus; these carry identity, not meaning, so none is a status.
+   */
+  --tint-lime: 40 52 14;
+  --tint-lime-ink: 206 238 104;
+  --tint-coral: 72 32 22;
+  --tint-coral-ink: 255 172 142;
+  --tint-sky: 18 44 68;
+  --tint-sky-ink: 170 214 246;
+  --tint-sage: 26 48 34;
+  --tint-sage-ink: 180 218 190;
+  --tint-amber: 64 46 12;
+  --tint-amber-ink: 248 208 124;
+  --tint-lilac: 42 34 78;
+  --tint-lilac-ink: 208 196 252;
+}
+
+:root[data-scheme="light"],
+[data-tints="bright"] {
+  --tint-lime: 206 238 96;
+  --tint-lime-ink: 30 40 6;
+  --tint-coral: 255 158 124;
+  --tint-coral-ink: 58 20 8;
+  --tint-sky: 160 208 244;
+  --tint-sky-ink: 8 34 56;
+  --tint-sage: 172 208 180;
+  --tint-sage-ink: 16 42 26;
+  --tint-amber: 246 202 110;
+  --tint-amber-ink: 54 34 4;
+  --tint-lilac: 198 182 250;
+  --tint-lilac-ink: 36 20 76;
 }
 
 /*
@@ -1733,23 +1771,6 @@ select:not([multiple]):not([size]):disabled {
   to {
     opacity: 1;
     transform: none;
-  }
-}
-
-/*
- * A board column measures itself, so its header can rearrange as it
- * narrows (a chat open beside the board, a smaller window): below this
- * width Limit and Fold move to their own line under the column's name,
- * in every column alike, so the name is read whole and the cards stay level.
- */
-.board-column {
-  container-type: inline-size;
-}
-
-@container (max-width: 13.5rem) {
-  .column-controls {
-    flex-basis: 100%;
-    justify-content: flex-end;
   }
 }
 
