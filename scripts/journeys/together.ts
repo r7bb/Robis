@@ -4,7 +4,7 @@
  * reaches the other person's open room without a reload.
  */
 
-import { focus, press, typeText, waitUntil } from '../smoke/browser-input.ts';
+import { CTRL, focus, press, typeText, waitUntil } from '../smoke/browser-input.ts';
 import { WEB } from '../smoke/browser-session.ts';
 import type { Checks } from './checks.ts';
 import { api, join, leave, type Person, person } from './people.ts';
@@ -447,6 +447,32 @@ export async function chatJourney(checks: Checks, ports: readonly [number, numbe
       ben.page,
       `!!document.activeElement?.closest('[data-snooze-choices]')`,
     );
+    // R answers the mention where it was said: the answer reaches Ada's open room.
+    // The entry that can be answered: the one whose Reply button sits beside it.
+    await ben.page.eval(`(() => {
+      let entry = document.querySelector('button[title="Reply (R)"]');
+      while (entry && !entry.querySelector('[data-entry-link]')) entry = entry.parentElement;
+      entry?.querySelector('[data-entry-link]')?.focus();
+    })()`);
+    await press(ben.page, 'R');
+    const replying = await waitUntil(
+      ben.page,
+      `!!document.activeElement?.closest('[data-inbox-reply]')`,
+    );
+    const fromInbox = `Taking it ${Date.now().toString(36)}`;
+    await typeText(ben.page, fromInbox);
+    await press(ben.page, 'Enter', CTRL);
+    const sentShown = await waitUntil(ben.page, `document.body.innerText.includes('See it there')`);
+    const answered = await waitUntil(
+      ada.page,
+      `document.body.innerText.includes(${JSON.stringify(fromInbox)})`,
+    );
+    checks.check(
+      'R answers a mention from the inbox, and the answer reaches the room it was said in',
+      replying && sentShown && answered,
+      JSON.stringify({ replying, sentShown, answered }),
+    );
+
     await ben.page.eval(`document.querySelector('[data-entry-link]')?.focus()`);
     await press(ben.page, 'Delete');
     const dismissed = await waitUntil(ben.page, `${entries} < ${before}`);
