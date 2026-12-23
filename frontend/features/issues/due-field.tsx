@@ -2,10 +2,11 @@
 
 import { DueChip } from '../../components/ui/due-chip.tsx';
 import { localToday, quickDueDays } from '../../lib/due-date.ts';
+import { VALUE_CHIP, VALUE_FIELD } from './property-look.ts';
 
 /**
- * An issue's due day (C1): a date field, how near the day is, and the days
- * picked most (today, tomorrow, Friday, Monday) one tap each.
+ * An issue's due day (C1): a date field, how near the day is, and under it
+ * the days picked most (today, tomorrow, Friday, Monday) one tap each.
  */
 export function DueField({
   dueOn,
@@ -19,8 +20,8 @@ export function DueField({
   onChange: (dueOn: string | null) => void;
 }) {
   return (
-    <div className="flex flex-col gap-1.5">
-      <span className="flex items-center gap-2">
+    <div className="flex min-w-0 flex-col gap-0.5">
+      <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
         <input
           type="date"
           value={dueOn ?? ''}
@@ -32,26 +33,31 @@ export function DueField({
             onChange(event.target.value || null);
           }}
           aria-label="Due day"
-          className="min-w-0 flex-1 rounded-md border border-line bg-surface px-2 py-1.5 text-sm text-content outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60 disabled:opacity-60"
+          // No day yet reads as the faint "none" it is, not as a form to fill.
+          className={`${VALUE_FIELD} min-w-[7.5rem] flex-1 ${dueOn ? '' : 'text-faint'}`}
         />
         {dueOn && <DueChip dueOn={dueOn} finished={finished} />}
-        {dueOn && canEdit && (
-          <button
-            type="button"
-            onClick={() => onChange(null)}
-            aria-label="Clear the due day"
-            className="rounded px-1.5 py-0.5 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft"
-          >
-            Clear
-          </button>
-        )}
       </span>
-      {canEdit && <QuickDays dueOn={dueOn} onChange={onChange} />}
+      {canEdit && (
+        <span className="flex min-w-0 flex-wrap items-center gap-0.5 px-0.5">
+          <QuickDays dueOn={dueOn} onChange={onChange} />
+          {dueOn && (
+            <button
+              type="button"
+              onClick={() => onChange(null)}
+              aria-label="Clear the due day"
+              className={VALUE_CHIP}
+            >
+              Clear
+            </button>
+          )}
+        </span>
+      )}
     </div>
   );
 }
 
-/** The days picked most, as small buttons; the one set now is marked. */
+/** The days picked most, as small buttons under the day; the one set now is marked. */
 function QuickDays({
   dueOn,
   onChange,
@@ -60,7 +66,7 @@ function QuickDays({
   onChange: (dueOn: string) => void;
 }) {
   return (
-    <fieldset aria-label="Quick due days" className="flex min-w-0 flex-wrap gap-1">
+    <fieldset aria-label="Quick due days" className="flex min-w-0 flex-wrap items-center gap-0.5">
       {quickDueDays(localToday()).map(({ label, day }) => (
         <button
           key={label}
@@ -69,7 +75,7 @@ function QuickDays({
           title={day}
           onClick={() => onChange(day)}
           // Finger-sized on a touch screen; as small as the words with a mouse.
-          className="rounded-full border border-line px-2 py-0.5 text-xs text-muted transition-colors [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:px-3 hover:border-accent/60 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft aria-pressed:border-accent aria-pressed:bg-accent/15 aria-pressed:text-content"
+          className={`${VALUE_CHIP} aria-pressed:bg-accent/15 aria-pressed:text-content`}
         >
           {label}
         </button>

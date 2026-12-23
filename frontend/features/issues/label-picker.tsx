@@ -70,7 +70,7 @@ export function LabelPicker({
 
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex min-h-8 flex-wrap items-center gap-1.5 px-2">
         {mine.length === 0 && <span className="text-sm text-faint">No labels</span>}
         {mine.map((label) => (
           <LabelChip
@@ -87,7 +87,7 @@ export function LabelPicker({
             aria-expanded={open}
             aria-keyshortcuts="L"
             onClick={() => setOpen(!open)}
-            className="rounded px-1.5 py-0.5 text-xs text-muted transition-colors [@media(pointer:coarse)]:min-h-11 hover:text-content focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft"
+            className="whitespace-nowrap rounded px-1.5 py-0.5 text-xs text-muted transition-colors [@media(pointer:coarse)]:min-h-11 hover:bg-content/5 hover:text-content focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft"
           >
             {open ? 'Done' : 'Edit labels'}
           </button>
@@ -129,7 +129,8 @@ export function LabelPicker({
               maxLength={40}
               placeholder="New label, e.g. Bug…"
               aria-label="New label name"
-              className="min-w-40 flex-1 rounded-md border border-line bg-surface px-2 py-1 text-xs outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
+              // A line of its own, so the name has room in a narrow rail.
+              className="min-w-0 basis-full rounded-md border border-line bg-surface px-2 py-1 text-xs outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
             />
             <select
               value={colour}

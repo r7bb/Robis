@@ -32,7 +32,7 @@ export function ChecklistDescription({
   }
 
   return (
-    <section className="mt-8">
+    <section className="mt-6">
       <div className="mb-2 flex items-center gap-3">
         <h2 className="text-xs font-semibold text-faint">Description</h2>
         {progress ? (

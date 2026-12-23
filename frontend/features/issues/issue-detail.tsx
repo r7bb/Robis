@@ -1,14 +1,6 @@
 'use client';
 
-import {
-  BOARD_COLUMNS,
-  type BodyOf,
-  contracts,
-  ISSUE_PRIORITIES,
-  type IssuePriority,
-  type IssueStatus,
-  isClosed,
-} from '@robis/shared';
+import { type BodyOf, contracts, type IssueStatus } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { type FormEvent, type ReactNode, useState } from 'react';
@@ -16,24 +8,18 @@ import { CommentThread } from '../../components/comment-thread.tsx';
 import { DeleteButton } from '../../components/delete-button.tsx';
 import { LinkedText } from '../../components/linked-text.tsx';
 import { OverflowBar } from '../../components/overflow-bar.tsx';
-import { AgentBadge, ErrorState } from '../../components/ui/primitives.tsx';
+import { ErrorState } from '../../components/ui/primitives.tsx';
 import { call } from '../../lib/api.ts';
-import { localToday } from '../../lib/due-date.ts';
 import { triageHref } from '../../lib/links.ts';
 import { issueCommands } from '../../lib/page-commands.ts';
 import { may } from '../../lib/permissions.ts';
 import { forgetVisit } from '../../lib/recent-issues.ts';
 import { remembered } from '../../lib/remembered.ts';
 import { STATUS_NAMES } from '../../lib/status-names.ts';
-import { pickerName } from '../../lib/time-off.ts';
+import { useBoxSize } from '../../lib/use-box-size.ts';
 import { useCommands } from '../command/command-provider.tsx';
-import { CyclePicker } from '../cycles/cycle-picker.tsx';
-import { ReleasePicker } from '../releases/release-picker.tsx';
-import { RemindMe } from '../reminders/remind-me.tsx';
 import { useAskSaphaAbout } from '../sapha/panel/sapha-panel-provider.tsx';
-import { SaveAsTemplate } from '../templates/save-as-template.tsx';
 import { IssueProposals } from '../workflows/issue-proposals.tsx';
-import { AssignMeKey, PriorityKey } from './assign-me-key.tsx';
 import { IssueAttachments } from './attachments.tsx';
 import { BlockedBy } from './blocked-by.tsx';
 import { checklistProgress } from './checklist.ts';
@@ -42,17 +28,14 @@ import { CopyKey } from './copy-key.tsx';
 import { CopyMarkdown } from './copy-markdown.tsx';
 import { ChecklistDescription } from './description-checklist.tsx';
 import { DescriptionEditor } from './description-editor.tsx';
-import { DueAndWaiting } from './due-and-waiting.tsx';
 import { DuplicateIssue, useDuplicateIssue } from './duplicate-issue.tsx';
-import { EstimateField } from './estimate-field.tsx';
 import { IssueHistory } from './issue-history.tsx';
 import { IssueInChat } from './issue-in-chat.tsx';
-import { ParentPicker, SubIssues } from './issue-tree.tsx';
-import { LabelPicker } from './label-picker.tsx';
+import { IssueProperties } from './issue-properties.tsx';
+import { SubIssues } from './issue-tree.tsx';
 import { PullRequests } from './pull-requests.tsx';
 import { copyIssueLink, ShareIssue } from './share-issue.tsx';
 import { StarIssue } from './star-issue.tsx';
-import { StatusSince } from './status-since.tsx';
 import { TimeSpent } from './time-spent.tsx';
 import { useOnIssueKey } from './use-issue-keys.ts';
 import { useIssueLabelCommands } from './use-label-commands.ts';
@@ -60,15 +43,40 @@ import { useNoteVisit } from './use-note-visit.ts';
 import { WatchIssue } from './watch-issue.tsx';
 
 /**
- * Everything about one issue: its title, fields, labels, description,
+ * The issue's two columns once it has the room: the title, its words and
+ * the conversation on the left, its properties in a rail on the right that
+ * stays in view while the left scrolls. Measured by the room the issue has,
+ * not the window, so beside an open chat, and in the peek, it is one column
+ * with the properties above the description, two to a line where they fit.
+ */
+const WIDE_FROM = 768;
+const TWO_UP_FROM = 544;
+
+const WIDE = {
+  layout: 'mt-3 grid grid-cols-[minmax(0,1fr)_18rem] grid-rows-[auto_1fr] gap-x-10',
+  title: 'min-w-0 col-start-1 row-start-1',
+  // Above the words beside it, so a menu opened in the rail (a reminder) is not drawn under them.
+  rail: 'sticky top-6 z-10 col-start-2 row-span-2 row-start-1 self-start border-l border-line/60 pl-5',
+  body: 'min-w-0 col-start-1 row-start-2',
+};
+const STACKED = {
+  layout: 'mt-3',
+  title: 'min-w-0',
+  rail: 'mt-4 border-y border-line/60 py-2',
+  body: 'min-w-0',
+};
+
+/**
+ * Everything about one issue: its title, properties, labels, description,
  * sub-issues, images and comments. Shown as its own page and in the peek
  * over a board, which differ only in what is around it: `toolbar` is what
- * goes beside the delete control, and `onDeleted` where to go once it is
- * gone. Neither listens for live changes itself; whoever shows it does.
+ * goes beside the actions, and `onDeleted` where to go once it is gone.
+ * Neither listens for live changes itself; whoever shows it does.
  */
 export function IssueDetail({
   workspaceId,
   issueId,
+  lead,
   toolbar,
   actions,
   closer,
@@ -77,11 +85,13 @@ export function IssueDetail({
 }: {
   workspaceId: string;
   issueId: string;
+  /** At the start of the toolbar row (the page's way back to its board). */
+  lead?: ReactNode;
   /** Beside the actions, never folded into More (who else is here). */
   toolbar?: ReactNode;
   /** Actions of the place it is shown in, first in the row and the last to fold into More. */
   actions?: ReactNode;
-  /** At the very end, after Delete (the peek's close). */
+  /** At the very end, after the actions (the peek's close). */
   closer?: ReactNode;
   /** The key at the head of the toolbar, where nothing else shows it (the peek). */
   showKey?: boolean;
@@ -90,6 +100,9 @@ export function IssueDetail({
 }) {
   const queryClient = useQueryClient();
   const [title, setTitle] = useState<string | null>(null);
+  const [room, size] = useBoxSize<HTMLDivElement>();
+  const width = size?.width ?? 0;
+  const look = width >= WIDE_FROM ? WIDE : STACKED;
 
   const issueKey = ['issue', workspaceId, issueId] as const;
 
@@ -144,8 +157,10 @@ export function IssueDetail({
   if (issue.isError) return <ErrorState message={(issue.error as Error).message} />;
 
   return (
-    <>
-      <div className="flex min-w-0 items-center justify-end gap-2">
+    // The room the issue has decides its columns (see WIDE_FROM).
+    <div ref={room}>
+      <div className="flex min-w-0 items-center gap-2">
+        {lead ? <div className="min-w-0 shrink">{lead}</div> : null}
         {showKey && data ? <CopyKey issueKey={data.key} /> : null}
         {toolbar}
         <OverflowBar label="issue actions">
@@ -171,17 +186,18 @@ export function IssueDetail({
             </>
           ) : null}
           {askThis ? <AskSaphaAbout onAsk={askThis} /> : null}
+          {/* Last, so it is the first to fold into More when room is short. */}
+          {data ? (
+            <DeleteButton
+              allowed={canDelete}
+              kind="issue"
+              name={`${data.key} · ${data.title}`}
+              cascade="Comments on this issue are deleted with it."
+              menuLabel="Delete"
+              onConfirm={() => remove.mutateAsync()}
+            />
+          ) : null}
         </OverflowBar>
-
-        {data && (
-          <DeleteButton
-            allowed={canDelete}
-            kind="issue"
-            name={`${data.key} · ${data.title}`}
-            cascade="Comments on this issue are deleted with it."
-            onConfirm={() => remove.mutateAsync()}
-          />
-        )}
         {closer}
       </div>
 
@@ -192,225 +208,103 @@ export function IssueDetail({
       <IssueProposals workspaceId={workspaceId} issueId={issueId} />
 
       {data && (
-        <>
-          <EditableTitle
-            id={issueTitleId(issueId)}
-            title={data.title}
-            draft={title}
-            canEdit={canEdit}
-            onStart={() => setTitle(data.title)}
-            onChange={setTitle}
-            onSave={(next) => {
-              if (next && next !== data.title) update.mutate({ title: next });
-              setTitle(null);
-            }}
-          />
+        <div className={look.layout}>
+          <div className={look.title}>
+            <EditableTitle
+              id={issueTitleId(issueId)}
+              title={data.title}
+              draft={title}
+              canEdit={canEdit}
+              onStart={() => setTitle(data.title)}
+              onChange={setTitle}
+              onSave={(next) => {
+                if (next && next !== data.title) update.mutate({ title: next });
+                setTitle(null);
+              }}
+            />
+          </div>
 
-          {/* Two to a row on a phone, so the fields are not a long column;
-              those holding a box and a button keep a row to themselves. */}
-          <dl className="mt-6 grid grid-cols-2 gap-x-3 gap-y-4 rounded-xl border border-line/60 bg-raised/50 p-4 shadow-card sm:grid-cols-3">
-            <Field label="Status">
-              <Select
-                label="Status"
-                value={data.status}
-                disabled={!canEdit}
-                onChange={(value) => update.mutate({ status: value as IssueStatus })}
-                options={BOARD_COLUMNS.map((status) => ({
-                  value: status,
-                  label: STATUS_NAMES[status],
-                }))}
-              />
-              <StatusSince
-                since={data.statusSince}
-                status={data.status}
-                earlier={data.statusTimes}
-              />
-            </Field>
+          <section aria-label="Properties" className={look.rail}>
+            <IssueProperties
+              workspaceId={workspaceId}
+              issueId={issueId}
+              issue={data}
+              role={role}
+              members={members.data?.members}
+              twoUp={look === STACKED && width >= TWO_UP_FROM}
+              onPatch={(patch) => update.mutate(patch)}
+              onDue={(dueOn) => update.mutateAsync({ dueOn })}
+            />
+            {update.isError && (
+              <p role="alert" className="mt-2 px-2 text-sm text-danger-soft">
+                {(update.error as Error).message}
+              </p>
+            )}
+          </section>
 
-            <Field label="Priority">
-              <PriorityKey
-                canEdit={canEdit}
-                priority={data.priority}
-                onPriority={(priority) => update.mutate({ priority })}
-              />
-              <Select
-                label="Priority"
-                value={data.priority}
-                disabled={!canEdit}
-                onChange={(value) => update.mutate({ priority: value as IssuePriority })}
-                options={ISSUE_PRIORITIES.map((priority) => ({
-                  value: priority,
-                  // Cased here, not by CSS, which would change people's names too.
-                  label: priority.charAt(0) + priority.slice(1).toLowerCase(),
-                }))}
-              />
-            </Field>
+          <div className={look.body}>
+            <Description
+              value={data.description}
+              canEdit={canEdit}
+              onSave={(next) => update.mutate({ description: next })}
+            />
 
-            <Field label="Assignee">
-              <AssignMeKey
-                canEdit={canEdit}
-                assigneeId={data.assigneeId}
-                onAssign={(assigneeId) => update.mutate({ assigneeId })}
-              />
-              <Select
-                label="Assignee"
-                value={data.assigneeId ?? ''}
-                disabled={!canEdit}
-                onChange={(value) => update.mutate({ assigneeId: value || null })}
-                options={[
-                  { value: '', label: 'Unassigned' },
-                  // A person answers for the work; an agent is its delegate at most.
-                  ...(members.data?.members ?? [])
-                    .filter((member) => member.kind === 'human')
-                    .map((member) => ({
-                      value: member.userId,
-                      label: pickerName(member, localToday()),
-                    })),
-                ]}
-              />
-            </Field>
+            <SubIssues
+              workspaceId={workspaceId}
+              projectId={data.projectId}
+              issueId={issueId}
+              parent={data.parent}
+              items={data.children}
+              canEdit={may(role, 'newIssue')}
+              description={data.description}
+              canMakeFromList={may(role, 'newIssue')}
+            />
 
-            <Field label="Due">
-              <DueAndWaiting
-                workspaceId={workspaceId}
-                issueId={issueId}
-                dueOn={data.dueOn}
-                finished={isClosed(data.status)}
-                canEdit={canEdit}
-                onChange={(dueOn) => update.mutateAsync({ dueOn })}
-                assignee={members.data?.members.find((m) => m.userId === data.assigneeId)}
-              />
-            </Field>
-
-            <Field label="Estimate">
-              <EstimateField
-                estimateMinutes={data.estimateMinutes}
-                canEdit={canEdit}
-                onChange={(estimateMinutes) => update.mutate({ estimateMinutes })}
-              />
-            </Field>
-
-            <Field label="Cycle">
-              <CyclePicker
-                workspaceId={workspaceId}
-                projectId={data.projectId}
-                value={data.cycleId}
-                canEdit={canEdit}
-                onChange={(cycleId) => update.mutate({ cycleId })}
-              />
-            </Field>
-
-            <Field label="Release">
-              <ReleasePicker
-                workspaceId={workspaceId}
-                value={data.releaseId}
-                canEdit={canEdit}
-                onChange={(releaseId) => update.mutate({ releaseId })}
-              />
-            </Field>
-
-            <Field label="Reminder">
-              <RemindMe workspaceId={workspaceId} about="issue" id={issueId} />
-            </Field>
-
-            <Field label="Blocked by" wide>
+            <section aria-labelledby={blockedById(issueId)} className="mt-6">
+              <h2 id={blockedById(issueId)} className="mb-2 text-sm font-semibold text-content">
+                Blocked by
+              </h2>
               <BlockedBy
                 workspaceId={workspaceId}
                 issueId={issueId}
                 canEdit={canEdit}
                 dueOn={data.dueOn}
               />
-            </Field>
+            </section>
 
-            <Field label="Part of" wide>
-              <ParentPicker
-                workspaceId={workspaceId}
-                projectId={data.projectId}
-                issueId={issueId}
-                parent={data.parent}
-                subIssues={data.children}
-                canEdit={canEdit}
-                onChange={(parentId) => update.mutate({ parentId })}
-              />
-            </Field>
+            <AlsoAskedFor workspaceId={workspaceId} copies={data.copies} />
 
-            {may(role, 'newIssue') ? (
-              <Field label="Template">
-                <SaveAsTemplate workspaceId={workspaceId} issue={data} />
-              </Field>
-            ) : null}
-
-            {data.delegateId && (
-              <Field label="Delegate">
-                <span className="flex items-center gap-2 py-1.5 text-sm text-content">
-                  {members.data?.members.find((m) => m.userId === data.delegateId)?.name ??
-                    'A removed agent'}
-                  <AgentBadge />
-                </span>
-              </Field>
-            )}
-          </dl>
-
-          <div className="mt-4">
-            <p className="mb-1 text-xs font-medium text-muted">Labels</p>
-            <LabelPicker
+            <TimeSpent
               workspaceId={workspaceId}
               issueId={issueId}
-              current={data.labelIds}
-              canEdit={canEdit}
+              role={role}
+              estimateMinutes={data.estimateMinutes}
             />
+
+            <IssueAttachments workspaceId={workspaceId} issueId={issueId} role={role} />
+
+            <PullRequests workspaceId={workspaceId} issueId={issueId} />
+
+            <CommentThread
+              workspaceId={workspaceId}
+              issueId={issueId}
+              canComment={role !== undefined}
+              canPin={canEdit}
+            />
+
+            <IssueInChat workspaceId={workspaceId} issueId={issueId} issueKey={data.key} />
+
+            <IssueHistory workspaceId={workspaceId} issueId={issueId} />
           </div>
-
-          {update.isError && (
-            <p role="alert" className="mt-3 text-sm text-danger-soft">
-              {(update.error as Error).message}
-            </p>
-          )}
-
-          <Description
-            value={data.description}
-            canEdit={canEdit}
-            onSave={(next) => update.mutate({ description: next })}
-          />
-
-          <SubIssues
-            workspaceId={workspaceId}
-            projectId={data.projectId}
-            issueId={issueId}
-            parent={data.parent}
-            items={data.children}
-            canEdit={may(role, 'newIssue')}
-            description={data.description}
-            canMakeFromList={may(role, 'newIssue')}
-          />
-
-          <AlsoAskedFor workspaceId={workspaceId} copies={data.copies} />
-
-          <TimeSpent
-            workspaceId={workspaceId}
-            issueId={issueId}
-            role={role}
-            estimateMinutes={data.estimateMinutes}
-          />
-
-          <IssueAttachments workspaceId={workspaceId} issueId={issueId} role={role} />
-
-          <PullRequests workspaceId={workspaceId} issueId={issueId} />
-
-          <CommentThread
-            workspaceId={workspaceId}
-            issueId={issueId}
-            canComment={role !== undefined}
-            canPin={canEdit}
-          />
-
-          <IssueInChat workspaceId={workspaceId} issueId={issueId} issueKey={data.key} />
-
-          <IssueHistory workspaceId={workspaceId} issueId={issueId} />
-        </>
+        </div>
       )}
-    </>
+    </div>
   );
+}
+
+/** The Blocked by heading's id: the peek and the page may both hold one. */
+function blockedById(issueId: string): string {
+  return `issue-blocked-by-${issueId}`;
 }
 
 /** The title heading's id, so a dialog showing the issue can be named by it. */
@@ -448,7 +342,7 @@ function EditableTitle({
       <h1
         id={id}
         className={[
-          'mt-4 break-words text-2xl font-semibold tracking-tight text-content',
+          'break-words text-xl font-medium tracking-tight text-content',
           canEdit ? 'cursor-text rounded-md px-1 -mx-1 transition-colors hover:bg-content/5' : '',
         ].join(' ')}
         onClick={() => canEdit && onStart()}
@@ -469,7 +363,7 @@ function EditableTitle({
   };
 
   return (
-    <form onSubmit={save} className="mt-4">
+    <form onSubmit={save}>
       <input
         // biome-ignore lint/a11y/noAutofocus: this input only exists because the user just clicked the title to edit it, so focus is where they are already looking.
         autoFocus
@@ -477,7 +371,7 @@ function EditableTitle({
         onChange={(event) => onChange(event.target.value)}
         onBlur={save}
         aria-label="Issue title"
-        className="w-full rounded-md border border-line bg-raised px-3 py-2 text-2xl font-semibold text-content outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
+        className="-mx-1 w-[calc(100%+0.5rem)] rounded-md border border-line bg-raised px-1 text-xl font-medium tracking-tight text-content outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
       />
     </form>
   );
@@ -533,7 +427,7 @@ function Description({
 
     if (empty) {
       return (
-        <section className="mt-8">
+        <section className="mt-6">
           <h2 className="mb-2 text-sm font-semibold text-content">Description</h2>
           <button
             type="button"
@@ -583,7 +477,7 @@ function DescriptionText({
   onEdit: () => void;
 }) {
   return (
-    <section className="mt-8">
+    <section className="mt-6">
       <div className="mb-2 flex items-center gap-3">
         <h2 className="text-sm font-semibold text-content">Description</h2>
         {canEdit ? (
@@ -617,59 +511,6 @@ function editUnlessSelecting(onEdit: () => void) {
   onEdit();
 }
 
-function Field({
-  label,
-  wide = false,
-  children,
-}: {
-  label: string;
-  /** A row of its own on a phone, for a field with a box and a button. */
-  wide?: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className={wide ? 'col-span-2 min-w-0 sm:col-span-1' : 'min-w-0'}>
-      <dt className="mb-1 text-xs font-medium text-muted">{label}</dt>
-      <dd>{children}</dd>
-    </div>
-  );
-}
-
-function Select({
-  label,
-  value,
-  options,
-  onChange,
-  disabled,
-}: {
-  /** Its name for assistive technology: the field's own heading (C9). */
-  label: string;
-  value: string;
-  options: { value: string; label: string }[];
-  onChange: (value: string) => void;
-  disabled?: boolean;
-}) {
-  return (
-    <select
-      aria-label={label}
-      value={value}
-      disabled={disabled}
-      onChange={(event) => onChange(event.target.value)}
-      className="w-full rounded-md border border-line bg-raised px-2 py-1.5 text-sm text-content outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60 disabled:opacity-60"
-    >
-      {options.map((option) => (
-        <option key={option.value} value={option.value}>
-          {option.label}
-        </option>
-      ))}
-    </select>
-  );
-}
-
-/**
- * Opens Sapha's panel about this issue, so a question about "this" names it.
- * Shown only where Sapha can answer: with assistance off it could only say so.
- */
 /**
  * How many others asked for this, by the copies triage folded into it: a
  * plain measure of demand, each copy linked to who asked and how.
@@ -722,6 +563,10 @@ function WaitingInTriage({ workspaceId, projectId }: { workspaceId: string; proj
   );
 }
 
+/**
+ * Opens Sapha's panel about this issue, so a question about "this" names it.
+ * Shown only where Sapha can answer: with assistance off it could only say so.
+ */
 function AskSaphaAbout({ onAsk }: { onAsk: () => void }) {
   return (
     <button
