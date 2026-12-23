@@ -125,6 +125,63 @@ describe('a copy of your account', () => {
     expect(copy.body.toLowerCase()).not.toMatch(/hash|sealed|public_?key|credential/);
   });
 
+  test('holds your polls and votes: where and when, never the question or which answer', async () => {
+    const ana = await createActor('Ana');
+    const bo = await createActor('Bo');
+    const workspace = await createWorkspace(ana, 'Studio');
+    await addMember(ana, workspace.id, bo, 'MEMBER');
+    const base = `/workspaces/${workspace.id}`;
+    const room = await request(`${base}/channels`, {
+      method: 'POST',
+      actor: ana,
+      payload: { name: 'design' },
+    });
+    const channelId = room.json().channel.id as string;
+    const start = async (actor: Actor, question: string, options: string[]) => {
+      const made = await request(`${base}/channels/${channelId}/polls`, {
+        method: 'POST',
+        actor,
+        payload: { question, options, multiple: true },
+      });
+      expect(made.statusCode).toBe(201);
+      return made.json() as { message: { id: string }; poll: { options: { id: string }[] } };
+    };
+    const hers = await start(ana, 'Codename for the launch?', ['Kestrel', 'Larch', 'Moth']);
+    const his = await start(bo, 'Secret offsite city?', ['Lisbon', 'Porto']);
+    const voted = await request(`${base}/messages/${his.message.id}/poll/vote`, {
+      method: 'PUT',
+      actor: ana,
+      payload: { optionIds: his.poll.options.map((option) => option.id) },
+    });
+    expect(voted.statusCode).toBe(200);
+
+    const copy = await exportFor(ana);
+    expect(copy.statusCode).toBe(200);
+    const body = copy.json();
+    expect(body.roomPolls).toEqual([
+      {
+        workspace: 'Studio',
+        room: 'design',
+        answers: 3,
+        multiple: true,
+        createdAt: expect.any(String),
+        closesAt: null,
+        closedAt: null,
+      },
+    ]);
+    expect(body.roomPollVotes).toEqual([
+      { workspace: 'Studio', room: 'design', picks: 2, votedAt: expect.any(String) },
+    ]);
+    for (const words of ['Codename', 'Kestrel', 'Secret offsite', 'Lisbon']) {
+      expect(copy.body).not.toContain(words);
+    }
+    expect(copy.body).not.toContain(hers.message.id);
+    // Bo's copy has his poll, and no vote of hers.
+    const hisCopy = (await exportFor(bo)).json();
+    expect(hisCopy.roomPolls).toHaveLength(1);
+    expect(hisCopy.roomPollVotes).toEqual([]);
+  });
+
   test('holds nothing of another account in the same workspace', async () => {
     const ana = await createActor('Ana');
     const bo = await createActor('Bo');

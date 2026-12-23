@@ -35,18 +35,26 @@ export function placeBefore(createdAt: string): string {
 export const EDIT_LAST_MESSAGE = 'robis:edit-last-message';
 
 /**
+ * Whether a message has words its author may change: a picture alone has
+ * none, and a poll's question stays as people voted on it.
+ */
+export function hasEditableWords(message: { body: string; poll?: unknown }): boolean {
+  return message.body !== '' && !message.poll;
+}
+
+/**
  * The newest message `me` wrote that has words to change, for Up in an
  * empty message box (as Slack has it); null when there is none. A picture
- * alone has no words, so it is passed over. `messages` is oldest first.
+ * alone or a poll is passed over. `messages` is oldest first.
  */
 export function lastOwnMessage(
-  messages: readonly { id: string; authorId: string; body: string }[],
+  messages: readonly { id: string; authorId: string; body: string; poll?: unknown }[],
   me: string | null,
 ): string | null {
   if (!me) return null;
   for (let i = messages.length - 1; i >= 0; i--) {
     const message = messages[i]!;
-    if (message.authorId === me && message.body !== '') return message.id;
+    if (message.authorId === me && hasEditableWords(message)) return message.id;
   }
   return null;
 }

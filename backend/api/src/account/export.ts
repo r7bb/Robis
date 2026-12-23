@@ -3,11 +3,16 @@ import {
   answerReminders,
   boardWatchers,
   calendarFeeds,
+  channels,
   type Executor,
+  messages,
   notificationSettings,
   passkeys,
   personalAccessTokens,
   projects,
+  roomPollOptions,
+  roomPolls,
+  roomPollVotes,
   savedReplies,
   sessions,
   twoFactor,
@@ -188,6 +193,60 @@ function answerRemindersOf(db: Executor, userId: string) {
     .limit(LIST_MAX);
 }
 
+/**
+ * Polls this person started in chat rooms: where, how many answers, and
+ * when it opened and closed. The question and answers are words written in
+ * the workspace, and leave in its export, as their other messages do.
+ */
+function roomPollsOf(db: Executor, userId: string) {
+  return db
+    .select({
+      workspace: workspaces.name,
+      room: channels.name,
+      answers: sql<number>`(select count(*)::int from ${roomPollOptions} where ${roomPollOptions.messageId} = ${roomPolls.messageId})`,
+      multiple: roomPolls.multiple,
+      createdAt: roomPolls.createdAt,
+      closesAt: roomPolls.closesAt,
+      closedAt: roomPolls.closedAt,
+    })
+    .from(roomPolls)
+    .innerJoin(messages, eq(messages.id, roomPolls.messageId))
+    .innerJoin(channels, eq(channels.id, messages.channelId))
+    .innerJoin(workspaces, eq(workspaces.id, roomPolls.workspaceId))
+    .where(eq(messages.authorId, userId))
+    .orderBy(asc(roomPolls.createdAt))
+    .limit(LIST_MAX);
+}
+
+/** Polls this person voted in: where, how many answers they picked, and when. Never which. */
+function roomPollVotesOf(db: Executor, userId: string) {
+  const votedAt = sql`max(${roomPollVotes.createdAt})`.mapWith(roomPollVotes.createdAt);
+  return db
+    .select({
+      workspace: workspaces.name,
+      room: channels.name,
+      picks: sql<number>`count(*)::int`,
+      votedAt,
+    })
+    .from(roomPollVotes)
+    .innerJoin(roomPolls, eq(roomPolls.messageId, roomPollVotes.messageId))
+    .innerJoin(messages, eq(messages.id, roomPollVotes.messageId))
+    .innerJoin(channels, eq(channels.id, messages.channelId))
+    .innerJoin(workspaces, eq(workspaces.id, roomPolls.workspaceId))
+    .where(eq(roomPollVotes.userId, userId))
+    .groupBy(roomPollVotes.messageId, workspaces.name, channels.name)
+    .orderBy(asc(votedAt))
+    .limit(LIST_MAX);
+}
+
+async function pollsOf(db: Executor, userId: string) {
+  const [started, voted] = await Promise.all([
+    roomPollsOf(db, userId),
+    roomPollVotesOf(db, userId),
+  ]);
+  return { roomPolls: started, roomPollVotes: voted };
+}
+
 async function settingsOf(db: Executor, userId: string) {
   const [settings, replies, watches, reminders, [feed]] = await Promise.all([
     db
@@ -263,11 +322,12 @@ export async function accountCopy(db: Executor, userId: string, now: Date = new 
   if (!account) return null;
   const joined = await workspacesOf(db, userId);
   const names = new Map(joined.map((w) => [w.id, w.name]));
-  const [tokens, open, security, settings, trail] = await Promise.all([
+  const [tokens, open, security, settings, polls, trail] = await Promise.all([
     tokensOf(db, userId, names),
     sessionsOf(db, userId, now),
     securityOf(db, userId),
     settingsOf(db, userId),
+    pollsOf(db, userId),
     trailOf(db, userId),
   ]);
   return {
@@ -280,6 +340,7 @@ export async function accountCopy(db: Executor, userId: string, now: Date = new 
     tokens,
     ...security,
     ...settings,
+    ...polls,
     ...trail,
   };
 }

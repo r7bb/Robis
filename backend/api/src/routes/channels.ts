@@ -7,6 +7,7 @@ import {
   publishEvent,
   queueMessageImagePurge,
   recordAudit,
+  roomPolls,
   users,
 } from '@robis/database';
 import { can, contracts, isUuid } from '@robis/shared';
@@ -21,6 +22,7 @@ import {
   requireAuth,
   requireMembership,
 } from '../plugins/authz.ts';
+import { pollsFor } from '../polls/wire.ts';
 import { asksOn } from './asks.ts';
 import { reactionsFor, savedAmong } from './chat-reads.ts';
 import { tellMentioned } from './message-mentions.ts';
@@ -291,7 +293,7 @@ export async function channelRoutes(app: FastifyInstance, opts: { db: Database }
       const last = rows.at(-1);
       const ids = rows.map((row) => row.id);
       const me = currentUser(request).id;
-      const [reactions, saved, quotes, asked] = await Promise.all([
+      const [reactions, saved, quotes, asked, polls] = await Promise.all([
         reactionsFor(db, ids, me),
         savedAmong(db, ids, me),
         replyQuotes(
@@ -300,6 +302,7 @@ export async function channelRoutes(app: FastifyInstance, opts: { db: Database }
           rows.map((row) => row.replyToId),
         ),
         asksOn(db, workspaceId, ids),
+        pollsFor(db, ids, me),
       ]);
 
       return {
@@ -310,6 +313,7 @@ export async function channelRoutes(app: FastifyInstance, opts: { db: Database }
           saved: saved.has(row.id),
           replyTo: quoteOf(quotes, replyToId),
           ask: asked.get(row.id) ?? null,
+          poll: polls.get(row.id) ?? null,
         })),
         nextCursor: rows.length === query.limit && last ? encodeCursor(last.id) : null,
       };
@@ -378,13 +382,18 @@ export async function channelRoutes(app: FastifyInstance, opts: { db: Database }
       if (!isUuid(messageId)) throw ApiError.notFound('Message not found');
 
       const [message] = await db
-        .select({ id: messages.id, authorId: messages.authorId })
+        .select({ id: messages.id, authorId: messages.authorId, poll: roomPolls.messageId })
         .from(messages)
+        .leftJoin(roomPolls, eq(roomPolls.messageId, messages.id))
         .where(and(eq(messages.id, messageId), eq(messages.workspaceId, workspaceId)))
         .limit(1);
       if (!message) throw ApiError.notFound('Message not found');
       // Only its author: removing a message is moderation, changing its words is not.
       if (message.authorId !== user.id) throw ApiError.forbidden();
+      // A poll's question stays as people voted on it.
+      if (message.poll) {
+        throw ApiError.conflict('A poll’s question cannot be changed', 'poll_question_fixed');
+      }
 
       const [updated] = await db
         .update(messages)

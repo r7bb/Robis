@@ -14,6 +14,7 @@ import { MarkUnreadProvider } from './mark-unread.tsx';
 import { MessageList } from './message-list.tsx';
 import { MenuTip } from './message-menu.tsx';
 import { ReplyProvider, useReplying } from './message-reply.tsx';
+import { usePollPanel } from './poll-form.tsx';
 import { ScheduledStrip, useScheduleMessage } from './scheduled.tsx';
 import type { ChannelSummary } from './types.ts';
 import { typingLine } from './typing-line.ts';
@@ -88,6 +89,8 @@ export function ChatView({
   const forgetSent = useCallback(() => setJustSent(null), []);
   const schedule = useScheduleMessage(workspaceId, channelId);
   const remindNoAnswer = useRemindAfterSend(workspaceId, 'room');
+  const canWrite = Boolean(channel) && can(role, 'message:create') && online;
+  const poll = usePollPanel(workspaceId, channel, canWrite);
 
   const messages = flattenMessages(history.data?.pages);
   const place = useReadPlace(workspaceId, channelId, messages.at(-1)?.id);
@@ -99,7 +102,7 @@ export function ChatView({
   );
 
   return (
-    <section className="flex min-h-0 min-w-0 flex-1 flex-col bg-surface">
+    <section ref={poll.view} className="flex min-h-0 min-w-0 flex-1 flex-col bg-surface">
       {showHeader ? (
         <RoomHeader workspaceId={workspaceId} channel={channel} busy={messages.length} />
       ) : null}
@@ -149,6 +152,7 @@ export function ChatView({
       {messages.length > 0 ? <MenuTip /> : null}
       <TypingLine names={typing.names} />
       <ScheduledStrip workspaceId={workspaceId} channelId={channelId} />
+      {poll.panel}
       <UndoSend
         sent={justSent}
         onExpire={forgetSent}
@@ -167,12 +171,13 @@ export function ChatView({
         draftBox={channel ? chatDraftBox(channel.id) : null}
         onTyping={typing.typed}
         channelName={channel?.name ?? ''}
-        disabled={!channel || !can(role, 'message:create') || !online}
+        disabled={!canWrite}
         offline={!online}
         sending={send.isPending}
         error={messageFor(send.error ?? picture.error ?? schedule.error, remindNoAnswer.failure)}
         onSchedule={(body, at) => schedule.mutateAsync({ body, at })}
         offerNoAnswer
+        poll={poll.toggle}
         onSend={(body, noAnswer) =>
           send.mutate(
             { body, replyToId: reply.replyToId },

@@ -2945,6 +2945,74 @@ export const messageReactions = pgTable(
 );
 
 /**
+ * A poll in a chat room: a message (its words are the question) with two to
+ * ten answers, that everyone in the room may vote in until it closes. Its
+ * creator is the message's author. Closed when `closedAt` is set (its
+ * creator closed it early) or `closesAt` has passed; nothing has to run
+ * at that moment. Goes with its message, and so with its room and workspace.
+ */
+export const roomPolls = pgTable(
+  'room_polls',
+  {
+    messageId: uuid('message_id')
+      .primaryKey()
+      .references(() => messages.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    /** Whether more than one answer may be picked. */
+    multiple: boolean('multiple').notNull().default(false),
+    closesAt: timestamp('closes_at', { withTimezone: true }),
+    closedAt: timestamp('closed_at', { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [index('room_polls_workspace_idx').on(t.workspaceId)],
+);
+
+/** A room poll's answers, in the order asked. */
+export const roomPollOptions = pgTable(
+  'room_poll_options',
+  {
+    id: id(),
+    messageId: uuid('message_id')
+      .notNull()
+      .references(() => roomPolls.messageId, { onDelete: 'cascade' }),
+    position: smallint('position').notNull(),
+    label: text('label').notNull(),
+  },
+  (t) => [uniqueIndex('room_poll_options_message_position_key').on(t.messageId, t.position)],
+);
+
+/**
+ * Who picked which answer: a row a pick, so a poll that allows more than one
+ * answer holds several of one person's. Changed by replacing that person's
+ * rows; goes with its answer, its poll, or (by an explicit delete, as their
+ * reactions do) the account.
+ */
+export const roomPollVotes = pgTable(
+  'room_poll_votes',
+  {
+    optionId: uuid('option_id')
+      .notNull()
+      .references(() => roomPollOptions.id, { onDelete: 'cascade' }),
+    messageId: uuid('message_id')
+      .notNull()
+      .references(() => roomPolls.messageId, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.optionId, t.userId] }),
+    // One person's picks in one poll, to replace them.
+    index('room_poll_votes_message_user_idx').on(t.messageId, t.userId),
+    // Everything one person picked, for their account copy and its deletion.
+    index('room_poll_votes_user_idx').on(t.userId),
+  ],
+);
+
+/**
  * How far each person has read in each room: the newest message they have
  * seen. Messages after it, by anyone else, are unread; no row is all unread.
  */

@@ -10,6 +10,7 @@ import {
 import { askWire } from './asks.ts';
 import { workspaceParams } from './common.ts';
 import { contract, timestamp } from './contract.ts';
+import { roomPollWire } from './room-polls.ts';
 
 /** Ids stay plain strings: one that is not a channel is a 404, not a 400. */
 const channelParams = workspaceParams.extend({ channelId: z.string() });
@@ -70,6 +71,8 @@ const message = z.object({
   replyTo: replyQuote.nullable().default(null),
   /** Asked of someone (asks from chat): who, by when, and whether it still waits; null when never asked. */
   ask: askWire.nullable().default(null),
+  /** Its poll, when the message asks one: the question is its words. Null for any other message. */
+  poll: roomPollWire.nullable().default(null),
 });
 
 const messageParams = workspaceParams.extend({ messageId: z.string() });

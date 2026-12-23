@@ -149,6 +149,7 @@ const PHRASES: Record<string, (payload: Payload) => string> = {
   'comment.edited': () => 'edited a comment',
   'comment.deleted': (p) => removal(p, 'comment'),
   'message.deleted': (p) => removal(p, 'message'),
+  'poll.closed': () => 'closed a poll in a room',
   'document.created': (p) => named('created the document', text(p, 'title')),
   'document.updated': (p) => `renamed a document to ${text(p, 'to') ?? 'something new'}`,
   'document.deleted': (p) => named('deleted the document', text(p, 'title')),

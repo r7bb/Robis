@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-439 routes.
+442 routes.
 
 ## activity
 
@@ -792,6 +792,14 @@ A room's pinned messages, the latest pinned first.
 
 - Answers: 200
 - Name: `channels.pins`
+
+### `POST /workspaces/{workspaceId}/channels/{channelId}/polls`
+
+Start a poll in a room: a question with two to ten answers, posted as a message. One pick each unless more are allowed; closes at a time if one is given, otherwise when you close it.
+
+- Body: `question` (required), `options` (required), `multiple`, `closesAt`
+- Answers: 201
+- Name: `roomPolls.create`
 
 ### `PUT /workspaces/{workspaceId}/channels/{channelId}/read`
 
@@ -2132,6 +2140,21 @@ Pin a message to its room for everyone in it; members and up may, guests may not
 
 - Answers: 200
 - Name: `messages.pin`
+
+### `POST /workspaces/{workspaceId}/messages/{messageId}/poll/close`
+
+Close a poll you started, before its time; votes then stay as they are.
+
+- Answers: 200
+- Name: `roomPolls.close`
+
+### `PUT /workspaces/{workspaceId}/messages/{messageId}/poll/vote`
+
+Set your picks in a room poll while it is open: they replace any you had; none takes your vote back.
+
+- Body: `optionIds` (required)
+- Answers: 200
+- Name: `roomPolls.vote`
 
 ### `DELETE /workspaces/{workspaceId}/messages/{messageId}/reactions/{reaction}`
 

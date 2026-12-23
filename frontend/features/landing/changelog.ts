@@ -52,7 +52,27 @@ export const CHANGELOG: readonly Entry[] = [
     summary:
       'Click a card or press Enter on it and the card grows into the issue beside the board while its title moves up to become the heading. Escape or Close shrinks the issue back into its card. Open as page grows the issue on into its own page, and the board link at the top of that page shrinks it back into its card on the board. Table rows and the phone list open the same way. It takes about a third of a second on a gentle spring and never holds up the move: if the card is off screen, or the browser has no view transitions, the issue opens and closes as before. With reduced motion turned on nothing moves. A finger swiping the issue away, a new tab from a held key and the browser Back button work as they always did.',
     checked:
-      "Tests check the names that pair a card with the issue (one per issue, always valid, never shared), that nothing moves without the browser's support, under reduced motion or in a hidden tab, that the screen is held no longer than 450 milliseconds for the issue to draw, which clicks it takes over, and that a box off screen is left alone. In Chrome, on a test page with thirty cards, the names moved from card to sheet and back and were all gone afterwards, the morph ran on the spring for 320 milliseconds, and with the API taken away the sheet opened at once with no names set. The keyboard journey now accepts the morph as the peek's way out. Lint, typecheck and knip pass; it has not yet been looked at in the running app.",
+      "Tests check the names that pair a card with the issue (one per issue, always valid, never shared), that nothing moves without the browser's support, under reduced motion or in a hidden tab, that the screen is held no longer than 450 milliseconds for the issue to draw, which clicks it takes over, and that a box off screen is left alone. In Chrome, on a test page with thirty cards, the names moved from card to sheet and back and were all gone afterwards, the morph ran on the spring for 320 milliseconds, and with the API taken away the sheet opened at once with no names set. The keyboard journey now accepts the morph as the peek's way out. In the running app, opening a card on the board played the box and title morph into the issue beside it and left no names behind. Lint, typecheck and knip pass.",
+  },
+  {
+    date: '2026-12-23',
+    area: 'Product',
+    title: 'Polls in chat rooms',
+    brief:
+      'Start a poll from the message box in any room: a question, two to ten answers, one pick each or more if you allow it, and a closing time if you want one. Everyone in the room votes and sees the count change as votes come in.',
+    summary:
+      'Beside the message box there is now a poll button. Write a question and two to ten answers, tick "People can pick more than one" if you like, and choose when it closes: when you close it, in an hour, a day, three days, a week, or at a time you pick. The poll lands in the room as your message. Each answer is a button with a bar for its share of the people who voted, the count, and the faces of the first few who chose it; press one to vote, press it again to take your vote back, or press another to change it. Votes show up for everyone in the room as they happen. Whoever started the poll can close it early, and once it is closed, by hand or by its time, the answers stay as they are. The question cannot be edited after it is posted, so nobody finds their vote under a different question. The answers are real buttons with a pressed state, a screen reader hears the count and who chose each answer, and the bars keep still for anyone who asks for less motion. Your account copy lists the polls you started and voted in by workspace, room and time, never the question or which answer you chose, and deleting your account takes your votes with it.',
+    checked:
+      "Tests check the rules alone (two to ten answers, none blank, too long or given twice, a closing time ahead and within 30 days, picks that belong to the poll and only one where only one is allowed, what a press does, shares of the people who voted, and how the count reads), and against the test database: a poll lands as a message with its question, refusals post nothing, one vote each that moves or is taken back without counting twice, several picks only where allowed, an answer from another poll refused, 404 for a stranger and for another workspace, only the creator closing it with the workspace owner refused, no votes once closed by hand or by its time, the close recorded once in the audit trail, the poll and its votes gone with its message, starting, voting and closing heard on the room's own events by ids only, the question refused an edit, votes gone with a deleted account, and the account copy holding no question or answer. Lint, typecheck and knip pass; it has not yet been looked at in a browser.",
+    feature: {
+      name: 'Polls in chat rooms',
+      where: 'Chat: the poll button under the message box in any room',
+      layers: [
+        'Screen: a poll panel over the message box, and the poll in its bubble with a button, bar, count and faces for each answer',
+        "API: start a poll, set or take back your picks, close your own, rate limited, on the room's existing realtime events",
+        'Data: room_polls beside the message, room_poll_options and room_poll_votes, gone with the message',
+      ],
+    },
   },
   {
     date: '2026-12-23',

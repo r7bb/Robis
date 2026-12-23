@@ -38,6 +38,7 @@ function message(id: string, authorId: string, createdAt: string): ChatMessage {
     saved: false,
     replyTo: null,
     ask: null,
+    poll: null,
   };
 }
 

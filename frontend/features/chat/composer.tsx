@@ -1,5 +1,6 @@
 'use client';
 
+import { ChartBarHorizontalIcon } from '@phosphor-icons/react';
 import type { AnswerReminderChoice } from '@robis/shared';
 import { MESSAGE_MAX_LENGTH } from '@robis/shared/limits';
 import {
@@ -56,6 +57,7 @@ export function Composer({
   above = null,
   onEscape,
   offerNoAnswer = false,
+  poll = null,
 }: {
   /** Whose members an @name suggests. */
   workspaceId: string;
@@ -79,6 +81,8 @@ export function Composer({
   onSend: (body: string, noAnswer: AnswerReminderChoice | null) => void;
   /** Offers "Remind me if no one answers" beside the box, for the next message sent. */
   offerNoAnswer?: boolean;
+  /** Offers a poll beside the box (a room's): whether its panel is open, and opening or closing it. */
+  poll?: PollToggle | null;
   /** Text to put in the box, from a Discuss button; a new `at` puts it again. */
   draft?: ChatDraft | null;
   /** Called once the draft is in the box, so it is not put in again. */
@@ -265,6 +269,7 @@ export function Composer({
           sendingPicture={sendingPicture}
           onPutReply={putReply}
           noAnswer={offerNoAnswer ? { value: noAnswer, onChange: setNoAnswer } : null}
+          poll={poll}
         />
         <p className="composer-keys min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap text-right text-[10px] text-faint">
           <kbd className="rounded border border-line px-1">Enter</kbd> to send,{' '}
@@ -289,9 +294,31 @@ export function Composer({
   );
 }
 
+type PollToggle = { open: boolean; onToggle: () => void };
+
+/** Start a poll: opens its panel above the box, or puts it away again. */
+function PollButton({ open, onToggle, disabled }: PollToggle & { disabled: boolean }) {
+  return (
+    <button
+      type="button"
+      data-poll-button
+      disabled={disabled}
+      aria-expanded={open}
+      title="Start a poll"
+      onClick={onToggle}
+      className={`inline-flex size-7 items-center justify-center rounded-md transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50 ${
+        open ? 'text-accent-soft' : 'text-faint'
+      }`}
+    >
+      <ChartBarHorizontalIcon size={16} aria-hidden="true" />
+      <span className="sr-only">Start a poll</span>
+    </button>
+  );
+}
+
 /**
- * Under the box, left: Photo and Camera, saved replies, and "remind me if
- * no one answers" where the box offers it.
+ * Under the box, left: Photo and Camera, saved replies, a poll, and "remind
+ * me if no one answers" where the box offers them.
  */
 function BoxTools({
   disabled,
@@ -299,6 +326,7 @@ function BoxTools({
   sendingPicture,
   onPutReply,
   noAnswer,
+  poll,
 }: {
   disabled: boolean;
   onPicture?: (image: Blob) => void;
@@ -308,6 +336,7 @@ function BoxTools({
     value: AnswerReminderChoice | null;
     onChange: (choice: AnswerReminderChoice | null) => void;
   } | null;
+  poll: PollToggle | null;
 }) {
   return (
     // `[&>div]:flex`: Replies comes in its own box, which as a block would
@@ -317,6 +346,7 @@ function BoxTools({
         <PictureButtons disabled={disabled} sending={sendingPicture} onPicture={onPicture} />
       ) : null}
       <ReplyPicker above look="icon" disabled={disabled} onPick={onPutReply} />
+      {poll ? <PollButton {...poll} disabled={disabled} /> : null}
       {noAnswer ? <NoAnswerChoice {...noAnswer} disabled={disabled} /> : null}
     </div>
   );

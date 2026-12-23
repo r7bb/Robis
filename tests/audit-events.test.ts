@@ -22,6 +22,7 @@ const WRITTEN = [
   'channel.updated',
   'channel.deleted',
   'message.deleted',
+  'poll.closed',
   'meeting.created',
   'meeting.updated',
   'meeting.responded',

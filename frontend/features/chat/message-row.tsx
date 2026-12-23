@@ -29,6 +29,7 @@ import { PinButton } from './message-pins.tsx';
 import { MessageReactions, ReactPicker } from './message-reactions.tsx';
 import { ReplyButton, ReplyQuote } from './message-reply.tsx';
 import { SaveButton } from './message-save.tsx';
+import { PollCard } from './poll-card.tsx';
 import { type Delivery, type RoomReader, readByLine } from './receipts.ts';
 import { nameShown } from './runs.ts';
 import type { ChatMessage } from './types.ts';
@@ -155,6 +156,7 @@ export function MessageRow({
         workspaceId={workspaceId}
         message={message}
         myId={myId}
+        mine={mine}
         delivery={delivery}
         editing={editing}
         onEditDone={onEditDone}
@@ -164,11 +166,15 @@ export function MessageRow({
   );
 }
 
-/** What a bubble holds under the name: the quote, the words (or their editor), a picture, an ask, the time. */
+/**
+ * What a bubble holds under the name: the quote, the words (or their
+ * editor), or a poll with its question; a picture, an ask, the time.
+ */
 function BubbleBody({
   workspaceId,
   message,
   myId,
+  mine,
   delivery,
   editing,
   onEditDone,
@@ -177,6 +183,8 @@ function BubbleBody({
   workspaceId: string;
   message: ChatMessage;
   myId: string | null;
+  /** Your own: a poll of yours may be closed from here. */
+  mine: boolean;
   delivery: Delivery | null;
   editing: boolean;
   onEditDone: () => void;
@@ -184,23 +192,63 @@ function BubbleBody({
 }) {
   const meta = <BubbleMeta message={message} delivery={delivery} />;
   // Words last in the bubble: the time tucks in beside their last line.
-  const tucked = Boolean(message.body) && !editing && !message.image && !message.ask;
+  const tucked =
+    Boolean(message.body) && !editing && !message.image && !message.ask && !message.poll;
   return (
     <>
       {/* The mark is a colour; this says it. */}
       {mentionsMe ? <span className="sr-only">Mentions you. </span> : null}
       {message.replyTo ? <ReplyQuote quote={message.replyTo} /> : null}
-      {editing ? (
-        <EditMessage workspaceId={workspaceId} message={message} onDone={onEditDone} />
-      ) : message.body ? (
-        <BubbleWords workspaceId={workspaceId} body={message.body} meta={tucked ? meta : null} />
-      ) : null}
+      <BubbleText
+        workspaceId={workspaceId}
+        message={message}
+        mine={mine}
+        editing={editing}
+        onEditDone={onEditDone}
+        meta={tucked ? meta : null}
+      />
       {message.image ? <MessagePicture image={message.image} by={message.authorName} /> : null}
       {message.ask ? <AskMark workspaceId={workspaceId} ask={message.ask} myId={myId} /> : null}
       {/* Nothing to tuck the time in beside: it gets a line of its own. */}
       {tucked ? null : <MetaLine meta={meta} />}
     </>
   );
+}
+
+/** A bubble's words: a poll with its question, the words' editor, or the words themselves. */
+function BubbleText({
+  workspaceId,
+  message,
+  mine,
+  editing,
+  onEditDone,
+  meta,
+}: {
+  workspaceId: string;
+  message: ChatMessage;
+  mine: boolean;
+  editing: boolean;
+  onEditDone: () => void;
+  /** The time to tuck in after the words' last line, or null. */
+  meta: ReactNode | null;
+}) {
+  if (message.poll) {
+    return (
+      <PollCard
+        workspaceId={workspaceId}
+        channelId={message.channelId}
+        messageId={message.id}
+        question={message.body}
+        poll={message.poll}
+        mine={mine}
+      />
+    );
+  }
+  if (editing) {
+    return <EditMessage workspaceId={workspaceId} message={message} onDone={onEditDone} />;
+  }
+  if (!message.body) return null;
+  return <BubbleWords workspaceId={workspaceId} body={message.body} meta={meta} />;
 }
 
 /** Under your newest message: who has read it, their faces stacked, as iMessage and Messenger say it. */

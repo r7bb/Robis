@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { MESSAGE_REACTIONS } from '@robis/shared';
 import {
   firstUnread,
+  hasEditableWords,
   isEditLastKey,
   jumpAfter,
   lastOwnMessage,
@@ -63,6 +64,16 @@ describe('the message Up edits', () => {
 
   test('the newest one I wrote with words, passing over a picture alone and others’', () => {
     expect(lastOwnMessage(messages, 'me')).toBe('m3');
+  });
+
+  test('a poll of mine is passed over: its question stays as people voted on it', () => {
+    const poll = { multiple: false };
+    expect(
+      lastOwnMessage([...messages, { id: 'm6', authorId: 'me', body: 'Lunch?', poll }], 'me'),
+    ).toBe('m3');
+    expect(hasEditableWords({ body: 'Lunch?', poll })).toBe(false);
+    expect(hasEditableWords({ body: 'Lunch?', poll: null })).toBe(true);
+    expect(hasEditableWords({ body: '' })).toBe(false);
   });
 
   test('none when I have written nothing here, or am not known yet', () => {

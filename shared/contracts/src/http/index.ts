@@ -53,6 +53,7 @@ import { apiReference } from './reference.ts';
 import { releaseContracts } from './releases.ts';
 import { reminderContracts } from './reminders.ts';
 import { repeatContracts } from './repeats.ts';
+import { roomPollContracts } from './room-polls.ts';
 import { saphaChatContracts } from './sapha-chat.ts';
 import { savedReplyContracts } from './saved-replies.ts';
 import { savedViewContracts } from './saved-views.ts';
@@ -254,6 +255,7 @@ export const contracts = {
   ...channelContracts,
   ...scheduledMessageContracts,
   ...answerReminderContracts,
+  ...roomPollContracts,
   ...askContracts,
   ...savedReplyContracts,
   ...cycleContracts,

@@ -271,13 +271,14 @@ no write lost and nothing done twice.
 - **Issues open out of their card.** Opening an issue from a board card or a
   table row now grows the card into the issue, its title flying up to the
   heading, and closing it shrinks it back into the same card.
+- **Polls in chat rooms.** Start a poll from the message box in any room: a
+  question, two to ten answers, one pick each or more if you allow it, and a
+  closing time if you want one. Everyone in the room votes and sees the
+  count change as votes come in.
 - **Remind me if no one answers.** On a chat message of your own, in a room
   or a direct conversation, you can ask to be reminded in an hour, in three
   hours or tomorrow at 9:00 if nobody answers. If someone does first, the
   reminder quietly goes.
-- **Direct messages in bubbles too.** Direct messages now look and move like
-  the team chat: your messages in lime bubbles on the right, theirs on the
-  left, ticks and "Read by" on yours, and the Robis wallpaper behind them.
 
 <!-- latest:end -->
 

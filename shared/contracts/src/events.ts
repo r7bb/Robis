@@ -83,7 +83,7 @@ export type ServerEvent =
       messageId: string;
       actorId: string;
     }
-  /** A message's words were changed by its author. Ids only, as above. */
+  /** A message's words were changed by its author, or its poll closed. Ids only, as above. */
   | {
       type: 'message.updated';
       workspaceId: string;
@@ -91,7 +91,7 @@ export type ServerEvent =
       messageId: string;
       actorId: string;
     }
-  /** Someone reacted to a message, or took it back. Ids only, as above. */
+  /** Someone reacted to a message or voted in its poll, or took it back. Ids only, as above. */
   | {
       type: 'message.reacted';
       workspaceId: string;

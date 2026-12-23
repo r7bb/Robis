@@ -98,6 +98,27 @@ const accountCopy = z.object({
     }),
   ),
   calendarFeed: z.object({ createdAt: timestamp, dueIssues: z.boolean() }).nullable(),
+  /** Polls you started in chat rooms: where and when, never the question or its answers. */
+  roomPolls: z.array(
+    z.object({
+      workspace: z.string(),
+      room: z.string(),
+      answers: z.number().int(),
+      multiple: z.boolean(),
+      createdAt: timestamp,
+      closesAt: when,
+      closedAt: when,
+    }),
+  ),
+  /** Polls you voted in: where, how many answers you picked and when, never which. */
+  roomPollVotes: z.array(
+    z.object({
+      workspace: z.string(),
+      room: z.string(),
+      picks: z.number().int(),
+      votedAt: timestamp,
+    }),
+  ),
   trail: z.array(
     z.object({
       seq: z.number(),

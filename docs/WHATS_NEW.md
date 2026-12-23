@@ -10,6 +10,10 @@ what each layer does. Back to the [README](../README.md).
   board card or a table row now grows the card into the issue, its title
   flying up to the heading, and closing it shrinks it back into the same
   card.
+- **Polls in chat rooms** (2026-12-23). Start a poll from the message box in
+  any room: a question, two to ten answers, one pick each or more if you
+  allow it, and a closing time if you want one. Everyone in the room votes
+  and sees the count change as votes come in.
 - **Remind me if no one answers** (2026-12-23). On a chat message of your
   own, in a room or a direct conversation, you can ask to be reminded in an
   hour, in three hours or tomorrow at 9:00 if nobody answers. If someone

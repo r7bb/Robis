@@ -21,6 +21,7 @@ import {
   queueCoverPurge,
   queuePostPhotoPurge,
   removeWorkspace,
+  roomPollVotes,
   STORAGE_PURGE_JOB,
   sessions,
   spaceReplyReactions,
@@ -122,6 +123,9 @@ async function emptyAccount(tx: Tx, userId: string) {
   ]) {
     await tx.delete(table).where(eq(table.userId, userId));
   }
+  // Their votes in room polls go as their reactions do: each says who chose
+  // what. Polls they started stay, as their other messages do.
+  await tx.delete(roomPollVotes).where(eq(roomPollVotes.userId, userId));
   // Their direct messages go, as do the conversations they were in for
   // them: words written to a few people in private are not kept for those
   // people once the writer chose to leave entirely.

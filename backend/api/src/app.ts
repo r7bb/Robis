@@ -112,6 +112,7 @@ import { releasePublicationRoutes } from './routes/release-publications.ts';
 import { releaseRoutes } from './routes/releases.ts';
 import { reminderRoutes } from './routes/reminders.ts';
 import { repeatRoutes } from './routes/repeats.ts';
+import { roomPollRoutes } from './routes/room-polls.ts';
 import { sandboxRoutes } from './routes/sandbox.ts';
 import { saphaChatRoutes } from './routes/sapha-chat.ts';
 import { savedMessageRoutes } from './routes/saved-messages.ts';
@@ -441,6 +442,7 @@ export function buildApp({
   app.register(channelInsightRoutes, { db });
   app.register(scheduledMessageRoutes, { db });
   app.register(answerReminderRoutes, { db });
+  app.register(roomPollRoutes, { db });
   app.register(savedMessageRoutes, { db });
   app.register(savedReplyRoutes, { db });
   app.register(meetingRoutes, { db });

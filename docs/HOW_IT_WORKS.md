@@ -13,7 +13,10 @@ moderation, and the same permission rules as everything else, shown as tabs
 along the top of the chat panel, with direct messages beside them. An issue
 key in a message, such as REL-4, opens a small card with the issue's title,
 status, assignee, due day and whether it is blocked when the pointer rests
-on it or Tab reaches it; the issue is read only while the card shows.
+on it or Tab reaches it; the issue is read only while the card shows. A
+room can hold a poll: a question with two to ten answers, posted as a
+message, where everyone votes, sees who chose what as votes come in, and
+whoever started it can close it.
 
 **Spaces.** Topics where a question, idea, discussion or tip gets a
 thread, replies nest, whoever asked marks the answer, and a thread can link

@@ -12,6 +12,7 @@ import { useScrollToHash } from '../../lib/use-scroll-to-hash.ts';
 import {
   EDIT_LAST_MESSAGE,
   firstUnread,
+  hasEditableWords,
   JUMP_AFTER_PX,
   jumpAfter,
   lastOwnMessage,
@@ -316,7 +317,7 @@ export function MessageList({
                       delivery={deliveryFor(message)}
                       receipt={receiptFor(message)}
                       deletable={canModerate || mine}
-                      editable={mine && message.body !== ''}
+                      editable={mine && hasEditableWords(message)}
                       editing={editingId === message.id}
                       onEdit={() => setEditingId(message.id)}
                       onEditDone={stopEditing}

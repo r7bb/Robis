@@ -5,6 +5,8 @@ import {
   jobs,
   messageReactions,
   processErasureRequests,
+  roomPolls,
+  roomPollVotes,
   users,
 } from '@robis/database';
 import { eq, sql } from 'drizzle-orm';
@@ -222,6 +224,42 @@ describe('deleting your account', () => {
         .where(eq(messageReactions.userId, actor.id))),
     ];
     expect(left).toEqual([]);
+  });
+
+  test('takes your votes in room polls; a poll you started stays, as your messages do', async () => {
+    const owner = await createActor('Owner');
+    const actor = await createActor('Leaving');
+    const workspace = await createWorkspace(owner);
+    await addMember(owner, workspace.id, actor, 'MEMBER');
+    const base = `/workspaces/${workspace.id}`;
+    const channel = (
+      await request(`${base}/channels`, { method: 'POST', actor: owner, payload: { name: 'team' } })
+    ).json().channel as { id: string };
+    const poll = async (by: Actor, question: string) => {
+      const made = await request(`${base}/channels/${channel.id}/polls`, {
+        method: 'POST',
+        actor: by,
+        payload: { question, options: ['Yes', 'No'] },
+      });
+      expect(made.statusCode).toBe(201);
+      return made.json() as { message: { id: string }; poll: { options: { id: string }[] } };
+    };
+    const theirs = await poll(owner, 'Ship on Friday?');
+    const mine = await poll(actor, 'Pizza or noodles?');
+    const voted = await request(`${base}/messages/${theirs.message.id}/poll/vote`, {
+      method: 'PUT',
+      actor,
+      payload: { optionIds: [theirs.poll.options[0]!.id] },
+    });
+    expect(voted.statusCode).toBe(200);
+
+    await deleteAccount(actor, { password: ACTOR_PASSWORD, workspaces: [] });
+    const { ownerDb } = await getHarness();
+    expect(
+      await ownerDb.select().from(roomPollVotes).where(eq(roomPollVotes.userId, actor.id)),
+    ).toEqual([]);
+    const kept = await ownerDb.select({ id: roomPolls.messageId }).from(roomPolls);
+    expect(kept.map((row) => row.id).sort()).toEqual([theirs.message.id, mine.message.id].sort());
   });
 
   test('leaves no table keeping your personal fields, once the erasure has run', async () => {
