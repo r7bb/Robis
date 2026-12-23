@@ -59,11 +59,12 @@ export const THEMES: Record<ThemeId, Theme> = {
     id: 'midnight',
     label: 'Midnight',
     colorScheme: 'dark',
-    swatch: '#2563eb',
+    swatch: '#bef246',
     // Softer, warmer neutrals than the blue slate it had (idea 8): the
-    // interface recedes and the work in it reads first. The accent is cobalt
-    // (it was indigo until 2026-12-23), a shade deeper than the logo's, so
-    // white on a button meets 4.5:1 (5.2:1, C9); the logo keeps its own.
+    // interface recedes and the work in it reads first. The accent is a
+    // bright lime with near-black words on it (indigo until 2026-12-23,
+    // then briefly cobalt): black and one lively colour, the same lime as
+    // the colour family's brightest block.
     tokens: {
       surface: '15 15 17',
       raised: '23 23 26',
@@ -71,11 +72,12 @@ export const THEMES: Record<ThemeId, Theme> = {
       content: '231 229 226',
       muted: '166 162 158',
       faint: '145 141 137',
-      accent: '37 99 235',
-      // Darker on hover, not lighter: white on a lighter shade falls under 4.5:1.
-      accentHover: '29 78 216',
-      accentSoft: '147 178 253',
-      accentContrast: '255 255 255',
+      accent: '190 242 70',
+      // Lighter on hover: the words on it are near-black, so a lighter
+      // shade only adds contrast.
+      accentHover: '212 250 120',
+      accentSoft: '205 245 120',
+      accentContrast: '18 22 6',
     },
   },
 
@@ -159,7 +161,7 @@ export const THEMES: Record<ThemeId, Theme> = {
     id: 'daylight',
     label: 'Daylight',
     colorScheme: 'light',
-    swatch: '#2563eb',
+    swatch: '#4d7c0f',
     tokens: {
       surface: '248 250 252',
       raised: '255 255 255',
@@ -167,11 +169,15 @@ export const THEMES: Record<ThemeId, Theme> = {
       content: '15 23 42',
       muted: '71 85 105',
       faint: '88 102 122',
-      accent: '37 99 235',
+      // Midnight's lime, taken deep enough to work as a line and a focus
+      // ring on white as well as a button: bright lime on white is barely
+      // there. The bright blocks in light themes come from the colour
+      // family instead.
+      accent: '77 124 15',
       // Light surfaces need the hover to go *darker*, not lighter; each theme
       // supplies its own so the direction is a property of the palette.
-      accentHover: '30 64 175',
-      accentSoft: '29 78 216',
+      accentHover: '63 98 18',
+      accentSoft: '63 98 18',
       accentContrast: '255 255 255',
     },
   },

@@ -24,10 +24,10 @@
    * values match the Midnight theme's (warmer since idea 8).
    */
   --faint: 145 141 137;
-  --accent: 37 99 235;
-  --accent-hover: 29 78 216;
-  --accent-soft: 147 178 253;
-  --accent-contrast: 255 255 255;
+  --accent: 190 242 70;
+  --accent-hover: 212 250 120;
+  --accent-soft: 205 245 120;
+  --accent-contrast: 18 22 6;
   /*
    * The public pages' near-black, under the landing field and every chapter.
    * Not part of a workspace theme: `applyTheme` never sets it, so it stays
@@ -41,7 +41,7 @@
    * goes on it (`--tint-x-ink`). Dark schemes, the default here, get deep
    * blocks with the bright colour as ink; light schemes and anything marked
    * `data-tints="bright"` get bright blocks with near-black ink. Every pair
-   * is over 7:1 (tests/tints.test.ts). Cobalt stays the accent for actions
+   * is over 7:1 (tests/tints.test.ts). The lime accent stays for actions
    * and focus; these carry identity, not meaning, so none is a status.
    */
   --tint-lime: 40 52 14;
@@ -718,7 +718,7 @@ select:not([multiple]):not([size]):disabled {
   top: 0;
   bottom: 0;
   width: 2px;
-  background: var(--accent-rail, rgb(129 140 248 / 0.7));
+  background: var(--accent-rail, rgb(var(--accent-soft) / 0.7));
   transform: scaleY(0);
   transform-origin: top;
 }

@@ -97,8 +97,8 @@ export function lastDays<T extends { values: readonly number[] }>(
 }
 
 /**
- * The bands' colours: the colour family's mark tones (cobalt for sky, then
- * coral, sage, amber, lilac and lime), in a fixed order led by cobalt, so
+ * The bands' colours: the colour family's mark tones (a clear sky blue,
+ * then coral, sage, amber, lilac and lime), in a fixed order led by sky, so
  * the river speaks the same colours as the tinted blocks around it. Checked
  * with the data-viz palette validator on dark and light surfaces: lightness
  * band, chroma floor, neighbour separation for red or green colour
@@ -108,7 +108,7 @@ export function lastDays<T extends { values: readonly number[] }>(
  * colours are too close to tell apart as neighbouring bands. As `r g b`.
  */
 export const RIVER_COLOURS: readonly string[] = [
-  '37 99 235',
+  '14 150 220',
   '231 102 36',
   '0 168 136',
   '210 142 5',

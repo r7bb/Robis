@@ -8,7 +8,7 @@
 import sharp from 'sharp';
 
 const BACKGROUND = '#0e1014';
-const ACCENT = '#3d74f6';
+const ACCENT = '#bef246';
 const OUT = new URL('../../frontend/public/icons/', import.meta.url);
 
 /** The logo's squares on a 32-unit grid, offset and scaled into `size`. */
