@@ -268,15 +268,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **The Direct page says when direct messages are off.** An old link to
+  direct messages in a workspace that has them off now says they are off,
+  and shows whoever may turn them on the way to the switch.
 - **Going back from a workspace no longer repaints the public pages.** Going
   back from your workspace to the landing page or the sign in page now shows
   them in their own colours, not in your workspace theme.
 - **Chat leaves the page room on a smaller window.** On a laptop sized
   window, the chat beside the page now narrows so the page keeps room for
   itself, instead of hiding its right side.
-- **Still pages report their first paint again.** Quiet pages such as
-  Privacy and the guides now tell the browser they have drawn their words as
-  soon as they have, so speed checks and search engines see a fast page.
 
 <!-- latest:end -->
 

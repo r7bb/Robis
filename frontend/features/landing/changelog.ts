@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-23',
+    area: 'Product',
+    title: 'The Direct page says when direct messages are off',
+    brief:
+      'An old link to direct messages in a workspace that has them off now says they are off, and shows whoever may turn them on the way to the switch.',
+    summary:
+      'Direct messages stay off in a workspace until an owner turns them on, and the sidebar and the command palette then leave them out. An old link or bookmark still led to the Direct page, which showed an empty list, asked the server for conversations it would not give and logged the refusals. It now says direct messages are off. Someone who may turn them on gets a link to the switch under the workspace settings on the People page; anyone else is told an owner can. Nothing is asked of the server. If the workspace itself cannot be read, the page shows the list as before, which says what went wrong.',
+    checked:
+      'On the live demo, whose workspace has direct messages off, the Direct page asked the server twice and got two refusals in the console. A unit test checks the page waits for the workspace, says off when the switch is off, shows the list when it is on or when the workspace could not be read, and that the link leads to the switch; it failed before the change. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-23',
     area: 'Site',
     title: 'Going back from a workspace no longer repaints the public pages',
     brief:
