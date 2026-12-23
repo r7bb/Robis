@@ -113,11 +113,12 @@ export function WhatsNewList({
             aria-labelledby={`${baseId}-${month.key}`}
             className="scroll-mt-28"
           >
-            <div className="flex items-baseline justify-between gap-4 px-1">
+            {/* Held under the header while its month scrolls past, as a ledger heads each page. */}
+            <div className="sticky top-[4.25rem] z-10 -mx-1 flex items-baseline justify-between gap-4 border-b-2 border-content bg-surface/90 px-2 pb-3 pt-5 backdrop-blur-md">
               <h2
                 id={`${baseId}-${month.key}`}
                 data-wn-month-title=""
-                className="text-[clamp(1.9rem,3.6vw,3.25rem)] font-semibold leading-none tracking-[-0.045em] text-content"
+                className="text-[clamp(1.6rem,3vw,2.5rem)] font-semibold leading-none tracking-[-0.045em] text-content"
               >
                 {month.label}
               </h2>
@@ -125,10 +126,7 @@ export function WhatsNewList({
                 {month.items.length} {month.items.length === 1 ? 'entry' : 'entries'}
               </p>
             </div>
-            <ol
-              data-entry-list=""
-              className="mt-5 overflow-hidden rounded-[1.75rem] bg-raised shadow-[0_24px_60px_-48px_rgb(20_20_20/0.5)] ring-1 ring-line"
-            >
+            <ol data-entry-list="" data-wn-timeline="" className="mt-1">
               {month.items.map(({ row, at }, index) => (
                 <EntryRow
                   key={row.title}
@@ -146,7 +144,7 @@ export function WhatsNewList({
           </section>
         ))}
         {shown.length === 0 ? (
-          <p className="rounded-[1.75rem] px-6 py-10 text-sm text-muted ring-1 ring-line">
+          <p className="border-y border-line px-6 py-10 text-sm text-muted">
             Nothing here matches “{query.trim()}”. Try fewer words, or Everything.
           </p>
         ) : null}

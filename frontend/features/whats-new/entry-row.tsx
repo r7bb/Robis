@@ -16,7 +16,8 @@ import { AREA_TINT } from './timeline.ts';
  * unfolds to its natural height and the icon morphs. A closed panel stays
  * in the DOM so it can animate, and is `inert` so nothing inside it takes
  * focus or is read out. The rail on the open entry's edge wears its area's
- * colour.
+ * colour, and the first entry of each day marks the timeline beside the
+ * dates (`whats-new.css`).
  */
 export function EntryRow({
   entry,
@@ -51,6 +52,7 @@ export function EntryRow({
       id={entrySlug(entry.title)}
       data-entry-row=""
       data-open={expanded}
+      data-opens-day={opensDay ? '' : undefined}
       style={style}
       className="scroll-mt-28 border-b border-line last:border-b-0"
     >
