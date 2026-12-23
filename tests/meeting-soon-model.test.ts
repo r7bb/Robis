@@ -11,7 +11,12 @@ import {
 } from '@robis/shared';
 import { cardPlace } from '@robis/web/lib/catch-up-deck.ts';
 import { describeNotification, notificationHref } from '@robis/web/lib/notification-text.ts';
-import { type Rankable, rankPriority, whyPriority } from '@robis/web/lib/priority-inbox.ts';
+import {
+  priorityGlance,
+  type Rankable,
+  rankPriority,
+  whyPriority,
+} from '@robis/web/lib/priority-inbox.ts';
 
 /**
  * A heads-up before a meeting starts: which occurrences are due at a
@@ -211,6 +216,24 @@ describe('in Priority', () => {
     // Once it is over it leaves Priority, and the rest keep their order.
     const later = rankPriority([mention, overdue, soon], TODAY, Date.parse('2026-12-23T16:00:00Z'));
     expect(later.map((item) => item.id)).toEqual(['o', 'm']);
+  });
+
+  test('the glance above the list leads with it, as soon or on now', () => {
+    const overdue = entry('o', 'issue_due', { dueOn: '2026-12-20' });
+    const other = entry('t', 'meeting_soon', {
+      startsAt: '2026-12-23T14:05:00Z',
+      endsAt: '2026-12-23T15:00:00Z',
+    });
+    expect(priorityGlance([overdue, soon], TODAY, Date.parse('2026-12-23T13:52:00Z'))).toBe(
+      '1 meeting starting soon, 1 overdue',
+    );
+    expect(priorityGlance([soon, other], TODAY, Date.parse('2026-12-23T13:55:00Z'))).toBe(
+      '2 meetings starting soon',
+    );
+    expect(priorityGlance([soon, other], TODAY, Date.parse('2026-12-23T14:02:00Z'))).toBe(
+      '1 meeting on now, 1 meeting starting soon',
+    );
+    expect(priorityGlance([soon], TODAY, Date.parse('2026-12-23T16:00:00Z'))).toBe(null);
   });
 
   test('an entry with no start says nothing in Priority', () => {

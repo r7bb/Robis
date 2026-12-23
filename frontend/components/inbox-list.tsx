@@ -3,6 +3,7 @@
 import { contracts } from '@robis/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type KeyboardEvent as ReactKeyboardEvent, type ReactNode, useRef } from 'react';
+import { useMinute } from '../features/home/use-today-meetings.ts';
 import { call } from '../lib/api.ts';
 import { localToday } from '../lib/due-date.ts';
 import {
@@ -96,12 +97,15 @@ export function InboxList({
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['notifications'] }),
   });
 
-  // The reader's own day, for what is due.
+  // The reader's own day, for what is due, and a clock that moves on each
+  // minute, so a meeting about to start turns to on now and leaves when done.
   const today = localToday();
+  const minute = useMinute();
+  const now = minute?.getTime() ?? Date.now();
   const all = view.inbox.data?.notifications ?? [];
   const split = splitInbox(
     all.filter((item) => !held.has(item.id)),
-    Date.now(),
+    now,
     today,
   );
   const items = split[tab].items;
@@ -113,7 +117,7 @@ export function InboxList({
     other: unreadEntries(split.other.items),
     later: unreadEntries(split.later.items),
   };
-  const glance = tab === 'priority' ? priorityGlance(items, today) : null;
+  const glance = tab === 'priority' ? priorityGlance(items, today, now) : null;
   const markDone = (group: Group) => done.done(idsOf(group));
 
   // A finger's swipe on an entry: right for done, left to snooze (as H does).

@@ -309,19 +309,35 @@ export function rankPriority<T extends Rankable>(
 }
 
 /**
- * The morning's glance above the list: how many are overdue, due today
- * and holding others up ("1 overdue, 2 due today"); null when none are.
+ * The morning's glance above the list: meetings on now or about to start,
+ * then how many are overdue, due today and holding others up
+ * ("1 meeting starting soon, 1 overdue"); null when none are.
  */
-export function priorityGlance(items: readonly Rankable[], today: string): string | null {
-  const counts = { overdue: 0, due_today: 0, blocking: 0 };
-  for (const item of items) {
-    const why = whyPriority(item, today);
-    if (why && why.reason in counts) counts[why.reason as keyof typeof counts]++;
-  }
+export function priorityGlance(
+  items: readonly Rankable[],
+  today: string,
+  now: number = Date.now(),
+): string | null {
+  const counts = glanceCounts(items, today, now);
+  const meetings = (n: number) => `${n} ${n === 1 ? 'meeting' : 'meetings'}`;
   const parts = [
+    counts.on > 0 ? `${meetings(counts.on)} on now` : null,
+    counts.soon > 0 ? `${meetings(counts.soon)} starting soon` : null,
     counts.overdue > 0 ? `${counts.overdue} overdue` : null,
     counts.due_today > 0 ? `${counts.due_today} due today` : null,
     counts.blocking > 0 ? `${counts.blocking} holding others up` : null,
   ].filter((part): part is string => part !== null);
   return parts.length > 0 ? parts.join(', ') : null;
+}
+
+/** How many entries say each pressing thing, a meeting split into on now and soon. */
+function glanceCounts(items: readonly Rankable[], today: string, now: number) {
+  const counts = { on: 0, soon: 0, overdue: 0, due_today: 0, blocking: 0 };
+  for (const item of items) {
+    const why = whyPriority(item, today, now);
+    if (!why) continue;
+    if (why.reason === 'starting') counts[why.label === 'On now' ? 'on' : 'soon']++;
+    else if (why.reason in counts) counts[why.reason as keyof typeof counts]++;
+  }
+  return counts;
 }
