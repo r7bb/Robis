@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The chat panel no longer hides the end of a board** (2026-12-23). With
+  the chat panel open beside a board, the last column was cut off under it.
+  Now the columns narrow a little to fit, and a board too wide for the room
+  scrolls sideways within itself.
 - **Each reading page now has a look of its own** (2026-12-23). What's new,
   How it works, Status, Download, the guides, and the privacy and terms
   pages no longer share one template. Each has its own layout and one faint

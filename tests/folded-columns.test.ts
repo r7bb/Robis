@@ -15,9 +15,9 @@ describe('folding a board column', () => {
 
   test('the columns’ widths: a folded one slim, the rest sharing the room', () => {
     expect(columnTemplate(['TODO', 'IN_PROGRESS', 'DONE'], ['DONE'])).toBe(
-      'minmax(11.5rem, 1fr) minmax(11.5rem, 1fr) 3rem',
+      'minmax(10rem, 1fr) minmax(10rem, 1fr) 3rem',
     );
-    expect(columnTemplate(['TODO'], [])).toBe('minmax(11.5rem, 1fr)');
+    expect(columnTemplate(['TODO'], [])).toBe('minmax(10rem, 1fr)');
   });
 
   test('what was kept is read back only as known columns; anything else is nothing', () => {

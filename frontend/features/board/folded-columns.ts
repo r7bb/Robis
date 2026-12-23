@@ -10,8 +10,12 @@ import { useCallback, useEffect, useState } from 'react';
  * time, folding does not apply.
  */
 
-/** A column at its ordinary width, and folded. */
-const OPEN_WIDTH = 'minmax(11.5rem, 1fr)';
+/**
+ * A column at its ordinary width, and folded. At least 10rem, so four
+ * columns sit side by side beside the open chat panel on a laptop screen
+ * with every card readable; a wider board scrolls sideways.
+ */
+export const OPEN_WIDTH = 'minmax(10rem, 1fr)';
 const FOLDED_WIDTH = '3rem';
 
 /** The list with `status` folded, or unfolded if it already was. */

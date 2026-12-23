@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **The chat panel no longer hides the end of a board.** With the chat panel
+  open beside a board, the last column was cut off under it. Now the columns
+  narrow a little to fit, and a board too wide for the room scrolls sideways
+  within itself.
 - **Each reading page now has a look of its own.** What's new, How it works,
   Status, Download, the guides, and the privacy and terms pages no longer
   share one template. Each has its own layout and one faint background of
@@ -276,10 +280,6 @@ no write lost and nothing done twice.
   signing in, signing up, a forgotten password and confirming an address now
   share one look: the form on white paper, and beside it a dark panel of
   lime rings with one line about the step.
-- **Everything around the work has a quiet field of marks behind it.** The
-  landing's Everything around the work section now has a faint field of the
-  app's own small marks behind it: a room's #, a day, a message and a done
-  box, a few of them in lime.
 
 <!-- latest:end -->
 

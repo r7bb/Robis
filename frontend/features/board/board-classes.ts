@@ -9,12 +9,17 @@ import type { IssueStatus } from '@robis/shared';
  * The row of columns. On a phone it scrolls sideways within itself, from
  * the page's edge, a column at a time; while a card is carried it does not
  * snap, so the board can scroll smoothly under the finger near an edge.
+ * Wider, the columns share the width, and when they cannot all fit (the
+ * chat panel open beside a board of five) the row still scrolls sideways
+ * within itself: the page around it clips, so a row left to spill had its
+ * last column cut off under the panel. A little room above and below keeps
+ * a lifted card and its shadow whole.
  */
 export function columnsClass(carrying: boolean): string {
   return [
     'mt-3 grid grid-flow-col auto-cols-[85%] gap-3 overflow-x-auto overscroll-x-contain -mx-4 px-4 scroll-px-4 pb-2 sm:-mx-6 sm:px-6 sm:scroll-px-6',
     carrying ? '' : 'snap-x snap-mandatory',
-    'md:mx-0 md:auto-cols-[minmax(11.5rem,1fr)] md:gap-3 md:overflow-visible md:px-0 md:pb-0 md:snap-none',
+    'md:mx-0 md:mt-2 md:auto-cols-[minmax(10rem,1fr)] md:gap-3 md:px-0 md:pt-1 md:pb-2 md:snap-none',
   ].join(' ');
 }
 

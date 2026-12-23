@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-23',
+    area: 'Product',
+    title: 'The chat panel no longer hides the end of a board',
+    brief:
+      'With the chat panel open beside a board, the last column was cut off under it. Now the columns narrow a little to fit, and a board too wide for the room scrolls sideways within itself.',
+    summary:
+      'Opening chat beside a board takes a third of a laptop screen. The columns kept their full width and spilled past the edge of the board, where the page cut them off, so the last column (often Done) sat half hidden under the panel with no way to scroll to it. Now a column may be as narrow as 10rem, so a board of four columns sits whole beside the open chat on a 1440 pixel wide screen with every card readable. A board with more columns than fit scrolls sideways within itself and stops at the edge of the panel, and a little room above and below the cards keeps a lifted card and its shadow whole. A folded column stays a slim strip, and phones are unchanged.',
+    checked:
+      'Unit tests check that on a wider screen the row of columns scrolls sideways within itself and is never left to spill, that it leaves room above and below the cards, that four columns at their least width fit beside the open chat panel on a 1440 pixel wide screen, and that the row and a board with folded columns use the same least width. The change was tried on the live demo board in a headless browser at 1440 by 900 with chat open: all four columns showed in full. The existing folded column tests still pass. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-23',
     area: 'Site',
     title: 'Each reading page now has a look of its own',
     brief:
