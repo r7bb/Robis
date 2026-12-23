@@ -7,9 +7,9 @@ import { DeleteButton } from '../../components/delete-button.tsx';
 import { call } from '../../lib/api.ts';
 
 /**
- * Delete the board on show, beside its name, for those who may: it lived
- * in the old right-hand panel's project list. Afterwards the workspace
- * opens on another board, or says there are none.
+ * Delete the board on show, for those who may: last under the More of the
+ * board's actions, set apart there as a thing that takes something away.
+ * Afterwards the workspace opens on another board, or says there are none.
  */
 export function DeleteBoard({
   workspaceId,
@@ -37,6 +37,7 @@ export function DeleteBoard({
       allowed={role !== undefined && can(role, 'project:delete')}
       kind="board"
       name={name}
+      menuLabel="Delete board"
       cascade="Every issue and comment on this board is deleted with it."
       onConfirm={() => remove.mutateAsync()}
     />

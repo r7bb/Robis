@@ -2,7 +2,7 @@
 
 import { contracts } from '@robis/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { type FormEvent, type ReactNode, useState } from 'react';
+import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { call } from '../../lib/api.ts';
 import { localToday } from '../../lib/due-date.ts';
 import { cycleHoursLine } from '../../lib/estimate.ts';
@@ -26,9 +26,10 @@ import { type Cycle, currentCycle, cyclesKey, useCycles } from './use-cycles.ts'
 const DEFAULT_DAYS = 14;
 
 /**
- * The board's current cycle (or the next), as a bar of what is done, with
- * the days left and a way to show only its issues; and for planning, a new
- * cycle from today, two weeks unless changed.
+ * The board's current cycle (or the next), in one quiet line: its name, a
+ * thin bar of what is done, the days left, and a way to show only its
+ * issues, with the chart and forecast a press away. With no cycle there is
+ * no line; Plan a cycle, among the board's actions, opens the form here.
  */
 export function CycleBar({
   workspaceId,
@@ -36,6 +37,8 @@ export function CycleBar({
   canPlan,
   showingOnly,
   onShowOnly,
+  planning,
+  onPlanned,
 }: {
   workspaceId: string;
   projectId: string;
@@ -43,32 +46,38 @@ export function CycleBar({
   /** The cycle the board is filtered to, if any. */
   showingOnly: string | undefined;
   onShowOnly: (cycleId: string | undefined) => void;
+  /** Whether the form for a new cycle is open: the board's Plan a cycle opens it. */
+  planning: boolean;
+  /** The form is done with: planned, or let go of. */
+  onPlanned: () => void;
 }) {
   const cycles = useCycles(workspaceId, projectId);
-  const [planning, setPlanning] = useState(false);
   const today = localToday();
-  const cycle = currentCycle(cycles.data?.cycles ?? [], today);
-  // Its room kept while the cycles load, so the board below does not jump.
+  const all = cycles.data?.cycles ?? [];
+  const cycle = currentCycle(all, today);
+  // The line's room kept while the cycles load, so the board below does not jump.
   if (cycles.isPending) {
     return (
-      <div
-        aria-hidden="true"
-        className="mt-3 h-[5.25rem] rounded-lg border border-line bg-raised px-3 py-2.5"
-      />
+      <div aria-hidden="true" className="mt-1 flex h-8 items-center">
+        <span className="h-1 w-28 rounded-full bg-surface" />
+      </div>
     );
   }
-  if (!cycle && !canPlan) return null;
-
-  // At the end of the card's row of buttons; gone while its form is open.
-  const plan =
-    canPlan && !planning ? (
-      <button type="button" onClick={() => setPlanning(true)} className={`${TOOL_BUTTON} ml-auto`}>
-        Plan a cycle
-      </button>
+  const form =
+    canPlan && planning ? (
+      <PlanCycle
+        workspaceId={workspaceId}
+        projectId={projectId}
+        firstDay={firstFreeDay(all, today)}
+        planned={all}
+        count={all.length}
+        onDone={onPlanned}
+      />
     ) : null;
+  if (!cycle && !form) return null;
 
   return (
-    <div className="mt-3 rounded-lg border border-line bg-raised px-3 py-2.5">
+    <div className="mt-1">
       {cycle ? (
         <CycleProgress
           workspaceId={workspaceId}
@@ -76,32 +85,16 @@ export function CycleBar({
           today={today}
           showingOnly={showingOnly === cycle.id}
           onToggle={() => onShowOnly(showingOnly === cycle.id ? undefined : cycle.id)}
-          plan={plan}
         />
-      ) : (
-        // On a phone its buttons are a thumb tall: they take the card's padding, not more room.
-        <div className={`${ROW_OF_TOOLS} -my-2 justify-between sm:my-0`}>
-          <p className="px-1.5 text-xs text-faint">No cycle planned on this board.</p>
-          {plan}
-        </div>
-      )}
+      ) : null}
       <LeftOverLine
         workspaceId={workspaceId}
         projectId={projectId}
-        cycles={cycles.data?.cycles ?? []}
+        cycles={all}
         today={today}
         canPlan={canPlan}
       />
-      {canPlan && planning ? (
-        <PlanCycle
-          workspaceId={workspaceId}
-          projectId={projectId}
-          firstDay={firstFreeDay(cycles.data?.cycles ?? [], today)}
-          planned={cycles.data?.cycles ?? []}
-          count={cycles.data?.cycles.length ?? 0}
-          onDone={() => setPlanning(false)}
-        />
-      ) : null}
+      {form}
     </div>
   );
 }
@@ -112,15 +105,12 @@ function CycleProgress({
   today,
   showingOnly,
   onToggle,
-  plan,
 }: {
   workspaceId: string;
   cycle: NonNullable<ReturnType<typeof currentCycle>>;
   today: string;
   showingOnly: boolean;
   onToggle: () => void;
-  /** Plan a cycle, at the far end of the buttons under the bar. */
-  plan: ReactNode;
 }) {
   const counted = cycle.total - cycle.canceled;
   const share = counted > 0 ? Math.round((cycle.done / counted) * 100) : 0;
@@ -129,52 +119,63 @@ function CycleProgress({
   const cheering = useCycleCheer({ id: cycle.id, done: cycle.done, counted });
   return (
     <div>
-      {/* Its name, then how it stands; on a narrow card the second wraps under the first. */}
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-xs">
+      {/* One line from a small screen up; on a phone its buttons wrap under it. */}
+      <div className="flex min-h-8 flex-wrap items-center gap-x-3 text-xs">
         <span className="font-medium text-content">{cycle.name}</span>
-        <span className="text-faint">
+        <span aria-hidden="true" className="h-1 w-20 shrink-0 rounded-full bg-surface sm:w-28">
+          <span
+            className={`block h-full rounded-full bg-accent ${cheering ? 'cycle-bar-cheer' : ''}`}
+            style={{ width: `${share}%` }}
+          />
+        </span>
+        <span className="tabular-nums text-faint">
           {running ? daysLeftLine(today, cycle.endsOn) : `starts ${dayLine(cycle.startsOn)}`}
           {' · '}
           {cycle.done} of {counted} done
           {cycleHoursLine(cycle)}
           {running ? addedLine(cycle.added) : ''}
         </span>
+        <span className={ROW_OF_TOOLS}>
+          {running ? (
+            <button
+              type="button"
+              aria-expanded={charting}
+              onClick={() => setCharting((was) => !was)}
+              className={TOOL_BUTTON}
+            >
+              {charting ? 'Hide details' : 'Details'}
+            </button>
+          ) : null}
+          <button
+            type="button"
+            aria-pressed={showingOnly}
+            onClick={onToggle}
+            className={TOOL_BUTTON}
+          >
+            {showingOnly ? 'Show every issue' : 'Only this cycle'}
+          </button>
+        </span>
       </div>
-      <div aria-hidden="true" className="mt-2 h-1 rounded-full bg-surface">
-        <div
-          className={`h-full rounded-full bg-accent ${cheering ? 'cycle-bar-cheer' : ''}`}
-          style={{ width: `${share}%` }}
-        />
-      </div>
-      {running && counted > cycle.done ? (
-        <CycleForecast workspaceId={workspaceId} cycleId={cycle.id} open={counted - cycle.done} />
-      ) : null}
       {/* Always there, so finishing the cycle is said aloud as well as shown. */}
       <p aria-live="polite" className="text-xs">
         {cheering ? (
-          <span className="cycle-cheer mt-1.5 inline-flex items-center gap-1.5 font-medium text-content">
-            <span aria-hidden="true">🎉</span>
+          <span className="cycle-cheer mb-1 inline-flex font-medium text-content">
             Everything in {cycle.name} is done.
           </span>
         ) : null}
       </p>
-      <div className={`${ROW_OF_TOOLS} -mb-2 mt-0.5 sm:mb-0 sm:mt-1.5`}>
-        {running ? (
-          <button
-            type="button"
-            aria-expanded={charting}
-            onClick={() => setCharting((was) => !was)}
-            className={TOOL_BUTTON}
-          >
-            {charting ? 'Hide chart' : 'Chart'}
-          </button>
-        ) : null}
-        <button type="button" aria-pressed={showingOnly} onClick={onToggle} className={TOOL_BUTTON}>
-          {showingOnly ? 'Show every issue' : 'Only this cycle'}
-        </button>
-        {plan}
-      </div>
-      {charting ? <BurnUpChart workspaceId={workspaceId} cycleId={cycle.id} /> : null}
+      {charting ? (
+        <div className="mb-2">
+          {counted > cycle.done ? (
+            <CycleForecast
+              workspaceId={workspaceId}
+              cycleId={cycle.id}
+              open={counted - cycle.done}
+            />
+          ) : null}
+          <BurnUpChart workspaceId={workspaceId} cycleId={cycle.id} />
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -200,6 +201,9 @@ function PlanCycle({
   const [name, setName] = useState(`Cycle ${count + 1}`);
   const [startsOn, setStartsOn] = useState(firstDay);
   const [endsOn, setEndsOn] = useState(addDays(firstDay, DEFAULT_DAYS - 1));
+  // Opened from the board's actions: straight to its name.
+  const nameField = useRef<HTMLInputElement>(null);
+  useEffect(() => nameField.current?.focus(), []);
   const plan = useMutation({
     mutationFn: () =>
       call(contracts['cycles.create'], {
@@ -229,9 +233,13 @@ function PlanCycle({
     <form
       onSubmit={submit}
       aria-label="Plan a cycle"
-      className="mt-2 flex flex-wrap items-center gap-2"
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') onDone();
+      }}
+      className="flex min-h-8 flex-wrap items-center gap-2 py-1"
     >
       <input
+        ref={nameField}
         value={name}
         onChange={(event) => setName(event.target.value)}
         aria-label="Name"

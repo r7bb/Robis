@@ -23,7 +23,7 @@ import {
 import { DeleteButton } from '../../components/delete-button.tsx';
 import { EmptyView } from '../../components/empty-view.tsx';
 import { SyncStatus } from '../../components/sync-status.tsx';
-import { PriorityBadge, StatusHeading } from '../../components/ui/badges.tsx';
+import { PriorityBadge } from '../../components/ui/badges.tsx';
 import { ErrorState } from '../../components/ui/primitives.tsx';
 import { call } from '../../lib/api.ts';
 import {
@@ -78,8 +78,8 @@ import { cardEvents } from './card-events.ts';
 import { CardFooter } from './card-footer.tsx';
 import { HeldCardMenu } from './card-menu.tsx';
 import { flashChanged } from './card-motion.ts';
+import { ColumnHeading, ColumnOptions } from './column-head.tsx';
 import { ColumnJump } from './column-jump.tsx';
-import { DeleteBoard } from './delete-board.tsx';
 import { FoldButton, FoldedStrip } from './folded-column.tsx';
 import { columnTemplate, useFoldedColumns } from './folded-columns.ts';
 import { MoveUndo } from './move-undo-toast.tsx';
@@ -242,6 +242,16 @@ export function ProjectBoard({
     titleField.current?.focus();
   };
   const [helpOpen, setHelpOpen] = useState(false);
+  // Opened from the board's actions, kept here so they open above the board.
+  const [planningCycle, setPlanningCycle] = useState(false);
+  const [updatesOpen, setUpdatesOpen] = useState(false);
+  // Folded by its options, focus goes to the strip that opens it again.
+  const foldColumn = (column: (typeof columns)[number]) => {
+    fold.toggle(column);
+    requestAnimationFrame(() =>
+      strip.current?.querySelector<HTMLElement>(`[data-folded="${column}"]`)?.focus(),
+    );
+  };
   const openTriage = useTriageOpener(workspaceId, projectId, thisProject);
   const watch = useBoardWatch(workspaceId, projectId);
   const saved = useSavedViews(workspaceId, projectId);
@@ -324,34 +334,27 @@ export function ProjectBoard({
   }
 
   return (
-    <div ref={boardRoot} className="relative px-4 py-5 sm:px-6 sm:py-6">
+    <div ref={boardRoot} className="relative px-4 py-4 sm:px-6 sm:py-5">
       {/* Said aloud as a card is lifted, moved and dropped by keyboard. */}
       <p className="sr-only" aria-live="assertive">
         {drag.said}
       </p>
-      <div className="flex items-center justify-between gap-4">
-        <span className="flex min-w-0 items-center gap-1">
-          <h1 className="truncate text-xl font-semibold tracking-tight text-content">
-            {projectName}
-          </h1>
-          <DeleteBoard
-            workspaceId={workspaceId}
-            projectId={projectId}
-            name={projectName}
-            role={role}
-          />
-        </span>
-        <span className="flex shrink-0 items-center gap-3">
+      {/* The board's name and what it is for, then how it syncs and how it is shown. */}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <h1 className="min-w-0 truncate text-lg font-medium tracking-tight text-content">
+          {projectName}
+        </h1>
+        <BoardAbout
+          workspaceId={workspaceId}
+          projectId={projectId}
+          description={thisProject?.description}
+          canEdit={may(role, 'describeBoard')}
+        />
+        <span className="ml-auto flex shrink-0 items-center gap-3">
           <SyncStatus online={board.online} pending={board.pending} />
           <ViewSwitch view={views.view} onChange={views.setView} />
         </span>
       </div>
-      <BoardAbout
-        workspaceId={workspaceId}
-        projectId={projectId}
-        description={thisProject?.description}
-        canEdit={may(role, 'describeBoard')}
-      />
 
       <SuggestIssue
         workspaceId={workspaceId}
@@ -360,30 +363,46 @@ export function ProjectBoard({
         triageOn={thisProject?.triageEnabled === true}
       />
 
-      <NewIssueForm
-        workspaceId={workspaceId}
-        role={role}
-        title={title}
-        onTitle={setTitle}
-        onCreate={onCreate}
-        titleField={titleField}
-        priority={priority}
-        onChoosePriority={(next) => setChosen(next ? { priority: next, forTitle: title } : null)}
-      />
-
-      <BoardFilters
-        workspaceId={workspaceId}
-        projectId={projectId}
-        filter={filter}
-        onChange={setFilter}
-        layout={layoutFromParams(params)}
-        onPickView={pickView}
-        canEdit={may(role, 'saveView')}
-        labels={labels.data?.labels ?? []}
-      >
-        {/* The table sorts by its headers, and the timeline by day. */}
-        <SortChoice sort={sort} onChange={(next) => go(filter, next)} hidden={!onBoard} />
-      </BoardFilters>
+      {/* One row of controls: add an issue, narrow and order the board, then
+          its own actions. The filter panel hangs from this row. */}
+      <div className="relative mt-3 flex flex-wrap items-start gap-2">
+        <NewIssueForm
+          workspaceId={workspaceId}
+          role={role}
+          title={title}
+          onTitle={setTitle}
+          onCreate={onCreate}
+          titleField={titleField}
+          priority={priority}
+          onChoosePriority={(next) => setChosen(next ? { priority: next, forTitle: title } : null)}
+        />
+        <BoardFilters
+          workspaceId={workspaceId}
+          projectId={projectId}
+          filter={filter}
+          onChange={setFilter}
+          layout={layoutFromParams(params)}
+          onPickView={pickView}
+          canEdit={may(role, 'saveView')}
+          labels={labels.data?.labels ?? []}
+        >
+          {/* The table sorts by its headers, and the timeline by day. */}
+          <SortChoice sort={sort} onChange={(next) => go(filter, next)} hidden={!onBoard} />
+        </BoardFilters>
+        <BoardToolbar
+          workspaceId={workspaceId}
+          projectId={projectId}
+          project={thisProject}
+          role={role}
+          boardName={projectName}
+          selecting={selection.on}
+          onToggleSelecting={selection.toggleOn}
+          selectToggle={selectToggle}
+          onShowShortcuts={() => setHelpOpen(true)}
+          onPlanCycle={() => setPlanningCycle(true)}
+          onWriteUpdate={() => setUpdatesOpen(true)}
+        />
+      </div>
       <FilterSummary filter={filter} shown={shown.length} total={board.issues.length} />
 
       <CycleBar
@@ -392,24 +411,17 @@ export function ProjectBoard({
         canPlan={canEdit}
         showingOnly={filter.cycleId}
         onShowOnly={(cycleId) => setFilter(withField(filter, 'cycleId', cycleId ?? ''))}
+        planning={planningCycle}
+        onPlanned={() => setPlanningCycle(false)}
       />
 
-      {/* The latest word on how the board is going, then the board's own actions. */}
+      {/* The latest word on how the board is going, when there is one. */}
       <ProjectUpdates
         workspaceId={workspaceId}
         projectId={projectId}
         canWrite={may(role, 'writeUpdate')}
-      />
-      <BoardToolbar
-        workspaceId={workspaceId}
-        projectId={projectId}
-        project={thisProject}
-        role={role}
-        boardName={projectName}
-        selecting={selection.on}
-        onToggleSelecting={selection.toggleOn}
-        selectToggle={selectToggle}
-        onShowShortcuts={() => setHelpOpen(true)}
+        open={updatesOpen}
+        onOpenChange={setUpdatesOpen}
       />
       {helpOpen && <ShortcutHelp role={role} onClose={() => setHelpOpen(false)} />}
       <HeldCardMenu
@@ -489,13 +501,16 @@ export function ProjectBoard({
                     ) : null}
                     {/* Folded, from a wide screen up only its strip shows; on a phone it is as ever. */}
                     <div className={folded ? 'contents md:hidden' : 'contents'}>
-                      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
-                        <StatusHeading
+                      <div
+                        data-column-head
+                        className="flex h-6 items-center justify-between gap-2 px-0.5"
+                      >
+                        <ColumnHeading
                           status={column}
                           count={wip.count(column, columnIssues.length)}
                           limit={wip.of(column)}
                         />
-                        <span className="column-controls flex shrink-0 items-center whitespace-nowrap">
+                        <ColumnOptions status={column}>
                           {canLimit ? (
                             <WipLimitControl
                               workspaceId={workspaceId}
@@ -504,11 +519,11 @@ export function ProjectBoard({
                               limits={wip.limits}
                             />
                           ) : null}
-                          <FoldButton status={column} onFold={() => fold.toggle(column)} />
-                        </span>
+                          <FoldButton status={column} onFold={() => foldColumn(column)} />
+                        </ColumnOptions>
                       </div>
 
-                      <ul className="mt-3 min-h-12 flex-1 space-y-2">
+                      <ul className="mt-2 min-h-12 flex-1 space-y-1.5">
                         {columnIssues.map((issue, index) => (
                           <Fragment key={issue.id}>
                             <DropSlot shown={drag.slotAt(column, index)} />
@@ -538,7 +553,7 @@ export function ProjectBoard({
                               {/* Offline-created issues have no server row yet, so
                             there is nothing to open until they sync. */}
                               {issue.pending ? (
-                                <p className="mt-1 break-words text-sm text-content">
+                                <p className="mt-1 break-words text-[13px] leading-[18px] text-content">
                                   {issue.title}
                                 </p>
                               ) : (
@@ -548,7 +563,7 @@ export function ProjectBoard({
                                   // still opens the issue's own page, as a link does.
                                   onClick={(event) => peekOnPlainClick(event, issue.id)}
                                   aria-current={peek.peeked === issue.id || undefined}
-                                  className="mt-1.5 block break-words text-pretty text-sm font-medium leading-snug text-content decoration-muted/50 underline-offset-2 hover:underline"
+                                  className="mt-1 block break-words text-pretty text-[13px] font-medium leading-[18px] text-content decoration-muted/50 underline-offset-2 hover:underline"
                                 >
                                   {issue.title}
                                 </Link>

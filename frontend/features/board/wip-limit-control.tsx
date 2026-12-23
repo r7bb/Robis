@@ -2,7 +2,8 @@
 
 import { contracts, type IssueStatus } from '@robis/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { type FormEvent, useEffect, useRef, useState } from 'react';
+import { type FormEvent, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { call } from '../../lib/api.ts';
 import { STATUS_NAMES } from '../../lib/status-names.ts';
 import { countByStatus, SOLID_DISABLED } from './board-classes.ts';
@@ -32,10 +33,22 @@ export function useColumnLimits(
   };
 }
 
+/** The limit box's width, in pixels (w-48), to line its right edge up with the column's. */
+const FORM_WIDTH = 192;
+/** Its gap under the column's header, in pixels. */
+const FORM_GAP = 4;
+
+type Place = { left: number; top: number };
+
 /**
- * Limit, beside a column's name, for whoever may change the board: a small
- * box for how many cards the column should hold at most, empty for none.
- * Saved for the whole board, so everyone sees the same limit.
+ * Set limit, for whoever may change the board: a small box for how many
+ * cards the column should hold at most, empty for none. Saved for the
+ * whole board, so everyone sees the same limit.
+ *
+ * Its button waits unseen in the column's options (ColumnOptions), which
+ * press it; the box opens under the column's header, drawn at the end of
+ * the page so the hidden button around it does not hide it too. Closing it
+ * gives focus back to the options button.
  */
 export function WipLimitControl({
   workspaceId,
@@ -51,7 +64,13 @@ export function WipLimitControl({
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState('');
+  const [place, setPlace] = useState<Place | null>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
   const box = useRef<HTMLFormElement>(null);
+  const close = () => {
+    setOpen(false);
+    optionsOf(trigger.current)?.focus();
+  };
   const save = useMutation({
     mutationFn: (limit: number | null) =>
       call(contracts['projects.update'], {
@@ -60,10 +79,23 @@ export function WipLimitControl({
       }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['projects', workspaceId] });
-      setOpen(false);
+      close();
     },
   });
   const read = readLimit(typed);
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    // Kept under the header as the board scrolls or the window changes.
+    const follow = () => setPlace(placeUnder(trigger.current));
+    follow();
+    window.addEventListener('scroll', follow, true);
+    window.addEventListener('resize', follow);
+    return () => {
+      window.removeEventListener('scroll', follow, true);
+      window.removeEventListener('resize', follow);
+    };
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -81,71 +113,96 @@ export function WipLimitControl({
   }
 
   return (
-    <span className="relative hidden md:inline-flex">
+    <span className="hidden md:inline-flex">
       <button
+        ref={trigger}
         type="button"
+        tabIndex={-1}
         aria-expanded={open}
+        data-menu-label="Set limit…"
         onClick={() => {
           setTyped(limits[status] ? String(limits[status]) : '');
           setOpen((was) => !was);
         }}
-        title="How many cards this column should hold at most"
-        className="rounded px-1.5 py-0.5 text-[10px] text-faint transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+        className="rounded px-1.5 py-0.5 text-[10px] text-faint"
       >
         Limit
       </button>
-      {open ? (
-        <form
-          ref={box}
-          onSubmit={submit}
-          onKeyDown={(event) => {
-            if (event.key === 'Escape') {
-              event.stopPropagation();
-              setOpen(false);
-            }
-          }}
-          className="absolute right-0 top-full z-20 mt-1 w-48 space-y-2 rounded-xl border border-line bg-raised p-3 shadow-pop"
-        >
-          <label className="block text-xs text-muted">
-            At most, in {STATUS_NAMES[status]}
-            <input
-              // biome-ignore lint/a11y/noAutofocus: Limit was chosen to type one; the caret belongs here
-              autoFocus
-              inputMode="numeric"
-              value={typed}
-              onChange={(event) => setTyped(event.target.value)}
-              placeholder="No limit"
-              aria-invalid={read === undefined}
-              className="mt-1 w-full rounded-md border border-line bg-surface px-2 py-1 text-base text-content outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60 sm:text-sm"
-            />
-          </label>
-          {read === undefined ? (
-            <p className="text-xs text-danger-soft">A whole number of cards, from 1.</p>
-          ) : null}
-          <div className="flex items-center justify-between gap-2">
-            <button
-              type="button"
-              onClick={() => save.mutate(null)}
-              disabled={save.isPending || limits[status] === undefined}
-              className="text-xs text-muted hover:text-content disabled:opacity-50"
+      {open && place
+        ? createPortal(
+            <form
+              ref={box}
+              onSubmit={submit}
+              aria-label={`Limit for ${STATUS_NAMES[status]}`}
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') {
+                  event.stopPropagation();
+                  close();
+                }
+              }}
+              style={place}
+              className="pop-in fixed z-50 w-48 space-y-2 rounded-xl border border-line bg-raised p-3 shadow-pop"
             >
-              No limit
-            </button>
-            <button
-              type="submit"
-              disabled={save.isPending || read === undefined}
-              className={`rounded-md bg-accent px-2.5 py-1 text-xs font-medium text-accent-contrast hover:bg-accent-hover ${SOLID_DISABLED}`}
-            >
-              {save.isPending ? 'Saving…' : 'Save'}
-            </button>
-          </div>
-          {save.isError ? (
-            <p role="alert" className="text-xs text-danger-soft">
-              {(save.error as Error).message}
-            </p>
-          ) : null}
-        </form>
-      ) : null}
+              <label className="block text-xs text-muted">
+                At most, in {STATUS_NAMES[status]}
+                <input
+                  // biome-ignore lint/a11y/noAutofocus: Set limit was chosen to type one; the caret belongs here
+                  autoFocus
+                  inputMode="numeric"
+                  value={typed}
+                  onChange={(event) => setTyped(event.target.value)}
+                  placeholder="No limit"
+                  aria-invalid={read === undefined}
+                  className="mt-1 w-full rounded-md border border-line bg-surface px-2 py-1 text-base text-content outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60 sm:text-sm"
+                />
+              </label>
+              {read === undefined ? (
+                <p className="text-xs text-danger-soft">A whole number of cards, from 1.</p>
+              ) : null}
+              <div className="flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => save.mutate(null)}
+                  disabled={save.isPending || limits[status] === undefined}
+                  className="text-xs text-muted hover:text-content disabled:opacity-50"
+                >
+                  No limit
+                </button>
+                <button
+                  type="submit"
+                  disabled={save.isPending || read === undefined}
+                  className={`rounded-md bg-accent px-2.5 py-1 text-xs font-medium text-accent-contrast hover:bg-accent-hover ${SOLID_DISABLED}`}
+                >
+                  {save.isPending ? 'Saving…' : 'Save'}
+                </button>
+              </div>
+              {save.isError ? (
+                <p role="alert" className="text-xs text-danger-soft">
+                  {(save.error as Error).message}
+                </p>
+              ) : null}
+            </form>,
+            document.body,
+          )
+        : null}
     </span>
   );
+}
+
+/** The column header a control sits in. */
+function headOf(control: HTMLElement | null): HTMLElement | null {
+  return control?.closest<HTMLElement>('[data-column-head]') ?? null;
+}
+
+/** The column's options button, where focus goes back to. */
+function optionsOf(control: HTMLElement | null): HTMLElement | null {
+  return headOf(control)?.querySelector<HTMLElement>('[data-column-options]') ?? null;
+}
+
+/** Under the column's header, its right edge on the header's, and never off the window's left. */
+function placeUnder(control: HTMLElement | null): Place | null {
+  const head = headOf(control);
+  if (!head) return null;
+  const box = head.getBoundingClientRect();
+  return { left: Math.max(FORM_GAP, box.right - FORM_WIDTH), top: box.bottom + FORM_GAP };
 }

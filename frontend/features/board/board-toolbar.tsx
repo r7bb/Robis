@@ -3,24 +3,33 @@
 import type { Role } from '@robis/shared';
 import Link from 'next/link';
 import type { RefObject } from 'react';
+import { OverflowBar } from '../../components/overflow-bar.tsx';
 import { Kbd } from '../../components/ui/kbd.tsx';
 import { importHref, planHref } from '../../lib/links.ts';
 import { may } from '../../lib/permissions.ts';
 import { TemplatesPanel } from '../templates/templates-panel.tsx';
 import { TriageLink } from '../triage/triage-link.tsx';
-import { ROW_OF_TOOLS, TOOL_BUTTON } from './board-classes.ts';
+import { TOOL_BUTTON } from './board-classes.ts';
+import { DeleteBoard } from './delete-board.tsx';
 import { ExportTime } from './export-time.tsx';
 import { RepeatsPanel } from './repeats-panel.tsx';
 import { SaveBoardTemplate } from './save-board-template.tsx';
 import { WatchBoard } from './watch-board.tsx';
 
+/** The everyday actions that show in the row: Triage, Select issues and Watch. */
+const IN_THE_ROW = 3;
 /**
- * The board's own actions, in one row above its columns: the everyday ones
- * first (Triage, Select issues, Watch), then the rarer ones. It starts at the
- * board's text edge and wraps from there, so on a phone it reads as one
- * block rather than words scattered to the right. The row is the anchor of
- * the panels its buttons open, so they stay on the screen wherever the
- * button has wrapped to.
+ * Triage and Select issues never fold away: once a bulk change is done,
+ * focus goes back to Select issues, which must be on the screen to take it.
+ */
+const NEVER_FOLDED = 2;
+
+/**
+ * The board's own actions, at the end of its row of controls: the everyday
+ * ones (Triage, Select issues, Watch) in the row, the rarer ones under More.
+ * Each slot is always a component, drawing nothing when it is not yours to
+ * use, so the everyday three keep their places whatever your role. The
+ * panels these open are dialogs, so they show from under More as well.
  */
 export function BoardToolbar({
   workspaceId,
@@ -32,6 +41,8 @@ export function BoardToolbar({
   onToggleSelecting,
   selectToggle,
   onShowShortcuts,
+  onPlanCycle,
+  onWriteUpdate,
 }: {
   workspaceId: string;
   projectId: string;
@@ -44,63 +55,137 @@ export function BoardToolbar({
   /** Where focus goes back to once a bulk change is done. */
   selectToggle: RefObject<HTMLButtonElement | null>;
   onShowShortcuts: () => void;
+  /** Opens the form for a new cycle, above the board. */
+  onPlanCycle: () => void;
+  /** Opens the board's written updates, to write one. */
+  onWriteUpdate: () => void;
 }) {
   const canCreate = may(role, 'newIssue');
   const canEdit = may(role, 'editIssue');
   return (
-    // Small words on the row itself too, so a button that is not a flex box sits on the same line.
-    <div className={`relative mt-2 text-xs ${ROW_OF_TOOLS}`}>
-      <TriageLink
-        workspaceId={workspaceId}
-        projectId={projectId}
-        project={project}
-        canSwitch={canEdit}
-        canRead={canCreate}
-      />
-      {canEdit && (
-        <button
-          type="button"
-          ref={selectToggle}
-          aria-pressed={selecting}
-          onClick={onToggleSelecting}
-          className={TOOL_BUTTON}
-        >
-          {selecting ? 'Done selecting' : 'Select issues'}
-        </button>
-      )}
-      {canCreate && (
-        <Link href={importHref(workspaceId, projectId)} className={TOOL_BUTTON}>
+    // Its own line on a phone; beside the filters from a small screen up,
+    // wrapping under them before it would squeeze its everyday actions.
+    <div className="flex min-w-48 flex-1 basis-full text-xs sm:min-h-8 sm:basis-0">
+      <OverflowBar label="board actions" atMost={IN_THE_ROW} pinned={NEVER_FOLDED}>
+        <TriageLink
+          workspaceId={workspaceId}
+          projectId={projectId}
+          project={project}
+          canSwitch={canEdit}
+          canRead={canCreate}
+        />
+        <SelectIssues
+          allowed={canEdit}
+          selecting={selecting}
+          onToggle={onToggleSelecting}
+          button={selectToggle}
+        />
+        <WatchBoard workspaceId={workspaceId} projectId={projectId} />
+        <BoardLink allowed={canCreate} href={importHref(workspaceId, projectId)}>
           Import
-        </Link>
-      )}
-      {canCreate && (
-        <Link href={planHref(workspaceId, projectId)} className={TOOL_BUTTON}>
+        </BoardLink>
+        <BoardLink allowed={canCreate} href={planHref(workspaceId, projectId)}>
           Plan a project
-        </Link>
-      )}
-      <WatchBoard workspaceId={workspaceId} projectId={projectId} />
-      <TemplatesPanel workspaceId={workspaceId} projectId={projectId} role={role} />
-      <RepeatsPanel workspaceId={workspaceId} projectId={projectId} allowed={canCreate} />
-      <ExportTime workspaceId={workspaceId} projectId={projectId} boardName={boardName} />
-      <SaveBoardTemplate
-        workspaceId={workspaceId}
-        projectId={projectId}
-        boardName={boardName}
-        allowed={may(role, 'newBoard')}
-      />
-      {/* Keys a touch screen does not have: not offered there. */}
-      <button
-        type="button"
-        onClick={onShowShortcuts}
-        aria-keyshortcuts="?"
-        className={`${TOOL_BUTTON} [@media(pointer:coarse)]:hidden`}
-      >
-        {/* The keycap is seen, not read: the name stays the word on the button. */}
-        Shortcuts{' '}
-        <span aria-hidden="true" className="inline-flex">
-          <Kbd>?</Kbd>
-        </span>
-      </button>
+        </BoardLink>
+        <TemplatesPanel workspaceId={workspaceId} projectId={projectId} role={role} />
+        <RepeatsPanel workspaceId={workspaceId} projectId={projectId} allowed={canCreate} />
+        <ExportTime workspaceId={workspaceId} projectId={projectId} boardName={boardName} />
+        <SaveBoardTemplate
+          workspaceId={workspaceId}
+          projectId={projectId}
+          boardName={boardName}
+          allowed={may(role, 'newBoard')}
+        />
+        <PlainAction allowed={canEdit} onPress={onPlanCycle}>
+          Plan a cycle
+        </PlainAction>
+        <PlainAction allowed={may(role, 'writeUpdate')} onPress={onWriteUpdate}>
+          Write an update
+        </PlainAction>
+        <ShortcutsButton onPress={onShowShortcuts} />
+        <DeleteBoard workspaceId={workspaceId} projectId={projectId} name={boardName} role={role} />
+      </OverflowBar>
     </div>
+  );
+}
+
+/** Select issues, or Done selecting: where focus goes back to after a bulk change. */
+function SelectIssues({
+  allowed,
+  selecting,
+  onToggle,
+  button,
+}: {
+  allowed: boolean;
+  selecting: boolean;
+  onToggle: () => void;
+  button: RefObject<HTMLButtonElement | null>;
+}) {
+  if (!allowed) return null;
+  return (
+    <button
+      type="button"
+      ref={button}
+      aria-pressed={selecting}
+      onClick={onToggle}
+      className={TOOL_BUTTON}
+    >
+      {selecting ? 'Done selecting' : 'Select issues'}
+    </button>
+  );
+}
+
+/** A page of the board's own (Import, Plan a project), for those who may add issues. */
+function BoardLink({
+  allowed,
+  href,
+  children,
+}: {
+  allowed: boolean;
+  href: string;
+  children: string;
+}) {
+  if (!allowed) return null;
+  return (
+    <Link href={href} className={TOOL_BUTTON}>
+      {children}
+    </Link>
+  );
+}
+
+/** An action that opens something kept by the board itself (Plan a cycle, Write an update). */
+function PlainAction({
+  allowed,
+  onPress,
+  children,
+}: {
+  allowed: boolean;
+  onPress: () => void;
+  children: string;
+}) {
+  if (!allowed) return null;
+  return (
+    <button type="button" onClick={onPress} className={TOOL_BUTTON}>
+      {children}
+    </button>
+  );
+}
+
+/** The board's keys, listed; not offered on a touch screen, which has no keys. */
+function ShortcutsButton({ onPress }: { onPress: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onPress}
+      aria-keyshortcuts="?"
+      data-menu-label="Shortcuts"
+      className={`${TOOL_BUTTON} [@media(pointer:coarse)]:hidden`}
+    >
+      {/* The keycap is seen, not read: the name stays the word on the button. */}
+      Shortcuts{' '}
+      <span aria-hidden="true" className="inline-flex">
+        <Kbd>?</Kbd>
+      </span>
+    </button>
   );
 }

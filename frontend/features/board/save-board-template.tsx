@@ -4,8 +4,8 @@ import { BOARD_TEMPLATE_ISSUES_MAX, contracts } from '@robis/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { call } from '../../lib/api.ts';
-import { useDropdown } from '../../lib/use-dropdown.ts';
 import { SOLID_DISABLED, TOOL_BUTTON } from './board-classes.ts';
+import { ToolDialog } from './tool-dialog.tsx';
 
 const FIELD =
   'w-full rounded-md border border-line bg-surface px-2 py-1 text-xs text-content outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60';
@@ -28,7 +28,7 @@ export function SaveBoardTemplate({
   allowed: boolean;
 }) {
   const queryClient = useQueryClient();
-  const { open, setOpen, box } = useDropdown();
+  const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const save = useMutation({
@@ -50,15 +50,14 @@ export function SaveBoardTemplate({
   };
 
   return (
-    // Not positioned itself: its panel hangs from the toolbar row (BoardToolbar).
-    <div ref={box} className="shrink-0">
+    <>
       <button
         type="button"
-        aria-expanded={open}
+        aria-haspopup="dialog"
         onClick={() => {
           // Each time it opens, it starts from the board's own name.
-          if (!open) setName(boardName);
-          setOpen((was) => !was);
+          setName(boardName);
+          setOpen(true);
           save.reset();
         }}
         className={TOOL_BUTTON}
@@ -66,10 +65,7 @@ export function SaveBoardTemplate({
         Save as template
       </button>
       {open ? (
-        <section
-          aria-label="Save as template"
-          className="pop-in absolute left-1.5 top-full z-20 mt-1 w-[min(22rem,calc(100%-0.75rem))] space-y-2 rounded-xl border border-line bg-raised p-3 shadow-pop"
-        >
+        <ToolDialog title="Save as template" onClose={() => setOpen(false)}>
           {save.isSuccess ? (
             <p role="status" className="text-xs text-muted">
               Saved as {save.data.template.name}, with {save.data.template.issueCount}{' '}
@@ -113,8 +109,8 @@ export function SaveBoardTemplate({
               </button>
             </form>
           )}
-        </section>
+        </ToolDialog>
       ) : null}
-    </div>
+    </>
   );
 }

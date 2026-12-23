@@ -13,8 +13,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { call } from '../../lib/api.ts';
 import { dateFormat } from '../../lib/i18n/format.ts';
-import { useDropdown } from '../../lib/use-dropdown.ts';
 import { SOLID_DISABLED, TOOL_BUTTON } from './board-classes.ts';
+import { ToolDialog } from './tool-dialog.tsx';
 
 type Repeat = ResponseOf<(typeof contracts)['repeats.list']>['repeats'][number];
 
@@ -82,8 +82,7 @@ export function RepeatsPanel({
   /** Whether this person may file issues here, and so set up repeats. */
   allowed: boolean;
 }) {
-  // A dropdown: a click away or Escape closes it.
-  const { open, setOpen, box } = useDropdown();
+  const [open, setOpen] = useState(false);
   const repeats = useQuery({
     queryKey: ['repeats', workspaceId, projectId],
     queryFn: () => call(contracts['repeats.list'], { params: { workspaceId, projectId } }),
@@ -93,20 +92,20 @@ export function RepeatsPanel({
   if (!allowed) return null;
 
   return (
-    // Not positioned itself: its panel hangs from the toolbar row (BoardToolbar).
-    <div ref={box} className="shrink-0">
+    <>
       <button
         type="button"
-        aria-expanded={open}
-        onClick={() => setOpen((was) => !was)}
+        aria-haspopup="dialog"
+        onClick={() => setOpen(true)}
         className={TOOL_BUTTON}
       >
         Repeats{list.length > 0 ? ` · ${list.length}` : ''}
       </button>
       {open ? (
-        <section
-          aria-label="Repeats"
-          className="pop-in absolute left-1.5 top-full z-20 mt-1 w-[min(36rem,calc(100%-0.75rem))] space-y-3 rounded-xl border border-line bg-raised p-3 shadow-pop"
+        <ToolDialog
+          title="Repeats"
+          onClose={() => setOpen(false)}
+          width="w-[min(36rem,calc(100%-2rem))]"
         >
           <p className="text-xs text-faint">
             Issues filed here on a schedule, at the hour on your own clock.
@@ -124,9 +123,9 @@ export function RepeatsPanel({
             </ul>
           ) : null}
           <NewRepeat workspaceId={workspaceId} projectId={projectId} />
-        </section>
+        </ToolDialog>
       ) : null}
-    </div>
+    </>
   );
 }
 

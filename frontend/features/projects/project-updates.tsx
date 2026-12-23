@@ -8,7 +8,7 @@ import {
   type ResponseOf,
 } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { type FormEvent, type ReactNode, useState } from 'react';
+import { type FormEvent, useState } from 'react';
 import { LinkedText } from '../../components/linked-text.tsx';
 import { call } from '../../lib/api.ts';
 import { formatRelative } from '../../lib/time.ts';
@@ -17,23 +17,26 @@ import { HealthPicker, UpdateHealth } from './update-health.tsx';
 import { DraftReview, PrepareDraft, useWeeklyDraft } from './weekly-draft.tsx';
 
 /**
- * A board's written updates: the latest in a line above the board, the
- * rest and a way to write one when opened. Members write, or review and
- * approve the week's draft; everyone reads.
+ * A board's written updates: the latest in one quiet line above the board,
+ * the rest and a way to write one when opened. With nothing written and no
+ * weekly draft waiting there is no line at all; Write an update, among the
+ * board's actions, opens it. Members write, or review and approve the
+ * week's draft; everyone reads.
  */
 export function ProjectUpdates({
   workspaceId,
   projectId,
   canWrite,
-  aside,
+  open,
+  onOpenChange,
 }: {
   workspaceId: string;
   projectId: string;
   canWrite: boolean;
-  /** More of the board's own controls, on the same line (Repeats). */
-  aside?: ReactNode;
+  /** Whether the updates are open: kept by the board, whose actions open them too. */
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
 }) {
-  const [open, setOpen] = useState(false);
   const updates = useQuery({
     queryKey: ['project-updates', workspaceId, projectId],
     queryFn: () => call(contracts['projectUpdates.list'], { params: { workspaceId, projectId } }),
@@ -41,13 +44,13 @@ export function ProjectUpdates({
   const draft = useWeeklyDraft(workspaceId, projectId, canWrite);
   const list = updates.data?.updates ?? [];
   const latest = list[0];
-  if (!latest && !canWrite && !aside) return null;
+  if (!open && !latest && !draft) return null;
 
   return (
-    <div className="mt-3">
+    <div>
       {/* On a phone the latest update has a line of its own and the
           buttons wrap below it, rather than squeezing it a word a line. */}
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs">
+      <div className="flex min-h-8 flex-wrap items-center gap-x-2 text-xs">
         <span className="flex min-w-0 basis-full items-center gap-2 sm:flex-1 sm:basis-0">
           {latest ? (
             <>
@@ -67,7 +70,7 @@ export function ProjectUpdates({
         <button
           type="button"
           aria-expanded={open}
-          onClick={() => setOpen((was) => !was)}
+          onClick={() => onOpenChange(!open)}
           // On its own line on a phone, pulled out by its padding so the word lines up with the text above.
           className={`${TOOL_BUTTON} -ml-1.5 shrink-0 sm:ml-0`}
         >
@@ -76,7 +79,7 @@ export function ProjectUpdates({
         {draft && !open ? (
           <button
             type="button"
-            onClick={() => setOpen(true)}
+            onClick={() => onOpenChange(true)}
             className="group inline-flex min-h-11 shrink-0 items-center rounded-full focus-visible:outline-none sm:min-h-7"
           >
             <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/40 bg-accent/10 px-2.5 py-0.5 text-[11px] font-medium text-content transition-colors group-hover:bg-accent/20 group-focus-visible:ring-2 group-focus-visible:ring-accent-soft">
@@ -85,7 +88,6 @@ export function ProjectUpdates({
             </span>
           </button>
         ) : null}
-        {aside}
       </div>
       {open ? (
         <section
