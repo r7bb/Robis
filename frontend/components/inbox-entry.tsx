@@ -244,7 +244,8 @@ function JoinMeeting({ link, title }: { link: string; title: string | undefined 
 function EntryAction({ item, onDone }: { item: NotificationItem; onDone: () => void }) {
   const { workspaceId, payload } = item;
   if (!workspaceId) return null;
-  const joinLink = item.kind === 'meeting_soon' ? joinLinkOf(payload) : null;
+  // No way in to a meeting called off or moved since the heads-up.
+  const joinLink = item.kind === 'meeting_soon' && !payload.overtaken ? joinLinkOf(payload) : null;
   if (joinLink) {
     return <JoinMeeting link={joinLink} title={payload.title ?? undefined} />;
   }

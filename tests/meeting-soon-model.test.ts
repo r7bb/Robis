@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { notificationLine } from '@robis/mailer';
 import {
   awayAt,
+  headsUpOvertaken,
   MEETING_SOON_LEAD_MINUTES,
   meetingSoonKey,
   meetingSoonSaying,
@@ -90,6 +91,38 @@ describe('naming each heads-up once', () => {
   });
 });
 
+describe('a heads-up overtaken', () => {
+  const meeting = {
+    startsAt: at('2026-12-23T14:00:00Z'),
+    durationMinutes: 30,
+    timeZone: 'Europe/London',
+    repeatCount: null as number | null,
+    canceledAt: null as Date | null,
+  };
+  const told = '2026-12-23T14:00:00.000Z';
+
+  test('still holds while the meeting still starts then', () => {
+    expect(headsUpOvertaken(meeting, told)).toBe(null);
+    // A longer meeting at the same start is the same occurrence.
+    expect(headsUpOvertaken({ ...meeting, durationMinutes: 60 }, told)).toBe(null);
+    // The third week of a repeat still starts then, a fortnight on.
+    const weekly = { ...meeting, startsAt: at('2026-12-09T14:00:00Z'), repeatCount: 4 };
+    expect(headsUpOvertaken(weekly, told)).toBe(null);
+  });
+
+  test('called off, or no longer starting then, it is overtaken', () => {
+    expect(headsUpOvertaken({ ...meeting, canceledAt: at('2026-12-23T13:55:00Z') }, told)).toBe(
+      'canceled',
+    );
+    expect(headsUpOvertaken({ ...meeting, startsAt: at('2026-12-23T15:00:00Z') }, told)).toBe(
+      'moved',
+    );
+    const weekly = { ...meeting, startsAt: at('2026-12-09T14:00:00Z'), repeatCount: 2 };
+    expect(headsUpOvertaken(weekly, told)).toBe('moved');
+    expect(headsUpOvertaken(meeting, 'not a time')).toBe('moved');
+  });
+});
+
 describe('away on the day', () => {
   test('the day it starts on, on their own clock, is one of their days off', () => {
     const start = at('2026-12-24T23:30:00Z');
@@ -121,6 +154,12 @@ describe('how it reads', () => {
     expect(meetingSoonSaying('not a time', endsAt, now('2026-12-23T13:50:00Z'))).toBe(
       'starts soon',
     );
+  });
+
+  test('called off or moved since, it says so instead of counting down', () => {
+    const before = now('2026-12-23T13:55:00Z');
+    expect(meetingSoonSaying(startsAt, endsAt, before, 'canceled')).toBe('was called off');
+    expect(meetingSoonSaying(startsAt, endsAt, before, 'moved')).toBe('has moved');
   });
 
   const item = {
@@ -234,6 +273,15 @@ describe('in Priority', () => {
       '1 meeting on now, 1 meeting starting soon',
     );
     expect(priorityGlance([soon], TODAY, Date.parse('2026-12-23T16:00:00Z'))).toBe(null);
+  });
+
+  test('called off or moved since, it leaves Priority and the glance', () => {
+    const now = Date.parse('2026-12-23T13:55:00Z');
+    for (const overtaken of ['canceled', 'moved'] as const) {
+      const gone = { ...soon, payload: { ...soon.payload, overtaken } };
+      expect(whyPriority(gone, TODAY, now)).toBe(null);
+      expect(priorityGlance([gone], TODAY, now)).toBe(null);
+    }
   });
 
   test('an entry with no start says nothing in Priority', () => {

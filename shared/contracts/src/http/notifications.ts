@@ -25,6 +25,8 @@ const payload = z.looseObject({
   /** A meeting about to start: when the occurrence ends, and its link to join, if it has one. */
   endsAt: z.string().optional(),
   joinUrl: z.string().optional(),
+  /** Set on a heads-up once its meeting is called off or moved, so it no longer counts down. */
+  overtaken: z.enum(['canceled', 'moved']).optional(),
   change: z.enum(['moved', 'changed', 'canceled', 'accepted', 'declined', 'duplicate']).optional(),
   /** Replies and answers in spaces (C3). */
   threadId: z.string().optional(),

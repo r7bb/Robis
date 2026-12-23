@@ -45,6 +45,8 @@ type Item = {
     meetingId?: string;
     startsAt?: string;
     endsAt?: string;
+    /** Set on a heads-up once its meeting is called off or moved. */
+    overtaken?: 'canceled' | 'moved';
   };
 };
 
@@ -115,7 +117,7 @@ function robisSays(
   if (item.kind === 'meeting_soon') {
     return {
       actor: payload.title ?? 'A meeting',
-      did: meetingSoonSaying(payload.startsAt ?? '', payload.endsAt, now),
+      did: meetingSoonSaying(payload.startsAt ?? '', payload.endsAt, now, payload.overtaken),
       subject: null,
       body: undefined,
     };

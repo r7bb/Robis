@@ -92,10 +92,12 @@ export function staleKeys(event: ServerEvent): unknown[][] {
     case 'channel.deleted':
       return [['channels', event.workspaceId]];
     case 'meeting.changed':
-      // The week view shows meetings too (B8).
+      // The week view shows meetings too (B8), and a heads-up already in the
+      // inbox may now say the meeting was called off or moved.
       return [
         ['meetings', event.workspaceId],
         ['calendar-week', event.workspaceId],
+        ['notifications'],
       ];
     case 'document.created':
       return [['documents', event.workspaceId]];

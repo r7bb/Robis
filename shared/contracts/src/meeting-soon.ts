@@ -60,12 +60,41 @@ export function awayAt(timeOff: readonly string[], start: Date, zone: string): b
   return timeOff.length > 0 && timeOff.includes(dayIn(start, zone));
 }
 
+/** Why a heads-up told earlier no longer holds. */
+export type HeadsUpOvertaken = 'canceled' | 'moved';
+
+/**
+ * Whether a heads-up told for the occurrence starting at `startsAt` still
+ * holds, read against the meeting as it is now: null while the meeting
+ * still has an occurrence starting then, 'canceled' once it is called off,
+ * 'moved' once no occurrence starts then any more. A longer or shorter
+ * meeting at the same start is the same occurrence.
+ */
+export function headsUpOvertaken(
+  meeting: Repeating & { canceledAt: Date | null },
+  startsAt: string,
+): HeadsUpOvertaken | null {
+  if (meeting.canceledAt) return 'canceled';
+  const start = Date.parse(startsAt);
+  if (Number.isNaN(start)) return 'moved';
+  const near = occurrencesBetween(meeting, new Date(start), new Date(start + 1));
+  return near.some((at) => at.getTime() === start) ? null : 'moved';
+}
+
 /**
  * How a heads-up reads at `now`: "starts in 10 minutes" before it starts,
  * "is on now" while it runs and "has ended" after, so an entry read late
- * never says a meeting long over is about to start.
+ * never says a meeting long over is about to start. One called off or
+ * moved since says that instead.
  */
-export function meetingSoonSaying(startsAt: string, endsAt: string | undefined, now: number) {
+export function meetingSoonSaying(
+  startsAt: string,
+  endsAt: string | undefined,
+  now: number,
+  overtaken?: HeadsUpOvertaken,
+) {
+  if (overtaken === 'canceled') return 'was called off';
+  if (overtaken === 'moved') return 'has moved';
   const start = Date.parse(startsAt);
   if (Number.isNaN(start)) return 'starts soon';
   if (now < start) {

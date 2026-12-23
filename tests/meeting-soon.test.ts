@@ -49,6 +49,7 @@ type Notice = {
     startsAt?: string;
     endsAt?: string;
     joinUrl?: string;
+    overtaken?: 'canceled' | 'moved';
   };
 };
 
@@ -193,6 +194,51 @@ describe('a heads-up before a meeting starts', () => {
     const told = await notices(bo);
     expect(told).toHaveLength(1);
     expect(told[0]!.payload.startsAt).toBe(later.toISOString());
+  });
+
+  test('told, then called off: the heads-up says so and offers no way in', async () => {
+    const { ana, bo, ws, schedule } = await team();
+    const start = aheadOnTheMinute();
+    const meeting = await schedule({ startsAt: start.toISOString(), joinUrl: JOIN });
+    await scan(before(start, 10));
+    expect((await notices(bo))[0]!.payload.overtaken).toBeUndefined();
+
+    const off = await request(`${ws}/meetings/${meeting.id}`, { method: 'DELETE', actor: ana });
+    expect(off.statusCode).toBe(204);
+    const [told] = await notices(bo);
+    expect(told!.payload.overtaken).toBe('canceled');
+    expect(told!.payload.title).toBe('Design review');
+  });
+
+  test('told, then moved: the old heads-up says so, and the new time is told afresh', async () => {
+    const { ana, bo, ws, schedule } = await team();
+    const start = aheadOnTheMinute();
+    const meeting = await schedule({ startsAt: start.toISOString() });
+    await scan(before(start, 10));
+
+    // Longer at the same start is the same occurrence: the heads-up holds.
+    const longer = await request(`${ws}/meetings/${meeting.id}`, {
+      method: 'PATCH',
+      actor: ana,
+      payload: { durationMinutes: 90 },
+    });
+    expect(longer.statusCode).toBe(200);
+    expect((await notices(bo))[0]!.payload.overtaken).toBeUndefined();
+
+    const later = new Date(start.getTime() + 60 * MINUTE);
+    const moved = await request(`${ws}/meetings/${meeting.id}`, {
+      method: 'PATCH',
+      actor: ana,
+      payload: { startsAt: later.toISOString() },
+    });
+    expect(moved.statusCode).toBe(200);
+    expect((await notices(bo))[0]!.payload.overtaken).toBe('moved');
+
+    await scan(before(later, 10));
+    const told = await notices(bo);
+    expect(told).toHaveLength(2);
+    const fresh = told.find((item) => item.payload.startsAt === later.toISOString());
+    expect(fresh?.payload.overtaken).toBeUndefined();
   });
 
   test('nobody who left the workspace or the meeting, or said no, hears', async () => {

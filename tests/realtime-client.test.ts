@@ -66,6 +66,14 @@ describe('which events a page acts on', () => {
 });
 
 describe('what an event makes stale', () => {
+  test('a meeting changed refreshes the meetings, the week and the inbox, where a heads-up for it may now be overtaken', () => {
+    expect(staleKeys({ type: 'meeting.changed', meetingId: 'm1', ...ids })).toEqual([
+      ['meetings', W],
+      ['calendar-week', W],
+      ['notifications'],
+    ]);
+  });
+
   test('a new issue refreshes its project’s issues, the project list, its triage inbox, what is blocked, the Feed, Insights and its board’s cycles', () => {
     expect(staleKeys(issueCreated)).toEqual([
       ['issues', W, 'p1'],

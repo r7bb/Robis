@@ -87,6 +87,8 @@ export type Rankable = {
     /** A meeting heads-up's occurrence, as ISO instants. */
     startsAt?: string;
     endsAt?: string;
+    /** Set on a heads-up once its meeting is called off or moved. */
+    overtaken?: string;
   };
   issue?: IssueStanding;
 };
@@ -153,12 +155,14 @@ const NOW: ReadonlySet<PriorityReason> = new Set(['starting', 'due_today', 'bloc
 
 /**
  * A meeting heads-up: starting soon until it starts, on now while it runs,
- * and news in Other once it has ended (or when it names no time).
+ * and news in Other once it has ended, was called off or moved (or names no time).
  */
 function meetingSoonReason(
   payload: Rankable['payload'],
   now: number,
 ): readonly [PriorityReason, string] | null {
+  // Called off or moved since: nobody should head there now.
+  if (payload.overtaken) return null;
   const start = Date.parse(payload.startsAt ?? '');
   if (Number.isNaN(start)) return null;
   const end = Date.parse(payload.endsAt ?? '');

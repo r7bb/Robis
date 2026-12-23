@@ -19,6 +19,7 @@ import type { FastifyInstance } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
 import { insertMeeting } from '../meetings/create.ts';
+import { overtakeHeadsUps } from '../meetings/heads-up.ts';
 import { lastStartOf, withNext } from '../meetings/schedule.ts';
 import {
   auditActor,
@@ -354,6 +355,8 @@ export async function meetingRoutes(app: FastifyInstance, opts: { db: Database }
 
         const change = meetingChange(meeting, row);
         if (change) await queueMeetingNotice(tx, meetingId, change, user.id);
+        // A heads-up already told for a start the meeting no longer has says it moved.
+        await overtakeHeadsUps(tx, row);
 
         await recordAudit(tx, auditActor(request), {
           workspaceId,
@@ -418,6 +421,7 @@ export async function meetingRoutes(app: FastifyInstance, opts: { db: Database }
         // A repeat cancel changed nothing, so it records nothing.
         if (canceled.length === 0) return;
         await queueMeetingNotice(tx, meetingId, 'canceled', user.id);
+        await overtakeHeadsUps(tx, { ...meeting, canceledAt: new Date() });
 
         await recordAudit(tx, auditActor(request), {
           workspaceId,
