@@ -9,6 +9,7 @@ import { TINT_CLASSES, tintOf } from '../../lib/tints.ts';
 import { useHydrated } from '../../lib/use-hydrated.ts';
 import { spanWords } from './create-drag.ts';
 import { DUE_TYPE } from './due-drag.ts';
+import type { Slot } from './free-time.ts';
 import {
   clipToWindow,
   type Edges,
@@ -185,6 +186,45 @@ function DraftBlock({
   );
 }
 
+/**
+ * Time picked to share as free: outlined in lime, its times inside when
+ * there is room. Hidden from a screen reader, which hears the picks listed
+ * in the Share free time bar instead.
+ */
+function PickBlock({
+  day,
+  zone,
+  slot,
+  edges,
+}: {
+  day: Day;
+  zone: string;
+  slot: Slot;
+  edges: Edges;
+}) {
+  const { t } = useT();
+  const minutes = (slot.end - slot.start) / 60_000;
+  const at = clipToWindow(placeOn(day, new Date(slot.start), minutes, zone), edges);
+  if (!at) return null;
+  return (
+    <div
+      aria-hidden="true"
+      data-free-pick
+      className="pointer-events-none absolute inset-x-1 z-[6] overflow-hidden rounded-md border-2 border-accent-soft bg-tint-lime/30 px-1.5 py-0.5 text-[10px] leading-tight text-content"
+      style={{ top: `${at.top * 100}%`, height: `max(${at.height * 100}%, 0.75rem)` }}
+    >
+      {at.height * 24 < 0.75 ? null : (
+        <span className="block truncate font-medium tabular-nums">
+          {t('calendar.span', {
+            start: time.format(new Date(slot.start)),
+            end: time.format(new Date(slot.end)),
+          })}
+        </span>
+      )}
+    </div>
+  );
+}
+
 /** A faint line and time under a resting mouse: where a press would start. */
 function HoverHint({ day, zone, at, edges }: { day: Day; zone: string; at: Date; edges: Edges }) {
   const place = clipToWindow(placeOn(day, at, 15, zone), edges);
@@ -212,6 +252,7 @@ export function DayColumn({
   dayOff = false,
   canCreate = false,
   pending = null,
+  picks = [],
   onDrafted,
   onOpenMeeting,
 }: {
@@ -228,6 +269,8 @@ export function DayColumn({
   canCreate?: boolean;
   /** A drawn meeting waiting to be named in the dialog, kept in view meanwhile. */
   pending?: Span | null;
+  /** Time picked to share as free, while Share free time is on. */
+  picks?: readonly Slot[];
   onDrafted?: (span: Span) => void;
   onOpenMeeting?: (meeting: Occurrence, block: HTMLElement) => void;
 }) {
@@ -287,6 +330,15 @@ export function DayColumn({
           <span className="absolute -left-[5px] -top-[6px] h-2.5 w-2.5 rounded-full bg-rose-500" />
         </div>
       )}
+      {picks.map((slot) => (
+        <PickBlock
+          key={`${slot.start}-${slot.end}`}
+          day={day}
+          zone={zone}
+          slot={slot}
+          edges={edges}
+        />
+      ))}
       {draft ? <DraftBlock day={day} zone={zone} span={draft} edges={edges} /> : null}
       {create.hoverAt ? (
         <HoverHint day={day} zone={zone} at={create.hoverAt} edges={edges} />

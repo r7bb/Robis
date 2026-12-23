@@ -18,6 +18,9 @@ what each layer does. Back to the [README](../README.md).
 - **Quick look in the command palette** (2026-12-23). In the command
   palette, Right arrow on an issue, a document or a person opens a pane
   beside the list that shows it, and Left arrow or Escape closes it.
+- **Share free time from the calendar** (2026-12-23). Share free time on the
+  calendar lets you drag over open time in the week and copy it as one line,
+  such as "Tue 14:00 to 16:00, Wed 10:00 to 11:00 (Europe/London)".
 - **A calm "You're clear" when the inbox's Priority tab is empty**
   (2026-12-23). When nothing is left in the inbox's Priority tab, it now
   shows a tick and "You're clear" with what lands there next, instead of one

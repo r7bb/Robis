@@ -12,10 +12,14 @@ import { useAwayOn, useWorkspaceDaysOff } from '../work-days/use-days-off.ts';
 import { useWorkspaceRole } from '../workspace/page-frame.tsx';
 import { weekStepFor } from './calendar-keys.ts';
 import { carriesDue, DUE_TYPE } from './due-drag.ts';
+import { type Busy, busyTimes, slotOfSpan } from './free-time.ts';
+import { FreeTimeBar, ShareFreeButton } from './free-time-bar.tsx';
 import { hourWindow, nowInWindow, windowEdges } from './hour-window.ts';
 import { MeetingPeek } from './meeting-peek.tsx';
+import type { Span } from './use-create-drag.ts';
 import { useDueMove } from './use-due-move.ts';
 import { useFitHours } from './use-fit-hours.ts';
+import { type FreeTime, useFreeTime } from './use-free-time.ts';
 import { useWeekScheduling } from './use-week-scheduling.tsx';
 import { useWeekSlide } from './use-week-slide.ts';
 import {
@@ -95,6 +99,25 @@ function useWeekKeys(
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [setAnchor]);
+}
+
+/**
+ * What a press and drag on a day's empty time does: in Share free time it
+ * picks open time, for anyone; otherwise it draws a meeting, for whoever
+ * may schedule one.
+ */
+function dragOnWeek(
+  freeTime: FreeTime,
+  busy: readonly Busy[],
+  canSchedule: boolean,
+  draw: (span: Span) => void,
+) {
+  if (!freeTime.on) return { canCreate: canSchedule, picks: undefined, onDrafted: draw };
+  return {
+    canCreate: true,
+    picks: freeTime.slots,
+    onDrafted: (span: Span) => freeTime.add(slotOfSpan(span), busy),
+  };
 }
 
 const Chevron = ({ back }: { back?: boolean }) => (
@@ -302,6 +325,11 @@ export function WeekView({ workspaceId }: { workspaceId: string }) {
     return (day: Day) => off.has(dateKey(day));
   }, [daysOff]);
   useWeekKeys(setAnchor, canSchedule ? scheduling.fresh : null);
+  // Share free time: leaving it puts focus back on its button.
+  const shareButton = useRef<HTMLButtonElement>(null);
+  const freeTime = useFreeTime({ onLeave: () => shareButton.current?.focus() });
+  const busy = busyTimes(meetings);
+  const drag = dragOnWeek(freeTime, busy, canSchedule, scheduling.draw);
   // The meeting whose card is open, and the block it opened from.
   // Tied to the week it was opened in: stepping to another week closes it.
   const [peek, setPeek] = useState<{
@@ -375,6 +403,7 @@ export function WeekView({ workspaceId }: { workspaceId: string }) {
             ].join(' · ')}
           </p>
         </div>
+        <ShareFreeButton ref={shareButton} freeTime={freeTime} />
         {canSchedule ? (
           <button
             type="button"
@@ -426,6 +455,8 @@ export function WeekView({ workspaceId }: { workspaceId: string }) {
           {t('calendar.unloaded')}
         </p>
       ) : null}
+
+      <FreeTimeBar freeTime={freeTime} days={week.days} today={today} zone={zone} busy={busy} />
 
       <PhoneList
         days={week.days}
@@ -500,13 +531,14 @@ export function WeekView({ workspaceId }: { workspaceId: string }) {
                 now={now}
                 isToday={sameDay(day, today)}
                 dayOff={isOff(day)}
-                canCreate={canSchedule}
+                canCreate={drag.canCreate}
                 pending={
                   scheduling.pending && placeOn(day, scheduling.pending.start, 1, zone)
                     ? scheduling.pending
                     : null
                 }
-                onDrafted={scheduling.draw}
+                picks={drag.picks}
+                onDrafted={drag.onDrafted}
                 onOpenMeeting={(meeting, block) =>
                   setPeek((open) =>
                     open?.block === block ? null : { meeting, block, firstDay: week.firstDay },

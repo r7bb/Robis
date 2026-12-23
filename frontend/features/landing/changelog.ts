@@ -87,6 +87,25 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-23',
     area: 'Product',
+    title: 'Share free time from the calendar',
+    brief:
+      'Share free time on the calendar lets you drag over open time in the week and copy it as one line, such as "Tue 14:00 to 16:00, Wed 10:00 to 11:00 (Europe/London)".',
+    summary:
+      'Press Share free time beside New meeting and a drag on the week picks open time instead of drawing a meeting, for anyone in the workspace. Picks show outlined in lime, join up when they touch or overlap, and are kept clear of the meetings you are in and of time already gone: a pick across a meeting is trimmed to the free parts, and one wholly taken is refused with a short note. Copy times copies them in your own time zone, with the zone named at the end, and Clear lets them go. A day and two times can be added from the keyboard, or on a phone, where the week is a list. Escape or Done leaves the mode and keeps the picks for next time. Nothing is sent anywhere: the picks stay on the page until you copy them.',
+    checked:
+      'Tests check merging (overlapping, touching, nested and across midnight), trimming around one meeting or several back to back, refusing time taken or gone, which meetings count as busy, the copied line in London, New York and India, across midnight, ending at midnight and over more than a week, and picking by times, including a day the clocks go back. Lint, typecheck and knip pass; it has not yet been looked at in a browser.',
+    feature: {
+      name: 'Share free time',
+      where: 'Calendar, Share free time beside New meeting',
+      layers: [
+        'Screen: drag over open time or add a day and times, picks outlined in lime, Copy times and Clear',
+        'Data: picks kept in the page only, trimmed against the week already loaded; nothing new is stored',
+      ],
+    },
+  },
+  {
+    date: '2026-12-23',
+    area: 'Product',
     title: 'A calm "You\'re clear" when the inbox\'s Priority tab is empty',
     brief:
       'When nothing is left in the inbox\'s Priority tab, it now shows a tick and "You\'re clear" with what lands there next, instead of one grey line.',

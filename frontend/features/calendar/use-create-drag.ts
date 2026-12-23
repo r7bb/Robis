@@ -50,8 +50,10 @@ export function useCreateDrag({
       event.preventDefault();
       setDrag(null);
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    // Caught on the way down, so letting go of a drag is all Escape does:
+    // the page's own Escape (leaving Share free time) sees it was used.
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
   }, [dragging]);
 
   const handlers = enabled
