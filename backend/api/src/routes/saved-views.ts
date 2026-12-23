@@ -38,7 +38,8 @@ import { loadProject } from './projects.ts';
 
 /**
  * Saved views (C1): named board filters. Anyone who can read a project's
- * issues sees its views; members (who shape projects) make and delete them.
+ * issues sees its views; members (who shape projects) make, rename and
+ * delete them.
  * Each change is audited and goes through the idempotency ledger.
  */
 
@@ -241,6 +242,50 @@ export async function savedViewRoutes(app: FastifyInstance, opts: { db: Database
             return present(row!);
           });
           return shape(contracts['savedViews.create'], { view });
+        } catch (error) {
+          if (pgErrorCode(error) === UNIQUE_VIOLATION) {
+            throw ApiError.conflict('A view with that name exists already', 'view_exists');
+          }
+          throw error;
+        }
+      });
+    },
+  );
+
+  serve(
+    app,
+    contracts['savedViews.update'],
+    { preHandler: [requireAuth, requireMembership(db, 'project:update')] },
+    async (request, { params: { viewId }, body }, reply) => {
+      const { workspaceId } = currentMembership(request);
+      if (!isUuid(viewId)) throw ApiError.notFound('View not found');
+      const actor = auditActor(request);
+      return withIdempotency(db, request, reply, 200, async () => {
+        try {
+          const view = await db.transaction(async (tx) => {
+            const [before] = await tx
+              .select(columns)
+              .from(savedViews)
+              .where(and(eq(savedViews.id, viewId), eq(savedViews.workspaceId, workspaceId)))
+              .for('update');
+            if (!before) throw ApiError.notFound('View not found');
+            // The name it has already: nothing changes, and nothing is written down.
+            if (before.name === body.name) return present(before);
+            const [row] = await tx
+              .update(savedViews)
+              .set({ name: body.name })
+              .where(and(eq(savedViews.id, viewId), eq(savedViews.workspaceId, workspaceId)))
+              .returning(columns);
+            await recordAudit(tx, actor, {
+              workspaceId,
+              entityType: 'saved_view',
+              entityId: viewId,
+              eventType: 'saved_view.renamed',
+              payload: { from: before.name, to: row!.name, projectId: row!.projectId },
+            });
+            return present(row!);
+          });
+          return shape(contracts['savedViews.update'], { view });
         } catch (error) {
           if (pgErrorCode(error) === UNIQUE_VIOLATION) {
             throw ApiError.conflict('A view with that name exists already', 'view_exists');

@@ -91,3 +91,11 @@ export function keyColumns(
     folded.includes(column) ? [] : cards.filter((c) => c.status === column).map((c) => c.id),
   );
 }
+
+/**
+ * Every control in the bar is one height: a thumb's on a phone, where a
+ * drop-down's words are 16px (globals.css) and the pills' are near it;
+ * wider, the tight 32px with small words.
+ */
+export const FIELD_CLASS =
+  'h-11 w-full min-w-0 truncate rounded-md border border-line bg-surface px-2 py-1 text-sm text-muted outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60 sm:h-8 sm:text-xs';

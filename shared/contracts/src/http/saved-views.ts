@@ -56,6 +56,14 @@ export const savedViewContracts = {
     status: 201,
     response: z.object({ view: savedView }),
   }),
+  'savedViews.update': contract({
+    method: 'PATCH',
+    path: '/workspaces/:workspaceId/views/:viewId',
+    summary: 'Rename a saved view; names stay unique in its project whatever their case.',
+    params: workspaceParams.extend({ viewId: z.string() }),
+    body: z.object({ name: z.string().trim().min(1, 'Name the view').max(60) }),
+    response: z.object({ view: savedView }),
+  }),
   'savedViews.delete': contract({
     method: 'DELETE',
     path: '/workspaces/:workspaceId/views/:viewId',

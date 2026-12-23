@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-432 routes.
+433 routes.
 
 ## activity
 
@@ -3241,6 +3241,14 @@ Delete a saved view.
 
 - Answers: 204
 - Name: `savedViews.delete`
+
+### `PATCH /workspaces/{workspaceId}/views/{viewId}`
+
+Rename a saved view; names stay unique in its project whatever their case.
+
+- Body: `name` (required)
+- Answers: 200
+- Name: `savedViews.update`
 
 ## webhooks
 

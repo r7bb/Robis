@@ -274,6 +274,41 @@ describe('saved views', () => {
     expect((await save('Bad', { priority: 'SOMEDAY' })).statusCode).toBe(400);
   });
 
+  test('are renamed, audited, a name in use refused, and another workspace sees a 404', async () => {
+    const { owner, workspace, base, save } = await setUp();
+    const view = (await save('Urgnet work', { priority: 'URGENT' })).json().view;
+    await save('Low', { priority: 'LOW' });
+    const rename = (name: string, actor = owner, at = base) =>
+      request(`${at}/views/${view.id}`, { method: 'PATCH', actor, payload: { name } });
+
+    const done = await rename('  Urgent work ');
+    expect(done.statusCode).toBe(200);
+    expect(done.json().view).toMatchObject({ name: 'Urgent work', filter: { priority: 'URGENT' } });
+    expect((await rename('Urgent work')).statusCode).toBe(200);
+    const taken = await rename('LOW');
+    expect(taken.statusCode).toBe(409);
+    expect(taken.json().error).toBe('view_exists');
+    expect((await rename('   ')).statusCode).toBe(400);
+
+    const guest = await createActor('Guest');
+    await addMember(owner, workspace.id, guest, 'GUEST');
+    expect((await rename('Mine now', guest)).statusCode).toBe(403);
+    const stranger = await createActor('Stranger');
+    const elsewhere = await createWorkspace(stranger);
+    expect((await rename('Probe', stranger, `/workspaces/${elsewhere.id}`)).statusCode).toBe(404);
+
+    const { ownerDb } = await getHarness();
+    const audits = await ownerDb
+      .select({ payload: auditEvents.payload })
+      .from(auditEvents)
+      .where(eq(auditEvents.eventType, 'saved_view.renamed'));
+    expect(audits).toHaveLength(1);
+    expect(JSON.parse(audits[0]?.payload ?? '{}')).toMatchObject({
+      from: 'Urgnet work',
+      to: 'Urgent work',
+    });
+  });
+
   test('a guest may read them but not make or delete one', async () => {
     const { owner, workspace, base, save } = await setUp();
     const guest = await createActor('Guest');

@@ -44,6 +44,25 @@ export type Entry = {
 
 export const CHANGELOG: readonly Entry[] = [
   {
+    date: '2026-12-23',
+    area: 'Product',
+    title: 'Rename a saved view',
+    brief:
+      'A saved view can now be renamed in place: Rename beside the view in use, where before it had to be deleted and saved again.',
+    summary:
+      'Changing a saved view’s name meant deleting it and saving the board again under the new one. Now, with a view in use, members see Rename beside Delete. It opens the name in place, already chosen, so typing replaces it; Enter keeps it, and Escape or Cancel lets it go. The view keeps its filters and layout, a name another view of the board already has is refused, and each rename is written to the audit log with the old and new name. Guests can still open views but not rename them.',
+    checked:
+      'An API test that a view is renamed with its filters kept and its name trimmed, that an empty name or one in use is refused, that a guest is refused, that another workspace gets a 404, and that the rename is audited with both names. The saved view tests still pass. Lint, typecheck and knip.',
+    feature: {
+      name: 'Rename a view',
+      where: 'A board’s saved views, Rename beside Delete',
+      layers: [
+        'Screen: Rename on the view in use, the name changed in place',
+        'API: PATCH on a saved view, checked for its workspace and a free name, and audited',
+      ],
+    },
+  },
+  {
     date: '2026-12-22',
     area: 'Product',
     title: 'Open a saved view from the palette',

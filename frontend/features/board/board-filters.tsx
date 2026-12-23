@@ -8,33 +8,22 @@ import {
   ISSUE_PRIORITIES,
   type IssuePriority,
   type IssueStatus,
-  isLaidOut,
   NO_ASSIGNEE,
   NO_CYCLE,
   NO_LABEL,
   NO_RELEASE,
-  plainLayout,
 } from '@robis/shared';
-import { useMutation, useQuery } from '@tanstack/react-query';
-import {
-  type FormEvent,
-  type ReactNode,
-  type RefObject,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-} from 'react';
-import { DeleteButton } from '../../components/delete-button.tsx';
+import { useQuery } from '@tanstack/react-query';
+import { type ReactNode, type RefObject, useEffect, useId, useRef, useState } from 'react';
 import { priorityLabel, statusLabel } from '../../components/ui/badges.tsx';
 import { call } from '../../lib/api.ts';
-import { isFiltered, sameFilter, toggleMine, withField } from '../../lib/board-filter.ts';
+import { isFiltered, toggleMine, withField } from '../../lib/board-filter.ts';
 import { useMyId } from '../../lib/use-people.ts';
 import { useCycles } from '../cycles/use-cycles.ts';
 import { useReleases } from '../releases/use-releases.ts';
-import { SOLID_DISABLED, TOOL_BUTTON } from './board-classes.ts';
+import { FIELD_CLASS, TOOL_BUTTON } from './board-classes.ts';
 import { type FilterChoice, filterChips } from './filter-chips.ts';
-import { useSavedViews } from './use-saved-views.ts';
+import { SavedViews } from './saved-views.tsx';
 
 /**
  * The board's filter bar (C1): narrow by status, priority, assignee and
@@ -42,13 +31,6 @@ import { useSavedViews } from './use-saved-views.ts';
  * view of its own. The filter itself lives in the URL; this only edits it.
  */
 
-/**
- * Every control in the bar is one height: a thumb's on a phone, where a
- * drop-down's words are 16px (globals.css) and the pills' are near it;
- * wider, the tight 32px with small words.
- */
-const FIELD_CLASS =
-  'h-11 w-full min-w-0 truncate rounded-md border border-line bg-surface px-2 py-1 text-sm text-muted outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60 sm:h-8 sm:text-xs';
 /** The bar's own buttons: Mine and Filter, one height with the chips beside them. */
 const PILL =
   'inline-flex h-11 items-center gap-1.5 rounded-full border border-line bg-raised px-3.5 text-sm text-muted shadow-card transition-colors hover:border-muted/40 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 sm:h-8 sm:px-3 sm:text-xs';
@@ -365,190 +347,5 @@ function FilterSelect({
         </option>
       ))}
     </select>
-  );
-}
-
-/**
- * The project's saved views: pick one (its filter, in its layout), keep the
- * current filter and layout, or delete the one in use.
- */
-function SavedViews({
-  workspaceId,
-  projectId,
-  filter,
-  layout,
-  onChange,
-  onPickView,
-  canEdit,
-}: {
-  workspaceId: string;
-  projectId: string;
-  filter: BoardFilter;
-  layout: BoardLayout;
-  onChange: (next: BoardFilter) => void;
-  onPickView: (filter: BoardFilter, layout: BoardLayout) => void;
-  canEdit: boolean;
-}) {
-  const { views: all, refresh } = useSavedViews(workspaceId, projectId);
-  const remove = useMutation({
-    mutationFn: (viewId: string) =>
-      call(contracts['savedViews.delete'], { params: { workspaceId, viewId } }),
-    onSuccess: refresh,
-  });
-
-  // A filter and layout together are unique per project, so at most one view
-  // matches; the plain board is never a view.
-  const shaped = isFiltered(filter) || isLaidOut(layout);
-  const current = shaped
-    ? all.find((view) => sameFilter(view.filter, filter) && sameLayout(view.layout, layout))
-    : undefined;
-
-  let action: ReactNode = null;
-  if (canEdit && current) {
-    action = (
-      <DeleteButton
-        kind="saved view"
-        name={current.name}
-        onConfirm={() => remove.mutateAsync(current.id).then(() => undefined)}
-      />
-    );
-  } else if (canEdit && shaped) {
-    action = (
-      <SaveView
-        workspaceId={workspaceId}
-        projectId={projectId}
-        filter={filter}
-        layout={layout}
-        onSaved={refresh}
-      />
-    );
-  }
-
-  return (
-    <>
-      {all.length > 0 && (
-        <select
-          value={current?.id ?? ''}
-          onChange={(event) => {
-            const view = all.find((v) => v.id === event.target.value);
-            if (view) onPickView(view.filter, view.layout);
-            else onChange({});
-          }}
-          aria-label="Saved view"
-          data-shortcut="views"
-          className={[
-            FIELD_CLASS,
-            '!w-auto max-w-48 rounded-full px-3',
-            current ? 'border-accent/60 text-content' : '',
-          ].join(' ')}
-        >
-          <option value="">{shaped && !current ? 'Unsaved view' : 'All issues'}</option>
-          {all.map((view) => (
-            <option key={view.id} value={view.id}>
-              {view.name}
-            </option>
-          ))}
-        </select>
-      )}
-      {action}
-      {remove.error && (
-        <p role="alert" className="basis-full text-xs text-danger-soft">
-          {(remove.error as Error).message}
-        </p>
-      )}
-    </>
-  );
-}
-
-/** Two layouts that show the board the same way. */
-function sameLayout(a: BoardLayout, b: BoardLayout): boolean {
-  return JSON.stringify(plainLayout(a)) === JSON.stringify(plainLayout(b));
-}
-
-/** Name the current filter and layout and keep them as a view. */
-function SaveView({
-  workspaceId,
-  projectId,
-  filter,
-  layout,
-  onSaved,
-}: {
-  workspaceId: string;
-  projectId: string;
-  filter: BoardFilter;
-  layout: BoardLayout;
-  onSaved: () => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const [name, setName] = useState('');
-  const save = useMutation({
-    mutationFn: () =>
-      call(contracts['savedViews.create'], {
-        params: { workspaceId, projectId },
-        body: { name: name.trim(), filter, layout },
-      }),
-    onSuccess: () => {
-      setName('');
-      setOpen(false);
-      onSaved();
-    },
-  });
-
-  if (!open) {
-    return (
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        // The board's V key (C2) lands here when there is no view to pick yet.
-        data-shortcut="views"
-        className={TOOL_BUTTON}
-      >
-        Save view…
-      </button>
-    );
-  }
-
-  function onSubmit(event: FormEvent) {
-    event.preventDefault();
-    if (name.trim()) save.mutate();
-  }
-
-  return (
-    <form onSubmit={onSubmit} className="flex flex-wrap items-center gap-2">
-      <input
-        value={name}
-        onChange={(event) => setName(event.target.value)}
-        name="view-name"
-        autoComplete="off"
-        maxLength={60}
-        // biome-ignore lint/a11y/noAutofocus: opened on purpose by the button just pressed
-        autoFocus
-        placeholder="Name it, e.g. My urgent work…"
-        aria-label="View name"
-        className={`${FIELD_CLASS} max-w-xs flex-1 basis-48`}
-      />
-      <button
-        type="submit"
-        disabled={save.isPending || !name.trim()}
-        className={`h-11 rounded-md bg-accent px-3 text-sm font-medium text-accent-contrast hover:bg-accent-hover sm:h-8 sm:text-xs ${SOLID_DISABLED}`}
-      >
-        {save.isPending ? 'Saving…' : 'Save'}
-      </button>
-      <button
-        type="button"
-        onClick={() => {
-          save.reset();
-          setOpen(false);
-        }}
-        className={TOOL_BUTTON}
-      >
-        Cancel
-      </button>
-      {save.error && (
-        <p role="alert" className="w-full text-xs text-danger-soft">
-          {(save.error as Error).message}
-        </p>
-      )}
-    </form>
   );
 }

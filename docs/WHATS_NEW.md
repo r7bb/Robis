@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Rename a saved view** (2026-12-23). A saved view can now be renamed in
+  place: Rename beside the view in use, where before it had to be deleted
+  and saved again.
 - **Open a saved view from the palette** (2026-12-22). On a board, the
   command palette now offers its saved views: Open a saved view lists them,
   and typing a view’s name finds it straight away.
