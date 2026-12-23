@@ -18,7 +18,6 @@ import { RoomTabs } from '../chat/room-tabs.tsx';
 import type { ChannelSummary } from '../chat/types.ts';
 import { useCreateChannel } from '../chat/use-chat.ts';
 import { useMarkAllRead, useMutedRooms, useMuteRoom, useUnread } from '../chat/use-reads.ts';
-import { StoriesStrip } from '../stories/stories-strip.tsx';
 import type { FrameChat } from './frame-chat.tsx';
 
 /**
@@ -214,8 +213,6 @@ export function ChatBody({
           </OverflowBar>
         </div>
       </header>
-
-      <StoriesStrip members={members} />
 
       <div ref={messagesRef} className="flex min-h-0 flex-1">
         <ChatView

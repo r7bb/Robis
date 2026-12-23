@@ -113,13 +113,16 @@ export function MenuTip() {
   if (!text) return null;
   return (
     // From the same left edge as the messages above it and the box below.
-    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-line px-4 py-1.5 text-xs text-faint">
-      <span>Tip: {text}</span>
+    // One short line: the words give way before the button does.
+    <p className="flex items-center gap-2 whitespace-nowrap border-t border-line px-4 py-1 text-[11px] text-faint">
+      <span className="min-w-0 truncate" title={text}>
+        {text}
+      </span>
       <button
         type="button"
         onClick={() => markTipSeen('message-menu')}
         // A finger's height on a phone, without making the strip taller.
-        className="-my-3.5 inline-flex min-h-11 items-center rounded px-1.5 text-accent-soft transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft sm:my-0 sm:min-h-0 sm:py-0.5"
+        className="-my-3.5 inline-flex min-h-11 shrink-0 items-center rounded px-1.5 text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft sm:my-0 sm:min-h-0 sm:py-0.5"
       >
         Got it
       </button>

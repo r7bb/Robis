@@ -12,7 +12,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { Avatar, orbStyle } from '../../components/ui/avatar.tsx';
+import { Avatar, patternStyle } from '../../components/ui/avatar.tsx';
 import { ApiError, BASE_URL, call, type Me } from '../../lib/api.ts';
 import { segmentedStyle } from '../../lib/segmented.ts';
 import { PhotoEditor } from '../photo-editor/photo-editor.tsx';
@@ -310,10 +310,7 @@ function Preview({
   const start = align === 'start';
   return (
     <div className={start ? 'flex items-center gap-5' : 'flex flex-col items-center'}>
-      <div
-        className="shrink-0 rounded-full p-1 ring-1 ring-line transition-shadow duration-500 data-[chosen=true]:shadow-[0_0_60px_-10px] data-[chosen=true]:shadow-accent/60"
-        data-chosen={chosen !== null}
-      >
+      <div className="shrink-0 rounded-full p-1 ring-1 ring-line">
         <Avatar
           name={user?.name ?? '?'}
           seed={user?.id}
@@ -374,7 +371,9 @@ function PatternGrid({
                 aria-pressed={selected}
                 onClick={() => onPick(seed)}
                 disabled={busy}
-                style={orbStyle(seed)}
+                style={patternStyle(seed)}
+                // A plain colour: the preview above shows it with the initials.
+                // No letters here, so the button's name stays its own.
                 className={`aspect-square w-full rounded-full transition-[transform,box-shadow] duration-200 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
                   selected ? 'ring-2 ring-content ring-offset-2 ring-offset-surface' : ''
                 }`}

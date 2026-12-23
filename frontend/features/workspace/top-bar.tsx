@@ -8,7 +8,7 @@ import { NotificationBell } from '../../components/notification-bell.tsx';
 import { SearchBox } from '../../components/search-box.tsx';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { Kbd } from '../../components/ui/kbd.tsx';
-import { DemoBadge, RoleBadge } from '../../components/ui/primitives.tsx';
+import { DemoBadge } from '../../components/ui/primitives.tsx';
 import type { Me } from '../../lib/api.ts';
 import { may } from '../../lib/permissions.ts';
 import { PushPausedMark } from '../account/push-paused-mark.tsx';
@@ -107,18 +107,10 @@ export function TopBar({
             className="shrink-0 text-muted"
           />
         </button>
-        <span
-          className="hidden truncate font-semibold tracking-tight text-content md:inline"
-          title={workspaceName}
-        >
+        <span className="hidden truncate font-medium text-content md:inline" title={workspaceName}>
           {workspaceName}
         </span>
-        {/* Badges only where there is room beside the name; the banner above says a demo is a demo. */}
-        {role ? (
-          <span className="crumb-badge hidden shrink-0 xl:inline-flex">
-            <RoleBadge role={role} />
-          </span>
-        ) : null}
+        {/* Only where there is room beside the name; the banner above says a demo is a demo. */}
         {demo ? (
           <span className="crumb-badge hidden shrink-0 lg:inline-flex">
             <DemoBadge />

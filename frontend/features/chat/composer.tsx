@@ -252,11 +252,11 @@ export function Composer({
       <div className="mt-1.5 flex items-center justify-between gap-3">
         {/* `[&>div]:flex`: Replies comes in its own box, which as a block would
             sit its button on a text line, lower than Photo and Camera. */}
-        <div className="flex shrink-0 items-center gap-1.5 [&>div]:flex">
+        <div className="flex shrink-0 items-center gap-0.5 [&>div]:flex">
           {onPicture ? (
             <PictureButtons disabled={disabled} sending={sendingPicture} onPicture={onPicture} />
           ) : null}
-          <ReplyPicker above framed disabled={disabled} onPick={putReply} />
+          <ReplyPicker above look="icon" disabled={disabled} onPick={putReply} />
         </div>
         <p className="composer-keys min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap text-right text-[10px] text-faint">
           <kbd className="rounded border border-line px-1">Enter</kbd> to send,{' '}

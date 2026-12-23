@@ -99,7 +99,7 @@ export function SearchBox({
           keepSearch(input);
           router.push(searchHref(workspaceId, input));
         }}
-        placeholder="Search issues, docs, chat and spaces…"
+        placeholder="Search"
         aria-label="Search this workspace"
         className={`w-full text-ellipsis rounded-lg border border-line/80 bg-raised py-2 pl-9 ${trailing ? 'pr-16' : 'pr-3'} text-sm text-content outline-none transition placeholder:text-faint focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60 [&::-webkit-search-cancel-button]:hidden`}
       />

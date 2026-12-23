@@ -5,13 +5,14 @@ import { type CSSProperties, useState } from 'react';
 import { BASE_URL } from '../../lib/api.ts';
 
 /**
- * A person's picture: their photo, a generated orb, or their initials.
+ * A person's picture: their photo, or their initials on a flat colour.
  *
  * Photos load from the API with the session cookie, which checks that the
  * viewer shares a workspace with the person; if that fails for any reason
- * the initials show instead of a broken image. A generated avatar is drawn
- * here from its seed, so it costs no request and reveals nothing. Initials
- * remain for anyone who has not chosen a picture yet.
+ * the initials show instead of a broken image. A generated avatar is the
+ * initials on a colour taken from its seed, so it costs no request, reveals
+ * nothing, and still says whose it is at a glance. Anyone who has not chosen
+ * a picture yet gets the same, coloured from their id.
  *
  * Colours come from a hash of the seed (usually the user id), so they are
  * stable across sessions and devices with no state to keep in sync.
@@ -40,9 +41,22 @@ function hueFor(seed: string): number {
 }
 
 /**
- * The generated avatar: two soft light sources over a deep base, angled by
- * the seed. Deliberately abstract -- a face or a cartoon would say something
- * about the person that they did not choose.
+ * The flat circle behind generated initials. A chosen pattern takes any hue
+ * on the wheel, so the picker can offer more than eight; the default takes
+ * one of the spaced hues above. Saturation and lightness are low and fixed,
+ * so white letters read on every hue and no colour shouts.
+ */
+export function patternStyle(seed: string): CSSProperties {
+  return { backgroundColor: `hsl(${hashOf(seed) % 360} 35% 30%)` };
+}
+
+const defaultStyle = (seed: string): CSSProperties => ({
+  backgroundColor: `hsl(${hueFor(seed)} 35% 30%)`,
+});
+
+/**
+ * Two soft light sources over a deep base, angled by the seed: the profile
+ * cover drawn when no picture is chosen. Deliberately abstract.
  */
 export function orbStyle(seed: string): CSSProperties {
   const hash = hashOf(seed);
@@ -60,7 +74,7 @@ export function orbStyle(seed: string): CSSProperties {
   };
 }
 
-/** First letters of the first two words -- "Ada Lovelace" becomes "AL". */
+/** First letters of the first two words: "Ada Lovelace" becomes "AL". */
 function initialsOf(name: string): string {
   const letters = name
     .trim()
@@ -102,7 +116,7 @@ export function Avatar({
   // Remembered per URL: a new picture (a new `?v=`) gets a fresh attempt
   // instead of inheriting an earlier failure.
   const [brokenUrl, setBrokenUrl] = useState<string | null>(null);
-  const base = `inline-flex shrink-0 select-none items-center justify-center overflow-hidden rounded-full font-semibold ${SIZES[size]} ${className}`;
+  const base = `inline-flex shrink-0 select-none items-center justify-center overflow-hidden rounded-full font-medium ${SIZES[size]} ${className}`;
 
   if (avatar?.kind === 'photo' && brokenUrl !== avatar.url) {
     return (
@@ -122,21 +136,15 @@ export function Avatar({
     );
   }
 
-  if (avatar?.kind === 'generated') {
-    return <span className={base} style={orbStyle(avatar.seed)} aria-hidden="true" />;
-  }
-
-  const hue = hueFor(seed ?? name);
+  const style =
+    avatar?.kind === 'generated' ? patternStyle(avatar.seed) : defaultStyle(seed ?? name);
 
   return (
     <span
-      className={base}
-      style={{
-        backgroundColor: `hsl(${hue} 60% 30%)`,
-        color: `hsl(${hue} 90% 88%)`,
-      }}
-      // The initials are decorative -- the name is always rendered beside
-      // this -- so the circle is hidden rather than read out twice.
+      className={`${base} text-white/90`}
+      style={style}
+      // The initials are decorative (the name is always rendered beside
+      // this), so the circle is hidden rather than read out twice.
       aria-hidden="true"
     >
       {initialsOf(name)}

@@ -1,5 +1,6 @@
 'use client';
 
+import { CameraIcon, ImageIcon } from '@phosphor-icons/react';
 import { useId, useRef, useState } from 'react';
 import { useCoarsePointer } from '../../lib/use-coarse-pointer.ts';
 import { useModalDialog } from '../../lib/use-modal-dialog.ts';
@@ -12,8 +13,9 @@ import { CameraCapture } from '../welcome/camera-capture.tsx';
  * screenshot into the box is the third way, handled by the composer.
  */
 
-const QUIET =
-  'rounded-md border border-line px-2 py-0.5 text-[11px] text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50';
+/** A 28px icon button, quiet until pointed at, as Replies beside it is. */
+const ICON_BUTTON =
+  'inline-flex size-7 items-center justify-center rounded-md text-faint transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50';
 
 export function PictureButtons({
   disabled,
@@ -63,22 +65,24 @@ export function PictureButtons({
       />
       <button
         type="button"
-        className={QUIET}
+        className={ICON_BUTTON}
         disabled={disabled || sending}
         onClick={() => fileInput.current?.click()}
-        // Names start with the word shown, so speech control can say it (C9).
+        // Names start with the word in the tooltip, so speech control can say it (C9).
         aria-label={sending ? 'Sending a picture' : 'Photo: send a picture'}
+        title={sending ? 'Sending a picture' : 'Photo'}
       >
-        {sending ? 'Sending…' : 'Photo'}
+        <ImageIcon size={16} aria-hidden="true" />
       </button>
       <button
         type="button"
-        className={QUIET}
+        className={ICON_BUTTON}
         disabled={disabled || sending}
         onClick={() => (coarse ? cameraInput.current?.click() : setCamera(true))}
         aria-label="Camera: take a photo"
+        title="Camera"
       >
-        Camera
+        <CameraIcon size={16} aria-hidden="true" />
       </button>
       {camera ? (
         <CameraDialog

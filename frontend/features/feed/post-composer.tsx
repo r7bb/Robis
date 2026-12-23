@@ -256,7 +256,7 @@ export function PostComposer({
         >
           Poll
         </button>
-        <ReplyPicker framed onPick={putReply} />
+        <ReplyPicker look="framed" onPick={putReply} />
         <div aria-live="polite" className="min-w-0 flex-1">
           {error ? <p className="text-xs text-danger-soft">{error}</p> : null}
         </div>

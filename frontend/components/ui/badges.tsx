@@ -23,10 +23,12 @@ const PRIORITY_STYLES: Record<IssuePriority, Style | null> = {
   // Rendered as nothing: "nobody has triaged this" is the absence of a
   // priority, and giving it a badge would make the common case the loudest.
   NONE: null,
-  LOW: { label: 'Low', className: 'border-slate-400/30 bg-slate-400/10 text-slate-300' },
-  MEDIUM: { label: 'Medium', className: 'border-sky-400/30 bg-sky-400/10 text-sky-300' },
-  HIGH: { label: 'High', className: 'border-amber-400/35 bg-amber-400/10 text-amber-300' },
-  URGENT: { label: 'Urgent', className: 'border-rose-400/40 bg-rose-400/15 text-rose-300' },
+  // Plain words, no pill: only the two that ask for attention take a colour,
+  // so a red chip on a card means overdue and nothing else.
+  LOW: { label: 'Low', className: 'text-faint' },
+  MEDIUM: { label: 'Medium', className: 'text-faint' },
+  HIGH: { label: 'High', className: 'text-amber-300' },
+  URGENT: { label: 'Urgent', className: 'text-rose-300' },
 };
 
 const STATUS_STYLES: Record<IssueStatus, { dot: string; text: string }> = {
@@ -52,9 +54,7 @@ export function PriorityBadge({ priority }: { priority: IssuePriority }) {
   if (!style) return null;
 
   return (
-    <span
-      className={`whitespace-nowrap rounded-full border px-1.5 py-px text-[11px] font-medium ${style.className}`}
-    >
+    <span className={`whitespace-nowrap text-[11px] font-medium ${style.className}`}>
       {style.label}
     </span>
   );

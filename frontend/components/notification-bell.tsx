@@ -70,7 +70,7 @@ export function NotificationBell() {
           <span
             data-bump={bump.on || undefined}
             onAnimationEnd={bump.done}
-            className="ml-1.5 inline-block rounded-full bg-accent px-1.5 py-0.5 text-[10px] font-semibold text-accent-contrast"
+            className="ml-1.5 inline-block text-xs tabular-nums text-muted"
           >
             {unread}
             <span className="sr-only"> unread</span>
@@ -89,7 +89,7 @@ export function NotificationBell() {
           <InboxList
             view={view}
             layout="panel"
-            heading={<span className="text-sm font-semibold text-content">Notifications</span>}
+            heading={<span className="text-sm font-medium text-content">Notifications</span>}
             onEntryOpen={() => setOpen(false)}
           />
         </div>

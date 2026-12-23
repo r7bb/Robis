@@ -1,5 +1,6 @@
 'use client';
 
+import { LightningIcon } from '@phosphor-icons/react';
 import Link from 'next/link';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useSavedReplies } from './use-saved-replies.ts';
@@ -11,19 +12,25 @@ import { useSavedReplies } from './use-saved-replies.ts';
  */
 const PLAIN =
   'rounded px-1.5 py-0.5 text-xs text-faint transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50';
-/** Framed like the Photo and Camera buttons it sits beside in chat. */
+/** Framed, beside a post box. */
 const FRAMED =
   'rounded-md border border-line px-2 py-0.5 text-[11px] text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50';
+/** A 28px icon, like the Photo and Camera buttons it sits beside in chat. */
+const ICON =
+  'inline-flex size-7 items-center justify-center rounded-md text-faint transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50';
+
+type Look = 'plain' | 'framed' | 'icon';
+const LOOKS: Record<Look, string> = { plain: PLAIN, framed: FRAMED, icon: ICON };
 
 export function ReplyPicker({
   onPick,
   above = false,
-  framed = false,
+  look = 'plain',
   disabled = false,
 }: {
   onPick: (words: string) => void;
   above?: boolean;
-  framed?: boolean;
+  look?: Look;
   disabled?: boolean;
 }) {
   const [open, setOpen] = useState(false);
@@ -61,9 +68,17 @@ export function ReplyPicker({
           setOpen(!open);
         }}
         title="Saved replies"
-        className={framed ? FRAMED : PLAIN}
+        className={LOOKS[look]}
       >
-        Replies
+        {look === 'icon' ? (
+          <>
+            <LightningIcon size={16} aria-hidden="true" />
+            {/* The word stays for its name, and for anything that finds the button by it. */}
+            <span className="sr-only">Replies</span>
+          </>
+        ) : (
+          'Replies'
+        )}
       </button>
       {open ? (
         <div

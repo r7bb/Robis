@@ -144,8 +144,8 @@ function TimeChip({ time }: { time: EstimateLine }) {
   return (
     <span
       title={time.title}
-      className={`rounded-full px-1.5 py-0.5 text-[10px] font-medium tabular-nums ${
-        time.over ? 'bg-amber-400/10 text-amber-200' : 'text-faint'
+      className={`text-[10px] font-medium tabular-nums ${
+        time.over ? 'text-amber-200' : 'text-faint'
       }`}
     >
       <span aria-hidden="true">{time.text}</span>
@@ -189,10 +189,7 @@ function CardChips({
     <>
       {dueOn ? <DueChip dueOn={dueOn} finished={finished} /> : null}
       {away ? (
-        <span
-          title={away}
-          className="rounded-full border border-line px-1.5 py-0.5 text-[10px] font-medium text-muted"
-        >
+        <span title={away} className="text-[10px] font-medium text-muted">
           <span aria-hidden="true">Away</span>
           <span className="sr-only">{away}</span>
         </span>
@@ -204,10 +201,7 @@ function CardChips({
       <CommentChip comments={comments} />
       {blocked && !finished ? <BlockedChip title={blockedTitle(waitingOn)} /> : null}
       {holds ? (
-        <span
-          title={holds.title}
-          className="rounded-full border border-line px-1.5 py-0.5 text-[10px] font-medium text-muted"
-        >
+        <span title={holds.title} className="text-[10px] font-medium text-muted">
           <span aria-hidden="true">{holds.text}</span>
           <span className="sr-only">{holds.title}</span>
         </span>
@@ -223,7 +217,7 @@ function CarriedChip({ carriedOver, finished }: { carriedOver: number; finished:
   return (
     <span
       title={`Carried on unfinished from ${carriedOver} earlier ${carriedOver === 1 ? 'cycle' : 'cycles'}`}
-      className="rounded-full border border-amber-400/40 bg-amber-400/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-200"
+      className="text-[10px] font-medium text-amber-200"
     >
       {carried}
     </span>
@@ -236,7 +230,7 @@ function AskedChip({ askedFor }: { askedFor: number }) {
   return (
     <span
       title={`Asked for ${askedFor} more ${askedFor === 1 ? 'time' : 'times'}: ${askedFor === 1 ? 'an issue' : 'issues'} from triage marked a copy of this one`}
-      className="rounded-full border border-sky-400/40 bg-sky-400/10 px-1.5 py-0.5 text-[10px] font-medium text-sky-200"
+      className="text-[10px] font-medium text-sky-200"
     >
       <span aria-hidden="true">+{askedFor} asked</span>
       <span className="sr-only">
@@ -303,9 +297,7 @@ function ProgressChip({
   return (
     <span
       title={`${progress.done} of ${progress.total} ${noun} done`}
-      className={`rounded-full px-1.5 py-0.5 text-[10px] font-medium tabular-nums ${
-        all ? 'bg-emerald-400/10 text-emerald-300' : 'text-faint'
-      }`}
+      className={`text-[10px] font-medium tabular-nums ${all ? 'text-emerald-300' : 'text-faint'}`}
     >
       <span aria-hidden="true">
         {mark ? `${mark} ` : ''}

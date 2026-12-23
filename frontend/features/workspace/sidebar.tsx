@@ -34,16 +34,20 @@ import { HereStack } from './here-stack.tsx';
 import { StarredIssues } from './starred-issues.tsx';
 
 /**
- * The left rail, and the only list of where things are: the boards, the
- * docs, and three quiet ways to the rest. Rooms and people are in the chat
+ * The left rail, and the only list of where things are: the ways to each
+ * page at the top, then the boards and the docs. Rooms and people are in the chat
  * on the right, so nothing here repeats them. Dimmer than the board, which
  * is what the eye is for.
  */
 
 const ROW =
-  'flex w-full items-center justify-between gap-2 rounded-md px-2 py-1 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';
+  'flex h-8 w-full items-center justify-between gap-2 rounded-md px-2 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';
+// The page you are on is marked by weight and a faint wash, not the accent,
+// which is kept for what asks for action.
 const rowTone = (active: boolean) =>
-  active ? 'bg-accent/15 text-content' : 'text-muted hover:bg-raised hover:text-content';
+  active
+    ? 'bg-content/[0.06] font-medium text-content'
+    : 'text-muted hover:bg-raised hover:text-content';
 
 /** A section title with a + that opens a one-line form for a new one. */
 function AddableSection({
@@ -436,13 +440,15 @@ export function Sidebar({
           Close
         </button>
       ) : null}
+      <div className="space-y-px">
+        <DirectLink workspaceId={workspaceId} />
+        <MoreLinks workspaceId={workspaceId} />
+      </div>
       <StarredIssues workspaceId={workspaceId} />
       <Boards workspaceId={workspaceId} activeId={projectId} role={role} />
       <Docs workspaceId={workspaceId} role={role} />
 
-      <div className="mt-auto space-y-3 pt-2">
-        <DirectLink workspaceId={workspaceId} />
-        <MoreLinks workspaceId={workspaceId} />
+      <div className="mt-auto pt-2">
         {role ? (
           // Collapsed: six labelled buttons for something changed once per workspace.
           <details className="px-2">
