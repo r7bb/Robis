@@ -1,28 +1,22 @@
 'use client';
 
-import type { Avatar as AvatarRef, MessageReaction, UserStatus } from '@robis/shared';
-import Link from 'next/link';
-import { Fragment, useCallback, useEffect, useReducer, useRef, useState } from 'react';
-import { DeleteButton } from '../../components/delete-button.tsx';
+import type { Avatar as AvatarRef, MessageReaction } from '@robis/shared';
+import {
+  type CSSProperties,
+  Fragment,
+  useCallback,
+  useEffect,
+  useReducer,
+  useRef,
+  useState,
+} from 'react';
 import { EmptyView } from '../../components/empty-view.tsx';
-import { Avatar } from '../../components/ui/avatar.tsx';
-import { BASE_URL } from '../../lib/api.ts';
-import { personHref } from '../../lib/links.ts';
-import { type PersonFacts, personTitle } from '../../lib/person-title.ts';
-import { quotePreview } from '../../lib/quote-preview.ts';
-import { formatDaySeparator, formatExact, formatTime, isSameDay } from '../../lib/time.ts';
+import { formatDaySeparator, isSameDay } from '../../lib/time.ts';
 import { useArrivals } from '../../lib/use-arrivals.ts';
 import { useMemberFacts, useMemberStatuses } from '../../lib/use-member-avatars.ts';
 import { usePeople } from '../../lib/use-people.ts';
 import { useReducedMotion } from '../../lib/use-reduced-motion.ts';
 import { useScrollToHash } from '../../lib/use-scroll-to-hash.ts';
-import { AskFromMessage } from '../asks/ask-from-message.tsx';
-import { AskMark } from '../asks/ask-mark.tsx';
-import { IssueFromMessage } from '../assist/issue-from-message.tsx';
-import { RemindMe } from '../reminders/remind-me.tsx';
-import { StatusEmoji } from '../status/status-emoji.tsx';
-import { StoryRing } from '../stories/story-ring.tsx';
-import { messageWordsLook } from './big-emoji.ts';
 import {
   EDIT_LAST_MESSAGE,
   firstUnread,
@@ -31,39 +25,35 @@ import {
   lastOwnMessage,
   namesMe,
 } from './chat-place.ts';
-import { CopyMessageLink, CopyMessageText } from './copy-message-link.tsx';
-import { MarkUnreadButton } from './mark-unread.tsx';
-import { MessageBody } from './message-body.tsx';
-import { EditMessage } from './message-edit.tsx';
 import { MessageMenu } from './message-menu.tsx';
-import { PinButton, PinnedMark } from './message-pins.tsx';
-import { MessageReactions, ReactPicker, useReactTo } from './message-reactions.tsx';
-import { ReplyButton, ReplyQuote, useReplyStart } from './message-reply.tsx';
-import { SaveButton } from './message-save.tsx';
+import { useReactTo } from './message-reactions.tsx';
+import { useReplyStart } from './message-reply.tsx';
+import { MessageRow, ReadReceipt, SendingBubble } from './message-row.tsx';
+import { deliveryOf, newestOwnId, type RoomReader, readersOf } from './receipts.ts';
+import { placeInRun } from './runs.ts';
 import type { ChatMessage } from './types.ts';
 import { type OlderPage, useSeekMessage } from './use-seek-message.ts';
 import { useSwipeReply } from './use-swipe-reply.ts';
+import { WALLPAPER_OPACITY, WALLPAPER_SIZE, wallpaperUrl } from './wallpaper.ts';
+import './chat.css';
 
 /**
- * The transcript.
+ * The transcript, as a messaging app draws one: bubbles over the Robis
+ * wallpaper, yours on the right, everyone else's on the left.
  *
  * Two pieces of grouping do most of the work of making a chat log readable:
- * a date separator when the day changes, and suppressing the avatar and name
- * on consecutive messages from one person. Without them every line carries
- * the same header and the eye has nothing to anchor on.
+ * a date separator when the day changes, and runs of consecutive messages
+ * from one person (runs.ts), which carry the name and the face only once.
+ * Without them every line carries the same header and the eye has nothing
+ * to anchor on.
  */
 
-/** Consecutive messages group only if they are also close in time. */
-const GROUP_WINDOW_MS = 5 * 60_000;
-
-function groupsWith(message: ChatMessage, previous: ChatMessage | undefined): boolean {
-  if (!previous) return false;
-  if (previous.authorId !== message.authorId) return false;
-  if (!isSameDay(previous.createdAt, message.createdAt)) return false;
-
-  const gap = new Date(message.createdAt).getTime() - new Date(previous.createdAt).getTime();
-  return gap < GROUP_WINDOW_MS;
-}
+/** The wallpaper behind the messages, faint for each scheme (chat.css picks one). */
+const WALLPAPER: CSSProperties = {
+  ['--chat-wallpaper-dark' as string]: wallpaperUrl(WALLPAPER_OPACITY.dark),
+  ['--chat-wallpaper-light' as string]: wallpaperUrl(WALLPAPER_OPACITY.light),
+  backgroundSize: `${WALLPAPER_SIZE}px ${WALLPAPER_SIZE}px`,
+};
 
 /** Within this of the end, the reader is reading the latest and stays with it. */
 const PINNED_WITHIN_PX = 40;
@@ -82,6 +72,8 @@ export function MessageList({
   hasOlder,
   loadingOlder,
   loaded = true,
+  readers = [],
+  sending = null,
 }: {
   workspaceId: string;
   messages: ChatMessage[];
@@ -100,6 +92,10 @@ export function MessageList({
   loadingOlder: boolean;
   /** Its history has come, so what turns up from now on arrived live. */
   loaded?: boolean;
+  /** How far each other member has read, for the ticks and "Read by". */
+  readers?: readonly RoomReader[];
+  /** Words you sent that the server has not answered for yet, shown as your bubble. */
+  sending?: string | null;
 }) {
   const scroller = useRef<HTMLDivElement>(null);
   /** The column of messages, watched for growth while the reader is at the end. */
@@ -112,6 +108,19 @@ export function MessageList({
   const { people } = usePeople(workspaceId);
   const myHandle = (currentUserId && people.get(currentUserId)?.username) || null;
   const facts = useMemberFacts();
+  const newestMine = newestOwnId(messages, currentUserId);
+  const nameOf = (userId: string) => people.get(userId)?.name ?? 'Someone';
+  // Ticks on each of yours; who has read it under the newest of yours only.
+  const deliveryFor = (message: ChatMessage) =>
+    message.authorId === currentUserId ? deliveryOf(message.createdAt, readers) : null;
+  const receiptFor = (message: ChatMessage) =>
+    message.id === newestMine ? (
+      <ReadReceipt
+        readers={readersOf(message.createdAt, readers)}
+        nameOf={nameOf}
+        avatars={avatars}
+      />
+    ) : null;
   const reactTo = useReactTo(workspaceId);
   const reactInMenu = (messageId: string, reaction: MessageReaction, on: boolean) => {
     const message = messages.find((m) => m.id === messageId);
@@ -251,11 +260,18 @@ export function MessageList({
     // would otherwise shrink to the scroller's height, and a long conversation
     // would overflow upward, past the top, where no scrolling reaches; and
     // `min-h-0` lets the scroller itself be shorter than its content.
-    <div className="relative flex min-h-0 flex-1 flex-col">
-      <div ref={scroller} className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-3">
+    <div data-chat-wallpaper style={WALLPAPER} className="relative flex min-h-0 flex-1 flex-col">
+      <div
+        ref={scroller}
+        data-chat-list
+        className="flex min-h-0 flex-1 flex-col overflow-y-auto px-2 py-3 sm:px-3"
+      >
         <div ref={messagesColumn} className="flex min-h-full shrink-0 flex-col justify-end">
           {quotedMissing ? (
-            <p role="status" className="mb-3 text-center text-xs text-faint">
+            <p
+              role="status"
+              className="mx-auto mb-3 rounded-full bg-raised px-3 py-1 text-center text-xs text-faint shadow-sm"
+            >
               That message is too far back to find here.
             </p>
           ) : null}
@@ -265,7 +281,7 @@ export function MessageList({
                 type="button"
                 onClick={() => void onLoadOlder()}
                 disabled={loadingOlder}
-                className="rounded-full border border-line px-3 py-1 text-xs text-muted transition-colors hover:border-accent-soft hover:text-content disabled:opacity-50"
+                className="rounded-full border border-line bg-raised px-3 py-1 text-xs text-muted shadow-sm transition-colors hover:border-accent-soft hover:text-content disabled:opacity-50"
               >
                 {loadingOlder ? 'Loading…' : 'Load earlier messages'}
               </button>
@@ -280,11 +296,12 @@ export function MessageList({
             <LoadingMessages />
           )}
 
-          <ol className="space-y-0.5">
+          <ol>
             {messages.map((message, index) => {
               const previous = messages[index - 1];
-              const grouped = groupsWith(message, previous);
+              const run = placeInRun(messages, index);
               const newDay = !previous || !isSameDay(previous.createdAt, message.createdAt);
+              const mine = message.authorId === currentUserId;
 
               return (
                 <Fragment key={message.id}>
@@ -304,23 +321,30 @@ export function MessageList({
                       avatar={avatars?.get(message.authorId) ?? null}
                       status={statuses.get(message.authorId) ?? null}
                       facts={facts.get(message.authorId) ?? {}}
-                      grouped={grouped}
-                      deletable={canModerate || message.authorId === currentUserId}
-                      editable={message.authorId === currentUserId && message.body !== ''}
+                      grouped={!run.first}
+                      lastOfRun={run.last}
+                      mine={mine}
+                      delivery={deliveryFor(message)}
+                      receipt={receiptFor(message)}
+                      deletable={canModerate || mine}
+                      editable={mine && message.body !== ''}
                       editing={editingId === message.id}
                       onEdit={() => setEditingId(message.id)}
                       onEditDone={stopEditing}
                       canReact={canReact}
                       canPin={canPin}
                       onDelete={() => onDelete(message.id)}
-                      mentionsMe={
-                        message.authorId !== currentUserId && namesMe(message.body, myHandle)
-                      }
+                      mentionsMe={!mine && namesMe(message.body, myHandle)}
                     />
                   </li>
                 </Fragment>
               );
             })}
+            {sending ? (
+              <li>
+                <SendingBubble body={sending} />
+              </li>
+            ) : null}
           </ol>
           <MessageMenu
             column={messagesColumn}
@@ -353,6 +377,7 @@ function JumpToLatest({ fresh, onJump }: { fresh: number; onJump: () => void }) 
     <button
       type="button"
       onClick={onJump}
+      data-jump-latest
       className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full border border-line bg-raised px-3 py-1 text-xs font-medium text-content shadow-lg shadow-black/20 transition-colors hover:border-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
     >
       <span aria-live="polite">
@@ -369,7 +394,7 @@ function NewSeparator() {
   return (
     <div className="flex items-center gap-3 py-2">
       <span className="h-px flex-1 bg-accent/50" />
-      <span className="text-xs font-medium text-accent-soft">
+      <span className="rounded-full bg-raised px-2.5 py-0.5 text-xs font-medium text-accent-soft shadow-sm">
         New<span className="sr-only"> messages from here</span>
       </span>
       <span className="h-px flex-1 bg-accent/50" />
@@ -437,279 +462,20 @@ function ArrivalLog({
 }
 
 /**
- * The day the messages under it were sent. It holds to the top of the list
- * while that day is read, on the list's own colour, so it is never cut in
- * half by whatever sits above the list; the next day's slides over it.
+ * The day the messages under it were sent, as a small card in the middle,
+ * as WhatsApp and Telegram float theirs. It holds to the top of the list
+ * while that day is read; the next day's slides over it.
  */
 function DaySeparator({ at }: { at: string }) {
   return (
     <li
       data-day-separator
-      // `-top-3`: browsers hold a sticky box inside the list's own padding
-      // (py-3), which would leave a strip for messages to show through above it.
-      className="sticky -top-3 z-10 -mx-4 flex items-center gap-3 bg-surface px-4 py-2"
+      // A card with no band behind it: the messages pass under it, as in WhatsApp.
+      className="pointer-events-none sticky top-0 z-10 flex justify-center py-2"
     >
-      <span aria-hidden="true" className="h-px flex-1 bg-line" />
-      <span className="text-xs font-medium text-muted">{formatDaySeparator(at)}</span>
-      <span aria-hidden="true" className="h-px flex-1 bg-line" />
+      <span className="rounded-full bg-raised px-3 py-1 text-xs font-medium text-muted shadow-sm">
+        {formatDaySeparator(at)}
+      </span>
     </li>
-  );
-}
-
-function MessageRow({
-  workspaceId,
-  message,
-  myId,
-  avatar,
-  grouped,
-  deletable,
-  editable,
-  editing,
-  onEdit,
-  onEditDone,
-  canReact,
-  canPin,
-  onDelete,
-  status,
-  facts,
-  mentionsMe = false,
-}: {
-  workspaceId: string;
-  message: ChatMessage;
-  /** The reader, so an ask of them reads "Asked of you" and offers Mark answered. */
-  myId: string | null;
-  /** It @names the reader: the row is marked, as Slack has it. */
-  mentionsMe?: boolean;
-  avatar: AvatarRef;
-  grouped: boolean;
-  deletable: boolean;
-  /** Your own words: only their author may change them. */
-  editable: boolean;
-  /** Its words open to change now. */
-  editing: boolean;
-  onEdit: () => void;
-  onEditDone: () => void;
-  canReact: boolean;
-  canPin: boolean;
-  onDelete: () => void;
-  /** The author's status, beside their name. */
-  status: UserStatus | null;
-  /** What the author's name says when pointed at: what they do, their bio, their local time. */
-  facts: PersonFacts;
-}) {
-  return (
-    <div
-      data-message-row
-      data-message-id={message.id}
-      data-mentions-me={mentionsMe || undefined}
-      className={`group relative flex flex-wrap gap-3 rounded-md px-2 [-webkit-touch-callout:none] hover:bg-surface/60 focus-within:bg-surface/60 touch-pan-y data-[mentions-me]:bg-accent/[0.07] data-[mentions-me]:shadow-[inset_2px_0_0_rgb(var(--accent))] data-[reply-ready]:bg-accent/10 ${grouped ? 'py-0.5' : 'pt-2 pb-0.5'}`}
-    >
-      {grouped ? (
-        // Keeps the text aligned with the ungrouped rows above it, and shows
-        // the time only on hover or focus so the column is not a wall of
-        // timestamps; always, where nothing can hover to find it.
-        <span className="w-8 shrink-0 pt-0.5 text-right text-[10px] text-faint opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
-          {formatTime(message.createdAt)}
-        </span>
-      ) : (
-        <span className="mt-0.5 inline-flex shrink-0 items-start self-start">
-          <StoryRing userId={message.authorId} name={message.authorName} inline>
-            <Avatar name={message.authorName} seed={message.authorId} avatar={avatar} size="md" />
-          </StoryRing>
-        </span>
-      )}
-
-      <div className="min-w-0 flex-1">
-        {grouped ? null : (
-          <AuthorLine workspaceId={workspaceId} message={message} status={status} facts={facts} />
-        )}
-
-        {/*
-         * Rendered as text, never as markup. Message bodies are the most
-         * directly attacker-controlled strings in the product: anything that
-         * interpreted them as HTML would be stored XSS against every member
-         * of the workspace. `whitespace-pre-wrap` keeps the author's line
-         * breaks without parsing anything, and `break-words` stops a pasted
-         * URL from widening the column past the viewport.
-         */}
-        {/* The mark is a colour; this says it. */}
-        {mentionsMe ? <span className="sr-only">Mentions you. </span> : null}
-        {message.replyTo ? <ReplyQuote quote={message.replyTo} /> : null}
-        {editing ? (
-          <EditMessage workspaceId={workspaceId} message={message} onDone={onEditDone} />
-        ) : message.body ? (
-          <MessageWords workspaceId={workspaceId} message={message} />
-        ) : null}
-        {message.image ? <MessagePicture image={message.image} by={message.authorName} /> : null}
-        {message.ask ? <AskMark workspaceId={workspaceId} ask={message.ask} myId={myId} /> : null}
-        <MessageReactions workspaceId={workspaceId} message={message} canReact={canReact} />
-      </div>
-
-      <div data-message-actions className="contents">
-        <AskFromMessage workspaceId={workspaceId} message={message} myId={myId} />
-        {message.body ? (
-          <IssueFromMessage workspaceId={workspaceId} messageId={message.id} />
-        ) : null}
-      </div>
-      <MessageActions
-        workspaceId={workspaceId}
-        message={message}
-        canReact={canReact}
-        canEdit={editable && !editing}
-        canPin={canPin}
-        deletable={deletable}
-        onEdit={onEdit}
-        onDelete={onDelete}
-      />
-    </div>
-  );
-}
-
-/** A message's words, marked when edited or pinned; a few emoji alone are shown large. */
-function MessageWords({ workspaceId, message }: { workspaceId: string; message: ChatMessage }) {
-  return (
-    <p className={messageWordsLook(message.body)}>
-      <MessageBody workspaceId={workspaceId} body={message.body} />
-      {message.editedAt ? (
-        <span
-          className="ml-1.5 text-[10px] text-faint"
-          title={`Edited ${formatExact(message.editedAt)}`}
-        >
-          (edited)
-        </span>
-      ) : null}
-      {message.pinnedAt ? <PinnedMark at={message.pinnedAt} /> : null}
-    </p>
-  );
-}
-
-/** Who wrote a message and when: their name (their local time on a hover), status and the time. */
-function AuthorLine({
-  workspaceId,
-  message,
-  status,
-  facts,
-}: {
-  workspaceId: string;
-  message: ChatMessage;
-  status: UserStatus | null;
-  facts: PersonFacts;
-}) {
-  return (
-    <p className="flex items-baseline gap-2">
-      <Link
-        href={personHref(workspaceId, message.authorId)}
-        // What they do, their bio and their local time on a hover, so a late message is seen as one.
-        title={personTitle(message.authorName, facts, new Date())}
-        className="rounded text-sm font-medium text-content underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
-      >
-        {message.authorName}
-      </Link>
-      <StatusEmoji status={status} />
-      <time
-        dateTime={message.createdAt}
-        title={formatExact(message.createdAt)}
-        className="text-[10px] text-faint"
-      >
-        {formatTime(message.createdAt)}
-      </time>
-    </p>
-  );
-}
-
-/** A message's actions, floating over the row's corner. */
-function MessageActions({
-  workspaceId,
-  message,
-  canReact,
-  canEdit,
-  canPin,
-  deletable,
-  onEdit,
-  onDelete,
-}: {
-  workspaceId: string;
-  message: ChatMessage;
-  canReact: boolean;
-  canEdit: boolean;
-  canPin: boolean;
-  deletable: boolean;
-  onEdit: () => void;
-  onDelete: () => void;
-}) {
-  // A pointer opens these with a right click or a long press (MessageMenu),
-  // which presses them here; a keyboard tabs to them, and they show while
-  // focused, floating over the row's corner, so they are never a silent trap.
-  return (
-    <div
-      data-message-actions
-      className="pointer-events-none absolute right-1 top-0 z-10 flex -translate-y-1/2 items-center gap-0.5 whitespace-nowrap rounded-md border border-line bg-raised px-0.5 opacity-0 shadow-sm transition-opacity focus-within:pointer-events-auto focus-within:opacity-100"
-    >
-      {canReact ? (
-        // The menu has its own row of reactions.
-        <span data-proxy-skip className="contents">
-          <ReactPicker workspaceId={workspaceId} message={message} />
-        </span>
-      ) : null}
-      <ReplyButton message={message} />
-      {canEdit ? (
-        <button
-          type="button"
-          onClick={onEdit}
-          className="rounded px-1.5 py-0.5 text-[10px] text-faint hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
-        >
-          Edit
-        </button>
-      ) : null}
-      <RemindMe workspaceId={workspaceId} about="message" id={message.id} subtle />
-      {canPin ? <PinButton workspaceId={workspaceId} message={message} /> : null}
-      <SaveButton workspaceId={workspaceId} message={message} />
-      <MarkUnreadButton message={message} />
-      <CopyMessageText message={message} />
-      <CopyMessageLink workspaceId={workspaceId} message={message} />
-      {/* Asked once more first: a right click puts Delete near the pointer. */}
-      <DeleteButton
-        allowed={deletable}
-        kind="message"
-        name={quotePreview(message.body || 'a picture')}
-        onConfirm={() => onDelete()}
-        menuLabel="Delete"
-        className="rounded px-1"
-      />
-    </div>
-  );
-}
-
-/**
- * A picture posted to the room (B2), or sent in a direct message: shown at a size that leaves the
- * conversation readable, opening full size in a new tab. Its width and
- * height are known, so the transcript does not jump as it loads.
- */
-export function MessagePicture({
-  image,
-  by,
-}: {
-  image: { url: string; width: number; height: number };
-  by: string;
-}) {
-  const src = `${BASE_URL}${image.url}`;
-  return (
-    <a
-      href={src}
-      target="_blank"
-      rel="noreferrer"
-      className="mt-1 inline-block max-w-full overflow-hidden rounded-lg border border-line bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
-    >
-      {/* biome-ignore lint/performance/noImgElement: members-only bytes with the session cookie */}
-      <img
-        src={src}
-        alt={`Shared by ${by}`}
-        width={image.width}
-        height={image.height}
-        loading="lazy"
-        decoding="async"
-        className="block h-auto max-h-64 w-auto max-w-full object-contain"
-      />
-    </a>
   );
 }

@@ -106,6 +106,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-23',
     area: 'Product',
+    title: 'Chat in bubbles, with a colour for each person, read receipts and a Robis wallpaper',
+    brief:
+      'Team chat now reads like a messaging app: your messages in lime bubbles on the right, everyone else on the left with their name in their own colour, ticks and "Read by" on yours, and the Robis mark as a faint wallpaper behind it all.',
+    summary:
+      'Each message is now a bubble. Yours sit on the right in the lime family; everyone else\'s sit on the left on a raised card, with their face beside the last of a run. Messages one person sends within five minutes of each other form a run: only the first bubble carries their name, in the colour their initials already wear, and a small tail. The time sits in the bubble\'s corner, with "edited" and "Pinned" beside it. Your own messages carry ticks: one while a message is on its way, two once the server has it, and two in the accent once someone has read past it. Under your newest message, "Read by" names who has read it, with their faces stacked. Behind the messages, the four tiles of the Robis mark are scattered and turned at low opacity, fainter on dark themes. New bubbles rise from your side or theirs, new reactions pop in, "Replying to" slides up, three dots bounce while someone types, and the way back to the latest rises into view; none of it moves under reduced motion. Replies, reactions, mentions, edits, pins, saving, marking unread, menus, swipe to reply and the keyboard all work as before. The scene on the landing page uses the same bubbles.',
+    checked:
+      "Tests check that a person keeps one colour, the one their initials wear, and that every name colour, and every theme's words, times, ticks and links on your own bubble, clear 4.5:1 in all nine themes; how runs form; who counts as having read a message; that the server's copy of a sent message replaces the one shown while sending without showing twice; that the wallpaper is built from every tile of the mark; and that the new read receipts route lists only other current members and refuses another workspace. Lint, typecheck and knip pass; it has not yet been looked at in a browser.",
+    feature: {
+      name: 'Chat bubbles and read receipts',
+      where: 'Any chat room, in the chat panel',
+      layers: [
+        'Screen: bubbles in runs, a colour per person, ticks, Read by, the Robis wallpaper and short motion',
+        "API: GET a room's readers, how far each other current member has read it",
+        'Data: the read places the unread counts already keep; nothing new is stored',
+      ],
+    },
+  },
+  {
+    date: '2026-12-23',
+    area: 'Product',
     title: 'A calm "You\'re clear" when the inbox\'s Priority tab is empty',
     brief:
       'When nothing is left in the inbox\'s Priority tab, it now shows a tick and "You\'re clear" with what lands there next, instead of one grey line.',

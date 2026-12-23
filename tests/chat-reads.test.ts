@@ -167,6 +167,45 @@ describe('mark unread', () => {
   });
 });
 
+describe('read receipts', () => {
+  const readersOf = async (actor: Actor, ws: string, channelId: string) =>
+    request(`${ws}/channels/${channelId}/readers`, { actor });
+
+  test('lists how far each other member has read, never yourself', async () => {
+    const { me, them, ws, channelId } = await room();
+    await say(me, ws, channelId, 'Is it out?');
+    expect((await readersOf(me, ws, channelId)).json().readers).toEqual([]);
+
+    const marked = await request(`${ws}/channels/${channelId}/read`, {
+      method: 'PUT',
+      actor: them,
+    });
+    await request(`${ws}/channels/${channelId}/read`, { method: 'PUT', actor: me });
+    const listed = await readersOf(me, ws, channelId);
+    expect(listed.statusCode).toBe(200);
+    expect(listed.json().readers).toEqual([
+      { userId: them.id, lastReadAt: marked.json().lastReadAt },
+    ]);
+  });
+
+  test('someone who left is not shown', async () => {
+    const { me, them, ws, channelId } = await room();
+    await request(`${ws}/channels/${channelId}/read`, { method: 'PUT', actor: them });
+    const left = await request(`${ws}/members/${them.id}`, { method: 'DELETE', actor: me });
+    expect(left.statusCode).toBeLessThan(300);
+    expect((await readersOf(me, ws, channelId)).json().readers).toEqual([]);
+  });
+
+  test("another workspace's room is not found", async () => {
+    const { ws, channelId } = await room();
+    const outsider = await createActor('Outsider');
+    const theirs = await createWorkspace(outsider, 'Theirs');
+    expect((await readersOf(outsider, ws, channelId)).statusCode).toBe(404);
+    const across = await readersOf(outsider, `/workspaces/${theirs.id}`, channelId);
+    expect(across.statusCode).toBe(404);
+  });
+});
+
 describe('reactions', () => {
   test('one per kind per person, counted, with yours marked, and shown on the list', async () => {
     const { me, them, ws, channelId } = await room();

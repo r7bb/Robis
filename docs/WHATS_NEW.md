@@ -21,6 +21,11 @@ what each layer does. Back to the [README](../README.md).
 - **Share free time from the calendar** (2026-12-23). Share free time on the
   calendar lets you drag over open time in the week and copy it as one line,
   such as "Tue 14:00 to 16:00, Wed 10:00 to 11:00 (Europe/London)".
+- **Chat in bubbles, with a colour for each person, read receipts and a
+  Robis wallpaper** (2026-12-23). Team chat now reads like a messaging app:
+  your messages in lime bubbles on the right, everyone else on the left with
+  their name in their own colour, ticks and "Read by" on yours, and the
+  Robis mark as a faint wallpaper behind it all.
 - **A calm "You're clear" when the inbox's Priority tab is empty**
   (2026-12-23). When nothing is left in the inbox's Priority tab, it now
   shows a tick and "You're clear" with what lands there next, instead of one

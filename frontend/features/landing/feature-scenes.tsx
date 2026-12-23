@@ -1,4 +1,4 @@
-import { CursorIcon } from '@phosphor-icons/react';
+import { ChecksIcon, CursorIcon } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
 
 /*
@@ -93,7 +93,35 @@ export function CardScene() {
   );
 }
 
-/** A question about a card, asked and answered beside it, moving it on. */
+/** A message's time and, on your own, its ticks, small in the bubble's corner as the app has them. */
+function BubbleTime({ at, read = false }: { at: string; read?: boolean }) {
+  return (
+    <span className="float-right ml-2 mt-1.5 inline-flex items-center gap-0.5 text-[0.65rem] leading-none text-faint">
+      {at}
+      {read ? (
+        <ChecksIcon aria-hidden="true" weight="bold" className="h-3 w-3 text-accent-soft" />
+      ) : null}
+    </span>
+  );
+}
+
+/** The point on a run's first bubble, toward its author's side, in the bubble's colour. */
+function Tail({ mine }: { mine?: boolean }) {
+  return (
+    <span
+      className={`absolute top-0 h-3 w-2 ${
+        mine
+          ? '-right-2 bg-bubble-mine [clip-path:polygon(0_0,100%_0,0_100%)]'
+          : '-left-2 bg-surface [clip-path:polygon(0_0,100%_0,100%_100%)]'
+      }`}
+    />
+  );
+}
+
+const THEIR_BUBBLE =
+  'relative max-w-[80%] rounded-2xl rounded-tl-none bg-surface px-3 pt-1.5 pb-1.5 text-sm text-content shadow-sm';
+
+/** A question about a card, asked and answered beside it, moving it on: the chat's own bubbles. */
 export function TalkScene() {
   return (
     <div className="grid h-full content-center gap-3">
@@ -110,20 +138,27 @@ export function TalkScene() {
       </div>
       <Step n={1} className="flex items-end gap-2">
         <Face initials="ML" tint="bg-tint-lilac text-tint-lilac-ink" />
-        <span className="rounded-2xl rounded-bl-md bg-surface px-3 py-2 text-sm text-content">
+        <span className={THEIR_BUBBLE}>
+          <Tail />
+          <span className="block text-[0.8rem] font-semibold text-tint-lilac-ink">Mia Lopez</span>
           <span className="font-semibold">@Alex</span> is the contrast fix on staging?
+          <BubbleTime at="10:02" />
         </span>
       </Step>
-      <Step n={2} className="flex items-end justify-end gap-2">
-        <span className="rounded-2xl rounded-br-md bg-tint-coral px-3 py-2 text-sm text-tint-coral-ink">
+      <Step n={2} className="flex justify-end">
+        <span className="relative max-w-[80%] rounded-2xl rounded-tr-none bg-bubble-mine px-3 pt-1.5 pb-1.5 text-sm text-content shadow-sm">
+          <Tail mine />
           Yes, it went out an hour ago
+          <BubbleTime at="10:03" read />
         </span>
-        <Face initials="AR" tint="bg-tint-sky text-tint-sky-ink" />
       </Step>
       <Step n={3} className="flex items-end gap-2">
         <Face initials="ML" tint="bg-tint-lilac text-tint-lilac-ink" />
-        <span className="rounded-2xl rounded-bl-md bg-surface px-3 py-2 text-sm text-content">
+        <span className={THEIR_BUBBLE}>
+          <Tail />
+          <span className="block text-[0.8rem] font-semibold text-tint-lilac-ink">Mia Lopez</span>
           Looks right. Moving it to review.
+          <BubbleTime at="10:05" />
         </span>
       </Step>
     </div>

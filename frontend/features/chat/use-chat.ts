@@ -1,10 +1,17 @@
 'use client';
 
 import { contracts } from '@robis/shared';
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  type InfiniteData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { call } from '../../lib/api.ts';
 import { sendImage } from '../../lib/upload.ts';
 import { uploadable } from '../issues/attachments.tsx';
+import { withSentMessage } from './receipts.ts';
 import type { ChatMessage, MessagePage } from './types.ts';
 
 /**
@@ -71,7 +78,8 @@ export function useSendMessage(workspaceId: string, channelId: string | null) {
         body: replyToId ? { body, replyToId } : { body },
       }),
     /*
-     * No optimistic insert.
+     * No optimistic insert: what is on its way shows as its own bubble
+     * (MessageList's `sending`), and the server's answer goes in by id.
      *
      * The sender is subscribed to the same realtime feed as everyone else, so
      * their own message arrives through the socket within a frame or two of
@@ -80,8 +88,14 @@ export function useSendMessage(workspaceId: string, channelId: string | null) {
      * a visible bug traded for latency nobody can perceive on a local
      * network. Offline is covered by the mutation queue, not by this.
      */
-    onSuccess: () => {
+    onSuccess: (answer) => {
       if (!channelId) return;
+      // The server's own copy, in place at once, so the bubble shown while it
+      // was sending gives way to it in the same frame (receipts.ts).
+      queryClient.setQueryData<InfiniteData<MessagePage>>(
+        messagesKey(workspaceId, channelId),
+        (data) => withSentMessage(data, answer.message),
+      );
       queryClient.invalidateQueries({ queryKey: messagesKey(workspaceId, channelId) });
       // A message may name an issue; its In chat list is read again.
       queryClient.invalidateQueries({ queryKey: ['discussion', workspaceId] });

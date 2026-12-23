@@ -135,6 +135,22 @@
 }
 
 /*
+ * Your own chat messages sit in a bubble of the lime family, as WhatsApp's
+ * own green ones do: a deep olive on dark schemes, a pale lime on light
+ * ones. Every theme's words, dim ones included, and every name ink clear
+ * 4.5:1 on it (tests/member-colour.test.ts).
+ */
+:root,
+[data-on-dark] {
+  --bubble-mine: 31 42 10;
+}
+
+:root[data-scheme="light"],
+[data-paper] {
+  --bubble-mine: 226 245 172;
+}
+
+/*
  * Taps should feel immediate. `manipulation` drops the 300ms double-tap-zoom
  * wait, and the tap highlight is a grey flash Android paints over anything
  * clickable. Neither changes behaviour with a mouse.

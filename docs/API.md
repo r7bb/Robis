@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-433 routes.
+434 routes.
 
 ## activity
 
@@ -783,6 +783,13 @@ Mark a room read up to its newest message.
 
 - Answers: 200
 - Name: `channels.markRead`
+
+### `GET /workspaces/{workspaceId}/channels/{channelId}/readers`
+
+How far each other member has read a room, for read receipts: when they last read it, newest first.
+
+- Answers: 200
+- Name: `channels.readers`
 
 ### `POST /workspaces/{workspaceId}/channels/{channelId}/scheduled`
 

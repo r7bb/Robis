@@ -77,6 +77,8 @@ export default {
             [`${name}-ink`, token(`tint-${name}-ink`)],
           ]),
         ),
+        /** Your own chat messages' bubble (globals.css `--bubble-mine`), lime on either scheme. */
+        'bubble-mine': token('bubble-mine'),
         /**
          * Destructive actions and errors. Literal values rather than
          * variables, for the reason above: this red means the same thing in

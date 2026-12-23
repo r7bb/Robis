@@ -102,7 +102,10 @@ export function ReplyBar({
 }) {
   const firstLine = message.body.split('\n', 1)[0] ?? '';
   return (
-    <div className="mb-2 flex items-center gap-2 rounded-md border-l-2 border-accent-soft bg-surface px-2.5 py-1.5 text-xs">
+    <div
+      data-reply-bar
+      className="mb-2 flex items-center gap-2 rounded-md border-l-2 border-accent-soft bg-surface px-2.5 py-1.5 text-xs"
+    >
       {/* Said as it appears, as focus has gone to the box below it. */}
       <p role="status" className="min-w-0 flex-1 truncate text-faint">
         Replying to <span className="font-medium text-muted">{message.authorName}</span>

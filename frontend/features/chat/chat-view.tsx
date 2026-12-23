@@ -24,11 +24,16 @@ import {
   useSendMessage,
   useSendPicture,
 } from './use-chat.ts';
-import { useReadPlace } from './use-reads.ts';
+import { useReadPlace, useRoomReaders } from './use-reads.ts';
 import { useTyping } from './use-typing.ts';
 
 /** A channel this busy is worth a summary (D3), where assistance is on. */
 const CHANNEL_SUMMARY_FROM = 10;
+
+/** The words of a message sent and not yet answered for, shown as your bubble meanwhile. */
+function onItsWay(send: { isPending: boolean; variables?: { body: string } }): string | null {
+  return send.isPending ? (send.variables?.body ?? null) : null;
+}
 
 /** Turn a thrown value into something worth showing a person. */
 function messageFor(error: unknown): string | null {
@@ -84,6 +89,7 @@ export function ChatView({
 
   const messages = flattenMessages(history.data?.pages);
   const place = useReadPlace(workspaceId, channelId, messages.at(-1)?.id);
+  const readers = useRoomReaders(workspaceId, channelId, messages.at(-1)?.id);
   const reply = useReplying(channel, can(role, 'message:create') && online, messages);
   const markUnread = useMemo(
     () => ({ me: currentUserId, markUnreadFrom: place.markUnreadFrom }),
@@ -131,6 +137,8 @@ export function ChatView({
               onLoadOlder={() => history.fetchNextPage({ cancelRefetch: false })}
               hasOlder={Boolean(history.hasNextPage)}
               loadingOlder={history.isFetchingNextPage}
+              readers={readers}
+              sending={onItsWay(send)}
             />
           </MarkUnreadProvider>
         </ReplyProvider>
@@ -220,12 +228,27 @@ function RoomHeader({
   );
 }
 
-/** Who else is typing here, said once and quietly; nothing shows when nobody is. */
+/**
+ * Who else is typing here, said once and quietly, after three dots that
+ * bounce in turn while they type, as every messaging app shows it; nothing
+ * shows when nobody is.
+ */
 export function TypingLine({ names }: { names: readonly string[] }) {
   const line = typingLine(names);
   return (
     <p aria-live="polite" className="h-5 px-4 text-xs text-faint">
-      {line ? <span className="typing-line">{line}</span> : null}
+      {line ? (
+        <span className="typing-line">
+          <span className="inline-flex items-center gap-1.5">
+            <span aria-hidden="true" data-typing-dots className="inline-flex items-center gap-0.5">
+              <span className="size-1 rounded-full bg-current" />
+              <span className="size-1 rounded-full bg-current" />
+              <span className="size-1 rounded-full bg-current" />
+            </span>
+            {line}
+          </span>
+        </span>
+      ) : null}
     </p>
   );
 }

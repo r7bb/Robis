@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { call } from '../../lib/api.ts';
 import { placeBefore } from './chat-place.ts';
+import type { RoomReader } from './receipts.ts';
 import type { ChatMessage } from './types.ts';
 
 /** Other rooms are counted again this often: their messages are not pushed to this tab. */
@@ -144,3 +145,43 @@ export function useMarkAllRead(workspaceId: string) {
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['channel-reads', workspaceId] }),
   });
 }
+
+/** Read receipts are asked again this often while the room is open and the tab shown. */
+const READERS_POLL_MS = 15_000;
+/** About how long a message takes to be marked read by someone with the room open. */
+const READ_SETTLES_MS = 2500;
+
+/**
+ * How far each other member has read the open room, for the ticks and the
+ * "Read by" under your newest message. Asked again as messages come in and
+ * every few seconds while the tab is shown: a read sends no live event.
+ */
+export function useRoomReaders(
+  workspaceId: string,
+  channelId: string | null,
+  newestId: string | undefined,
+): readonly RoomReader[] {
+  const queryClient = useQueryClient();
+  const readers = useQuery({
+    queryKey: ['channel-readers', workspaceId, channelId],
+    enabled: channelId !== null,
+    queryFn: () =>
+      call(contracts['channels.readers'], {
+        params: { workspaceId, channelId: channelId as string },
+      }),
+    refetchInterval: READERS_POLL_MS,
+  });
+  // Asked again when the newest message changes, and once more a moment
+  // later: whoever has the room open marks it read as it arrives there.
+  useEffect(() => {
+    if (!channelId || !newestId) return;
+    const askAgain = () =>
+      void queryClient.invalidateQueries({ queryKey: ['channel-readers', workspaceId, channelId] });
+    askAgain();
+    const later = setTimeout(askAgain, READ_SETTLES_MS);
+    return () => clearTimeout(later);
+  }, [queryClient, workspaceId, channelId, newestId]);
+  return readers.data?.readers ?? NO_READERS;
+}
+
+const NO_READERS: readonly RoomReader[] = [];

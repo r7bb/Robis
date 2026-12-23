@@ -1,0 +1,147 @@
+/*
+ * The team chat's own look (features/chat/message-list.tsx, message-row.tsx).
+ *
+ * The wallpaper: the Robis mark's tiles scattered behind the messages
+ * (wallpaper.ts), fainter on a dark page. The list sets both versions as
+ * custom properties; the scheme picks one.
+ */
+[data-chat-wallpaper] {
+  background-image: var(--chat-wallpaper-dark);
+  background-repeat: repeat;
+}
+
+[data-paper] [data-chat-wallpaper] {
+  background-image: var(--chat-wallpaper-light);
+}
+
+:root[data-scheme="light"] [data-chat-wallpaper] {
+  background-image: var(--chat-wallpaper-light);
+}
+
+/*
+ * Motion, short and on transform and opacity only, and none at all for
+ * anyone who asked for less.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  /*
+   * A message that came in live springs up from the composer's side: yours
+   * from the right, theirs from the left. It replaces the app's own arrival
+   * slide and ring (globals.css `[data-arrived]`), which suit a feed, not a
+   * conversation.
+   */
+  [data-chat-list] [data-arrived] {
+    animation: none;
+  }
+
+  [data-chat-list] [data-arrived]::after {
+    content: none;
+  }
+
+  [data-chat-list] [data-arrived] [data-bubble] {
+    transform-origin: bottom left;
+    animation: bubble-in 260ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
+  }
+
+  [data-chat-list] [data-arrived] [data-mine] [data-bubble] {
+    transform-origin: bottom right;
+  }
+
+  /* What you send shows at once as your bubble, rising from the composer. */
+  [data-chat-list] [data-sending] > div {
+    transform-origin: bottom right;
+    animation: bubble-in 220ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
+  }
+
+  /* A reaction pops onto a bubble when a new kind is added (message-row.tsx). */
+  [data-bubble-reactions][data-grew] button {
+    animation: reaction-in 200ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+
+  /* "Read by" fades in under your newest message. */
+  [data-read-receipt] {
+    animation: receipt-in 240ms var(--ease) both;
+  }
+
+  /* The way back to the latest rises into view. */
+  [data-jump-latest] {
+    animation: jump-in 200ms var(--ease) both;
+  }
+
+  /* "Replying to" slides up out of the message box. */
+  [data-reply-bar] {
+    animation: reply-in 200ms var(--ease) both;
+  }
+
+  /* Three dots for someone typing, bouncing in turn while they type and gone when they stop. */
+  [data-typing-dots] span {
+    animation: typing-bounce 1s ease-in-out infinite;
+  }
+
+  [data-typing-dots] span:nth-child(2) {
+    animation-delay: 150ms;
+  }
+
+  [data-typing-dots] span:nth-child(3) {
+    animation-delay: 300ms;
+  }
+}
+
+@keyframes bubble-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes reaction-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes receipt-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes jump-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 6px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@keyframes reply-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes typing-bounce {
+  0%,
+  60%,
+  100% {
+    transform: none;
+    opacity: 0.5;
+  }
+  30% {
+    transform: translateY(-3px);
+    opacity: 1;
+  }
+}

@@ -53,6 +53,16 @@ export const chatReadContracts = {
     params: workspaceParams.extend({ channelId: z.string() }),
     response: z.object({ lastReadAt: timestamp }),
   }),
+  'channels.readers': contract({
+    method: 'GET',
+    path: '/workspaces/:workspaceId/channels/:channelId/readers',
+    summary:
+      'How far each other member has read a room, for read receipts: when they last read it, newest first.',
+    params: workspaceParams.extend({ channelId: z.string() }),
+    response: z.object({
+      readers: z.array(z.object({ userId: z.string(), lastReadAt: timestamp })),
+    }),
+  }),
   'channels.mute': contract({
     method: 'PUT',
     path: '/workspaces/:workspaceId/channels/:channelId/mute',

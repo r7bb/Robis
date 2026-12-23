@@ -33,7 +33,11 @@ export function isBigEmoji(body: string): boolean {
  * The classes for a message's words. Either way the author's line breaks are
  * kept and a long pasted address wraps rather than widening the column.
  */
-export function messageWordsLook(body: string): string {
+export function messageWordsLook(
+  body: string,
+  /** Full strength in a chat bubble, which is a card of its own; quieter elsewhere. */
+  ink: 'text-muted' | 'text-content' = 'text-muted',
+): string {
   const size = isBigEmoji(body) ? 'text-3xl leading-snug' : 'text-sm leading-relaxed';
-  return `whitespace-pre-wrap break-words ${size} text-muted`;
+  return `whitespace-pre-wrap break-words ${size} ${ink}`;
 }

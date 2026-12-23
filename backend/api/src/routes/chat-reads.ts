@@ -7,6 +7,7 @@ import {
   messages,
   publishEvent,
   savedMessages,
+  workspaceMembers,
 } from '@robis/database';
 import {
   contracts,
@@ -15,7 +16,7 @@ import {
   type MessageReaction,
   UNREAD_SHOWN_MAX,
 } from '@robis/shared';
-import { and, count, eq, inArray, sql } from 'drizzle-orm';
+import { and, count, desc, eq, inArray, ne, sql } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
@@ -175,6 +176,32 @@ export async function chatReadRoutes(app: FastifyInstance, opts: { db: Database 
         })
         .returning({ lastReadAt: channelReads.lastReadAt });
       return { lastReadAt: row!.lastReadAt };
+    },
+  );
+
+  // Read receipts: each other current member's place in the room. Only who
+  // and when, never what else they have open; someone who left is not shown.
+  serve(
+    app,
+    contracts['channels.readers'],
+    { preHandler: [requireAuth, requireMembership(db, 'channel:read')] },
+    async (request, { params: { channelId } }) => {
+      const { workspaceId } = currentMembership(request);
+      const me = currentUser(request).id;
+      const channel = await loadChannel(db, workspaceId, channelId);
+      const readers = await db
+        .select({ userId: channelReads.userId, lastReadAt: channelReads.lastReadAt })
+        .from(channelReads)
+        .innerJoin(
+          workspaceMembers,
+          and(
+            eq(workspaceMembers.workspaceId, workspaceId),
+            eq(workspaceMembers.userId, channelReads.userId),
+          ),
+        )
+        .where(and(eq(channelReads.channelId, channel.id), ne(channelReads.userId, me)))
+        .orderBy(desc(channelReads.lastReadAt));
+      return { readers };
     },
   );
 
