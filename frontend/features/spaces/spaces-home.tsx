@@ -28,7 +28,7 @@ function SpaceCard({ workspaceId, space }: { workspaceId: string; space: Space }
   const waiting = space.unansweredCount > 0 && !space.archivedAt;
   // The whole card opens the space; the waiting line, above it, opens Unanswered.
   return (
-    <article className="group relative flex h-full flex-col rounded-xl border border-line bg-raised p-4 shadow-sm transition-[border-color,transform,box-shadow] focus-within:ring-2 focus-within:ring-accent-soft hover:-translate-y-0.5 hover:border-accent-soft/50 hover:shadow-md">
+    <article className="group relative flex h-full flex-col rounded-xl border border-line bg-raised p-4 shadow-sm transition-[border-color,transform,box-shadow] focus-within:ring-2 focus-within:ring-accent-soft hover:-translate-y-0.5 hover:border-accent-soft/50 motion-reduce:hover:translate-y-0 hover:shadow-md">
       <div className="flex items-center gap-3">
         <TintMark id={space.id} name={space.name} size="lg" />
         <div className="min-w-0">

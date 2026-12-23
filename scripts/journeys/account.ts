@@ -58,12 +58,12 @@ async function picture(checks: Checks, page: Page) {
   );
 
   await page.clickText('#picture [role=tab]', 'Pick a pattern');
-  await page.click('#picture button[aria-label="Use this pattern"]');
+  await page.click('#picture button[data-pattern]');
   checks.check(
     'then changed to a pattern from Account',
     await waitUntil(
       page,
-      `!!document.querySelector('#picture button[aria-label="Use this pattern"][aria-pressed=true]')`,
+      `!!document.querySelector('#picture button[data-pattern][aria-pressed=true]')`,
     ),
   );
   checks.check('the change is saved', (await avatarKind(page)) === 'generated');

@@ -53,6 +53,8 @@ export const en = {
   'calendar.noMeetings':
     'No meetings this week. Press and drag on empty time to make one, or use New meeting.',
   'calendar.span': '{start} to {end}',
+  'calendar.notInvited': 'You are not invited',
+  'calendar.toAnswer': 'Still to answer',
   'calendar.newMeeting': 'New meeting',
   'calendar.newMeetingTip': 'New meeting (M), or press and drag on empty time',
   'calendar.peekGoing': 'Going?',

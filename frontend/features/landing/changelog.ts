@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-23',
+    area: 'Product',
+    title: 'A colour family in the workspace: tinted home cards, boards, people and meetings',
+    brief:
+      'The signed-in app now speaks six tints: home cards carry a coloured title band, boards and people get a colour of their own, and meetings on the calendar are solid blocks.',
+    summary:
+      "Six tints (lime, coral, sky, sage, amber, lilac) now run through the workspace. In dark themes they are deep blocks with bright text; in light themes they are bright blocks with near-black text. Each home card has a tinted title band, every board has a small square in its colour in the sidebar and on the home page, initials on a picture-less avatar sit on that person's tint, and meetings on the calendar are solid blocks of colour. A board or a person always gets the same tint, worked out from their id. The activity river on the home page uses the same family, so its strands match the rest of the page. Buttons and links keep the cobalt accent, so what you can press still stands apart.",
+    checked:
+      'A test reads every tint from the stylesheet and checks each block and its text at over 7:1 contrast in both dark and light, and that the same id always gets the same tint. The river colours were run through a palette checker for colour-blind separation in dark and light. Home, sidebar, calendar and spaces were looked at in Chrome in Midnight and Daylight.',
+  },
+  {
+    date: '2026-12-23',
     area: 'Site',
     title: 'Small questions, answered, and a stack of bright cards on the landing page',
     brief:

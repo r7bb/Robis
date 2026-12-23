@@ -239,6 +239,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A colour family in the workspace: tinted home cards, boards, people and
+  meetings.** The signed-in app now speaks six tints: home cards carry a
+  coloured title band, boards and people get a colour of their own, and
+  meetings on the calendar are solid blocks.
 - **Small questions, answered, and a stack of bright cards on the landing
   page.** A new chapter turns nine everyday questions into the answers Robis
   keeps on the work, as you scroll, and the list of other features is now a
@@ -247,10 +251,6 @@ no write lost and nothing done twice.
   a plainer home.** The board header is two rows, each column has one
   options button, the issue page keeps the sidebar with its details in a
   rail, and the home drops the moving backdrop.
-- **Move to when I am back says which issues cannot move.** When some issues
-  do not move, the home now says which are no longer yours to change and
-  which may move on a second try, instead of asking you to try them all
-  again.
 
 <!-- latest:end -->
 

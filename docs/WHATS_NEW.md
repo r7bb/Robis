@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A colour family in the workspace: tinted home cards, boards, people and
+  meetings** (2026-12-23). The signed-in app now speaks six tints: home
+  cards carry a coloured title band, boards and people get a colour of their
+  own, and meetings on the calendar are solid blocks.
 - **Small questions, answered, and a stack of bright cards on the landing
   page** (2026-12-23). A new chapter turns nine everyday questions into the
   answers Robis keeps on the work, as you scroll, and the list of other

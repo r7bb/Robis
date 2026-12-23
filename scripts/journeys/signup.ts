@@ -76,13 +76,10 @@ export async function signupJourney(checks: Checks, port: number) {
     const pictured = await waitUntil(page, `location.pathname.startsWith('/welcome')`);
     checks.check('a new account is asked for a picture first', pictured);
     await click('[role=tab]', 'Pick a pattern');
-    await click('button[aria-label="Use this pattern"]');
+    await click('button[data-pattern]');
     checks.check(
       'a pattern is chosen',
-      await waitUntil(
-        page,
-        `!!document.querySelector('button[aria-label="Use this pattern"][aria-pressed=true]')`,
-      ),
+      await waitUntil(page, `!!document.querySelector('button[data-pattern][aria-pressed=true]')`),
     );
     await click('button', 'Continue');
 

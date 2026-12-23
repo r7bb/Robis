@@ -15,6 +15,7 @@ import {
 import { Avatar, initialsOf, initialsTone } from '../../components/ui/avatar.tsx';
 import { ApiError, BASE_URL, call, type Me } from '../../lib/api.ts';
 import { segmentedStyle } from '../../lib/segmented.ts';
+import { tintOf } from '../../lib/tints.ts';
 import { PhotoEditor } from '../photo-editor/photo-editor.tsx';
 import { CameraCapture } from './camera-capture.tsx';
 import { patternSeeds } from './pattern-seeds.ts';
@@ -365,13 +366,14 @@ function PatternGrid({
             <li key={seed}>
               <button
                 type="button"
-                aria-label="Use this pattern"
+                aria-label={`Use the ${tintOf(seed)} pattern`}
+                data-pattern
                 aria-pressed={selected}
                 onClick={() => onPick(seed)}
                 disabled={busy}
                 // The initials as they would look on this tint, hidden from
                 // the button's name, which stays its own label.
-                className={`grid aspect-square w-full place-items-center rounded-full font-medium ${compact ? 'text-xs' : 'text-lg'} ${initialsTone(seed)} transition-[transform,box-shadow] duration-200 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
+                className={`grid aspect-square w-full place-items-center rounded-full font-medium ${compact ? 'text-xs' : 'text-lg'} ${initialsTone(seed)} transition-[transform,box-shadow] duration-200 hover:scale-105 active:scale-95 motion-reduce:transform-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
                   selected ? 'ring-2 ring-content ring-offset-2 ring-offset-surface' : ''
                 }`}
               >

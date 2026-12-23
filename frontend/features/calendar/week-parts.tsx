@@ -58,11 +58,24 @@ const toneOf = (meeting: Occurrence) => TINT_CLASSES[tintOf(meeting.meetingId)];
 export const meetingSwatch = (meeting: Occurrence) =>
   `rounded-[3px] ring-1 ring-inset ring-content/20 ${toneOf(meeting).block}`;
 
-/** Not invited reads quieter; still to answer reads dashed. */
+/**
+ * Not invited reads quieter: stripes of the page over the block, which
+ * only ever move the block away from its ink, so the words keep their
+ * contrast (fading the whole block took light-theme text under 4.5:1).
+ * Still to answer reads dashed.
+ */
 function standing(meeting: Occurrence): string {
-  if (meeting.myResponse === null) return 'opacity-70';
+  if (meeting.myResponse === null)
+    return 'bg-[image:repeating-linear-gradient(135deg,rgb(var(--surface)/0.45)_0_4px,transparent_4px_9px)]';
   if (meeting.myResponse === 'pending') return 'outline-dashed outline-1 outline-line';
   return '';
+}
+
+/** The same standing in words, for a screen reader: it cannot see stripes or dashes. */
+function standingWords(meeting: Occurrence): 'calendar.notInvited' | 'calendar.toAnswer' | null {
+  if (meeting.myResponse === null) return 'calendar.notInvited';
+  if (meeting.myResponse === 'pending') return 'calendar.toAnswer';
+  return null;
 }
 
 /**
@@ -107,6 +120,7 @@ function MeetingBlock({
   const tone = toneOf(meeting);
   const short = at.height * 24 < 0.75;
   const ends = new Date(new Date(meeting.startsAt).getTime() + meeting.durationMinutes * 60_000);
+  const said = standingWords(meeting);
   return (
     <button
       type="button"
@@ -133,6 +147,7 @@ function MeetingBlock({
           })}
         </span>
       )}
+      {said ? <span className="sr-only">, {t(said)}</span> : null}
     </button>
   );
 }
