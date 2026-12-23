@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     "./app": "./src/app.ts",
+    "./message-post": "./src/routes/message-post.ts",
     "./calendar": "./src/routes/calendar.ts",
     "./signup": "./src/routes/signup.ts",
     "./calendar-parse": "./src/calendar/parse.ts",

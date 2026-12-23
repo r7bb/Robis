@@ -44,12 +44,18 @@ export async function announceMessage(
   },
   log: { warn: (details: object, message: string) => void },
 ): Promise<void> {
-  await publishEvent(db, {
-    type: 'message.created',
-    workspaceId: input.workspaceId,
-    channelId: input.channelId,
-    messageId: input.messageId,
-    actorId: input.actorId,
-  });
+  // The message is kept already: a hiccup here must not read as a failed
+  // send, or the sender sends it again (to every room, for one sent to several).
+  try {
+    await publishEvent(db, {
+      type: 'message.created',
+      workspaceId: input.workspaceId,
+      channelId: input.channelId,
+      messageId: input.messageId,
+      actorId: input.actorId,
+    });
+  } catch (error) {
+    log.warn({ err: error, messageId: input.messageId }, 'chat message event not sent');
+  }
   await tellMentioned(db, input, log);
 }

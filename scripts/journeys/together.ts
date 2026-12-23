@@ -483,6 +483,54 @@ export async function chatJourney(checks: Checks, ports: readonly [number, numbe
       JSON.stringify({ before, onEntry, snoozing, dismissed }),
     );
 
+    // Also send to: one message from #general reaches a second room too.
+    const wsPath = `/workspaces/${ada.workspaceId}`;
+    const { channel: launch } = await api<{ channel: { id: string } }>(
+      ada.page,
+      `${wsPath}/channels`,
+      'POST',
+      { name: `launch-${Date.now().toString(36)}` },
+    );
+    const alsoButton = 'button[title="Also send to other rooms"]';
+    await ada.page.eval(`document.querySelector('${alsoButton}')?.click()`);
+    const roomOffered = await waitUntil(
+      ada.page,
+      `[...document.querySelectorAll('[data-also-send-panel] label')].some((label) => label.textContent.includes('launch-'))`,
+    );
+    await ada.page.eval(`[...document.querySelectorAll('[data-also-send-panel] label')]
+      .find((label) => label.textContent.includes('launch-'))?.querySelector('input')?.click()`);
+    await ada.page.eval(`document.querySelector('${alsoButton}')?.click()`);
+    const chipShown = await waitUntil(
+      ada.page,
+      `document.querySelector('[data-also-to]')?.textContent.includes('launch-') ?? false`,
+    );
+    const everywhere = `Release at four ${Date.now().toString(36)}`;
+    await focus(ada.page, composer);
+    await typeText(ada.page, everywhere);
+    await press(ada.page, 'Enter');
+    const sentLine = await waitUntil(
+      ada.page,
+      `document.body.innerText.includes('Sent to #general')`,
+    );
+    let inLaunch = false;
+    for (let tries = 0; tries < 20 && !inLaunch; tries++) {
+      const { messages } = await api<{ messages: { body: string }[] }>(
+        ada.page,
+        `${wsPath}/channels/${launch.id}/messages`,
+      );
+      inLaunch = messages.some((message) => message.body === everywhere);
+      if (!inLaunch) await Bun.sleep(250);
+    }
+    const inGeneral = await waitUntil(
+      ben.page,
+      `document.body.innerText.includes(${JSON.stringify(everywhere)})`,
+    );
+    checks.check(
+      'Also send to: one message from a room reaches another room as well',
+      roomOffered && chipShown && sentLine && inLaunch && inGeneral,
+      JSON.stringify({ roomOffered, chipShown, sentLine, inLaunch, inGeneral }),
+    );
+
     checks.check(
       'a pinned message is marked, and the other open room counts and lists it, no reload',
       pinnedHere && counted && listed,
