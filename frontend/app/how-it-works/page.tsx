@@ -36,8 +36,10 @@ import { useUnderHeader } from '../../features/landing/use-scroll.ts';
  *    database, the 404 that is not a 403, the decisions, the stack, and
  *    the gaps still open.
  *
- * Set in the landing page's language: paper with a dot grid, one dark
- * sheet, the tint family, Geist, and the same dark band to finish.
+ * Set as a long read in the landing page's language: paper with contour
+ * lines behind the opening, a contents list beside it, a line along the
+ * top that fills as the page is read, one dark sheet, the tint family,
+ * Geist, and the same dark band to finish.
  */
 
 /** The real board, offline and back (`frontend/public/shots`, checked by the screenshot tests). */
@@ -49,11 +51,8 @@ export default function HowItWorks() {
   const [closingRef, underClosing] = useUnderHeader<HTMLElement>();
 
   return (
-    <div
-      data-paper=""
-      data-hiw-dots=""
-      className={`min-h-[100dvh] bg-surface ${GeistSans.className}`}
-    >
+    <div data-paper="" className={`min-h-[100dvh] bg-surface ${GeistSans.className}`}>
+      <div aria-hidden="true" data-hiw-progress="" />
       <PublicHeader current="/how-it-works" dark={underWire || underClosing} />
 
       <main>

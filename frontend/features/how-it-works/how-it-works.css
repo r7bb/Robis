@@ -9,13 +9,49 @@
 /* ----------------------------------------------------------------- Page */
 
 /*
- * The paper's dot grid, as the landing draws it (`hero.css`), repeated here
- * because that file is loaded only with the landing's hero.
+ * The page's own mark: contour lines behind the opening, drawn in the lime
+ * family's olive (`opening.tsx`) and faded towards the words on the left.
  */
-[data-hiw-dots] {
-  background-image: radial-gradient(rgb(var(--content) / 0.13) 1px, transparent 1.3px);
-  background-size: 22px 22px;
-  background-position: 11px 11px;
+[data-hiw-contours] {
+  z-index: -1;
+  color: rgb(var(--tint-lime-name) / 0.22);
+  mask-image: linear-gradient(100deg, transparent 15%, black 60%);
+}
+
+/*
+ * A hairline along the top of the window that fills as the page is read,
+ * as a long read keeps one. Driven by the scroll itself, so no script runs
+ * while the page moves; without scroll timelines, or with less motion
+ * asked for, it is not drawn at all.
+ */
+[data-hiw-progress] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    [data-hiw-progress] {
+      display: block;
+      pointer-events: none;
+      position: fixed;
+      z-index: 50;
+      inset: 0 0 auto;
+      height: 3px;
+      background: rgb(var(--tint-lime-name));
+      transform-origin: left;
+      animation: hiw-progress linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
+@keyframes hiw-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
 }
 
 /* ---------------------------------------------------------------- Sheet */
