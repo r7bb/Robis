@@ -64,7 +64,6 @@ describe('the skyline day rises as', () => {
 /** The stylesheet before the screens where the scroll plays the change. */
 const choreographyAt = css.indexOf('(min-width: 64rem) and (min-height: 40rem)');
 const resting = css.slice(0, choreographyAt);
-const choreography = css.slice(choreographyAt);
 
 describe('where the scroll does not play the change', () => {
   test('the columns still stand at the edge of night and paper', () => {
@@ -82,13 +81,16 @@ describe('where the scroll does not play the change', () => {
     expect(resting).toMatch(
       /@keyframes skyline-sway \{\s*from \{\s*--day: 0;\s*\}\s*to \{\s*--day: 1;/,
     );
-    const sway = resting.indexOf('animation: skyline-sway');
+    const sway = css.indexOf('animation: skyline-sway');
     expect(sway).toBeGreaterThan(0);
-    expect(resting.lastIndexOf('prefers-reduced-motion: no-preference', sway)).toBeGreaterThan(0);
-    expect(resting.slice(sway, sway + 200)).toContain('animation-timeline: view()');
+    expect(css.slice(sway, sway + 200)).toContain('animation-timeline: view()');
+    const gate = css.lastIndexOf('@media', sway);
+    expect(css.slice(gate, sway)).toContain('prefers-reduced-motion: no-preference');
   });
 
-  test('the big screens take their day from the stage instead', () => {
-    expect(choreography).toMatch(/\[data-skyline\] \{[^}]*animation: none;/);
+  test('only where the stage is not pinned, which takes its day from the scroll itself', () => {
+    const sway = css.indexOf('animation: skyline-sway');
+    const gate = css.lastIndexOf('@media', sway);
+    expect(css.slice(gate, sway)).toContain('((width < 64rem) or (height < 40rem))');
   });
 });

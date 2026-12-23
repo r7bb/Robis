@@ -174,15 +174,6 @@
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    [data-skyline] {
-      animation: skyline-sway linear both;
-      animation-timeline: view();
-    }
-  }
-}
-
 /* The field covers the night screen, edge to edge. */
 [data-opening-wave] {
   position: absolute;
@@ -412,8 +403,6 @@
       column-gap: 0.4rem;
       height: calc(var(--soft) * 100svh);
       translate: 0 calc((var(--soft) - var(--day) * (1 + var(--soft))) * 100svh);
-      /* Its day is the stage's here, not its own. */
-      animation: none;
     }
 
     /* Each column fills between a third of the band and all of it, at its own pace. */
@@ -616,4 +605,18 @@
 [data-landing][data-motion-paused] [data-spark-shape],
 [data-landing][data-motion-paused] [data-piece-drift] {
   animation-play-state: paused;
+}
+
+/*
+ * Where the stage is not pinned, the columns at the edge of the night take
+ * their own day from the scroll instead: each rises and falls at its own
+ * pace as the line goes by. Decoration only; nothing waits on it.
+ */
+@media (prefers-reduced-motion: no-preference) and ((width < 64rem) or (height < 40rem)) {
+  @supports (animation-timeline: view()) {
+    [data-skyline] {
+      animation: skyline-sway linear both;
+      animation-timeline: view();
+    }
+  }
 }
