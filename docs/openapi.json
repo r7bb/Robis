@@ -26009,6 +26009,13 @@
                               "joinUrl": {
                                 "type": "string"
                               },
+                              "overtaken": {
+                                "type": "string",
+                                "enum": [
+                                  "canceled",
+                                  "moved"
+                                ]
+                              },
                               "change": {
                                 "type": "string",
                                 "enum": [
