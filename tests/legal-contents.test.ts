@@ -5,6 +5,9 @@ import { headingSlug, sectionIds } from '@robis/web/components/legal/legal-conte
 
 const ROOT = resolve(import.meta.dir, '..');
 
+/** An en or an em dash, written by code point so this file holds neither. */
+const DASHES = new RegExp(`[${String.fromCodePoint(0x2013, 0x2014)}]`);
+
 describe('a heading as an anchor', () => {
   test('is lower case, with words joined by single dashes', () => {
     expect(headingSlug('Who sees what')).toBe('who-sees-what');
@@ -62,7 +65,7 @@ describe('the legal pages', () => {
       'frontend/components/legal/legal-contents.ts',
       'frontend/components/legal/legal.css',
     ];
-    const found = files.filter((file) => /[–—]/.test(readFileSync(join(ROOT, file), 'utf8')));
+    const found = files.filter((file) => DASHES.test(readFileSync(join(ROOT, file), 'utf8')));
     expect(found).toEqual([]);
   });
 });
