@@ -21,6 +21,32 @@ const read = (path: string) => readFileSync(join(ROOT, path), 'utf8');
  * into the header and the page turns to day (`opening.tsx`, `hero.css`,
  * `dot-field.tsx`).
  */
+/** WCAG relative luminance contrast of two sRGB colours. */
+function contrast(a: readonly number[], b: readonly number[]): number {
+  const lum = (rgb: readonly number[]) => {
+    const [r = 0, g = 0, bl = 0] = rgb.map((v) => {
+      const c = v / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+  };
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+  return ((hi ?? 0) + 0.05) / ((lo ?? 0) + 0.05);
+}
+
+describe('the header at night', () => {
+  test('its focus ring is the bright lime, plain against the dark glass', () => {
+    const header = read('frontend/features/landing/public-header.tsx');
+    const lime = header.match(/\[--accent-soft:(\d+)_(\d+)_(\d+)\]/);
+    expect(lime).not.toBeNull();
+    const ring = lime!.slice(1, 4).map(Number);
+    const night = [20, 20, 20];
+    // A focus ring needs 3:1 against what it sits on; the day's olive has not.
+    expect(contrast(ring, night)).toBeGreaterThanOrEqual(3);
+    expect(contrast([50, 84, 10], night)).toBeLessThan(3);
+  });
+});
+
 describe('one field of dots', () => {
   const css = read('frontend/features/landing/hero.css');
 

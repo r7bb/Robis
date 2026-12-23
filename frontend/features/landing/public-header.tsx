@@ -54,8 +54,9 @@ export function PublicHeader({
   pauseMotion?: boolean;
 }) {
   const place = overlay ? 'fixed inset-x-0' : 'sticky';
+  // At night the focus ring turns the bright lime: the day's olive is too faint on dark glass.
   const glass = dark
-    ? 'border-[rgb(250_250_248/0.16)] bg-[rgb(20_20_20/0.84)] text-[rgb(250_250_248)]'
+    ? 'border-[rgb(250_250_248/0.16)] bg-[rgb(20_20_20/0.84)] text-[rgb(250_250_248)] [--accent-soft:200_242_74]'
     : 'border-content/15 bg-surface/75 text-content';
   const quietLink = dark ? 'text-[rgb(250_250_248/0.86)]' : 'text-muted';
   const loudLink = dark ? 'text-[rgb(250_250_248)]' : 'text-content';
