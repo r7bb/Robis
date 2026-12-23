@@ -51,7 +51,9 @@ export function hexOfChannels(channels: string): string {
 function paintThemeColor(colour: string) {
   const found = document.head.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]');
   if (found.length > 0) {
-    for (const meta of found) meta.content = colour;
+    found.forEach((meta) => {
+      meta.content = colour;
+    });
     return;
   }
   const meta = document.createElement('meta');
