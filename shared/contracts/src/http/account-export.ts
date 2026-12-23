@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ANSWER_REMINDER_PLACES } from '../answer-reminders.ts';
 import { ROLES } from '../rbac.ts';
 import { uuid } from '../schemas.ts';
 import { contract, timestamp } from './contract.ts';
@@ -87,6 +88,15 @@ const accountCopy = z.object({
   ),
   savedReplies: z.array(z.object({ title: z.string(), body: z.string(), createdAt: timestamp })),
   boardWatches: z.array(z.object({ workspace: z.string(), board: z.string() })),
+  /** Remind me if no one answers, still waiting: where and when, never which message. */
+  answerReminders: z.array(
+    z.object({
+      workspace: z.string(),
+      place: z.enum(ANSWER_REMINDER_PLACES),
+      dueAt: timestamp,
+      createdAt: timestamp,
+    }),
+  ),
   calendarFeed: z.object({ createdAt: timestamp, dueIssues: z.boolean() }).nullable(),
   trail: z.array(
     z.object({

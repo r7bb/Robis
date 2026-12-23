@@ -125,7 +125,17 @@ export function linkOf(
   return row.workspaceId ? `${webOrigin}/workspaces/${row.workspaceId}` : `${webOrigin}/workspaces`;
 }
 
-function lineOf(webOrigin: string, row: Row): NotificationLine {
+/**
+ * What a mailed line may call the place it is about: never who is in a
+ * direct conversation, which a mailbox (or whoever reads it) has no need
+ * of. The inbox in the app, behind the conversation's own checks, may.
+ */
+function mailedTitle(payload: Record<string, unknown>): string | undefined {
+  if (typeof payload.conversationId === 'string') return undefined;
+  return typeof payload.title === 'string' ? payload.title : undefined;
+}
+
+export function lineOf(webOrigin: string, row: Row): NotificationLine {
   const payload = JSON.parse(row.payload) as Record<string, unknown>;
   const text = (key: string) =>
     typeof payload[key] === 'string' ? (payload[key] as string) : undefined;
@@ -135,7 +145,7 @@ function lineOf(webOrigin: string, row: Row): NotificationLine {
     issueKey: text('issueKey') ?? null,
     issueTitle: text('issueTitle') ?? null,
     excerpt: text('excerpt'),
-    title: text('title'),
+    title: mailedTitle(payload),
     body: text('body'),
     change: text('change'),
     link: linkOf(webOrigin, row, payload),

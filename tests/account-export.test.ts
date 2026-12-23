@@ -64,6 +64,24 @@ describe('a copy of your account', () => {
       payload: { title: 'Thanks', body: 'Thank you, looking now.' },
     });
     await request('/me/time-off', { method: 'PUT', actor: ana, payload: { days: ['2099-01-02'] } });
+    // A reminder if no one answers, on a message of hers in a room.
+    const room = await request(`/workspaces/${workspace.id}/channels`, {
+      method: 'POST',
+      actor: ana,
+      payload: { name: 'design' },
+    });
+    const channelId = room.json().channel.id as string;
+    const message = await request(`/workspaces/${workspace.id}/channels/${channelId}/messages`, {
+      method: 'POST',
+      actor: ana,
+      payload: { body: 'Secret plans for the launch' },
+    });
+    const messageId = message.json().message.id as string;
+    const reminded = await request(
+      `/workspaces/${workspace.id}/messages/${messageId}/answer-reminder`,
+      { method: 'POST', actor: ana, payload: { after: 'hour' } },
+    );
+    expect(reminded.statusCode).toBe(201);
 
     const copy = await exportFor(ana);
     expect(copy.statusCode).toBe(200);
@@ -89,6 +107,17 @@ describe('a copy of your account', () => {
     expect(events.at(-1)).toBe('auth.account_exported');
     expect(body.trailComplete).toBe(true);
     expect(body.boardWatches).toEqual([{ workspace: 'Studio', board: 'Site' }]);
+    // Where and when, never which message nor its words.
+    expect(body.answerReminders).toEqual([
+      {
+        workspace: 'Studio',
+        place: 'room',
+        dueAt: reminded.json().reminder.dueAt,
+        createdAt: expect.any(String),
+      },
+    ]);
+    expect(copy.body).not.toContain(messageId);
+    expect(copy.body).not.toContain('Secret plans');
 
     // No secret of any kind, however it is spelt.
     expect(copy.body).not.toContain(secret);

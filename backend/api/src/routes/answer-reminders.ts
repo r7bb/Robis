@@ -5,6 +5,7 @@ import {
   directAnswered,
   directMessages,
   directParticipants,
+  type Executor,
   holdLock,
   messages,
   reminderAnswered,
@@ -18,7 +19,7 @@ import {
   contracts,
   isUuid,
 } from '@robis/shared';
-import { and, asc, eq, isNull, not, or, type SQL, sql } from 'drizzle-orm';
+import { and, asc, count, eq, isNull, ne, not, or, type SQL, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { serve } from '../contract.ts';
 import { assertOpen, loadDirectMessage, notThere, requireDirect } from '../direct/access.ts';
@@ -69,6 +70,46 @@ function stillInConversation(userId: string): SQL {
 }
 
 /**
+ * Still waiting, as its author is shown it: not answered, and where they
+ * can still read it. The cap counts these alone, so a reminder an answer
+ * has already let go never stands in the way of a new one.
+ */
+function stillWaiting(userId: string): SQL {
+  return and(not(reminderAnswered()), stillInConversation(userId))!;
+}
+
+/** The reminder on the message a new one is for: replaced, so it is not counted. */
+function besides(target: AnswerReminderTarget): SQL {
+  return 'messageId' in target
+    ? or(isNull(answerReminders.messageId), ne(answerReminders.messageId, target.messageId))!
+    : or(
+        isNull(answerReminders.directMessageId),
+        ne(answerReminders.directMessageId, target.directMessageId),
+      )!;
+}
+
+/** How many of the caller's reminders here still wait, besides any on this message. */
+async function waitingBesides(
+  tx: Executor,
+  workspaceId: string,
+  userId: string,
+  target: AnswerReminderTarget,
+): Promise<number> {
+  const [row] = await tx
+    .select({ n: count() })
+    .from(answerReminders)
+    .where(
+      and(
+        eq(answerReminders.workspaceId, workspaceId),
+        eq(answerReminders.userId, userId),
+        stillWaiting(userId),
+        besides(target),
+      ),
+    );
+  return row?.n ?? 0;
+}
+
+/**
  * Remind me if no one answers. Set on a message of your own, a room's or a
  * direct one, for an hour, three, or tomorrow at 9:00 on your clock; the
  * worker tells you then unless someone else has written there since. A
@@ -105,24 +146,11 @@ export async function answerReminderRoutes(app: FastifyInstance, opts: { db: Dat
     const dueAt = answerReminderDueAt(when.after, new Date(), when.timeZone);
     return db.transaction(async (tx) => {
       await holdLock(tx, `answer-reminders:${workspaceId}:${userId}`);
-      const [state] = await tx.execute<{ answered: boolean; waiting: number }>(sql`
-        select ${answered} as answered,
-          (select count(*)::int from ${answerReminders}
-            where ${answerReminders.workspaceId} = ${workspaceId}
-              and ${answerReminders.userId} = ${userId}) as waiting`);
+      const [state] = await tx.execute<{ answered: boolean }>(sql`select ${answered} as answered`);
       if (state?.answered) {
         throw ApiError.conflict('Someone has answered this already', 'already_answered');
       }
-      // The one already on this message is replaced, so it does not count.
-      const [mine] = await tx
-        .select({ id: answerReminders.id })
-        .from(answerReminders)
-        .where(
-          'messageId' in target
-            ? eq(answerReminders.messageId, target.messageId)
-            : eq(answerReminders.directMessageId, target.directMessageId),
-        );
-      if ((state?.waiting ?? 0) - (mine ? 1 : 0) >= ANSWER_REMINDERS_WAITING_MAX) {
+      if ((await waitingBesides(tx, workspaceId, userId, target)) >= ANSWER_REMINDERS_WAITING_MAX) {
         throw ApiError.conflict(
           `You can have ${ANSWER_REMINDERS_WAITING_MAX} of these waiting; cancel one first`,
           'too_many',
@@ -190,8 +218,7 @@ export async function answerReminderRoutes(app: FastifyInstance, opts: { db: Dat
           and(
             eq(answerReminders.workspaceId, workspaceId),
             eq(answerReminders.userId, user.id),
-            not(reminderAnswered()),
-            stillInConversation(user.id),
+            stillWaiting(user.id),
           ),
         )
         .orderBy(asc(answerReminders.dueAt))

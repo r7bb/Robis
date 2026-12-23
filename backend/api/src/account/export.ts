@@ -1,5 +1,6 @@
 import {
   accountEvents,
+  answerReminders,
   boardWatchers,
   calendarFeeds,
   type Executor,
@@ -14,7 +15,7 @@ import {
   workspaceMembers,
   workspaces,
 } from '@robis/database';
-import { and, asc, desc, eq, gt } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, sql } from 'drizzle-orm';
 
 /**
  * A copy of the account details Robis keeps about one person, gathered for
@@ -165,8 +166,30 @@ async function securityOf(db: Executor, userId: string) {
   return { passkeys: keys, twoFactor: { on: since !== null, since } };
 }
 
+/**
+ * Reminders set for when nobody answers a message: where (a room or a
+ * direct conversation, in which workspace) and when. Never which message,
+ * nor its words.
+ */
+function answerRemindersOf(db: Executor, userId: string) {
+  return db
+    .select({
+      workspace: workspaces.name,
+      place: sql<
+        'room' | 'direct'
+      >`case when ${answerReminders.messageId} is null then 'direct' else 'room' end`,
+      dueAt: answerReminders.dueAt,
+      createdAt: answerReminders.createdAt,
+    })
+    .from(answerReminders)
+    .innerJoin(workspaces, eq(workspaces.id, answerReminders.workspaceId))
+    .where(eq(answerReminders.userId, userId))
+    .orderBy(asc(answerReminders.dueAt))
+    .limit(LIST_MAX);
+}
+
 async function settingsOf(db: Executor, userId: string) {
-  const [settings, replies, watches, [feed]] = await Promise.all([
+  const [settings, replies, watches, reminders, [feed]] = await Promise.all([
     db
       .select({
         kind: notificationSettings.kind,
@@ -193,6 +216,7 @@ async function settingsOf(db: Executor, userId: string) {
       .innerJoin(workspaces, eq(workspaces.id, boardWatchers.workspaceId))
       .where(eq(boardWatchers.userId, userId))
       .limit(LIST_MAX),
+    answerRemindersOf(db, userId),
     db
       .select({ createdAt: calendarFeeds.createdAt, dueIssues: calendarFeeds.dueIssues })
       .from(calendarFeeds)
@@ -203,6 +227,7 @@ async function settingsOf(db: Executor, userId: string) {
     notificationSettings: settings,
     savedReplies: replies,
     boardWatches: watches,
+    answerReminders: reminders,
     calendarFeed: feed ?? null,
   };
 }

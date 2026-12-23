@@ -1,5 +1,6 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
-import { answerReminders, jobs, NO_ANSWER_JOB } from '@robis/database';
+import { answerReminders, jobs, messages, NO_ANSWER_JOB } from '@robis/database';
+import { ANSWER_REMINDERS_WAITING_MAX } from '@robis/shared';
 import { notificationHref } from '@robis/web/lib/notification-text.ts';
 import { handlers } from '@robis/worker/handlers';
 import { Runner } from '@robis/worker/runner';
@@ -202,6 +203,47 @@ describe('in a room', () => {
     expect(await waiting(owner, ws)).toHaveLength(1);
     await timeComes();
     expect(await notices(owner)).toHaveLength(1);
+  });
+
+  test('the cap counts only reminders still waiting, so answered ones never block a new one', async () => {
+    const { owner, ana, ws, workspaceId, channelId, post } = await room();
+    const { ownerDb } = await getHarness();
+    const twoHoursAgo = new Date(Date.now() - 2 * 3_600_000);
+    const old = await ownerDb
+      .insert(messages)
+      .values(
+        Array.from({ length: ANSWER_REMINDERS_WAITING_MAX }, (_, n) => ({
+          workspaceId,
+          channelId,
+          authorId: owner.id,
+          body: `Question ${n}`,
+          createdAt: twoHoursAgo,
+        })),
+      )
+      .returning({ id: messages.id });
+    await ownerDb.insert(answerReminders).values(
+      old.map((message) => ({
+        workspaceId,
+        userId: owner.id,
+        messageId: message.id,
+        dueAt: new Date(Date.now() + 3_600_000),
+      })),
+    );
+    const fresh = await post(owner, 'One more question');
+    const full = await roomRemind(owner, ws, fresh.id);
+    expect(full.statusCode).toBe(409);
+    expect(full.json().error).toBe('too_many');
+
+    // Ana answers the older ones, before the newest was written.
+    await ownerDb.insert(messages).values({
+      workspaceId,
+      channelId,
+      authorId: ana.id,
+      body: 'Answers to all of those',
+      createdAt: new Date(Date.now() - 3_600_000),
+    });
+    expect(await waiting(owner, ws)).toHaveLength(0);
+    expect((await roomRemind(owner, ws, fresh.id)).statusCode).toBe(201);
   });
 
   test('a choice it does not know, or a zone it does not know, is refused', async () => {

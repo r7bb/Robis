@@ -481,6 +481,10 @@ function cleaned(item: Omit<NotificationLine, 'kind' | 'link'>) {
   };
 }
 
+/** A room by its name; a direct conversation, which has none here, never by who is in it. */
+const noAnswerLine = (room: string) =>
+  `No one has answered your message in ${room || 'a direct conversation'} yet`;
+
 /** Where a question marked as asked before was first asked, when known. */
 const firstAsked = (title: string) => (title ? `, first asked in ${title}` : '');
 
@@ -510,6 +514,9 @@ export function notificationLine(item: NotificationLine): string {
     // Never what was said: the words stay in the conversation.
     case 'direct_message':
       return `${c.actor} sent you a message`;
+    // A reminder its reader asked for. A direct conversation is never named by who is in it.
+    case 'no_answer':
+      return noAnswerLine(c.title);
     case 'cycle_ending':
       return `${c.title || 'A cycle'} ends tomorrow${said(c.body)}`;
     case 'issue_due':

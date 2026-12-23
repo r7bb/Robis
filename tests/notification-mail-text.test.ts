@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { assertSafeHeaders, digestMail, mentionMail, notificationLine } from '@robis/mailer';
+import { lineOf } from '@robis/worker/notification-mail';
 
 /**
  * What notification emails say (C3). Everything in them that someone typed
@@ -154,5 +155,39 @@ describe('headers', () => {
     expect(() => assertSafeHeaders({ 'X-Ok': 'fine' })).not.toThrow();
     expect(() => assertSafeHeaders({ 'X-Bad': 'a\r\nBcc: x' })).toThrow();
     expect(() => assertSafeHeaders({ 'X Bad': 'a' })).toThrow();
+  });
+});
+
+describe('no answer yet, by email', () => {
+  const row = (payload: Record<string, string>) => ({
+    id: 'n1',
+    userId: 'u1',
+    kind: 'no_answer',
+    workspaceId: 'w1',
+    actor: null,
+    payload: JSON.stringify(payload),
+  });
+
+  test('a room is named', () => {
+    const line = lineOf(
+      'https://robis.example',
+      row({ channelId: 'c1', messageId: 'm1', title: '#design' }),
+    );
+    expect(notificationLine(line)).toBe('No one has answered your message in #design yet');
+  });
+
+  test('a direct conversation never names who is in it, in the line or the summary', () => {
+    const line = lineOf(
+      'https://robis.example',
+      row({ conversationId: 'd1', messageId: 'm1', title: 'Ana Lima' }),
+    );
+    expect(line.title).toBeUndefined();
+    expect(notificationLine(line)).toBe(
+      'No one has answered your message in a direct conversation yet',
+    );
+    const mail = digestMail('me@robis.example', [line], links);
+    expect(mail.subject).not.toContain('Ana');
+    expect(mail.text).not.toContain('Ana');
+    expect(mail.text).toContain('https://robis.example/workspaces/w1/direct?c=d1#message-m1');
   });
 });
