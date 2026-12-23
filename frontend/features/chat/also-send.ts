@@ -33,11 +33,14 @@ export function togglePick(picked: readonly string[], id: string): readonly stri
   return [...picked, id];
 }
 
-/** Room names as a sentence: "#a", "#a and #b", "#a, #b and #c". */
-export function roomList(names: readonly string[]): string {
-  const tagged = names.map((name) => `#${name}`);
+/**
+ * Room names as a sentence: "#a", "#a and #b", "#a, #b and #c" (or "#a or
+ * #b" after a "not"). A name not known yet is left out, never a bare "#".
+ */
+export function roomList(names: readonly string[], joiner: 'and' | 'or' = 'and'): string {
+  const tagged = names.filter((name) => name.length > 0).map((name) => `#${name}`);
   if (tagged.length < 2) return tagged.join('');
-  return `${tagged.slice(0, -1).join(', ')} and ${tagged.at(-1)}`;
+  return `${tagged.slice(0, -1).join(', ')} ${joiner} ${tagged.at(-1)}`;
 }
 
 /** Rooms as they were picked, in the room they were picked in. */
@@ -61,7 +64,10 @@ export function alsoSendState<R extends Room>(
   if (heldBy) {
     const note =
       picked.length > 0
-        ? `${heldBy} goes to this room only, not to ${roomList(picked.map((room) => room.name))}.`
+        ? `${heldBy} goes to this room only, not to ${roomList(
+            picked.map((room) => room.name),
+            'or',
+          )}.`
         : null;
     return { offered: false, picked, channelIds: [at.here], note };
   }

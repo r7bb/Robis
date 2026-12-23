@@ -7,25 +7,25 @@ what each layer does. Back to the [README](../README.md).
 <!-- whats-new:start -->
 
 - **Send one message to several rooms at once** (2026-12-23). Also send to,
-  beside the chat box, picks up to nine other rooms for the next message:
-  the same words land in each of them as a message of their own, all
-  together or not at all.
+  under a room's message box, picks up to nine other rooms for the next
+  message. The same words land in each of them as a message of their own,
+  all together or not at all.
 - **Reply to a mention straight from the inbox** (2026-12-23). A mention, a
   comment on your issue, a reply in a space, an ask in chat or a direct
   message now has Reply in the inbox, or R from the keyboard: the answer
-  goes where it was said, the entry is marked read and Sent links to it
-  there.
+  goes where it was said, the entry is marked read and See it there opens
+  the answer.
 - **Pause everything on the landing page that moves by itself**
   (2026-12-23). The landing page's header now has a Pause motion button. One
   press holds everything that moves on its own, from the opening's drifting
-  tiles to the lines that step the panels on, and the page remembers it on
-  the next visit.
+  tiles to the progress lines that move the panels on, and the page
+  remembers it on the next visit.
 - **A soft light follows the pointer across the landing tiles**
   (2026-12-23). On the landing page, a mouse moving over the feature tiles
   and the rest-of-Robis panel now carries a faint light with it, and the
   edge of a tile brightens a little where the pointer is near.
 - **Drag the catch-up cards with a mouse** (2026-12-23). On a computer, the
-  top card of Catch up one at a time can now be dragged with a mouse or a
+  top card of "Catch up one at a time" can now be dragged with a mouse or a
   pen just as a finger swipes it: right for done, left to snooze, up to
   open, and a short drag springs back.
 - **A heads-up before a meeting starts** (2026-12-23). About ten minutes

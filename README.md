@@ -268,18 +268,19 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
-- **Send one message to several rooms at once.** Also send to, beside the
-  chat box, picks up to nine other rooms for the next message: the same
-  words land in each of them as a message of their own, all together or not
-  at all.
+- **Send one message to several rooms at once.** Also send to, under a
+  room's message box, picks up to nine other rooms for the next message. The
+  same words land in each of them as a message of their own, all together or
+  not at all.
 - **Reply to a mention straight from the inbox.** A mention, a comment on
   your issue, a reply in a space, an ask in chat or a direct message now has
   Reply in the inbox, or R from the keyboard: the answer goes where it was
-  said, the entry is marked read and Sent links to it there.
+  said, the entry is marked read and See it there opens the answer.
 - **Pause everything on the landing page that moves by itself.** The landing
   page's header now has a Pause motion button. One press holds everything
-  that moves on its own, from the opening's drifting tiles to the lines that
-  step the panels on, and the page remembers it on the next visit.
+  that moves on its own, from the opening's drifting tiles to the progress
+  lines that move the panels on, and the page remembers it on the next
+  visit.
 
 <!-- latest:end -->
 

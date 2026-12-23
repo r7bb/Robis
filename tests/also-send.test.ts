@@ -82,10 +82,10 @@ describe('what the box sends to', () => {
   test('a reply or a poll stays in this room, and says so while rooms are picked', () => {
     const replying = alsoSendState(base, { here: 'g', rooms, replying: true, pollOpen: false });
     expect(replying).toMatchObject({ offered: false, channelIds: ['g'] });
-    expect(replying.note).toBe('A reply goes to this room only, not to #ops and #design.');
+    expect(replying.note).toBe('A reply goes to this room only, not to #ops or #design.');
     const polling = alsoSendState(base, { here: 'g', rooms, replying: false, pollOpen: true });
     expect(polling).toMatchObject({ offered: false, channelIds: ['g'] });
-    expect(polling.note).toBe('A poll goes to this room only, not to #ops and #design.');
+    expect(polling.note).toBe('A poll goes to this room only, not to #ops or #design.');
     const nothingPicked = alsoSendState(
       { from: 'g', picked: [] },
       { here: 'g', rooms, replying: true, pollOpen: false },
@@ -99,5 +99,9 @@ describe('room lists in words', () => {
     expect(roomList(['ops'])).toBe('#ops');
     expect(roomList(['ops', 'design'])).toBe('#ops and #design');
     expect(roomList(['general', 'ops', 'design'])).toBe('#general, #ops and #design');
+    // After 'not to' the list takes 'or'.
+    expect(roomList(['ops', 'design'], 'or')).toBe('#ops or #design');
+    // A room whose name is not known yet is left out, never shown as a bare '#'.
+    expect(roomList(['', 'ops', 'design'])).toBe('#ops and #design');
   });
 });
