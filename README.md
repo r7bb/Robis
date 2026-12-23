@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Reply to a mention straight from the inbox.** A mention, a comment on
+  your issue, a reply in a space, an ask in chat or a direct message now has
+  Reply in the inbox, or R from the keyboard: the answer goes where it was
+  said, the entry is marked read and Sent links to it there.
 - **Pause everything on the landing page that moves by itself.** The landing
   page's header now has a Pause motion button. One press holds everything
   that moves on its own, from the opening's drifting tiles to the lines that
@@ -276,10 +280,6 @@ no write lost and nothing done twice.
   landing page, a mouse moving over the feature tiles and the rest-of-Robis
   panel now carries a faint light with it, and the edge of a tile brightens
   a little where the pointer is near.
-- **Drag the catch-up cards with a mouse.** On a computer, the top card of
-  Catch up one at a time can now be dragged with a mouse or a pen just as a
-  finger swipes it: right for done, left to snooze, up to open, and a short
-  drag springs back.
 
 <!-- latest:end -->
 

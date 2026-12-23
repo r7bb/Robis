@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Reply to a mention straight from the inbox** (2026-12-23). A mention, a
+  comment on your issue, a reply in a space, an ask in chat or a direct
+  message now has Reply in the inbox, or R from the keyboard: the answer
+  goes where it was said, the entry is marked read and Sent links to it
+  there.
 - **Pause everything on the landing page that moves by itself**
   (2026-12-23). The landing page's header now has a Pause motion button. One
   press holds everything that moves on its own, from the opening's drifting

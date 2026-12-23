@@ -5,6 +5,7 @@
  * Command, Ctrl or Alt held, and never a held key repeating.
  */
 
+import { INBOX_SHORTCUTS } from '../../lib/list-keys.ts';
 import { ISSUE_PAGE_SHORTCUTS } from '../issues/issue-page-keys.ts';
 
 export type CalendarAct = 'next' | 'previous' | 'today' | 'newMeeting';
@@ -40,7 +41,7 @@ const PROFILE_SHORTCUTS: typeof CALENDAR_SHORTCUTS = [
   { does: 'Edit your profile, on your own', keys: ['E'] },
 ];
 
-/** The page's own keys for the ? list, by where you are: the calendar's, a profile's, an issue's, or none. */
+/** The page's own keys for the ? list, by where you are: the calendar's, a profile's, an issue's, the inbox's, or none. */
 export function pageShortcutsFor(
   pathname: string,
 ): { title: string; shortcuts: typeof CALENDAR_SHORTCUTS } | undefined {
@@ -50,6 +51,7 @@ export function pageShortcutsFor(
     return { title: 'On a profile', shortcuts: PROFILE_SHORTCUTS };
   if (/\/issues\/[^/]+$/.test(pathname))
     return { title: 'On this issue', shortcuts: ISSUE_PAGE_SHORTCUTS };
+  if (pathname.endsWith('/inbox')) return { title: 'In the inbox', shortcuts: INBOX_SHORTCUTS };
   return undefined;
 }
 

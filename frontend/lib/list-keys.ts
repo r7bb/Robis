@@ -27,6 +27,11 @@ export function isSnoozeKey(key: string): boolean {
   return key === 'h' || key === 'H';
 }
 
+/** R, as mail has it: answer the inbox entry in hand where it was said. */
+export function isReplyKey(key: string): boolean {
+  return key === 'r' || key === 'R';
+}
+
 /**
  * E, as mail has it for done, or Delete (Backspace as a Mac's delete key
  * is): the entry in hand is done and leaves the inbox.
@@ -39,3 +44,13 @@ export function isDismissKey(key: string): boolean {
 export function isUndoKey(key: string): boolean {
   return key === 'z' || key === 'Z';
 }
+
+/** The inbox's keys as the ? list shows them on the Inbox page. */
+export const INBOX_SHORTCUTS: readonly { does: string; keys: readonly string[] }[] = [
+  { does: 'The entry below or above', keys: ['↓', '↑'] },
+  { does: 'Open the entry', keys: ['Enter'] },
+  { does: 'Reply where it was said, on a mention, comment or message', keys: ['R'] },
+  { does: 'Done', keys: ['E'] },
+  { does: 'Snooze, or bring back', keys: ['H'] },
+  { does: 'Undo done', keys: ['Z'] },
+];

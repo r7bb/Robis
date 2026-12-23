@@ -1,14 +1,15 @@
 'use client';
 
-import { CheckIcon, ClockIcon } from '@phosphor-icons/react';
+import { ArrowBendUpLeftIcon, CheckIcon, ClockIcon } from '@phosphor-icons/react';
 import { contracts } from '@robis/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { StopWatchingFromInbox } from '../features/board/stop-watching-from-inbox.tsx';
 import { ProposalAnswer } from '../features/workflows/proposal-answer.tsx';
 import { call, type NotificationItem } from '../lib/api.ts';
 import { localToday } from '../lib/due-date.ts';
+import type { ReplyTarget } from '../lib/inbox-reply.ts';
 import { isWaiting } from '../lib/inbox-tabs.ts';
 import {
   describeNotification,
@@ -17,6 +18,7 @@ import {
   relativeDay,
 } from '../lib/notification-text.ts';
 import type { PriorityWhy } from '../lib/priority-inbox.ts';
+import { InboxReplyBox, ReplySent } from './inbox-reply.tsx';
 import { PriorityReasonLine } from './priority-reason.tsx';
 import { formatWhen, SnoozeChoices } from './snooze-choices.tsx';
 
@@ -271,28 +273,115 @@ function EntryAction({ item, onDone }: { item: NotificationItem; onDone: () => v
 }
 
 /**
+ * The reply box's state for one entry: open or not, and where the last
+ * answer went. Closing it, or sending, gives focus back to the entry, so
+ * the keys go on from where they were.
+ */
+function useEntryReply(target: ReplyTarget | null, onReplied: (() => void) | undefined) {
+  const [open, setOpen] = useState(false);
+  const [sentHref, setSentHref] = useState<string | null>(null);
+  const linkRef = useRef<HTMLAnchorElement>(null);
+  const backToEntry = useCallback(() => {
+    requestAnimationFrame(() => linkRef.current?.focus());
+  }, []);
+  const close = useCallback(() => {
+    setOpen(false);
+    backToEntry();
+  }, [backToEntry]);
+  const sent = useCallback(
+    (href: string) => {
+      setOpen(false);
+      setSentHref(href);
+      onReplied?.();
+      backToEntry();
+    },
+    [onReplied, backToEntry],
+  );
+  const toggle = useCallback(() => {
+    if (!target) return;
+    setSentHref(null);
+    setOpen((was) => !was);
+  }, [target]);
+  return { open, sentHref, linkRef, close, sent, toggle };
+}
+
+/** Beside Snooze on an entry that can be answered: opens the box under it, as R does. */
+function ReplyButton({ open, onToggle }: { open: boolean; onToggle: () => void }) {
+  return (
+    <button
+      type="button"
+      data-reply
+      onClick={onToggle}
+      aria-expanded={open}
+      title="Reply (R)"
+      className="inline-flex h-11 min-w-11 items-center justify-center gap-1 rounded-md px-2 text-[11px] text-faint transition-colors hover:bg-surface hover:text-content md:h-7 md:min-w-0 md:px-1.5"
+    >
+      <ArrowBendUpLeftIcon aria-hidden="true" className="h-3.5 w-3.5" />
+      <span className="sr-only md:not-sr-only">Reply</span>
+    </button>
+  );
+}
+
+/** Under an entry that can be answered: the box while it is open, and "Sent" once it went. */
+function ReplyUnder({
+  entryId,
+  target,
+  reply,
+  onFollow,
+}: {
+  entryId: string;
+  target: ReplyTarget;
+  reply: ReturnType<typeof useEntryReply>;
+  /** Following "See it there": the entry is opened, as its own link does. */
+  onFollow: () => void;
+}) {
+  return (
+    <>
+      {reply.open ? (
+        <InboxReplyBox
+          entryId={entryId}
+          target={target}
+          onSent={reply.sent}
+          onClose={reply.close}
+        />
+      ) : null}
+      <ReplySent href={reply.sentHref} onFollow={onFollow} />
+    </>
+  );
+}
+
+/**
  * One inbox entry: where it leads, put off for later, or done. In Priority
  * it says first why it is there (`why`). One waiting under Later says when
- * it is back, and can be brought back now. On a phone it swipes: right for
- * done, left to snooze (use-swipe-triage.ts reads the data marks here).
+ * it is back, and can be brought back now. One where someone said something
+ * to the reader can be answered in place (`replyTarget`), where it was said.
+ * On a phone it swipes: right for done, left to snooze (use-swipe-triage.ts
+ * reads the data marks here).
  */
 export function InboxEntry({
   item,
   more = 0,
   why = null,
+  replyTarget = null,
   onOpen,
   onDone,
+  onReplied,
 }: {
   item: NotificationItem;
   /** Older comments on the same issue folded under this one. */
   more?: number;
   /** Why it is in Priority; null elsewhere. */
   why?: PriorityWhy | null;
+  /** Where an answer goes, when it can be answered here and the reader may; null otherwise. */
+  replyTarget?: ReplyTarget | null;
   onOpen: () => void;
   onDone: () => void;
+  /** An answer was sent: the entry is read. */
+  onReplied?: () => void;
 }) {
   const queryClient = useQueryClient();
   const [choosing, setChoosing] = useState(false);
+  const reply = useEntryReply(replyTarget, onReplied);
   const waiting = isWaiting(item.snoozedUntil, Date.now());
   const snooze = useMutation({
     mutationFn: (until: Date | null) =>
@@ -318,6 +407,7 @@ export function InboxEntry({
         className="relative flex items-start bg-raised transition-colors hover:bg-surface touch-pan-y"
       >
         <Link
+          ref={reply.linkRef}
           href={hrefFor(item)}
           onClick={onOpen}
           data-entry-link
@@ -354,6 +444,7 @@ export function InboxEntry({
               </>
             )}
           </button>
+          {replyTarget ? <ReplyButton open={reply.open} onToggle={reply.toggle} /> : null}
           {/* No confirmation here: Undo is offered for a moment after, and
               a modal per notification would be worse than the mistake. */}
           <button
@@ -368,6 +459,9 @@ export function InboxEntry({
         </div>
       </div>
       <EntryAction item={item} onDone={onDone} />
+      {replyTarget ? (
+        <ReplyUnder entryId={item.id} target={replyTarget} reply={reply} onFollow={onOpen} />
+      ) : null}
       {choosing && !waiting && (
         <SnoozeChoices
           pending={snooze.isPending}

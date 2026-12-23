@@ -45,6 +45,27 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-23',
+    area: 'Product',
+    title: 'Reply to a mention straight from the inbox',
+    brief:
+      'A mention, a comment on your issue, a reply in a space, an ask in chat or a direct message now has Reply in the inbox, or R from the keyboard: the answer goes where it was said, the entry is marked read and Sent links to it there.',
+    summary:
+      "Answering someone used to mean opening the issue, the room or the thread first, then finding the box. Now an inbox entry where someone said something to you has a Reply button beside Snooze, and R does the same for the entry in hand. A box opens under the entry, named for where the answer goes: Reply on WEB-4, Reply in #design, Reply to Ana. A mention or a comment on an issue is answered with a comment on that issue; a mention or an ask in a chat room, with a reply to that message in the room, quoted above it as the room's own replies are; a reply or a mention in a space, with a reply under it in the thread; a mention on the feed, with a comment on the post; and a direct message, with a message in that conversation. Command or Control and Enter sends, Escape closes the box and puts focus back on the entry. Once sent, the box closes, the entry is marked read, and a short Sent line links to the answer where it now is. What you type is kept on this device for each entry, so closing the box or the panel loses nothing. Each answer goes through the same route as the place's own box, so the server checks it in the same way; Reply shows only where your role in that workspace lets you write, and not at all in a workspace you have left. A failed send says why in plain words and keeps your words. Offline the box keeps your words but does not send, and says so. Entries with nothing to answer, such as a due date, a meeting or a story reply, have no Reply. The ? list on the Inbox page now names the inbox's keys, R among them.",
+    checked:
+      'Unit tests check which entries can be answered and where each answer goes (issue comments, chat mentions and asks, space replies and thread mentions, feed mentions, direct messages), that kinds with nothing said or no place named have no Reply, that ids which are not words are not trusted, who may answer by role (nobody with no role there, guests where the server lets a guest write), the name of each box, the length each place allows, where Sent leads, the words for each kind of failed send, the R key, the kept draft for each entry, and that the ? list on the Inbox page names R. No server change: the five routes are the ones each place already uses. Not run against a live server or in a browser. Lint on the changed files, typecheck, knip and the docs link check pass.',
+    feature: {
+      name: 'Reply from the inbox',
+      where:
+        'Inbox: Reply beside Snooze on a mention, comment, space reply, ask or direct message, or R',
+      layers: [
+        'Screen: a box under the entry with the place it answers, Command or Control and Enter to send, Escape to close, a kept draft per entry, plain-worded errors, and Sent with a link',
+        'API: nothing new; the answer goes through the comment, chat message, thread reply, post comment or direct message route already used there, with the same permission checks',
+        'Data: nothing new is stored on the server; the unsent words are kept on the device',
+      ],
+    },
+  },
+  {
+    date: '2026-12-23',
     area: 'Site',
     title: 'Pause everything on the landing page that moves by itself',
     brief:

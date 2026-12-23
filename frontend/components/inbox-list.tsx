@@ -1,11 +1,12 @@
 'use client';
 
-import { contracts } from '@robis/shared';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { contracts, type Role } from '@robis/shared';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type KeyboardEvent as ReactKeyboardEvent, type ReactNode, useRef } from 'react';
 import { useMinute } from '../features/home/use-today-meetings.ts';
-import { call } from '../lib/api.ts';
+import { call, type NotificationItem } from '../lib/api.ts';
 import { localToday } from '../lib/due-date.ts';
+import { mayReplyTo, type ReplyTarget, replyTargetOf } from '../lib/inbox-reply.ts';
 import {
   groupInbox,
   INBOX_TAB_NAMES,
@@ -15,7 +16,7 @@ import {
   splitInbox,
   unreadEntries,
 } from '../lib/inbox-tabs.ts';
-import { isDismissKey, isSnoozeKey, isUndoKey, listStep } from '../lib/list-keys.ts';
+import { isDismissKey, isReplyKey, isSnoozeKey, isUndoKey, listStep } from '../lib/list-keys.ts';
 import { priorityGlance, whyPriority } from '../lib/priority-inbox.ts';
 import type { SwipeTriage } from '../lib/swipe-triage.ts';
 import type { InboxView } from '../lib/use-inbox-view.ts';
@@ -56,6 +57,30 @@ const LOOK: Record<
 };
 
 type Group = { lead: { id: string }; rest: readonly { id: string }[] };
+
+/**
+ * The reader's role in each workspace they are in, for who may answer
+ * where: the inbox spans every workspace, so one role will not do. A
+ * workspace missing here is one they left, and nothing in it is answered.
+ */
+function useWorkspaceRoles(): ReadonlyMap<string, Role> | undefined {
+  const workspaces = useQuery({
+    queryKey: ['workspaces'],
+    queryFn: () => call(contracts['workspaces.list']),
+  });
+  const list = workspaces.data?.workspaces;
+  return list ? new Map(list.map((one) => [one.id, one.role])) : undefined;
+}
+
+/** Where an answer to this entry goes, if it can be answered from here and the reader may. */
+function replyTargetFor(
+  item: NotificationItem,
+  roles: ReadonlyMap<string, Role> | undefined,
+): ReplyTarget | null {
+  const target = replyTargetOf(item);
+  if (!target || !roles) return null;
+  return mayReplyTo(target, roles.get(target.workspaceId)) ? target : null;
+}
 
 /** Every entry a group stands for: its newest and any folded under it. */
 const idsOf = (group: Group) => [group.lead.id, ...group.rest.map((one) => one.id)];
@@ -119,6 +144,13 @@ export function InboxList({
   };
   const glance = tab === 'priority' ? priorityGlance(items, today, now) : null;
   const markDone = (group: Group) => done.done(idsOf(group));
+  const roles = useWorkspaceRoles();
+  // A folded group is read as one: every comment in it.
+  const readAll = (group: readonly NotificationItem[]) => {
+    for (const one of group) {
+      if (!one.readAt) markRead.mutate(one.id);
+    }
+  };
 
   // A finger's swipe on an entry: right for done, left to snooze (as H does).
   useSwipeTriage(
@@ -160,7 +192,7 @@ export function InboxList({
         ) : (
           <ul
             ref={listRef}
-            aria-label="Notifications: up and down to move, E for done, H to snooze, Z to undo"
+            aria-label="Notifications: up and down to move, R to reply, E for done, H to snooze, Z to undo"
             onKeyDown={(event) => onListKey(event, groups, markDone, done.undo)}
             className={look.list}
           >
@@ -170,14 +202,13 @@ export function InboxList({
                 item={lead}
                 more={rest.length}
                 why={tab === 'priority' ? whyPriority(lead, today) : null}
+                replyTarget={replyTargetFor(lead, roles)}
                 onOpen={() => {
-                  // A folded group is read as one: every comment in it.
-                  for (const one of [lead, ...rest]) {
-                    if (!one.readAt) markRead.mutate(one.id);
-                  }
+                  readAll([lead, ...rest]);
                   onEntryOpen?.();
                 }}
                 onDone={() => markDone({ lead, rest })}
+                onReplied={() => readAll([lead, ...rest])}
               />
             ))}
           </ul>
@@ -236,7 +267,7 @@ function InboxFooter({
         <p aria-hidden="true" className="border-t border-line px-4 py-1.5 text-[10px] text-faint">
           <span className="md:hidden">Swipe right for done, left to snooze</span>
           <span className="hidden md:inline">
-            ↑ ↓ to move · Enter opens · E done · H snoozes · Z undoes
+            ↑ ↓ to move · Enter opens · R replies · E done · H snoozes · Z undoes
           </span>
         </p>
       ) : null}
@@ -249,6 +280,11 @@ function entryLinks(within: Element | null): HTMLElement[] {
   return [...(within?.querySelectorAll<HTMLElement>('[data-entry-link]') ?? [])];
 }
 
+/** Opens an entry's reply box, if it has one; the box puts focus in its field. */
+function openReply(entry: Element | null) {
+  entry?.querySelector<HTMLElement>('[data-reply][aria-expanded="false"]')?.click();
+}
+
 /** Opens an entry's snooze choices (or brings it back), focus on the first of them. */
 function openSnooze(entry: Element | null) {
   entry?.querySelector<HTMLElement>('[data-snooze]')?.click();
@@ -259,8 +295,9 @@ function openSnooze(entry: Element | null) {
 
 /**
  * Keys on the list (list-keys.ts): up and down, or J and K, between entries,
- * Home and End to the ends, H snoozes the one in hand, E or Delete marks it
- * done, focus going on to the next, and Z takes that back while it can.
+ * Home and End to the ends, R answers the one in hand where it was said, H
+ * snoozes it, E or Delete marks it done, focus going on to the next, and Z
+ * takes that back while it can.
  */
 function onListKey(
   event: ReactKeyboardEvent<HTMLUListElement>,
@@ -269,13 +306,20 @@ function onListKey(
   undo: () => void,
 ) {
   if (event.metaKey || event.ctrlKey || event.altKey) return;
-  // Words typed in a snooze's "Or type when" are words, not keys for the list.
-  if (event.target instanceof HTMLInputElement) return;
+  // Words typed in a snooze's "Or type when", or in a reply, are words, not keys for the list.
+  if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) {
+    return;
+  }
   const links = entryLinks(event.currentTarget);
   const at = links.indexOf(document.activeElement as HTMLElement);
   if (isUndoKey(event.key)) {
     event.preventDefault();
     undo();
+    return;
+  }
+  if (at >= 0 && isReplyKey(event.key)) {
+    event.preventDefault();
+    openReply(links[at]!.closest('li'));
     return;
   }
   if (at < 0 || !(isSnoozeKey(event.key) || isDismissKey(event.key))) {

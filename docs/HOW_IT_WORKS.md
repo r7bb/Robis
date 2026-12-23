@@ -28,7 +28,9 @@ with the reason it is there; the rest is under Other, and what you snoozed
 waits under Later until its time. On the Inbox page, Catch up one at a time
 deals every unread entry as a card in a stack: swipe right for done, left to
 snooze till tomorrow, up or tap to open it, or use the buttons or keys, and
-Undo puts the last card back.
+Undo puts the last card back. A mention, a comment on your issue, a reply in a
+space or a message to you has Reply (or R): the answer is posted where it was
+said, and the entry is marked read.
 
 **Documents that merge.** Two people can type in the same paragraph. Yjs CRDTs
 over a WebSocket gateway, so edits converge without a lock and without losing a

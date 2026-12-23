@@ -38,6 +38,11 @@ export function replyDraftBox(threadId: string, parentId?: string): string {
   return parentId ? `reply:${threadId}:${parentId}` : `reply:${threadId}`;
 }
 
+/** The reply box under one inbox entry, kept apart from the box where the answer will go. */
+export function inboxReplyDraftBox(notificationId: string): string {
+  return `inbox-reply:${notificationId}`;
+}
+
 /** The snapshot key for one box's draft. */
 export function draftKey(box: string): string {
   return `draft:${box}`;
