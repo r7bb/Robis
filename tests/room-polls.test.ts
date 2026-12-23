@@ -256,13 +256,21 @@ describe('voting', () => {
 });
 
 describe('closing', () => {
+  test('someone who may take down any message can close it too', async () => {
+    const { owner, close, asked } = await room();
+    const { id } = await asked();
+    const closed = await close(owner, id);
+    expect(closed.statusCode).toBe(200);
+    expect(closed.json().poll).toMatchObject({ closed: true });
+  });
+
   test('its creator closes it; then nobody can vote, and votes stay as they were', async () => {
     const { ana, ben, owner, workspaceId, vote, close, seen, asked } = await room();
     const { id, options } = await asked();
     await vote(ben, id, [options[1]!.id]);
 
-    // Not anyone else, the workspace owner included.
-    const refused = await close(owner, id);
+    // Not another member who may not take down messages.
+    const refused = await close(ben, id);
     expect(refused.statusCode).toBe(403);
 
     const closed = await close(ana, id);

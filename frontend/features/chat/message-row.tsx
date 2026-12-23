@@ -156,7 +156,7 @@ export function MessageRow({
         workspaceId={workspaceId}
         message={message}
         myId={myId}
-        mine={mine}
+        canClose={deletable}
         delivery={delivery}
         editing={editing}
         onEditDone={onEditDone}
@@ -174,7 +174,7 @@ function BubbleBody({
   workspaceId,
   message,
   myId,
-  mine,
+  canClose,
   delivery,
   editing,
   onEditDone,
@@ -183,8 +183,8 @@ function BubbleBody({
   workspaceId: string;
   message: ChatMessage;
   myId: string | null;
-  /** Your own: a poll of yours may be closed from here. */
-  mine: boolean;
+  /** Yours, or you may take down any message: a poll may be closed from here. */
+  canClose: boolean;
   delivery: Delivery | null;
   editing: boolean;
   onEditDone: () => void;
@@ -202,7 +202,7 @@ function BubbleBody({
       <BubbleText
         workspaceId={workspaceId}
         message={message}
-        mine={mine}
+        canClose={canClose}
         editing={editing}
         onEditDone={onEditDone}
         meta={tucked ? meta : null}
@@ -219,14 +219,14 @@ function BubbleBody({
 function BubbleText({
   workspaceId,
   message,
-  mine,
+  canClose,
   editing,
   onEditDone,
   meta,
 }: {
   workspaceId: string;
   message: ChatMessage;
-  mine: boolean;
+  canClose: boolean;
   editing: boolean;
   onEditDone: () => void;
   /** The time to tuck in after the words' last line, or null. */
@@ -240,7 +240,7 @@ function BubbleText({
         messageId={message.id}
         question={message.body}
         poll={message.poll}
-        mine={mine}
+        canClose={canClose}
       />
     );
   }

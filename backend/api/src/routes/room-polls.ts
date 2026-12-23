@@ -2,18 +2,15 @@ import {
   type Database,
   holdLock,
   messages,
+  pgErrorCode,
   publishEvent,
   recordAudit,
   roomPollOptions,
   roomPolls,
   roomPollVotes,
+  type Tx,
 } from '@robis/database';
-import {
-  contracts,
-  isRoomPollClosed,
-  roomPollClosesProblem,
-  roomPollPicksProblem,
-} from '@robis/shared';
+import { can, contracts, roomPollClosesProblem, roomPollPicksProblem } from '@robis/shared';
 import { and, eq, gt, isNull, or, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { serve } from '../contract.ts';
@@ -131,14 +128,15 @@ export async function roomPollRoutes(app: FastifyInstance, opts: { db: Database 
         const [poll] = await tx
           .select({
             multiple: roomPolls.multiple,
-            closesAt: roomPolls.closesAt,
             closedAt: roomPolls.closedAt,
+            // The database's clock, the same one a close is judged by.
+            expired: sql<boolean>`coalesce(${roomPolls.closesAt} <= now(), false)`,
           })
           .from(roomPolls)
           .where(eq(roomPolls.messageId, message.id))
           .for('share');
         if (!poll) throw pollNotFound();
-        if (isRoomPollClosed(poll, new Date())) {
+        if (poll.closedAt || poll.expired) {
           throw ApiError.conflict('This poll is closed', 'poll_closed');
         }
         const answers = await tx
@@ -152,18 +150,7 @@ export async function roomPollRoutes(app: FastifyInstance, opts: { db: Database 
         );
         if (wrong) throw ApiError.badRequest(wrong, 'bad_picks');
 
-        // One change of one person's picks at a time, so two at once cannot mix.
-        await holdLock(tx, `room-poll:${message.id}:${user.id}`);
-        await tx
-          .delete(roomPollVotes)
-          .where(and(eq(roomPollVotes.messageId, message.id), eq(roomPollVotes.userId, user.id)));
-        if (picks.length > 0) {
-          await tx
-            .insert(roomPollVotes)
-            .values(
-              picks.map((optionId) => ({ optionId, messageId: message.id, userId: user.id })),
-            );
-        }
+        await replacePicks(tx, message.id, user.id, picks);
       });
 
       await publishEvent(db, {
@@ -183,10 +170,11 @@ export async function roomPollRoutes(app: FastifyInstance, opts: { db: Database 
     { preHandler: [requireAuth, requireMembership(db, 'message:create'), limited] },
     async (request, { params: { messageId } }) => {
       const user = currentUser(request);
-      const { workspaceId } = currentMembership(request);
+      const { workspaceId, role } = currentMembership(request);
       const message = await pollMessageIn(db, workspaceId, messageId);
-      if (message.authorId !== user.id) {
-        throw ApiError.forbidden('Only whoever started a poll can close it');
+      // Whoever started it, or someone who may take down any message.
+      if (message.authorId !== user.id && !can(role, 'message:delete_any')) {
+        throw ApiError.forbidden('Only whoever started a poll, or a moderator, can close it');
       }
 
       // Closed once: a poll already closed, by hand or by its time, is left as it is.
@@ -225,4 +213,28 @@ export async function roomPollRoutes(app: FastifyInstance, opts: { db: Database 
       return { poll: await pollOf(db, message.id, user.id) };
     },
   );
+}
+
+/** Swap one person's picks for new ones; none takes their vote back. */
+async function replacePicks(
+  tx: Tx,
+  messageId: string,
+  userId: string,
+  picks: readonly string[],
+): Promise<void> {
+  // One change of one person's picks at a time, so two at once cannot mix.
+  await holdLock(tx, `room-poll:${messageId}:${userId}`);
+  await tx
+    .delete(roomPollVotes)
+    .where(and(eq(roomPollVotes.messageId, messageId), eq(roomPollVotes.userId, userId)));
+  if (picks.length === 0) return;
+  try {
+    await tx
+      .insert(roomPollVotes)
+      .values(picks.map((optionId) => ({ optionId, messageId, userId })));
+  } catch (error) {
+    // The message went away while the vote was on its way.
+    if (pgErrorCode(error) === '23503') throw pollNotFound();
+    throw error;
+  }
 }

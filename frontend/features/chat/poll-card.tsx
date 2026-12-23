@@ -23,7 +23,7 @@ import { useClosePoll, useVote } from './use-room-polls.ts';
  * voted, how many chose it and the faces of the first few. Pressing an
  * answer votes for it (pressing it again takes the vote back, and where
  * more than one may be picked each answer is pressed on its own). Whoever
- * started it may close it early; once closed, the answers stay as they are.
+ * started it, or a moderator, may close it early; once closed, the answers stay as they are.
  */
 
 /** setTimeout's longest wait; a closing time further off is waited for in steps. */
@@ -58,15 +58,15 @@ export function PollCard({
   messageId,
   question,
   poll,
-  mine,
+  canClose,
 }: {
   workspaceId: string;
   channelId: string;
   messageId: string;
   question: string;
   poll: RoomPoll;
-  /** You started it: you may close it early. */
-  mine: boolean;
+  /** You started it, or may take down any message: it may be closed early. */
+  canClose: boolean;
 }) {
   const { people } = usePeople(workspaceId);
   const closedByTime = useClosedByTime(poll.closesAt);
@@ -122,7 +122,7 @@ export function PollCard({
         {poll.closesAt && !closed ? (
           <span title={formatExact(poll.closesAt)}>Closes {formatUntil(poll.closesAt)}</span>
         ) : null}
-        {mine && !closed ? (
+        {canClose && !closed ? (
           <button
             type="button"
             disabled={busy}
