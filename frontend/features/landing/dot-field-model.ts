@@ -61,8 +61,12 @@ export const DAY: FieldTone = {
   flow: 0.3,
 };
 
-/** How tall the soft edge between night and day is, as a share of the stage. */
-export const HORIZON_SOFTNESS = 0.16;
+/**
+ * How tall the band between night and day is, as a share of the stage: the
+ * skyline of tiles day rises as (`skyline-model.ts`), with the dots blending
+ * from night to day across it.
+ */
+export const HORIZON_SOFTNESS = 0.3;
 
 /**
  * Where day has reached, for `day` from 0 to 1: the soft band at the

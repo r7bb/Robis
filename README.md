@@ -268,15 +268,16 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Day rises over the landing as a row of tile columns.** Scrolling from
+  the dark Robis opening to the page below now raises day as a row of paper
+  columns, each capped with a tile of the mark, rising and falling at its
+  own pace.
 - **The waiting steps on How it works read clearly.** On How it works, the
   steps beside the one being read are now quieter in colour instead of
   faded, so their words stay readable.
 - **The Direct page says when direct messages are off.** An old link to
   direct messages in a workspace that has them off now says they are off,
   and shows whoever may turn them on the way to the switch.
-- **Going back from a workspace no longer repaints the public pages.** Going
-  back from your workspace to the landing page or the sign in page now shows
-  them in their own colours, not in your workspace theme.
 
 <!-- latest:end -->
 

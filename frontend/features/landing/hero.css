@@ -126,6 +126,11 @@
   position: relative;
 }
 
+/* The edge of day as columns of tiles: only where the scroll plays the change. */
+[data-skyline] {
+  display: none;
+}
+
 /* The field covers the night screen, edge to edge. */
 [data-opening-wave] {
   position: absolute;
@@ -285,8 +290,11 @@
  *   0 to 12%    the loose tiles gather into the mark, their drift dying away
  *   12 to 24%   the name travels up and shrinks onto the header's logo
  *   24%         the header's own logo takes over, still at night
- *   20 to 40%   day rises from the bottom, ground and dots together
- *   28 to 46%   the promise comes up on paper
+ *   20 to 40%   day rises from the bottom as a row of columns, each capped
+ *               with a tile of the mark and rising and falling at its own
+ *               pace, the ground and the dots turning with it
+ *   36 to 50%   the promise comes up on paper, once the columns
+ *               have climbed past it
  *
  * Then the stage is let go and sinks back as the dark chapter slides over.
  */
@@ -324,18 +332,62 @@
     }
 
     /*
-     * The ground: day below the horizon, night above it, with the soft band
-     * between drawn as the field draws it (`horizonAt` in dot-field-model.ts).
+     * The ground: day below the band, night from its foot up. The band
+     * itself is the skyline's, and the field blends its dots across the
+     * same band (`horizonAt` in dot-field-model.ts).
      */
     [data-opening-stage],
     [data-field-live] [data-opening-stage][data-dots] {
       background-image: linear-gradient(
         to top,
-        rgb(var(--surface)) calc((var(--day) * 1.16 - 0.16) * 100%),
-        rgb(14 14 16) calc(var(--day) * 116%)
+        rgb(var(--surface)) calc((var(--day) * 1.3 - 0.3) * 100%),
+        rgb(14 14 16) calc((var(--day) * 1.3 - 0.3) * 100%)
       );
       background-size: auto;
       background-position: 0 0;
+    }
+
+    /*
+     * The band day rises in, as tall as `HORIZON_SOFTNESS` of the stage:
+     * under the stage at the start, over it at the end. Under the dots and
+     * the words, over the ground.
+     */
+    [data-skyline] {
+      --soft: 0.3;
+      position: absolute;
+      inset-inline: 0;
+      bottom: 0;
+      z-index: 0;
+      display: grid;
+      grid-template-columns: repeat(16, minmax(0, 1fr));
+      grid-template-rows: minmax(0, 1fr);
+      column-gap: 0.4rem;
+      height: calc(var(--soft) * 100svh);
+      translate: 0 calc((var(--soft) - var(--day) * (1 + var(--soft))) * 100svh);
+    }
+
+    /* Each column fills between a third of the band and all of it, at its own pace. */
+    [data-skyline-column] {
+      --lift: calc(0.5 + 0.5 * sin(var(--day) * var(--pace) * 6.2832 + var(--phase)));
+      align-self: end;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      height: calc(35% + var(--lift) * 65%);
+    }
+
+    [data-skyline-cap] {
+      display: block;
+      flex: none;
+      width: 100%;
+      height: auto;
+    }
+
+    [data-skyline-bar] {
+      flex: 1;
+      min-height: 0;
+      border-radius: 0.6rem 0.6rem 0 0;
+      background: rgb(var(--surface));
     }
 
     [data-opening-wave] {
@@ -362,7 +414,7 @@
       background-image: none;
       animation: promise-in linear both;
       animation-timeline: --opening;
-      animation-range: contain 28% contain 46%;
+      animation-range: contain 36% contain 50%;
     }
 
     /* Tabbed to before the scroll got there: shown at once. */

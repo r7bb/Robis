@@ -3,6 +3,7 @@ import type { RefObject } from 'react';
 import { LazyField, WhenNear } from './lazy.tsx';
 import { Opening } from './opening.tsx';
 import { RotatingPhrase } from './rotating-phrase.tsx';
+import { Skyline } from './skyline.tsx';
 import { TileBoard } from './tile-board.tsx';
 import './hero.css';
 
@@ -21,7 +22,8 @@ const PHRASES = [
  * It opens at night: the name alone, its mark in loose pieces, over the
  * page's dots with light falling down them. Scrolling gathers the pieces
  * into the mark, sends the name up into the header as its logo, and turns
- * the page to day as the promise comes up in its place. Then the dark
+ * the page to day, risen as a row of columns each capped with a tile of the
+ * mark, as the promise comes up in its place. Then the dark
  * chapter slides over it. `hero.css` holds the choreography, all on the
  * scroll's own timeline.
  *
@@ -60,6 +62,7 @@ export function Hero({
       <span ref={openingRef} aria-hidden="true" data-opening-span="" />
       <span ref={duskRef} aria-hidden="true" data-opening-dusk="" />
       <div data-opening-stage="" data-dots="">
+        <Skyline />
         <div aria-hidden="true" data-opening-wave="" className="pointer-events-none">
           <WhenNear className="h-full">
             <LazyField />

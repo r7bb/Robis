@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-23',
     area: 'Site',
+    title: 'Day rises over the landing as a row of tile columns',
+    brief:
+      'Scrolling from the dark Robis opening to the page below now raises day as a row of paper columns, each capped with a tile of the mark, rising and falling at its own pace.',
+    summary:
+      'On a large screen the first scroll used to turn night to day as a soft band of light. Now sixteen paper columns climb from the bottom of the screen, each topped with one of the four tiles that make up the Robis mark, four of them in its colours. Each column rises and falls at its own pace as you scroll, like the bars of a sound meter, and they carry the paper ground up behind them until the page below is in daylight. The dots of the background turn with the same edge. The headline now waits until the columns have climbed past it, so no words show through them. It plays backwards when you scroll up, and it is not shown when the system asks for reduced motion or on small screens.',
+    checked:
+      'Unit tests check the sixteen columns, that one column wears each colour of the mark and no two coloured columns stand together, that every height stays inside the column, and that the style sheet and the dot field share the same edge. The look was checked on the live landing at several scroll points before the change was made. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-23',
+    area: 'Site',
     title: 'The waiting steps on How it works read clearly',
     brief:
       'On How it works, the steps beside the one being read are now quieter in colour instead of faded, so their words stay readable.',

@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Day rises over the landing as a row of tile columns** (2026-12-23).
+  Scrolling from the dark Robis opening to the page below now raises day as
+  a row of paper columns, each capped with a tile of the mark, rising and
+  falling at its own pace.
 - **The waiting steps on How it works read clearly** (2026-12-23). On How it
   works, the steps beside the one being read are now quieter in colour
   instead of faded, so their words stay readable.
