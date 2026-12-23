@@ -33,6 +33,15 @@
     animation-play-state: paused;
   }
 
+  /*
+   * Paused from the header (`landing-motion.ts`): the scenes rest in their
+   * final state, as under reduced motion, rather than hold on a frame that
+   * may show a scene half built.
+   */
+  [data-landing][data-motion-paused] [data-scene] * {
+    animation: none;
+  }
+
   [data-scene] [data-step],
   [data-scene] [data-until] {
     display: inline-flex;

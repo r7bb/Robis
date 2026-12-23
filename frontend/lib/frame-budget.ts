@@ -12,7 +12,7 @@ export const AMBIENT_FPS = 30;
 /** Frames a second while the pointer moves, and a little after. */
 export const ACTIVE_FPS = 60;
 /** How long after the pointer last moved the canvas still counts as active. */
-const ACTIVE_FOR_MS = 1500;
+export const ACTIVE_FOR_MS = 1500;
 /**
  * Frames land a hair early or late; without slack a 60 Hz screen aiming at
  * 30 would sometimes wait three frames instead of two.

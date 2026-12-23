@@ -11,6 +11,7 @@ import {
 import { MARK_TILES } from '../../components/brand/mark.ts';
 import { springOr } from '../../lib/spring.ts';
 import { useReducedMotion } from '../../lib/use-reduced-motion.ts';
+import { useLandingMotion } from './landing-motion.ts';
 import {
   type Board,
   type BoardTile,
@@ -54,7 +55,8 @@ const CUTS: Record<TileShape, { d: string; box: string; wide: number }> = {
  * still while it does, and a little after.
  *
  * Decoration, so hidden from assistive technology. It moves only while it
- * can be seen and the tab is open, and never under reduced motion. Moves are
+ * can be seen and the tab is open, and never under reduced motion or once
+ * paused from the header (a tile can still be dragged then). Moves are
  * played FLIP style: the board changes at once and each tile glides from
  * where it was to where it now is.
  */
@@ -62,6 +64,7 @@ export function TileBoard({ className = '' }: { className?: string }) {
   const [board, setBoard] = useState<Board>(() => boardOf(SEED));
   const [boardRef, onScreen] = useOnScreen<HTMLDivElement>();
   const reduced = useReducedMotion();
+  const moving = useLandingMotion();
   const random = useRef(seeded(SEED + 1));
   const places = useRef(new Map<number, DOMRect>());
 
@@ -74,7 +77,7 @@ export function TileBoard({ className = '' }: { className?: string }) {
   const grab = grabber({ boardRef, shown, places, held, restUntil, random, setBoard });
 
   useEffect(() => {
-    if (!onScreen || reduced) return;
+    if (!onScreen || !moving) return;
     let busy = false;
     const timer = window.setInterval(() => {
       const waiting = held.current || performance.now() < restUntil.current;
@@ -96,7 +99,7 @@ export function TileBoard({ className = '' }: { className?: string }) {
       });
     }, STEP_MS);
     return () => window.clearInterval(timer);
-  }, [onScreen, reduced, boardRef]);
+  }, [onScreen, moving, boardRef]);
 
   // A new size moves every tile at once: forget the old places, so the
   // next step does not play that as a move.

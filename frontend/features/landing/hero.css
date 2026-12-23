@@ -517,9 +517,15 @@
   }
 }
 
-/* The endless drifts stop once nobody can see them. */
+/*
+ * The endless drifts stop once nobody can see them, and hold where they are
+ * once the visitor presses Pause motion in the header (`landing-motion.ts`).
+ */
 [data-landing][data-opening-gone] [data-spark],
 [data-landing][data-opening-gone] [data-spark-shape],
-[data-landing][data-opening-gone] [data-piece-drift] {
+[data-landing][data-opening-gone] [data-piece-drift],
+[data-landing][data-motion-paused] [data-spark],
+[data-landing][data-motion-paused] [data-spark-shape],
+[data-landing][data-motion-paused] [data-piece-drift] {
   animation-play-state: paused;
 }

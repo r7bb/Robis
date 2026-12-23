@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Pause everything on the landing page that moves by itself.** The landing
+  page's header now has a Pause motion button. One press holds everything
+  that moves on its own, from the opening's drifting tiles to the lines that
+  step the panels on, and the page remembers it on the next visit.
 - **A soft light follows the pointer across the landing tiles.** On the
   landing page, a mouse moving over the feature tiles and the rest-of-Robis
   panel now carries a faint light with it, and the edge of a tile brightens
@@ -276,10 +280,6 @@ no write lost and nothing done twice.
   Catch up one at a time can now be dragged with a mouse or a pen just as a
   finger swipes it: right for done, left to snooze, up to open, and a short
   drag springs back.
-- **A heads-up before a meeting starts.** About ten minutes before a meeting
-  you are in starts, your inbox says so, such as "Design review starts in 10
-  minutes", with Join when the meeting has a link. Every week of a repeating
-  meeting gets its own.
 
 <!-- latest:end -->
 

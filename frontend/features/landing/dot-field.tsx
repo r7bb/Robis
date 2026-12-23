@@ -1,10 +1,11 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { frameDue } from '../../lib/frame-budget.ts';
+import { ACTIVE_FOR_MS, frameDue } from '../../lib/frame-budget.ts';
 import { useReducedMotion } from '../../lib/use-reduced-motion.ts';
 import { DAY, horizonAt, lattice, NIGHT } from './dot-field-model.ts';
 import { DOT_FRAGMENT, DOT_VERTEX } from './dot-field-shaders.ts';
+import { useLandingMotion } from './landing-motion.ts';
 
 /**
  * The opening's dot field: the page's dot grid, drawn live, with light
@@ -18,7 +19,10 @@ import { DOT_FRAGMENT, DOT_VERTEX } from './dot-field-shaders.ts';
  *
  * Raw WebGL, one draw call of points. It draws only while on screen and the
  * tab is visible, at 30 frames a second at rest and 60 under a moving
- * pointer (`frame-budget.ts`), and once only under reduced motion. Once it
+ * pointer (`frame-budget.ts`), and once only under reduced motion. Paused
+ * from the header (`landing-motion.ts`), the light stops falling and a frame
+ * is drawn only when something changes it: the pointer, or the scroll
+ * turning night to day. Once it
  * has drawn, it marks its host `data-field-live`, and the CSS dots there
  * step aside so there is only ever one grid.
  */
@@ -66,6 +70,11 @@ export function DotField({ className = '' }: { className?: string }) {
   // mounted (this is its key) and the effect builds everything again.
   const [generation, setGeneration] = useState(0);
   const reduced = useReducedMotion();
+  // Read inside the frame loop, so pausing holds the flow where it is
+  // rather than building the field again.
+  const moving = useLandingMotion();
+  const still = useRef(!moving);
+  still.current = !moving;
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: `generation` is the canvas's key; a new value means a new canvas, and this effect must rebuild on it.
   useEffect(() => {
@@ -112,16 +121,18 @@ export function DotField({ className = '' }: { className?: string }) {
     let visible = true;
     let drawnAt = Number.NEGATIVE_INFINITY;
     let pointerAt = Number.NEGATIVE_INFINITY;
+    let drawnDay = Number.NaN;
 
     function draw(now: number) {
       if (!gl || !canvas) return;
       const seconds = Math.min((now - last) / 1000, 0.1);
       last = now;
-      if (!reduced) phase += seconds;
+      if (!still.current) phase += seconds;
       // Eased towards the hand, so a stir follows it rather than jumping.
       pointer.x += (pointer.tx - pointer.x) * 0.12;
       pointer.y += (pointer.ty - pointer.y) * 0.12;
-      const horizon = horizonAt(dayOf(stage));
+      drawnDay = dayOf(stage);
+      const horizon = horizonAt(drawnDay);
 
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.clearColor(0, 0, 0, 0);
@@ -141,8 +152,13 @@ export function DotField({ className = '' }: { className?: string }) {
       host?.setAttribute('data-field-live', '');
     }
 
+    /** Paused, whether anything would look different from the last frame. */
+    function changed(now: number) {
+      return now - pointerAt < ACTIVE_FOR_MS || dayOf(stage) !== drawnDay;
+    }
+
     function loop(now: number) {
-      if (frameDue(now, drawnAt, pointerAt)) {
+      if (frameDue(now, drawnAt, pointerAt) && (!still.current || changed(now))) {
         drawnAt = now;
         draw(now);
       }
@@ -168,6 +184,8 @@ export function DotField({ className = '' }: { className?: string }) {
       const points = lattice(width, height);
       count = points.length / 2;
       gl.bufferData(gl.ARRAY_BUFFER, points, gl.STATIC_DRAW);
+      // A new size clears the canvas: the next frame draws even when paused.
+      drawnDay = Number.NaN;
       start();
     });
     resize.observe(canvas);

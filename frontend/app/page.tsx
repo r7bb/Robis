@@ -10,6 +10,7 @@ import { Faq } from '../features/landing/faq.tsx';
 import { Features } from '../features/landing/features.tsx';
 import { SiteFooter } from '../features/landing/footer.tsx';
 import { Hero } from '../features/landing/hero.tsx';
+import { useMotionPaused } from '../features/landing/landing-motion.ts';
 import { PublicHeader } from '../features/landing/public-header.tsx';
 import { Pulled } from '../features/landing/pulled.tsx';
 import { Closing } from '../features/landing/sections.tsx';
@@ -59,6 +60,9 @@ export default function Home() {
   // shows (on a wide screen the scroll hands one to the other instead).
   const [nameRef, nameShown] = useOnScreen<HTMLSpanElement>();
 
+  // Pause motion in the header holds what moves by itself (`landing-motion.ts`).
+  const motionPaused = useMotionPaused();
+
   const signedIn = data?.signedIn === true;
   // A visitor gets the short intro first; it ends on the sign-up form.
   const href = signedIn ? '/workspaces' : '/start';
@@ -73,6 +77,7 @@ export default function Home() {
       data-name-showing={nameShown ? '' : undefined}
       // The opening's endless drifts rest once it is scrolled past.
       data-opening-gone={!inOpening && !nameShown ? '' : undefined}
+      data-motion-paused={motionPaused ? '' : undefined}
       // The header's logo takes its cue from the opening's timeline.
       style={{ timelineScope: '--opening, --pulled' } as CSSProperties}
       className={`min-h-[100dvh] bg-surface ${GeistSans.className}`}
@@ -83,6 +88,7 @@ export default function Home() {
         current="/"
         overlay
         dark={underDusk || underPulled || underClosing}
+        pauseMotion
       />
 
       <main>

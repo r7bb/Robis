@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Pause everything on the landing page that moves by itself**
+  (2026-12-23). The landing page's header now has a Pause motion button. One
+  press holds everything that moves on its own, from the opening's drifting
+  tiles to the lines that step the panels on, and the page remembers it on
+  the next visit.
 - **A soft light follows the pointer across the landing tiles**
   (2026-12-23). On the landing page, a mouse moving over the feature tiles
   and the rest-of-Robis panel now carries a faint light with it, and the

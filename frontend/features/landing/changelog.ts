@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-23',
     area: 'Site',
+    title: 'Pause everything on the landing page that moves by itself',
+    brief:
+      "The landing page's header now has a Pause motion button. One press holds everything that moves on its own, from the opening's drifting tiles to the lines that step the panels on, and the page remembers it on the next visit.",
+    summary:
+      "Much of the landing page moves without being asked: the opening's small tiles drift and change shape, the dots under them carry falling light, the words after Where your team roll over, the tile board moves cards along, the four feature tiles play their scenes and the questions and the rest-of-Robis panel step on by themselves. Until now the only way to stop all of it was the system's reduced motion setting. The header now has a small round button with a pause sign, at every width and from the first screen down. Pressing it holds everything that moves by itself: the drifting tiles stay where they are, the light stops falling, the words and the board stay put, the feature scenes rest in their finished state and the stepping lines go away, so a panel changes only when it is picked. The button then shows a play sign, and pressing it again lets everything go on. What follows the pointer still does: the light under the mouse on the tiles, a tile leaning away, the dots stirring under the hand and a card dragged on the board, and the scroll still turns the opening from night to day. The choice is kept in this browser, so the page stays still on the next visit. For a screen reader it is one toggle named Pause motion, heard as pressed while paused. With reduced motion turned on nothing moves by itself, so the button is not shown.",
+    checked:
+      "Tests check what counts as paused, that motion runs only when neither reduced motion nor the visitor stopped it, that the choice is kept under a robis key, cleared when played again, announced to the page each time and still holds for the page where storage is refused, that the style holds the drifting tiles where they are and rests the feature scenes in their final state behind the page's paused mark, that the stepping lines, the rolling words, the tile board and the dot field all ask the one hook, and that the control is a named toggle with a visible focus ring, room for a finger and no place under reduced motion. In headless Chrome on the landing page from the development server, at phone and laptop widths: the button sat in the header at 36 by 36 pixels and was the second stop for Tab, with its focus ring; Enter marked it pressed and the page paused; the drifting tiles' animations then reported paused and their clocks stood still; the questions panel, which had stepped through four questions in eight seconds, stayed on one with no line; the rolling words and the tile board, which had changed several times in seven seconds, did not change; the dot field's frames stopped changing; the feature scenes had no animations left; a reload kept it paused; and pressing it again set everything going. Lint, typecheck and knip pass.",
+  },
+  {
+    date: '2026-12-23',
+    area: 'Site',
     title: 'A soft light follows the pointer across the landing tiles',
     brief:
       'On the landing page, a mouse moving over the feature tiles and the rest-of-Robis panel now carries a faint light with it, and the edge of a tile brightens a little where the pointer is near.',
