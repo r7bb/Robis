@@ -9,6 +9,7 @@ import { AgentBadge, ErrorState, RoleBadge } from '../../components/ui/primitive
 import { BASE_URL, call } from '../../lib/api.ts';
 import { channelHref, issueHref } from '../../lib/links.ts';
 import { localTimeLine } from '../../lib/local-time.ts';
+import { meQuery } from '../../lib/me-query.ts';
 import { usePageTitle } from '../../lib/page-title.ts';
 import { ago } from '../../lib/time.ts';
 import { MessageButton } from '../direct/message-button.tsx';
@@ -38,8 +39,7 @@ export function ProfileView({ workspaceId, userId }: { workspaceId: string; user
     queryFn: () => call(contracts['profiles.get'], { params: { workspaceId, userId } }),
   });
   const me = useQuery({
-    queryKey: ['me'],
-    queryFn: () => call(contracts['auth.me']),
+    ...meQuery(),
     retry: false,
   });
   const [editing, setEditing] = useState(false);

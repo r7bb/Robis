@@ -3,6 +3,7 @@
 import { contracts } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { call } from '../../lib/api.ts';
+import { meQuery } from '../../lib/me-query.ts';
 
 /**
  * The Monday summary email: off until you turn it on. Each one carries a
@@ -11,7 +12,7 @@ import { call } from '../../lib/api.ts';
  */
 export function WeeklySummarySetting() {
   const queryClient = useQueryClient();
-  const me = useQuery({ queryKey: ['me'], queryFn: () => call(contracts['auth.me']) });
+  const me = useQuery(meQuery());
   const on = me.data?.user.weeklySummary ?? false;
   const set = useMutation({
     mutationFn: (enabled: boolean) =>

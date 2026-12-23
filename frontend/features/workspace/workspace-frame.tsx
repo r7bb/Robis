@@ -8,10 +8,12 @@ import { ErrorState } from '../../components/ui/primitives.tsx';
 import { ApiError, call, type Member } from '../../lib/api.ts';
 import { tabAt, tabHref } from '../../lib/app-tabs.ts';
 import { PEEK_PARAM } from '../../lib/links.ts';
+import { meQuery } from '../../lib/me-query.ts';
 import { type Typing, useRealtime } from '../../lib/realtime.ts';
 import { remembered as keptRead } from '../../lib/remembered.ts';
 import { rememberTheme, useApplyTheme, useLastTheme } from '../../lib/theme.ts';
 import { useRequireAvatar } from '../../lib/use-require-avatar.ts';
+import { workspaceQuery } from '../../lib/workspace-query.ts';
 import { pageShortcutsFor } from '../calendar/calendar-keys.ts';
 import { QuickCapture } from '../capture/quick-capture.tsx';
 import { useChannels } from '../chat/use-chat.ts';
@@ -157,14 +159,10 @@ export function WorkspaceFrame({ children }: { children: ReactNode }) {
   // Kept on the device, as the issue page keeps them, so an issue seen
   // before opens in its frame with the network off (C8).
   const workspace = useQuery({
-    queryKey: ['workspace', workspaceId],
-    queryFn: keptRead(`workspace:${workspaceId}`, () =>
-      call(contracts['workspaces.get'], { params: { workspaceId } }),
-    ),
+    ...workspaceQuery(workspaceId),
   });
   const me = useQuery({
-    queryKey: ['me'],
-    queryFn: () => call(contracts['auth.me']),
+    ...meQuery(),
     retry: false,
   });
   useRequireAvatar(me.data);

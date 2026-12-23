@@ -4,6 +4,7 @@ import { contracts } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Switch } from '../../components/ui/switch.tsx';
 import { ApiError, call } from '../../lib/api.ts';
+import { workspaceQuery } from '../../lib/workspace-query.ts';
 import { storiesKey } from './story-model.ts';
 
 /**
@@ -14,8 +15,7 @@ import { storiesKey } from './story-model.ts';
 export function StoriesPolicy({ workspaceId }: { workspaceId: string }) {
   const queryClient = useQueryClient();
   const workspace = useQuery({
-    queryKey: ['workspace', workspaceId],
-    queryFn: () => call(contracts['workspaces.get'], { params: { workspaceId } }),
+    ...workspaceQuery(workspaceId),
   });
   const set = useMutation({
     mutationFn: (enabled: boolean) =>

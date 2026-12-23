@@ -11,6 +11,7 @@ import { useIssueKeys } from '../../../../../../features/issues/use-issue-keys.t
 import { useLive, useLiveEvents } from '../../../../../../features/workspace/live.tsx';
 import { call } from '../../../../../../lib/api.ts';
 import { boardHref } from '../../../../../../lib/links.ts';
+import { meQuery } from '../../../../../../lib/me-query.ts';
 import { usePageTitle } from '../../../../../../lib/page-title.ts';
 import { useCoalesced } from '../../../../../../lib/realtime.ts';
 import { concernsIssue } from '../../../../../../lib/realtime-events.ts';
@@ -49,8 +50,7 @@ export default function IssuePage() {
   // Read first, so this device is claimed for whoever is signed in and the
   // page's answers can be kept for them to open offline (C8).
   useQuery({
-    queryKey: ['me'],
-    queryFn: remembered('me', () => call(contracts['auth.me'])),
+    ...meQuery(),
     retry: false,
   });
   const issue = useQuery({

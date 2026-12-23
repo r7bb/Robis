@@ -1,22 +1,21 @@
 'use client';
 
-import { can, contracts } from '@robis/shared';
+import { can } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { ErrorState } from '../../../../components/ui/primitives.tsx';
 import { SecurityView } from '../../../../features/security/security-view.tsx';
-import { call } from '../../../../lib/api.ts';
 import { usePageTitle } from '../../../../lib/page-title.ts';
 import { lastTheme, useApplyTheme } from '../../../../lib/theme.ts';
+import { workspaceQuery } from '../../../../lib/workspace-query.ts';
 
 export default function SecurityPage() {
   const { workspaceId } = useParams<{ workspaceId: string }>();
   usePageTitle('Security');
 
   const workspace = useQuery({
-    queryKey: ['workspace', workspaceId],
-    queryFn: () => call(contracts['workspaces.get'], { params: { workspaceId } }),
+    ...workspaceQuery(workspaceId),
   });
 
   useApplyTheme(workspace.data?.workspace.theme ?? lastTheme());

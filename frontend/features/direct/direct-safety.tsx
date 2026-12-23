@@ -1,11 +1,12 @@
 'use client';
 
-import { contracts, DIRECT_REPORT_CONTEXT_MAX } from '@robis/shared';
+import { DIRECT_REPORT_CONTEXT_MAX } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useId, useState } from 'react';
 import { Button } from '../../components/ui/primitives.tsx';
-import { ApiError, call } from '../../lib/api.ts';
+import { ApiError } from '../../lib/api.ts';
 import { formatExact } from '../../lib/time.ts';
+import { workspaceQuery } from '../../lib/workspace-query.ts';
 import { DirectDialog } from './direct-dialog.tsx';
 import type { DirectMessage } from './direct-model.ts';
 import {
@@ -167,8 +168,7 @@ export function BlockedList({ workspaceId }: { workspaceId: string }) {
  */
 export function DirectReports({ workspaceId }: { workspaceId: string }) {
   const workspace = useQuery({
-    queryKey: ['workspace', workspaceId],
-    queryFn: () => call(contracts['workspaces.get'], { params: { workspaceId } }),
+    ...workspaceQuery(workspaceId),
   });
   const reports = useDirectReports(workspaceId);
   const resolve = useResolveReport(workspaceId);

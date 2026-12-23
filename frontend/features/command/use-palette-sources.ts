@@ -5,10 +5,12 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { call } from '../../lib/api.ts';
+import { meQuery } from '../../lib/me-query.ts';
 import { joinableMeeting } from '../../lib/next-meeting.ts';
 import { recentIssues } from '../../lib/recent-issues.ts';
 import { useDebounced } from '../../lib/use-debounced.ts';
 import { type WorkspaceSources, workspaceCommands } from '../../lib/workspace-commands.ts';
+import { workspaceQuery } from '../../lib/workspace-query.ts';
 import { openCapture } from '../capture/capture.ts';
 import { useChannels } from '../chat/use-chat.ts';
 import { useMinute, useTodayMeetings } from '../home/use-today-meetings.ts';
@@ -49,14 +51,12 @@ export function usePaletteSources(
   });
   // Shared with the rest of the app, so this is rarely a request.
   const me = useQuery({
-    queryKey: ['me'],
-    queryFn: () => call(contracts['auth.me']),
+    ...meQuery(),
     retry: false,
   });
   // Shared with the sidebar's Direct messages link, so it is fetched once.
   const workspace = useQuery({
-    queryKey: ['workspace', workspaceId],
-    queryFn: () => call(contracts['workspaces.get'], { params: { workspaceId } }),
+    ...workspaceQuery(workspaceId),
   });
   const search = useQuery({
     queryKey: ['palette-search', workspaceId, typed],

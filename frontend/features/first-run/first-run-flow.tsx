@@ -14,6 +14,7 @@ import { type FormEvent, useState } from 'react';
 import { MyInvitations } from '../../components/my-invitations.tsx';
 import { ApiError, call } from '../../lib/api.ts';
 import { boardHref } from '../../lib/links.ts';
+import { meQuery } from '../../lib/me-query.ts';
 import { type BoardStart, newBoardBody } from '../../lib/new-board.ts';
 import { useRequireAvatar } from '../../lib/use-require-avatar.ts';
 
@@ -46,7 +47,7 @@ const messageOf = (error: unknown) =>
 
 export function FirstRunFlow() {
   const router = useRouter();
-  const me = useQuery({ queryKey: ['me'], queryFn: () => call(contracts['auth.me']) });
+  const me = useQuery(meQuery());
   // A picture first, as everywhere else in the app.
   useRequireAvatar(me.data);
   const [step, setStep] = useState<Step>('workspace');

@@ -1,9 +1,8 @@
 'use client';
 
-import { contracts } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
-import { call } from '../lib/api.ts';
+import { meQuery } from '../lib/me-query.ts';
 import { useRequireAvatar } from '../lib/use-require-avatar.ts';
 
 /**
@@ -13,8 +12,7 @@ import { useRequireAvatar } from '../lib/use-require-avatar.ts';
  */
 export function RequireAvatar({ children }: { children: ReactNode }) {
   const me = useQuery({
-    queryKey: ['me'],
-    queryFn: () => call(contracts['auth.me']),
+    ...meQuery(),
     retry: false,
   });
   useRequireAvatar(me.data);

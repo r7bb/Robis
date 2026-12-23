@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BASE_URL, call } from '../../lib/api.ts';
 import { ATTACHABLE_ACCEPT, fileBadge, textTypeOf } from '../../lib/attachable.ts';
+import { meQuery } from '../../lib/me-query.ts';
 import { getSyncEngine } from '../../lib/sync.ts';
 import { useFileDrop } from '../../lib/use-file-drop.ts';
 import { useLeaving } from '../../lib/use-leaving.ts';
@@ -318,8 +319,7 @@ export function IssueAttachments({
     queryFn: () => call(contracts['attachments.list'], { params: { workspaceId, issueId } }),
   });
   const me = useQuery({
-    queryKey: ['me'],
-    queryFn: () => call(contracts['auth.me']),
+    ...meQuery(),
     retry: false,
   });
   const pending = usePendingPreviews(issueId, revision);

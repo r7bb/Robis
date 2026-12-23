@@ -17,6 +17,7 @@ import { forgetVisit } from '../../lib/recent-issues.ts';
 import { remembered } from '../../lib/remembered.ts';
 import { STATUS_NAMES } from '../../lib/status-names.ts';
 import { useBoxSize } from '../../lib/use-box-size.ts';
+import { workspaceQuery } from '../../lib/workspace-query.ts';
 import { useCommands } from '../command/command-provider.tsx';
 import { useAskSaphaAbout } from '../sapha/panel/sapha-panel-provider.tsx';
 import { IssueProposals } from '../workflows/issue-proposals.tsx';
@@ -107,10 +108,7 @@ export function IssueDetail({
   const issueKey = ['issue', workspaceId, issueId] as const;
 
   const workspace = useQuery({
-    queryKey: ['workspace', workspaceId],
-    queryFn: remembered(`workspace:${workspaceId}`, () =>
-      call(contracts['workspaces.get'], { params: { workspaceId } }),
-    ),
+    ...workspaceQuery(workspaceId),
   });
 
   const issue = useQuery({

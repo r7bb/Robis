@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { type FormEvent, useEffect, useState } from 'react';
 import { AuthButton, AuthError, AuthNotice, AuthShell } from '../../components/auth-shell.tsx';
 import { ApiError, call, type Me } from '../../lib/api.ts';
+import { meQuery } from '../../lib/me-query.ts';
 import { PasswordStep } from './password-step.tsx';
 import { UsernameField } from './username-field.tsx';
 
@@ -125,8 +126,7 @@ export function ConsentFlow({ next }: { next: string }) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const me = useQuery({
-    queryKey: ['me'],
-    queryFn: () => call(contracts['auth.me']),
+    ...meQuery(),
     retry: false,
   });
 

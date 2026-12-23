@@ -1,17 +1,15 @@
 'use client';
 
-import { contracts } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { call } from '../../lib/api.ts';
+import { meQuery } from '../../lib/me-query.ts';
 import { StatusDialog } from './status-dialog.tsx';
 import { statusLine } from './status-line.ts';
 
 /** Your status on the account page: what teammates see now, and a way to change it. */
 export function StatusSetting() {
   const me = useQuery({
-    queryKey: ['me'],
-    queryFn: () => call(contracts['auth.me']),
+    ...meQuery(),
     retry: false,
   });
   const [open, setOpen] = useState(false);

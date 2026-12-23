@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { Switch } from '../../components/ui/switch.tsx';
 import { ApiError, call } from '../../lib/api.ts';
+import { workspaceQuery } from '../../lib/workspace-query.ts';
 
 /**
  * An admin's switch (C4): require two-factor sign-in of everyone in the
@@ -14,8 +15,7 @@ import { ApiError, call } from '../../lib/api.ts';
 export function TwoFactorPolicy({ workspaceId }: { workspaceId: string }) {
   const queryClient = useQueryClient();
   const workspace = useQuery({
-    queryKey: ['workspace', workspaceId],
-    queryFn: () => call(contracts['workspaces.get'], { params: { workspaceId } }),
+    ...workspaceQuery(workspaceId),
   });
   const set = useMutation({
     mutationFn: (required: boolean) =>

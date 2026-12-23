@@ -9,6 +9,7 @@ import { ProjectsPanel } from '../../../../features/workspace/panels.tsx';
 import { call } from '../../../../lib/api.ts';
 import { boardToOpen, lastBoard } from '../../../../lib/last-board.ts';
 import { boardHref } from '../../../../lib/links.ts';
+import { workspaceQuery } from '../../../../lib/workspace-query.ts';
 
 /**
  * Coming into a workspace opens a board: the one last open here, or the
@@ -25,8 +26,7 @@ export default function WorkspacePage() {
     queryFn: () => call(contracts['projects.list'], { params: { workspaceId } }),
   });
   const workspace = useQuery({
-    queryKey: ['workspace', workspaceId],
-    queryFn: () => call(contracts['workspaces.get'], { params: { workspaceId } }),
+    ...workspaceQuery(workspaceId),
   });
   const target = projects.data ? boardToOpen(projects.data.projects, lastBoard(workspaceId)) : null;
 

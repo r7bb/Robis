@@ -1,10 +1,10 @@
 'use client';
 
-import { contracts } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { ApiError, call } from '../../lib/api.ts';
+import { ApiError } from '../../lib/api.ts';
+import { meQuery } from '../../lib/me-query.ts';
 import { AvatarPicker } from './avatar-picker.tsx';
 
 /**
@@ -17,8 +17,7 @@ import { AvatarPicker } from './avatar-picker.tsx';
 export function WelcomeFlow({ next }: { next: string }) {
   const router = useRouter();
   const me = useQuery({
-    queryKey: ['me'],
-    queryFn: () => call(contracts['auth.me']),
+    ...meQuery(),
     retry: false,
   });
   const [busy, setBusy] = useState(false);

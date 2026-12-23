@@ -1,10 +1,9 @@
 'use client';
 
-import { contracts } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
-import { call } from '../../lib/api.ts';
 import { directWithHref } from '../../lib/links.ts';
+import { workspaceQuery } from '../../lib/workspace-query.ts';
 import { mayMessage } from './direct-model.ts';
 
 const MEDIUM =
@@ -35,8 +34,7 @@ export function MessageButton({
 }) {
   // The same query the sidebar and the page frame read, so it is fetched once.
   const workspace = useQuery({
-    queryKey: ['workspace', workspaceId],
-    queryFn: () => call(contracts['workspaces.get'], { params: { workspaceId } }),
+    ...workspaceQuery(workspaceId),
   });
   const shown = mayMessage({
     enabled: workspace.data?.workspace.directMessagesEnabled ?? false,

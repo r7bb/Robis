@@ -24,6 +24,7 @@ import { useRequireAvatar } from '../../lib/use-require-avatar.ts';
 import './home.css';
 import { forgetThisDevice } from '../../features/account/push-device.tsx';
 import { SandboxBanner } from '../../features/sandbox/sandbox-banner.tsx';
+import { meQuery } from '../../lib/me-query.ts';
 import { usePageTitle } from '../../lib/page-title.ts';
 
 /**
@@ -48,8 +49,7 @@ export default function WorkspacesPage() {
   const queryClient = useQueryClient();
 
   const me = useQuery({
-    queryKey: ['me'],
-    queryFn: () => call(contracts['auth.me']),
+    ...meQuery(),
     retry: false,
   });
   useRequireAvatar(me.data);

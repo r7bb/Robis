@@ -7,6 +7,7 @@ import { call } from '../../lib/api.ts';
 import { useModalDialog } from '../../lib/use-modal-dialog.ts';
 import { useReducedMotion } from '../../lib/use-reduced-motion.ts';
 import { useTimeZone } from '../../lib/use-time-zone.ts';
+import { workspaceQuery } from '../../lib/workspace-query.ts';
 import { saveYearPicture } from './year-picture.ts';
 import { reviewYear, type Slide, slidesFor, yearStats, yearTitle } from './year-review-model.ts';
 import { CountUp, SlideBody, slideBackground } from './year-slides.tsx';
@@ -66,8 +67,7 @@ function YearReview({
       call(contracts['profiles.myYear'], { params: { workspaceId }, query: { year, tz } }),
   });
   const workspace = useQuery({
-    queryKey: ['workspace', workspaceId],
-    queryFn: () => call(contracts['workspaces.get'], { params: { workspaceId } }),
+    ...workspaceQuery(workspaceId),
   });
   const { leave: onClose, dialogProps } = useModalDialog(closeNow);
   const titleId = useId();

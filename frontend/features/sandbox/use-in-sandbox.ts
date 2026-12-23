@@ -1,8 +1,7 @@
 'use client';
 
-import { contracts } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
-import { call } from '../../lib/api.ts';
+import { meQuery } from '../../lib/me-query.ts';
 
 /**
  * Whether the signed-in account is a visitor's sandbox, from the same
@@ -11,8 +10,7 @@ import { call } from '../../lib/api.ts';
  */
 export function useInSandbox(): boolean {
   const me = useQuery({
-    queryKey: ['me'],
-    queryFn: () => call(contracts['auth.me']),
+    ...meQuery(),
     retry: false,
   });
   return Boolean(me.data?.user.sandboxUntil);

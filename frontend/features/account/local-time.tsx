@@ -3,6 +3,7 @@
 import { contracts } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { call } from '../../lib/api.ts';
+import { meQuery } from '../../lib/me-query.ts';
 
 /** This browser's own time zone, as the system reports it. */
 const browserZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -14,7 +15,7 @@ const browserZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
  */
 export function LocalTimeSetting() {
   const queryClient = useQueryClient();
-  const me = useQuery({ queryKey: ['me'], queryFn: () => call(contracts['auth.me']) });
+  const me = useQuery(meQuery());
   const shared = me.data?.user.localTimeZone ?? null;
   const set = useMutation({
     mutationFn: (timeZone: string | null) =>

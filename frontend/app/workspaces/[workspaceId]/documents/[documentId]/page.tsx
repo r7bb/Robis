@@ -18,6 +18,7 @@ import { usePageTitle } from '../../../../../lib/page-title.ts';
 import { saveFile } from '../../../../../lib/save-file.ts';
 import { lastTheme, useApplyTheme } from '../../../../../lib/theme.ts';
 import { useDocument } from '../../../../../lib/use-document.ts';
+import { workspaceQuery } from '../../../../../lib/workspace-query.ts';
 
 function DocumentView() {
   const { workspaceId, documentId } = useParams<{ workspaceId: string; documentId: string }>();
@@ -29,8 +30,7 @@ function DocumentView() {
   });
 
   const workspace = useQuery({
-    queryKey: ['workspace', workspaceId],
-    queryFn: () => call(contracts['workspaces.get'], { params: { workspaceId } }),
+    ...workspaceQuery(workspaceId),
   });
 
   useApplyTheme(workspace.data?.workspace.theme ?? lastTheme());

@@ -1,6 +1,5 @@
 'use client';
 
-import { contracts } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'next/navigation';
 import {
@@ -15,8 +14,8 @@ import {
   useRef,
   useState,
 } from 'react';
-import { call } from '../../lib/api.ts';
 import { type Command, isPaletteShortcut } from '../../lib/commands.ts';
+import { workspaceQuery } from '../../lib/workspace-query.ts';
 import { CommandPalette } from './command-palette.tsx';
 
 /**
@@ -49,8 +48,7 @@ export function CommandProvider({ children }: { children: ReactNode }) {
 
   // The same query, and so the same cache entry, as the pages' own.
   const workspace = useQuery({
-    queryKey: ['workspace', workspaceId],
-    queryFn: () => call(contracts['workspaces.get'], { params: { workspaceId } }),
+    ...workspaceQuery(workspaceId),
   });
 
   useEffect(() => {

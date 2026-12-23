@@ -12,6 +12,7 @@ import { listStep } from '../../../../../lib/list-keys.ts';
 import { usePageTitle } from '../../../../../lib/page-title.ts';
 import { useRecentSearches } from '../../../../../lib/recent-searches.ts';
 import { hitHref, kindFromParam, searchHref } from '../../../../../lib/search-links.ts';
+import { workspaceQuery } from '../../../../../lib/workspace-query.ts';
 
 /**
  * Search results (C1): every match for a query in this workspace, or only
@@ -82,8 +83,7 @@ function SearchResults() {
   useEffect(() => setInput(q), [q]);
 
   const workspace = useQuery({
-    queryKey: ['workspace', workspaceId],
-    queryFn: () => call(contracts['workspaces.get'], { params: { workspaceId } }),
+    ...workspaceQuery(workspaceId),
   });
 
   const results = useQuery({

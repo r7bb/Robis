@@ -20,6 +20,7 @@ import { combineSuggest } from '../lib/emoji/combine-suggest.tsx';
 import { useEmojiSuggest } from '../lib/emoji/use-emoji-suggest.tsx';
 import { formatDateTime } from '../lib/i18n/format.ts';
 import { commentDraftBox } from '../lib/kept-draft.ts';
+import { meQuery } from '../lib/me-query.ts';
 import { personTitle } from '../lib/person-title.ts';
 import { quotePreview } from '../lib/quote-preview.ts';
 import { remembered } from '../lib/remembered.ts';
@@ -110,8 +111,7 @@ export function CommentThread({
   const path = `/workspaces/${workspaceId}/issues/${issueId}/comments`;
 
   const me = useQuery({
-    queryKey: ['me'],
-    queryFn: remembered('me', () => call(contracts['auth.me'])),
+    ...meQuery(),
     retry: false,
   });
 

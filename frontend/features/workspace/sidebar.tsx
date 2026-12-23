@@ -26,6 +26,7 @@ import { useLeaving } from '../../lib/use-leaving.ts';
 import { useOverlay } from '../../lib/use-overlay.ts';
 import { useMyId } from '../../lib/use-people.ts';
 import { useSwipeAway } from '../../lib/use-swipe-away.ts';
+import { workspaceQuery } from '../../lib/workspace-query.ts';
 import { useWatchedBoards } from '../board/use-watched-boards.ts';
 import { waitingCount } from '../direct/direct-model.ts';
 import { useConversations } from '../direct/use-direct.ts';
@@ -323,8 +324,7 @@ function DirectLink({ workspaceId }: { workspaceId: string }) {
   const pathname = usePathname();
   const { t } = useT();
   const workspace = useQuery({
-    queryKey: ['workspace', workspaceId],
-    queryFn: () => call(contracts['workspaces.get'], { params: { workspaceId } }),
+    ...workspaceQuery(workspaceId),
   });
   const on = workspace.data?.workspace.directMessagesEnabled ?? false;
   const conversations = useConversations(workspaceId, on);

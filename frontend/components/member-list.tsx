@@ -15,6 +15,7 @@ import { call, type Member } from '../lib/api.ts';
 import { localToday } from '../lib/due-date.ts';
 import { personHref } from '../lib/links.ts';
 import { localTimeLine } from '../lib/local-time.ts';
+import { meQuery } from '../lib/me-query.ts';
 import { filterMembers } from '../lib/member-filter.ts';
 import { roleLabel } from '../lib/role-label.ts';
 import { awayLine } from '../lib/time-off.ts';
@@ -51,8 +52,7 @@ export function MemberList({
   const invalidate = () => queryClient.invalidateQueries({ queryKey: key });
 
   const me = useQuery({
-    queryKey: ['me'],
-    queryFn: () => call(contracts['auth.me']),
+    ...meQuery(),
     retry: false,
   });
 

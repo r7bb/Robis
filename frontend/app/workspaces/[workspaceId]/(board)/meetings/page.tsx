@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { MeetingsPanel } from '../../../../../features/meetings/meetings-panel.tsx';
 import { PageFrame, useWorkspaceRole } from '../../../../../features/workspace/page-frame.tsx';
 import { call } from '../../../../../lib/api.ts';
+import { meQuery } from '../../../../../lib/me-query.ts';
 
 /** The workspace's meetings, in the middle, with the chat still beside them. */
 export default function MeetingsPage() {
@@ -14,8 +15,7 @@ export default function MeetingsPage() {
     queryFn: () => call(contracts['members.list'], { params: { workspaceId } }),
   });
   const me = useQuery({
-    queryKey: ['me'],
-    queryFn: () => call(contracts['auth.me']),
+    ...meQuery(),
     retry: false,
   });
 

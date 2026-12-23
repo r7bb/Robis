@@ -29,6 +29,7 @@ import { StatusSetting } from '../../features/status/status-setting.tsx';
 import { AvatarPicker } from '../../features/welcome/avatar-picker.tsx';
 import { ApiError, call, type Me } from '../../lib/api.ts';
 import { formatDateTime } from '../../lib/i18n/format.ts';
+import { meQuery } from '../../lib/me-query.ts';
 import { lastTheme, useApplyTheme } from '../../lib/theme.ts';
 
 /**
@@ -50,8 +51,7 @@ export default function AccountPage() {
   useApplyTheme(lastTheme());
 
   const me = useQuery({
-    queryKey: ['me'],
-    queryFn: () => call(contracts['auth.me']),
+    ...meQuery(),
     retry: false,
   });
 

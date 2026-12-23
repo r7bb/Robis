@@ -52,6 +52,7 @@ import {
 } from '../../lib/use-member-avatars.ts';
 import { useOfflineBoard } from '../../lib/use-offline-board.ts';
 import { useMyId } from '../../lib/use-people.ts';
+import { workspaceQuery } from '../../lib/workspace-query.ts';
 import { useCommands, useOpenPalette } from '../command/command-provider.tsx';
 import { CycleBar } from '../cycles/cycle-bar.tsx';
 import { useCycles } from '../cycles/use-cycles.ts';
@@ -215,8 +216,7 @@ export function ProjectBoard({
   }, [realtimeState, pullBoard]);
 
   const workspace = useQuery({
-    queryKey: ['workspace', workspaceId],
-    queryFn: () => call(contracts['workspaces.get'], { params: { workspaceId } }),
+    ...workspaceQuery(workspaceId),
   });
 
   const role = workspace.data?.workspace.role;

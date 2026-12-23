@@ -4,6 +4,7 @@ import { contracts } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Switch } from '../../components/ui/switch.tsx';
 import { ApiError, call } from '../../lib/api.ts';
+import { workspaceQuery } from '../../lib/workspace-query.ts';
 import { directKeys } from './direct-model.ts';
 import { DirectRetention } from './direct-retention.tsx';
 
@@ -16,8 +17,7 @@ import { DirectRetention } from './direct-retention.tsx';
 export function DirectPolicy({ workspaceId }: { workspaceId: string }) {
   const queryClient = useQueryClient();
   const workspace = useQuery({
-    queryKey: ['workspace', workspaceId],
-    queryFn: () => call(contracts['workspaces.get'], { params: { workspaceId } }),
+    ...workspaceQuery(workspaceId),
   });
   const set = useMutation({
     mutationFn: (enabled: boolean) =>
