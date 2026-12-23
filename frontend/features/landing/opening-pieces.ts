@@ -94,6 +94,10 @@ const SPARK_LAYOUT: readonly Spark[] = [
 
 /** How far a spark flies on its way out, in screen widths and heights. */
 const SPARK_FLIGHT = 0.9;
+/** How far a spark wanders while it waits, against its own size. */
+const SPARK_WANDER = 0.55;
+/** A spark changes shape a little faster than it wanders. */
+const SPARK_MORPH = 0.6;
 
 /** The CSS custom properties one spark reads. */
 function sparkStyle(spark: Spark): Record<string, string> {
@@ -109,7 +113,16 @@ function sparkStyle(spark: Spark): Record<string, string> {
     '--wt': `${spark.period}s`,
     '--ex': `${round((dx / length) * SPARK_FLIGHT * 100)}vw`,
     '--ey': `${round((dy / length) * SPARK_FLIGHT * 100)}svh`,
+    // Wanders on a loop as wide as it is big, leaning the way it is turned.
+    '--wx': `${round(Math.sign(spark.turn) * (1 + spark.size * SPARK_WANDER))}rem`,
+    '--wy': `${round(1 + spark.size * SPARK_WANDER * 0.7)}rem`,
+    '--mt': `${round(spark.period * SPARK_MORPH)}s`,
   };
 }
 
-export const SPARKS = SPARK_LAYOUT.map((spark) => ({ ...spark, style: sparkStyle(spark) }));
+export const SPARKS = SPARK_LAYOUT.map((spark) => ({
+  ...spark,
+  style: sparkStyle(spark),
+  /** The four shapes it turns into, its own first. */
+  shapes: [0, 1, 2, 3].map((step) => (spark.tile + step) % 4),
+}));

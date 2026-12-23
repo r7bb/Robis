@@ -25,14 +25,9 @@ export type Feature = {
   body: string;
   points: readonly string[];
   tint: Tint;
-  /** Which real screen to show, and the part of it: zoom, then the top-left corner as shares of the image. */
-  screen: number;
-  zoom: number;
-  x: number;
-  y: number;
 };
 
-/** Four things Robis does, each shown on the real screen where it happens. */
+/** Four things Robis does, each shown in a small scene of the app (`feature-scenes.tsx`). */
 export const FEATURES: readonly Feature[] = [
   {
     title: 'The answers live on the card',
@@ -44,10 +39,6 @@ export const FEATURES: readonly Feature[] = [
       'Board, table or timeline',
     ],
     tint: 'lime',
-    screen: 1,
-    zoom: 2.1,
-    x: 0.16,
-    y: 0.245,
   },
   {
     title: 'Talk next to the work',
@@ -59,10 +50,6 @@ export const FEATURES: readonly Feature[] = [
       'Send later, or undo a send',
     ],
     tint: 'coral',
-    screen: 1,
-    zoom: 2,
-    x: 0.5,
-    y: 0.1,
   },
   {
     title: 'Your day, ready when you open it',
@@ -74,10 +61,6 @@ export const FEATURES: readonly Feature[] = [
       'Your issues by board',
     ],
     tint: 'sky',
-    screen: 0,
-    zoom: 1.9,
-    x: 0.05,
-    y: 0.3,
   },
   {
     title: 'The team, in view',
@@ -89,9 +72,5 @@ export const FEATURES: readonly Feature[] = [
       'Following, everyone or saved',
     ],
     tint: 'lilac',
-    screen: 2,
-    zoom: 2,
-    x: 0.33,
-    y: 0.12,
   },
 ];

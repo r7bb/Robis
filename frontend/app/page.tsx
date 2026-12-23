@@ -9,7 +9,6 @@ import { Faq } from '../features/landing/faq.tsx';
 import { Features } from '../features/landing/features.tsx';
 import { SiteFooter } from '../features/landing/footer.tsx';
 import { Hero } from '../features/landing/hero.tsx';
-import { useMotionPaused } from '../features/landing/motion-pause.ts';
 import { PublicHeader } from '../features/landing/public-header.tsx';
 import { Pulled } from '../features/landing/pulled.tsx';
 import { Closing } from '../features/landing/sections.tsx';
@@ -58,7 +57,6 @@ export default function Home() {
   // One name on screen: the header's logo stays away while the giant one
   // shows (on a wide screen the scroll hands one to the other instead).
   const [nameRef, nameShown] = useOnScreen<HTMLSpanElement>();
-  const still = useMotionPaused();
 
   const signedIn = data?.signedIn === true;
   // A visitor gets the short intro first; it ends on the sign-up form.
@@ -72,8 +70,7 @@ export default function Home() {
       data-paper=""
       data-landing=""
       data-name-showing={nameShown ? '' : undefined}
-      // The opening's endless drifts rest when paused or scrolled past.
-      data-still={still ? '' : undefined}
+      // The opening's endless drifts rest once it is scrolled past.
       data-opening-gone={!inOpening && !nameShown ? '' : undefined}
       // The header's logo takes its cue from the opening's timeline.
       style={{ timelineScope: '--opening' } as CSSProperties}

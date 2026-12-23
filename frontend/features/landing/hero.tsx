@@ -70,9 +70,9 @@ export function Hero({
 
         <div
           data-opening-hero=""
-          className="flex flex-col pb-[clamp(4rem,12vh,8rem)] pt-[clamp(6.5rem,15vh,9rem)] lg:min-h-[100svh]"
+          className="flex flex-col pb-[clamp(2rem,5vh,4rem)] pt-[clamp(6rem,13vh,8rem)] lg:min-h-[100svh]"
         >
-          <div className="mx-auto grid w-full max-w-[1400px] gap-8 px-[clamp(1rem,3vw,2.5rem)] lg:mt-auto lg:grid-cols-[1.4fr_1fr] lg:items-end">
+          <div className="mx-auto grid w-full max-w-[1400px] gap-8 px-[clamp(1rem,3vw,2.5rem)] lg:grid-cols-[1.4fr_1fr] lg:items-end">
             <h1
               id="hero-title"
               className="text-[clamp(2.4rem,6.4vw,5.6rem)] font-semibold leading-[0.98] tracking-[-0.045em] text-content"
@@ -108,7 +108,8 @@ export function Hero({
               </div>
             </div>
           </div>
-          <TileBoard className="mx-auto mt-[clamp(2rem,5vh,3.5rem)] w-full lg:mb-auto max-w-[1400px] px-[clamp(1rem,3vw,2.5rem)]" />
+          {/* The board takes the lower half of the screen: work, moving. */}
+          <TileBoard className="mx-auto mt-[clamp(2rem,6vh,4rem)] w-full max-w-[1400px] flex-1 px-[clamp(1rem,3vw,2.5rem)]" />
         </div>
       </div>
     </section>

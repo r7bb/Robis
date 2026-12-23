@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Scenes instead of screenshots, a bigger board, and questions as coloured
+  tabs** (2026-12-23). The landing page shows what Robis does in four small
+  scenes that play on their own, the board under the promise fills the lower
+  half of the screen, and the questions sit in a stack of coloured tabs.
 - **Your day waits for the morning** (2026-12-23). Opened in the small
   hours, Your day on the home now plans from nine instead of filling the
   night with focus blocks, and it shows the first five with the rest a click

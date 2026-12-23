@@ -45,14 +45,19 @@ export function Opening({ nameRef }: { nameRef?: RefObject<HTMLSpanElement | nul
             style={spark.style as CSSProperties}
             className="absolute"
           >
-            <svg
-              aria-hidden="true"
-              viewBox={CUT_BOX[spark.tile]}
-              className="block h-full w-full"
-              focusable="false"
-            >
-              <path d={MARK_TILES[spark.tile]?.d} fill={MARK_TILES[spark.tile]?.fill} />
-            </svg>
+            {spark.shapes.map((tile, step) => (
+              <svg
+                key={tile}
+                aria-hidden="true"
+                data-spark-shape=""
+                viewBox={CUT_BOX[tile]}
+                style={{ '--i': step } as CSSProperties}
+                className="absolute inset-0 h-full w-full"
+                focusable="false"
+              >
+                <path d={MARK_TILES[tile]?.d} fill={MARK_TILES[tile]?.fill} />
+              </svg>
+            ))}
           </span>
         ))}
       </div>

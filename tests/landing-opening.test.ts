@@ -10,7 +10,7 @@ import {
   lattice,
   NIGHT,
 } from '@robis/web/features/landing/dot-field-model.ts';
-import { PIECES } from '@robis/web/features/landing/opening-pieces.ts';
+import { PIECES, SPARKS } from '@robis/web/features/landing/opening-pieces.ts';
 
 const ROOT = join(import.meta.dir, '..');
 const read = (path: string) => readFileSync(join(ROOT, path), 'utf8');
@@ -106,12 +106,25 @@ describe('the opening on scroll', () => {
     expect(css).toMatch(/\[data-opening-hero\]:focus-within[^{]*\{\s*animation: none;/);
   });
 
-  test('the endless drifts rest when paused or once the opening is gone', () => {
-    expect(css).toContain('[data-landing][data-still] [data-spark]');
+  test('the endless drifts rest once the opening is gone', () => {
+    expect(css).toContain('[data-landing][data-opening-gone] [data-spark]');
+    expect(css).toContain('[data-landing][data-opening-gone] [data-spark-shape]');
     expect(css).toContain('[data-landing][data-opening-gone] [data-piece-drift]');
-    const page = read('frontend/app/page.tsx');
-    expect(page).toContain('data-still={still');
-    expect(page).toContain('data-opening-gone={');
+    expect(read('frontend/app/page.tsx')).toContain('data-opening-gone={');
+  });
+
+  test('each small tile wanders and turns through all four shapes of the mark', () => {
+    for (const spark of SPARKS) {
+      expect([...spark.shapes].sort()).toEqual([0, 1, 2, 3]);
+      expect(spark.shapes[0]).toBe(spark.tile);
+      for (const name of ['--wx', '--wy', '--mt']) expect(spark.style[name]).toBeDefined();
+    }
+    const gate = css.indexOf('@media (prefers-reduced-motion: no-preference) {\n  [data-spark]');
+    expect(gate).toBeGreaterThan(-1);
+    expect(css).toContain('@keyframes spark-wander');
+    expect(css).toContain('@keyframes spark-shape');
+    // Still, each shows its own shape only.
+    expect(css).toMatch(/\[data-spark-shape\]:first-child \{\s*opacity: 1;/);
   });
 
   test('the opening is hidden once gone, so nothing left there can be read out', () => {

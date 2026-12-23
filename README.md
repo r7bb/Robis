@@ -239,6 +239,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Scenes instead of screenshots, a bigger board, and questions as coloured
+  tabs.** The landing page shows what Robis does in four small scenes that
+  play on their own, the board under the promise fills the lower half of the
+  screen, and the questions sit in a stack of coloured tabs.
 - **Your day waits for the morning.** Opened in the small hours, Your day on
   the home now plans from nine instead of filling the night with focus
   blocks, and it shows the first five with the rest a click away.
@@ -246,10 +250,6 @@ no write lost and nothing done twice.
   themselves.** Robis has a new logo, an R built from four coloured tiles,
   and the landing page opens at night with the name alone, then docks it
   into the header as day rises over the page.
-- **Paper: a white Robis, and a landing page with some life in it.** New
-  workspaces start on Paper, off-white with black words and lime marks, and
-  the landing page now runs from a moving tile mosaic through a dark chapter
-  of questions into the real app.
 
 <!-- latest:end -->
 

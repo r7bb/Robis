@@ -160,16 +160,67 @@
   opacity: calc(0.85 * (1 - var(--out) * var(--out)));
 }
 
+/*
+ * Each small tile holds the mark's four shapes; one shows at a time. Still,
+ * it is its own shape. Moving, it wanders a loop and turns into the next
+ * shape (and colour) every quarter of `--mt`, popping out and back in.
+ */
+[data-spark-shape] {
+  opacity: 0;
+}
+
+[data-spark-shape]:first-child {
+  opacity: 1;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   [data-spark] {
-    animation: spark-float var(--wt) ease-in-out infinite alternate;
+    animation: spark-wander var(--wt) ease-in-out infinite;
+  }
+
+  [data-spark-shape] {
+    animation: spark-shape var(--mt) ease-in-out infinite;
+    animation-delay: calc(var(--mt) * var(--i) / 4 - var(--mt));
   }
 }
 
-@keyframes spark-float {
-  to {
-    translate: -50% calc(-50% - 1.25rem);
-    rotate: calc(var(--turn) + 14deg);
+@keyframes spark-wander {
+  0%,
+  100% {
+    translate: -50% -50%;
+    rotate: var(--turn);
+  }
+  25% {
+    translate: calc(-50% + var(--wx)) calc(-50% - var(--wy));
+    rotate: calc(var(--turn) + 24deg);
+  }
+  50% {
+    translate: calc(-50% + var(--wx) * 0.3) calc(-50% + var(--wy) * 0.8);
+    rotate: calc(var(--turn) - 12deg);
+  }
+  75% {
+    translate: calc(-50% - var(--wx) * 0.8) calc(-50% - var(--wy) * 0.4);
+    rotate: calc(var(--turn) + 36deg);
+  }
+}
+
+@keyframes spark-shape {
+  0% {
+    opacity: 0;
+    scale: 0.3;
+    rotate: -45deg;
+  }
+  6%,
+  21% {
+    opacity: 1;
+    scale: 1;
+    rotate: 0deg;
+  }
+  27%,
+  100% {
+    opacity: 0;
+    scale: 0.3;
+    rotate: 45deg;
   }
 }
 
@@ -435,13 +486,9 @@
   }
 }
 
-/*
- * The endless drifts stop once nobody can see them, and when the visitor
- * pauses the page's motion (`motion-pause.ts`).
- */
-[data-landing][data-still] [data-spark],
-[data-landing][data-still] [data-piece-drift],
+/* The endless drifts stop once nobody can see them. */
 [data-landing][data-opening-gone] [data-spark],
+[data-landing][data-opening-gone] [data-spark-shape],
 [data-landing][data-opening-gone] [data-piece-drift] {
   animation-play-state: paused;
 }

@@ -7,6 +7,7 @@ import {
   type Board,
   boardOf,
   DONE_KEEP,
+  LANE_KEEP,
   LANES,
   laneOf,
   seeded,
@@ -24,12 +25,22 @@ import {
 const LANDING = join(import.meta.dir, '../frontend/features/landing');
 const css = (name: string) => readFileSync(join(LANDING, name), 'utf8');
 
-/** The screenshots are 16:10 and each feature's window onto one is 4:3. */
-const IMAGE_ASPECT = 16 / 10;
-const WINDOW_ASPECT = 4 / 3;
-
 describe('the tile board', () => {
   const DONE = LANES.length - 1;
+
+  test('lanes stay balanced: none holds more than its share, and Todo never runs dry', () => {
+    // Arrange
+    let board: Board = boardOf(20261223);
+    const random = seeded(7);
+    // Act and assert, over a long run
+    for (let step = 0; step < 2000; step += 1) {
+      board = stepBoard(board, random);
+      for (let lane = 0; lane < LANES.length; lane += 1) {
+        expect(laneOf(board, lane).length).toBeLessThanOrEqual(LANE_KEEP);
+      }
+      expect(laneOf(board, 0).length).toBeGreaterThan(0);
+    }
+  });
 
   test('the same seed draws the same first board, so server and client agree', () => {
     expect(boardOf(20261223)).toEqual(boardOf(20261223));
@@ -104,28 +115,43 @@ describe('the words on the landing', () => {
 });
 
 describe('the real screens', () => {
-  test('each feature points at a screen that exists', () => {
-    for (const feature of FEATURES) {
-      expect(feature.screen).toBeLessThan(SCREENS.length);
-      expect(screenAt(feature.screen)).toEqual(
-        SCREENS[feature.screen] ?? SCREENS[0] ?? screenAt(0),
-      );
-    }
-  });
-
-  test("each feature's window stays inside its screenshot", () => {
-    // The window shows 1/zoom of the image's width, and a share of its
-    // height that is larger by the ratio of the two aspects.
-    const heightShare = IMAGE_ASPECT / WINDOW_ASPECT;
-    for (const feature of FEATURES) {
-      expect(feature.zoom).toBeGreaterThan(1);
-      expect(feature.x + 1 / feature.zoom).toBeLessThanOrEqual(1);
-      expect(feature.y + heightShare / feature.zoom).toBeLessThanOrEqual(1);
-    }
-  });
-
   test('an index past the end falls back to the home screen', () => {
     expect(screenAt(99).src).toBe('/screens/home.webp');
+    expect(SCREENS.length).toBeGreaterThan(0);
+  });
+});
+
+describe('the features as scenes, not screenshots', () => {
+  const component = css('features.tsx');
+  const scenes = css('feature-scenes.tsx');
+  const motion = css('features.css');
+
+  test('each feature has its own scene, and no screenshot is left in the section', () => {
+    const named = component.match(/const SCENES[^;]*\[([^\]]*)\]/)?.[1] ?? '';
+    expect(named.split(',').filter((name) => name.trim()).length).toBe(FEATURES.length);
+    expect(component).not.toContain('next/image');
+    expect(scenes).not.toContain('<Image');
+  });
+
+  test('the scenes are pictures, hidden from assistive technology', () => {
+    expect(component).toMatch(/aria-hidden="true"\s+data-scene=""/);
+  });
+
+  test('every turn a part takes in a scene has its keyframes', () => {
+    const turns = new Set([...scenes.matchAll(/\bn=\{(\d)\}/g)].map((match) => Number(match[1])));
+    expect(turns.size).toBeGreaterThan(0);
+    for (const turn of turns) {
+      expect(motion).toContain(`@keyframes step-${turn}`);
+      expect(motion).toContain(`@keyframes until-${turn}`);
+    }
+  });
+
+  test('the scenes move only where motion is wanted, and only on screen', () => {
+    const gate = motion.indexOf('@media (prefers-reduced-motion: no-preference)');
+    expect(gate).toBeGreaterThan(-1);
+    expect(motion.slice(0, gate)).not.toMatch(/animation-name/);
+    expect(motion).toContain('[data-bento]:not([data-live]) [data-scene] *');
+    expect(component).toContain("data-live={onScreen ? '' : undefined}");
   });
 });
 
@@ -177,11 +203,11 @@ describe('parts that move on by themselves', () => {
     expect(source).toContain('[data-auto]:has(:focus-visible) [data-progress-line] > span');
   });
 
-  test('both moving parts offer a way to stop them', () => {
-    for (const name of ['answers.tsx', 'features.tsx']) {
-      const component = readFileSync(join(LANDING, name), 'utf8');
-      expect(component).toContain('<AutoToggle');
-      expect(component).toContain('useAutoAdvance');
-    }
+  test('the screens move on by themselves, quickly, with no button to stop them', () => {
+    const component = readFileSync(join(LANDING, 'answers.tsx'), 'utf8');
+    expect(component).toContain('useAutoAdvance');
+    expect(component).not.toContain('AutoToggle');
+    const dwell = Number(component.match(/const DWELL_MS = (\d+);/)?.[1]);
+    expect(dwell).toBeLessThanOrEqual(3500);
   });
 });

@@ -3,12 +3,12 @@
 import Image from 'next/image';
 import { type CSSProperties, type KeyboardEvent, useId, useRef, useState } from 'react';
 import { TINT_CLASSES, type Tint } from '../../lib/tints.ts';
-import { AutoToggle, ProgressLine, useAutoAdvance } from './auto-advance.tsx';
+import { ProgressLine, useAutoAdvance } from './auto-advance.tsx';
 import { SCREENS } from './screens.ts';
 import './answers.css';
 
 /** How long each screen stays before the next comes up on its own, in ms. */
-const DWELL_MS = 5200;
+const DWELL_MS = 3200;
 
 /** The lime wall's squares: lighter and darker steps, in a fixed scatter. */
 const WALL = [
@@ -28,8 +28,7 @@ const TAB_TINTS: readonly Tint[] = ['sky', 'amber', 'coral'];
  * is on screen it also moves on by itself: a line fills along the chosen
  * tab and the next screen comes up when it is full. Pointing at the app or
  * moving keyboard focus inside it holds the line where it is
- * (`auto-advance.css`), the button above the tabs pauses it along with the
- * rest of the page's motion, and under reduced motion it never runs.
+ * (`auto-advance.css`), and under reduced motion it never runs.
  */
 export function Answers() {
   const [shown, setShown] = useState(1);
@@ -74,21 +73,11 @@ export function Answers() {
           your day sit right beside it.
         </p>
 
-        {auto.reduced ? null : (
-          <div className="mt-[clamp(2rem,5vh,3rem)] flex w-full max-w-[1200px] justify-end px-[clamp(0.5rem,3vw,2.5rem)]">
-            <AutoToggle
-              stopped={auto.stopped}
-              onToggle={auto.toggle}
-              label="the screens"
-              className="text-tint-lime-ink"
-            />
-          </div>
-        )}
         <div
           ref={auto.hostRef}
           data-frame-wrap=""
           {...auto.hostProps}
-          className={`relative w-full max-w-[1200px] ${auto.reduced ? 'mt-[clamp(3rem,8vh,5rem)]' : 'mt-3'}`}
+          className="relative mt-[clamp(3rem,8vh,5rem)] w-full max-w-[1200px]"
         >
           <div role="tablist" aria-label="Screens" data-folder-tabs="" onKeyDown={onKey}>
             {SCREENS.map((item, index) => {
@@ -115,7 +104,7 @@ export function Answers() {
                     <ProgressLine
                       step={shown}
                       onDone={advance}
-                      className="absolute inset-x-5 top-[2.45rem] max-sm:inset-x-3 max-sm:top-[2.05rem]"
+                      className="absolute inset-x-3 top-[2.05rem] sm:inset-x-5 sm:top-[2.45rem]"
                     />
                   ) : null}
                 </button>

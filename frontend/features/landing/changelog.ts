@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-23',
+    area: 'Site',
+    title: 'Scenes instead of screenshots, a bigger board, and questions as coloured tabs',
+    brief:
+      'The landing page shows what Robis does in four small scenes that play on their own, the board under the promise fills the lower half of the screen, and the questions sit in a stack of coloured tabs.',
+    summary:
+      "Everything around the work is now four tiles in the colour family, each with a scene of the app playing out the thing it is about: a card gathering its owner, due date and blocked mark, a question asked and answered beside a card that then moves to review, the day with a line for now moving down it and a way into the meeting it passes, and teammates' pointers on one board, one carrying a card to Done. The cropped screenshots are gone. The board under the promise is bigger, takes the lower half of the screen, and keeps its lanes even, at most three to a lane with something always waiting in Todo. The small tiles in the opening now wander and turn through the mark's four shapes and colours. The screens under the lime wall move on every three seconds and hold while the pointer is over them; the pause buttons are gone, and under reduced motion nothing moves by itself. The questions are a stack of folder tabs, each in the next colour of the theme with a dark edge between them.",
+    checked:
+      'Tests check that each feature has its own scene and no screenshot is left in the section, that every turn a part takes in a scene has its keyframes, that the scenes move only where motion is wanted and only on screen, that each small tile turns through all four shapes starting from its own, and that over two thousand steps no lane holds more than three tiles and Todo never runs dry. Looked at each part in Chrome on a local build at 1440 by 900; the accessibility journey now scrolls to where the board is fully shown before timing it.',
+  },
+  {
+    date: '2026-12-23',
     area: 'Product',
     title: 'Your day waits for the morning',
     brief:

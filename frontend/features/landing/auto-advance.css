@@ -48,18 +48,3 @@
     transform: scaleX(1);
   }
 }
-
-[data-auto-toggle] {
-  display: grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.55);
-  box-shadow: 0 0 0 1px rgb(20 20 20 / 0.12);
-  transition: background-color 150ms ease;
-}
-
-[data-auto-toggle]:hover {
-  background: rgb(255 255 255 / 0.9);
-}

@@ -1,147 +1,384 @@
 /*
- * The features (`features.tsx`): a list of four beside a stage of colour,
- * one open at a time, moving on by itself.
+ * The scenes in "Everything around the work" (`feature-scenes.tsx`), all on
+ * one loop so each tile tells its story in the same rhythm: parts arrive on
+ * their turn (`data-step`), parts are replaced (`data-until`), and near the
+ * end of the loop everything settles back for the next round.
  *
- * The stage's colour and the window onto the app both glide from one
- * feature to the next: the colour by transition, the window by animating
- * its zoom and corner as registered numbers.
+ * At rest every part shows in its final state; the motion only applies
+ * where it is wanted, and only while the grid is on screen.
  */
-@property --crop-zoom {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 1;
+[data-bento] {
+  --loop: 9s;
 }
 
-@property --crop-x {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 0;
-}
-
-@property --crop-y {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 0;
-}
-
-[data-features] {
-  display: grid;
-  gap: clamp(1.5rem, 3vw, 3rem);
-}
-
-@media (min-width: 64rem) {
-  [data-features] {
-    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-    align-items: center;
-  }
-}
-
-[data-feature-list] {
-  display: grid;
-}
-
-[data-feature] {
-  padding-block: 1.1rem;
-  border-top: 1px solid rgb(var(--border));
-}
-
-[data-feature]:last-child {
-  border-bottom: 1px solid rgb(var(--border));
-}
-
-[data-feature-name] {
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
-  width: 100%;
-  border-radius: 0.5rem;
-  text-align: left;
-  font-size: clamp(1.25rem, 2vw, 1.75rem);
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
-  color: rgb(var(--content) / 0.45);
-  transition: color 250ms ease;
-}
-
-[data-feature-name]:hover,
-[data-feature][data-open="true"] [data-feature-name] {
-  color: rgb(var(--content));
-}
-
-[data-feature-chip] {
-  width: 0.85rem;
-  height: 0.85rem;
-  flex-shrink: 0;
-  border-radius: 4px;
-  box-shadow: 0 0 0 1px rgb(var(--content) / 0.2);
-  scale: 0.7;
-  transition: scale 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-[data-feature][data-open="true"] [data-feature-chip] {
-  scale: 1;
-}
-
-[data-feature-about] {
-  padding-top: 1rem;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  [data-feature-about] {
-    animation: about-in 450ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
-}
-
-@keyframes about-in {
-  from {
-    opacity: 0;
-    translate: 0 0.5rem;
-  }
-}
-
-[data-feature-stage] {
-  display: grid;
-  place-items: center;
-  padding: clamp(1.25rem, 3.5vw, 3.25rem);
-  border-radius: 2rem;
-  transition: background-color 600ms ease;
-}
-
-/* A window onto part of a screenshot: zoomed, then moved so the part shows. */
-[data-crop] {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-  border-radius: 1.25rem;
-  background: rgb(255 255 255);
-  box-shadow: 0 24px 50px -28px rgb(20 20 20 / 0.5);
-  transition:
-    --crop-zoom 1100ms cubic-bezier(0.65, 0, 0.35, 1),
-    --crop-x 1100ms cubic-bezier(0.65, 0, 0.35, 1),
-    --crop-y 1100ms cubic-bezier(0.65, 0, 0.35, 1);
-}
-
-[data-crop] > img {
-  position: absolute;
-  max-width: none;
-  width: calc(var(--crop-zoom) * 100%);
-  height: auto;
-  left: calc(var(--crop-x) * var(--crop-zoom) * -100%);
-  /* The image is 16:10 and the window 4:3: a share of the image's height is this share of the window's. */
-  top: calc(var(--crop-y) * var(--crop-zoom) * -83.333%);
-  transition: opacity 500ms ease;
-}
-
-[data-crop] > img[data-shown="false"] {
+[data-until] {
   opacity: 0;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  [data-crop],
-  [data-crop] > img,
-  [data-feature-stage] {
-    transition: none;
+@media (prefers-reduced-motion: no-preference) {
+  [data-scene] [data-step],
+  [data-scene] [data-until],
+  [data-now],
+  [data-join],
+  [data-drag],
+  [data-cursor],
+  [data-wander] {
+    animation-duration: var(--loop);
+    animation-iteration-count: infinite;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    animation-fill-mode: both;
+  }
+
+  [data-bento]:not([data-live]) [data-scene] * {
+    animation-play-state: paused;
+  }
+
+  [data-scene] [data-step],
+  [data-scene] [data-until] {
+    display: inline-flex;
+  }
+
+  [data-scene] [data-step="1"] {
+    animation-name: step-1;
+  }
+
+  [data-scene] [data-until="1"] {
+    animation-name: until-1;
+  }
+
+  [data-scene] [data-step="2"] {
+    animation-name: step-2;
+  }
+
+  [data-scene] [data-until="2"] {
+    animation-name: until-2;
+  }
+
+  [data-scene] [data-step="3"] {
+    animation-name: step-3;
+  }
+
+  [data-scene] [data-until="3"] {
+    animation-name: until-3;
+  }
+
+  [data-scene] [data-step="4"] {
+    animation-name: step-4;
+  }
+
+  [data-scene] [data-until="4"] {
+    animation-name: until-4;
+  }
+
+  [data-scene] [data-step="5"] {
+    animation-name: step-5;
+  }
+
+  [data-scene] [data-until="5"] {
+    animation-name: until-5;
+  }
+
+  [data-now] {
+    animation-name: now-sweep;
+    animation-timing-function: linear;
+  }
+
+  [data-join] {
+    animation-name: join-show;
+  }
+
+  [data-drag] {
+    animation-name: drag-card;
+  }
+
+  [data-cursor] {
+    animation-name: cursor-in;
+  }
+
+  [data-wander] {
+    animation-name: wander;
+    animation-timing-function: ease-in-out;
+  }
+}
+
+@keyframes step-1 {
+  0%,
+  10% {
+    opacity: 0;
+    translate: 0 0.5rem;
+    scale: 0.92;
+  }
+  15%,
+  90% {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+  96%,
+  100% {
+    opacity: 0;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+@keyframes until-1 {
+  0%,
+  10% {
+    opacity: 1;
+  }
+  13%,
+  96% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes step-2 {
+  0%,
+  24% {
+    opacity: 0;
+    translate: 0 0.5rem;
+    scale: 0.92;
+  }
+  29%,
+  90% {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+  96%,
+  100% {
+    opacity: 0;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+@keyframes until-2 {
+  0%,
+  24% {
+    opacity: 1;
+  }
+  27%,
+  96% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes step-3 {
+  0%,
+  38% {
+    opacity: 0;
+    translate: 0 0.5rem;
+    scale: 0.92;
+  }
+  43%,
+  90% {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+  96%,
+  100% {
+    opacity: 0;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+@keyframes until-3 {
+  0%,
+  38% {
+    opacity: 1;
+  }
+  41%,
+  96% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes step-4 {
+  0%,
+  52% {
+    opacity: 0;
+    translate: 0 0.5rem;
+    scale: 0.92;
+  }
+  57%,
+  90% {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+  96%,
+  100% {
+    opacity: 0;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+@keyframes until-4 {
+  0%,
+  52% {
+    opacity: 1;
+  }
+  55%,
+  96% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes step-5 {
+  0%,
+  66% {
+    opacity: 0;
+    translate: 0 0.5rem;
+    scale: 0.92;
+  }
+  71%,
+  90% {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+  96%,
+  100% {
+    opacity: 0;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+@keyframes until-5 {
+  0%,
+  66% {
+    opacity: 1;
+  }
+  69%,
+  96% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* Now, from the top of the day to its end, then back for the next loop. */
+@keyframes now-sweep {
+  0% {
+    translate: 0 0;
+    opacity: 1;
+  }
+  90% {
+    translate: 0 100%;
+    opacity: 1;
+  }
+  96%,
+  100% {
+    translate: 0 100%;
+    opacity: 0;
+  }
+}
+
+/* The way in shows while now is in the meeting. */
+@keyframes join-show {
+  0%,
+  2% {
+    opacity: 0;
+    scale: 0.8;
+  }
+  6%,
+  22% {
+    opacity: 1;
+    scale: 1;
+  }
+  26%,
+  100% {
+    opacity: 0;
+    scale: 0.8;
+  }
+}
+
+/* Mia carries the card from Doing to Done, one column over. */
+@keyframes drag-card {
+  0%,
+  34% {
+    translate: 0 0;
+    rotate: 0deg;
+    box-shadow: none;
+  }
+  40% {
+    translate: 0 -0.25rem;
+    rotate: -3deg;
+    box-shadow: 0 14px 28px -14px rgb(var(--content) / 0.45);
+  }
+  58% {
+    translate: calc(100% + 0.75rem) -0.25rem;
+    rotate: 2deg;
+    box-shadow: 0 14px 28px -14px rgb(var(--content) / 0.45);
+  }
+  64%,
+  90% {
+    translate: calc(100% + 0.75rem) 1.9rem;
+    rotate: 0deg;
+    box-shadow: none;
+  }
+  96%,
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+    box-shadow: none;
+  }
+}
+
+/* Her pointer arrives at the card before she picks it up. */
+@keyframes cursor-in {
+  0%,
+  10% {
+    translate: 4rem 3rem;
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  32%,
+  90% {
+    translate: 0 0;
+    opacity: 1;
+  }
+  96%,
+  100% {
+    translate: 0 0;
+    opacity: 0;
+  }
+}
+
+/* Alex looks around the board. */
+@keyframes wander {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  30% {
+    translate: 6rem -2.5rem;
+  }
+  60% {
+    translate: 2rem -5rem;
+  }
+  80% {
+    translate: -1rem -1.5rem;
   }
 }

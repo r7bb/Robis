@@ -5,7 +5,6 @@ import { frameDue } from '../../lib/frame-budget.ts';
 import { useReducedMotion } from '../../lib/use-reduced-motion.ts';
 import { DAY, horizonAt, lattice, NIGHT } from './dot-field-model.ts';
 import { DOT_FRAGMENT, DOT_VERTEX } from './dot-field-shaders.ts';
-import { motionPaused } from './motion-pause.ts';
 
 /**
  * The opening's dot field: the page's dot grid, drawn live, with light
@@ -118,7 +117,7 @@ export function DotField({ className = '' }: { className?: string }) {
       if (!gl || !canvas) return;
       const seconds = Math.min((now - last) / 1000, 0.1);
       last = now;
-      if (!reduced && !motionPaused()) phase += seconds;
+      if (!reduced) phase += seconds;
       // Eased towards the hand, so a stir follows it rather than jumping.
       pointer.x += (pointer.tx - pointer.x) * 0.12;
       pointer.y += (pointer.ty - pointer.y) * 0.12;

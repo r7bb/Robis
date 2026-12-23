@@ -22,6 +22,9 @@ export const TILE_COUNT = 8;
 /** How many finished tiles Done keeps before the oldest is shipped. */
 export const DONE_KEEP = 3;
 
+/** The most tiles a lane holds, so the board reads as even columns. */
+export const LANE_KEEP = 3;
+
 export type BoardTile = {
   readonly id: number;
   readonly shape: TileShape;
@@ -72,11 +75,14 @@ export function boardOf(seed: number): Board {
  * One step of work: a tile not yet done moves one lane on. When Done
  * then holds more than it keeps, its oldest tile ships (leaves the board)
  * and a new one arrives in Todo, so the board never empties or fills up.
+ * Lanes stay even (`moversOf`): none takes more than `LANE_KEEP`, and
+ * Todo always has something waiting.
  * Returns a new board; the one given is left as it was.
  */
 export function stepBoard(board: Board, random: () => number): Board {
   const open = board.tiles.filter((tile) => tile.lane < DONE);
-  const mover = open[pick(random, open.length)];
+  const pool = moversOf(board, open);
+  const mover = pool[pick(random, pool.length)];
   if (!mover) return board;
 
   // The mover goes to the end, so each lane lists its tiles as they came.
@@ -92,6 +98,24 @@ export function stepBoard(board: Board, random: () => number): Board {
     tiles: [...moved.filter((tile) => tile !== shipped), tileOf(board.next, 0, random)],
     next: board.next + 1,
   };
+}
+
+/**
+ * The tiles that may move this step: one whose next lane has room (Done
+ * always has, since it ships), and not the last tile in Todo. When Todo is
+ * full one of its tiles goes, so a tile arriving there will fit. With no
+ * such tile, any open one may move.
+ */
+function moversOf(board: Board, open: readonly BoardTile[]): readonly BoardTile[] {
+  const count = (lane: number) => board.tiles.filter((tile) => tile.lane === lane).length;
+  const fits = open.filter(
+    (tile) =>
+      (tile.lane + 1 === DONE || count(tile.lane + 1) < LANE_KEEP) &&
+      !(tile.lane === 0 && count(0) <= 1),
+  );
+  const fromTodo = fits.filter((tile) => tile.lane === 0);
+  if (count(0) >= LANE_KEEP && fromTodo.length > 0) return fromTodo;
+  return fits.length > 0 ? fits : open;
 }
 
 /** The tiles in a lane, in the order they arrived there. */

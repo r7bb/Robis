@@ -1,5 +1,6 @@
 'use client';
 
+import { TINT_CLASSES, type Tint } from '../../lib/tints.ts';
 import { Chapter, ChapterTitle } from './chapter.tsx';
 import { Reveal } from './motion.tsx';
 
@@ -12,12 +13,20 @@ import { Reveal } from './motion.tsx';
  * ctrl-F. A hand-rolled accordion has to reimplement all three and
  * usually reimplements the first two badly.
  *
+ * Drawn as a stack of folder tabs, one per question, each in the next
+ * colour of the family and each with a dark edge where it lies over the
+ * one before. The tints come from the theme, deep in a dark scheme and
+ * bright in a light one, so the stack always matches the page.
+ *
  * The answers say no where the answer is no. A FAQ that only asks
  * flattering questions is a brochure, and the first question here is the
  * one a recruiter or an engineer will actually have.
  */
 
 type Question = { q: string; a: string };
+
+/** The tabs' colours, in turn down the stack. */
+const TAB_TINTS: readonly Tint[] = ['lime', 'sky', 'coral', 'amber', 'lilac', 'sage'];
 
 const QUESTIONS: Question[] = [
   {
@@ -63,34 +72,43 @@ export function Faq() {
           </div>
         </div>
 
-        <div className="border-t border-white/10 lg:col-span-8">
-          {QUESTIONS.map((item, index) => (
-            <Reveal key={item.q} delay={index * 50}>
-              <details className="group border-b border-white/10">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-left text-lg font-medium text-content transition-colors duration-[var(--micro)] ease-[var(--ease)] hover:text-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft">
-                  {item.q}
-
-                  {/*
-                  A plus that becomes a minus. Two lines rather than a
-                  rotating glyph, so it reads the same in any font and at
-                  any size. Hidden from screen readers because `details`
-                  already announces whether it is expanded.
-                */}
-                  <span
-                    aria-hidden="true"
-                    className="relative h-4 w-4 shrink-0 text-faint transition-colors duration-[var(--micro)] ease-[var(--ease)] group-hover:text-accent-soft"
+        <div data-tints="bright" className="lg:col-span-8">
+          {QUESTIONS.map((item, index) => {
+            const tint = TINT_CLASSES[TAB_TINTS[index % TAB_TINTS.length] ?? 'lime'];
+            // Each sits inside its own Reveal, so the stack's ends are told by index.
+            const last = index === QUESTIONS.length - 1;
+            return (
+              <Reveal key={item.q} delay={index * 50}>
+                <details
+                  data-faq-tab=""
+                  className={`group relative rounded-t-[1.5rem] border-t-[3px] border-[rgb(17_17_19)] ${tint.block} ${tint.ink} ${index === 0 ? '' : '-mt-5'} ${last ? 'rounded-b-[1.5rem]' : ''}`}
+                >
+                  <summary
+                    className={`flex cursor-pointer list-none items-center justify-between gap-6 px-[clamp(1.25rem,2.5vw,2rem)] pt-5 text-left ${last ? 'pb-5' : 'pb-9'} text-lg font-semibold tracking-[-0.01em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-current`}
                   >
-                    <span className="absolute left-0 top-1/2 h-px w-4 -translate-y-1/2 bg-current" />
-                    <span className="absolute left-1/2 top-0 h-4 w-px -translate-x-1/2 bg-current transition-transform duration-[var(--quick)] ease-[var(--ease)] group-open:scale-y-0" />
-                  </span>
-                </summary>
+                    {item.q}
 
-                <p className="max-w-[68ch] pb-6 pr-10 text-base leading-relaxed text-muted">
-                  {item.a}
-                </p>
-              </details>
-            </Reveal>
-          ))}
+                    {/*
+                    A plus that becomes a minus. Two lines rather than a
+                    rotating glyph, so it reads the same in any font and at
+                    any size. Hidden from screen readers because `details`
+                    already announces whether it is expanded.
+                  */}
+                    <span aria-hidden="true" className="relative h-4 w-4 shrink-0">
+                      <span className="absolute left-0 top-1/2 h-0.5 w-4 -translate-y-1/2 rounded-full bg-current" />
+                      <span className="absolute left-1/2 top-0 h-4 w-0.5 -translate-x-1/2 rounded-full bg-current transition-transform duration-[var(--quick)] ease-[var(--ease)] group-open:scale-y-0" />
+                    </span>
+                  </summary>
+
+                  <p
+                    className={`-mt-4 max-w-[68ch] px-[clamp(1.25rem,2.5vw,2rem)] pr-12 text-base font-medium leading-relaxed ${last ? 'pb-6' : 'pb-10'}`}
+                  >
+                    {item.a}
+                  </p>
+                </details>
+              </Reveal>
+            );
+          })}
         </div>
       </div>
     </Chapter>

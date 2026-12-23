@@ -3,8 +3,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { MARK_TILES } from '../../components/brand/mark.ts';
 import { useReducedMotion } from '../../lib/use-reduced-motion.ts';
-import { AutoToggle } from './auto-advance.tsx';
-import { toggleMotion, useMotionPaused } from './motion-pause.ts';
 import {
   type Board,
   type BoardTile,
@@ -38,10 +36,8 @@ const CUTS: Record<TileShape, { d: string; box: string; wide: number }> = {
  * couple of seconds a tile steps one lane on, and when Done is full its
  * oldest tile ships and a new one arrives in Todo.
  *
- * Decoration, so hidden from assistive technology; the button in the Done
- * lane pauses it, and with it all the page's motion (`motion-pause.ts`).
- * It moves only while it can be seen and the tab is open, and never under
- * reduced motion. Moves are
+ * Decoration, so hidden from assistive technology. It moves only while it
+ * can be seen and the tab is open, and never under reduced motion. Moves are
  * played FLIP style: the board changes at once and each tile glides from
  * where it was to where it now is.
  */
@@ -49,7 +45,6 @@ export function TileBoard({ className = '' }: { className?: string }) {
   const [board, setBoard] = useState<Board>(() => boardOf(SEED));
   const [boardRef, onScreen] = useOnScreen<HTMLDivElement>();
   const reduced = useReducedMotion();
-  const paused = useMotionPaused();
   const random = useRef(seeded(SEED + 1));
   const places = useRef(new Map<number, DOMRect>());
 
@@ -58,7 +53,7 @@ export function TileBoard({ className = '' }: { className?: string }) {
   shown.current = board;
 
   useEffect(() => {
-    if (!onScreen || reduced || paused) return;
+    if (!onScreen || reduced) return;
     let busy = false;
     const timer = window.setInterval(() => {
       if (document.hidden || busy || faint(boardRef.current)) return;
@@ -77,7 +72,7 @@ export function TileBoard({ className = '' }: { className?: string }) {
       });
     }, STEP_MS);
     return () => window.clearInterval(timer);
-  }, [onScreen, reduced, paused, boardRef]);
+  }, [onScreen, reduced, boardRef]);
 
   // A new size moves every tile at once: forget the old places, so the
   // next step does not play that as a move.
@@ -134,26 +129,22 @@ export function TileBoard({ className = '' }: { className?: string }) {
     <div
       ref={boardRef}
       data-board=""
-      className={`grid grid-cols-4 gap-x-[clamp(0.5rem,2vw,2.5rem)] [--tile:clamp(1.9rem,4.4vw,4.25rem)] ${className}`}
+      className={`grid grid-cols-4 gap-x-[clamp(0.5rem,2vw,2.5rem)] [--tile:clamp(1.9rem,min(8.2vw,12.5svh),7.5rem)] ${className}`}
     >
       {LANES.map((name, lane) => (
-        <div key={name} className="grid content-start gap-4 border-t-2 border-content/15 pt-4">
-          <div className="flex min-h-9 items-center justify-between gap-2">
-            <span aria-hidden="true" className="text-sm font-medium text-content/70">
-              {name}
-            </span>
-            {lane === LANES.length - 1 && !reduced ? (
-              <AutoToggle
-                stopped={paused}
-                onToggle={toggleMotion}
-                label="the page's motion"
-                className="text-content"
-              />
-            ) : null}
-          </div>
+        <div
+          key={name}
+          className="grid content-start gap-[clamp(0.75rem,2vh,1.25rem)] border-t-2 border-content/15 pt-[clamp(0.75rem,2vh,1.25rem)]"
+        >
+          <span
+            aria-hidden="true"
+            className="text-[clamp(0.85rem,1.1vw,1.05rem)] font-medium text-content/70"
+          >
+            {name}
+          </span>
           <div
             aria-hidden="true"
-            className="flex min-h-[calc(var(--tile)*2+0.75rem)] flex-wrap content-start gap-3"
+            className="flex min-h-[calc(var(--tile)*3+1.5rem)] flex-col items-start gap-[clamp(0.4rem,0.9vw,0.75rem)]"
           >
             {laneOf(board, lane).map((tile) => (
               <Tile key={tile.id} tile={tile} />
