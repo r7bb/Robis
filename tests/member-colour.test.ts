@@ -61,16 +61,21 @@ describe('memberTint', () => {
     }
   });
 
-  test('names are written in an ink class from the family', () => {
-    const inks = TINTS.map((tint) => TINT_CLASSES[tint].ink);
+  test('names are written in a name class from the family', () => {
+    const inks = TINTS.map((tint) => TINT_CLASSES[tint].name);
     for (const id of ['Ana', 'Ben', 'Cai', 'Dev']) {
       expect(inks).toContain(memberNameClass(id));
     }
   });
 
+  test('follows a generated picture, whose initials wear its own seed', () => {
+    const avatar = { kind: 'generated', seed: 'another-seed' } as const;
+    expect(memberTint('someone', avatar)).toBe(tintOf('another-seed'));
+  });
+
   test('spreads a room of people across several colours', () => {
     const ids = Array.from({ length: 24 }, (_, n) => `member-${n}`);
-    expect(new Set(ids.map(memberTint)).size).toBeGreaterThan(3);
+    expect(new Set(ids.map((id) => memberTint(id))).size).toBeGreaterThan(3);
   });
 });
 
@@ -79,9 +84,9 @@ describe('chat bubbles are readable in every theme', () => {
     const theme = THEMES[id];
     const scheme = theme.colorScheme;
 
-    test(`${id}: every name ink clears AA on their bubble and on yours`, () => {
+    test(`${id}: every name colour clears AA on their bubble and on yours`, () => {
       for (const tint of TINTS) {
-        const ink = valueIn(TINT_BLOCKS[scheme], `tint-${tint}-ink`);
+        const ink = valueIn(TINT_BLOCKS[scheme], `tint-${tint}-name`);
         expect(
           contrast(ink, theme.tokens.raised),
           `${id} ${tint} on raised`,

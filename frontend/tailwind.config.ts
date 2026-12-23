@@ -75,6 +75,7 @@ export default {
           ['lime', 'coral', 'sky', 'sage', 'amber', 'lilac'].flatMap((name) => [
             [name, token(`tint-${name}`)],
             [`${name}-ink`, token(`tint-${name}-ink`)],
+            [`${name}-name`, token(`tint-${name}-name`)],
           ]),
         ),
         /** Your own chat messages' bubble (globals.css `--bubble-mine`), lime on either scheme. */

@@ -86,7 +86,11 @@ describe('markLetter', () => {
 
 test('every tint has written-out class names Tailwind can find', () => {
   for (const tint of TINTS) {
-    expect(TINT_CLASSES[tint]).toEqual({ block: `bg-tint-${tint}`, ink: `text-tint-${tint}-ink` });
+    expect(TINT_CLASSES[tint]).toEqual({
+      block: `bg-tint-${tint}`,
+      ink: `text-tint-${tint}-ink`,
+      name: `text-tint-${tint}-name`,
+    });
   }
 });
 

@@ -27,16 +27,16 @@ export function tintAt(index: number): Tint {
 }
 
 /**
- * Class names for a tinted block and its ink, written out in full so
+ * Class names for a tinted block, its ink and a name in its colour, written out in full so
  * Tailwind's scanner finds every one (it cannot see a built-up string).
  */
-export const TINT_CLASSES: Record<Tint, { block: string; ink: string }> = {
-  lime: { block: 'bg-tint-lime', ink: 'text-tint-lime-ink' },
-  coral: { block: 'bg-tint-coral', ink: 'text-tint-coral-ink' },
-  sky: { block: 'bg-tint-sky', ink: 'text-tint-sky-ink' },
-  sage: { block: 'bg-tint-sage', ink: 'text-tint-sage-ink' },
-  amber: { block: 'bg-tint-amber', ink: 'text-tint-amber-ink' },
-  lilac: { block: 'bg-tint-lilac', ink: 'text-tint-lilac-ink' },
+export const TINT_CLASSES: Record<Tint, { block: string; ink: string; name: string }> = {
+  lime: { block: 'bg-tint-lime', ink: 'text-tint-lime-ink', name: 'text-tint-lime-name' },
+  coral: { block: 'bg-tint-coral', ink: 'text-tint-coral-ink', name: 'text-tint-coral-name' },
+  sky: { block: 'bg-tint-sky', ink: 'text-tint-sky-ink', name: 'text-tint-sky-name' },
+  sage: { block: 'bg-tint-sage', ink: 'text-tint-sage-ink', name: 'text-tint-sage-name' },
+  amber: { block: 'bg-tint-amber', ink: 'text-tint-amber-ink', name: 'text-tint-amber-name' },
+  lilac: { block: 'bg-tint-lilac', ink: 'text-tint-lilac-ink', name: 'text-tint-lilac-name' },
 };
 
 /**

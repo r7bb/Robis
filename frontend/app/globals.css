@@ -108,6 +108,14 @@
   --tint-amber-ink: 248 208 124;
   --tint-lilac: 42 34 78;
   --tint-lilac-ink: 208 196 252;
+
+  /* A person's name in chat: as bright as the ink on dark, a mid-tone on light, so names differ at a glance. */
+  --tint-lime-name: 206 238 104;
+  --tint-coral-name: 255 172 142;
+  --tint-sky-name: 170 214 246;
+  --tint-sage-name: 180 218 190;
+  --tint-amber-name: 248 208 124;
+  --tint-lilac-name: 208 196 252;
 }
 
 :root[data-scheme="light"],
@@ -127,6 +135,14 @@
   --tint-amber-ink: 54 34 4;
   --tint-lilac: 200 186 250;
   --tint-lilac-ink: 36 20 76;
+
+  /* A person's name in chat: as bright as the ink on dark, a mid-tone on light, so names differ at a glance. */
+  --tint-lime-name: 64 104 0;
+  --tint-coral-name: 184 52 22;
+  --tint-sky-name: 22 98 168;
+  --tint-sage-name: 26 112 68;
+  --tint-amber-name: 146 80 0;
+  --tint-lilac-name: 112 62 186;
 }
 
 /* A dark band inside a light page goes back to the deep blocks and the light red. */

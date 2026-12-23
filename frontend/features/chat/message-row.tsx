@@ -112,7 +112,13 @@ export function MessageRow({
         <div data-bubble className={bubbleLook(mine, first, editing)}>
           {first ? <BubbleTail mine={mine} /> : null}
           {first && !mine ? (
-            <AuthorLine workspaceId={workspaceId} message={message} status={status} facts={facts} />
+            <AuthorLine
+              workspaceId={workspaceId}
+              message={message}
+              avatar={avatar}
+              status={status}
+              facts={facts}
+            />
           ) : null}
           <BubbleBody
             workspaceId={workspaceId}
@@ -339,11 +345,13 @@ function MessageWords({
 function AuthorLine({
   workspaceId,
   message,
+  avatar,
   status,
   facts,
 }: {
   workspaceId: string;
   message: ChatMessage;
+  avatar: AvatarRef;
   status: UserStatus | null;
   facts: PersonFacts;
 }) {
@@ -353,7 +361,7 @@ function AuthorLine({
         href={personHref(workspaceId, message.authorId)}
         // What they do, their bio and their local time on a hover, so a late message is seen as one.
         title={personTitle(message.authorName, facts, new Date())}
-        className={`rounded text-[13px] font-semibold underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${memberNameClass(message.authorId)}`}
+        className={`rounded text-[13px] font-semibold underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${memberNameClass(message.authorId, avatar)}`}
       >
         {message.authorName}
       </Link>

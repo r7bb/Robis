@@ -1,5 +1,6 @@
 'use client';
 
+import { XIcon } from '@phosphor-icons/react';
 import { type FormEvent, type Ref, useRef, useState } from 'react';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { useCopy } from '../../lib/use-copy.ts';
@@ -92,14 +93,7 @@ function Picks({
               title={t('calendar.freeRemove', { time: said })}
               className="grid h-6 w-6 place-items-center rounded text-muted transition hover:bg-content/10 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
             >
-              <svg viewBox="0 0 16 16" aria-hidden="true" className="h-3 w-3" fill="none">
-                <path
-                  d="m4 4 8 8M12 4l-8 8"
-                  stroke="currentColor"
-                  strokeWidth="1.75"
-                  strokeLinecap="round"
-                />
-              </svg>
+              <XIcon aria-hidden="true" className="h-3 w-3" weight="bold" />
             </button>
           </li>
         );
@@ -231,29 +225,31 @@ function OpenBar({
       className="mb-4 space-y-3 rounded-xl border border-accent-soft/60 bg-raised p-3 shadow-card"
     >
       <div className="flex flex-wrap items-center gap-2">
-        <p className="mr-auto text-xs text-muted">
+        <p className="min-w-[16rem] flex-1 text-xs text-muted">
           {t('calendar.freeHow', { zone: zoneName(zone) })}
         </p>
-        <button
-          type="button"
-          disabled={nothing}
-          onClick={() => void copy(freeTimeText(freeTime.slots, zone, words))}
-          className="h-8 rounded-md bg-accent px-3 text-xs font-semibold text-accent-contrast shadow-card transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50 disabled:hover:brightness-100 motion-safe:active:scale-[0.98]"
-        >
-          <span aria-live="polite">{copyLabel}</span>
-        </button>
-        <button type="button" disabled={nothing} onClick={freeTime.clear} className={QUIET}>
-          {t('calendar.freeClear')}
-        </button>
-        <button
-          type="button"
-          onClick={freeTime.leave}
-          aria-keyshortcuts="Escape"
-          title={t('calendar.freeDoneTip')}
-          className={QUIET}
-        >
-          {t('calendar.freeDone')}
-        </button>
+        <div className="flex shrink-0 items-center gap-1">
+          <button
+            type="button"
+            disabled={nothing}
+            onClick={() => void copy(freeTimeText(freeTime.slots, zone, words))}
+            className="h-8 rounded-md bg-accent px-3 text-xs font-semibold text-accent-contrast shadow-card transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50 disabled:hover:brightness-100 motion-safe:active:scale-[0.98]"
+          >
+            <span aria-live="polite">{copyLabel}</span>
+          </button>
+          <button type="button" disabled={nothing} onClick={freeTime.clear} className={QUIET}>
+            {t('calendar.freeClear')}
+          </button>
+          <button
+            type="button"
+            onClick={freeTime.leave}
+            aria-keyshortcuts="Escape"
+            title={t('calendar.freeDoneTip')}
+            className={QUIET}
+          >
+            {t('calendar.freeDone')}
+          </button>
+        </div>
       </div>
       <Picks slots={freeTime.slots} zone={zone} onRemove={freeTime.remove} />
       <PickByTimes
