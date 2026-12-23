@@ -1,6 +1,7 @@
 import {
   cycles,
   type Database,
+  holdLock,
   labels,
   pgErrorCode,
   recordAudit,
@@ -22,7 +23,7 @@ import {
   plainLayout,
   SAVED_VIEWS_PER_PROJECT,
 } from '@robis/shared';
-import { and, asc, eq, sql } from 'drizzle-orm';
+import { and, asc, eq } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { serve, shape } from '../contract.ts';
 import { ApiError } from '../errors.ts';
@@ -195,9 +196,7 @@ export async function savedViewRoutes(app: FastifyInstance, opts: { db: Database
           const view = await db.transaction(async (tx) => {
             // One create at a time per project, so two at once cannot both
             // pass the checks below and go over the cap or keep one filter twice.
-            await tx.execute(
-              sql`select pg_advisory_xact_lock(hashtext(${`saved-views:${projectId}`}))`,
-            );
+            await holdLock(tx, `saved-views:${projectId}`);
             const kept = await tx
               .select({
                 name: savedViews.name,

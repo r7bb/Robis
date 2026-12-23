@@ -1,5 +1,6 @@
 import {
   type Database,
+  holdLock,
   scheduledMessages,
   scheduleMessage,
   sendScheduledMessage,
@@ -90,9 +91,7 @@ export async function scheduledMessageRoutes(app: FastifyInstance, opts: { db: D
       if (refused) throw ApiError.badRequest(refused, 'bad_send_at');
 
       const scheduled = await db.transaction(async (tx) => {
-        await tx.execute(
-          sql`select pg_advisory_xact_lock(hashtext(${`scheduled:${workspaceId}:${user.id}`}))`,
-        );
+        await holdLock(tx, `scheduled:${workspaceId}:${user.id}`);
         const [{ count } = { count: 0 }] = await tx
           .select({ count: sql<number>`count(*)::int` })
           .from(scheduledMessages)

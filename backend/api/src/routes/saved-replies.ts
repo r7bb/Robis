@@ -1,4 +1,4 @@
-import { type Database, savedReplies } from '@robis/database';
+import { type Database, holdLock, savedReplies } from '@robis/database';
 import { contracts, isUuid, SAVED_REPLIES_MAX } from '@robis/shared';
 import { and, asc, eq, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
@@ -48,7 +48,7 @@ export async function savedReplyRoutes(app: FastifyInstance, opts: { db: Databas
     async (request, { body }) => {
       const userId = currentUser(request).id;
       const row = await db.transaction(async (tx) => {
-        await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`saved-replies:${userId}`}))`);
+        await holdLock(tx, `saved-replies:${userId}`);
         const [{ count } = { count: 0 }] = await tx
           .select({ count: sql<number>`count(*)::int` })
           .from(savedReplies)

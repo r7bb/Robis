@@ -1,5 +1,6 @@
 import {
   type Database,
+  holdLock,
   issues,
   publishEvent,
   type Tx,
@@ -14,7 +15,7 @@ import {
   WORKFLOW_LIMITS,
   type WorkflowKey,
 } from '@robis/shared';
-import { and, eq, gt, isNull, or, sql } from 'drizzle-orm';
+import { and, eq, gt, isNull, or } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
@@ -91,7 +92,7 @@ async function proposerOf(db: Database, workspaceId: string, agentId: string): P
  * the bound together.
  */
 async function withinDailyProposals(tx: Tx, workspaceId: string) {
-  await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`proposals:${workspaceId}`}))`);
+  await holdLock(tx, `proposals:${workspaceId}`);
   if ((await proposalsToday(tx, workspaceId, new Date())) >= WORKFLOW_LIMITS.proposalsPerDay) {
     throw new ApiError(
       429,

@@ -1,7 +1,13 @@
 import { generateSessionToken } from '@robis/auth';
-import { type Database, recordAudit, webhookDeliveries, workspaceWebhooks } from '@robis/database';
+import {
+  type Database,
+  holdLock,
+  recordAudit,
+  webhookDeliveries,
+  workspaceWebhooks,
+} from '@robis/database';
 import { contracts, WEBHOOK_DELIVERIES_SHOWN, WEBHOOKS_MAX } from '@robis/shared';
-import { and, count, desc, eq, sql } from 'drizzle-orm';
+import { and, count, desc, eq } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
@@ -61,7 +67,7 @@ export async function webhookRoutes(app: FastifyInstance, opts: { db: Database }
     const secret = generateSessionToken();
     const created = await db.transaction(async (tx) => {
       // One at a time per workspace, so two adds cannot both pass the cap.
-      await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`webhooks:${workspaceId}`}))`);
+      await holdLock(tx, `webhooks:${workspaceId}`);
       const [{ n } = { n: 0 }] = await tx
         .select({ n: count() })
         .from(workspaceWebhooks)

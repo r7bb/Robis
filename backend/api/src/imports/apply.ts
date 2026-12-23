@@ -2,6 +2,7 @@ import {
   type AuditActor,
   comments,
   type Database,
+  holdLock,
   issueImports,
   issueLabels,
   labels,
@@ -189,7 +190,7 @@ export async function applyImport(
   }
   return db.transaction(async (tx) => {
     // One import into a project at a time, so two runs of one file cannot both see it as new.
-    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`import:${projectId}`}))`);
+    await holdLock(tx, `import:${projectId}`);
     const fresh = await freshIssues(tx, projectId, issues);
     const { ids, made } = await labelIds(
       tx,

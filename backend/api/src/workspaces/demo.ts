@@ -5,6 +5,7 @@ import {
   cycles,
   type Database,
   documents,
+  holdLock,
   issueBlocks,
   issues,
   issueTemplates,
@@ -27,7 +28,7 @@ import {
   nextRunAfter,
   wallOf,
 } from '@robis/shared';
-import { and, asc, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray } from 'drizzle-orm';
 import { insertMeeting } from '../meetings/create.ts';
 import { fileIssue } from '../routes/issues.ts';
 import { insertProject } from '../routes/projects.ts';
@@ -363,7 +364,7 @@ export async function createDemoWorkspace(
   return db.transaction(async (tx) => {
     // One at a time per person, so a double click or a second tab waits
     // for the first and then finds its demo rather than making another.
-    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`demo-workspace:${owner.id}`}))`);
+    await holdLock(tx, `demo-workspace:${owner.id}`);
     const existing = await existingDemo(tx, owner.id);
     if (existing) {
       const projectId =

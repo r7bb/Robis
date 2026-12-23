@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import {
   type Database,
   findMembership,
+  holdLock,
   notify,
   publishEvent,
   queueStoryPurge,
@@ -280,9 +281,7 @@ export async function storyRoutes(
     const user = currentUser(request);
     const { workspaceId } = currentMembership(request);
     return db.transaction(async (tx) => {
-      await tx.execute(
-        sql`select pg_advisory_xact_lock(hashtext(${`story:${workspaceId}:${user.id}`}))`,
-      );
+      await holdLock(tx, `story:${workspaceId}:${user.id}`);
       if ((await showingCount(tx, workspaceId, user.id)) >= MAX_LIVE_STORIES) throw tooMany();
       const [created] = await tx
         .insert(stories)
@@ -633,9 +632,7 @@ export async function storyRoutes(
       if (story.highlightedAt) return undefined;
       // One at a time per person, so two at once cannot both slip under the cap.
       await db.transaction(async (tx) => {
-        await tx.execute(
-          sql`select pg_advisory_xact_lock(hashtext(${`story-highlights:${workspaceId}:${user.id}`}))`,
-        );
+        await holdLock(tx, `story-highlights:${workspaceId}:${user.id}`);
         const [kept] = await tx
           .select({ n: count() })
           .from(stories)

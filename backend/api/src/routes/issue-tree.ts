@@ -1,4 +1,4 @@
-import { type Executor, issues, projects, type Tx } from '@robis/database';
+import { type Executor, holdLock, issues, projects, type Tx } from '@robis/database';
 import { and, asc, eq, isNull, sql } from 'drizzle-orm';
 import { ApiError } from '../errors.ts';
 
@@ -34,7 +34,7 @@ type ParentCheck = {
  */
 export async function assertParentAllowed(tx: Tx, check: ParentCheck) {
   const { workspaceId, projectId, issueId, parentId } = check;
-  await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`issue-tree:${projectId}`}))`);
+  await holdLock(tx, `issue-tree:${projectId}`);
   if (parentId === issueId) {
     throw ApiError.badRequest('An issue cannot be part of itself', 'parent_cycle');
   }

@@ -2,6 +2,7 @@ import {
   type Database,
   directMessages,
   directReactions,
+  holdLock,
   queueDirectImagePurge,
   settleNotices,
 } from '@robis/database';
@@ -34,7 +35,7 @@ type Tx = Parameters<Parameters<Database['transaction']>[0]>[0];
 
 /** Refuses a pin past the conversation's limit (a room's), counted under a lock on it. */
 async function assertRoomForPin(tx: Tx, conversationId: string): Promise<void> {
-  await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`direct-pins:${conversationId}`}))`);
+  await holdLock(tx, `direct-pins:${conversationId}`);
   const [{ count } = { count: 0 }] = await tx
     .select({ count: sql<number>`count(*)::int` })
     .from(directMessages)

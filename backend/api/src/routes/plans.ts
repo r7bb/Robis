@@ -1,5 +1,6 @@
 import {
   type Database,
+  holdLock,
   issueBlocks,
   issues,
   pgErrorCode,
@@ -17,7 +18,7 @@ import {
   planOrder,
   positionBetween,
 } from '@robis/shared';
-import { and, asc, eq, ne, sql } from 'drizzle-orm';
+import { and, asc, eq, ne } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
@@ -99,7 +100,7 @@ async function openBoard(tx: Tx, workspaceId: string, projectId: string) {
       ),
     );
   if (!board) throw ApiError.notFound('Project not found');
-  await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`issue-tree:${board.id}`}))`);
+  await holdLock(tx, `issue-tree:${board.id}`);
   return board;
 }
 
@@ -193,7 +194,7 @@ async function linkAll(
   // The workspace's links lock, as one link at a time takes. The issues are
   // new, so no other link can reach them and the plan's own order rules out
   // a loop; no "blocked" notice either, as nobody has started anything.
-  await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`blocks:${workspaceId}`}))`);
+  await holdLock(tx, `blocks:${workspaceId}`);
   const added = await tx.insert(issueBlocks).values(rows).onConflictDoNothing().returning();
   for (const row of added) {
     await recordAudit(tx, auditActor(request), {

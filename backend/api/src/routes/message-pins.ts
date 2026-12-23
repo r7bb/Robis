@@ -1,4 +1,4 @@
-import { type Database, messages, publishEvent, users } from '@robis/database';
+import { type Database, holdLock, messages, publishEvent, users } from '@robis/database';
 import { contracts, isUuid, PINS_PER_CHANNEL } from '@robis/shared';
 import { and, desc, eq, isNotNull, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
@@ -24,7 +24,7 @@ type Tx = Parameters<Parameters<Database['transaction']>[0]>[0];
 
 /** Refuses a pin past the room's limit, counted under a lock on the room. */
 async function assertRoomForPin(tx: Tx, channelId: string): Promise<void> {
-  await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`message-pins:${channelId}`}))`);
+  await holdLock(tx, `message-pins:${channelId}`);
   const [{ count } = { count: 0 }] = await tx
     .select({ count: sql<number>`count(*)::int` })
     .from(messages)

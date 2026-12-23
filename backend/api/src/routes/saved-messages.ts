@@ -1,4 +1,4 @@
-import { channels, type Database, messages, savedMessages, users } from '@robis/database';
+import { channels, type Database, holdLock, messages, savedMessages, users } from '@robis/database';
 import { contracts, isUuid, SAVED_MESSAGES_MAX } from '@robis/shared';
 import { and, desc, eq, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
@@ -50,9 +50,7 @@ export async function savedMessageRoutes(app: FastifyInstance, opts: { db: Datab
       const { workspaceId } = currentMembership(request);
       await messageHere(workspaceId, messageId);
       await db.transaction(async (tx) => {
-        await tx.execute(
-          sql`select pg_advisory_xact_lock(hashtext(${`saved:${workspaceId}:${user.id}`}))`,
-        );
+        await holdLock(tx, `saved:${workspaceId}:${user.id}`);
         const [already] = await tx
           .select({ id: savedMessages.messageId })
           .from(savedMessages)

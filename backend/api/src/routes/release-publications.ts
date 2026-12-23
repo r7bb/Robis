@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { generateSessionToken } from '@robis/auth';
 import {
   type Database,
+  holdLock,
   recordAudit,
   releasePublications,
   releases,
@@ -18,7 +19,7 @@ import {
   publicDraftFrom,
   publicTextProblem,
 } from '@robis/shared';
-import { and, count, desc, eq, isNotNull, sql } from 'drizzle-orm';
+import { and, count, desc, eq, isNotNull } from 'drizzle-orm';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
@@ -162,9 +163,7 @@ export async function releasePublicationRoutes(app: FastifyInstance, opts: { db:
       const row = await db.transaction(async (tx) => {
         // One publish at a time per workspace, so two first pages at once
         // cannot both pass the cap; the release row is held so it cannot go.
-        await tx.execute(
-          sql`select pg_advisory_xact_lock(hashtext(${`release_publications:${workspaceId}`}))`,
-        );
+        await holdLock(tx, `release_publications:${workspaceId}`);
         const [held] = await tx
           .select({ id: releases.id })
           .from(releases)

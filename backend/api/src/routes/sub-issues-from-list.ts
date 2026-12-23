@@ -1,6 +1,6 @@
-import { type Database, issues, projects, publishEvent } from '@robis/database';
+import { type Database, holdLock, issues, projects, publishEvent } from '@robis/database';
 import { contracts, createIssueSchema, isUuid } from '@robis/shared';
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
@@ -68,9 +68,7 @@ export async function subIssuesFromListRoutes(app: FastifyInstance, opts: { db: 
         // The board's tree lock, the one filing a sub-issue takes, before the
         // sub-issues are read: two presses at once wait their turn, so the
         // second sees what the first made and skips it.
-        await tx.execute(
-          sql`select pg_advisory_xact_lock(hashtext(${`issue-tree:${parent.projectId}`}))`,
-        );
+        await holdLock(tx, `issue-tree:${parent.projectId}`);
         const children = await tx
           .select({ title: issues.title })
           .from(issues)

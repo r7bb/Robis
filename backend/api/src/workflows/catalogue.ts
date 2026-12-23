@@ -2,6 +2,7 @@ import {
   type AuditActor,
   agentRuns,
   type Executor,
+  holdLock,
   recordAudit,
   type Tx,
   users,
@@ -315,9 +316,7 @@ export async function changeWorkflow(
 ): Promise<{ agentAdded: boolean }> {
   const { workspaceId, key, change } = input;
   refuseMisfit(key, change);
-  await tx.execute(
-    sql`select pg_advisory_xact_lock(hashtext(${`workflow:${workspaceId}:${key}`}))`,
-  );
+  await holdLock(tx, `workflow:${workspaceId}:${key}`);
   const made = await ensureRow(tx, workspaceId, key, await rowOf(tx, workspaceId, key));
   const row = change.enabled === true ? await withAgent(tx, made) : made;
   const agentAdded = row.agentId !== made.agentId;

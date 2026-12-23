@@ -2,12 +2,13 @@ import { issuePersonalToken } from '@robis/auth';
 import {
   type Database,
   type Executor,
+  holdLock,
   personalAccessTokens,
   recordAccountEvent,
   workspaceMembers,
 } from '@robis/database';
 import { contracts, TOKENS_MAX } from '@robis/shared';
-import { and, count, desc, eq, gt, inArray, isNull, or, sql } from 'drizzle-orm';
+import { and, count, desc, eq, gt, inArray, isNull, or } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { confirmPassword } from '../confirm-password.ts';
 import { serve } from '../contract.ts';
@@ -91,7 +92,7 @@ export async function personalTokenRoutes(app: FastifyInstance, opts: { db: Data
       await confirmPassword(db, user.id, body.password);
       const workspaceIds = await keptTo(db, user.id, body.workspaceIds);
       const made = await db.transaction(async (tx) => {
-        await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`tokens:${user.id}`}))`);
+        await holdLock(tx, `tokens:${user.id}`);
         const [{ n } = { n: 0 }] = await tx
           .select({ n: count() })
           .from(personalAccessTokens)

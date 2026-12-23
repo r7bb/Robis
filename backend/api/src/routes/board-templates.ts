@@ -1,6 +1,7 @@
 import {
   boardTemplates,
   type Database,
+  holdLock,
   issueLabels,
   issues,
   pgErrorCode,
@@ -130,9 +131,7 @@ export async function boardTemplateRoutes(app: FastifyInstance, opts: { db: Data
       try {
         const template = await db.transaction(async (tx) => {
           // One save at a time per workspace, so the limit holds however many arrive at once.
-          await tx.execute(
-            sql`select pg_advisory_xact_lock(hashtext(${`board_templates:${workspaceId}`}))`,
-          );
+          await holdLock(tx, `board_templates:${workspaceId}`);
           const [kept] = await tx
             .select({ n: count() })
             .from(boardTemplates)

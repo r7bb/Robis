@@ -3,6 +3,7 @@ import {
   cycles,
   type Database,
   type Executor,
+  holdLock,
   issues,
   projects,
   publishEvent,
@@ -10,7 +11,7 @@ import {
   type Tx,
 } from '@robis/database';
 import { CYCLE_DAYS_MAX, can, canonicalZone, contracts, isUuid } from '@robis/shared';
-import { and, asc, eq, gte, lte, ne, notInArray, sql } from 'drizzle-orm';
+import { and, asc, eq, gte, lte, ne, notInArray } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
@@ -67,7 +68,7 @@ async function assertNoOverlap(
   endsOn: string,
   exceptId?: string,
 ) {
-  await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`cycles:${projectId}`}))`);
+  await holdLock(tx, `cycles:${projectId}`);
   const [clash] = await tx
     .select({ name: cycles.name, startsOn: cycles.startsOn, endsOn: cycles.endsOn })
     .from(cycles)

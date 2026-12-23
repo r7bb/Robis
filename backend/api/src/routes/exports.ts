@@ -2,6 +2,7 @@ import { generateSessionToken, hashSessionToken } from '@robis/auth';
 import {
   type Database,
   enqueue,
+  holdLock,
   recordAudit,
   STORAGE_PURGE_JOB,
   WORKSPACE_EXPORT_JOB,
@@ -18,7 +19,7 @@ import {
   slugify,
 } from '@robis/shared';
 import type { MediaStorage } from '@robis/storage';
-import { and, desc, eq, gt, sql } from 'drizzle-orm';
+import { and, desc, eq, gt } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
@@ -108,7 +109,7 @@ export async function exportRoutes(
       const user = currentUser(request);
       const created = await db.transaction(async (tx) => {
         // One at a time per workspace: the check and the insert under one lock.
-        await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`export:${workspaceId}`}))`);
+        await holdLock(tx, `export:${workspaceId}`);
         const [building] = await tx
           .select({ id: workspaceExports.id })
           .from(workspaceExports)

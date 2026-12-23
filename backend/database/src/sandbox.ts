@@ -2,6 +2,7 @@ import { and, asc, count, eq, gt, isNotNull, lte, sql } from 'drizzle-orm';
 import type { Database, Executor, Tx } from './index.ts';
 import { sessions, users, workspaces } from './schema.ts';
 import { removeWorkspace } from './workspace-removal.ts';
+import { holdLock } from './xact-lock.ts';
 
 /**
  * Visitors' sandboxes: accounts made in one click to try Robis, each with
@@ -96,5 +97,5 @@ export async function removeExpiredSandboxes(
  * pass the check before any is made.
  */
 export async function lockSandboxCount(tx: Tx): Promise<void> {
-  await tx.execute(sql`select pg_advisory_xact_lock(hashtext('sandbox-count'))`);
+  await holdLock(tx, 'sandbox-count');
 }

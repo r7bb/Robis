@@ -1,6 +1,7 @@
 import { and, desc, eq, gt, inArray, isNull, lt, lte, sql } from 'drizzle-orm';
 import type { Executor } from './index.ts';
 import { agentRuns, agentSteps } from './schema.ts';
+import { holdLock } from './xact-lock.ts';
 
 /**
  * Agent runs and their steps (B6).
@@ -61,9 +62,7 @@ async function runFor(db: Executor, step: AgentStep, now: Date): Promise<string>
   // Its latest run, or a new one, found and made under a lock on the agent here:
   // steps written at the same moment would otherwise each find none and start one.
   return db.transaction(async (tx) => {
-    await tx.execute(
-      sql`select pg_advisory_xact_lock(hashtext(${`agent-run:${step.agentId}:${step.workspaceId}`}))`,
-    );
+    await holdLock(tx, `agent-run:${step.agentId}:${step.workspaceId}`);
     const [recent] = await tx
       .select({ id: agentRuns.id })
       .from(agentRuns)

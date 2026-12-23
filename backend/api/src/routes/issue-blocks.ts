@@ -3,6 +3,7 @@ import {
   type Database,
   type Executor,
   enqueue,
+  holdLock,
   type IssueBlockedJob,
   issueBlocks,
   issues,
@@ -211,7 +212,7 @@ export async function issueBlockRoutes(app: FastifyInstance, opts: { db: Databas
       await db.transaction(async (tx) => {
         // One link at a time in a workspace: two made at once could each
         // pass the loop check before the other is there, and close a loop.
-        await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`blocks:${workspaceId}`}))`);
+        await holdLock(tx, `blocks:${workspaceId}`);
         // The new link closes a loop if the blocker already waits on this issue.
         if (await waitsOn(tx, blocker.id, issue.id)) {
           throw ApiError.conflict(
