@@ -10,8 +10,8 @@ import {
   AuthError,
   AuthField,
   AuthLink,
-  AuthShell,
 } from '../../components/auth-shell.tsx';
+import { FrontDoor } from '../../components/front-door/front-door.tsx';
 import { ApiError, call } from '../../lib/api.ts';
 import { getSyncEngine } from '../../lib/sync.ts';
 import { CodeStep } from './code-step.tsx';
@@ -96,7 +96,7 @@ export function LoginForm({ initialMode }: { initialMode: Mode }) {
   // The password was right and a code is owed: that is all the page asks.
   if (challenge) {
     return (
-      <AuthShell subtitle="One more step to sign in.">
+      <FrontDoor door="signin" subtitle="One more step to sign in.">
         <CodeStep
           challenge={challenge}
           onSignedIn={enter}
@@ -105,12 +105,15 @@ export function LoginForm({ initialMode }: { initialMode: Mode }) {
             setError(why);
           }}
         />
-      </AuthShell>
+      </FrontDoor>
     );
   }
 
   return (
-    <AuthShell subtitle={mode === 'login' ? 'Sign in to your workspace.' : 'Create an account.'}>
+    <FrontDoor
+      door="signin"
+      subtitle={mode === 'login' ? 'Sign in to your workspace.' : 'Create an account.'}
+    >
       {mode === 'register' && sentTo ? (
         <SentPanel to={sentTo} onAgain={() => setSentTo(null)} />
       ) : (
@@ -175,7 +178,7 @@ export function LoginForm({ initialMode }: { initialMode: Mode }) {
       </button>
 
       <TryFirst shown={sandbox} />
-    </AuthShell>
+    </FrontDoor>
   );
 }
 

@@ -5,12 +5,10 @@ import Link from 'next/link';
 import { Logo } from './brand/logo.tsx';
 
 /**
- * Shared chrome for the signed-out pages.
- *
- * Login, forgot-password, reset-password and verify-email are the same
- * composition: one centred column, the product name, a line of orientation,
- * then a short form. Extracting it keeps those four from drifting apart, which
- * is how an auth flow ends up feeling like four different products.
+ * A single centred column for a signed-out step: the product name, a line of
+ * orientation, then a short form. Trying Robis (/try) uses it; the account
+ * pages (signing in, signing up, passwords, addresses) have the front door
+ * (components/front-door) instead, and share the fields and buttons below.
  *
  * Centred on purpose. The anti-centre bias that applies to a marketing hero
  * does not apply here: a credential form is a single focused task, and
@@ -192,10 +190,11 @@ export function AuthNotice({ children }: { children: React.ReactNode }) {
 
 /**
  * Underlined at rest, not only on hover: on a phone there is no hover, and
- * grey text alone does not say it can be pressed.
+ * grey text alone does not say it can be pressed. The underline is the
+ * muted ink at half strength, so it shows on Paper as well as on dark.
  */
 export const AUTH_LINK =
-  'rounded text-muted underline decoration-white/30 underline-offset-4 transition-colors hover:text-content hover:decoration-current focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60';
+  'rounded text-muted underline decoration-muted/50 underline-offset-4 transition-colors hover:text-content hover:decoration-current focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60';
 
 export function AuthLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (

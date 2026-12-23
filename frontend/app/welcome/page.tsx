@@ -2,6 +2,7 @@
 
 import { useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
+import { FrontDoorBlank } from '../../components/front-door/front-door.tsx';
 import { WelcomeFlow } from '../../features/welcome/welcome-flow.tsx';
 import { safeNext } from '../../lib/safe-next.ts';
 
@@ -12,7 +13,7 @@ function Welcome() {
 /** `useSearchParams` needs a boundary so the route can still be prerendered. */
 export default function WelcomePage() {
   return (
-    <Suspense fallback={<main className="min-h-[100dvh]" />}>
+    <Suspense fallback={<FrontDoorBlank />}>
       <Welcome />
     </Suspense>
   );

@@ -9,8 +9,8 @@ import {
   AuthField,
   AuthLink,
   AuthNotice,
-  AuthShell,
 } from '../../components/auth-shell.tsx';
+import { FrontDoor } from '../../components/front-door/front-door.tsx';
 import { ApiError, call } from '../../lib/api.ts';
 
 /**
@@ -51,7 +51,8 @@ export default function ForgotPasswordPage() {
 
   if (sent) {
     return (
-      <AuthShell
+      <FrontDoor
+        door="forgot"
         title="Check your email"
         subtitle="We’ll email you a link."
         footer={<AuthLink href="/login">Back to sign in</AuthLink>}
@@ -67,12 +68,13 @@ export default function ForgotPasswordPage() {
             with.
           </p>
         </div>
-      </AuthShell>
+      </FrontDoor>
     );
   }
 
   return (
-    <AuthShell
+    <FrontDoor
+      door="forgot"
       title="Reset your password"
       subtitle="We’ll email you a link."
       footer={<AuthLink href="/login">Back to sign in</AuthLink>}
@@ -95,6 +97,6 @@ export default function ForgotPasswordPage() {
           {submitting ? 'Sending…' : 'Send reset link'}
         </AuthButton>
       </form>
-    </AuthShell>
+    </FrontDoor>
   );
 }

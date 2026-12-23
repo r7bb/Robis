@@ -4,7 +4,8 @@ import { contracts } from '@robis/shared';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
-import { AuthButton, AuthLink, AuthNotice, AuthShell } from '../../components/auth-shell.tsx';
+import { AuthButton, AuthLink, AuthNotice } from '../../components/auth-shell.tsx';
+import { FrontDoor } from '../../components/front-door/front-door.tsx';
 import { ApiError, call } from '../../lib/api.ts';
 
 /**
@@ -25,11 +26,11 @@ const SUBTITLE = 'Confirm the move.';
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <AuthShell title={TITLE} subtitle={SUBTITLE}>
+    <FrontDoor door="change-email" title={TITLE} subtitle={SUBTITLE}>
       <div className="mt-3">
         <AuthNotice>{children}</AuthNotice>
       </div>
-    </AuthShell>
+    </FrontDoor>
   );
 }
 
@@ -61,7 +62,7 @@ function Confirm() {
 
   if (state.kind === 'ready') {
     return (
-      <AuthShell title={TITLE} subtitle={SUBTITLE}>
+      <FrontDoor door="change-email" title={TITLE} subtitle={SUBTITLE}>
         <div className="mt-3 space-y-4">
           <AuthNotice>
             Confirming makes this the address of your Robis account. From then on you sign in with
@@ -71,7 +72,7 @@ function Confirm() {
             Use this address
           </AuthButton>
         </div>
-      </AuthShell>
+      </FrontDoor>
     );
   }
 
@@ -79,7 +80,7 @@ function Confirm() {
 
   if (state.kind === 'moved') {
     return (
-      <AuthShell title="Address changed" subtitle={SUBTITLE}>
+      <FrontDoor door="change-email" title="Address changed" subtitle={SUBTITLE}>
         <div className="mt-3 space-y-4">
           <AuthNotice>
             Your account now uses <span className="break-all">{state.email}</span>. Sign in with it
@@ -92,12 +93,13 @@ function Confirm() {
             Go to your account
           </Link>
         </div>
-      </AuthShell>
+      </FrontDoor>
     );
   }
 
   return (
-    <AuthShell
+    <FrontDoor
+      door="change-email"
       title="That link did not work"
       subtitle={SUBTITLE}
       footer={<AuthLink href="/account">Ask again from your account</AuthLink>}
@@ -109,6 +111,6 @@ function Confirm() {
           account keeps its old address until one works.
         </p>
       </div>
-    </AuthShell>
+    </FrontDoor>
   );
 }

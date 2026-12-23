@@ -4,13 +4,8 @@ import { contracts, type UnsubscribeKind } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
-import {
-  AuthButton,
-  AuthError,
-  AuthLink,
-  AuthNotice,
-  AuthShell,
-} from '../../components/auth-shell.tsx';
+import { AuthButton, AuthError, AuthLink, AuthNotice } from '../../components/auth-shell.tsx';
+import { FrontDoor } from '../../components/front-door/front-door.tsx';
 import { ApiError, call } from '../../lib/api.ts';
 import { UNSUBSCRIBE_KIND_NAMES } from '../../lib/notification-kinds.ts';
 
@@ -32,13 +27,14 @@ export default function UnsubscribePage() {
 
 function Shell({ children, footer }: { children: React.ReactNode; footer?: React.ReactNode }) {
   return (
-    <AuthShell
+    <FrontDoor
+      door="unsubscribe"
       title="Notification emails"
       subtitle="Stop the emails this link came in."
       footer={footer ?? <AuthLink href="/account">Choose what you hear about</AuthLink>}
     >
       <div className="mt-3 space-y-3">{children}</div>
-    </AuthShell>
+    </FrontDoor>
   );
 }
 

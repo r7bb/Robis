@@ -11,8 +11,8 @@ import {
   AuthField,
   AuthLink,
   AuthNotice,
-  AuthShell,
 } from '../../components/auth-shell.tsx';
+import { FrontDoor } from '../../components/front-door/front-door.tsx';
 import { ApiError, call } from '../../lib/api.ts';
 
 /**
@@ -33,13 +33,13 @@ export default function ResetPasswordPage() {
 /** Matches the real form's shape, so the swap is not a visible jump. */
 function ResetFallback() {
   return (
-    <AuthShell title="Choose a new password" subtitle="Reset your password.">
+    <FrontDoor door="reset" title="Choose a new password" subtitle="Reset your password.">
       <div className="mt-3 space-y-3" aria-hidden>
         <div className="h-[58px] animate-pulse rounded-md bg-raised motion-reduce:animate-none" />
         <div className="h-[58px] animate-pulse rounded-md bg-raised motion-reduce:animate-none" />
         <div className="h-[38px] animate-pulse rounded-md bg-raised motion-reduce:animate-none" />
       </div>
-    </AuthShell>
+    </FrontDoor>
   );
 }
 
@@ -100,7 +100,8 @@ function ResetForm() {
   // saying plainly rather than showing a form that cannot work.
   if (!token) {
     return (
-      <AuthShell
+      <FrontDoor
+        door="reset"
         title="That link is incomplete"
         subtitle="Reset your password."
         footer={<AuthLink href="/forgot-password">Request a new link</AuthLink>}
@@ -111,13 +112,13 @@ function ResetForm() {
             copying the whole thing into the address bar can help.
           </AuthNotice>
         </div>
-      </AuthShell>
+      </FrontDoor>
     );
   }
 
   if (done) {
     return (
-      <AuthShell title="Password changed" subtitle="Reset your password.">
+      <FrontDoor door="reset" title="Password changed" subtitle="Reset your password.">
         <div className="mt-3 space-y-4">
           <AuthNotice>
             Every device signed in to this account has been signed out, including this one.
@@ -130,12 +131,13 @@ function ResetForm() {
             Sign in
           </Link>
         </div>
-      </AuthShell>
+      </FrontDoor>
     );
   }
 
   return (
-    <AuthShell
+    <FrontDoor
+      door="reset"
       title="Choose a new password"
       subtitle="Reset your password."
       footer={<AuthLink href="/login">Back to sign in</AuthLink>}
@@ -170,6 +172,6 @@ function ResetForm() {
           {submitting ? 'Saving…' : 'Set new password'}
         </AuthButton>
       </form>
-    </AuthShell>
+    </FrontDoor>
   );
 }

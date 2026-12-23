@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { FrontDoorFrame } from '../../components/front-door/front-door.tsx';
 import { ApiError } from '../../lib/api.ts';
 import { meQuery } from '../../lib/me-query.ts';
 import { AvatarPicker } from './avatar-picker.tsx';
@@ -34,15 +35,9 @@ export function WelcomeFlow({ next }: { next: string }) {
   if (signedOut) return null;
 
   return (
-    <main className="relative grid min-h-[100dvh] place-items-center overflow-hidden px-4 py-12">
-      {/* A soft wash in the accent, behind everything: the one decorative
-          move on the page, so the picture is what draws the eye. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-40 left-1/2 h-[36rem] w-[36rem] -translate-x-1/2 rounded-full bg-accent/20 blur-3xl"
-      />
-
-      <section className="relative w-full max-w-md">
+    // The front door's frame: the picker on Paper, the quiet panel beside it.
+    <FrontDoorFrame door="welcome" wide>
+      <section className="w-full py-4 lg:my-auto">
         <p className="text-sm font-medium text-accent-soft">
           Welcome{user ? `, ${user.name.split(' ')[0]}` : ''}
         </p>
@@ -67,6 +62,6 @@ export function WelcomeFlow({ next }: { next: string }) {
           Continue
         </button>
       </section>
-    </main>
+    </FrontDoorFrame>
   );
 }

@@ -4,13 +4,8 @@ import { contracts } from '@robis/shared';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
-import {
-  AuthButton,
-  AuthError,
-  AuthLink,
-  AuthNotice,
-  AuthShell,
-} from '../../components/auth-shell.tsx';
+import { AuthButton, AuthError, AuthLink, AuthNotice } from '../../components/auth-shell.tsx';
+import { FrontDoor } from '../../components/front-door/front-door.tsx';
 import { ApiError, call } from '../../lib/api.ts';
 
 const SUBTITLE = 'A warning about your account.';
@@ -30,12 +25,12 @@ export default function NotMePage() {
 
 function NotMeFallback() {
   return (
-    <AuthShell title="Was this not you?" subtitle={SUBTITLE}>
+    <FrontDoor door="not-me" title="Was this not you?" subtitle={SUBTITLE}>
       <div className="mt-3 space-y-3" aria-hidden>
         <div className="h-[84px] animate-pulse rounded-md bg-raised motion-reduce:animate-none" />
         <div className="h-[38px] animate-pulse rounded-md bg-raised motion-reduce:animate-none" />
       </div>
-    </AuthShell>
+    </FrontDoor>
   );
 }
 
@@ -67,7 +62,8 @@ function NotMe() {
 
   if (!token) {
     return (
-      <AuthShell
+      <FrontDoor
+        door="not-me"
         title="That link is incomplete"
         subtitle={SUBTITLE}
         footer={<AuthLink href="/login">Back to sign in</AuthLink>}
@@ -78,13 +74,13 @@ function NotMe() {
             copying the whole thing into the address bar can help.
           </AuthNotice>
         </div>
-      </AuthShell>
+      </FrontDoor>
     );
   }
 
   if (done) {
     return (
-      <AuthShell title="Signed out everywhere" subtitle={SUBTITLE}>
+      <FrontDoor door="not-me" title="Signed out everywhere" subtitle={SUBTITLE}>
         <div className="mt-3 space-y-4" role="status">
           <AuthNotice>
             Every browser signed in to this account has been signed out, whoever was using it, and
@@ -99,12 +95,13 @@ function NotMe() {
             Reset your password
           </Link>
         </div>
-      </AuthShell>
+      </FrontDoor>
     );
   }
 
   return (
-    <AuthShell
+    <FrontDoor
+      door="not-me"
       title="Was this not you?"
       subtitle={SUBTITLE}
       footer={<AuthLink href="/login">It was me, back to sign in</AuthLink>}
@@ -120,6 +117,6 @@ function NotMe() {
           {submitting ? 'Signing out…' : 'Sign out everywhere'}
         </AuthButton>
       </div>
-    </AuthShell>
+    </FrontDoor>
   );
 }

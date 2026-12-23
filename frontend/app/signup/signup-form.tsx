@@ -5,7 +5,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { type FormEvent, useId, useState } from 'react';
-import { AuthButton, AuthField, AuthShell } from '../../components/auth-shell.tsx';
+import { AuthButton, AuthField } from '../../components/auth-shell.tsx';
+import { FrontDoor } from '../../components/front-door/front-door.tsx';
 import { UsernameField } from '../../features/account/username-field.tsx';
 import { ApiError, call } from '../../lib/api.ts';
 import { getSyncEngine } from '../../lib/sync.ts';
@@ -62,7 +63,7 @@ export function SignupForm({ token }: { token: string | null }) {
   }
 
   return (
-    <AuthShell subtitle="Finish creating your account.">
+    <FrontDoor door="signup" subtitle="Finish creating your account.">
       {!token ? (
         <p role="alert" className="mt-6 text-sm text-muted">
           This page needs the link from your sign-up email.{' '}
@@ -136,6 +137,6 @@ export function SignupForm({ token }: { token: string | null }) {
           </AuthButton>
         </form>
       )}
-    </AuthShell>
+    </FrontDoor>
   );
 }

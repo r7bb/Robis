@@ -5,7 +5,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { type FormEvent, useEffect, useState } from 'react';
-import { AuthButton, AuthError, AuthNotice, AuthShell } from '../../components/auth-shell.tsx';
+import { AuthButton, AuthError, AuthNotice } from '../../components/auth-shell.tsx';
+import { FrontDoor, FrontDoorBlank } from '../../components/front-door/front-door.tsx';
 import { ApiError, call, type Me } from '../../lib/api.ts';
 import { meQuery } from '../../lib/me-query.ts';
 import { PasswordStep } from './password-step.tsx';
@@ -141,23 +142,23 @@ export function ConsentFlow({ next }: { next: string }) {
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['me'] });
 
-  if (!me.data || settled) return <main className="min-h-[100dvh]" />;
+  if (!me.data || settled) return <FrontDoorBlank />;
 
   if (!me.data.user.passwordChosen) {
     return (
-      <AuthShell title="Your password" subtitle="Your own, before anything else.">
+      <FrontDoor door="consent" title="Your password" subtitle="Your own, before anything else.">
         <PasswordStep username={me.data.user.email} onDone={refresh} />
-      </AuthShell>
+      </FrontDoor>
     );
   }
 
   return me.data.user.consent.needed ? (
-    <AuthShell title="The terms" subtitle="Before you go on.">
+    <FrontDoor door="consent" title="The terms" subtitle="Before you go on.">
       <TermsStep me={me.data} onDone={refresh} />
-    </AuthShell>
+    </FrontDoor>
   ) : (
-    <AuthShell title="Your username" subtitle="One question, asked once.">
+    <FrontDoor door="consent" title="Your username" subtitle="One question, asked once.">
       <UsernameStep me={me.data} onDone={refresh} />
-    </AuthShell>
+    </FrontDoor>
   );
 }

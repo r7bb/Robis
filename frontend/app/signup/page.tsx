@@ -2,6 +2,7 @@
 
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
+import { FrontDoorBlank } from '../../components/front-door/front-door.tsx';
 import { SignupForm } from './signup-form.tsx';
 
 function Signup() {
@@ -23,7 +24,7 @@ function Signup() {
 /** `useSearchParams` needs a boundary so the route can still be prerendered. */
 export default function SignupPage() {
   return (
-    <Suspense fallback={<main className="min-h-[100dvh]" />}>
+    <Suspense fallback={<FrontDoorBlank />}>
       <Signup />
     </Suspense>
   );

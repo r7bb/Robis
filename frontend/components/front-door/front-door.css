@@ -1,0 +1,62 @@
+/*
+ * The front door (components/front-door): signing in, signing up, a
+ * forgotten password, confirming an address, the first picture.
+ *
+ * Paper by default, like the public pages (`[data-paper]` in globals.css).
+ * When the device asks for dark, the same values as the default dark
+ * theme (`:root` in globals.css); tests/front-door.test.ts keeps the two
+ * in step.
+ */
+@media (prefers-color-scheme: dark) {
+  [data-paper][data-front-door] {
+    color-scheme: dark;
+
+    --surface: 15 15 17;
+    --raised: 23 23 26;
+    --border: 40 40 44;
+    --content: 231 229 226;
+    --muted: 166 162 158;
+    --faint: 145 141 137;
+    --accent: 190 242 70;
+    --accent-hover: 212 250 120;
+    --accent-soft: 205 245 120;
+    --accent-contrast: 18 22 6;
+    --danger-soft: 248 113 113;
+    --field-edge: 104 104 108;
+
+    color: rgb(var(--content));
+  }
+}
+
+/*
+ * The edge of a field clears 3:1 against the page (WCAG 1.4.11), where the
+ * page's own hairlines are fainter on purpose. Only the field's box takes
+ * it: setting `--border` on the input, or on the box wrapped round one,
+ * leaves the danger and focus edges free to win as before.
+ */
+[data-front-door] {
+  --field-edge: 122 122 118;
+}
+[data-front-door] :is(input:not([type="checkbox"]), :has(> input:not([type="checkbox"]))) {
+  --border: var(--field-edge);
+}
+
+/*
+ * The rings arrive once, spreading from their centre, and then hold still.
+ * Transform and opacity only; nothing moves when motion is turned down.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  [data-door-ring] {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: door-ring-in 900ms var(--ease, ease-out) both;
+    animation-delay: calc(var(--ring, 0) * 45ms);
+  }
+}
+
+@keyframes door-ring-in {
+  from {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+}

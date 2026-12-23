@@ -4,7 +4,8 @@ import { contracts } from '@robis/shared';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
-import { AuthButton, AuthLink, AuthNotice, AuthShell } from '../../components/auth-shell.tsx';
+import { AuthButton, AuthLink, AuthNotice } from '../../components/auth-shell.tsx';
+import { FrontDoor } from '../../components/front-door/front-door.tsx';
 import { ApiError, call } from '../../lib/api.ts';
 
 /**
@@ -24,11 +25,11 @@ export default function VerifyEmailPage() {
 
 function VerifyShell({ children }: { children: React.ReactNode }) {
   return (
-    <AuthShell title="Verify your email" subtitle="Confirm your address.">
+    <FrontDoor door="verify" title="Verify your email" subtitle="Confirm your address.">
       <div className="mt-3">
         <AuthNotice>{children}</AuthNotice>
       </div>
-    </AuthShell>
+    </FrontDoor>
   );
 }
 
@@ -63,7 +64,7 @@ function Verify() {
 
   if (state === 'ready') {
     return (
-      <AuthShell title="Verify your email" subtitle="Confirm your address.">
+      <FrontDoor door="verify" title="Verify your email" subtitle="Confirm your address.">
         <div className="mt-3 space-y-4">
           <AuthNotice>
             Confirming tells us this address reaches you, and lets you join the workspaces you are
@@ -74,7 +75,7 @@ function Verify() {
             Confirm my address
           </AuthButton>
         </div>
-      </AuthShell>
+      </FrontDoor>
     );
   }
 
@@ -82,7 +83,7 @@ function Verify() {
 
   if (state === 'verified') {
     return (
-      <AuthShell title="Address confirmed" subtitle="Confirm your address.">
+      <FrontDoor door="verify" title="Address confirmed" subtitle="Confirm your address.">
         <div className="mt-3 space-y-4">
           <AuthNotice>Thanks. We know this address reaches you.</AuthNotice>
 
@@ -93,12 +94,13 @@ function Verify() {
             Go to your workspaces
           </Link>
         </div>
-      </AuthShell>
+      </FrontDoor>
     );
   }
 
   return (
-    <AuthShell
+    <FrontDoor
+      door="verify"
       title="That link did not work"
       subtitle="Confirm your address."
       footer={<AuthLink href="/account">Send a new link from your account</AuthLink>}
@@ -115,6 +117,6 @@ function Verify() {
           either way; confirming only proves the address is yours.
         </p>
       </div>
-    </AuthShell>
+    </FrontDoor>
   );
 }
