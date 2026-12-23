@@ -12,7 +12,7 @@ import {
   workspaceMembers,
   workspaces,
 } from '@robis/database';
-import { contracts, isUuid, liveStatus } from '@robis/shared';
+import { contracts, isTimeZone, isUuid, liveStatus } from '@robis/shared';
 import type { MediaStorage } from '@robis/storage';
 import { and, desc, eq, gte, isNotNull, like, notInArray, or, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
@@ -20,6 +20,7 @@ import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
 import { acceptImageBodies, admitImageUpload, IMAGE_CSP } from '../media/admit-upload.ts';
 import { avatarOf } from '../media/avatars.ts';
+import { discardUpload } from '../media/discard-upload.ts';
 import { toCover, UnreadableImageError } from '../media/images.ts';
 import {
   auditActor,
@@ -143,16 +144,6 @@ export async function profileRoutes(
     limit: COVERS_PER_HOUR,
     windowMs: 3_600_000,
   });
-
-  /** A zone the database and the browser both know, such as Europe/London. */
-  function isTimeZone(zone: string): boolean {
-    try {
-      new Intl.DateTimeFormat('en', { timeZone: zone });
-      return /^[A-Za-z_]+(?:\/[A-Za-z0-9_+-]+)*$/.test(zone);
-    } catch {
-      return false;
-    }
-  }
 
   async function personOr404(workspaceId: string, userId: string) {
     const person = await findPerson(db, workspaceId, userId);
@@ -413,7 +404,7 @@ export async function profileRoutes(
       try {
         await replaceCover(request, workspaceId, me.id, key, bytes.byteLength);
       } catch (error) {
-        await storage.delete(key).catch(() => undefined);
+        await discardUpload(storage, key, request.log);
         throw error;
       }
       await notifyChanged(workspaceId, me.id);

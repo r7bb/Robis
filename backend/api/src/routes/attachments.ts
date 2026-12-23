@@ -20,6 +20,7 @@ import {
   assertRoomFor,
   IMAGE_CSP,
 } from '../media/admit-upload.ts';
+import { discardUpload } from '../media/discard-upload.ts';
 import { MAX_UPLOAD_BYTES, toAttachment, UnreadableImageError } from '../media/images.ts';
 import { downloadDisposition, pdfName, toPdf, UnreadablePdfError } from '../media/pdf.ts';
 import {
@@ -262,7 +263,7 @@ export async function attachmentRoutes(
           });
         } catch (error) {
           // The row never pointed at it, so nothing else would ever delete it.
-          await storage.delete(key).catch(() => undefined);
+          await discardUpload(storage, key, request.log);
           throw error;
         }
 

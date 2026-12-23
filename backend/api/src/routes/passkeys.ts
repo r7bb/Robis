@@ -56,6 +56,17 @@ import { STRIKES, WRONG_CODE_WINDOW_MS, WRONG_CODES_ALLOWED } from './two-factor
 
 const RP_NAME = 'Robis';
 
+/**
+ * A verification error's name and message only: enough to tell a wrong
+ * origin from a bad signature, without the challenge or response it was
+ * handed.
+ */
+function errorSummary(error: unknown) {
+  return error instanceof Error
+    ? { errorName: error.name, errorMessage: error.message }
+    : { errorName: typeof error };
+}
+
 /** The relying party, from the configured origin: never from a request's Host. */
 function relyingPartyOf(env: Env) {
   const origin = env.WEB_ORIGIN;
@@ -130,7 +141,11 @@ export async function passkeyRoutes(
    * count, and the user id the authenticator holds. One refusal for every
    * failure, so none says which part was wrong.
    */
-  async function signerOf(challengeId: string, answer: AuthenticationResponseJSON) {
+  async function signerOf(
+    request: FastifyRequest,
+    challengeId: string,
+    answer: AuthenticationResponseJSON,
+  ) {
     const challenge = await takePasskeyChallenge(db, challengeId, 'sign_in', null);
     if (!challenge) throw notAccepted();
     const passkey = await findPasskey(db, answer.id);
@@ -148,7 +163,12 @@ export async function passkeyRoutes(
         counter: passkey.counter,
         transports: passkey.transports as never,
       },
-    }).catch(() => null);
+    }).catch((error: unknown) => {
+      // Refused either way, but logged: a wrong origin or RP id in
+      // production would refuse every passkey and leave nothing to read.
+      request.log.warn(errorSummary(error), 'passkey sign-in: verification threw');
+      return null;
+    });
     if (!verified?.verified) throw notAccepted();
     // Every passkey here is discoverable, so its authenticator always says
     // whose it is: missing, unreadable or another account's is refused.
@@ -212,7 +232,10 @@ export async function passkeyRoutes(
         expectedOrigin: rp.origin,
         expectedRPID: rp.rpID,
         requireUserVerification: true,
-      }).catch(() => null);
+      }).catch((error: unknown) => {
+        request.log.warn(errorSummary(error), 'passkey registration: verification threw');
+        return null;
+      });
       if (!verified?.verified) {
         throw ApiError.badRequest('That passkey could not be checked. Try again.', 'not_verified');
       }
@@ -288,6 +311,7 @@ export async function passkeyRoutes(
     { preHandler: perCaller('passkey-sign-in') },
     async (request, { body }, reply) => {
       const { user, passkey, newCounter } = await signerOf(
+        request,
         body.challengeId,
         body.response as unknown as AuthenticationResponseJSON,
       );

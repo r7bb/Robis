@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-23',
+    area: 'Product',
+    title: 'A blocker declined in triage frees what waited on it',
+    brief:
+      'Declining an issue in triage, or marking it a copy, now tells whoever has the work it was blocking that they can start, as cancelling any other issue does.',
+    summary:
+      'An issue still waiting in triage can already block other work. Declining it, or marking it a copy of another, closes it, but the No longer blocked notice only went out when an issue was moved to Done or Cancelled on the board, so the person waiting on it was never told. Both triage decisions now send it, under the same rules: once, only to whoever has the waiting issue, and only when nothing else still blocks it. A code review also found smaller things fixed alongside: a withdrawn invitation with a malformed id is a plain not found, the stories list now leaves other people’s replies in the database instead of reading and dropping them, failed passkey checks and uploads that could not be cleaned up are logged, and every route now refuses an unknown time zone with the same error.',
+    checked:
+      'A new test declines one blocker and marks another a copy, and expects both waiting issues to be freed; it fails without the change. The invitation, passkey, sign-up, stories, forecast, cycle, saved view, triage and summary tests pass. A security review of the diff found nothing above low, and both lows were applied.',
+  },
+  {
+    date: '2026-12-23',
     area: 'Site',
     title: 'Every public page reread for slogans',
     brief:

@@ -195,7 +195,9 @@ export async function savedViewRoutes(app: FastifyInstance, opts: { db: Database
           const view = await db.transaction(async (tx) => {
             // One create at a time per project, so two at once cannot both
             // pass the checks below and go over the cap or keep one filter twice.
-            await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${projectId}))`);
+            await tx.execute(
+              sql`select pg_advisory_xact_lock(hashtext(${`saved-views:${projectId}`}))`,
+            );
             const kept = await tx
               .select({
                 name: savedViews.name,

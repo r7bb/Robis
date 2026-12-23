@@ -422,7 +422,7 @@ describe('a cycle’s burn-up', () => {
       actor: owner,
     });
     expect(bad.statusCode).toBe(400);
-    expect(bad.json().error).toBe('bad_zone');
+    expect(bad.json().error).toBe('bad_time_zone');
     const stranger = await createActor('Stranger');
     const theirs = await createWorkspace(stranger);
     const refused = await request(`/workspaces/${theirs.id}/cycles/${cycle.id}/burnup`, {

@@ -32,6 +32,7 @@ import {
   assertRoomFor,
   IMAGE_CSP,
 } from '../media/admit-upload.ts';
+import { discardUpload } from '../media/discard-upload.ts';
 import { type ProcessedImage, toAttachment, UnreadableImageError } from '../media/images.ts';
 import {
   auditActor,
@@ -151,6 +152,28 @@ export async function storyRoutes(
   }
 
   /**
+   * Rows on the stories shown that `me` may see: every one on my own
+   * stories, only my own on anyone else's. Filtered in the query, so other
+   * people's replies to someone else never leave the database; the loops
+   * below check the same rule again.
+   */
+  function seenWhere(
+    storyColumn: typeof storyReactions.storyId | typeof storyReplies.storyId,
+    userColumn: typeof storyReactions.userId | typeof storyReplies.userId,
+    me: string,
+    shown: readonly { id: string; authorId: string }[],
+  ) {
+    const mine = shown.filter((story) => story.authorId === me).map((story) => story.id);
+    const others = shown.filter((story) => story.authorId !== me).map((story) => story.id);
+    const parts = [
+      mine.length > 0 ? inArray(storyColumn, mine) : undefined,
+      others.length > 0 ? and(inArray(storyColumn, others), eq(userColumn, me)) : undefined,
+    ].filter((part) => part !== undefined);
+    // Nothing shown is nothing seen: never an empty condition, which would read every row.
+    return parts.length > 0 ? or(...parts) : sql`false`;
+  }
+
+  /**
    * The reactions each story shows `me`: all of them on my own stories,
    * only my own on anyone else's. Who reacted is the author's to see.
    */
@@ -168,7 +191,7 @@ export async function storyRoutes(
         reaction: storyReactions.reaction,
       })
       .from(storyReactions)
-      .where(inArray(storyReactions.storyId, [...authorOf.keys()]))
+      .where(seenWhere(storyReactions.storyId, storyReactions.userId, me, shown))
       .orderBy(asc(storyReactions.createdAt));
     for (const row of rows) {
       if (authorOf.get(row.storyId) !== me && row.userId !== me) continue;
@@ -197,7 +220,7 @@ export async function storyRoutes(
         createdAt: storyReplies.createdAt,
       })
       .from(storyReplies)
-      .where(inArray(storyReplies.storyId, [...authorOf.keys()]))
+      .where(seenWhere(storyReplies.storyId, storyReplies.userId, me, shown))
       .orderBy(asc(storyReplies.createdAt));
     for (const { storyId, ...reply } of rows) {
       if (authorOf.get(storyId) !== me && reply.userId !== me) continue;
@@ -379,7 +402,7 @@ export async function storyRoutes(
           });
         } catch (error) {
           // No row points at it, so nothing else would ever delete it.
-          await storage.delete(key).catch(() => undefined);
+          await discardUpload(storage, key, request.log);
           throw error;
         }
         await notifyChanged(workspaceId, row.id, currentUser(request).id);

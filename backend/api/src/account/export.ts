@@ -129,7 +129,7 @@ async function tokensOf(db: Executor, userId: string, names: ReadonlyMap<string,
   }));
 }
 
-function sessionsOf(db: Executor, userId: string) {
+function sessionsOf(db: Executor, userId: string, now: Date) {
   return db
     .select({
       createdAt: sessions.createdAt,
@@ -138,7 +138,7 @@ function sessionsOf(db: Executor, userId: string) {
       userAgent: sessions.userAgent,
     })
     .from(sessions)
-    .where(and(eq(sessions.userId, userId), gt(sessions.expiresAt, new Date())))
+    .where(and(eq(sessions.userId, userId), gt(sessions.expiresAt, now)))
     .orderBy(asc(sessions.createdAt))
     .limit(LIST_MAX);
 }
@@ -240,7 +240,7 @@ export async function accountCopy(db: Executor, userId: string, now: Date = new 
   const names = new Map(joined.map((w) => [w.id, w.name]));
   const [tokens, open, security, settings, trail] = await Promise.all([
     tokensOf(db, userId, names),
-    sessionsOf(db, userId),
+    sessionsOf(db, userId, now),
     securityOf(db, userId),
     settingsOf(db, userId),
     trailOf(db, userId),

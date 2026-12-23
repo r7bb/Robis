@@ -163,7 +163,7 @@ function isOutOfTheWay(status: string | undefined): boolean {
  * Queue the notice for issues this one was the last open blocker of. The
  * worker reads the links when it runs, so a move undone by then says nothing.
  */
-async function queueUnblocked(tx: Tx, actor: AuditActor, issueId: string) {
+export async function queueUnblocked(tx: Tx, actor: AuditActor, issueId: string) {
   const job: IssueUnblockedJob = { issueId, actorId: actor.kind === 'rule' ? null : actor.id };
   await enqueue(tx, NOTIFY_ISSUE_UNBLOCKED_JOB, job);
 }

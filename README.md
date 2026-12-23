@@ -239,15 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A blocker declined in triage frees what waited on it.** Declining an
+  issue in triage, or marking it a copy, now tells whoever has the work it
+  was blocking that they can start, as cancelling any other issue does.
 - **Every public page reread for slogans.** The landing page, the start
   slides, How it works, the download page, sign-in mail and error messages
   now say plainly what happens, without slogans or promises nobody can keep.
 - **Plainer words on the landing page.** Three lines on the landing page now
   say what they mean instead of reaching for a slogan: the speed figure, the
   sync paragraph and the decisions heading.
-- **Cobalt in place of indigo.** The default look trades its indigo for
-  cobalt: the Midnight and Daylight themes, the logo, the app icons and the
-  landing page’s field.
 
 <!-- latest:end -->
 

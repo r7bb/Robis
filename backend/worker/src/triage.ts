@@ -138,7 +138,15 @@ function bounded(summarize: Summarizer, budget: ProviderBudget) {
     if (remembered.has(issueId)) return remembered.get(issueId) ?? null;
     if (!budget.take(workspaceId)) return null;
 
-    const summary = await summarize(issue).catch(() => null);
+    let threw = false;
+    const summary = await summarize(issue).catch((error: unknown) => {
+      threw = true;
+      log.warn('triage: the summary could not be made', { err: error, issueId });
+      return null;
+    });
+    // Only an answer is remembered: a provider that failed once is tried
+    // again on the next job, rather than leaving the issue unsummarised.
+    if (threw) return null;
     remembered.set(issueId, summary);
     if (remembered.size > REMEMBERED_SUMMARIES) {
       remembered.delete(remembered.keys().next().value!);

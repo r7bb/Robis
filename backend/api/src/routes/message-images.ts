@@ -12,6 +12,7 @@ import {
   assertRoomFor,
   IMAGE_CSP,
 } from '../media/admit-upload.ts';
+import { discardUpload } from '../media/discard-upload.ts';
 import { type ProcessedImage, toAttachment, UnreadableImageError } from '../media/images.ts';
 import {
   auditActor,
@@ -106,7 +107,7 @@ export async function messageImageRoutes(
             return row!;
           });
         } catch (error) {
-          await storage.delete(key).catch(() => undefined);
+          await discardUpload(storage, key, request.log);
           throw error;
         }
         try {

@@ -50,7 +50,7 @@ import { withIdempotency } from '../plugins/idempotency.ts';
 import { rateLimit } from '../plugins/rate-limit.ts';
 import type { SuggestionClient } from '../suggestions.ts';
 import { assertCycleOn } from './cycles.ts';
-import { assertAssignable, queueAssignment } from './issue-writes.ts';
+import { assertAssignable, queueAssignment, queueUnblocked } from './issue-writes.ts';
 import { loadProject } from './projects.ts';
 import { decidesTriage } from './triage-rules.ts';
 
@@ -311,6 +311,9 @@ export async function triageRoutes(
               updatedAt: new Date(),
             })
             .where(eq(issues.id, issue.id));
+          // Closed now, so whatever waited on it may be free to start, as for
+          // any other issue moved to Cancelled.
+          await queueUnblocked(tx, auditActor(request), issue.id);
           // That it was declined, not the reason's words: those are told to the
           // person who filed it, and kept on the issue, not copied to the trail.
           return { eventType: 'issue.triage_declined' };
@@ -363,6 +366,7 @@ export async function triageRoutes(
               updatedAt: new Date(),
             })
             .where(eq(issues.id, issue.id));
+          await queueUnblocked(tx, auditActor(request), issue.id);
           return { eventType: 'issue.triage_duplicate', payload: { of: original.key } };
         }),
       );

@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A blocker declined in triage frees what waited on it** (2026-12-23).
+  Declining an issue in triage, or marking it a copy, now tells whoever has
+  the work it was blocking that they can start, as cancelling any other
+  issue does.
 - **Every public page reread for slogans** (2026-12-23). The landing page,
   the start slides, How it works, the download page, sign-in mail and error
   messages now say plainly what happens, without slogans or promises nobody

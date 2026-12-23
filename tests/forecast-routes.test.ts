@@ -245,7 +245,7 @@ describe('who may ask', () => {
       actor: owner,
     });
     expect(bad.statusCode).toBe(400);
-    expect(bad.json().error).toBe('bad_zone');
+    expect(bad.json().error).toBe('bad_time_zone');
     const codes: number[] = [];
     for (let i = 0; i < 60; i++) {
       codes.push(

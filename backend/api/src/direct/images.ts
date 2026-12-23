@@ -12,6 +12,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
 import { acceptImageBodies, assertRoomFor, IMAGE_CSP } from '../media/admit-upload.ts';
+import { discardUpload } from '../media/discard-upload.ts';
 import {
   MAX_UPLOAD_BYTES,
   type ProcessedImage,
@@ -148,7 +149,7 @@ export async function directImageRoutes(
           return row!.id;
         });
       } catch (error) {
-        await storage.delete(key).catch(() => undefined);
+        await discardUpload(storage, key, request.log);
         throw error;
       }
 

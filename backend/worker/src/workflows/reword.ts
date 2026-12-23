@@ -120,7 +120,13 @@ export function weeklyRewordHandler(options: {
       log.info('weekly reword: the day’s calls are used up; the template stays');
       return;
     }
-    const kept = keptRewording(draft.body, await options.reword(draft).catch(() => null));
+    const rewording = await options.reword(draft).catch((error: unknown) => {
+      // Counted as failed below and the template kept, but logged so the
+      // reason is not lost.
+      log.warn('weekly reword: the provider call failed', { err: error, draftId: job.draftId });
+      return null;
+    });
+    const kept = keptRewording(draft.body, rewording);
     await db.insert(workflowProviderCalls).values({
       workspaceId: job.workspaceId,
       workflowKey: 'weekly_update',

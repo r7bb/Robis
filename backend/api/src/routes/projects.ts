@@ -38,6 +38,9 @@ import { fileIssue } from './issues.ts';
 import { labelsStillHere, replaceLabels } from './labels.ts';
 import { decidesTriage } from './triage-rules.ts';
 
+/** Issues freed from triage that each get an event of their own. */
+const RELEASED_EVENTS_MAX = 20;
+
 /** New boards a person may make in a minute, templates' issues and all. */
 const BOARDS_PER_MINUTE = 20;
 
@@ -423,15 +426,22 @@ export async function projectRoutes(app: FastifyInstance, opts: { db: Database }
         return { updated: row, released: freed };
       });
 
-      // Each one freed is new on every open board.
-      for (const { id } of released) {
-        await publishEvent(db, {
-          type: 'issue.updated',
-          workspaceId,
-          projectId,
-          issueId: id,
-          actorId: currentUser(request).id,
-        });
+      // Each one freed is new on every open board. Any one of these events
+      // re-reads the board's list, so past a handful the rest add nothing
+      // but round trips; and the change is committed, so a publish that
+      // fails is logged rather than answered as a failure.
+      try {
+        for (const { id } of released.slice(0, RELEASED_EVENTS_MAX)) {
+          await publishEvent(db, {
+            type: 'issue.updated',
+            workspaceId,
+            projectId,
+            issueId: id,
+            actorId: currentUser(request).id,
+          });
+        }
+      } catch (error) {
+        request.log.warn({ err: error, projectId }, 'triage off: board events not sent');
       }
       return { project: updated };
     },

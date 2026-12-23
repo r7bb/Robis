@@ -119,7 +119,7 @@ async function forecastFor(db: Database, subject: Subject) {
 
 function zoneOf(timeZone: string | undefined): string {
   const zone = timeZone ?? 'UTC';
-  if (!isTimeZone(zone)) throw ApiError.badRequest('Unknown time zone', 'bad_zone');
+  if (!isTimeZone(zone)) throw ApiError.badRequest('That is not a time zone', 'bad_time_zone');
   return zone;
 }
 

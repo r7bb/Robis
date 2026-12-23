@@ -47,7 +47,7 @@ async function team() {
     });
     return made.json().issue as { id: string };
   };
-  return { lead, dev, ws, workspaceId: workspace.id, file };
+  return { lead, dev, ws, workspaceId: workspace.id, projectId: project.id, file };
 }
 
 const patch = (actor: Actor, ws: string, issueId: string, payload: Record<string, unknown>) =>
@@ -147,5 +147,51 @@ describe('no longer blocked', () => {
     await patch(lead, ws, api.id, { status: 'IN_PROGRESS' });
     await runJobs();
     expect(await unblocked(dev)).toEqual([]);
+  });
+
+  test('a blocker declined or marked a copy in triage frees what waits on it', async () => {
+    const { lead, dev, ws, projectId, file } = await team();
+    const turnOn = await request(`${ws}/projects/${projectId}`, {
+      method: 'PATCH',
+      actor: lead,
+      payload: { triageEnabled: true },
+    });
+    expect(turnOn.statusCode).toBe(200);
+    const fileForTriage = async (title: string) =>
+      (
+        await request(`${ws}/projects/${projectId}/issues`, {
+          method: 'POST',
+          actor: dev,
+          payload: { title, triage: true },
+        })
+      ).json().issue as { id: string; triageEnteredAt: string | null };
+    const asked = await fileForTriage('A wish from outside');
+    const copy = await fileForTriage('The same wish again');
+    expect(asked.triageEnteredAt).not.toBeNull();
+    const original = await file('The wish, already planned');
+    const screen = await file('Ship the screen');
+    const later = await file('Ship the page');
+    expect((await block(lead, ws, screen.id, asked.id)).statusCode).toBe(201);
+    expect((await block(lead, ws, later.id, copy.id)).statusCode).toBe(201);
+    await patch(lead, ws, screen.id, { assigneeId: dev.id });
+    await patch(lead, ws, later.id, { assigneeId: dev.id });
+
+    const declined = await request(`${ws}/issues/${asked.id}/triage/decline`, {
+      method: 'POST',
+      actor: lead,
+      payload: { reason: 'Not something we build' },
+    });
+    expect(declined.statusCode).toBe(200);
+    const copied = await request(`${ws}/issues/${copy.id}/triage/duplicate`, {
+      method: 'POST',
+      actor: lead,
+      payload: { duplicateOfId: original.id },
+    });
+    expect(copied.statusCode).toBe(200);
+    // Declining tells the person who filed it too: more than one tick of jobs.
+    for (let tick = 0; tick < 4; tick++) await runJobs();
+
+    const freed = (await unblocked(dev)).map((item) => item.entityId).sort();
+    expect(freed).toEqual([screen.id, later.id].sort());
   });
 });

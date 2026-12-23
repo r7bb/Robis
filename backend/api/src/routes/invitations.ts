@@ -10,7 +10,7 @@ import {
   workspaceMembers,
   workspaces,
 } from '@robis/database';
-import { contracts, type InviteMemberInput, MAX_PENDING_INVITATIONS } from '@robis/shared';
+import { contracts, type InviteMemberInput, isUuid, MAX_PENDING_INVITATIONS } from '@robis/shared';
 import { and, asc, count, eq, isNull } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve, shape } from '../contract.ts';
@@ -307,6 +307,8 @@ export async function invitationRoutes(app: FastifyInstance, opts: { db: Databas
     async (request, { params: { invitationId } }, reply) => {
       const actor = currentUser(request);
       const { workspaceId, role: actorRole } = currentMembership(request);
+      // Any string reaches here; one that is not an id names no invitation.
+      if (!isUuid(invitationId)) throw ApiError.notFound('Invitation not found');
 
       return withIdempotency(db, request, reply, 204, async () => {
         await db.transaction(async (tx) => {
@@ -319,8 +321,7 @@ export async function invitationRoutes(app: FastifyInstance, opts: { db: Databas
                 eq(workspaceInvitations.workspaceId, workspaceId),
               ),
             )
-            .limit(1)
-            .catch(() => []);
+            .limit(1);
           if (!invitation) throw ApiError.notFound('Invitation not found');
           // Withdrawing is the same authority as sending: not above your own.
           assertCanGrant(actorRole, invitation.role);

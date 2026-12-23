@@ -107,7 +107,11 @@ export async function signupRoutes(
     );
     if (struck.count >= WRONG_CODES_PER_HOUR) return false;
     if (knownCode(inviteCodes, code)) return true;
-    await request.server.rateStore.hit(network, HOUR_MS).catch(() => undefined);
+    await request.server.rateStore.hit(network, HOUR_MS).catch((error: unknown) => {
+      // As sign-in does: a store that cannot be reached stops the count,
+      // logged, rather than refusing every code (A6).
+      request.log.warn({ err: error }, 'signup code strike: store unreachable, not counted');
+    });
     return false;
   }
 

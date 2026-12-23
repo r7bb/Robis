@@ -30,7 +30,7 @@ export async function cycleBurnUpRoutes(app: FastifyInstance, opts: { db: Databa
     async (request, { params: { cycleId }, query }) => {
       const { workspaceId } = currentMembership(request);
       const zone = query.timeZone ?? 'UTC';
-      if (!isTimeZone(zone)) throw ApiError.badRequest('Unknown time zone', 'bad_zone');
+      if (!isTimeZone(zone)) throw ApiError.badRequest('That is not a time zone', 'bad_time_zone');
       if (!isUuid(cycleId)) throw ApiError.notFound('Cycle not found');
       const [cycle] = await db
         .select({ startsOn: cycles.startsOn, endsOn: cycles.endsOn })

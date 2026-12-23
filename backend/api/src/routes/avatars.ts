@@ -8,6 +8,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
 import { avatarOf } from '../media/avatars.ts';
+import { discardUpload } from '../media/discard-upload.ts';
 import {
   ACCEPTED_TYPES,
   MAX_UPLOAD_BYTES,
@@ -148,7 +149,7 @@ export async function avatarRoutes(
         return { avatar: await replace(user.id, 'photo', key) };
       } catch (error) {
         // The row never pointed at it, so nothing else will ever delete it.
-        await storage.delete(key).catch(() => undefined);
+        await discardUpload(storage, key, request.log);
         throw error;
       }
     },

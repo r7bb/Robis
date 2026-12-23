@@ -289,6 +289,15 @@ describe('an invitation', () => {
     expect((await trailTypes(workspace.id)).map((e) => e.type)).toContain('member.invite_revoked');
   });
 
+  test('withdrawing something that is not an invitation id is a 404, not a server error', async () => {
+    const { owner, workspace } = await setup();
+    const response = await request(`/workspaces/${workspace.id}/invitations/not-an-id`, {
+      method: 'DELETE',
+      actor: owner,
+    });
+    expect(response.statusCode).toBe(404);
+  });
+
   test('belongs to the person invited: nobody else can accept or decline it', async () => {
     const { owner, invitationId } = await setup();
     const stranger = await createActor('Stranger');

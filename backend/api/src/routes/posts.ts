@@ -26,6 +26,7 @@ import {
   assertRoomFor,
   IMAGE_CSP,
 } from '../media/admit-upload.ts';
+import { discardUpload } from '../media/discard-upload.ts';
 import {
   MEME_CAPTION_MAX_LENGTH,
   type ProcessedImage,
@@ -226,7 +227,7 @@ export async function postRoutes(
           });
           return shape(contracts['posts.createPhoto'], { post: await postWire(db, row) });
         } catch (error) {
-          await storage.delete(key).catch(() => undefined);
+          await discardUpload(storage, key, request.log);
           throw error;
         }
       });
