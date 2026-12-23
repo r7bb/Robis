@@ -1,0 +1,32 @@
+/*
+ * The legal pages (`draft-page.tsx`): a quiet document.
+ *
+ * Their one mark is the masthead's rule, a heavy line over a hairline as a
+ * printed notice has, with a short lime stroke at its start. Drawn in CSS
+ * as decoration, so nothing is read out and nothing takes a pointer.
+ */
+
+[data-legal-masthead] {
+  position: relative;
+}
+
+[data-legal-masthead]::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: auto 0 0;
+  height: 6px;
+  background:
+    linear-gradient(rgb(var(--tint-lime)), rgb(var(--tint-lime))) left top / 4.5rem 3px no-repeat,
+    linear-gradient(rgb(var(--content)), rgb(var(--content))) left top / 100% 3px no-repeat,
+    linear-gradient(rgb(var(--content) / 0.35), rgb(var(--content) / 0.35)) left bottom / 100% 1px
+    no-repeat;
+}
+
+/* Printed, the sheet drops its card and runs edge to edge. */
+@media print {
+  [data-legal-sheet] {
+    box-shadow: none;
+    padding: 0;
+  }
+}
