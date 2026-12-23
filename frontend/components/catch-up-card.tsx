@@ -10,7 +10,7 @@ import { Avatar } from './ui/avatar.tsx';
 
 /** How a card looks, wherever it sits in the deck: the top one, the one behind, or one flying off. */
 export const CARD_LOOK =
-  'deck-card group/deck absolute inset-0 flex flex-col overflow-hidden rounded-2xl border border-line bg-raised p-5 text-left text-content shadow-xl';
+  'deck-card group/deck absolute inset-0 flex flex-col [justify-content:safe_center] overflow-hidden rounded-2xl border border-line bg-raised p-5 text-left text-content shadow-xl';
 
 const MARK =
   'pointer-events-none absolute top-4 hidden rounded-full bg-accent px-3 py-1 text-xs font-semibold text-accent-contrast';
@@ -81,7 +81,7 @@ export function CatchUpCardFace({
         </span>
       ) : null}
       {body ? (
-        <span className="mt-3 block min-h-0 flex-1 overflow-hidden">
+        <span className="mt-3 block min-h-0 overflow-hidden">
           <span className="line-clamp-[9] block border-l-2 border-line pl-3 text-[15px] leading-relaxed text-content/90">
             {body}
           </span>

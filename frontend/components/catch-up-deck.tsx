@@ -257,7 +257,7 @@ export function CatchUpDeck({ view, onClose }: { view: InboxView; onClose: () =>
         </header>
 
         <div className="my-4 flex min-h-0 flex-1 items-center">
-          <div ref={stage} className="relative h-full max-h-[34rem] w-full">
+          <div ref={stage} className="relative h-full max-h-[26rem] w-full">
             {topItem ? (
               <DeckCards
                 top={topItem}
