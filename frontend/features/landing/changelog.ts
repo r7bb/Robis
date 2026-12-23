@@ -46,15 +46,6 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-23',
     area: 'Site',
-<<<<<<< HEAD
-    title: 'Everything around the work has a quiet field of marks behind it',
-    brief:
-      "The landing's Everything around the work section now has a faint field of the app's own small marks behind it: a room's #, a day, a message and a done box, a few of them in lime.",
-    summary:
-      "Behind the four tiles of Everything around the work there is now a field of the small signs the app is made of: a room's #, a day on the calendar, a message and a box ticked done. They sit in the middle of the squares of the dot grid that was already there, so the marks and the dots read as one grid, and about one in six is lime. The field keeps clear of the heading, so it reads on plain paper, and the tiles cover the rest, so the marks show in the margins around them. The same marks fall in the same places on every visit. Where motion is wanted the field fades in once, drifts a few pixels in three layers on their own slow beat and the lime marks breathe; it rests while scrolled out of sight, and stands still under reduced motion or Pause motion in the header. It is a picture only: screen readers skip it and it never takes a click.",
-    checked:
-      'Unit tests check that every mark sits between four dots, never on one, inside the field, clear of the heading and the tiles, never beside another mark, the same each time for the same size, with every kind used, lime on fewer than three in ten and at most 240 marks on any screen. They also read the style to check the drift is gated on reduced motion, rests off screen and stops under Pause motion, and moves only by translate and opacity. Seen in a browser on a wide screen and a phone. Typecheck, knip and the docs link check pass.',
-=======
     title: 'Signing in and signing up have a look of their own',
     brief:
       'The pages for signing in, signing up, a forgotten password and confirming an address now share one look: the form on white paper, and beside it a dark panel of lime rings with one line about the step.',
@@ -62,7 +53,17 @@ export const CHANGELOG: readonly Entry[] = [
       'Until now the account pages were one narrow dark column, the same as every other signed-out step. They now have a look of their own, apart from the landing and the reading pages. On a wide screen the form sits on the left, on the same white paper as the public pages, under the Robis name. The right half is a dark sheet with thin lime rings spreading from one point, and one plain line about the step, such as One account for every workspace you are invited to on the sign-up page. Each page has its own line and its own rings. On a phone the form comes first and the panel follows as a short band. If the device is set to dark, the pages are dark too. The rings ease in once and then hold still, and with reduced motion they are simply there. The edges of the boxes to type in are darker than before, so they are easier to see. Every field, label, button and link is where it was and says what it said, and the sign-up page still asks for the age and agreement to the terms and the privacy notice. Trying Robis without an account keeps its own page.',
     checked:
       'Unit tests check that the dark version of these pages uses the same colours as the default dark theme, that the edge of a box to type in stands out at least 3:1 from the page in light and in dark, that each page has a line of its own with no dashes and no promise software cannot keep, and that the rings fade outwards and reach every corner. Sign in, sign up, a new password and the first picture were looked at in Chrome at 1440 and 390 wide, light and dark. A check of the changed pages found no field, label, id, autocomplete, button text or field order changed. Typecheck, knip and the docs link check pass.',
->>>>>>> 6ff1ed49 (feat: the account pages get a front door of their own)
+  },
+  {
+    date: '2026-12-23',
+    area: 'Site',
+    title: 'Everything around the work has a quiet field of marks behind it',
+    brief:
+      "The landing's Everything around the work section now has a faint field of the app's own small marks behind it: a room's #, a day, a message and a done box, a few of them in lime.",
+    summary:
+      "Behind the four tiles of Everything around the work there is now a field of the small signs the app is made of: a room's #, a day on the calendar, a message and a box ticked done. They sit in the middle of the squares of the dot grid that was already there, so the marks and the dots read as one grid, and about one in six is lime. The field keeps clear of the heading, so it reads on plain paper, and the tiles cover the rest, so the marks show in the margins around them. The same marks fall in the same places on every visit. Where motion is wanted the field fades in once, drifts a few pixels in three layers on their own slow beat and the lime marks breathe; it rests while scrolled out of sight, and stands still under reduced motion or Pause motion in the header. It is a picture only: screen readers skip it and it never takes a click.",
+    checked:
+      'Unit tests check that every mark sits between four dots, never on one, inside the field, clear of the heading and the tiles, never beside another mark, the same each time for the same size, with every kind used, lime on fewer than three in ten and at most 240 marks on any screen. They also read the style to check the drift is gated on reduced motion, rests off screen and stops under Pause motion, and moves only by translate and opacity. Seen in a browser on a wide screen and a phone. Typecheck, knip and the docs link check pass.',
   },
   {
     date: '2026-12-23',

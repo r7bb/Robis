@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Signing in and signing up have a look of their own.** The pages for
+  signing in, signing up, a forgotten password and confirming an address now
+  share one look: the form on white paper, and beside it a dark panel of
+  lime rings with one line about the step.
 - **Everything around the work has a quiet field of marks behind it.** The
   landing's Everything around the work section now has a faint field of the
   app's own small marks behind it: a room's #, a day, a message and a done
@@ -276,10 +280,6 @@ no write lost and nothing done twice.
   tab opened before an update no longer half-loads the next page after it.
   The first click after an update loads that page in full, with the new
   version.
-- **A mention sent to several rooms is one notice, not one a room.** Someone
-  named in a message sent to several rooms at once now gets one notice, not
-  one for each room. It opens the message in the first room and says how
-  many more rooms the words went to.
 
 <!-- latest:end -->
 
