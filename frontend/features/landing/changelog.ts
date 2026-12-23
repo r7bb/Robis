@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-23',
     area: 'Product',
+    title: 'A board with more columns than fit fades at the edge',
+    brief:
+      'When a board has more columns than the room beside it, its edge now fades where more columns wait, as the chat room tabs already did, so it is plain that the board scrolls sideways.',
+    summary:
+      "A board with many columns, or one beside the open chat panel on a smaller screen, scrolls sideways within itself. Nothing said so: the last column simply stopped at the edge. Now the edge with more beyond it fades out over a short stretch, the right edge at the start, both while in the middle and the left at the end, and the fade goes as soon as everything fits. It is measured again when the window or the panel changes size and when a column is folded or unfolded. Phones keep their own way, a column at a time with the column names above. The chat room tabs use the same rule, now shared.",
+    checked:
+      'Unit tests check which edges have more beyond them for a strip that fits, one at its start, in the middle and at its end, a pixel or two of rounding aside, and the fade drawn for none, one or both edges. The existing board, folded column and room tab tests still pass. Lint, typecheck and knip pass.',
+  },
+  {
+    date: '2026-12-23',
+    area: 'Product',
     title: 'The chat panel no longer hides the end of a board',
     brief:
       'With the chat panel open beside a board, the last column was cut off under it. Now the columns narrow a little to fit, and a board too wide for the room scrolls sideways within itself.',

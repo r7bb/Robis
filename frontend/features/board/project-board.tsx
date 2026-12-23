@@ -43,6 +43,7 @@ import { may } from '../../lib/permissions.ts';
 import { useCoalesced } from '../../lib/realtime.ts';
 import { concernsBoard } from '../../lib/realtime-events.ts';
 import { useRememberedScroll } from '../../lib/remembered-scroll.ts';
+import { edgeFade } from '../../lib/scroll-edges.ts';
 import { useCoarsePointer } from '../../lib/use-coarse-pointer.ts';
 import { useKeptDraftBoxes } from '../../lib/use-kept-draft.ts';
 import {
@@ -52,6 +53,7 @@ import {
 } from '../../lib/use-member-avatars.ts';
 import { useOfflineBoard } from '../../lib/use-offline-board.ts';
 import { useMyId } from '../../lib/use-people.ts';
+import { useScrollEdges } from '../../lib/use-scroll-edges.ts';
 import { workspaceQuery } from '../../lib/workspace-query.ts';
 import { useCommands, useOpenPalette } from '../command/command-provider.tsx';
 import { CycleBar } from '../cycles/cycle-bar.tsx';
@@ -183,6 +185,11 @@ export function ProjectBoard({
   const strip = useRef<HTMLDivElement>(null);
   // On a phone, the column you were on is there again when you come back.
   useRememberedScroll(strip, `board:${projectId}`, !board.loading);
+  // Measured again whenever the columns drawn change width, so a row with more to the right fades there.
+  const stripEdges = useScrollEdges(
+    strip,
+    `${board.loading}|${columns.join()}|${fold.folded.join()}`,
+  );
   useCardFlip(boardRoot, drag.dragging !== null, views.view);
   const selection = useSelection();
   const touchFirst = useCoarsePointer();
@@ -494,8 +501,14 @@ export function ProjectBoard({
             <ColumnJump columns={columns} counts={columnCounts} strip={strip} />
             <div
               ref={strip}
-              className={`${columnsClass(drag.dragging !== null)} md:[grid-template-columns:var(--columns)]`}
-              style={{ '--columns': columnTemplate(columns, fold.folded) } as CSSProperties}
+              onScroll={stripEdges.measure}
+              className={`${columnsClass(drag.dragging !== null)} md:[grid-template-columns:var(--columns)] md:[mask-image:var(--edge-fade)]`}
+              style={
+                {
+                  '--columns': columnTemplate(columns, fold.folded),
+                  '--edge-fade': edgeFade(stripEdges),
+                } as CSSProperties
+              }
             >
               {columns.map((column) => {
                 const columnIssues = shown.filter((issue) => issue.status === column);

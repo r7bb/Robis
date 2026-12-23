@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A board with more columns than fit fades at the edge** (2026-12-23).
+  When a board has more columns than the room beside it, its edge now fades
+  where more columns wait, as the chat room tabs already did, so it is plain
+  that the board scrolls sideways.
 - **The chat panel no longer hides the end of a board** (2026-12-23). With
   the chat panel open beside a board, the last column was cut off under it.
   Now the columns narrow a little to fit, and a board too wide for the room

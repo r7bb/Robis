@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A board with more columns than fit fades at the edge.** When a board has
+  more columns than the room beside it, its edge now fades where more
+  columns wait, as the chat room tabs already did, so it is plain that the
+  board scrolls sideways.
 - **The chat panel no longer hides the end of a board.** With the chat panel
   open beside a board, the last column was cut off under it. Now the columns
   narrow a little to fit, and a board too wide for the room scrolls sideways
@@ -276,10 +280,6 @@ no write lost and nothing done twice.
   Status, Download, the guides, and the privacy and terms pages no longer
   share one template. Each has its own layout and one faint background of
   its own, with the same header, footer, type and lime marks.
-- **Signing in and signing up have a look of their own.** The pages for
-  signing in, signing up, a forgotten password and confirming an address now
-  share one look: the form on white paper, and beside it a dark panel of
-  lime rings with one line about the step.
 
 <!-- latest:end -->
 

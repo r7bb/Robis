@@ -16,8 +16,10 @@ import { call } from '../../lib/api.ts';
 import { formatClock } from '../../lib/i18n/format.ts';
 import { chatDraftBox } from '../../lib/kept-draft.ts';
 import { usePinnedRooms } from '../../lib/pinned-rooms.ts';
+import { edgeFade } from '../../lib/scroll-edges.ts';
 import { useBumpOnRise } from '../../lib/use-bump-on-rise.ts';
 import { useKeptDraftBoxes } from '../../lib/use-kept-draft.ts';
+import { useScrollEdges } from '../../lib/use-scroll-edges.ts';
 import { roomChoices } from './room-choices.ts';
 import { AllRooms, NewRoom } from './room-tab-tools.tsx';
 import { HOME_ROOM, heldOrder, previewOf, type RoomTab, roomTabs, tabOrder } from './room-tabs.ts';
@@ -215,39 +217,10 @@ function stepTo(key: string, at: number, count: number): number | null {
   return null;
 }
 
-/**
- * Whether the strip has more to either side, to fade that edge. Measured on
- * every resize and whenever the tabs change, as rooms that load after the
- * strip is drawn widen what it holds without resizing it.
- */
-function useScrollEdges(strip: React.RefObject<HTMLUListElement | null>, tabsKey: string) {
-  const [edges, setEdges] = useState({ left: false, right: false });
-  const measure = () => {
-    const box = strip.current;
-    if (!box) return;
-    const left = box.scrollLeft > 2;
-    const right = box.scrollLeft + box.clientWidth < box.scrollWidth - 2;
-    setEdges((was) => (was.left === left && was.right === right ? was : { left, right }));
-  };
-  // biome-ignore lint/correctness/useExhaustiveDependencies: measured once, then on every resize
-  useEffect(() => {
-    const box = strip.current;
-    if (!box || typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(measure);
-    observer.observe(box);
-    return () => observer.disconnect();
-  }, []);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: tabsKey is what changes the strip's contents
-  useEffect(measure, [tabsKey]);
-  return { ...edges, measure };
-}
-
+/** The strip's mask: its edges with more beyond them faded. */
 function fadeFor(edges: { left: boolean; right: boolean }) {
-  if (!edges.left && !edges.right) return undefined;
-  const from = edges.left ? 'transparent, black 1.5rem' : 'black';
-  const to = edges.right ? 'black calc(100% - 1.5rem), transparent' : 'black';
-  const mask = `linear-gradient(to right, ${from}, ${to})`;
-  return { maskImage: mask, WebkitMaskImage: mask };
+  const mask = edgeFade(edges);
+  return mask === 'none' ? undefined : { maskImage: mask, WebkitMaskImage: mask };
 }
 
 /**
