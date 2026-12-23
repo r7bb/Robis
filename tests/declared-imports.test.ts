@@ -11,8 +11,12 @@ import { dirname, join, relative, resolve } from 'node:path';
  */
 
 const ROOT = resolve(import.meta.dir, '..');
-/** Build output and other things that are not this repository's source. */
-const SKIP = /^(?:node_modules|\.next.*|\.git|\.trivy|\.claude|robis-ml|public|imgs)$/;
+/**
+ * Build output and other things that are not this repository's source.
+ * Every hidden folder (builds, git, scanner caches, local tool worktrees)
+ * is skipped: none holds source of ours.
+ */
+const SKIP = /^(?:node_modules|\..+|robis-ml|public|imgs)$/;
 /** What the repository root may install: the tools run across every package. */
 const ROOT_TOOLING = ['@biomejs/biome', '@types/bun', 'knip', 'typescript'];
 const BUILTIN = new Set([...builtinModules, 'bun', 'bun:test', 'bun:sqlite', 'bun:ffi', 'bun:jsc']);
