@@ -22,12 +22,16 @@ export const ROOM_POLL_VOTERS_SHOWN = 12;
 
 const DAY_MS = 86_400_000;
 
-/** One answer as it is compared with the others: trimmed, case set aside. */
-const sameness = (label: string) => label.trim().toLowerCase();
+/**
+ * One answer as it is compared with the others: letters that look alike made
+ * one form (full-width, composed accents), runs of spaces made one, case set aside.
+ */
+const sameness = (label: string) =>
+  label.normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase();
 
 /**
  * What is wrong with a poll's answers as written, or null when nothing is:
- * two to ten of them, none blank, none too long, none twice (case aside).
+ * two to ten of them, none blank, none too long, none twice (however written).
  */
 export function roomPollOptionsProblem(options: readonly string[]): string | null {
   if (options.length < ROOM_POLL_OPTIONS_MIN) {

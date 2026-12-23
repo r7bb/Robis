@@ -55,6 +55,14 @@ describe('the answers a poll may have', () => {
     expect(roomPollOptionsProblem(['Yes', 'yes'])).toMatch(/once/);
     expect(roomPollOptionsProblem(['Yes ', ' Yes'])).toMatch(/once/);
   });
+
+  test('answers that only look different are the same answer', () => {
+    // Full-width letters, a run of spaces and a composed accent all read alike.
+    expect(roomPollOptionsProblem(['Friday', 'Ｆｒｉｄａｙ'])).toMatch(/once/);
+    expect(roomPollOptionsProblem(['Next week', 'Next   week'])).toMatch(/once/);
+    expect(roomPollOptionsProblem(['Café', 'Café'])).toMatch(/once/);
+    expect(roomPollOptionsProblem(['Cafe', 'Café'])).toBeNull();
+  });
 });
 
 describe('when a poll closes', () => {
