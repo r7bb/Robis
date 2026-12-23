@@ -273,13 +273,20 @@
     color 320ms var(--ease);
 }
 
-/* The step being read is full strength; the rest wait, readable, but quieter. */
-[data-step] {
-  transition: opacity 320ms var(--ease);
+/* The step being read is full strength; the rest wait, readable, but
+   quieter: title and body each one shade down the page's own text colours,
+   which all read on their own. Opacity faded them to 1.8:1. */
+[data-step-title],
+[data-step-body] {
+  transition: color 320ms var(--ease);
 }
 
-[data-step][data-active="false"] {
-  opacity: 0.38;
+[data-step][data-active="false"] [data-step-title] {
+  color: rgb(var(--muted));
+}
+
+[data-step][data-active="false"] [data-step-body] {
+  color: rgb(var(--faint));
 }
 
 /* ----------------------------------------------------------------- Keys */

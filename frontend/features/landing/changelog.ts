@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-23',
+    area: 'Site',
+    title: 'The waiting steps on How it works read clearly',
+    brief:
+      'On How it works, the steps beside the one being read are now quieter in colour instead of faded, so their words stay readable.',
+    summary:
+      'Where How it works follows a key press from your keyboard to the server, the step being read is at full strength and the others wait quieter. They were faded to 38 percent, which on the light page left their words at about 1.8 to 1, far under what reading needs. A waiting step now moves its title and its words one shade down the page text colours instead, each of which reads at 4.5 to 1 or better on its own, and the step being read still stands out.',
+    checked:
+      'Lighthouse on the live page found these steps as its one remaining accessibility failure, with the same readings on two runs. A unit test checks that a waiting step is not faded with opacity, that it uses the muted and faint text colours, and that both clear 4.5 to 1 on the light page; it failed before the change. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-23',
     area: 'Product',
     title: 'The Direct page says when direct messages are off',
     brief:

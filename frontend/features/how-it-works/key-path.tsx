@@ -88,10 +88,16 @@ export function KeyPath() {
               <p className="font-mono text-sm text-faint">
                 {String(index + 1).padStart(2, '0')} / {stop.name}
               </p>
-              <h3 className="mt-3 text-[clamp(1.6rem,2.8vw,2.5rem)] font-semibold leading-[1.05] tracking-[-0.035em] text-content">
+              <h3
+                data-step-title=""
+                className="mt-3 text-[clamp(1.6rem,2.8vw,2.5rem)] font-semibold leading-[1.05] tracking-[-0.035em] text-content"
+              >
                 {stop.title}
               </h3>
-              <p className="mt-4 max-w-[44ch] text-pretty text-[clamp(1rem,1.25vw,1.15rem)] leading-relaxed text-muted">
+              <p
+                data-step-body=""
+                className="mt-4 max-w-[44ch] text-pretty text-[clamp(1rem,1.25vw,1.15rem)] leading-relaxed text-muted"
+              >
                 {stop.body}
               </p>
             </li>

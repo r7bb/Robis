@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The waiting steps on How it works read clearly** (2026-12-23). On How it
+  works, the steps beside the one being read are now quieter in colour
+  instead of faded, so their words stay readable.
 - **The Direct page says when direct messages are off** (2026-12-23). An old
   link to direct messages in a workspace that has them off now says they are
   off, and shows whoever may turn them on the way to the switch.
