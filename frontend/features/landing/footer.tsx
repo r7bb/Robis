@@ -67,7 +67,7 @@ export function SiteFooter() {
         {/* Two columns of links even on a phone, under the name, rather than one long list. */}
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 text-left lg:grid-cols-4">
           <div className="col-span-2 lg:col-span-1">
-            <Logo size={28} />
+            <Logo />
             <p className="mt-4 max-w-[28ch] text-sm leading-relaxed text-faint">
               A collaborative workspace that keeps working when the network does not.
             </p>

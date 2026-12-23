@@ -2,81 +2,7 @@
 
 import Link from 'next/link';
 import type { RefObject } from 'react';
-import { Chapter, ChapterTitle } from './chapter.tsx';
-import { LiveParagraph } from './live-paragraph.tsx';
-import { Reveal } from './motion.tsx';
 import { REPO } from './repo.ts';
-import { StackMarquee } from './stack.tsx';
-
-/**
- * The chapters after the hero.
- *
- * Each used to be a centred band on its own grey, with its own label
- * colours, and by the fourth one the page read as a template. They are now
- * chapters of one document (see `chapter.tsx`): the hero's near-black, its
- * grid, its single accent, and a section that shows something live
- * wherever there is something live to show.
- */
-
-/** What actually happens when two people type in one place. */
-const MERGE_STEPS = [
-  { who: 'You', tint: 'text-accent-soft', body: 'type into the middle of the sentence.' },
-  { who: 'Mia', tint: 'text-emerald-300', body: 'types onto the end of it, at the same moment.' },
-  {
-    who: 'Both',
-    tint: 'text-content',
-    body: 'end up with the same document, with both edits kept.',
-  },
-] as const;
-
-export function Documents() {
-  return (
-    <Chapter>
-      <div className="grid items-center gap-[clamp(2.5rem,5vw,5rem)] lg:grid-cols-12">
-        <div className="lg:col-span-5">
-          <ChapterTitle>Two people typing in one paragraph</ChapterTitle>
-
-          <Reveal delay={160}>
-            <dl className="mt-9 space-y-5">
-              {MERGE_STEPS.map((step) => (
-                <div key={step.who} className="flex gap-3">
-                  <dt className={`w-12 shrink-0 text-base font-semibold ${step.tint}`}>
-                    {step.who}
-                  </dt>
-                  <dd className="text-base leading-relaxed text-muted">{step.body}</dd>
-                </div>
-              ))}
-            </dl>
-          </Reveal>
-
-          <Reveal delay={240}>
-            <p className="mt-8 max-w-[46ch] text-sm leading-relaxed text-faint">
-              Yjs CRDTs over a WebSocket gateway. The data structure merges both edits whichever
-              reaches the server first, so a paragraph written after an hour offline still joins
-              cleanly.
-            </p>
-          </Reveal>
-        </div>
-
-        <Reveal delay={120} className="lg:col-span-7">
-          <LiveParagraph />
-        </Reveal>
-      </div>
-    </Chapter>
-  );
-}
-
-export function Stack() {
-  return (
-    <Chapter>
-      <ChapterTitle aside="Postgres does the jobs Redis, a queue broker and a search cluster usually do.">
-        Built with
-      </ChapterTitle>
-
-      <StackMarquee />
-    </Chapter>
-  );
-}
 
 /**
  * The way out of the page: one dark band with the sentence the page has been
@@ -87,11 +13,14 @@ export function Closing({
   href,
   label,
   sectionRef,
+  ctaRef,
 }: {
   href: string;
   label: string;
   /** Lets the page tell when the band is under the header, to darken it. */
   sectionRef?: RefObject<HTMLElement | null>;
+  /** The buttons, so the header can put its own away while these show. */
+  ctaRef?: RefObject<HTMLDivElement | null>;
 }) {
   return (
     <section
@@ -111,7 +40,7 @@ export function Closing({
         <p className="mt-6 max-w-[40ch] text-[clamp(1.05rem,1.4vw,1.25rem)] font-medium leading-snug text-[rgb(250_250_248/0.72)]">
           Robis keeps the rest in one place. Free, and the code is open to read.
         </p>
-        <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+        <div ref={ctaRef} className="mt-10 flex flex-wrap items-center justify-center gap-3">
           <Link
             href={href}
             data-press=""

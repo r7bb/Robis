@@ -22,7 +22,7 @@ export function generateMetadata(): Metadata {
     // Installed on a phone (C8): the manifest at /manifest.webmanifest, and
     // what iOS reads instead of it.
     appleWebApp: { capable: true, title: 'Robis', statusBarStyle: 'black-translucent' },
-    icons: { icon: '/icon.svg?v=20261224', apple: '/icons/apple-touch-icon.png' },
+    icons: { icon: '/icon.svg?v=20261225', apple: '/icons/apple-touch-icon.png' },
   };
 }
 
@@ -33,7 +33,7 @@ export function generateMetadata(): Metadata {
  * one.
  */
 export const viewport: Viewport = {
-  themeColor: '#f6f6f4',
+  themeColor: '#0f0f11',
   // Installed, the page runs under the notch and home bar; env(safe-area-*) keeps content clear.
   viewportFit: 'cover',
 };
@@ -47,7 +47,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: ReactNode }) {
   await connection();
   return (
-    <html lang="en" data-scheme="light">
+    <html lang="en" data-scheme="dark">
       {/*
        * Extensions write to `<body>` before React hydrates.
        *

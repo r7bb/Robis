@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-23',
     area: 'Site',
+    title: 'A new mark, a night-to-day opening, and pages that move on by themselves',
+    brief:
+      'Robis has a new logo, an R built from four coloured tiles, and the landing page opens at night with the name alone, then docks it into the header as day rises over the page.',
+    summary:
+      "The logo is now an R made of four tiles from the colour family (lime, sky, coral and amber), with the name set in Unbounded beside it; the favicon and the installed app's icons use the same tiles. New workspaces start on Midnight again, and Paper, the light theme, is softer on the eyes. The landing page opens dark: the name alone in the middle, the four tiles of its mark loose about the screen among smaller ones, all over a field of dots with light falling down it. Scrolling gathers the four into the mark and sends the small ones out past the edges, then the name travels up and becomes the header's logo, so it is never on screen twice. Day then rises from the bottom, the ground and its dots together, and the promise comes up on paper with a small board under it where tiles step from Todo to Done. The screens under the lime wall and the four features now move on by themselves, with a line filling to show when; pointing at them or focusing inside holds them, a button stops them, and under reduced motion they wait to be chosen. The features are one stage now, where the window onto the app glides to the part each one is about, instead of four long cards. How it works lets you cut the network between two copies of a card and watch them merge, follow one key press from your keyboard to a teammate's screen, and try the board's keys; What's new opens on the newest entry, shows a grid of shipping days, and groups the list by month with filters beside it.",
+    checked:
+      "Tests hold the dot field on the same 22 pixel grid as the page's dots, the horizon drawn alike by the ground and the dots, the loose tiles and the small ones reading every value the stylesheet uses, the scroll motion behind reduced motion, screen size and browser support, the tile board (the same seed draws the same board, a step moves one tile one lane, Done never overflows and new work starts in Todo), the moving parts holding under the pointer and focus with a way to stop them, and the font's licence beside it. Scrolled the landing page in Chrome on a local build at 1440 by 900 and at 390 wide, and ran the accessibility journey, which checks the board stops moving under reduced motion.",
+  },
+  {
+    date: '2026-12-23',
+    area: 'Site',
     title: 'Paper: a white Robis, and a landing page with some life in it',
     brief:
       'New workspaces start on Paper, off-white with black words and lime marks, and the landing page now runs from a moving tile mosaic through a dark chapter of questions into the real app.',

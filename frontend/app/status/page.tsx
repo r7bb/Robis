@@ -16,7 +16,7 @@ export const metadata: Metadata = {
  */
 export default function StatusPage() {
   return (
-    <div className={`min-h-[100dvh] bg-surface ${GeistSans.className}`}>
+    <div data-paper="" className={`min-h-[100dvh] bg-surface ${GeistSans.className}`}>
       <PublicHeader />
       <main className={CHAPTER_BG}>
         <div className={`${CHAPTER_FRAME} pb-[clamp(3rem,8vh,6rem)] pt-[clamp(3rem,8vh,6rem)]`}>

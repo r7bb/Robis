@@ -1,6 +1,9 @@
 import Link from 'next/link';
-import { Mosaic } from './mosaic.tsx';
+import type { RefObject } from 'react';
+import { LazyField, WhenNear } from './lazy.tsx';
+import { Opening } from './opening.tsx';
 import { RotatingPhrase } from './rotating-phrase.tsx';
+import { TileBoard } from './tile-board.tsx';
 import './hero.css';
 
 /** What the team does in Robis, one at a time after "Where your team". */
@@ -13,69 +16,100 @@ const PHRASES = [
 ] as const;
 
 /**
- * The first screen: the promise on the left, what Robis is on the right,
- * and the moving mosaic across the full width under both.
+ * The first screen, in two states on one stage.
+ *
+ * It opens at night: the name alone, its mark in loose pieces, over the
+ * page's dots with light falling down them. Scrolling gathers the pieces
+ * into the mark, sends the name up into the header as its logo, and turns
+ * the page to day as the promise comes up in its place. Then the dark
+ * chapter slides over it. `hero.css` holds the choreography, all on the
+ * scroll's own timeline.
+ *
+ * Where scroll-driven animation is missing, on a phone, or under reduced
+ * motion, the two states follow one another down the page: the night
+ * screen with the mark assembling once, then the promise on paper.
  *
  * The heading's words for assistive technology are fixed ("Where your team
  * does the work"); the rolling phrase is what a sighted reader sees in its
- * place.
+ * place. The giant name is decoration: the header names the page.
  */
 export function Hero({
   href,
   label,
   tryIt = false,
+  ctaRef,
+  openingRef,
+  duskRef,
+  nameRef,
 }: {
   href: string;
   label: string;
   /** Offer a visitor the way in without an account: a sandbox for a day. */
   tryIt?: boolean;
+  /** The buttons, so the header can put its own away while these show. */
+  ctaRef?: RefObject<HTMLDivElement | null>;
+  /** Under the header for as long as the name still holds the stage. */
+  openingRef?: RefObject<HTMLSpanElement | null>;
+  /** Under the header for as long as the page is still dark. */
+  duskRef?: RefObject<HTMLSpanElement | null>;
+  /** The giant name, so the header can keep its own logo out of sight beside it. */
+  nameRef?: RefObject<HTMLSpanElement | null>;
 }) {
   return (
-    <section
-      aria-labelledby="hero-title"
-      data-dots=""
-      data-hero=""
-      className="relative flex flex-col pt-[clamp(6.5rem,15vh,9rem)] lg:min-h-[100svh]"
-    >
-      <div className="mx-auto grid w-full lg:my-auto max-w-[1400px] gap-8 px-[clamp(1rem,3vw,2.5rem)] lg:grid-cols-[1.4fr_1fr] lg:items-end">
-        <h1
-          id="hero-title"
-          className="text-[clamp(2.4rem,6.4vw,5.6rem)] font-semibold leading-[0.98] tracking-[-0.045em] text-content"
-        >
-          <span className="sr-only">Where your team does the work</span>
-          <span aria-hidden="true">Where your team</span>
-          <br aria-hidden="true" />
-          <RotatingPhrase phrases={PHRASES} />
-        </h1>
-
-        <div className="grid gap-6 pb-2 lg:justify-self-end">
-          <p className="max-w-[34ch] text-[clamp(1.1rem,1.5vw,1.35rem)] font-medium leading-snug tracking-[-0.015em] text-content">
-            Issues, docs, chat and meetings in one place. Everything about a piece of work stays on
-            it, even offline.
-          </p>
-          <div className="flex flex-wrap items-center gap-3">
-            <Link
-              href={href}
-              data-press=""
-              className="rounded-full bg-accent px-6 py-3 text-base font-medium text-accent-contrast transition-colors duration-[var(--micro)] ease-[var(--ease)] hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
-            >
-              {label}
-            </Link>
-            {tryIt ? (
-              <Link
-                href="/try"
-                data-press=""
-                className="rounded-full border border-content/25 px-6 py-3 text-base font-medium text-content transition-colors duration-[var(--micro)] ease-[var(--ease)] hover:border-content/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
-              >
-                Try it first
-              </Link>
-            ) : null}
-          </div>
+    <section aria-labelledby="hero-title" data-opening="" className="relative">
+      <span ref={openingRef} aria-hidden="true" data-opening-span="" />
+      <span ref={duskRef} aria-hidden="true" data-opening-dusk="" />
+      <div data-opening-stage="" data-dots="">
+        <div aria-hidden="true" data-opening-wave="" className="pointer-events-none">
+          <WhenNear className="h-full">
+            <LazyField />
+          </WhenNear>
         </div>
-      </div>
 
-      <div className="pt-[clamp(2.5rem,7vh,4.5rem)]">
-        <Mosaic />
+        <Opening nameRef={nameRef} />
+
+        <div
+          data-opening-hero=""
+          className="flex flex-col pb-[clamp(4rem,12vh,8rem)] pt-[clamp(6.5rem,15vh,9rem)] lg:min-h-[100svh]"
+        >
+          <div className="mx-auto grid w-full max-w-[1400px] gap-8 px-[clamp(1rem,3vw,2.5rem)] lg:mt-auto lg:grid-cols-[1.4fr_1fr] lg:items-end">
+            <h1
+              id="hero-title"
+              className="text-[clamp(2.4rem,6.4vw,5.6rem)] font-semibold leading-[0.98] tracking-[-0.045em] text-content"
+            >
+              <span className="sr-only">Where your team does the work</span>
+              <span aria-hidden="true">Where your team</span>
+              <br aria-hidden="true" />
+              <RotatingPhrase phrases={PHRASES} />
+            </h1>
+
+            <div className="grid gap-6 pb-2 lg:justify-self-end">
+              <p className="max-w-[34ch] text-[clamp(1.1rem,1.5vw,1.35rem)] font-medium leading-snug tracking-[-0.015em] text-content">
+                Issues, docs, chat and meetings in one place. Everything about a piece of work stays
+                on it, even offline.
+              </p>
+              <div ref={ctaRef} className="flex flex-wrap items-center gap-3">
+                <Link
+                  href={href}
+                  data-press=""
+                  className="rounded-full bg-accent px-6 py-3 text-base font-medium text-accent-contrast transition-colors duration-[var(--micro)] ease-[var(--ease)] hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+                >
+                  {label}
+                </Link>
+                {tryIt ? (
+                  <Link
+                    href="/try"
+                    data-press=""
+                    className="rounded-full border border-content/25 px-6 py-3 text-base font-medium text-content transition-colors duration-[var(--micro)] ease-[var(--ease)] hover:border-content/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+                  >
+                    Try it first
+                  </Link>
+                ) : null}
+              </div>
+            </div>
+          </div>
+          <TileBoard className="mx-auto mt-[clamp(2rem,5vh,3.5rem)] w-full lg:mb-auto max-w-[1400px] px-[clamp(1rem,3vw,2.5rem)]" />
+        </div>
       </div>
     </section>
   );

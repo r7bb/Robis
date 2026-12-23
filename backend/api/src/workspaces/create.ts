@@ -69,8 +69,8 @@ export async function insertWorkspace(
       slug,
       createdBy: userId,
       demo: input.demo ?? false,
-      // Set here rather than left to the column default, which still says
-      // 'midnight' from before Paper: changing it would need a migration.
+      // Named here rather than left to the column default, so the default
+      // theme has one home (shared/contracts) even if the two drift apart.
       theme: DEFAULT_THEME,
     })
     .onConflictDoNothing({ target: workspaces.slug })

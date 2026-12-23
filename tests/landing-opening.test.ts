@@ -1,0 +1,180 @@
+import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { MARK_GROUND, MARK_TILES, markPaths } from '@robis/web/components/brand/mark.ts';
+import {
+  DAY,
+  DOT_GAP,
+  HORIZON_SOFTNESS,
+  horizonAt,
+  lattice,
+  NIGHT,
+} from '@robis/web/features/landing/dot-field-model.ts';
+import { PIECES } from '@robis/web/features/landing/opening-pieces.ts';
+
+const ROOT = join(import.meta.dir, '..');
+const read = (path: string) => readFileSync(join(ROOT, path), 'utf8');
+
+/*
+ * The landing's opening: the name alone at night, its mark in loose tiles,
+ * over a field of falling dots; on scroll the tiles gather, the name docks
+ * into the header and the page turns to day (`opening.tsx`, `hero.css`,
+ * `dot-field.tsx`).
+ */
+describe('one field of dots', () => {
+  const css = read('frontend/features/landing/hero.css');
+
+  test('the moving dots sit on the CSS grid, so the two are one surface', () => {
+    const grid = css.slice(css.indexOf('[data-dots] {'));
+    const rule = grid.slice(0, grid.indexOf('}'));
+    expect(rule).toContain(`background-size: ${DOT_GAP}px ${DOT_GAP}px`);
+    expect(rule).toContain(`background-position: ${DOT_GAP / 2}px ${DOT_GAP / 2}px`);
+
+    const points = lattice(100, 50);
+    for (const value of points) expect(Math.abs(value % DOT_GAP)).toBe(0);
+  });
+
+  test('the lattice runs one ring past every edge, so no border is left bare', () => {
+    const points = lattice(100, 50);
+    const xs = points.filter((_, index) => index % 2 === 0);
+    const ys = points.filter((_, index) => index % 2 === 1);
+    expect(Math.min(...xs)).toBeLessThan(0);
+    expect(Math.max(...xs)).toBeGreaterThan(100);
+    expect(Math.min(...ys)).toBeLessThan(0);
+    expect(Math.max(...ys)).toBeGreaterThan(50);
+  });
+
+  test('once the field draws, the CSS dots under it step aside', () => {
+    expect(css).toMatch(
+      /\[data-field-live\] \[data-opening-stage\]\[data-dots\] \{\s*background-image: none;/,
+    );
+  });
+
+  test("its dots are light at night and the grid's own ink by day", () => {
+    expect(NIGHT.ink.every((channel) => channel > 0.8)).toBe(true);
+    expect(DAY.ink.every((channel) => channel < 0.1)).toBe(true);
+    expect(DAY.rest).toBe(0.13);
+  });
+
+  test('day rises from below the stage to above it, with a soft edge between', () => {
+    expect(horizonAt(0).high).toBe(0);
+    expect(horizonAt(1).low).toBeCloseTo(1, 10);
+    expect(horizonAt(0.5).high - horizonAt(0.5).low).toBeCloseTo(HORIZON_SOFTNESS, 10);
+    expect(horizonAt(-1)).toEqual(horizonAt(0));
+    expect(horizonAt(2)).toEqual(horizonAt(1));
+  });
+
+  test('the ground draws the same horizon as the dots', () => {
+    const softness = 1 + HORIZON_SOFTNESS;
+    expect(css).toContain(`calc((var(--day) * ${softness} - ${HORIZON_SOFTNESS}) * 100%)`);
+    expect(css).toContain(`calc(var(--day) * ${Math.round(softness * 100)}%)`);
+  });
+
+  test('it reads the day from the same animation the stylesheet plays', () => {
+    const field = read('frontend/features/landing/dot-field.tsx');
+    expect(field).toContain("animationName === 'stage-dusk'");
+    expect(css).toContain('@keyframes stage-dusk');
+    expect(css).toMatch(/\[data-opening-stage\] \{[^}]*stage-dusk linear both/);
+  });
+});
+
+describe('the opening on scroll', () => {
+  const css = read('frontend/features/landing/hero.css');
+  const gated = css.slice(css.indexOf('@supports (animation-timeline: view())'));
+
+  test('the stage, the tiles, the name and the promise all run on the one timeline', () => {
+    for (const part of ['opening-stage', 'opening-intro', 'piece', 'dock-big', 'opening-hero']) {
+      const rule = new RegExp(`\\[data-${part}\\][^{]*\\{[^}]*animation-timeline: --opening`);
+      expect(gated).toMatch(rule);
+    }
+  });
+
+  test("the header's logo takes over from the giant name on the same timeline", () => {
+    expect(gated).toMatch(/\[data-landing\] \[data-dock\] \{[^}]*animation-timeline: --opening;/);
+    expect(read('frontend/app/page.tsx')).toContain("timelineScope: '--opening'");
+    expect(read('frontend/features/landing/public-header.tsx')).toMatch(/<Logo[^>]*\bdock\b/);
+  });
+
+  test('the promise cannot be pressed while it is still too faint to see', () => {
+    const keyframes = css.slice(css.indexOf('@keyframes promise-in'));
+    expect(keyframes.slice(0, keyframes.indexOf('to {'))).toContain('pointer-events: none');
+  });
+
+  test('the promise stays readable and comes up at once when tabbed to', () => {
+    const keyframes = css.slice(css.indexOf('@keyframes promise-in'));
+    expect(keyframes.slice(0, keyframes.indexOf('@keyframes', 10))).not.toContain('visibility');
+    expect(css).toMatch(/\[data-opening-hero\]:focus-within[^{]*\{\s*animation: none;/);
+  });
+
+  test('the endless drifts rest when paused or once the opening is gone', () => {
+    expect(css).toContain('[data-landing][data-still] [data-spark]');
+    expect(css).toContain('[data-landing][data-opening-gone] [data-piece-drift]');
+    const page = read('frontend/app/page.tsx');
+    expect(page).toContain('data-still={still');
+    expect(page).toContain('data-opening-gone={');
+  });
+
+  test('the opening is hidden once gone, so nothing left there can be read out', () => {
+    const keyframes = css.slice(css.indexOf('@keyframes opening-away'));
+    expect(keyframes.slice(0, keyframes.indexOf('}'))).toContain('visibility: hidden');
+  });
+
+  test('the tiles gather on arrival only where motion is wanted', () => {
+    const gather = css.indexOf('animation: gather');
+    const gate = css.lastIndexOf('@media (prefers-reduced-motion: no-preference)', gather);
+    expect(gate).toBeGreaterThan(-1);
+    expect(css.slice(gate, gather)).not.toContain('}\n}');
+  });
+});
+
+describe('the loose tiles', () => {
+  test('there is one per tile of the mark, each with every value the stylesheet reads', () => {
+    expect(PIECES).toHaveLength(MARK_TILES.length);
+    const css = read('frontend/features/landing/hero.css');
+    for (const piece of PIECES) {
+      for (const name of Object.keys(piece.style)) expect(css).toContain(`var(${name})`);
+    }
+  });
+
+  test('they wait towards the corners, clear of the name in the middle', () => {
+    for (const piece of PIECES) {
+      const x = Number.parseFloat(piece.style['--sx']?.split('(')[1] ?? '0');
+      const y = Number.parseFloat(piece.style['--sy']?.split('(')[1] ?? '0');
+      expect(Math.abs(x)).toBeGreaterThanOrEqual(25);
+      expect(Math.abs(y)).toBeGreaterThanOrEqual(25);
+    }
+  });
+});
+
+describe('the wordmark', () => {
+  test('the logo and the giant name are set in the same face', () => {
+    expect(read('frontend/components/brand/logo.tsx')).toContain('wordmarkFont.className');
+    expect(read('frontend/features/landing/opening.tsx')).toContain('wordmarkFont.className');
+  });
+
+  test('the face ships with its licence', () => {
+    const notices = read('THIRD_PARTY_NOTICES.md');
+    expect(notices).toContain('Unbounded');
+    expect(read('frontend/components/brand/fonts/OFL-Unbounded.txt')).toContain(
+      'SIL OPEN FONT LICENSE',
+    );
+  });
+});
+
+describe('the mark', () => {
+  test('is four tiles, each its own colour', () => {
+    expect(MARK_TILES).toHaveLength(4);
+    expect(new Set(MARK_TILES.map((tile) => tile.fill)).size).toBe(4);
+  });
+
+  test('the favicon draws every tile, on the dark ground', () => {
+    const icon = read('frontend/app/icon.svg');
+    for (const tile of MARK_TILES) expect(icon).toContain(tile.d);
+    expect(icon.toLowerCase()).toContain(MARK_GROUND.toLowerCase());
+  });
+
+  test('the logo draws the same tiles', () => {
+    expect(read('frontend/components/brand/logo.tsx')).toContain('MARK_TILES.map');
+    expect(markPaths()).toContain(MARK_TILES[0]!.d);
+  });
+});

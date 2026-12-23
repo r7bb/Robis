@@ -1,49 +1,111 @@
 /*
- * The feature cards (`features.tsx`).
+ * The features (`features.tsx`): a list of four beside a stage of colour,
+ * one open at a time, moving on by itself.
  *
- * At rest, a column of cards. With room and motion they stack: each pins a
- * little lower than the one before, and the one underneath sinks back as
- * the next slides over it. Driven by the list's own timeline, so each card
- * sinks during its successor's share of the scroll.
+ * The stage's colour and the window onto the app both glide from one
+ * feature to the next: the colour by transition, the window by animating
+ * its zoom and corner as registered numbers.
  */
+@property --crop-zoom {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+@property --crop-x {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --crop-y {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
 
 [data-features] {
   display: grid;
-  gap: 1.5rem;
-  max-width: 1400px;
-  margin: clamp(3rem, 7vh, 4.5rem) auto 0;
-  padding-bottom: clamp(4rem, 10vh, 7rem);
-}
-
-[data-feature] {
-  display: grid;
-  overflow: hidden;
-  border-radius: 2rem;
-  background: rgb(var(--raised));
-  box-shadow:
-    0 30px 70px -44px rgb(20 20 20 / 0.45),
-    0 0 0 1px rgb(var(--border));
-  transform-origin: center top;
+  gap: clamp(1.5rem, 3vw, 3rem);
 }
 
 @media (min-width: 64rem) {
-  [data-feature] {
-    grid-template-columns: 1fr 1.15fr;
-    min-height: min(36rem, 76svh);
+  [data-features] {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    align-items: center;
   }
 }
 
-[data-feature-words] {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: clamp(1.75rem, 4vw, 3.5rem);
+[data-feature-list] {
+  display: grid;
 }
 
-[data-feature-shot] {
+[data-feature] {
+  padding-block: 1.1rem;
+  border-top: 1px solid rgb(var(--border));
+}
+
+[data-feature]:last-child {
+  border-bottom: 1px solid rgb(var(--border));
+}
+
+[data-feature-name] {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  width: 100%;
+  border-radius: 0.5rem;
+  text-align: left;
+  font-size: clamp(1.25rem, 2vw, 1.75rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: rgb(var(--content) / 0.45);
+  transition: color 250ms ease;
+}
+
+[data-feature-name]:hover,
+[data-feature][data-open="true"] [data-feature-name] {
+  color: rgb(var(--content));
+}
+
+[data-feature-chip] {
+  width: 0.85rem;
+  height: 0.85rem;
+  flex-shrink: 0;
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px rgb(var(--content) / 0.2);
+  scale: 0.7;
+  transition: scale 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+[data-feature][data-open="true"] [data-feature-chip] {
+  scale: 1;
+}
+
+[data-feature-about] {
+  padding-top: 1rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-feature-about] {
+    animation: about-in 450ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+@keyframes about-in {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}
+
+[data-feature-stage] {
   display: grid;
   place-items: center;
-  padding: clamp(1.25rem, 3vw, 2.75rem);
+  padding: clamp(1.25rem, 3.5vw, 3.25rem);
+  border-radius: 2rem;
+  transition: background-color 600ms ease;
 }
 
 /* A window onto part of a screenshot: zoomed, then moved so the part shows. */
@@ -55,39 +117,31 @@
   border-radius: 1.25rem;
   background: rgb(255 255 255);
   box-shadow: 0 24px 50px -28px rgb(20 20 20 / 0.5);
+  transition:
+    --crop-zoom 1100ms cubic-bezier(0.65, 0, 0.35, 1),
+    --crop-x 1100ms cubic-bezier(0.65, 0, 0.35, 1),
+    --crop-y 1100ms cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 [data-crop] > img {
   position: absolute;
   max-width: none;
-  width: calc(var(--zoom) * 100%);
+  width: calc(var(--crop-zoom) * 100%);
   height: auto;
-  left: calc(var(--x) * var(--zoom) * -100%);
+  left: calc(var(--crop-x) * var(--crop-zoom) * -100%);
   /* The image is 16:10 and the window 4:3: a share of the image's height is this share of the window's. */
-  top: calc(var(--y) * var(--zoom) * -83.333%);
+  top: calc(var(--crop-y) * var(--crop-zoom) * -83.333%);
+  transition: opacity 500ms ease;
 }
 
-@media (prefers-reduced-motion: no-preference) and (min-width: 64rem) and (min-height: 40rem) {
-  @supports (animation-timeline: view()) {
-    [data-features] {
-      gap: 22svh;
-      view-timeline: --features block;
-    }
-
-    [data-feature] {
-      position: sticky;
-      top: calc(6rem + var(--i) * 1.4rem);
-      animation: feature-sink linear both;
-      animation-timeline: --features;
-      animation-range: contain calc((var(--i) + 1) / var(--n) * 100%) contain
-        calc((var(--i) + 2) / var(--n) * 100%);
-    }
-  }
+[data-crop] > img[data-shown="false"] {
+  opacity: 0;
 }
 
-@keyframes feature-sink {
-  to {
-    scale: 0.93;
-    opacity: 0.55;
+@media (prefers-reduced-motion: reduce) {
+  [data-crop],
+  [data-crop] > img,
+  [data-feature-stage] {
+    transition: none;
   }
 }

@@ -3,37 +3,58 @@
 @tailwind utilities;
 
 /*
- * Paper, inlined as the default so the first paint is themed before any
- * JavaScript runs (the layout marks `<html data-scheme="light">` to match).
+ * Midnight, inlined as the default so the first paint is themed before any
+ * JavaScript runs (the layout marks `<html data-scheme="dark">` to match).
  * `applyTheme` overwrites these on the root element once the workspace's
  * own theme is known.
  */
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 
-  --surface: 246 246 244;
-  --raised: 255 255 255;
-  --border: 225 225 221;
-  --content: 20 20 20;
-  --muted: 82 82 80;
+  --surface: 15 15 17;
+  --raised: 23 23 26;
+  --border: 40 40 44;
+  --content: 231 229 226;
+  --muted: 166 162 158;
   /*
    * The dimmest words still clear 4.5:1 on the page and on a card
    * (tests/themes.test.ts): timestamps and helper text are what people
    * squint at, so they get no less contrast than anything else.
    */
-  --faint: 102 102 99;
-  --accent: 20 20 20;
-  --accent-hover: 56 56 54;
-  --accent-soft: 56 92 12;
-  --accent-contrast: 250 250 248;
+  --faint: 145 141 137;
+  --accent: 190 242 70;
+  --accent-hover: 212 250 120;
+  --accent-soft: 205 245 120;
+  --accent-contrast: 18 22 6;
   /*
-   * The near-black of the public pages' dark chapter. Not part of a
+   * The near-black of the public pages' dark bands. Not part of a
    * workspace theme: `applyTheme` never sets it, so it stays this value
    * whatever theme the signed-in app picks.
    */
   --surface-deep: 14 14 16;
-  /* Red words: deep on light schemes (6.5:1 on white), light on dark ones. */
-  --danger-soft: 185 28 28;
+}
+
+/*
+ * Paper on the public pages (the landing, How it works, What's new,
+ * Download, Status): the same values as the Paper theme, scoped to the
+ * page's own wrapper so the signed-in app keeps its dark default.
+ */
+[data-paper] {
+  color-scheme: light;
+
+  --surface: 233 233 228;
+  --raised: 246 246 242;
+  --border: 206 206 200;
+  --content: 14 14 14;
+  --muted: 66 66 63;
+  --faint: 86 86 83;
+  --accent: 14 14 14;
+  --accent-hover: 52 52 50;
+  --accent-soft: 50 84 10;
+  --accent-contrast: 246 246 242;
+
+  /* Inherited colour is computed where it is set (on the body), so it is set again here. */
+  color: rgb(var(--content));
 }
 
 /*
@@ -63,29 +84,16 @@
 /*
  * The colour family: blocks of colour for cards, tiles and avatars, never
  * for running text. Each tint is a block (`--tint-x`) and the ink that goes
- * on it (`--tint-x-ink`). Light schemes, the default, and anything marked
- * `data-tints="bright"` get bright blocks with near-black ink; dark schemes
- * get deep blocks with the bright colour as ink. Every pair is over 7:1
- * (tests/tints.test.ts). They carry identity, not meaning, so none is a
- * status.
+ * on it (`--tint-x-ink`). Dark schemes, the default, get deep blocks with
+ * the bright colour as ink; light schemes, the public pages' paper and
+ * anything marked `data-tints="bright"` get bright blocks with near-black
+ * ink. Every pair is over 7:1 (tests/tints.test.ts). They carry identity,
+ * not meaning, so none is a status.
+ *
+ * `--danger-soft` rides along: red words are light on a dark page and deep
+ * on a light one (6.5:1 on white), where a light red is unreadable.
  */
-:root,
-[data-tints="bright"] {
-  --tint-lime: 200 242 74;
-  --tint-lime-ink: 30 40 6;
-  --tint-coral: 250 146 108;
-  --tint-coral-ink: 54 18 6;
-  --tint-sky: 186 226 248;
-  --tint-sky-ink: 8 34 56;
-  --tint-sage: 172 200 172;
-  --tint-sage-ink: 16 42 26;
-  --tint-amber: 246 192 116;
-  --tint-amber-ink: 54 34 4;
-  --tint-lilac: 200 186 250;
-  --tint-lilac-ink: 36 20 76;
-}
-
-:root[data-scheme="dark"] {
+:root {
   --danger-soft: 248 113 113;
 
   --tint-lime: 40 52 14;
@@ -100,6 +108,30 @@
   --tint-amber-ink: 248 208 124;
   --tint-lilac: 42 34 78;
   --tint-lilac-ink: 208 196 252;
+}
+
+:root[data-scheme="light"],
+[data-paper],
+[data-tints="bright"] {
+  --danger-soft: 185 28 28;
+
+  --tint-lime: 200 242 74;
+  --tint-lime-ink: 30 40 6;
+  --tint-coral: 250 146 108;
+  --tint-coral-ink: 54 18 6;
+  --tint-sky: 186 226 248;
+  --tint-sky-ink: 8 34 56;
+  --tint-sage: 172 200 172;
+  --tint-sage-ink: 16 42 26;
+  --tint-amber: 246 192 116;
+  --tint-amber-ink: 54 34 4;
+  --tint-lilac: 200 186 250;
+  --tint-lilac-ink: 36 20 76;
+}
+
+/* A dark band inside a light page goes back to the deep blocks and the light red. */
+[data-on-dark] {
+  --danger-soft: 248 113 113;
 }
 
 /*

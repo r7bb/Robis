@@ -1,0 +1,65 @@
+/*
+ * The moving-on line and its stop button (`auto-advance.tsx`).
+ *
+ * The line fills over `--dwell`, and only while its host is marked
+ * `data-auto` (on screen and not stopped); pointing at the host or moving
+ * keyboard focus inside it holds the line where it is.
+ */
+[data-progress-line] {
+  display: block;
+  height: 3px;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 18%, transparent);
+  overflow: hidden;
+}
+
+[data-progress-line] > span {
+  display: block;
+  height: 100%;
+  background: currentColor;
+  transform-origin: 0 50%;
+  animation: progress-fill var(--dwell) linear forwards paused;
+}
+
+[data-auto] [data-progress-line] > span {
+  animation-play-state: running;
+}
+
+/*
+ * Held while you look closer: under a pointer that can hover (a tap leaves
+ * :hover stuck on a phone), and while keyboard focus is inside. A click
+ * on a tab focuses it without :focus-visible, so it does not hold the line.
+ */
+@media (hover: hover) {
+  [data-auto]:hover [data-progress-line] > span {
+    animation-play-state: paused;
+  }
+}
+
+[data-auto]:has(:focus-visible) [data-progress-line] > span {
+  animation-play-state: paused;
+}
+
+@keyframes progress-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+[data-auto-toggle] {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.55);
+  box-shadow: 0 0 0 1px rgb(20 20 20 / 0.12);
+  transition: background-color 150ms ease;
+}
+
+[data-auto-toggle]:hover {
+  background: rgb(255 255 255 / 0.9);
+}

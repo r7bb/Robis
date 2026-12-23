@@ -19,7 +19,7 @@ export const metadata: Metadata = {
  */
 export default function DownloadPage() {
   return (
-    <div className={`min-h-[100dvh] bg-surface ${GeistSans.className}`}>
+    <div data-paper="" className={`min-h-[100dvh] bg-surface ${GeistSans.className}`}>
       <PublicHeader current="/download" />
       <main className={CHAPTER_BG}>
         <div className={`${CHAPTER_FRAME} max-w-3xl pb-20 pt-[clamp(4rem,10vh,7rem)]`}>

@@ -232,7 +232,6 @@ describe('no hardcoded colours outside the palette', () => {
      * now the shared landing hairline, so it moves onto the list.
      */
     'frontend/features/landing/chapter.tsx',
-    'frontend/features/landing/live-paragraph.tsx',
     'frontend/features/landing/faq.tsx',
     /*
      * The "Get started" intro: reached from the landing page and built from

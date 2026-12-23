@@ -18,8 +18,6 @@ import { useInView } from './use-scroll.ts';
  * arrive a word at a time, the way the name's letters do.
  */
 
-export { CHAPTER_BG, CHAPTER_FRAME };
-
 export function Chapter({
   children,
   className = '',

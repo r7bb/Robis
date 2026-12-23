@@ -71,15 +71,18 @@ const click = (page: Page, text: string) =>
     `[...document.querySelectorAll('button')].find((b) => b.textContent.trim().startsWith(${JSON.stringify(text)}))?.click()`,
   );
 
-/** The mosaic's tiles as drawn now: shape and colour of each. */
-const TILES = `JSON.stringify([...document.querySelectorAll('[data-tile]')].map((tile) => tile.dataset.shape + ' ' + tile.className))`;
+/** The tile board's tiles as drawn now: which tile is in which lane. */
+const TILES = `JSON.stringify([...document.querySelectorAll('[data-board-tile]')].map((tile) => tile.dataset.id + ' ' + tile.dataset.lane))`;
 
-/** How many of the hero mosaic's tiles change shape or colour in four seconds. */
+/** Bring the tile board on screen: it only moves while it can be seen. */
+const TO_BOARD = `document.querySelector('[data-board]')?.scrollIntoView({ block: 'center' })`;
+
+/** How many of the tile board's tiles move lane, arrive or leave in four seconds. */
 async function tilesChangedIn(page: Page): Promise<number> {
-  const before = JSON.parse(await page.eval<string>(TILES)) as string[];
+  const before = new Set(JSON.parse(await page.eval<string>(TILES)) as string[]);
   await Bun.sleep(4000);
   const after = JSON.parse(await page.eval<string>(TILES)) as string[];
-  return after.filter((tile, index) => tile !== before[index]).length;
+  return after.filter((tile) => !before.has(tile)).length;
 }
 
 /**
@@ -94,7 +97,8 @@ async function reducedMotion(checks: Checks, page: Page) {
     });
   await motion('no-preference');
   await page.goto(`${WEB}/`);
-  await page.waitFor('!!document.querySelector("[data-tile]")', WAIT_MS);
+  await page.waitFor('!!document.querySelector("[data-board-tile]")', WAIT_MS);
+  await page.eval(TO_BOARD);
   const moving = await tilesChangedIn(page);
   await motion('reduce');
   await Bun.sleep(500);
@@ -105,7 +109,8 @@ async function reducedMotion(checks: Checks, page: Page) {
     `${moving} tiles changed moving, ${stilled} after`,
   );
   await page.goto(`${WEB}/`);
-  await page.waitFor('!!document.querySelector("[data-tile]")', WAIT_MS);
+  await page.waitFor('!!document.querySelector("[data-board-tile]")', WAIT_MS);
+  await page.eval(TO_BOARD);
   const fromTheStart = await tilesChangedIn(page);
   checks.check(
     'and stay still when it was on from the start',

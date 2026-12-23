@@ -64,6 +64,10 @@
   }
 }
 
+[data-folder-tab] {
+  position: relative;
+}
+
 [data-folder-tab][aria-selected="true"] {
   translate: 0 -0.25rem;
 }

@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A new mark, a night-to-day opening, and pages that move on by
+  themselves** (2026-12-23). Robis has a new logo, an R built from four
+  coloured tiles, and the landing page opens at night with the name alone,
+  then docks it into the header as day rises over the page.
 - **Paper: a white Robis, and a landing page with some life in it**
   (2026-12-23). New workspaces start on Paper, off-white with black words
   and lime marks, and the landing page now runs from a moving tile mosaic

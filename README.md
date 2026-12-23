@@ -239,6 +239,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A new mark, a night-to-day opening, and pages that move on by
+  themselves.** Robis has a new logo, an R built from four coloured tiles,
+  and the landing page opens at night with the name alone, then docks it
+  into the header as day rises over the page.
 - **Paper: a white Robis, and a landing page with some life in it.** New
   workspaces start on Paper, off-white with black words and lime marks, and
   the landing page now runs from a moving tile mosaic through a dark chapter
@@ -247,10 +251,6 @@ no write lost and nothing done twice.
   blue accent is gone: Robis is now black with a bright lime, and the
   landing page follows one issue from filed to done instead of ten separate
   sections.
-- **A colour family in the workspace: tinted home cards, boards, people and
-  meetings.** The signed-in app now speaks six tints: home cards carry a
-  coloured title band, boards and people get a colour of their own, and
-  meetings on the calendar are solid blocks.
 
 <!-- latest:end -->
 

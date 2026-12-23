@@ -45,7 +45,7 @@ export function AuthShell({
             href="/"
             className="inline-flex rounded text-content transition-opacity duration-[var(--micro)] ease-[var(--ease)] hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
           >
-            <Logo size={28} />
+            <Logo />
           </Link>
         </h1>
         <p className="mt-4 text-sm text-muted">{subtitle}</p>

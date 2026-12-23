@@ -1,0 +1,137 @@
+/*
+ * What's new (`app/whats-new/page.tsx`): the opening on paper, the shipping
+ * grid on its dark sheet, and the months of the list.
+ *
+ * At rest everything is simply there. The scroll motion below only adds:
+ * without support, room or the reader's leave, nothing waits to appear.
+ */
+
+/* The landing's dot grid, scoped here: that page's own sheet is not loaded on this one. */
+[data-wn-dots] {
+  background-image: radial-gradient(rgb(var(--content) / 0.13) 1px, transparent 1.3px);
+  background-size: 22px 22px;
+  background-position: 11px 11px;
+}
+
+/*
+ * The shipping grid: one square per day, a week per column, Monday at the
+ * top. Squares stretch to share the width, up to a size where a few weeks
+ * of history do not turn into tiles the size of buttons.
+ */
+[data-wn-grid] {
+  display: grid;
+  grid-template-columns: auto repeat(var(--weeks), minmax(0, 1fr));
+  grid-template-rows: auto repeat(7, auto);
+  gap: 4px;
+  max-width: calc(var(--weeks) * 2.4rem + 2rem);
+}
+
+[data-wn-day] {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 4px;
+  background: rgb(var(--content) / 0.09);
+}
+
+[data-wn-day][data-level="1"] {
+  background: rgb(var(--accent) / 0.3);
+}
+
+[data-wn-day][data-level="2"] {
+  background: rgb(var(--accent) / 0.55);
+}
+
+[data-wn-day][data-level="3"] {
+  background: rgb(var(--accent) / 0.8);
+}
+
+[data-wn-day][data-level="4"] {
+  background: rgb(var(--accent));
+}
+
+/* Days before the first entry and after the newest: a faint outline, so the grid keeps its shape. */
+[data-wn-day][data-outside] {
+  background: none;
+  box-shadow: inset 0 0 0 1px rgb(var(--content) / 0.06);
+}
+
+a[data-wn-day] {
+  outline-offset: 2px;
+  transition: transform var(--micro) var(--ease);
+}
+
+a[data-wn-day]:hover,
+a[data-wn-day][data-picked] {
+  transform: scale(1.18);
+  box-shadow: 0 0 0 2px rgb(var(--content) / 0.9);
+}
+
+a[data-wn-day]:focus-visible {
+  outline: 2px solid rgb(var(--content));
+}
+
+/* The month rail's marker: a bar that grows beside the month on screen. */
+[data-wn-rail] a::before {
+  content: "";
+  width: 1rem;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  opacity: 0.25;
+  transform-origin: left;
+  transform: scaleX(0.5);
+}
+
+[data-wn-rail] a[aria-current]::before {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-wn-rail] a::before {
+    transition:
+      transform var(--quick) var(--ease),
+      opacity var(--quick) var(--ease);
+  }
+}
+
+/*
+ * With room and motion: the grid fills in a week at a time as it comes up
+ * the screen, left to right, the way the weeks happened; and each month's
+ * name slides in from the left as its section arrives. Both run on scroll
+ * timelines, so no script runs while the page moves.
+ */
+@media (prefers-reduced-motion: no-preference) and (min-width: 64rem) and (min-height: 40rem) {
+  @supports (animation-timeline: view()) {
+    [data-wn-grid] {
+      view-timeline: --wn-grid block;
+    }
+
+    [data-wn-grid] [data-wn-day] {
+      animation: wn-day-in linear both;
+      animation-timeline: --wn-grid;
+      animation-range: entry calc(var(--week) / var(--weeks) * 60%) entry
+        calc(var(--week) / var(--weeks) * 60% + 40%);
+    }
+
+    [data-wn-month-title] {
+      animation: wn-month-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+
+@keyframes wn-day-in {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+
+@keyframes wn-month-in {
+  from {
+    opacity: 0.15;
+    translate: -0.6em 0;
+  }
+}

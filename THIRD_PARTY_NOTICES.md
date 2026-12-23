@@ -15,6 +15,20 @@ Copyright (c) 2023 Vercel, in collaboration with basement.studio
 Licensed under the SIL Open Font License, Version 1.1. The full licence text
 is in `node_modules/geist/LICENSE.TXT` and at <https://openfontlicense.org>.
 
+## Unbounded
+
+The wordmark: the name in the logo and the large name that opens the landing
+page. One file, `unbounded-latin-wght.woff2` (the Latin subset of the variable
+font, as published in `@fontsource-variable/unbounded` 5.3.1), is copied
+unchanged into `frontend/components/brand/fonts/`, with the licence beside it
+as `OFL-Unbounded.txt`. It is not a package dependency.
+
+Copyright 2022 The Unbounded Project Authors (https://github.com/googlefonts/unbounded)
+
+Licensed under the SIL Open Font License, Version 1.1. The full licence text
+is in `frontend/components/brand/fonts/OFL-Unbounded.txt` and at
+<https://openfontlicense.org>.
+
 ## sharp and libvips
 
 Used by the API to decode, resize and re-encode every uploaded image, which

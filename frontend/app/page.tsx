@@ -3,21 +3,25 @@
 import { contracts } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import { GeistSans } from 'geist/font/sans';
+import type { CSSProperties } from 'react';
 import { Answers } from '../features/landing/answers.tsx';
 import { Faq } from '../features/landing/faq.tsx';
 import { Features } from '../features/landing/features.tsx';
 import { SiteFooter } from '../features/landing/footer.tsx';
 import { Hero } from '../features/landing/hero.tsx';
+import { useMotionPaused } from '../features/landing/motion-pause.ts';
 import { PublicHeader } from '../features/landing/public-header.tsx';
 import { Pulled } from '../features/landing/pulled.tsx';
 import { Closing } from '../features/landing/sections.tsx';
-import { useUnderHeader } from '../features/landing/use-scroll.ts';
+import { useOnScreen, useUnderHeader } from '../features/landing/use-scroll.ts';
 import { call } from '../lib/api.ts';
 
 /**
  * The landing page, one story in one scroll:
  *
- * 1. Paper and dots: what Robis is, with the tiles turning under the mark.
+ * 1. Night: the name alone, its mark in loose tiles, over dots with light
+ *    falling down them. On scroll the tiles gather, the name docks into the
+ *    header as its logo, the page turns to day and the promise comes up.
  * 2. The page goes dark and the questions a team asks all day pile up.
  * 3. A lime circle opens into the answer, with the real app behind tabs.
  * 4. What it does, card by card, each with a piece of the real app.
@@ -42,6 +46,19 @@ export default function Home() {
   // The header turns dark while a dark section is behind it.
   const [pulledRef, underPulled] = useUnderHeader<HTMLDivElement>();
   const [closingRef, underClosing] = useUnderHeader<HTMLElement>();
+  // One way in on screen at a time: the header's button steps aside while
+  // the hero's or the closing band's own buttons are in view. Not during the
+  // opening, though, when the hero's buttons are on the stage but not shown.
+  const [openingRef, inOpening] = useUnderHeader<HTMLSpanElement>();
+  const [heroCtaRef, heroCtaShown] = useOnScreen<HTMLDivElement>();
+  const [closingCtaRef, closingCtaShown] = useOnScreen<HTMLDivElement>();
+  const ctaHidden = (heroCtaShown && !inOpening) || closingCtaShown;
+  // The page opens dark, so the header is dark over it until day comes.
+  const [duskRef, underDusk] = useUnderHeader<HTMLSpanElement>();
+  // One name on screen: the header's logo stays away while the giant one
+  // shows (on a wide screen the scroll hands one to the other instead).
+  const [nameRef, nameShown] = useOnScreen<HTMLSpanElement>();
+  const still = useMotionPaused();
 
   const signedIn = data?.signedIn === true;
   // A visitor gets the short intro first; it ends on the sign-up form.
@@ -51,16 +68,40 @@ export default function Home() {
   return (
     // Geist on the public pages only. The signed-in app keeps the system
     // font it was designed in.
-    <div className={`min-h-[100dvh] bg-surface ${GeistSans.className}`}>
-      <PublicHeader cta={{ href, label }} current="/" overlay dark={underPulled || underClosing} />
+    <div
+      data-paper=""
+      data-landing=""
+      data-name-showing={nameShown ? '' : undefined}
+      // The opening's endless drifts rest when paused or scrolled past.
+      data-still={still ? '' : undefined}
+      data-opening-gone={!inOpening && !nameShown ? '' : undefined}
+      // The header's logo takes its cue from the opening's timeline.
+      style={{ timelineScope: '--opening' } as CSSProperties}
+      className={`min-h-[100dvh] bg-surface ${GeistSans.className}`}
+    >
+      <PublicHeader
+        cta={{ href, label }}
+        ctaHidden={ctaHidden}
+        current="/"
+        overlay
+        dark={underDusk || underPulled || underClosing}
+      />
 
       <main>
-        <Hero href={href} label={label} tryIt={!signedIn} />
+        <Hero
+          href={href}
+          label={label}
+          tryIt={!signedIn}
+          ctaRef={heroCtaRef}
+          openingRef={openingRef}
+          duskRef={duskRef}
+          nameRef={nameRef}
+        />
         <Pulled stageRef={pulledRef} />
         <Answers />
         <Features />
         <Faq />
-        <Closing href={href} label={label} sectionRef={closingRef} />
+        <Closing href={href} label={label} sectionRef={closingRef} ctaRef={closingCtaRef} />
       </main>
 
       <SiteFooter />

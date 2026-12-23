@@ -27,12 +27,19 @@ const LINK =
 
 export function PublicHeader({
   cta = { href: '/start', label: 'Get started' },
+  ctaHidden = false,
   current,
   overlay = false,
   dark = false,
 }: {
   /** The button at the end. The landing page swaps it for signed-in visitors. */
   cta?: { href: string; label: string };
+  /**
+   * Put the button away, while the page shows the same way in itself, so
+   * one is never on screen twice. It folds out of the pill rather than
+   * leaving a gap, and is out of the tab order while gone.
+   */
+  ctaHidden?: boolean;
   /** The page this header sits on, marked as the current one. */
   current?: string;
   /** Fixed over the page instead of taking room above it: the landing's hero runs under it. */
@@ -60,7 +67,7 @@ export function PublicHeader({
           href="/"
           className="rounded transition-opacity duration-[var(--micro)] ease-[var(--ease)] hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
         >
-          <Logo size={28} markClassName="text-current" wordClassName="text-lg" />
+          <Logo wordClassName="text-lg" dock />
         </Link>
 
         <div className="ml-auto flex items-center gap-4 whitespace-nowrap text-sm sm:gap-6">
@@ -92,12 +99,20 @@ export function PublicHeader({
             );
           })}
 
-          <Link
-            href={cta.href}
-            className={`shrink-0 rounded-full px-5 py-2.5 font-medium transition-colors duration-[var(--micro)] ease-[var(--ease)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${button}`}
+          <div
+            data-cta-hidden={ctaHidden ? '' : undefined}
+            className={`grid transition-[grid-template-columns,opacity,visibility,margin] duration-[var(--quick)] ease-[var(--ease)] ${ctaHidden ? '-ml-4 invisible grid-cols-[0fr] opacity-0 sm:-ml-6' : 'grid-cols-[1fr]'}`}
           >
-            {cta.label}
-          </Link>
+            {/* Room for the focus ring, which the fold would otherwise clip. */}
+            <div className="-m-1 min-w-0 overflow-hidden p-1">
+              <Link
+                href={cta.href}
+                className={`block shrink-0 rounded-full px-5 py-2.5 font-medium transition-colors duration-[var(--micro)] ease-[var(--ease)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${button}`}
+              >
+                {cta.label}
+              </Link>
+            </div>
+          </div>
         </div>
       </nav>
     </header>

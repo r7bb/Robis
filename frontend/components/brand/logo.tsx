@@ -1,18 +1,15 @@
-/**
- * The Robis mark.
- *
- * Two rounded squares, offset diagonally, overlapping. That is the product:
- * a copy on your device and a copy on the server, converging on the same
- * state. The overlap is drawn as its own shape rather than left to
- * transparency, because a `mix-blend-mode` overlap turns muddy against a
- * coloured background and disappears entirely in a favicon.
- *
- * Geometry only, and deliberately so. A hand-drawn illustrative logo is the
- * thing an engineer should not attempt; two squares and a radius is a shape
- * that holds at 16px and does not pretend to be more than it is.
- */
+import { MARK_TILES } from './mark.ts';
+import { wordmarkFont } from './wordmark-font.ts';
 
-export function LogoMark({ size = 28, className = '' }: { size?: number; className?: string }) {
+/**
+ * The Robis mark: an R built from four tiles of the colour family
+ * (`mark.ts` holds the geometry and says why).
+ *
+ * Geometry only, and deliberately so: four tiles on a grid hold at 16px
+ * and do not pretend to be more than they are. Without a `size` it takes
+ * its size from `className`.
+ */
+function LogoMark({ size, className = '' }: { size?: number; className?: string }) {
   return (
     <svg
       width={size}
@@ -25,38 +22,38 @@ export function LogoMark({ size = 28, className = '' }: { size?: number; classNa
       aria-hidden="true"
       focusable="false"
     >
-      {/* The remote copy, behind. Raised from 0.4: against a near-black
-          page the fainter version read as a smudge rather than a second
-          square, and the whole point of the mark is that there are two. */}
-      <rect x="2" y="2" width="20" height="20" rx="6" fill="currentColor" opacity="0.55" />
-
-      {/* The local copy, in front. */}
-      <rect x="10" y="10" width="20" height="20" rx="6" fill="currentColor" />
-
-      {/* Where they agree. A square join rather than a rounded one, so the
-          overlap stays legible instead of merging into one blob. */}
-      <path d="M10 10h12v12H10z" fill="currentColor" opacity="0.75" />
+      {MARK_TILES.map((tile) => (
+        <path key={tile.name} d={tile.d} fill={tile.fill} />
+      ))}
     </svg>
   );
 }
 
-/** Mark plus wordmark, for the nav and the footer. */
+/**
+ * Mark plus wordmark, for the nav and the footer.
+ *
+ * Everything is measured in `em` from the font size `wordClassName` sets,
+ * so a lockup at any size is an exact scale of any other. The landing's
+ * giant name relies on that to shrink into the header's logo seamlessly.
+ */
 export function Logo({
-  size = 32,
   className = '',
-  markClassName = 'text-accent',
-  /** The wordmark scales with the mark rather than being set separately. */
-  wordClassName = 'text-xl',
+  wordClassName = 'text-lg',
+  dock = false,
 }: {
-  size?: number;
   className?: string;
-  markClassName?: string;
+  /** The font size, which sizes everything else. */
   wordClassName?: string;
+  /** Marks the header's logo as the place the landing's name docks into. */
+  dock?: boolean;
 }) {
   return (
-    <span className={`inline-flex items-center gap-2.5 ${className}`}>
-      <LogoMark size={size} className={markClassName} />
-      <span className={`font-semibold tracking-tight ${wordClassName}`}>Robis</span>
+    <span
+      data-dock={dock ? '' : undefined}
+      className={`inline-flex items-center gap-[0.45em] leading-none ${wordClassName} ${className}`}
+    >
+      <LogoMark className="h-[1.5em] w-[1.5em] shrink-0" />
+      <span className={`${wordmarkFont.className} font-bold tracking-[-0.035em]`}>Robis</span>
     </span>
   );
 }
