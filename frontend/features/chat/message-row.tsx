@@ -280,7 +280,9 @@ function BubbleMeta({ message, delivery }: { message: ChatMessage; delivery: Del
   return (
     <span className="inline-flex items-center gap-1 whitespace-nowrap text-[10px] leading-none text-faint">
       {message.editedAt ? (
-        <span title={`Edited ${formatExact(message.editedAt)}`}>edited</span>
+        <span data-edited title={`Edited ${formatExact(message.editedAt)}`}>
+          edited
+        </span>
       ) : null}
       {message.pinnedAt ? <PinnedMark at={message.pinnedAt} /> : null}
       <time dateTime={message.createdAt} title={formatExact(message.createdAt)}>

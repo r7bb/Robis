@@ -147,7 +147,8 @@ export async function chatJourney(checks: Checks, ports: readonly [number, numbe
     })()`);
     const beforeEnter = await chatState(ada.page, words);
     await press(ada.page, 'Enter');
-    const edited = `document.body.innerText.includes(${JSON.stringify(fixed)}) && document.body.innerText.includes('(edited)')`;
+    // The bubble marks it "edited" beside its time (data-edited).
+    const edited = `[...document.querySelectorAll('[id^="message-"]')].some((row) => row.innerText.includes(${JSON.stringify(fixed)}) && !!row.querySelector('[data-edited]'))`;
     checks.check(
       'an edited message shows its new words, marked edited',
       await waitUntil(ada.page, edited),
