@@ -1,6 +1,6 @@
 'use client';
 
-import { can, contracts, type Role } from '@robis/shared';
+import { can, contracts, isClosed, type Role } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
@@ -125,9 +125,7 @@ function ReleaseIssues({
           <Link
             href={issueHref(workspaceId, issue.id)}
             className={`min-w-0 truncate hover:underline ${
-              issue.status === 'DONE' || issue.status === 'CANCELED'
-                ? 'text-faint line-through'
-                : 'text-content'
+              isClosed(issue.status) ? 'text-faint line-through' : 'text-content'
             }`}
           >
             <span className="mr-1.5 font-mono text-xs text-faint">{issue.key}</span>

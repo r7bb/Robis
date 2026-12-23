@@ -1,6 +1,6 @@
 'use client';
 
-import { contracts, type IssueStatus } from '@robis/shared';
+import { contracts, type IssueStatus, isClosed } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { type FormEvent, useMemo, useState } from 'react';
@@ -127,7 +127,7 @@ export function SubIssues({
   const titles = useMemo(() => items.map((item) => item.title), [items]);
 
   if (!canEdit && items.length === 0 && !parent) return null;
-  const done = items.filter((i) => i.status === 'DONE' || i.status === 'CANCELED').length;
+  const done = items.filter((i) => isClosed(i.status)).length;
   const late = lateCount(items, localToday());
   const byId = new Map(people.map((member) => [member.userId, member]));
 
@@ -167,10 +167,7 @@ export function SubIssues({
                   <span className="min-w-0 flex-1 truncate text-content">{item.title}</span>
                   {item.dueOn ? (
                     <span className="hidden shrink-0 sm:inline-flex">
-                      <DueChip
-                        dueOn={item.dueOn}
-                        finished={item.status === 'DONE' || item.status === 'CANCELED'}
-                      />
+                      <DueChip dueOn={item.dueOn} finished={isClosed(item.status)} />
                     </span>
                   ) : null}
                   {owner ? (

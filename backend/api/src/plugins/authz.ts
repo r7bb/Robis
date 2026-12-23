@@ -6,7 +6,14 @@ import {
   resolveSessionIn,
 } from '@robis/auth';
 import { type AuditActor, type Database, findMembership, requiresTwoFactor } from '@robis/database';
-import { can, type Permission, type Role } from '@robis/shared';
+import {
+  ADMISSION_REFUSALS,
+  type AdmissionCode,
+  admissionRefusal,
+  can,
+  type Permission,
+  type Role,
+} from '@robis/shared';
 import type { FastifyReply, FastifyRequest, preHandlerHookHandler } from 'fastify';
 import { ApiError } from '../errors.ts';
 
@@ -42,20 +49,6 @@ export function currentMembership(request: FastifyRequest) {
 }
 
 /**
- * A picture comes before anything else in Robis.
- *
- * Enforced here as well as in the app, so calling the API directly cannot
- * skip it. Applied to every workspace route through `requireMembership` and
- * to creating a workspace; account routes stay open so the picture can be
- * chosen in the first place.
- */
-function assertHasAvatar(user: AuthenticatedUser) {
-  if (!user.hasAvatar) {
-    throw new ApiError(403, 'avatar_required', 'Add a picture before you start');
-  }
-}
-
-/**
  * The current terms come before workspaces too.
  *
  * When `TERMS_VERSION` changes, or for an account from before agreement was
@@ -67,30 +60,37 @@ function assertHasAvatar(user: AuthenticatedUser) {
  * open socket subscribes again and is checked.
  */
 export function assertHasAgreed(user: AuthenticatedUser) {
-  if (!user.hasAgreed) {
-    throw new ApiError(403, 'terms_required', 'Agree to the current terms before you continue');
-  }
+  if (!user.hasAgreed) refuseEntry('terms_required');
 }
 
 /**
- * A workspace that requires two-factor sign-in (C4) refuses a person
- * without it, with the reason and the way to fix it. Agents act with
- * tokens and are not asked. Leaving the workspace never needs it.
+ * The terms, then a picture, then two-factor sign-in where the workspace
+ * requires it (C4), decided by the shared `admissionRefusal` the realtime
+ * gateway also uses. Enforced here as well as in the app, so calling the
+ * API directly cannot skip it; account routes stay open so each can be
+ * settled in the first place. Agents act with tokens: they agree to nothing
+ * and have no second step.
  */
-function assertTwoFactorIfRequired(user: AuthenticatedUser, required: boolean) {
-  if (required && user.kind === 'human' && !user.hasTwoFactor) {
-    throw new ApiError(
-      403,
-      'two_factor_required',
-      'This workspace asks everyone to use two-factor sign-in. Turn it on from your account page to continue.',
-    );
-  }
+function assertAdmitted(user: AuthenticatedUser, workspaceRequiresTwoFactor: boolean) {
+  const code = admissionRefusal({
+    agent: user.kind === 'agent',
+    agreedCurrentTerms: user.hasAgreed,
+    hasPicture: user.hasAvatar,
+    hasTwoFactor: user.hasTwoFactor,
+    workspaceRequiresTwoFactor,
+  });
+  if (code) refuseEntry(code);
+}
+
+/** A 403 in the words the realtime gateway uses for the same refusal. */
+function refuseEntry(code: AdmissionCode): never {
+  throw new ApiError(403, code, ADMISSION_REFUSALS[code]);
 }
 
 /**
- * The terms, a picture, and two-factor where the workspace requires it:
- * what a member settles before going in. The requirement comes with the
- * session when it can, and is looked up otherwise.
+ * What a member settles before going in. The two-factor requirement comes
+ * with the session when it can, and is looked up otherwise; leaving the
+ * workspace never needs it.
  */
 async function assertSettledIn(
   db: Database,
@@ -104,13 +104,12 @@ async function assertSettledIn(
     resolved?.workspaceId === workspaceId
       ? resolved.requireTwoFactor
       : await requiresTwoFactor(db, workspaceId);
-  assertTwoFactorIfRequired(user, required);
+  if (required) assertAdmitted(user, true);
 }
 
-/** Everything a person settles before using a workspace, in the order asked. */
+/** The terms and a picture: what a person settles before any workspace. */
 export function assertReady(user: AuthenticatedUser) {
-  assertHasAgreed(user);
-  assertHasAvatar(user);
+  assertAdmitted(user, false);
 }
 
 /**

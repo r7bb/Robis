@@ -1,4 +1,4 @@
-import { ApiError } from './api.ts';
+import { isRefusal } from './api.ts';
 import { getSyncEngine } from './sync.ts';
 
 /**
@@ -24,14 +24,7 @@ export function remembered<T>(key: string, fetcher: () => Promise<T>): () => Pro
     } catch (error) {
       // A real refusal stands; the server failing or asking for patience
       // is treated like no network.
-      if (
-        error instanceof ApiError &&
-        error.status < 500 &&
-        error.status !== 408 &&
-        error.status !== 429
-      ) {
-        throw error;
-      }
+      if (isRefusal(error)) throw error;
       const kept = await engine.recall<T>(key).catch(() => undefined);
       if (kept !== undefined) return kept;
       throw error;

@@ -1,6 +1,6 @@
 'use client';
 
-import { contracts } from '@robis/shared';
+import { contracts, isClosed } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { call } from '../../lib/api.ts';
@@ -13,7 +13,6 @@ import { releaseAsked } from './release-answer-model.ts';
 /** How many of a release's open issues the answer names. */
 const OPEN_LISTED = 5;
 const UNDER_WAY = new Set(['IN_PROGRESS', 'IN_REVIEW']);
-const FINISHED = new Set(['DONE', 'CANCELED']);
 
 /**
  * How a release is going, the one named or else the next to ship: done of
@@ -66,7 +65,7 @@ export function ReleaseAnswer({
   }
   const counted = asked.total - asked.canceled;
   const open = (detail.data?.issues ?? [])
-    .filter((issue) => !FINISHED.has(issue.status))
+    .filter((issue) => !isClosed(issue.status))
     .sort((a, b) => Number(UNDER_WAY.has(b.status)) - Number(UNDER_WAY.has(a.status)));
   const when = asked.shippedAt
     ? `shipped ${dayLine(asked.shippedAt.slice(0, 10))}`

@@ -1,6 +1,7 @@
 'use client';
 
 import type { Avatar as AvatarRef, IssueStatus, UserStatus } from '@robis/shared';
+import { isClosed } from '@robis/shared';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { LabelDot } from '../../components/ui/badges.tsx';
 import { BlockedChip } from '../../components/ui/blocked-chip.tsx';
@@ -73,7 +74,7 @@ export function CardFooter({
     const label = labels.get(id);
     return label ? [{ id, ...label }] : [];
   });
-  const finished = issue.status === 'DONE' || issue.status === 'CANCELED';
+  const finished = isClosed(issue.status);
   const carried = carriedChip(issue.carriedOver ?? 0, finished);
   const time = estimateLine(issue.estimateMinutes, issue.loggedMinutes);
   const comments = issue.commentCount ?? 0;

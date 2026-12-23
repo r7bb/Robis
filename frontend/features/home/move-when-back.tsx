@@ -3,7 +3,7 @@
 import { contracts } from '@robis/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { call } from '../../lib/api.ts';
+import { call, isRefusal } from '../../lib/api.ts';
 import { type AwayMove, movedLine } from '../../lib/time-off.ts';
 import { OVERVIEW_KEY } from './use-overview.ts';
 
@@ -18,9 +18,17 @@ import { OVERVIEW_KEY } from './use-overview.ts';
 const QUIET_BUTTON =
   'rounded-md px-1.5 py-0.5 font-medium text-accent-soft underline-offset-2 transition hover:underline disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';
 
-/** Sets each issue's due day in turn; returns those that took. */
-async function shift(moves: readonly AwayMove[], back: boolean): Promise<AwayMove[]> {
+/**
+ * Sets each issue's due day in turn. `done` took; `refused` were turned
+ * down for good (no longer yours, or gone) and trying again will not help;
+ * the rest failed on the way and may take on a second try.
+ */
+async function shift(
+  moves: readonly AwayMove[],
+  back: boolean,
+): Promise<{ done: AwayMove[]; refused: number }> {
   const done: AwayMove[] = [];
+  let refused = 0;
   for (const move of moves) {
     try {
       await call(contracts['issues.update'], {
@@ -28,11 +36,22 @@ async function shift(moves: readonly AwayMove[], back: boolean): Promise<AwayMov
         body: { dueOn: back ? move.from : move.to },
       });
       done.push(move);
-    } catch {
-      // Left as it was; the count below says so.
+    } catch (error) {
+      if (isRefusal(error)) refused += 1;
+      // Otherwise left as it was; the words below say so.
     }
   }
-  return done;
+  return { done, refused };
+}
+
+/** What did not move, and whether trying again could help. */
+function missedLine(missed: number, refused: number): string {
+  const again = missed - refused;
+  const parts = [
+    refused ? ` ${refused} ${refused === 1 ? 'is' : 'are'} no longer yours to change.` : '',
+    again ? ` ${again} did not move; try again in a moment.` : '',
+  ];
+  return parts.join('');
 }
 
 export function DueWhileAwayNote({
@@ -48,9 +67,8 @@ export function DueWhileAwayNote({
   const [said, setSaid] = useState<string | null>(null);
   const run = useMutation({
     mutationFn: ({ list, back }: { list: readonly AwayMove[]; back: boolean }) => shift(list, back),
-    onSuccess: (done, { list, back }) => {
-      const missed = list.length - done.length;
-      const tail = missed ? ` ${missed} did not move; try again in a moment.` : '';
+    onSuccess: ({ done, refused }, { list, back }) => {
+      const tail = missedLine(list.length - done.length, refused);
       if (back) {
         setMoved(null);
         setSaid(`${done.length === 1 ? 'Put back' : `Put ${done.length} back`}.${tail}`);

@@ -31,6 +31,8 @@ import {
 } from '@robis/database';
 import { Registry } from '@robis/metrics';
 import {
+  ADMISSION_REFUSALS,
+  admissionRefusal,
   type ClientMessage,
   can,
   hears,
@@ -122,25 +124,30 @@ async function notReadyBecause(
     .from(users)
     .where(eq(users.id, userId))
     .limit(1);
-  // An agent agrees to nothing and signs in with no second step, as the API
-  // treats it: the admin who added it answers for it.
   const agent = row?.account === 'agent';
-  if (!agent && row?.terms !== TERMS_VERSION) {
-    return 'Agree to the current terms before you continue';
-  }
-  if (!(row?.kind && row.ref)) return 'Add a picture before you start';
-  // A workspace that requires two-factor (C4), as the API asks it.
-  if (!agent && (await requiresTwoFactor(db, workspaceId))) {
-    const [on] = await db
-      .select({ userId: twoFactor.userId })
-      .from(twoFactor)
-      .where(and(eq(twoFactor.userId, userId), isNotNull(twoFactor.confirmedAt)))
-      .limit(1);
-    if (!on) {
-      return 'This workspace asks everyone to use two-factor sign-in. Turn it on from your account page to continue.';
-    }
-  }
-  return null;
+  const facts = {
+    agent,
+    agreedCurrentTerms: row?.terms === TERMS_VERSION,
+    hasPicture: Boolean(row?.kind && row.ref),
+    hasTwoFactor: false,
+    workspaceRequiresTwoFactor: false,
+  };
+  // Two-factor is only looked up when it could be the answer: the terms and
+  // a picture come first, and agents are never asked.
+  const first = admissionRefusal(facts);
+  if (first) return ADMISSION_REFUSALS[first];
+  if (agent || !(await requiresTwoFactor(db, workspaceId))) return null;
+  const [on] = await db
+    .select({ userId: twoFactor.userId })
+    .from(twoFactor)
+    .where(and(eq(twoFactor.userId, userId), isNotNull(twoFactor.confirmedAt)))
+    .limit(1);
+  const refusal = admissionRefusal({
+    ...facts,
+    hasTwoFactor: Boolean(on),
+    workspaceRequiresTwoFactor: true,
+  });
+  return refusal ? ADMISSION_REFUSALS[refusal] : null;
 }
 
 /**

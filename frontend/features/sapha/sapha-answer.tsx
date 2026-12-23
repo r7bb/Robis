@@ -1,6 +1,6 @@
 'use client';
 
-import { contracts } from '@robis/shared';
+import { contracts, isClosed } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { call } from '../../lib/api.ts';
@@ -12,7 +12,6 @@ import { StandupAnswer } from './sapha-standup-answer.tsx';
 import { WeekAnswer } from './sapha-week-answer.tsx';
 import type { Question } from './use-sapha-command.ts';
 
-const FINISHED = new Set(['DONE', 'CANCELED']);
 const STATUS_NAMES: Record<string, string> = {
   TODO: 'To do',
   IN_PROGRESS: 'In progress',
@@ -122,7 +121,7 @@ function IssueAnswer({
     retry: false,
   });
   const read = answer.data;
-  const open = read?.waiting.filter((b) => !FINISHED.has(b.status)) ?? [];
+  const open = read?.waiting.filter((b) => !isClosed(b.status)) ?? [];
 
   return (
     <>
@@ -188,7 +187,7 @@ function IssueLinks({
           <Link
             href={issueHref(workspaceId, blocker.id)}
             onClick={onClose}
-            className={`hover:underline ${FINISHED.has(blocker.status) ? 'text-faint line-through' : 'text-content'}`}
+            className={`hover:underline ${isClosed(blocker.status) ? 'text-faint line-through' : 'text-content'}`}
           >
             <span className="mr-1.5 font-mono text-xs text-faint">{blocker.key}</span>
             {blocker.title}

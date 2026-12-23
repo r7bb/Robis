@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-23',
+    area: 'Product',
+    title: 'Move to when I am back says which issues cannot move',
+    brief:
+      'When some issues do not move, the home now says which are no longer yours to change and which may move on a second try, instead of asking you to try them all again.',
+    summary:
+      'Move to when I am back sets each issue’s due day in turn. When one failed it always said to try again in a moment, even when the issue had been reassigned or removed, where trying again can never work. It now counts those apart: "1 is no longer yours to change" for a refusal, and the try-again line only for a failure on the way. The same rule, that a 4xx answer stands while a failing server, a timeout or a rate limit may pass, now lives in one place and is shared with the offline cache. Behind the scenes the API and the live connection now decide who may enter a workspace (terms, a picture, two-factor where required) through one shared rule with one set of words, and the app reads whether an issue is finished from the same rule as the server.',
+    checked:
+      'New tests cover the shared entry rule and which errors count as refusals. The realtime, direct message, picture and two-factor tests pass, and a security review of the entry change found no change in who is let in.',
+  },
+  {
+    date: '2026-12-23',
     area: 'Site',
     title: 'One header and a plainer first screen on every public page',
     brief:

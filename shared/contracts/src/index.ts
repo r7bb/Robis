@@ -1,6 +1,7 @@
 // First, before any schema: see the file.
 import './no-eval.ts';
 
+export * from './admission.ts';
 export * from './asks.ts';
 export * from './avatars.ts';
 export * from './board-layout.ts';

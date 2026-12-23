@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Move to when I am back says which issues cannot move** (2026-12-23).
+  When some issues do not move, the home now says which are no longer yours
+  to change and which may move on a second try, instead of asking you to try
+  them all again.
 - **One header and a plainer first screen on every public page**
   (2026-12-23). The landing page shows what Robis is and how to start under
   the name straight away, and every public page shares one header, one set

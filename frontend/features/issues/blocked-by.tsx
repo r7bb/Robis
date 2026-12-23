@@ -1,6 +1,6 @@
 'use client';
 
-import { contracts, type ResponseOf } from '@robis/shared';
+import { contracts, isClosed, type ResponseOf } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { type FormEvent, useRef, useState } from 'react';
@@ -13,8 +13,6 @@ import { useOnIssueKey } from './use-issue-keys.ts';
 
 type Blocks = ResponseOf<(typeof contracts)['issues.blocks']>;
 type Related = Blocks['blockedBy'][number];
-
-const FINISHED = new Set(['DONE', 'CANCELED']);
 
 const DAY = dateFormat({ weekday: 'short', day: 'numeric', month: 'short' });
 
@@ -199,7 +197,7 @@ function RelatedRow({
   removeLabel?: string;
   onRemove?: () => void;
 }) {
-  const finished = FINISHED.has(issue.status);
+  const finished = isClosed(issue.status);
   const late = dueAfterThis(issue, ownDueOn) && issue.dueOn && ownDueOn;
   return (
     <li className="flex items-baseline gap-2 text-sm">

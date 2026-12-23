@@ -8,7 +8,7 @@ import {
   CaretUpIcon,
   ColumnsIcon,
 } from '@phosphor-icons/react';
-import { type Avatar as AvatarRef, TABLE_COLUMNS, TABLE_GROUPS } from '@robis/shared';
+import { type Avatar as AvatarRef, isClosed, TABLE_COLUMNS, TABLE_GROUPS } from '@robis/shared';
 import type { LocalIssue } from '@robis/sync';
 import Link from 'next/link';
 import { type KeyboardEvent, type MouseEvent, useId, useState } from 'react';
@@ -441,7 +441,7 @@ function Cell({
 }
 
 function DueCell({ issue }: { issue: LocalIssue }) {
-  const finished = issue.status === 'DONE' || issue.status === 'CANCELED';
+  const finished = isClosed(issue.status);
   return (
     <td className="whitespace-nowrap px-3 py-2">
       <span className="flex">

@@ -1,3 +1,4 @@
+import { isClosed } from '@robis/shared';
 import { dateFormat } from './i18n/format.ts';
 
 /**
@@ -90,8 +91,5 @@ export function lateCount(
   items: readonly { dueOn?: string | null; status: string }[],
   today: string,
 ): number {
-  return items.filter(
-    (item) =>
-      item.dueOn && item.dueOn < today && item.status !== 'DONE' && item.status !== 'CANCELED',
-  ).length;
+  return items.filter((item) => item.dueOn && item.dueOn < today && !isClosed(item.status)).length;
 }

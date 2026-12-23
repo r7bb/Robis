@@ -239,6 +239,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Move to when I am back says which issues cannot move.** When some issues
+  do not move, the home now says which are no longer yours to change and
+  which may move on a second try, instead of asking you to try them all
+  again.
 - **One header and a plainer first screen on every public page.** The
   landing page shows what Robis is and how to start under the name straight
   away, and every public page shares one header, one set of links and one
@@ -247,9 +251,6 @@ no write lost and nothing done twice.
   a key say it to screen readers once instead of reading the keycap aloud,
   loading boxes say they are loading, and the browser bar takes the colour
   of your theme.
-- **A blocker declined in triage frees what waited on it.** Declining an
-  issue in triage, or marking it a copy, now tells whoever has the work it
-  was blocking that they can start, as cancelling any other issue does.
 
 <!-- latest:end -->
 

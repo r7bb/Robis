@@ -1,5 +1,6 @@
 'use client';
 
+import { isClosed } from '@robis/shared';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useStars } from '../issues/star-issue.tsx';
@@ -34,7 +35,7 @@ export function StarredIssues({ workspaceId }: { workspaceId: string }) {
               >
                 <span className="shrink-0 font-mono text-[11px] text-faint">{star.key}</span>
                 <span
-                  className={`min-w-0 flex-1 truncate ${star.status === 'DONE' || star.status === 'CANCELED' ? 'line-through decoration-faint' : ''}`}
+                  className={`min-w-0 flex-1 truncate ${isClosed(star.status) ? 'line-through decoration-faint' : ''}`}
                 >
                   {star.title}
                 </span>

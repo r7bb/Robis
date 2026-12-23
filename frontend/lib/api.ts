@@ -22,6 +22,17 @@ export class ApiError extends Error {
 }
 
 /**
+ * Whether the server turned the request down for good (a 4xx), as opposed
+ * to failing or asking for patience (5xx, 408, 429), or the network not
+ * answering at all. A refusal will not change by trying the same thing again.
+ */
+export function isRefusal(error: unknown): error is ApiError {
+  return (
+    error instanceof ApiError && error.status < 500 && error.status !== 408 && error.status !== 429
+  );
+}
+
+/**
  * Every call sends the session cookie. The API is on a different port, so
  * without `credentials: 'include'` the browser would omit it and every request
  * would look unauthenticated.
