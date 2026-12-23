@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-442 routes.
+443 routes.
 
 ## activity
 
@@ -2183,6 +2183,14 @@ Save a message to come back to; saving it twice is once. At most 200 here. Nobod
 
 - Answers: 204
 - Name: `messages.save`
+
+### `POST /workspaces/{workspaceId}/messages/broadcast`
+
+Post the same words to several rooms at once, at most 10, each as a message of its own: all of them land, or none does. Words only; a room outside the workspace refuses the lot.
+
+- Body: `body` (required), `channelIds` (required)
+- Answers: 201
+- Name: `messages.broadcast`
 
 ## mutes
 

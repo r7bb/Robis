@@ -26,6 +26,7 @@ import { pollsFor } from '../polls/wire.ts';
 import { asksOn } from './asks.ts';
 import { reactionsFor, savedAmong } from './chat-reads.ts';
 import { tellMentioned } from './message-mentions.ts';
+import { announceMessage, storeMessage } from './message-post.ts';
 import { answeredIn, quoteOf, replyQuotes } from './message-replies.ts';
 
 /**
@@ -334,28 +335,21 @@ export async function channelRoutes(app: FastifyInstance, opts: { db: Database }
         ? await answeredIn(db, workspaceId, channelId, input.replyToId)
         : null;
 
-      const [created] = await db
-        .insert(messages)
-        .values({ workspaceId, channelId, authorId: user.id, body: input.body, replyToId })
-        .returning();
-
-      // Published after the insert commits. Fanning out first would tell
-      // clients to fetch a message that is not yet readable.
-      await publishEvent(db, {
-        type: 'message.created',
+      const created = await storeMessage(db, {
         workspaceId,
-        channelId,
-        messageId: created!.id,
-        actorId: user.id,
+        channelId: channel.id,
+        authorId: user.id,
+        body: input.body,
+        replyToId,
       });
-      await tellMentioned(
+      await announceMessage(
         db,
         {
           workspaceId,
           actorId: user.id,
-          channelId,
+          channelId: channel.id,
           channelName: channel.name,
-          messageId: created!.id,
+          messageId: created.id,
           text: input.body,
         },
         request.log,
@@ -364,7 +358,7 @@ export async function channelRoutes(app: FastifyInstance, opts: { db: Database }
       const quotes = await replyQuotes(db, workspaceId, [replyToId]);
       return {
         message: {
-          ...messageWire(created!),
+          ...messageWire(created),
           authorName: user.name,
           replyTo: quoteOf(quotes, replyToId),
         },

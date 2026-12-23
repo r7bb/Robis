@@ -104,6 +104,33 @@ export function useSendMessage(workspaceId: string, channelId: string | null) {
 }
 
 /**
+ * The same words to several rooms at once (Also send to): all of them, or
+ * none. Each room's copy goes in by id, as one sent alone does, and each
+ * room is read again.
+ */
+export function useBroadcastMessage(workspaceId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ body, channelIds }: { body: string; channelIds: readonly string[] }) =>
+      call(contracts['messages.broadcast'], {
+        params: { workspaceId },
+        body: { body, channelIds: [...channelIds] },
+      }),
+    onSuccess: (answer) => {
+      for (const message of answer.messages) {
+        const key = messagesKey(workspaceId, message.channelId);
+        queryClient.setQueryData<InfiniteData<MessagePage>>(key, (data) =>
+          withSentMessage(data, message),
+        );
+        queryClient.invalidateQueries({ queryKey: key });
+      }
+      queryClient.invalidateQueries({ queryKey: ['discussion', workspaceId] });
+    },
+  });
+}
+
+/**
  * Post a picture to the room (B2): a pasted screenshot or a photo, as its
  * own message. Each gets a key of its own, so a retry after a lost answer
  * is the same picture, not a second one.

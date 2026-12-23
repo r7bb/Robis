@@ -1,6 +1,6 @@
 'use client';
 
-import type { Avatar as AvatarRef } from '@robis/shared';
+import type { AnswerReminderChoice, Avatar as AvatarRef } from '@robis/shared';
 import { can, type Role } from '@robis/shared';
 import { useCallback, useMemo, useState } from 'react';
 import { ApiError } from '../../lib/api.ts';
@@ -9,6 +9,7 @@ import { useOnline } from '../../lib/use-online.ts';
 import { Summarise } from '../assist/summarise.tsx';
 import { useRemindAfterSend } from '../reminders/use-answer-reminders.ts';
 import type { ChatDraft } from '../workspace/chat-controls.tsx';
+import { useAlsoSend } from './also-send.tsx';
 import { Composer } from './composer.tsx';
 import { MarkUnreadProvider } from './mark-unread.tsx';
 import { MessageList } from './message-list.tsx';
@@ -33,8 +34,11 @@ import { useTyping } from './use-typing.ts';
 const CHANNEL_SUMMARY_FROM = 10;
 
 /** The words of a message sent and not yet answered for, shown as your bubble meanwhile. */
-function onItsWay(send: { isPending: boolean; variables?: { body: string } }): string | null {
-  return send.isPending ? (send.variables?.body ?? null) : null;
+function onItsWay(
+  send: { isPending: boolean; variables?: { body: string } },
+  otherwise: string | null = null,
+): string | null {
+  return send.isPending ? (send.variables?.body ?? null) : otherwise;
 }
 
 /** Turn a thrown value into something worth showing a person; else what else went wrong. */
@@ -96,6 +100,13 @@ export function ChatView({
   const place = useReadPlace(workspaceId, channelId, messages.at(-1)?.id);
   const readers = useRoomReaders(workspaceId, channelId, messages.at(-1)?.id);
   const reply = useReplying(channel, can(role, 'message:create') && online, messages);
+  const also = useAlsoSend({
+    workspaceId,
+    here: channelId,
+    replying: Boolean(reply.replyToId),
+    pollOpen: Boolean(poll.toggle?.open),
+    disabled: !canWrite,
+  });
   const markUnread = useMemo(
     () => ({ me: currentUserId, markUnreadFrom: place.markUnreadFrom }),
     [currentUserId, place.markUnreadFrom],
@@ -143,7 +154,7 @@ export function ChatView({
               hasOlder={Boolean(history.hasNextPage)}
               loadingOlder={history.isFetchingNextPage}
               readers={readers}
-              sending={onItsWay(send)}
+              sending={onItsWay(send, also.sending)}
             />
           </MarkUnreadProvider>
         </ReplyProvider>
@@ -173,24 +184,29 @@ export function ChatView({
         channelName={channel?.name ?? ''}
         disabled={!canWrite}
         offline={!online}
-        sending={send.isPending}
-        error={messageFor(send.error ?? picture.error ?? schedule.error, remindNoAnswer.failure)}
-        onSchedule={(body, at) => schedule.mutateAsync({ body, at })}
+        sending={send.isPending || also.pending}
+        error={messageFor(
+          send.error ?? also.error ?? picture.error ?? schedule.error,
+          remindNoAnswer.failure,
+        )}
+        onSchedule={also.unlessSeveral((body, at) => schedule.mutateAsync({ body, at }))}
         offerNoAnswer
         poll={poll.toggle}
-        onSend={(body, noAnswer) =>
-          send.mutate(
-            { body, replyToId: reply.replyToId },
-            {
-              onSuccess: (answer, asked) => {
-                setJustSent({ id: answer.message.id, body });
-                reply.sent(asked.replyToId);
-                remindNoAnswer.sent(answer.message.id, noAnswer);
-              },
-            },
-          )
+        tools={also.button}
+        onSend={sendFromBox({
+          send,
+          also,
+          reply,
+          remindNoAnswer,
+          onSent: setJustSent,
+          onRefused: (body) => setRestored({ text: body, at: Date.now() }),
+        })}
+        above={
+          <>
+            {reply.bar}
+            {also.bar}
+          </>
         }
-        above={reply.bar}
         onEscape={reply.escape}
         onPicture={(image) => picture.mutate(image)}
         sendingPicture={picture.isPending}
@@ -202,6 +218,50 @@ export function ChatView({
       />
     </section>
   );
+}
+
+/**
+ * The box's Send: the same words to every room picked with Also send to, or
+ * to this room alone, as a reply when one is being written.
+ */
+function sendFromBox({
+  send,
+  also,
+  reply,
+  remindNoAnswer,
+  onSent,
+  onRefused,
+}: {
+  send: ReturnType<typeof useSendMessage>;
+  also: ReturnType<typeof useAlsoSend>;
+  reply: ReturnType<typeof useReplying>;
+  remindNoAnswer: ReturnType<typeof useRemindAfterSend>;
+  /** A message sent to this room alone, which can still be taken back. */
+  onSent: (sent: { id: string; body: string }) => void;
+  /** Words several rooms refused, to put back in the box. */
+  onRefused: (body: string) => void;
+}) {
+  return (body: string, noAnswer: AnswerReminderChoice | null) => {
+    if (also.several) {
+      send.reset();
+      also.send(body, {
+        here: (messageId) => remindNoAnswer.sent(messageId, noAnswer),
+        refused: () => onRefused(body),
+      });
+      return;
+    }
+    also.reset();
+    send.mutate(
+      { body, replyToId: reply.replyToId },
+      {
+        onSuccess: (answer, asked) => {
+          onSent({ id: answer.message.id, body });
+          reply.sent(asked.replyToId);
+          remindNoAnswer.sent(answer.message.id, noAnswer);
+        },
+      },
+    );
+  };
 }
 
 /** The room's name and topic, with a summary once it is busy enough to want one. */

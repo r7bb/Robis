@@ -16,7 +16,8 @@ status, assignee, due day and whether it is blocked when the pointer rests
 on it or Tab reaches it; the issue is read only while the card shows. A
 room can hold a poll: a question with two to ten answers, posted as a
 message, where everyone votes, sees who chose what as votes come in, and
-whoever started it can close it.
+whoever started it can close it. One message can go to up to ten rooms at
+once, each copy landing as a message of its own, all of them or none.
 
 **Spaces.** Topics where a question, idea, discussion or tip gets a
 thread, replies nest, whoever asked marks the answer, and a thread can link

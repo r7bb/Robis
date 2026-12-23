@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Send one message to several rooms at once.** Also send to, beside the
+  chat box, picks up to nine other rooms for the next message: the same
+  words land in each of them as a message of their own, all together or not
+  at all.
 - **Reply to a mention straight from the inbox.** A mention, a comment on
   your issue, a reply in a space, an ask in chat or a direct message now has
   Reply in the inbox, or R from the keyboard: the answer goes where it was
@@ -276,10 +280,6 @@ no write lost and nothing done twice.
   page's header now has a Pause motion button. One press holds everything
   that moves on its own, from the opening's drifting tiles to the lines that
   step the panels on, and the page remembers it on the next visit.
-- **A soft light follows the pointer across the landing tiles.** On the
-  landing page, a mouse moving over the feature tiles and the rest-of-Robis
-  panel now carries a faint light with it, and the edge of a tile brightens
-  a little where the pointer is near.
 
 <!-- latest:end -->
 

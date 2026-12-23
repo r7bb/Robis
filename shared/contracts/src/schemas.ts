@@ -6,6 +6,7 @@ import { DUE_FILTERS } from './due-filter.ts';
 import { ESTIMATE_MINUTES_MAX } from './durations.ts';
 import { ESTIMATE_FILTERS } from './estimate-filter.ts';
 import {
+  BROADCAST_ROOMS_MAX,
   CHANNEL_NAME_MAX_LENGTH,
   COMMENT_MAX_LENGTH,
   MEETING_MAX_MINUTES,
@@ -443,6 +444,21 @@ export const createMessageSchema = z.object({
   body: messageBodySchema,
 });
 export type CreateMessageInput = z.infer<typeof createMessageSchema>;
+
+/**
+ * The same words to several rooms at once (an announcement): each room
+ * named once, as an id, case aside, and no more than BROADCAST_ROOMS_MAX.
+ */
+export const broadcastMessageSchema = z.object({
+  body: messageBodySchema,
+  channelIds: z
+    .array(uuid)
+    .min(1)
+    .max(BROADCAST_ROOMS_MAX)
+    .refine((ids) => new Set(ids.map((id) => id.toLowerCase())).size === ids.length, {
+      message: 'Name each room once',
+    }),
+});
 
 export const listMessagesQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(MESSAGE_PAGE_SIZE),

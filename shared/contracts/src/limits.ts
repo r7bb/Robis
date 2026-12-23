@@ -18,6 +18,11 @@ export const EMAIL_VERIFICATION_TTL_MINUTES = 24 * 60;
 
 /** Longest a single chat message may be. Generous: chat is where people paste. */
 export const MESSAGE_MAX_LENGTH = 4000;
+/**
+ * The most rooms one message may go to at once, the room it is written in
+ * among them: an announcement to a few teams, not a mailing list.
+ */
+export const BROADCAST_ROOMS_MAX = 10;
 /** How much of the message a reply answers is quoted above it: the gist, not the whole. */
 export const REPLY_EXCERPT_MAX = 140;
 

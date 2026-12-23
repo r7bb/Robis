@@ -1,6 +1,7 @@
 import { z } from 'zod';
-import { MESSAGE_REACTIONS, SAVED_MESSAGES_MAX } from '../limits.ts';
+import { BROADCAST_ROOMS_MAX, MESSAGE_REACTIONS, SAVED_MESSAGES_MAX } from '../limits.ts';
 import {
+  broadcastMessageSchema,
   createChannelSchema,
   createMessageSchema,
   listMessagesQuerySchema,
@@ -140,6 +141,15 @@ export const channelContracts = {
     body: createMessageSchema.extend({ replyToId: uuid.optional() }),
     status: 201,
     response: z.object({ message }),
+  }),
+  'messages.broadcast': contract({
+    method: 'POST',
+    path: '/workspaces/:workspaceId/messages/broadcast',
+    summary: `Post the same words to several rooms at once, at most ${BROADCAST_ROOMS_MAX}, each as a message of its own: all of them land, or none does. Words only; a room outside the workspace refuses the lot.`,
+    params: workspaceParams,
+    body: broadcastMessageSchema,
+    status: 201,
+    response: z.object({ messages: z.array(message) }),
   }),
   'messages.createImage': contract({
     method: 'POST',

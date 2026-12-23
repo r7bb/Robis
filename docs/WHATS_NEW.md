@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Send one message to several rooms at once** (2026-12-23). Also send to,
+  beside the chat box, picks up to nine other rooms for the next message:
+  the same words land in each of them as a message of their own, all
+  together or not at all.
 - **Reply to a mention straight from the inbox** (2026-12-23). A mention, a
   comment on your issue, a reply in a space, an ask in chat or a direct
   message now has Reply in the inbox, or R from the keyboard: the answer

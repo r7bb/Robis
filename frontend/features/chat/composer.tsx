@@ -58,6 +58,7 @@ export function Composer({
   onEscape,
   offerNoAnswer = false,
   poll = null,
+  tools = null,
 }: {
   /** Whose members an @name suggests. */
   workspaceId: string;
@@ -83,6 +84,8 @@ export function Composer({
   offerNoAnswer?: boolean;
   /** Offers a poll beside the box (a room's): whether its panel is open, and opening or closing it. */
   poll?: PollToggle | null;
+  /** More under the box, after the rest: a room's Also send to. */
+  tools?: ReactNode;
   /** Text to put in the box, from a Discuss button; a new `at` puts it again. */
   draft?: ChatDraft | null;
   /** Called once the draft is in the box, so it is not put in again. */
@@ -270,6 +273,7 @@ export function Composer({
           onPutReply={putReply}
           noAnswer={offerNoAnswer ? { value: noAnswer, onChange: setNoAnswer } : null}
           poll={poll}
+          tools={tools}
         />
         <p className="composer-keys min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap text-right text-[10px] text-faint">
           <kbd className="rounded border border-line px-1">Enter</kbd> to send,{' '}
@@ -317,8 +321,8 @@ function PollButton({ open, onToggle, disabled }: PollToggle & { disabled: boole
 }
 
 /**
- * Under the box, left: Photo and Camera, saved replies, a poll, and "remind
- * me if no one answers" where the box offers them.
+ * Under the box, left: Photo and Camera, saved replies, a poll, "remind me
+ * if no one answers" and Also send to, where the box offers them.
  */
 function BoxTools({
   disabled,
@@ -327,6 +331,7 @@ function BoxTools({
   onPutReply,
   noAnswer,
   poll,
+  tools,
 }: {
   disabled: boolean;
   onPicture?: (image: Blob) => void;
@@ -337,17 +342,21 @@ function BoxTools({
     onChange: (choice: AnswerReminderChoice | null) => void;
   } | null;
   poll: PollToggle | null;
+  tools: ReactNode;
 }) {
   return (
     // `[&>div]:flex`: Replies comes in its own box, which as a block would
     // sit its button on a text line, lower than Photo and Camera.
-    <div className="flex shrink-0 items-center gap-0.5 [&>div]:flex">
+    // `relative`: a list that opens from the last of the tools (Also send to)
+    // starts at the row's left edge, so it stays on a phone's screen.
+    <div className="relative flex shrink-0 items-center gap-0.5 [&>div]:flex">
       {onPicture ? (
         <PictureButtons disabled={disabled} sending={sendingPicture} onPicture={onPicture} />
       ) : null}
       <ReplyPicker above look="icon" disabled={disabled} onPick={onPutReply} />
       {poll ? <PollButton {...poll} disabled={disabled} /> : null}
       {noAnswer ? <NoAnswerChoice {...noAnswer} disabled={disabled} /> : null}
+      {tools}
     </div>
   );
 }

@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-23',
     area: 'Product',
+    title: 'Send one message to several rooms at once',
+    brief:
+      'Also send to, beside the chat box, picks up to nine other rooms for the next message: the same words land in each of them as a message of their own, all together or not at all.',
+    summary:
+      "An announcement, or the same heads-up to a few teams, used to mean pasting the words into one room after another. Now a megaphone button under a room's message box, named Also send to, opens a list of the workspace's other rooms to tick, with a box to find one by name once there are seven or more. Up to ten rooms in all, this one included; once nine are ticked the rest wait until one is taken off. The rooms picked show above the box as Also to #design, #ops, each with a button to take it off. Enter then sends the words to this room and every picked room, each as a message of its own that is read, quoted, pinned and searched there like any other, and anyone it names with an @ is told in each room, as they would be. Once sent, the picks are let go and a short line says Sent to #general, #design and #ops. It is words only: while rooms are picked Send later is put away, and a reply or a poll goes to this room alone, so while one is being written the button is hidden and a line says which rooms the words will not reach. Pictures go to this room only, as the list says. The server takes the lot in one go: every room must be in the workspace, or none of the messages is stored. A refused send says why and puts the words back in the box. Picks belong to the room they were made in, and a room deleted meanwhile drops out.",
+    checked:
+      'Integration tests against Postgres check that the same words land in each room named in the order named, that a room in another workspace or one that does not exist refuses the whole message with nothing stored, that more than ten rooms, a room named twice (case aside) or none at all is refused, that the words are held to the rules of one message (not blank, at most 4,000 characters), that a guest may send one as a guest may post a message while someone outside the workspace is refused as for a single message and a signed-out request is 401, that an @mention tells the person once in each room with that room named, that each copy goes out on the same live event a single message has, and that the seventh in a minute waits. Unit tests check the rooms on offer and the find box, the most that can be picked, that picks stay with their room and drop a deleted room, where the next message goes, the notes while a reply or poll is written, and the room lists in words. The existing chat and message tests still pass. Not run in a browser or against a live server. Lint on the changed files, typecheck, knip and the docs link check pass.',
+    feature: {
+      name: 'Also send to',
+      where: "Chat: the megaphone button under a room's message box",
+      layers: [
+        'Screen: a list of the other rooms to tick, with a find box from seven rooms, the picks as removable chips above the box, a Sent to line once sent, and plain notes where a reply or a poll keeps the words in this room',
+        'API: POST /workspaces/:workspaceId/messages/broadcast with the words and up to ten room ids; message posting rights checked once, every room checked to be in the workspace, six a minute, and the same live event and @mention notices as one message per room',
+        'Data: one message per room, stored in a single transaction so all of them land or none does; nothing new is kept',
+      ],
+    },
+  },
+  {
+    date: '2026-12-23',
+    area: 'Product',
     title: 'Reply to a mention straight from the inbox',
     brief:
       'A mention, a comment on your issue, a reply in a space, an ask in chat or a direct message now has Reply in the inbox, or R from the keyboard: the answer goes where it was said, the entry is marked read and Sent links to it there.',

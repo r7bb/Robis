@@ -92,6 +92,7 @@ import { bulkIssueRoutes } from './routes/issues-bulk.ts';
 import { labelRoutes } from './routes/labels.ts';
 import { meetingRoutes } from './routes/meetings.ts';
 import { memberRoutes } from './routes/members.ts';
+import { messageBroadcastRoutes } from './routes/message-broadcast.ts';
 import { messageImageRoutes } from './routes/message-images.ts';
 import { messagePinRoutes } from './routes/message-pins.ts';
 import { myMeetingRoutes } from './routes/my-meetings.ts';
@@ -437,6 +438,7 @@ export function buildApp({
   app.register(documentRoutes, { db });
   app.register(documentVersionRoutes, { db });
   app.register(channelRoutes, { db });
+  app.register(messageBroadcastRoutes, { db });
   app.register(messagePinRoutes, { db });
   app.register(askRoutes, { db });
   app.register(channelInsightRoutes, { db });
