@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-23',
+    area: 'Product',
+    title: 'Chat leaves the page room on a smaller window',
+    brief:
+      'On a laptop sized window, the chat beside the page now narrows so the page keeps room for itself, instead of hiding its right side.',
+    summary:
+      'The chat beside the page could take half the window, which did not count the sidebar. On a window 1024 wide that left the page 320, and the end of the board toolbar, the People settings, the Spaces side list and more sat under the chat. The chat now also leaves the page at least 480 beside the sidebar, so at 1024 it opens 320 wide; drag its edge and it stops there. On windows 1440 and wider nothing changes, and at 1280 it still opens at its usual 480.',
+    checked:
+      'On the live demo at 1024 wide with chat open, a script that lists anything running past the page edge, outside a part that scrolls, found it on the board, calendar, People, Direct and Spaces; at 1280 it found nothing on all 18 pages. A unit test checks that the page keeps 480 beside the sidebar from 1024 to 1920, that 1024 opens the chat at 320 and that 1280 still opens it at 480; it failed before the change. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-23',
     area: 'Site',
     title: 'Still pages report their first paint again',
     brief:

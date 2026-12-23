@@ -20,6 +20,13 @@ const EARLIER_DEFAULT_WIDTHS: ReadonlySet<number> = new Set([360, 432]);
 export const CHAT_MIN_WIDTH = 300;
 /** The board keeps at least this share of the window. */
 const MAX_SHARE = 0.5;
+/** The sidebar's width (`w-56`), always shown where the panel sits beside the page. */
+const SIDEBAR_WIDTH = 224;
+/**
+ * And the page between the sidebar and the panel keeps at least this much:
+ * half the window alone left a 1024 window's page 320 wide, under the chat.
+ */
+const PAGE_MIN_WIDTH = 480;
 /** One arrow press on the edge. */
 export const CHAT_STEP = 24;
 
@@ -46,7 +53,9 @@ function read(): PanelState {
 
 /** The widest the panel may be in a window this wide. */
 function chatMaxWidth(viewport: number): number {
-  return Math.max(CHAT_MIN_WIDTH, Math.floor(viewport * MAX_SHARE));
+  const share = Math.floor(viewport * MAX_SHARE);
+  const besidePage = viewport - SIDEBAR_WIDTH - PAGE_MIN_WIDTH;
+  return Math.max(CHAT_MIN_WIDTH, Math.min(share, besidePage));
 }
 
 /** Within the limits for a window this wide. */

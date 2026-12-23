@@ -268,16 +268,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Chat leaves the page room on a smaller window.** On a laptop sized
+  window, the chat beside the page now narrows so the page keeps room for
+  itself, instead of hiding its right side.
 - **Still pages report their first paint again.** Quiet pages such as
   Privacy and the guides now tell the browser they have drawn their words as
   soon as they have, so speed checks and search engines see a fast page.
 - **The How it works heading reads clearly on the light page.** The quieter
   lines of the big heading on How it works were a shade too faint on the
   light page. They are a little darker now.
-- **The example card on the landing reads clearly when a part is lit.** The
-  small labels on the landing page example issue card were a shade too faint
-  on the lime of a lit part. They are darker now and read clearly on lime
-  and on white.
 
 <!-- latest:end -->
 

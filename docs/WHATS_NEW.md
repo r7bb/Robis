@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Chat leaves the page room on a smaller window** (2026-12-23). On a
+  laptop sized window, the chat beside the page now narrows so the page
+  keeps room for itself, instead of hiding its right side.
 - **Still pages report their first paint again** (2026-12-23). Quiet pages
   such as Privacy and the guides now tell the browser they have drawn their
   words as soon as they have, so speed checks and search engines see a fast

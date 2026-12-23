@@ -14,6 +14,19 @@ describe('the chat panel', () => {
     expect(clampChatWidth(400, 500)).toBe(300);
   });
 
+  test('leaves the page beside the sidebar at least 480 pixels wherever it sits beside it', () => {
+    // 1024: the sidebar's 224 and a 480 chat left the page 320.
+    expect(clampChatWidth(480, 1024)).toBe(320);
+    expect(1024 - 224 - clampChatWidth(480, 1024)).toBeGreaterThanOrEqual(480);
+    // 1280: the usual width still fits, and the most it may be is 576.
+    expect(clampChatWidth(480, 1280)).toBe(480);
+    expect(clampChatWidth(2000, 1280)).toBe(576);
+    for (const viewport of [1024, 1100, 1200, 1280, 1366, 1440, 1920]) {
+      const page = viewport - 224 - clampChatWidth(10_000, viewport);
+      expect(page).toBeGreaterThanOrEqual(480);
+    }
+  });
+
   test('opens and closes on Ctrl and the backquote key only', () => {
     expect(isChatShortcut(key('Backquote', { ctrlKey: true }))).toBe(true);
     expect(isChatShortcut(key('Backquote'))).toBe(false);
