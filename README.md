@@ -239,6 +239,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **The name leads the opening, and the board takes a hand.** Robis now
+  stands large at the left of the first screen and wakes under the pointer,
+  with its R in loose pieces beside it, and the tiles on the board can be
+  dragged from lane to lane.
 - **Scenes instead of screenshots, a bigger board, and questions as coloured
   tabs.** The landing page shows what Robis does in four small scenes that
   play on their own, the board under the promise fills the lower half of the
@@ -246,10 +250,6 @@ no write lost and nothing done twice.
 - **Your day waits for the morning.** Opened in the small hours, Your day on
   the home now plans from nine instead of filling the night with focus
   blocks, and it shows the first five with the rest a click away.
-- **A new mark, a night-to-day opening, and pages that move on by
-  themselves.** Robis has a new logo, an R built from four coloured tiles,
-  and the landing page opens at night with the name alone, then docks it
-  into the header as day rises over the page.
 
 <!-- latest:end -->
 

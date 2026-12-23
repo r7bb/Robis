@@ -10,7 +10,8 @@ import { REPO } from './repo.ts';
  * dark while the dark chapter is behind it (`dark`), so it never sits as a
  * pale bar over a black page.
  *
- * On a phone only Download and the button stay; the rest are in the footer.
+ * On a phone only Download and the button stay, and on the narrowest only
+ * the button; the rest are in the footer.
  */
 
 type NavLink = { label: string; href: string; external?: boolean; phone?: boolean };
@@ -72,7 +73,8 @@ export function PublicHeader({
 
         <div className="ml-auto flex items-center gap-4 whitespace-nowrap text-sm sm:gap-6">
           {LINKS.map((link) => {
-            const shown = link.phone ? '' : 'hidden sm:block';
+            // The narrowest phones keep only the button: Download is in the footer.
+            const shown = link.phone ? 'hidden min-[420px]:block' : 'hidden sm:block';
             const here = link.href === current;
             const tone = here ? loudLink : quietLink;
             const hover = dark ? 'hover:text-[rgb(250_250_248)]' : 'hover:text-content';

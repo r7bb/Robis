@@ -10,6 +10,7 @@ import {
   LANE_KEEP,
   LANES,
   laneOf,
+  moveTile,
   seeded,
   shippedBetween,
   stepBoard,
@@ -27,6 +28,103 @@ const css = (name: string) => readFileSync(join(LANDING, name), 'utf8');
 
 describe('the tile board', () => {
   const DONE = LANES.length - 1;
+
+  describe('a tile moved by hand', () => {
+    test('goes to the end of the lane it is dropped on, leaving the board given alone', () => {
+      // Arrange
+      const before = boardOf(20261223);
+      const snapshot: Board = structuredClone(before);
+      const tile = laneOf(before, 0)[0];
+      if (!tile) throw new Error('the first board has a tile to do');
+
+      // Act
+      const after = moveTile(before, tile.id, 1, seeded(1));
+
+      // Assert
+      expect(before).toEqual(snapshot);
+      expect(laneOf(after, 1).at(-1)?.id).toBe(tile.id);
+      expect(after.tiles).toHaveLength(TILE_COUNT);
+    });
+
+    test('never fills a lane past its share', () => {
+      let board = boardOf(20261223);
+      const random = seeded(3);
+      // Move every Todo tile into In progress, one by one.
+      for (const tile of laneOf(board, 0)) board = moveTile(board, tile.id, 1, random);
+      expect(laneOf(board, 1).length).toBeLessThanOrEqual(LANE_KEEP);
+    });
+
+    test('dropped on Done past what it keeps, the oldest ships and new work arrives', () => {
+      // Arrange: fill Done to what it keeps
+      let board = boardOf(20261223);
+      const random = seeded(5);
+      while (laneOf(board, DONE).length < DONE_KEEP) {
+        const open = board.tiles.find((tile) => tile.lane < DONE);
+        if (!open) break;
+        board = moveTile(board, open.id, DONE, random);
+      }
+      const oldest = laneOf(board, DONE)[0];
+      const dropped = board.tiles.find((tile) => tile.lane < DONE);
+      if (!oldest || !dropped) throw new Error('a board with work left and Done full');
+
+      // Act
+      const after = moveTile(board, dropped.id, DONE, random);
+
+      // Assert
+      expect(after.tiles.some((tile) => tile.id === oldest.id)).toBe(false);
+      expect(laneOf(after, DONE).at(-1)?.id).toBe(dropped.id);
+      expect(laneOf(after, DONE).length).toBe(DONE_KEEP);
+      expect(after.tiles).toHaveLength(TILE_COUNT);
+      expect(laneOf(after, 0).at(-1)?.id).toBe(board.next);
+    });
+
+    test('a drop that means nothing leaves the board as it was', () => {
+      const board = boardOf(20261223);
+      const tile = board.tiles[0];
+      if (!tile) throw new Error('the first board has tiles');
+      const random = seeded(2);
+      expect(moveTile(board, tile.id, tile.lane, random)).toBe(board);
+      expect(moveTile(board, 999, 1, random)).toBe(board);
+      expect(moveTile(board, tile.id, -1, random)).toBe(board);
+      expect(moveTile(board, tile.id, LANES.length, random)).toBe(board);
+    });
+
+    test('a drop on a full Done waits while Todo has no room for new work', () => {
+      const tile = (id: number, lane: number) => ({ id, lane, shape: 'square' as const, tint: 0 });
+      const board: Board = {
+        tiles: [
+          tile(0, 0),
+          tile(1, 0),
+          tile(2, 0),
+          tile(3, 1),
+          tile(4, 1),
+          tile(5, DONE),
+          tile(6, DONE),
+          tile(7, DONE),
+        ],
+        next: 8,
+      };
+      expect(moveTile(board, 3, DONE, seeded(1))).toBe(board);
+      // From Todo itself it makes its own room.
+      expect(moveTile(board, 0, DONE, seeded(1)).tiles).toHaveLength(TILE_COUNT);
+    });
+
+    test('the board moves on by itself afterwards, lanes still within their share', () => {
+      let board = boardOf(20261223);
+      const random = seeded(9);
+      for (let step = 0; step < 500; step += 1) {
+        const tile = board.tiles[Math.floor(random() * board.tiles.length)];
+        board =
+          step % 3 === 0 && tile
+            ? moveTile(board, tile.id, Math.floor(random() * LANES.length), random)
+            : stepBoard(board, random);
+        for (let lane = 0; lane < LANES.length; lane += 1) {
+          expect(laneOf(board, lane).length).toBeLessThanOrEqual(LANE_KEEP);
+        }
+        expect(board.tiles).toHaveLength(TILE_COUNT);
+      }
+    });
+  });
 
   test('lanes stay balanced: none holds more than its share, and Todo never runs dry', () => {
     // Arrange

@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The name leads the opening, and the board takes a hand** (2026-12-23).
+  Robis now stands large at the left of the first screen and wakes under the
+  pointer, with its R in loose pieces beside it, and the tiles on the board
+  can be dragged from lane to lane.
 - **Scenes instead of screenshots, a bigger board, and questions as coloured
   tabs** (2026-12-23). The landing page shows what Robis does in four small
   scenes that play on their own, the board under the promise fills the lower

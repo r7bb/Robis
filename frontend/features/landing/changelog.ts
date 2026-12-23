@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-23',
     area: 'Site',
+    title: 'The name leads the opening, and the board takes a hand',
+    brief:
+      'Robis now stands large at the left of the first screen and wakes under the pointer, with its R in loose pieces beside it, and the tiles on the board can be dragged from lane to lane.',
+    summary:
+      'The first screen was busy: the floating tiles drew the eye away from the name. Now the name stands at the left, larger, and each letter near the pointer lifts a little and grows heavier. The four pieces of its R float close by, about the size they are in the mark, so the name reads as the logo about to come together. The small tiles are fewer and fainter, keep to the open right, and drift aside as the pointer comes near. On the board under the promise, a mouse can pick up a tile and drop it on another lane; the lane under it lights up, the board waits while it is held, and dropping on a full Done ships the oldest tile as the board does by itself. A finger still scrolls the page, and under reduced motion nothing answers the pointer.',
+    checked:
+      'Tests check that the name stands in the gutter rather than the middle, that its letters wake only for a mouse or pen and settle before it travels to the header, that the pieces frame the mark above and below the name at about their own size, and that the small tiles are few, faint and off the name. A moved tile lands at the end of its lane, a full lane refuses it, a drop on a full Done ships the oldest, and five hundred mixed steps and drops keep every lane within its share. Looked at in Chrome on a local build at 1440 by 900 and at phone width.',
+  },
+  {
+    date: '2026-12-23',
+    area: 'Site',
     title: 'Scenes instead of screenshots, a bigger board, and questions as coloured tabs',
     brief:
       'The landing page shows what Robis does in four small scenes that play on their own, the board under the promise fills the lower half of the screen, and the questions sit in a stack of coloured tabs.',

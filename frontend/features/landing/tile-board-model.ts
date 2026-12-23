@@ -118,6 +118,33 @@ function moversOf(board: Board, open: readonly BoardTile[]): readonly BoardTile[
   return fits.length > 0 ? fits : open;
 }
 
+/**
+ * A tile moved by hand: dropped on a lane. It goes to the end of that lane
+ * if the lane has room (Done always has, since it ships). Dropped on Done
+ * past what it keeps, Done's oldest other tile ships and a new one arrives
+ * in Todo, as when the board moves itself; so that drop is refused too
+ * while Todo has no room for it. Anything else (no such tile, its own
+ * lane, a full lane, a lane that is not there) leaves the board as it was. Returns a new board; the one given is left as it was.
+ */
+export function moveTile(board: Board, id: number, lane: number, random: () => number): Board {
+  const tile = board.tiles.find((each) => each.id === id);
+  if (!tile || tile.lane === lane || !Number.isInteger(lane) || lane < 0 || lane > DONE) {
+    return board;
+  }
+  if (lane !== DONE && laneOf(board, lane).length >= LANE_KEEP) return board;
+
+  const moved = [...board.tiles.filter((each) => each !== tile), { ...tile, lane }];
+  const done = moved.filter((each) => each.lane === DONE);
+  if (done.length <= DONE_KEEP) return { tiles: moved, next: board.next };
+
+  if (moved.filter((each) => each.lane === 0).length >= LANE_KEEP) return board;
+  const shipped = done[0];
+  return {
+    tiles: [...moved.filter((each) => each !== shipped), tileOf(board.next, 0, random)],
+    next: board.next + 1,
+  };
+}
+
 /** The tiles in a lane, in the order they arrived there. */
 export function laneOf(board: Board, lane: number): readonly BoardTile[] {
   return board.tiles.filter((tile) => tile.lane === lane);

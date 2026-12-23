@@ -1,6 +1,13 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {
+  type PointerEvent as ReactPointerEvent,
+  type RefObject,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import { MARK_TILES } from '../../components/brand/mark.ts';
 import { useReducedMotion } from '../../lib/use-reduced-motion.ts';
 import {
@@ -9,6 +16,7 @@ import {
   boardOf,
   LANES,
   laneOf,
+  moveTile,
   seeded,
   shippedBetween,
   stepBoard,
@@ -23,6 +31,8 @@ const STEP_MS = 1700;
 /** How long a tile takes to cross to its new lane. */
 const MOVE_MS = 620;
 const EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
+/** How far past the board a tile may be let go and still land on it. */
+const DROP_MARGIN = 48;
 
 /** Each shape cut from the mark: its path and the part of the 32 box it fills. */
 const CUTS: Record<TileShape, { d: string; box: string; wide: number }> = {
@@ -35,6 +45,9 @@ const CUTS: Record<TileShape, { d: string; box: string; wide: number }> = {
  * Work moving across a board, drawn with the mark's own pieces: every
  * couple of seconds a tile steps one lane on, and when Done is full its
  * oldest tile ships and a new one arrives in Todo.
+ *
+ * A mouse can pick a tile up and drop it on another lane; the board holds
+ * still while it does, and a little after.
  *
  * Decoration, so hidden from assistive technology. It moves only while it
  * can be seen and the tab is open, and never under reduced motion. Moves are
@@ -51,12 +64,17 @@ export function TileBoard({ className = '' }: { className?: string }) {
   // The board as last drawn, for the timer to step on from.
   const shown = useRef(board);
   shown.current = board;
+  // While a tile is held, and until this time after, the board waits.
+  const held = useRef(false);
+  const restUntil = useRef(0);
+  const grab = grabber({ boardRef, shown, places, held, restUntil, random, setBoard });
 
   useEffect(() => {
     if (!onScreen || reduced) return;
     let busy = false;
     const timer = window.setInterval(() => {
-      if (document.hidden || busy || faint(boardRef.current)) return;
+      const waiting = held.current || performance.now() < restUntil.current;
+      if (document.hidden || busy || waiting || faint(boardRef.current)) return;
       const current = shown.current;
       const next = stepBoard(current, random.current);
       const gone = shippedBetween(current, next);
@@ -93,6 +111,9 @@ export function TileBoard({ className = '' }: { className?: string }) {
     const origin = host.getBoundingClientRect();
     const now = new Map<number, DOMRect>();
     for (const element of host.querySelectorAll<HTMLElement>('[data-board-tile]')) {
+      // A tile just dropped is still where the pointer left it; its glide
+      // home starts from there (`grabber` noted the place).
+      element.style.transform = '';
       const id = Number(element.dataset.id);
       const box = element.getBoundingClientRect();
       const place = new DOMRect(
@@ -134,7 +155,8 @@ export function TileBoard({ className = '' }: { className?: string }) {
       {LANES.map((name, lane) => (
         <div
           key={name}
-          className="grid content-start gap-[clamp(0.75rem,2vh,1.25rem)] border-t-2 border-content/15 pt-[clamp(0.75rem,2vh,1.25rem)]"
+          data-lane-drop={lane}
+          className="grid content-start gap-[clamp(0.75rem,2vh,1.25rem)] rounded-b-xl border-t-2 border-content/15 pt-[clamp(0.75rem,2vh,1.25rem)] transition-colors duration-200 data-[drop-on]:bg-content/[0.05]"
         >
           <span
             aria-hidden="true"
@@ -147,16 +169,28 @@ export function TileBoard({ className = '' }: { className?: string }) {
             className="flex min-h-[calc(var(--tile)*3+1.5rem)] flex-col items-start gap-[clamp(0.4rem,0.9vw,0.75rem)]"
           >
             {laneOf(board, lane).map((tile) => (
-              <Tile key={tile.id} tile={tile} />
+              <Tile key={tile.id} tile={tile} onGrab={grab} />
             ))}
           </div>
         </div>
       ))}
+      <p
+        aria-hidden="true"
+        className="col-span-4 mt-[clamp(0.5rem,1.5vh,1rem)] hidden text-right text-sm text-content/55 [@media(hover:hover)]:block"
+      >
+        Drag a tile to move it on.
+      </p>
     </div>
   );
 }
 
-function Tile({ tile }: { tile: BoardTile }) {
+function Tile({
+  tile,
+  onGrab,
+}: {
+  tile: BoardTile;
+  onGrab: (event: ReactPointerEvent<SVGSVGElement>, id: number) => void;
+}) {
   const cut = CUTS[tile.shape];
   return (
     <svg
@@ -166,11 +200,113 @@ function Tile({ tile }: { tile: BoardTile }) {
       data-lane={tile.lane}
       viewBox={cut.box}
       focusable="false"
+      onPointerDown={(event) => onGrab(event, tile.id)}
+      className="relative select-none [@media(hover:hover)]:cursor-grab data-[dragging]:z-10 data-[dragging]:cursor-grabbing data-[dragging]:[filter:drop-shadow(0_0.6rem_0.8rem_rgb(0_0_0/0.18))] data-[dragging]:[scale:1.08]"
       style={{ height: 'var(--tile)', width: `calc(var(--tile) * ${cut.wide})` }}
     >
       <path d={cut.d} fill={MARK_TILES[tile.tint]?.fill} />
     </svg>
   );
+}
+
+type GrabParts = {
+  boardRef: RefObject<HTMLDivElement | null>;
+  shown: RefObject<Board>;
+  places: RefObject<Map<number, DOMRect>>;
+  held: RefObject<boolean>;
+  restUntil: RefObject<number>;
+  random: RefObject<() => number>;
+  setBoard: (board: Board) => void;
+};
+
+/**
+ * Picking a tile up with a mouse or a pen (a finger is scrolling the page):
+ * it follows the pointer, the lane under it lights, and let go it moves
+ * there (`moveTile`) and glides into its place from where it was dropped.
+ * A drop the board refuses, or one well off the board, glides it home.
+ */
+function grabber({ boardRef, shown, places, held, restUntil, random, setBoard }: GrabParts) {
+  return (event: ReactPointerEvent<SVGSVGElement>, id: number) => {
+    const host = boardRef.current;
+    if (!host || event.pointerType === 'touch' || event.button !== 0) return;
+    event.preventDefault();
+    const element = event.currentTarget;
+    element.setPointerCapture(event.pointerId);
+    element.dataset.dragging = '';
+    held.current = true;
+    const startX = event.clientX;
+    const startY = event.clientY;
+    let lane: number | null = null;
+
+    const onMove = (move: PointerEvent) => {
+      element.style.transform = `translate(${move.clientX - startX}px, ${move.clientY - startY}px)`;
+      lane = laneAt(host, move.clientX, move.clientY);
+      for (const column of host.querySelectorAll<HTMLElement>('[data-lane-drop]')) {
+        column.toggleAttribute('data-drop-on', Number(column.dataset.laneDrop) === lane);
+      }
+    };
+    const onEnd = (end: PointerEvent) => {
+      element.removeEventListener('pointermove', onMove);
+      element.removeEventListener('pointerup', onEnd);
+      element.removeEventListener('pointercancel', onEnd);
+      for (const column of host.querySelectorAll('[data-lane-drop]')) {
+        column.removeAttribute('data-drop-on');
+      }
+      delete element.dataset.dragging;
+      held.current = false;
+      restUntil.current = performance.now() + STEP_MS;
+
+      const current = shown.current;
+      const next =
+        end.type === 'pointerup' && lane !== null
+          ? moveTile(current, id, lane, random.current)
+          : current;
+      const dx = end.clientX - startX;
+      const dy = end.clientY - startY;
+      if (next === current) {
+        element.style.transform = '';
+        element.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], {
+          duration: MOVE_MS,
+          easing: EASE,
+        });
+        return;
+      }
+      // Its glide into the new lane starts where it was let go.
+      const origin = host.getBoundingClientRect();
+      const box = element.getBoundingClientRect();
+      places.current.set(
+        id,
+        new DOMRect(box.left - origin.left, box.top - origin.top, box.width, box.height),
+      );
+      const gone = shippedBetween(current, next);
+      void Promise.all(gone.map((shipped) => fadeOut(host, shipped))).then(() => setBoard(next));
+    };
+    element.addEventListener('pointermove', onMove);
+    element.addEventListener('pointerup', onEnd);
+    element.addEventListener('pointercancel', onEnd);
+  };
+}
+
+/** The lane under the pointer: the nearest column, if the pointer is on or by the board. */
+function laneAt(host: HTMLElement, x: number, y: number): number | null {
+  const board = host.getBoundingClientRect();
+  const near =
+    x >= board.left - DROP_MARGIN &&
+    x <= board.right + DROP_MARGIN &&
+    y >= board.top - DROP_MARGIN &&
+    y <= board.bottom + DROP_MARGIN;
+  if (!near) return null;
+  let best: number | null = null;
+  let bestDistance = Number.POSITIVE_INFINITY;
+  for (const column of host.querySelectorAll<HTMLElement>('[data-lane-drop]')) {
+    const box = column.getBoundingClientRect();
+    const distance = Math.abs(x - (box.left + box.width / 2));
+    if (distance < bestDistance) {
+      bestDistance = distance;
+      best = Number(column.dataset.laneDrop);
+    }
+  }
+  return best;
 }
 
 /**

@@ -4,10 +4,12 @@
  *
  * Each tile is drawn across the whole mark's box, so moving it means moving
  * its own centre: `centre` is that point on the mark's 32-unit grid. `at`
- * is where on the screen it waits, in percent of the viewport, kept to the
- * corners so the name in the middle stays clear. Written as CSS lengths
- * from the name's own size (`em`) and the viewport's, so the scatter is
- * right before any script has run and the tiles never jump on load.
+ * is where on the screen it waits, in percent of the viewport: loosely
+ * round the mark itself, above and below the name's line, so the eye lands
+ * on the name and the pieces read as its R about to come together. Written
+ * as CSS lengths from the name's own size (`em`), the viewport's and the
+ * gutter the name stands in (`--gutter`), so the scatter is right before
+ * any script has run and the tiles never jump on load.
  */
 
 type Piece = {
@@ -26,14 +28,13 @@ type Piece = {
 
 /** In the order of `MARK_TILES`: stem top, bowl, stem foot, leg. */
 const LAYOUT: readonly Piece[] = [
-  { centre: [8, 8], at: [14, 22], turn: -14, grow: 2.4, wander: [1, -0.6, 6, 9], depth: 0.5 },
-  { centre: [23, 8], at: [84, 24], turn: 16, grow: 2.8, wander: [-0.7, 0.8, -8, 11], depth: 0.8 },
-  { centre: [8, 23], at: [20, 80], turn: 10, grow: 2.2, wander: [0.8, 0.7, 5, 10], depth: 0.6 },
-  { centre: [23, 22], at: [80, 78], turn: -12, grow: 2.6, wander: [-0.9, -0.5, -7, 8], depth: 0.9 },
+  { centre: [8, 8], at: [6, 29], turn: -14, grow: 1.15, wander: [1, -0.6, 6, 9], depth: 0.5 },
+  { centre: [23, 8], at: [25, 27], turn: 16, grow: 1.3, wander: [-0.7, 0.8, -8, 11], depth: 0.8 },
+  { centre: [8, 23], at: [8, 73], turn: 10, grow: 1.1, wander: [0.8, 0.7, 5, 10], depth: 0.6 },
+  { centre: [23, 22], at: [26, 72], turn: -12, grow: 1.2, wander: [-0.9, -0.5, -7, 8], depth: 0.9 },
 ];
 
-/** How wide the whole name is, in `em`, and how tall its mark: to find the mark's corner. */
-const HALF_NAME_EM = 2.62;
+/** Half the mark's height, in `em`: the name's line runs through the screen's middle. */
 const HALF_MARK_EM = 0.75;
 /** The mark is 1.5em across its 32 units. */
 const EM_PER_UNIT = 1.5 / 32;
@@ -46,7 +47,8 @@ function pieceStyle(piece: Piece): Record<string, string> {
   const [x, y] = piece.at;
   const [wx, wy, wr, period] = piece.wander;
   return {
-    '--sx': `calc(${x - 50}vw + ${round(HALF_NAME_EM - cx * EM_PER_UNIT)}em)`,
+    // The mark's left edge stands on the gutter, at the start of the line.
+    '--sx': `calc(${x}vw - var(--gutter) - ${round(cx * EM_PER_UNIT)}em)`,
     '--sy': `calc(${y - 50}svh + ${round(HALF_MARK_EM - cy * EM_PER_UNIT)}em)`,
     '--sr': `${piece.turn}deg`,
     '--ss': String(piece.grow),
@@ -64,7 +66,8 @@ export const PIECES = LAYOUT.map((piece) => ({ ...piece, style: pieceStyle(piece
 
 /**
  * The smaller tiles that float with the four: the same shapes and colours,
- * cut smaller, scattered round the edges of the night screen. When the
+ * cut smaller and fainter, and few, kept to the open right of the night
+ * screen and off the name's line so they never pull the eye from it. When the
  * scroll gathers the four into the mark, these fly out past the edges, each
  * straight away from the middle, so only the mark is left.
  */
@@ -80,16 +83,12 @@ type Spark = {
 };
 
 const SPARK_LAYOUT: readonly Spark[] = [
-  { at: [6, 48], tile: 1, size: 3.6, turn: 18, period: 10 },
-  { at: [33, 12], tile: 3, size: 2.6, turn: -24, period: 8 },
-  { at: [47, 86], tile: 0, size: 3.0, turn: 12, period: 11 },
-  { at: [64, 9], tile: 2, size: 2.2, turn: 30, period: 9 },
-  { at: [94, 52], tile: 3, size: 4.4, turn: -8, period: 12 },
-  { at: [70, 90], tile: 1, size: 2.6, turn: -30, period: 8 },
-  { at: [3, 90], tile: 0, size: 2.0, turn: 40, period: 10 },
-  { at: [96, 12], tile: 2, size: 3.2, turn: -16, period: 9 },
-  { at: [38, 64], tile: 2, size: 1.8, turn: 22, period: 7 },
-  { at: [58, 30], tile: 0, size: 2.2, turn: -36, period: 9 },
+  { at: [58, 13], tile: 3, size: 2.2, turn: -24, period: 8 },
+  { at: [86, 24], tile: 1, size: 2.8, turn: 18, period: 10 },
+  { at: [93, 58], tile: 0, size: 2.0, turn: 12, period: 11 },
+  { at: [80, 84], tile: 2, size: 2.4, turn: 30, period: 9 },
+  { at: [56, 88], tile: 1, size: 1.8, turn: -30, period: 8 },
+  { at: [76, 33], tile: 2, size: 1.6, turn: -16, period: 9 },
 ];
 
 /** How far a spark flies on its way out, in screen widths and heights. */

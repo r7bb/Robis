@@ -149,12 +149,51 @@ describe('the loose tiles', () => {
     }
   });
 
-  test('they wait towards the corners, clear of the name in the middle', () => {
+  test('they frame the mark at the left, above and below the name, never across it', () => {
     for (const piece of PIECES) {
-      const x = Number.parseFloat(piece.style['--sx']?.split('(')[1] ?? '0');
-      const y = Number.parseFloat(piece.style['--sy']?.split('(')[1] ?? '0');
-      expect(Math.abs(x)).toBeGreaterThanOrEqual(25);
-      expect(Math.abs(y)).toBeGreaterThanOrEqual(25);
+      const [x, y] = piece.at;
+      expect(x).toBeLessThanOrEqual(40);
+      expect(Math.abs(y - 50)).toBeGreaterThanOrEqual(18);
+      // Measured from the gutter the name stands in, not the screen's middle.
+      expect(piece.style['--sx']).toContain('var(--gutter)');
+    }
+  });
+
+  test('they stay near the size they are in the mark, so the eye lands on the name', () => {
+    for (const piece of PIECES) expect(piece.grow).toBeLessThanOrEqual(1.4);
+  });
+});
+
+describe('the name at the left', () => {
+  const opening = read('frontend/features/landing/opening.tsx');
+  const css = read('frontend/features/landing/hero.css');
+
+  test('stands in the gutter at the start of the line, not the middle', () => {
+    expect(opening).toContain('justify-items-start');
+    expect(opening).toContain('[--gutter:');
+    expect(opening).not.toContain('place-items-center');
+  });
+
+  test('is a letter at a time, and each wakes under the pointer', () => {
+    expect(opening).toContain('data-letter');
+    expect(css).toMatch(/\[data-letter\] \{[^}]*font-weight: calc\(700 \+ var\(--lift\)/);
+    // Settled again before it travels into the header.
+    expect(css).toMatch(/@keyframes dock \{[^}]*--awake: 0;/);
+  });
+
+  test('a finger scrolling or reduced motion leaves it still', () => {
+    expect(opening).toContain("event.pointerType === 'touch'");
+    expect(opening).toContain("matchMedia('(prefers-reduced-motion: reduce)')");
+  });
+
+  test('the small tiles are few and faint, kept to the right and off the name', () => {
+    expect(SPARKS.length).toBeLessThanOrEqual(6);
+    expect(css).toContain('opacity: calc(0.55 *');
+    for (const spark of SPARKS) {
+      const [x, y] = spark.at;
+      expect(x).toBeGreaterThanOrEqual(50);
+      // Past the name's end, or clear above or below its line.
+      expect(x >= 76 || Math.abs(y - 50) >= 17).toBe(true);
     }
   });
 });

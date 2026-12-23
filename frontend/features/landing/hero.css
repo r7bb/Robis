@@ -77,6 +77,13 @@
   initial-value: 0;
 }
 
+/* How awake the name is to the pointer: gone as it travels to the header. */
+@property --awake {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
 @property --day {
   syntax: "<number>";
   inherits: true;
@@ -157,7 +164,27 @@
   /* `--out` runs from 0 to 1 as the scroll sends the small tiles away. */
   transform: translate(calc(var(--ex) * var(--out)), calc(var(--ey) * var(--out)))
     rotate(calc(var(--out) * 90deg));
-  opacity: calc(0.85 * (1 - var(--out) * var(--out)));
+  opacity: calc(0.55 * (1 - var(--out) * var(--out)));
+}
+
+/* Where a small tile floats, nudged away by the pointer (`opening.tsx`). */
+[data-spark-at] {
+  translate: var(--px, 0px) var(--py, 0px);
+  transition: translate 900ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/*
+ * The name wakes under the pointer: a letter near it grows heavier and
+ * lifts a little, and settles again as the pointer moves on.
+ */
+[data-letter] {
+  --lift: calc(var(--near, 0) * var(--awake));
+  display: inline-block;
+  font-weight: calc(700 + var(--lift) * 200);
+  translate: 0 calc(var(--lift) * -0.06em);
+  transition:
+    font-weight 450ms cubic-bezier(0.16, 1, 0.3, 1),
+    translate 450ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /*
@@ -433,6 +460,7 @@
   to {
     translate: var(--dock-x, 0) var(--dock-y, 0);
     scale: var(--dock-s, 1);
+    --awake: 0;
   }
 }
 
