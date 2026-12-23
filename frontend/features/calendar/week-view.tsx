@@ -33,7 +33,14 @@ import {
   weekOf,
   weekTitle,
 } from './week-model.ts';
-import { DayColumn, DueStrip, HourRail, type Occurrence, time, toneOf } from './week-parts.tsx';
+import {
+  DayColumn,
+  DueStrip,
+  HourRail,
+  meetingSwatch,
+  type Occurrence,
+  time,
+} from './week-parts.tsx';
 import { WeekPicker } from './week-picker.tsx';
 
 /**
@@ -239,7 +246,7 @@ function PhoneDay({
       <ul className="min-w-0 flex-1 space-y-1.5 text-sm">
         {meetings.map((m) => (
           <li key={`${m.meetingId}-${m.week}`} className="flex items-center gap-2 text-content">
-            <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${toneOf(m).dot}`} />
+            <span aria-hidden="true" className={`h-2.5 w-2.5 shrink-0 ${meetingSwatch(m)}`} />
             <span className="shrink-0 whitespace-nowrap tabular-nums text-faint">
               {time.format(new Date(m.startsAt))}
             </span>

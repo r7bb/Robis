@@ -5,6 +5,7 @@ import { formatClock } from '../../lib/i18n/format.ts';
 import { meetingState } from '../../lib/today.ts';
 import { type DaySlot, planDay } from './day-plan.ts';
 import { CardLoading, HomeCard } from './home-card.tsx';
+import { WIDGET_TINTS } from './home-widgets.ts';
 import type { AssignedIssue } from './use-overview.ts';
 import { type TodayMeeting, useMinute, useTodayMeetings } from './use-today-meetings.ts';
 
@@ -50,6 +51,7 @@ export function YourDay({
   return (
     <HomeCard
       id="home-your-day"
+      tint={WIDGET_TINTS['your-day']}
       title="Your day"
       aside={now ? <NextUp slots={slots} now={now} /> : null}
     >
@@ -229,7 +231,7 @@ function NextUp({ slots, now }: { slots: readonly Slot[]; now: Date }) {
   const on = meeting.start.getTime() <= now.getTime();
   const inMinutes = Math.round((meeting.start.getTime() - now.getTime()) / MINUTE);
   return (
-    <span className="truncate text-xs text-muted">
+    <span className="truncate text-xs">
       {on
         ? `${meeting.meeting.title} until ${formatClock(meeting.end)}`
         : `${meeting.meeting.title} ${inMinutes <= 60 ? `in ${inMinutes} min` : `at ${formatClock(meeting.start)}`}`}

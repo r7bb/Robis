@@ -12,11 +12,12 @@ import {
   useRef,
   useState,
 } from 'react';
-import { Avatar, patternStyle } from '../../components/ui/avatar.tsx';
+import { Avatar, initialsOf, initialsTone } from '../../components/ui/avatar.tsx';
 import { ApiError, BASE_URL, call, type Me } from '../../lib/api.ts';
 import { segmentedStyle } from '../../lib/segmented.ts';
 import { PhotoEditor } from '../photo-editor/photo-editor.tsx';
 import { CameraCapture } from './camera-capture.tsx';
+import { patternSeeds } from './pattern-seeds.ts';
 import { preparePhoto } from './prepare-photo.ts';
 
 type Mode = 'upload' | 'camera' | 'pattern';
@@ -27,19 +28,16 @@ const MODES: { id: Mode; label: string }[] = [
   { id: 'pattern', label: 'Pick a pattern' },
 ];
 
-const PATTERN_COUNT = 8;
-
 /**
- * Patterns to offer. The first is always the one derived from the account
- * id, so the same person is offered the same "own" pattern on every device;
- * the rest are fresh each time.
+ * Patterns to offer: one in each tint of the colour family. The first is
+ * the pattern already chosen, if there is one, so it shows as picked;
+ * otherwise the one derived from the account id, so the same person is
+ * offered the same "own" pattern on every device. The rest are fresh.
  */
-function seedsFor(userId: string | undefined): string[] {
-  const own = userId ? [`id-${userId.replaceAll('-', '').slice(0, 12)}`] : [];
-  const random = Array.from({ length: PATTERN_COUNT - own.length }, () =>
-    `orb-${Math.random().toString(36).slice(2, 10)}`.slice(0, 32),
-  );
-  return [...own, ...random];
+function seedsFor(user: Me['user'] | undefined): string[] {
+  const chosen = user?.avatar?.kind === 'generated' ? user.avatar.seed : null;
+  const own = chosen ?? (user ? `id-${user.id.replaceAll('-', '').slice(0, 12)}` : null);
+  return patternSeeds(own, `orb-${Math.random().toString(36).slice(2, 10)}`);
 }
 
 async function uploadPhoto(source: Blob): Promise<AvatarRef> {
@@ -89,17 +87,16 @@ export function AvatarPicker({
   const fileInput = useRef<HTMLInputElement>(null);
   const tabsId = useId();
   const [mode, setMode] = useState<Mode>(patternsOnly ? 'pattern' : 'upload');
-  const [seeds, setSeeds] = useState<string[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // A photo chosen and being edited before it is saved.
   const [editing, setEditing] = useState<Blob | null>(null);
 
   const chosen = user?.avatar ?? null;
-  // Built once per account, not per render: a fresh random set on every
-  // render would replace the pattern someone just picked with others.
-  const initialPatterns = useMemo(() => seedsFor(user?.id), [user?.id]);
-  const patterns = seeds ?? initialPatterns;
+  // Built once per account, not per render or per pick: a fresh set each
+  // time would move the pattern someone just picked out from under them.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: deliberately keyed on the account alone
+  const patterns = useMemo(() => seedsFor(user), [user?.id]);
 
   // Held, not depended on: a caller passing a fresh function each render
   // would otherwise re-run this every time.
@@ -278,8 +275,8 @@ export function AvatarPicker({
             chosen={chosen}
             busy={busy}
             compact={align === 'start'}
+            initials={initialsOf(user?.name ?? '?')}
             onPick={(seed) => void choosePattern(seed)}
-            onMore={() => setSeeds(seedsFor(user?.id))}
           />
         ) : null}
       </div>
@@ -342,25 +339,26 @@ function Preview({
 const panelClass = (align: 'center' | 'start') =>
   align === 'center' ? 'mt-5 min-h-[17rem]' : 'mt-5';
 
-/** The patterns to choose from: four to a row on a page of their own, one row within Account. */
+/** The patterns to choose from, one per tint: three to a row on a page of their own, one row within Account. */
 function PatternGrid({
   patterns,
   chosen,
   busy,
   compact,
+  initials,
   onPick,
-  onMore,
 }: {
   patterns: readonly string[];
+  /** Shown on each pattern, so it previews the picture it would make. */
+  initials: string;
   chosen: AvatarRef | null;
   busy: boolean;
   compact: boolean;
   onPick: (seed: string) => void;
-  onMore: () => void;
 }) {
   return (
     <div>
-      <ul className={compact ? 'grid grid-cols-8 gap-2' : 'grid grid-cols-4 gap-3'}>
+      <ul className={compact ? 'grid max-w-sm grid-cols-6 gap-2' : 'grid grid-cols-3 gap-3'}>
         {patterns.map((seed) => {
           const selected = chosen?.kind === 'generated' && chosen.seed === seed;
           return (
@@ -371,26 +369,18 @@ function PatternGrid({
                 aria-pressed={selected}
                 onClick={() => onPick(seed)}
                 disabled={busy}
-                style={patternStyle(seed)}
-                // A plain colour: the preview above shows it with the initials.
-                // No letters here, so the button's name stays its own.
-                className={`aspect-square w-full rounded-full transition-[transform,box-shadow] duration-200 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
+                // The initials as they would look on this tint, hidden from
+                // the button's name, which stays its own label.
+                className={`grid aspect-square w-full place-items-center rounded-full font-medium ${compact ? 'text-xs' : 'text-lg'} ${initialsTone(seed)} transition-[transform,box-shadow] duration-200 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
                   selected ? 'ring-2 ring-content ring-offset-2 ring-offset-surface' : ''
                 }`}
-              />
+              >
+                <span aria-hidden="true">{initials}</span>
+              </button>
             </li>
           );
         })}
       </ul>
-      <button
-        type="button"
-        onClick={onMore}
-        className={`mt-5 block text-sm text-muted underline-offset-4 hover:text-content hover:underline ${
-          compact ? '' : 'mx-auto'
-        }`}
-      >
-        Show me others
-      </button>
     </div>
   );
 }

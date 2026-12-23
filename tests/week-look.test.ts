@@ -4,7 +4,6 @@ import {
   isWeekend,
   nowOn,
   sameDay,
-  toneIndex,
   wallToday,
   weekOf,
   weekTitle,
@@ -63,19 +62,12 @@ describe('the line for now', () => {
   });
 });
 
-describe('days and colours', () => {
+describe('days', () => {
   test('Saturday and Sunday are the weekend', () => {
     expect(isWeekend(day(2026, 11, 28))).toBe(true);
     expect(isWeekend(day(2026, 11, 29))).toBe(true);
     expect(isWeekend(day(2026, 11, 27))).toBe(false);
     expect(sameDay(day(2026, 11, 27), { ...day(2026, 11, 27), hour: 9 })).toBe(true);
-  });
-
-  test('a meeting keeps the same colour slot, within range', () => {
-    const slot = toneIndex('3b1f0d4e-meeting', 5);
-    expect(toneIndex('3b1f0d4e-meeting', 5)).toBe(slot);
-    expect(slot).toBeGreaterThanOrEqual(0);
-    expect(slot).toBeLessThan(5);
   });
 });
 

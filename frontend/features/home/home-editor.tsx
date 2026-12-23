@@ -20,7 +20,8 @@ import {
 import { type DragEvent, type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { Button } from '../../components/ui/primitives.tsx';
 import { Switch } from '../../components/ui/switch.tsx';
-import { columnsOf, WIDGET_NAMES } from './home-widgets.ts';
+import { TINT_CLASSES } from '../../lib/tints.ts';
+import { columnsOf, WIDGET_NAMES, WIDGET_TINTS } from './home-widgets.ts';
 
 type Step = -1 | 1;
 const stepName = (step: Step) => (step === -1 ? 'up' : 'down');
@@ -284,7 +285,8 @@ function Preview({ layout }: { layout: HomeLayout }) {
               {column.map((id) => (
                 <span
                   key={id}
-                  className="home-expand flex min-h-14 flex-1 items-start rounded-lg border border-line bg-surface/70 p-2 text-[11px] leading-tight text-muted"
+                  // In the card's own tint, as its title band is on the home.
+                  className={`home-expand flex min-h-14 flex-1 items-start rounded-lg p-2 text-[11px] font-medium leading-tight ${TINT_CLASSES[WIDGET_TINTS[id]].block} ${TINT_CLASSES[WIDGET_TINTS[id]].ink}`}
                 >
                   {WIDGET_NAMES[id].name}
                 </span>

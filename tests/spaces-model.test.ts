@@ -11,7 +11,6 @@ import {
   repliesLine,
   sortedSpaceHref,
   sortFrom,
-  tileTone,
 } from '@robis/web/features/spaces/spaces-model.ts';
 
 /** The reply tree and the words around a space, as the pages show them. */
@@ -58,10 +57,6 @@ describe('the words around it', () => {
     expect(leaderLine(14, 3)).toBe('14 helpful · 3 answers');
     expect(leaderLine(0, 1)).toBe('1 answer');
     expect(leaderLine(2, 0)).toBe('2 helpful');
-  });
-
-  test('gives a space the same tile colour every time', () => {
-    expect(tileTone('space-1')).toBe(tileTone('space-1'));
   });
 });
 

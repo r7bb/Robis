@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { TINT_CLASSES, TINTS, tintAt, tintOf } from '@robis/web/lib/tints.ts';
+import { markLetter, TINT_CLASSES, TINTS, tintAt, tintOf } from '@robis/web/lib/tints.ts';
 
 const CSS = readFileSync(join(import.meta.dir, '../frontend/app/globals.css'), 'utf8');
 
@@ -62,9 +62,25 @@ describe('tintOf', () => {
 
 describe('tintAt', () => {
   test('cycles through the family in order, negatives included', () => {
-    expect(tintAt(0)).toBe(TINTS[0]);
-    expect(tintAt(TINTS.length)).toBe(TINTS[0]);
-    expect(tintAt(-1)).toBe(TINTS[TINTS.length - 1]);
+    expect(tintAt(0)).toBe('lime');
+    expect(tintAt(1)).toBe('coral');
+    expect(tintAt(TINTS.length)).toBe('lime');
+    expect(tintAt(-1)).toBe('lilac');
+  });
+});
+
+describe('markLetter', () => {
+  test('is the first letter or digit, in capitals', () => {
+    expect(markLetter('design system')).toBe('D');
+    expect(markLetter('  2027 plan')).toBe('2');
+    expect(markLetter('#launch')).toBe('L');
+    expect(markLetter('élan')).toBe('É');
+  });
+
+  test('is never blank', () => {
+    expect(markLetter('🚀')).toBe('🚀');
+    expect(markLetter('   ')).toBe('·');
+    expect(markLetter('')).toBe('·');
   });
 });
 

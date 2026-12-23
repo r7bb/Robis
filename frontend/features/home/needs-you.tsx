@@ -19,6 +19,7 @@ import { useProposalsMine, type WaitingProposal } from '../workflows/use-proposa
 import { AskedOfYou } from './asked-of-you.tsx';
 import { ChangesToApprove } from './changes-to-approve.tsx';
 import { HomeCard, MoreToggle } from './home-card.tsx';
+import { WIDGET_TINTS } from './home-widgets.ts';
 import { DueWhileAwayNote } from './move-when-back.tsx';
 import type { AssignedIssue } from './use-overview.ts';
 
@@ -62,12 +63,9 @@ export function NeedsYou({
   return (
     <HomeCard
       id="home-needs-you"
+      tint={WIDGET_TINTS.assigned}
       title="Needs you"
-      aside={
-        waiting > 0 ? (
-          <span className="text-xs tabular-nums text-muted">{waiting} waiting</span>
-        ) : null
-      }
+      aside={waiting > 0 ? <span className="text-xs tabular-nums">{waiting} waiting</span> : null}
     >
       {changes.length > 0 ? (
         <section aria-labelledby="home-changes-to-approve" className="mb-4">

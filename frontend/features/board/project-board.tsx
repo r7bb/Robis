@@ -25,6 +25,7 @@ import { EmptyView } from '../../components/empty-view.tsx';
 import { SyncStatus } from '../../components/sync-status.tsx';
 import { PriorityBadge } from '../../components/ui/badges.tsx';
 import { ErrorState } from '../../components/ui/primitives.tsx';
+import { TintMark } from '../../components/ui/tint-mark.tsx';
 import { call } from '../../lib/api.ts';
 import {
   filterFromParams,
@@ -341,9 +342,13 @@ export function ProjectBoard({
       </p>
       {/* The board's name and what it is for, then how it syncs and how it is shown. */}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <h1 className="min-w-0 truncate text-lg font-medium tracking-tight text-content">
-          {projectName}
-        </h1>
+        <span className="flex min-w-0 items-center gap-2.5">
+          {/* Its colour from the id, so it holds still while the name loads. */}
+          <TintMark id={projectId} name={thisProject?.name} />
+          <h1 className="min-w-0 truncate text-lg font-medium tracking-tight text-content">
+            {projectName}
+          </h1>
+        </span>
         <BoardAbout
           workspaceId={workspaceId}
           projectId={projectId}

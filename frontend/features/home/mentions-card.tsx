@@ -8,6 +8,7 @@ import { describeNotification, notificationHref } from '../../lib/notification-t
 import { formatRelative } from '../../lib/time.ts';
 import { useInbox } from '../../lib/use-inbox.ts';
 import { CardLoading, HomeCard } from './home-card.tsx';
+import { WIDGET_TINTS } from './home-widgets.ts';
 
 /** As many as fit a card at a glance; the inbox has the rest. */
 const SHOWN = 6;
@@ -30,8 +31,9 @@ export function MentionsCard() {
   return (
     <HomeCard
       id="home-mentions"
+      tint={WIDGET_TINTS.mentions}
       title="Mentions"
-      aside={unread > 0 ? <span className="text-xs text-muted">{unread} unread</span> : null}
+      aside={unread > 0 ? <span className="text-xs">{unread} unread</span> : null}
     >
       {inbox.isPending ? (
         <CardLoading />

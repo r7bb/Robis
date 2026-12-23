@@ -148,13 +148,6 @@ export function isWeekend(day: Day): boolean {
 /** The same calendar date. */
 export const sameDay = (a: Day, b: Day) => dateKey(a) === dateKey(b);
 
-/** A stable colour slot for a meeting, so the same meeting keeps its colour every week. */
-export function toneIndex(id: string, slots: number): number {
-  let hash = 0;
-  for (const char of id) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-  return hash % slots;
-}
-
 /** Today's date in `zone`, at midnight. */
 export function wallToday(now: Date, zone: string): Day {
   const { year, month, day } = wallOf(now, zone);
