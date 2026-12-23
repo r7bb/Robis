@@ -1,0 +1,42 @@
+/*
+ * Status (`app/status/page.tsx`): a calm instrument panel.
+ *
+ * The page's own mark is a graticule, the fine grid on an instrument's
+ * face, drawn in the lime family's olive and faded out towards the board
+ * so it never sits behind a figure. It is decoration only: hidden from
+ * screen readers and never in the way of a pointer.
+ */
+
+[data-status-graticule] {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgb(var(--tint-lime-name) / 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--tint-lime-name) / 0.12) 1px, transparent 1px),
+    linear-gradient(rgb(var(--tint-lime-name) / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--tint-lime-name) / 0.05) 1px, transparent 1px);
+  background-size:
+    80px 80px,
+    80px 80px,
+    16px 16px,
+    16px 16px;
+  background-position: -1px -1px;
+  mask-image: radial-gradient(120% 90% at 85% 0%, black 25%, transparent 75%);
+}
+
+/* The scale under each channel's 90 days: a tick at either end and one in the middle. */
+[data-status-scale] {
+  background-image:
+    linear-gradient(90deg, rgb(var(--content) / 0.35) 1px, transparent 1px),
+    linear-gradient(
+      90deg,
+      transparent calc(50% - 0.5px),
+      rgb(var(--content) / 0.2) calc(50% - 0.5px),
+      rgb(var(--content) / 0.2) calc(50% + 0.5px),
+      transparent calc(50% + 0.5px)
+    ),
+    linear-gradient(270deg, rgb(var(--content) / 0.35) 1px, transparent 1px);
+  background-repeat: no-repeat;
+  background-size: 100% 6px;
+}
