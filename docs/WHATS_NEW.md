@@ -6,6 +6,14 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Small questions, answered, and a stack of bright cards on the landing
+  page** (2026-12-23). A new chapter turns nine everyday questions into the
+  answers Robis keeps on the work, as you scroll, and the list of other
+  features is now a pile of bright cards.
+- **A calmer workspace: a shorter board header, the issue page in the frame,
+  a plainer home** (2026-12-23). The board header is two rows, each column
+  has one options button, the issue page keeps the sidebar with its details
+  in a rail, and the home drops the moving backdrop.
 - **Move to when I am back says which issues cannot move** (2026-12-23).
   When some issues do not move, the home now says which are no longer yours
   to change and which may move on a second try, instead of asking you to try

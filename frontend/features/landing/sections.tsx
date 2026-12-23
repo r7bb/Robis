@@ -1,6 +1,8 @@
 'use client';
 
 import Link from 'next/link';
+import type { CSSProperties } from 'react';
+import { TINT_CLASSES, tintAt } from '../../lib/tints.ts';
 import { FILLED, OUTLINED } from './band.tsx';
 import { Chapter, ChapterTitle } from './chapter.tsx';
 import { LazyField, WhenNear } from './lazy.tsx';
@@ -9,6 +11,7 @@ import { Reveal } from './motion.tsx';
 import { REPO } from './repo.ts';
 import { StackMarquee } from './stack.tsx';
 import { useInView } from './use-scroll.ts';
+import './card-stack.css';
 
 /**
  * The chapters after the hero.
@@ -84,32 +87,36 @@ const CAPABILITIES = [
 ] as const;
 
 /**
- * Large rows rather than four small coloured labels. The titles carry the
- * weight; the rule between rows keeps the list readable as one thing.
+ * A stack of cards that pin one under the last as the reader scrolls.
+ *
+ * Each card sticks a tab's height lower than the one before it, so the
+ * titles already read stay visible at the top like the tabs of a folder:
+ * the list piles up into one thing rather than scrolling away. Plain
+ * `position: sticky`, so nothing runs per frame and nothing changes under
+ * reduced motion, because nothing animates; the cards simply stop.
  */
 export function Capabilities() {
   return (
     <Chapter>
       <ChapterTitle>And the rest of the work</ChapterTitle>
 
-      <ul className="mt-[clamp(2.5rem,6vh,4.5rem)] border-t border-white/10">
-        {CAPABILITIES.map((item, index) => (
-          // The `li` stays the list's direct child, so the list is still a
-          // list to assistive technology; the reveal goes inside it.
-          <li key={item.title} className="border-b border-white/10">
-            <Reveal
-              delay={index * 70}
-              className="grid gap-2 py-[clamp(1.25rem,3vh,2rem)] sm:grid-cols-12 sm:items-baseline sm:gap-8"
+      <ul data-stack="" data-tints="bright" className="mt-[clamp(2.5rem,6vh,4.5rem)]">
+        {CAPABILITIES.map((item, index) => {
+          const tint = TINT_CLASSES[tintAt(index)];
+          return (
+            <li
+              key={item.title}
+              data-stack-card=""
+              style={{ '--card': index } as CSSProperties}
+              className={`${tint.block} ${tint.ink}`}
             >
-              <p className="text-[clamp(1.6rem,3vw,2.75rem)] font-semibold leading-none tracking-[-0.035em] text-content sm:col-span-5">
-                {item.title}
-              </p>
-              <p className="text-base leading-relaxed text-muted sm:col-span-7 sm:text-lg">
+              <p className="text-base font-semibold tracking-[-0.01em]">{item.title}</p>
+              <p className="mt-auto max-w-[34ch] text-balance text-[clamp(1.35rem,2.4vw,2.1rem)] font-semibold leading-[1.1] tracking-[-0.035em]">
                 {item.body}
               </p>
-            </Reveal>
-          </li>
-        ))}
+            </li>
+          );
+        })}
       </ul>
     </Chapter>
   );

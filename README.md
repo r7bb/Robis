@@ -239,18 +239,18 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Small questions, answered, and a stack of bright cards on the landing
+  page.** A new chapter turns nine everyday questions into the answers Robis
+  keeps on the work, as you scroll, and the list of other features is now a
+  pile of bright cards.
+- **A calmer workspace: a shorter board header, the issue page in the frame,
+  a plainer home.** The board header is two rows, each column has one
+  options button, the issue page keeps the sidebar with its details in a
+  rail, and the home drops the moving backdrop.
 - **Move to when I am back says which issues cannot move.** When some issues
   do not move, the home now says which are no longer yours to change and
   which may move on a second try, instead of asking you to try them all
   again.
-- **One header and a plainer first screen on every public page.** The
-  landing page shows what Robis is and how to start under the name straight
-  away, and every public page shares one header, one set of links and one
-  look.
-- **Keyboard hints read once, and quieter details in the app.** Buttons with
-  a key say it to screen readers once instead of reading the keycap aloud,
-  loading boxes say they are loading, and the browser bar takes the colour
-  of your theme.
 
 <!-- latest:end -->
 

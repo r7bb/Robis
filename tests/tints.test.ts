@@ -64,7 +64,7 @@ describe('tintAt', () => {
   test('cycles through the family in order, negatives included', () => {
     expect(tintAt(0)).toBe(TINTS[0]);
     expect(tintAt(TINTS.length)).toBe(TINTS[0]);
-    expect(tintAt(-1)).toBe(TINTS[TINTS.length - 1]);
+    expect(tintAt(-1)).toBe(TINTS.at(-1)!);
   });
 });
 

@@ -45,6 +45,29 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-23',
+    area: 'Site',
+    title: 'Small questions, answered, and a stack of bright cards on the landing page',
+    brief:
+      'A new chapter turns nine everyday questions into the answers Robis keeps on the work, as you scroll, and the list of other features is now a pile of bright cards.',
+    summary:
+      'After the first screen, nine questions a team asks every day ("Who moved my card?", "Did that save?", "Who is away this week?") drift in scattered and out of focus, gather into one cluster, then turn over one at a time into where Robis keeps the answer, each taking its own colour. Every answer names something the app really does. Further down, "And the rest of the work" became a stack of bright cards that pin one under the last, so the titles already read stay visible like the tabs of a folder. Both use the new colour family: six tints, bright with dark text on the landing page. The motion is CSS scroll-driven animation, so no script runs while the page scrolls; without support for it, or with reduced motion, the questions show with their answers and nothing moves.',
+    checked:
+      'Scrolled through every stage in Chrome on a local build: scattered, gathered, mid-flip and answered, and the card stack at a 720px-high window. A test checks every tint pairs with its text at over 7:1 in both dark and light.',
+  },
+  {
+    date: '2026-12-23',
+    area: 'Product',
+    title:
+      'A calmer workspace: a shorter board header, the issue page in the frame, a plainer home',
+    brief:
+      'The board header is two rows, each column has one options button, the issue page keeps the sidebar with its details in a rail, and the home drops the moving backdrop.',
+    summary:
+      'Four parts of the app were redrawn together. The board header fits on two rows: tools that do not fit fold into More, and Templates, Repeats, Export time and Save as template open as dialogs. Each column shows its count as "3/5" next to one options button, and cards are denser. The issue page now opens inside the workspace frame, so the sidebar and search stay put, with status, people, dates and the rest in a side rail on wide screens and above the description on narrow ones. The home lost the coloured backdrop behind the greeting; its cards size to what they hold with a More toggle for the rest, and the activity river rises once a visit. Around the app, avatars are initials on a flat colour, priority reads as a word, the sidebar lists its pages first, and motion settles without overshoot.',
+    checked:
+      'Lint, typecheck and knip pass; the full suite passed (4,535 tests), with one import scan rerun on its own after timing out while a build ran. The board, issue page and home were checked on a local build with a seeded workday.',
+  },
+  {
+    date: '2026-12-23',
     area: 'Product',
     title: 'Move to when I am back says which issues cannot move',
     brief:

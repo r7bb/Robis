@@ -8,6 +8,7 @@ import { SiteFooter } from '../features/landing/footer.tsx';
 import { Hero } from '../features/landing/hero.tsx';
 import { OfflineStory } from '../features/landing/offline-story.tsx';
 import { PublicHeader } from '../features/landing/public-header.tsx';
+import { PulledAway } from '../features/landing/pulled-away.tsx';
 import { SayIt } from '../features/landing/say-it.tsx';
 import {
   Capabilities,
@@ -63,6 +64,7 @@ export default function Home() {
 
       <main>
         <Hero href={href} label={label} tryIt={!signedIn} sentinel={sentinel} />
+        <PulledAway />
         <OfflineStory />
         <Documents />
         <Capabilities />
