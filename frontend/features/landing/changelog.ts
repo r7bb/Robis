@@ -46,6 +46,25 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-22',
     area: 'Product',
+    title: 'Open a saved view from the palette',
+    brief:
+      'On a board, the command palette now offers its saved views: Open a saved view lists them, and typing a view’s name finds it straight away.',
+    summary:
+      'A saved view could only be opened from the list beside Mine and Filter. Now, on a board with saved views, the palette (Cmd K or Ctrl K) has Open a saved view, which lists them, and typing part of a view’s name finds that view without opening the list first. A view opens as it was kept: its filters, in its layout. Anyone who can read the board can open one; making and deleting views is still for members.',
+    checked:
+      'Unit tests that a board with no views offers nothing, that the list holds each view by name, that a search finds one view on its own and opens it, and that a guest may open one. The palette tests still pass. Lint, typecheck and knip.',
+    feature: {
+      name: 'Views in the palette',
+      where: 'The command palette, on a board',
+      layers: [
+        'Screen: Open a saved view in the palette, each view found by name',
+        'Data: one read of the board’s views shared by the list and the palette',
+      ],
+    },
+  },
+  {
+    date: '2026-12-22',
+    area: 'Product',
     title: 'Saved views keep their layout',
     brief:
       'A saved view now keeps how the board was laid out as well as its filters: board, table or timeline, the order, and the table’s sort and grouping.',

@@ -176,6 +176,34 @@ function quickViewCommands(narrowTo: (view: BoardFilter) => void): Command[] {
   }));
 }
 
+/**
+ * The board's saved views, each opened as it was kept (its filter, in its
+ * layout); a search finds one by name without opening the list first.
+ */
+export function savedViewCommands(
+  views: readonly { id: string; name: string }[],
+  open: (viewId: string) => void,
+): Command[] {
+  if (views.length === 0) return [];
+  return [
+    {
+      id: 'saved-views',
+      title: 'Open a saved view…',
+      group: 'Actions',
+      keywords: ['view', 'views', 'saved', 'filter', 'layout'],
+      hint: 'V',
+      flatten: true,
+      children: views.map((view) => ({
+        id: `saved-view:${view.id}`,
+        title: `Open view ${view.name}`,
+        group: 'Actions' as const,
+        keywords: ['saved view'],
+        run: () => open(view.id),
+      })),
+    },
+  ];
+}
+
 /** The board on screen: file an issue here, select several, drop the filter, see its keys. */
 export function boardCommands({
   projectName,

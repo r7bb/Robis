@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Open a saved view from the palette** (2026-12-22). On a board, the
+  command palette now offers its saved views: Open a saved view lists them,
+  and typing a view’s name finds it straight away.
 - **Saved views keep their layout** (2026-12-22). A saved view now keeps how
   the board was laid out as well as its filters: board, table or timeline,
   the order, and the table’s sort and grouping.

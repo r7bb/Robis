@@ -15,7 +15,7 @@ import {
   NO_RELEASE,
   plainLayout,
 } from '@robis/shared';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   type FormEvent,
   type ReactNode,
@@ -34,6 +34,7 @@ import { useCycles } from '../cycles/use-cycles.ts';
 import { useReleases } from '../releases/use-releases.ts';
 import { SOLID_DISABLED, TOOL_BUTTON } from './board-classes.ts';
 import { type FilterChoice, filterChips } from './filter-chips.ts';
+import { useSavedViews } from './use-saved-views.ts';
 
 /**
  * The board's filter bar (C1): narrow by status, priority, assignee and
@@ -388,20 +389,13 @@ function SavedViews({
   onPickView: (filter: BoardFilter, layout: BoardLayout) => void;
   canEdit: boolean;
 }) {
-  const queryClient = useQueryClient();
-  const key = ['views', workspaceId, projectId];
-  const views = useQuery({
-    queryKey: key,
-    queryFn: () => call(contracts['savedViews.list'], { params: { workspaceId, projectId } }),
-  });
-  const refresh = () => queryClient.invalidateQueries({ queryKey: key });
+  const { views: all, refresh } = useSavedViews(workspaceId, projectId);
   const remove = useMutation({
     mutationFn: (viewId: string) =>
       call(contracts['savedViews.delete'], { params: { workspaceId, viewId } }),
     onSuccess: refresh,
   });
 
-  const all = views.data?.views ?? [];
   // A filter and layout together are unique per project, so at most one view
   // matches; the plain board is never a view.
   const shaped = isFiltered(filter) || isLaidOut(layout);

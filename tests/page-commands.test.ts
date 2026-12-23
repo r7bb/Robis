@@ -1,7 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 import { ISSUE_LABELS_MAX, type IssueStatus } from '@robis/shared';
 import { allowedCommands, rankCommands } from '@robis/web/lib/commands.ts';
-import { boardCommands, issueCommands, issueLabelCommands } from '@robis/web/lib/page-commands.ts';
+import {
+  boardCommands,
+  issueCommands,
+  issueLabelCommands,
+  savedViewCommands,
+} from '@robis/web/lib/page-commands.ts';
 
 /** What the board and the issue page add to the palette (C2). */
 
@@ -221,5 +226,35 @@ describe("the open issue's labels", () => {
     });
     expect(parent?.children?.every((c) => c.title.startsWith('Remove'))).toBe(true);
     expect(parent?.children).toHaveLength(ISSUE_LABELS_MAX);
+  });
+});
+
+describe('saved views in the palette', () => {
+  const views = [
+    { id: 'a', name: 'Done this cycle' },
+    { id: 'b', name: 'Overdue by person' },
+  ];
+
+  test('nothing to offer on a board with no saved views', () => {
+    expect(savedViewCommands([], () => {})).toEqual([]);
+  });
+
+  test('one entry lists them, and a search finds a view by name on its own', () => {
+    const opened: string[] = [];
+    const commands = savedViewCommands(views, (id) => opened.push(id));
+    expect(commands.map((c) => c.title)).toEqual(['Open a saved view…']);
+    expect(commands[0]?.children?.map((c) => c.title)).toEqual([
+      'Open view Done this cycle',
+      'Open view Overdue by person',
+    ]);
+    const found = rankCommands(commands, 'overdue');
+    expect(found.map((c) => c.id)).toEqual(['saved-view:b']);
+    found[0]?.run?.();
+    expect(opened).toEqual(['b']);
+  });
+
+  test('anyone who can read the board may open one, a guest too', () => {
+    const commands = savedViewCommands(views, () => {});
+    expect(allowedCommands(commands, 'GUEST')).toHaveLength(1);
   });
 });

@@ -36,7 +36,7 @@ import {
 import { type BoardSort, SORT_NAMES, sortCards, sortFromParams } from '../../lib/board-sort.ts';
 import { commentDraftBox } from '../../lib/kept-draft.ts';
 import { COMPOSE_PARAM, planHref } from '../../lib/links.ts';
-import { boardCommands } from '../../lib/page-commands.ts';
+import { boardCommands, savedViewCommands } from '../../lib/page-commands.ts';
 import { usePageTitle } from '../../lib/page-title.ts';
 import { may } from '../../lib/permissions.ts';
 import { useCoalesced } from '../../lib/realtime.ts';
@@ -95,6 +95,7 @@ import { useBoardKeyboard } from './use-board-keyboard.ts';
 import { useBoardUndo } from './use-board-undo.ts';
 import { useBoardView } from './use-board-view.ts';
 import { useCardFlip } from './use-card-flip.ts';
+import { useSavedViews } from './use-saved-views.ts';
 import { useSelection } from './use-selection.ts';
 import { VIEW_PANEL_ID, ViewSwitch } from './view-switch.tsx';
 import { useBoardWatch } from './watch-board.tsx';
@@ -243,6 +244,7 @@ export function ProjectBoard({
   const [helpOpen, setHelpOpen] = useState(false);
   const openTriage = useTriageOpener(workspaceId, projectId, thisProject);
   const watch = useBoardWatch(workspaceId, projectId);
+  const saved = useSavedViews(workspaceId, projectId);
   useCommands(
     boardCommands({
       projectName,
@@ -258,7 +260,12 @@ export function ProjectBoard({
       narrowTo: (view) => setFilter({ ...filter, ...view }),
       watch: watch.command,
       planProject: () => router.push(planHref(workspaceId, projectId)),
-    }),
+    }).concat(
+      savedViewCommands(saved.views, (viewId) => {
+        const view = saved.views.find((v) => v.id === viewId);
+        if (view) pickView(view.filter, view.layout);
+      }),
+    ),
   );
 
   // The board's single keys (C2), each gated as its button is.

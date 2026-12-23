@@ -239,15 +239,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Open a saved view from the palette.** On a board, the command palette
+  now offers its saved views: Open a saved view lists them, and typing a
+  view’s name finds it straight away.
 - **Saved views keep their layout.** A saved view now keeps how the board
   was laid out as well as its filters: board, table or timeline, the order,
   and the table’s sort and grouping.
 - **Saved views keep every filter.** A saved view now keeps every filter it
   was saved with, including cycle, release, stuck, blocked, due and
   estimate, where before only status, priority, person and label were kept.
-- **Choose the table view’s columns.** Columns above a board’s table view
-  now hides the columns a board does not use, such as Estimate or Cycle,
-  kept per board on this device.
 
 <!-- latest:end -->
 
