@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Issues open out of their card** (2026-12-23). Opening an issue from a
+  board card or a table row now grows the card into the issue, its title
+  flying up to the heading, and closing it shrinks it back into the same
+  card.
 - **Remind me if no one answers** (2026-12-23). On a chat message of your
   own, in a room or a direct conversation, you can ask to be reminded in an
   hour, in three hours or tomorrow at 9:00 if nobody answers. If someone

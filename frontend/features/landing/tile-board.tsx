@@ -9,6 +9,7 @@ import {
   useState,
 } from 'react';
 import { MARK_TILES } from '../../components/brand/mark.ts';
+import { springOr } from '../../lib/spring.ts';
 import { useReducedMotion } from '../../lib/use-reduced-motion.ts';
 import {
   type Board,
@@ -32,20 +33,8 @@ const STEP_MS = 1700;
 const MOVE_MS = 620;
 const EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
 
-/**
- * A spring for tiles that land: a quick rise, about 9 per cent past the
- * mark, then a settle. Sampled from a damped spring (stiffness 170,
- * damping 16) as a CSS `linear()` curve, so no spring library runs.
- */
-const SPRING =
-  'linear(0, 0.046, 0.16, 0.309, 0.469, 0.623, 0.758, 0.87, 0.956, 1.018, 1.058, 1.079, 1.087, 1.084, 1.075, 1.063, 1.049, 1.036, 1.023, 1.013, 1.005, 0.999, 0.996, 0.993, 0.992, 0.993, 0.993, 0.994, 0.995, 0.997, 0.998, 0.999, 0.999, 1, 1, 1, 1)';
-
-/** The spring where the browser can draw `linear()`, the plain ease elsewhere. */
-function landing(): string {
-  return typeof CSS !== 'undefined' && CSS.supports('transition-timing-function', SPRING)
-    ? SPRING
-    : EASE;
-}
+/** Tiles land on the shared spring, or on the plain ease where `linear()` is not drawn. */
+const landing = (): string => springOr(EASE);
 /** How far past the board a tile may be let go and still land on it. */
 const DROP_MARGIN = 48;
 

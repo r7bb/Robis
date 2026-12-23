@@ -64,14 +64,19 @@ async function dialog(
     if (!(await state(page)).inside) stayed = false;
   }
   checks.check(`${name}: Tab stays inside`, stayed);
-  // Every dialog and panel plays its way out before it goes (lib/leaving.ts):
+  // Every dialog and panel plays its way out before it goes (lib/leaving.ts),
+  // or, the issue peek, shrinks back into its card (lib/issue-morph.ts):
   // watched for, as the way out is over by the time the key has been pressed.
   await page.eval(`(() => {
     window.__left = false;
     const seen = new MutationObserver(() => {
-      if (document.querySelector('[data-leaving]')) window.__left = true;
+      if (document.querySelector('[data-leaving], html[data-morph]')) window.__left = true;
     });
-    seen.observe(document.body, { attributes: true, subtree: true, attributeFilter: ['data-leaving'] });
+    seen.observe(document.documentElement, {
+      attributes: true,
+      subtree: true,
+      attributeFilter: ['data-leaving', 'data-morph'],
+    });
     setTimeout(() => seen.disconnect(), 2000);
   })()`);
   await press(page, 'Escape');

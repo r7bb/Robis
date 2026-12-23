@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-23',
     area: 'Product',
+    title: 'Issues open out of their card',
+    brief:
+      'Opening an issue from a board card or a table row now grows the card into the issue, its title flying up to the heading, and closing it shrinks it back into the same card.',
+    summary:
+      'Click a card or press Enter on it and the card grows into the issue beside the board while its title moves up to become the heading. Escape or Close shrinks the issue back into its card. Open as page grows the issue on into its own page, and the board link at the top of that page shrinks it back into its card on the board. Table rows and the phone list open the same way. It takes about a third of a second on a gentle spring and never holds up the move: if the card is off screen, or the browser has no view transitions, the issue opens and closes as before. With reduced motion turned on nothing moves. A finger swiping the issue away, a new tab from a held key and the browser Back button work as they always did.',
+    checked:
+      "Tests check the names that pair a card with the issue (one per issue, always valid, never shared), that nothing moves without the browser's support, under reduced motion or in a hidden tab, that the screen is held no longer than 450 milliseconds for the issue to draw, which clicks it takes over, and that a box off screen is left alone. In Chrome, on a test page with thirty cards, the names moved from card to sheet and back and were all gone afterwards, the morph ran on the spring for 320 milliseconds, and with the API taken away the sheet opened at once with no names set. The keyboard journey now accepts the morph as the peek's way out. Lint, typecheck and knip pass; it has not yet been looked at in the running app.",
+  },
+  {
+    date: '2026-12-23',
+    area: 'Product',
     title: 'Remind me if no one answers',
     brief:
       'On a chat message of your own, in a room or a direct conversation, you can ask to be reminded in an hour, in three hours or tomorrow at 9:00 if nobody answers. If someone does first, the reminder quietly goes.',

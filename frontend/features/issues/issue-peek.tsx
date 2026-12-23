@@ -4,10 +4,19 @@ import { contracts } from '@robis/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useRef } from 'react';
+import { type MouseEvent, useCallback, useEffect, useRef } from 'react';
 import { call } from '../../lib/api.ts';
 import { discussDraft } from '../../lib/issue-keys.ts';
-import { PEEK_PARAM, withParam } from '../../lib/links.ts';
+import {
+  afterLeaving,
+  canMorph,
+  cardParts,
+  foundIn,
+  morphIssue,
+  partsOf,
+  plainClick,
+} from '../../lib/issue-morph.ts';
+import { issueHref, PEEK_PARAM, withParam } from '../../lib/links.ts';
 import { usePageTitle } from '../../lib/page-title.ts';
 import { useCoalesced } from '../../lib/realtime.ts';
 import { concernsIssue } from '../../lib/realtime-events.ts';
@@ -30,8 +39,22 @@ export function usePeek() {
   const open = useCallback(
     (issueId: string) => {
       if (issueId === peeked || !mayLeave()) return;
-      router.push(withParam(pathname, window.location.search, PEEK_PARAM, issueId), {
-        scroll: false,
+      const show = () =>
+        router.push(withParam(pathname, window.location.search, PEEK_PARAM, issueId), {
+          scroll: false,
+        });
+      // From the board, the card grows into the peek; with one already open
+      // (J and K in it), the peek just shows the next issue.
+      if (peeked) {
+        show();
+        return;
+      }
+      morphIssue({
+        issueId,
+        way: 'open',
+        from: cardParts(issueId),
+        change: show,
+        arrive: () => foundIn(document.querySelector<HTMLElement>('[data-peek]')),
       });
     },
     [router, pathname, peeked],
@@ -87,6 +110,7 @@ function cardOf(issueId: string) {
 export function IssuePeek() {
   const { workspaceId } = useParams<{ workspaceId: string }>();
   const { peeked, close } = usePeek();
+  const router = useRouter();
   const queryClient = useQueryClient();
   const sheet = useRef<HTMLElement>(null);
   // S, W, I, Y and Shift-Y act on the peeked issue while focus is in it, as on its page.
@@ -110,6 +134,39 @@ export function IssuePeek() {
   }, [slideOut]);
   // On a phone, swiped back to its edge, it goes the same way.
   useSwipeAway(sheet, shut, peeked);
+  // Escape or Close: back into its card when the card is on screen, else out to its edge.
+  const shutToCard = useCallback(() => {
+    if (!peeked || !mayLeave()) return;
+    if (!canMorph() || !cardParts(peeked)) {
+      slideOut();
+      return;
+    }
+    morphIssue({
+      issueId: peeked,
+      way: 'close',
+      from: partsOf(sheet.current),
+      change: finish,
+      arrive: afterLeaving('[data-peek]', () => cardParts(peeked)),
+    });
+  }, [peeked, slideOut, finish]);
+  // Open as page: the peek grows into the issue's own page. With a modifier
+  // held, or nothing to morph, the link opens as links do.
+  const openAsPage = useCallback(
+    (event: MouseEvent) => {
+      if (!peeked || !plainClick(event) || !canMorph()) return;
+      event.preventDefault();
+      morphIssue({
+        issueId: peeked,
+        way: 'across',
+        from: partsOf(sheet.current),
+        change: () => router.push(issueHref(workspaceId, peeked)),
+        arrive: afterLeaving('[data-peek]', () =>
+          foundIn(document.querySelector<HTMLElement>('[data-issue-page]')),
+        ),
+      });
+    },
+    [peeked, router, workspaceId],
+  );
 
   useLiveEvents((event) => {
     if (!peeked || !concernsIssue(event, peeked)) return;
@@ -138,11 +195,11 @@ export function IssuePeek() {
         return;
       }
       event.preventDefault();
-      shut();
+      shutToCard();
     }
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [peeked, shut]);
+  }, [peeked, shutToCard]);
 
   if (!peeked) return null;
 
@@ -170,7 +227,8 @@ export function IssuePeek() {
             <>
               <DiscussButton issueId={peeked} />
               <Link
-                href={`/workspaces/${workspaceId}/issues/${peeked}`}
+                href={issueHref(workspaceId, peeked)}
+                onClick={openAsPage}
                 className="rounded-md px-1.5 py-1 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
               >
                 Open as page
@@ -180,7 +238,7 @@ export function IssuePeek() {
           closer={
             <button
               type="button"
-              onClick={shut}
+              onClick={shutToCard}
               aria-label="Close the issue"
               title="Close (Esc)"
               className="grid size-11 shrink-0 place-items-center rounded-md text-sm leading-none text-muted transition-colors sm:size-8 hover:bg-raised hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"

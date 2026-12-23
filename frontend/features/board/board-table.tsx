@@ -527,6 +527,8 @@ function Title({
       href={`/workspaces/${workspaceId}/issues/${issue.id}`}
       onClick={(event) => onClick(event, issue.id)}
       aria-current={peeked === issue.id || undefined}
+      // What flies to the heading as the row opens (issue-morph.ts).
+      data-morph-title
       className="block truncate text-content hover:underline focus-visible:outline-none focus-visible:underline"
     >
       {issue.title}
@@ -681,7 +683,9 @@ function PhoneRow({
     <>
       <span className="min-w-0 flex-1">
         <span className="block font-mono text-[10px] text-faint">{issue.key}</span>
-        <span className="block truncate text-sm text-content">{issue.title}</span>
+        <span data-morph-title className="block truncate text-sm text-content">
+          {issue.title}
+        </span>
       </span>
       <StatusBadge status={issue.status} />
       <Assignee issue={issue} avatars={avatars} />

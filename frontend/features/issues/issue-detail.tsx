@@ -339,6 +339,8 @@ function EditableTitle({
     return (
       <h1
         id={id}
+        // Where a card's title flies to as it opens (issue-morph.ts).
+        data-morph-title
         className={[
           'break-words text-xl font-medium tracking-tight text-content',
           canEdit ? 'cursor-text rounded-md px-1 -mx-1 transition-colors hover:bg-content/5' : '',

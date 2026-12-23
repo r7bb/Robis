@@ -568,6 +568,8 @@ export function ProjectBoard({
                                   // still opens the issue's own page, as a link does.
                                   onClick={(event) => peekOnPlainClick(event, issue.id)}
                                   aria-current={peek.peeked === issue.id || undefined}
+                                  // What flies to the heading as the card opens (issue-morph.ts).
+                                  data-morph-title
                                   className="mt-1 block break-words text-pretty text-[13px] font-medium leading-[18px] text-content decoration-muted/50 underline-offset-2 hover:underline"
                                 >
                                   {issue.title}

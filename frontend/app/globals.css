@@ -1539,6 +1539,73 @@ select:not([multiple]):not([size]):disabled {
 }
 
 /*
+ * An issue opening out of its card (lib/issue-morph.ts): the card's box
+ * grows into the peek or the page on the shared spring (`--morph-ease`, set
+ * for the length of a morph), and its title flies to the heading. Only
+ * where the browser has view transitions and motion is welcome; elsewhere
+ * nothing here applies and the issue simply opens.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    --morph: 320ms;
+  }
+  /* The peek's slide and the page's fade are spent at once while a morph
+     draws them, so neither plays inside it or again after: the duration is
+     set to nothing, not the animation taken away, so it never starts late. */
+  html[data-morph] .sheet-panel,
+  html[data-morph] .page-in {
+    animation-duration: 0s;
+  }
+  ::view-transition-group(*.issue-box),
+  ::view-transition-group(*.issue-title) {
+    animation-duration: var(--morph);
+    animation-timing-function: var(--morph-ease, var(--ease));
+  }
+  ::view-transition-old(*.issue-box),
+  ::view-transition-new(*.issue-box),
+  ::view-transition-old(*.issue-title),
+  ::view-transition-new(*.issue-title) {
+    animation-timing-function: var(--ease);
+  }
+  /* The box clips what it holds, so the larger side is uncovered as it grows. */
+  ::view-transition-image-pair(*.issue-box) {
+    overflow: clip;
+    border-radius: 0.75rem;
+  }
+  /* The title keeps the size it is written at as it flies, the old words
+     giving way to the new, rather than being stretched between the two. */
+  ::view-transition-old(*.issue-title),
+  ::view-transition-new(*.issue-title) {
+    inline-size: auto;
+    block-size: auto;
+  }
+  /* The peek or the page is drawn at its own size from its top corner; the
+     card is stretched to the box and gives way quickly. */
+  html[data-morph="open"]::view-transition-new(*.issue-box),
+  html[data-morph="close"]::view-transition-old(*.issue-box),
+  html[data-morph="across"]::view-transition-old(*.issue-box),
+  html[data-morph="across"]::view-transition-new(*.issue-box) {
+    inline-size: auto;
+    block-size: auto;
+  }
+  html[data-morph="open"]::view-transition-old(*.issue-box),
+  html[data-morph="close"]::view-transition-new(*.issue-box) {
+    block-size: 100%;
+  }
+  html[data-morph="open"]::view-transition-old(*.issue-box),
+  html[data-morph="close"]::view-transition-old(*.issue-box),
+  html[data-morph="open"]::view-transition-old(*.issue-title),
+  html[data-morph="close"]::view-transition-old(*.issue-title) {
+    animation-duration: calc(var(--morph) * 0.5);
+  }
+  html[data-morph]::view-transition-old(root),
+  html[data-morph]::view-transition-new(root) {
+    animation-duration: var(--morph);
+    animation-timing-function: var(--ease);
+  }
+}
+
+/*
  * A card moved by finger (features/board/touch-drag.ts). A long press on
  * it lifts it rather than selecting its words or opening the link's menu;
  * the copy that follows the finger sits a little larger and tilted, with

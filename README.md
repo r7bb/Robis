@@ -268,6 +268,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Issues open out of their card.** Opening an issue from a board card or a
+  table row now grows the card into the issue, its title flying up to the
+  heading, and closing it shrinks it back into the same card.
 - **Remind me if no one answers.** On a chat message of your own, in a room
   or a direct conversation, you can ask to be reminded in an hour, in three
   hours or tomorrow at 9:00 if nobody answers. If someone does first, the
@@ -275,10 +278,6 @@ no write lost and nothing done twice.
 - **Direct messages in bubbles too.** Direct messages now look and move like
   the team chat: your messages in lime bubbles on the right, theirs on the
   left, ticks and "Read by" on yours, and the Robis wallpaper behind them.
-- **The answers open in one move, on an issue card you can ask.** On the
-  landing page the dark chapter now ends with a lime circle that opens over
-  the answers, the heading rising inside it, and the screenshots gave way to
-  an issue card that lights up the part each question asks about.
 
 <!-- latest:end -->
 
