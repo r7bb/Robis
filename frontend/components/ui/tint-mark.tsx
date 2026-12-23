@@ -1,4 +1,5 @@
 import { markLetter, TINT_CLASSES, tintOf } from '../../lib/tints.ts';
+import { LETTERS } from './avatar.tsx';
 
 const SIZES = {
   xs: 'h-4 w-4 rounded text-[9px]',
@@ -32,9 +33,10 @@ export function TintMark({
   return (
     <span
       aria-hidden="true"
-      className={`grid shrink-0 select-none place-items-center font-semibold leading-none ${block} ${ink} ${SIZES[size]} ${className}`}
-    >
-      {markLetter(name ?? '')}
-    </span>
+      // From an attribute, not text, for the same reason as Avatar's
+      // initials: a letter inside a labelled button is not in its label.
+      data-letters={markLetter(name ?? '')}
+      className={`grid shrink-0 select-none place-items-center font-semibold leading-none ${LETTERS} ${block} ${ink} ${SIZES[size]} ${className}`}
+    />
   );
 }

@@ -12,7 +12,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { Avatar, initialsOf, initialsTone } from '../../components/ui/avatar.tsx';
+import { Avatar, initialsOf, initialsTone, LETTERS } from '../../components/ui/avatar.tsx';
 import { ApiError, BASE_URL, call, type Me } from '../../lib/api.ts';
 import { segmentedStyle } from '../../lib/segmented.ts';
 import { tintOf } from '../../lib/tints.ts';
@@ -377,7 +377,7 @@ function PatternGrid({
                   selected ? 'ring-2 ring-content ring-offset-2 ring-offset-surface' : ''
                 }`}
               >
-                <span aria-hidden="true">{initials}</span>
+                <span aria-hidden="true" data-letters={initials} className={LETTERS} />
               </button>
             </li>
           );

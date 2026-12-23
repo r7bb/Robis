@@ -35,6 +35,9 @@ function hashOf(seed: string): number {
   return Math.abs(hash);
 }
 
+/** Shows a `data-letters` attribute as the element's only content (see `Avatar`). */
+export const LETTERS = 'before:content-[attr(data-letters)]';
+
 /** The block and ink classes for initials drawn from a seed. */
 export function initialsTone(seed: string): string {
   const { block, ink } = TINT_CLASSES[tintOf(seed)];
@@ -127,12 +130,15 @@ export function Avatar({
 
   return (
     <span
-      className={`${base} ${tone}`}
       // The initials are decorative (the name is always rendered beside
-      // this), so the circle is hidden rather than read out twice.
+      // this), so the circle is hidden rather than read out twice. They are
+      // drawn from an attribute, not written as text: inside a labelled
+      // control ("Your account") a text "R" reads as visible words the
+      // label does not contain (axe label-content-name-mismatch), hidden
+      // or not.
+      data-letters={initialsOf(name)}
+      className={`${base} ${tone} ${LETTERS}`}
       aria-hidden="true"
-    >
-      {initialsOf(name)}
-    </span>
+    />
   );
 }
