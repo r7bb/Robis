@@ -58,7 +58,7 @@ export function Faq() {
         <div className="lg:col-span-4">
           <div className="lg:sticky lg:top-28">
             <ChapterTitle aside="Including the ones with an awkward answer.">
-              Questions.
+              Questions
             </ChapterTitle>
           </div>
         </div>

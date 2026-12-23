@@ -272,11 +272,13 @@ export function MessageList({
             </div>
           ) : null}
 
-          {messages.length === 0 ? (
+          {messages.length > 0 ? null : loaded ? (
             <div className="pt-8">
               <EmptyView view="messages" />
             </div>
-          ) : null}
+          ) : (
+            <LoadingMessages />
+          )}
 
           <ol className="space-y-0.5">
             {messages.map((message, index) => {
@@ -325,6 +327,7 @@ export function MessageList({
             messages={messages}
             onReact={canReact ? reactInMenu : undefined}
           />
+          <ArrivalLog messages={messages} arrived={arrived} myId={currentUserId} />
 
           <div ref={bottomAnchor} />
         </div>
@@ -370,6 +373,65 @@ function NewSeparator() {
         New<span className="sr-only"> messages from here</span>
       </span>
       <span className="h-px flex-1 bg-accent/50" />
+    </div>
+  );
+}
+
+/** While the history is on its way: a few quiet rows, not "No messages yet". */
+function LoadingMessages() {
+  return (
+    <div className="space-y-3 pt-8">
+      <p className="sr-only" role="status">
+        Loading messages…
+      </p>
+      {[0.6, 0.4, 0.75].map((width) => (
+        <div key={width} aria-hidden="true" className="flex items-start gap-3 px-2">
+          <span className="size-8 shrink-0 rounded-full bg-content/5 motion-safe:animate-pulse" />
+          <span
+            className="mt-1 h-3 rounded bg-content/5 motion-safe:animate-pulse"
+            style={{ width: `${width * 100}%` }}
+          />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** How many of the newest live arrivals the hidden log keeps. */
+const SPOKEN_ARRIVALS = 5;
+
+/**
+ * What a screen reader hears as a conversation goes on: each message that
+ * comes in from someone else, once. The list itself is not the live region:
+ * the history loading, earlier pages coming in and reactions landing would
+ * all count as additions there and be read out.
+ */
+function ArrivalLog({
+  messages,
+  arrived,
+  myId,
+}: {
+  messages: readonly ChatMessage[];
+  arrived: (id: string) => boolean;
+  myId: string | null;
+}) {
+  const fresh = messages
+    .filter(
+      (message) =>
+        arrived(message.id) &&
+        message.authorId !== myId &&
+        (message.body !== '' || Boolean(message.image)),
+    )
+    .slice(-SPOKEN_ARRIVALS);
+  return (
+    <div role="log" aria-live="polite" aria-relevant="additions" className="sr-only">
+      {fresh.map((message) => (
+        <p key={message.id}>
+          {message.body
+            ? `${message.authorName}: ${message.body}`
+            : `${message.authorName} sent a picture`}
+        </p>
+      ))}
     </div>
   );
 }
@@ -444,8 +506,9 @@ function MessageRow({
     >
       {grouped ? (
         // Keeps the text aligned with the ungrouped rows above it, and shows
-        // the time only on hover so the column is not a wall of timestamps.
-        <span className="w-8 shrink-0 pt-0.5 text-right text-[10px] text-faint opacity-0 transition-opacity group-hover:opacity-100">
+        // the time only on hover or focus so the column is not a wall of
+        // timestamps; always, where nothing can hover to find it.
+        <span className="w-8 shrink-0 pt-0.5 text-right text-[10px] text-faint opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
           {formatTime(message.createdAt)}
         </span>
       ) : (

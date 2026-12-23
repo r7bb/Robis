@@ -100,15 +100,21 @@ export function TryForm() {
             type="checkbox"
             checked={confirmed}
             onChange={(event) => setConfirmed(event.target.checked)}
-            required
+            // Not the native `required`: an unticked required box counts as
+            // invalid from the first paint, so it was read as an error before
+            // anyone touched it. Start trying stays disabled until it is
+            // ticked, so the form is never sent without it.
+            aria-required="true"
             className="mt-0.5 h-4 w-4 accent-[var(--accent,currentColor)]"
           />
+          {/* The spaces sit inside the words, not in whitespace-only text
+              between the links, which some name readers drop ("thetermsand"). */}
           <span>
-            I am at least {MINIMUM_AGE}, and I agree to the{' '}
+            {`I am at least ${MINIMUM_AGE}, and I agree to the `}
             <Link href="/terms" className={LINK}>
               terms
-            </Link>{' '}
-            and the{' '}
+            </Link>
+            {' and the '}
             <Link href="/privacy" className={LINK}>
               privacy notice
             </Link>

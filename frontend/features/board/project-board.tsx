@@ -707,7 +707,8 @@ function MoveButton({
       onBlur={onBlur}
       aria-label={`Move ${label}: Space to lift, arrow keys to move, Space to drop`}
       aria-pressed={lifted}
-      className="cursor-grab rounded px-1 text-[10px] text-faint transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft"
+      // A larger, unseen place to press, so a finger finds it (2.5.8).
+      className="relative cursor-grab rounded px-1 text-[10px] text-faint after:absolute after:-inset-2 after:content-[''] transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft"
     >
       Move
     </button>

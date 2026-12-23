@@ -636,7 +636,8 @@ function DraftImages({ files, onRemove }: { files: File[]; onRemove: (index: num
             type="button"
             onClick={() => onRemove(index)}
             aria-label="Remove pasted image"
-            className="absolute -right-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full bg-surface text-xs text-muted ring-1 ring-line hover:text-content"
+            // The mark stays small; an unseen margin makes it a finger's width to press.
+            className="absolute -right-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full bg-surface text-xs text-muted ring-1 ring-line after:absolute after:-inset-2 after:rounded-full after:content-[''] hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           >
             ×
           </button>

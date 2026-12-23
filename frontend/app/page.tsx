@@ -3,19 +3,17 @@
 import { contracts } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import { GeistSans } from 'geist/font/sans';
-import Link from 'next/link';
-import { Logo } from '../components/brand/logo.tsx';
 import { Faq } from '../features/landing/faq.tsx';
 import { SiteFooter } from '../features/landing/footer.tsx';
 import { Hero } from '../features/landing/hero.tsx';
 import { OfflineStory } from '../features/landing/offline-story.tsx';
+import { PublicHeader } from '../features/landing/public-header.tsx';
 import { SayIt } from '../features/landing/say-it.tsx';
 import {
   Capabilities,
   Closing,
   Decisions,
   Documents,
-  REPO,
   Stack,
 } from '../features/landing/sections.tsx';
 import { useScrolled } from '../features/landing/use-scroll.ts';
@@ -55,67 +53,13 @@ export default function Home() {
     // every OS. The signed-in app keeps the system font it was designed in.
     <div className={`min-h-[100dvh] bg-surface ${GeistSans.className}`}>
       {/*
-       * No header on the first screen. The wordmark is the name and the hero
-       * carries both actions, so a nav bar above them would say everything
-       * twice. Once the wordmark has scrolled away the header slides in and
-       * takes the name over as a link. `scrolled` flips when the sentinel
-       * under the wordmark leaves the top of the viewport.
-       *
-       * `inert` while hidden: an invisible header whose links still take
-       * focus would be a keyboard trap nobody can see.
+       * The header is there from the first screen, so the way in and the
+       * other pages never wait on the name's letters. It floats over the
+       * field without a surface while the name is on screen, and takes its
+       * surface and rule once the name has scrolled away (`scrolled` flips
+       * when the sentinel under the stage leaves the top of the viewport).
        */}
-      <header
-        data-landing-nav=""
-        data-shown={scrolled}
-        inert={!scrolled}
-        className="fixed inset-x-0 top-0 z-40 border-b border-line/70 bg-surface/80 shadow-lg shadow-black/20 backdrop-blur-xl"
-      >
-        <nav className="mx-auto flex h-16 max-w-[1400px] items-center gap-6 px-[clamp(1rem,3vw,2.5rem)]">
-          <Link
-            href="/"
-            className="text-content transition-opacity duration-[var(--micro)] ease-[var(--ease)] hover:opacity-80"
-          >
-            <Logo size={32} />
-          </Link>
-
-          <div className="ml-auto flex items-center gap-4 whitespace-nowrap text-sm sm:gap-5">
-            <Link
-              href="/whats-new"
-              // In the footer on a phone, so Download and the button keep one line.
-              className="hidden text-muted transition-colors duration-[var(--micro)] ease-[var(--ease)] hover:text-content sm:block"
-            >
-              What's new
-            </Link>
-            <Link
-              href="/how-it-works"
-              className="hidden text-muted transition-colors duration-[var(--micro)] ease-[var(--ease)] hover:text-content sm:block"
-            >
-              How it works
-            </Link>
-            <Link
-              href="/download"
-              className="text-muted transition-colors duration-[var(--micro)] ease-[var(--ease)] hover:text-content"
-            >
-              Download
-            </Link>
-            <a
-              href={REPO}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hidden text-muted transition-colors duration-[var(--micro)] ease-[var(--ease)] hover:text-content sm:block"
-            >
-              Source
-            </a>
-
-            <Link
-              href={href}
-              className="rounded-full bg-accent px-4 py-1.5 font-semibold text-accent-contrast transition-colors duration-[var(--micro)] ease-[var(--ease)] hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
-            >
-              {label}
-            </Link>
-          </div>
-        </nav>
-      </header>
+      <PublicHeader cta={{ href, label }} current="/" overlay quiet={!scrolled} />
 
       <main>
         <Hero href={href} label={label} tryIt={!signedIn} sentinel={sentinel} />

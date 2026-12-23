@@ -13,6 +13,7 @@ export function PaletteButton({ className = '' }: { className?: string }) {
       type="button"
       onClick={open}
       title={`Command palette (${mod} K)`}
+      aria-keyshortcuts="Meta+K Control+K"
       className={`flex items-center gap-0.5 rounded px-1 py-0.5 transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${className}`}
     >
       {/* Named by hidden text, with the shortcut shown but not read (C9). */}

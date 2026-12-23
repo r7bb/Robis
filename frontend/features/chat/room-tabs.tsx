@@ -405,7 +405,9 @@ function RoomPreview({ workspaceId, peek }: { workspaceId: string; peek: Peek })
             <p className="mt-1 tabular-nums text-faint">{formatClock(new Date(last.createdAt))}</p>
           </>
         ) : latest.isPending ? (
-          <p className="h-[2.6rem] animate-pulse rounded bg-content/5" />
+          <p className="h-[2.6rem] rounded bg-content/5 motion-safe:animate-pulse">
+            <span className="sr-only">Loading…</span>
+          </p>
         ) : (
           <p className="text-faint">No messages yet.</p>
         )}

@@ -155,7 +155,9 @@ export function DeleteButton({
           event.stopPropagation();
           setOpen(true);
         }}
-        className={`rounded p-1.5 text-faint transition hover:bg-danger/10 hover:text-danger-soft focus:outline-none focus-visible:ring-1 focus-visible:ring-danger ${className}`}
+        // An unseen margin around the icon widens the place to press, for a
+        // finger, without moving anything beside it.
+        className={`relative rounded p-1.5 text-faint after:absolute after:-inset-1 after:content-[''] transition hover:bg-danger/10 hover:text-danger-soft focus:outline-none focus-visible:ring-1 focus-visible:ring-danger ${className}`}
       >
         <TrashIcon />
       </button>

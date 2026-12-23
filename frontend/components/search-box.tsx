@@ -107,9 +107,13 @@ export function SearchBox({
         <div className="absolute right-1.5 top-[1.125rem] -translate-y-1/2">{trailing}</div>
       )}
 
-      {/* The live region is always mounted. One that appears together with
-          its content is often not announced at all. */}
-      <div aria-live="polite">
+      {/* Only a short count is spoken, not the whole list of results. The
+          live region is always mounted: one that appears together with its
+          content is often not announced at all. */}
+      <p aria-live="polite" className="sr-only">
+        {open && query.length > 0 ? searchStatus(results.isPending, hits.length) : ''}
+      </p>
+      <div>
         {open && !input.trim() && recent.length > 0 ? (
           <RecentSearches
             recent={recent}
@@ -166,6 +170,13 @@ export function SearchBox({
   );
 }
 
+/** What a screen reader hears while results arrive: a count, never the list itself. */
+function searchStatus(pending: boolean, count: number): string {
+  if (pending) return 'Searching…';
+  if (count === 0) return 'No results';
+  return count === 1 ? '1 result' : `${count} results`;
+}
+
 /** Your recent searches, one press to run again, and a way to forget them. */
 function RecentSearches({
   recent,
@@ -194,7 +205,7 @@ function RecentSearches({
             <button
               type="button"
               onClick={() => onPick(again)}
-              className="block w-full truncate px-4 py-2 text-left text-sm text-muted transition-colors hover:bg-surface hover:text-content focus-visible:bg-surface focus-visible:outline-none"
+              className="block w-full truncate px-4 py-2 text-left text-sm text-muted transition-colors hover:bg-surface hover:text-content focus-visible:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-soft"
             >
               {again}
             </button>

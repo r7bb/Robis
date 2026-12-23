@@ -9,7 +9,7 @@ import {
   type Role,
 } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useId, useState } from 'react';
 import { call } from '../../lib/api.ts';
 import { localToday } from '../../lib/due-date.ts';
 import { estimateShare } from '../../lib/estimate.ts';
@@ -58,9 +58,10 @@ function EstimateBar({ estimate, logged }: { estimate: number | null; logged: nu
       }
       className="mt-2 h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-line"
     >
+      {/* Grown by scaling, which the compositor draws, not by width, which lays out again. */}
       <div
-        className={`h-full rounded-full transition-[width] duration-500 ${over ? 'bg-amber-400' : 'bg-accent'}`}
-        style={{ width: `${share}%` }}
+        className={`h-full w-full origin-left rounded-full motion-safe:transition-transform motion-safe:duration-500 ${over ? 'bg-amber-400' : 'bg-accent'}`}
+        style={{ transform: `scaleX(${share / 100})` }}
       />
     </div>
   );
@@ -116,6 +117,8 @@ export function TimeSpent({
   });
   const canLog = may(role, 'editIssue');
   const typedMinutes = typed.trim() ? parseDuration(typed) : null;
+  const unreadable = typed.trim() !== '' && typedMinutes === null;
+  const hintId = useId();
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -149,7 +152,8 @@ export function TimeSpent({
               type="button"
               disabled={log.isPending}
               onClick={() => log.mutate({ minutes, spentOn: localToday() })}
-              className="rounded-full border border-line px-2 py-0.5 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50"
+              // Finger-sized on a touch screen; as small as the words with a mouse.
+              className="rounded-full border border-line px-2 py-0.5 text-xs text-muted transition-colors [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:px-3 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50"
             >
               +{durationText(minutes)}
             </button>
@@ -159,8 +163,10 @@ export function TimeSpent({
             onChange={(event) => setTyped(event.target.value)}
             placeholder="1h 30m"
             maxLength={32}
+            autoComplete="off"
             aria-label="Time spent, such as 1h 30m"
-            aria-invalid={typed.trim() !== '' && typedMinutes === null}
+            aria-invalid={unreadable}
+            aria-describedby={unreadable ? hintId : undefined}
             className={`${FIELD} w-20`}
           />
           <input
@@ -192,8 +198,12 @@ export function TimeSpent({
         <p role="alert" className="mt-1 text-xs text-danger-soft">
           {((log.error ?? remove.error) as Error).message}
         </p>
-      ) : typed.trim() !== '' && typedMinutes === null ? (
-        <p className="mt-1 text-xs text-faint">Say it like 45m, 1h or 1h 30m, a day at most.</p>
+      ) : null}
+      {/* Shown, and tied to the field, whenever what is typed cannot be read. */}
+      {unreadable ? (
+        <p id={hintId} className="mt-1 text-xs text-faint">
+          Say it like 45m, 1h or 1h 30m, a day at most.
+        </p>
       ) : null}
     </section>
   );

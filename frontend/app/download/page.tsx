@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 export default function DownloadPage() {
   return (
     <div className={`min-h-[100dvh] bg-surface ${GeistSans.className}`}>
-      <PublicHeader />
+      <PublicHeader current="/download" />
       <main className={CHAPTER_BG}>
         <div className={`${CHAPTER_FRAME} max-w-3xl pb-20 pt-[clamp(4rem,10vh,7rem)]`}>
           <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
@@ -30,7 +30,7 @@ export default function DownloadPage() {
               width={72}
               height={72}
               priority
-              className="rounded-2xl shadow-[0_12px_40px_rgb(8_9_12/0.6)]"
+              className="rounded-2xl shadow-[0_12px_40px_rgb(var(--surface-deep)/0.6)]"
             />
             <div>
               <h1 className="text-[clamp(2.25rem,5vw,3.5rem)] font-semibold leading-[1.05] tracking-[-0.04em] text-content">

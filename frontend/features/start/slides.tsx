@@ -176,15 +176,16 @@ export function SlideBody({ slide, active, onSignal }: Props) {
       return (
         <div className="w-full max-w-4xl">
           <Heading slide={slide} />
-          <ul className="mt-9 grid gap-3 sm:grid-cols-3">
+          {/* A list, not three cards: what you need, and why, one row each. */}
+          <ul className="mt-9 max-w-2xl divide-y divide-white/10 border-y border-white/10">
             {NEEDS.map((need, i) => (
               <li key={need.what}>
                 <Rise
                   order={2 + i}
-                  className="h-full rounded-2xl border border-white/10 bg-[#0c0e13]/85 p-5"
+                  className="grid gap-1 py-4 sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] sm:gap-6"
                 >
                   <p className="font-medium text-content">{need.what}</p>
-                  <p className="mt-1.5 text-sm leading-relaxed text-muted">{need.why}</p>
+                  <p className="text-sm leading-relaxed text-muted sm:text-base">{need.why}</p>
                 </Rise>
               </li>
             ))}

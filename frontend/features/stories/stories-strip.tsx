@@ -65,7 +65,8 @@ function YourStory({ me }: { me: Member }) {
             type="button"
             onClick={stories.compose}
             aria-label="Add a story"
-            className="absolute -bottom-0.5 -right-0.5 grid h-5 w-5 place-items-center rounded-full bg-accent text-sm font-semibold leading-none text-accent-contrast ring-2 ring-raised transition-transform hover:scale-110 active:scale-95 focus-visible:outline-none focus-visible:ring-accent-soft"
+            // The badge stays small; an unseen margin makes it a finger's width to press.
+            className="absolute -bottom-0.5 -right-0.5 grid h-5 w-5 place-items-center after:absolute after:-inset-2 after:rounded-full after:content-[''] rounded-full bg-accent text-sm font-semibold leading-none text-accent-contrast ring-2 ring-raised transition-transform hover:scale-110 active:scale-95 focus-visible:outline-none focus-visible:ring-accent-soft"
           >
             <span aria-hidden="true">+</span>
           </button>

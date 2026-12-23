@@ -1,11 +1,18 @@
 'use client';
 
+import { GeistSans } from 'geist/font/sans';
 import Link from 'next/link';
-import { Logo } from '../../components/brand/logo.tsx';
-import { Band, FILLED, Headline, OUTLINED, Shot, Subhead } from '../../features/landing/band.tsx';
+import { FILLED, OUTLINED, Shot } from '../../features/landing/band.tsx';
+import {
+  CHAPTER_BG,
+  CHAPTER_FRAME,
+  Chapter,
+  ChapterTitle,
+} from '../../features/landing/chapter.tsx';
 import { SiteFooter } from '../../features/landing/footer.tsx';
 import { Reveal } from '../../features/landing/motion.tsx';
-import { REPO } from '../../features/landing/sections.tsx';
+import { PublicHeader } from '../../features/landing/public-header.tsx';
+import { REPO } from '../../features/landing/repo.ts';
 
 /**
  * How Robis works.
@@ -19,6 +26,10 @@ import { REPO } from '../../features/landing/sections.tsx';
  * Everything claimed here is checkable in the repository, and the gaps at
  * the bottom are listed for the same reason: a page that only describes
  * what works is an advertisement, not an explanation.
+ *
+ * Set in the landing page's language: its header, Geist, its near-black
+ * chapters with left-aligned headings and hairline rules, and one accent.
+ * Colour is kept for meaning only, the green and red of the two responses.
  */
 
 const WRITE_PATH = [
@@ -48,7 +59,6 @@ const EXCHANGES = [
     status: '200 OK',
     statusTint: 'text-emerald-300',
     note: 'Membership resolved, permission checked against the matrix, rows returned.',
-    frame: 'border-emerald-400/30 from-emerald-400/[0.07]',
   },
   {
     who: 'Everybody else',
@@ -56,7 +66,6 @@ const EXCHANGES = [
     status: '404 Not Found',
     statusTint: 'text-rose-300',
     note: 'Not forbidden. As far as this caller is concerned, the workspace is not there.',
-    frame: 'border-rose-400/30 from-rose-400/[0.07]',
   },
 ];
 
@@ -101,17 +110,15 @@ const DECISIONS: Decision[] = [
   },
 ];
 
-/** A two-column decision list. Left-aligned: this is prose, not a headline. */
+/** A two-column decision list. */
 function Decisions() {
   return (
-    <dl className="mx-auto mt-[clamp(2.5rem,6vh,4rem)] grid max-w-5xl gap-x-12 gap-y-10 text-left sm:grid-cols-2">
+    <dl className="mt-[clamp(2.5rem,6vh,4rem)] grid gap-x-12 gap-y-10 sm:grid-cols-2">
       {DECISIONS.map((decision, index) => (
         <Reveal key={decision.choice} delay={index * 60}>
           <dt className="text-lg font-semibold text-content">{decision.choice}</dt>
           <dd className="mt-2">
-            <span className="rounded-full border border-line px-2 py-0.5 text-xs text-faint line-through decoration-danger-soft/70">
-              {decision.instead}
-            </span>
+            <span className="text-sm text-faint line-through">{decision.instead}</span>
           </dd>
           <dd className="mt-2.5 text-base leading-relaxed text-muted">{decision.reason}</dd>
         </Reveal>
@@ -122,32 +129,26 @@ function Decisions() {
 
 const SERVICES = [
   {
-    accent: 'border-sky-400/50 text-sky-200',
     name: 'frontend',
     body: 'Next.js and React. Reads from IndexedDB, not the network.',
   },
   {
-    accent: 'border-violet-400/50 text-violet-200',
     name: 'backend/api',
     body: 'Fastify. Every request resolves a session and checks membership.',
   },
   {
-    accent: 'border-emerald-400/50 text-emerald-200',
     name: 'backend/realtime',
     body: 'A Bun WebSocket gateway: fan-out, presence, document rooms.',
   },
   {
-    accent: 'border-amber-400/50 text-amber-200',
     name: 'backend/worker',
     body: 'Background jobs off the same Postgres table.',
   },
   {
-    accent: 'border-rose-400/50 text-rose-200',
     name: 'shared/contracts',
     body: 'Zod schemas and the permission matrix, used by both sides.',
   },
   {
-    accent: 'border-accent-soft/50 text-accent-soft',
     name: 'robis-ml',
     body: 'Duplicate detection and triage. Advisory, and optional.',
   },
@@ -155,56 +156,30 @@ const SERVICES = [
 
 export default function HowItWorks() {
   return (
-    <div className="min-h-[100dvh] bg-surface">
-      <header className="sticky top-0 z-40 border-b border-line/70 bg-surface/80 backdrop-blur-xl">
-        <nav className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-6">
-          <Link
-            href="/"
-            className="text-content transition-opacity duration-[var(--micro)] ease-[var(--ease)] hover:opacity-80"
-          >
-            <Logo size={32} />
-          </Link>
-
-          <div className="ml-auto flex items-center gap-5 text-sm">
-            <Link
-              href="/"
-              className="text-muted transition-colors duration-[var(--micro)] ease-[var(--ease)] hover:text-content"
-            >
-              Overview
-            </Link>
-            <Link
-              href="/start"
-              className="rounded-full bg-accent px-4 py-1.5 font-semibold text-accent-contrast transition-colors duration-[var(--micro)] ease-[var(--ease)] hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
-            >
-              Get started
-            </Link>
-          </div>
-        </nav>
-      </header>
+    <div className={`min-h-[100dvh] ${CHAPTER_BG} ${GeistSans.className}`}>
+      <PublicHeader current="/how-it-works" />
 
       <main>
-        <Band tone="black">
-          <Reveal>
-            <h1 className="mx-auto max-w-[18ch] text-balance text-[clamp(2.5rem,5.5vw,5rem)] font-semibold leading-[1.04] tracking-[-0.035em] text-content">
-              How it works
-            </h1>
-            <Subhead>
-              Four services, one database, and a queue on the client. Everything below is checkable
-              in the repository.
-            </Subhead>
-          </Reveal>
-        </Band>
+        <section className={CHAPTER_BG}>
+          <div className={`${CHAPTER_FRAME} pb-[clamp(1rem,4vh,3rem)] pt-[clamp(4rem,10vh,7rem)]`}>
+            <Reveal>
+              <h1 className="text-[clamp(2.75rem,6vw,5.5rem)] font-semibold leading-[1.02] tracking-[-0.045em] text-content">
+                How it works
+              </h1>
+              <p className="mt-5 max-w-[46ch] text-pretty text-[clamp(1.05rem,1.4vw,1.25rem)] leading-relaxed text-muted">
+                Four services, one database, and a queue on the client. Everything below is
+                checkable in the repository.
+              </p>
+            </Reveal>
+          </div>
+        </section>
 
-        <Band tone="base">
-          <Reveal>
-            <Headline>A write that survives the network.</Headline>
-            <Subhead>
-              The board reads from IndexedDB, so it renders and accepts edits with no connection at
-              all.
-            </Subhead>
-          </Reveal>
+        <Chapter>
+          <ChapterTitle aside="The board reads from IndexedDB, so it renders and accepts edits with no connection at all.">
+            A write that survives the network
+          </ChapterTitle>
 
-          <ol className="mx-auto mt-[clamp(2.5rem,6vh,4rem)] max-w-3xl text-left">
+          <ol className="mt-[clamp(2.5rem,6vh,4rem)] max-w-3xl">
             {WRITE_PATH.map((step, index) => (
               <Reveal
                 key={step.title}
@@ -218,16 +193,16 @@ export default function HowItWorks() {
                 {index < WRITE_PATH.length - 1 ? (
                   <span
                     aria-hidden="true"
-                    className="absolute left-[1.1rem] top-9 h-[calc(100%-2.25rem)] w-px bg-gradient-to-b from-accent/50 to-accent/10"
+                    className="absolute left-[1.1rem] top-9 h-[calc(100%-2.25rem)] w-px bg-line"
                   />
                 ) : null}
 
-                <span className="relative z-10 grid h-9 w-9 shrink-0 place-items-center rounded-full border border-accent/40 bg-surface font-mono text-sm font-semibold text-accent-soft">
+                <span className="relative z-10 grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line bg-surface-deep text-sm font-medium tabular-nums text-content">
                   {index + 1}
                 </span>
 
                 <div className="pt-1">
-                  <p className="text-lg font-semibold text-content">{step.title}</p>
+                  <p className="text-lg font-medium text-content">{step.title}</p>
                   <p className="mt-1.5 text-base leading-relaxed text-muted">{step.body}</p>
                 </div>
               </Reveal>
@@ -240,30 +215,24 @@ export default function HowItWorks() {
               alt="The board with the network disabled, showing changes saved on the device but not yet synced."
             />
           </Reveal>
-        </Band>
+        </Chapter>
 
-        <Band tone="raised">
-          <Reveal>
-            <Headline>Four roles, one matrix.</Headline>
-            <Subhead>
-              Every permission check in the API resolves against a single declarative table, so the
-              rules are greppable and cannot drift between endpoints.
-            </Subhead>
-          </Reveal>
+        <Chapter>
+          <ChapterTitle aside="Every permission check in the API resolves against a single declarative table, so the rules are greppable and cannot drift between endpoints.">
+            Four roles, one matrix
+          </ChapterTitle>
 
-          <div className="mx-auto mt-[clamp(2.5rem,6vh,4rem)] grid max-w-4xl gap-5 text-left sm:grid-cols-2">
+          <div className="mt-[clamp(2.5rem,6vh,4rem)] grid max-w-4xl gap-5 sm:grid-cols-2">
             {EXCHANGES.map((exchange, index) => (
               <Reveal key={exchange.who} delay={index * 90}>
-                <div
-                  className={`h-full rounded-2xl border bg-gradient-to-b to-transparent p-6 ${exchange.frame}`}
-                >
+                <div className="h-full rounded-2xl border border-line p-6">
                   <p className="text-sm font-medium text-content">{exchange.who}</p>
 
                   <pre className="mt-4 overflow-x-auto font-mono text-xs leading-relaxed text-muted">
                     <code>{exchange.request}</code>
                   </pre>
 
-                  <p className={`mt-4 font-mono text-2xl font-semibold ${exchange.statusTint}`}>
+                  <p className={`mt-4 font-mono text-2xl font-medium ${exchange.statusTint}`}>
                     {exchange.status}
                   </p>
                   <p className="mt-1.5 text-sm leading-relaxed text-muted">{exchange.note}</p>
@@ -273,74 +242,67 @@ export default function HowItWorks() {
           </div>
 
           <Reveal delay={200}>
-            <p className="mx-auto mt-8 max-w-2xl text-base leading-relaxed text-faint">
+            <p className="mt-8 max-w-2xl text-base leading-relaxed text-faint">
               Look at the second response. A 403 would confirm the workspace exists, which is half
               of what somebody probing for it wants to know.
             </p>
           </Reveal>
-        </Band>
+        </Chapter>
 
-        <Band tone="base">
-          <Reveal>
-            <Headline>The pieces.</Headline>
-          </Reveal>
+        <Chapter>
+          <ChapterTitle>The pieces</ChapterTitle>
 
-          <div className="mx-auto mt-[clamp(2.5rem,6vh,4rem)] grid max-w-5xl gap-8 text-left sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-[clamp(2.5rem,6vh,4rem)] grid gap-x-12 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
             {SERVICES.map((service, index) => (
-              <Reveal key={service.name} delay={index * 60}>
-                <div className={`h-full rounded-2xl border-l-2 pl-5 ${service.accent}`}>
-                  <p className="font-mono text-sm font-semibold">{service.name}</p>
-                  <p className="mt-2 text-base leading-relaxed text-muted">{service.body}</p>
-                </div>
+              <Reveal
+                key={service.name}
+                as="li"
+                delay={index * 60}
+                className="border-t border-line pt-5"
+              >
+                <p className="font-mono text-sm text-content">{service.name}</p>
+                <p className="mt-2 text-base leading-relaxed text-muted">{service.body}</p>
               </Reveal>
             ))}
-          </div>
-        </Band>
+          </ul>
+        </Chapter>
 
-        <Band tone="raised">
-          <Reveal>
-            <Headline>What was chosen, and why.</Headline>
-            <Subhead>
-              Several of these also mean one fewer service to run, which matters when everything
-              runs on one computer.
-            </Subhead>
-          </Reveal>
+        <Chapter>
+          <ChapterTitle aside="Several of these also mean one fewer service to run, which matters when everything runs on one computer.">
+            What was chosen, and why
+          </ChapterTitle>
 
           <Decisions />
-        </Band>
+        </Chapter>
 
-        <Band tone="base">
-          <Reveal>
-            <Headline>What is missing.</Headline>
-            <Subhead>
-              Robis is live at robis.me, on one computer. These are the gaps to close before it
-              holds work you cannot afford to lose.
-            </Subhead>
-          </Reveal>
+        <Chapter>
+          <ChapterTitle aside="Robis is live at robis.me, on one computer. These are the gaps to close before it holds work you cannot afford to lose.">
+            What is missing
+          </ChapterTitle>
 
-          <Reveal delay={100} className="mx-auto mt-[clamp(2rem,5vh,3rem)] max-w-2xl text-left">
-            <ul className="space-y-3 text-base leading-relaxed text-muted">
-              <li>
+          <Reveal delay={100} className="mt-[clamp(2rem,5vh,3rem)] max-w-2xl">
+            <ul className="divide-y divide-line border-y border-line text-base leading-relaxed text-muted">
+              <li className="py-4">
                 A second server. robis.me runs on one computer through a Cloudflare tunnel, so it is
                 down whenever that computer is, and nobody is on call.
               </li>
-              <li>
+              <li className="py-4">
                 Backups kept elsewhere. robis.me is backed up daily and the backup is restored to
                 check it, but the copies stay on the same computer.
               </li>
-              <li>
+              <li className="py-4">
                 A legal review. Terms, privacy and data handling are drafts until a lawyer has read
                 them.
               </li>
             </ul>
           </Reveal>
-        </Band>
+        </Chapter>
 
-        <Band tone="black">
-          <Reveal>
-            <Headline>Read the code.</Headline>
+        <Chapter>
+          <ChapterTitle>Read the code</ChapterTitle>
 
-            <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
+          <Reveal delay={120}>
+            <div className="mt-9 flex flex-wrap items-center gap-4">
               <Link href="/start" className={FILLED}>
                 Get started
               </Link>
@@ -349,7 +311,7 @@ export default function HowItWorks() {
               </a>
             </div>
           </Reveal>
-        </Band>
+        </Chapter>
       </main>
 
       <SiteFooter />

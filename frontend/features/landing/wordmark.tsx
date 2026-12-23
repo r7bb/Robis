@@ -55,8 +55,10 @@ export function Wordmark({
             style={{ '--letter-index': index } as CSSProperties}
             // The padding, cancelled by the negative margin, gives the focus
             // ring room: the tight line height makes the box shorter than
-            // the glyph, and the ring would otherwise cut through it.
-            className="relative -my-[0.08em] rounded-md py-[0.08em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft focus-visible:ring-offset-4 focus-visible:ring-offset-[#08090c]"
+            // the glyph, and the ring would otherwise cut through it. The
+            // minimum width keeps a narrow letter (the I) a fair target for
+            // a finger; the glyph stays centred in it.
+            className="relative -my-[0.08em] min-w-[0.7em] rounded-md py-[0.08em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft focus-visible:ring-offset-4 focus-visible:ring-offset-surface-deep"
           >
             {letter}
             <span aria-hidden="true" data-letter-bar="" />

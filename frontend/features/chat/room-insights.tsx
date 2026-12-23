@@ -4,19 +4,17 @@ import { contracts, type ResponseOf } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useId, useState } from 'react';
 import { call } from '../../lib/api.ts';
+import { dateFormat } from '../../lib/i18n/format.ts';
 import { useModalDialog } from '../../lib/use-modal-dialog.ts';
 import { reveal } from '../../lib/use-scroll-to-hash.ts';
 
 type Insights = ResponseOf<(typeof contracts)['channels.insights']>;
 
-/** "Mon 1 Dec", for a day's bar. */
+/** "Mon 1 Dec", for a day's bar, in the reader's own way of writing dates. */
 function dayName(day: string): string {
-  return new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    timeZone: 'UTC',
-  });
+  return dateFormat({ weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(
+    new Date(`${day}T12:00:00Z`),
+  );
 }
 
 /**

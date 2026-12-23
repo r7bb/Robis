@@ -92,6 +92,7 @@ function HideChatButton({ onClick }: { onClick: () => void }) {
       type="button"
       onClick={onClick}
       title="Hide chat (Ctrl `)"
+      aria-keyshortcuts="Control+`"
       className="flex shrink-0 items-center gap-1 rounded-md px-1.5 py-1 text-xs text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
     >
       {/* Named by hidden text, with the shortcut shown but not read (C9). */}

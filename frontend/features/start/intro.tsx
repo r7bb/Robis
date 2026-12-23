@@ -237,13 +237,13 @@ export function Intro() {
   const last = index === SLIDES.length - 1;
 
   return (
-    <section className="relative isolate flex min-h-[100dvh] flex-col overflow-hidden bg-[#08090c] text-content">
+    <section className="relative isolate flex min-h-[100dvh] flex-col overflow-hidden bg-surface-deep text-content">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
         <Threads tint={TINTS[slide.id]} calm={!online} />
         {/* A fade at the top and bottom, and a little shade behind the text
             column, so the words stay readable over the brightest threads. */}
-        <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(8_9_12/0.55),transparent_28%,transparent_78%,#08090c)]" />
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,rgb(8_9_12/0.5),transparent_60%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(var(--surface-deep)/0.55),transparent_28%,transparent_78%,rgb(var(--surface-deep)))]" />
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,rgb(var(--surface-deep)/0.5),transparent_60%)]" />
       </div>
 
       <header className="relative z-10 mx-auto flex w-full max-w-[1400px] items-center justify-between px-[clamp(1rem,3vw,2.5rem)] pt-5">

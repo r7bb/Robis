@@ -11,10 +11,11 @@ import { NameStage } from './name-stage.tsx';
 /**
  * The opening of the landing page, in two acts over one live background.
  *
- * First the name alone. Scrolling starts it: the name stays pinned and walks
- * through what each letter stands for (`NameStage`), then, the word whole
- * again, the promise and the way in rise beneath it. Then the evidence: a demo that lets you cut
- * the network and try to lose something.
+ * First the name, with the promise and the way in under it from the first
+ * paint. Scrolling starts the letters: the name stays pinned and walks
+ * through what each one stands for (`NameStage`), then, the word whole again,
+ * the promise returns with what Robis is. Then the evidence: a demo that
+ * lets you cut the network and try to lose something.
  *
  * The field is one sticky layer under both acts, so it never stops. It takes
  * each letter's formation while the name is pinned, then mirrors the demo:
@@ -57,34 +58,41 @@ export function Hero({
   return (
     // `overflow-x-clip`, not `overflow-hidden`: hidden would make this the
     // scroll container for its sticky children and stop them pinning.
-    <section className="relative isolate overflow-x-clip bg-[#08090c]">
+    <section className="relative isolate overflow-x-clip bg-surface-deep">
       <div aria-hidden="true" className="sticky top-0 -z-10 h-[100svh]">
         <WhenNear className="h-full w-full">
           <LazyField mode={mode} pulse={pulse} activityAt={lastKeystroke} />
         </WhenNear>
         {/* Darkens the top behind the name and fades the bottom edge into
             the band, so the near edge of the plane stays visible. */}
-        <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(8_9_12/0.5),transparent_35%,transparent_85%,#08090c)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(var(--surface-deep)/0.5),transparent_35%,transparent_85%,rgb(var(--surface-deep)))]" />
       </div>
 
       <div className="-mt-[100svh]">
         {/* The page's only h1, there from the first paint: the letters are
-            buttons and the visible promise only rises after them. */}
+            buttons, so the name itself cannot be the heading. */}
         <h1 className="sr-only">Robis: keep working offline.</h1>
         <NameStage
           onLetter={onLetter}
+          lead={<HeroIntro href={href} label={label} tryIt={tryIt} brief />}
           intro={<HeroIntro href={href} label={label} tryIt={tryIt} />}
         />
         <div ref={sentinel} aria-hidden="true" className="h-px" />
 
         <div className="mx-auto w-full max-w-[1400px] px-[clamp(1rem,3vw,2.5rem)]">
           <div className="grid border-t border-white/10 lg:grid-cols-12 lg:gap-x-12">
-            <div className="py-[clamp(3rem,8vh,6rem)] lg:col-span-5">
+            {/* `isolate` so the backing below sits behind the words but over
+                the field: the heading reads on calm ground, not on the dots. */}
+            <div className="relative isolate py-[clamp(3rem,8vh,6rem)] lg:col-span-5">
+              <div
+                aria-hidden="true"
+                className="absolute -inset-x-4 inset-y-[clamp(1.5rem,5vh,4rem)] -z-10 rounded-2xl bg-surface-deep/85 sm:-inset-x-6"
+              />
               <Reveal>
                 {/* The demo's own heading: the promise itself is the page's h1,
                     under the name once its letters have had their turn (HeroIntro). */}
-                <h2 className="max-w-[14ch] text-balance text-[clamp(2.25rem,4vw,3.75rem)] font-semibold leading-[1.04] tracking-[-0.04em] text-content">
-                  Switch the network off and keep typing.
+                <h2 className="max-w-[20ch] text-balance text-[clamp(2rem,3.4vw,3.25rem)] font-semibold leading-[1.06] tracking-[-0.035em] text-content">
+                  Switch the network off and keep typing
                 </h2>
               </Reveal>
 
@@ -128,7 +136,7 @@ export function Hero({
                 {HERO_PROOF.map((item) => (
                   <div key={item.label} className="flex items-baseline gap-2">
                     <dt className="sr-only">{item.label}</dt>
-                    <dd className="font-mono text-lg font-semibold tabular-nums text-amber-200">
+                    <dd className="text-lg font-medium tabular-nums text-content">
                       <Counter value={item.value} decimals={item.decimals} suffix={item.suffix} />
                     </dd>
                     <dd className="text-sm text-muted">{item.label}</dd>
@@ -147,20 +155,33 @@ export function Hero({
 }
 
 /**
- * The words that rise under the name half a screen down: the promise, what
- * Robis is, and the way in.
+ * The words under the name: the promise and the way in. On the first screen
+ * (`brief`) that is all, so the first screen is already useful; once the
+ * letters have had their turn it comes back with what Robis is.
  */
-function HeroIntro({ href, label, tryIt }: { href: string; label: string; tryIt: boolean }) {
+function HeroIntro({
+  href,
+  label,
+  tryIt,
+  brief = false,
+}: {
+  href: string;
+  label: string;
+  tryIt: boolean;
+  brief?: boolean;
+}) {
   return (
     <div className="flex flex-col items-center">
       {/* Kept small so the name stays the main heading; the h1 is in Hero. */}
       <p className="text-balance text-[clamp(1.05rem,1.5vw,1.35rem)] font-medium leading-tight tracking-[-0.01em] text-content">
         Keep working offline.
       </p>
-      <p className="mx-auto mt-2 max-w-[44ch] text-balance text-[clamp(0.92rem,1.1vw,1.05rem)] leading-relaxed text-muted">
-        Issues, documents, chat and meetings in one workspace, live for everyone and still working
-        when the network is not.
-      </p>
+      {brief ? null : (
+        <p className="mx-auto mt-2 max-w-[44ch] text-balance text-[clamp(0.92rem,1.1vw,1.05rem)] leading-relaxed text-muted">
+          Issues, documents, chat and meetings in one workspace, live for everyone and still working
+          when the network is not.
+        </p>
+      )}
       {/* Stacked at one width on a phone, side by side from sm up. */}
       <div className="mt-6 flex w-full max-w-xs flex-col gap-3 sm:w-auto sm:max-w-none sm:flex-row sm:flex-wrap sm:justify-center">
         <Link href={href} className={FILLED}>

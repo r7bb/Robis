@@ -28,6 +28,12 @@
   --accent-hover: 29 78 216;
   --accent-soft: 147 178 253;
   --accent-contrast: 255 255 255;
+  /*
+   * The public pages' near-black, under the landing field and every chapter.
+   * Not part of a workspace theme: `applyTheme` never sets it, so it stays
+   * this value whatever theme the signed-in app picks.
+   */
+  --surface-deep: 8 9 12;
 }
 
 /*
@@ -511,31 +517,6 @@ select:not([multiple]):not([size]):disabled {
 }
 
 /*
- * The landing header, hidden until the wordmark has scrolled away.
- *
- * It slides down from above rather than fading in place, so it reads as
- * arriving to take the name over. `inert` on the element (set in React)
- * keeps its links out of the tab order and the accessibility tree while it
- * is hidden; this only moves it.
- */
-[data-landing-nav] {
-  transition:
-    transform var(--entrance) var(--ease),
-    opacity var(--entrance) var(--ease);
-}
-
-[data-landing-nav][data-shown="false"] {
-  transform: translateY(-100%);
-  opacity: 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  [data-landing-nav] {
-    transition: none;
-  }
-}
-
-/*
  * Chapter headings, a word at a time.
  *
  * Each word rises from slightly below and fades in, staggered by its index,
@@ -877,7 +858,8 @@ select:not([multiple]):not([size]):disabled {
  * page those fall well below 4.5:1, so each takes a 700 or 800 shade
  * instead: 800 for sky, emerald and amber, which on a tinted page (Mist,
  * Meadow) behind a tinted chip measured under 4.5:1 at 700. One place,
- * rather than a light variant on every badge.
+ * rather than a light variant on every badge. The board's "Unsynced" mark
+ * (amber-500) measured about 2:1 on white, so it joins amber here.
  */
 :root[data-scheme="light"] :is(.text-slate-300) {
   color: rgb(51 65 85);
@@ -888,7 +870,8 @@ select:not([multiple]):not([size]):disabled {
 :root[data-scheme="light"] :is(.text-emerald-200, .text-emerald-300) {
   color: rgb(6 95 70);
 }
-:root[data-scheme="light"] :is(.text-amber-200, .text-amber-300) {
+:root[data-scheme="light"]
+  :is(.text-amber-200, .text-amber-300, .text-amber-500, .text-amber-500\/90) {
   color: rgb(146 64 14);
 }
 :root[data-scheme="light"] :is(.text-rose-200, .text-rose-300) {

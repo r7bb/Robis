@@ -72,7 +72,7 @@ export function AttachmentFiles({ rows }: { rows: FileRow[] }) {
               type="button"
               onClick={row.onRemove}
               aria-label={`Remove ${row.name}`}
-              className="rounded-md px-2 py-1 text-xs text-muted transition-colors hover:text-danger-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+              className="rounded-md px-2 py-1 text-xs text-muted transition-colors hover:text-danger-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100"
             >
               Remove
             </button>

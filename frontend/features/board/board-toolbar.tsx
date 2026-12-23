@@ -95,9 +95,14 @@ export function BoardToolbar({
       <button
         type="button"
         onClick={onShowShortcuts}
+        aria-keyshortcuts="?"
         className={`${TOOL_BUTTON} [@media(pointer:coarse)]:hidden`}
       >
-        Shortcuts <Kbd>?</Kbd>
+        {/* The keycap is seen, not read: the name stays the word on the button. */}
+        Shortcuts{' '}
+        <span aria-hidden="true" className="inline-flex">
+          <Kbd>?</Kbd>
+        </span>
       </button>
     </div>
   );

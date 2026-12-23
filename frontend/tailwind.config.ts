@@ -46,6 +46,8 @@ export default {
       },
       colors: {
         surface: token('surface'),
+        /** The public pages' fixed near-black (globals.css `:root`); no theme sets it. */
+        'surface-deep': token('surface-deep'),
         raised: token('raised'),
         line: token('border'),
         content: token('content'),

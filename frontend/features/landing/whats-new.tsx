@@ -48,7 +48,7 @@ export function WhatsNew({ standalone = false }: { standalone?: boolean }) {
             </p>
           ) : (
             <ChapterTitle aside="Each entry says what changed and how it was checked.">
-              What is new.
+              What is new
             </ChapterTitle>
           )
         }

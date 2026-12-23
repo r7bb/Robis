@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Logo } from '../../components/brand/logo.tsx';
+import { REPO } from './repo.ts';
 
 /**
  * A grouped footer, shared by the public pages.
@@ -13,8 +14,6 @@ import { Logo } from '../../components/brand/logo.tsx';
  * `noopener` the opened page gets a handle on this one through
  * `window.opener` and can navigate it somewhere else.
  */
-
-const REPO = 'https://github.com/r7bb/Robis';
 
 type Entry = { label: string; href: string; external?: boolean };
 
@@ -52,14 +51,18 @@ const GROUPS: { title: string; links: Entry[] }[] = [
   },
 ];
 
+/*
+ * `py-3` gives each link a finger-sized target; the list below has no gap
+ * of its own, so the padding is the spacing and the footer barely grows.
+ */
 const LINK =
-  'text-sm text-faint transition-colors duration-[var(--micro)] ease-[var(--ease)] hover:text-content';
+  'inline-block rounded py-3 text-sm text-faint transition-colors duration-[var(--micro)] ease-[var(--ease)] hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';
 
 export function SiteFooter() {
   return (
     // The page's own 1400px frame, so the footer's edges line up with every
     // chapter above it rather than sitting on a narrower column of its own.
-    <footer className="border-t border-line bg-[#08090c]">
+    <footer className="border-t border-line bg-surface-deep">
       <div className="mx-auto w-full max-w-[1400px] px-[clamp(1rem,3vw,2.5rem)] py-[clamp(3rem,7vh,5rem)]">
         {/* Two columns of links even on a phone, under the name, rather than one long list. */}
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 text-left lg:grid-cols-4">
@@ -74,7 +77,7 @@ export function SiteFooter() {
             <nav key={group.title} aria-label={group.title}>
               <h2 className="text-sm font-semibold text-content">{group.title}</h2>
 
-              <ul className="mt-4 space-y-2.5">
+              <ul className="mt-1">
                 {group.links.map((link) => (
                   <li key={link.label}>
                     {link.external ? (

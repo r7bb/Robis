@@ -26,7 +26,11 @@ export function SavedView({ workspaceId }: { workspaceId: string }) {
   });
 
   if (saved.isPending) {
-    return <div className="h-32 animate-pulse rounded-lg border border-line bg-raised" />;
+    return (
+      <div className="h-32 rounded-lg border border-line bg-raised motion-safe:animate-pulse">
+        <span className="sr-only">Loading…</span>
+      </div>
+    );
   }
   if (saved.isError) {
     return (

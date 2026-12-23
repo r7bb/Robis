@@ -55,7 +55,7 @@ export function OfflineStory() {
       <div className={CHAPTER_FRAME}>
         <div className="border-t border-white/10 pt-[clamp(4.5rem,12vh,9rem)]">
           <ChapterTitle aside="Pull the cable mid-sentence. The board keeps taking edits, and every one of them lands when the network comes back.">
-            Works without the network.
+            Works without the network
           </ChapterTitle>
         </div>
 

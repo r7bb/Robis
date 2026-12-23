@@ -45,6 +45,28 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-23',
+    area: 'Site',
+    title: 'One header and a plainer first screen on every public page',
+    brief:
+      'The landing page shows what Robis is and how to start under the name straight away, and every public page shares one header, one set of links and one look.',
+    summary:
+      'A design audit of the public pages found each one drawn a little differently. The first screen of the landing page now says "Keep working offline." with Get started and Try it without an account under the name, instead of making you scroll before either appears, and the scrolled intro is shorter. The landing, How it works, What’s new, Download and Status pages share one header with the same four links, see-through over the opening and solid once you scroll. How it works now uses the landing page’s type, chapters and hairlines. Coloured service logos and gradient washes are gone, so the cobalt accent is the only colour that means something; figures line up in columns, the What’s new search has a visible label, footer links are easier to tap, and the sign-in page has the logo and underlined links.',
+    checked:
+      'The landing, start, What’s new search and theme tests pass. Lint, typecheck and knip are clean, and a React review of the diff found nothing above medium.',
+  },
+  {
+    date: '2026-12-23',
+    area: 'Product',
+    title: 'Keyboard hints read once, and quieter details in the app',
+    brief:
+      'Buttons with a key say it to screen readers once instead of reading the keycap aloud, loading boxes say they are loading, and the browser bar takes the colour of your theme.',
+    summary:
+      'An audit of the app against the Web Interface Guidelines found small things across the board, chat and issue pages. Keycaps drawn inside buttons were read aloud as part of the name, so "Search, slash" became just "Search", with the key given once through aria-keyshortcuts. Pulsing loading boxes now say "Loading" to a screen reader and stop pulsing when reduced motion is asked for. Dates in room Insights follow your own way of writing them instead of always British. The browser bar and a home-screen app follow your theme instead of staying dark,, amber text that measured about 2:1 on the light theme is darkened, and the issue peek is named by the issue’s own title.',
+    checked:
+      'A new test turns theme colours into the browser bar colour. Lint, typecheck and knip are clean, and a React review of the diff found nothing above medium.',
+  },
+  {
+    date: '2026-12-23',
     area: 'Product',
     title: 'A blocker declined in triage frees what waited on it',
     brief:

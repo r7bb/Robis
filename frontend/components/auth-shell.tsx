@@ -1,6 +1,8 @@
 'use client';
 
+import { GeistSans } from 'geist/font/sans';
 import Link from 'next/link';
+import { Logo } from './brand/logo.tsx';
 
 /**
  * Shared chrome for the signed-out pages.
@@ -14,6 +16,10 @@ import Link from 'next/link';
  * does not apply here: a credential form is a single focused task, and
  * off-centre composition on a trust surface reads as a mistake rather than as
  * a decision.
+ *
+ * The mark at the top is the same as on the public pages, in the same
+ * Geist, and goes home: someone who landed here from a link can get back
+ * to what Robis is without editing the address.
  *
  * `min-h-[100dvh]` rather than `min-h-screen`: on iOS Safari `100vh` counts
  * the area behind the address bar, so a centred column visibly jumps when the
@@ -32,10 +38,17 @@ export function AuthShell({
   footer?: React.ReactNode;
 }) {
   return (
-    <main className="grid min-h-[100dvh] place-items-center px-4 py-10">
+    <main className={`grid min-h-[100dvh] place-items-center px-4 py-10 ${GeistSans.className}`}>
       <div className="w-full max-w-sm">
-        <h1 className="text-2xl font-semibold tracking-tight text-content">Robis</h1>
-        <p className="mt-1 text-sm text-muted">{subtitle}</p>
+        <h1>
+          <Link
+            href="/"
+            className="inline-flex rounded text-content transition-opacity duration-[var(--micro)] ease-[var(--ease)] hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+          >
+            <Logo size={28} />
+          </Link>
+        </h1>
+        <p className="mt-4 text-sm text-muted">{subtitle}</p>
 
         {title ? <h2 className="mt-8 text-sm font-medium text-content">{title}</h2> : null}
 
@@ -177,12 +190,16 @@ export function AuthNotice({ children }: { children: React.ReactNode }) {
   );
 }
 
+/**
+ * Underlined at rest, not only on hover: on a phone there is no hover, and
+ * grey text alone does not say it can be pressed.
+ */
+export const AUTH_LINK =
+  'rounded text-muted underline decoration-white/30 underline-offset-4 transition-colors hover:text-content hover:decoration-current focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60';
+
 export function AuthLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <Link
-      href={href}
-      className="rounded text-muted underline-offset-4 transition hover:text-content hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
-    >
+    <Link href={href} className={AUTH_LINK}>
       {children}
     </Link>
   );

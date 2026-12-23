@@ -27,7 +27,37 @@ export function useApplyTheme(themeId: ThemeId | string | null | undefined) {
     // Lets status and label colours, chosen for dark themes, deepen on a
     // light one, where their pale shades fall below 4.5:1 (C9).
     root.dataset.scheme = theme.colorScheme;
+    // The browser's own bar and a home-screen app's status bar take the
+    // page's colour, not the default dark one the layout ships.
+    paintThemeColor(hexOfChannels(theme.tokens.surface));
   }, [themeId]);
+}
+
+/** "15 15 17", the channels a theme token holds, as "#0f0f11". */
+export function hexOfChannels(channels: string): string {
+  const hex = channels
+    .trim()
+    .split(/\s+/)
+    .map((part) =>
+      Math.max(0, Math.min(255, Number(part) || 0))
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('');
+  return `#${hex}`;
+}
+
+/** Every theme-color meta the page has says this colour; one is made if there is none. */
+function paintThemeColor(colour: string) {
+  const found = document.head.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]');
+  if (found.length > 0) {
+    for (const meta of found) meta.content = colour;
+    return;
+  }
+  const meta = document.createElement('meta');
+  meta.name = 'theme-color';
+  meta.content = colour;
+  document.head.append(meta);
 }
 
 /**

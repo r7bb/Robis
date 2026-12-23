@@ -103,11 +103,13 @@ export function SignupForm({ token }: { token: string | null }) {
               className="mt-0.5 h-4 w-4 accent-[var(--accent,currentColor)]"
             />
             <span>
-              I am at least {MINIMUM_AGE}, and I agree to the{' '}
+              {/* Spaces inside the words, not whitespace-only text between
+                  the links, which some name readers drop ("thetermsand"). */}
+              {`I am at least ${MINIMUM_AGE}, and I agree to the `}
               <Link href="/terms" className="text-content underline underline-offset-2">
                 terms
-              </Link>{' '}
-              and the{' '}
+              </Link>
+              {' and the '}
               <Link href="/privacy" className="text-content underline underline-offset-2">
                 privacy notice
               </Link>

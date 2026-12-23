@@ -6,6 +6,7 @@ import { Chapter, ChapterTitle } from './chapter.tsx';
 import { LazyField, WhenNear } from './lazy.tsx';
 import { LiveParagraph } from './live-paragraph.tsx';
 import { Reveal } from './motion.tsx';
+import { REPO } from './repo.ts';
 import { StackMarquee } from './stack.tsx';
 import { useInView } from './use-scroll.ts';
 
@@ -18,8 +19,6 @@ import { useInView } from './use-scroll.ts';
  * grid, its single accent, and a section that shows something live
  * wherever there is something live to show.
  */
-
-export const REPO = 'https://github.com/r7bb/Robis';
 
 /** What actually happens when two people type in one place. */
 const MERGE_STEPS = [
@@ -37,7 +36,7 @@ export function Documents() {
     <Chapter>
       <div className="grid items-center gap-[clamp(2.5rem,5vw,5rem)] lg:grid-cols-12">
         <div className="lg:col-span-5">
-          <ChapterTitle>Two people typing in one paragraph.</ChapterTitle>
+          <ChapterTitle>Two people typing in one paragraph</ChapterTitle>
 
           <Reveal delay={160}>
             <dl className="mt-9 space-y-5">
@@ -91,7 +90,7 @@ const CAPABILITIES = [
 export function Capabilities() {
   return (
     <Chapter>
-      <ChapterTitle>And the rest of the work.</ChapterTitle>
+      <ChapterTitle>And the rest of the work</ChapterTitle>
 
       <ul className="mt-[clamp(2.5rem,6vh,4.5rem)] border-t border-white/10">
         {CAPABILITIES.map((item, index) => (
@@ -149,7 +148,7 @@ export function Decisions() {
   return (
     <Chapter>
       <ChapterTitle aside="Each part below names the familiar tool Robis turned down, and why.">
-        What Robis uses, and what it turned down.
+        What Robis uses, and what it turned down
       </ChapterTitle>
 
       <ul className="mt-[clamp(2.5rem,6vh,4.5rem)] border-t border-white/10">
@@ -188,7 +187,7 @@ export function Stack() {
   return (
     <Chapter>
       <ChapterTitle aside="Postgres does the jobs Redis, a queue broker and a search cluster usually do.">
-        Built with.
+        Built with
       </ChapterTitle>
 
       <StackMarquee />
@@ -205,12 +204,12 @@ export function Stack() {
  */
 export function Closing({ href, label }: { href: string; label: string }) {
   return (
-    <section className="relative isolate grid min-h-[85svh] place-items-center overflow-hidden bg-[#08090c] px-[clamp(1rem,3vw,2.5rem)] py-[clamp(5rem,14vh,10rem)]">
+    <section className="relative isolate grid min-h-[85svh] place-items-center overflow-hidden bg-surface-deep px-[clamp(1rem,3vw,2.5rem)] py-[clamp(5rem,14vh,10rem)]">
       <div aria-hidden="true" className="absolute inset-0 -z-10">
         <WhenNear className="h-full w-full">
           <LazyField mode="merge" pulse={0} />
         </WhenNear>
-        <div className="absolute inset-0 bg-[linear-gradient(to_bottom,#08090c,transparent_30%,transparent_80%,#08090c)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(var(--surface-deep)),transparent_30%,transparent_80%,rgb(var(--surface-deep)))]" />
       </div>
 
       <Reveal className="text-center">
@@ -221,7 +220,7 @@ export function Closing({ href, label }: { href: string; label: string }) {
           ROBIS
         </p>
         <h2 className="mt-[clamp(1.5rem,4vh,2.5rem)] text-[clamp(1.25rem,2vw,1.75rem)] font-medium tracking-[-0.02em] text-muted">
-          Read the code, or run it yourself.
+          Read the code, or run it yourself
         </h2>
 
         <div className="mt-9 flex flex-wrap items-center justify-center gap-4">

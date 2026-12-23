@@ -6,6 +6,14 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **One header and a plainer first screen on every public page**
+  (2026-12-23). The landing page shows what Robis is and how to start under
+  the name straight away, and every public page shares one header, one set
+  of links and one look.
+- **Keyboard hints read once, and quieter details in the app** (2026-12-23).
+  Buttons with a key say it to screen readers once instead of reading the
+  keycap aloud, loading boxes say they are loading, and the browser bar
+  takes the colour of your theme.
 - **A blocker declined in triage frees what waited on it** (2026-12-23).
   Declining an issue in triage, or marking it a copy, now tells whoever has
   the work it was blocking that they can start, as cancelling any other

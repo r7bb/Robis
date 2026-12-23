@@ -41,9 +41,10 @@ export function ChecklistDescription({
               aria-hidden="true"
               className="relative h-1 w-16 overflow-hidden rounded-full bg-line"
             >
+              {/* Grown by scaling, which the compositor draws, not by width, which lays out again. */}
               <span
-                className="absolute inset-y-0 left-0 rounded-full bg-accent transition-[width] duration-300"
-                style={{ width: `${(progress.done / progress.total) * 100}%` }}
+                className="absolute inset-0 origin-left rounded-full bg-accent motion-safe:transition-transform motion-safe:duration-300"
+                style={{ transform: `scaleX(${progress.done / progress.total})` }}
               />
             </span>
             <span className="tabular-nums">

@@ -1,7 +1,7 @@
 'use client';
 
 import { durationText, ESTIMATE_MINUTES_MAX, parseDuration } from '@robis/shared';
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 
 /**
  * An issue's estimate, typed as time is logged ("3h", "1h 30m", "90m"),
@@ -21,6 +21,8 @@ export function EstimateField({
   const shown = estimateMinutes ? durationText(estimateMinutes) : '';
   const [typed, setTyped] = useState(shown);
   const [problem, setProblem] = useState(false);
+  // Its own id, as the peek and the issue page can both hold an estimate field.
+  const problemId = useId();
   // Another tab, or someone else, may change it: follow unless mid-edit.
   useEffect(() => {
     setTyped(shown);
@@ -50,6 +52,7 @@ export function EstimateField({
         <input
           type="text"
           inputMode="text"
+          autoComplete="off"
           value={typed}
           placeholder="None"
           disabled={!canEdit}
@@ -63,7 +66,7 @@ export function EstimateField({
           }}
           aria-label="Estimate"
           aria-invalid={problem || undefined}
-          aria-describedby={problem ? 'estimate-problem' : undefined}
+          aria-describedby={problem ? problemId : undefined}
           className="min-w-0 flex-1 rounded-md border border-line bg-surface px-2 py-1.5 text-sm text-content outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60 disabled:opacity-60"
         />
         {estimateMinutes && canEdit ? (
@@ -78,7 +81,7 @@ export function EstimateField({
         ) : null}
       </span>
       {problem ? (
-        <span id="estimate-problem" role="alert" className="text-xs text-danger-soft">
+        <span id={problemId} role="alert" className="text-xs text-danger-soft">
           Type it as 3h, 1h 30m or 90m, up to 500 hours.
         </span>
       ) : null}

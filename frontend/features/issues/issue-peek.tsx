@@ -15,7 +15,7 @@ import { useLeaving } from '../../lib/use-leaving.ts';
 import { useSwipeAway } from '../../lib/use-swipe-away.ts';
 import { useChatControls } from '../workspace/chat-controls.tsx';
 import { useLiveEvents } from '../workspace/live.tsx';
-import { IssueDetail } from './issue-detail.tsx';
+import { IssueDetail, issueTitleId } from './issue-detail.tsx';
 import { useIssueKeys } from './use-issue-keys.ts';
 
 /**
@@ -150,6 +150,9 @@ export function IssuePeek() {
     <section
       ref={sheet}
       role="dialog"
+      // Named by the issue's title once it shows; "Issue" while it loads,
+      // since a name pointing at no element falls back to aria-label.
+      aria-labelledby={issueTitleId(peeked)}
       aria-label="Issue"
       data-peek
       tabIndex={-1}
@@ -180,7 +183,7 @@ export function IssuePeek() {
               onClick={shut}
               aria-label="Close the issue"
               title="Close (Esc)"
-              className="shrink-0 rounded-md px-2 py-1 text-sm leading-none text-muted transition-colors hover:bg-raised hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+              className="grid size-11 shrink-0 place-items-center rounded-md text-sm leading-none text-muted transition-colors sm:size-8 hover:bg-raised hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
             >
               ×
             </button>

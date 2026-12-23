@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { type FormEvent, useId, useState } from 'react';
 import {
+  AUTH_LINK,
   AuthButton,
   AuthError,
   AuthField,
@@ -168,7 +169,7 @@ export function LoginForm({ initialMode }: { initialMode: Mode }) {
           setError(null);
           setSentTo(null);
         }}
-        className="mt-4 rounded text-sm text-muted underline-offset-4 hover:text-content hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+        className={`mt-4 text-sm ${AUTH_LINK}`}
       >
         {mode === 'login' ? 'Need an account?' : 'Already have an account?'}
       </button>
@@ -253,11 +254,7 @@ function SentPanel({ to, onAgain }: { to: string; onAgain: () => void }) {
         If {to} can be used for a new account, a link to finish signing up is on its way. It works
         once, for 24 hours. Nothing arrived? Check spam, or send it again.
       </p>
-      <button
-        type="button"
-        onClick={onAgain}
-        className="mt-2 rounded py-1 text-sm text-muted underline-offset-4 hover:text-content hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
-      >
+      <button type="button" onClick={onAgain} className={`mt-2 py-1 text-sm ${AUTH_LINK}`}>
         Use a different address
       </button>
     </div>

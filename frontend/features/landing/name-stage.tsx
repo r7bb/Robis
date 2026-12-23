@@ -53,20 +53,25 @@ const LETTERS = [
 const STEP_LINE = 0.85;
 
 /*
- * Spacer heights, one per step. Step 0 is the first screen: the name alone.
- * Scrolling starts the letters, one spacer each, and once S has had its turn
- * the whole word lights and the intro (the promise and the way in) rises
- * under it. Its spacer is the longest, so it stays for a whole screen of
- * scrolling and is not cut off by the stage unpinning (see `useActiveStep`
- * for why the tail matters).
+ * Spacer heights, one per step. Step 0 is the first screen: the name with
+ * the promise and the way in under it. Scrolling starts the letters, one
+ * spacer each, and once S has had its turn the whole word lights and the
+ * intro (the promise, what Robis is, the way in) rises under it. Its spacer
+ * is the longest, so it stays for most of a screen of scrolling and is not
+ * cut off by the stage unpinning (see `useActiveStep` for why the tail
+ * matters).
+ *
+ * A third of a screen per letter: long enough that a letter is read, short
+ * enough that the demo below arrives after about two and a half screens
+ * rather than three and a half.
  */
 const SPACERS = [
   'h-[15svh]',
-  ...Array.from({ length: LETTERS.length }, () => 'h-[45svh]'),
-  'h-[100svh]',
+  ...Array.from({ length: LETTERS.length }, () => 'h-[32svh]'),
+  'h-[75svh]',
 ];
 
-/** Steps before the first letter: the first screen, the name alone. */
+/** Steps before the first letter: the first screen, the name and the way in. */
 const LEAD_STEPS = 1;
 
 /** The step after the last letter: the intro. */
@@ -74,13 +79,16 @@ const INTRO_STEP = LEAD_STEPS + LETTERS.length;
 
 export function NameStage({
   onLetter,
+  lead,
   intro,
 }: {
   onLetter: (letter: string | null) => void;
+  /** Under the name on the first screen, before any letter: the promise and the way in. */
+  lead: ReactNode;
   /** What rises under the name once its letters have had their turn: the promise and the way in. */
   intro: ReactNode;
 }) {
-  // Step 0 is the name alone, steps 1 to 5 its letters, step 6 the intro.
+  // Step 0 is the name and the lead, steps 1 to 5 its letters, step 6 the intro.
   const [refs, step] = useActiveStep(INTRO_STEP + 1);
   const reduced = useReducedMotion();
   const wrapper = useRef<HTMLDivElement>(null);
@@ -92,9 +100,10 @@ export function NameStage({
    */
   const [onStage, setOnStage] = useState(true);
   const active = step < LEAD_STEPS || step >= INTRO_STEP || !onStage ? null : step - LEAD_STEPS;
+  const leadShown = step < LEAD_STEPS;
   const introShown = step >= INTRO_STEP;
   // Something hangs under the name: on a phone the name rises to make room.
-  const captioned = active !== null || introShown;
+  const captioned = active !== null || leadShown || introShown;
 
   useEffect(() => {
     const element = wrapper.current;
@@ -162,9 +171,20 @@ export function NameStage({
           {/* Stacked in one grid cell so switching letters cross-fades in
               place and nothing around it moves. */}
           <div className="absolute inset-x-0 top-full mt-[clamp(2.25rem,7vh,4.5rem)] grid justify-items-center text-center">
+            {/* The first screen's promise and way in, sinking away as the
+                first letter takes over. Inert while hidden, like the rest,
+                so its links are not tabbed to unseen. */}
+            <div
+              data-caption=""
+              data-active={leadShown}
+              aria-hidden={!leadShown}
+              inert={!leadShown}
+              className="col-start-1 row-start-1"
+            >
+              {lead}
+            </div>
             {/* The promise and the way in, rising once the letters have had
-                their turn and staying to the end of the stage. Inert while
-                hidden, so its links are not tabbed to unseen. */}
+                their turn and staying to the end of the stage. */}
             <div
               data-caption=""
               data-active={introShown}

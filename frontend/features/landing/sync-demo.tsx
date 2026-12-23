@@ -41,7 +41,7 @@ const MIA_START_MS = 900;
 const MIA_KEY_MS = 55;
 
 const PEOPLE: Record<Side, { name: string; initials: string; tint: string }> = {
-  you: { name: 'You', initials: 'YO', tint: 'bg-accent text-accent-contrast' },
+  you: { name: 'You', initials: 'Y', tint: 'bg-accent text-accent-contrast' },
   mia: { name: 'Mia', initials: 'ML', tint: 'bg-emerald-500 text-emerald-950' },
 };
 
@@ -133,9 +133,9 @@ export function SyncDemo({
 
   return (
     <div ref={demo} className="text-left">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted">Cut the network, type on both sides, then reconnect.</p>
-
+      {/* Only the switch: the heading and paragraph beside the demo already
+          say what to do with it. */}
+      <div className="flex justify-end">
         <button
           type="button"
           role="switch"

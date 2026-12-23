@@ -199,7 +199,7 @@ function MenuRow({
   onChoose: () => void;
 }) {
   const checkable = action.pressed !== undefined;
-  const className = `flex w-full items-center gap-2 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-left text-[13px] transition-colors focus:outline-none motion-safe:active:scale-[0.98] ${
+  const className = `flex w-full items-center gap-2 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-left text-[13px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-soft motion-safe:active:scale-[0.98] ${
     action.danger
       ? 'text-danger-soft hover:bg-danger/10 focus:bg-danger/10'
       : 'text-muted hover:bg-content/5 hover:text-content focus:bg-content/5 focus:text-content'

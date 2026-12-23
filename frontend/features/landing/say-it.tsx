@@ -23,11 +23,12 @@ import { Reveal } from './motion.tsx';
  * allowlist with the other landing chapters.
  */
 
-type Bubble = { from: 'them' | 'you'; text: string };
+/** `verb`: the one word in the thread set in the accent, the name used as a verb. */
+type Bubble = { from: 'them' | 'you'; text: string; verb?: string };
 
 const THREAD: Bubble[] = [
   { from: 'them', text: 'did you ever send me that spec' },
-  { from: 'you', text: 'robised it over this morning' },
+  { from: 'you', text: 'robised it over this morning', verb: 'robised' },
   { from: 'them', text: 'i’m on the train, nothing’s loading' },
   { from: 'you', text: 'doesn’t matter. open it and type, it’ll sync when you surface' },
   { from: 'them', text: 'huh. it just let me edit' },
@@ -41,8 +42,27 @@ const PHRASES = [
   'robised it, check the board',
 ];
 
-const THEM = 'self-start rounded-2xl rounded-bl-md border border-line bg-surface text-content';
-const YOU = 'self-end rounded-2xl rounded-br-md bg-accent text-accent-contrast';
+/*
+ * Both sides neutral: your messages on the raised surface, theirs drawn
+ * with a hairline. A thread of accent-filled bubbles made the chapter the
+ * loudest thing on the page; the accent now marks only the verb itself.
+ */
+const THEM = 'self-start rounded-2xl rounded-bl-md border border-white/10 text-muted';
+const YOU = 'self-end rounded-2xl rounded-br-md bg-raised text-content';
+
+/** The bubble's text, with its verb (if it has one) in the accent. */
+function BubbleText({ text, verb }: Bubble) {
+  const at = verb ? text.indexOf(verb) : -1;
+  if (!verb || at < 0) return text;
+
+  return (
+    <>
+      {text.slice(0, at)}
+      <span className="text-accent-soft">{verb}</span>
+      {text.slice(at + verb.length)}
+    </>
+  );
+}
 
 export function SayIt() {
   return (
@@ -50,7 +70,7 @@ export function SayIt() {
       <div className="grid gap-[clamp(2.5rem,5vw,5rem)] lg:grid-cols-12 lg:items-center">
         <div className="lg:col-span-5">
           <ChapterTitle aside="Two syllables, short enough to use as a verb in a text.">
-            Say it like a verb.
+            Say it like a verb
           </ChapterTitle>
 
           <Reveal delay={200}>
@@ -97,7 +117,7 @@ export function SayIt() {
                   bubble.from === 'you' ? YOU : THEM
                 }`}
               >
-                {bubble.text}
+                <BubbleText {...bubble} />
               </p>
             ))}
           </div>

@@ -7,6 +7,7 @@ import {
   ISSUE_PRIORITIES,
   type IssuePriority,
   type IssueStatus,
+  isClosed,
 } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
@@ -192,6 +193,7 @@ export function IssueDetail({
       {data && (
         <>
           <EditableTitle
+            id={issueTitleId(issueId)}
             title={data.title}
             draft={title}
             canEdit={canEdit}
@@ -272,7 +274,7 @@ export function IssueDetail({
                 workspaceId={workspaceId}
                 issueId={issueId}
                 dueOn={data.dueOn}
-                finished={data.status === 'DONE' || data.status === 'CANCELED'}
+                finished={isClosed(data.status)}
                 canEdit={canEdit}
                 onChange={(dueOn) => update.mutateAsync({ dueOn })}
                 assignee={members.data?.members.find((m) => m.userId === data.assigneeId)}
@@ -410,6 +412,11 @@ export function IssueDetail({
   );
 }
 
+/** The title heading's id, so a dialog showing the issue can be named by it. */
+export function issueTitleId(issueId: string): string {
+  return `issue-title-${issueId}`;
+}
+
 /**
  * Click-to-edit heading.
  *
@@ -418,6 +425,7 @@ export function IssueDetail({
  * sometimes a form reads better named than inlined.
  */
 function EditableTitle({
+  id,
   title,
   draft,
   canEdit,
@@ -425,6 +433,7 @@ function EditableTitle({
   onChange,
   onSave,
 }: {
+  id: string;
   title: string;
   /** Null when not editing; the in-progress text otherwise. */
   draft: string | null;
@@ -436,6 +445,7 @@ function EditableTitle({
   if (draft === null) {
     return (
       <h1
+        id={id}
         className={[
           'mt-4 break-words text-2xl font-semibold tracking-tight text-content',
           canEdit ? 'cursor-text rounded-md px-1 -mx-1 transition-colors hover:bg-content/5' : '',

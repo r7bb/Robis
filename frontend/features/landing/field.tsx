@@ -53,7 +53,7 @@ const POINTER_EASE = 0.08;
 function accentColour(): [number, number, number] {
   const raw = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
   const parts = raw.split(/\s+/).map(Number);
-  if (parts.length !== 3 || parts.some(Number.isNaN)) return [0.39, 0.4, 0.95];
+  if (parts.length !== 3 || parts.some(Number.isNaN)) return [0.145, 0.388, 0.922];
   return [parts[0]! / 255, parts[1]! / 255, parts[2]! / 255];
 }
 

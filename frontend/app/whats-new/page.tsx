@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 export default function WhatsNewPage() {
   return (
     <div className={`min-h-[100dvh] bg-surface ${GeistSans.className}`}>
-      <PublicHeader />
+      <PublicHeader current="/whats-new" />
 
       <main>
         {/* The chapter's own background and frame, so the title and the list

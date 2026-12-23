@@ -87,7 +87,7 @@ export function LabelPicker({
             aria-expanded={open}
             aria-keyshortcuts="L"
             onClick={() => setOpen(!open)}
-            className="rounded px-1.5 py-0.5 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft"
+            className="rounded px-1.5 py-0.5 text-xs text-muted transition-colors [@media(pointer:coarse)]:min-h-11 hover:text-content focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft"
           >
             {open ? 'Done' : 'Edit labels'}
           </button>

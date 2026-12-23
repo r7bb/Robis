@@ -68,7 +68,8 @@ function QuickDays({
           aria-pressed={dueOn === day}
           title={day}
           onClick={() => onChange(day)}
-          className="rounded-full border border-line px-2 py-0.5 text-xs text-muted transition-colors hover:border-accent/60 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft aria-pressed:border-accent aria-pressed:bg-accent/15 aria-pressed:text-content"
+          // Finger-sized on a touch screen; as small as the words with a mouse.
+          className="rounded-full border border-line px-2 py-0.5 text-xs text-muted transition-colors [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:px-3 hover:border-accent/60 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft aria-pressed:border-accent aria-pressed:bg-accent/15 aria-pressed:text-content"
         >
           {label}
         </button>

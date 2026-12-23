@@ -101,6 +101,15 @@ export function ChatView({
           <p role="alert" className="text-sm text-danger-soft">
             Could not load this conversation.
           </p>
+          {/* A dropped connection is the usual cause, so asking again is the way on. */}
+          <button
+            type="button"
+            onClick={() => history.refetch()}
+            disabled={history.isFetching}
+            className="mt-3 min-h-9 rounded-md border border-line bg-raised px-3 text-xs font-medium text-content transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50"
+          >
+            {history.isFetching ? 'Trying…' : 'Try again'}
+          </button>
         </div>
       ) : (
         <ReplyProvider value={reply.start}>

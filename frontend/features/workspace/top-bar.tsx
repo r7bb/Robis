@@ -142,13 +142,18 @@ export function TopBar({
           type="button"
           onClick={onToggleFocus}
           aria-pressed={focusOn}
+          aria-keyshortcuts={'\\'}
           title={focusOn ? 'Leave focus mode (\\)' : 'Focus mode: hide the side panels (\\)'}
           className={`hidden items-center gap-1.5 rounded-md px-2 py-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft lg:inline-flex ${
             focusOn ? 'bg-accent/15 text-content' : 'text-muted hover:bg-raised hover:text-content'
           }`}
         >
           Focus
-          <Kbd>{'\\'}</Kbd>
+          {/* The keycap is seen, not read: aria-keyshortcuts names the key, so the
+              button is called "Focus", which is the word on it. */}
+          <span aria-hidden="true" className="inline-flex">
+            <Kbd>{'\\'}</Kbd>
+          </span>
         </button>
         {chatOpen ? null : (
           <button
@@ -156,6 +161,7 @@ export function TopBar({
             data-chat-toggle
             onClick={onToggleChat}
             title="Show chat (Ctrl `)"
+            aria-keyshortcuts="Control+`"
             className="hidden rounded-md px-2 py-1 text-xs md:block text-muted transition-colors hover:bg-raised hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           >
             Chat
@@ -166,13 +172,14 @@ export function TopBar({
             type="button"
             onClick={() => openCapture(projectId ?? null)}
             title="New issue (C)"
+            aria-keyshortcuts="C"
             className="inline-flex size-11 items-center justify-center rounded-full bg-accent text-accent-contrast shadow-card transition-[color,background-color,border-color,transform] duration-[var(--micro)] ease-[var(--ease)] motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft md:size-auto md:min-h-8 md:gap-1.5 md:rounded-md md:border md:border-line md:bg-raised md:px-2.5 md:text-xs md:font-medium md:text-content md:hover:border-muted/50 md:motion-safe:active:scale-[0.98]"
           >
             {/* A plus on a phone, at the top, as work apps now put Create. */}
             <PlusIcon size={20} weight="bold" aria-hidden="true" className="md:hidden" />
             {/* Read aloud everywhere, seen from md up: the name always holds the visible word. */}
             <span className="sr-only md:not-sr-only">New</span>
-            <span className="hidden md:inline">
+            <span aria-hidden="true" className="hidden md:inline">
               <Kbd>C</Kbd>
             </span>
           </button>

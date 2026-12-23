@@ -227,7 +227,7 @@ function ImageGrid({
                 type="button"
                 onClick={() => onRemove(item)}
                 aria-label="Remove image"
-                className="absolute right-1.5 top-1.5 rounded-full bg-surface/85 px-2 py-0.5 text-xs text-muted opacity-0 backdrop-blur transition-opacity hover:text-danger-soft focus-visible:opacity-100 group-hover:opacity-100"
+                className="absolute right-1.5 top-1.5 rounded-full bg-surface/85 px-2 py-0.5 text-xs text-muted backdrop-blur transition-opacity hover:text-danger-soft [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
               >
                 Remove
               </button>

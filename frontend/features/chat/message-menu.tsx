@@ -156,7 +156,7 @@ function QuickReactions({
               onReact(reaction, !on);
               onDone();
             }}
-            className={`grid h-8 w-8 place-items-center rounded-lg text-lg transition-transform duration-150 hover:scale-125 hover:bg-surface focus:scale-125 focus:bg-surface focus:outline-none active:scale-95 ${
+            className={`grid h-8 w-8 place-items-center rounded-lg text-lg motion-safe:transition-transform motion-safe:duration-150 hover:bg-surface focus:bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft motion-safe:hover:scale-125 motion-safe:focus:scale-125 motion-safe:active:scale-95 ${
               on ? 'bg-accent/15 ring-1 ring-accent-soft/50' : ''
             }`}
           >
