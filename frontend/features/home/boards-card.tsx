@@ -2,8 +2,10 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import { TintMark } from '../../components/ui/tint-mark.tsx';
 import { boardHref } from '../../lib/links.ts';
 import { CardLoading, HomeCard, MoreToggle } from './home-card.tsx';
+import { WIDGET_TINTS } from './home-widgets.ts';
 import type { Overview } from './use-overview.ts';
 
 /** Boards shown before Show more. */
@@ -12,9 +14,9 @@ const SHOWN = 6;
 type BoardOfMine = Overview['assignedByBoard'][number];
 
 /**
- * Where your open issues are: each board with any, how many, and a bar
- * against the busiest, in the workspace's colour. A row opens the board
- * showing only yours.
+ * Where your open issues are: each board with any, marked in its own
+ * tint, how many, and a bar against the busiest, in the workspace's
+ * colour. A row opens the board showing only yours.
  */
 export function BoardsCard({
   boards,
@@ -35,10 +37,9 @@ export function BoardsCard({
   return (
     <HomeCard
       id="home-boards"
+      tint={WIDGET_TINTS.boards}
       title="Yours by board"
-      aside={
-        total > 0 ? <span className="text-xs tabular-nums text-muted">{total} open</span> : null
-      }
+      aside={total > 0 ? <span className="text-xs tabular-nums">{total} open</span> : null}
     >
       {loading ? (
         <CardLoading />
@@ -94,7 +95,8 @@ function BoardRow({
       href={href}
       className="group block rounded-lg px-3 py-2.5 transition-colors hover:bg-content/5 focus-visible:bg-content/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
     >
-      <span className="flex min-w-0 items-baseline gap-2">
+      <span className="flex min-w-0 items-center gap-2">
+        <TintMark id={board.projectId} name={board.name} size="xs" />
         <span className="min-w-0 truncate text-sm text-content">{board.name}</span>
         <span className="shrink-0 font-mono text-xs text-faint">{board.key}</span>
         <span className="ml-auto shrink-0 text-sm font-medium tabular-nums text-content">

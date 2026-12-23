@@ -92,21 +92,6 @@ export function descendants(node: ReplyNode): number {
   return node.children.reduce((sum, child) => sum + 1 + descendants(child), 0);
 }
 
-/** A tile colour for a space, the same for the same space every time. */
-const TILE_TONES = [
-  'from-sky-500/30 to-sky-500/5 text-sky-300',
-  'from-emerald-500/30 to-emerald-500/5 text-emerald-300',
-  'from-amber-500/30 to-amber-500/5 text-amber-300',
-  'from-rose-500/30 to-rose-500/5 text-rose-300',
-  'from-violet-500/30 to-violet-500/5 text-violet-300',
-] as const;
-
-export function tileTone(id: string): string {
-  let hash = 0;
-  for (const char of id) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-  return TILE_TONES[hash % TILE_TONES.length]!;
-}
-
 /** "3 replies", "1 reply", "No replies yet". */
 export function repliesLine(count: number): string {
   if (count === 0) return 'No replies yet';

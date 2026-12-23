@@ -1,0 +1,40 @@
+import { markLetter, TINT_CLASSES, tintOf } from '../../lib/tints.ts';
+
+const SIZES = {
+  xs: 'h-4 w-4 rounded text-[9px]',
+  md: 'h-6 w-6 rounded-md text-xs',
+  lg: 'h-10 w-10 rounded-xl text-base',
+  xl: 'h-11 w-11 rounded-xl text-lg',
+} as const;
+
+export type TintMarkSize = keyof typeof SIZES;
+
+/**
+ * A board's or a space's own square: its first letter on its tint, like an
+ * app in a dock, so the same place is the same colour in the sidebar, on
+ * the home and at the top of its page. Decorative: the name is always
+ * written beside it.
+ */
+export function TintMark({
+  id,
+  name,
+  size = 'md',
+  className = '',
+}: {
+  /** What the colour is taken from: the thing's id, so a rename keeps it. */
+  id: string;
+  /** Unknown while it loads: the mark shows its colour with a dot until then. */
+  name: string | undefined;
+  size?: TintMarkSize;
+  className?: string;
+}) {
+  const { block, ink } = TINT_CLASSES[tintOf(id)];
+  return (
+    <span
+      aria-hidden="true"
+      className={`grid shrink-0 select-none place-items-center font-semibold leading-none ${block} ${ink} ${SIZES[size]} ${className}`}
+    >
+      {markLetter(name ?? '')}
+    </span>
+  );
+}

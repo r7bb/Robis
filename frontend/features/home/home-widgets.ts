@@ -1,4 +1,5 @@
 import type { HomeWidget } from '@robis/shared';
+import type { Tint } from '../../lib/tints.ts';
 
 /** What each card is called, and in a line what it shows, as Edit home lists them. */
 export const WIDGET_NAMES: Record<HomeWidget, { name: string; about: string }> = {
@@ -8,6 +9,20 @@ export const WIDGET_NAMES: Record<HomeWidget, { name: string; about: string }> =
   mentions: { name: 'Mentions', about: 'Where someone wrote your @username' },
   meetings: { name: 'Meetings today', about: 'Every meeting today, with a way in' },
   boards: { name: 'Yours by board', about: 'How many of your issues each board holds' },
+};
+
+/**
+ * Each card's own tint, worn by its title band, so the home reads as a set
+ * of coloured tiles and a card is found by its colour as well as its name.
+ * No two share one, and none means anything: Needs you is not red.
+ */
+export const WIDGET_TINTS: Record<HomeWidget, Tint> = {
+  'catch-up': 'lilac',
+  assigned: 'lime',
+  'your-day': 'sky',
+  mentions: 'amber',
+  meetings: 'sage',
+  boards: 'coral',
 };
 
 /** Columns on a wide screen: three at most. */

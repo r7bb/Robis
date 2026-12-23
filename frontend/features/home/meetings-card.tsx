@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { formatClock } from '../../lib/i18n/format.ts';
 import { meetingState } from '../../lib/today.ts';
 import { CardLoading, HomeCard } from './home-card.tsx';
+import { WIDGET_TINTS } from './home-widgets.ts';
 import { type TodayMeeting, useMinute, useTodayMeetings } from './use-today-meetings.ts';
 
 const MINUTE = 60_000;
@@ -31,10 +32,11 @@ export function MeetingsCard() {
   return (
     <HomeCard
       id="home-meetings"
+      tint={WIDGET_TINTS.meetings}
       title="Meetings today"
       aside={
         list.length > 0 ? (
-          <span className="text-xs tabular-nums text-muted">
+          <span className="text-xs tabular-nums">
             {ahead === 0 ? 'All done' : `${ahead} to go`}
           </span>
         ) : null

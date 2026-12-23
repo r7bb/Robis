@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { type KeyboardEvent, useState } from 'react';
 import { formatClock } from '../../lib/i18n/format.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
+import { TINT_CLASSES, tintOf } from '../../lib/tints.ts';
 import { useHydrated } from '../../lib/use-hydrated.ts';
 import { spanWords } from './create-drag.ts';
 import { DUE_TYPE } from './due-drag.ts';
@@ -20,16 +21,7 @@ import {
 } from './hour-window.ts';
 import { meetingAfter, meetingStepOf } from './meeting-keys.ts';
 import { type Span, useCreateDrag } from './use-create-drag.ts';
-import {
-  type Day,
-  dateKey,
-  hourAt,
-  isWeekend,
-  lanes,
-  nowOn,
-  placeOn,
-  toneIndex,
-} from './week-model.ts';
+import { type Day, dateKey, hourAt, isWeekend, lanes, nowOn, placeOn } from './week-model.ts';
 
 /**
  * The pieces of the week grid: a day's column of meetings with the line for
@@ -52,16 +44,19 @@ const DUE_SHOWN = 2;
 /** A time of day in the viewer's locale. */
 export const time = { format: formatClock };
 
-/** Meeting colours: a bar on the left and a wash behind, readable on every theme. */
-const TONES = [
-  { bar: 'bg-sky-400', wash: 'bg-sky-500/15', dot: 'bg-sky-400' },
-  { bar: 'bg-emerald-400', wash: 'bg-emerald-500/15', dot: 'bg-emerald-400' },
-  { bar: 'bg-amber-400', wash: 'bg-amber-500/15', dot: 'bg-amber-400' },
-  { bar: 'bg-rose-400', wash: 'bg-rose-500/15', dot: 'bg-rose-400' },
-  { bar: 'bg-violet-400', wash: 'bg-violet-500/15', dot: 'bg-violet-400' },
-] as const;
+/**
+ * A meeting's tint, from its id, so the same meeting is the same colour
+ * every week: a solid block in the grid with its words in the tint's ink.
+ */
+const toneOf = (meeting: Occurrence) => TINT_CLASSES[tintOf(meeting.meetingId)];
 
-export const toneOf = (meeting: Occurrence) => TONES[toneIndex(meeting.meetingId, TONES.length)]!;
+/**
+ * The same tint as a small square beside a meeting's name, where it is
+ * listed rather than drawn: the block it stands for, with a hairline so a
+ * deep tint still shows on a dark panel.
+ */
+export const meetingSwatch = (meeting: Occurrence) =>
+  `rounded-[3px] ring-1 ring-inset ring-content/20 ${toneOf(meeting).block}`;
 
 /** Not invited reads quieter; still to answer reads dashed. */
 function standing(meeting: Occurrence): string {
@@ -121,7 +116,7 @@ function MeetingBlock({
       onClick={(event) => onOpen?.(meeting, event.currentTarget)}
       onKeyDown={stepToMeeting}
       title={`${meeting.title}, ${t('calendar.span', { start: time.format(new Date(meeting.startsAt)), end: time.format(ends) })}`}
-      className={`absolute cursor-pointer overflow-hidden rounded-md pl-2.5 pr-1.5 py-1 text-left text-[11px] leading-tight text-content shadow-card ring-1 ring-line/50 transition hover:z-10 hover:shadow-pop focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${tone.wash} ${standing(meeting)}`}
+      className={`absolute cursor-pointer overflow-hidden rounded-md px-2 py-1 text-left text-[11px] leading-tight shadow-card ring-1 ring-line/50 transition hover:z-10 hover:shadow-pop focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${tone.block} ${tone.ink} ${standing(meeting)}`}
       style={{
         top: `calc(${at.top * 100}% + 1px)`,
         height: `max(calc(${at.height * 100}% - 2px), 1.25rem)`,
@@ -129,13 +124,9 @@ function MeetingBlock({
         width: `calc(${100 / lane.lanes}% - 4px)`,
       }}
     >
-      <span
-        aria-hidden="true"
-        className={`absolute inset-y-1 left-1 w-[3px] rounded-full ${tone.bar}`}
-      />
-      <span className="block truncate font-medium">{meeting.title}</span>
+      <span className="block truncate font-semibold">{meeting.title}</span>
       {short ? null : (
-        <span className="block truncate tabular-nums text-muted">
+        <span className="block truncate tabular-nums">
           {t('calendar.span', {
             start: time.format(new Date(meeting.startsAt)),
             end: time.format(ends),

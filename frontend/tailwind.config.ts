@@ -12,7 +12,8 @@ import type { Config } from 'tailwindcss';
 const token = (name: string) => `rgb(var(--${name}) / <alpha-value>)`;
 
 export default {
-  // lib/ too: lib/tints.ts writes out the tint class names for Tailwind to find.
+  // `lib` too: the tint classes are written out in lib/tints.ts and only
+  // looked up elsewhere, so the scanner has to read them there.
   content: [
     './app/**/*.{ts,tsx}',
     './components/**/*.{ts,tsx}',

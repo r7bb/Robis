@@ -16,6 +16,7 @@ import { type FormEvent, type ReactNode, useRef, useState } from 'react';
 import { EmptyView } from '../../components/empty-view.tsx';
 import { ThemePicker } from '../../components/theme-picker.tsx';
 import { SectionLabel } from '../../components/ui/primitives.tsx';
+import { TintMark } from '../../components/ui/tint-mark.tsx';
 import { ApiError, call } from '../../lib/api.ts';
 import { keyshortcutFor } from '../../lib/go-to-keys.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
@@ -220,6 +221,7 @@ function Boards({
               aria-current={project.id === activeId ? 'page' : undefined}
               className={`${ROW} ${rowTone(project.id === activeId)}`}
             >
+              <TintMark id={project.id} name={project.name} size="xs" />
               <span className="min-w-0 flex-1 truncate">{project.name}</span>
               <HereStack location={project.id} me={me} />
               {watched.has(project.id) ? (

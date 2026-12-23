@@ -1,35 +1,44 @@
 import type { ReactNode } from 'react';
+import { TINT_CLASSES, type Tint } from '../../lib/tints.ts';
 
 /**
- * The frame of each Today card on the home: a title, something beside it
- * (a count, a link), and the card's rows. The card is as tall as its rows,
- * so none is ever cut in half; a long list shows its first few and offers
- * the rest (`MoreToggle`).
+ * The frame of each Today card on the home: a band in the card's own tint
+ * holding its title and something beside it (a count, a link), then the
+ * card's rows on the plain panel. Only the band is coloured: the title and
+ * the aside take its ink, and nothing else is written in a tint. The card
+ * is as tall as its rows, so none is ever cut in half; a long list shows
+ * its first few and offers the rest (`MoreToggle`).
  */
 export function HomeCard({
   id,
   title,
+  tint,
   aside,
   children,
 }: {
   id: string;
   title: string;
-  /** Beside the title: a count, a link. */
+  /** The card's colour, from `WIDGET_TINTS`. */
+  tint: Tint;
+  /** Beside the title: a count, a link. Written in the band's ink, so it sets no colour of its own. */
   aside?: ReactNode;
   children: ReactNode;
 }) {
+  const { block, ink } = TINT_CLASSES[tint];
   return (
     <section
       aria-labelledby={id}
-      className="min-w-0 rounded-xl border border-line/70 bg-raised p-4"
+      className="min-w-0 overflow-hidden rounded-xl border border-line/70 bg-raised"
     >
-      <div className="flex min-h-6 min-w-0 items-center justify-between gap-3">
-        <h2 id={id} className="shrink-0 text-sm font-medium text-content">
+      <div
+        className={`flex min-h-11 min-w-0 items-center justify-between gap-3 px-4 py-2.5 ${block} ${ink}`}
+      >
+        <h2 id={id} className="shrink-0 text-sm font-semibold">
           {title}
         </h2>
         {aside}
       </div>
-      <div className="mt-3">{children}</div>
+      <div className="p-4">{children}</div>
     </section>
   );
 }

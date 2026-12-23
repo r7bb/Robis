@@ -38,3 +38,15 @@ export const TINT_CLASSES: Record<Tint, { block: string; ink: string }> = {
   amber: { block: 'bg-tint-amber', ink: 'text-tint-amber-ink' },
   lilac: { block: 'bg-tint-lilac', ink: 'text-tint-lilac-ink' },
 };
+
+/**
+ * The letter a tinted mark shows for a name: its first letter or digit,
+ * in capitals, so "design system" is D and "2027 plan" is 2. A name with
+ * none (only symbols or emoji) takes its first character as written, and
+ * an empty one a dot, so a mark is never blank.
+ */
+export function markLetter(name: string): string {
+  const trimmed = name.trim();
+  const letter = Array.from(trimmed).find((char) => /[\p{L}\p{N}]/u.test(char));
+  return (letter ?? Array.from(trimmed)[0] ?? '·').toLocaleUpperCase();
+}

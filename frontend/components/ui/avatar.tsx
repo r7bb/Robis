@@ -3,27 +3,26 @@
 import type { Avatar as AvatarRef } from '@robis/shared';
 import { type CSSProperties, useState } from 'react';
 import { BASE_URL } from '../../lib/api.ts';
+import { TINT_CLASSES, tintOf } from '../../lib/tints.ts';
 
 /**
- * A person's picture: their photo, or their initials on a flat colour.
+ * A person's picture: their photo, or their initials on their tint.
  *
  * Photos load from the API with the session cookie, which checks that the
  * viewer shares a workspace with the person; if that fails for any reason
  * the initials show instead of a broken image. A generated avatar is the
- * initials on a colour taken from its seed, so it costs no request, reveals
+ * initials on a tint taken from its seed, so it costs no request, reveals
  * nothing, and still says whose it is at a glance. Anyone who has not chosen
  * a picture yet gets the same, coloured from their id.
  *
- * Colours come from a hash of the seed (usually the user id), so they are
- * stable across sessions and devices with no state to keep in sync.
+ * The tint comes from the colour family (`lib/tints.ts`): a deep block with
+ * bright initials in dark schemes, a bright block with near-black initials
+ * in light ones, so a face reads the same way the rest of the screen does.
+ * It is a hash of the seed (usually the user id), so it is stable across
+ * sessions and devices with no state to keep in sync.
  */
 
-/**
- * Hues are spaced around the wheel rather than taken from a palette, so no
- * two adjacent entries in a sorted list collide by construction. Saturation
- * and lightness are fixed at values that stay legible on both the dark and
- * light themes.
- */
+/** Hues for the profile cover's light sources, spaced around the wheel. */
 const HUES = [210, 260, 320, 10, 35, 90, 150, 185];
 
 function hashOf(seed: string): number {
@@ -36,23 +35,11 @@ function hashOf(seed: string): number {
   return Math.abs(hash);
 }
 
-function hueFor(seed: string): number {
-  return HUES[hashOf(seed) % HUES.length]!;
+/** The block and ink classes for initials drawn from a seed. */
+export function initialsTone(seed: string): string {
+  const { block, ink } = TINT_CLASSES[tintOf(seed)];
+  return `${block} ${ink}`;
 }
-
-/**
- * The flat circle behind generated initials. A chosen pattern takes any hue
- * on the wheel, so the picker can offer more than eight; the default takes
- * one of the spaced hues above. Saturation and lightness are low and fixed,
- * so white letters read on every hue and no colour shouts.
- */
-export function patternStyle(seed: string): CSSProperties {
-  return { backgroundColor: `hsl(${hashOf(seed) % 360} 35% 30%)` };
-}
-
-const defaultStyle = (seed: string): CSSProperties => ({
-  backgroundColor: `hsl(${hueFor(seed)} 35% 30%)`,
-});
 
 /**
  * Two soft light sources over a deep base, angled by the seed: the profile
@@ -75,7 +62,7 @@ export function orbStyle(seed: string): CSSProperties {
 }
 
 /** First letters of the first two words: "Ada Lovelace" becomes "AL". */
-function initialsOf(name: string): string {
+export function initialsOf(name: string): string {
   const letters = name
     .trim()
     .split(/\s+/)
@@ -136,13 +123,11 @@ export function Avatar({
     );
   }
 
-  const style =
-    avatar?.kind === 'generated' ? patternStyle(avatar.seed) : defaultStyle(seed ?? name);
+  const tone = initialsTone(avatar?.kind === 'generated' ? avatar.seed : (seed ?? name));
 
   return (
     <span
-      className={`${base} text-white/90`}
-      style={style}
+      className={`${base} ${tone}`}
       // The initials are decorative (the name is always rendered beside
       // this), so the circle is hidden rather than read out twice.
       aria-hidden="true"

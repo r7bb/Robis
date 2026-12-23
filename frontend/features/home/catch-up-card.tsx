@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useInbox } from '../../lib/use-inbox.ts';
 import { type CatchUpGroup, type CatchUpLine, catchUpGroups, sinceSaying } from './catch-up.ts';
 import { CardLoading, HomeCard, MoreToggle } from './home-card.tsx';
+import { WIDGET_TINTS } from './home-widgets.ts';
 
 /** Lines each group shows before Show more: enough to read the gist, short enough to see every group. */
 const GROUP_SHOWN = 4;
@@ -33,6 +34,7 @@ export function CatchUpCard({
   return (
     <HomeCard
       id="home-catch-up"
+      tint={WIDGET_TINTS['catch-up']}
       title="Catch me up"
       aside={
         groups.length > 0 ? (
@@ -41,7 +43,7 @@ export function CatchUpCard({
             onClick={caughtUp}
             // Its words end on the card's edge, as the counts below do; a
             // finger's height on a phone without making the title row taller.
-            className="-my-2.5 -mr-2 inline-flex min-h-11 shrink-0 items-center rounded-lg px-2 text-xs text-muted transition-colors hover:bg-content/5 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 sm:my-0 sm:min-h-0 sm:py-1"
+            className="-my-2.5 -mr-2 inline-flex min-h-11 shrink-0 items-center rounded-lg px-2 text-xs font-medium underline-offset-2 transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 sm:my-0 sm:min-h-0 sm:py-1"
           >
             Mark as seen
           </button>

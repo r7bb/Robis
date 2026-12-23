@@ -11,7 +11,8 @@ import {
   shownWidgets,
   showWidget,
 } from '@robis/shared';
-import { columnsOf, columnWidths } from '@robis/web/features/home/home-widgets.ts';
+import { columnsOf, columnWidths, WIDGET_TINTS } from '@robis/web/features/home/home-widgets.ts';
+import { TINTS } from '@robis/web/lib/tints.ts';
 
 const ids = (layout: HomeLayout) => layout.map((entry) => entry.id);
 
@@ -134,5 +135,14 @@ describe('the width of each column', () => {
 
   test('shares the room evenly when Needs you is not shown', () => {
     expect(columnWidths([['mentions'], ['boards']])).toBe('minmax(0,1fr) minmax(0,1fr)');
+  });
+});
+
+describe('card tints', () => {
+  test('every card has a tint of the family, and no two share one', () => {
+    const tints = HOME_WIDGETS.map((id) => WIDGET_TINTS[id]);
+
+    for (const tint of tints) expect(TINTS).toContain(tint);
+    expect(new Set(tints).size).toBe(HOME_WIDGETS.length);
   });
 });

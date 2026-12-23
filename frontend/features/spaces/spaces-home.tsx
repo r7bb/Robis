@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { type FormEvent, useState } from 'react';
+import { TintMark } from '../../components/ui/tint-mark.tsx';
 import { ApiError, call } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { spaceHref } from '../../lib/links.ts';
@@ -14,14 +15,7 @@ import { ago } from '../../lib/time.ts';
 import { usePeople } from '../../lib/use-people.ts';
 import { useWorkspaceRole } from '../workspace/page-frame.tsx';
 import { MostHelpful } from './leaders.tsx';
-import {
-  FIELD,
-  openAndArchived,
-  type Space,
-  sortedSpaceHref,
-  spacesKey,
-  tileTone,
-} from './spaces-model.ts';
+import { FIELD, openAndArchived, type Space, sortedSpaceHref, spacesKey } from './spaces-model.ts';
 
 /**
  * Spaces: the workspace's topics, each a place to ask and to share what
@@ -36,12 +30,7 @@ function SpaceCard({ workspaceId, space }: { workspaceId: string; space: Space }
   return (
     <article className="group relative flex h-full flex-col rounded-xl border border-line bg-raised p-4 shadow-sm transition-[border-color,transform,box-shadow] focus-within:ring-2 focus-within:ring-accent-soft hover:-translate-y-0.5 hover:border-accent-soft/50 hover:shadow-md">
       <div className="flex items-center gap-3">
-        <span
-          aria-hidden="true"
-          className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br text-base font-semibold ${tileTone(space.id)}`}
-        >
-          {space.name.slice(0, 1).toUpperCase()}
-        </span>
+        <TintMark id={space.id} name={space.name} size="lg" />
         <div className="min-w-0">
           <h3 className="truncate text-sm font-semibold text-content group-hover:text-accent-soft">
             <Link

@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { type RefObject, useRef, useState } from 'react';
 import { Avatar } from '../../components/ui/avatar.tsx';
+import { TintMark } from '../../components/ui/tint-mark.tsx';
 import { call, type Member } from '../../lib/api.ts';
 import { spacesHref, threadHref } from '../../lib/links.ts';
 import { usePageTitle } from '../../lib/page-title.ts';
@@ -27,7 +28,6 @@ import {
   spacesKey,
   type ThreadSort,
   type ThreadSummary,
-  tileTone,
 } from './spaces-model.ts';
 import { ThreadComposer } from './thread-composer.tsx';
 
@@ -224,14 +224,7 @@ function SpaceHeading({
   }
   return (
     <div className="mt-2 flex items-center gap-3">
-      {space ? (
-        <span
-          aria-hidden="true"
-          className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br text-lg font-semibold ${tileTone(space.id)}`}
-        >
-          {space.name.slice(0, 1).toUpperCase()}
-        </span>
-      ) : null}
+      {space ? <TintMark id={space.id} name={space.name} size="xl" /> : null}
       <div className="min-w-0">
         <h1 className="truncate text-lg font-semibold tracking-tight text-content">
           {space?.name ?? 'Space'}

@@ -193,8 +193,6 @@ describe('no hardcoded colours outside the palette', () => {
   /** Fixed by design: avatar initials sit on saturated, unthemed backgrounds. */
   const ALLOWED = new Set([
     'frontend/components/presence.tsx',
-    // White initials on a fixed dark circle, the same in every theme.
-    'frontend/components/ui/avatar.tsx',
     // The online dot and the ring that cuts it out of the avatar. Green
     // means "here" in every theme, so it must not move with one.
     'frontend/features/chat/people-stack.tsx',

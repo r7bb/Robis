@@ -8,7 +8,7 @@ import type { MeetingAnswer } from '../meetings/types.ts';
 import { useRespondToMeeting } from '../meetings/use-meetings.ts';
 import { joinLinkOf, peekPlace, repeatLine } from './peek-model.ts';
 import { dayLabel, wallToday } from './week-model.ts';
-import { type Occurrence, time, toneOf } from './week-parts.tsx';
+import { meetingSwatch, type Occurrence, time } from './week-parts.tsx';
 
 const ANSWERS = [
   { value: 'yes', label: 'calendar.peekYes' },
@@ -119,7 +119,7 @@ export function MeetingPeek({
       <div className="flex items-start gap-2">
         <span
           aria-hidden="true"
-          className={`mt-1 h-2.5 w-2.5 shrink-0 rounded-full ${toneOf(meeting).dot}`}
+          className={`mt-1 h-2.5 w-2.5 shrink-0 ${meetingSwatch(meeting)}`}
         />
         <h3 className="min-w-0 flex-1 font-semibold leading-snug">{meeting.title}</h3>
       </div>
