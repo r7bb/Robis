@@ -19,6 +19,7 @@ export function FoldedStrip({
   return (
     <button
       type="button"
+      data-folded={status}
       onClick={onShow}
       aria-label={`Show the ${STATUS_NAMES[status]} column, ${count} ${count === 1 ? 'card' : 'cards'}`}
       title={`Show ${STATUS_NAMES[status]}`}
@@ -30,15 +31,19 @@ export function FoldedStrip({
   );
 }
 
-/** Fold a column away, from a wide screen up. */
+/**
+ * Fold a column away, from a wide screen up. It waits unseen in the
+ * column's options (ColumnOptions), whose menu presses it.
+ */
 export function FoldButton({ status, onFold }: { status: IssueStatus; onFold: () => void }) {
   return (
     <button
       type="button"
+      tabIndex={-1}
       onClick={onFold}
       aria-label={`Fold the ${STATUS_NAMES[status]} column`}
-      title="Fold this column"
-      className="hidden rounded px-1.5 py-0.5 text-[10px] text-faint transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft md:inline-flex"
+      data-menu-label="Fold column"
+      className="hidden rounded px-1.5 py-0.5 text-[10px] text-faint md:inline-flex"
     >
       Fold
     </button>

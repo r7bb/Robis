@@ -82,7 +82,7 @@ export function BoardFilters({
   onPickView: (filter: BoardFilter, layout: BoardLayout) => void;
   canEdit: boolean;
   labels: readonly { id: string; name: string }[];
-  /** At the end of the bar: the board's order. */
+  /** After Filter: the board's order. */
   children?: ReactNode;
 }) {
   const me = useMyId();
@@ -99,70 +99,64 @@ export function BoardFilters({
     // biome-ignore lint/a11y/noStaticElementInteractions: Escape closes the panel from any field in it
     <div
       ref={wrap}
-      className="relative mt-6"
+      // Its panel hangs from the board's row of controls, which is positioned (ProjectBoard).
+      className="flex min-w-0 flex-wrap items-center gap-2"
       onKeyDown={(event) => {
         if (event.key !== 'Escape' || !open) return;
         setOpen(false);
         button.current?.focus();
       }}
     >
-      {/* One line: the view, Mine, the Filter button and the filters in use
-          read as words, then the order at the end. */}
-      <div className="flex flex-wrap items-center gap-2">
-        <SavedViews
-          workspaceId={workspaceId}
-          projectId={projectId}
-          filter={filter}
-          layout={layout}
-          onChange={onChange}
-          onPickView={onPickView}
-          canEdit={canEdit}
-        />
-        <MineButton filter={filter} onChange={onChange} />
-        <button
-          ref={button}
-          type="button"
-          data-filters-toggle
-          aria-expanded={open}
-          aria-controls={panelId}
-          onClick={() => setOpen((was) => !was)}
-          className={`${PILL} ${count > 0 || open ? 'border-accent/60 text-content' : ''}`}
-        >
-          Filter
-          {count > 0 ? (
-            <span className="rounded-full bg-accent/20 px-1.5 tabular-nums text-content">
-              {count}
-            </span>
-          ) : null}
-        </button>
-        {chips.map((chip) => (
-          <button
-            key={chip.field}
-            type="button"
-            onClick={() => onChange(withField(filter, chip.field, ''))}
-            aria-label={`Remove filter ${chip.name}: ${chip.value}`}
-            title="Remove this filter"
-            className="filter-chip inline-flex h-11 max-w-56 items-center gap-1.5 rounded-full border border-accent/40 bg-accent/10 px-3.5 text-sm text-muted transition-colors hover:border-accent hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 sm:h-8 sm:px-3 sm:text-xs"
-          >
-            <span className="shrink-0">{chip.name}</span>
-            <span className="truncate text-content">{chip.value}</span>
-            <span aria-hidden="true" className="shrink-0 text-faint">
-              ×
-            </span>
-          </button>
-        ))}
-        {isFiltered(filter) && (
-          <button type="button" onClick={() => onChange({})} className={TOOL_BUTTON}>
-            Clear filters
-          </button>
-        )}
-        {children ? (
-          <div className="ml-auto flex flex-wrap items-center justify-end gap-x-2 gap-y-1">
-            {children}
-          </div>
+      {/* The view, Mine, Filter and the order keep their places; the
+          filters in use follow them as words. */}
+      <SavedViews
+        workspaceId={workspaceId}
+        projectId={projectId}
+        filter={filter}
+        layout={layout}
+        onChange={onChange}
+        onPickView={onPickView}
+        canEdit={canEdit}
+      />
+      <MineButton filter={filter} onChange={onChange} />
+      <button
+        ref={button}
+        type="button"
+        data-filters-toggle
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen((was) => !was)}
+        className={`${PILL} ${count > 0 || open ? 'border-accent/60 text-content' : ''}`}
+      >
+        Filter
+        {count > 0 ? (
+          <span className="rounded-full bg-accent/20 px-1.5 tabular-nums text-content">
+            {count}
+          </span>
         ) : null}
-      </div>
-
+      </button>
+      {children}
+      {chips.map((chip) => (
+        <button
+          key={chip.field}
+          type="button"
+          onClick={() => onChange(withField(filter, chip.field, ''))}
+          aria-label={`Remove filter ${chip.name}: ${chip.value}`}
+          title="Remove this filter"
+          className="filter-chip inline-flex h-11 max-w-56 items-center gap-1.5 rounded-full border border-accent/40 bg-accent/10 px-3.5 text-sm text-muted transition-colors hover:border-accent hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 sm:h-8 sm:px-3 sm:text-xs"
+        >
+          <span className="shrink-0">{chip.name}</span>
+          <span className="truncate text-content">{chip.value}</span>
+          <span aria-hidden="true" className="shrink-0 text-faint">
+            ×
+          </span>
+        </button>
+      ))}
+      {isFiltered(filter) && (
+        <button type="button" onClick={() => onChange({})} className={TOOL_BUTTON}>
+          Clear filters
+        </button>
+      )}
       <fieldset
         id={panelId}
         hidden={!open}

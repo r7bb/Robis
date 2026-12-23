@@ -12,6 +12,8 @@ import { SOLID_DISABLED } from './board-classes.ts';
  * under it (a priority the words suggest, issues it may repeat). Shown,
  * still, while who you are here loads: most people may add issues, and a
  * form arriving late pushed the whole board down. Gone for those who may not.
+ * It leads the board's row of controls: a line of its own on a phone, a
+ * field of a comfortable width beside the filters from a small screen up.
  */
 export function NewIssueForm({
   workspaceId,
@@ -37,8 +39,8 @@ export function NewIssueForm({
   const allowed = may(role, 'newIssue');
   if (known && !allowed) return null;
   return (
-    <div className="mt-6">
-      <form onSubmit={onCreate} className="flex gap-2">
+    <div className="min-w-0 flex-1 basis-full sm:max-w-md sm:basis-60">
+      <form onSubmit={onCreate} className="flex gap-1.5">
         <input
           ref={titleField}
           aria-label="New issue title"
@@ -52,12 +54,12 @@ export function NewIssueForm({
           disabled={!allowed}
           onChange={(event) => onTitle(event.target.value)}
           placeholder="What needs doing?"
-          className="min-h-11 min-w-0 flex-1 rounded-lg border border-line bg-raised px-3 py-2 text-sm shadow-card outline-none transition placeholder:text-faint focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60 sm:min-h-0"
+          className="h-11 min-w-0 flex-1 rounded-md border border-line bg-raised px-2.5 text-sm shadow-card outline-none transition placeholder:text-faint focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60 sm:h-8 sm:text-[13px]"
         />
         <button
           type="submit"
           disabled={!allowed || !title.trim()}
-          className={`min-h-11 shrink-0 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-contrast shadow-card transition-[background-color,transform] duration-[var(--micro)] ease-[var(--ease)] hover:bg-accent-hover motion-safe:active:scale-[0.98] sm:min-h-0 ${SOLID_DISABLED}`}
+          className={`h-11 shrink-0 rounded-md bg-accent px-3 text-sm font-medium text-accent-contrast shadow-card transition-[background-color,transform] duration-[var(--micro)] ease-[var(--ease)] hover:bg-accent-hover motion-safe:active:scale-[0.98] sm:h-8 sm:text-[13px] ${SOLID_DISABLED}`}
         >
           Add issue
         </button>

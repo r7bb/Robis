@@ -1,5 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { fitCount, menuLabel, placeMenu, stepMenu } from '@robis/web/lib/overflow-fit.ts';
+import {
+  fitCount,
+  menuLabel,
+  placeMenu,
+  shownActions,
+  stepMenu,
+} from '@robis/web/lib/overflow-fit.ts';
 
 describe('how many actions fit in a row', () => {
   test('all of them when there is room, with no More', () => {
@@ -17,6 +23,37 @@ describe('how many actions fit in a row', () => {
 
   test('an action that draws nothing takes no room', () => {
     expect(fitCount([40, 0, 50], 98, 4, 32)).toBe(3);
+  });
+});
+
+describe('a row that shows only some of its actions', () => {
+  const rules = { gap: 4, moreWidth: 30, atMost: 3, pinned: 0 };
+
+  test('shows at most its share, with the rest in More, however wide the row', () => {
+    expect(shownActions([40, 50, 60, 70, 80], 1000, rules)).toEqual({ shown: 3, folded: true });
+  });
+
+  test('keeps room for More before its share, as More is there anyway', () => {
+    // 40 + 4 + 50 + 4 + 60 = 158; with More and its gap, 192 is needed.
+    expect(shownActions([40, 50, 60, 70], 191, rules)).toEqual({ shown: 2, folded: true });
+    expect(shownActions([40, 50, 60, 70], 192, rules)).toEqual({ shown: 3, folded: true });
+  });
+
+  test('needs no More when nothing past its share draws', () => {
+    expect(shownActions([40, 50, 60, 0, 0], 1000, rules)).toEqual({ shown: 3, folded: false });
+  });
+
+  test('never folds a pinned action, even without the room', () => {
+    expect(shownActions([40, 50, 60, 70], 20, { ...rules, pinned: 2 })).toEqual({
+      shown: 2,
+      folded: true,
+    });
+  });
+
+  test('with no share set, folds only what does not fit', () => {
+    const open = { ...rules, atMost: Number.POSITIVE_INFINITY };
+    expect(shownActions([40, 50, 60], 200, open)).toEqual({ shown: 3, folded: false });
+    expect(shownActions([40, 50, 60], 140, open)).toEqual({ shown: 2, folded: true });
   });
 });
 

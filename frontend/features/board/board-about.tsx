@@ -11,9 +11,10 @@ const LINK_BUTTON =
   'rounded-sm text-xs text-faint underline-offset-4 transition-colors hover:text-muted hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';
 
 /**
- * What a board is for, in a line or two under its name, so someone new to
- * it knows what belongs here. Whoever may change the board can add it, edit
- * it, or clear it; everyone else reads it, or sees nothing when there is none.
+ * What a board is for, in one quiet line beside its name, so someone new
+ * to it knows what belongs here; the whole of it shows on hover. Whoever
+ * may change the board can add it, edit it, or clear it, in a box on a
+ * line of its own; everyone else reads it, or sees nothing when there is none.
  */
 export function BoardAbout({
   workspaceId,
@@ -39,14 +40,14 @@ export function BoardAbout({
   }
   if (!description) {
     return canEdit ? (
-      <button type="button" onClick={() => setEditing(true)} className={`mt-1 ${LINK_BUTTON}`}>
+      <button type="button" onClick={() => setEditing(true)} className={`shrink-0 ${LINK_BUTTON}`}>
         Add a description
       </button>
     ) : null;
   }
   return (
-    <div className="mt-1 flex max-w-[65ch] items-baseline gap-2">
-      <p className="min-w-0 whitespace-pre-line text-pretty text-sm leading-relaxed text-muted">
+    <div className="flex min-w-0 max-w-[65ch] flex-1 basis-40 items-baseline gap-2">
+      <p title={description} className="min-w-0 truncate text-sm text-faint">
         <LinkedText text={description} />
       </p>
       {canEdit ? (
@@ -103,7 +104,8 @@ function DescriptionForm({
         if (isSaveKey(event)) submit();
       }}
       aria-label="Describe the board"
-      className="mt-2 max-w-[65ch]"
+      // A line of its own under the board's name, however the row around it wraps.
+      className="order-last mt-2 max-w-[65ch] basis-full"
     >
       <label htmlFor="board-description" className="sr-only">
         What this board is for

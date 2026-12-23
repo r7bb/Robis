@@ -10,7 +10,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { fitCount } from '../lib/overflow-fit.ts';
+import { shownActions } from '../lib/overflow-fit.ts';
 import { actionsIn, type MenuAction } from '../lib/proxy-actions.ts';
 import { ActionMenu, type MenuClose, type MenuPoint } from './action-menu.tsx';
 
@@ -34,12 +34,28 @@ const KEPT_TAB = 'data-kept-tabindex';
  * action shows while they fit, each on one line, and those that do not go
  * into More, last first. A hidden action stays where it was, so its
  * keyboard shortcut still works, and More presses it for you.
+ *
+ * `atMost` keeps the row short whatever the room: only that many actions
+ * can show, the rest always wait in More. `pinned` actions, from the start,
+ * never fold, as one that focus comes back to must stay on the screen.
  */
-export function OverflowBar({ children, label }: { children: ReactNode; label: string }) {
+export function OverflowBar({
+  children,
+  label,
+  atMost = Number.POSITIVE_INFINITY,
+  pinned = 0,
+}: {
+  children: ReactNode;
+  label: string;
+  atMost?: number;
+  pinned?: number;
+}) {
   const items = flatten(children);
   const row = useRef<HTMLDivElement>(null);
   const more = useRef<HTMLButtonElement>(null);
-  const [fits, setFits] = useState(items.length);
+  const [fits, setFits] = useState(Math.min(items.length, atMost));
+  // Whether anything folded draws at all: an action that draws nothing needs no More.
+  const [folded, setFolded] = useState(items.length > atMost);
   const [menuAt, setMenuAt] = useState<MenuPoint | null>(null);
   const [actions, setActions] = useState<readonly MenuAction[]>([]);
 
@@ -50,14 +66,17 @@ export function OverflowBar({ children, label }: { children: ReactNode; label: s
     if (!element) return;
     const measure = () => {
       const widths = slots(element).map((slot) => slot.offsetWidth);
-      setFits(fitCount(widths, element.clientWidth, GAP, MORE_WIDTH));
+      const rules = { gap: GAP, moreWidth: MORE_WIDTH, atMost, pinned };
+      const { shown, folded } = shownActions(widths, element.clientWidth, rules);
+      setFits(shown);
+      setFolded(folded);
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     for (const slot of slots(element)) observer.observe(slot);
     return () => observer.disconnect();
-  }, [count]);
+  }, [count, atMost, pinned]);
 
   useLayoutEffect(() => {
     const element = row.current;
@@ -65,7 +84,7 @@ export function OverflowBar({ children, label }: { children: ReactNode; label: s
     for (const [index, slot] of slots(element).entries()) keepOutOfTabOrder(slot, index >= fits);
   });
 
-  const hidden = fits < items.length;
+  const hidden = fits < items.length && folded;
 
   const open = () => {
     const element = row.current;

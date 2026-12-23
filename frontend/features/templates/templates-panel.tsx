@@ -4,9 +4,9 @@ import { can, contracts, type Role } from '@robis/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { call } from '../../lib/api.ts';
-import { useDropdown } from '../../lib/use-dropdown.ts';
 import { useMyId } from '../../lib/use-people.ts';
 import { TOOL_BUTTON } from '../board/board-classes.ts';
+import { ToolDialog } from '../board/tool-dialog.tsx';
 import { type IssueTemplate, startingTitle, templatesKey, useTemplates } from './use-templates.ts';
 
 const FIELD =
@@ -27,20 +27,19 @@ export function TemplatesPanel({
   role: Role | undefined;
 }) {
   const allowed = Boolean(role) && can(role!, 'issue:create');
-  const { open, setOpen, box } = useDropdown();
+  const [open, setOpen] = useState(false);
   const templates = useTemplates(workspaceId, allowed);
   const [chosen, setChosen] = useState<IssueTemplate | null>(null);
   const list = templates.data?.templates ?? [];
   if (!allowed) return null;
 
   return (
-    // Not positioned itself: its panel hangs from the toolbar row (BoardToolbar).
-    <div ref={box} className="shrink-0">
+    <>
       <button
         type="button"
-        aria-expanded={open}
+        aria-haspopup="dialog"
         onClick={() => {
-          setOpen((was) => !was);
+          setOpen(true);
           setChosen(null);
         }}
         className={TOOL_BUTTON}
@@ -48,10 +47,7 @@ export function TemplatesPanel({
         Templates{list.length > 0 ? ` · ${list.length}` : ''}
       </button>
       {open ? (
-        <section
-          aria-label="Templates"
-          className="pop-in absolute left-1.5 top-full z-20 mt-1 w-[min(28rem,calc(100%-0.75rem))] space-y-3 rounded-lg border border-line bg-raised p-3 shadow-xl"
-        >
+        <ToolDialog title="Templates" onClose={() => setOpen(false)}>
           {chosen ? (
             <FileFromTemplate
               workspaceId={workspaceId}
@@ -66,9 +62,9 @@ export function TemplatesPanel({
           ) : (
             <TemplateList workspaceId={workspaceId} role={role} list={list} onChoose={setChosen} />
           )}
-        </section>
+        </ToolDialog>
       ) : null}
-    </div>
+    </>
   );
 }
 

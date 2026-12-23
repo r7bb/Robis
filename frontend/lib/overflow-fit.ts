@@ -37,6 +37,35 @@ export function fitCount(
   return fits;
 }
 
+/** The room a row of actions keeps: its gap, More's width, and how many may show. */
+type RowRules = {
+  gap: number;
+  moreWidth: number;
+  /** Only this many may show however much room there is; the rest always wait in More. */
+  atMost: number;
+  /** This many, from the start, show even without the room. */
+  pinned: number;
+};
+
+/**
+ * How many actions show, from the start, and whether any of those left
+ * draws at all, so More is needed. With actions past `atMost` More is there
+ * whatever fits, so its room is kept first.
+ */
+export function shownActions(
+  widths: readonly number[],
+  available: number,
+  rules: RowRules,
+): { shown: number; folded: boolean } {
+  const { gap, moreWidth, atMost, pinned } = rules;
+  const forced = widths.slice(atMost).some((width) => width > 0);
+  const fitting = forced
+    ? fitCount(widths.slice(0, atMost), available - moreWidth - gap, gap, 0)
+    : fitCount(widths, available, gap, moreWidth);
+  const shown = Math.min(widths.length, Math.max(pinned, Math.min(atMost, fitting)));
+  return { shown, folded: widths.slice(shown).some((width) => width > 0) };
+}
+
 /**
  * What a hidden action is called in More: its words when it has some, or
  * its name when it shows only a mark (×, a star), or its title.

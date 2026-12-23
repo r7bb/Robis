@@ -12,7 +12,7 @@ import type { IssueStatus } from '@robis/shared';
  */
 export function columnsClass(carrying: boolean): string {
   return [
-    'mt-6 grid grid-flow-col auto-cols-[85%] gap-3 overflow-x-auto overscroll-x-contain -mx-4 px-4 scroll-px-4 pb-2 sm:-mx-6 sm:px-6 sm:scroll-px-6',
+    'mt-3 grid grid-flow-col auto-cols-[85%] gap-3 overflow-x-auto overscroll-x-contain -mx-4 px-4 scroll-px-4 pb-2 sm:-mx-6 sm:px-6 sm:scroll-px-6',
     carrying ? '' : 'snap-x snap-mandatory',
     'md:mx-0 md:auto-cols-[minmax(11.5rem,1fr)] md:gap-3 md:overflow-visible md:px-0 md:pb-0 md:snap-none',
   ].join(' ');
@@ -20,11 +20,12 @@ export function columnsClass(carrying: boolean): string {
 
 /**
  * A column: a quiet lane a shade off the page, so the cards on it are the
- * lifted things (docs/DESIGN.md). Lit while a dragged card is over it.
+ * lifted things (docs/DESIGN.md). Lit while a dragged card is over it. The
+ * pointer over it, or focus in it, brings out its options button.
  */
 export function columnClass(lit: boolean): string {
   return [
-    'board-column snap-start flex flex-col rounded-xl border p-3 transition-colors duration-[var(--micro)] ease-[var(--ease)]',
+    'board-column group/column snap-start flex flex-col rounded-xl border p-2 transition-colors duration-[var(--micro)] ease-[var(--ease)]',
     lit ? 'border-accent/50 bg-accent/10' : 'border-line/50 bg-raised/40',
   ].join(' ');
 }
@@ -36,15 +37,15 @@ export function columnClass(lit: boolean): string {
  */
 export function cardClass(pending: boolean | undefined, dragState: string): string {
   return [
-    'board-card group rounded-lg border bg-raised p-3 shadow-card outline-none transition-[opacity,box-shadow,border-color,transform] duration-[var(--micro)] ease-[var(--ease)] focus-visible:ring-2 focus-visible:ring-accent-soft',
+    'board-card group rounded-lg border bg-raised px-2.5 py-2 shadow-card outline-none transition-[opacity,box-shadow,border-color,transform] duration-[var(--micro)] ease-[var(--ease)] focus-visible:ring-2 focus-visible:ring-accent-soft',
     pending ? 'border-amber-500/40' : 'border-line/80 hover:border-muted/40',
     dragState || 'motion-safe:hover:-translate-y-px',
   ].join(' ');
 }
 
 /**
- * A quiet text button in a row of them (the board's toolbar, the cycle
- * card). Its words sit 6px in from its edges, so a row of them is pulled
+ * A quiet text button in a row of them (the board's actions, the cycle
+ * line). Its words sit 6px in from its edges, so a row of them is pulled
  * out by the same (`ROW_OF_TOOLS`) and the first word lines up with the
  * text above. On a phone it is a thumb's height; wider, it is as tight as
  * the words.

@@ -2,12 +2,13 @@
 
 import { contracts, slugify } from '@robis/shared';
 import { useMutation } from '@tanstack/react-query';
+import { useState } from 'react';
 import { call } from '../../lib/api.ts';
 import { localToday } from '../../lib/due-date.ts';
 import { saveFile } from '../../lib/save-file.ts';
 import { exportRange, timeCsv } from '../../lib/time-csv.ts';
-import { useDropdown } from '../../lib/use-dropdown.ts';
 import { TOOL_BUTTON } from './board-classes.ts';
+import { ToolDialog } from './tool-dialog.tsx';
 
 const SPANS = [
   { id: 'this-month', name: 'This month' },
@@ -37,7 +38,7 @@ export function ExportTime({
   projectId: string;
   boardName: string;
 }) {
-  const { open, setOpen, box } = useDropdown();
+  const [open, setOpen] = useState(false);
   const exported = useMutation({
     mutationFn: async (span: Span) => {
       const range = exportRange(span, localToday());
@@ -57,13 +58,12 @@ export function ExportTime({
   });
 
   return (
-    // Not positioned itself: its panel hangs from the toolbar row (BoardToolbar).
-    <div ref={box} className="shrink-0">
+    <>
       <button
         type="button"
-        aria-expanded={open}
+        aria-haspopup="dialog"
         onClick={() => {
-          setOpen((was) => !was);
+          setOpen(true);
           exported.reset();
         }}
         className={TOOL_BUTTON}
@@ -71,9 +71,10 @@ export function ExportTime({
         Export time
       </button>
       {open ? (
-        <section
-          aria-label="Export time"
-          className="pop-in absolute left-1.5 top-full z-20 mt-1 w-[min(18rem,calc(100%-0.75rem))] space-y-2 rounded-xl border border-line bg-raised p-3 shadow-pop"
+        <ToolDialog
+          title="Export time"
+          onClose={() => setOpen(false)}
+          width="w-[min(22rem,calc(100%-2rem))]"
         >
           <p className="text-xs text-faint">The time logged on this board, as a CSV file.</p>
           <div className="flex flex-wrap gap-1">
@@ -83,7 +84,7 @@ export function ExportTime({
                 type="button"
                 disabled={exported.isPending}
                 onClick={() => exported.mutate(span.id)}
-                className="rounded-full border border-line px-2 py-0.5 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50"
+                className="rounded-full border border-line px-2.5 py-1 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50"
               >
                 {span.name}
               </button>
@@ -96,8 +97,8 @@ export function ExportTime({
               resultLine(exported.data)
             ) : null}
           </p>
-        </section>
+        </ToolDialog>
       ) : null}
-    </div>
+    </>
   );
 }
