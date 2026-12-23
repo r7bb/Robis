@@ -110,7 +110,7 @@ export function Capabilities() {
               style={{ '--card': index } as CSSProperties}
               className={`${tint.block} ${tint.ink}`}
             >
-              <p className="text-base font-semibold tracking-[-0.01em]">{item.title}</p>
+              <h3 className="text-base font-semibold tracking-[-0.01em]">{item.title}</h3>
               <p className="mt-auto max-w-[34ch] text-balance text-[clamp(1.35rem,2.4vw,2.1rem)] font-semibold leading-[1.1] tracking-[-0.035em]">
                 {item.body}
               </p>

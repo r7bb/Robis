@@ -31,3 +31,13 @@
   /* The block colour comes from its tint class; opaque, so a card covers the one under it. */
   box-shadow: 0 -4px 14px rgb(var(--surface-deep) / 0.28);
 }
+
+/*
+ * A short screen (a phone held sideways) cannot fit six tabs and a card, so
+ * there the cards simply sit in a list and scroll past.
+ */
+@media (max-height: 40rem) {
+  [data-stack-card] {
+    position: static;
+  }
+}
