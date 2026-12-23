@@ -60,7 +60,7 @@ export function HomeSections({
       role="tablist"
       aria-label="Home"
       onKeyDown={onKeyDown}
-      className="inline-flex rounded-full border border-line bg-surface/60 p-1 backdrop-blur"
+      className="inline-flex rounded-full border border-line bg-surface/60 p-1"
     >
       {HOME_SECTIONS.map((name) => {
         const on = name === section;

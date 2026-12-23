@@ -1,7 +1,6 @@
 /**
  * The plain parts of the home's hero, kept apart from React so they can be
- * tested: the activity river's stacking and band shapes, and the aurora's
- * colours of the hour.
+ * tested: the activity river's stacking and band shapes.
  */
 
 export type Series = { id: string; values: readonly number[] };
@@ -94,20 +93,6 @@ export function areaPath(
   const top = xs.map((x, i) => [x, height - upper[i]!] as const);
   const bottom = xs.map((x, i) => [x, height - lower[i]!] as const).reverse();
   return `${smoothLine(top, true)} ${smoothLine(bottom, false)} Z`;
-}
-
-export type Palette = {
-  name: 'morning' | 'afternoon' | 'evening';
-  /** Two aurora colours, as `r g b` channels for `rgb(var(--x) / a)`. */
-  a: string;
-  b: string;
-};
-
-/** Warm in the morning, clear in the afternoon, deep in the evening. */
-export function paletteFor(hour: number): Palette {
-  if (hour >= 5 && hour < 12) return { name: 'morning', a: '251 146 60', b: '244 114 182' };
-  if (hour >= 12 && hour < 18) return { name: 'afternoon', a: '45 212 191', b: '56 189 248' };
-  return { name: 'evening', a: '129 140 248', b: '192 132 252' };
 }
 
 /** The SVG path of a band's top edge alone, for its outline. */

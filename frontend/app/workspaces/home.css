@@ -1,7 +1,9 @@
 /*
- * The signed-in home's motion (frontend/features/home). Every animation is
- * behind `prefers-reduced-motion: no-preference`; without it the page is
- * complete and still, and the numbers simply show their new values.
+ * The signed-in home's motion (frontend/features/home). Kept to a little:
+ * one short fade as the page arrives, the river rising on the session's
+ * first visit, and small answers to live events. Every animation is behind
+ * `prefers-reduced-motion: no-preference`; without it the page is complete
+ * and still, and the numbers simply show their new values.
  */
 
 /* A soft light under the pointer, in the workspace's own accent. */
@@ -39,13 +41,12 @@
     animation: home-pulse 1.4s var(--ease);
   }
 
-  .home-rise {
-    animation: home-rise 700ms var(--ease) both;
-  }
-
-  .home-tiles > li {
-    animation: home-rise 600ms var(--ease) both;
-    animation-delay: calc(var(--i, 0) * 70ms);
+  /*
+   * `backwards`, not `both`: once over, the page keeps no animated opacity,
+   * which would make it a stacking context and trap the popovers inside.
+   */
+  .home-arrive {
+    animation: home-fade 200ms var(--ease) backwards;
   }
 
   .home-feed-item {
@@ -81,16 +82,9 @@
   }
 }
 
-/* `translate`, not `transform`: a filled animation on transform would pin
-   it, and the tiles' hover lift (a transform) would never show. */
-@keyframes home-rise {
+@keyframes home-fade {
   from {
     opacity: 0;
-    translate: 0 14px;
-  }
-  to {
-    opacity: 1;
-    translate: none;
   }
 }
 
@@ -127,68 +121,6 @@
   }
 }
 
-/*
- * The hero's aurora: three soft lights in the hour's colours and the first
- * workspace's accent, drifting slowly. Plain gradients, no blur filter, so
- * it costs almost nothing to paint. They drift out and back once, about a
- * minute, then rest: drifting forever would keep the screen redrawing the
- * whole time the page sits open.
- */
-.home-aurora {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-}
-
-.home-aurora-blob {
-  position: absolute;
-  width: 62vmax;
-  height: 62vmax;
-  border-radius: 50%;
-  opacity: 0.9;
-}
-
-.home-aurora-a {
-  left: -18vmax;
-  top: -30vmax;
-  background: radial-gradient(circle, rgb(var(--aurora-a) / 0.2), transparent 62%);
-}
-
-.home-aurora-b {
-  right: -16vmax;
-  top: -26vmax;
-  background: radial-gradient(circle, rgb(var(--aurora-b) / 0.18), transparent 62%);
-}
-
-.home-aurora-c {
-  left: 30%;
-  top: -12vmax;
-  background: radial-gradient(circle, rgb(var(--aurora-c) / 0.16), transparent 60%);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .home-aurora-a {
-    animation: home-drift 26s ease-in-out 2 alternate forwards;
-  }
-  .home-aurora-b {
-    animation: home-drift 31s ease-in-out -9s 2 alternate-reverse forwards;
-  }
-  .home-aurora-c {
-    animation: home-drift 22s ease-in-out -4s 2 alternate forwards;
-  }
-}
-
-@keyframes home-drift {
-  from {
-    translate: 0 0;
-    scale: 1;
-  }
-  to {
-    translate: 6vmax 4vmax;
-    scale: 1.12;
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
   /* "+2" floats up off a number that just rose, and fades. */
   .home-delta {
@@ -210,8 +142,8 @@
   }
 }
 
-/* The activity river: bands rise in from the baseline, one after another. */
-.home-river-band {
+/* The activity river: its bands rise in from the baseline together, once a session. */
+.home-river-rise {
   transform-box: fill-box;
   transform-origin: bottom;
 }
@@ -222,8 +154,8 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .home-river-band {
-    animation: home-river-rise 900ms var(--ease) both;
+  .home-river-rise {
+    animation: home-river-rise 700ms var(--ease) both;
   }
 
   .home-ripple {
@@ -251,110 +183,5 @@
   100% {
     opacity: 0;
     scale: 4.5;
-  }
-}
-
-/*
- * Today at a glance: on a screen wide and tall enough, the home is held to
- * the window. The hero and the live strip keep their height; Today's cards
- * share the rest, each as tall as the room and scrolling inside itself, so
- * every card is seen at once and none is cut off. Workspaces scroll within
- * their own section. Smaller, the page simply scrolls.
- */
-@media (min-width: 1024px) and (min-height: 600px) {
-  .home-glance {
-    display: flex;
-    flex-direction: column;
-    height: 100dvh;
-    overflow: hidden;
-    padding-bottom: 0;
-  }
-
-  .home-glance-body {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    min-height: 0;
-    padding-bottom: 1.25rem;
-  }
-
-  .home-panel:not([hidden]) {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    min-height: 0;
-  }
-
-  .home-panel-scroll:not([hidden]) {
-    display: block;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding-bottom: 1rem;
-  }
-
-  .home-today {
-    flex: 1;
-    min-height: 0;
-    grid-template-rows: minmax(0, 1fr);
-    align-items: stretch;
-  }
-
-  .home-today-stack {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-  }
-
-  .home-today-stack > .glance-card {
-    flex: 1;
-  }
-
-  .home-today .glance-card {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-  }
-
-  .home-today .glance-card-body {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    /*
-     * Rows reach out by their own padding (0.75rem) so their words share
-     * the title's edge; the scroller reaches a little further, so neither
-     * their hover nor their focus rings are cut off at its sides.
-     */
-    margin-inline: -1rem;
-    padding-inline: 1rem;
-  }
-
-  /*
-   * Edit home keeps to the room too: its list scrolls inside the card, and
-   * the buttons under it stay in sight.
-   */
-  .home-editor {
-    flex: 1;
-    min-height: 0;
-    grid-template-rows: minmax(0, 1fr);
-  }
-
-  .home-editor > .glance-card {
-    display: flex;
-    flex-direction: column;
-    max-height: 100%;
-    min-height: 0;
-  }
-
-  .home-editor .glance-card-body {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-
-  /* The river gives up height first on a short window. */
-  .home-river-plot {
-    height: clamp(6rem, 17vh, 11rem);
   }
 }

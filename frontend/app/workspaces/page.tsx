@@ -37,9 +37,8 @@ const NONE: WorkspaceSummary[] = [];
 
 /**
  * The signed-in home: who is here, what needs you, what is happening, and
- * every workspace you are in. Two sections: Today, which on a large screen
- * is held to one screen with each card scrolling inside itself, so it all
- * reads at a glance; and Workspaces. See `frontend/features/home`.
+ * every workspace you are in. Two sections: Today, its cards each as tall
+ * as what they hold; and Workspaces. See `frontend/features/home`.
  */
 export default function WorkspacesPage() {
   const router = useRouter();
@@ -130,9 +129,8 @@ export default function WorkspacesPage() {
   if (unauthenticated) return null;
 
   return (
-    // On a large screen the page is held to the window (home.css): Today's
-    // cards share the room and scroll inside themselves; smaller, it scrolls.
-    <main className="home-glance min-h-[100dvh] bg-surface pb-20">
+    // `home-arrive`: one short fade as the page arrives (home.css).
+    <main className="home-arrive min-h-[100dvh] bg-surface pb-20">
       <SandboxBanner until={me.data?.user.sandboxUntil} />
       <HomeHero
         firstName={firstName}
@@ -174,8 +172,7 @@ export default function WorkspacesPage() {
         }
       />
 
-      {/* Positioned, so it paints above the hero it overlaps. */}
-      <div className="home-glance-body relative mx-auto -mt-6 w-full max-w-7xl px-4 sm:px-6">
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6">
         <LiveStrip
           accentBy={accentBy}
           items={live.feed}
@@ -196,7 +193,7 @@ export default function WorkspacesPage() {
           </p>
         )}
 
-        <HomePanel section="today" shown={section === 'today'} className="home-panel mt-4">
+        <HomePanel section="today" shown={section === 'today'} className="mt-4">
           <HomeToday
             layout={layout}
             editing={editing}
@@ -212,11 +209,7 @@ export default function WorkspacesPage() {
           />
         </HomePanel>
 
-        <HomePanel
-          section="workspaces"
-          shown={section === 'workspaces'}
-          className="home-panel home-panel-scroll mt-4"
-        >
+        <HomePanel section="workspaces" shown={section === 'workspaces'} className="mt-4">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <h2 className="text-xl font-semibold tracking-tight text-content">Your workspaces</h2>
             <NewWorkspace

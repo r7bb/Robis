@@ -107,14 +107,14 @@ export function HomeEditor({
     <section
       aria-labelledby="home-editor-heading"
       onKeyDown={onKeyDown}
-      className="home-editor home-feed-item grid w-full max-w-5xl items-start gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]"
+      className="home-feed-item grid w-full max-w-5xl items-start gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]"
     >
-      <div className="glance-card min-w-0 rounded-xl border border-line/70 bg-raised p-4 shadow-card sm:p-6">
+      <div className="min-w-0 rounded-xl border border-line/70 bg-raised p-4">
         <h2
           id="home-editor-heading"
           ref={heading}
           tabIndex={-1}
-          className="text-base font-semibold text-content focus:outline-none"
+          className="text-sm font-medium text-content focus:outline-none"
         >
           Edit home
         </h2>
@@ -122,7 +122,7 @@ export function HomeEditor({
           Choose the cards you want and their order. Your home looks the same on every device.
         </p>
 
-        <ol className="glance-card-body -mx-2 mt-4 space-y-1">
+        <ol className="-mx-2 mt-4 space-y-1">
           {draft.map((entry, index) => (
             <EditorRow
               key={entry.id}

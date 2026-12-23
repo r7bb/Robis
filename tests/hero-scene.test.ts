@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { areaPath, paletteFor, stackSeries } from '@robis/web/features/home/hero-scene.ts';
+import { areaPath, stackSeries } from '@robis/web/features/home/hero-scene.ts';
 
 /**
- * The signed-in home's hero: the activity river's stacking and shapes, and
- * the aurora's colours of the hour. The drawing is checked in Chrome.
+ * The signed-in home's hero: the activity river's stacking and shapes.
+ * The drawing is checked in Chrome.
  */
 
 describe('stacking the river', () => {
@@ -68,11 +68,4 @@ describe('a band follows its days smoothly', () => {
     expect(up![3]).toBe(60);
     expect(down![1]).toBe(60);
   });
-});
-
-test('the colours follow the time of day', () => {
-  expect(paletteFor(8).name).toBe('morning');
-  expect(paletteFor(14).name).toBe('afternoon');
-  expect(paletteFor(21).name).toBe('evening');
-  expect(paletteFor(3).name).toBe('evening');
 });

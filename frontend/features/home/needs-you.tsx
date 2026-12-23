@@ -18,7 +18,7 @@ import { blockedTitle } from '../board/board-blocks.ts';
 import { useProposalsMine, type WaitingProposal } from '../workflows/use-proposals-mine.ts';
 import { AskedOfYou } from './asked-of-you.tsx';
 import { ChangesToApprove } from './changes-to-approve.tsx';
-import { HomeCard } from './home-card.tsx';
+import { HomeCard, MoreToggle } from './home-card.tsx';
 import { DueWhileAwayNote } from './move-when-back.tsx';
 import type { AssignedIssue } from './use-overview.ts';
 
@@ -148,12 +148,8 @@ function AssignedList({
     <>
       {/* Rows reach out by their own padding, so their words share the card's edge. */}
       <ul className="-mx-3 space-y-1">
-        {shown.map((issue, index) => (
-          <li
-            key={issue.id}
-            className="home-feed-item"
-            style={{ animationDelay: `${Math.min(index, 8) * 50}ms` }}
-          >
+        {shown.map((issue) => (
+          <li key={issue.id}>
             <IssueRow issue={issue} accent={accentBy.get(issue.workspaceId)} />
           </li>
         ))}
@@ -164,15 +160,11 @@ function AssignedList({
         </p>
       ) : null}
       {issues.length > SHOWN ? (
-        <button
-          type="button"
-          aria-expanded={all}
-          onClick={() => setAll((was) => !was)}
-          // Its words on the card's edge; a finger's height on a phone.
-          className="-ml-3 mt-2 inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-muted transition-colors hover:bg-content/5 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 sm:mt-3 sm:min-h-0 sm:py-1.5"
-        >
-          {all ? 'Show fewer' : `Show ${issues.length - SHOWN} more`}
-        </button>
+        <MoreToggle
+          open={all}
+          more={issues.length - SHOWN}
+          onToggle={() => setAll((was) => !was)}
+        />
       ) : null}
     </>
   );

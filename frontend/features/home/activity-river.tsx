@@ -1,11 +1,19 @@
 'use client';
 
-import { type KeyboardEvent, type PointerEvent, useEffect, useId, useRef, useState } from 'react';
+import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from 'react';
 import { useBoxSize } from '../../lib/use-box-size.ts';
 import { useReducedMotion } from '../landing/use-scroll.ts';
 import type { SparkSignal } from './describe.ts';
 import { areaPath, type Stacked, stackSeries, topPath } from './hero-scene.ts';
-import { bandAt, busiestDay, crestRoom, lastDays, riverKey, toggleShown } from './river-model.ts';
+import {
+  bandAt,
+  busiestDay,
+  crestRoom,
+  lastDays,
+  riverColours,
+  riverKey,
+  toggleShown,
+} from './river-model.ts';
 import {
   DayMarkers,
   dayLine,
@@ -17,26 +25,29 @@ import {
   RiverTooltip,
 } from './river-parts.tsx';
 import { usePinnedDay } from './use-pinned-day.ts';
+import { useRiverRise } from './use-river-rise.ts';
 
 export type { RiverSeries } from './river-parts.tsx';
 
 /** The size it is drawn at before it has been measured: the first paint, stretched to fit. */
-const FALLBACK = { width: 600, height: 160 } as const;
+const FALLBACK = { width: 600, height: 80 } as const;
 const RIPPLE_MS = 1300;
 const NO_ONE: ReadonlySet<string> = new Set();
 
 /**
- * Two weeks of your team's activity as a river: one band per workspace in
- * its theme's colour, stacked, so you can see when the team was busy and
+ * Two weeks of your team's activity as a river: one band per workspace,
+ * each in its own colour from a fixed, colour-blind-safe order
+ * (`RIVER_COLOURS`), stacked, so you can see when the team was busy and
  * where. Drawn at its real size, so it keeps its shape as the window or
  * the layout around it changes, with room above the busiest day. Point at
  * a day (or step with the arrow keys) for its counts and a dot on each
  * crest; point at a band or its name to light it, and press a name to hide
  * or show it. A live event sends a ripple out from today's edge of its
- * workspace's band. Offline, it greys. Still under reduced motion.
+ * workspace's band. Offline, it greys. The bands rise in on the first
+ * home of a session only. Still under reduced motion.
  */
 export function ActivityRiver({
-  series,
+  series: given,
   spark,
   offline,
 }: {
@@ -44,8 +55,9 @@ export function ActivityRiver({
   spark: SparkSignal | null;
   offline: boolean;
 }) {
-  const id = useId();
+  const series = riverColours(given);
   const reduced = useReducedMotion();
+  const rise = useRiverRise();
   const [plot, measured] = useBoxSize<HTMLDivElement>();
   const [hovered, setHovered] = useState<number | null>(null);
   const [byKeys, setByKeys] = useState(false);
@@ -132,7 +144,7 @@ export function ActivityRiver({
           setPinned((was) => (was === hovered ? null : hovered));
         }}
         onBlur={() => byKeys && setHovered(null)}
-        className="home-river-plot relative h-24 w-full touch-pan-y rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft sm:h-44 md:h-56"
+        className="relative h-[clamp(4rem,10vh,6rem)] w-full touch-pan-y rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
       >
         <svg
           aria-hidden="true"
@@ -140,14 +152,6 @@ export function ActivityRiver({
           preserveAspectRatio={measured ? 'xMidYMid meet' : 'none'}
           className="absolute inset-0 block h-full w-full overflow-visible"
         >
-          <defs>
-            {series.map((s) => (
-              <linearGradient key={s.id} id={`${id}-${s.id}`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor={`rgb(${s.accent})`} stopOpacity="0.85" />
-                <stop offset="100%" stopColor={`rgb(${s.accent})`} stopOpacity="0.2" />
-              </linearGradient>
-            ))}
-          </defs>
           <line
             x1="0"
             y1={h}
@@ -157,7 +161,8 @@ export function ActivityRiver({
             vectorEffect="non-scaling-stroke"
           />
           <RiverBands
-            id={id}
+            rises={rise.rises}
+            onRisen={rise.settle}
             stacked={stacked}
             shown={shown}
             xs={xs}
@@ -231,9 +236,17 @@ function riverSummary(shown: readonly RiverSeries[], days: number, total: number
   return `Activity over the last ${days} days: ${each}. Arrow keys step through the days.`;
 }
 
-/** One band per shown workspace, the one lit kept bright and its outline drawn bolder. */
+/** Each band's fill: light enough that the outlines carry the shape. */
+const BAND_FILL = 0.3;
+
+/**
+ * One band per shown workspace, a light fill under a fine outline; the one
+ * lit kept bright and its outline drawn bolder, the rest dimmed. They rise
+ * in together, once, when `rises` and there is activity to show.
+ */
 function RiverBands({
-  id,
+  rises,
+  onRisen,
   stacked,
   shown,
   xs,
@@ -241,7 +254,8 @@ function RiverBands({
   scale,
   lit,
 }: {
-  id: string;
+  rises: boolean;
+  onRisen: () => void;
   stacked: readonly Stacked[];
   shown: readonly RiverSeries[];
   xs: readonly number[];
@@ -249,28 +263,31 @@ function RiverBands({
   scale: (v: number) => number;
   lit: string | null;
 }) {
+  // Not while the data is on its way: the rise is of the real fortnight.
+  const loaded = stacked.some((band) => band.upper.some((v) => v > 0));
   return (
-    <>
+    <g className={rises && loaded ? 'home-river-rise' : undefined} onAnimationEnd={onRisen}>
       {stacked.map((band, i) => (
         <g
           key={band.id}
-          className="home-river-band transition-opacity duration-300"
-          style={{ animationDelay: `${i * 90}ms`, opacity: lit && lit !== band.id ? 0.3 : 1 }}
+          className="transition-opacity duration-300"
+          style={{ opacity: lit && lit !== band.id ? 0.3 : 1 }}
         >
           <path
             d={areaPath(xs, band.upper.map(scale), band.lower.map(scale), h)}
-            fill={`url(#${id}-${band.id})`}
+            fill={`rgb(${shown[i]!.accent})`}
+            fillOpacity={BAND_FILL}
           />
           <path
             d={topPath(xs, band.upper.map(scale), h)}
             fill="none"
             stroke={`rgb(${shown[i]!.accent})`}
-            strokeWidth={lit === band.id ? 2.5 : 1.5}
+            strokeWidth={lit === band.id ? 2 : 1.5}
             vectorEffect="non-scaling-stroke"
           />
         </g>
       ))}
-    </>
+    </g>
   );
 }
 
