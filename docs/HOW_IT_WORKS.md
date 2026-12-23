@@ -59,6 +59,16 @@ straight onto it or accepted from its triage.
 yes, because a yes was for a time. Next up in the top bar names the meeting
 under way or starting within the hour, with Join near its time, and the
 home's Your day plans the rest of the day around your meetings.
+About ten minutes before a meeting starts, and before each week of a
+repeating one, everyone in it who has not said no gets a heads-up in their
+inbox, such as "Design review starts in 10 minutes", with Join when the
+meeting has a link. It sits at the top of Priority until the meeting ends.
+The worker looks each minute and reads the meeting afresh each time, so one
+called off or moved is never announced at its old time, nobody who has left
+the meeting or the workspace hears, and after a stop it says nothing of a
+meeting already under way. It is never emailed, a day you marked as away
+gets none, paused pushes leave it waiting in the inbox, and Meetings
+starting can be turned off on the account page.
 
 ![The meetings panel](../imgs/28-meetings.webp)
 

@@ -86,7 +86,9 @@ const PLACE_RULES: readonly PlaceRule[] = [
   ({ kind, payload }) =>
     payload.postId || kind === 'story_reply' ? { area: 'Feed', name: null } : null,
   ({ kind, payload }) =>
-    kind === 'meeting' ? { area: 'Calendar', name: payload.title ?? null } : null,
+    kind === 'meeting' || kind === 'meeting_soon'
+      ? { area: 'Calendar', name: payload.title ?? null }
+      : null,
   ({ kind, payload }) =>
     payload.releaseId || kind === 'release_due'
       ? { area: 'Releases', name: payload.title ?? null }

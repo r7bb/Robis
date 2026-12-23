@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A heads-up before a meeting starts** (2026-12-23). About ten minutes
+  before a meeting you are in starts, your inbox says so, such as "Design
+  review starts in 10 minutes", with Join when the meeting has a link. Every
+  week of a repeating meeting gets its own.
 - **Add an issue right where it goes on the board** (2026-12-23). On a board
   ordered by hand, point at the gap between two cards and a thin line with a
   + appears: press it, type a title and press Enter, and the issue lands in

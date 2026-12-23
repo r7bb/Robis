@@ -1,0 +1,3 @@
+ALTER TABLE "notification_settings" DROP CONSTRAINT "notification_settings_kind";--> statement-breakpoint
+CREATE INDEX "meetings_live_last_starts_idx" ON "meetings" USING btree ("last_starts_at") WHERE "meetings"."canceled_at" is null;--> statement-breakpoint
+ALTER TABLE "notification_settings" ADD CONSTRAINT "notification_settings_kind" CHECK ("notification_settings"."kind" in ('mention', 'assignment', 'issue_comment', 'meeting', 'meeting_soon', 'nudge', 'space_reply', 'space_answer', 'space_duplicate', 'cycle_ending', 'release_due', 'triage_outcome', 'triage_arrival', 'story_reply', 'issue_due', 'issue_unblocked', 'issue_blocked', 'board_issue', 'ask', 'direct_message', 'proposal', 'review_chase', 'update_draft'));

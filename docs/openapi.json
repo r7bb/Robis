@@ -26003,6 +26003,12 @@
                               "startsAt": {
                                 "type": "string"
                               },
+                              "endsAt": {
+                                "type": "string"
+                              },
+                              "joinUrl": {
+                                "type": "string"
+                              },
                               "change": {
                                 "type": "string",
                                 "enum": [
@@ -30875,6 +30881,7 @@
                               "assignment",
                               "issue_comment",
                               "meeting",
+                              "meeting_soon",
                               "nudge",
                               "space_reply",
                               "space_answer",
@@ -30953,6 +30960,7 @@
                       "assignment",
                       "issue_comment",
                       "meeting",
+                      "meeting_soon",
                       "nudge",
                       "space_reply",
                       "space_answer",
@@ -31015,6 +31023,7 @@
                               "assignment",
                               "issue_comment",
                               "meeting",
+                              "meeting_soon",
                               "nudge",
                               "space_reply",
                               "space_answer",
@@ -31423,6 +31432,7 @@
                           "assignment",
                           "issue_comment",
                           "meeting",
+                          "meeting_soon",
                           "nudge",
                           "space_reply",
                           "space_answer",
@@ -31501,6 +31511,7 @@
                           "assignment",
                           "issue_comment",
                           "meeting",
+                          "meeting_soon",
                           "nudge",
                           "space_reply",
                           "space_answer",

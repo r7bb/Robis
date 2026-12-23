@@ -46,6 +46,27 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-23',
     area: 'Product',
+    title: 'A heads-up before a meeting starts',
+    brief:
+      'About ten minutes before a meeting you are in starts, your inbox says so, such as "Design review starts in 10 minutes", with Join when the meeting has a link. Every week of a repeating meeting gets its own.',
+    summary:
+      "Everyone in a meeting who has not said no now hears about ten minutes before it starts, and before each week of a repeating one. The inbox entry names the meeting and says how long is left as you read it: starts in 9 minutes, then is on now, then has ended. When the meeting has a link to join, a Join button sits under the entry and opens the call in a new tab; otherwise the entry opens the meeting on the Meetings page. In Priority it comes first, marked Starting soon and then On now, and once the meeting is over it moves to Other. Each person hears once for each occurrence, however often the worker looks. The worker looks each minute and reads the meeting afresh every time, so a meeting called off is not announced, one moved is announced at its new time and not its old one, and nobody who has left the meeting or the workspace hears. After the worker has been stopped it says nothing of a meeting that began more than a minute ago, rather than sending a pile of late notices. Times are worked out as instants, with each week of a repeat kept at its time of day in the organiser's zone, so a clock change there moves the heads-up with the meeting. A day you marked as away gets no heads-up, paused pushes and quiet hours leave it waiting in the inbox without pinging a device, and it is never emailed, because a meeting starting in ten minutes is no news in the next day's summary. Meetings starting has its own row on the account page, where it can be turned off in the app or for pushes.",
+    checked:
+      "Tests check which occurrences are due at a moment (ten minutes before, both ends included, nothing for one begun more than a minute ago, each week of a repeat in turn and none past the last, 09:00 in London staying at 09:00 there as the clocks go back), one name for each person and occurrence, the day off read on the person's own clock, the wording as it is read, where the entry leads, its mail line, its catch-up card, and its place in Priority (first, then out once the meeting ends). Against a test database of its own, the worker's sweep tells the organiser and each invitee once however often it runs, with the start, end and join link; makes no email; carries no link for a meeting without one; says nothing late after a stop; tells each week of a repeat once; says nothing for a meeting called off or for the old time of one moved; leaves out someone removed from the workspace, someone taken out of the meeting and someone who said no while telling someone who said maybe; makes nothing for someone who turned it off; leaves out someone away that day; and queues a push for a subscriber but not for one who paused pushes. The notification settings, inbox, issue due, meetings, push and email tests pass with the new kind. Lint, typecheck and knip pass; it has not yet been looked at in a browser.",
+    feature: {
+      name: 'A heads-up before a meeting starts',
+      where: 'Inbox: about ten minutes before each meeting you are in, under Priority',
+      layers: [
+        'Screen: the entry says how long is left as it is read, with a Join button that opens the call in a new tab, and Meetings starting on the account page',
+        'Worker: a sweep each minute that reads each meeting afresh, works out the occurrences about to start and tells each person once',
+        "API: the inbox's existing list; the entry carries the occurrence's start and end and the meeting's link",
+        'Data: the new kind among the notification settings, and an index on meetings not called off by their last start, for the sweep',
+      ],
+    },
+  },
+  {
+    date: '2026-12-23',
+    area: 'Product',
     title: 'Add an issue right where it goes on the board',
     brief:
       'On a board ordered by hand, point at the gap between two cards and a thin line with a + appears: press it, type a title and press Enter, and the issue lands in that column at exactly that place, for everyone, offline too.',

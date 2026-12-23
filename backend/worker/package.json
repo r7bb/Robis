@@ -20,6 +20,7 @@
     "./direct-retention": "./src/direct-retention.ts",
     "./release-due": "./src/release-due.ts",
     "./issue-due": "./src/issue-due.ts",
+    "./meeting-soon": "./src/meeting-soon.ts",
     "./nudges": "./src/nudges.ts",
     "./webhook": "./src/webhook.ts",
     "./workspace-webhook": "./src/workspace-webhook.ts",

@@ -31,6 +31,7 @@ import {
 } from '@robis/database';
 import { CYCLE_ENDING_JOB, runCycleEndingScan } from './cycle-ending.ts';
 import { ISSUE_DUE_JOB, runIssueDueScan } from './issue-due.ts';
+import { MEETING_SOON_JOB, runMeetingSoonScan } from './meeting-soon.ts';
 import { notifyHandlers } from './notify.ts';
 import { scanNudges } from './nudges.ts';
 import { RELEASE_DUE_JOB, runReleaseDueScan } from './release-due.ts';
@@ -121,6 +122,11 @@ export const runIssueDue = async (_payload: unknown, { db }: { db: Database }) =
   await runIssueDueScan(db);
 };
 
+/** Tell everyone in a meeting, about ten minutes before it starts. Runs each minute. */
+export const runMeetingSoon = async (_payload: unknown, { db }: { db: Database }) => {
+  await runMeetingSoonScan(db);
+};
+
 /** Tell each owner, once, of a personal token of theirs that stops within the week. */
 export const runTokenExpiry = async (_payload: unknown, { db }: { db: Database }) => {
   await runTokenExpiryScan(db);
@@ -152,5 +158,6 @@ export const handlers: Handlers = {
   [CYCLE_ENDING_JOB]: runCycleEnding,
   [RELEASE_DUE_JOB]: runReleaseDue,
   [ISSUE_DUE_JOB]: runIssueDue,
+  [MEETING_SOON_JOB]: runMeetingSoon,
   [TOKEN_EXPIRY_JOB]: runTokenExpiry,
 };

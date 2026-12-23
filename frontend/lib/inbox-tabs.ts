@@ -2,7 +2,7 @@
  * The inbox in three: Priority, what needs you, ranked with the reason each
  * entry is there (priority-inbox.ts: you were named, given an issue, it is
  * due or overdue, others wait on it, your call on triage, a meeting you are
- * in changed); Other, what is good to know (comments on issues you filed or
+ * in changed or about to start); Other, what is good to know (comments on issues you filed or
  * watch, replies, suggestions); and Later, what was snoozed, until its time
  * comes. Any kind not named in Priority is Other, so a new kind never jumps
  * the queue.
@@ -80,14 +80,14 @@ export function splitInbox<T extends Rankable>(
   const later: T[] = [];
   for (const item of items) {
     if (isWaiting(item.snoozedUntil, now)) later.push(item);
-    else if (whyPriority(item, today)) priority.push(item);
+    else if (whyPriority(item, today, now)) priority.push(item);
     else other.push(item);
   }
   const unread = (list: readonly T[]) => list.filter((item) => !item.readAt).length;
   const soonest = (a: T, b: T) =>
     new Date(a.snoozedUntil!).getTime() - new Date(b.snoozedUntil!).getTime();
   return {
-    priority: { items: rankPriority(priority, today), unread: unread(priority) },
+    priority: { items: rankPriority(priority, today, now), unread: unread(priority) },
     other: { items: other, unread: unread(other) },
     later: { items: [...later].sort(soonest), unread: 0 },
   };

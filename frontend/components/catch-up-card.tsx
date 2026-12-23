@@ -47,7 +47,7 @@ export function CatchUpCardFace({
   now: number;
 }) {
   const { item, more } = card;
-  const why = whyPriority(item, today);
+  const why = whyPriority(item, today, now);
   const body = bodyFor(item, why !== null);
   const place = cardPlace(item);
   // A place named as the words already say it would only be said twice.

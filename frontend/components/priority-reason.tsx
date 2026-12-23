@@ -11,11 +11,13 @@ import {
   PlayCircleIcon,
   ScalesIcon,
   UserCircleIcon,
+  VideoCameraIcon,
   WarningCircleIcon,
 } from '@phosphor-icons/react';
 import type { PriorityReason, PriorityTone, PriorityWhy } from '../lib/priority-inbox.ts';
 
 const REASON_ICONS: Record<PriorityReason, Icon> = {
+  starting: VideoCameraIcon,
   overdue: WarningCircleIcon,
   due_today: AlarmIcon,
   blocking: HourglassIcon,

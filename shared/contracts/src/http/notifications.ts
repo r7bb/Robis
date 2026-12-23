@@ -22,6 +22,9 @@ const payload = z.looseObject({
   /** Meeting changes (C3), and what triage decided (moved/changed/canceled; accepted/declined/duplicate). */
   meetingId: z.string().optional(),
   startsAt: z.string().optional(),
+  /** A meeting about to start: when the occurrence ends, and its link to join, if it has one. */
+  endsAt: z.string().optional(),
+  joinUrl: z.string().optional(),
   change: z.enum(['moved', 'changed', 'canceled', 'accepted', 'declined', 'duplicate']).optional(),
   /** Replies and answers in spaces (C3). */
   threadId: z.string().optional(),

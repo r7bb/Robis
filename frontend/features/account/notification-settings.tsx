@@ -5,6 +5,7 @@ import {
   type NotificationChannel,
   type NotificationKind,
   type ResponseOf,
+  UNMAILED_KINDS,
 } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { call } from '../../lib/api.ts';
@@ -93,28 +94,35 @@ export function NotificationSettings() {
                   {NOTIFICATION_KIND_NAMES[setting.kind].when}
                 </span>
               </th>
-              {CHANNELS.map((channel) => (
-                <td key={channel.id} className="px-4 py-3 text-right">
-                  <input
-                    type="checkbox"
-                    checked={setting.channels[channel.field]}
-                    // Not disabled while a save is in flight, which would drop the
-                    // keyboard's place; a change made meanwhile is ignored, and the
-                    // switch shows what the server holds.
-                    aria-disabled={save.isPending}
-                    onChange={(event) => {
-                      if (save.isPending) return;
-                      save.mutate({
-                        kind: setting.kind,
-                        channel: channel.id,
-                        enabled: event.target.checked,
-                      });
-                    }}
-                    aria-label={`${NOTIFICATION_KIND_NAMES[setting.kind].name}, ${channel.name.toLowerCase()}`}
-                    className="h-4 w-4 accent-accent"
-                  />
-                </td>
-              ))}
+              {CHANNELS.map((channel) =>
+                channel.id === 'email' && UNMAILED_KINDS.has(setting.kind) ? (
+                  // In the moment only: never mailed, so no switch that would do nothing.
+                  <td key={channel.id} className="px-4 py-3 text-right text-xs text-faint">
+                    Never
+                  </td>
+                ) : (
+                  <td key={channel.id} className="px-4 py-3 text-right">
+                    <input
+                      type="checkbox"
+                      checked={setting.channels[channel.field]}
+                      // Not disabled while a save is in flight, which would drop the
+                      // keyboard's place; a change made meanwhile is ignored, and the
+                      // switch shows what the server holds.
+                      aria-disabled={save.isPending}
+                      onChange={(event) => {
+                        if (save.isPending) return;
+                        save.mutate({
+                          kind: setting.kind,
+                          channel: channel.id,
+                          enabled: event.target.checked,
+                        });
+                      }}
+                      aria-label={`${NOTIFICATION_KIND_NAMES[setting.kind].name}, ${channel.name.toLowerCase()}`}
+                      className="h-4 w-4 accent-accent"
+                    />
+                  </td>
+                ),
+              )}
             </tr>
           ))}
         </tbody>
@@ -125,7 +133,7 @@ export function NotificationSettings() {
         ) : save.isSuccess ? (
           'Saved.'
         ) : (
-          'Mentions are emailed as they happen; everything else comes in one summary a day. Invitations to a workspace always reach you.'
+          'Mentions are emailed as they happen; everything else comes in one summary a day, except a meeting about to start, which is never emailed. Invitations to a workspace always reach you.'
         )}
       </p>
       {publicKey && <PushDevice publicKey={publicKey} />}

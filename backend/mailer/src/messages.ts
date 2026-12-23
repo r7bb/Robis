@@ -485,6 +485,12 @@ function cleaned(item: Omit<NotificationLine, 'kind' | 'link'>) {
 const noAnswerLine = (room: string) =>
   `No one has answered your message in ${room || 'a direct conversation'} yet`;
 
+/**
+ * A meeting heads-up, never mailed (UNMAILED_KINDS): said in the past, as
+ * any line about it would be read after its time.
+ */
+const aboutToStart = (title: string) => `${title || 'A meeting'} was about to start`;
+
 /** Where a question marked as asked before was first asked, when known. */
 const firstAsked = (title: string) => (title ? `, first asked in ${title}` : '');
 
@@ -499,6 +505,8 @@ export function notificationLine(item: NotificationLine): string {
       return `${c.actor} commented on ${issue}${said(c.excerpt)}`;
     case 'meeting':
       return `${c.actor} ${MEETING_DID[c.change] ?? 'changed'} ${c.title || 'a meeting'}`;
+    case 'meeting_soon':
+      return aboutToStart(c.title);
     case 'nudge':
       return [c.title, c.body].filter(Boolean).join(': ');
     case 'space_reply':

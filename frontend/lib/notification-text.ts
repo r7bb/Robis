@@ -1,3 +1,4 @@
+import { meetingSoonSaying } from '@robis/shared';
 import { localToday } from './due-date.ts';
 import { boardHref, messageHref } from './links.ts';
 
@@ -40,6 +41,10 @@ type Item = {
     postId?: string;
     /** A direct conversation of the reader's: its page, never its words. */
     conversationId?: string;
+    /** A meeting, and for a heads-up the occurrence it is about (ISO instants). */
+    meetingId?: string;
+    startsAt?: string;
+    endsAt?: string;
   };
 };
 
@@ -97,11 +102,24 @@ export function noAnswerSentence(item: Item): string {
 
 /**
  * What Robis says itself, with nobody as the actor: a reminder you set,
- * your message nobody has answered, and an issue of yours due tomorrow.
- * Null for anything someone did.
+ * your message nobody has answered, an issue of yours due tomorrow, and a
+ * meeting about to start ("Design review starts in 9 minutes", worked out
+ * as it is read). Null for anything someone did.
  */
-function robisSays(item: Item, today: string): ReturnType<typeof describeNotification> | null {
+function robisSays(
+  item: Item,
+  today: string,
+  now: number,
+): ReturnType<typeof describeNotification> | null {
   const { payload } = item;
+  if (item.kind === 'meeting_soon') {
+    return {
+      actor: payload.title ?? 'A meeting',
+      did: meetingSoonSaying(payload.startsAt ?? '', payload.endsAt, now),
+      subject: null,
+      body: undefined,
+    };
+  }
   if (item.kind === 'no_answer') {
     const { to, place } = noAnswerPlace(item);
     return {
@@ -187,13 +205,14 @@ function firstAsked(title: string | undefined): string | undefined {
 export function describeNotification(
   item: Item,
   today: string = localToday(),
+  now: number = Date.now(),
 ): {
   actor: string;
   did: string;
   subject: string | null;
   body: string | undefined;
 } {
-  const own = robisSays(item, today);
+  const own = robisSays(item, today, now);
   if (own) return own;
   const actor = item.actorName ?? 'Someone';
   const { payload } = item;
@@ -328,6 +347,8 @@ export function notificationHref(item: Item): string {
     // A mention in a post, or in a comment on one: the feed, at the post.
     payload.postId ? `${ws}/feed#post-${payload.postId}` : null,
     payload.releaseId ? `${ws}/releases` : null,
+    // A meeting changed or about to start: the meetings page, at that meeting.
+    payload.meetingId ? `${ws}/meetings#meeting-${encodeURIComponent(payload.meetingId)}` : null,
     payload.cycleId && payload.projectId
       ? boardHref(workspaceId, payload.projectId, { filter: { cycleId: payload.cycleId } })
       : null,

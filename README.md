@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A heads-up before a meeting starts.** About ten minutes before a meeting
+  you are in starts, your inbox says so, such as "Design review starts in 10
+  minutes", with Join when the meeting has a link. Every week of a repeating
+  meeting gets its own.
 - **Add an issue right where it goes on the board.** On a board ordered by
   hand, point at the gap between two cards and a thin line with a + appears:
   press it, type a title and press Enter, and the issue lands in that column
@@ -276,9 +280,6 @@ no write lost and nothing done twice.
   time: every unread entry as a card in a stack, what needs you first. Swipe
   right for done, left to snooze till tomorrow, up or tap to open it, with
   buttons and keys for the same.
-- **Issues open out of their card.** Opening an issue from a board card or a
-  table row now grows the card into the issue, its title flying up to the
-  heading, and closing it shrinks it back into the same card.
 
 <!-- latest:end -->
 

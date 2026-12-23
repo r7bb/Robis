@@ -38,6 +38,7 @@ import { handlers } from './handlers.ts';
 import { DEFAULT_HEARTBEAT_FILE, heartbeat } from './heartbeat.ts';
 import { ISSUE_DUE_JOB } from './issue-due.ts';
 import { mailHandlers } from './mail.ts';
+import { MEETING_SOON_INTERVAL_MS, MEETING_SOON_JOB } from './meeting-soon.ts';
 import { serveWorkerMetrics, workerMetrics } from './metrics.ts';
 import { PICTURES_INTERVAL_MS, PICTURES_JOB, picturesHandler } from './pictures/job.ts';
 import { dailyBudget } from './provider-budget.ts';
@@ -150,6 +151,8 @@ async function scheduleMaintenance() {
     { kind: RELEASE_DUE_JOB, delayMs: HOUR_MS },
     // And an issue's, to its assignee, the morning before it is due.
     { kind: ISSUE_DUE_JOB, delayMs: HOUR_MS },
+    // And everyone in a meeting, about ten minutes before it starts: each minute.
+    { kind: MEETING_SOON_JOB, delayMs: MEETING_SOON_INTERVAL_MS },
     // And a personal token's owner, once, the week before it stops.
     { kind: TOKEN_EXPIRY_JOB, delayMs: HOUR_MS },
     // Conversations with Sapha past their 30 days.
@@ -284,6 +287,7 @@ reschedule(STORY_EXPIRY_JOB, STORY_EXPIRY_INTERVAL_MS);
 reschedule(CYCLE_ENDING_JOB, HOUR_MS);
 reschedule(RELEASE_DUE_JOB, HOUR_MS);
 reschedule(ISSUE_DUE_JOB, HOUR_MS);
+reschedule(MEETING_SOON_JOB, MEETING_SOON_INTERVAL_MS);
 reschedule(TOKEN_EXPIRY_JOB, HOUR_MS);
 reschedule(SAPHA_RETENTION_JOB, HOUR_MS);
 reschedule(DIRECT_RETENTION_JOB, HOUR_MS);

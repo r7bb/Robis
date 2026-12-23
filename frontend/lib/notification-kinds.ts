@@ -12,6 +12,10 @@ export const NOTIFICATION_KIND_NAMES: Record<NotificationKind, { name: string; w
     name: 'Meeting changes',
     when: 'A meeting you are in is moved, changed or called off.',
   },
+  meeting_soon: {
+    name: 'Meetings starting',
+    when: 'About ten minutes before a meeting you are in starts, with its link to join. Never by email.',
+  },
   nudge: { name: 'Suggestions', when: 'A next step to try, at most one a week.' },
   space_reply: {
     name: 'Replies in spaces',

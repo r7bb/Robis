@@ -5,6 +5,7 @@ import {
   NOTIFICATION_KINDS,
   type NotificationChannel,
   type NotificationKind,
+  UNMAILED_KINDS,
 } from '@robis/shared';
 import { and, eq, gt, inArray, sql } from 'drizzle-orm';
 import { publishEvent } from './events.ts';
@@ -103,15 +104,16 @@ export async function setSetting(
 
 /**
  * When a notification goes by email (C3): a mention at once, anything else
- * in the day's digest, nothing for a kind off by email or outside the
- * settings (an invitation has its own mail).
+ * in the day's digest, nothing for a kind off by email, outside the
+ * settings (an invitation has its own mail) or that matters only in the
+ * moment (a meeting about to start).
  */
 function emailDueFor(
   kind: string,
   channels: Channels | undefined,
   mentionsMailedThisHour: number,
 ): 'now' | 'digest' | null {
-  if (!isSetting(kind) || !channels?.email) return null;
+  if (!isSetting(kind) || !channels?.email || UNMAILED_KINDS.has(kind)) return null;
   return kind === 'mention' && mentionsMailedThisHour < MENTION_EMAILS_PER_HOUR ? 'now' : 'digest';
 }
 

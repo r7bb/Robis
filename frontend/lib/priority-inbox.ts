@@ -10,6 +10,8 @@ import { relativeDay } from './notification-text.ts';
 
 /** Why an entry is in Priority, most pressing first: the order ranks them. */
 export const PRIORITY_REASONS = [
+  // A meeting of yours about to start, or under way: minutes, not days.
+  'starting',
   'overdue',
   'due_today',
   'blocking',
@@ -35,6 +37,8 @@ export const PRIORITY_KINDS: ReadonlySet<string> = new Set([
   'assignment',
   'invitation',
   'meeting',
+  // A meeting of yours starting in ten minutes, until it ends.
+  'meeting_soon',
   'reminder',
   'cycle_ending',
   'release_due',
@@ -76,7 +80,14 @@ export type Rankable = {
   readAt: unknown;
   createdAt: string;
   snoozedUntil?: string | null;
-  payload: { dueOn?: string; endsOn?: string; change?: string | null };
+  payload: {
+    dueOn?: string;
+    endsOn?: string;
+    change?: string | null;
+    /** A meeting heads-up's occurrence, as ISO instants. */
+    startsAt?: string;
+    endsAt?: string;
+  };
   issue?: IssueStanding;
 };
 
@@ -138,7 +149,22 @@ const MEETING_SAYS: Record<string, string> = {
 };
 
 /** The reasons that need someone today, worded loud. */
-const NOW: ReadonlySet<PriorityReason> = new Set(['due_today', 'blocking']);
+const NOW: ReadonlySet<PriorityReason> = new Set(['starting', 'due_today', 'blocking']);
+
+/**
+ * A meeting heads-up: starting soon until it starts, on now while it runs,
+ * and news in Other once it has ended (or when it names no time).
+ */
+function meetingSoonReason(
+  payload: Rankable['payload'],
+  now: number,
+): readonly [PriorityReason, string] | null {
+  const start = Date.parse(payload.startsAt ?? '');
+  if (Number.isNaN(start)) return null;
+  const end = Date.parse(payload.endsAt ?? '');
+  if (!Number.isNaN(end) && now >= end) return null;
+  return ['starting', now < start ? 'Starting soon' : 'On now'];
+}
 
 const toneOf = (reason: PriorityReason): PriorityTone => {
   if (reason === 'overdue') return 'overdue';
@@ -149,8 +175,14 @@ const toneOf = (reason: PriorityReason): PriorityTone => {
 const issues = (count: number) => (count === 1 ? '1 issue' : `${count} issues`);
 
 /** The kind's own reason, before what its issue adds; null when it has none now. */
-function baseReason(item: Rankable, today: string): readonly [PriorityReason, string] | null {
+function baseReason(
+  item: Rankable,
+  today: string,
+  now: number,
+): readonly [PriorityReason, string] | null {
   switch (item.kind) {
+    case 'meeting_soon':
+      return meetingSoonReason(item.payload, now);
     case 'issue_due':
       return ISSUE_DUE_SAYS[relativeDay(item.payload.dueOn, today)];
     case 'release_due':
@@ -195,15 +227,20 @@ function baseReason(item: Rankable, today: string): readonly [PriorityReason, st
 const PRIORITY_WORDS: Record<string, string> = { URGENT: 'urgent', HIGH: 'high priority' };
 
 /**
- * Why `item` is in Priority on `today` (YYYY-MM-DD, the reader's own day),
- * or null when it is not: a quieter kind, a cycle already over, or an
- * issue of yours that is done or called off since.
+ * Why `item` is in Priority on `today` (YYYY-MM-DD, the reader's own day)
+ * at `now`, or null when it is not: a quieter kind, a cycle already over,
+ * a meeting already ended, or an issue of yours that is done or called
+ * off since.
  */
-export function whyPriority(item: Rankable, today: string): PriorityWhy | null {
+export function whyPriority(
+  item: Rankable,
+  today: string,
+  now: number = Date.now(),
+): PriorityWhy | null {
   if (!PRIORITY_KINDS.has(item.kind)) return null;
   const issue = item.issue ?? null;
   if (issue && !issue.open && SETTLED_WITH_ISSUE.has(item.kind)) return null;
-  const base = baseReason(item, today);
+  const base = baseReason(item, today, now);
   if (!base) return null;
   const [own, ownLabel] = base;
   const blocking = heldUp(item);
@@ -244,16 +281,21 @@ function compare<T extends Rankable>(a: Ranked<T>, b: Ranked<T>): number {
 }
 
 /**
- * The Priority entries, most pressing first: by reason (overdue, due today,
- * holding others up, mentioned, ...), then, for the same reason, more
+ * The Priority entries, most pressing first: by reason (a meeting
+ * starting, overdue, due today, holding others up, mentioned, ...), then,
+ * for the same reason, more
  * issues held up, then the issue's own priority, then unread before read,
  * then newest, and last by id so the order never wobbles. Entries with no
  * reason are left out.
  */
-export function rankPriority<T extends Rankable>(items: readonly T[], today: string): T[] {
+export function rankPriority<T extends Rankable>(
+  items: readonly T[],
+  today: string,
+  now: number = Date.now(),
+): T[] {
   const ranked: Ranked<T>[] = [];
   for (const item of items) {
-    const why = whyPriority(item, today);
+    const why = whyPriority(item, today, now);
     if (!why) continue;
     ranked.push({
       item,

@@ -210,13 +210,44 @@ function SwipeUnderlay({ snoozeWord }: { snoozeWord: string }) {
   );
 }
 
+/** A link to join a call, only ever https (as joinUrlSchema keeps it); anything else is no link. */
+function joinLinkOf(payload: NotificationItem['payload']): string | null {
+  const link = payload.joinUrl;
+  return typeof link === 'string' && /^https:\/\/\S+$/i.test(link) ? link : null;
+}
+
 /**
- * What a kind of entry lets you do in place: answer a proposal, or stop
- * watching the board a new issue arrived on.
+ * Under a meeting heads-up with a link: Join, in a new tab. `noopener`
+ * keeps the call's page from reaching back into this one, and
+ * `noreferrer` keeps the workspace's address out of its logs.
+ */
+function JoinMeeting({ link, title }: { link: string; title: string | undefined }) {
+  return (
+    <div className="px-4 pb-2">
+      <a
+        href={link}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex min-h-11 items-center rounded-md bg-accent px-3 text-xs font-medium text-accent-contrast transition-colors hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft md:min-h-0 md:py-1"
+      >
+        Join<span className="sr-only"> {title ?? 'the meeting'} (opens in a new tab)</span>
+      </a>
+    </div>
+  );
+}
+
+/**
+ * What a kind of entry lets you do in place: answer a proposal, stop
+ * watching the board a new issue arrived on, or join a meeting about to
+ * start.
  */
 function EntryAction({ item, onDone }: { item: NotificationItem; onDone: () => void }) {
   const { workspaceId, payload } = item;
   if (!workspaceId) return null;
+  const joinLink = item.kind === 'meeting_soon' ? joinLinkOf(payload) : null;
+  if (joinLink) {
+    return <JoinMeeting link={joinLink} title={payload.title ?? undefined} />;
+  }
   if (item.kind === 'proposal' && payload.proposalId) {
     return (
       <ProposalAnswer

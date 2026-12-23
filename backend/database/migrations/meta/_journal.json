@@ -1212,6 +1212,13 @@
       "when": 1798016248694,
       "tag": "0172_room_polls",
       "breakpoints": true
+    },
+    {
+      "idx": 173,
+      "version": "7",
+      "when": 1798021503170,
+      "tag": "0173_meeting_soon",
+      "breakpoints": true
     }
   ]
 }

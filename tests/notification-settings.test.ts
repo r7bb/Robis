@@ -30,6 +30,7 @@ const KINDS = [
   'assignment',
   'issue_comment',
   'meeting',
+  'meeting_soon',
   'nudge',
   'space_reply',
   'space_answer',

@@ -54,6 +54,7 @@ export const NOTIFICATION_KINDS = [
   'assignment',
   'issue_comment',
   'meeting',
+  'meeting_soon',
   'nudge',
   'space_reply',
   'space_answer',
@@ -74,6 +75,13 @@ export const NOTIFICATION_KINDS = [
   'update_draft',
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
+
+/**
+ * Kinds that matter only in the moment, never sent by email: a meeting
+ * starting in ten minutes is no news in the next day's summary. They
+ * still reach the inbox and, where it is on, a device.
+ */
+export const UNMAILED_KINDS: ReadonlySet<NotificationKind> = new Set(['meeting_soon']);
 
 /**
  * What an email's unsubscribe link can stop: a notification kind's email,
