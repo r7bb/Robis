@@ -2,6 +2,7 @@
 
 import { durationText, ESTIMATE_MINUTES_MAX, parseDuration } from '@robis/shared';
 import { useEffect, useId, useState } from 'react';
+import { VALUE_CHIP, VALUE_FIELD } from './property-look.ts';
 
 /**
  * An issue's estimate, typed as time is logged ("3h", "1h 30m", "90m"),
@@ -47,8 +48,8 @@ export function EstimateField({
   }
 
   return (
-    <span className="flex flex-col gap-1">
-      <span className="flex items-center gap-2">
+    <span className="flex min-w-0 flex-col gap-1">
+      <span className="flex min-w-0 items-center gap-1">
         <input
           type="text"
           inputMode="text"
@@ -67,21 +68,21 @@ export function EstimateField({
           aria-label="Estimate"
           aria-invalid={problem || undefined}
           aria-describedby={problem ? problemId : undefined}
-          className="min-w-0 flex-1 rounded-md border border-line bg-surface px-2 py-1.5 text-sm text-content outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60 disabled:opacity-60"
+          className={`${VALUE_FIELD} min-w-0 flex-1`}
         />
         {estimateMinutes && canEdit ? (
           <button
             type="button"
             onClick={() => onChange(null)}
             aria-label="Clear the estimate"
-            className="rounded px-1.5 py-0.5 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft"
+            className={VALUE_CHIP}
           >
             Clear
           </button>
         ) : null}
       </span>
       {problem ? (
-        <span id={problemId} role="alert" className="text-xs text-danger-soft">
+        <span id={problemId} role="alert" className="px-2 text-xs text-danger-soft">
           Type it as 3h, 1h 30m or 90m, up to 500 hours.
         </span>
       ) : null}

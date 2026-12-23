@@ -27,7 +27,7 @@ export function DescriptionEditor({
   const emoji = useEmojiSuggest({ field, value: draft, onChange });
   const putReply = usePutReply(field, draft, onChange);
   return (
-    <section className="mt-8">
+    <section className="mt-6">
       <h2 className="mb-2 text-xs font-semibold text-faint">Description</h2>
 
       <div className="relative">

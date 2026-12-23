@@ -9,6 +9,7 @@ import { ApiError, call, type Member } from '../../lib/api.ts';
 import { tabAt, tabHref } from '../../lib/app-tabs.ts';
 import { PEEK_PARAM } from '../../lib/links.ts';
 import { type Typing, useRealtime } from '../../lib/realtime.ts';
+import { remembered as keptRead } from '../../lib/remembered.ts';
 import { rememberTheme, useApplyTheme, useLastTheme } from '../../lib/theme.ts';
 import { useRequireAvatar } from '../../lib/use-require-avatar.ts';
 import { pageShortcutsFor } from '../calendar/calendar-keys.ts';
@@ -42,17 +43,17 @@ import { WorkspaceShortcuts } from './workspace-shortcuts.tsx';
  * room and the one live connection; only the middle changes.
  */
 
-/** What the frame shows: the workspace, the board on show and the open room. */
+/** What the frame shows: the workspace, the board on show, the open room and any issue open. */
 function frameScopes(
   projectId: string | null,
   channelId: string | null,
-  issueId: string | null,
+  issueIds: readonly string[],
 ): Scope[] {
   return [
     { kind: 'workspace' },
     ...(projectId ? [{ kind: 'project' as const, projectId }] : []),
     ...(channelId ? [{ kind: 'channel' as const, channelId }] : []),
-    ...(issueId ? [{ kind: 'issue' as const, issueId }] : []),
+    ...[...new Set(issueIds)].map((issueId) => ({ kind: 'issue' as const, issueId })),
   ];
 }
 
@@ -65,7 +66,8 @@ function useFrameLive(
   workspaceId: string,
   projectId: string | null,
   channelId: string | null,
-  issueId: string | null,
+  /** The issue on its own page and the one peeked, either or both. */
+  issueIds: readonly string[],
   /** Where you are, as others see it: the board, or the document, open. */
   location: string | null,
 ) {
@@ -78,7 +80,7 @@ function useFrameLive(
       for (const listener of listeners.current) listener(event);
     },
     {
-      scopes: frameScopes(projectId, channelId, issueId),
+      scopes: frameScopes(projectId, channelId, issueIds),
       onTyping: (typing) => {
         for (const listener of typists.current) listener(typing);
       },
@@ -110,10 +112,14 @@ function FrameError({ error }: { error: unknown }) {
   return <ErrorState message={(error as Error).message} />;
 }
 
-/** Where you are, as teammates see it: the board or the document open, if any. */
+/** Where you are, as teammates see it: the board, the document or the issue open, if any. */
 function useFrameLocation(): string | null {
-  const { projectId, documentId } = useParams<{ projectId?: string; documentId?: string }>();
-  return projectId ?? documentId ?? null;
+  const { projectId, documentId, issueId } = useParams<{
+    projectId?: string;
+    documentId?: string;
+    issueId?: string;
+  }>();
+  return projectId ?? documentId ?? issueId ?? null;
 }
 
 /** The phone's width, where Chat is a screen of its own rather than a panel. */
@@ -136,16 +142,25 @@ function useShowChat(workspaceId: string, setOpen: (open: boolean) => void) {
 }
 
 export function WorkspaceFrame({ children }: { children: ReactNode }) {
-  const { workspaceId, projectId = null } = useParams<{
+  const {
+    workspaceId,
+    projectId = null,
+    issueId = null,
+  } = useParams<{
     workspaceId: string;
     projectId?: string;
+    issueId?: string;
   }>();
   const location = useFrameLocation();
   const pathname = usePathname();
 
+  // Kept on the device, as the issue page keeps them, so an issue seen
+  // before opens in its frame with the network off (C8).
   const workspace = useQuery({
     queryKey: ['workspace', workspaceId],
-    queryFn: () => call(contracts['workspaces.get'], { params: { workspaceId } }),
+    queryFn: keptRead(`workspace:${workspaceId}`, () =>
+      call(contracts['workspaces.get'], { params: { workspaceId } }),
+    ),
   });
   const me = useQuery({
     queryKey: ['me'],
@@ -155,15 +170,21 @@ export function WorkspaceFrame({ children }: { children: ReactNode }) {
   useRequireAvatar(me.data);
   const members = useQuery({
     queryKey: ['members', workspaceId],
-    queryFn: () => call(contracts['members.list'], { params: { workspaceId } }),
+    queryFn: keptRead(`members:${workspaceId}`, () =>
+      call(contracts['members.list'], { params: { workspaceId } }),
+    ),
   });
 
   const channels = useChannels(workspaceId);
   const rooms = channels.data?.channels ?? [];
   const { channelId, choose, askedAt } = useOpenRoom(rooms);
-  // The issue open in the peek, if any, so its changes reach it live.
+  // The issue on its own page and the one in the peek, if any, so their changes reach them live.
   const peeked = useSearchParams().get(PEEK_PARAM);
-  const live = useFrameLive(workspaceId, projectId, channelId, peeked, location);
+  const issueIds = useMemo(
+    () => [issueId, peeked].filter((id): id is string => id !== null),
+    [issueId, peeked],
+  );
+  const live = useFrameLive(workspaceId, projectId, channelId, issueIds, location);
 
   const chat = useChatPanel();
   const showChat = useShowChat(workspaceId, chat.setOpen);

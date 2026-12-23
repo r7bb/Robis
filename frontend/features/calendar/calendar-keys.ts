@@ -5,6 +5,8 @@
  * Command, Ctrl or Alt held, and never a held key repeating.
  */
 
+import { ISSUE_PAGE_SHORTCUTS } from '../issues/issue-page-keys.ts';
+
 export type CalendarAct = 'next' | 'previous' | 'today' | 'newMeeting';
 
 type KeyLike = {
@@ -38,7 +40,7 @@ const PROFILE_SHORTCUTS: typeof CALENDAR_SHORTCUTS = [
   { does: 'Edit your profile, on your own', keys: ['E'] },
 ];
 
-/** The page's own keys for the ? list, by where you are: the calendar's, a profile's, or none. */
+/** The page's own keys for the ? list, by where you are: the calendar's, a profile's, an issue's, or none. */
 export function pageShortcutsFor(
   pathname: string,
 ): { title: string; shortcuts: typeof CALENDAR_SHORTCUTS } | undefined {
@@ -46,6 +48,8 @@ export function pageShortcutsFor(
     return { title: 'On the calendar', shortcuts: CALENDAR_SHORTCUTS };
   if (/\/people\/[^/]+$/.test(pathname))
     return { title: 'On a profile', shortcuts: PROFILE_SHORTCUTS };
+  if (/\/issues\/[^/]+$/.test(pathname))
+    return { title: 'On this issue', shortcuts: ISSUE_PAGE_SHORTCUTS };
   return undefined;
 }
 
