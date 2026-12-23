@@ -183,8 +183,10 @@ export function RoomTabs({
         {bar ? (
           <li
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-0 left-0 h-0.5 rounded-full bg-accent transition-[transform,width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
-            style={{ width: bar.width, transform: `translateX(${bar.left}px)` }}
+            // One pixel wide, stretched from its left edge: only transform
+            // moves, so the slide never lays the row out again.
+            className="pointer-events-none absolute bottom-0 left-0 h-0.5 w-px origin-left bg-accent transition-transform duration-[var(--quick)] ease-[var(--ease)] motion-reduce:transition-none"
+            style={{ transform: `translateX(${bar.left}px) scaleX(${bar.width})` }}
           />
         ) : null}
       </ul>
