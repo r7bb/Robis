@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="imgs/motion-landing.webp" alt="The Robis landing page: the name over a moving field of points" width="100%">
+  <img src="imgs/motion-landing.webp" alt="An earlier version of the Robis landing page: the name over a moving field of points" width="100%">
 </p>
 
 <h1 align="center">Robis</h1>
@@ -32,27 +32,30 @@
 
 ## Your team, live
 
-Signing in shows your workspaces, each in its own colour. When a
-teammate changes something, a spark flies to where it happened, while it
-happens.
+Signing in opens a home that greets you, with live counts under the
+greeting and, beside it, a low river of the last two weeks of activity
+across your workspaces, one band per workspace, that ripples when a
+teammate changes something.
 
-Under it, a switch picks Today or Workspaces. Today fits one screen on a
-laptop: what is assigned to you, Your day and your mentions side by side,
-each scrolling inside itself. Above them, Catch me up says what others did
-since you last looked: issues filed, moved or finished, new comments on
-issues you follow, where you were mentioned and the rooms with messages
-waiting, each a link. Your day lays out the rest of the day to six
-o'clock, meetings at their times and the gaps between them given to what is
-due first, in fifty-minute focus blocks. Workspaces keeps every workspace
-in a section of its own. And at the top of every workspace page, Next up
-names the meeting under way or starting within the hour, in any of your
-workspaces, with Join near its time. Edit home lets each person choose
-which cards show and in what order, kept with their account so every
-device shows the same home.
+Under it, a switch picks Today or Workspaces. Today is a set of cards, each
+with a title band in its own colour: Catch me up (what others did since you
+last looked: issues filed, moved or finished, new comments on issues you
+follow, where you were mentioned and the rooms with messages waiting, each
+a link), Needs you (what was asked of you, then your open issues, due
+first), Your day, Mentions, Meetings today and Yours by board. Your day
+lays out the working day from nine to six, meetings at their times and the
+gaps between them given to what is due first, in fifty-minute focus blocks;
+opened early, it waits for the morning rather than planning the night.
+Workspaces keeps every workspace in a section of its own. And at the top of
+every workspace page, Next up names the meeting under way or starting
+within the hour, in any of your workspaces, with Join near its time. Edit
+home lets each person choose which cards show and in what order, kept with
+their account so every device shows the same home.
 
 The inbox's Priority tab ranks what needs you first (overdue, due today,
 work others wait on, mentions, assignments), says why on each entry, and
-clears with E, H and Undo on a laptop or a swipe on a phone. Each Monday
+clears with E, H and Undo on a laptop or a swipe on a phone; when nothing
+is left it says "You're clear" and what lands there next. Each Monday
 every busy board gets a status draft written from its week, with a
 suggested health and why, which a member edits and approves before it is
 posted. Releases and cycles forecast when their open work is likely done,
@@ -66,7 +69,7 @@ be shown as a sortable table or on a week-by-week timeline of due days and
 cycles, and the view is kept in the link.
 
 <p align="center">
-  <img src="imgs/motion-home.webp" alt="The signed-in home: a teammate opens an issue in another session, a spark flies to the Engineering workspace and the live feed updates" width="100%">
+  <img src="imgs/motion-home.webp" alt="An earlier version of the signed-in home: a teammate opens an issue in another session, a spark flies to the Engineering workspace and the live feed updates" width="100%">
 </p>
 
 <br>
@@ -114,11 +117,15 @@ priority, with Undo for either.
 
 ## Talk, meet and decide where the work is
 
-Channels for the conversation, meetings you can answer, and search across
-every issue, document and comment. Right-click a message, or hold it on a
-phone, for every reaction and action in one menu; right-click a room to mark
-it read or mute it. The message box keeps to one line, even in a narrow
-room.
+Rooms for the conversation, shown as tabs along the top of the chat
+panel, direct messages for one to one, meetings you can answer on a week
+calendar, and search across issues, documents, comments, messages, threads
+and meetings. Right-click a message, or hold it on a phone, for every
+reaction and action in one menu; right-click a room to mark it read or mute
+it. Rest the pointer on an issue key in a message, such as REL-4, for a
+small card with its title, status, assignee, due day and whether it is
+blocked. Spaces hold questions, ideas and tips as threads, with the answer
+marked and the issues a thread raised linked to it.
 
 <table>
   <tr>
@@ -183,8 +190,11 @@ location.
 
 ## Make each workspace its own
 
-Six themes, chosen per workspace, so the team you are looking at is the
-team you are working in.
+Nine themes, chosen per workspace, so the team you are looking at is the
+team you are working in. New workspaces start on Midnight, near-black with
+a lime accent; Paper is black on a soft grey-white. Boards, spaces, people
+and home cards each wear one of six tints, so a thing has the same colour
+on every screen.
 
 <table>
   <tr>
@@ -193,6 +203,25 @@ team you are working in.
     <td width="33%"><img src="imgs/14-theme-forest-board.webp" alt="The forest theme on the board"></td>
   </tr>
 </table>
+
+<br>
+
+## And the rest
+
+- **Plan:** the same board as a table or a timeline, saved views that keep
+  every filter and the layout, cycles that never overlap, releases,
+  sub-issues, issues that wait on others, workload and time off before
+  you assign anything, and a drafted plan for a new project, reviewed
+  before it is filed as issues.
+- **Talk:** direct messages, Spaces, a week calendar, the Feed and
+  stories.
+- **Know:** documents with contents that download as Markdown, a command
+  palette for going anywhere from the keyboard, an inbox with snooze, and
+  Insights on where work waits and how long each status takes.
+- **Run:** automation rules (tried on the last two weeks before they are
+  added, with a log of what each run did), time logged on issues and taken
+  away as CSV, passkeys, the phone's five screens, and agents that read and
+  file issues over MCP with only the access a workspace gives them.
 
 <br>
 
@@ -260,13 +289,19 @@ Everything else, newest first, with how each was checked:
 
 ## Use it
 
-Robis is live at **[robis.me](https://robis.me)**, whose first screen says
-what it is and how to start. It is a web app, so there is no app store:
+Robis is live at **[robis.me](https://robis.me)**. Its landing page opens
+dark on the name, which docks into the header as you scroll and the page
+turns to day; then "Where your team fixes the bug" (the last words change)
+over a small board whose tiles you can drag, the questions a team asks all
+day, what Robis does in four tiles with small moving scenes of the app,
+the rest of the app at a glance, common questions and the way in. It is a
+web app, so there is no app store:
 open it in a browser, on a computer or a phone, or install it from the
 **[Download page](https://robis.me/download)**, which shows the way for the
 device in hand. On a phone a workspace works like an app: a tab bar at the
-bottom for Feed, Boards, Chat, Inbox and Search, a one-row bar at the top,
-and only the middle scrolls; tapping a text box no longer zooms the page.
+bottom for Feed, Boards, Chat, Inbox and Search (in an order you can
+change on the account page), a one-row bar at the top, and only the middle
+scrolls; tapping a text box does not zoom the page.
 Sign-up is by invite code while it
 is small, so ask the owner of this repository for one, or
 **[try it without an account](https://robis.me/try)**: a sandbox with a
@@ -279,7 +314,9 @@ workspace already in use, yours for a day, then removed.
 <sub>
 Every picture above is captured from the running app by scripts in this
 repository (<code>bun run screenshots</code> and <code>bun run capture:motion</code>);
-none is a mockup. Robis is a portfolio project, live at
+none is a mockup. They were taken between 29 October and 21 November 2026,
+so the landing page, the home, the board's header and the theme colours
+have changed since. Robis is a portfolio project, live at
 <a href="https://robis.me">robis.me</a> on a single computer behind Cloudflare,
 and tested in CI on every push, with browser checks in Chrome and in Safari's
 engine (WebKit). Where it stands, and what needs a legal review before

@@ -14,7 +14,7 @@ Image paths below are relative to the repository root.
 ### Live updates
 
 Open the board in two windows. Create an issue in one and it appears in the
-other with no reload — the WebSocket event triggers a reconcile directly, so
+other with no reload: the WebSocket event triggers a reconcile directly, so
 propagation is immediate rather than waiting on a poll.
 
 ![Realtime](../imgs/05-realtime.webp)
@@ -30,7 +30,7 @@ inline, and the title edits in place.
 ![Issue detail](../imgs/10-issue-detail.webp)
 
 `@handle` in a comment resolves against workspace members and produces a
-notification, delivered by the background worker rather than inline — so a slow
+notification, delivered by the background worker rather than inline, so a slow
 or failing delivery cannot make posting a comment slow or fail.
 
 ![Notification inbox](../imgs/11-notification-inbox.webp)
@@ -45,8 +45,11 @@ mention a teammate to see that path. The rules themselves are covered by
 ### Issue descriptions and the activity trail
 
 The issue detail page edits its description in place. Plain text with line
-breaks preserved, not Markdown — claiming to render Markdown and then only
-handling some of it is worse than plainly not doing it.
+breaks preserved, not Markdown: claiming to render Markdown and then only
+handling some of it is worse than plainly not doing it. Two things in it do
+mean something: checklist lines written as GitHub has them (`- [ ] Write
+the migration`), which tick from the page (`features/issues/checklist.ts`),
+and web addresses, which become links.
 
 ![Issue description](../imgs/22-issue-description.webp)
 
@@ -93,28 +96,33 @@ any account. See
 
 ![Address confirmed](../imgs/27-verify-email.webp)
 
-Verification records that the address reaches you. **Nothing is gated on it** —
-an unverified account works normally. Gating something would be a bigger
-decision than the feature, so it is deliberately not made here.
+Verification records that the address reaches you. Everyday work is not
+gated on it: an unconfirmed account works normally. A confirmed address is
+asked for only where an address is what counts: publishing release notes
+or a changelog anyone can read, being a server operator for the health
+figures, and receiving invitations or account-change mail by email. Since
+sign-up became email first (below), a new account starts confirmed.
 
 ### Your account
 
 ![Account](../imgs/23-account.webp)
 
-Change your display name, change your password, and see every browser signed
-in to your account. Sessions are server-side, so revoking one takes effect on
-the next request rather than waiting for a token to expire.
+Change your display name, password or email address, and see every browser
+signed in to your account, signing out any one of them or all the others.
+Two-factor sign-in, passkeys, API tokens, a download of your account and
+its deletion are here too. Sessions are server-side, so revoking one takes
+effect on the next request rather than waiting for a token to expire.
 
 Changing a password requires the current one even though you are already
-signed in — a stolen session should not be upgradeable into permanent account
-takeover — and revokes every session including your own, issuing a fresh one.
+signed in (a stolen session should not be upgradeable into permanent account
+takeover) and revokes every session including your own, issuing a fresh one.
 If the password is being changed *because* a token leaked, sparing the current
 session would defeat the exercise.
 
 ### Deleting things
 
-Every entity has a trash control — workspace, project, issue, document,
-comment, membership, notification — behind a confirmation that names what
+Every entity has a trash control (workspace, project, issue, document,
+comment, membership, notification) behind a confirmation that names what
 cascades rather than asking a generic "are you sure?". Cancel takes focus when
 the dialog opens, so a stray Enter deletes nothing.
 
@@ -126,28 +134,31 @@ success because the desired state already holds.
 
 ### Search
 
-Full-text search across issues, comments and documents, scoped to one
-workspace and to what you are allowed to read.
+Full-text search across issues, comments, documents, chat messages, space
+threads and their replies, and meetings, scoped to one workspace and to
+what you are allowed to read.
 
 ![Search](../imgs/18-search.webp)
 
 ### Managing people
 
 Invite by email, change roles, remove members. The controls mirror the server's
-rules rather than reimplementing them — an admin sees no option to promote
+rules rather than reimplementing them: an admin sees no option to promote
 someone to owner, and the last owner has no remove button.
 
 ![Members](../imgs/19-members.webp)
 
 ### Themes
 
-Each workspace picks its own theme, and everyone in it sees the same one. Six
-palettes, including a light one.
+Each workspace picks its own theme, and everyone in it sees the same one.
+Nine palettes (`shared/contracts/src/themes.ts`), four of them light,
+Paper among them; a new workspace starts on Midnight, dark with a lime
+accent. The public pages wear Paper's values.
 
 ![Daylight theme](../imgs/13-theme-daylight.webp)
 
 Colours resolve through CSS variables, so switching is a variable swap rather
-than a class rewrite. Only surfaces and the accent are themed — status colours
+than a class rewrite. Only surfaces and the accent are themed. Status colours
 stay fixed, because a red that shifts per workspace is a red nobody learns to
 read.
 
@@ -166,7 +177,7 @@ a week but *can* come back later if nothing changed.
 ### Collaborative documents
 
 Create a document from the workspace page and open it in two windows. Both
-edit the same paragraph at once, and **both edits survive** — this is a Yjs
+edit the same paragraph at once, and **both edits survive**: this is a Yjs
 CRDT, so the server never picks a winner.
 
 ![Collaborative document](../imgs/08-document-collab.webp)
@@ -179,7 +190,7 @@ is why they are the only place one is used.
 ### Working offline
 
 On the board, cut the network (DevTools → Network → Offline, or turn off
-Wi-Fi). The board keeps working — it renders from IndexedDB rather than
+Wi-Fi). The board keeps working: it renders from IndexedDB rather than
 fetching.
 
 Create issues with no connection. They appear immediately, outlined in amber
@@ -192,7 +203,7 @@ Reconnect and the queue drains by itself. The placeholder keys become real
 
 ![After reconnect](../frontend/public/shots/reconnected.webp)
 
-Reload the page while still offline and the board comes back — a service worker
+Reload the page while still offline and the board comes back: a service worker
 serves the app shell from cache, and the issue store and mutation queue are read
 from IndexedDB.
 
@@ -206,10 +217,10 @@ responses depend on who is asking.
 
 ### Metrics
 
-Both services serve Prometheus text at `/metrics` on a port of their own,
-apart from the public one, bound to `127.0.0.1` by default (`METRICS_PORT`
-and `REALTIME_METRICS_PORT`, `METRICS_HOST`); `/health` stays on the public
-port. No scraper required to look, from the same machine:
+The API and the gateway serve Prometheus text at `/metrics` on a port of
+their own, apart from the public one, bound to `127.0.0.1` by default
+(`METRICS_PORT` and `REALTIME_METRICS_PORT`, `METRICS_HOST`); `/health`
+stays on the public port. No scraper required to look, from the same machine:
 
 ```bash
 curl -s localhost:9464/metrics | grep robis_http_requests_total
@@ -221,7 +232,9 @@ and each call to the ML service by outcome (it has no metrics of its own); the
 gateway reports open sockets, document rooms, fan-out deliveries and upgrade
 outcomes; the worker (`:9467`, A5) reads the queue at each scrape (jobs due,
 the oldest one's wait, dead letters, the audit stream's lag) and counts each
-job's outcome and duration by kind. Alert rules over these are in
+job's outcome and duration by kind; the MCP server (`:9466`, B6) counts
+each tool call's duration and outcome, labelled only by tool name. Alert
+rules over these are in
 `deploy/prometheus/alerts.yml`, each with a promtool test that fires it and
 one that must not, and a section in [RUNBOOK.md](RUNBOOK.md). One write reaching fifty subscribed sockets counts as fifty
 deliveries, because that is the quantity that describes fan-out cost.
@@ -288,7 +301,7 @@ bun run db:seed --team
 
 That adds an admin, a member and a guest (all `@robis.test`, same password).
 Signing in as the guest shows the same board with the add-issue field and every
-status dropdown gone — and the API returns `403` even if you send the request by
+status dropdown gone, and the API returns `403` even if you send the request by
 hand with `curl`.
 
 The rules themselves are covered by
@@ -319,7 +332,7 @@ seeded.
 | `bun run lint`          | Biome lint + format check                     |
 | `bun run lint:fix`      | Apply safe lint and format fixes              |
 | `bun run loadtest`      | Measure API throughput and realtime fan-out   |
-| `bun run screenshots`   | Recapture every screenshot in this README     |
+| `bun run screenshots`   | Recapture every screenshot in these docs      |
 
 Bootstrap yourself into a fresh database:
 
@@ -367,19 +380,27 @@ frontend/       Next.js client
 backend/
   api/          Fastify: routes, guards, mutations, uploads
   realtime/     Bun WebSocket gateway: fan-out, presence, document rooms
-  worker/       Background job runner and handlers, audit stream
+  worker/       Background job runner and handlers, audit stream, Sapha
   database/     Drizzle schema, migrations, event bus, audit trail, CRDT persistence
-  auth/         Argon2 hashing, sessions
+  auth/         Argon2 hashing, sessions, one-time links, two-factor, passkeys, tokens
   mailer/       Mail port and drivers
   metrics/      Prometheus registry
+  telemetry/    OpenTelemetry tracing and JSON logs
+  storage/      Uploaded files on local disk or an S3-compatible store; zip
+  mcp/          MCP server: each tool a call to the API with the caller's token
 shared/
   contracts/    Permission matrix, domain enums, wire contracts (@robis/shared)
   sync/         Offline store, mutation queue, reconciliation (@robis/sync)
-robis-ml/       Duplicate detection and priority triage (Python)
-scripts/        Dev database lifecycle, seeding, admin bootstrap, docs checks
+robis-ml/       Duplicate detection, priority suggestions and a project planner (Python)
+deploy/         Compose files, Dockerfiles, edge proxy, alert rules, ZAP rules
+scripts/        Dev database, seeding, smoke tests, journeys, drills, deploy, docs checks
 tests/          Integration tests against real Postgres
 docs/           This document, the roadmap and the platform plan
 ```
+
+The diagram leaves out the worker, the MCP server and the ML service: the
+worker and the API share the job queue in Postgres, the MCP server calls
+the API like any client, and the API calls the ML service.
 
 `shared/contracts` is imported by the frontend and every backend service, so
 changing an event shape or a request contract is a compile error everywhere
@@ -398,10 +419,10 @@ answer confirms the workspace exists, turning the endpoint into an oracle:
 iterate over ids and the 403/404 split maps out the tenant space.
 
 [`requireMembership`](../backend/api/src/plugins/authz.ts) returns **404** when there
-is no membership row, and 403 only when a member lacks a specific permission —
+is no membership row, and 403 only when a member lacks a specific permission,
 at which point they already know the workspace exists.
 
-### Authorization is a matrix, not scattered conditionals
+### Authorisation is a matrix, not scattered conditionals
 
 Every check resolves to `can(role, permission)` against a table in
 [`rbac.ts`](../shared/contracts/src/rbac.ts). Roles are built by extension, and a
@@ -411,8 +432,16 @@ admin cannot promote to owner, nobody can change their own role, and the last
 owner cannot be demoted, removed, or leave.
 
 The gateway and the API share one
-[`findMembership`](../backend/database/src/queries.ts) — two copies of an
-authorization query is how they drift apart.
+[`findMembership`](../backend/database/src/queries.ts), because two copies
+of an authorisation query is how they drift apart. For the same reason one
+[`admissionRefusal`](../shared/contracts/src/admission.ts) decides what a
+member must settle before going in, in order: the current terms, a
+picture, then two-factor sign-in where the workspace requires it. The API
+answers 403 with its code and the gateway refuses the subscription in the
+same words. Which statuses count as finished is one list too
+(`CLOSED_STATUSES` and `isClosed` in `shared/contracts/src/domain.ts`, with
+`closedStatusList` for raw SQL), read by the API, the worker and the
+database package.
 
 ### Realtime runs on Postgres NOTIFY, not Redis
 
@@ -421,7 +450,7 @@ reason and one practical one.
 
 **`NOTIFY` is transactional.** A notification emitted inside a transaction is
 delivered only if that transaction commits. Publishing to Redis from inside a
-database transaction has no such guarantee — the message can go out and then the
+database transaction has no such guarantee: the message can go out and then the
 write can roll back, leaving every client refetching stale data. Getting that
 right against Redis needs an outbox table and a relay process; here it is free.
 There is [a test](../tests/realtime.test.ts) asserting a rejected write emits no
@@ -431,15 +460,15 @@ event.
 
 The cost is real: notifications are fire-and-forget with no persistence, the
 payload caps at 8000 bytes, and each listener holds an idle connection. At high
-fan-out Redis is the right replacement — but only
+fan-out Redis is the right replacement, but only
 [two functions](../backend/database/src/events.ts) would change.
 
 ### Events carry ids, never row contents
 
-A payload would have to be filtered per recipient — an event about an issue must
-not leak fields to someone whose role cannot read them — and would go stale
+A payload would have to be filtered per recipient (an event about an issue must
+not leak fields to someone whose role cannot read them) and would go stale
 between publish and delivery. Sending an id and letting the client refetch
-through the normal authorized endpoint keeps **one** authorization path instead
+through the normal authorised endpoint keeps **one** authorisation path instead
 of two, and makes a missed event during reconnect self-healing.
 
 ### Presence is in memory, gossiped between instances
@@ -456,8 +485,8 @@ TTLs would remove the sweep.
 
 ### The gateway is a separate process
 
-Long-lived sockets and short request/response traffic scale differently — one is
-bounded by memory and file descriptors, the other by CPU — and separating them
+Long-lived sockets and short request/response traffic scale differently (one is
+bounded by memory and file descriptors, the other by CPU), and separating them
 means deploying the API does not drop every open connection.
 
 ### Issue numbering is a row lock, not a read-then-write
@@ -466,8 +495,20 @@ Human-readable keys (`REL-104`) need a per-project counter. Reading the maximum
 and adding one races. Instead each create runs
 `UPDATE projects SET issue_counter = issue_counter + 1 ... RETURNING` inside the
 insert transaction, taking a row-level lock. A test fires 25 simultaneous
-creates and asserts the results are exactly `1..25` — contiguous, proving
+creates and asserts the results are exactly `1..25`: contiguous, proving
 nothing collided *and* nothing was skipped.
+
+### Check-then-write runs under a named lock
+
+Where a write depends on a check (a cap on pins, tokens or webhooks, the
+order of sub-issues, a cycle that must not overlap another), two writers could both
+pass the check before either writes. Each such place takes
+`holdLock(tx, key)` (`backend/database/src/xact-lock.ts`), a
+transaction-scoped advisory lock on a hashed name, before it checks.
+Places that must wait on each other share a key on purpose: sub-issues,
+plans and lists all name `issue-tree:<board>`. Two different names can
+hash alike, which only makes a writer wait, never lets two through. The
+audit trail and the spaces keep their own two-key form of the same lock.
 
 ### The local store is the source of truth for the UI
 
@@ -477,20 +518,20 @@ merely degrade gracefully.
 
 The inversion that makes this safe: **the local store is authoritative for the
 UI, the server is authoritative for the world.** Reconciliation overwrites local
-rows with server state — except rows with unflushed mutations, which keep their
+rows with server state, except rows with unflushed mutations, which keep their
 local values, because discarding them would silently destroy work the user can
 see on screen. There is
 [a test](../tests/sync.test.ts) for exactly that.
 
 The engine talks to a
 [`StorageAdapter`](../shared/sync/src/storage.ts) and a `SyncTransport` rather
-than to IndexedDB and `fetch`, so the interesting logic — queue ordering, retry
-policy, convergence — is unit-testable with no browser and no server.
+than to IndexedDB and `fetch`, so the interesting logic (queue ordering, retry
+policy, convergence) is unit-testable with no browser and no server.
 
 ### Offline writes need exactly-once delivery, not at-least-once
 
-A queued mutation that is replayed after an ambiguous failure — request sent,
-response lost — must not apply twice. "Create issue" retried naively produces
+A queued mutation that is replayed after an ambiguous failure (request sent,
+response lost) must not apply twice. "Create issue" retried naively produces
 two issues.
 
 Two mechanisms together give exactly-once:
@@ -514,7 +555,7 @@ after 90 days; unread ones stay.
 
 ### A poison message must not wedge the queue
 
-The queue flushes in order and stops at the first transient failure — a create
+The queue flushes in order and stops at the first transient failure: a create
 that has not landed must not be overtaken by an edit against it.
 
 But a 4xx means the server understood and refused, and retrying forever would
@@ -544,7 +585,7 @@ winner, which is the thing CRDTs exist to avoid.
 Handlers are async, and the runtime does not wait for one to finish before
 delivering the next. A client sending `subscribe` immediately followed by
 `doc.open` raced: the second ran while the first was still awaiting its
-membership lookup, saw no workspace on the socket, and was rejected — leaving
+membership lookup, saw no workspace on the socket, and was rejected, leaving
 the editor stuck on "Connecting…". Messages are now chained per connection so
 observable order matches wire order.
 
@@ -552,7 +593,7 @@ observable order matches wire order.
 
 `navigator.onLine` is false only when there is no network interface at all.
 Behind a captive portal, or against a server that is down, it happily reports
-true — which showed up in testing as the UI claiming "Synced" while every
+true, which showed up in testing as the UI claiming "Synced" while every
 request was failing.
 
 The indicator now requires both signals: an interface *and* a sync attempt that
@@ -566,7 +607,7 @@ emits no `online` event to wake anything up.
 transaction locks the rows it selects and skips rows another worker already
 holds, so batches are disjoint with no coordinator.
 
-The reason to prefer it here is the same one that chose `NOTIFY` over Redis --
+The reason to prefer it here is the same one that chose `NOTIFY` over Redis:
 **enqueue can join the transaction that caused it**. Posting a comment inserts
 the row and schedules its notification job atomically, so there is no window
 where the comment exists and the job was lost, and no job for a comment that
@@ -575,9 +616,14 @@ what this already is.
 
 Delivery is at-least-once: a worker that stalls past the visibility timeout has
 its job reclaimed and re-run, so handlers must be idempotent. The mention
-handler relies on a unique index over `(user_id, kind, entity_id)` to make a
-redelivery a no-op rather than a second notification — there is
+handler relies on a unique index over `(user_id, dedupe_key)` to make a
+redelivery a no-op rather than a second notification: there is
 [a test](../tests/queue.test.ts) that runs it three times and asserts one row.
+
+A worker claims only the job kinds it has handlers for (`ownKinds` in
+`backend/worker/src/runner.ts`). During a deploy the API can restart first
+and queue a kind the old worker does not know; that job now waits for the
+new worker instead of being dead-lettered by the old one.
 
 What Postgres does not give: this polls rather than blocking on a socket, and
 throughput is bounded by the database. Those are the numbers to watch before
@@ -591,7 +637,7 @@ executes SQL that CI and the tests never run.
 
 That divergence hid a real bug. A unique index existed in the migration and in
 `schema.ts`, the tests applied the migration and passed, and a pushed dev
-database was missing it — so the mention handler failed on `ON CONFLICT` in
+database was missing it, so the mention handler failed on `ON CONFLICT` in
 dev while every test stayed green. `bun run db:migrate` is now the documented
 path, so all three environments execute the same statements.
 
@@ -599,7 +645,7 @@ path, so all three environments execute the same statements.
 
 The only real failure mode for engagement prompts is becoming noise. Two rules
 handle it. A scan sends **one** nudge per person even when they trip several
-rules, ordered by how early they are in the funnel — suggesting they invite a
+rules, ordered by how early they are in the funnel: suggesting they invite a
 teammate to an empty workspace is worse than useless. And the dedupe key
 carries an ISO week, so `(user, dedupe_key)` being unique means the same prompt
 cannot arrive twice in a week but *can* return later if nothing improved.
@@ -618,8 +664,12 @@ and bodies weight B, so a term in the title outranks the same term buried in a
 description.
 
 Queries go through `websearch_to_tsquery`, which accepts quoted phrases and
-leading `-` for exclusion and — unlike `to_tsquery` — never throws on
+leading `-` for exclusion and, unlike `to_tsquery`, never throws on
 punctuation a user happens to type into a search box.
+
+The word still being typed is matched as a prefix, so results arrive
+before it is finished, and a query that runs past three seconds is stopped
+rather than left holding a connection.
 
 What this does not give you: fuzzy matching, typo tolerance, or ranking as
 tunable as a purpose-built engine. Those are the reasons to adopt one. The word
@@ -729,6 +779,14 @@ access. Development has no proxy, so Next rewrites `/api` to the API and
 the gateway is reached directly. The topology and a database connection
 budget are in [DEPLOY.md](DEPLOY.md).
 
+The live copy at robis.me runs the same stack on one computer behind a
+Cloudflare tunnel, with an edge configuration of its own
+(`deploy/Caddyfile.tunnel`): no port is published, plain HTTP is sent to
+HTTPS before anything is served, and the visitor's address Cloudflare
+appends to `X-Forwarded-For` is trusted only from the private network the
+proxy shares with the tunnel, so the API (`TRUST_PROXY=2`) rate-limits by
+the real caller and not by an address a visitor wrote in front of it.
+
 ### Configuration fails closed
 
 Every service and CLI starts from one loader, `loadConfig` in
@@ -755,10 +813,14 @@ Every page carries a Content-Security-Policy with a fresh nonce
 (`frontend/middleware.ts`): `script-src 'self' 'nonce-…' 'strict-dynamic'`,
 `frame-ancestors 'none'`, connections only to the app, the API and the
 gateway. Next stamps its own scripts with the nonce while rendering, which
-is why every page renders per request rather than ahead of time. The fixed
-headers (HSTS in production, `nosniff`, a Permissions-Policy allowing only
-the camera, for this origin) are set in `next.config.ts`; both read
-`frontend/lib/security-headers.ts`. HSTS covers this host only, without
+is why every page renders per request rather than ahead of time. Scripts
+may also compile WebAssembly (`'wasm-unsafe-eval'`), for the camera's face
+tracker (MediaPipe, served from this site, `frontend/lib/face/tracker.ts`);
+that allows no `eval`, and with connections held to this origin the
+tracker cannot send its own usage logging anywhere. The fixed headers
+(HSTS in production, `nosniff`, cross-origin isolation, a
+Permissions-Policy allowing only the camera, for this origin) are set in
+`next.config.ts`; both read `frontend/lib/security-headers.ts`. HSTS covers this host only, without
 `includeSubDomains`, because nothing here knows every subdomain of the
 deployed domain serves HTTPS. The API sends its own: `nosniff`, HSTS in
 production, and `default-src 'none'; frame-ancestors 'none'; sandbox`, so
@@ -787,14 +849,14 @@ handlers are refused.
 ### Metrics label the route pattern, never the URL
 
 `/metrics` on the API's and the gateway's internal ports serves Prometheus text, written by hand
-rather than pulled from `prom-client` — the exposition format is a few hundred
+rather than pulled from `prom-client`: the exposition format is a few hundred
 lines, and writing it keeps the parts that are easy to get subtly wrong (label
 ordering, escaping, cumulative buckets) visible and tested.
 
 The decision that actually matters is what goes in a label. Every distinct set
 of label values is a separate time series, held in memory for the life of the
 process and indexed forever by whatever scrapes it. So the `route` label
-carries the *pattern* — `/workspaces/:workspaceId/issues/:issueId` — and never
+carries the *pattern* (`/workspaces/:workspaceId/issues/:issueId`) and never
 the requested path. Labelling the path would mint a series per issue anyone
 has ever opened: unbounded memory, an unbounded index, and a dashboard that
 cannot aggregate because no two requests share a series. Requests matching no
@@ -808,7 +870,7 @@ the client: it is checked against the known kinds and anything else counts as
 Metrics therefore declare their label names up front and reject anything else.
 A typo raises at the call site instead of silently opening a parallel series
 that never merges with the real one. No label carries a workspace id, user id
-or email — metrics tend to be the least access-controlled surface a service
+or email: metrics tend to be the least access-controlled surface a service
 has, so they hold operational shape and nothing about who was asking, which is
 also why the endpoint needs no session.
 
@@ -863,7 +925,7 @@ with a budget of three instead of switching it off.
 ### Trim before validate, not after
 
 Every text schema was written `z.string().min(1).max(80).trim()`. Zod applies
-`.trim()` as a *transform*, after the checks — so `"   "` passed `min(1)`, was
+`.trim()` as a *transform*, after the checks, so `"   "` passed `min(1)`, was
 then trimmed, and stored as `""`. Whitespace-only names, issue titles and
 comment bodies were all accepted and silently became empty.
 
@@ -881,7 +943,7 @@ sees another twice, with nothing in the response admitting it.
 The cursor names the last row seen instead. What it deliberately does *not*
 carry is that row's timestamp. Postgres stores `timestamptz` to microseconds
 and a JavaScript `Date` holds milliseconds, so round-tripping the sort key
-through JSON truncates it — the cursor lands fractionally before the row it
+through JSON truncates it: the cursor lands fractionally before the row it
 names and the next page steps over everything in the gap. Invisible until
 several rows share a millisecond, which is exactly what a burst of concurrent
 inserts produces. Resolving the sort key from the id inside the query costs one
@@ -891,7 +953,7 @@ primary-key lookup and removes the conversion entirely.
 
 Session lookup costs one indexed read per request. In exchange, signing out
 actually invalidates the session. Only the SHA-256 of the token is stored, so a
-database leak doesn't hand out usable cookies — and the same session logic
+database leak doesn't hand out usable cookies, and the same session logic
 authenticates the WebSocket upgrade.
 
 Plain SHA-256 rather than Argon2 is deliberate: the token is already 256 bits of
@@ -904,13 +966,27 @@ A failed login verifies a throwaway Argon2 digest when no user matches, so the
 response takes the same time either way and both failures return an identical
 body.
 
+### A visitor sandbox is refused by contract, not by screen
+
+Anyone may try Robis without an invite code where `SANDBOX_ENABLED` is set:
+one click makes an account with an undeliverable address and the demo
+workspace, removed with everything in it after 24 hours. Everything that
+would reach outside it (invitations, webhooks, automations, push, public
+pages, calendar feeds, tokens, agents, passkeys, two-factor, exports,
+imports, the model provider) is named once in `SANDBOX_REFUSED`
+(`shared/contracts/src/sandbox.ts`) and refused in `serve()`, the one
+function every contract route goes through, so the app hiding a button is
+never what stops it. A sandbox's other writes are counted, 600 an hour,
+and its files capped at 25 MB. An expired sandbox's session resolves to
+nobody before the job that removes it has run.
+
 ---
 
 ## Testing
 
 The tests run against a real Postgres rather than mocks (current counts are in
 [ROADMAP.md](ROADMAP.md), the one place they are kept). The behaviour under test
-— unique constraints, cascades, row locks, transactional `NOTIFY` — is behaviour
+(unique constraints, cascades, row locks, transactional `NOTIFY`) is behaviour
 the database provides, so a fake would only prove the fake works.
 
 ```bash
@@ -945,6 +1021,18 @@ bun test
 | `uuid.test.ts`          | The id guard every route runs before touching the database       |
 | `idempotency.test.ts`   | Exactly-once mutations, key misuse, client-generated ids         |
 
+The table is a selection; the directory holds a few hundred files. A few
+more that guard the rules above:
+
+| Suite                   | Covers                                                          |
+| ----------------------- | --------------------------------------------------------------- |
+| `admission.test.ts`     | Terms, then a picture, then two-factor; agents asked only for a picture |
+| `xact-lock.test.ts`     | A second writer with the same lock key waits; another key does not |
+| `service-roles.test.ts` | What the gateway's and worker's roles may not do, password hashes included |
+| `attack-list.test.ts`   | Fourteen common attacks, each tried ([SECURITY_CHECKS.md](SECURITY_CHECKS.md)) |
+| `sandbox.test.ts`       | Visitor sandboxes: limits, expiry, every refused action          |
+| `direct-access.test.ts` | Every direct message route refused alike to everyone outside it  |
+
 The ones worth reading are adversarial: pasting another tenant's project id into
 a URL you *do* have access to, an admin trying to promote itself past its
 ceiling, a socket subscribing to a workspace it doesn't belong to, and the
@@ -956,14 +1044,14 @@ ceiling, a socket subscribing to a workspace it doesn't belong to, and the
 
 Numbers from `bun run loadtest`, which spawns the API and gateway as separate
 processes and drives them from a third. **These are laptop numbers, not a
-capacity plan** — one machine, loopback networking, local Postgres, and a CPU
+capacity plan**: one machine, loopback networking, local Postgres, and a CPU
 that throttles. They are here because the alternative was describing behaviour
 and quietly implying throughput.
 
 Median of three consecutive runs on an M-series MacBook Pro (14 cores, Bun
 1.4.2, Postgres 18). Full spread is given where it is wide.
 
-**REST API** — 32 concurrent connections, 4 projects, 20% writes, 10s measured
+**REST API**: 32 concurrent connections, 4 projects, 20% writes, 10s measured
 after a 3s warmup:
 
 | Operation             | p50     | p95     | p99     |
@@ -977,7 +1065,7 @@ an earlier session on the same machine; this one ran while the machine was
 busy with other work, and the cause has not been isolated, so both are
 recorded rather than either explained away.
 
-**Realtime fan-out** — 50 subscribed sockets, 20 events/s offered for 10s,
+**Realtime fan-out**: 50 subscribed sockets, 20 events/s offered for 10s,
 measured from the moment the write is issued to the moment each subscriber has
 the event. Each subscriber now also acts as an open board (stage 3, item 32):
 scoped to its project, it re-reads the issue list on each new issue, after
@@ -990,7 +1078,7 @@ the web app's own 150 ms coalescing.
 | *All 50* subscribers      | 4.1 ms  | 34.5 ms | 38.4 ms |
 | Follow-up read            | 24.4 ms | 33.2 ms | 36.0 ms |
 
-**100% delivery** — 29,500 of 29,500 expected receipts across the three runs,
+**100% delivery**: 29,500 of 29,500 expected receipts across the three runs,
 none dropped. **14 follow-up reads per write** across the 50 boards: without
 coalescing it would be 50. The tail is longer than before because those
 reads now land on the API alongside the writes, which is the cost the
@@ -1000,8 +1088,8 @@ measurement exists to show.
 
 - **The API phase is closed-loop**, so it describes latency *at that
   concurrency* and structurally cannot show queue collapse. The fan-out phase
-  is open-loop — events are offered on a fixed schedule regardless of whether
-  the last one finished — because coordinated omission would otherwise hide the
+  is open-loop (events are offered on a fixed schedule regardless of whether
+  the last one finished), because coordinated omission would otherwise hide the
   backlog the test exists to find.
 - **Throughput is flat in concurrency; latency is linear in it.** A sweep from
   4 to 64 connections held throughput near its ceiling while p50 tracked
@@ -1009,15 +1097,15 @@ measurement exists to show.
   measured). Past roughly 8 connections this machine buys queueing delay, not
   work.
 - **The load generator is not the bottleneck.** It reports its own event-loop
-  lag every run — p99 under 2 ms throughout — which is what makes the delivery
+  lag every run (p99 under 2 ms throughout), which is what makes the delivery
   figures the gateway's rather than the harness's. The subscribers share a
   process with the generator, so that lag is *inside* the fan-out numbers.
 - **A larger database pool did not help.** Raising it from 10 to 60 looked like
   a 2× win until the runs were interleaved, at which point the effect vanished
   into run-to-run variance. It is not a finding, so it is not claimed as one.
 
-The harness is Bun rather than k6 — k6 ships as a Go binary and this machine has
-no way to install one. The tradeoff k6 would have removed is that the generator
+The harness is Bun rather than k6: k6 ships as a Go binary and this machine has
+no way to install one. The trade-off k6 would have removed is that the generator
 runs on the same runtime as the system under test, which is exactly why the
 event-loop lag is reported alongside every result.
 
@@ -1041,7 +1129,7 @@ tool is a call to the API with the caller's own token, so the permission
 matrix, the idempotency ledger and the audit trail are the API's, unchanged,
 and a refusal reaches the agent with the API's status and code. The server
 has no database account and no secrets, which keeps the one new public
-surface from becoming a second place where authorization is decided. It is
+surface from becoming a second place where authorisation is decided. It is
 stateless (a fresh server per request, JSON answers), so any instance can
 take any call. Writes take a client-chosen key, sent to the ledger, so a
 retried tool call happens once.
@@ -1056,6 +1144,18 @@ worker mints it a token for one run (five minutes, revoked at the end),
 and it calls the same MCP tools any agent would, including `suggest`, which
 returns the same hints the composer shows a person. It comments and changes
 nothing, because a suggestion is only advice until a person acts on it.
+When a hint names a priority it also proposes it, for the person on the
+board's triage rota to make so with one press.
+
+**Sapha, the assistant, has no account of its own.** It answers a person in
+the worker (`backend/worker/src/sapha-agent.ts`), off until the operator
+sets a model provider key and an admin turns assistance on. Each turn is a
+few steps of looking things up through fixed tools that read only inside
+the asker's workspace (`sapha-tools.ts`), at most eight steps and 90
+seconds, then an answer. It writes nothing: a change becomes a proposal,
+and the app makes it only when the person says yes, through the same API
+route its button uses, as them, so their role decides and the trail names
+them.
 
 **Two deliberate exceptions.** Adding an agent and issuing a token stay out
 of the idempotency ledger, which stores answers to replay them: the secret
@@ -1083,8 +1183,8 @@ shown beside the offline evaluation and labelled as a different measurement.
 What is built and what is left are kept in [ROADMAP.md](ROADMAP.md).
 
 Collaborative text is the one remaining piece that genuinely needs CRDTs. Issue
-fields converge fine under last-write-wins per field — two people editing
-different fields of the same issue both keep their change — but concurrent edits
+fields converge fine under last-write-wins per field (two people editing
+different fields of the same issue both keep their change), but concurrent edits
 to the *same* paragraph do not, which is what Yjs is for.
 
 ---
@@ -1100,7 +1200,7 @@ runtime and no admin rights. Two wrinkles are handled in `scripts/`:
   against, so `initdb` fails with a dyld error.
   [`fix-pg-dylibs.ts`](../scripts/db/fix-pg-dylibs.ts) recreates them from
   `postinstall`.
-- The package ships only `initdb`, `pg_ctl` and `postgres` — no `createdb` — and
+- The package ships only `initdb`, `pg_ctl` and `postgres` (no `createdb`), and
   its JS wrapper spawns Postgres as a direct child, so the server dies with the
   script. [`dev-db.ts`](../scripts/db/dev-db.ts) drives `pg_ctl` directly for a
   properly detached server and creates the database over the wire.
@@ -1131,7 +1231,11 @@ quietly. The application does not connect as the tables' owner but as a
 runtime role (`roles.ts`, set up by `bun run db:roles`), which can only read
 and insert audit events: no update, no removal, no emptying of any table,
 and, not being the owner, no way to switch off the trigger that refuses
-edits. And every new event is signed: its hash is an HMAC with a key held
+edits. The gateway, the worker and the ML service connect as narrower
+roles still, each granted only the tables it uses; the worker's and the
+gateway's read people through a column grant that leaves out
+`password_hash` (`tests/service-roles.test.ts`). And every new event is
+signed: its hash is an HMAC with a key held
 outside the database (`AUDIT_HMAC_KEYS`), and the event records which key
 signed it, so keys can rotate. Rewriting events consistently now needs the
 key as well as the owner's password.
@@ -1200,7 +1304,7 @@ may only move forward and never past the newest event.
 
 What it still does not stop: someone holding both the owner's password and
 the key, or anyone dropping the newest events, which leaves a consistent
-chain. The defence there is a copy held elsewhere — the head hash the
+chain. The defence there is a copy held elsewhere: the head hash the
 Security view offers to copy, or the SIEM stream.
 
 The hash is computed in TypeScript for every new row. A SQL copy of the

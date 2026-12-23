@@ -1,9 +1,11 @@
 # Threat model: the newest surfaces
 
-Uploads, stories, agents, workspace exports, outbound calls, tokens and direct messages: what
-someone might try, what stands in the way today, and what is left open. Written from the
-code as it is (2026-11-22), not from a test by anyone outside the project,
-so it describes what is checked, not a guarantee. The checks themselves
+Uploads, stories, agents, workspace exports, outbound calls, tokens, direct
+messages, visitor sandboxes and changes to how someone signs in: what
+someone might try, what stands in the way today, and what is left open.
+Written from the code (first on 2026-11-22, last checked against it on
+2026-12-23), not from a test by anyone outside the project, so it
+describes what is checked, not a guarantee. The checks themselves
 are in [SECURITY_CHECKS.md](SECURITY_CHECKS.md).
 
 **Who might try.** A stranger on the internet with no account. Someone
@@ -21,21 +23,23 @@ itself, which must not be turned against its own network.
 ## Uploads
 
 Pictures on issues, comments, chat and Feed posts, avatars, and story
-photos.
+photos; PDFs and text files on issues.
 
 | Threat | In the way today | Where |
 | --- | --- | --- |
-| A file that is not an image, or a decoder exploit | Only JPEG, PNG, WebP and AVIF are taken, at most 8 MB; each is decoded with a pixel limit and re-encoded, so what is stored is the server's own output, never the upload | `backend/api/src/media/images.ts`, `shared/contracts/src/images.ts` |
+| A file that is not an image, or a decoder exploit | Only JPEG, PNG, WebP and AVIF are taken as pictures, at most 8 MB; each is decoded with a pixel limit and re-encoded, so what is stored is the server's own output, never the upload | `backend/api/src/media/images.ts`, `shared/contracts/src/images.ts` |
+| A PDF that carries script, or is built to exhaust the parser | Rewritten in a process of its own with a ten-second limit and a 32 MB cap on what comes out, keeping only what its pages reach: no scripts, no actions but links, no embedded files, no metadata. It takes one of the pictures' decoding slots | `backend/api/src/media/pdf.ts` |
+| A text file opened as a page | Only plain text, CSV and Markdown, UTF-8 throughout with no NUL byte; served only as a download | `backend/api/src/media/text-file.ts` |
 | Location or camera details leaking from a photo | Re-encoding drops every piece of metadata; orientation is applied first | `backend/api/src/media/images.ts` |
-| A stored file opened as a page to run script | Files are served through the API with `default-src 'none'; sandbox`, `nosniff` and `Cross-Origin-Resource-Policy: same-origin` | `backend/api/src/hardening.ts` |
+| A stored file opened as a page to run script | Files are served through the API with `default-src 'none'; sandbox`, `nosniff` and `Cross-Origin-Resource-Policy: same-site` (other API answers carry `same-origin`) | `backend/api/src/hardening.ts`, `backend/api/src/routes/attachments.ts` |
 | Reading another workspace's pictures | Every picture route checks membership of the workspace the file belongs to; storage keys are random UUIDs under the workspace's prefix | `backend/api/src/routes/attachments.ts` |
-| Filling the disk, or tying up the decoder | Per-account upload rates (30 a minute for attachments, 10 for avatars); decoding at capacity answers 503 rather than queueing without bound | same, and `routes/avatars.ts` |
+| Filling the disk, or tying up the decoder | A storage limit per workspace (1 GB; 25 MB for a visitor sandbox), checked before an upload is read and again with its real size; per-account upload rates (30 a minute for attachments, 10 for avatars); decoding at capacity answers 503 rather than queueing without bound | `backend/database/src/files.ts`, `backend/api/src/media/admit-upload.ts`, `routes/avatars.ts` |
 | A deleted file left behind | Every delete queues the file's removal as a job, retried until it is gone | `backend/worker/src/storage-purge.ts` |
 
-**Left open.** No storage quota per workspace, only per-account rates. No
-virus scanning (pictures are re-encoded, and nothing else is accepted). A
-file uploaded in the instant between a parent's lookup and its delete can
-be missed by the purge.
+**Left open.** No virus scanning: pictures are re-encoded and PDFs
+rewritten, but pictures inside a PDF are kept as they came, and a text
+file is kept exactly as sent. A file uploaded in the instant between a
+parent's lookup and its delete can be missed by the purge.
 
 ## Stories
 
@@ -64,14 +68,16 @@ server.
 | The MCP server as a way round the API | It holds no authority of its own: every tool calls the API with the agent's own token, so the same permissions, rate limits and audit apply | `backend/mcp/` |
 | The worker's own agents (triage, shots) kept in power | Each run mints a token that lasts five minutes and is revoked when the run ends | `backend/worker/src/triage.ts`, `shots.ts` |
 | An agent's change going unnoticed | Every write is audited as an agent's; each change is recorded with the value before, can be undone in one click while nobody has changed it since, and is judged kept, edited or reverted after a week | `backend/database/src/agent-changes.ts` |
-| A leaked personal access token (C7) | It acts only as its owner, with their role, on workspace routes; never on account routes, so it cannot make another, change a password or keep itself alive; read only unless its owner chose write; made only with the password; stored as a hash, shown once, revoked at once and by any password change or sign-out everywhere, optionally expiring, and its last use is shown | `backend/auth/src/personal-tokens.ts`, `backend/api/src/plugins/authz.ts` |
+| A leaked personal access token (C7) | It acts only as its owner, with their role, on workspace routes; never on account routes, so it cannot make another, change a password or keep itself alive; read only unless its owner chose write; optionally kept to some of its owner's workspaces, and refused elsewhere as if it were no token (leaving a workspace takes it off, and revokes a token kept to that one alone); made only with the password, and its owner is mailed when one is made; stored as a hash, shown once, revoked at once and by any password change or sign-out everywhere, optionally expiring (its owner is mailed a week before), and its last use is shown | `backend/auth/src/personal-tokens.ts`, `backend/api/src/plugins/authz.ts`, `backend/worker/src/token-expiry.ts` |
 | An agent skewing the hint figures | Hint feedback refuses agents | `backend/api/src/routes/feedback.ts` |
 | A prompt-injected agent | Robis runs no model on agents' behalf by default; an agent outside Robis is as trustworthy as whoever runs it, and is bounded by its role above | |
+| Sapha, the assistant, turned by words in the workspace | Off until the operator sets a provider key and an admin turns assistance on; a conversation is its owner's alone (anyone else, admins too, gets 404). It reads through fixed tools, inside the asker's workspace and only what they may read, and what the tools return is quoted to the model as data. It writes nothing: a change becomes a proposal card, at most five an answer, made only when the person says yes, through the same API route as its button, as them. Eight steps and 90 seconds a turn, and a bound on a day's questions | `backend/worker/src/sapha-agent.ts`, `sapha-tools.ts`, `backend/api/src/routes/sapha-chat.ts`, `frontend/features/sapha/run-intent.ts` |
 
 **Left open.** The audit trail names the person behind a personal token, not
 the token, so a change made through one reads as theirs. A write token held
-by an admin can do anything that admin can, including make webhooks and
-agent tokens that outlive it; there is no narrower scope yet. A member-role agent can do anything a member can,
+by an admin can do anything that admin can in the workspaces it reaches,
+including make webhooks and agent tokens that outlive it; there is no
+narrower scope than read or write and which workspaces. A member-role agent can do anything a member can,
 including deleting issues; there is no narrower agent role yet. Revoking a
 token is immediate, but a request already in flight finishes.
 
@@ -119,35 +125,39 @@ turned against the server's own network if its address came from a user.
 | A workspace webhook (C7) | An administrator, per webhook | As a rule's webhook: HTTPS on the default port, every resolved address public, no redirects, five seconds; the body holds ids and an issue's key and status, never words, and only events the webhook's maker can still read; signed over a timestamp and the body, with a delivery id for dropping repeats. Left open: the same DNS rebinding gap as above | `backend/worker/src/workspace-webhook.ts` |
 | A GitHub issue import (C6) | A member, choosing the repository; the host is fixed | Only `https://api.github.com`; the repository name is checked as owner/name and may not be `.` or `..`; ten seconds a request and a bounded number of pages; the person's token goes only to GitHub, for that import, and is never stored or logged | `backend/api/src/imports/github.ts` |
 | The ML service | The operator | Inside the network, behind a service token | `backend/api/src/suggestions.ts` |
-| A language-model summary | The operator, and only when a provider key is set and an admin turns it on for the triage agent | Off by default; when on, sends an issue's text to the provider, as the setting's own description says | `backend/worker/src/summary-provider.ts` |
+| A language model | The operator, and only when a provider key is set and an admin turns the feature on for the workspace | Off by default. When on: the triage agent's one-line summary sends an issue's title and description; assistance sends what a person asked it to summarise or draft from (a comment thread, a channel, a meeting's issues, a chat message); Sapha sends the conversation and what its tools found; the weekly update's rewording sends the drafted text and is kept only if it names exactly the same issue keys. Workspace text goes as quoted data, never as instructions, and what comes back is checked by Robis and labelled as not checked by a person; only the triage summary is posted without a person pressing a button, as one plain line in the agent's comment. The background calls share one daily bound per workspace | `backend/worker/src/summary-provider.ts`, `provider-budget.ts`, `assist.ts`, `sapha-agent.ts` |
 
-**Left open.** Inbound webhooks for integrations (C7) are not built; when
-they are, each needs its own signature check and replay window before it
-is enabled.
+**Left open.** GitHub's is the only inbound webhook; any other needs its
+own signature check and replay window before it is enabled.
 
 ## Tokens
 
 | Token | Stored as | Lifetime | Where |
 | --- | --- | --- | --- |
-| Session cookie | a hash; the cookie is HttpOnly, SameSite=Lax, `__Host-` and Secure in production | until it expires or is signed out; "sign out everywhere" ends the rest | `backend/auth/src/sessions.ts`, `backend/api/src/session-cookie.ts` |
+| Session cookie | a hash; the cookie is HttpOnly, SameSite=Lax, `__Host-` and Secure in production | 30 days, or 7 without use, unless signed out first; each other session can be signed out on its own, and "sign out everywhere" ends the rest | `backend/auth/src/sessions.ts`, `backend/api/src/session-cookie.ts` |
 | Password reset link | a hash, single use | 30 minutes | `backend/auth/src/auth-tokens.ts` |
 | Sign-up and verification link | a hash, single use | 24 hours | same |
-| "Not me" link from a new-browser email | a hash | 7 days | same |
+| "Not me" link, from a new-browser email or an account-change email | a hash; up to 20 kept side by side, and spending one spends them all | 7 days | same |
+| Email change link, sent to the new address | a hash, single use, bound to the request it was made for | 24 hours | same, and `backend/auth/src/email-change.ts` |
 | Two-factor challenge (between password and code) | a hash | short-lived, removed once expired | `backend/auth/src/two-factor.ts` |
 | Authenticator secret | sealed with `TWO_FACTOR_KEY` | while two-factor is on | same |
 | Agent token | a hash, shown once | until revoked; the worker's run tokens five minutes | `backend/auth/src/agent-tokens.ts` |
+| Personal access token | a hash, shown once | until revoked, its optional expiry, a password change or a sign-out everywhere | `backend/auth/src/personal-tokens.ts` |
+| Calendar feed address | a hash, shown once; a new one replaces the old | until replaced or revoked; a deleted account's feed opens nothing | `backend/api/src/routes/calendar.ts` |
 | Audit signing keys | the operator's secret store, by key id | rotated by the operator | `backend/database/src/audit-keys.ts` |
-| Public release notes address | in plain text, so the team can copy the link again; it opens only text an admin chose to publish | until taken down (the row goes, and the address with it); a new one each time it is published again | `backend/api/src/routes/release-publications.ts` |
+| Public release notes address, and a workspace's public changelog | in plain text, so the team can copy the link again; it opens only text an admin chose to publish | until taken down or turned off (the address goes with it); a new one each time it is published or turned on again | `backend/api/src/routes/release-publications.ts` |
 
 | Threat | In the way today |
 | --- | --- |
 | Guessing a token | Every one is random; sign-in, sign-up and reset are rate-limited per address and per network, across every API instance (A6) |
 | A token in a URL leaking by Referer or cache | Token pages send `no-referrer` and `no-store` |
 | Cross-site writes riding a session | A write from another origin is refused before its body is read, whatever it carries; SameSite=Lax as well |
-| A stolen database dump | Sessions, links and agent tokens are hashes; authenticator secrets are sealed with a key kept apart |
+| A stolen database dump | Sessions, links, agent and personal tokens and calendar feed addresses are hashes; authenticator secrets are sealed with a key kept apart; the public release and changelog addresses are not, and open only what was published |
 
-**Public release notes.** The one page anyone may read without an account.
-In the way: only an admin or owner with a confirmed address publishes, from
+**Public release notes and changelogs.** The pages anyone may read without
+an account that hold a workspace's words (a workspace's changelog gathers
+its published notes on one page; the public status page shows only
+whether each service is up). In the way: only an admin or owner with a confirmed address publishes, from
 a draft of done titles alone, seen before it goes; plain text with hidden
 characters removed, nothing a link, and web and mail addresses refused
 (found in a copy with look-alike characters folded: a speed bump, since
@@ -156,7 +166,8 @@ elsewhere under the product's name; the same 404 for
 every address that is not a live page, checked for shape before the
 database; `no-store`, `no-referrer` and `noindex`; reads counted per live
 page under a hash, every miss in one shared bucket, so guessing adds no rows;
-the service worker never keeps the page; the address kept out of logs and the audit trail. A dump of
+the service worker never keeps the page; the address kept out of logs and the audit trail. Turning
+the changelog on takes the same admin with a confirmed address. A dump of
 the database holds these addresses, which open only what was published.
 
 **Left open.** No hardware-bound sessions. A reset link's 30 minutes is a
@@ -197,6 +208,50 @@ English stemming, and a message's picture is not searchable. Nobody is
 told when someone deletes their account and their words vanish from a
 conversation. The retention, report and deletion rules are a draft for
 legal review.
+
+## Signing up and changing how you sign in
+
+| Threat | In the way today | Where |
+| --- | --- | --- |
+| Strangers signing up to a copy meant for a few people | With `SIGNUP_INVITE_CODES` set, a sign-up link goes only to someone with a known code (compared in constant time) or an address a workspace invited in the last 30 days; codes must be 16 to 64 characters or the API will not start; twenty wrong codes an hour from one network and none of its codes count; the answer is the same either way | `backend/api/src/routes/signup.ts` |
+| Someone with a session, or a password, quietly taking the account | A new password or reset, two-factor on or off, new recovery codes, a passkey added or an API token made mails the confirmed address, with a "not me" link that ends every session, revokes every API token, removes every passkey and stops or undoes an email change | `backend/worker/src/account-change-mail.ts`, `backend/api/src/routes/auth-recovery.ts` |
+| Moving the account to an address the attacker holds | Asked with the password; the old address is warned with a "not me" link that stops the change or, for a week, puts the old address back; the new address gets a link bound to that request. Confirming revokes reset and confirmation links. An address that already has an account gets a note, not a link, and the asker sees the same answer | `backend/api/src/routes/email-change.ts`, `backend/auth/src/email-change.ts` |
+| Taking over an address someone just moved away from, so its owner cannot move back | For a week, a sign-up started for that address sends nothing (with the same answer as ever), and one finished with a link from before is refused | `backend/auth/src/email-change.ts`, `tests/email-change.test.ts` |
+| The background services reading password hashes | The worker's and gateway's database roles read people through a column grant that leaves out `password_hash` | `backend/database/src/roles.ts`, `tests/service-roles.test.ts` |
+
+**Left open.** The mail and its link go to the confirmed address, so
+someone who already controls that inbox can read and spend them too, and
+an account with no confirmed address is mailed nothing.
+
+## Visitor sandboxes
+
+Anyone can try Robis without an invite code, where the operator turns it on
+(`SANDBOX_ENABLED`): one click, after the same age and terms question as
+signing up, makes an account named Visitor with an address that receives
+no mail (mail to `.invalid` is never sent), signed in to the demo
+workspace. It and everything in it are removed after 24 hours.
+
+| Threat | In the way today | Where |
+| --- | --- | --- |
+| A sandbox reaching people outside it | Every action that does is refused on the server, by contract, from one list: invitations either way, webhooks, automations, GitHub, push, public release notes and changelogs, calendar feeds, tokens, agents, passkeys, two-factor, exports, imports, new workspaces, the paid assistant and Sapha, and changes to the account itself (name, username, address, password, picture, deletion: "End it now" removes it instead) | `shared/contracts/src/sandbox.ts`, `tests/sandbox.test.ts` |
+| Filling the database or the disk | 600 writes an hour per sandbox; a 25 MB storage limit | same, and `backend/database/src/files.ts` |
+| Starting sandboxes in bulk | Three an hour per network, 40 an hour across everyone, and at most 200 alive at once, counted under a lock | `backend/api/src/routes/sandbox.ts` |
+| A sandbox outliving its day | An expired one resolves to nobody; the API removes those past their time every 15 minutes, with their workspaces and files | same |
+
+**Left open.** A sandbox can type anything into its own workspace for a
+day; nobody outside it sees that unless they are shown the screen.
+
+## The live copy
+
+The copy at robis.me runs on one computer behind a Cloudflare tunnel; no
+port is published on the machine. The edge proxy trusts the visitor's
+address from Cloudflare only on the small private network it shares with
+the tunnel, and sends plain HTTP to HTTPS before serving anything; sign-up
+there is by invitation. Daily backups of the database and uploads are kept
+on the same machine, in a folder only its user can open, fourteen at a
+time. They hold everything the copy holds, password hashes and messages
+included, and are lost with the machine unless `ROBIS_BACKUP_DIR` points
+elsewhere. The setup is in [DEPLOY.md](DEPLOY.md).
 
 ---
 

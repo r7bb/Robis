@@ -2098,4 +2098,6 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:end -->
 
-What comes next is in [PLATFORM_PLAN.md](PLATFORM_PLAN.md).
+What comes next, and what is deliberately not being built, is in the
+[roadmap](ROADMAP.md); the platform plan that came before it is
+[PLATFORM_PLAN.md](PLATFORM_PLAN.md).

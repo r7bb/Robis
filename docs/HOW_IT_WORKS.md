@@ -8,8 +8,16 @@ design decisions, with the rejected alternatives, is
 
 ## What it does
 
-**Chat in channels.** Workspace rooms with history, moderation, and the same
-permission rules as everything else.
+**Chat in rooms, and one to one.** Workspace rooms with history,
+moderation, and the same permission rules as everything else, shown as tabs
+along the top of the chat panel, with direct messages beside them. An issue
+key in a message, such as REL-4, opens a small card with the issue's title,
+status, assignee, due day and whether it is blocked when the pointer rests
+on it or Tab reaches it; the issue is read only while the card shows.
+
+**Spaces.** Topics where a question, idea, discussion or tip gets a
+thread, replies nest, whoever asked marks the answer, and a thread can link
+the issues it raised.
 
 **Documents that merge.** Two people can type in the same paragraph. Yjs CRDTs
 over a WebSocket gateway, so edits converge without a lock and without losing a
@@ -38,8 +46,9 @@ home's Your day plans the rest of the day around your meetings.
 
 ![The meetings panel](../imgs/28-meetings.webp)
 
-**Search across everything.** Issues, documents and comments, through Postgres
-full-text search.
+**Search across everything.** Issues, documents, comments, chat messages,
+Spaces threads and replies, and meetings, through Postgres full-text
+search.
 
 ![Search](../imgs/18-search.webp)
 
@@ -60,6 +69,13 @@ What it does not catch on its own: someone with database access who rewrites
 every event from the edit onwards, or drops the newest ones. That is what an
 outside copy is for: the head hash shown in the security view, or the SIEM
 stream described in [GETTING_STARTED.md](GETTING_STARTED.md).
+
+**The look.** Nine themes, chosen per workspace; a new workspace starts on
+Midnight, near-black with a lime accent, and the public pages wear Paper,
+black on a soft grey-white. Boards, spaces, people and the home's cards
+each wear one of six tints from a colour family, chosen from their id so a
+thing has the same colour everywhere. The rules are in
+[DESIGN.md](DESIGN.md).
 
 ---
 
@@ -152,14 +168,17 @@ backend/
   api/           Fastify HTTP API
   realtime/      Bun WebSocket gateway: fan-out, presence, document rooms
   worker/        background jobs
-  auth/          Argon2id passwords, opaque sessions
+  auth/          Argon2id passwords, opaque sessions, two-factor, passkeys
   database/      Drizzle schema and migrations
   mailer/        mail port plus drivers
+  mcp/           the MCP server agents call, with their own tokens
   metrics/       Prometheus registry
+  storage/       uploaded files
+  telemetry/     traces and logs
 shared/
   contracts/     Zod schemas, the permission matrix, wire events
   sync/          offline queue, CRDT glue
-robis-ml/        duplicate detection and priority triage (Python)
+robis-ml/        duplicate detection, priority triage, project plans (Python)
 ```
 
 `shared/` is a third top-level directory rather than a folder inside
@@ -220,26 +239,34 @@ if not, it is skipped and logged as such.
 
 ## Machine learning
 
-`robis-ml/` finds possible duplicate issues and suggests a priority. Both are
-advisory; nothing acts on a prediction.
+`robis-ml/` finds possible duplicate issues, suggests a priority, and
+drafts a project plan from a description of an app. All three are
+advisory; nothing acts on a prediction, and a plan is a draft a person
+edits before it is filed.
 
-TF-IDF rather than transformer embeddings, because one workspace's issues are
-short and full of shared project vocabulary. The limitation is documented
-honestly: "auth" matches at 0.64 where "authentication" matches at 0.26 for the
-same intent. Below 40 triaged issues the model **declines to predict** rather
-than returning a confident-looking guess.
+Duplicates were found with word TF-IDF first, because one workspace's
+issues are short and full of shared project vocabulary, and the limit was
+written down: "auth" matched at 0.64 where "authentication" matched at
+0.26 for the same intent. Since 2026-11-24 the service uses a small
+sentence model (all-MiniLM-L6-v2, Apache 2.0, on the CPU) wherever its
+files are present and match their recorded hashes, and falls back to
+TF-IDF where they are not. On the held-out half of a labelled set it
+raised recall from 12 of 35 to 23 of 35 and cut false alarms on
+near-misses from 5 of 15 to 1 of 15. The set was written by the author,
+so these are not production figures. Below 40 triaged issues the priority
+model **declines to predict** rather than returning a confident-looking
+guess.
 
 It sits behind a shared service token and is wired into the issue composer:
-typing a title shows possible duplicates and a suggested priority. If the service is missing, slow or
-broken, the hints disappear and filing still works.
+typing a title shows possible duplicates and a suggested priority. If the
+service is missing, slow or broken, the hints disappear and filing still
+works; drafting a plan then says the planner is unavailable.
 
-Duplicate detection is measured against a small labelled set, with the
-threshold chosen on one half and reported on the other. It catches most
-reworded duplicates and **none of the 7 that share almost no words** with the
-original. The set was written by the author, so these are not production
-figures. See **[robis-ml/README.md](../robis-ml/README.md)**.
-
----
+The planner reads no workspace data and uses no paid service: a
+hand-written catalogue of building blocks, a feature model trained on
+generated descriptions, and plain scheduling for the order, who does what
+and the days. Details and figures are in
+**[robis-ml/README.md](../robis-ml/README.md)**.
 
 ---
 

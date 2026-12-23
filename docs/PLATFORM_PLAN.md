@@ -446,7 +446,14 @@ side, your own answer shown by the block's border, and the issues due
 each day along the top. A list of days on a phone. Due dates already
 existed; they gained an index. Phase 7 is complete. All-day events, other repeats, cancelled events, unknown
 zones and lengths outside 15 minutes to a day are left out, each with a
-reason. At most 50 events and 256 KB a file. The week view is next.
+reason. At most 50 events and 256 KB a file.
+
+Built since on the week view: pressing and dragging on empty time draws a
+meeting in quarter hours (M or New meeting opens the same dialog); a
+meeting opens as a card to answer yes, maybe or no, with Join near its
+time when it has a link; the week's title opens a small month to jump to
+any week; the hour rail shows the time now; and each meeting is a solid
+block in one tint from the colour family, the same every week.
 
 ## Phase 8. Automation rules (M)
 
@@ -474,6 +481,13 @@ secret the server makes per rule. Administrators manage rules on the
 Automations page, each written as one sentence with a month of what it
 did; the activity feed names an automation when one acts. Phase 8 is
 complete, and with it the platform plan.
+
+Built since: a rule can be tried before it is added, listing the issues it
+would have acted on in the last two weeks without changing anything; each
+rule shows its last runs with the issue each was about and any note (a
+chain stopped, an action that failed); a rule can be changed in place, in
+the form it was written in; and the demo workspace comes with a rule that
+has already run.
 
 ## Images on issues and comments (A2 in the build plan)
 

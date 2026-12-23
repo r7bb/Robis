@@ -42,10 +42,19 @@ today. Run it again for another day's worth. It refuses any address that
 is not this machine, and it is never part of the stack's own start.
 
 Everything is reached through one address, the edge proxy on port 3000:
-the web app at `/`, the API at `/api` and the gateway at `/ws`. Open it at
+the web app at `/`, the API at `/api`, the gateway at `/ws` and the MCP
+server for agents at `/mcp`. Open it at
 <http://localhost:3000> exactly: writes and the live socket are accepted
 only from that origin, so `127.0.0.1:3000` would refuse them. The layout,
 and what a real deployment adds, is in [DEPLOY.md](DEPLOY.md).
+
+The API's health is at `/api/health`, which the edge's own health check
+reads. `/version` answers with the web build's name (`{"build": ...}`),
+from `ROBIS_BUILD_ID` when the image was built; built without one it is
+`dev`, and open pages never offer to reload. The stack also offers the
+visitor sandbox at `/try` (`SANDBOX_ENABLED`, on unless set to `0`): one
+click makes a throwaway account with the demo workspace, removed after a
+day.
 
 The images are in [deploy/docker](../deploy/docker). The stack serves plain
 http on 127.0.0.1, so its services run in development mode. Set
@@ -79,17 +88,27 @@ Sign in as `rohit@robis.test` with `robis-demo-password`.
 | `bun test`               | the suite; counts in the roadmap                    |
 | `bun run typecheck`      | every package                                       |
 | `bun run lint`           | Biome                                               |
+| `bun run knip`           | unused files, exports and dependencies              |
+| `bun run docs:links`     | every relative link in the Markdown resolves        |
+| `bun run docs:whats-new` | rewrite the README's Latest and WHATS_NEW.md        |
+| `bun run openapi`        | rewrite docs/openapi.json and docs/API.md           |
 | `bun run loadtest`       | the benchmark in [HOW_IT_WORKS.md](HOW_IT_WORKS.md) |
+| `bun run soak`           | hold many sockets on the gateway, look for leaks    |
 | `bun run screenshots`    | recapture every still image in the README           |
 | `bun run capture:motion` | recapture the README's moving pictures              |
+| `bun run db:stop`        | stop the dev database                               |
 | `bun run db:reset`       | drop and recreate the dev database                  |
 | `bun run db:roles`       | create the app's runtime database role              |
+| `bun run grant:owner`    | make an account owner of every workspace            |
 | `bun run audit:seal`     | sign audit trails from before signing, once         |
 | `bun run audit:erase`    | erase a person's fields from the trail (draft)      |
 | `bun run mail:start`     | local mail inbox, SMTP on port 1025                 |
 | `bun run smoke:stack`    | drive a running container stack                     |
 | `bun run smoke:browser`  | load the stack in Chrome under its security policy  |
+| `bun run smoke:keyboard` | every board action on the stack, keys only          |
+| `bun run smoke:webkit`   | the stack in Safari's engine, as iPhone and desktop |
 | `bun run journeys`       | whole journeys in Chrome against the stack          |
+| `bun run drills`         | break the stack's services, check nothing is lost   |
 | `bun run demo:life`      | keep the demo workspace lively until stopped        |
 | `bun run demo:day`       | one full working day in every demo workspace, once  |
 | `bun run smoke:images`   | check each built image holds only its own packages  |
@@ -99,6 +118,12 @@ real Chrome against the running app. None of them is a mockup.
 `bun run screenshots` needs the development servers above (with
 `NEXT_PUBLIC_ENABLE_SW=1` on the web app and `AUTH_FORGOT_PER_HOUR=100` on
 the API); `bun run capture:motion` needs the container stack.
+
+`bun run smoke:webkit` needs WebKit once:
+`bun run --cwd scripts webkit:install`, as CI does. Playwright is pinned in
+the scripts package, not at the root, so its command runs from there.
+`bun run drills` uses `docker compose`, so it runs where the stack runs;
+`DRILL=worker` runs one drill.
 
 ## What a deployment needs
 

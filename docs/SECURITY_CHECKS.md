@@ -8,27 +8,39 @@ The threat model for the newest surfaces is in
 
 ## In CI, on every push and pull request
 
+The same run also starts every Monday with no push, rebuilding the images
+from their pinned bases without cached layers, so a critical finding
+published since the last push fails a run.
+
 | Check | What it looks at | Fails the build when |
 | --- | --- | --- |
 | Trivy, the repository | every lockfile (`bun.lock`, the Python locks) and every committed file, on the fresh checkout | a critical vulnerability with a fix, or anything that looks like a secret |
-| Trivy, the images | all seven built images, handed over as tarballs | the same, inside an image's layers |
+| Trivy, the images | all seven built images (API, gateway, worker, MCP server, web, ML service, mail sink), handed over as tarballs | the same, inside an image's layers |
 | Image contents | each image's installed packages and files | an image holds another service's dependencies, a source map or an `.env` file |
 | Browser smoke test | the web app in real Chrome under its own policy | a Content-Security-Policy violation, a page that does not hydrate, a missing security header, or an injected script that runs |
 | OWASP ZAP baseline | a passive two-minute spider of the stack's public pages, judged by [`deploy/zap/baseline.conf`](../deploy/zap/baseline.conf) | a rule marked FAIL matches (below) |
-| Browser journeys | sign-up, offline sync, two people on one document, chat, meetings, a guest, a stranger | a guest sees a write control, or a stranger gets anything but not found |
+| Browser journeys | sign-up, offline sync, two people on one document, chat, meetings, a guest, a stranger, a visitor sandbox, a workspace export and an import, and axe on every captured page | a guest sees a write control, a stranger gets anything but not found, a sandbox can invite someone, an export link works twice, or axe reports a serious or critical finding |
 | WebKit smoke test | the landing page, the tour, What's new and a visitor sandbox's board in Safari's engine (Playwright's WebKit), as an iPhone 15 and as desktop Safari | an uncaught page error, a page that scrolls sideways, a short label broken over lines, or a message's or card's menu that does not open |
+| Production mode, over HTTPS | the stack restarted with `NODE_ENV=production`, behind the edge proxy with a throwaway certificate, a fresh audit key and two-factor key, and no demo data; the smoke and browser smoke tests run again | any of those checks fails over HTTPS |
+| Production refusals | the API and worker images started in production with no mail driver, and the API with no audit key | either one starts |
 | Dependabot | the pinned base images | (it opens a pull request with a new digest; CI then scans it) |
 
 The test suite covers the authorisation rules themselves (a non-member
 gets 404, a member without a permission 403) route by route, and the
-rate limits, the audit chain and the token handling.
+rate limits, the audit chain and the token handling. `sandbox.test.ts`
+tries every action a visitor sandbox is refused; `direct-access.test.ts`
+asks every direct message route as each kind of outsider, and fails when
+a route is added without an entry. `service-roles.test.ts` checks that the worker's and gateway's database
+roles cannot read password hashes.
 
 ## The Content Security Policy
 
 Every page gets a policy with a fresh nonce per request (`frontend/middleware.ts`):
 scripts only from this origin and only with the nonce, `strict-dynamic`, no
 `unsafe-inline` or `unsafe-eval` for scripts, no framing, forms only to this
-origin. The WebGL landing page runs under it; the browser smoke test loads
+origin. Scripts may compile WebAssembly (`'wasm-unsafe-eval'`), which the
+camera's face tracker needs; it does not allow `eval` or its kin, and
+connections stay limited to this origin. The WebGL landing page runs under it; the browser smoke test loads
 it and fails on any violation. Anything the web app serves without a policy
 of its own (static files, a 404 for a file name) gets one from the edge
 proxy that allows nothing, except the service worker, whose own policy
@@ -84,9 +96,9 @@ nothing else could work.
 | Redeem it 100 times | An invitation accepted ten times at once makes one membership; export and reset links, recovery codes and keyed writes work once | `attack-list`, `exports`, `two-factor`, `idempotency` |
 | Admin at sign-up | Extra fields at sign-up are ignored; no role above your own can be given | `attack-list`, `authorization` |
 | Guess the login code | Ten tries a minute per caller, and five wrong codes end the challenge | `attack-list`, `two-factor` |
-| Prompt-inject the AI | The model only writes a one-sentence summary, marked as unchecked, that can mention nobody; it can act on nothing | `attack-list`, `triage` |
+| Prompt-inject the AI | Every model feature is off until the operator sets a provider key and an admin turns it on. The triage summary is one sentence, marked as unchecked, that can mention nobody. Sapha, the assistant, reads only through fixed tools in the asker's workspace and writes nothing: a change it suggests is a proposal that runs, through the API as that person, only when they say yes | `attack-list`, `triage`, `sapha-agent` |
 | A script in your username | Usernames take letters, digits, dot and underscore only; names are plain words, React escapes them, and every email is plain text | `attack-list` |
-| Upload a non-photo | Only JPEG, PNG, WebP and AVIF, decoded and re-encoded; anything else is refused | `attack-list`, `attachments`, `avatars` |
+| Upload a non-photo | Pictures are only JPEG, PNG, WebP and AVIF, decoded and re-encoded. An issue also takes PDFs, rewritten without scripts or actions, and text files, only ever served as downloads; anything else is refused | `attack-list`, `attachments`, `avatars`, `pdf-attachments`, `text-files` |
 | `.env` in Git | Only the example is tracked; real ones are ignored | `attack-list` |
 | Query the database | Every query is parameterised; SQL typed into search is searched for as words; Postgres is not published outside the stack | `attack-list` |
 
@@ -97,6 +109,8 @@ nothing else could work.
 - **Signed-out pages only.** The spider does not sign in, so the workspace
   pages are judged by the browser smoke test and the journeys, not ZAP.
 - **Not a penetration test.** Nobody outside the project has tested Robis.
+- **Not the live copy.** CI scans a fresh stack it starts itself, never
+  the copy running at robis.me.
 - **High and lower severities do not fail the build.** Trivy fails only on
   critical findings with a fix; others are left to Dependabot and reading.
 - **HTTPS-only rules.** The ZAP run is over the development stack's plain

@@ -16,12 +16,12 @@ Everything is served from one address, through an edge proxy
                     https://robis.example
                             |
                       edge proxy (Caddy)
-          +-----------------+------------------+
-          |                 |                  |
-          /               /api/*              /ws
-          |                 |                  |
-       web app      API (prefix removed)   realtime gateway
-       :3000             :4000                :4001
+          +-----------------+------------------+-----------------+
+          |                 |                  |                 |
+          /               /api/*              /ws             /mcp/*
+          |                 |                  |                 |
+       web app      API (prefix removed)   realtime gateway   MCP server
+       :3000             :4000                :4001             :4002
                             |                  |
                             +------ Postgres ---+------ worker
                             |                          |
@@ -37,6 +37,12 @@ Everything is served from one address, through an edge proxy
   address is refused at build time.
 - **No CORS.** The API answers only its own origin; no response tells
   another site it may read it.
+- **Health and version through the proxy.** The API's health is at
+  `/api/health` (the edge's own health check reads it); the gateway's
+  `/health` is not routed. `/version` on the web app answers
+  `{"build": ...}`, the `ROBIS_BUILD_ID` build argument the web image was
+  made with, so a page left open on an older build offers to reload. An
+  image built without one answers `dev` and never asks.
 - **Only the proxy is published.** The API, gateway, worker, ML service,
   database and storage are reachable only on the private network.
 - **The proxy is the one trusted hop.** Set `TRUST_PROXY=1` on the API (the
@@ -92,13 +98,15 @@ production onto the stack: `NODE_ENV=production` everywhere, the proxy
 serving HTTPS ([deploy/Caddyfile.production](../deploy/Caddyfile.production))
 with a throwaway certificate from `scripts/smoke/throwaway-tls.ts`, mail
 over STARTTLS to the sink (which the worker trusts through
-`NODE_EXTRA_CA_CERTS`), a fresh audit key and no demo data. CI brings it up
+`NODE_EXTRA_CA_CERTS`), a fresh audit key and two-factor key (the overlay
+refuses to start without either) and no demo data. CI brings it up
 after the development stack and runs the same smoke tests over HTTPS. To
 run it locally:
 
 ```bash
 bun run scripts/smoke/throwaway-tls.ts
 CI_AUDIT_HMAC_KEYS="ci:$(openssl rand -base64 32)" \
+CI_TWO_FACTOR_KEY="$(openssl rand -base64 32)" \
   docker compose -f deploy/compose.yaml -f deploy/compose.production.yaml up -d --wait
 NODE_EXTRA_CA_CERTS=deploy/.tls/ca.pem SMOKE_WEB_URL=https://127.0.0.1:8443 \
   SMOKE_WEB_ORIGIN=https://localhost:8443 bun run smoke:stack
@@ -112,24 +120,25 @@ operator's session and a deploy that briefly runs old and new side by side.
 
 | Service | Connections each | Notes |
 | --- | --- | --- |
-| API | `DB_POOL_MAX` (default 10) | every request resolves a session, then its own queries |
+| API | `DB_POOL_MAX` (default 10) + 4 | every request resolves a session, then its own queries; the 4 are the rate-limit counts' own pool (A6), used once the counts are in Postgres |
 | Gateway | 5 + 1 | the extra one is held open for `LISTEN`; as `robis_gateway` |
-| Worker | 5 | jobs, mail and the audit stream share it; as `robis_worker` |
+| Worker | 5 + 1 | jobs, mail and the audit stream share the 5; the extra one is held open for `LISTEN` on new jobs; as `robis_worker` |
 | ML service | 1 per request in flight | opened and closed per request; as `robis_ml`, which reads only the `ml_issues` view |
 | Migrator, roles CLI | 1 | one-shot, before the services start |
 
-One of each at the defaults is **22**. A budget for N replicas of the API,
+One of each at the defaults is **27**. A budget for N replicas of the API,
 M of the gateway and W of the worker:
 
 ```text
-10N + 6M + 5W + (ML requests in flight) + 1 (migrator) + 5 (operators and slack) <= max_connections
+14N + 6M + 6W + (ML requests in flight) + 1 (migrator) + 5 (operators and slack) <= max_connections
 ```
 
-So 3 API, 2 gateway and 1 worker replicas need about 60, and doubling the
-API to 6 needs about 90, which is where a connection pooler (PgBouncer in
-transaction mode) or a larger `max_connections` should come first. The
-gateway's `LISTEN` connection cannot go through a transaction-mode pooler:
-point it at Postgres directly.
+So 3 API, 2 gateway and 1 worker replicas need about 70, and doubling the
+API to 6 needs about 110, past the default of 100, which is where a
+connection pooler (PgBouncer in transaction mode) or a larger
+`max_connections` should come first. The gateway's and the worker's
+`LISTEN` connections cannot go through a transaction-mode pooler: point
+them at Postgres directly.
 
 ## Migrations that build indexes
 
@@ -235,6 +244,19 @@ run those in a window with writers stopped.
   workspace, made in the last 30 days, also lets its address in, so the gate
   is as tight as who may invite. Use it to run in public before the terms,
   privacy, retention and minimum age review is done.
+- Optionally the ML service: `ML_SERVICE_URL` and `ML_SERVICE_TOKEN` on the
+  API, the same token as `ROBIS_ML_TOKEN` on the service, which refuses to
+  start without one ([robis-ml/README.md](../robis-ml/README.md)). Without
+  it the composer shows no duplicate or priority hints and drafting a
+  project plan answers 503. `ML_TIMEOUT_MS` (default 600) bounds a hint,
+  `ML_PLAN_TIMEOUT_MS` (default 8000) a plan.
+- `SANDBOX_ENABLED` on the API: with `1`, a visitor can try Robis at `/try`
+  without an invite code, in a throwaway account holding the demo
+  workspace, refused anything that reaches outside it and removed after 24
+  hours (at most 3 an hour from one network, 40 an hour in all and 200 alive
+  at once). Off unless set. The compose stack sets it to `1` unless the
+  environment says `SANDBOX_ENABLED=0`, so the server layer has it on too;
+  the tunnel layer sets `1` outright.
 - For a public release notes page reported as abuse:
   `bun run release-notes:take-down <its address>`, run with the database
   owner's connection, takes it down without the workspace and records that
@@ -278,7 +300,7 @@ so check each one's current terms before relying on it.
 6. **Backups.** A nightly `pg_dump` from the machine, kept off it (Oracle's
    free object storage, for one), and one restore tried and timed.
 7. **Watching it.** The Prometheus rules and runbook already in the
-   repository; a free uptime check on `/health` for when the machine is
+   repository; a free uptime check on `/api/health` for when the machine is
    down.
 
 ### From your own computer
@@ -315,6 +337,15 @@ What it sets up (`deploy/compose.tunnel.yaml`, on top of the server layer):
   trusts exactly two hops (`TRUST_PROXY=2`), so a header a visitor writes
   cannot move them past a limit, and neither can a request another of the
   stack's services makes to the edge.
+- **A visitor sandbox.** The tunnel layer turns `SANDBOX_ENABLED` on, so
+  anyone who reaches the address can try Robis at `/try` without an invite
+  code (see the sandbox entry above).
+- **Each start names its build.** `start` builds the images with
+  `ROBIS_BUILD_ID` set to the time in UTC (`20261223031835`, say) unless
+  it is already set (letters, digits, dots, dashes and underscores only),
+  so `/version` names it and pages left open on the old build offer to
+  reload. Once everything is up it waits up to a minute for
+  `https://<address>/api/health` to answer before saying Robis is online.
 - **Optionally, a lock in front of it.** With `TUNNEL_ALLOWED_MAIL` set on
   the first start (addresses or `*@domain`, comma-separated), Cloudflare
   sends each visitor a one-time code and lets only those addresses reach
@@ -400,6 +431,9 @@ What changes and what does not:
   that has not been tried with Robis yet.
 - **Still online only while the computer is awake,** and the same layer
   underneath: production settings, no port published, the ingress network.
+  `tunnel.sh` adds `deploy/compose.tunnel-named.yaml` on top whenever
+  `deploy/.env.tunnel` holds a token; it runs the same cloudflared image
+  with `tunnel run` and the token in its environment.
 - **Tried and not tried.** The layer, the switch from a quick tunnel and
   the refusals of a bad domain or token were tried with a stand-in token,
   which cloudflared rejects, and then the real switch: a running copy moved
@@ -414,7 +448,9 @@ What changes and what does not:
 
 `scripts/deploy/backup.sh` copies the database (pg_dump's own format) and
 the uploaded files into `~/Backups/Robis`, a folder only your user can
-open, keeping the newest 14. `tunnel.sh watch` runs it once a day.
+open, keeping the newest 14. `tunnel.sh watch` runs it once a day
+(`backup.sh due`, which backs up only if there is none from the last 24
+hours).
 
 ```sh
 sh scripts/deploy/backup.sh          # back up now

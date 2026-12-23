@@ -70,10 +70,12 @@ as they work.
 reschedule-clears-answers, cancel-not-delete. Next up in the top bar names
 the meeting under way or within the hour, in any of your workspaces.
 
-**Home.** Today and Workspaces as two sections under the greeting. Today
-fits one screen on a laptop: assigned to you, Your day (the rest of the day
-planned around meetings in fifty-minute focus blocks) and mentions side by
-side.
+**Home.** Today and Workspaces as two sections under the greeting, beside a
+low river of the last two weeks of activity across your workspaces. Today
+is a set of cards each person may show, hide and order (Catch me up, Needs
+you, Your day, Mentions, Meetings today, Yours by board), kept with the
+account. Your day plans the working day from nine to six around meetings
+in fifty-minute focus blocks, and opened early it waits for the morning.
 
 **Search, notifications, background work.** Postgres full-text search over
 issues, documents, comments, chat, space threads and replies, and meetings; a
@@ -98,8 +100,9 @@ fresh workspace reproduces issues, comments and labels. Account deletion
 **Accessibility and languages (C9).** axe-core checks every
 page the screenshot script captures, on three themes, in CI, and fails on
 serious or critical findings; the contrast, naming and keyboard problems
-it found are fixed. The landing field stills when reduced motion is turned
-on, even with the page open. Every dialog works by keyboard and is named
+it found are fixed. Nothing on the landing page moves when reduced motion
+is turned on, even with the page open, and the journey checks that its
+tiles stay still. Every dialog works by keyboard and is named
 for screen readers, checked by a journey. Strings live in typed message
 files, English and Spanish (written during the build, not yet read by a
 native speaker), chosen on the account page or from the browser; every
@@ -114,8 +117,9 @@ and a comment written then is sent once on reconnect, checked at phone
 size with the network off. A photo, link or words shared from another
 app become an issue on the board picked, through the same offline queue.
 On a phone a workspace works like an app: a tab bar at the bottom for
-Feed, Boards, Chat, Inbox and Search, a one-row bar at the top and only
-the middle scrolling, with text boxes at 16px so iOS does not zoom in. A
+Feed, Boards, Chat, Inbox and Search, in an order each person can change
+on the account page, a one-row bar at the top and only the middle
+scrolling, with text boxes at 16px so iOS does not zoom in. A
 Download page shows how to install Robis on the device in hand.
 
 **Integrations (C7).** Outgoing webhooks per workspace:
@@ -192,7 +196,7 @@ chat, post, react, comment and move work along from written lines,
 through the API. `bun run demo:day` fills the local stack once with a
 full working day in every demo workspace. Development only.
 
-**Browser journeys (E1).** Seven whole journeys in real Chrome against
+**Browser journeys (E1).** Twenty-six whole journeys in real Chrome against
 the container stack, in CI on every push and pull request, each with
 fresh accounts in Chromes of their own. A queue made to send nothing
 fails the offline journey. A WebKit smoke test opens the landing page, the
@@ -202,7 +206,28 @@ and as desktop Safari.
 **Operations.** Prometheus metrics on the API and gateway, a load harness with
 published numbers, a screenshot script that drives a real browser.
 
-**Presentation.** A landing page, a short README, 28 captured screenshots.
+**Presentation.** A landing page rebuilt on 2026-12-23: it opens dark on
+the name, whose letters answer the pointer and which docks into the header
+as the page turns to day; then the promise over a board whose tiles can be
+dragged, a dark chapter of the questions a team asks, a lime chapter with
+the answers, four feature tiles with small moving scenes of the app, a
+grid of the rest of the app, questions as folder tabs, and the way in. Its
+motion pauses off screen and in hidden tabs and stops under reduced
+motion. Also a README and 37 screenshots captured from the running app
+(between 29 October and 21 November, so some screens have changed since).
+
+**The look (2026-12-22 and 23).** Nine themes; new workspaces start on
+Midnight with a lime accent, and the public pages wear Paper, black on a
+soft grey-white. A colour family of six tints, each a block and an ink
+held over 7:1, gives avatars, boards, spaces, home cards and calendar
+meetings a colour of their own. Priority is a plain word so red means
+overdue. The rules are in [DESIGN.md](DESIGN.md).
+
+**Visitor sandbox.** `/try` makes a workspace already in use, for a day,
+with no account. By contract it may not reach people outside it, send to
+an address or URL, make anything public, outlive itself, store a lot or
+cost money (`shared/contracts/src/sandbox.ts`), and its other writes are
+counted an hour.
 
 **Machine learning.** `robis-ml/`: duplicate detection and priority triage,
 behind a service token, wired into the issue composer. Typing a title shows
@@ -256,8 +281,8 @@ kind, with its split stratified by kind and topic and committed before the
 report; a test freezes the test half to the report alone. Results are in
 the ML README: `char_wb 3-5` again had fewer hard-negative false alarms (1 of
 15 against 5 of 15) and neither model found a lexical gap (0 of 10). It was
-written by the AI assistant that built the model, at the owner's request,
-so it is not independent. What remains is a second author following
+written by the same author as the model, at the owner's request, so it
+is not independent. What remains is a second author following
 `robis-ml/robis_ml/datasets/independent/GUIDE.md` without seeing the model.
 
 ### 2. Stemming, then embeddings, for the lexical gap
@@ -383,8 +408,8 @@ with its own threat model, not as a flag on `workspaces`.
 **Conferencing.** Robis stores a link. Minting rooms would put a third party
 in the request path and imply a provider relationship that does not exist.
 
-**Microservices beyond the four that exist.** The API, gateway and worker are
-split because they have genuinely different runtime shapes. Splitting further
+**Microservices beyond those that exist.** The API, gateway, worker and MCP
+server are split because they have genuinely different runtime shapes. Splitting further
 would add network calls between things that share a transaction today.
 
 **Kubernetes manifests nobody has run.** Writing deployment configuration that

@@ -13,21 +13,28 @@ American reader still sees the month first.
   `.one` and `.other` is chosen by the language's own plural rules.
 - `frontend/lib/i18n/messages/es.ts`: the same keys in Spanish. Written
   during the build and not yet read by a native speaker.
-- `frontend/lib/i18n/format.ts`: the only place dates, times and numbers
-  are formatted. Nothing else calls `Intl` or `toLocaleString`.
+- `frontend/lib/i18n/format.ts`: dates, times and numbers in the viewer's
+  locale. A screen that has moved formats through it; many screens not yet
+  moved still call `Intl` or `toLocaleString` themselves, most with a fixed
+  `en-GB`, and change to `format.ts` as they move.
 
-The app shell, the calendar, Spaces and the language picker are in the
-message files. Other screens still hold their English in place; each moves
-the same way, a key at a time, and a screen half moved still reads, since a
-missing translation falls back to English.
+The sidebar, the calendar, Spaces and the language picker are in the
+message files. Other screens still hold their English in place;
+each moves the same way, a key at a time, and a screen half moved still
+reads, since a missing translation falls back to English. The `languages`
+journey (`scripts/journeys/languages.ts`) picks Spanish on the account page
+in Chrome and checks the sidebar, the calendar, the page's `lang` and the
+dates follow, and stay after a reload.
 
 ## Adding a language
 
 1. Add its code to `LOCALES` and its own name to `LOCALE_NAMES` in
    `frontend/lib/i18n/locales.ts`, with a fallback region.
 2. Copy `es.ts` to the new code and translate every value. The type
-   refuses a file with a key missing, and `tests/i18n.test.ts` refuses one
-   whose placeholders differ from the English.
+   refuses a file with a key missing. `tests/i18n.test.ts` names Spanish
+   alone, so add the new file to its checks: they refuse a key missing or
+   extra, placeholders that differ from the English, half a plural pair, an
+   empty value or a long dash.
 3. Register it in `MESSAGES` in `frontend/lib/i18n/translate.ts`.
 
 ## Using it in a component

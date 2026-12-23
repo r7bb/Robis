@@ -1,7 +1,10 @@
 # Design
 
-How the signed-in app looks, and why. The landing pages have their own
-direction (features/landing) and are left out of everything below.
+How the signed-in app looks, and why. The public pages (the landing page,
+How it works, What's new, Download and Status) have their own direction in
+`features/landing` and are left out of most of what follows; they wear
+Paper's colours (`[data-paper]` in `app/globals.css`) and share the colour
+family below.
 
 ## Direction: quiet precision
 
@@ -117,17 +120,20 @@ with quiet rows rather than a grid of boxes.
 ## Colour use per theme
 
 The themes themselves (surface, raised, border, three text tones, accent)
-are defined in `shared/contracts/src/themes.ts` and tested for WCAG AA. The
-refresh does not change them; it changes how much of each is used.
+are defined in `shared/contracts/src/themes.ts`, and `tests/themes.test.ts`
+holds body text and button text to 4.5:1 on the page and on a card. Nine
+themes, chosen per workspace; a new workspace starts on `DEFAULT_THEME`,
+which is Midnight.
 
 | Theme | Scheme | Accent's job | Notes |
 | --- | --- | --- | --- |
-| Midnight | dark | Cobalt for the primary action, selection, focus (indigo until 2026-12-23) | The default; warm neutrals |
+| Midnight | dark | Bright lime, near-black words on it (indigo, then briefly cobalt, until 2026-12-23) | The default; warm neutrals |
+| Paper | light | Black buttons with near-white words; a deep green for accent words and focus rings | A soft grey-white page with cards a step lighter, so the colour on screen is the work and the colour family; the public pages wear the same values |
 | Graphite | dark | Teal | Dark ink on the accent (`accent-contrast`) |
 | Forest | dark | Green | Dark ink on the accent |
 | Ember | dark | Orange | Dark ink on the accent |
 | Orchid | dark | Magenta | Dark ink on the accent |
-| Daylight | light | Cobalt | Tinted shadows; status colours deepen (C9) |
+| Daylight | light | Deep green, Midnight's lime taken dark enough to show as a line on white | Tinted shadows; status colours deepen (C9) |
 | Mist | light | Periwinkle | Tinted page, lighter cards |
 | Meadow | light | Deep green | Tinted page, lighter cards |
 
@@ -135,11 +141,43 @@ On every theme: selection is `accent/10` to `accent/15` with `content` text,
 focus is a 2px `accent-soft` ring, and the one solid accent fill on a screen
 is its primary action.
 
+## The colour family
+
+Six tints (lime, coral, sky, sage, amber, lilac) for blocks of colour:
+cards, tiles, avatars and calendar meetings, never running text. Each is a
+block (`--tint-<name>`) and the ink that goes on it (`--tint-<name>-ink`),
+defined in `app/globals.css` and used as `bg-tint-<name>` and
+`text-tint-<name>-ink`. Dark schemes get deep blocks with bright ink; light
+schemes, the public pages and anything marked `data-tints="bright"` get
+bright blocks with near-black ink. `tests/tints.test.ts` holds every pair
+over 7:1.
+
+A tint carries identity, not meaning, so none stands for a status.
+`lib/tints.ts` chooses one: `tintOf(id)` gives a person, board or space
+the same tint on every screen, `tintAt(n)` colours a list in order, and
+`markLetter(name)` gives the letter on a tinted mark. In the app:
+
+- **Avatars** without a photo show the person's initials on their tint.
+- **Boards and spaces** wear a tinted square with their first letter, in
+  the sidebar, at the top of a board, on the home's boards card and on
+  Spaces.
+- **Home cards** each have a title band in their own tint.
+- **Calendar meetings** are solid tint blocks.
+
+## Priority and red
+
+Priority is written as a plain word, rose for Urgent and amber for High,
+with no pill around it, so red on a card means overdue and nothing else.
+
 ## Motion
 
 One curve (`--ease`, an ease-out quint) and three durations: `--micro` for
 colour, `--quick` for something moving a short way, `--entrance` for a
-reveal. Presses scale to 0.98; cards lift by 1px on hover. All of it sits
+reveal. Inside the app they are 140, 200 and 300ms; the public pages keep
+longer ones (230, 280 and 460ms). Presses scale to 0.98; cards lift by 1px
+on hover. Nothing overshoots: a card that lands settles without a bounce,
+and an item someone else just changed or that just arrived shows a thin
+inset ring that fades over 900ms instead of a glow. All of it sits
 behind `motion-safe:` or `prefers-reduced-motion: no-preference`, and
 nothing loops: an endless animation keeps the screen redrawing and costs
 battery.

@@ -13,10 +13,10 @@ Written to be checkable. Every row names a file you can open.
 | | |
 | --- | --- |
 | Services | 5 (web, API, realtime gateway, worker, MCP server for agents) plus an optional ML service |
-| Database tables | 18 |
-| HTTP endpoints | 268 |
+| Database tables | 117 |
+| HTTP routes with a contract | 433, listed in [docs/API.md](docs/API.md) |
 | Tests | Counted in [docs/ROADMAP.md](docs/ROADMAP.md), the one place they are kept |
-| Screenshots | 35, all captured from the running app |
+| Screenshots | 37, all captured from the running app (between 29 October and 21 November 2026) |
 | Measured throughput | ~3,600 req/s, zero errors |
 
 ---
@@ -37,13 +37,14 @@ Written to be checkable. Every row names a file you can open.
 | Password reset by email, single-use token | `backend/api/src/routes/auth-recovery.ts` |
 | Email verification | same |
 | Change name, username or password | `backend/api/src/routes/auth.ts` |
+| Change email address through a link sent to the new one, and an email whenever how you sign in changes | `backend/auth/src/email-change.ts`, `backend/api/src/routes/email-change.ts`, `backend/worker/src/account-change-mail.ts` |
 | Rate limiting, per caller (IPv6 by its /64) and per recipient address, with growing waits after wrong passwords; counted in Postgres in production, so every API instance shares one budget | `backend/api/src/plugins/rate-limit.ts`, `backend/api/src/plugins/rate-store.ts`, `backend/api/src/plugins/sign-in-waits.ts` |
 | App-specific `@usernames`, checked as you type, changeable | `shared/contracts/src/usernames.ts`, `backend/api/src/routes/auth.ts` |
 | Lookalike usernames refused, released names held 90 days, mentions kept pointing at the person meant | `backend/database/src/usernames.ts`, `backend/api/src/routes/comments.ts` |
 | Age confirmation at sign-up, enforced by the API (threshold is a placeholder for legal review) | `shared/contracts/src/schemas.ts` |
 | What each account agreed to and when, asked again when the terms change; given usernames confirmed once | `shared/contracts/src/consent.ts`, `backend/api/src/routes/consent.ts`, `frontend/features/account/consent-flow.tsx` |
 | Draft terms and privacy pages, marked for legal review | `frontend/app/terms/`, `frontend/app/privacy/` |
-| A picture before anything else: upload, camera, or a generated pattern, and the same picker in Account to change it later | `frontend/app/welcome/`, `frontend/features/welcome/avatar-picker.tsx`, `backend/api/src/routes/avatars.ts` |
+| A picture before anything else: upload, camera, or initials on a tint of the colour family, and the same picker in Account to change it later | `frontend/app/welcome/`, `frontend/features/welcome/avatar-picker.tsx`, `backend/api/src/routes/avatars.ts` |
 | An operator-set password (`grant:owner`) replaced by the owner's own at their first sign-in | `scripts/db/grant-owner.ts`, `frontend/features/account/password-step.tsx`, `backend/api/src/routes/auth.ts` |
 | Photos re-encoded to 512 px WebP with all metadata removed, location included | `backend/api/src/media/images.ts` |
 | Photos served only to people who share a workspace (404 otherwise) | `backend/api/src/routes/avatars.ts` |
@@ -57,10 +58,10 @@ second "consumed" state to get wrong.
 
 | Feature | Where |
 | --- | --- |
-| Live home after sign-in, in two sections: Today fits one screen on a laptop (assigned to you, Your day, mentions), and Workspaces holds the tiles with activity and presence; a field that ripples with live events and the latest live event above both | `frontend/app/workspaces/page.tsx`, `frontend/features/home/home-sections.tsx`, `backend/api/src/routes/overview.ts` |
-| Your day: the rest of today to six o'clock, meetings in their places and fifty-minute focus blocks on your open issues between them | `frontend/features/home/day-plan.ts`, `frontend/features/home/your-day.tsx` |
+| Live home after sign-in: a greeting with live counts beside a low river of two weeks of activity across your workspaces, one band per workspace, rippling as teammates work; then Today (cards each person shows, hides and orders with Edit home, kept with the account: Catch me up, Needs you, Your day, Mentions, Meetings today, Yours by board, each with a title band in its own tint) and Workspaces | `frontend/app/workspaces/page.tsx`, `frontend/features/home/home-hero.tsx`, `frontend/features/home/home-widgets.ts`, `backend/api/src/routes/overview.ts` |
+| Your day: the working day from nine to six (opened earlier, it waits for the morning), meetings in their places and fifty-minute focus blocks on your open issues between them, the first five shown and the rest behind Show more | `frontend/features/home/day-plan.ts`, `frontend/features/home/your-day.tsx` |
 | Next up in the top bar: the meeting under way or starting within the hour, with Join | `frontend/lib/next-meeting.ts`, `frontend/features/workspace/next-meeting-chip.tsx` |
-| On a phone a workspace is an app: a tab bar for Feed, Boards, Chat, Inbox and Search, a one-row top bar, only the middle scrolls, 16px text boxes so Safari does not zoom | `frontend/features/workspace/app-tabs.tsx`, `frontend/lib/app-tabs.ts`, `frontend/app/globals.css` |
+| On a phone a workspace is an app: a tab bar for Feed, Boards, Chat, Inbox and Search, in an order each person can change on the account page (Phone tabs), a one-row top bar, only the middle scrolls, 16px text boxes so Safari does not zoom | `frontend/features/workspace/app-tabs.tsx`, `frontend/lib/app-tabs.ts`, `frontend/app/globals.css` |
 | A board's filters behind one Filter button, the filters in use shown as words you can remove | `frontend/features/board/board-filters.tsx`, `frontend/features/board/filter-chips.ts` |
 | A Download page for the installable app | `frontend/app/download/` |
 | Create workspaces, invite members, set roles | `backend/api/src/routes/workspaces.ts`, `members.ts` |
@@ -73,11 +74,13 @@ second "consumed" state to get wrong.
 | Four roles (OWNER, ADMIN, MEMBER, GUEST) | `shared/contracts/src/rbac.ts` |
 | One declarative permission matrix, 30+ permissions | same |
 | 404-not-403 for non-members | `backend/api/src/plugins/authz.ts` |
-| Eight per-workspace themes: five dark, Daylight, and two tinted light ones (Mist, Meadow) that are not all white, each held to 4.5:1 | `shared/contracts/src/themes.ts` |
+| Nine per-workspace themes: five dark (Midnight, the default for a new workspace, with a lime accent; Graphite, Forest, Ember, Orchid) and four light (Paper, black on a soft grey-white, which the public pages also wear; Daylight; Mist and Meadow, tinted rather than white), each held to 4.5:1 | `shared/contracts/src/themes.ts`, `tests/themes.test.ts` |
+| The colour family: six tints (lime, coral, sky, sage, amber, lilac), each a block and an ink held over 7:1, deep in dark schemes and bright in light ones; avatars without a photo show initials on their tint, boards and spaces wear a tinted square with their first letter, home cards a tinted title band, calendar meetings solid tint blocks; a tint comes from an id, so a thing has the same colour everywhere | `frontend/lib/tints.ts`, `frontend/app/globals.css`, `tests/tints.test.ts` |
 | Tamper-evident audit trail: per-workspace sequence, chain signed with an HMAC key held outside the database, append-only by trigger and by the app's database role | `backend/database/src/audit.ts`, `audit-keys.ts`, `roles.ts` |
 | Signed verification checkpoints, so a check walks only what is new; reads, exports and checks recorded | `backend/database/src/audit-checkpoints.ts`, `backend/api/src/routes/audit.ts` |
 | Tombstone of a deleted workspace's trail (length and last hash) | migration 0017 |
 | A six-slide tour at `/start` before sign-up: sourced quotes, a desk to sort, a tunnel that holds notes, trackpad swipes | `frontend/features/start/` |
+| The landing page: opens dark on the name, whose letters answer the pointer, while the R's tiles gather into the mark and the name docks into the header as the page turns to day; then "Where your team ..." with its last words changing, over a board whose tiles can be dragged between lanes; a dark chapter of the questions a team asks; a lime chapter with the answers; four feature tiles with small scenes of the app; a grid of the rest of the app; questions as folder tabs; the way in. Motion pauses off screen and in hidden tabs, and nothing moves under reduced motion | `frontend/app/page.tsx`, `frontend/features/landing/` |
 | Security view for admins: filter, chain check, export as JSON lines | `frontend/features/security/` |
 | SIEM stream over HTTPS, at-least-once with an idempotency key per event | `backend/worker/src/audit-stream.ts` |
 | Emails shown only to admins; teammates see usernames | `backend/api/src/routes/members.ts` |
@@ -153,7 +156,7 @@ they need rather than in the matrix.
 | Story reactions: six quick ones under someone else’s story, one each, changed or taken back; only the author sees who reacted | `backend/api/src/routes/stories.ts`, `frontend/features/stories/story-reactions.tsx` |
 | Words and stickers on story photos (six colours, bare or boxed, dragged and sized), the photo editor for feed posts in 4:5, and Edit carrying on from the last edit | `frontend/lib/photo-edit/overlays.ts`, `frontend/features/photo-editor/text-panel.tsx`, `frontend/features/photo-editor/preview.tsx` |
 | Typing in chat: who is typing in the open channel, passed through the gateway and never stored, never to guests | `backend/realtime/src/typing.ts`, `frontend/features/chat/use-typing.ts` |
-| Live arrivals: new posts and messages slide in with a glow, cards changed by others glow on the board, the Inbox count bumps as it rises, and a double-tap celebrates a photo post; all once, none looping | `frontend/lib/use-arrivals.ts`, `frontend/features/board/card-motion.ts`, `frontend/features/feed/post-card.tsx` |
+| Live arrivals: new posts and messages slide in with a thin ring that fades over 900ms, cards changed by others show the same ring on the board, the Inbox count bumps as it rises, and a double-tap celebrates a photo post; all once, none looping | `frontend/lib/use-arrivals.ts`, `frontend/features/board/card-motion.ts`, `frontend/features/feed/post-card.tsx` |
 | On a phone, a board's columns sit side by side, each nearly the screen's width, snapping a column at a time (not while a card is carried), with their names and counts above to jump between them | `frontend/features/board/project-board.tsx`, `frontend/features/board/column-jump.tsx` |
 | Move a card with a finger: a held press lifts it, a copy follows the finger, the slot opens where it will land, the board scrolls near an edge, and a quick swipe still scrolls | `frontend/features/board/touch-drag.ts`, `frontend/features/board/board-drag.ts` |
 | On a phone, the issue peek, the chat and Sapha swiped towards the right edge, and the menu towards the left, follow the finger and close when let go far enough or flicked; a scroll, a field or a sideways strip keep their touches | `frontend/lib/swipe-away.ts`, `frontend/lib/use-swipe-away.ts` |
@@ -170,6 +173,16 @@ they need rather than in the matrix.
 | Sub-issues from a list: the bullets, numbers or checkboxes in a description made sub-issues in one press, up to 25, those already there skipped | `shared/contracts/src/list-items.ts`, `backend/api/src/routes/sub-issues-from-list.ts`, `frontend/features/issues/sub-issues-from-list.tsx` |
 | Due filter on the board: overdue (open work only), today, this week (today and six days on) or none, on the asker's calendar, in the link and saved views, the API's list reading it the same way | `shared/contracts/src/due-filter.ts`, `frontend/lib/board-filter.ts`, `backend/api/src/routes/issues.ts` |
 | Comment threads with `@mentions` | `backend/api/src/routes/comments.ts` |
+| A board as a table or a timeline as well as columns: the table sorts, groups by status, priority, assignee or cycle, folds a group with its estimate total in the heading and shows the columns chosen per board; the timeline lays due days and cycles week by week; the view is kept in the link | `frontend/features/board/board-table.tsx`, `frontend/features/board/table-group.ts`, `frontend/features/board/table-columns.ts`, `frontend/features/board/board-timeline.tsx` |
+| Saved views keep every filter and the layout (view, order, grouping), are renamed in place and open from the command palette | `backend/api/src/routes/saved-views.ts`, `frontend/features/board/saved-views.tsx`, `frontend/features/board/use-saved-views.ts` |
+| A shorter board header: the name and description on one line, then quick add, Mine, Filter and Order, with the board's other actions under More; each column's options button holds its limit and fold | `frontend/features/board/column-head.tsx`, `frontend/lib/overflow-fit.ts` |
+| Issues that wait on others: Blocked and what it waits on on a card, Holds up N on a card others wait on, a Blocked filter, order by what frees the most, where a chain of waiting starts, and a notice when your issue becomes blocked or free to start | `frontend/features/board/board-blocks.ts`, `frontend/features/issues/block-link.ts`, `frontend/features/issues/blocked-by.tsx`, `backend/api/src/issues/` |
+| Watch a board to hear of each issue that arrives on it, filed there or accepted from triage; the boards you watch are listed on the account page | `backend/api/src/routes/board-watch.ts`, `backend/api/src/issues/board-arrival.ts`, `frontend/features/board/watch-board.tsx` |
+| The issue page in the workspace frame, its properties in a rail of quiet rows, sticky on the right when the issue has room for two columns; time in each status from the audit trail | `frontend/features/issues/issue-properties.tsx`, `backend/api/src/issues/status-times.ts` |
+| Pin a comment to the top of an issue | `backend/api/src/routes/comment-pins.ts`, `frontend/features/issues/pinned-comment.tsx` |
+| Labels page: descriptions, usage counts, the issues with a label, merge one label into another | `backend/api/src/routes/labels.ts`, `frontend/features/labels/` |
+| Plan a project: describe an app and the people, answer the planner's questions, edit a lane per person, then file it as an issue with sub-issues, assignees, estimates, due days in working days and blocked-by links | `frontend/features/plans/`, `backend/api/src/routes/plans.ts`, `robis-ml/robis_ml/planner/` |
+| Days off and time away: a workspace's days off kept by an admin, each person's own days away on their account page, shown on the calendar, on name hovers and in assignee lists; plans and due days step round them | `frontend/features/work-days/`, `backend/api/src/routes/time-off.ts` |
 | Images, PDFs and text files (.txt, .log, .csv, .md) on issues and comments: upload, camera, paste, drop onto the page, share from a phone, members only; a PDF rewritten without its metadata, a text file checked as UTF-8, both downloaded under their names | `backend/api/src/routes/attachments.ts`, `backend/api/src/media/pdf.ts`, `frontend/features/issues/attachments.tsx` |
 | Images added offline wait on the device and upload exactly once | `shared/sync/src/engine.ts` |
 | Storage port: local disk or any S3-compatible store, no public URLs | `backend/storage/src/index.ts` (`@robis/storage`) |
@@ -187,6 +200,9 @@ they need rather than in the matrix.
 | Message history, paged backwards | `backend/api/src/routes/channels.ts` |
 | Author deletes own, admin moderates any | same |
 | Day separators and author grouping | `frontend/features/chat/message-list.tsx` |
+| Rooms as tabs along the top of the chat panel, each tab's hover card the room's last message, Alt-Up and Alt-Down to step along them, and an All rooms arrow once they overflow | `frontend/features/chat/room-tabs.tsx`, `frontend/features/chat/room-tab-tools.tsx` |
+| A card for issue keys in messages: resting on a key, or reaching it with Tab, shows its title, status, assignee, due day and Blocked, reading the issue only while the card shows | `frontend/features/chat/issue-hover-card.ts`, `frontend/features/chat/issue-hover-card.tsx` |
+| Direct messages, one to one or in groups of three to eight, behind an owner's switch: their own tables, never readable by admins in the app or the export, search over your own, a one-time download, retention an owner may set, blocking and reports | `backend/api/src/direct/`, `frontend/features/direct/` |
 | Realtime delivery | `shared/contracts/src/events.ts` |
 | Web addresses in messages, posts, comments, descriptions and threads are links (http and https only, split from the text, opened with noopener) | `frontend/lib/web-links.ts`, `frontend/components/linked-text.tsx` |
 | Reading up a room: a way back to the newest message counting what arrived meanwhile; Copy text and Copy link on each message | `frontend/features/chat/message-list.tsx`, `frontend/features/chat/copy-message-link.tsx` |
@@ -263,6 +279,7 @@ JavaScript.
 | Full-text search over issues, documents, comments, chat messages, space threads and replies, and meetings | `backend/database/src/search.ts` |
 | Stored generated `tsvector` columns | `backend/database/src/schema.ts` |
 | Notification inbox with dedupe | `backend/api/src/routes/notifications.ts` |
+| The inbox in three tabs: Priority (what needs you, ranked, with why each entry is there), Other and Later; an empty Priority tab, once read, says "You're clear" and what lands there next | `frontend/lib/inbox-tabs.ts`, `frontend/lib/priority-inbox.ts` |
 | Search from anywhere: / puts the caret in the search box (a board keeps / for its palette), and the box offers your last five searches when opened empty, kept on the device and gone at sign-out | `frontend/features/workspace/search-key.tsx`, `frontend/lib/recent-searches.ts` |
 | Notifications that land where they point: a mention in a post opens the feed at the post, a comment opens the issue at the comment (inbox and email), and an issue, cycle or release due is worded as it is read (tomorrow, today, past) | `frontend/lib/notification-text.ts`, `backend/worker/src/notification-mail.ts` |
 | Snooze and Remind me: an entry put off waits under Later and comes back unread; a reminder of an issue, message or thread is a snoozed note to yourself, pushed at its time; times in plain words | `backend/api/src/routes/reminders.ts`, `shared/contracts/src/when.ts`, `frontend/components/inbox-entry.tsx` |

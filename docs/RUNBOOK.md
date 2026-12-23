@@ -51,9 +51,12 @@ minutes.
    heartbeat file), and how many are there?
 2. What is waiting: `select kind, count(*) from jobs where status = 'pending' and run_at <= now() group by kind`.
    One kind piling up points at that handler or what it calls (mail, push,
-   the MCP server).
-3. `robis_jobs_total` by kind and outcome: a kind that is `retrying` over and
-   over is failing, not slow.
+   the MCP server). Six kinds are run by the API, not the worker:
+   `automation.evaluate`, `workspace.export`, `repeats.run`,
+   `sandboxes.remove`, `update-drafts.weekly` and `workflow.weekly_update`.
+   One of those piling up points at the API.
+3. `robis_jobs_total` by kind and outcome (the worker's own jobs): a kind
+   that is `retrying` over and over is failing, not slow.
 
 ## RobisOldestJobWaiting
 
@@ -117,12 +120,14 @@ for ten minutes: changes still save, but nobody sees them arrive.
 ## RobisMlDown
 
 **ticket.** Most calls to the ML service have failed for ten minutes, so
-the composer shows no duplicate or priority hints. Nothing else depends on
-it.
+the composer shows no duplicate or priority hints, and drafting a project
+plan answers 503 (`planner_unavailable`) with an offer to try again.
+Nothing else depends on it.
 
-1. `robis_ml_requests_total` by outcome: `unreachable` means no answer in
-   time (the service, the network, `ML_TIMEOUT_MS`); `error` means it
-   answered with a failure.
+1. `robis_ml_requests_total` by outcome (hints and plan drafts both count):
+   `unreachable` means no answer in time (the service, the network,
+   `ML_TIMEOUT_MS` for hints, `ML_PLAN_TIMEOUT_MS` for plans); `error`
+   means it answered with a failure.
 2. The ML service's JSON log lines and its `/health`.
 3. Its token: `ML_SERVICE_TOKEN` on the API must match the service's, or
    every call is refused.

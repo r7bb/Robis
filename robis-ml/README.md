@@ -27,6 +27,12 @@ uv pip install --python .venv/bin/python --require-hashes -r requirements-dev.lo
 ROBIS_ML_ALLOW_ANONYMOUS=1 .venv/bin/python -m uvicorn robis_ml.service:app --port 8000
 ```
 
+The service reads issues from `DATABASE_URL`, by default the development
+database `bun run db:start` runs (`postgres://robis:robis@localhost:5433/robis`).
+`ROBIS_ML_MODEL_DIR` says where the embedding model's files are (by default
+`.models/all-MiniLM-L6-v2` here), and `OTEL_EXPORTER_OTLP_ENDPOINT`, if set,
+sends traces to a collector.
+
 ## Possible duplicates
 
 Nearest neighbours in TF-IDF space. Unsupervised, so it works the moment a
@@ -100,12 +106,12 @@ Wilson 95% intervals:
 
 | At 0.40, test half | Rate | 95% interval | Count |
 | --- | --- | --- | --- |
-| Precision | 0.79 | 0.57–0.91 | 15 / 19 hints |
-| Recall | 0.62 | 0.43–0.79 | 15 / 24 pairs |
-| Recall, paraphrases | 0.88 | 0.66–0.97 | 15 / 17 |
-| **Recall, lexical gaps** | **0.00** | 0.00–0.35 | 0 / 7 |
-| False alarms, hard negatives | 0.36 | 0.15–0.65 | 4 / 11 queries |
-| False alarms, unrelated | 0.00 | 0.00–0.35 | 0 / 7 queries |
+| Precision | 0.79 | 0.57-0.91 | 15 / 19 hints |
+| Recall | 0.62 | 0.43-0.79 | 15 / 24 pairs |
+| Recall, paraphrases | 0.88 | 0.66-0.97 | 15 / 17 |
+| **Recall, lexical gaps** | **0.00** | 0.00-0.35 | 0 / 7 |
+| False alarms, hard negatives | 0.36 | 0.15-0.65 | 4 / 11 queries |
+| False alarms, unrelated | 0.00 | 0.00-0.35 | 0 / 7 queries |
 
 The split holds out *queries*, not *issues*. Both halves search the same
 corpus, as production does, and 5 corpus issues are the target of a query in
@@ -170,17 +176,17 @@ number to beat.
 The roadmap set the question before anything was run: adopt a representation
 only if lexical-gap recall rises *without* hard-negative false alarms rising
 with it. Five representations were fixed in advance, in `REPRESENTATIONS`:
-the current word TF-IDF, character n-grams (`char_wb`, 3–5 and 2–4), and each
+the current word TF-IDF, character n-grams (`char_wb`, 3-5 and 2-4), and each
 of those combined with the word features. Each one is held to its own
 best-F1 threshold on dev.
 
 | Representation | Gap recall, dev | Gap recall, test\* | Hard-negative false alarms, dev / test\* |
 | --- | --- | --- | --- |
-| word 1–2 (current) | 0 / 7 | 0 / 7 | 4 / 11, 4 / 11 |
-| char_wb 3–5 | 0 / 7 | 0 / 7 | 2 / 11, 2 / 11 |
-| char_wb 2–4 | **3 / 7** | 0 / 7 | 5 / 11, 6 / 11 |
-| word + char_wb 3–5 | 0 / 7 | 0 / 7 | 4 / 11, 2 / 11 |
-| word + char_wb 2–4 | 0 / 7 | 0 / 7 | 4 / 11, 3 / 11 |
+| word 1-2 (current) | 0 / 7 | 0 / 7 | 4 / 11, 4 / 11 |
+| char_wb 3-5 | 0 / 7 | 0 / 7 | 2 / 11, 2 / 11 |
+| char_wb 2-4 | **3 / 7** | 0 / 7 | 5 / 11, 6 / 11 |
+| word + char_wb 3-5 | 0 / 7 | 0 / 7 | 4 / 11, 2 / 11 |
+| word + char_wb 2-4 | 0 / 7 | 0 / 7 | 4 / 11, 3 / 11 |
 
 \* The test half was read when the threshold above was reported, so it is no
 longer untouched. Here it shows only whether a dev difference survives. It
@@ -248,8 +254,8 @@ halves come from a seeded split stratified by kind and topic, committed in
 `split.json` before the report was first run; a test lets only the report
 read the test half.
 
-**Who wrote it.** The AI assistant that built the model wrote it on
-2026-11-24, at the owner's request. It is fresh, written to the guide
+**Who wrote it.** The same author as the model wrote it on 2026-11-24,
+at the owner's request. It is fresh, written to the guide
 before any score, with its test half unread until this report, but it is
 **not independent**: its author knows how TF-IDF fails. A second author
 following the guide, who never sees the model, would replace it and make
@@ -385,7 +391,7 @@ board in one step (`POST /workspaces/:id/projects/:id/plans`).
 **How it is built.** Nothing here is a paid service, and nothing is learned
 from anyone's workspace.
 
-- A **catalogue** of about 38 building blocks, written by hand
+- A **catalogue** of 36 building blocks, written by hand
   (`datasets/planner/catalogue.json`): set up the backend, agree the API
   contract, build the main screen, payments, search and so on, each with a
   role, a size in days, and what it waits for and why. It is **contract
@@ -576,7 +582,7 @@ on every request and costs an indexed count, far less than the load and fit it
 avoids, so an issue filed thirty seconds ago is findable immediately.
 
 This replaced a five-minute TTL, which left a new issue invisible to duplicate
-detection for five minutes -- the exact moment somebody is most likely to file
+detection for five minutes, the exact moment somebody is most likely to file
 the same thing twice. A 15-minute TTL remains as a backstop for anything the
 fingerprint cannot see, and responses still carry `model_age_seconds`.
 
@@ -588,20 +594,28 @@ answering.
 
 ```
 robis_ml/
-  model.py           DuplicateFinder, TriageModel, compose_text, the vectorizer
-  data.py            read-only Postgres loader, scoped by workspace
-  evaluate.py        triage: repeated stratified k-fold against a baseline
-  duplicate_eval.py  duplicates: precision and recall on the labelled set
-  datasets/          the labelled duplicate set; planner/ catalogue and eval sets
-  planner/           project plans: catalogue, training, models, plan, schedule,
-                     evaluate, routes (POST /plan)
-  service.py         FastAPI: /health, /similar, /triage, /suggestions, /plan
-  auth.py            shared bearer token
+  model.py             DuplicateFinder, TriageModel, compose_text, the vectorizer
+  embeddings.py        MiniLM through ONNX Runtime: fetch, hash check, cache
+  data.py              read-only Postgres loader, scoped by workspace
+  evaluate.py          triage: repeated stratified k-fold against a baseline
+  duplicate_eval.py    duplicates: precision and recall on the labelled set
+  independent_eval.py  the second set: check, split, compare, report
+  datasets/            the labelled duplicate set; independent/ the second set;
+                       planner/ catalogue and eval sets
+  planner/             project plans: catalogue, training, models, plan, schedule,
+                       evaluate, routes (POST /plan)
+  service.py           FastAPI: /health, and /workspaces/{id}/similar, /triage
+                       and /suggestions; includes POST /plan
+  telemetry.py         JSON log lines and traces to an OTLP collector
+  auth.py              shared bearer token
 tests/
-  test_model.py          the models, in memory, no database
-  test_service.py        auth, tenant isolation, cache
-  test_duplicate_eval.py metrics, set integrity, threshold, comparison
-  test_planner_*.py      catalogue, models, schedule, plan, evaluation, POST /plan
+  test_model.py             the models, in memory, no database
+  test_service.py           auth, tenant isolation, cache
+  test_duplicate_eval.py    metrics, set integrity, threshold, comparison
+  test_independent_eval.py  the second set: loader, split, the shipped set
+  test_embeddings.py        hash checks, the blend, fallback to TF-IDF
+  test_telemetry.py         log lines and spans
+  test_planner_*.py         catalogue, models, schedule, plan, evaluation, POST /plan
 ```
 
 `compose_text` is shared by the corpus and the query on purpose. They were two
