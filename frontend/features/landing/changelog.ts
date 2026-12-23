@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-23',
+    area: 'Site',
+    title: 'A soft light follows the pointer across the landing tiles',
+    brief:
+      'On the landing page, a mouse moving over the feature tiles and the rest-of-Robis panel now carries a faint light with it, and the edge of a tile brightens a little where the pointer is near.',
+    summary:
+      'Moving a mouse over the four feature tiles now brings up a soft glow on the tile under it, in the off-white of the page, and a slightly brighter rim along the part of each tile edge nearest the pointer, so a tile beside the pointer catches the light as it comes close. The rest-of-Robis panel does the same in lime. The light sits under the words and never takes a click, so every link and button works as before, and it fades away when the pointer leaves. It is there only on a screen that hovers with a fine pointer: a phone, a tablet without a mouse and a finger on a touch laptop get nothing. With reduced motion turned on the light still follows the pointer but appears and goes without fading, and with reduced transparency or forced colours it is left out. Nothing runs while the pointer is still.',
+    checked:
+      'Tests check where the light sits on a tile (the pointer measured from its corner, in whole pixels, outside the tile for a tile beside it), that a mouse and a pen get it and a finger does not, that only a hovering fine pointer draws it, that the fade plays only where motion is wanted, that reduced transparency and forced colours leave it out, and that there is one pointer listener on the container, no scroll listener and no React state, with a frame asked for only after a move. Looked at in headless Chrome on the running landing page. Lint, typecheck and knip pass.',
+  },
+  {
+    date: '2026-12-23',
     area: 'Product',
     title: 'Drag the catch-up cards with a mouse',
     brief:

@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A soft light follows the pointer across the landing tiles.** On the
+  landing page, a mouse moving over the feature tiles and the rest-of-Robis
+  panel now carries a faint light with it, and the edge of a tile brightens
+  a little where the pointer is near.
 - **Drag the catch-up cards with a mouse.** On a computer, the top card of
   Catch up one at a time can now be dragged with a mouse or a pen just as a
   finger swipes it: right for done, left to snooze, up to open, and a short
@@ -276,10 +280,6 @@ no write lost and nothing done twice.
   you are in starts, your inbox says so, such as "Design review starts in 10
   minutes", with Join when the meeting has a link. Every week of a repeating
   meeting gets its own.
-- **Add an issue right where it goes on the board.** On a board ordered by
-  hand, point at the gap between two cards and a thin line with a + appears:
-  press it, type a title and press Enter, and the issue lands in that column
-  at exactly that place, for everyone, offline too.
 
 <!-- latest:end -->
 

@@ -3,6 +3,7 @@
 import type { ComponentType } from 'react';
 import { TINT_CLASSES } from '../../lib/tints.ts';
 import { CardScene, DayScene, TalkScene, TeamScene } from './feature-scenes.tsx';
+import { SpotLayer, useSpotlight } from './spotlight.tsx';
 import { FEATURES } from './story-copy.ts';
 import { useOnScreen } from './use-scroll.ts';
 import './features.css';
@@ -25,10 +26,12 @@ const SPANS = ['lg:col-span-3', 'lg:col-span-2', 'lg:col-span-2', 'lg:col-span-3
  *
  * The scenes only play while the grid is on screen (`data-live`), and stay
  * still in their final state under reduced motion (`features.css`).
- * Stacked in one column on a phone.
+ * Under a mouse a soft light follows the pointer across the tiles
+ * (`spotlight.tsx`). Stacked in one column on a phone.
  */
 export function Features() {
   const [gridRef, onScreen] = useOnScreen<HTMLUListElement>();
+  useSpotlight(gridRef);
   return (
     <section
       aria-labelledby="features-title"
@@ -56,8 +59,9 @@ export function Features() {
             <li
               key={feature.title}
               data-bento-tile=""
-              className={`grid grid-rows-[auto_1fr] gap-6 rounded-[1.75rem] p-[clamp(1.25rem,2.2vw,2rem)] ${tint.block} ${tint.ink} ${SPANS[index] ?? ''}`}
+              className={`relative isolate grid grid-rows-[auto_1fr] gap-6 rounded-[1.75rem] p-[clamp(1.25rem,2.2vw,2rem)] ${tint.block} ${tint.ink} ${SPANS[index] ?? ''}`}
             >
+              <SpotLayer />
               <div>
                 <h3 className="text-[clamp(1.4rem,2.1vw,1.9rem)] font-semibold leading-tight tracking-[-0.03em]">
                   {feature.title}

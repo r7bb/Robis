@@ -1,0 +1,90 @@
+/*
+ * The soft light that follows a mouse across the landing tiles
+ * (`spotlight.tsx`). Each tile's layer sits under its words, fills its
+ * rounded shape and draws two things around the spot the script writes
+ * (`--spot-x`, `--spot-y`): a faint glow on the surface, and a brighter
+ * one pixel rim where the tile's edge is near the pointer.
+ *
+ * The light takes the page's own colours: the paper's off-white over the
+ * bright tiles by default, or whatever a tile sets as `--spot-ink` (the
+ * rest-of-Robis panel, itself off-white, takes lime). In a dark band it
+ * takes the band's light words, fainter.
+ *
+ * Nothing shows on a screen without hover and a fine pointer. The fade in
+ * and out plays only where motion is wanted; the light itself follows the
+ * pointer either way, because it answers the hand rather than moving by
+ * itself. Reduced transparency and forced colours leave it out.
+ */
+[data-spot-layer] {
+  display: none;
+}
+
+[data-on-dark] {
+  --spot-ink: var(--content);
+  --spot-glow: 0.07;
+  --spot-rim: 0.35;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-spot-layer] {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    display: block;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+      circle 22rem at var(--spot-x, 50%) var(--spot-y, 50%),
+      rgb(var(--spot-ink, var(--raised)) / var(--spot-glow, 0.34)),
+      transparent 70%
+    );
+  }
+
+  /* The rim: the same light, smaller and stronger, masked to a one pixel ring. */
+  [data-spot-layer]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: radial-gradient(
+      circle 13rem at var(--spot-x, 50%) var(--spot-y, 50%),
+      rgb(var(--spot-ink, var(--raised)) / var(--spot-rim, 0.9)),
+      transparent 75%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+  }
+
+  [data-spot-on] [data-spot-layer] {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-spot-layer] {
+      transition: opacity 420ms ease-out;
+    }
+
+    [data-spot-on] [data-spot-layer] {
+      transition-duration: 180ms;
+    }
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  [data-spot-layer] {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  [data-spot-layer] {
+    display: none;
+  }
+}

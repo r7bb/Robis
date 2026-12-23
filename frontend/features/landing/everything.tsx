@@ -27,6 +27,7 @@ import { TINT_CLASSES, type Tint } from '../../lib/tints.ts';
 import { ProgressLine, useAutoAdvance } from './auto-advance.tsx';
 import { GROUP_TINTS, PARTS } from './everything-copy.ts';
 import { partForKey } from './everything-keys.ts';
+import { SpotLayer, useSpotlight } from './spotlight.tsx';
 import { usePlayOnce } from './use-scroll.ts';
 import './everything.css';
 
@@ -88,6 +89,8 @@ export function Everything() {
   const auto = useAutoAdvance<HTMLElement>(DWELL_MS);
   const cloud = usePlayOnce<HTMLDivElement>();
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const panel = useRef<HTMLDivElement>(null);
+  useSpotlight(panel);
   const id = useId();
   const { shown } = view;
 
@@ -122,6 +125,7 @@ export function Everything() {
         </h2>
 
         <div
+          ref={panel}
           role="tabpanel"
           id={`${id}-panel`}
           aria-labelledby={`${id}-tab-${shown}`}
@@ -130,8 +134,9 @@ export function Everything() {
           // biome-ignore lint/a11y/noNoninteractiveTabindex: a tabpanel with no focusable content takes focus itself
           tabIndex={0}
           data-features=""
-          className="mt-[clamp(1.5rem,4vh,2.5rem)] grid rounded-2xl border border-content/10 bg-raised p-[clamp(1.25rem,3vw,2.5rem)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+          className="relative isolate mt-[clamp(1.5rem,4vh,2.5rem)] grid rounded-2xl [--spot-glow:0.2] [--spot-ink:var(--tint-lime)] border border-content/10 bg-raised p-[clamp(1.25rem,3vw,2.5rem)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
         >
+          <SpotLayer />
           {/* Every part is in the page from the start, stacked in one cell,
               so the panel keeps the height of the tallest and a change
               cross-fades instead of jumping. Only the featured one shows. */}
