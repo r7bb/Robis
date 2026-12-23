@@ -23,6 +23,7 @@ import {
 } from '@robis/database';
 import {
   type BoardFilter,
+  CLOSED_STATUSES,
   type CreateIssueInput,
   can,
   contracts,
@@ -320,7 +321,7 @@ function dueCondition(due: DueFilter, today: string): SQL {
   if (due === 'today') return eq(issues.dueOn, today);
   if (due === 'week')
     return and(gte(issues.dueOn, today), lte(issues.dueOn, weekEnd(today))) as SQL;
-  return and(lt(issues.dueOn, today), notInArray(issues.status, ['DONE', 'CANCELED'])) as SQL;
+  return and(lt(issues.dueOn, today), notInArray(issues.status, [...CLOSED_STATUSES])) as SQL;
 }
 
 /** The estimate filter as a condition, as `matchesEstimate` reads it on the device. */

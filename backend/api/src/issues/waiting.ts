@@ -1,4 +1,4 @@
-import { issueBlocks, issues } from '@robis/database';
+import { closedStatusList, issueBlocks, issues } from '@robis/database';
 import { type SQL, sql } from 'drizzle-orm';
 
 /**
@@ -13,6 +13,6 @@ export function waitingSql(): SQL<boolean> {
       join issues blocker on blocker.id = ${issueBlocks.blockerId}
      where ${issueBlocks.blockedId} = ${issues.id}
        and ${issueBlocks.workspaceId} = ${issues.workspaceId}
-       and blocker.status not in ('DONE', 'CANCELED')
+       and blocker.status not in ${closedStatusList}
   )`;
 }

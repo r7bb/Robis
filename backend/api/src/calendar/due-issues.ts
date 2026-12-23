@@ -1,4 +1,5 @@
 import { type Database, issues, projects, workspaceMembers, workspaces } from '@robis/database';
+import { CLOSED_STATUSES } from '@robis/shared';
 import { and, asc, eq, gte, isNull, lte, notInArray, sql } from 'drizzle-orm';
 import type { FeedEvent } from './ics.ts';
 
@@ -55,7 +56,7 @@ export async function myDueIssues(
         and(
           eq(issues.assigneeId, owner.id),
           owner.hasTwoFactor ? undefined : eq(workspaces.requireTwoFactor, false),
-          notInArray(issues.status, ['DONE', 'CANCELED']),
+          notInArray(issues.status, [...CLOSED_STATUSES]),
           isNull(issues.triageEnteredAt),
           gte(issues.dueOn, days.from),
           lte(issues.dueOn, days.to),

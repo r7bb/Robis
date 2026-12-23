@@ -1,4 +1,5 @@
 import {
+  closedStatusList,
   type Database,
   type Executor,
   enqueue,
@@ -95,12 +96,12 @@ export async function issueBlockRoutes(app: FastifyInstance, opts: { db: Databas
       with recursive chain(id, depth) as (
         select b.blocker_id, 1 from issue_blocks b
           join issues i on i.id = b.blocker_id
-         where b.blocked_id = ${issueId} and i.status not in ('DONE', 'CANCELED')
+         where b.blocked_id = ${issueId} and i.status not in ${closedStatusList}
         union
         select b.blocker_id, c.depth + 1 from issue_blocks b
           join chain c on b.blocked_id = c.id
           join issues i on i.id = b.blocker_id
-         where i.status not in ('DONE', 'CANCELED') and c.depth < ${LOOP_SEARCH_DEPTH}
+         where i.status not in ${closedStatusList} and c.depth < ${LOOP_SEARCH_DEPTH}
       )
       select distinct i.id, p.key || '-' || i.number as key, i.title, i.status,
              to_char(i.due_on, 'YYYY-MM-DD') as due_on, p.key as pkey, i.number
@@ -111,7 +112,7 @@ export async function issueBlockRoutes(app: FastifyInstance, opts: { db: Databas
          and not exists (
            select 1 from issue_blocks more
              join issues ahead on ahead.id = more.blocker_id
-            where more.blocked_id = c.id and ahead.status not in ('DONE', 'CANCELED')
+            where more.blocked_id = c.id and ahead.status not in ${closedStatusList}
          )
        order by pkey, i.number
        limit ${BLOCKERS_MAX}
@@ -146,8 +147,8 @@ export async function issueBlockRoutes(app: FastifyInstance, opts: { db: Databas
         join projects bp on bp.id = blocker.project_id
        where b.workspace_id = ${workspaceId}
          and (waiting.project_id = ${projectId} or blocker.project_id = ${projectId})
-         and waiting.status not in ('DONE', 'CANCELED')
-         and blocker.status not in ('DONE', 'CANCELED')
+         and waiting.status not in ${closedStatusList}
+         and blocker.status not in ${closedStatusList}
        order by bp.key, blocker.number, wp.key, waiting.number
        limit ${BOARD_LINKS_MAX}
     `);
@@ -297,7 +298,7 @@ export async function issueBlockRoutes(app: FastifyInstance, opts: { db: Databas
             join issues blocker on blocker.id = b.blocker_id
            where b.workspace_id = ${workspaceId}
              and waiting.project_id = ${projectId}
-             and blocker.status not in ('DONE', 'CANCELED')
+             and blocker.status not in ${closedStatusList}
         `),
         openLinksTouching(workspaceId, projectId),
       ]);

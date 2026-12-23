@@ -9,6 +9,7 @@ import {
 import {
   BOARD_TEMPLATE_ISSUES_MAX,
   BOARD_TEMPLATES_MAX,
+  CLOSED_STATUSES,
   can,
   contracts,
   isUuid,
@@ -101,7 +102,7 @@ export async function boardTemplateRoutes(app: FastifyInstance, opts: { db: Data
         .where(
           and(
             eq(issues.projectId, project.id),
-            notInArray(issues.status, ['DONE', 'CANCELED']),
+            notInArray(issues.status, [...CLOSED_STATUSES]),
             isNull(issues.triageEnteredAt),
           ),
         )

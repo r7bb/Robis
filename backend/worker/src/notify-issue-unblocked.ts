@@ -7,13 +7,14 @@ import {
   notify,
   projects,
 } from '@robis/database';
+import { CLOSED_STATUSES } from '@robis/shared';
 import { and, eq, inArray, isNotNull, isNull, notInArray } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { peopleToTell } from './notify-spaces.ts';
 import type { JobHandler } from './runner.ts';
 
 /** Out of the way of what it blocks: the same rule the board's Blocked mark uses. */
-const OUT_OF_THE_WAY = ['DONE', 'CANCELED'] as const;
+const OUT_OF_THE_WAY = CLOSED_STATUSES;
 
 async function issueOf(db: Database, issueId: string) {
   const [row] = await db

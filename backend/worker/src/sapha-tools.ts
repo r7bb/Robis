@@ -1,4 +1,5 @@
 import {
+  closedStatusList,
   comments,
   cycles,
   type Database,
@@ -10,6 +11,7 @@ import {
   workspaceMembers,
 } from '@robis/database';
 import {
+  CLOSED_STATUSES,
   describeIntent,
   intentFromParts,
   LOOKING_INTENTS,
@@ -61,7 +63,7 @@ const PEOPLE_LISTED = 20;
 const COMMENTS_READ = 5;
 const COMMENT_CHARS = 400;
 const DESCRIPTION_CHARS = 1500;
-const FINISHED = ['DONE', 'CANCELED'] as const;
+const FINISHED = CLOSED_STATUSES;
 const KEY = /^([A-Za-z][A-Za-z0-9]{0,9})-(\d{1,9})$/;
 
 const keyOf = sql<string>`${projects.key} || '-' || ${issues.number}`;
@@ -233,7 +235,7 @@ async function runningCycles(db: Database, scope: ToolScope, input: Input<'runni
       endsOn: cycles.endsOn,
       counted: sql<number>`(count(${issues.id}) filter (where ${issues.status} <> 'CANCELED'))::int`,
       done: sql<number>`(count(${issues.id}) filter (where ${issues.status} = 'DONE'))::int`,
-      carried: sql<number>`(count(${issues.id}) filter (where ${issues.carriedOver} > 0 and ${issues.status} not in ('DONE', 'CANCELED')))::int`,
+      carried: sql<number>`(count(${issues.id}) filter (where ${issues.carriedOver} > 0 and ${issues.status} not in ${closedStatusList}))::int`,
     })
     .from(cycles)
     .innerJoin(projects, eq(projects.id, cycles.projectId))

@@ -1,4 +1,5 @@
 import type { Database } from '@robis/database';
+import { closedStatusList } from '@robis/database';
 import { contracts, WORKLOAD_HEAVY_MIN, WORKLOAD_HEAVY_RATIO } from '@robis/shared';
 import { sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
@@ -75,7 +76,7 @@ export async function workloadRoutes(app: FastifyInstance, opts: { db: Database 
           from workspace_members m
           join users u on u.id = m.user_id and u.kind = 'human'
           left join issues i on i.assignee_id = u.id and i.workspace_id = m.workspace_id
-               and i.status not in ('DONE', 'CANCELED')
+               and i.status not in ${closedStatusList}
                ${inRunningCycle}
           -- Each issue's logged time summed on its own first, so an issue
           -- with many entries still counts once in the other columns.

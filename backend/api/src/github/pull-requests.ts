@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { type Database, issuePullRequests, issues, projects } from '@robis/database';
 import type { IssueStatus } from '@robis/shared';
+import { CLOSED_STATUSES } from '@robis/shared';
 import { and, eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { applyIssueUpdate } from '../routes/issue-writes.ts';
@@ -100,7 +101,7 @@ function stateOf(pr: PullRequestEvent['pull_request']) {
 }
 
 const SYSTEM = { id: null, kind: 'system' as const };
-const SETTLED: readonly IssueStatus[] = ['DONE', 'CANCELED'];
+const SETTLED: readonly IssueStatus[] = CLOSED_STATUSES;
 
 /**
  * Whether this delivery moves a named issue to done: only the first merge

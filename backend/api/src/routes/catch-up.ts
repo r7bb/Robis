@@ -1,5 +1,5 @@
 import { channelMutes, channelReads, channels, type Database } from '@robis/database';
-import { CATCH_UP_DAYS_MAX, contracts, UNREAD_SHOWN_MAX } from '@robis/shared';
+import { CATCH_UP_DAYS_MAX, CLOSED_STATUSES, contracts, UNREAD_SHOWN_MAX } from '@robis/shared';
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { serve } from '../contract.ts';
@@ -21,7 +21,7 @@ const COMMENTED_SHOWN = 10;
 /** Rooms with messages waiting a catch-up lists. */
 const ROOMS_SHOWN = 12;
 /** Finished one way or the other: what a move there is said as. */
-const CLOSED = new Set(['DONE', 'CANCELED']);
+const CLOSED = new Set<string>(CLOSED_STATUSES);
 
 type TouchedRow = {
   id: string;

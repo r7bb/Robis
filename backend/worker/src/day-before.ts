@@ -1,5 +1,5 @@
 import { type Database, issues, users, workspaceMembers } from '@robis/database';
-import { addDays, canonicalZone, wallOf } from '@robis/shared';
+import { addDays, CLOSED_STATUSES, canonicalZone, wallOf } from '@robis/shared';
 import { and, eq, notInArray, type SQL, sql } from 'drizzle-orm';
 
 /**
@@ -48,7 +48,7 @@ export async function openByAssignee(db: Database, workspaceId: string, inIt: SQ
       and(
         eq(issues.workspaceId, workspaceId),
         inIt,
-        notInArray(issues.status, ['DONE', 'CANCELED']),
+        notInArray(issues.status, [...CLOSED_STATUSES]),
         eq(users.kind, 'human'),
       ),
     )

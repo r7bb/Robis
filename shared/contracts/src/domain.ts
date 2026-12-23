@@ -1,6 +1,18 @@
 export const ISSUE_STATUSES = ['TODO', 'IN_PROGRESS', 'IN_REVIEW', 'DONE', 'CANCELED'] as const;
 export type IssueStatus = (typeof ISSUE_STATUSES)[number];
 
+/**
+ * Finished with: done, or cancelled. The one rule for "still open" that the
+ * board, notices, counts, forecasts and Sapha all read, so a new status is
+ * placed once (the database's SQL list, `closedStatusList`, is built from it).
+ */
+export const CLOSED_STATUSES = ['DONE', 'CANCELED'] as const satisfies readonly IssueStatus[];
+
+/** Whether an issue in this status is finished with. */
+export function isClosed(status: string | null | undefined): boolean {
+  return (CLOSED_STATUSES as readonly (string | null | undefined)[]).includes(status);
+}
+
 export const ISSUE_PRIORITIES = ['NONE', 'LOW', 'MEDIUM', 'HIGH', 'URGENT'] as const;
 export type IssuePriority = (typeof ISSUE_PRIORITIES)[number];
 

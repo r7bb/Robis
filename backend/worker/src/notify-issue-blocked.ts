@@ -7,12 +7,13 @@ import {
   notify,
   projects,
 } from '@robis/database';
+import { CLOSED_STATUSES } from '@robis/shared';
 import { and, eq } from 'drizzle-orm';
 import { peopleToTell } from './notify-spaces.ts';
 import type { JobHandler } from './runner.ts';
 
 /** Finished work neither waits nor holds anything up: the board's own rule. */
-const FINISHED = new Set(['DONE', 'CANCELED']);
+const FINISHED = new Set<string>(CLOSED_STATUSES);
 
 async function issueOf(db: Database, issueId: string) {
   const [row] = await db

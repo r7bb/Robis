@@ -1,5 +1,6 @@
 import { cycles, type Database, issues, projects, releases } from '@robis/database';
 import {
+  CLOSED_STATUSES,
   contracts,
   FORECAST_MIN_WEEKS,
   FORECAST_TRIALS,
@@ -34,7 +35,7 @@ import { todayIn } from './cycle-burnup.ts';
 /** Each forecast plays out two thousand futures; a page asks for one or two at a time. */
 const FORECASTS_PER_MINUTE = 60;
 
-const OPEN = notInArray(issues.status, ['DONE', 'CANCELED']);
+const OPEN = notInArray(issues.status, [...CLOSED_STATUSES]);
 
 type Subject = {
   workspaceId: string;

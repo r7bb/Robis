@@ -1,5 +1,6 @@
 import {
   celebrationReactions,
+  closedStatusList,
   cycles,
   type Database,
   issues,
@@ -49,7 +50,7 @@ const LIVE_IDS_MS = 10_000;
 const LIVE_IDS_KEPT = 500;
 
 /** Open work on the board: waiting in triage is not that yet. */
-const isOpen = sql`${issues.status} not in ('DONE', 'CANCELED') and ${issues.triageEnteredAt} is null`;
+const isOpen = sql`${issues.status} not in ${closedStatusList} and ${issues.triageEnteredAt} is null`;
 const count = (where: ReturnType<typeof sql>) =>
   sql<number>`(count(*) filter (where ${where}))::int`;
 

@@ -19,6 +19,7 @@ import {
   workspaceMembers,
 } from '@robis/database';
 import type { UpdateIssueInput } from '@robis/shared';
+import { isClosed } from '@robis/shared';
 import { and, eq } from 'drizzle-orm';
 import { ApiError } from '../errors.ts';
 
@@ -156,7 +157,7 @@ export async function queueAssignment(
 
 /** Done or cancelled: no longer in the way of what it was blocking. */
 function isOutOfTheWay(status: string | undefined): boolean {
-  return status === 'DONE' || status === 'CANCELED';
+  return isClosed(status);
 }
 
 /**

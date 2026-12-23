@@ -7,7 +7,13 @@ import {
   users,
   workspaceMembers,
 } from '@robis/database';
-import { contracts, type IssuePriority, isUuid, isWithinSnooze } from '@robis/shared';
+import {
+  CLOSED_STATUSES,
+  contracts,
+  type IssuePriority,
+  isUuid,
+  isWithinSnooze,
+} from '@robis/shared';
 import { and, desc, eq, inArray, isNull, lte, notInArray, or, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import type { FastifyInstance } from 'fastify';
@@ -36,7 +42,6 @@ const notWaiting = () =>
 const shownAt = sql`greatest(${notifications.createdAt}, coalesce(${notifications.snoozedUntil}, ${notifications.createdAt}))`;
 
 /** Finished one way or the other: nothing waits on it, and it asks nothing more. */
-const CLOSED_STATUSES = ['DONE', 'CANCELED'] as const;
 
 /** An issue waiting on another (the other side of a blocked-by link). */
 const waiting = alias(issues, 'waiting');

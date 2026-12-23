@@ -2,6 +2,7 @@ import {
   type AuditActor,
   attachments,
   boardTemplates,
+  closedStatusList,
   type Database,
   type Executor,
   issues,
@@ -266,7 +267,7 @@ export async function projectRoutes(app: FastifyInstance, opts: { db: Database }
         .where(
           and(
             eq(issues.workspaceId, workspaceId),
-            sql`${issues.status} not in ('DONE', 'CANCELED')`,
+            sql`${issues.status} not in ${closedStatusList}`,
             // Waiting in triage is not on the board yet: counted apart, below.
             isNull(issues.triageEnteredAt),
           ),

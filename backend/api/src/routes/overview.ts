@@ -8,7 +8,7 @@ import {
   workspaceMembers,
   workspaces,
 } from '@robis/database';
-import { contracts } from '@robis/shared';
+import { CLOSED_STATUSES, contracts } from '@robis/shared';
 import { and, desc, eq, inArray, isNull, notInArray, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { serve } from '../contract.ts';
@@ -26,7 +26,6 @@ const ASSIGNED_SHOWN = 12;
 /** Boards on the "yours by board" card, the most open first. */
 const BOARDS_SHOWN = 12;
 /** An issue is open until it is finished one way or the other. */
-const CLOSED_STATUSES = ['DONE', 'CANCELED'] as const;
 
 type MemberRow = {
   workspaceId: string;

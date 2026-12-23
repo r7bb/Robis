@@ -21,6 +21,7 @@ export * from './events.ts';
 export * from './exports.ts';
 export * from './files.ts';
 export * from './instruments.ts';
+export * from './issue-state.ts';
 export * from './mail-jobs.ts';
 export * from './notification-email.ts';
 export * from './notify.ts';

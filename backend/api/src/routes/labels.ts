@@ -1,5 +1,6 @@
 import {
   type AuditActor,
+  closedStatusList,
   type Database,
   type Executor,
   issueLabels,
@@ -218,7 +219,7 @@ async function mergeLabel(
 }
 
 /** Finished work sorts after open work in a label's list. */
-const FINISHED = sql`${issues.status} in ('DONE', 'CANCELED')`;
+const FINISHED = sql`${issues.status} in ${closedStatusList}`;
 
 /**
  * The issues carrying a label, across the workspace's projects: open work

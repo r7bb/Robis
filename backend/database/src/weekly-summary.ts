@@ -1,3 +1,4 @@
+import { CLOSED_STATUSES } from '@robis/shared';
 import {
   and,
   arrayContains,
@@ -41,7 +42,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const WINDOW_DAYS = 7;
 /** Issues named per list: the rest are counted, with a link to see them. */
 export const WEEKLY_LISTED = 5;
-const CLOSED = ['DONE', 'CANCELED'] as const;
+const CLOSED = CLOSED_STATUSES;
 /** How long a sent summary's record is kept: long past the week it guards. */
 const KEEP_DAYS = 30;
 

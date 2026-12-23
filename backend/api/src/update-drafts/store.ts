@@ -11,6 +11,7 @@ import {
   releases,
   users,
 } from '@robis/database';
+import { CLOSED_STATUSES } from '@robis/shared';
 import { and, asc, eq, gte, inArray, isNull, lte, notInArray, or, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { weeksOfBoards } from '../routes/board-week.ts';
@@ -115,7 +116,7 @@ function releasesDueSoon(db: Database, workspaceId: string, today: string, proje
         isNull(releases.shippedAt),
         gte(releases.targetOn, today),
         lte(releases.targetOn, daysAfter(today, WINDOW_DAYS)),
-        notInArray(open.status, ['DONE', 'CANCELED']),
+        notInArray(open.status, [...CLOSED_STATUSES]),
         projectId ? eq(open.projectId, projectId) : undefined,
       ),
     )

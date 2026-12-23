@@ -1,5 +1,5 @@
 import { type Database, issueBlocks, issues, projects } from '@robis/database';
-import { contracts } from '@robis/shared';
+import { CLOSED_STATUSES, contracts } from '@robis/shared';
 import { and, asc, desc, eq, gte, inArray, notInArray, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import type { FastifyInstance } from 'fastify';
@@ -12,7 +12,7 @@ import {
 } from '../plugins/authz.ts';
 
 /** Done or called off: nothing to do today. */
-const CLOSED = ['DONE', 'CANCELED'] as const;
+const CLOSED = CLOSED_STATUSES;
 /** More than a day can hold; the page shows the first of each group. */
 const LISTED = 100;
 /** A standup's lists: enough for a day's work, short enough to read out. */

@@ -1,4 +1,11 @@
-import { type Database, type Executor, issues, publishEvent, workspaces } from '@robis/database';
+import {
+  closedStatusList,
+  type Database,
+  type Executor,
+  issues,
+  publishEvent,
+  workspaces,
+} from '@robis/database';
 import { addWorkDays, contracts, dueDateSchema, isUuid, WAITING_SHIFT_MAX } from '@robis/shared';
 import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
@@ -48,12 +55,12 @@ async function waitingOn(db: Executor, workspaceId: string, issueId: string): Pr
       select b.blocked_id, 1 from issue_blocks b
         join issues i on i.id = b.blocked_id
        where b.blocker_id = ${issueId} and b.workspace_id = ${workspaceId}
-         and i.status not in ('DONE', 'CANCELED')
+         and i.status not in ${closedStatusList}
       union
       select b.blocked_id, c.depth + 1 from issue_blocks b
         join chain c on b.blocker_id = c.id
         join issues i on i.id = b.blocked_id
-       where b.workspace_id = ${workspaceId} and i.status not in ('DONE', 'CANCELED')
+       where b.workspace_id = ${workspaceId} and i.status not in ${closedStatusList}
          and c.depth < ${CHAIN_DEPTH}
     )
     select distinct i.id, p.key || '-' || i.number as key, i.title,

@@ -1,4 +1,5 @@
 import { type Database, issues, notify, projects, users, workspaceMembers } from '@robis/database';
+import { CLOSED_STATUSES } from '@robis/shared';
 import { log } from '@robis/telemetry/log';
 import { and, eq, gte, lte, notInArray } from 'drizzle-orm';
 import { isTomorrowMorning, nearDays } from './day-before.ts';
@@ -75,7 +76,7 @@ export async function runIssueDueScan(db: Database, now: Date = new Date()) {
       and(
         gte(issues.dueOn, from),
         lte(issues.dueOn, to),
-        notInArray(issues.status, ['DONE', 'CANCELED']),
+        notInArray(issues.status, [...CLOSED_STATUSES]),
         eq(users.kind, 'human'),
       ),
     );

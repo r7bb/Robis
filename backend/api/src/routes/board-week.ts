@@ -1,5 +1,5 @@
 import { type Database, issueBlocks, issues, projects, timeEntries } from '@robis/database';
-import { contracts } from '@robis/shared';
+import { CLOSED_STATUSES, contracts } from '@robis/shared';
 import {
   and,
   asc,
@@ -23,7 +23,7 @@ import { currentMembership, requireAuth, requireMembership } from '../plugins/au
 const LISTED = 5;
 const WINDOW_DAYS = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;
-const CLOSED = ['DONE', 'CANCELED'] as const;
+const CLOSED = CLOSED_STATUSES;
 const blocker = alias(issues, 'blocker');
 
 type Listed = { id: string; key: string; title: string; dueOn: string | null };
