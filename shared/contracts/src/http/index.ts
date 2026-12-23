@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { accountContracts } from './account.ts';
 import { accountExportContracts } from './account-export.ts';
 import { agentContracts } from './agents.ts';
+import { answerReminderContracts } from './answer-reminders.ts';
 import { askContracts } from './asks.ts';
 import { assistContracts } from './assist.ts';
 import { attachmentContracts } from './attachments.ts';
@@ -252,6 +253,7 @@ export const contracts = {
   ...documentContracts,
   ...channelContracts,
   ...scheduledMessageContracts,
+  ...answerReminderContracts,
   ...askContracts,
   ...savedReplyContracts,
   ...cycleContracts,

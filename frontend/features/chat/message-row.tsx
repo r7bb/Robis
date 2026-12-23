@@ -10,6 +10,7 @@ import { quotePreview } from '../../lib/quote-preview.ts';
 import { AskFromMessage } from '../asks/ask-from-message.tsx';
 import { AskMark } from '../asks/ask-mark.tsx';
 import { IssueFromMessage } from '../assist/issue-from-message.tsx';
+import { NoAnswerButton, NoAnswerMark } from '../reminders/no-answer.tsx';
 import { RemindMe } from '../reminders/remind-me.tsx';
 import { messageWordsLook } from './big-emoji.ts';
 import {
@@ -124,6 +125,7 @@ export function MessageRow({
           <GrowingReactions kinds={message.reactions?.length ?? 0}>
             <MessageReactions workspaceId={workspaceId} message={message} canReact={canReact} />
           </GrowingReactions>
+          {mine ? <NoAnswerMark workspaceId={workspaceId} messageId={message.id} /> : null}
           {receipt}
         </>
       }
@@ -269,6 +271,7 @@ function MessageActions({
 }: {
   workspaceId: string;
   message: ChatMessage;
+  /** The reader wrote it: only its author may be reminded if no one answers. */
   mine: boolean;
   canReact: boolean;
   canEdit: boolean;
@@ -303,6 +306,9 @@ function MessageActions({
         </button>
       ) : null}
       <RemindMe workspaceId={workspaceId} about="message" id={message.id} subtle />
+      {mine ? (
+        <NoAnswerButton workspaceId={workspaceId} place="room" messageId={message.id} />
+      ) : null}
       {canPin ? <PinButton workspaceId={workspaceId} message={message} /> : null}
       <SaveButton workspaceId={workspaceId} message={message} />
       <MarkUnreadButton message={message} />

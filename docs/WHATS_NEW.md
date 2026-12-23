@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Remind me if no one answers** (2026-12-23). On a chat message of your
+  own, in a room or a direct conversation, you can ask to be reminded in an
+  hour, in three hours or tomorrow at 9:00 if nobody answers. If someone
+  does first, the reminder quietly goes.
 - **Direct messages in bubbles too** (2026-12-23). Direct messages now look
   and move like the team chat: your messages in lime bubbles on the right,
   theirs on the left, ticks and "Read by" on yours, and the Robis wallpaper

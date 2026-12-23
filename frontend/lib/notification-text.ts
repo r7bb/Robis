@@ -78,11 +78,39 @@ export function dueSaying(dueOn: string | undefined, today: string): string {
 }
 
 /**
+ * Where a message nobody has answered was written, said as the notice
+ * reads: "in #design" for a room, "to Ana" for a direct conversation.
+ */
+function noAnswerPlace(item: Item): { to: 'in' | 'to'; place: string } {
+  const direct = Boolean(item.payload.conversationId);
+  return {
+    to: direct ? 'to' : 'in',
+    place: item.payload.title ?? (direct ? 'your conversation' : 'chat'),
+  };
+}
+
+/** "No one has answered your message in #design yet": a reminder you asked for. */
+export function noAnswerSentence(item: Item): string {
+  const { to, place } = noAnswerPlace(item);
+  return `No one has answered your message ${to} ${place} yet`;
+}
+
+/**
  * What Robis says itself, with nobody as the actor: a reminder you set,
- * and an issue of yours due tomorrow. Null for anything someone did.
+ * your message nobody has answered, and an issue of yours due tomorrow.
+ * Null for anything someone did.
  */
 function robisSays(item: Item, today: string): ReturnType<typeof describeNotification> | null {
   const { payload } = item;
+  if (item.kind === 'no_answer') {
+    const { to, place } = noAnswerPlace(item);
+    return {
+      actor: 'No one',
+      did: `has answered your message ${to}`,
+      subject: place,
+      body: undefined,
+    };
+  }
   if (item.kind === 'reminder') {
     return {
       actor: 'Reminder',
@@ -270,6 +298,12 @@ function threadPlace(ws: string, payload: Item['payload']): string | null {
   return `${ws}/spaces/threads/${payload.threadId}${reply}`;
 }
 
+/** A direct conversation, at one of its messages when the entry is about one. */
+function directPlace(ws: string, conversationId: string, messageId: string | undefined): string {
+  const at = messageId ? `#message-${messageId}` : '';
+  return `${ws}/direct?c=${encodeURIComponent(conversationId)}${at}`;
+}
+
 /** Where an entry about an issue, a meeting, a thread or a cycle leads. */
 export function notificationHref(item: Item): string {
   const { payload, workspaceId } = item;
@@ -277,7 +311,7 @@ export function notificationHref(item: Item): string {
   const ws = `/workspaces/${workspaceId}`;
   // The first place this entry names, most particular first.
   const places: (string | null)[] = [
-    payload.conversationId ? `${ws}/direct?c=${encodeURIComponent(payload.conversationId)}` : null,
+    payload.conversationId ? directPlace(ws, payload.conversationId, payload.messageId) : null,
     // An arrival in triage opens the inbox, where it is decided.
     item.kind === 'triage_arrival' && payload.projectId
       ? `${ws}/projects/${payload.projectId}/triage`

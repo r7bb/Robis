@@ -5,12 +5,14 @@ import { Fragment, type ReactNode, useEffect, useRef, useState } from 'react';
 import { isSameDay } from '../../lib/time.ts';
 import { useArrivals } from '../../lib/use-arrivals.ts';
 import { useMemberFacts, useMemberStatuses } from '../../lib/use-member-avatars.ts';
+import { useScrollToHash } from '../../lib/use-scroll-to-hash.ts';
 import { DaySeparator } from '../chat/message-list.tsx';
 import { MessageMenu } from '../chat/message-menu.tsx';
 import { ReadReceipt, SendingBubble } from '../chat/message-row.tsx';
 import { deliveryOf, newestOwnId, type RoomReader, readersOf } from '../chat/receipts.ts';
 import { placeInRun } from '../chat/runs.ts';
 import { WALLPAPER_STYLE } from '../chat/wallpaper.ts';
+import { NoAnswerMark } from '../reminders/no-answer.tsx';
 import { DirectBubble } from './direct-bubble.tsx';
 import type { DirectMessage } from './direct-model.ts';
 import { ReportDialog } from './direct-safety.tsx';
@@ -107,6 +109,8 @@ export function DirectTranscript({
       element.scrollTop = element.scrollHeight;
     }
   }, [lastId, sending]);
+  // A link to one message (from the inbox) opens at it, after the landing above.
+  useScrollToHash(messages.length > 0);
 
   return (
     <div
@@ -184,10 +188,16 @@ export function DirectTranscript({
                         ) : null
                       }
                       reactions={
-                        <DirectReactions message={message} open={open} changes={changes} />
+                        <>
+                          <DirectReactions message={message} open={open} changes={changes} />
+                          {mine ? (
+                            <NoAnswerMark workspaceId={workspaceId} messageId={message.id} />
+                          ) : null}
+                        </>
                       }
                       tools={
                         <DirectTools
+                          workspaceId={workspaceId}
                           message={message}
                           mine={mine}
                           open={open}

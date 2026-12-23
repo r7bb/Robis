@@ -41,6 +41,7 @@ import { accountEventRoutes } from './routes/account-events.ts';
 import { accountExportRoutes } from './routes/account-export.ts';
 import { agentUndoRoutes } from './routes/agent-undo.ts';
 import { agentRoutes } from './routes/agents.ts';
+import { answerReminderRoutes } from './routes/answer-reminders.ts';
 import { askedForRoutes } from './routes/asked-for.ts';
 import { askRoutes } from './routes/asks.ts';
 import { assistRoutes } from './routes/assist.ts';
@@ -439,6 +440,7 @@ export function buildApp({
   app.register(askRoutes, { db });
   app.register(channelInsightRoutes, { db });
   app.register(scheduledMessageRoutes, { db });
+  app.register(answerReminderRoutes, { db });
   app.register(savedMessageRoutes, { db });
   app.register(savedReplyRoutes, { db });
   app.register(meetingRoutes, { db });

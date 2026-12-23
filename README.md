@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Remind me if no one answers.** On a chat message of your own, in a room
+  or a direct conversation, you can ask to be reminded in an hour, in three
+  hours or tomorrow at 9:00 if nobody answers. If someone does first, the
+  reminder quietly goes.
 - **Direct messages in bubbles too.** Direct messages now look and move like
   the team chat: your messages in lime bubbles on the right, theirs on the
   left, ticks and "Read by" on yours, and the Robis wallpaper behind them.
@@ -275,10 +279,6 @@ no write lost and nothing done twice.
   landing page the dark chapter now ends with a lime circle that opens over
   the answers, the heading rising inside it, and the screenshots gave way to
   an issue card that lights up the part each question asks about.
-- **The rest of Robis plays one part at a time.** The landing page's "And
-  the rest of what a team needs" now shows one part at a time, large, and
-  moves on by itself, with every part's name as a pill under it, instead of
-  a grid of twenty cards.
 
 <!-- latest:end -->
 

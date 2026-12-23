@@ -48,6 +48,8 @@ export const PRIORITY_KINDS: ReadonlySet<string> = new Set([
   'update_draft',
   // An issue of yours that waited on others and can start now.
   'issue_unblocked',
+  // A message of yours nobody has answered, as you asked to hear.
+  'no_answer',
 ]);
 
 /** How loud a reason is: now (red for overdue), today, or in good time. */
@@ -182,6 +184,7 @@ function baseReason(item: Rankable, today: string): readonly [PriorityReason, st
     case 'meeting':
       return ['meeting', MEETING_SAYS[item.payload.change ?? ''] ?? 'Meeting changed'];
     case 'reminder':
+    case 'no_answer':
       return ['reminder', 'You asked to be reminded'];
     default:
       return null;

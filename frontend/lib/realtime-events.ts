@@ -76,10 +76,12 @@ export function staleKeys(event: ServerEvent): unknown[][] {
      */
     case 'message.created':
     case 'message.deleted':
-      // The room's unread count moves with them.
+      // The room's unread count moves with them, and an answer lets a
+      // "remind me if no one answers" go.
       return [
         ['messages', event.workspaceId, event.channelId],
         ['channel-reads', event.workspaceId],
+        ['answer-reminders', event.workspaceId],
       ];
     case 'message.updated':
       // An ask on it made or closed: Needs you on the home reads itself again.
@@ -115,6 +117,7 @@ export function staleKeys(event: ServerEvent): unknown[][] {
       return [
         ['direct', event.workspaceId],
         ['direct-messages', event.workspaceId, event.conversationId],
+        ['answer-reminders', event.workspaceId],
       ];
     case 'notification.created':
       // Yours alone (the gateway sends it to no one else): the inbox reads

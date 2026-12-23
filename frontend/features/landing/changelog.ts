@@ -46,6 +46,28 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-23',
     area: 'Product',
+    title: 'Remind me if no one answers',
+    brief:
+      'On a chat message of your own, in a room or a direct conversation, you can ask to be reminded in an hour, in three hours or tomorrow at 9:00 if nobody answers. If someone does first, the reminder quietly goes.',
+    summary:
+      'Beside the message box there is now a bell: pick in 1 hour, in 3 hours or tomorrow at 9:00 (on your own clock), and the next message you send carries the reminder. On a message already sent, the same choice is in its menu, for your own messages only. The message then shows a small "Reminder set" mark with the time and a Cancel. Any later message by someone else in that room or conversation, or a reply quoting yours, counts as an answer, and the reminder goes without a word. Otherwise, at the time you chose, your inbox says "No one has answered your message in #design yet" (or "to Ana" for a direct message) and leads back to the message. Nobody else can see, change or cancel your reminder, and a direct message one works only while you are still in the conversation.',
+    checked:
+      "Tests check when a reminder is due (tomorrow at 9:00 across time zones and a change of the clocks), what counts as an answer, the notice wording and its link, and against the test database: one notice and only one when nobody answers, none after an answer or a quoting reply or a cancel, a refusal for a message already answered, 403 for someone else's room message, 404 for a stranger, for anyone but the author of a direct message and with direct messages off, and the worker running under its own limited database role. Lint, typecheck and knip pass; it has not yet been looked at in a browser.",
+    feature: {
+      name: 'Remind me if no one answers',
+      where:
+        'Chat and direct messages: the bell under the message box, or Remind me if no one answers in your own message’s menu',
+      layers: [
+        'Screen: three choices, a "Reminder set" mark with Cancel on the message, and the inbox notice',
+        'API: set on your own room or direct message, list and cancel your own, rate limited',
+        'Worker: at the time chosen, a notice only if nobody else has written since',
+        'Data: one answer_reminders row a message, gone with the message',
+      ],
+    },
+  },
+  {
+    date: '2026-12-23',
+    area: 'Product',
     title: 'Direct messages in bubbles too',
     brief:
       'Direct messages now look and move like the team chat: your messages in lime bubbles on the right, theirs on the left, ticks and "Read by" on yours, and the Robis wallpaper behind them.',

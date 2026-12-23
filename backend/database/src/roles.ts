@@ -258,10 +258,12 @@ export const WORKER_GRANTS: TableGrants = {
   // the columns the sweep reads. Expired download links and old resolved
   // reports go too.
   direct_messages: [
-    'select (id, workspace_id, conversation_id, author_id, image_key, created_at)',
+    'select (id, workspace_id, conversation_id, author_id, image_key, created_at, reply_to_id)',
     'delete',
   ],
-  direct_participants: ['select (conversation_id, user_id, last_read_at)'],
+  // Who is in a conversation now, and since when: also whether the author
+  // of a "remind me if no one answers" may still read it.
+  direct_participants: ['select (conversation_id, user_id, joined_at, left_at, last_read_at)'],
   direct_downloads: ['select (expires_at)', 'delete'],
   direct_reports: ['select (workspace_id, resolved_at)', 'delete'],
   // What an issue waits on, for Sapha to say.
@@ -287,7 +289,13 @@ export const WORKER_GRANTS: TableGrants = {
   // A scheduled chat message is claimed by deleting its row, then posted
   // with an id made beforehand, so the insert reads nothing back.
   scheduled_messages: ['select', 'delete'],
-  messages: ['insert'],
+  // Remind me if no one answers: claimed by deleting its row when it comes
+  // due, then told only if nobody else has written in the room since. That
+  // reads who wrote when, and what quotes what, never a message's words,
+  // and the room's name for the notice.
+  answer_reminders: ['select', 'delete'],
+  messages: ['insert', 'select (id, channel_id, author_id, created_at, reply_to_id)'],
+  channels: ['select (id, name)'],
   // The pictures agent looks for today's post before making one (Phase 2c).
   posts: ['select'],
   workspaces: ['select'],

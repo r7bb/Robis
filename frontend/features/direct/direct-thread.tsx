@@ -12,6 +12,7 @@ import { Composer } from '../chat/composer.tsx';
 import { MenuTip } from '../chat/message-menu.tsx';
 import { ReplyBar } from '../chat/message-reply.tsx';
 import { useTyping } from '../chat/use-typing.ts';
+import { useRemindAfterSend } from '../reminders/use-answer-reminders.ts';
 import { DirectHeader } from './direct-header.tsx';
 import {
   closedBecause,
@@ -50,6 +51,7 @@ export function DirectThread({
   const history = useDirectMessages(workspaceId, conversationId);
   const send = useSendDirect(workspaceId, conversationId);
   const picture = useSendDirectPicture(workspaceId, conversationId);
+  const remindNoAnswer = useRemindAfterSend(workspaceId, 'direct');
   const changes = useDirectChanges(workspaceId, conversationId);
   const markRead = useMarkDirectRead(workspaceId);
   const markUnread = useMarkDirectUnread(workspaceId, conversationId);
@@ -153,7 +155,7 @@ export function DirectThread({
             disabled={!details || !online}
             offline={!online}
             sending={send.isPending}
-            error={sendFailure(send.error ?? picture.error)}
+            error={sendFailure(send.error ?? picture.error, remindNoAnswer.failure)}
             above={
               replyingTo ? (
                 <ReplyBar message={replyingTo} onCancel={() => setAnswering(null)} />
@@ -163,8 +165,12 @@ export function DirectThread({
             onTyping={typing.typed}
             onPicture={(image) => picture.mutate(image)}
             sendingPicture={picture.isPending}
-            onSend={(body) => {
-              send.mutate({ body, replyToId: replyingTo?.id });
+            offerNoAnswer
+            onSend={(body, noAnswer) => {
+              send.mutate(
+                { body, replyToId: replyingTo?.id },
+                { onSuccess: (answer) => remindNoAnswer.sent(answer.message.id, noAnswer) },
+              );
               setAnswering(null);
             }}
           />
@@ -207,9 +213,9 @@ function AwayInConversation({
   return away ? <p className="px-4 pt-2 text-xs text-muted">{away}</p> : null;
 }
 
-/** Why a message did not go, in words for the person who wrote it. */
-function sendFailure(error: Error | null): string | null {
-  if (!error) return null;
+/** Why a message did not go, in words for the person who wrote it; else what else went wrong. */
+function sendFailure(error: Error | null, otherwise: string | null = null): string | null {
+  if (!error) return otherwise;
   if (error instanceof ApiError) return error.message;
   return 'Could not send that message. Check your connection and try again.';
 }

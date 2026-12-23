@@ -80,7 +80,11 @@ function placeLinkOf(base: string, payload: Record<string, unknown>): string | n
   const id = (key: string) => (typeof payload[key] === 'string' ? (payload[key] as string) : null);
   // A direct conversation: its page, which shows it to its participants only.
   const conversationId = id('conversationId');
-  if (conversationId) return `${base}/direct?c=${encodeURIComponent(conversationId)}`;
+  if (conversationId) {
+    // At one of its messages when the notice is about one, as the app's own link.
+    const at = id('messageId');
+    return `${base}/direct?c=${encodeURIComponent(conversationId)}${at ? `#message-${at}` : ''}`;
+  }
   const issueId = id('issueId');
   // A comment on it: the issue, at the comment.
   const commentId = id('commentId');

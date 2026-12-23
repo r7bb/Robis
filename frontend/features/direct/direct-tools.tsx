@@ -5,6 +5,7 @@ import { DeleteButton } from '../../components/delete-button.tsx';
 import { InlineEdit } from '../../components/inline-edit.tsx';
 import { ReactionChips, ReactionPicker } from '../../components/reactions.tsx';
 import { quotePreview } from '../../lib/quote-preview.ts';
+import { NoAnswerButton } from '../reminders/no-answer.tsx';
 import type { DirectMessage } from './direct-model.ts';
 import type { useDirectChanges } from './use-direct.ts';
 
@@ -21,6 +22,7 @@ const TOOL =
   'rounded px-1.5 py-0.5 text-[10px] text-faint hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50';
 
 export function DirectTools({
+  workspaceId,
   message,
   mine,
   open,
@@ -30,6 +32,7 @@ export function DirectTools({
   onReport,
   onMarkUnread,
 }: {
+  workspaceId: string;
   message: DirectMessage;
   /** Written by the reader. */
   mine: boolean;
@@ -72,6 +75,9 @@ export function DirectTools({
             <button type="button" onClick={onEdit} className={TOOL}>
               Edit
             </button>
+          ) : null}
+          {mine ? (
+            <NoAnswerButton workspaceId={workspaceId} place="direct" messageId={message.id} />
           ) : null}
           <button
             type="button"

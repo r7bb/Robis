@@ -10,7 +10,12 @@ import { ProposalAnswer } from '../features/workflows/proposal-answer.tsx';
 import { call, type NotificationItem } from '../lib/api.ts';
 import { localToday } from '../lib/due-date.ts';
 import { isWaiting } from '../lib/inbox-tabs.ts';
-import { describeNotification, notificationHref, relativeDay } from '../lib/notification-text.ts';
+import {
+  describeNotification,
+  noAnswerSentence,
+  notificationHref,
+  relativeDay,
+} from '../lib/notification-text.ts';
 import type { PriorityWhy } from '../lib/priority-inbox.ts';
 import { PriorityReasonLine } from './priority-reason.tsx';
 import { formatWhen, SnoozeChoices } from './snooze-choices.tsx';
@@ -92,8 +97,18 @@ function subjectOnly(item: NotificationItem) {
   );
 }
 
-function headlineFor(item: NotificationItem, reasoned: boolean) {
+/**
+ * Kinds whose headline is one plain line: a suggestion's title, and "No one
+ * has answered your message in #design yet", a reminder you asked for.
+ */
+function plainHeadline(item: NotificationItem): string | null {
   if (item.kind === 'nudge') return item.payload.title ?? 'Suggestion';
+  return item.kind === 'no_answer' ? noAnswerSentence(item) : null;
+}
+
+function headlineFor(item: NotificationItem, reasoned: boolean) {
+  const plain = plainHeadline(item);
+  if (plain) return plain;
   if (reasoned && SAYS_WHEN.has(item.kind)) return subjectOnly(item);
 
   if (item.kind === 'cycle_ending') {

@@ -51,6 +51,7 @@ const TABLE: Record<string, { scope: Scope; body?: unknown; query?: string }> = 
   'direct.pin': { scope: 'message' },
   'direct.unpin': { scope: 'message' },
   'direct.report': { scope: 'message', body: { includeIds: [] } },
+  'answerReminders.setDirect': { scope: 'message', body: { after: 'hour' } },
   // Workspace-wide: yours alone, so a member who is in nothing reads an
   // empty list; tokens and outsiders are refused all the same.
   'direct.list': { scope: 'workspace' },

@@ -3884,6 +3884,45 @@ export const directMessages = pgTable(
 );
 
 /**
+ * Remind me if no one answers: the author of a chat message, in a room or
+ * a direct conversation, is told at `dueAt` if nobody else has written
+ * there since. The worker claims the row by deleting it at that moment
+ * (a job delayed to then), so cancelling is deleting it, an answer first
+ * means no notice, and nobody is told twice. Theirs alone; goes with the
+ * message, the workspace or the account by cascade.
+ */
+export const answerReminders = pgTable(
+  'answer_reminders',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    /** A room's message, or else a direct one: exactly one of the two. */
+    messageId: uuid('message_id').references(() => messages.id, { onDelete: 'cascade' }),
+    directMessageId: uuid('direct_message_id').references(() => directMessages.id, {
+      onDelete: 'cascade',
+    }),
+    dueAt: timestamp('due_at', { withTimezone: true }).notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    check(
+      'answer_reminders_one_message',
+      sql`(${t.messageId} is null) <> (${t.directMessageId} is null)`,
+    ),
+    // One reminder a message: only its author may set one.
+    uniqueIndex('answer_reminders_message_key').on(t.messageId),
+    uniqueIndex('answer_reminders_direct_message_key').on(t.directMessageId),
+    // One person's reminders in a workspace, soonest first.
+    index('answer_reminders_user_due_idx').on(t.workspaceId, t.userId, t.dueAt),
+  ],
+);
+
+/**
  * A quick reaction on a direct message, as `message_reactions` is on a
  * room's: the same fixed set, one of each per person. Apart from it so a
  * query over room reactions can never count a conversation's.

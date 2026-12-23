@@ -9,6 +9,7 @@ import {
   type MeetingJob,
   meetingAttendees,
   meetings,
+  NO_ANSWER_JOB,
   NOTIFY_ASSIGNMENT_JOB,
   NOTIFY_BOARD_ISSUE_JOB,
   NOTIFY_ISSUE_BLOCKED_JOB,
@@ -27,6 +28,7 @@ import { and, eq, inArray, ne } from 'drizzle-orm';
 import { notifyBoardIssue } from './notify-board-issue.ts';
 import { notifyIssueBlocked } from './notify-issue-blocked.ts';
 import { notifyIssueUnblocked } from './notify-issue-unblocked.ts';
+import { notifyNoAnswer } from './notify-no-answer.ts';
 import { notifySpaceDuplicate } from './notify-space-duplicate.ts';
 import { notifySpace } from './notify-spaces.ts';
 import { notifyTriageArrival, notifyTriageOutcome } from './notify-triage.ts';
@@ -263,4 +265,5 @@ export const notifyHandlers: Handlers = {
   [NOTIFY_ISSUE_UNBLOCKED_JOB]: notifyIssueUnblocked,
   [NOTIFY_TRIAGE_OUTCOME_JOB]: notifyTriageOutcome,
   [NOTIFY_TRIAGE_ARRIVAL_JOB]: notifyTriageArrival,
+  [NO_ANSWER_JOB]: notifyNoAnswer,
 };

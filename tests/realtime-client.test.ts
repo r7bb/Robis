@@ -89,10 +89,11 @@ describe('what an event makes stale', () => {
     ]);
   });
 
-  test('a chat message refreshes only that channel, and the unread counts', () => {
+  test('a chat message refreshes only that channel, the unread counts and your waiting reminders', () => {
     expect(staleKeys(chat)).toEqual([
       ['messages', W, 'c1'],
       ['channel-reads', W],
+      ['answer-reminders', W],
     ]);
   });
 

@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-435 routes.
+439 routes.
 
 ## activity
 
@@ -97,6 +97,22 @@ Undo an agent's change: put a field back, or remove a comment it wrote; refused 
 
 - Answers: 200
 - Name: `agents.undoChange`
+
+## answer-reminders
+
+### `GET /workspaces/{workspaceId}/answer-reminders`
+
+Your reminders still waiting in this workspace, soonest first. One whose message has been answered is not listed.
+
+- Answers: 200
+- Name: `answerReminders.list`
+
+### `DELETE /workspaces/{workspaceId}/answer-reminders/{reminderId}`
+
+Cancel one of your reminders; you are not told.
+
+- Answers: 200
+- Name: `answerReminders.cancel`
 
 ## asks
 
@@ -1071,6 +1087,14 @@ Change the words of your own direct message; it is marked as edited.
 - Body: `body` (required)
 - Answers: 200
 - Name: `direct.update`
+
+### `POST /workspaces/{workspaceId}/direct-messages/{messageId}/answer-reminder`
+
+The same for a direct message of your own: told if nobody else in the conversation has written since.
+
+- Body: `after` (required), `timeZone`
+- Answers: 201
+- Name: `answerReminders.setDirect`
 
 ### `DELETE /workspaces/{workspaceId}/direct-messages/{messageId}/pin`
 
@@ -2078,6 +2102,14 @@ Change the words of your own message; it is marked as edited. Only its author ma
 - Body: `body` (required)
 - Answers: 200
 - Name: `messages.update`
+
+### `POST /workspaces/{workspaceId}/messages/{messageId}/answer-reminder`
+
+On a room message of your own: be told in your inbox in an hour, in three, or tomorrow at 9:00 on your clock if nobody else has written in the room since. Setting it again replaces it.
+
+- Body: `after` (required), `timeZone`
+- Answers: 201
+- Name: `answerReminders.set`
 
 ### `POST /workspaces/{workspaceId}/messages/{messageId}/ask`
 

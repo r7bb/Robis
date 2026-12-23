@@ -7,6 +7,7 @@ import { ApiError } from '../../lib/api.ts';
 import { chatDraftBox } from '../../lib/kept-draft.ts';
 import { useOnline } from '../../lib/use-online.ts';
 import { Summarise } from '../assist/summarise.tsx';
+import { useRemindAfterSend } from '../reminders/use-answer-reminders.ts';
 import type { ChatDraft } from '../workspace/chat-controls.tsx';
 import { Composer } from './composer.tsx';
 import { MarkUnreadProvider } from './mark-unread.tsx';
@@ -35,9 +36,9 @@ function onItsWay(send: { isPending: boolean; variables?: { body: string } }): s
   return send.isPending ? (send.variables?.body ?? null) : null;
 }
 
-/** Turn a thrown value into something worth showing a person. */
-function messageFor(error: unknown): string | null {
-  if (!error) return null;
+/** Turn a thrown value into something worth showing a person; else what else went wrong. */
+function messageFor(error: unknown, otherwise: string | null = null): string | null {
+  if (!error) return otherwise;
   if (error instanceof ApiError) return error.message;
 
   return 'Could not send that message. Check your connection and try again.';
@@ -86,6 +87,7 @@ export function ChatView({
   const [restored, setRestored] = useState<ChatDraft | null>(null);
   const forgetSent = useCallback(() => setJustSent(null), []);
   const schedule = useScheduleMessage(workspaceId, channelId);
+  const remindNoAnswer = useRemindAfterSend(workspaceId, 'room');
 
   const messages = flattenMessages(history.data?.pages);
   const place = useReadPlace(workspaceId, channelId, messages.at(-1)?.id);
@@ -168,15 +170,17 @@ export function ChatView({
         disabled={!channel || !can(role, 'message:create') || !online}
         offline={!online}
         sending={send.isPending}
-        error={messageFor(send.error ?? picture.error ?? schedule.error)}
+        error={messageFor(send.error ?? picture.error ?? schedule.error, remindNoAnswer.failure)}
         onSchedule={(body, at) => schedule.mutateAsync({ body, at })}
-        onSend={(body) =>
+        offerNoAnswer
+        onSend={(body, noAnswer) =>
           send.mutate(
             { body, replyToId: reply.replyToId },
             {
               onSuccess: (answer, asked) => {
                 setJustSent({ id: answer.message.id, body });
                 reply.sent(asked.replyToId);
+                remindNoAnswer.sent(answer.message.id, noAnswer);
               },
             },
           )

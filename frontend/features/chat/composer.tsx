@@ -1,5 +1,6 @@
 'use client';
 
+import type { AnswerReminderChoice } from '@robis/shared';
 import { MESSAGE_MAX_LENGTH } from '@robis/shared/limits';
 import {
   type FormEvent,
@@ -15,6 +16,7 @@ import { useEmojiSuggest } from '../../lib/emoji/use-emoji-suggest.tsx';
 import { useKeptDraft } from '../../lib/use-kept-draft.ts';
 import { useMyId, usePeople } from '../../lib/use-people.ts';
 import { useMentionSuggest } from '../feed/mention-suggest.tsx';
+import { NoAnswerChoice } from '../reminders/no-answer.tsx';
 import { ReplyPicker } from '../replies/reply-picker.tsx';
 import { usePutReply } from '../replies/use-put-reply.ts';
 import type { ChatDraft } from '../workspace/chat-controls.tsx';
@@ -53,6 +55,7 @@ export function Composer({
   onSchedule,
   above = null,
   onEscape,
+  offerNoAnswer = false,
 }: {
   /** Whose members an @name suggests. */
   workspaceId: string;
@@ -72,7 +75,10 @@ export function Composer({
   offline?: boolean;
   sending: boolean;
   error: string | null;
-  onSend: (body: string) => void;
+  /** Sends the words; with a choice when the next message is to remind its author if no one answers. */
+  onSend: (body: string, noAnswer: AnswerReminderChoice | null) => void;
+  /** Offers "Remind me if no one answers" beside the box, for the next message sent. */
+  offerNoAnswer?: boolean;
   /** Text to put in the box, from a Discuss button; a new `at` puts it again. */
   draft?: ChatDraft | null;
   /** Called once the draft is in the box, so it is not put in again. */
@@ -85,6 +91,8 @@ export function Composer({
 }) {
   const [body, setBody] = useState('');
   useKeptDraft(draftBox, body, setBody);
+  // Chosen for the next message sent, then let go.
+  const [noAnswer, setNoAnswer] = useState<AnswerReminderChoice | null>(null);
   const textarea = useRef<HTMLTextAreaElement>(null);
   // People by @name and emoji by :name, the lists opening upwards from the foot of the chat.
   const { list: members } = usePeople(workspaceId);
@@ -130,8 +138,9 @@ export function Composer({
     const trimmed = body.trim();
     if (!trimmed || disabled || sending) return;
 
-    onSend(trimmed);
+    onSend(trimmed, noAnswer);
     setBody('');
+    setNoAnswer(null);
 
     // The box has to shrink back by hand; clearing the value does not fire
     // the input event that would normally drive `resize`.
@@ -250,14 +259,13 @@ export function Composer({
       </div>
 
       <div className="mt-1.5 flex items-center justify-between gap-3">
-        {/* `[&>div]:flex`: Replies comes in its own box, which as a block would
-            sit its button on a text line, lower than Photo and Camera. */}
-        <div className="flex shrink-0 items-center gap-0.5 [&>div]:flex">
-          {onPicture ? (
-            <PictureButtons disabled={disabled} sending={sendingPicture} onPicture={onPicture} />
-          ) : null}
-          <ReplyPicker above look="icon" disabled={disabled} onPick={putReply} />
-        </div>
+        <BoxTools
+          disabled={disabled}
+          onPicture={onPicture}
+          sendingPicture={sendingPicture}
+          onPutReply={putReply}
+          noAnswer={offerNoAnswer ? { value: noAnswer, onChange: setNoAnswer } : null}
+        />
         <p className="composer-keys min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap text-right text-[10px] text-faint">
           <kbd className="rounded border border-line px-1">Enter</kbd> to send,{' '}
           <kbd className="rounded border border-line px-1">Shift</kbd>+
@@ -278,5 +286,38 @@ export function Composer({
         </div>
       ) : null}
     </form>
+  );
+}
+
+/**
+ * Under the box, left: Photo and Camera, saved replies, and "remind me if
+ * no one answers" where the box offers it.
+ */
+function BoxTools({
+  disabled,
+  onPicture,
+  sendingPicture,
+  onPutReply,
+  noAnswer,
+}: {
+  disabled: boolean;
+  onPicture?: (image: Blob) => void;
+  sendingPicture: boolean;
+  onPutReply: (words: string) => void;
+  noAnswer: {
+    value: AnswerReminderChoice | null;
+    onChange: (choice: AnswerReminderChoice | null) => void;
+  } | null;
+}) {
+  return (
+    // `[&>div]:flex`: Replies comes in its own box, which as a block would
+    // sit its button on a text line, lower than Photo and Camera.
+    <div className="flex shrink-0 items-center gap-0.5 [&>div]:flex">
+      {onPicture ? (
+        <PictureButtons disabled={disabled} sending={sendingPicture} onPicture={onPicture} />
+      ) : null}
+      <ReplyPicker above look="icon" disabled={disabled} onPick={onPutReply} />
+      {noAnswer ? <NoAnswerChoice {...noAnswer} disabled={disabled} /> : null}
+    </div>
   );
 }
