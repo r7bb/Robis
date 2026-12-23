@@ -243,12 +243,13 @@ no write lost and nothing done twice.
   landing page the dark chapter now ends with a lime circle that opens over
   the answers, the heading rising inside it, and the screenshots gave way to
   an issue card that lights up the part each question asks about.
+- **The rest of Robis plays one part at a time.** The landing page's "And
+  the rest of what a team needs" now shows one part at a time, large, and
+  moves on by itself, with every part's name as a pill under it, instead of
+  a grid of twenty cards.
 - **A calm "You're clear" when the inbox's Priority tab is empty.** When
   nothing is left in the inbox's Priority tab, it now shows a tick and
   "You're clear" with what lands there next, instead of one grey line.
-- **A card for issue keys in chat.** Resting the pointer on an issue key in
-  a chat message, or reaching it with Tab, now shows a small card with the
-  title, status, assignee, due day and a Blocked mark.
 
 <!-- latest:end -->
 

@@ -1,24 +1,70 @@
 /*
- * The rest of the app (`everything.tsx`): once the grid is on screen its
- * cards play in one after another, and again whenever the group changes,
- * since each new group's cards are new elements. Before then they wait
- * unseen; under reduced motion they are simply there.
+ * The rest of the app, played like a clip (`everything.tsx`).
+ *
+ * Every part sits in the panel's one grid cell and only the featured one
+ * shows, so the panel holds still while the parts change. Where motion is
+ * wanted, the new part rises in as the old one lifts away and fades, its
+ * icon pops, and the pills play in one after another when the cloud first
+ * comes on screen. Under reduced motion the parts simply swap and the
+ * pills are simply there.
  */
+[data-feature] {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  opacity: 0;
+}
+
+[data-feature][data-shown] {
+  visibility: visible;
+  opacity: 1;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  [data-everything]:not([data-playing]) [data-part] {
+  [data-feature] {
+    translate: 0 0.9rem;
+    transition:
+      opacity 280ms ease-out,
+      translate 420ms cubic-bezier(0.16, 1, 0.3, 1),
+      visibility 0s linear 420ms;
+  }
+
+  [data-feature][data-left] {
+    translate: 0 -0.9rem;
+  }
+
+  [data-feature][data-shown] {
+    translate: 0 0;
+    transition:
+      opacity 520ms cubic-bezier(0.16, 1, 0.3, 1) 100ms,
+      translate 680ms cubic-bezier(0.16, 1, 0.3, 1) 60ms,
+      visibility 0s;
+  }
+
+  [data-feature][data-shown] [data-feature-icon] {
+    animation: feature-icon 640ms cubic-bezier(0.34, 1.56, 0.64, 1) 80ms both;
+  }
+
+  [data-part-pills]:not([data-playing]) [data-part-pill] {
     opacity: 0;
   }
 
-  [data-everything][data-playing] [data-part] {
-    animation: part-in 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
-    animation-delay: calc(var(--i) * 45ms);
+  [data-part-pills][data-playing] [data-part-pill] {
+    animation: pill-in 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--i) * 30ms);
   }
 }
 
-@keyframes part-in {
+@keyframes feature-icon {
+  from {
+    scale: 0.7;
+    rotate: -10deg;
+  }
+}
+
+@keyframes pill-in {
   from {
     opacity: 0;
-    translate: 0 1rem;
-    scale: 0.97;
+    translate: 0 0.6rem;
+    scale: 0.94;
   }
 }

@@ -22,11 +22,16 @@ import {
   VideoCameraIcon,
   WifiSlashIcon,
 } from '@phosphor-icons/react';
-import { type CSSProperties, useState } from 'react';
-import { TINT_CLASSES } from '../../lib/tints.ts';
-import { GROUP_TINTS, GROUPS, type Group, PARTS } from './everything-copy.ts';
+import { type CSSProperties, type KeyboardEvent, useId, useRef, useState } from 'react';
+import { TINT_CLASSES, type Tint } from '../../lib/tints.ts';
+import { ProgressLine, useAutoAdvance } from './auto-advance.tsx';
+import { GROUP_TINTS, PARTS } from './everything-copy.ts';
+import { partForKey } from './everything-keys.ts';
 import { usePlayOnce } from './use-scroll.ts';
 import './everything.css';
+
+/** How long each part stays featured before the next comes up on its own, in ms. */
+const DWELL_MS = 2400;
 
 const ICONS: Record<string, Icon> = {
   kanban: KanbanIcon,
@@ -50,22 +55,61 @@ const ICONS: Record<string, Icon> = {
   agent: RobotIcon,
 };
 
-type Shown = Group | 'All';
+/**
+ * A light wash of each tint for the pills not featured, written out in full
+ * so Tailwind's scanner finds every one.
+ */
+const WASH: Record<Tint, string> = {
+  lime: 'bg-tint-lime/30',
+  coral: 'bg-tint-coral/30',
+  sky: 'bg-tint-sky/40',
+  sage: 'bg-tint-sage/35',
+  amber: 'bg-tint-amber/30',
+  lilac: 'bg-tint-lilac/35',
+};
+
+/** The part featured now, and the one it took over from, which slides out. */
+type View = { shown: number; left: number | null };
 
 /**
- * The rest of the app, past the four scenes: every part a team uses, as a
- * grid of small cards. Pick a group to see only its parts; the cards play
- * in, one after another, when the grid first comes on screen and again
- * each time the group changes (`everything.css`). Under reduced motion they
- * are simply there.
+ * The rest of the app, past the four scenes, played like a clip: one part
+ * at a time, large, with every part's name in a cloud of pills under it.
+ *
+ * The pills are a real tab list and the featured line is their panel.
+ * While the section is on screen it moves on by itself: a line fills
+ * inside the featured pill and the next part comes up when it is full.
+ * Pointing at a pill, focusing it or clicking it features that part at
+ * once; pointing anywhere in the section or keyboard focus inside it holds
+ * the line where it is (`auto-advance.css`). Under reduced motion nothing
+ * moves on its own and the parts change without sliding (`everything.css`).
  */
 export function Everything() {
-  const [shown, setShown] = useState<Shown>('All');
-  const grid = usePlayOnce<HTMLUListElement>();
-  const parts = shown === 'All' ? PARTS : PARTS.filter((part) => part.group === shown);
+  const [view, setView] = useState<View>({ shown: 0, left: null });
+  const auto = useAutoAdvance<HTMLElement>(DWELL_MS);
+  const cloud = usePlayOnce<HTMLDivElement>();
+  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const id = useId();
+  const { shown } = view;
+
+  const feature = (index: number) =>
+    setView((current) =>
+      current.shown === index ? current : { shown: index, left: current.shown },
+    );
+  const advance = () => feature((shown + 1) % PARTS.length);
+
+  const onKey = (event: KeyboardEvent) => {
+    const next = partForKey(shown, event.key, PARTS.length);
+    if (next === null) return;
+    event.preventDefault();
+    feature(next);
+    tabs.current[next]?.focus();
+  };
 
   return (
     <section
+      ref={auto.hostRef}
+      {...auto.hostProps}
+      data-tints="bright"
       aria-labelledby="everything-title"
       className="relative px-[clamp(1rem,3vw,2.5rem)] pb-[clamp(5rem,14vh,9rem)]"
     >
@@ -77,63 +121,94 @@ export function Everything() {
           And the rest of what a team needs
         </h2>
 
-        <fieldset className="mt-[clamp(1.5rem,4vh,2.5rem)] flex flex-wrap gap-2">
-          <legend className="sr-only">Show parts of Robis</legend>
-          {(['All', ...GROUPS] as const).map((group) => {
-            const on = shown === group;
-            return (
-              <button
-                key={group}
-                type="button"
-                aria-pressed={on}
-                onClick={() => setShown(group)}
-                className={`rounded-full border px-4 py-2 text-sm font-medium transition-[background-color,color,border-color,transform] duration-[var(--quick)] ease-[var(--ease)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft active:scale-[0.97] ${on ? 'border-content bg-content text-surface' : 'border-content/15 text-content/75 hover:border-content/40 hover:text-content'}`}
-              >
-                {group}
-                <span className="ml-1.5 tabular-nums opacity-60">
-                  {group === 'All'
-                    ? PARTS.length
-                    : PARTS.filter((part) => part.group === group).length}
-                </span>
-              </button>
-            );
-          })}
-        </fieldset>
-
-        <ul
-          ref={grid}
-          data-everything=""
-          data-tints="bright"
-          aria-live="polite"
-          className="mt-[clamp(1.25rem,3vh,2rem)] grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+        <div
+          role="tabpanel"
+          id={`${id}-panel`}
+          aria-labelledby={`${id}-tab-${shown}`}
+          // Nothing inside takes focus, so the panel itself does: Tab from
+          // the pills lands on the part they show (the ARIA tabs pattern).
+          // biome-ignore lint/a11y/noNoninteractiveTabindex: a tabpanel with no focusable content takes focus itself
+          tabIndex={0}
+          data-features=""
+          className="mt-[clamp(1.5rem,4vh,2.5rem)] grid rounded-2xl border border-content/10 bg-raised p-[clamp(1.25rem,3vw,2.5rem)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
         >
-          {parts.map((part, index) => {
+          {/* Every part is in the page from the start, stacked in one cell,
+              so the panel keeps the height of the tallest and a change
+              cross-fades instead of jumping. Only the featured one shows. */}
+          {PARTS.map((part, index) => {
             const PartIcon = ICONS[part.icon] ?? KanbanIcon;
             const tint = TINT_CLASSES[GROUP_TINTS[part.group]];
             return (
-              <li
-                // A new group plays its cards in afresh.
-                key={`${shown}-${part.title}`}
-                data-part=""
-                style={{ '--i': index } as CSSProperties}
-                className="group flex gap-4 rounded-2xl border border-content/10 bg-raised p-4 transition-[transform,border-color] duration-[var(--quick)] ease-[var(--ease)] hover:-translate-y-0.5 hover:border-content/25"
+              <div
+                key={part.title}
+                data-feature=""
+                data-shown={index === shown ? '' : undefined}
+                data-left={index === view.left ? '' : undefined}
+                className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6"
               >
                 <span
                   aria-hidden="true"
-                  className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl transition-transform duration-[var(--quick)] ease-[var(--ease)] group-hover:-rotate-6 group-hover:scale-110 ${tint.block} ${tint.ink}`}
+                  data-feature-icon=""
+                  className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl sm:h-20 sm:w-20 ${tint.block} ${tint.ink}`}
                 >
-                  <PartIcon size={20} weight="bold" />
+                  <PartIcon className="h-7 w-7 sm:h-10 sm:w-10" weight="bold" />
                 </span>
-                <span className="grid content-start gap-1">
-                  <span className="font-semibold tracking-[-0.01em] text-content">
+                <span className="grid gap-2">
+                  <span className="text-[clamp(1.6rem,3.4vw,2.75rem)] font-semibold leading-[1.05] tracking-[-0.03em] text-content">
                     {part.title}
                   </span>
-                  <span className="text-sm leading-snug text-content/70">{part.line}</span>
+                  <span className="max-w-[48ch] text-[clamp(1rem,1.3vw,1.2rem)] leading-snug text-content/70">
+                    {part.line}
+                  </span>
                 </span>
-              </li>
+              </div>
             );
           })}
-        </ul>
+        </div>
+
+        <div
+          ref={cloud}
+          role="tablist"
+          aria-label="Parts of Robis"
+          data-part-pills=""
+          onKeyDown={onKey}
+          className="mt-5 flex flex-wrap gap-2"
+        >
+          {PARTS.map((part, index) => {
+            const groupTint = GROUP_TINTS[part.group];
+            const tint = TINT_CLASSES[groupTint];
+            const selected = index === shown;
+            return (
+              <button
+                key={part.title}
+                ref={(node) => {
+                  tabs.current[index] = node;
+                }}
+                type="button"
+                role="tab"
+                id={`${id}-tab-${index}`}
+                aria-selected={selected}
+                aria-controls={`${id}-panel`}
+                tabIndex={selected ? 0 : -1}
+                onClick={() => feature(index)}
+                onFocus={() => feature(index)}
+                onPointerEnter={() => feature(index)}
+                data-part-pill=""
+                style={{ '--i': index } as CSSProperties}
+                className={`relative overflow-hidden rounded-full px-3.5 py-2 text-sm font-medium transition-[background-color,color,transform] duration-[var(--quick)] ease-[var(--ease)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-content active:scale-[0.97] ${selected ? `${tint.block} ${tint.ink}` : `${WASH[groupTint]} text-content`}`}
+              >
+                {part.title}
+                {selected && auto.running ? (
+                  <ProgressLine
+                    step={shown}
+                    onDone={advance}
+                    className="absolute inset-x-3.5 bottom-1"
+                  />
+                ) : null}
+              </button>
+            );
+          })}
+        </div>
       </div>
     </section>
   );

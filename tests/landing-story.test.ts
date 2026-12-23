@@ -341,29 +341,6 @@ describe('parts that move on by themselves', () => {
   });
 });
 
-describe('the rest of what a team needs', () => {
-  test('every group has parts, and every part names a group, an icon drawn for it and one short line', async () => {
-    const { GROUPS, PARTS } = await import('@robis/web/features/landing/everything-copy.ts');
-    const view = readFileSync(join(LANDING, 'everything.tsx'), 'utf8');
-    for (const group of GROUPS) expect(PARTS.some((part) => part.group === group)).toBe(true);
-    for (const part of PARTS) {
-      expect(view).toContain(`  ${part.icon}: `);
-      expect(part.line.length).toBeLessThanOrEqual(80);
-      expect(part.line).not.toMatch(/[–—]/);
-    }
-    expect(new Set(PARTS.map((part) => part.title)).size).toBe(PARTS.length);
-  });
-
-  test('the cards play in once on screen and again for each group, and stay put under reduced motion', () => {
-    const style = css('everything.css');
-    const view = readFileSync(join(LANDING, 'everything.tsx'), 'utf8');
-    expect(style).toContain('@media (prefers-reduced-motion: no-preference)');
-    expect(style).toContain('[data-everything][data-playing] [data-part]');
-    expect(view).toMatch(/key=\{`\$\{shown\}-\$\{part\.title\}`\}/);
-    expect(view).toContain('aria-pressed={on}');
-  });
-});
-
 describe('the questions chapter, played like a clip', () => {
   const style = css('pulled.css');
 

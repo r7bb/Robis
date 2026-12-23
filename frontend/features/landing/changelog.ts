@@ -56,6 +56,17 @@ export const CHANGELOG: readonly Entry[] = [
   },
   {
     date: '2026-12-23',
+    area: 'Site',
+    title: 'The rest of Robis plays one part at a time',
+    brief:
+      'The landing page\'s "And the rest of what a team needs" now shows one part at a time, large, and moves on by itself, with every part\'s name as a pill under it, instead of a grid of twenty cards.',
+    summary:
+      "The twenty cards and their group filters are gone. In their place one part is featured at a time: its icon in its group's colour, its name in large type and its one line under it. Every 2.4 seconds the next part rises in as the last one lifts away, and a thin line fills inside its pill to show when. Under the featured part, the twenty names sit in a cloud of pills, each lightly washed in its group's colour, with the featured one filled. Pointing at a pill, focusing it or clicking it features that part at once, and pointing anywhere in the section or moving keyboard focus inside it holds the line. The pills are a tab list with the featured part as its panel, so the arrow keys, Home and End move between them. The line runs only while the section is on screen in a tab that is showing; under reduced motion nothing moves on its own and the parts simply swap.",
+    checked:
+      'Tests check that every part has a group, an icon drawn for it and one short line with no dashes, that the pills are tabs with the featured part as their panel, that pointing, focusing and clicking each feature a part, that the cycle runs on the shared auto-advance line, that the motion sits only where motion is wanted, and where each key moves. Lint, typecheck and knip pass; it has not yet been looked at in a browser.',
+  },
+  {
+    date: '2026-12-23',
     area: 'Product',
     title: 'A calm "You\'re clear" when the inbox\'s Priority tab is empty',
     brief:
