@@ -1,5 +1,12 @@
 'use client';
 
+import {
+  DeviceMobileIcon,
+  DeviceMobileSpeakerIcon,
+  type Icon,
+  LaptopIcon,
+  MonitorIcon,
+} from '@phosphor-icons/react';
 import { useEffect, useRef, useState } from 'react';
 import { type InstallWay, installSteps, installWay } from './install-way.ts';
 
@@ -70,16 +77,24 @@ export function InstallPanel() {
   const { way, install } = useInstallWay();
   if (!way) {
     return (
-      <div aria-hidden="true" className="h-[10.5rem] rounded-2xl border border-line bg-raised/60" />
+      <div aria-hidden="true" data-on-dark="" className="h-[12rem] rounded-[1.75rem] bg-surface" />
     );
   }
   const steps = installSteps(way);
   return (
     <section
       aria-labelledby="install-here"
-      className="rounded-2xl border border-line bg-raised p-5 shadow-[0_12px_40px_rgb(8_9_12/0.45)] sm:p-8"
+      data-on-dark=""
+      className="rounded-[1.75rem] bg-surface p-6 shadow-[0_30px_70px_-40px_rgb(var(--surface-deep)/0.8)] sm:p-8"
     >
-      <h2 id="install-here" className="text-xl font-semibold tracking-tight text-content">
+      <p className="flex items-center gap-2 text-sm text-muted">
+        <span aria-hidden="true" className="size-2 rounded-full bg-accent" />
+        This device
+      </p>
+      <h2
+        id="install-here"
+        className="mt-3 text-[clamp(1.35rem,2.2vw,1.75rem)] font-semibold tracking-[-0.025em] text-content"
+      >
         {HEADLINES[way]}
       </h2>
       {way === 'prompt' ? (
@@ -97,10 +112,10 @@ export function InstallPanel() {
         </p>
       ) : null}
       {steps.length > 0 ? (
-        <ol className="mt-4 space-y-2 text-base text-muted">
+        <ol className="mt-5 space-y-3 text-base text-muted">
           {steps.map((step, index) => (
             <li key={step} className="flex gap-3">
-              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-accent/15 text-sm font-semibold text-accent-soft">
+              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-accent/15 font-mono text-xs font-semibold text-accent-soft">
                 {index + 1}
               </span>
               <span>{step}</span>
@@ -112,30 +127,56 @@ export function InstallPanel() {
   );
 }
 
-/** Every platform's way, so a reader setting up another device finds theirs too. */
+/** Every platform's way, each with the device it is for, so a reader setting up another finds theirs too. */
+const DEVICES: readonly { name: string; way: InstallWay; icon: Icon }[] = [
+  { name: 'iPhone and iPad', way: 'ios', icon: DeviceMobileIcon },
+  { name: 'Android', way: 'android', icon: DeviceMobileSpeakerIcon },
+  { name: 'Mac (Safari)', way: 'mac-safari', icon: LaptopIcon },
+  { name: 'Windows, Mac or Linux (Chrome, Edge)', way: 'desktop-menu', icon: MonitorIcon },
+];
+
 export function EveryDevice() {
-  const devices: { name: string; way: InstallWay }[] = [
-    { name: 'iPhone and iPad', way: 'ios' },
-    { name: 'Android', way: 'android' },
-    { name: 'Mac (Safari)', way: 'mac-safari' },
-    { name: 'Windows, Mac or Linux (Chrome, Edge)', way: 'desktop-menu' },
-  ];
   return (
-    <section aria-labelledby="every-device" className="mt-10">
-      <h2 id="every-device" className="text-lg font-semibold text-content">
+    <section aria-labelledby="every-device" className="border-t border-line pt-12">
+      <h2
+        id="every-device"
+        className="text-[clamp(1.5rem,2.6vw,2.25rem)] font-semibold tracking-[-0.035em] text-content"
+      >
         On another device
       </h2>
-      <div className="mt-4 grid gap-4 sm:grid-cols-2">
-        {devices.map((device) => (
-          <div key={device.name} className="rounded-2xl border border-line bg-raised/60 p-5 sm:p-6">
-            <h3 className="font-medium text-content">{device.name}</h3>
-            <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-muted">
-              {installSteps(device.way).map((step) => (
-                <li key={step}>{step}</li>
-              ))}
-            </ol>
-          </div>
-        ))}
+      <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {DEVICES.map((device) => {
+          const DeviceIcon = device.icon;
+          return (
+            <div
+              key={device.name}
+              className="flex flex-col rounded-[1.5rem] bg-raised p-5 ring-1 ring-line sm:p-6"
+            >
+              <span
+                aria-hidden="true"
+                className="grid size-12 place-items-center rounded-2xl bg-tint-lime text-tint-lime-ink"
+              >
+                <DeviceIcon size={26} weight="duotone" />
+              </span>
+              <h3 className="mt-5 text-balance font-semibold leading-snug text-content">
+                {device.name}
+              </h3>
+              <ol className="mt-3 space-y-2 text-sm leading-relaxed text-muted">
+                {installSteps(device.way).map((step, index) => (
+                  <li key={step} className="flex gap-2.5">
+                    <span
+                      aria-hidden="true"
+                      className="pt-px font-mono text-xs tabular-nums text-faint"
+                    >
+                      {index + 1}
+                    </span>
+                    <span>{step}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          );
+        })}
       </div>
     </section>
   );

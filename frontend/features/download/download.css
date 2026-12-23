@@ -1,0 +1,32 @@
+/*
+ * Download (`app/download/page.tsx`): device first.
+ *
+ * The page's own mark is a set of soft rings spreading out from the phone,
+ * the way a signal is drawn, in the lime family's olive and faded at the
+ * edges. Decoration only: hidden from screen readers, never in a pointer's
+ * way, and still.
+ */
+
+[data-download-rings] {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background-image: repeating-radial-gradient(
+    circle at 78% 34%,
+    transparent 0 55px,
+    rgb(var(--tint-lime-name) / 0.13) 55px 56px
+  );
+  mask-image: radial-gradient(48rem 36rem at 78% 34%, black 20%, transparent 70%);
+}
+
+/* On a phone the device drawing is not shown, so the rings centre on the words instead. */
+@media (max-width: 63.99rem) {
+  [data-download-rings] {
+    background-image: repeating-radial-gradient(
+      circle at 85% 12%,
+      transparent 0 44px,
+      rgb(var(--tint-lime-name) / 0.12) 44px 45px
+    );
+    mask-image: radial-gradient(28rem 22rem at 85% 12%, black 15%, transparent 70%);
+  }
+}
