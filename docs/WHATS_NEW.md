@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Plainer words on the landing page** (2026-12-23). Three lines on the
+  landing page now say what they mean instead of reaching for a slogan: the
+  speed figure, the sync paragraph and the decisions heading.
 - **Cobalt in place of indigo** (2026-12-23). The default look trades its
   indigo for cobalt: the Midnight and Daylight themes, the logo, the app
   icons and the landing page’s field.

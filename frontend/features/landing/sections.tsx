@@ -54,9 +54,9 @@ export function Documents() {
 
           <Reveal delay={240}>
             <p className="mt-8 max-w-[46ch] text-sm leading-relaxed text-faint">
-              Yjs CRDTs over a WebSocket gateway. Convergence is a property of the data structure,
-              not of who reached the server first, which is why it still works after an hour
-              offline.
+              Yjs CRDTs over a WebSocket gateway. The data structure merges both edits whichever
+              reaches the server first, so a paragraph written after an hour offline still joins
+              cleanly.
             </p>
           </Reveal>
         </div>
@@ -148,8 +148,8 @@ const DECISIONS = [
 export function Decisions() {
   return (
     <Chapter>
-      <ChapterTitle aside="Every one of these was a choice against something more familiar. The thing turned down is the interesting part.">
-        The why is the interesting half.
+      <ChapterTitle aside="Each part below names the familiar tool Robis turned down, and why.">
+        What Robis uses, and what it turned down.
       </ChapterTitle>
 
       <ul className="mt-[clamp(2.5rem,6vh,4.5rem)] border-t border-white/10">

@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-23',
     area: 'Site',
+    title: 'Plainer words on the landing page',
+    brief:
+      'Three lines on the landing page now say what they mean instead of reaching for a slogan: the speed figure, the sync paragraph and the decisions heading.',
+    summary:
+      'A writing pass over the landing page found lines built like slogans: “Measured, not estimated”, “The why is the interesting half”, and a “not this, but that” sentence about merging. The speed figure now names where it comes from, the benchmark in this repository; the sync paragraph says what the data structure does with two edits; and the decisions heading says what the section lists: what Robis uses, and what it turned down.',
+    checked:
+      'Read on the page after deploy. Lint, typecheck and the changelog test.',
+  },
+  {
+    date: '2026-12-23',
+    area: 'Site',
     title: 'Cobalt in place of indigo',
     brief:
       'The default look trades its indigo for cobalt: the Midnight and Daylight themes, the logo, the app icons and the landing page’s field.',

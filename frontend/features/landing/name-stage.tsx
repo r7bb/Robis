@@ -22,7 +22,7 @@ const LETTERS = [
   {
     letter: 'R',
     word: 'Realtime',
-    line: 'A change reaches 50 open boards in 4.1 ms. Measured, not estimated.',
+    line: 'A change reaches 50 open boards in 4.1 ms on the benchmark in this repository.',
   },
   {
     letter: 'O',
