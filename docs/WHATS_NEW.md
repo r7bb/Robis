@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A tab left open across an update loads the next page cleanly**
+  (2026-12-23). A Robis tab opened before an update no longer half-loads the
+  next page after it. The first click after an update loads that page in
+  full, with the new version.
 - **A mention sent to several rooms is one notice, not one a room**
   (2026-12-23). Someone named in a message sent to several rooms at once now
   gets one notice, not one for each room. It opens the message in the first

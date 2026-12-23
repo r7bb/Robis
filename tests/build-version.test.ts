@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { isNewBuild, servedBuild } from '@robis/web/lib/build-version.ts';
+import { deploymentIdOf, isNewBuild, servedBuild } from '@robis/web/lib/build-version.ts';
 
 describe('a newer version of the app on the server', () => {
   test('a different build served than the one running is newer', () => {
@@ -29,5 +29,22 @@ describe('reading what the server says', () => {
     expect(servedBuild({ build: 7 })).toBeNull();
     expect(servedBuild(null)).toBeNull();
     expect(servedBuild('20261216060000')).toBeNull();
+  });
+});
+
+describe('deploymentIdOf', () => {
+  test('a named build is its own deployment, so a tab left open across a deploy reloads cleanly', () => {
+    expect(deploymentIdOf('20261223163834')).toBe('20261223163834');
+  });
+
+  test('an unnamed or development build has none, so CI and localhost behave as before', () => {
+    expect(deploymentIdOf(undefined)).toBeUndefined();
+    expect(deploymentIdOf('')).toBeUndefined();
+    expect(deploymentIdOf('dev')).toBeUndefined();
+  });
+
+  test('a name that is not a plain build name is ignored', () => {
+    expect(deploymentIdOf('a b')).toBeUndefined();
+    expect(deploymentIdOf('x'.repeat(65))).toBeUndefined();
   });
 });

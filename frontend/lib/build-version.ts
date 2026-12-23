@@ -26,3 +26,15 @@ export function servedBuild(answer: unknown): string | null {
   const build = (answer as { build?: unknown }).build;
   return typeof build === 'string' ? build : null;
 }
+
+/**
+ * The deployment Next is told it is, so a tab opened before a deploy
+ * does not ask the new server for code that is no longer there. Next sends
+ * it with every page fetch; when the server's differs, the next click loads
+ * the whole page afresh instead of half-loading and breaking. Unnamed and
+ * development builds have none, so CI and localhost behave as before.
+ */
+export function deploymentIdOf(name: string | undefined): string | undefined {
+  if (!name || name === NO_NAME || !NAME.test(name)) return undefined;
+  return name;
+}

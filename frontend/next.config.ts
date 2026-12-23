@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import type { NextConfig } from 'next';
 import { localEndpoints } from './lib/build-guard.ts';
+import { deploymentIdOf } from './lib/build-version.ts';
 import { staticSecurityHeaders } from './lib/security-headers.ts';
 
 const production = process.env.NODE_ENV === 'production';
@@ -36,6 +37,12 @@ const TOKEN_PAGES = [
 const UNLISTED_PAGES = ['/release-notes/:path*', '/changelog/:path*'];
 
 const config: NextConfig = {
+  /*
+   * Each deploy is its own deployment (the build's name, see
+   * lib/build-version.ts), so a tab left open across a deploy loads the
+   * next page in full instead of asking for files the new build dropped.
+   */
+  deploymentId: deploymentIdOf(process.env.NEXT_PUBLIC_BUILD_ID),
   /*
    * Metadata in the <head> for everyone, not streamed into the body after
    * the page: link previews, audits and readers that look only at the head

@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A tab left open across an update loads the next page cleanly.** A Robis
+  tab opened before an update no longer half-loads the next page after it.
+  The first click after an update loads that page in full, with the new
+  version.
 - **A mention sent to several rooms is one notice, not one a room.** Someone
   named in a message sent to several rooms at once now gets one notice, not
   one for each room. It opens the message in the first room and says how
@@ -276,10 +280,6 @@ no write lost and nothing done twice.
   room's message box, picks up to nine other rooms for the next message. The
   same words land in each of them as a message of their own, all together or
   not at all.
-- **Reply to a mention straight from the inbox.** A mention, a comment on
-  your issue, a reply in a space, an ask in chat or a direct message now has
-  Reply in the inbox, or R from the keyboard: the answer goes where it was
-  said, the entry is marked read and See it there opens the answer.
 
 <!-- latest:end -->
 

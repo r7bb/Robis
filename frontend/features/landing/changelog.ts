@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-23',
+    area: 'Site',
+    title: 'A tab left open across an update loads the next page cleanly',
+    brief:
+      'A Robis tab opened before an update no longer half-loads the next page after it. The first click after an update loads that page in full, with the new version.',
+    summary:
+      'Robis is updated several times on a busy day. A tab already open keeps the code it opened with, and the server drops the old files when the new version goes live. Until now, the first click in such a tab could ask for a file that was gone, so the page could half-load, look broken or reload with no warning. Now each update is named, and the open tab says which one it is when it asks for a page. When the names differ, that click loads the whole page afresh with the new version, so nothing half-loads. A fresh tab and localhost are unchanged. The note that a new version is ready still shows, as before.',
+    checked:
+      'Unit tests check that a named build gives its name to the page fetches, and that an unnamed or development build, or a name with anything but letters, digits, dots, dashes and underscores, gives none, so CI and localhost run as before. The existing build and hardening tests still pass. Typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-23',
     area: 'Product',
     title: 'A mention sent to several rooms is one notice, not one a room',
     brief:
