@@ -145,3 +145,34 @@
     opacity: 1;
   }
 }
+
+/*
+ * The day stuck at the top of the list shows while the reader scrolls and
+ * steps aside once they stop, so it never sits over a message for long. Only
+ * where the browser can tell a sticky element is stuck; elsewhere it stays.
+ */
+[data-day-separator] {
+  container-type: scroll-state;
+}
+
+@container scroll-state(stuck: top) {
+  [data-day-separator] > span {
+    opacity: 0;
+  }
+
+  [data-scrolling] [data-day-separator] > span {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @container scroll-state(stuck: top) {
+    [data-day-separator] > span {
+      transition: opacity 300ms ease 900ms;
+    }
+
+    [data-scrolling] [data-day-separator] > span {
+      transition: opacity 120ms ease;
+    }
+  }
+}

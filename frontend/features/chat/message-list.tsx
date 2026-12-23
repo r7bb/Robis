@@ -202,7 +202,17 @@ export function MessageList({
         element.scrollTop = element.scrollHeight;
       }
     });
+    // Marked while the reader scrolls, so the day stuck at the top shows
+    // only then and steps aside once they stop (chat.css).
+    const moving = () => {
+      element.dataset.scrolling = '';
+    };
+    const still = () => {
+      delete element.dataset.scrolling;
+    };
     element.addEventListener('scroll', onScroll, { passive: true });
+    element.addEventListener('scroll', moving, { passive: true });
+    element.addEventListener('scrollend', still);
     keep.observe(column);
     // And the list's own height: something drawn under it after it opened
     // (a tip, the reply bar, a message waiting to send) shortens it, which
@@ -210,6 +220,8 @@ export function MessageList({
     keep.observe(element);
     return () => {
       element.removeEventListener('scroll', onScroll);
+      element.removeEventListener('scroll', moving);
+      element.removeEventListener('scrollend', still);
       keep.disconnect();
     };
   }, []);
@@ -454,7 +466,9 @@ function ArrivalLog({
 /**
  * The day the messages under it were sent, as a small card in the middle,
  * as WhatsApp and Telegram float theirs. It holds to the top of the list
- * while that day is read; the next day's slides over it.
+ * while that day is read; the next day's slides over it. Stuck there, it
+ * shows while the reader scrolls and fades once they stop, so it does not
+ * sit over a message (where the browser can tell it is stuck).
  */
 export function DaySeparator({ at }: { at: string }) {
   return (
