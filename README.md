@@ -245,10 +245,11 @@ no write lost and nothing done twice.
 - **A card for issue keys in chat.** Resting the pointer on an issue key in
   a chat message, or reaching it with Tab, now shows a small card with the
   title, status, assignee, due day and a Blocked mark.
-- **The name leads the opening, and the board takes a hand.** Robis now
-  stands large at the left of the first screen and wakes under the pointer,
-  with its R in loose pieces beside it, and the tiles on the board can be
-  dragged from lane to lane.
+- **Questions that play like a clip, answers that slide open, and the rest
+  of Robis at a glance.** The questions a team asks all day now play in by
+  themselves and a glow moves along them as you scroll, the answers slide
+  open, and a new grid shows every other part of Robis, which you can narrow
+  to one group.
 
 <!-- latest:end -->
 

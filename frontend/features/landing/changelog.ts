@@ -68,6 +68,18 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-23',
     area: 'Site',
+    title:
+      'Questions that play like a clip, answers that slide open, and the rest of Robis at a glance',
+    brief:
+      'The questions a team asks all day now play in by themselves and a glow moves along them as you scroll, the answers slide open, and a new grid shows every other part of Robis, which you can narrow to one group.',
+    summary:
+      'The dark chapter no longer asks you to scroll each question in: once it is on screen the questions drop in by themselves, one after another, and scrolling on carries a lime glow from question to question, each lifting as it is lit, before the sentence finishes and the lime circle opens. The answers under Questions slide open and shut instead of appearing at once. After the four scenes, a new grid lists the rest of what Robis does, twenty parts in four groups (Plan, Talk, Know and Run), each with one plain line; pick a group to see only its parts, and the cards play in afresh. The night screen now fades to paper later and more briefly, so no pale band rises behind the small tiles.',
+    checked:
+      'Tests check that the questions play in by time rather than by scroll, that the scroll drives the glow, that the answers slide only where motion is wanted, that every part in the new grid has a group, an icon and one short line, and that its cards play in again for each group. Each line was checked against the app: the routes, the offline guide, the time export and the agent tools. Looked at in Chrome on a local build at 1440 by 900.',
+  },
+  {
+    date: '2026-12-23',
+    area: 'Site',
     title: 'The name leads the opening, and the board takes a hand',
     brief:
       'Robis now stands large at the left of the first screen and wakes under the pointer, with its R in loose pieces beside it, and the tiles on the board can be dragged from lane to lane.',

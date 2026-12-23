@@ -309,3 +309,58 @@ describe('parts that move on by themselves', () => {
     expect(dwell).toBeLessThanOrEqual(3500);
   });
 });
+
+describe('the rest of what a team needs', () => {
+  test('every group has parts, and every part names a group, an icon drawn for it and one short line', async () => {
+    const { GROUPS, PARTS } = await import('@robis/web/features/landing/everything-copy.ts');
+    const view = readFileSync(join(LANDING, 'everything.tsx'), 'utf8');
+    for (const group of GROUPS) expect(PARTS.some((part) => part.group === group)).toBe(true);
+    for (const part of PARTS) {
+      expect(view).toContain(`  ${part.icon}: `);
+      expect(part.line.length).toBeLessThanOrEqual(80);
+      expect(part.line).not.toMatch(/[–—]/);
+    }
+    expect(new Set(PARTS.map((part) => part.title)).size).toBe(PARTS.length);
+  });
+
+  test('the cards play in once on screen and again for each group, and stay put under reduced motion', () => {
+    const style = css('everything.css');
+    const view = readFileSync(join(LANDING, 'everything.tsx'), 'utf8');
+    expect(style).toContain('@media (prefers-reduced-motion: no-preference)');
+    expect(style).toContain('[data-everything][data-playing] [data-part]');
+    expect(view).toMatch(/key=\{`\$\{shown\}-\$\{part\.title\}`\}/);
+    expect(view).toContain('aria-pressed={on}');
+  });
+});
+
+describe('the questions chapter, played like a clip', () => {
+  const style = css('pulled.css');
+
+  test('the questions play in by time once on screen, not by scroll', () => {
+    expect(readFileSync(join(LANDING, 'pulled.tsx'), 'utf8')).toContain('usePlayOnce');
+    expect(style).toMatch(
+      /\[data-questions\]\[data-playing\] \[data-question\] \{\s*animation: pulled-drop \d+ms/,
+    );
+    expect(style).not.toMatch(
+      /\[data-question\] \{\s*animation: pulled-drop cubic-bezier[^}]*animation-timeline/,
+    );
+  });
+
+  test('the scroll carries a glow from question to question', () => {
+    expect(style).toContain('@keyframes question-glow');
+    expect(style).toMatch(
+      /\[data-question-pill\] \{\s*animation: question-glow linear both;\s*animation-timeline: --pulled;/,
+    );
+  });
+});
+
+describe('the answers to questions', () => {
+  test('slide open and shut, where motion is wanted', () => {
+    const style = css('faq.css');
+    expect(style).toContain('[data-faq-tab]::details-content');
+    expect(style).toContain('interpolate-size: allow-keywords');
+    expect(style.indexOf('prefers-reduced-motion: no-preference')).toBeLessThan(
+      style.indexOf('[data-faq-tab]::details-content'),
+    );
+  });
+});

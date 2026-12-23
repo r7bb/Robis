@@ -86,8 +86,8 @@ const SPARK_LAYOUT: readonly Spark[] = [
   { at: [58, 13], tile: 3, size: 2.2, turn: -24, period: 8 },
   { at: [86, 24], tile: 1, size: 2.8, turn: 18, period: 10 },
   { at: [93, 58], tile: 0, size: 2.0, turn: 12, period: 11 },
-  { at: [80, 84], tile: 2, size: 2.4, turn: 30, period: 9 },
-  { at: [56, 88], tile: 1, size: 1.8, turn: -30, period: 8 },
+  { at: [83, 77], tile: 2, size: 2.4, turn: 30, period: 9 },
+  { at: [60, 80], tile: 1, size: 1.8, turn: -30, period: 8 },
   { at: [76, 33], tile: 2, size: 1.6, turn: -16, period: 9 },
 ];
 

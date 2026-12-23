@@ -126,3 +126,32 @@ export function useUnderHeader<T extends HTMLElement>(): [RefObject<T | null>, b
 
   return [ref, under];
 }
+
+/** How much of an element must be on screen before it plays in. */
+const PLAY_AT = 0.5;
+
+/**
+ * Marks the element `data-playing` the first time enough of it is on
+ * screen, and leaves it so: the questions play in once, not on every pass.
+ */
+export function usePlayOnce<T extends HTMLElement>(): RefObject<T | null> {
+  const ref = useRef<T>(null);
+  useEffect(() => {
+    const element = ref.current;
+    if (!element || typeof IntersectionObserver === 'undefined') {
+      element?.setAttribute('data-playing', '');
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        element.setAttribute('data-playing', '');
+        observer.disconnect();
+      },
+      { threshold: PLAY_AT },
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  return ref;
+}

@@ -13,6 +13,11 @@ what each layer does. Back to the [README](../README.md).
 - **A card for issue keys in chat** (2026-12-23). Resting the pointer on an
   issue key in a chat message, or reaching it with Tab, now shows a small
   card with the title, status, assignee, due day and a Blocked mark.
+- **Questions that play like a clip, answers that slide open, and the rest
+  of Robis at a glance** (2026-12-23). The questions a team asks all day now
+  play in by themselves and a glow moves along them as you scroll, the
+  answers slide open, and a new grid shows every other part of Robis, which
+  you can narrow to one group.
 - **The name leads the opening, and the board takes a hand** (2026-12-23).
   Robis now stands large at the left of the first screen and wakes under the
   pointer, with its R in loose pieces beside it, and the tiles on the board

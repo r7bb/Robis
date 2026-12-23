@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { GeistSans } from 'geist/font/sans';
 import type { CSSProperties } from 'react';
 import { Answers } from '../features/landing/answers.tsx';
+import { Everything } from '../features/landing/everything.tsx';
 import { Faq } from '../features/landing/faq.tsx';
 import { Features } from '../features/landing/features.tsx';
 import { SiteFooter } from '../features/landing/footer.tsx';
@@ -97,6 +98,7 @@ export default function Home() {
         <Pulled stageRef={pulledRef} />
         <Answers />
         <Features />
+        <Everything />
         <Faq />
         <Closing href={href} label={label} sectionRef={closingRef} ctaRef={closingCtaRef} />
       </main>

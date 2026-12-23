@@ -1,0 +1,25 @@
+/*
+ * The questions (`faq.tsx`): an answer slides open under its tab and slides
+ * shut again, rather than appearing at once. Where `::details-content` is
+ * missing, or motion is reduced, it simply opens.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  [data-faq-tab] {
+    interpolate-size: allow-keywords;
+  }
+
+  [data-faq-tab]::details-content {
+    block-size: 0;
+    overflow: clip;
+    opacity: 0;
+    transition:
+      block-size 420ms cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 320ms ease,
+      content-visibility 420ms allow-discrete;
+  }
+
+  [data-faq-tab][open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+}

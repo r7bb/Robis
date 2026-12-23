@@ -112,10 +112,13 @@
   position: relative;
 }
 
-/* Night, easing into the paper below rather than stopping at a line. */
+/*
+ * Night, easing into the paper below rather than stopping at a line: late
+ * and short, so no pale band rises behind the small tiles.
+ */
 [data-opening-intro] {
   position: relative;
-  background: linear-gradient(to bottom, rgb(14 14 16) 72%, rgb(var(--surface)));
+  background: linear-gradient(to bottom, rgb(14 14 16) 88%, rgb(var(--surface)));
   color: rgb(250 250 248);
 }
 

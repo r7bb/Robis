@@ -3,6 +3,7 @@
 import { TINT_CLASSES, type Tint } from '../../lib/tints.ts';
 import { Chapter, ChapterTitle } from './chapter.tsx';
 import { Reveal } from './motion.tsx';
+import './faq.css';
 
 /**
  * The questions somebody actually has after reading the page.
@@ -84,7 +85,7 @@ export function Faq() {
                   className={`group relative rounded-t-[1.5rem] border-t-[3px] border-[rgb(17_17_19)] ${tint.block} ${tint.ink} ${index === 0 ? '' : '-mt-5'} ${last ? 'rounded-b-[1.5rem]' : ''}`}
                 >
                   <summary
-                    className={`flex cursor-pointer list-none items-center justify-between gap-6 px-[clamp(1.25rem,2.5vw,2rem)] pt-5 text-left ${last ? 'pb-5' : 'pb-9'} text-lg font-semibold tracking-[-0.01em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-current`}
+                    className={`flex cursor-pointer list-none items-center justify-between gap-6 px-[clamp(1.25rem,2.5vw,2rem)] pt-5 text-left ${last ? 'pb-5' : 'pb-9'} text-lg font-semibold transition-[padding] duration-[var(--quick)] ease-[var(--ease)] group-open:pb-3 tracking-[-0.01em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-current`}
                   >
                     {item.q}
 
@@ -101,7 +102,7 @@ export function Faq() {
                   </summary>
 
                   <p
-                    className={`-mt-4 max-w-[68ch] px-[clamp(1.25rem,2.5vw,2rem)] pr-12 text-base font-medium leading-relaxed ${last ? 'pb-6' : 'pb-10'}`}
+                    className={`max-w-[68ch] px-[clamp(1.25rem,2.5vw,2rem)] pr-12 text-base font-medium leading-relaxed ${last ? 'pb-6' : 'pb-10'}`}
                   >
                     {item.a}
                   </p>
