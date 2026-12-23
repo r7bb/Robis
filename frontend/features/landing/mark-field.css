@@ -1,0 +1,112 @@
+/*
+ * The faint field of the app's own marks behind "Everything around the
+ * work" (`mark-field.tsx`).
+ *
+ * The plain marks take the page's words at a low strength, about as present
+ * as the dots around them; the few lime ones take the lime tile colour with
+ * its own ink, so on paper they read as days and tasks marked done, and in
+ * a dark band they take the dark set of tints. Nothing here sits under any
+ * words: the field keeps clear of the heading and the tiles cover it.
+ *
+ * Where motion is wanted the field fades in once, the three plain layers
+ * drift a few pixels each on their own slow beat and the lime layer
+ * breathes. It all rests while off screen (`data-live`), and stands still
+ * under reduced motion or Pause motion in the header (`landing-motion.ts`).
+ */
+[data-mark-field] {
+  opacity: 0;
+}
+
+[data-mark-field][data-ready] {
+  opacity: 1;
+}
+
+[data-mark-group] {
+  color: rgb(var(--content) / 0.17);
+}
+
+[data-mark-group="lime"] {
+  --mark-fill: rgb(var(--tint-lime) / 0.85);
+  --mark-ink: rgb(var(--tint-lime-ink) / 0.55);
+  --mark-line: rgb(var(--tint-lime-name) / 0.7);
+}
+
+@media (forced-colors: active) {
+  [data-mark-field] {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-mark-field] {
+    transition: opacity 1200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  [data-mark-group] {
+    animation: mark-drift-a 19s ease-in-out -4s infinite alternate both;
+  }
+
+  [data-mark-group="1"] {
+    animation-name: mark-drift-b;
+    animation-duration: 23s;
+    animation-delay: -9s;
+  }
+
+  [data-mark-group="2"] {
+    animation-name: mark-drift-c;
+    animation-duration: 29s;
+    animation-delay: -15s;
+  }
+
+  [data-mark-group="lime"] {
+    animation-name: mark-breathe;
+    animation-duration: 8s;
+    animation-delay: -2s;
+  }
+
+  [data-mark-field]:not([data-live]) [data-mark-group] {
+    animation-play-state: paused;
+  }
+
+  [data-landing][data-motion-paused] [data-mark-group] {
+    animation: none;
+  }
+}
+
+@keyframes mark-drift-a {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 4px -3px;
+  }
+}
+
+@keyframes mark-drift-b {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: -3px -4px;
+  }
+}
+
+@keyframes mark-drift-c {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 3px 4px;
+  }
+}
+
+@keyframes mark-breathe {
+  from {
+    opacity: 1;
+    translate: 0 0;
+  }
+  to {
+    opacity: 0.45;
+    translate: -3px 3px;
+  }
+}

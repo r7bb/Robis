@@ -3,6 +3,7 @@
 import type { ComponentType } from 'react';
 import { TINT_CLASSES } from '../../lib/tints.ts';
 import { CardScene, DayScene, TalkScene, TeamScene } from './feature-scenes.tsx';
+import { MarkField } from './mark-field.tsx';
 import { SpotLayer, useSpotlight } from './spotlight.tsx';
 import { FEATURES } from './story-copy.ts';
 import { useOnScreen } from './use-scroll.ts';
@@ -27,7 +28,9 @@ const SPANS = ['lg:col-span-3', 'lg:col-span-2', 'lg:col-span-2', 'lg:col-span-3
  * The scenes only play while the grid is on screen (`data-live`), and stay
  * still in their final state under reduced motion (`features.css`).
  * Under a mouse a soft light follows the pointer across the tiles
- * (`spotlight.tsx`). Stacked in one column on a phone.
+ * (`spotlight.tsx`). Behind it all, a faint field of the app's own small
+ * marks sits in the dot grid around the heading and the tiles
+ * (`mark-field.tsx`). Stacked in one column on a phone.
  */
 export function Features() {
   const [gridRef, onScreen] = useOnScreen<HTMLUListElement>();
@@ -36,8 +39,9 @@ export function Features() {
     <section
       aria-labelledby="features-title"
       data-dots=""
-      className="relative px-[clamp(1rem,3vw,2.5rem)] py-[clamp(5rem,14vh,9rem)]"
+      className="relative isolate px-[clamp(1rem,3vw,2.5rem)] py-[clamp(5rem,14vh,9rem)]"
     >
+      <MarkField quiet="#features-title, [data-bento-tile]" />
       <h2
         id="features-title"
         className="mx-auto max-w-[1400px] text-[clamp(2.2rem,4.8vw,4.25rem)] font-semibold leading-[1] tracking-[-0.045em] text-content"

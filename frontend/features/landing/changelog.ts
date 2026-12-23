@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-23',
     area: 'Site',
+    title: 'Everything around the work has a quiet field of marks behind it',
+    brief:
+      "The landing's Everything around the work section now has a faint field of the app's own small marks behind it: a room's #, a day, a message and a done box, a few of them in lime.",
+    summary:
+      "Behind the four tiles of Everything around the work there is now a field of the small signs the app is made of: a room's #, a day on the calendar, a message and a box ticked done. They sit in the middle of the squares of the dot grid that was already there, so the marks and the dots read as one grid, and about one in six is lime. The field keeps clear of the heading, so it reads on plain paper, and the tiles cover the rest, so the marks show in the margins around them. The same marks fall in the same places on every visit. Where motion is wanted the field fades in once, drifts a few pixels in three layers on their own slow beat and the lime marks breathe; it rests while scrolled out of sight, and stands still under reduced motion or Pause motion in the header. It is a picture only: screen readers skip it and it never takes a click.",
+    checked:
+      'Unit tests check that every mark sits between four dots, never on one, inside the field, clear of the heading and the tiles, never beside another mark, the same each time for the same size, with every kind used, lime on fewer than three in ten and at most 240 marks on any screen. They also read the style to check the drift is gated on reduced motion, rests off screen and stops under Pause motion, and moves only by translate and opacity. Seen in a browser on a wide screen and a phone. Typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-23',
+    area: 'Site',
     title: 'A tab left open across an update loads the next page cleanly',
     brief:
       'A Robis tab opened before an update no longer half-loads the next page after it. The first click after an update loads that page in full, with the new version.',

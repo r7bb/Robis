@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Everything around the work has a quiet field of marks behind it.** The
+  landing's Everything around the work section now has a faint field of the
+  app's own small marks behind it: a room's #, a day, a message and a done
+  box, a few of them in lime.
 - **A tab left open across an update loads the next page cleanly.** A Robis
   tab opened before an update no longer half-loads the next page after it.
   The first click after an update loads that page in full, with the new
@@ -276,10 +280,6 @@ no write lost and nothing done twice.
   named in a message sent to several rooms at once now gets one notice, not
   one for each room. It opens the message in the first room and says how
   many more rooms the words went to.
-- **Send one message to several rooms at once.** Also send to, under a
-  room's message box, picks up to nine other rooms for the next message. The
-  same words land in each of them as a message of their own, all together or
-  not at all.
 
 <!-- latest:end -->
 

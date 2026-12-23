@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Everything around the work has a quiet field of marks behind it**
+  (2026-12-23). The landing's Everything around the work section now has a
+  faint field of the app's own small marks behind it: a room's #, a day, a
+  message and a done box, a few of them in lime.
 - **A tab left open across an update loads the next page cleanly**
   (2026-12-23). A Robis tab opened before an update no longer half-loads the
   next page after it. The first click after an update loads that page in
