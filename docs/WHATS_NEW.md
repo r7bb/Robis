@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Each reading page now has a look of its own** (2026-12-23). What's new,
+  How it works, Status, Download, the guides, and the privacy and terms
+  pages no longer share one template. Each has its own layout and one faint
+  background of its own, with the same header, footer, type and lime marks.
 - **Signing in and signing up have a look of their own** (2026-12-23). The
   pages for signing in, signing up, a forgotten password and confirming an
   address now share one look: the form on white paper, and beside it a dark

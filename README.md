@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Each reading page now has a look of its own.** What's new, How it works,
+  Status, Download, the guides, and the privacy and terms pages no longer
+  share one template. Each has its own layout and one faint background of
+  its own, with the same header, footer, type and lime marks.
 - **Signing in and signing up have a look of their own.** The pages for
   signing in, signing up, a forgotten password and confirming an address now
   share one look: the form on white paper, and beside it a dark panel of
@@ -276,10 +280,6 @@ no write lost and nothing done twice.
   landing's Everything around the work section now has a faint field of the
   app's own small marks behind it: a room's #, a day, a message and a done
   box, a few of them in lime.
-- **A tab left open across an update loads the next page cleanly.** A Robis
-  tab opened before an update no longer half-loads the next page after it.
-  The first click after an update loads that page in full, with the new
-  version.
 
 <!-- latest:end -->
 

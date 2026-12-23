@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-23',
     area: 'Site',
+    title: 'Each reading page now has a look of its own',
+    brief:
+      "What's new, How it works, Status, Download, the guides, and the privacy and terms pages no longer share one template. Each has its own layout and one faint background of its own, with the same header, footer, type and lime marks.",
+    summary:
+      "The pages people read around the landing page all wore the same dotted paper and plain column, so one looked much like the next. Now each is set for what it is for. What's new is a ledger: ruled paper with a double margin line, the latest entry with its day set large, and the list as a timeline whose month stays at the top as it scrolls past, with a lime mark where each day begins. How it works opens as a long read: contour lines behind the three big lines, a contents column beside them saying what each part holds, and a thin line along the top of the window that fills as the page is read. Status is an instrument panel over a faint graticule: one readout line, then a channel for each part with its lamp, its 90 days on a scale, and its uptime figure in large type. Download leads with this device in a dark card beside a phone drawn with Robis on its Home Screen, inside soft rings, and each other device has a card with its own icon. A guide is a page from a handbook, on ruled paper with a lime margin line, its steps numbered on keys, the button to press set as a key and what to type in the mono face. The privacy and terms pages are a quiet document: the site's header and footer, a ruled masthead, a contents list taken from their own headings, and a sheet set at a size and measure for reading every word. Their words are unchanged. The landing page is unchanged. Every background is decoration, hidden from screen readers and out of the pointer's way, and nothing on these pages loops: the status board no longer pulses while it loads, and the reading line is only drawn when the reader has not asked for less motion.",
+    checked:
+      "Unit tests check that a legal page's headings become unique, stable anchors for its contents list, including every heading on the privacy and terms pages, that a guide's steps split into words, keys and typed text without a word changed, for every guide, and that the contour lines are closed paths, drawn the same each time, each outside the last. The existing What's new, How it works, download and theme tests still pass. Each page was looked at in a browser on a wide screen and a phone; the status page was shown with the live status figures, and a guide in the Midnight and Paper themes. Typecheck, knip and the docs link check pass.",
+  },
+  {
+    date: '2026-12-23',
+    area: 'Site',
     title: 'Signing in and signing up have a look of their own',
     brief:
       'The pages for signing in, signing up, a forgotten password and confirming an address now share one look: the form on white paper, and beside it a dark panel of lime rings with one line about the step.',
