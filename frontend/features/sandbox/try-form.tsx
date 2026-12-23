@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { type FormEvent, useState } from 'react';
 import { AuthButton, AuthError, AuthLink, AuthShell } from '../../components/auth-shell.tsx';
 import { ApiError, call } from '../../lib/api.ts';
+import { boardHref } from '../../lib/links.ts';
 import { getSyncEngine } from '../../lib/sync.ts';
 import { noteSandbox } from './sandbox-cookie.ts';
 import { SANDBOX_HOLDS } from './sandbox-model.ts';
@@ -49,7 +50,7 @@ export function TryForm() {
       await queryClient.invalidateQueries();
       // Noted for the server, so the sandbox's banner has its room from the first paint.
       noteSandbox(true);
-      router.replace(`/workspaces/${made.workspaceId}/projects/${made.projectId}`);
+      router.replace(boardHref(made.workspaceId, made.projectId));
     } catch (cause) {
       setError(
         cause instanceof ApiError

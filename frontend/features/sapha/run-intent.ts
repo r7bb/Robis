@@ -172,7 +172,7 @@ async function newCycle(workspaceId: string, intent: Extract<Change, { kind: 'ne
   });
   return {
     said: `${cycle.name} is planned on ${board.value.name}, ${dayLine(cycle.startsOn)} to ${dayLine(cycle.endsOn)}.`,
-    href: `/workspaces/${workspaceId}/projects/${board.value.id}`,
+    href: boardHref(workspaceId, board.value.id),
   };
 }
 

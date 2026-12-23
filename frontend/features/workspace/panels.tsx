@@ -7,6 +7,7 @@ import { type FormEvent, useState } from 'react';
 import { DeleteButton } from '../../components/delete-button.tsx';
 import { Button, InlineError } from '../../components/ui/primitives.tsx';
 import { call } from '../../lib/api.ts';
+import { boardHref } from '../../lib/links.ts';
 
 /**
  * The projects list with its create form and delete controls, shown in the
@@ -107,7 +108,7 @@ export function ProjectsPanel({ workspaceId, role }: { workspaceId: string; role
                   correctly. A flex row rather than an absolute corner, so it
                   sits centred beside the text instead of under the key. */}
               <Link
-                href={`/workspaces/${workspaceId}/projects/${project.id}`}
+                href={boardHref(workspaceId, project.id)}
                 className="block min-w-0 flex-1 px-3 py-2"
               >
                 <span className="flex items-baseline justify-between gap-2">

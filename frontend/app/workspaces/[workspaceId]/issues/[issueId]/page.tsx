@@ -11,6 +11,7 @@ import { ISSUE_PAGE_SHORTCUTS } from '../../../../../features/issues/issue-page-
 import { useIssueKeys } from '../../../../../features/issues/use-issue-keys.ts';
 import { WorkspaceShortcuts } from '../../../../../features/workspace/workspace-shortcuts.tsx';
 import { call } from '../../../../../lib/api.ts';
+import { boardHref } from '../../../../../lib/links.ts';
 import { usePageTitle } from '../../../../../lib/page-title.ts';
 import { useCoalesced, useRealtime } from '../../../../../lib/realtime.ts';
 import { concernsIssue } from '../../../../../lib/realtime-events.ts';
@@ -94,7 +95,7 @@ export default function IssuePage() {
             <span aria-hidden="true" className="mx-2 text-line">
               /
             </span>
-            <Link href={`/workspaces/${workspaceId}/projects/${data.projectId}`} className={CRUMB}>
+            <Link href={boardHref(workspaceId, data.projectId)} className={CRUMB}>
               Board
             </Link>
           </>
@@ -116,9 +117,7 @@ export default function IssuePage() {
           toolbar={<PresenceBar users={presence} state={realtimeState} here={issueId} />}
           onDeleted={(projectId) =>
             router.replace(
-              projectId
-                ? `/workspaces/${workspaceId}/projects/${projectId}`
-                : `/workspaces/${workspaceId}`,
+              projectId ? boardHref(workspaceId, projectId) : `/workspaces/${workspaceId}`,
             )
           }
         />

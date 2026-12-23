@@ -4,6 +4,7 @@ import { contracts } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { call } from '../../lib/api.ts';
+import { triageHref } from '../../lib/links.ts';
 import { decidedWords, waitWords } from './triage-insight-model.ts';
 
 /**
@@ -36,7 +37,7 @@ export function TriageInsightSection({ workspaceId }: { workspaceId: string }) {
           >
             <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
               <Link
-                href={`/workspaces/${workspaceId}/projects/${board.id}/triage`}
+                href={triageHref(workspaceId, board.id)}
                 className="min-w-0 truncate text-sm text-content hover:underline"
               >
                 {board.name}

@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { triageHref } from '../../lib/links.ts';
 
 /**
  * The board's way to its triage inbox, with how many wait there. Shown when
@@ -28,7 +29,7 @@ export function TriageLink({
   if (!project?.triageEnabled && !canSwitch && pending === 0) return null;
   return (
     <Link
-      href={`/workspaces/${workspaceId}/projects/${projectId}/triage`}
+      href={triageHref(workspaceId, projectId)}
       className="flex items-center gap-1.5 min-h-6 rounded px-1.5 py-1 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
     >
       Triage
@@ -50,5 +51,5 @@ export function useTriageOpener(
 ): (() => void) | undefined {
   const router = useRouter();
   if (!project?.triageEnabled) return undefined;
-  return () => router.push(`/workspaces/${workspaceId}/projects/${projectId}/triage`);
+  return () => router.push(triageHref(workspaceId, projectId));
 }

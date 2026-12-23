@@ -19,6 +19,7 @@ import { OverflowBar } from '../../components/overflow-bar.tsx';
 import { AgentBadge, ErrorState } from '../../components/ui/primitives.tsx';
 import { call } from '../../lib/api.ts';
 import { localToday } from '../../lib/due-date.ts';
+import { triageHref } from '../../lib/links.ts';
 import { issueCommands } from '../../lib/page-commands.ts';
 import { may } from '../../lib/permissions.ts';
 import { forgetVisit } from '../../lib/recent-issues.ts';
@@ -712,7 +713,7 @@ function WaitingInTriage({ workspaceId, projectId }: { workspaceId: string; proj
     <p className="mt-3 rounded-md border border-line bg-raised px-3 py-2 text-sm text-muted">
       Waiting in triage. Its status, assignee, cycle and release are set when someone accepts it.{' '}
       <Link
-        href={`/workspaces/${workspaceId}/projects/${projectId}/triage`}
+        href={triageHref(workspaceId, projectId)}
         className="rounded text-content underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
       >
         Open triage

@@ -13,6 +13,7 @@ import { useRouter } from 'next/navigation';
 import { type FormEvent, useState } from 'react';
 import { MyInvitations } from '../../components/my-invitations.tsx';
 import { ApiError, call } from '../../lib/api.ts';
+import { boardHref } from '../../lib/links.ts';
 import { type BoardStart, newBoardBody } from '../../lib/new-board.ts';
 import { useRequireAvatar } from '../../lib/use-require-avatar.ts';
 
@@ -86,7 +87,7 @@ export function FirstRunFlow() {
       const made = await call(contracts['workspaces.createDemo'], {
         body: { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone },
       });
-      router.replace(`/workspaces/${made.workspace.id}/projects/${made.projectId}`);
+      router.replace(boardHref(made.workspace.id, made.projectId));
     });
   const chooseTheme = (id: ThemeId) =>
     run(async () => {
@@ -114,7 +115,7 @@ export function FirstRunFlow() {
         params: { workspaceId: workspaceId! },
         body: newBoardBody(projectName, template),
       });
-      router.replace(`/workspaces/${workspaceId}/projects/${made.project.id}`);
+      router.replace(boardHref(workspaceId!, made.project.id));
     });
   };
 

@@ -4,7 +4,7 @@ import type { Role } from '@robis/shared';
 import Link from 'next/link';
 import type { RefObject } from 'react';
 import { Kbd } from '../../components/ui/kbd.tsx';
-import { planHref } from '../../lib/links.ts';
+import { importHref, planHref } from '../../lib/links.ts';
 import { may } from '../../lib/permissions.ts';
 import { TemplatesPanel } from '../templates/templates-panel.tsx';
 import { TriageLink } from '../triage/triage-link.tsx';
@@ -69,10 +69,7 @@ export function BoardToolbar({
         </button>
       )}
       {canCreate && (
-        <Link
-          href={`/workspaces/${workspaceId}/projects/${projectId}/import`}
-          className={TOOL_BUTTON}
-        >
+        <Link href={importHref(workspaceId, projectId)} className={TOOL_BUTTON}>
           Import
         </Link>
       )}

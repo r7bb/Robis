@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { ApiError, call } from '../../lib/api.ts';
 import { attachableKind, titleFromFileName } from '../../lib/attachable.ts';
-import { boardHref } from '../../lib/links.ts';
+import { boardHref, triageHref } from '../../lib/links.ts';
 import { remembered } from '../../lib/remembered.ts';
 import { type LinkShare, shareFromQuery } from '../../lib/share-link.ts';
 import { getSyncEngine } from '../../lib/sync.ts';
@@ -206,7 +206,7 @@ export function ShareView() {
       await fileShare(shared, chosen, title);
       router.replace(
         chosen.triage
-          ? `/workspaces/${chosen.workspaceId}/projects/${chosen.projectId}/triage`
+          ? triageHref(chosen.workspaceId, chosen.projectId)
           : boardHref(chosen.workspaceId, chosen.projectId),
       );
     } catch (cause) {
