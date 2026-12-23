@@ -17,7 +17,7 @@ const tracked = Bun.spawnSync(['git', 'ls-files', 'imgs', 'frontend/public/shots
   .filter(Boolean);
 
 const DOCUMENTS = ['README.md', 'docs/ARCHITECTURE.md', 'docs/HOW_IT_WORKS.md'];
-const PAGES = ['frontend/features/landing/offline-story.tsx', 'frontend/app/how-it-works/page.tsx'];
+const PAGES = ['frontend/app/how-it-works/page.tsx'];
 
 /** Every image path a document or page refers to, from the repository root. */
 function referenced(): string[] {

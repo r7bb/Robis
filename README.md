@@ -239,6 +239,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Lime instead of blue, and a landing page that tells one story.** The
+  blue accent is gone: Robis is now black with a bright lime, and the
+  landing page follows one issue from filed to done instead of ten separate
+  sections.
 - **A colour family in the workspace: tinted home cards, boards, people and
   meetings.** The signed-in app now speaks six tints: home cards carry a
   coloured title band, boards and people get a colour of their own, and
@@ -247,10 +251,6 @@ no write lost and nothing done twice.
   page.** A new chapter turns nine everyday questions into the answers Robis
   keeps on the work, as you scroll, and the list of other features is now a
   pile of bright cards.
-- **A calmer workspace: a shorter board header, the issue page in the frame,
-  a plainer home.** The board header is two rows, each column has one
-  options button, the issue page keeps the sidebar with its details in a
-  rail, and the home drops the moving backdrop.
 
 <!-- latest:end -->
 

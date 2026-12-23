@@ -13,6 +13,7 @@ import { SiteFooter } from '../../features/landing/footer.tsx';
 import { Reveal } from '../../features/landing/motion.tsx';
 import { PublicHeader } from '../../features/landing/public-header.tsx';
 import { REPO } from '../../features/landing/repo.ts';
+import { Documents, Stack } from '../../features/landing/sections.tsx';
 
 /**
  * How Robis works.
@@ -217,6 +218,8 @@ export default function HowItWorks() {
           </Reveal>
         </Chapter>
 
+        <Documents />
+
         <Chapter>
           <ChapterTitle aside="Every permission check in the API resolves against a single declarative table, so the rules are greppable and cannot drift between endpoints.">
             Four roles, one matrix
@@ -266,6 +269,8 @@ export default function HowItWorks() {
             ))}
           </ul>
         </Chapter>
+
+        <Stack />
 
         <Chapter>
           <ChapterTitle aside="Several of these also mean one fewer service to run, which matters when everything runs on one computer.">

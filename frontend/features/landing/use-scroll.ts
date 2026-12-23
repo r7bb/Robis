@@ -89,6 +89,9 @@ export function useInView<T extends HTMLElement>(): [RefObject<T | null>, boolea
  * because a sentinel below the fold, on a very short viewport, is also not
  * intersecting and must not count as scrolled.
  */
+/** Far enough below the screen to cover any page, in pixels. */
+const FAR_BELOW = 1_000_000;
+
 export function useScrolled(): [RefObject<HTMLDivElement | null>, boolean] {
   const sentinel = useRef<HTMLDivElement>(null);
   const [scrolled, setScrolled] = useState(false);
@@ -100,9 +103,12 @@ export function useScrolled(): [RefObject<HTMLDivElement | null>, boolean] {
     const observer = new IntersectionObserver(
       ([entry]) =>
         setScrolled(Boolean(entry && !entry.isIntersecting && entry.boundingClientRect.top < 0)),
-      {
-        threshold: 0,
-      },
+      // The root reaches far below the screen, so the sentinel counts as
+      // in view anywhere under the top edge and out only once it is above
+      // it. With the plain viewport a jump straight past it (an anchor, the
+      // End key, a fast fling) never changed its state, so the callback
+      // never fired and the header stayed see-through over the page.
+      { threshold: 0, rootMargin: `0px 0px ${FAR_BELOW}px 0px` },
     );
 
     observer.observe(element);

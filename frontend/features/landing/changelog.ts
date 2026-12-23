@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-23',
+    area: 'Site',
+    title: 'Lime instead of blue, and a landing page that tells one story',
+    brief:
+      'The blue accent is gone: Robis is now black with a bright lime, and the landing page follows one issue from filed to done instead of ten separate sections.',
+    summary:
+      'The default accent is a bright lime with near-black words on it, on the logo, buttons, links and the hero field; Daylight uses a deep green from the same family so lines and focus rings still show on white. The landing page was ten chapters on one black, each with its own idea and a hairline between, so nothing carried you from one to the next. Its middle is now one card, ROB-42, pinned beside five short chapters: it is filed, gathers its answers (assignee, due date, blocked by, last moved), keeps its changes through a network drop, gets its fix written by two people in one document, and lands in Done, with the slab behind it changing colour at each step. The engineering chapters (the live paragraph, the stack and the decisions) moved to How it works. The header also takes its surface after a jump down the page; before, a jump past its marker left it see-through over the text.',
+    checked:
+      'Scrolled each of the five chapters in Chrome on a local build at 1280 by 800 and read the phone version at 390 wide, where the chapters are a list and the card shows how it ends. A test holds the chapters, their tints, the slab colours and the equal scroll shares together, and the theme tests check the new lime and green against their text in both schemes.',
+  },
+  {
+    date: '2026-12-23',
     area: 'Product',
     title: 'A colour family in the workspace: tinted home cards, boards, people and meetings',
     brief:

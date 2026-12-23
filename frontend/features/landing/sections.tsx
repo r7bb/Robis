@@ -10,7 +10,6 @@ import { LiveParagraph } from './live-paragraph.tsx';
 import { Reveal } from './motion.tsx';
 import { REPO } from './repo.ts';
 import { StackMarquee } from './stack.tsx';
-import { useInView } from './use-scroll.ts';
 import './card-stack.css';
 
 /**
@@ -97,7 +96,8 @@ const CAPABILITIES = [
  */
 export function Capabilities() {
   return (
-    <Chapter>
+    // No rule above it: it follows straight on from the one issue's story.
+    <Chapter ruled={false}>
       <ChapterTitle>And the rest of the work</ChapterTitle>
 
       <ul data-stack="" data-tints="bright" className="mt-[clamp(2.5rem,6vh,4.5rem)]">
@@ -119,74 +119,6 @@ export function Capabilities() {
         })}
       </ul>
     </Chapter>
-  );
-}
-
-/** Each from the README's "instead of" table, so the rejected option is real. */
-const DECISIONS = [
-  {
-    instead: 'Redis pub/sub',
-    choice: 'Postgres LISTEN/NOTIFY',
-    reason: 'The event commits with the write, so it cannot describe a change that rolled back.',
-  },
-  {
-    instead: 'A queue broker',
-    choice: 'SKIP LOCKED',
-    reason: 'Jobs enqueue in the same transaction as the work that causes them.',
-  },
-  {
-    instead: 'OFFSET',
-    choice: 'Keyset pagination',
-    reason: 'OFFSET shifts under concurrent inserts, so readers skip rows and repeat others.',
-  },
-  {
-    instead: 'JWTs',
-    choice: 'Opaque sessions',
-    reason: 'A session dies the moment a password changes. A signed token does not.',
-  },
-  {
-    instead: 'Elasticsearch',
-    choice: 'Postgres full-text search',
-    reason: 'A stored generated tsvector cannot drift from the row it describes.',
-  },
-] as const;
-
-export function Decisions() {
-  return (
-    <Chapter>
-      <ChapterTitle aside="Each part below names the familiar tool Robis turned down, and why.">
-        What Robis uses, and what it turned down
-      </ChapterTitle>
-
-      <ul className="mt-[clamp(2.5rem,6vh,4.5rem)] border-t border-white/10">
-        {DECISIONS.map((decision) => (
-          <DecisionRow key={decision.choice} {...decision} />
-        ))}
-      </ul>
-    </Chapter>
-  );
-}
-
-function DecisionRow({ instead, choice, reason }: (typeof DECISIONS)[number]) {
-  const [ref, shown] = useInView<HTMLLIElement>();
-
-  return (
-    <li
-      ref={ref}
-      className="grid gap-2 border-b border-white/10 py-[clamp(1.25rem,3vh,2rem)] lg:grid-cols-12 lg:items-baseline lg:gap-8"
-    >
-      <p className="text-lg text-faint lg:col-span-3">
-        <span className="sr-only">Instead of </span>
-        <span data-struck="" data-shown={shown}>
-          {instead}
-        </span>
-        <span className="sr-only">:</span>
-      </p>
-      <p className="text-[clamp(1.4rem,2.4vw,2.1rem)] font-semibold leading-tight tracking-[-0.03em] text-content lg:col-span-4">
-        {choice}
-      </p>
-      <p className="text-base leading-relaxed text-muted lg:col-span-5">{reason}</p>
-    </li>
   );
 }
 

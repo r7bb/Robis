@@ -45,10 +45,9 @@ describe('one sharp', () => {
   });
 
   test('the landing asks only for committed WebP, which needs no image library', () => {
-    const pages = [
-      'frontend/features/landing/offline-story.tsx',
-      'frontend/app/how-it-works/page.tsx',
-    ].map((file) => readFileSync(join(ROOT, file), 'utf8'));
+    const pages = ['frontend/app/how-it-works/page.tsx'].map((file) =>
+      readFileSync(join(ROOT, file), 'utf8'),
+    );
     const shots = pages.flatMap((source) =>
       [...source.matchAll(/['"]\/shots\/([^'"]+)['"]/g)].map((m) => m[1]!),
     );

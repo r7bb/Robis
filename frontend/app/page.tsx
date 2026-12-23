@@ -6,22 +6,20 @@ import { GeistSans } from 'geist/font/sans';
 import { Faq } from '../features/landing/faq.tsx';
 import { SiteFooter } from '../features/landing/footer.tsx';
 import { Hero } from '../features/landing/hero.tsx';
-import { OfflineStory } from '../features/landing/offline-story.tsx';
+import { OneIssue } from '../features/landing/one-issue.tsx';
 import { PublicHeader } from '../features/landing/public-header.tsx';
-import { PulledAway } from '../features/landing/pulled-away.tsx';
-import { SayIt } from '../features/landing/say-it.tsx';
-import {
-  Capabilities,
-  Closing,
-  Decisions,
-  Documents,
-  Stack,
-} from '../features/landing/sections.tsx';
+import { Capabilities, Closing } from '../features/landing/sections.tsx';
 import { useScrolled } from '../features/landing/use-scroll.ts';
 import { call } from '../lib/api.ts';
 
 /**
  * The landing page.
+ *
+ * One story, told in order: the name, then a single issue followed from
+ * filed to done (each chapter changes the same card), then the rest of the
+ * work, questions, and the way in. The engineering chapters (the live
+ * paragraph, the stack, the decisions) live on How it works, where a reader
+ * who wants them goes looking.
  *
  * This route used to bounce straight to `/login`, so anyone arriving from
  * the repository met a password field and had to take the architecture on
@@ -64,15 +62,8 @@ export default function Home() {
 
       <main>
         <Hero href={href} label={label} tryIt={!signedIn} sentinel={sentinel} />
-        <PulledAway />
-        <OfflineStory />
-        <Documents />
+        <OneIssue />
         <Capabilities />
-        <Decisions />
-        {/* Next to the decisions: what the page just argued against is
-            exactly what is missing from this list. */}
-        <Stack />
-        <SayIt />
         <Faq />
         <Closing href={href} label={label} />
       </main>

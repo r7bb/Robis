@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Lime instead of blue, and a landing page that tells one story**
+  (2026-12-23). The blue accent is gone: Robis is now black with a bright
+  lime, and the landing page follows one issue from filed to done instead of
+  ten separate sections.
 - **A colour family in the workspace: tinted home cards, boards, people and
   meetings** (2026-12-23). The signed-in app now speaks six tints: home
   cards carry a coloured title band, boards and people get a colour of their

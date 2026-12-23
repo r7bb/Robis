@@ -1,0 +1,392 @@
+/*
+ * One issue, start to finish (one-issue.tsx).
+ *
+ * The resting styles are the whole story without motion: the chapters as a
+ * list, and the card as it ends (Done, back online, the fix written). The
+ * scrubbed version below is an addition, switched on only where it can be
+ * seen whole: motion allowed, a screen wide and tall enough for the pinned
+ * stage, and a browser with scroll-driven animations.
+ *
+ * Five chapters share one view timeline, a fifth of it each:
+ * 0-20 filed, 20-40 answers, 40-60 offline, 60-80 the fix, 80-100 done.
+ */
+
+[data-journey] {
+  padding-block: clamp(4.5rem, 12vh, 9rem);
+}
+
+[data-journey-chapters] {
+  display: grid;
+  gap: clamp(2.5rem, 6vh, 4rem);
+}
+
+[data-journey-dots] {
+  display: none;
+}
+
+[data-journey-slab] {
+  display: grid;
+  place-items: center;
+  border-radius: 1.75rem;
+  padding: clamp(1.25rem, 4vw, 3.5rem);
+  background-color: rgb(var(--tint-sage));
+}
+
+[data-journey-card] {
+  width: 100%;
+  max-width: 34rem;
+  border-radius: 1.25rem;
+  padding: clamp(1.1rem, 2vw, 1.6rem);
+  box-shadow: 0 24px 48px -24px rgb(var(--surface-deep) / 0.55);
+}
+
+[data-journey-statuses],
+[data-journey-sync],
+[data-journey-moved] {
+  display: grid;
+}
+
+[data-journey-moved-by],
+[data-journey-status],
+[data-journey-offline],
+[data-journey-saved] {
+  grid-area: 1 / 1;
+}
+
+[data-journey-status] {
+  justify-self: end;
+  border-radius: 999px;
+  padding: 0.2rem 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+[data-journey-status]:not([data-final]),
+[data-journey-moved-by]:not([data-final]),
+[data-journey-offline] {
+  visibility: hidden;
+}
+
+[data-journey-offline],
+[data-journey-saved] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+[data-journey-blocker] {
+  text-decoration-line: line-through;
+  color: rgb(var(--faint));
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-width: 64rem) and (min-height: 40rem) {
+  @supports (animation-timeline: view()) {
+    [data-journey] {
+      height: 560svh;
+      padding-block: 0;
+      view-timeline: --journey block;
+    }
+
+    [data-journey-stage] {
+      position: sticky;
+      top: 0;
+      display: grid;
+      align-content: center;
+      height: 100svh;
+      padding-top: 4rem;
+    }
+
+    /* The chapters in one cell, each on screen for its fifth. */
+    [data-journey-chapters] {
+      gap: 0;
+    }
+
+    [data-journey-chapter] {
+      grid-area: 1 / 1;
+      animation: journey-chapter linear both;
+      animation-timeline: --journey;
+      animation-range: contain calc(var(--i) * 20%) contain calc(var(--i) * 20% + 20%);
+    }
+
+    [data-journey-chapter][data-first] {
+      animation-name: journey-chapter-first;
+    }
+
+    [data-journey-chapter][data-last] {
+      animation-name: journey-chapter-last;
+    }
+
+    [data-journey-dots] {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: clamp(2rem, 5vh, 3rem);
+    }
+
+    [data-journey-dot] {
+      width: 2.25rem;
+      height: 0.375rem;
+      border-radius: 999px;
+      background: var(--dot);
+      animation: journey-dot linear both;
+      animation-timeline: --journey;
+      animation-range: contain calc(var(--i) * 20%) contain calc(var(--i) * 20% + 4%);
+    }
+
+    [data-journey-slab] {
+      animation: journey-slab linear both;
+      animation-timeline: --journey;
+      animation-range: contain 0% contain 100%;
+    }
+
+    [data-journey-card] {
+      animation: journey-card-in linear both;
+      animation-timeline: --journey;
+      animation-range: contain 0% contain 6%;
+    }
+
+    /* Status: Todo while filed and answered, then one step per chapter. */
+    [data-journey-status],
+    [data-journey-status]:not([data-final]) {
+      visibility: visible;
+      animation: journey-swap linear both;
+      animation-timeline: --journey;
+    }
+
+    [data-journey-status]:nth-child(1) {
+      animation-name: journey-swap-first;
+      animation-range: contain 0% contain 42%;
+    }
+
+    [data-journey-status]:nth-child(2) {
+      animation-range: contain 38% contain 62%;
+    }
+
+    [data-journey-status]:nth-child(3) {
+      animation-range: contain 58% contain 82%;
+    }
+
+    [data-journey-status]:nth-child(4) {
+      animation-name: journey-swap-last;
+      animation-range: contain 78% contain 100%;
+    }
+
+    /* Tom moved it last until Asha moves it to Done. */
+    [data-journey-moved-by],
+    [data-journey-moved-by]:not([data-final]) {
+      visibility: visible;
+      animation: journey-swap-first linear both;
+      animation-timeline: --journey;
+      animation-range: contain 0% contain 86%;
+    }
+
+    [data-journey-moved-by][data-final] {
+      animation-name: journey-swap-last;
+      animation-range: contain 82% contain 90%;
+    }
+
+    /* The answers arrive one after another as the second chapter starts. */
+    [data-journey-fields] > div {
+      animation: journey-in linear both;
+      animation-timeline: --journey;
+    }
+
+    [data-journey-fields] > div:nth-child(1) {
+      animation-range: contain 20% contain 25%;
+    }
+
+    [data-journey-fields] > div:nth-child(2) {
+      animation-range: contain 23% contain 28%;
+    }
+
+    [data-journey-fields] > div:nth-child(3) {
+      animation-range: contain 26% contain 31%;
+    }
+
+    [data-journey-fields] > div:nth-child(4) {
+      animation-range: contain 29% contain 34%;
+    }
+
+    /* Blocked by is open until the end, when its issue is done too. */
+    [data-journey-blocker] {
+      animation: journey-resolve linear both;
+      animation-timeline: --journey;
+      animation-range: contain 84% contain 90%;
+    }
+
+    /* Offline for the third chapter, then saved for good. */
+    [data-journey-offline] {
+      visibility: visible;
+      animation: journey-swap linear both;
+      animation-timeline: --journey;
+      animation-range: contain 40% contain 60%;
+    }
+
+    [data-journey-saved] {
+      animation: journey-in linear both;
+      animation-timeline: --journey;
+      animation-range: contain 57% contain 62%;
+    }
+
+    /* The document opens as the fourth chapter starts, its words typed in. */
+    [data-journey-doc] {
+      animation: journey-in linear both;
+      animation-timeline: --journey;
+      animation-range: contain 60% contain 65%;
+    }
+
+    [data-journey-word] {
+      animation: journey-word linear both;
+      animation-timeline: --journey;
+      animation-range: contain calc(64% + var(--w) * 0.9%) contain calc(65% + var(--w) * 0.9%);
+    }
+  }
+}
+
+@keyframes journey-chapter {
+  0% {
+    opacity: 0;
+    translate: 0 1.5rem;
+  }
+  18%,
+  82% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 -1.5rem;
+  }
+}
+
+@keyframes journey-chapter-first {
+  0%,
+  82% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 -1.5rem;
+  }
+}
+
+@keyframes journey-chapter-last {
+  0% {
+    opacity: 0;
+    translate: 0 1.5rem;
+  }
+  18%,
+  100% {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes journey-dot {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes journey-slab {
+  0%,
+  16% {
+    background-color: rgb(var(--tint-lime));
+  }
+  24%,
+  36% {
+    background-color: rgb(var(--tint-sky));
+  }
+  44%,
+  56% {
+    background-color: rgb(var(--tint-amber));
+  }
+  64%,
+  76% {
+    background-color: rgb(var(--tint-lilac));
+  }
+  84%,
+  100% {
+    background-color: rgb(var(--tint-sage));
+  }
+}
+
+@keyframes journey-card-in {
+  from {
+    opacity: 0;
+    scale: 0.94;
+    translate: 0 1.5rem;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes journey-swap {
+  0% {
+    opacity: 0;
+  }
+  15%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes journey-swap-first {
+  0%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes journey-swap-last {
+  0% {
+    opacity: 0;
+  }
+  18%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes journey-in {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes journey-resolve {
+  from {
+    color: rgb(var(--content));
+    text-decoration-color: transparent;
+  }
+  to {
+    color: rgb(var(--faint));
+    text-decoration-color: currentColor;
+  }
+}
+
+@keyframes journey-word {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
