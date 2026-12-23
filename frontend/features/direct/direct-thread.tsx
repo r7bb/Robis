@@ -24,6 +24,7 @@ import {
   useConversation,
   useDirectChanges,
   useDirectMessages,
+  useDirectReaders,
   useMarkDirectRead,
   useMarkDirectUnread,
   useSendDirect,
@@ -58,6 +59,7 @@ export function DirectThread({
   const me = useMyId();
   const messages = flattenDirect(history.data?.pages);
   const newest = messages.at(-1)?.id;
+  const readers = useDirectReaders(workspaceId, conversationId, newest);
   const { mutate: markReadNow } = markRead;
   const [answering, setAnswering] = useState<DirectMessage | null>(null);
   // Only while the message answered is still there to answer.
@@ -110,14 +112,18 @@ export function DirectThread({
         onLoadOlder={() => history.fetchNextPage({ cancelRefetch: false })}
         me={me}
         open={Boolean(details) && !closed}
+        {...whoIsIn(details)}
+        readers={readers}
+        loaded={history.isSuccess}
+        sending={onItsWay(send)}
         changes={changes}
         onReply={reply}
         onMarkUnread={leaveUnread}
         start={
           history.isSuccess ? (
-            <div className="mx-auto mb-2 max-w-md py-6 text-center">
+            <div className="mx-auto mb-3 max-w-md rounded-xl bg-raised px-4 py-3 text-center shadow-sm">
               <p className="text-sm font-medium text-content">{name}</p>
-              <p className="mt-1 text-xs leading-relaxed text-faint">
+              <p className="mt-1 text-xs leading-relaxed text-muted">
                 The start of your conversation. Only the people in it read it here; admins and
                 owners cannot.
               </p>
@@ -166,6 +172,20 @@ export function DirectThread({
       )}
     </section>
   );
+}
+
+const NO_PEOPLE: readonly { id: string; name: string }[] = [];
+
+/** Whether names head the others' bubbles, and who they are, once the conversation is known. */
+function whoIsIn(
+  details: { isGroup: boolean; people: { id: string; name: string }[] } | undefined,
+) {
+  return { group: details?.isGroup ?? false, people: details?.people ?? NO_PEOPLE };
+}
+
+/** The words of a message on its way, shown as your bubble until the server answers. */
+function onItsWay(send: { isPending: boolean; variables?: { body: string } }): string | null {
+  return send.isPending ? (send.variables?.body ?? null) : null;
 }
 
 /** Over the box: the others still in it who are away, from the days they gave. */

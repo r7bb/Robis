@@ -268,6 +268,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Direct messages in bubbles too.** Direct messages now look and move like
+  the team chat: your messages in lime bubbles on the right, theirs on the
+  left, ticks and "Read by" on yours, and the Robis wallpaper behind them.
 - **The answers open in one move, on an issue card you can ask.** On the
   landing page the dark chapter now ends with a lime circle that opens over
   the answers, the heading rising inside it, and the screenshots gave way to
@@ -276,9 +279,6 @@ no write lost and nothing done twice.
   the rest of what a team needs" now shows one part at a time, large, and
   moves on by itself, with every part's name as a pill under it, instead of
   a grid of twenty cards.
-- **Quick look in the command palette.** In the command palette, Right arrow
-  on an issue, a document or a person opens a pane beside the list that
-  shows it, and Left arrow or Escape closes it.
 
 <!-- latest:end -->
 

@@ -21,6 +21,7 @@ import {
   requireDirect,
 } from './access.ts';
 import { directReadLimit } from './limits.ts';
+import { readersIn } from './readers.ts';
 import { announce } from './tell.ts';
 import { directReactionsOf, readDirectMessage, readDirectMessages } from './wire.ts';
 
@@ -212,6 +213,20 @@ export async function directMessageRoutes(app: FastifyInstance, opts: { db: Data
       return {
         pins: rows.flatMap((row) => (row.pinnedAt ? [{ ...row, pinnedAt: row.pinnedAt }] : [])),
       };
+    },
+  );
+
+  // Read receipts: how far the others still in it have read, found through
+  // the caller's own place in it like every other route here (readers.ts).
+  serve(
+    app,
+    contracts['direct.readers'],
+    { preHandler: [requireAuth, requireDirect(db, 'workspace:read'), directReadLimit()] },
+    async (request, { params: { conversationId } }) => {
+      const { workspaceId } = currentMembership(request);
+      const me = currentUser(request).id;
+      const conversation = await loadConversation(db, workspaceId, me, conversationId);
+      return { readers: await readersIn(db, workspaceId, conversation.id, me) };
     },
   );
 }

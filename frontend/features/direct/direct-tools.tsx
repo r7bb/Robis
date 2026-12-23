@@ -47,7 +47,8 @@ export function DirectTools({
   return (
     <div
       data-message-actions
-      className="pointer-events-none absolute right-1 top-0 z-10 flex -translate-y-1/2 items-center gap-0.5 whitespace-nowrap rounded-md border border-line bg-raised px-0.5 opacity-0 shadow-sm transition-opacity focus-within:pointer-events-auto focus-within:opacity-100"
+      // Over the side the bubble leaves empty: the left of your own, the right of theirs.
+      className={`pointer-events-none absolute top-0 z-10 flex -translate-y-1/2 items-center gap-0.5 whitespace-nowrap rounded-md border border-line bg-raised px-0.5 opacity-0 shadow-sm transition-opacity focus-within:pointer-events-auto focus-within:opacity-100 ${mine ? 'left-1' : 'right-1'}`}
     >
       {open ? (
         <>

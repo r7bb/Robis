@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-434 routes.
+435 routes.
 
 ## activity
 
@@ -1003,6 +1003,13 @@ Mark a conversation read up to its newest message.
 
 - Answers: 200
 - Name: `direct.markRead`
+
+### `GET /workspaces/{workspaceId}/direct/{conversationId}/readers`
+
+How far each other person still in your conversation has read it, for read receipts: when they last read it, newest first. Nobody you blocked or who blocked you is listed.
+
+- Answers: 200
+- Name: `direct.readers`
 
 ### `PUT /workspaces/{workspaceId}/direct/{conversationId}/unread`
 

@@ -45,6 +45,26 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-23',
+    area: 'Product',
+    title: 'Direct messages in bubbles too',
+    brief:
+      'Direct messages now look and move like the team chat: your messages in lime bubbles on the right, theirs on the left, ticks and "Read by" on yours, and the Robis wallpaper behind them.',
+    summary:
+      'A direct conversation is now drawn with the same bubbles as a chat room. Yours sit on the right in the lime family; the other person\'s sit on the left on a raised card, with their face beside the last of a run. A run is one person\'s messages within five minutes on the same day, and only its first bubble has the small tail. Between two people no name is shown on the bubbles, since it is plain who wrote them; in a group each run starts with the person\'s name in their own colour, as in a room. The time, "edited" and "Pinned" sit in the bubble\'s corner, and your own messages carry ticks: one while a message is on its way, two once the server has it, and two in the accent once someone in the conversation has read past it. Under your newest message, "Read by" says who has read it. What you send shows at once as your bubble, new messages rise into place, new reactions pop in and each day gets a floating card, with no motion under reduced motion. Replies, reactions, edits, pins, marking unread, reporting, blocked messages folded away, the right-click and long-press menu and the keyboard all work as before. Read receipts come from the read places conversations already keep, and they only ever list the other people still in the conversation, never anyone who left or anyone blocked either way.',
+    checked:
+      "Tests check that a name heads a bubble only in a group and only on the first of someone else's run, that runs, ticks and \"Read by\" follow the same rules as a room's, and that the server's copy of a sent message goes in once. Against the test database, the new read receipts route lists the other person once they have read, leaves out whoever left a group and anyone blocked either way, and answers the same 404 to a member who is not in the conversation, to an outsider and through another workspace; it is in the table every direct route must pass. Lint, typecheck and knip pass; it has not yet been looked at in a browser.",
+    feature: {
+      name: 'Direct message bubbles and read receipts',
+      where: 'Messages, in any conversation',
+      layers: [
+        'Screen: the chat bubbles, runs, ticks, Read by, the Robis wallpaper and the same short motion; names only in groups',
+        "API: GET a conversation's readers, how far each other person still in it has read, behind the same checks as every direct route",
+        'Data: the read places conversations already keep for unread counts; nothing new is stored',
+      ],
+    },
+  },
+  {
+    date: '2026-12-23',
     area: 'Site',
     title: 'The answers open in one move, on an issue card you can ask',
     brief:

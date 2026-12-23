@@ -1,11 +1,19 @@
 'use client';
 
 import { contracts, type MessageReaction } from '@robis/shared';
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  type InfiniteData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
+import { useEffect } from 'react';
 import { call } from '../../lib/api.ts';
 import { sendImage } from '../../lib/upload.ts';
+import { type RoomReader, withSentMessage } from '../chat/receipts.ts';
 import { uploadable } from '../issues/attachments.tsx';
-import { directKeys } from './direct-model.ts';
+import { type DirectPage, directKeys } from './direct-model.ts';
 
 /**
  * Data access for direct messages, apart from the screens, as chat's is
@@ -65,13 +73,59 @@ export function useSendDirect(workspaceId: string, conversationId: string | null
         params: { workspaceId, conversationId: conversationId as string },
         body: replyToId ? { body, replyToId } : { body },
       }),
-    onSuccess: () => {
+    onSuccess: (answer) => {
       if (!conversationId) return;
+      // The server's own copy, in place at once, so the bubble shown while it
+      // was sending gives way to it in the same frame, as a room's does.
+      queryClient.setQueryData<InfiniteData<DirectPage>>(
+        directKeys.messages(workspaceId, conversationId),
+        (data) => withSentMessage(data, answer.message),
+      );
       queryClient.invalidateQueries({ queryKey: directKeys.messages(workspaceId, conversationId) });
       queryClient.invalidateQueries({ queryKey: directKeys.list(workspaceId) });
     },
   });
 }
+
+/** Read receipts are asked again this often while a conversation is open, as a room's are. */
+const READERS_POLL_MS = 15_000;
+/** About how long a message takes to be marked read by someone with the conversation open. */
+const READ_SETTLES_MS = 2500;
+
+/**
+ * How far each other person in the conversation has read it, for the ticks
+ * and "Read by" under your newest message. Kept under the messages' key, so
+ * a live change to the conversation asks again; and asked again as messages
+ * come in and every few seconds, as a read sends nobody else a live event.
+ */
+export function useDirectReaders(
+  workspaceId: string,
+  conversationId: string,
+  newestId: string | undefined,
+): readonly RoomReader[] {
+  const queryClient = useQueryClient();
+  const readers = useQuery({
+    queryKey: readersKey(workspaceId, conversationId),
+    queryFn: () => call(contracts['direct.readers'], { params: { workspaceId, conversationId } }),
+    refetchInterval: READERS_POLL_MS,
+    retry: false,
+  });
+  useEffect(() => {
+    if (!newestId) return;
+    const askAgain = () =>
+      void queryClient.invalidateQueries({ queryKey: readersKey(workspaceId, conversationId) });
+    askAgain();
+    const later = setTimeout(askAgain, READ_SETTLES_MS);
+    return () => clearTimeout(later);
+  }, [queryClient, workspaceId, conversationId, newestId]);
+  return readers.data?.readers ?? NO_READERS;
+}
+
+const NO_READERS: readonly RoomReader[] = [];
+
+/** Under the messages' key, so whatever reads a conversation again reads its receipts too. */
+const readersKey = (workspaceId: string, conversationId: string) =>
+  [...directKeys.messages(workspaceId, conversationId), 'readers'] as const;
 
 export function useMarkDirectRead(workspaceId: string) {
   const queryClient = useQueryClient();

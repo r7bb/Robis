@@ -42,6 +42,7 @@ const TABLE: Record<string, { scope: Scope; body?: unknown; query?: string }> = 
   'direct.mute': { scope: 'conversation' },
   'direct.unmute': { scope: 'conversation' },
   'direct.pins': { scope: 'conversation' },
+  'direct.readers': { scope: 'conversation' },
   'direct.createImage': { scope: 'conversation' },
   'direct.update': { scope: 'message', body: { body: 'Changed' } },
   'direct.delete': { scope: 'message' },

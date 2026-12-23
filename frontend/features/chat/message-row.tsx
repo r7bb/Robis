@@ -1,33 +1,35 @@
 'use client';
 
-import { CheckIcon, ChecksIcon } from '@phosphor-icons/react';
 import type { Avatar as AvatarRef, UserStatus } from '@robis/shared';
-import Link from 'next/link';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import { DeleteButton } from '../../components/delete-button.tsx';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { BASE_URL } from '../../lib/api.ts';
-import { personHref } from '../../lib/links.ts';
-import { memberNameClass } from '../../lib/member-colour.ts';
-import { type PersonFacts, personTitle } from '../../lib/person-title.ts';
+import type { PersonFacts } from '../../lib/person-title.ts';
 import { quotePreview } from '../../lib/quote-preview.ts';
-import { formatExact, formatTime } from '../../lib/time.ts';
 import { AskFromMessage } from '../asks/ask-from-message.tsx';
 import { AskMark } from '../asks/ask-mark.tsx';
 import { IssueFromMessage } from '../assist/issue-from-message.tsx';
 import { RemindMe } from '../reminders/remind-me.tsx';
-import { StatusEmoji } from '../status/status-emoji.tsx';
-import { StoryRing } from '../stories/story-ring.tsx';
 import { messageWordsLook } from './big-emoji.ts';
+import {
+  AuthorLine,
+  BubbleMeta,
+  BubbleRow,
+  BubbleWords,
+  GrowingReactions,
+  MetaLine,
+  Ticks,
+} from './bubble.tsx';
 import { CopyMessageLink, CopyMessageText } from './copy-message-link.tsx';
 import { MarkUnreadButton } from './mark-unread.tsx';
-import { MessageBody } from './message-body.tsx';
 import { EditMessage } from './message-edit.tsx';
-import { PinButton, PinnedMark } from './message-pins.tsx';
+import { PinButton } from './message-pins.tsx';
 import { MessageReactions, ReactPicker } from './message-reactions.tsx';
 import { ReplyButton, ReplyQuote } from './message-reply.tsx';
 import { SaveButton } from './message-save.tsx';
 import { type Delivery, type RoomReader, readByLine } from './receipts.ts';
+import { nameShown } from './runs.ts';
 import type { ChatMessage } from './types.ts';
 
 /**
@@ -97,89 +99,66 @@ export function MessageRow({
 }) {
   const first = !grouped;
   return (
-    <div
-      data-message-row
-      data-message-id={message.id}
-      data-mentions-me={mentionsMe || undefined}
-      data-mine={mine || undefined}
-      className={`group relative flex flex-wrap items-end gap-x-2 rounded-xl px-1 [-webkit-touch-callout:none] touch-pan-y data-[reply-ready]:bg-accent/10 ${mine ? 'flex-row-reverse' : ''} ${first ? 'pt-2' : 'pt-0.5'}`}
-    >
-      {mine ? null : <FaceSlot message={message} avatar={avatar} shown={lastOfRun} />}
-
-      <div
-        className={`flex min-w-0 max-w-[85%] flex-col sm:max-w-[75%] ${mine ? 'items-end' : 'items-start'} ${editing ? 'w-full' : ''}`}
-      >
-        <div data-bubble className={bubbleLook(mine, first, editing)}>
-          {first ? <BubbleTail mine={mine} /> : null}
-          {first && !mine ? (
-            <AuthorLine
-              workspaceId={workspaceId}
-              message={message}
-              avatar={avatar}
-              status={status}
-              facts={facts}
-            />
-          ) : null}
-          <BubbleBody
+    <BubbleRow
+      messageId={message.id}
+      author={message}
+      avatar={avatar}
+      mine={mine}
+      first={first}
+      lastOfRun={lastOfRun}
+      editing={editing}
+      mentionsMe={mentionsMe}
+      name={
+        nameShown({ first, mine, group: true }) ? (
+          <AuthorLine
+            workspaceId={workspaceId}
+            author={message}
+            avatar={avatar}
+            status={status}
+            facts={facts}
+          />
+        ) : null
+      }
+      under={
+        <>
+          <GrowingReactions kinds={message.reactions?.length ?? 0}>
+            <MessageReactions workspaceId={workspaceId} message={message} canReact={canReact} />
+          </GrowingReactions>
+          {receipt}
+        </>
+      }
+      tools={
+        <>
+          <div data-message-actions className="contents">
+            <AskFromMessage workspaceId={workspaceId} message={message} myId={myId} />
+            {message.body ? (
+              <IssueFromMessage workspaceId={workspaceId} messageId={message.id} />
+            ) : null}
+          </div>
+          <MessageActions
             workspaceId={workspaceId}
             message={message}
-            myId={myId}
-            delivery={delivery}
-            editing={editing}
-            onEditDone={onEditDone}
-            mentionsMe={mentionsMe}
+            mine={mine}
+            canReact={canReact}
+            canEdit={editable && !editing}
+            canPin={canPin}
+            deletable={deletable}
+            onEdit={onEdit}
+            onDelete={onDelete}
           />
-        </div>
-        <BubbleReactions workspaceId={workspaceId} message={message} canReact={canReact} />
-        {receipt}
-      </div>
-
-      <div data-message-actions className="contents">
-        <AskFromMessage workspaceId={workspaceId} message={message} myId={myId} />
-        {message.body ? (
-          <IssueFromMessage workspaceId={workspaceId} messageId={message.id} />
-        ) : null}
-      </div>
-      <MessageActions
+        </>
+      }
+    >
+      <BubbleBody
         workspaceId={workspaceId}
         message={message}
-        mine={mine}
-        canReact={canReact}
-        canEdit={editable && !editing}
-        canPin={canPin}
-        deletable={deletable}
-        onEdit={onEdit}
-        onDelete={onDelete}
+        myId={myId}
+        delivery={delivery}
+        editing={editing}
+        onEditDone={onEditDone}
+        mentionsMe={mentionsMe}
       />
-    </div>
-  );
-}
-
-/** A bubble's classes: lime and on the right for yours, raised for theirs, squared where its tail is. */
-function bubbleLook(mine: boolean, first: boolean, editing: boolean): string {
-  const fill = mine ? 'bg-bubble-mine' : 'bg-raised';
-  const corner = first ? (mine ? 'rounded-tr-none' : 'rounded-tl-none') : '';
-  return `relative min-w-[4.5rem] max-w-full rounded-2xl px-3 pt-1.5 pb-1.5 text-content shadow-sm group-data-[mentions-me]:ring-1 group-data-[mentions-me]:ring-accent-soft ${fill} ${corner} ${editing ? 'w-full' : ''}`;
-}
-
-/** Beside someone else's bubbles: the same left edge for every one, their face by the last of a run. */
-function FaceSlot({
-  message,
-  avatar,
-  shown,
-}: {
-  message: ChatMessage;
-  avatar: AvatarRef;
-  shown: boolean;
-}) {
-  return (
-    <span className="mb-0.5 inline-flex w-8 shrink-0 self-end">
-      {shown ? (
-        <StoryRing userId={message.authorId} name={message.authorName} inline>
-          <Avatar name={message.authorName} seed={message.authorId} avatar={avatar} size="md" />
-        </StoryRing>
-      ) : null}
-    </span>
+    </BubbleRow>
   );
 }
 
@@ -206,169 +185,19 @@ function BubbleBody({
   const tucked = Boolean(message.body) && !editing && !message.image && !message.ask;
   return (
     <>
-      {/*
-       * Rendered as text, never as markup. Message bodies are the most
-       * directly attacker-controlled strings in the product: anything that
-       * interpreted them as HTML would be stored XSS against every member
-       * of the workspace. `whitespace-pre-wrap` keeps the author's line
-       * breaks without parsing anything, and `break-words` stops a pasted
-       * URL from widening the column past the viewport.
-       */}
       {/* The mark is a colour; this says it. */}
       {mentionsMe ? <span className="sr-only">Mentions you. </span> : null}
       {message.replyTo ? <ReplyQuote quote={message.replyTo} /> : null}
       {editing ? (
         <EditMessage workspaceId={workspaceId} message={message} onDone={onEditDone} />
       ) : message.body ? (
-        <MessageWords workspaceId={workspaceId} message={message} meta={tucked ? meta : null} />
+        <BubbleWords workspaceId={workspaceId} body={message.body} meta={tucked ? meta : null} />
       ) : null}
       {message.image ? <MessagePicture image={message.image} by={message.authorName} /> : null}
       {message.ask ? <AskMark workspaceId={workspaceId} ask={message.ask} myId={myId} /> : null}
       {/* Nothing to tuck the time in beside: it gets a line of its own. */}
-      {tucked ? null : <span className="mt-0.5 flex justify-end">{meta}</span>}
+      {tucked ? null : <MetaLine meta={meta} />}
     </>
-  );
-}
-
-/**
- * The reactions under a bubble. When a new kind lands on it while it is
- * shown, the row is drawn afresh so its chips pop in; what was there on
- * opening the room stays still.
- */
-function BubbleReactions({
-  workspaceId,
-  message,
-  canReact,
-}: {
-  workspaceId: string;
-  message: ChatMessage;
-  canReact: boolean;
-}) {
-  const kinds = message.reactions?.length ?? 0;
-  const seen = useRef(kinds);
-  const [grew, setGrew] = useState(0);
-  useEffect(() => {
-    if (kinds > seen.current) setGrew((times) => times + 1);
-    seen.current = kinds;
-  }, [kinds]);
-  return (
-    <div key={grew} data-bubble-reactions data-grew={grew > 0 || undefined}>
-      <MessageReactions workspaceId={workspaceId} message={message} canReact={canReact} />
-    </div>
-  );
-}
-
-/** The small point at a run's first bubble, toward its author's side, in the bubble's own colour. */
-function BubbleTail({ mine }: { mine: boolean }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`absolute top-0 h-3 w-2 ${
-        mine
-          ? '-right-2 bg-bubble-mine [clip-path:polygon(0_0,100%_0,0_100%)]'
-          : '-left-2 bg-raised [clip-path:polygon(0_0,100%_0,100%_100%)]'
-      }`}
-    />
-  );
-}
-
-/**
- * When it was sent, and whether it was edited or pinned; on your own, its
- * ticks. Small in the bubble's lower corner, as WhatsApp has it.
- */
-function BubbleMeta({ message, delivery }: { message: ChatMessage; delivery: Delivery | null }) {
-  return (
-    <span className="inline-flex items-center gap-1 whitespace-nowrap text-[10px] leading-none text-faint">
-      {message.editedAt ? (
-        <span data-edited title={`Edited ${formatExact(message.editedAt)}`}>
-          edited
-        </span>
-      ) : null}
-      {message.pinnedAt ? <PinnedMark at={message.pinnedAt} /> : null}
-      <time dateTime={message.createdAt} title={formatExact(message.createdAt)}>
-        {formatTime(message.createdAt)}
-      </time>
-      {delivery ? <Ticks delivery={delivery} /> : null}
-    </span>
-  );
-}
-
-const TICK_WORDS: Record<Delivery, string> = {
-  sending: 'Sending',
-  delivered: 'Delivered',
-  read: 'Read',
-};
-
-/** One tick on its way, two once the server has it, two in the accent once read. */
-function Ticks({ delivery }: { delivery: Delivery }) {
-  const Icon = delivery === 'sending' ? CheckIcon : ChecksIcon;
-  return (
-    <span
-      title={TICK_WORDS[delivery]}
-      className={`inline-flex ${delivery === 'read' ? 'text-accent-soft' : ''}`}
-    >
-      <Icon aria-hidden="true" weight="bold" className="h-3 w-3" />
-      <span className="sr-only">{TICK_WORDS[delivery]}</span>
-    </span>
-  );
-}
-
-/**
- * A message's words, a few emoji alone shown large. The time sits in the
- * bubble's corner; an invisible copy of it ends the last line, so the
- * words never run under it.
- */
-function MessageWords({
-  workspaceId,
-  message,
-  meta,
-}: {
-  workspaceId: string;
-  message: ChatMessage;
-  /** The time to tuck in after the last line; null when it has a line of its own. */
-  meta: ReactNode | null;
-}) {
-  return (
-    <>
-      <p className={messageWordsLook(message.body, 'text-content')}>
-        <MessageBody workspaceId={workspaceId} body={message.body} />
-        {meta ? (
-          <span aria-hidden="true" className="invisible ml-2 inline-block align-baseline">
-            {meta}
-          </span>
-        ) : null}
-      </p>
-      {meta ? <span className="absolute right-3 bottom-1.5">{meta}</span> : null}
-    </>
-  );
-}
-
-/** Who wrote a run of messages, in their own colour: their name (their local time on a hover) and status. */
-function AuthorLine({
-  workspaceId,
-  message,
-  avatar,
-  status,
-  facts,
-}: {
-  workspaceId: string;
-  message: ChatMessage;
-  avatar: AvatarRef;
-  status: UserStatus | null;
-  facts: PersonFacts;
-}) {
-  return (
-    <p className="flex items-baseline gap-1.5">
-      <Link
-        href={personHref(workspaceId, message.authorId)}
-        // What they do, their bio and their local time on a hover, so a late message is seen as one.
-        title={personTitle(message.authorName, facts, new Date())}
-        className={`rounded text-[13px] font-semibold underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${memberNameClass(message.authorId, avatar)}`}
-      >
-        {message.authorName}
-      </Link>
-      <StatusEmoji status={status} />
-    </p>
   );
 }
 

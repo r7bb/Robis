@@ -35,3 +35,20 @@ export function placeInRun(
     last: !next || !continuesRun(next, message),
   };
 }
+
+/**
+ * Whether a bubble carries its author's name: the first of someone else's
+ * run, where more than two people talk. Your own never does, and in a
+ * conversation of two it is plain who wrote the other side.
+ */
+export function nameShown({
+  first,
+  mine,
+  group,
+}: {
+  first: boolean;
+  mine: boolean;
+  group: boolean;
+}): boolean {
+  return first && !mine && group;
+}

@@ -1,15 +1,7 @@
 'use client';
 
 import type { Avatar as AvatarRef, MessageReaction } from '@robis/shared';
-import {
-  type CSSProperties,
-  Fragment,
-  useCallback,
-  useEffect,
-  useReducer,
-  useRef,
-  useState,
-} from 'react';
+import { Fragment, useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { EmptyView } from '../../components/empty-view.tsx';
 import { formatDaySeparator, isSameDay } from '../../lib/time.ts';
 import { useArrivals } from '../../lib/use-arrivals.ts';
@@ -34,7 +26,7 @@ import { placeInRun } from './runs.ts';
 import type { ChatMessage } from './types.ts';
 import { type OlderPage, useSeekMessage } from './use-seek-message.ts';
 import { useSwipeReply } from './use-swipe-reply.ts';
-import { WALLPAPER_OPACITY, WALLPAPER_SIZE, wallpaperUrl } from './wallpaper.ts';
+import { WALLPAPER_STYLE } from './wallpaper.ts';
 import './chat.css';
 
 /**
@@ -47,13 +39,6 @@ import './chat.css';
  * Without them every line carries the same header and the eye has nothing
  * to anchor on.
  */
-
-/** The wallpaper behind the messages, faint for each scheme (chat.css picks one). */
-const WALLPAPER: CSSProperties = {
-  ['--chat-wallpaper-dark' as string]: wallpaperUrl(WALLPAPER_OPACITY.dark),
-  ['--chat-wallpaper-light' as string]: wallpaperUrl(WALLPAPER_OPACITY.light),
-  backgroundSize: `${WALLPAPER_SIZE}px ${WALLPAPER_SIZE}px`,
-};
 
 /** Within this of the end, the reader is reading the latest and stays with it. */
 const PINNED_WITHIN_PX = 40;
@@ -260,7 +245,11 @@ export function MessageList({
     // would otherwise shrink to the scroller's height, and a long conversation
     // would overflow upward, past the top, where no scrolling reaches; and
     // `min-h-0` lets the scroller itself be shorter than its content.
-    <div data-chat-wallpaper style={WALLPAPER} className="relative flex min-h-0 flex-1 flex-col">
+    <div
+      data-chat-wallpaper
+      style={WALLPAPER_STYLE}
+      className="relative flex min-h-0 flex-1 flex-col"
+    >
       <div
         ref={scroller}
         data-chat-list
@@ -466,7 +455,7 @@ function ArrivalLog({
  * as WhatsApp and Telegram float theirs. It holds to the top of the list
  * while that day is read; the next day's slides over it.
  */
-function DaySeparator({ at }: { at: string }) {
+export function DaySeparator({ at }: { at: string }) {
   return (
     <li
       data-day-separator

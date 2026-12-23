@@ -308,6 +308,16 @@ export const directContracts = {
     params: conversationParams,
     response: z.object({ pins: z.array(directPin) }),
   }),
+  'direct.readers': contract({
+    method: 'GET',
+    path: '/workspaces/:workspaceId/direct/:conversationId/readers',
+    summary:
+      'How far each other person still in your conversation has read it, for read receipts: when they last read it, newest first. Nobody you blocked or who blocked you is listed.',
+    params: conversationParams,
+    response: z.object({
+      readers: z.array(z.object({ userId: uuid, lastReadAt: timestamp })),
+    }),
+  }),
   'direct.search': contract({
     method: 'GET',
     path: '/workspaces/:workspaceId/direct/search',

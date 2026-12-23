@@ -1,5 +1,5 @@
 import type { InfiniteData } from '@tanstack/react-query';
-import type { ChatMessage, MessagePage } from './types.ts';
+import type { ChatMessage } from './types.ts';
 
 /**
  * Read receipts and the ticks on your own messages, as WhatsApp and
@@ -28,7 +28,10 @@ export function deliveryOf(sentAt: string, readers: readonly RoomReader[]): Deli
 }
 
 /** The newest message you wrote, a picture included; null when you wrote none here. */
-export function newestOwnId(messages: readonly ChatMessage[], me: string | null): string | null {
+export function newestOwnId(
+  messages: readonly Pick<ChatMessage, 'id' | 'authorId'>[],
+  me: string | null,
+): string | null {
   if (!me) return null;
   for (let i = messages.length - 1; i >= 0; i--) {
     if (messages[i]!.authorId === me) return messages[i]!.id;
@@ -44,14 +47,14 @@ export function readByLine(names: readonly string[]): string {
 }
 
 /**
- * The room's pages with the message the server just confirmed in them, newest
- * first as the first page holds them. Already there (the live event was
+ * A room's or a conversation's pages with the message the server just
+ * confirmed in them, newest first as the first page holds them. Already there (the live event was
  * quicker), they are given back unchanged, so it never shows twice.
  */
-export function withSentMessage(
-  data: InfiniteData<MessagePage> | undefined,
-  message: ChatMessage,
-): InfiniteData<MessagePage> | undefined {
+export function withSentMessage<
+  Message extends { id: string },
+  Page extends { messages: Message[] },
+>(data: InfiniteData<Page> | undefined, message: Message): InfiniteData<Page> | undefined {
   if (!data) return data;
   const listed = data.pages.some((page) => page.messages.some((m) => m.id === message.id));
   if (listed) return data;

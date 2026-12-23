@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { MARK_TILES } from '../../components/brand/mark.ts';
 
 /**
@@ -11,7 +12,7 @@ import { MARK_TILES } from '../../components/brand/mark.ts';
  */
 
 /** The repeating square's side, in CSS pixels. */
-export const WALLPAPER_SIZE = 240;
+const WALLPAPER_SIZE = 240;
 /** Cells across and down; each holds one shape, nudged off its centre. */
 const CELLS = 4;
 const CELL = WALLPAPER_SIZE / CELLS;
@@ -88,3 +89,14 @@ export function wallpaperSvg(opacity: number): string {
 export function wallpaperUrl(opacity: number): string {
   return `url("data:image/svg+xml,${encodeURIComponent(wallpaperSvg(opacity))}")`;
 }
+
+/**
+ * The wallpaper behind a conversation's messages, a room's or a direct
+ * one's, under `[data-chat-wallpaper]`: both schemes' versions as custom
+ * properties, and chat.css picks one.
+ */
+export const WALLPAPER_STYLE: CSSProperties = {
+  ['--chat-wallpaper-dark' as string]: wallpaperUrl(WALLPAPER_OPACITY.dark),
+  ['--chat-wallpaper-light' as string]: wallpaperUrl(WALLPAPER_OPACITY.light),
+  backgroundSize: `${WALLPAPER_SIZE}px ${WALLPAPER_SIZE}px`,
+};

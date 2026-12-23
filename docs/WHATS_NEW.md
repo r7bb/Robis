@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Direct messages in bubbles too** (2026-12-23). Direct messages now look
+  and move like the team chat: your messages in lime bubbles on the right,
+  theirs on the left, ticks and "Read by" on yours, and the Robis wallpaper
+  behind them.
 - **The answers open in one move, on an issue card you can ask**
   (2026-12-23). On the landing page the dark chapter now ends with a lime
   circle that opens over the answers, the heading rising inside it, and the
