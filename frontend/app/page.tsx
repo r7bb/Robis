@@ -74,7 +74,7 @@ export default function Home() {
       // The opening's endless drifts rest once it is scrolled past.
       data-opening-gone={!inOpening && !nameShown ? '' : undefined}
       // The header's logo takes its cue from the opening's timeline.
-      style={{ timelineScope: '--opening' } as CSSProperties}
+      style={{ timelineScope: '--opening, --pulled' } as CSSProperties}
       className={`min-h-[100dvh] bg-surface ${GeistSans.className}`}
     >
       <PublicHeader

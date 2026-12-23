@@ -10,8 +10,9 @@
  * the section is tall and its stage pins: the sheet comes up over the
  * hero, the scroll carries a lime glow from question to question, the
  * sentence finishes, the questions blur away, and a lime circle opens from
- * the middle until it fills the screen, handing over to the lime chapter
- * that follows. The section's own timeline drives the scroll part.
+ * the middle as a hole in the dark, the lime chapter showing through it
+ * with its heading rising (`answers.css`). The section's own timeline
+ * drives the scroll part.
  */
 
 /*
@@ -120,8 +121,11 @@
   box-shadow: 0 14px 30px -14px rgb(0 0 0 / 0.7);
 }
 
-[data-pulled-wipe] {
-  display: none;
+/* How far the dark stage's closing hole has opened (see the ending below). */
+@property --hole {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
 }
 
 /* Played in by time, not by scroll: one after another, a beat apart. */
@@ -138,9 +142,16 @@
 
 @media (prefers-reduced-motion: no-preference) and (min-width: 64rem) and (min-height: 40rem) {
   @supports (animation-timeline: view()) {
+    /*
+     * Only the stage is drawn: the section itself is see-through and lets
+     * the pointer through, so the lime chapter under its last screen can
+     * show and be used once the stage has gone.
+     */
     [data-pulled] {
       height: 300svh;
       view-timeline: --pulled block;
+      background: none;
+      pointer-events: none;
     }
 
     [data-pulled-stage] {
@@ -163,9 +174,13 @@
 
     [data-pulled-first] {
       grid-area: first;
-      animation: pulled-rise linear both;
-      animation-timeline: --pulled;
-      animation-range: contain 0% contain 7%;
+      animation:
+        pulled-rise linear both,
+        pulled-leave linear forwards;
+      animation-timeline: --pulled, --pulled;
+      animation-range:
+        contain 0% contain 7%,
+        contain 74% contain 82%;
     }
 
     [data-questions] {
@@ -177,9 +192,13 @@
 
     [data-pulled-last] {
       grid-area: last;
-      animation: pulled-rise linear both;
-      animation-timeline: --pulled;
-      animation-range: contain 56% contain 64%;
+      animation:
+        pulled-rise linear both,
+        pulled-leave linear forwards;
+      animation-timeline: --pulled, --pulled;
+      animation-range:
+        contain 56% contain 64%,
+        contain 74% contain 82%;
     }
 
     [data-blob] {
@@ -195,18 +214,25 @@
       animation-range: contain calc(8% + var(--q) * 4.6%) contain calc(16% + var(--q) * 4.6%);
     }
 
-    [data-pulled-wipe] {
-      display: block;
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 12vmax;
-      aspect-ratio: 1;
-      border-radius: 50%;
-      translate: -50% -50%;
-      animation: pulled-wipe cubic-bezier(0.55, 0, 0.75, 0.3) both;
-      animation-timeline: --pulled;
-      animation-range: contain 80% contain 100%;
+    /*
+     * The ending: a hole opens from the middle of the dark stage and grows
+     * until nothing of it is left, and the lime chapter tucked up under it
+     * (`answers.css`) shows through, its heading rising as it does. Gone at
+     * the end, so it never sits in front of what comes next.
+     */
+    [data-pulled-stage] {
+      mask-image: radial-gradient(
+        circle at 50% 50%,
+        transparent var(--hole),
+        #000 calc(var(--hole) + 1px)
+      );
+      animation:
+        pulled-square linear both,
+        pulled-hole cubic-bezier(0.45, 0, 0.6, 0.7) both;
+      animation-timeline: --pulled, --pulled;
+      animation-range:
+        contain 0% contain 2%,
+        contain 78% contain 98%;
     }
   }
 }
@@ -249,6 +275,14 @@
   }
 }
 
+/* The two halves of the sentence step back before the hole opens. */
+@keyframes pulled-leave {
+  to {
+    opacity: 0;
+    translate: 0 -1.5rem;
+  }
+}
+
 @keyframes pulled-scatter {
   to {
     opacity: 0;
@@ -257,11 +291,16 @@
   }
 }
 
-@keyframes pulled-wipe {
-  from {
-    scale: 0;
-  }
+/* Square once pinned, so no corner of the lime under it peeks out. */
+@keyframes pulled-square {
   to {
-    scale: 14;
+    border-radius: 0;
+  }
+}
+
+@keyframes pulled-hole {
+  to {
+    --hole: 90vmax;
+    visibility: hidden;
   }
 }

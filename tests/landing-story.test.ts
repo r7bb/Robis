@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { SCREENS, screenAt } from '@robis/web/features/landing/screens.ts';
+import { ANSWERS, CARD_PARTS } from '@robis/web/features/landing/answer-copy.ts';
 import { FEATURES, QUESTIONS } from '@robis/web/features/landing/story-copy.ts';
 import {
   type Board,
@@ -192,7 +192,7 @@ describe('the words on the landing', () => {
   const strings = [
     ...QUESTIONS,
     ...FEATURES.flatMap((feature) => [feature.title, feature.body, ...feature.points]),
-    ...SCREENS.flatMap((screen) => [screen.tab, screen.alt]),
+    ...ANSWERS.flatMap((item) => [item.question, item.answer]),
   ];
 
   test('no dashes stand in for punctuation', () => {
@@ -212,10 +212,41 @@ describe('the words on the landing', () => {
   });
 });
 
-describe('the real screens', () => {
-  test('an index past the end falls back to the home screen', () => {
-    expect(screenAt(99).src).toBe('/screens/home.webp');
-    expect(SCREENS.length).toBeGreaterThan(0);
+describe('the answers on the card', () => {
+  const view = readFileSync(join(LANDING, 'answers.tsx'), 'utf8');
+
+  test('every question lights a part the card really draws, and each part answers one question', () => {
+    for (const part of CARD_PARTS) expect(view).toContain(`name="${part}"`);
+    expect(new Set(ANSWERS.map((item) => item.part)).size).toBe(ANSWERS.length);
+    for (const item of ANSWERS) expect(item.question.endsWith('?')).toBe(true);
+  });
+
+  test('the questions are buttons that say which one is lit, and point at the card', () => {
+    expect(view).toContain('aria-pressed={on}');
+    expect(view).toContain('aria-controls={cardId}');
+    // A finger scrolling past does not light a question; a tap does.
+    expect(view).toContain("event.pointerType !== 'touch'");
+  });
+
+  test('the dark chapter opens a hole onto the lime one, whose heading rises inside it', () => {
+    const pulled = css('pulled.css');
+    const answers = css('answers.css');
+    expect(pulled).toContain('@keyframes pulled-hole');
+    expect(pulled).toMatch(
+      /@keyframes pulled-hole \{\s*to \{\s*--hole: [^;]+;\s*visibility: hidden;/,
+    );
+    expect(pulled).toContain('pointer-events: none;');
+    const gate = answers.indexOf(
+      '@media (prefers-reduced-motion: no-preference) and (min-width: 64rem)',
+    );
+    expect(gate).toBeGreaterThan(-1);
+    expect(answers.indexOf('margin-top: -140svh')).toBeGreaterThan(gate);
+    expect(answers).toMatch(
+      /\[data-answers-lead\] \{\s*animation: answers-lead linear both;\s*animation-timeline: --pulled;/,
+    );
+    expect(readFileSync(join(LANDING, '../../app/page.tsx'), 'utf8')).toContain(
+      "timelineScope: '--opening, --pulled'",
+    );
   });
 });
 
@@ -301,7 +332,7 @@ describe('parts that move on by themselves', () => {
     expect(source).toContain('[data-auto]:has(:focus-visible) [data-progress-line] > span');
   });
 
-  test('the screens move on by themselves, quickly, with no button to stop them', () => {
+  test('the answers move on by themselves, quickly, with no button to stop them', () => {
     const component = readFileSync(join(LANDING, 'answers.tsx'), 'utf8');
     expect(component).toContain('useAutoAdvance');
     expect(component).not.toContain('AutoToggle');

@@ -1,10 +1,15 @@
 /*
  * The lime chapter (`answers.tsx`).
  *
- * It starts lime from its first pixel, so the dark chapter's lime circle
- * hands straight over to it. A wall of lighter and darker lime squares sits
- * behind the heading; the real app rises into view under it, behind three
- * coloured folder tabs.
+ * It starts lime from its first pixel. A wall of lighter and darker lime
+ * squares sits behind the heading; under it the questions sit beside one
+ * issue card, and the question that is lit lights the part of the card
+ * that answers it.
+ *
+ * On a wide screen with motion and scroll timelines, the chapter tucks up
+ * under the end of the dark one, which opens a hole from its middle: the
+ * lime shows through the growing circle and the heading rises inside it,
+ * on the dark chapter's own timeline (`--pulled`, scoped on the page).
  */
 
 [data-answers] {
@@ -31,103 +36,94 @@
   background: rgb(255 255 255 / calc(var(--step) * 0.11));
 }
 
-[data-folder-tabs] {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.5rem;
-  padding-inline: clamp(0.5rem, 3vw, 2.5rem);
+/* A question's answer opens under it while it is lit. */
+[data-answer-text] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 360ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 240ms ease;
 }
 
-/* A button centres its words; a folder tab's label sits at the top of its tab, above the frame. */
-[data-folder-tab] {
-  display: flex;
-  align-items: flex-start;
-  white-space: nowrap;
-  height: 4.25rem;
-  padding: 0.85rem 1.25rem 0;
-  border-radius: 1.5rem 1.5rem 0 0;
-  text-align: left;
-  font-size: clamp(0.9rem, 1.2vw, 1.05rem);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  translate: 0 0.3rem;
-  transition: translate 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+[data-answer-text][data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
 }
 
-/* On a phone the three tabs share a narrow row: smaller, tighter, one line each. */
-@media (max-width: 40rem) {
-  [data-folder-tab] {
-    height: 3.5rem;
-    padding: 0.7rem 0.75rem 0;
-    font-size: 0.875rem;
-    border-radius: 1rem 1rem 0 0;
-  }
-}
-
-[data-folder-tab] {
-  position: relative;
-}
-
-[data-folder-tab][aria-selected="true"] {
-  translate: 0 -0.25rem;
-}
-
-[data-folder-tab]:hover {
-  translate: 0 -0.1rem;
-}
-
-[data-frame] {
-  position: relative;
-  display: grid;
-  margin-top: -1.5rem;
-  padding: clamp(0.35rem, 0.8vw, 0.7rem);
-  border-radius: clamp(1rem, 2vw, 1.75rem);
-  background: rgb(255 255 255);
+[data-answer-card] {
   box-shadow:
     0 50px 90px -40px rgb(30 40 6 / 0.55),
     0 0 0 1px rgb(30 40 6 / 0.08);
 }
 
-[data-frame] > img {
-  grid-area: 1 / 1;
-  width: 100%;
-  height: auto;
-  border-radius: clamp(0.7rem, 1.4vw, 1.2rem);
-  transition: opacity 350ms ease;
+/* The part of the card that answers the lit question comes forward; the rest steps back. */
+[data-card-part] {
+  transition:
+    background-color 300ms ease,
+    opacity 300ms ease,
+    scale 420ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 300ms ease;
 }
 
-[data-frame] > img[data-shown="false"] {
-  opacity: 0;
+[data-card-part][data-lit="false"] {
+  opacity: 0.55;
 }
 
-@media (prefers-reduced-motion: no-preference) {
+[data-card-part][data-lit="true"] {
+  background: rgb(200 242 74);
+  scale: 1.03;
+  box-shadow: 0 0 0 2px rgb(17 17 19);
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-width: 64rem) and (min-height: 40rem) {
   @supports (animation-timeline: view()) {
-    /* The app rises into place as it scrolls in. */
-    [data-frame-wrap] {
+    /* Tucked up under the dark chapter's last screen, ready to show through its hole. */
+    /*
+     * It starts 40svh higher than the dark chapter's last screen, so it
+     * already fills the view when the hole opens (78% of that chapter's
+     * 200svh of scroll), and the padding keeps its heading where it was.
+     */
+    [data-answers] {
+      z-index: 0;
+      margin-top: -140svh;
+      padding-top: 40svh;
+    }
+
+    /* The heading rises inside the circle as it opens. */
+    [data-answers-lead] {
+      animation: answers-lead linear both;
+      animation-timeline: --pulled;
+      animation-range: contain 80% contain 96%;
+    }
+
+    /* The questions and the card come up as the page scrolls on. */
+    [data-answer-stage] {
       animation: answers-rise linear both;
       animation-timeline: view();
-      animation-range: entry 0% entry 80%;
+      animation-range: entry 0% entry 70%;
     }
+  }
+}
+
+@keyframes answers-lead {
+  from {
+    opacity: 0;
+    translate: 0 3rem;
+    scale: 0.94;
   }
 }
 
 @keyframes answers-rise {
   from {
-    translate: 0 14vh;
-    scale: 0.9;
+    translate: 0 10vh;
+    scale: 0.94;
   }
 }
 
-/* The panel is focusable (nothing inside it is), so it shows where focus is. */
-[data-frame]:focus-visible {
-  outline: 3px solid rgb(var(--tint-lime-ink));
-  outline-offset: 4px;
-}
-
-/* Reduced motion: tabs and screens change in place, without the spring or the fade. */
+/* Reduced motion: answers and parts change in place, without the spring or the fade. */
 @media (prefers-reduced-motion: reduce) {
-  [data-folder-tab],
-  [data-frame] > img {
+  [data-answer-text],
+  [data-card-part] {
     transition: none;
   }
 }

@@ -86,6 +86,8 @@ export function TileBoard({ className = '' }: { className?: string }) {
       busy = true;
       void Promise.all(gone.map((id) => fadeOut(boardRef.current, id))).then(() => {
         busy = false;
+        // A tile picked up meanwhile, or dropped, wins over this step.
+        if (held.current || shown.current !== current) return;
         setBoard(next);
       });
     }, STEP_MS);
@@ -249,6 +251,7 @@ function grabber({ boardRef, shown, places, held, restUntil, random, setBoard }:
       element.removeEventListener('pointermove', onMove);
       element.removeEventListener('pointerup', onEnd);
       element.removeEventListener('pointercancel', onEnd);
+      element.removeEventListener('lostpointercapture', onEnd);
       for (const column of host.querySelectorAll('[data-lane-drop]')) {
         column.removeAttribute('data-drop-on');
       }
@@ -284,6 +287,8 @@ function grabber({ boardRef, shown, places, held, restUntil, random, setBoard }:
     element.addEventListener('pointermove', onMove);
     element.addEventListener('pointerup', onEnd);
     element.addEventListener('pointercancel', onEnd);
+    // Capture lost any other way still lets go, so the board never stays held.
+    element.addEventListener('lostpointercapture', onEnd);
   };
 }
 

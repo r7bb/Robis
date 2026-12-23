@@ -91,7 +91,7 @@ describe('the opening on scroll', () => {
 
   test("the header's logo takes over from the giant name on the same timeline", () => {
     expect(gated).toMatch(/\[data-landing\] \[data-dock\] \{[^}]*animation-timeline: --opening;/);
-    expect(read('frontend/app/page.tsx')).toContain("timelineScope: '--opening'");
+    expect(read('frontend/app/page.tsx')).toMatch(/timelineScope: '--opening[,']/);
     expect(read('frontend/features/landing/public-header.tsx')).toMatch(/<Logo[^>]*\bdock\b/);
   });
 

@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-23',
+    area: 'Site',
+    title: 'The answers open in one move, on an issue card you can ask',
+    brief:
+      'On the landing page the dark chapter now ends with a lime circle that opens over the answers, the heading rising inside it, and the screenshots gave way to an issue card that lights up the part each question asks about.',
+    summary:
+      'The dark chapter used to wipe away and leave the answers a scroll further on. Now the two halves of its sentence step back, a lime circle opens from the middle of the dark and grows until the whole screen is lime, and the heading "So the answers live on the work" rises inside it, so the answers arrive on the same screen instead of after it. Below, six questions sit beside one example issue card. Each question, picked by pointer, keyboard or on its own every few seconds, opens its answer under it and lights the part of the card that holds it: who has it, what blocked it, the plan, the decision, the due day, the release. Hover or focus holds it. The three screenshots and their tabs are gone. Without scroll-driven animation, on small screens or under reduced motion it is a plain lime section. The header keeps its links clear of its rounded edge when the main button is hidden, and the landing board no longer freezes if a drag starts while a finished tile is leaving.',
+    checked:
+      "Tests check the six answers, that every question names a part drawn on the card, the buttons' pressed state and what they control, and that the circle, the heading rise and the shared timeline are wired. Looked at in Chrome at 1440 by 900 through the opening circle (86 and 100 per cent) and at 390 wide on a phone. Lint, typecheck and knip pass.",
+  },
+  {
+    date: '2026-12-23',
     area: 'Product',
     title: 'A calm "You\'re clear" when the inbox\'s Priority tab is empty',
     brief:

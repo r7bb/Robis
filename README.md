@@ -239,17 +239,16 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **The answers open in one move, on an issue card you can ask.** On the
+  landing page the dark chapter now ends with a lime circle that opens over
+  the answers, the heading rising inside it, and the screenshots gave way to
+  an issue card that lights up the part each question asks about.
 - **A calm "You're clear" when the inbox's Priority tab is empty.** When
   nothing is left in the inbox's Priority tab, it now shows a tick and
   "You're clear" with what lands there next, instead of one grey line.
 - **A card for issue keys in chat.** Resting the pointer on an issue key in
   a chat message, or reaching it with Tab, now shows a small card with the
   title, status, assignee, due day and a Blocked mark.
-- **Questions that play like a clip, answers that slide open, and the rest
-  of Robis at a glance.** The questions a team asks all day now play in by
-  themselves and a glow moves along them as you scroll, the answers slide
-  open, and a new grid shows every other part of Robis, which you can narrow
-  to one group.
 
 <!-- latest:end -->
 

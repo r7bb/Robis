@@ -9,8 +9,8 @@ import { usePlayOnce } from './use-scroll.ts';
  * The dark chapter: the page goes dark as it arrives and the questions a
  * team asks all day play in by themselves, one after another, like a clip.
  * Scrolling on then carries a lime glow from question to question, each
- * lifting as it is lit, and at the end a lime circle opens from the middle
- * into the next chapter, which starts lime.
+ * lifting as it is lit, and at the end a circle opens from the middle
+ * onto the lime chapter, which shows through it.
  *
  * The heading is one sentence for assistive technology; on screen its two
  * halves sit at opposite corners with the questions between them. Without
@@ -56,8 +56,6 @@ export function Pulled({ stageRef }: { stageRef?: RefObject<HTMLDivElement | nul
             instead of on the work that matters.
           </p>
         </div>
-
-        <div data-pulled-wipe="" aria-hidden="true" data-tints="bright" className="bg-tint-lime" />
       </div>
     </section>
   );

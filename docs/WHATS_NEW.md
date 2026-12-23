@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The answers open in one move, on an issue card you can ask**
+  (2026-12-23). On the landing page the dark chapter now ends with a lime
+  circle that opens over the answers, the heading rising inside it, and the
+  screenshots gave way to an issue card that lights up the part each
+  question asks about.
 - **A calm "You're clear" when the inbox's Priority tab is empty**
   (2026-12-23). When nothing is left in the inbox's Priority tab, it now
   shows a tick and "You're clear" with what lands there next, instead of one

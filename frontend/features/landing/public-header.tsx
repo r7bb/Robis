@@ -62,7 +62,9 @@ export function PublicHeader({
     <header className={`${place} top-0 z-40 px-[clamp(0.75rem,2vw,1.5rem)] pt-3`}>
       <nav
         aria-label="Main"
-        className={`mx-auto flex h-14 max-w-[1400px] items-center gap-6 rounded-full border pl-5 pr-2 backdrop-blur-xl transition-[background-color,border-color,color] duration-[var(--quick)] ease-[var(--ease)] ${glass}`}
+        // The right edge hugs the round button; with the button tucked away
+        // the last link keeps the same room as the logo on the left.
+        className={`mx-auto flex h-14 max-w-[1400px] items-center gap-6 rounded-full border pl-5 backdrop-blur-xl transition-[background-color,border-color,color,padding] duration-[var(--quick)] ease-[var(--ease)] ${ctaHidden ? 'pr-5' : 'pr-2'} ${glass}`}
       >
         <Link
           href="/"
