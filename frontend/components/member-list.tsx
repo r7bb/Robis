@@ -206,7 +206,7 @@ export function MemberList({
               key={member.userId}
               className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
             >
-              <span className="flex items-center gap-2.5">
+              <span className="flex min-w-0 max-w-full items-center gap-2.5">
                 <StoryRing userId={member.userId} name={member.name} inline>
                   <Avatar
                     name={member.name}

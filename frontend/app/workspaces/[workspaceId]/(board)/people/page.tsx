@@ -22,26 +22,46 @@ export default function PeoplePage() {
       title="People"
       lead="Members and their roles, invitations, and the agents an admin has added."
     >
-      {/* The workspace's switches, together as one group of cards. */}
-      <div className="mb-12 space-y-3 empty:hidden">
-        {may('workspace:update') ? <TwoFactorPolicy workspaceId={workspaceId} /> : null}
-        {may('workspace:update') ? <AssistPolicy workspaceId={workspaceId} /> : null}
-        {may('workspace:update') ? <WorkspaceDaysOff workspaceId={workspaceId} /> : null}
-        {may('story:configure') ? <StoriesPolicy workspaceId={workspaceId} /> : null}
-        {may('direct:configure') ? <DirectPolicy workspaceId={workspaceId} /> : null}
-        {may('direct:reports') ? <DirectReports workspaceId={workspaceId} /> : null}
-      </div>
+      {/* People first: the page is named for them. */}
       <MemberList workspaceId={workspaceId} viewerRole={role} />
       {may('agent:manage') ? (
         <div className="mt-12">
           <AgentList workspaceId={workspaceId} />
         </div>
       ) : null}
+      <WorkspaceSettings workspaceId={workspaceId} may={may} />
       {may('workspace:export') ? (
         <div className="mt-12">
           <ExportsPanel workspaceId={workspaceId} />
         </div>
       ) : null}
     </PageFrame>
+  );
+}
+
+/** The workspace's switches, together under one heading, for those who may change them. */
+function WorkspaceSettings({
+  workspaceId,
+  may,
+}: {
+  workspaceId: string;
+  may: (permission: Permission) => boolean;
+}) {
+  const settings = [
+    may('workspace:update') ? <TwoFactorPolicy key="two-factor" workspaceId={workspaceId} /> : null,
+    may('workspace:update') ? <AssistPolicy key="assist" workspaceId={workspaceId} /> : null,
+    may('workspace:update') ? <WorkspaceDaysOff key="days-off" workspaceId={workspaceId} /> : null,
+    may('story:configure') ? <StoriesPolicy key="stories" workspaceId={workspaceId} /> : null,
+    may('direct:configure') ? <DirectPolicy key="direct" workspaceId={workspaceId} /> : null,
+    may('direct:reports') ? <DirectReports key="reports" workspaceId={workspaceId} /> : null,
+  ].filter(Boolean);
+  if (settings.length === 0) return null;
+  return (
+    <section aria-labelledby="workspace-settings-heading" className="mt-12">
+      <h2 id="workspace-settings-heading" className="text-sm font-semibold text-content">
+        Workspace settings
+      </h2>
+      <div className="mt-4 space-y-3">{settings}</div>
+    </section>
   );
 }
