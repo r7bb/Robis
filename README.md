@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **The example card on the landing reads clearly when a part is lit.** The
+  small labels on the landing page example issue card were a shade too faint
+  on the lime of a lit part. They are darker now and read clearly on lime
+  and on white.
 - **A board with more columns than fit fades at the edge.** When a board has
   more columns than the room beside it, its edge now fades where more
   columns wait, as the chat room tabs already did, so it is plain that the
@@ -276,10 +280,6 @@ no write lost and nothing done twice.
   open beside a board, the last column was cut off under it. Now the columns
   narrow a little to fit, and a board too wide for the room scrolls sideways
   within itself.
-- **Each reading page now has a look of its own.** What's new, How it works,
-  Status, Download, the guides, and the privacy and terms pages no longer
-  share one template. Each has its own layout and one faint background of
-  its own, with the same header, footer, type and lime marks.
 
 <!-- latest:end -->
 

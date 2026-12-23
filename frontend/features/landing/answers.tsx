@@ -197,7 +197,7 @@ function Part({
       data-lit={name === lit}
       className={`grid gap-1 rounded-2xl border border-[rgb(20_20_20/0.08)] px-3.5 py-2.5 ${wide ? 'sm:col-span-2' : ''}`}
     >
-      <span className="text-xs font-medium text-[rgb(20_20_20/0.6)]">{label}</span>
+      <span className="text-xs font-medium text-[rgb(20_20_20/0.72)]">{label}</span>
       <span className="flex flex-wrap items-center gap-2 text-sm font-semibold">{children}</span>
     </div>
   );

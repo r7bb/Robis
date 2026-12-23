@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-23',
+    area: 'Site',
+    title: 'The example card on the landing reads clearly when a part is lit',
+    brief:
+      'The small labels on the landing page example issue card were a shade too faint on the lime of a lit part. They are darker now and read clearly on lime and on white.',
+    summary:
+      'On the landing page, each question lights one part of an example issue card in lime. The small label on that part, such as Owner or Due, was near-black at 60 percent, which on lime came to 4.4 to 1, just under the 4.5 to 1 that small text needs. It is 72 percent now, about 6.5 to 1 on lime and more on white. Nothing else on the card changes.',
+    checked:
+      'A unit test reads the label colour from the card and checks it clears 4.5 to 1 on the lime of a lit part and on the white of the card; it failed at 4.43 before the change. Lighthouse on the live landing page found this label as its one accessibility failure. The landing tests still pass. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-23',
     area: 'Product',
     title: 'A board with more columns than fit fades at the edge',
     brief:

@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The example card on the landing reads clearly when a part is lit**
+  (2026-12-23). The small labels on the landing page example issue card were
+  a shade too faint on the lime of a lit part. They are darker now and read
+  clearly on lime and on white.
 - **A board with more columns than fit fades at the edge** (2026-12-23).
   When a board has more columns than the room beside it, its edge now fades
   where more columns wait, as the chat room tabs already did, so it is plain
