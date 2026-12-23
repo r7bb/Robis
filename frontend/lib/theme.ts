@@ -30,7 +30,27 @@ export function useApplyTheme(themeId: ThemeId | string | null | undefined) {
     // The browser's own bar and a home-screen app's status bar take the
     // page's colour, not the default dark one the layout ships.
     paintThemeColor(hexOfChannels(theme.tokens.surface));
+    // Taken off again once the themed page goes, so going Back from a
+    // workspace to a public page does not paint that page in its theme.
+    // A page that keeps one applies it again in the same pass.
+    return () => clearTheme(root);
   }, [themeId]);
+}
+
+/** What applying a theme writes on the document, as far as undoing it needs. */
+export type ThemedRoot = {
+  style: Pick<CSSStyleDeclaration, 'removeProperty'> & { colorScheme: string };
+  dataset: DOMStringMap;
+};
+
+/** Takes a theme off the document, back to what the layout ships (the default). */
+export function clearTheme(root: ThemedRoot, paint: (colour: string) => void = paintThemeColor) {
+  const shipped = resolveTheme(DEFAULT_THEME);
+  for (const property of Object.keys(themeVariables(shipped))) root.style.removeProperty(property);
+  root.style.colorScheme = '';
+  delete root.dataset.theme;
+  root.dataset.scheme = shipped.colorScheme;
+  paint(hexOfChannels(shipped.tokens.surface));
 }
 
 /** "15 15 17", the channels a theme token holds, as "#0f0f11". */

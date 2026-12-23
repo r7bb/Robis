@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-23',
+    area: 'Site',
+    title: 'Going back from a workspace no longer repaints the public pages',
+    brief:
+      'Going back from your workspace to the landing page or the sign in page now shows them in their own colours, not in your workspace theme.',
+    summary:
+      'A workspace theme is laid over the whole page, and nothing took it off again when you left. Going back from a workspace to the landing page, the sign in page or another public page kept the workspace theme, so with a light theme their dark parts turned light and faint shapes on them could vanish. The theme now comes off as soon as the workspace page goes, back to what a fresh visit shows; a page that keeps the theme, such as your account page, puts it back on at once.',
+    checked:
+      'On the live demo, moving from a workspace to the landing page inside the app kept the workspace theme name and its colours on the page; a fresh load had neither. A unit test checks that taking a theme off removes its colours and colour scheme, leaves other page settings alone, sets the scheme back to dark with no theme name, and paints the browser bar in the default colour; it failed before the change. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-23',
     area: 'Product',
     title: 'Chat leaves the page room on a smaller window',
     brief:

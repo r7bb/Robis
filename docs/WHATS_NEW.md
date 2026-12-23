@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Going back from a workspace no longer repaints the public pages**
+  (2026-12-23). Going back from your workspace to the landing page or the
+  sign in page now shows them in their own colours, not in your workspace
+  theme.
 - **Chat leaves the page room on a smaller window** (2026-12-23). On a
   laptop sized window, the chat beside the page now narrows so the page
   keeps room for itself, instead of hiding its right side.
