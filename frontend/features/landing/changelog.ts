@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-23',
     area: 'Site',
+    title: 'Phones get the row of tile columns too',
+    brief:
+      'On phones and small windows, the dark Robis opening now ends on the same row of tile columns, which sway as you scroll past, in place of a grey blur.',
+    summary:
+      'Large screens raise day over the landing as a row of columns capped with the tiles of the mark. Phones, small windows and browsers that cannot tie motion to the scroll had none of it: their dark opening faded into the paper below through a soft grey band. They now end on a hard line with the same sixteen columns standing on it, paper running straight down into the page, four caps in the colours of the mark. As that line scrolls past, each column rises and falls at its own pace. When the system asks for reduced motion they stand still. The row grows with the width of the screen, so each tile still fits on its column.',
+    checked:
+      'Unit tests check that the columns are drawn outside the large-screen choreography, that the night stops at a line instead of a gradient, that the sway follows the scroll only when motion is allowed, and that large screens keep taking their day from the stage; they failed before the change. The rules were tried on the live landing at phone size, at the top of the page and halfway through the sway. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-23',
+    area: 'Site',
     title: 'Day rises over the landing as a row of tile columns',
     brief:
       'Scrolling from the dark Robis opening to the page below now raises day as a row of paper columns, each capped with a tile of the mark, rising and falling at its own pace.',

@@ -60,3 +60,35 @@ describe('the skyline day rises as', () => {
     expect(css).toContain(`--soft: ${HORIZON_SOFTNESS};`);
   });
 });
+
+/** The stylesheet before the screens where the scroll plays the change. */
+const choreographyAt = css.indexOf('(min-width: 64rem) and (min-height: 40rem)');
+const resting = css.slice(0, choreographyAt);
+const choreography = css.slice(choreographyAt);
+
+describe('where the scroll does not play the change', () => {
+  test('the columns still stand at the edge of night and paper', () => {
+    expect(choreographyAt).toBeGreaterThan(0);
+    expect(resting).not.toMatch(/\[data-skyline\] \{\s*display: none;/);
+    expect(resting).toMatch(/\[data-skyline\] \{[^}]*display: grid;/);
+  });
+
+  test('the night stops at a line for them to stand on', () => {
+    expect(resting).toMatch(/\[data-opening-intro\] \{[^}]*background: rgb\(14 14 16\);/);
+    expect(resting).not.toContain('rgb(14 14 16) 88%');
+  });
+
+  test('they sway as the edge scrolls past, unless motion is reduced', () => {
+    expect(resting).toMatch(
+      /@keyframes skyline-sway \{\s*from \{\s*--day: 0;\s*\}\s*to \{\s*--day: 1;/,
+    );
+    const sway = resting.indexOf('animation: skyline-sway');
+    expect(sway).toBeGreaterThan(0);
+    expect(resting.lastIndexOf('prefers-reduced-motion: no-preference', sway)).toBeGreaterThan(0);
+    expect(resting.slice(sway, sway + 200)).toContain('animation-timeline: view()');
+  });
+
+  test('the big screens take their day from the stage instead', () => {
+    expect(choreography).toMatch(/\[data-skyline\] \{[^}]*animation: none;/);
+  });
+});

@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Phones get the row of tile columns too** (2026-12-23). On phones and
+  small windows, the dark Robis opening now ends on the same row of tile
+  columns, which sway as you scroll past, in place of a grey blur.
 - **Day rises over the landing as a row of tile columns** (2026-12-23).
   Scrolling from the dark Robis opening to the page below now raises day as
   a row of paper columns, each capped with a tile of the mark, rising and

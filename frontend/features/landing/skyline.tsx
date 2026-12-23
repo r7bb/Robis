@@ -7,8 +7,9 @@ const CUT_BOX = ['2 2 12 12', '16 2 13 12', '2 16 12 12', '16 16 14 12'];
 
 /**
  * The edge of day, as a row of columns each capped with a tile of the mark
- * (`skyline-model.ts`). Decoration: drawn only where the opening plays on
- * the scroll (`hero.css`), and hidden everywhere else.
+ * (`skyline-model.ts`). Decoration (`hero.css`): where the scroll plays the
+ * opening it rises with day; elsewhere it stands on the line between the
+ * night screen and the paper, swaying as that line scrolls past.
  */
 export function Skyline() {
   return (
