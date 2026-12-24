@@ -2,6 +2,13 @@
   {
     "date": "2026-12-24",
     "area": "Product",
+    "title": "Cycles and releases name their days plainly",
+    "brief": "On an issue, the Cycle and Release lists said their days as “2026-12-07 to 2026-12-20”, and were cut off. They now read “Cycle 1 (7 Dec to 20 Dec)” and “Design 1.0 (aimed at 18 Jan)”, in your language, with the year only when it is not this one.",
+    "slug": "cycles-and-releases-name-their-days-plainly"
+  },
+  {
+    "date": "2026-12-24",
+    "area": "Product",
     "title": "An issue with no due day says so",
     "brief": "An issue without a due day showed the browser’s own “mm/dd/yyyy” in its Due row. It now says “No due day”, as quietly as “None” and “No labels” beside it. Click it or use the calendar to pick a day, or tap Today, Tomorrow or Monday.",
     "slug": "an-issue-with-no-due-day-says-so"
@@ -12,12 +19,5 @@
     "title": "Every part of the landing’s answer card is readable",
     "brief": "On the landing’s answer card, the parts not answering the question in view were faded so much that their small grey labels were hard to read. They now stay at full colour and step back by size, while the part that answers still lights up in lime.",
     "slug": "every-part-of-the-landings-answer-card-is-readable"
-  },
-  {
-    "date": "2026-12-24",
-    "area": "Site",
-    "title": "The questions on the landing play like a short clip",
-    "brief": "On the dark part of the landing, the sentence starts on its own, your first scroll plays the questions in with a light running across them by itself, and scrolling on finishes the sentence. Less scrolling, and it fits a short laptop screen.",
-    "slug": "the-questions-on-the-landing-play-like-a-short-clip"
   }
 ]

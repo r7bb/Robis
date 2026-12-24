@@ -1,5 +1,6 @@
 'use client';
 
+import { cycleOption } from '../../lib/plan-option-labels.ts';
 import { useCycles } from './use-cycles.ts';
 
 /** Which of its board's cycles an issue is planned for, or none. */
@@ -32,7 +33,7 @@ export function CyclePicker({
       <option value="">Not planned</option>
       {list.map((cycle) => (
         <option key={cycle.id} value={cycle.id}>
-          {cycle.name} ({cycle.startsOn} to {cycle.endsOn})
+          {cycleOption(cycle)}
         </option>
       ))}
     </select>

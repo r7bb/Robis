@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-24',
     area: 'Product',
+    title: 'Cycles and releases name their days plainly',
+    brief:
+      'On an issue, the Cycle and Release lists said their days as “2026-12-07 to 2026-12-20”, and were cut off. They now read “Cycle 1 (7 Dec to 20 Dec)” and “Design 1.0 (aimed at 18 Jan)”, in your language, with the year only when it is not this one.',
+    summary:
+      'The lists on an issue for choosing its cycle and release showed each one’s days in the computer’s own form, year first, which was hard to read and too long for the rail, so the end was cut off. They now give the days the way the rest of Robis does: day and month in your language, the year only when a day falls in another year, and “to” between two days rather than a dash. A shipped release still says shipped, and one with no day aimed at shows just its name.',
+    checked:
+      'Written test first: a cycle this year has no year, one running into next year gives it, no dash is used between days, and a release says the day aimed at, shipped, or just its name. Seen on a local copy of the app, where the lists read “Cycle 1 (Dec 7 to Dec 20)” and “Design 1.0 (aimed at Dec 24)” in US English. Lint, typecheck, knip and docs links pass.',
+  },
+  {
+    date: '2026-12-24',
+    area: 'Product',
     title: 'An issue with no due day says so',
     brief:
       'An issue without a due day showed the browser’s own “mm/dd/yyyy” in its Due row. It now says “No due day”, as quietly as “None” and “No labels” beside it. Click it or use the calendar to pick a day, or tap Today, Tomorrow or Monday.',

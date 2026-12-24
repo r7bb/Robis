@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Cycles and releases name their days plainly.** On an issue, the Cycle
+  and Release lists said their days as “2026-12-07 to 2026-12-20”, and were
+  cut off. They now read “Cycle 1 (7 Dec to 20 Dec)” and “Design 1.0 (aimed
+  at 18 Jan)”, in your language, with the year only when it is not this one.
 - **An issue with no due day says so.** An issue without a due day showed
   the browser’s own “mm/dd/yyyy” in its Due row. It now says “No due day”,
   as quietly as “None” and “No labels” beside it. Click it or use the
@@ -277,11 +281,6 @@ no write lost and nothing done twice.
   much that their small grey labels were hard to read. They now stay at full
   colour and step back by size, while the part that answers still lights up
   in lime.
-- **The questions on the landing play like a short clip.** On the dark part
-  of the landing, the sentence starts on its own, your first scroll plays
-  the questions in with a light running across them by itself, and scrolling
-  on finishes the sentence. Less scrolling, and it fits a short laptop
-  screen.
 
 <!-- latest:end -->
 

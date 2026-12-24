@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Cycles and releases name their days plainly** (2026-12-24). On an issue,
+  the Cycle and Release lists said their days as “2026-12-07 to 2026-12-20”,
+  and were cut off. They now read “Cycle 1 (7 Dec to 20 Dec)” and “Design
+  1.0 (aimed at 18 Jan)”, in your language, with the year only when it is
+  not this one.
 - **An issue with no due day says so** (2026-12-24). An issue without a due
   day showed the browser’s own “mm/dd/yyyy” in its Due row. It now says “No
   due day”, as quietly as “None” and “No labels” beside it. Click it or use

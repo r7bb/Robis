@@ -1,5 +1,6 @@
 'use client';
 
+import { releaseOption } from '../../lib/plan-option-labels.ts';
 import { useReleases } from './use-releases.ts';
 
 /**
@@ -36,12 +37,7 @@ export function ReleasePicker({
       <option value="">In no release</option>
       {offered.map((release) => (
         <option key={release.id} value={release.id}>
-          {release.name}
-          {release.shippedAt
-            ? ' (shipped)'
-            : release.targetOn
-              ? ` (aimed at ${release.targetOn})`
-              : ''}
+          {releaseOption(release)}
         </option>
       ))}
     </select>
