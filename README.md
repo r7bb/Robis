@@ -268,6 +268,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **The site search finds the things to try.** Make a rule, Catch the
+  duplicate and Plan a project are now in the site search, and a link to any
+  of them lands on it before its code has loaded.
 - **Try the duplicate finder and the planner on the landing.** Two new spots
   on the landing run the real models: type an issue title to see which
   sample issues the duplicate finder flags, or describe a small project to
@@ -276,9 +279,6 @@ no write lost and nothing done twice.
   automation rule and watch it act: pick a condition and an action, file
   five sample issues, and see which cards the rule changes and why it left
   the others alone.
-- **Two windows, one board, in the sandbox.** The one-day sandbox now
-  invites you to open its board in a second window, move a card in one, and
-  watch it arrive in the other, with a note when it does.
 
 <!-- latest:end -->
 

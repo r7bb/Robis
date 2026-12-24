@@ -277,7 +277,7 @@ export function MakeARule() {
 
   return (
     <Chapter>
-      <div id="make-a-rule" className="scroll-mt-24">
+      <div>
         <ChapterTitle aside="A rule can act on an issue as it is filed: when the issue matches, the rule moves it, sets its priority, assigns it or comments on it. Build one from choices the rules page offers, file a few sample issues, and see which ones it touches.">
           Make a rule, then watch it work
         </ChapterTitle>

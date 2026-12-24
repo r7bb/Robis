@@ -126,12 +126,26 @@ export default function Home() {
         </div>
         <Everything />
         {/* The automations, made by the visitor on sample cards. */}
-        <WhenNear fallback={<div aria-hidden="true" className={`min-h-[52rem] ${CHAPTER_BG}`} />}>
+        <WhenNear
+          id="make-a-rule"
+          className="scroll-mt-20"
+          fallback={<div aria-hidden="true" className={`min-h-[52rem] ${CHAPTER_BG}`} />}
+        >
           <LazyMakeARule />
         </WhenNear>
         {/* The two models, tried by the visitor against the live service. */}
-        <WhenNear fallback={<div aria-hidden="true" className="min-h-[80rem] bg-surface" />}>
+        <WhenNear
+          id="catch-the-duplicate"
+          className="scroll-mt-20"
+          fallback={<div aria-hidden="true" className="min-h-[40rem] bg-surface" />}
+        >
           <LazyCatchTheDuplicate />
+        </WhenNear>
+        <WhenNear
+          id="plan-a-project"
+          className="scroll-mt-20"
+          fallback={<div aria-hidden="true" className="min-h-[40rem] bg-surface" />}
+        >
           <LazyPlanAProject />
         </WhenNear>
         <Faq />

@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { PARTS } from '@robis/web/features/landing/everything-copy.ts';
 import { FAQ } from '@robis/web/features/landing/faq-copy.ts';
 import LATEST from '@robis/web/features/landing/latest-shipped.json';
@@ -53,6 +55,19 @@ describe('what the site palette holds', () => {
     expect(source?.href).toBe(REPO);
     expect(source?.external).toBe(true);
     expect(pages.filter((page) => page.external)).toHaveLength(1);
+  });
+
+  test('the try-it sections on the landing are found, each by an anchor the page draws before it loads', () => {
+    const page = readFileSync(join(import.meta.dir, '../frontend/app/page.tsx'), 'utf8');
+    for (const [query, anchor] of [
+      ['make a rule', 'make-a-rule'],
+      ['duplicate', 'catch-the-duplicate'],
+      ['planner', 'plan-a-project'],
+    ] as const) {
+      const pages = groupOf(query, 'Pages');
+      expect(pages.map((item) => item.href)).toContain(`/#${anchor}`);
+      expect(page).toContain(`<WhenNear\n          id="${anchor}"`);
+    }
   });
 
   test('a part goes to its place in the Everything section, a question to its tab', () => {

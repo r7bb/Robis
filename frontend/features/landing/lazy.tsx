@@ -45,14 +45,17 @@ export function WhenNear({
   children,
   fallback = null,
   className,
+  id,
 }: {
   children: ReactNode;
   fallback?: ReactNode;
   className?: string;
+  /** An anchor on the spot itself, there before the code is, so a link can land on it. */
+  id?: string;
 }) {
   const { ref, near } = useNearView<HTMLDivElement>();
   return (
-    <div ref={ref} className={className}>
+    <div ref={ref} id={id} className={className}>
       {near ? children : fallback}
     </div>
   );

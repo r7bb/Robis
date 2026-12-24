@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-24',
+    area: 'Site',
+    title: 'The site search finds the things to try',
+    brief:
+      'Make a rule, Catch the duplicate and Plan a project are now in the site search, and a link to any of them lands on it before its code has loaded.',
+    summary:
+      'The three sections on the landing where you work Robis yourself load only as you scroll near them, so until now there was nothing for a link to land on. Each now has its own anchor on the page from the start: the search, or a link like robis.me/#plan-a-project, scrolls to the spot and the section loads as it arrives. Typing rule, duplicate or planner in the search finds them.',
+    checked:
+      'A test checks the search finds each one and that the page draws each anchor before the section loads. The landing tests, lint, typecheck and knip pass, and it was tried on the live site after the deploy.',
+  },
+  {
+    date: '2026-12-24',
     area: 'ML',
     title: 'Try the duplicate finder and the planner on the landing',
     brief:

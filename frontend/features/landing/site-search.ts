@@ -52,6 +52,24 @@ const PAGES: readonly SiteItem[] = [
     body: 'offline network merge try',
   },
   {
+    title: 'Make a rule',
+    hint: 'Try an automation',
+    href: '/#make-a-rule',
+    body: 'automation rules workflow when then try',
+  },
+  {
+    title: 'Catch the duplicate',
+    hint: 'Try the duplicate finder',
+    href: '/#catch-the-duplicate',
+    body: 'duplicates similar issues model machine learning ml embeddings try',
+  },
+  {
+    title: 'Plan a project',
+    hint: 'Try the planner',
+    href: '/#plan-a-project',
+    body: 'planner plan tasks project model machine learning ml try',
+  },
+  {
     title: 'What’s new',
     hint: 'The changelog',
     href: '/whats-new',
