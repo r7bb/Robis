@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Two more day fields say what they are for** (2026-12-24). Adding a day
+  off and asking for something from a chat message both had a day field that
+  showed only “mm/dd/yyyy”. They now read “Pick a day” and “No day yet”,
+  like the due and release fields.
 - **The day field for a release says what it is for** (2026-12-24). Planning
   a release, the day field showed only “mm/dd/yyyy”, with nothing saying
   what the day was. It now reads “Aim for a day”, the same way an issue with

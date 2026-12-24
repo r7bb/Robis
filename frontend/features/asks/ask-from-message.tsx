@@ -2,6 +2,7 @@
 
 import { QuestionIcon, XIcon } from '@phosphor-icons/react';
 import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
+import { WordedDate } from '../../components/ui/worded-date.tsx';
 import { localToday, quickDueDays } from '../../lib/due-date.ts';
 import { usePeople } from '../../lib/use-people.ts';
 import type { ChatMessage } from '../chat/types.ts';
@@ -187,16 +188,17 @@ function NeededBy({
           </button>
         ) : null}
       </span>
-      <input
+      <WordedDate
         id={field}
-        type="date"
+        box="mt-1"
+        words="No day yet"
         value={dueOn ?? ''}
         onChange={(event) => {
           // A day half typed reads as empty; only a whole day, or the field emptied, counts.
           if (!event.target.value && event.target.validity.badInput) return;
           onChange(event.target.value || null);
         }}
-        className="mt-1 w-full rounded-md border border-line bg-surface px-2 py-1.5 text-sm text-content outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
+        className="w-full rounded-md border border-line bg-surface px-2 py-1.5 text-sm text-content outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
       />
       <fieldset aria-label="Quick days" className="mt-1.5 flex flex-wrap gap-1">
         {quickDueDays(localToday()).map(({ label, day }) => (

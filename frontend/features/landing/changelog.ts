@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-24',
     area: 'Product',
+    title: 'Two more day fields say what they are for',
+    brief:
+      'Adding a day off and asking for something from a chat message both had a day field that showed only “mm/dd/yyyy”. They now read “Pick a day” and “No day yet”, like the due and release fields.',
+    summary:
+      'The field for adding a day off, on a plan and in workspace settings, now says “Pick a day” while empty. The “Needed by” field when you ask someone for something from a chat message now says “No day yet”, which is what an empty field there means. Both use the same shared field as an issue’s due day and a release’s aimed day: the faint words hide while you type or use the calendar, never block a click, and screen readers still hear each field’s own name.',
+    checked:
+      'Written test first: both fields use the shared field with their own words, and the shared field lines its words up to the padding it is given. Seen on a local copy of the app. Lint, typecheck, knip and docs links pass.',
+  },
+  {
+    date: '2026-12-24',
+    area: 'Product',
     title: 'The day field for a release says what it is for',
     brief:
       'Planning a release, the day field showed only “mm/dd/yyyy”, with nothing saying what the day was. It now reads “Aim for a day”, the same way an issue with no due day says “No due day”.',

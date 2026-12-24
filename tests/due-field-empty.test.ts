@@ -9,6 +9,8 @@ const read = (path: string) => readFileSync(join(import.meta.dir, '../frontend',
 const worded = read('components/ui/worded-date.tsx');
 const due = read('features/issues/due-field.tsx');
 const releases = read('features/releases/releases-view.tsx');
+const daysOff = read('features/work-days/days-off-field.tsx');
+const ask = read('features/asks/ask-from-message.tsx');
 
 describe('a date field with no day yet', () => {
   test('hides the browser placeholder only while empty and not in use', () => {
@@ -36,5 +38,23 @@ describe('where it is used', () => {
     expect(releases.match(/<WordedDate/g)?.length).toBe(2);
     expect(releases.match(/words=\{AIM_WORDS\}/g)?.length).toBe(2);
     expect(releases).not.toContain('type="date"');
+  });
+
+  test('a day off to add says to pick one, lined up to its wider padding', () => {
+    expect(daysOff).toContain('<WordedDate');
+    expect(daysOff).toContain('words="Pick a day"');
+    expect(daysOff).toContain('inset="px-3"');
+    expect(daysOff).not.toContain('type="date"');
+  });
+
+  test('an ask with no needed-by day says so', () => {
+    expect(ask).toContain('<WordedDate');
+    expect(ask).toContain('words="No day yet"');
+    expect(ask).not.toContain('type="date"');
+  });
+
+  test('the words take the padding they are given, px-2 by default', () => {
+    expect(worded).toContain("inset = 'px-2'");
+    expect(worded).toMatch(/\$\{inset\} text-sm text-faint/);
   });
 });

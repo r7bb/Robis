@@ -3,10 +3,11 @@
 import { XIcon } from '@phosphor-icons/react';
 import { useId, useRef, useState } from 'react';
 import { Button } from '../../components/ui/primitives.tsx';
+import { WordedDate } from '../../components/ui/worded-date.tsx';
 import { daysOffOf, usableStart } from '../../lib/work-days.ts';
 
 const FIELD =
-  'w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-content outline-none placeholder:text-faint focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60 sm:max-w-[14rem]';
+  'w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-content outline-none placeholder:text-faint focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60';
 
 /**
  * Days nobody works besides weekends, such as public holidays: picked one at
@@ -71,9 +72,11 @@ export function DaysOffField({
         {full ? fullHint : hint}
       </p>
       <div className="flex gap-2">
-        <input
+        <WordedDate
           ref={input}
-          type="date"
+          box="w-full sm:max-w-[14rem]"
+          inset="px-3"
+          words="Pick a day"
           aria-label="Day to add"
           aria-describedby={hintId}
           className={FIELD}

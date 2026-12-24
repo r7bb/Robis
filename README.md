@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Two more day fields say what they are for.** Adding a day off and asking
+  for something from a chat message both had a day field that showed only
+  “mm/dd/yyyy”. They now read “Pick a day” and “No day yet”, like the due
+  and release fields.
 - **The day field for a release says what it is for.** Planning a release,
   the day field showed only “mm/dd/yyyy”, with nothing saying what the day
   was. It now reads “Aim for a day”, the same way an issue with no due day
@@ -276,10 +280,6 @@ no write lost and nothing done twice.
   and Release lists said their days as “2026-12-07 to 2026-12-20”, and were
   cut off. They now read “Cycle 1 (7 Dec to 20 Dec)” and “Design 1.0 (aimed
   at 18 Jan)”, in your language, with the year only when it is not this one.
-- **An issue with no due day says so.** An issue without a due day showed
-  the browser’s own “mm/dd/yyyy” in its Due row. It now says “No due day”,
-  as quietly as “None” and “No labels” beside it. Click it or use the
-  calendar to pick a day, or tap Today, Tomorrow or Monday.
 
 <!-- latest:end -->
 

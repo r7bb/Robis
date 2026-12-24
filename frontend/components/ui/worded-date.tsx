@@ -1,6 +1,6 @@
 'use client';
 
-import type { InputHTMLAttributes } from 'react';
+import type { ComponentPropsWithRef } from 'react';
 
 /**
  * A date field that says what it is for while empty. Empty, Chrome and
@@ -11,20 +11,22 @@ import type { InputHTMLAttributes } from 'react';
  * stays throughout. The words are for the eye only: the field keeps its own
  * label for a screen reader, and they never block a click.
  *
- * The field's own classes must give it `px-2` and a 1px border, as the
- * words are lined up to that. `box` sizes the whole, as the field's place
- * in its row.
+ * The field's own classes must give it a 1px border and the padding named
+ * by `inset` (`px-2` unless told), as the words are lined up to that. `box`
+ * sizes the whole, as the field's place in its row.
  */
 export function WordedDate({
   value,
   words,
   className = '',
   box = '',
+  inset = 'px-2',
   ...field
-}: Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'value'> & {
+}: Omit<ComponentPropsWithRef<'input'>, 'type' | 'value'> & {
   value: string;
   words: string;
   box?: string;
+  inset?: string;
 }) {
   return (
     <span className={`group/date relative flex min-w-0 ${box}`}>
@@ -37,7 +39,7 @@ export function WordedDate({
       {value ? null : (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 flex items-center overflow-hidden whitespace-nowrap border border-transparent px-2 text-sm text-faint group-focus-within/date:hidden"
+          className={`pointer-events-none absolute inset-y-0 left-0 flex items-center overflow-hidden whitespace-nowrap border border-transparent ${inset} text-sm text-faint group-focus-within/date:hidden`}
         >
           {words}
         </span>
