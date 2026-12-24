@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-24',
     area: 'Product',
+    title: 'A burst of edits is one line on the Activity page too',
+    brief:
+      "On a workspace's Activity page, several edits or moves one person makes to the same issue within ten minutes of each other now read as one line with a count, so the twenty lines shown reach further back.",
+    summary:
+      'The Activity page shows the latest twenty things that happened in a workspace, and a few minutes spent tidying one issue could fill most of them with edited WR-1, edited WR-1, edited WR-1. Now a run of edits one person made to the same issue, each within ten minutes of the next, reads as one line (edited WR-1 3 times), and a run of moves says where it began and ended (moved WR-1 from todo to in review in 2 moves) or that it ended where it began. Runs are told apart by the person and the issue themselves, not their names, and an automation never shares a line with a person. Everything else stays one to a line. The trail itself is unchanged; this is only how it is shown. Issue history folds by the same ten minutes.',
+    checked:
+      'Written test first: edits and moves to one issue by one person fold with the count said; another person, issue or kind of change, a gap of more than ten minutes, or an automation starts a new line; other events read as before. Lint, typecheck and knip pass.',
+  },
+  {
+    date: '2026-12-24',
+    area: 'Product',
     title: "A burst of edits is one line in an issue's history",
     brief:
       'When one person makes several edits or moves to an issue within ten minutes of each other, its history shows them as one line naming everything they changed, instead of a stack of near copies.',

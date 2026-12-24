@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A burst of edits is one line on the Activity page too** (2026-12-24). On
+  a workspace's Activity page, several edits or moves one person makes to
+  the same issue within ten minutes of each other now read as one line with
+  a count, so the twenty lines shown reach further back.
 - **A burst of edits is one line in an issue's history** (2026-12-24). When
   one person makes several edits or moves to an issue within ten minutes of
   each other, its history shows them as one line naming everything they

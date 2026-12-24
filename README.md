@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A burst of edits is one line on the Activity page too.** On a
+  workspace's Activity page, several edits or moves one person makes to the
+  same issue within ten minutes of each other now read as one line with a
+  count, so the twenty lines shown reach further back.
 - **A burst of edits is one line in an issue's history.** When one person
   makes several edits or moves to an issue within ten minutes of each other,
   its history shows them as one line naming everything they changed, instead
@@ -276,10 +280,6 @@ no write lost and nothing done twice.
   sign in and finishing a sign-up each had a tab that said only Robis. Each
   now names its page, and the sign-in tab follows a switch to creating an
   account.
-- **File a checked title on a real board.** After Catch the duplicate checks
-  a title, File it on a board starts a sandbox for a day whose board opens
-  with that title in the new issue field, where the same model checks it
-  against the demo board's own issues.
 
 <!-- latest:end -->
 

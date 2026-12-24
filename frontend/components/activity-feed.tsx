@@ -2,8 +2,8 @@
 
 import { contracts } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
+import { describeFold, foldActivity } from '../lib/activity-folds.ts';
 import { call } from '../lib/api.ts';
-import { describeEvent } from '../lib/audit-events.ts';
 import { formatDateTime } from '../lib/i18n/format.ts';
 import { ago } from '../lib/time.ts';
 import { AgentBadge, RuleBadge } from './ui/primitives.tsx';
@@ -35,6 +35,8 @@ export function ActivityFeed({ workspaceId }: { workspaceId: string }) {
   if (activity.isError) return null;
 
   const events = activity.data?.events ?? [];
+  // A burst of edits to one issue is one line, so the twenty shown reach further back.
+  const folds = foldActivity(events).slice(0, 20);
 
   return (
     // The page's own title already says Activity, so the heading is for
@@ -51,28 +53,30 @@ export function ActivityFeed({ workspaceId }: { workspaceId: string }) {
       )}
 
       <ul className="divide-y divide-line rounded-lg border border-line bg-raised empty:hidden">
-        {events.slice(0, 20).map((event) => (
+        {folds.map((fold) => (
           // Who and when on the first line, what on the second. On one line
           // a name with an Agent badge left the words a column a few letters
           // wide in the side panel, and they ran under the time.
-          <li key={event.id} className="px-4 py-2.5 text-sm">
+          <li key={fold.newest.id} className="px-4 py-2.5 text-sm">
             <div className="flex items-center justify-between gap-3">
               <span className="flex min-w-0 items-center gap-2">
                 <span className="truncate font-medium text-content">
-                  {event.actorKind === 'rule' ? 'An automation' : (event.actorName ?? 'Someone')}
+                  {fold.newest.actorKind === 'rule'
+                    ? 'An automation'
+                    : (fold.newest.actorName ?? 'Someone')}
                 </span>
-                {event.actorKind === 'agent' && <AgentBadge />}
-                {event.actorKind === 'rule' && <RuleBadge />}
+                {fold.newest.actorKind === 'agent' && <AgentBadge />}
+                {fold.newest.actorKind === 'rule' && <RuleBadge />}
               </span>
               <time
-                dateTime={event.createdAt}
-                title={formatDateTime(event.createdAt)}
+                dateTime={fold.newest.createdAt}
+                title={formatDateTime(fold.newest.createdAt)}
                 className="shrink-0 text-xs text-faint"
               >
-                {ago(event.createdAt)}
+                {ago(fold.newest.createdAt)}
               </time>
             </div>
-            <p className="mt-0.5 text-muted">{describeEvent(event.eventType, event.payload)}</p>
+            <p className="mt-0.5 text-muted">{describeFold(fold)}</p>
           </li>
         ))}
       </ul>

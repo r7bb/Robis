@@ -1,4 +1,5 @@
 import { ISSUE_STATUSES, type IssueStatus } from '@robis/shared';
+import { FOLD_GAP_MS } from '../../lib/activity-folds.ts';
 import { STATUS_NAMES } from '../../lib/status-names.ts';
 
 /**
@@ -75,9 +76,6 @@ export type HistoryChange = HistoryEvent & {
   actorName: string | null;
   actorKind: string;
 };
-
-/** Changes this close together, by one hand and of one kind, read as one line. */
-const FOLD_GAP_MS = 10 * 60_000;
 
 /** The kinds a burst folds; comments stay one to a line, as each says something. */
 const FOLDS = new Set(['issue.updated', 'issue.status_changed']);
