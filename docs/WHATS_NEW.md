@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Try the duplicate finder and the planner on the landing** (2026-12-24).
+  Two new spots on the landing run the real models: type an issue title to
+  see which sample issues the duplicate finder flags, or describe a small
+  project to see the plan the planner drafts.
 - **Make a rule, on the landing** (2026-12-24). The landing now lets you
   build an automation rule and watch it act: pick a condition and an action,
   file five sample issues, and see which cards the rule changes and why it

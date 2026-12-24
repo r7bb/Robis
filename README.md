@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Try the duplicate finder and the planner on the landing.** Two new spots
+  on the landing run the real models: type an issue title to see which
+  sample issues the duplicate finder flags, or describe a small project to
+  see the plan the planner drafts.
 - **Make a rule, on the landing.** The landing now lets you build an
   automation rule and watch it act: pick a condition and an action, file
   five sample issues, and see which cards the rule changes and why it left
@@ -275,9 +279,6 @@ no write lost and nothing done twice.
 - **Two windows, one board, in the sandbox.** The one-day sandbox now
   invites you to open its board in a second window, move a card in one, and
   watch it arrive in the other, with a note when it does.
-- **A page for addresses with nothing at them.** A mistyped or old link now
-  lands on a page of its own instead of the bare default: it shows the
-  address you asked for and the likeliest ways back.
 
 <!-- latest:end -->
 
@@ -296,7 +297,8 @@ change) over a small board whose tiles you can drag, the questions a team
 asks all day, what Robis does in four tiles with small moving scenes of
 the app, a card you can edit offline beside a simulated teammate and watch
 merge when you reconnect, the rest of the app at a glance, a rule you
-can build and watch act on sample issues, common
+can build and watch act on sample issues, the duplicate finder and the
+planner to try on your own words, common
 questions, the three newest things that shipped and the way in. Cmd K,
 Ctrl K or a slash searches every public page, part and question. It is a
 web app, so there is no app store:

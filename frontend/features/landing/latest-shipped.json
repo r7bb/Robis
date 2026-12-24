@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-12-24",
+    "area": "ML",
+    "title": "Try the duplicate finder and the planner on the landing",
+    "brief": "Two new spots on the landing run the real models: type an issue title to see which sample issues the duplicate finder flags, or describe a small project to see the plan the planner drafts.",
+    "slug": "try-the-duplicate-finder-and-the-planner-on-the-landing"
+  },
+  {
+    "date": "2026-12-24",
     "area": "Site",
     "title": "Make a rule, on the landing",
     "brief": "The landing now lets you build an automation rule and watch it act: pick a condition and an action, file five sample issues, and see which cards the rule changes and why it left the others alone.",
@@ -12,12 +19,5 @@
     "title": "Two windows, one board, in the sandbox",
     "brief": "The one-day sandbox now invites you to open its board in a second window, move a card in one, and watch it arrive in the other, with a note when it does.",
     "slug": "two-windows-one-board-in-the-sandbox"
-  },
-  {
-    "date": "2026-12-24",
-    "area": "Site",
-    "title": "A page for addresses with nothing at them",
-    "brief": "A mistyped or old link now lands on a page of its own instead of the bare default: it shows the address you asked for and the likeliest ways back.",
-    "slug": "a-page-for-addresses-with-nothing-at-them"
   }
 ]

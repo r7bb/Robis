@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-24',
+    area: 'ML',
+    title: 'Try the duplicate finder and the planner on the landing',
+    brief:
+      'Two new spots on the landing run the real models: type an issue title to see which sample issues the duplicate finder flags, or describe a small project to see the plan the planner drafts.',
+    summary:
+      "Both models were only reachable from inside a workspace. Now the landing has a box for each. Catch the duplicate sends your title to the same duplicate finder the issue composer uses, run over a fixed set of nineteen public sample issues, never anyone's workspace, and shows each match with its score against the threshold, with the held-out numbers for how often it is right. Plan a project sends your description to the self-trained planner and shows the tasks it settled on by kind of work, what waits on what, the longest chain, and the questions it would ask. Both are advisory, say so, and link to the ML README. They run through two new public routes that need no account: inputs are capped and strictly checked, each network and everyone together are held to a pace, nothing you type is stored or written to the logs, and when the model is away the page says so and points to the sandbox.",
+    checked:
+      'Route tests cover the caps, the strict bodies, the pace limits, the fixed sample, matches outside it being dropped, and the resting answer when the model is off, slow or answers nonsense; one builds the app with the real clients and a captured log and checks the text never appears in it, another records SQL and shows none runs. The new ML endpoint has its own tests, and the whole ML suite, lint, typecheck, knip and the full suite pass. A separate security review read the routes before they shipped, and both were tried on the live landing after the deploy.',
+  },
+  {
+    date: '2026-12-24',
     area: 'Site',
     title: 'Make a rule, on the landing',
     brief:

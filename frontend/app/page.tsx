@@ -13,7 +13,13 @@ import { SiteFooter } from '../features/landing/footer.tsx';
 import { Hero } from '../features/landing/hero.tsx';
 import { useMotionPaused } from '../features/landing/landing-motion.ts';
 import { Latest } from '../features/landing/latest.tsx';
-import { LazyCutTheWire, LazyMakeARule, WhenNear } from '../features/landing/lazy.tsx';
+import {
+  LazyCatchTheDuplicate,
+  LazyCutTheWire,
+  LazyMakeARule,
+  LazyPlanAProject,
+  WhenNear,
+} from '../features/landing/lazy.tsx';
 import { PublicHeader } from '../features/landing/public-header.tsx';
 import { Pulled } from '../features/landing/pulled.tsx';
 import { Closing } from '../features/landing/sections.tsx';
@@ -122,6 +128,11 @@ export default function Home() {
         {/* The automations, made by the visitor on sample cards. */}
         <WhenNear fallback={<div aria-hidden="true" className={`min-h-[52rem] ${CHAPTER_BG}`} />}>
           <LazyMakeARule />
+        </WhenNear>
+        {/* The two models, tried by the visitor against the live service. */}
+        <WhenNear fallback={<div aria-hidden="true" className="min-h-[80rem] bg-surface" />}>
+          <LazyCatchTheDuplicate />
+          <LazyPlanAProject />
         </WhenNear>
         <Faq />
         <Latest />

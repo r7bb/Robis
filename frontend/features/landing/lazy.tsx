@@ -83,3 +83,14 @@ export const LazyCutTheWire = dynamic(
 export const LazyMakeARule = dynamic(() => import('./make-a-rule.tsx').then((m) => m.MakeARule), {
   ssr: false,
 });
+
+/** The duplicate finder and the planner, tried by the visitor (`catch-the-duplicate.tsx`, `plan-a-project.tsx`). */
+export const LazyCatchTheDuplicate = dynamic(
+  () => import('./catch-the-duplicate.tsx').then((m) => m.CatchTheDuplicate),
+  { ssr: false },
+);
+
+export const LazyPlanAProject = dynamic(
+  () => import('./plan-a-project.tsx').then((m) => m.PlanAProject),
+  { ssr: false },
+);
