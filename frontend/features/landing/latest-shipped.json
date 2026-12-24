@@ -2,9 +2,9 @@
   {
     "date": "2026-12-24",
     "area": "Site",
-    "title": "Use a rule from the landing on a real board",
-    "brief": "After Make a rule acts on the sample issues, Use this rule starts a sandbox for a day whose rules page opens with the same rule filled in, to name, try on the demo board and add.",
-    "slug": "use-a-rule-from-the-landing-on-a-real-board"
+    "title": "Try a rule from the landing on a real board",
+    "brief": "After Make a rule acts on the sample issues, Use this rule starts a sandbox for a day whose rules page opens with the same rule filled in, to see what it would have done on the demo board's last two weeks.",
+    "slug": "try-a-rule-from-the-landing-on-a-real-board"
   },
   {
     "date": "2026-12-24",

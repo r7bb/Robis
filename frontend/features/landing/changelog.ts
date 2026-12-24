@@ -46,13 +46,13 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-24',
     area: 'Site',
-    title: 'Use a rule from the landing on a real board',
+    title: 'Try a rule from the landing on a real board',
     brief:
-      'After Make a rule acts on the sample issues, Use this rule starts a sandbox for a day whose rules page opens with the same rule filled in, to name, try on the demo board and add.',
+      "After Make a rule acts on the sample issues, Use this rule starts a sandbox for a day whose rules page opens with the same rule filled in, to see what it would have done on the demo board's last two weeks.",
     summary:
-      "Make a rule on the landing runs in the browser on five sample issues, and ended there. Now its result ends with a way on, like a drafted plan: Use this rule goes to the try page, which says your rule comes with you, and the new sandbox opens on its rules page with the condition and action already chosen. There the rule can be tried on the demo board's last two weeks before it is added, and once added the form is clear again. The rule travels after the # of the address, and only what the landing can make is read back: a priority or label condition, and setting the status or priority, assigning or commenting. An assign rule arrives with nobody chosen, since the landing's sample people are not in a sandbox.",
+      "Make a rule on the landing runs in the browser on five sample issues, and ended there. Now its result ends with a way on, like a drafted plan: Use this rule goes to the try page, which says your rule comes with you, and the new sandbox opens on its rules page with the condition and action already chosen. There it can be tried on the demo board's last two weeks, which says how many times it would have acted and on which issues; a sandbox can try a rule but not save one, since a rule acts on its own, so adding it needs an account. The rule travels after the # of the address, and only what the landing can make is read back: a priority or label condition, and setting the status or priority, assigning or commenting. An assign rule arrives with nobody chosen, since the landing's sample people are not in a sandbox.",
     checked:
-      'Written test first: a carried rule round-trips through the try page and the rules page, keeps a label and a cleaned comment, loses the sample person, and anything the landing could not have made carries nothing. A sandbox visitor owns the demo workspace, so may add rules. Lint, typecheck and knip pass, and it was tried on the live site after the deploy.',
+      "Written test first: a carried rule round-trips through the try page and the rules page, keeps a label and a cleaned comment, loses the sample person, and anything the landing could not have made carries nothing. It was walked through on the live site in a fresh visitor's sandbox, where the form arrived filled in and trying it named the issue it would have moved. Lint, typecheck and knip pass.",
   },
   {
     date: '2026-12-24',

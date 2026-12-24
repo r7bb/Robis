@@ -6,10 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
-- **Use a rule from the landing on a real board** (2026-12-24). After Make a
+- **Try a rule from the landing on a real board** (2026-12-24). After Make a
   rule acts on the sample issues, Use this rule starts a sandbox for a day
-  whose rules page opens with the same rule filled in, to name, try on the
-  demo board and add.
+  whose rules page opens with the same rule filled in, to see what it would
+  have done on the demo board's last two weeks.
 - **Build a drafted plan on a board** (2026-12-24). Under a plan drafted on
   the landing, Build it on a board starts a sandbox for a day whose planner
   opens with the same description, ready to assign the tasks and put them on

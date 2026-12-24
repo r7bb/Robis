@@ -358,8 +358,8 @@ function UseIt({ href }: { href: string }) {
   return (
     <div className="mt-6 flex flex-col items-start gap-4 rounded-2xl bg-tint-lime px-5 py-5 text-tint-lime-ink sm:flex-row sm:items-center sm:justify-between">
       <p className="max-w-[52ch] text-sm leading-relaxed">
-        Use it on a real board in a sandbox for a day: the rules page opens with this rule filled
-        in, to try on the last two weeks of the demo board and then add.
+        Try it on a real board in a sandbox for a day: the rules page opens with this rule filled
+        in, to see what it would have done over the demo board&apos;s last two weeks.
       </p>
       <Link
         href={href}

@@ -117,7 +117,7 @@ export function TryForm() {
           <p className="font-medium text-content">Your rule comes with you</p>
           <p className="mt-1 text-muted">{carriedRuleSentence(rule)}</p>
           <p className="mt-2 text-muted">
-            The rules page opens with it filled in, to name, try on the demo board and add.
+            The rules page opens with it filled in, to try on the demo board's last two weeks.
           </p>
         </div>
       ) : null}
