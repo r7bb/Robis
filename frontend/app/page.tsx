@@ -129,7 +129,12 @@ export default function Home() {
         <WhenNear
           id="make-a-rule"
           className="scroll-mt-20"
-          fallback={<div aria-hidden="true" className={`min-h-[71rem] ${CHAPTER_BG}`} />}
+          fallback={
+            <div
+              aria-hidden="true"
+              className={`min-h-[116rem] md:min-h-[84rem] lg:min-h-[71rem] ${CHAPTER_BG}`}
+            />
+          }
         >
           <LazyMakeARule />
         </WhenNear>
@@ -137,14 +142,24 @@ export default function Home() {
         <WhenNear
           id="catch-the-duplicate"
           className="scroll-mt-20"
-          fallback={<div aria-hidden="true" className="min-h-[54rem] bg-surface" />}
+          fallback={
+            <div
+              aria-hidden="true"
+              className="min-h-[88rem] md:min-h-[76rem] lg:min-h-[54rem] bg-surface"
+            />
+          }
         >
           <LazyCatchTheDuplicate />
         </WhenNear>
         <WhenNear
           id="plan-a-project"
           className="scroll-mt-20"
-          fallback={<div aria-hidden="true" className="min-h-[65rem] bg-surface" />}
+          fallback={
+            <div
+              aria-hidden="true"
+              className="min-h-[96rem] md:min-h-[84rem] lg:min-h-[65rem] bg-surface"
+            />
+          }
         >
           <LazyPlanAProject />
         </WhenNear>
