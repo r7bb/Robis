@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The day field for a release says what it is for** (2026-12-24). Planning
+  a release, the day field showed only “mm/dd/yyyy”, with nothing saying
+  what the day was. It now reads “Aim for a day”, the same way an issue with
+  no due day says “No due day”.
 - **Cycles and releases name their days plainly** (2026-12-24). On an issue,
   the Cycle and Release lists said their days as “2026-12-07 to 2026-12-20”,
   and were cut off. They now read “Cycle 1 (7 Dec to 20 Dec)” and “Design

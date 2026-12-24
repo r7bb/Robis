@@ -2,28 +2,39 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-// An issue with no due day said "mm/dd/yyyy" in Chrome and Firefox: the
-// browser's own empty date field. It now says "No due day", in the same
-// faint way the rail says "None" and "No labels", until the field is used.
-const source = readFileSync(
-  join(import.meta.dir, '../frontend/features/issues/due-field.tsx'),
-  'utf8',
-);
+// An empty date field said "mm/dd/yyyy" in Chrome and Firefox: the
+// browser's own empty field. The shared field (components/ui/worded-date.tsx)
+// says what the day is for instead, faintly, until the field is used.
+const read = (path: string) => readFileSync(join(import.meta.dir, '../frontend', path), 'utf8');
+const worded = read('components/ui/worded-date.tsx');
+const due = read('features/issues/due-field.tsx');
+const releases = read('features/releases/releases-view.tsx');
 
-describe('an issue with no due day', () => {
-  test('says so in words', () => {
-    expect(source).toContain('No due day');
-  });
-
+describe('a date field with no day yet', () => {
   test('hides the browser placeholder only while empty and not in use', () => {
-    expect(source).toMatch(/dueOn \? '' : 'text-transparent focus:text-faint'/);
+    expect(worded).toMatch(/value \? '' : 'text-transparent focus:text-faint'/);
   });
 
   test('the words are for the eye only and never block the field', () => {
-    const words = source.slice(source.lastIndexOf('<span', source.indexOf('No due day')));
+    const words = worded.slice(worded.lastIndexOf('<span', worded.indexOf('{words}')));
     const tag = words.slice(0, words.indexOf('>'));
     expect(tag).toContain('aria-hidden="true"');
     expect(tag).toContain('pointer-events-none');
-    expect(tag).toMatch(/group-focus-within\/due:hidden/);
+    expect(tag).toMatch(/group-focus-within\/date:hidden/);
+  });
+});
+
+describe('where it is used', () => {
+  test('an issue with no due day says so', () => {
+    expect(due).toContain('<WordedDate');
+    expect(due).toContain('words="No due day"');
+    expect(due).not.toContain('type="date"');
+  });
+
+  test('planning or moving a release says what the day is for', () => {
+    expect(releases).toContain("const AIM_WORDS = 'Aim for a day';");
+    expect(releases.match(/<WordedDate/g)?.length).toBe(2);
+    expect(releases.match(/words=\{AIM_WORDS\}/g)?.length).toBe(2);
+    expect(releases).not.toContain('type="date"');
   });
 });

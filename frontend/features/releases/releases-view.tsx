@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { DeleteButton } from '../../components/delete-button.tsx';
+import { WordedDate } from '../../components/ui/worded-date.tsx';
 import { call } from '../../lib/api.ts';
 import { dayLine } from '../../lib/i18n/format.ts';
 import { boardHref, issueHref } from '../../lib/links.ts';
@@ -13,6 +14,9 @@ import { ChangelogSwitch } from './changelog-switch.tsx';
 import { PublishPanel } from './publish-panel.tsx';
 import { ReleaseForecast } from './release-forecast.tsx';
 import { type Release, releasesKey, useReleases } from './use-releases.ts';
+
+/** What an empty day field says: the day is a hope, and can be left out. */
+const AIM_WORDS = 'Aim for a day';
 
 const FIELD =
   'rounded-md border border-line bg-surface px-2 py-1 text-sm text-content outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60';
@@ -326,12 +330,13 @@ function EditRelease({ workspaceId, release }: { workspaceId: string; release: R
         // A row of its own on a phone, rather than squeezed beside the date.
         className={`${FIELD} min-w-0 basis-full sm:basis-0 sm:flex-1`}
       />
-      <input
-        type="date"
+      <WordedDate
+        box="flex-1 sm:flex-none"
         value={targetOn}
+        words={AIM_WORDS}
         onChange={(event) => setTargetOn(event.target.value)}
         aria-label="Aimed at"
-        className={`${FIELD} min-w-0 flex-1 sm:flex-none`}
+        className={FIELD}
       />
       <button
         type="button"
@@ -429,12 +434,13 @@ function NewRelease({ workspaceId }: { workspaceId: string }) {
         // One height for the three, since a date field sets its own otherwise.
         className={`${FIELD} h-9 min-w-0 basis-full sm:basis-0 sm:flex-1`}
       />
-      <input
-        type="date"
+      <WordedDate
+        box="flex-1 sm:flex-none"
         value={targetOn}
+        words={AIM_WORDS}
         onChange={(event) => setTargetOn(event.target.value)}
         aria-label="Aimed at"
-        className={`${FIELD} h-9 min-w-0 flex-1 sm:flex-none`}
+        className={`${FIELD} h-9`}
       />
       <button
         type="submit"

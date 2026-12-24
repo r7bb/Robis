@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-24',
     area: 'Product',
+    title: 'The day field for a release says what it is for',
+    brief:
+      'Planning a release, the day field showed only “mm/dd/yyyy”, with nothing saying what the day was. It now reads “Aim for a day”, the same way an issue with no due day says “No due day”.',
+    summary:
+      'On the Releases page, the form for planning a release, and the one for renaming a release or moving its day, had a date field that said nothing about itself until you used it. Empty, it now says “Aim for a day” in faint words, on one line. Click it or use the calendar to choose the day; leaving it empty is still fine. The issue’s Due row and these two fields now share one field, so they behave alike: the browser’s “mm/dd/yyyy” is hidden only while empty and not in use, the calendar button stays, and screen readers hear each field’s own name.',
+    checked:
+      'Written test first: the shared field hides the browser’s placeholder only while empty and not in use, its words never block a click or reach a screen reader, and the due row and both release forms use it with their own words. Seen on a local copy of the app: “Aim for a day” on one line in the release form, and an issue’s Due row still saying “No due day” and taking Monday in one tap. Lint, typecheck, knip and docs links pass.',
+  },
+  {
+    date: '2026-12-24',
+    area: 'Product',
     title: 'Cycles and releases name their days plainly',
     brief:
       'On an issue, the Cycle and Release lists said their days as “2026-12-07 to 2026-12-20”, and were cut off. They now read “Cycle 1 (7 Dec to 20 Dec)” and “Design 1.0 (aimed at 18 Jan)”, in your language, with the year only when it is not this one.',

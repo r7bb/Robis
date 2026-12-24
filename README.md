@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **The day field for a release says what it is for.** Planning a release,
+  the day field showed only “mm/dd/yyyy”, with nothing saying what the day
+  was. It now reads “Aim for a day”, the same way an issue with no due day
+  says “No due day”.
 - **Cycles and releases name their days plainly.** On an issue, the Cycle
   and Release lists said their days as “2026-12-07 to 2026-12-20”, and were
   cut off. They now read “Cycle 1 (7 Dec to 20 Dec)” and “Design 1.0 (aimed
@@ -276,11 +280,6 @@ no write lost and nothing done twice.
   the browser’s own “mm/dd/yyyy” in its Due row. It now says “No due day”,
   as quietly as “None” and “No labels” beside it. Click it or use the
   calendar to pick a day, or tap Today, Tomorrow or Monday.
-- **Every part of the landing’s answer card is readable.** On the landing’s
-  answer card, the parts not answering the question in view were faded so
-  much that their small grey labels were hard to read. They now stay at full
-  colour and step back by size, while the part that answers still lights up
-  in lime.
 
 <!-- latest:end -->
 
