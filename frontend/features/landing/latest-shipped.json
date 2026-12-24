@@ -2,6 +2,13 @@
   {
     "date": "2026-12-24",
     "area": "Site",
+    "title": "Build a drafted plan on a board",
+    "brief": "Under a plan drafted on the landing, Build it on a board starts a sandbox for a day whose planner opens with the same description, ready to assign the tasks and put them on a board.",
+    "slug": "build-a-drafted-plan-on-a-board"
+  },
+  {
+    "date": "2026-12-24",
+    "area": "Site",
     "title": "A mistyped address is offered the page it meant",
     "brief": "When an address is a near miss for a public page, such as /whatsnew or /dowload, the not-found page now asks whether you meant that page and links to it.",
     "slug": "a-mistyped-address-is-offered-the-page-it-meant"
@@ -12,12 +19,5 @@
     "title": "The site search finds the things to try",
     "brief": "Make a rule, Catch the duplicate and Plan a project are now in the site search, and a link to any of them lands on it before its code has loaded.",
     "slug": "the-site-search-finds-the-things-to-try"
-  },
-  {
-    "date": "2026-12-24",
-    "area": "ML",
-    "title": "Try the duplicate finder and the planner on the landing",
-    "brief": "Two new spots on the landing run the real models: type an issue title to see which sample issues the duplicate finder flags, or describe a small project to see the plan the planner drafts.",
-    "slug": "try-the-duplicate-finder-and-the-planner-on-the-landing"
   }
 ]

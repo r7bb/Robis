@@ -268,16 +268,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Build a drafted plan on a board.** Under a plan drafted on the landing,
+  Build it on a board starts a sandbox for a day whose planner opens with
+  the same description, ready to assign the tasks and put them on a board.
 - **A mistyped address is offered the page it meant.** When an address is a
   near miss for a public page, such as /whatsnew or /dowload, the not-found
   page now asks whether you meant that page and links to it.
 - **The site search finds the things to try.** Make a rule, Catch the
   duplicate and Plan a project are now in the site search, and a link to any
   of them lands on it before its code has loaded.
-- **Try the duplicate finder and the planner on the landing.** Two new spots
-  on the landing run the real models: type an issue title to see which
-  sample issues the duplicate finder flags, or describe a small project to
-  see the plan the planner drafts.
 
 <!-- latest:end -->
 

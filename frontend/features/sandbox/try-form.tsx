@@ -4,11 +4,11 @@ import { contracts, MINIMUM_AGE, SANDBOX_HOURS, TERMS_VERSION } from '@robis/sha
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useEffect, useState } from 'react';
 import { AuthButton, AuthError, AuthLink, AuthShell } from '../../components/auth-shell.tsx';
 import { ApiError, call } from '../../lib/api.ts';
-import { boardHref } from '../../lib/links.ts';
 import { getSyncEngine } from '../../lib/sync.ts';
+import { afterSandboxHref, carriedPlan } from './carried-plan.ts';
 import { noteSandbox } from './sandbox-cookie.ts';
 import { SANDBOX_HOLDS } from './sandbox-model.ts';
 
@@ -31,6 +31,9 @@ export function TryForm() {
   const [confirmed, setConfirmed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
+  // A plan drafted on the landing, read after the first paint since only the browser has the #.
+  const [carried, setCarried] = useState('');
+  useEffect(() => setCarried(carriedPlan(window.location.hash)), []);
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -50,7 +53,7 @@ export function TryForm() {
       await queryClient.invalidateQueries();
       // Noted for the server, so the sandbox's banner has its room from the first paint.
       noteSandbox(true);
-      router.replace(boardHref(made.workspaceId, made.projectId));
+      router.replace(afterSandboxHref(made.workspaceId, made.projectId, carried));
     } catch (cause) {
       setError(
         cause instanceof ApiError
@@ -91,6 +94,15 @@ export function TryForm() {
           </li>
         ))}
       </ul>
+      {carried ? (
+        <div className="mt-4 rounded-xl border border-line bg-raised px-4 py-3 text-sm">
+          <p className="font-medium text-content">Your plan comes with you</p>
+          <p className="mt-1 line-clamp-3 text-muted">{carried}</p>
+          <p className="mt-2 text-muted">
+            The planner opens with it, ready to assign and put on the board.
+          </p>
+        </div>
+      ) : null}
       <p className="mt-4 text-sm text-muted">
         After {SANDBOX_HOURS} hours the sandbox and everything in it is removed. You can end it
         sooner, and some things, such as inviting people, need a real account.

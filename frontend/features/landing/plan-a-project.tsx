@@ -7,9 +7,11 @@ import {
   TreeStructureIcon,
 } from '@phosphor-icons/react';
 import { contracts, DEMO_DESCRIPTION_MAX, type PublicPlan } from '@robis/shared';
+import Link from 'next/link';
 import { type CSSProperties, type FormEvent, useCallback, useId, useState } from 'react';
 import { call } from '../../lib/api.ts';
 import { dayRange } from '../plans/plan-words.ts';
+import { tryWithPlanHref } from '../sandbox/carried-plan.ts';
 import { CHAPTER_FRAME } from './chapter-frame.ts';
 import {
   Bone,
@@ -53,13 +55,17 @@ export function PlanAProject() {
   const id = useId();
   const [description, setDescription] = useState('');
   const [problem, setProblem] = useState<string | null>(null);
+  // What the shown draft was made from, which the field may since have moved on from.
+  const [drafted, setDrafted] = useState('');
   const { state, run, retry } = useDemoRequest(ask, REFUSED);
 
   const draft = useCallback(
     (value: string) => {
       const found = descriptionProblem(value);
       setProblem(found);
-      if (!found) void run(value.trim());
+      if (found) return;
+      setDrafted(value.trim());
+      void run(value.trim());
     },
     [run],
   );
@@ -154,7 +160,7 @@ export function PlanAProject() {
 
           <div className="min-w-0 lg:col-span-8">
             <div aria-busy={state.status === 'loading'} className="min-h-[22rem]">
-              <Result state={state} onRetry={retry} />
+              <Result state={state} onRetry={retry} drafted={drafted} />
             </div>
             <p className="sr-only" aria-live="polite">
               {announce(state)}
@@ -181,7 +187,15 @@ function announce(state: DemoState<PublicPlan>): string {
   return '';
 }
 
-function Result({ state, onRetry }: { state: DemoState<PublicPlan>; onRetry: () => void }) {
+function Result({
+  state,
+  onRetry,
+  drafted,
+}: {
+  state: DemoState<PublicPlan>;
+  onRetry: () => void;
+  drafted: string;
+}) {
   if (state.status === 'loading') return <PlanSkeleton />;
   if (state.status === 'failed') return <FailurePanel failure={state.failure} onRetry={onRetry} />;
   if (state.status === 'idle') {
@@ -200,10 +214,10 @@ function Result({ state, onRetry }: { state: DemoState<PublicPlan>; onRetry: () 
       </div>
     );
   }
-  return <Draft plan={state.answer} />;
+  return <Draft plan={state.answer} drafted={drafted} />;
 }
 
-function Draft({ plan }: { plan: PublicPlan }) {
+function Draft({ plan, drafted }: { plan: PublicPlan; drafted: string }) {
   const chain = criticalTitles(plan);
   return (
     <div className="flex flex-col gap-8">
@@ -243,6 +257,35 @@ function Draft({ plan }: { plan: PublicPlan }) {
           <Lane key={lane.role} lane={lane} plan={plan} />
         ))}
       </div>
+
+      <BuildIt drafted={drafted} />
+    </div>
+  );
+}
+
+/** The way from a draft to a real board: a sandbox whose planner opens with this description. */
+function BuildIt({ drafted }: { drafted: string }) {
+  return (
+    <div
+      data-demo-rise=""
+      style={{ '--demo-index': 4 } as CSSProperties}
+      className="flex flex-col items-start gap-4 rounded-2xl bg-tint-lime px-5 py-5 text-tint-lime-ink sm:flex-row sm:items-center sm:justify-between"
+    >
+      <p className="max-w-[46ch] text-sm leading-relaxed">
+        Take it further in a sandbox for a day: the planner opens with this description, to assign
+        the tasks, set a start day and put them on a board.
+      </p>
+      <Link
+        href={tryWithPlanHref(drafted)}
+        className="group inline-flex shrink-0 items-center gap-2 rounded-full bg-tint-lime-ink px-5 py-2.5 text-sm font-medium text-tint-lime transition-transform duration-[var(--quick)] ease-[var(--ease)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+      >
+        Build it on a board
+        <ArrowRightIcon
+          aria-hidden="true"
+          weight="bold"
+          className="h-4 w-4 transition-transform duration-[var(--quick)] ease-[var(--ease)] group-hover:translate-x-0.5"
+        />
+      </Link>
     </div>
   );
 }

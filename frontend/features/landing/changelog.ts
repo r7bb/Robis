@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-24',
     area: 'Site',
+    title: 'Build a drafted plan on a board',
+    brief:
+      'Under a plan drafted on the landing, Build it on a board starts a sandbox for a day whose planner opens with the same description, ready to assign the tasks and put them on a board.',
+    summary:
+      "Plan a project on the landing shows what the planner would draft and stops there: nobody is assigned and nothing is filed. Now the draft ends with a way on. Build it on a board goes to the try page with the description, which says your plan comes with you; start the sandbox and its planner opens with that description filled in, where the tasks can be given to the demo team, dated around their days off and filed as issues. The description travels after the # of the address, the part a browser does not send, and is cleaned and capped at the landing's 600 characters when it is read back.",
+    checked:
+      'Written test first: the carried description round-trips, is trimmed, capped and cleaned of control characters, reads as nothing from a broken address, and opens the planner only when there is one. The privacy page says where the description goes. Lint, typecheck and knip pass, a security review was run, and it was tried on the live site after the deploy.',
+  },
+  {
+    date: '2026-12-24',
+    area: 'Site',
     title: 'A mistyped address is offered the page it meant',
     brief:
       'When an address is a near miss for a public page, such as /whatsnew or /dowload, the not-found page now asks whether you meant that page and links to it.',

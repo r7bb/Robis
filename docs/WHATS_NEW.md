@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Build a drafted plan on a board** (2026-12-24). Under a plan drafted on
+  the landing, Build it on a board starts a sandbox for a day whose planner
+  opens with the same description, ready to assign the tasks and put them on
+  a board.
 - **A mistyped address is offered the page it meant** (2026-12-24). When an
   address is a near miss for a public page, such as /whatsnew or /dowload,
   the not-found page now asks whether you meant that page and links to it.
