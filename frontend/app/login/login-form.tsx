@@ -13,6 +13,7 @@ import {
 } from '../../components/auth-shell.tsx';
 import { FrontDoor } from '../../components/front-door/front-door.tsx';
 import { ApiError, call } from '../../lib/api.ts';
+import { doorTitle } from '../../lib/page-titles.ts';
 import { getSyncEngine } from '../../lib/sync.ts';
 import { CodeStep } from './code-step.tsx';
 import { PasskeyButton } from './passkey-button.tsx';
@@ -169,6 +170,7 @@ export function LoginForm({ initialMode }: { initialMode: Mode }) {
           const next = mode === 'login' ? 'register' : 'login';
           setMode(next);
           showModeInAddress(next);
+          document.title = doorTitle(next);
           setError(null);
           setSentTo(null);
         }}

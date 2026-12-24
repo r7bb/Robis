@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Every public page names itself in its tab** (2026-12-24). How it works,
+  What's new, sign in and finishing a sign-up each had a tab that said only
+  Robis. Each now names its page, and the sign-in tab follows a switch to
+  creating an account.
 - **File a checked title on a real board** (2026-12-24). After Catch the
   duplicate checks a title, File it on a board starts a sandbox for a day
   whose board opens with that title in the new issue field, where the same

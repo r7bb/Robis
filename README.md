@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Every public page names itself in its tab.** How it works, What's new,
+  sign in and finishing a sign-up each had a tab that said only Robis. Each
+  now names its page, and the sign-in tab follows a switch to creating an
+  account.
 - **File a checked title on a real board.** After Catch the duplicate checks
   a title, File it on a board starts a sandbox for a day whose board opens
   with that title in the new issue field, where the same model checks it
@@ -276,9 +280,6 @@ no write lost and nothing done twice.
   the sample issues, Use this rule starts a sandbox for a day whose rules
   page opens with the same rule filled in, to see what it would have done on
   the demo board's last two weeks.
-- **Build a drafted plan on a board.** Under a plan drafted on the landing,
-  Build it on a board starts a sandbox for a day whose planner opens with
-  the same description, ready to assign the tasks and put them on a board.
 
 <!-- latest:end -->
 
