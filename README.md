@@ -268,6 +268,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A page for addresses with nothing at them.** A mistyped or old link now
+  lands on a page of its own instead of the bare default: it shows the
+  address you asked for and the likeliest ways back.
 - **Search the public pages from the keyboard.** Cmd K, Ctrl K or a slash
   now opens a search over the public pages: the pages themselves, every part
   of Robis, the common questions and what shipped lately, each one a press
@@ -275,9 +278,6 @@ no write lost and nothing done twice.
 - **Cut the wire on the landing itself.** The hands-on offline demo from How
   it works is now on the landing too: edit a card, cut the network, keep
   typing while Mia does, and watch both edits merge when you join it again.
-- **Shipped lately, on the landing.** The landing now ends with the three
-  newest things that shipped, in the changelog's own words and dates, each
-  opening its entry and how it was checked.
 
 <!-- latest:end -->
 

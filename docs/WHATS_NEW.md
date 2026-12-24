@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A page for addresses with nothing at them** (2026-12-24). A mistyped or
+  old link now lands on a page of its own instead of the bare default: it
+  shows the address you asked for and the likeliest ways back.
 - **Search the public pages from the keyboard** (2026-12-24). Cmd K, Ctrl K
   or a slash now opens a search over the public pages: the pages themselves,
   every part of Robis, the common questions and what shipped lately, each

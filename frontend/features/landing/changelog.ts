@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-24',
     area: 'Site',
+    title: 'A page for addresses with nothing at them',
+    brief:
+      'A mistyped or old link now lands on a page of its own instead of the bare default: it shows the address you asked for and the likeliest ways back.',
+    summary:
+      "Until now an address with nothing at it showed the framework's plain default page, with no header, no way back and nothing of Robis about it. Now it gets the public header and footer, says which address it could not find (a long one is cut in the middle so both ends stay readable), and offers the landing, How it works, What's new and the one-day sandbox. The mark beside it has its leg slipped off the grid; press it to put the tile back. The slip plays only when motion is allowed.",
+    checked:
+      'Tests check how the address is shown, short and long, and that every way back leads to a page that exists. Lint, typecheck, knip and the landing tests pass, and the page was looked at on the live site after the deploy.',
+  },
+  {
+    date: '2026-12-24',
+    area: 'Site',
     title: 'Search the public pages from the keyboard',
     brief:
       'Cmd K, Ctrl K or a slash now opens a search over the public pages: the pages themselves, every part of Robis, the common questions and what shipped lately, each one a press of Enter away.',

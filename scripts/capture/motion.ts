@@ -7,11 +7,16 @@
  * steady interval and joins them into animated WebP with sharp, which the
  * API already depends on. Two clips:
  *
- *   imgs/motion-landing.webp   the landing page's hero
+ *   imgs/motion-landing.webp   the landing page's opening, scrolled from
+ *                              the name in the dark to day rising as columns
  *   imgs/02-workspaces.webp     the signed-in home, still
  *   imgs/motion-home.webp      the signed-in home while a teammate opens an
  *                              issue in another session: the spark flies
  *                              to its workspace, the feed and tile update
+ *
+ * `--landing` takes only the first clip, which needs no sign-in, so it can
+ * be taken from the live site: `SMOKE_WEB_URL=https://robis.me bun run
+ * capture:motion --landing`.
  */
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -30,6 +35,11 @@ const HEIGHT = 760;
 /** About twelve frames a second: smooth enough, small enough for a README. */
 const FRAME_MS = 80;
 const PASSWORD = process.env.SEED_PASSWORD ?? 'robis-demo-password';
+const LANDING_ONLY = process.argv.includes('--landing');
+/** The opening clip: a still beat on the name, then the scroll, then a beat on day. */
+const LANDING_HOLD = 10;
+const LANDING_SCROLL = 46;
+const LANDING_FRAMES = LANDING_HOLD * 2 + LANDING_SCROLL;
 
 type Frame = { data: Buffer; at: number };
 
@@ -121,7 +131,17 @@ async function main() {
     // The landing hero.
     await page.goto(`${WEB}/`);
     await Bun.sleep(2500);
-    await save('motion-landing.webp', await capture(page, 44));
+    const travel = await page.eval<number>(
+      `(() => { const run = document.querySelector('[data-opening-stage]')?.parentElement; return run ? run.offsetHeight - innerHeight : innerHeight * 2; })()`,
+    );
+    const landing = await capture(page, LANDING_FRAMES, async (i) => {
+      const step = Math.min(Math.max(i - LANDING_HOLD + 1, 0), LANDING_SCROLL) / LANDING_SCROLL;
+      // Eased in and out, as a hand on a trackpad would.
+      const eased = step < 0.5 ? 2 * step * step : 1 - (-2 * step + 2) ** 2 / 2;
+      await page.eval(`window.scrollTo(0, ${Math.round(eased * travel)})`);
+    });
+    await save('motion-landing.webp', landing);
+    if (LANDING_ONLY) return;
 
     // The home, signed in in the browser, while Alex works in another session.
     await page.goto(`${WEB}/login`);
