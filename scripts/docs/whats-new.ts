@@ -1,5 +1,6 @@
 /**
- * The README's Latest and docs/WHATS_NEW.md, written from the changelog.
+ * The README's Latest, docs/WHATS_NEW.md and the landing's newest few,
+ * written from the changelog.
  *
  *   bun run docs:whats-new           rewrite both
  *   bun run docs:whats-new --check   fail if either is out of date
@@ -13,6 +14,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { CHANGELOG, type Entry } from '@robis/web/features/landing/changelog.ts';
+import { entrySlug } from '@robis/web/features/landing/whats-new-search.ts';
 
 /** How many of the newest entries the README itself shows. */
 export const README_LATEST = 3;
@@ -23,6 +25,14 @@ const INDENT = '  ';
 const ROOT = resolve(import.meta.dir, '../..');
 export const README = join(ROOT, 'README.md');
 export const WHATS_NEW = join(ROOT, 'docs/WHATS_NEW.md');
+/**
+ * The landing's few newest entries, as data. The landing is one client
+ * page, so it cannot import the whole changelog without sending all of it
+ * to every visitor; it reads this small file instead.
+ */
+export const LATEST_SHIPPED = join(ROOT, 'frontend/features/landing/latest-shipped.json');
+/** How many the landing shows. */
+export const LANDING_LATEST = 3;
 
 /** A list item, wrapped at `WIDTH` with continuation lines indented. */
 function item(text: string): string {
@@ -45,6 +55,18 @@ export function renderLatest(entries: readonly Entry[]): string {
     .slice(0, README_LATEST)
     .map((entry) => item(`**${entry.title}.** ${entry.brief}`))
     .join('\n');
+}
+
+/** The landing's newest entries, with each one's anchor on What's new. */
+export function renderLatestShipped(entries: readonly Entry[]): string {
+  const latest = entries.slice(0, LANDING_LATEST).map((entry) => ({
+    date: entry.date,
+    area: entry.area,
+    title: entry.title,
+    brief: entry.brief,
+    slug: entrySlug(entry.title),
+  }));
+  return `${JSON.stringify(latest, null, 2)}\n`;
 }
 
 /** Every entry, newest first, with its date. */
@@ -72,12 +94,20 @@ export function expected(entries: readonly Entry[] = CHANGELOG) {
       file: WHATS_NEW,
       text: withList(readFileSync(WHATS_NEW, 'utf8'), 'whats-new', renderWhatsNew(entries)),
     },
+    { file: LATEST_SHIPPED, text: renderLatestShipped(entries) },
   ];
 }
 
 if (import.meta.main) {
   const check = process.argv.includes('--check');
-  const stale = expected().filter(({ file, text }) => readFileSync(file, 'utf8') !== text);
+  const current = (file: string) => {
+    try {
+      return readFileSync(file, 'utf8');
+    } catch {
+      return null;
+    }
+  };
+  const stale = expected().filter(({ file, text }) => current(file) !== text);
   if (check) {
     for (const { file } of stale)
       console.error(`${file} is out of date: run bun run docs:whats-new`);

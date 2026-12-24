@@ -68,3 +68,13 @@ export function WhenNear({
 export const LazyField = dynamic(() => import('./dot-field.tsx').then((m) => m.DotField), {
   ssr: false,
 });
+
+/**
+ * Cut the wire, the hands-on sync demo from How it works, on the landing
+ * too. Two Yjs documents are not small, so it is a chunk of its own,
+ * fetched only once its spot nears the viewport (`WhenNear`).
+ */
+export const LazyCutTheWire = dynamic(
+  () => import('../how-it-works/cut-the-wire.tsx').then((m) => m.CutTheWire),
+  { ssr: false },
+);

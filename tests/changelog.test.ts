@@ -1,8 +1,15 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { expected, README_LATEST, withList } from '@robis/scripts/docs/whats-new.ts';
+import {
+  expected,
+  LANDING_LATEST,
+  README_LATEST,
+  withList,
+} from '@robis/scripts/docs/whats-new.ts';
 import { CHANGELOG, type Entry } from '@robis/web/features/landing/changelog.ts';
+import LATEST_SHIPPED from '@robis/web/features/landing/latest-shipped.json';
+import { entrySlug } from '@robis/web/features/landing/whats-new-search.ts';
 
 /*
  * The landing page, docs/WHATS_NEW.md and the README all list what has
@@ -54,6 +61,20 @@ describe('the changelog', () => {
         current: false,
       });
     }
+  });
+
+  test('the landing shows the newest few, each linking to its own entry on What is new', () => {
+    expect(LATEST_SHIPPED).toHaveLength(LANDING_LATEST);
+    LATEST_SHIPPED.forEach((shown, index) => {
+      const entry = CHANGELOG[index]!;
+      expect(shown).toEqual({
+        date: entry.date,
+        area: entry.area,
+        title: entry.title,
+        brief: entry.brief,
+        slug: entrySlug(entry.title),
+      });
+    });
   });
 
   test('refuses a document without the markers to write between', () => {

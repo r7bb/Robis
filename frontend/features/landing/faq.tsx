@@ -52,7 +52,7 @@ const QUESTIONS: Question[] = [
   },
   {
     q: 'What is the machine learning for?',
-    a: 'Suggesting possible duplicates as you type an issue title, and proposing a priority. Both are advisory and nothing acts on them. Below forty triaged issues the model refuses to predict rather than returning a confident-looking guess, and the duplicate detector has no precision figure yet because no labelled set of true duplicate pairs exists.',
+    a: 'Suggesting possible duplicates as you type an issue title, and proposing a priority. Both are advisory and nothing acts on them. Below forty triaged issues the model refuses to predict rather than returning a confident-looking guess, and the duplicate detector is measured against small labelled sets of duplicate pairs: on the latest it finds about two thirds of them, and almost none of those worded entirely differently. The same person wrote those sets and the model, so the numbers are not independent; they are all in the ML README.',
   },
   {
     q: 'Can I run it myself?',

@@ -11,6 +11,8 @@ import { Features } from '../features/landing/features.tsx';
 import { SiteFooter } from '../features/landing/footer.tsx';
 import { Hero } from '../features/landing/hero.tsx';
 import { useMotionPaused } from '../features/landing/landing-motion.ts';
+import { Latest } from '../features/landing/latest.tsx';
+import { LazyCutTheWire, WhenNear } from '../features/landing/lazy.tsx';
 import { PublicHeader } from '../features/landing/public-header.tsx';
 import { Pulled } from '../features/landing/pulled.tsx';
 import { Closing } from '../features/landing/sections.tsx';
@@ -47,6 +49,7 @@ export default function Home() {
   // The header turns dark while a dark section is behind it.
   const [pulledRef, underPulled] = useUnderHeader<HTMLDivElement>();
   const [closingRef, underClosing] = useUnderHeader<HTMLElement>();
+  const [wireRef, underWire] = useUnderHeader<HTMLElement>();
   // One way in on screen at a time: the header's button steps aside while
   // the hero's or the closing band's own buttons are in view. Not during the
   // opening, though, when the hero's buttons are on the stage but not shown.
@@ -87,7 +90,7 @@ export default function Home() {
         ctaHidden={ctaHidden}
         current="/"
         overlay
-        dark={underDusk || underPulled || underClosing}
+        dark={underDusk || underPulled || underWire || underClosing}
         pauseMotion
       />
 
@@ -104,8 +107,19 @@ export default function Home() {
         <Pulled stageRef={pulledRef} />
         <Answers />
         <Features />
+        {/* The page's claim about offline, made by the visitor. */}
+        <div className="bg-surface px-[clamp(0.5rem,1.5vw,1.25rem)]">
+          <WhenNear
+            fallback={
+              <div aria-hidden="true" className="min-h-[46rem] rounded-[2rem] bg-surface-deep" />
+            }
+          >
+            <LazyCutTheWire sectionRef={wireRef} />
+          </WhenNear>
+        </div>
         <Everything />
         <Faq />
+        <Latest />
         <Closing href={href} label={label} sectionRef={closingRef} ctaRef={closingCtaRef} />
       </main>
 

@@ -46,6 +46,28 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-24',
     area: 'Site',
+    title: 'Cut the wire on the landing itself',
+    brief:
+      'The hands-on offline demo from How it works is now on the landing too: edit a card, cut the network, keep typing while Mia does, and watch both edits merge when you join it again.',
+    summary:
+      "The landing said Robis works offline, and the proof was a page away. Now the same demo sits on the landing after the features: two copies of one card, yours and Mia's, each a real Yjs document, with a switch between them. Cut it and both of you keep typing; join it again and the missing changes cross and merge, with a note of what arrived. Mia is simulated and nothing you type leaves the tab. It loads only when you scroll near it, so the first screen is no heavier.",
+    checked:
+      'The demo is the one How it works already runs, with its own tests; on the landing it is fetched as a separate chunk once its spot nears the screen. The landing tests, lint, typecheck, knip and the full suite pass, and it was looked at on the live landing after the deploy.',
+  },
+  {
+    date: '2026-12-24',
+    area: 'Site',
+    title: 'Shipped lately, on the landing',
+    brief:
+      "The landing now ends with the three newest things that shipped, in the changelog's own words and dates, each opening its entry and how it was checked.",
+    summary:
+      "Near the end of the landing, before the closing band, a short row shows the three newest entries of the changelog: what area they touch, the day they shipped, the title and the one-line brief. Each one opens its entry on What's new, with what was built and how it was checked. The row is written from the changelog by the same command that writes the README and What's new, into a small file of its own, so the landing does not carry the whole changelog to every visitor and cannot drift from it. The Questions also no longer say the duplicate finder has no measured numbers: it does, from small labelled sets written by the same person as the model, and the answer now says so.",
+    checked:
+      "A test checks that the landing's file holds exactly the changelog's three newest entries, each with the anchor of its own entry on What's new, and the existing changelog test fails when the file is out of date. Another checks the dates read the same in any time zone. The landing tests, lint, typecheck, knip and the full suite pass.",
+  },
+  {
+    date: '2026-12-24',
+    area: 'Site',
     title: 'No line between the dark opening and the page below',
     brief:
       'The tile columns that rise out of the dark opening now fade into the page below, with no hard line at their feet, on large screens and phones.',

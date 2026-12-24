@@ -6,6 +6,13 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Cut the wire on the landing itself** (2026-12-24). The hands-on offline
+  demo from How it works is now on the landing too: edit a card, cut the
+  network, keep typing while Mia does, and watch both edits merge when you
+  join it again.
+- **Shipped lately, on the landing** (2026-12-24). The landing now ends with
+  the three newest things that shipped, in the changelog's own words and
+  dates, each opening its entry and how it was checked.
 - **No line between the dark opening and the page below** (2026-12-24). The
   tile columns that rise out of the dark opening now fade into the page
   below, with no hard line at their feet, on large screens and phones.

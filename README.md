@@ -268,15 +268,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Cut the wire on the landing itself.** The hands-on offline demo from How
+  it works is now on the landing too: edit a card, cut the network, keep
+  typing while Mia does, and watch both edits merge when you join it again.
+- **Shipped lately, on the landing.** The landing now ends with the three
+  newest things that shipped, in the changelog's own words and dates, each
+  opening its entry and how it was checked.
 - **No line between the dark opening and the page below.** The tile columns
   that rise out of the dark opening now fade into the page below, with no
   hard line at their feet, on large screens and phones.
-- **A new profile picture shows in your account history.** Changing your
-  profile picture is now listed in your account history, so a picture you
-  did not change yourself is easy to spot.
-- **Phones get the row of tile columns too.** On phones and small windows,
-  the dark Robis opening now ends on the same row of tile columns, which
-  sway as you scroll past, in place of a grey blur.
 
 <!-- latest:end -->
 
