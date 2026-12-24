@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Logo } from '../../components/brand/logo.tsx';
 import { MotionToggle } from './motion-toggle.tsx';
 import { REPO } from './repo.ts';
+import { SiteSearch } from './site-palette.tsx';
 
 /**
  * The public pages' header: one floating pill with the mark and name, the
@@ -14,6 +15,9 @@ import { REPO } from './repo.ts';
  * On a phone only Download and the button stay, and on the narrowest only
  * the button; the rest are in the footer. The landing adds Pause motion,
  * which stays at every width, since its motion runs at every width.
+ *
+ * From a large screen up a keycap opens the site palette (`site-palette.tsx`),
+ * which Cmd K, Ctrl K or a slash open at any width.
  */
 
 type NavLink = { label: string; href: string; external?: boolean; phone?: boolean };
@@ -109,6 +113,8 @@ export function PublicHeader({
               </Link>
             );
           })}
+
+          <SiteSearch dark={dark} />
 
           <div
             data-cta-hidden={ctaHidden ? '' : undefined}

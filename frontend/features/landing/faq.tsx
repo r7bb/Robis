@@ -2,7 +2,11 @@
 
 import { TINT_CLASSES, type Tint } from '../../lib/tints.ts';
 import { Chapter, ChapterTitle } from './chapter.tsx';
+import { FAQ } from './faq-copy.ts';
 import { Reveal } from './motion.tsx';
+import { anchorIndex, QUESTION_ANCHOR } from './site-search.ts';
+import { useAnchor } from './use-anchor.ts';
+import { entrySlug } from './whats-new-search.ts';
 import './faq.css';
 
 /**
@@ -24,45 +28,37 @@ import './faq.css';
  * one a recruiter or an engineer will actually have.
  */
 
-type Question = { q: string; a: string };
-
 /** The tabs' colours, in turn down the stack. */
 const TAB_TINTS: readonly Tint[] = ['lime', 'sky', 'coral', 'amber', 'lilac', 'sage'];
 
-const QUESTIONS: Question[] = [
-  {
-    q: 'Can I use this for real work?',
-    a: 'You can try it: Robis is live at robis.me, with sign-up by invite code, and anyone can try it for a day without an account. It runs on a single computer behind Cloudflare, backed up daily, and over 2,500 tests run on every push, but there is no second server, no on-call and no legal review yet, so it is not ready to hold work you cannot afford to lose. It is a portfolio project built to be read as much as used.',
-  },
-  {
-    q: 'Does it work offline, or is that a cache?',
-    a: 'It works offline. The board reads from IndexedDB rather than the network, so it renders and accepts edits with no connection. Writes go into a durable queue and drain in order on reconnect, and a server-side ledger keyed by a client-generated id means a retry after an ambiguous failure cannot create the same issue twice.',
-  },
-  {
-    q: 'What happens if two people edit the same paragraph?',
-    a: 'Both edits survive. Documents are Yjs CRDTs, so the data structure merges both edits, whichever reaches the server first.',
-  },
-  {
-    q: 'Why no Redis, and no queue broker?',
-    a: 'Because Postgres already does both jobs transactionally. LISTEN/NOTIFY publishes an event in the same transaction as the write, so an event cannot describe a change that rolled back. A SKIP LOCKED table enqueues a job in the same transaction as the work that causes it. Adding Redis would mean two systems that can disagree.',
-  },
-  {
-    q: 'Is my data secure?',
-    a: 'Robis makes no security claim. This is what the code does: passwords are hashed with Argon2id, sessions are opaque and server-side so changing a password kills them immediately, every endpoint checks membership against one permission matrix, and a non-member gets 404 rather than 403 so the API never confirms what it is hiding. None of that has been independently audited.',
-  },
-  {
-    q: 'What is the machine learning for?',
-    a: 'Suggesting possible duplicates as you type an issue title, and proposing a priority. Both are advisory and nothing acts on them. Below forty triaged issues the model refuses to predict rather than returning a confident-looking guess, and the duplicate detector is measured against small labelled sets of duplicate pairs: on the latest it finds about two thirds of them, and almost none of those worded entirely differently. The same person wrote those sets and the model, so the numbers are not independent; they are all in the ML README.',
-  },
-  {
-    q: 'Can I run it myself?',
-    a: 'Yes. Clone it, then bun install and bun run db:start. Postgres comes from npm rather than Docker, so it works on a machine with no container runtime. The README has the four commands.',
-  },
-];
+const questionId = (q: string) => `${QUESTION_ANCHOR}${entrySlug(q)}`;
+
+/**
+ * An address naming a question (`#question-is-my-data-secure`, from the
+ * site palette) opens that tab, brings it into view and puts focus on it.
+ */
+function useQuestionAnchor() {
+  useAnchor((hash) => {
+    const index = anchorIndex(
+      hash,
+      QUESTION_ANCHOR,
+      FAQ.map((item) => item.q),
+    );
+    const item = index === null ? undefined : FAQ[index];
+    const details = item ? document.getElementById(questionId(item.q)) : null;
+    if (!(details instanceof HTMLDetailsElement)) return;
+    details.open = true;
+    requestAnimationFrame(() => {
+      details.scrollIntoView({ block: 'start' });
+      details.querySelector('summary')?.focus({ preventScroll: true });
+    });
+  });
+}
 
 export function Faq() {
+  useQuestionAnchor();
   return (
-    <Chapter>
+    <Chapter id="questions">
       <div className="grid gap-[clamp(2.5rem,5vw,5rem)] lg:grid-cols-12">
         {/* The heading stays in view while the questions scroll past it. */}
         <div className="lg:col-span-4">
@@ -74,15 +70,16 @@ export function Faq() {
         </div>
 
         <div data-tints="bright" className="lg:col-span-8">
-          {QUESTIONS.map((item, index) => {
+          {FAQ.map((item, index) => {
             const tint = TINT_CLASSES[TAB_TINTS[index % TAB_TINTS.length] ?? 'lime'];
             // Each sits inside its own Reveal, so the stack's ends are told by index.
-            const last = index === QUESTIONS.length - 1;
+            const last = index === FAQ.length - 1;
             return (
               <Reveal key={item.q} delay={index * 50}>
                 <details
+                  id={questionId(item.q)}
                   data-faq-tab=""
-                  className={`group relative rounded-t-[1.5rem] border-t-[3px] border-[rgb(17_17_19)] ${tint.block} ${tint.ink} ${index === 0 ? '' : '-mt-5'} ${last ? 'rounded-b-[1.5rem]' : ''}`}
+                  className={`group relative scroll-mt-28 rounded-t-[1.5rem] border-t-[3px] border-[rgb(17_17_19)] ${tint.block} ${tint.ink} ${index === 0 ? '' : '-mt-5'} ${last ? 'rounded-b-[1.5rem]' : ''}`}
                 >
                   <summary
                     className={`flex cursor-pointer list-none items-center justify-between gap-6 px-[clamp(1.25rem,2.5vw,2rem)] pt-5 text-left ${last ? 'pb-5' : 'pb-9'} text-lg font-semibold transition-[padding] duration-[var(--quick)] ease-[var(--ease)] group-open:pb-3 tracking-[-0.01em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-current`}

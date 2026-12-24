@@ -21,15 +21,18 @@ import { useInView } from './use-scroll.ts';
 export function Chapter({
   children,
   className = '',
+  id,
   ruled = true,
 }: {
   children: ReactNode;
   className?: string;
+  /** An anchor for the chapter, for a link to land on. */
+  id?: string;
   /** The hairline above the chapter. Off where a section supplies its own. */
   ruled?: boolean;
 }) {
   return (
-    <section className={`${CHAPTER_BG} ${className}`}>
+    <section id={id} className={`scroll-mt-20 ${CHAPTER_BG} ${className}`}>
       <div className={CHAPTER_FRAME}>
         <div className={`py-[clamp(4.5rem,12vh,9rem)] ${ruled ? 'border-t border-white/10' : ''}`}>
           {children}

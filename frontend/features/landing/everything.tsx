@@ -27,7 +27,9 @@ import { TINT_CLASSES, type Tint } from '../../lib/tints.ts';
 import { ProgressLine, useAutoAdvance } from './auto-advance.tsx';
 import { GROUP_TINTS, PARTS } from './everything-copy.ts';
 import { partForKey } from './everything-keys.ts';
+import { anchorIndex, PART_ANCHOR } from './site-search.ts';
 import { SpotLayer, useSpotlight } from './spotlight.tsx';
+import { useAnchor } from './use-anchor.ts';
 import { usePlayOnce } from './use-scroll.ts';
 import './everything.css';
 
@@ -69,6 +71,8 @@ const WASH: Record<Tint, string> = {
   lilac: 'bg-tint-lilac/35',
 };
 
+const PART_TITLES = PARTS.map((part) => part.title);
+
 /** The part featured now, and the one it took over from, which slides out. */
 type View = { shown: number; left: number | null };
 
@@ -100,6 +104,18 @@ export function Everything() {
     );
   const advance = () => feature((shown + 1) % PARTS.length);
 
+  // An address naming a part (`#everything-passkeys`, from the site palette)
+  // features it and puts focus on its pill, which holds the line there.
+  useAnchor((hash) => {
+    const index = anchorIndex(hash, PART_ANCHOR, PART_TITLES);
+    if (index === null) return;
+    feature(index);
+    requestAnimationFrame(() => {
+      auto.hostRef.current?.scrollIntoView({ block: 'start' });
+      tabs.current[index]?.focus({ preventScroll: true });
+    });
+  });
+
   const onKey = (event: KeyboardEvent) => {
     const next = partForKey(shown, event.key, PARTS.length);
     if (next === null) return;
@@ -112,9 +128,10 @@ export function Everything() {
     <section
       ref={auto.hostRef}
       {...auto.hostProps}
+      id="everything"
       data-tints="bright"
       aria-labelledby="everything-title"
-      className="relative px-[clamp(1rem,3vw,2.5rem)] pb-[clamp(1.5rem,4vh,3rem)]"
+      className="relative scroll-mt-24 px-[clamp(1rem,3vw,2.5rem)] pb-[clamp(1.5rem,4vh,3rem)]"
     >
       <div className="mx-auto max-w-[1400px]">
         <h2
