@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A poll closing at a time you pick starts at a real time** (2026-12-24).
+  Choosing “At a time I pick” for when a poll closes showed an empty field
+  reading “mm/dd/yyyy, --:--”. It now starts at nine tomorrow morning, ready
+  to change or keep.
 - **Two more day fields say what they are for** (2026-12-24). Adding a day
   off and asking for something from a chat message both had a day field that
   showed only “mm/dd/yyyy”. They now read “Pick a day” and “No day yet”,

@@ -17,6 +17,7 @@ import {
   type PollCloseChoice,
   pollClosesAt,
   pollDraftProblem,
+  pollPickStart,
 } from './poll-model.ts';
 import { useStartPoll } from './use-room-polls.ts';
 
@@ -233,7 +234,11 @@ function PollForm({
           <select
             id={closeId}
             value={close}
-            onChange={(event) => setClose(event.target.value as PollCloseChoice)}
+            onChange={(event) => {
+              const next = event.target.value as PollCloseChoice;
+              setClose(next);
+              if (next === 'at' && !closeAt) setCloseAt(pollPickStart(new Date()));
+            }}
             className="rounded-md border border-line bg-surface px-2 py-1 text-sm text-content focus:border-accent-soft focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft"
           >
             {POLL_CLOSE_CHOICES.map((choice) => (

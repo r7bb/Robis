@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-24',
     area: 'Product',
+    title: 'A poll closing at a time you pick starts at a real time',
+    brief:
+      'Choosing “At a time I pick” for when a poll closes showed an empty field reading “mm/dd/yyyy, --:--”. It now starts at nine tomorrow morning, ready to change or keep.',
+    summary:
+      'When you start a poll in a chat room and choose “At a time I pick” for when it closes, the time field used to appear empty, and the poll could not be started until you filled it. It now starts at nine the next morning, which is a time a poll is allowed to close, so you can keep it or move it to any other time. A time you had already picked is never replaced.',
+    checked:
+      'Written test first: the starting time is nine the next morning, even just after midnight; a poll with it can be started; and the form fills it in only when the field is empty. Seen on a local copy of the app. Lint, typecheck, knip and docs links pass.',
+  },
+  {
+    date: '2026-12-24',
+    area: 'Product',
     title: 'Two more day fields say what they are for',
     brief:
       'Adding a day off and asking for something from a chat message both had a day field that showed only “mm/dd/yyyy”. They now read “Pick a day” and “No day yet”, like the due and release fields.',

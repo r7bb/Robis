@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A poll closing at a time you pick starts at a real time.** Choosing “At
+  a time I pick” for when a poll closes showed an empty field reading
+  “mm/dd/yyyy, --:--”. It now starts at nine tomorrow morning, ready to
+  change or keep.
 - **Two more day fields say what they are for.** Adding a day off and asking
   for something from a chat message both had a day field that showed only
   “mm/dd/yyyy”. They now read “Pick a day” and “No day yet”, like the due
@@ -276,10 +280,6 @@ no write lost and nothing done twice.
   the day field showed only “mm/dd/yyyy”, with nothing saying what the day
   was. It now reads “Aim for a day”, the same way an issue with no due day
   says “No due day”.
-- **Cycles and releases name their days plainly.** On an issue, the Cycle
-  and Release lists said their days as “2026-12-07 to 2026-12-20”, and were
-  cut off. They now read “Cycle 1 (7 Dec to 20 Dec)” and “Design 1.0 (aimed
-  at 18 Jan)”, in your language, with the year only when it is not this one.
 
 <!-- latest:end -->
 

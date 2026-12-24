@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import {
   isRoomPollClosed,
   ROOM_POLL_OPEN_MAX_DAYS,
@@ -17,6 +19,7 @@ import {
   type PollDraft,
   pollClosesAt,
   pollDraftProblem,
+  pollPickStart,
   type RoomPoll,
   whoChose,
   withPoll,
@@ -247,5 +250,31 @@ describe('a fresh copy of a poll in the room’s history', () => {
     // The history given is not changed.
     expect(first.messages[1]!.poll?.voters).toBe(0);
     expect(withPoll(undefined, 'm2', poll(1))).toBeUndefined();
+  });
+});
+
+describe('a poll closing at a time picked', () => {
+  test('starts at nine the next morning, which is a time the poll may close', () => {
+    const now = new Date(2026, 11, 24, 16, 40);
+    const start = pollPickStart(now);
+    expect(start).toBe('2026-12-25T09:00');
+    expect(
+      pollDraftProblem(
+        { question: 'Lunch?', answers: ['Yes', 'No'], close: 'at', closeAt: start },
+        now,
+      ),
+    ).toBeNull();
+  });
+
+  test('just after midnight it is still the next day, not that same morning', () => {
+    expect(pollPickStart(new Date(2026, 11, 31, 0, 5))).toBe('2027-01-01T09:00');
+  });
+
+  test('the form fills it in when the choice is made and the field is empty', () => {
+    const form = readFileSync(
+      join(import.meta.dir, '../frontend/features/chat/poll-form.tsx'),
+      'utf8',
+    );
+    expect(form).toMatch(/next === 'at' && !closeAt\) setCloseAt\(pollPickStart\(new Date\(\)\)\)/);
   });
 });

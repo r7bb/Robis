@@ -4,6 +4,7 @@ import {
   roomPollOptionsProblem,
 } from '@robis/shared';
 import type { InfiniteData } from '@tanstack/react-query';
+import { toLocalInputValue } from '../../lib/time.ts';
 import type { ChatMessage, MessagePage } from './types.ts';
 
 /**
@@ -41,6 +42,19 @@ export function pollClosesAt(choice: PollCloseChoice, local: string, now: Date):
   }
   const afterMs = POLL_CLOSE_CHOICES.find((item) => item.value === choice)?.afterMs ?? null;
   return afterMs === null ? null : new Date(now.getTime() + afterMs);
+}
+
+/** The hour of the morning a picked closing time starts at. */
+const PICK_START_HOUR = 9;
+
+/**
+ * Where "at a time I pick" starts, as a `datetime-local` input holds it: nine
+ * the next morning, a time a poll may close, rather than an empty field that
+ * reads "mm/dd/yyyy, --:--".
+ */
+export function pollPickStart(now: Date): string {
+  const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, PICK_START_HOUR);
+  return toLocalInputValue(next);
 }
 
 /** The answers as they will be sent: each trimmed, the empty boxes left out. */

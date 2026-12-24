@@ -2,6 +2,13 @@
   {
     "date": "2026-12-24",
     "area": "Product",
+    "title": "A poll closing at a time you pick starts at a real time",
+    "brief": "Choosing “At a time I pick” for when a poll closes showed an empty field reading “mm/dd/yyyy, --:--”. It now starts at nine tomorrow morning, ready to change or keep.",
+    "slug": "a-poll-closing-at-a-time-you-pick-starts-at-a-real-time"
+  },
+  {
+    "date": "2026-12-24",
+    "area": "Product",
     "title": "Two more day fields say what they are for",
     "brief": "Adding a day off and asking for something from a chat message both had a day field that showed only “mm/dd/yyyy”. They now read “Pick a day” and “No day yet”, like the due and release fields.",
     "slug": "two-more-day-fields-say-what-they-are-for"
@@ -12,12 +19,5 @@
     "title": "The day field for a release says what it is for",
     "brief": "Planning a release, the day field showed only “mm/dd/yyyy”, with nothing saying what the day was. It now reads “Aim for a day”, the same way an issue with no due day says “No due day”.",
     "slug": "the-day-field-for-a-release-says-what-it-is-for"
-  },
-  {
-    "date": "2026-12-24",
-    "area": "Product",
-    "title": "Cycles and releases name their days plainly",
-    "brief": "On an issue, the Cycle and Release lists said their days as “2026-12-07 to 2026-12-20”, and were cut off. They now read “Cycle 1 (7 Dec to 20 Dec)” and “Design 1.0 (aimed at 18 Jan)”, in your language, with the year only when it is not this one.",
-    "slug": "cycles-and-releases-name-their-days-plainly"
   }
 ]
