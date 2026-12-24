@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-24',
     area: 'Site',
+    title: 'Every part of the landing’s answer card is readable',
+    brief:
+      'On the landing’s answer card, the parts not answering the question in view were faded so much that their small grey labels were hard to read. They now stay at full colour and step back by size, while the part that answers still lights up in lime.',
+    summary:
+      'The card under “So the answers live on the work” lights the part that answers each question and lets the rest step back. They stepped back by fading to just over half strength, which took their small grey labels, such as “Blocked by”, below the usual 4.5 to 1 contrast for text. The accessibility check in our browser journeys caught it. The other parts now keep their full colour and only shrink a little, so the lit part still stands out and every label can be read.',
+    checked:
+      'Written test first: the parts not lit change only in size, never in opacity, filter or colour. The browser journeys’ accessibility check had failed on this card and is the check that has to pass. Lint, typecheck, knip and docs links pass.',
+  },
+  {
+    date: '2026-12-24',
+    area: 'Site',
     title: 'The questions on the landing play like a short clip',
     brief:
       'On the dark part of the landing, the sentence starts on its own, your first scroll plays the questions in with a light running across them by itself, and scrolling on finishes the sentence. Less scrolling, and it fits a short laptop screen.',

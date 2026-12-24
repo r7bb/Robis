@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Every part of the landing’s answer card is readable** (2026-12-24). On
+  the landing’s answer card, the parts not answering the question in view
+  were faded so much that their small grey labels were hard to read. They
+  now stay at full colour and step back by size, while the part that answers
+  still lights up in lime.
 - **The questions on the landing play like a short clip** (2026-12-24). On
   the dark part of the landing, the sentence starts on its own, your first
   scroll plays the questions in with a light running across them by itself,

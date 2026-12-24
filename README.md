@@ -268,6 +268,11 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Every part of the landing’s answer card is readable.** On the landing’s
+  answer card, the parts not answering the question in view were faded so
+  much that their small grey labels were hard to read. They now stay at full
+  colour and step back by size, while the part that answers still lights up
+  in lime.
 - **The questions on the landing play like a short clip.** On the dark part
   of the landing, the sentence starts on its own, your first scroll plays
   the questions in with a light running across them by itself, and scrolling
@@ -277,10 +282,6 @@ no write lost and nothing done twice.
   issue you can edit, the title was a heading made to act as a button, so
   screen readers stopped treating it as the heading. It is now a heading
   holding a button, and clicking it still lets you rename the issue.
-- **A shorter, plainer landing page.** The landing now tells the story in a
-  few screens: what Robis is for, what it does, how to start in three steps
-  and a few plain questions. The hands-on demos, the full list of what it
-  does and the engineering questions moved to How it works.
 
 <!-- latest:end -->
 

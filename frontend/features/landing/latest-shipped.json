@@ -2,6 +2,13 @@
   {
     "date": "2026-12-24",
     "area": "Site",
+    "title": "Every part of the landing’s answer card is readable",
+    "brief": "On the landing’s answer card, the parts not answering the question in view were faded so much that their small grey labels were hard to read. They now stay at full colour and step back by size, while the part that answers still lights up in lime.",
+    "slug": "every-part-of-the-landings-answer-card-is-readable"
+  },
+  {
+    "date": "2026-12-24",
+    "area": "Site",
     "title": "The questions on the landing play like a short clip",
     "brief": "On the dark part of the landing, the sentence starts on its own, your first scroll plays the questions in with a light running across them by itself, and scrolling on finishes the sentence. Less scrolling, and it fits a short laptop screen.",
     "slug": "the-questions-on-the-landing-play-like-a-short-clip"
@@ -12,12 +19,5 @@
     "title": "An issue’s title is its page heading again for screen readers",
     "brief": "On an issue you can edit, the title was a heading made to act as a button, so screen readers stopped treating it as the heading. It is now a heading holding a button, and clicking it still lets you rename the issue.",
     "slug": "an-issues-title-is-its-page-heading-again-for-screen-readers"
-  },
-  {
-    "date": "2026-12-24",
-    "area": "Site",
-    "title": "A shorter, plainer landing page",
-    "brief": "The landing now tells the story in a few screens: what Robis is for, what it does, how to start in three steps and a few plain questions. The hands-on demos, the full list of what it does and the engineering questions moved to How it works.",
-    "slug": "a-shorter-plainer-landing-page"
   }
 ]

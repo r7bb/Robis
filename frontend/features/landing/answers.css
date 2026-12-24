@@ -56,7 +56,11 @@
     0 0 0 1px rgb(30 40 6 / 0.08);
 }
 
-/* The part of the card that answers the lit question comes forward; the rest steps back. */
+/*
+ * The part of the card that answers the lit question comes forward; the rest
+ * steps back by size only. Fading them took their grey labels below a
+ * 4.5:1 contrast, so they keep their full colour.
+ */
 [data-card-part] {
   transition:
     background-color 300ms ease,
@@ -66,7 +70,7 @@
 }
 
 [data-card-part][data-lit="false"] {
-  opacity: 0.55;
+  scale: 0.97;
 }
 
 [data-card-part][data-lit="true"] {
