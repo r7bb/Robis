@@ -268,6 +268,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A new profile picture shows in your account history.** Changing your
+  profile picture is now listed in your account history, so a picture you
+  did not change yourself is easy to spot.
 - **Phones get the row of tile columns too.** On phones and small windows,
   the dark Robis opening now ends on the same row of tile columns, which
   sway as you scroll past, in place of a grey blur.
@@ -275,9 +278,6 @@ no write lost and nothing done twice.
   the dark Robis opening to the page below now raises day as a row of paper
   columns, each capped with a tile of the mark, rising and falling at its
   own pace.
-- **The waiting steps on How it works read clearly.** On How it works, the
-  steps beside the one being read are now quieter in colour instead of
-  faded, so their words stay readable.
 
 <!-- latest:end -->
 

@@ -55,6 +55,8 @@ export const ACCOUNT_EVENT_TYPES = [
   'auth.email_change_asked',
   'auth.email_change_cancelled',
   'auth.email_changed',
+  // A new profile picture over one already chosen (the first, at sign-up, is not recorded).
+  'auth.picture_changed',
 ] as const;
 
 export type AccountEventType = (typeof ACCOUNT_EVENT_TYPES)[number];

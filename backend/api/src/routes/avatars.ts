@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { resolveSession } from '@robis/auth';
-import { type Database, users, workspaceMembers } from '@robis/database';
+import { type Database, recordAccountEvent, users, workspaceMembers } from '@robis/database';
 import { contracts, isUuid } from '@robis/shared';
 import type { MediaStorage } from '@robis/storage';
 import { and, eq, sql } from 'drizzle-orm';
@@ -73,8 +73,15 @@ export async function avatarRoutes(
    * The old value is read under a row lock inside the same transaction as
    * the write, so two uploads at once queue behind each other instead of
    * both replacing the same old picture and orphaning one of the new ones.
+   * Replacing a picture already chosen goes in the account's own trail, in
+   * the same transaction; the first one, picked at sign-up, does not.
    */
-  async function replace(userId: string, kind: 'photo' | 'generated', ref: string) {
+  async function replace(
+    userId: string,
+    kind: 'photo' | 'generated',
+    ref: string,
+    requestId: string,
+  ) {
     const { previous, row } = await db.transaction(async (tx) => {
       const [before] = await tx
         .select({ kind: users.avatarKind, ref: users.avatarRef })
@@ -95,6 +102,14 @@ export async function avatarRoutes(
           avatarRef: users.avatarRef,
           avatarUpdatedAt: users.avatarUpdatedAt,
         });
+
+      if (before.kind) {
+        // Which kind it became, never the picture or where it is kept.
+        await recordAccountEvent(tx, userId, 'auth.picture_changed', {
+          requestId,
+          payload: { to: kind },
+        });
+      }
 
       return { previous: before, row: after! };
     });
@@ -146,7 +161,7 @@ export async function avatarRoutes(
       await storage.put(key, image, 'image/webp');
 
       try {
-        return { avatar: await replace(user.id, 'photo', key) };
+        return { avatar: await replace(user.id, 'photo', key, request.id) };
       } catch (error) {
         // The row never pointed at it, so nothing else will ever delete it.
         await discardUpload(storage, key, request.log);
@@ -162,7 +177,7 @@ export async function avatarRoutes(
     async (request, { body: { seed } }) => {
       const user = currentUser(request);
 
-      return { avatar: await replace(user.id, 'generated', seed) };
+      return { avatar: await replace(user.id, 'generated', seed, request.id) };
     },
   );
 

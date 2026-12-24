@@ -69,6 +69,14 @@ const LABELS: Record<string, Label> = {
         : 'Signed out one session',
   },
   'auth.account_exported': { text: () => 'A copy of your account downloaded' },
+  'auth.picture_changed': {
+    text: (payload) =>
+      payload.to === 'photo'
+        ? 'Profile picture changed to a photo'
+        : payload.to === 'generated'
+          ? 'Profile picture changed to a generated one'
+          : 'Profile picture changed',
+  },
   'auth.not_me': {
     text: (payload) =>
       payload.emailRestored === true

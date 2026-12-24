@@ -157,8 +157,10 @@ Order of work, decided 2026-10-09:
    pick a generated avatar. The avatar is per account and is served only to
    people who share a workspace with its owner. **Shipped 2026-10-13**, with
    the gate enforced by the API and the realtime gateway as well as the app.
-   Left open: picture changes are not in the account trail. Storage is local
-   disk or any S3-compatible store since 2026-10-13.
+   Picture changes are in the account trail since 2026-12-23 (which kind
+   it became, never the picture; the first one, at sign-up, is not
+   recorded). Storage is local disk or any S3-compatible store since
+   2026-10-13.
 3. **Photos and stories**, as below. Building since 2026-11-20 (B2), in
    slices. **Stories on the server, 2026-11-20:** photo or text, 24 hours,
    a 404 everywhere once past them even before the expiry job (every 10

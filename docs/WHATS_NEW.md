@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A new profile picture shows in your account history** (2026-12-23).
+  Changing your profile picture is now listed in your account history, so a
+  picture you did not change yourself is easy to spot.
 - **Phones get the row of tile columns too** (2026-12-23). On phones and
   small windows, the dark Robis opening now ends on the same row of tile
   columns, which sway as you scroll past, in place of a grey blur.

@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-23',
+    area: 'Security',
+    title: 'A new profile picture shows in your account history',
+    brief:
+      'Changing your profile picture is now listed in your account history, so a picture you did not change yourself is easy to spot.',
+    summary:
+      'Your account history in settings lists what has happened to your account: sign-ins, password changes, passkeys, tokens and more. Changing your profile picture was missing from it. Now each change after the first is listed, saying whether it became a photo or a generated picture. The picture itself and where it is kept are not written down, and the first picture you choose when you sign up is not listed, since it is part of signing up. It is not emailed, because it does not change how anyone gets into the account. Like every other entry, it is signed and chained, so the check on that page finds it if it is altered later.',
+    checked:
+      'An integration test changes the picture of a new account and finds exactly one new entry, saying which kind it became and nothing else, with none for the first picture; it failed before the change. The account trail and profile picture tests pass, with lint, typecheck, knip, the docs link check and the full suite.',
+  },
+  {
+    date: '2026-12-23',
     area: 'Site',
     title: 'Phones get the row of tile columns too',
     brief:

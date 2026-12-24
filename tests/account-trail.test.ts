@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
-import { accountEvents, verifyAccountChain } from '@robis/database';
+import { accountEvents, MAILED_ACCOUNT_CHANGES, verifyAccountChain } from '@robis/database';
 import { asc, eq, sql } from 'drizzle-orm';
 import {
   type Actor,
@@ -125,6 +125,26 @@ describe('what is recorded', () => {
       payload: { token, newPassword: 'a-completely-different-password' },
     });
     expect(await types(actor.id)).toEqual([...SIGNED_UP, 'auth.password_reset']);
+  });
+
+  test('changing the picture, but not the first one picked at sign-up', async () => {
+    const actor = await createActor('Holder');
+    // The harness picked the first picture already: no entry for it.
+    expect(await types(actor.id)).toEqual(SIGNED_UP);
+
+    const changed = await request('/auth/me/avatar/generated', {
+      method: 'PUT',
+      actor,
+      payload: { seed: 'violet-3' },
+    });
+    expect(changed.statusCode).toBe(200);
+
+    const trail = await trailOf(actor.id);
+    expect(trail.map((event) => event.eventType)).toEqual([...SIGNED_UP, 'auth.picture_changed']);
+    // Which kind it became, and nothing about the picture itself.
+    expect(JSON.parse(trail.at(-1)?.payload ?? '{}')).toEqual({ to: 'generated' });
+    // Not a way into the account, so no email about it.
+    expect(MAILED_ACCOUNT_CHANGES.has('auth.picture_changed')).toBe(false);
   });
 
   test('nothing about where: no address, location or device is kept', async () => {
