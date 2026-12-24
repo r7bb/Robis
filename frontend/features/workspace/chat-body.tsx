@@ -6,6 +6,7 @@ import { OverflowBar } from '../../components/overflow-bar.tsx';
 import { ApiError } from '../../lib/api.ts';
 import { channelHref } from '../../lib/links.ts';
 import { usePinnedRooms } from '../../lib/pinned-rooms.ts';
+import { useWide } from '../../lib/use-wide.ts';
 import { isMarkAllReadKey, isNextUnreadKey, roomStepOf } from '../../lib/workspace-keys.ts';
 import { nextWaitingRoom, roomsWaiting } from '../chat/chat-place.ts';
 import { ChatView } from '../chat/chat-view.tsx';
@@ -201,11 +202,15 @@ export function ChatBody({
   );
   const people = <PeopleStack workspaceId={workspaceId} members={members} onlineIds={onlineIds} />;
   // With the list of rooms beside it, the tabs and the topic line give way on a wide screen.
+  // CSS shows the right pair at first; once the width is known, the other pair is left out.
   const tabsGiveWay = rail ? 'lg:hidden' : '';
+  const wide = useWide();
+  const showRail = rail && wide !== false;
+  const showTabs = !rail || wide !== true;
 
   return (
     <div className="flex min-h-0 flex-1">
-      {rail ? (
+      {showRail ? (
         <RoomRail
           workspaceId={workspaceId}
           rooms={rooms}
@@ -224,7 +229,7 @@ export function ChatBody({
       ) : null}
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="shrink-0 border-b border-line">
-          {rail ? (
+          {showRail ? (
             <RoomTitle
               name={channel?.name ?? null}
               topic={channel?.topic}
@@ -236,34 +241,36 @@ export function ChatBody({
               }
             />
           ) : null}
-          <div
-            className={`flex h-11 items-stretch gap-1 border-b border-line pl-1.5 pr-2 ${tabsGiveWay}`}
-          >
-            <RoomTabs
-              workspaceId={workspaceId}
-              rooms={rooms}
-              unread={unread}
-              muted={muted}
-              openId={openId}
-              onSelect={onSelect}
-              canCreate={canCreate}
-              creating={createRoom.isPending}
-              createError={createError}
-              onCreate={onCreate}
-              onMarkRead={onMarkRead}
-              onMute={onMute}
-              linkOf={linkOf}
-              heldByKeys={heldByKeys}
-            />
-            <div className="flex shrink-0 items-center gap-1">
-              {people}
-              {headerEnd}
-            </div>
-          </div>
-          <div className={`flex h-9 items-center gap-3 pl-4 pr-2 ${tabsGiveWay}`}>
-            <RoomTopic topic={channel?.topic} />
-            {roomActions}
-          </div>
+          {showTabs ? (
+            <TabsRows
+              tabsGiveWay={tabsGiveWay}
+              topic={channel?.topic}
+              actions={roomActions}
+              end={
+                <>
+                  {people}
+                  {headerEnd}
+                </>
+              }
+            >
+              <RoomTabs
+                workspaceId={workspaceId}
+                rooms={rooms}
+                unread={unread}
+                muted={muted}
+                openId={openId}
+                onSelect={onSelect}
+                canCreate={canCreate}
+                creating={createRoom.isPending}
+                createError={createError}
+                onCreate={onCreate}
+                onMarkRead={onMarkRead}
+                onMute={onMute}
+                linkOf={linkOf}
+                heldByKeys={heldByKeys}
+              />
+            </TabsRows>
+          ) : null}
         </header>
 
         <div ref={messagesRef} className="flex min-h-0 flex-1">
@@ -313,6 +320,36 @@ function RoomTitle({
       </div>
       <div className="flex shrink-0 items-center gap-2">{end}</div>
     </div>
+  );
+}
+
+/** The tabs with the people and what ends the header, and under them the topic and the room's actions. */
+function TabsRows({
+  tabsGiveWay,
+  topic,
+  actions,
+  end,
+  children,
+}: {
+  tabsGiveWay: string;
+  topic: string | null | undefined;
+  actions: ReactNode;
+  end: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <>
+      <div
+        className={`flex h-11 items-stretch gap-1 border-b border-line pl-1.5 pr-2 ${tabsGiveWay}`}
+      >
+        {children}
+        <div className="flex shrink-0 items-center gap-1">{end}</div>
+      </div>
+      <div className={`flex h-9 items-center gap-3 pl-4 pr-2 ${tabsGiveWay}`}>
+        <RoomTopic topic={topic} />
+        {actions}
+      </div>
+    </>
   );
 }
 

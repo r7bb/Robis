@@ -52,6 +52,15 @@ describe('the Chat page on a wide screen', () => {
     expect(screen).toContain('rail');
   });
 
+  test('once the width is known, only the layout shown is drawn', () => {
+    expect(body).toContain('const wide = useWide();');
+    expect(body).toContain('const showRail = rail && wide !== false;');
+    expect(body).toContain('const showTabs = !rail || wide !== true;');
+    const wideHook = read('lib/use-wide.ts');
+    expect(wideHook).toContain("'(min-width: 1024px)'");
+    expect(wideHook).toContain("removeEventListener('change'");
+  });
+
   test('the sidebar leads to it', () => {
     expect(sidebar).toContain("['chat', 'nav.chat']");
     expect(read('lib/i18n/messages/en.ts')).toContain("'nav.chat': 'Chat'");
