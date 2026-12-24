@@ -241,6 +241,23 @@ workspace. It and everything in it are removed after 24 hours.
 **Left open.** A sandbox can type anything into its own workspace for a
 day; nobody outside it sees that unless they are shown the screen.
 
+## Public model demos
+
+The landing page lets anyone try two models without an account:
+`POST /public/similar` (the duplicate finder over a fixed sample) and
+`POST /public/plan` (the planner from a short description).
+
+| Threat | In the way today | Where |
+| --- | --- | --- |
+| Reading a workspace through the demo | The duplicate search sends the ML service only the fixed public sample of made-up issues (`PUBLIC_SAMPLE_ISSUES`), never a workspace id; the service's `/sample/similar` reads no database, and a match is kept only if it is one of the sample's own issues under its own title. The planner is sent no people and no workspace | `backend/api/src/routes/public-demos.ts`, `robis-ml/robis_ml/sample.py` |
+| Odd or oversized input | Strict bodies (an unknown field is refused): a title of one line up to 140 characters, a description of plain text up to 600, both trimmed; the service checks its own caps again | `shared/contracts/src/http/public-demos.ts` |
+| Keeping the ML service busy | 10 searches and 5 plans a minute per network, 300 and 60 a minute across everyone; 2 seconds for a search and the plan timeout for a plan, then a 503 the page shows as "try the sandbox"; writes from another site are refused like any other | same |
+| A visitor's words kept | Nothing is written to the database (the rate count, in production, holds the network and the route's name only); the clients log a status, never a body; the service logs its route and status only and does not keep the title in the sentence model's cache | `backend/api/src/suggestions.ts`, `robis-ml/robis_ml/sample.py` |
+| Reaching another address through the demo | The ML service's address is the operator's (`ML_SERVICE_URL`); nothing a visitor sends is part of a URL | `backend/api/src/suggestions.ts`, `backend/api/src/planner.ts` |
+
+**Left open.** The per-network count can be spread across many addresses;
+the overall count is what bounds that.
+
 ## The live copy
 
 The copy at robis.me runs on one computer behind a Cloudflare tunnel; no

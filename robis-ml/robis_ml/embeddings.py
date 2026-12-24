@@ -149,6 +149,10 @@ class MiniLMVectorizer:
         pooled = (tokens * weights).sum(axis=1) / np.clip(weights.sum(axis=1), 1e-9, None)
         return normalize(pooled)
 
+    def encode(self, texts: list[str]) -> np.ndarray:
+        """Vectors for texts without keeping them, for words that are not a workspace's own."""
+        return np.vstack([self._encode(texts[n : n + BATCH]) for n in range(0, len(texts), BATCH)])
+
     def transform(self, raw_documents: list[str]) -> np.ndarray:
         with self._lock:
             known = {t: self._cache[t] for t in raw_documents if t in self._cache}

@@ -1,5 +1,8 @@
 """HTTP surface for the models: duplicates, triage and project plans.
 
+The planner (`planner/routes.py`) and duplicates over a sent sample
+(`sample.py`) are routers of their own, included below.
+
     uvicorn robis_ml.service:app --port 8000
 
 A separate process from the Fastify API rather than a library inside it,
@@ -40,6 +43,7 @@ from .model import (
     compose_text,
 )
 from .planner.routes import router as planner_router
+from .sample import router as sample_router
 from .telemetry import json_logging, start_tracing, trace_requests
 
 logger = logging.getLogger(__name__)
@@ -75,6 +79,7 @@ json_logging()
 start_tracing()
 app.middleware("http")(trace_requests)
 app.include_router(planner_router)
+app.include_router(sample_router)
 
 
 @dataclass

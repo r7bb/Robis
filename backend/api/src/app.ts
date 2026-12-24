@@ -108,6 +108,7 @@ import { profileRoutes } from './routes/profiles.ts';
 import { projectUpdateRoutes } from './routes/project-updates.ts';
 import { projectRoutes } from './routes/projects.ts';
 import { proposalRoutes } from './routes/proposals.ts';
+import { publicDemoRoutes } from './routes/public-demos.ts';
 import { pushKey, pushRoutes } from './routes/push.ts';
 import { releasePublicationRoutes } from './routes/release-publications.ts';
 import { releaseRoutes } from './routes/releases.ts';
@@ -430,6 +431,8 @@ export function buildApp({
   app.register(issueRoutes, { db, suggestions: suggest });
   app.register(subIssuesFromListRoutes, { db });
   app.register(planRoutes, { db, planner: plans });
+  // The landing page's demos: open to anyone, reading no workspace.
+  app.register(publicDemoRoutes, { suggestions: suggest, planner: plans });
   app.register(discussionRoutes, { db });
   app.register(agentUndoRoutes, { db });
   app.register(myMeetingRoutes, { db });

@@ -48,6 +48,7 @@ import { planContracts } from './plans.ts';
 import { profileContracts } from './profiles.ts';
 import { projectUpdateContracts } from './project-updates.ts';
 import { projectContracts } from './projects.ts';
+import { publicDemoContracts } from './public-demos.ts';
 import { pushContracts } from './push.ts';
 import { apiReference } from './reference.ts';
 import { releaseContracts } from './releases.ts';
@@ -186,6 +187,17 @@ export {
   UPDATE_DRAFT_STATUSES,
   type UpdateDraftCounts,
 } from './project-updates.ts';
+export {
+  DEMO_DESCRIPTION_MAX,
+  DEMO_TITLE_MAX,
+  PUBLIC_SAMPLE_ISSUES,
+  PUBLIC_SIMILAR_MODELS,
+  PUBLIC_SIMILAR_SHOWN,
+  type PublicPlan,
+  type PublicSampleIssue,
+  type PublicSimilarAnswer,
+  type PublicSimilarModel,
+} from './public-demos.ts';
 export { REMINDER_SUBJECTS } from './reminders.ts';
 export { SAVED_VIEWS_PER_PROJECT } from './saved-views.ts';
 export { STARS_MAX } from './stars.ts';
@@ -309,6 +321,7 @@ export const contracts = {
   ...githubContracts,
   ...workflowContracts,
   ...planContracts,
+  ...publicDemoContracts,
 } as const satisfies Record<string, Contract>;
 
 export type ContractName = keyof typeof contracts;

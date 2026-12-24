@@ -70,7 +70,8 @@ const draftBody = z.object({
     .optional(),
 });
 
-const draft = z.object({
+/** A draft plan, as the planner gives it; the public demo shows a narrower copy. */
+export const planDraftSchema = z.object({
   /** What the tasks call the app ("calculator"). */
   app: z.string(),
   platform: z.enum(PLAN_PLATFORMS),
@@ -154,7 +155,7 @@ const created = z.object({
   links: z.number().int().nonnegative(),
 });
 
-export type PlanDraft = z.infer<typeof draft>;
+export type PlanDraft = z.infer<typeof planDraftSchema>;
 export type PlanDraftRequest = z.infer<typeof draftBody>;
 export type PlanCreateRequest = z.infer<typeof createBody>;
 
@@ -166,7 +167,7 @@ export const planContracts = {
       'Draft a project plan from a description of an app and the members building it: tasks, who does each, what waits for what, and when. Files nothing.',
     params: workspaceParams,
     body: draftBody,
-    response: draft,
+    response: planDraftSchema,
   }),
   'plans.create': contract({
     method: 'POST',

@@ -51,6 +51,18 @@ export type CallContext = { requestId?: string };
 /** Both hints for a draft (stage 3, item 27). */
 export type Suggestions = { similar: SimilarIssue[]; triage: TriageSuggestion | null };
 
+/** One issue of a fixed sample, as the service is sent it: an id and a title. */
+export type SampleIssue = { id: string; title: string };
+
+/** Possible duplicates within a sample, with the bar they had to clear. */
+export type SampleMatches = {
+  similar: SimilarIssue[];
+  threshold: number;
+  /** Sentence embeddings, or word TF-IDF where those are not served. */
+  model: 'embeddings' | 'words';
+  sampleSize: number;
+};
+
 export type SuggestionClient = {
   /** Duplicates and a priority for one draft, in one call to the service. */
   suggest(
@@ -59,6 +71,16 @@ export type SuggestionClient = {
     description?: string | null,
     context?: CallContext,
   ): Promise<Suggestions>;
+  /**
+   * Duplicates of a title within a small sample sent with it, for the
+   * landing page's public demo: no workspace is read. Null when the
+   * service is off, down, slow or answers with something unusable.
+   */
+  sample(
+    title: string,
+    corpus: readonly SampleIssue[],
+    context?: CallContext,
+  ): Promise<SampleMatches | null>;
 };
 
 /** How a call to the ML service ended, for its metric (A5). */
@@ -84,7 +106,19 @@ export const noSuggestions: SuggestionClient = {
   async suggest() {
     return { similar: [], triage: null };
   },
+  async sample() {
+    return null;
+  },
 };
+
+/**
+ * How long a visitor trying the demo waits. Longer than a composer hint's,
+ * because they pressed a button and are watching for the answer, and the
+ * first search after a restart fits the sample.
+ */
+const SAMPLE_TIMEOUT_MS = 2000;
+
+const SERVICE_MODELS = { minilm: 'embeddings', tfidf: 'words' } as const;
 
 /**
  * A floor under the service's own threshold, in case it is ever run with a
@@ -122,6 +156,41 @@ function parse(payload: unknown): SimilarIssue[] {
   }
 
   return rows.slice(0, MAX_SUGGESTIONS);
+}
+
+type SamplePayload = {
+  similar?: unknown;
+  threshold?: unknown;
+  model?: unknown;
+  corpus_size?: unknown;
+};
+
+function isShare(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 1;
+}
+
+/**
+ * The service's answer over a sample, checked field by field. A match must
+ * be one of the sample's own issues, under the title the sample gave it,
+ * and clear the threshold the service reported; anything else is dropped,
+ * and an answer without a threshold or a known model is no answer.
+ */
+export function parseSample(
+  payload: unknown,
+  corpus: readonly SampleIssue[],
+): SampleMatches | null {
+  if (typeof payload !== 'object' || payload === null) return null;
+  const body = payload as SamplePayload;
+  if (!isShare(body.threshold) || !isCount(body.corpus_size)) return null;
+  const model = SERVICE_MODELS[body.model as keyof typeof SERVICE_MODELS];
+  if (!model || !Array.isArray(body.similar)) return null;
+  const threshold = body.threshold;
+  const titles = new Map(corpus.map((issue) => [issue.id, issue.title]));
+  const ours = body.similar.filter((row: { id?: unknown; title?: unknown; score?: unknown }) => {
+    if (typeof row?.id !== 'string' || titles.get(row.id) !== row.title) return false;
+    return isShare(row.score) && row.score >= threshold;
+  });
+  return { similar: parse({ similar: ours }), threshold, model, sampleSize: body.corpus_size };
 }
 
 type TriagePayload = {
@@ -169,21 +238,25 @@ export function createSuggestionClient(
 
   const base = config.url.replace(/\/$/, '');
 
-  /** The service's JSON for one endpoint, or `undefined` on any failure. */
+  /**
+   * The service's JSON for one endpoint, or `undefined` on any failure.
+   * Only the endpoint's name and a status are ever logged, never the body:
+   * it holds someone's words.
+   */
   async function ask(
-    workspaceId: string,
-    endpoint: 'suggestions',
-    title: string,
-    description: string | null | undefined,
+    path: string,
+    endpoint: 'suggestions' | 'sample',
+    body: unknown,
     context: CallContext | undefined,
+    timeoutMs: number,
   ): Promise<unknown> {
     // `AbortSignal.timeout` rather than a racing promise, so the socket is
     // actually closed when the deadline passes instead of being left to
     // finish into nothing.
-    const signal = AbortSignal.timeout(config.timeoutMs);
+    const signal = AbortSignal.timeout(timeoutMs);
 
     try {
-      const response = await fetch(`${base}/workspaces/${workspaceId}/${endpoint}`, {
+      const response = await fetch(`${base}${path}`, {
         method: 'POST',
         signal,
         headers: {
@@ -193,7 +266,7 @@ export function createSuggestionClient(
           // The request's trace, which the ML service continues (A5).
           ...traceHeader(),
         },
-        body: JSON.stringify({ title, description: description ?? null }),
+        body: JSON.stringify(body),
       });
 
       if (!response.ok) {
@@ -202,9 +275,9 @@ export function createSuggestionClient(
         return undefined;
       }
 
-      const body: unknown = await response.json();
+      const answer: unknown = await response.json();
       onOutcome('ok');
-      return body;
+      return answer;
     } catch (error) {
       onOutcome('unreachable');
       // Logged once at warn, never surfaced. A composer that reports
@@ -217,12 +290,29 @@ export function createSuggestionClient(
 
   return {
     async suggest(workspaceId, title, description, context) {
-      const body = await ask(workspaceId, 'suggestions', title, description, context);
+      const body = await ask(
+        `/workspaces/${workspaceId}/suggestions`,
+        'suggestions',
+        { title, description: description ?? null },
+        context,
+        config.timeoutMs,
+      );
       // Each half on its own: a malformed priority does not cost the duplicates.
       return {
         similar: parse(body),
         triage: parseTriage((body as { triage?: unknown } | undefined)?.triage),
       };
+    },
+    async sample(title, corpus, context) {
+      const sent = corpus.map(({ id, title: sampleTitle }) => ({ id, title: sampleTitle }));
+      const body = await ask(
+        '/sample/similar',
+        'sample',
+        { title, corpus: sent },
+        context,
+        Math.max(config.timeoutMs, SAMPLE_TIMEOUT_MS),
+      );
+      return body === undefined ? null : parseSample(body, corpus);
     },
   };
 }

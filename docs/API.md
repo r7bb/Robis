@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-443 routes.
+445 routes.
 
 ## activity
 
@@ -2699,12 +2699,28 @@ A workspace’s public changelog, for anyone with the address: each published re
 - Answers: 200
 - Name: `releaseNotes.changelog`
 
+### `POST /public/plan`
+
+Try the project planner without an account: a draft plan from a short description, with its tasks, what waits for what, the critical path and the questions it would ask. Files nothing and keeps nothing; 503 when the model is not answering.
+
+- Body: `description` (required)
+- Answers: 200
+- Name: `public.plan`
+
 ### `GET /public/release-notes/{token}`
 
 A published release’s notes, for anyone with the address: its title, the day it shipped and its notes, nothing more. Not found for any address that is not a live page.
 
 - Answers: 200
 - Name: `releaseNotes.public`
+
+### `POST /public/similar`
+
+Try the duplicate finder without an account: the issues from a fixed public sample that a title may repeat, with their scores and the threshold. Reads no workspace and keeps nothing; 503 when the model is not answering.
+
+- Body: `title` (required)
+- Answers: 200
+- Name: `public.similar`
 
 ## push
 

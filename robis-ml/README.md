@@ -52,6 +52,18 @@ curl -X POST localhost:8000/workspaces/$WORKSPACE/similar \
 }
 ```
 
+### Over a sample sent with the request
+
+`POST /sample/similar` runs the same finder at the same threshold over a small
+corpus sent in the body (at most 50 issues, ids and titles only), with no
+workspace and no database. The API uses it for the landing page's public
+demo, sending a fixed sample of made-up issues
+(`PUBLIC_SAMPLE_ISSUES` in `shared/contracts/src/http/public-demos.ts`).
+The answer adds the threshold used and which model served (`minilm` or
+`tfidf`), so the page can quote the matching measurement below. A sample is
+fitted once and kept (four at most); the visitor's title is encoded without
+being kept in the sentence model's cache, and is never logged.
+
 ### Where it falls down
 
 Those numbers are from the seeded corpus in this repository. They are an
@@ -604,8 +616,9 @@ robis_ml/
                        planner/ catalogue and eval sets
   planner/             project plans: catalogue, training, models, plan, schedule,
                        evaluate, routes (POST /plan)
+  sample.py            POST /sample/similar: duplicates over a small sent corpus
   service.py           FastAPI: /health, and /workspaces/{id}/similar, /triage
-                       and /suggestions; includes POST /plan
+                       and /suggestions; includes POST /plan and /sample/similar
   telemetry.py         JSON log lines and traces to an OTLP collector
   auth.py              shared bearer token
 tests/
@@ -616,6 +629,7 @@ tests/
   test_embeddings.py        hash checks, the blend, fallback to TF-IDF
   test_telemetry.py         log lines and spans
   test_planner_*.py         catalogue, models, schedule, plan, evaluation, POST /plan
+  test_sample_similar.py    POST /sample/similar: auth, limits, cache, no kept query
 ```
 
 `compose_text` is shared by the corpus and the query on purpose. They were two

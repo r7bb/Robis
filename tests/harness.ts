@@ -15,7 +15,13 @@ import { buildApp } from '@robis/api/app';
 import { loadEnv } from '@robis/api/env';
 import type { PlanAsk, PlanClient, PlanResult } from '@robis/api/planner';
 import { resetRateLimits } from '@robis/api/rate-limit';
-import type { SimilarIssue, Suggestions, TriageSuggestion } from '@robis/api/suggestions';
+import type {
+  SampleIssue,
+  SampleMatches,
+  SimilarIssue,
+  Suggestions,
+  TriageSuggestion,
+} from '@robis/api/suggestions';
 import {
   ASSIST_JOB,
   createDatabase,
@@ -222,6 +228,24 @@ export function setTriage(answer: TriageSuggestion | null) {
 export function breakSuggestions() {
   suggestionThrows = true;
   suggestionCalls.length = 0;
+}
+
+/**
+ * What the public duplicate finder "answers" over the landing page's
+ * sample, and what it was asked; null is a service that is down or slow.
+ */
+export const sampleCalls: { title: string; corpus: SampleIssue[] }[] = [];
+let sampleAnswer: SampleMatches | null = null;
+
+/** Set what the next sample searches return, and forget earlier calls. */
+export function setSample(answer: SampleMatches | null) {
+  sampleAnswer = answer;
+  sampleCalls.length = 0;
+}
+
+async function sampleStub(title: string, corpus: readonly SampleIssue[]) {
+  sampleCalls.push({ title, corpus: [...corpus] });
+  return sampleAnswer;
 }
 
 /**
@@ -458,7 +482,7 @@ async function buildHarness(): Promise<Harness> {
     // A stub, never the real client: the suite must not depend on a Python
     // service being up, and must never reach the network. `suggestStub`
     // below lets one test decide what it answers.
-    suggestions: { suggest: suggestStub },
+    suggestions: { suggest: suggestStub, sample: sampleStub },
     planner: planStub,
     // Uploads go to a throwaway directory, never into the repository.
     storage: localDiskStorage(MEDIA_ROOT),

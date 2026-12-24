@@ -287,7 +287,11 @@ model **declines to predict** rather than returning a confident-looking
 guess.
 
 It sits behind a shared service token and is wired into the issue composer:
-typing a title shows possible duplicates and a suggested priority. If the
+typing a title shows possible duplicates and a suggested priority. The
+landing page lets anyone try the duplicate finder over a fixed sample of
+made-up issues and the planner from a short description, through two
+rate-limited routes that read no workspace and keep nothing
+(`POST /public/similar` and `POST /public/plan`). If the
 service is missing, slow or broken, the hints disappear and filing still
 works; drafting a plan then says the planner is unavailable.
 

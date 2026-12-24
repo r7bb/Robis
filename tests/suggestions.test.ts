@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
-import { createSuggestionClient, parseTriage } from '@robis/api/suggestions';
+import { createSuggestionClient, parseSample, parseTriage } from '@robis/api/suggestions';
 import { inSpan } from '@robis/telemetry';
 import { traceInMemory } from '@robis/telemetry/testing';
 import {
@@ -265,5 +265,52 @@ describe('the real suggestion client', () => {
       similar: [{ id: 'i1', title: 'Kept', score: 0.9 }],
       triage: null,
     });
+  });
+});
+
+describe('a search over the public sample, as the service answers it', () => {
+  const corpus = [
+    { id: 's1', title: 'Rate limit the auth endpoints' },
+    { id: 's2', title: 'Dark mode' },
+    { id: 's3', title: 'Billing settings page' },
+    { id: 's4', title: 'Session cleanup job' },
+  ];
+  const answer = (similar: unknown[], extra: Record<string, unknown> = {}) => ({
+    similar,
+    threshold: 0.55,
+    model: 'minilm',
+    corpus_size: 4,
+    ...extra,
+  });
+
+  test('keeps the sample’s own issues over the threshold, three at most', () => {
+    const rows = corpus.map((issue, n) => ({ ...issue, score: 0.9 - n * 0.05 }));
+    const parsed = parseSample(answer(rows), corpus);
+    expect(parsed?.model).toBe('embeddings');
+    expect(parsed?.threshold).toBe(0.55);
+    expect(parsed?.sampleSize).toBe(4);
+    expect(parsed?.similar.map((row) => row.id)).toEqual(['s1', 's2', 's3']);
+  });
+
+  test('drops what is not in the sample, under the bar, or not a score', () => {
+    const parsed = parseSample(
+      answer([
+        { id: 'other', title: 'Not ours', score: 0.9 },
+        { id: 's1', title: 'A different title', score: 0.9 },
+        { id: 's2', title: 'Dark mode', score: 0.5 },
+        { id: 's3', title: 'Billing settings page', score: 1.5 },
+        { id: 's4', title: 'Session cleanup job', score: 0.7 },
+      ]),
+      corpus,
+    );
+    expect(parsed?.similar).toEqual([{ id: 's4', title: 'Session cleanup job', score: 0.7 }]);
+  });
+
+  test('an answer without a threshold, a known model or a count is no answer', () => {
+    expect(parseSample(answer([], { threshold: 'high' }), corpus)).toBeNull();
+    expect(parseSample(answer([], { model: 'gpt' }), corpus)).toBeNull();
+    expect(parseSample(answer([], { corpus_size: -1 }), corpus)).toBeNull();
+    expect(parseSample(answer([], { similar: 'none' }), corpus)).toBeNull();
+    expect(parseSample(null, corpus)).toBeNull();
   });
 });
