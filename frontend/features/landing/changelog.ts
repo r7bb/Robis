@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-24',
     area: 'Product',
+    title: 'See further back on the Activity page',
+    brief:
+      'The Activity page stopped at twenty lines. Show more now adds twenty at a time until the latest hundred changes kept there are all showing.',
+    summary:
+      'The Activity page read the latest hundred changes in a workspace and showed only the first twenty, with no way to the rest unless you could open the full trail under Security. Now Show more, under the list, adds twenty lines at a time and says how many it will add, until everything kept there is showing. From the keyboard, pressing it takes you to the first line it added, so you carry on reading where the list grew rather than losing your place when the button goes. Owners and admins still have the full trail, its chain check and export under Security.',
+    checked:
+      'Written test first: Show more adds a page at a time, then what is left, then nothing; the page offers it and moves the keyboard to the first line it adds. Lint, typecheck and knip pass.',
+  },
+  {
+    date: '2026-12-24',
+    area: 'Product',
     title: 'A burst of edits is one line on the Activity page too',
     brief:
       "On a workspace's Activity page, several edits or moves one person makes to the same issue within ten minutes of each other now read as one line with a count, so the twenty lines shown reach further back.",

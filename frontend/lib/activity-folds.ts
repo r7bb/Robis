@@ -72,3 +72,11 @@ export function describeFold(fold: ActivityFold): string {
   if (newest.eventType === 'issue.status_changed') return foldedMove(fold);
   return `${describeEvent(newest.eventType, newest.payload)} ${count} times`;
 }
+
+/** Lines the Activity page shows at first, and adds each time more are asked for. */
+export const ACTIVITY_PAGE = 20;
+
+/** How many lines Show more would add: a page's worth, or what is left of the kept trail. */
+export function moreToShow(total: number, shown: number): number {
+  return Math.max(0, Math.min(ACTIVITY_PAGE, total - shown));
+}

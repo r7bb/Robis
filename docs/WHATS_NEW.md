@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **See further back on the Activity page** (2026-12-24). The Activity page
+  stopped at twenty lines. Show more now adds twenty at a time until the
+  latest hundred changes kept there are all showing.
 - **A burst of edits is one line on the Activity page too** (2026-12-24). On
   a workspace's Activity page, several edits or moves one person makes to
   the same issue within ten minutes of each other now read as one line with

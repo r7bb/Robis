@@ -268,6 +268,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **See further back on the Activity page.** The Activity page stopped at
+  twenty lines. Show more now adds twenty at a time until the latest hundred
+  changes kept there are all showing.
 - **A burst of edits is one line on the Activity page too.** On a
   workspace's Activity page, several edits or moves one person makes to the
   same issue within ten minutes of each other now read as one line with a
@@ -276,10 +279,6 @@ no write lost and nothing done twice.
   makes several edits or moves to an issue within ten minutes of each other,
   its history shows them as one line naming everything they changed, instead
   of a stack of near copies.
-- **Every public page names itself in its tab.** How it works, What's new,
-  sign in and finishing a sign-up each had a tab that said only Robis. Each
-  now names its page, and the sign-in tab follows a switch to creating an
-  account.
 
 <!-- latest:end -->
 

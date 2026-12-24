@@ -2,7 +2,8 @@
 
 import { contracts } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
-import { describeFold, foldActivity } from '../lib/activity-folds.ts';
+import { useEffect, useRef, useState } from 'react';
+import { ACTIVITY_PAGE, describeFold, foldActivity, moreToShow } from '../lib/activity-folds.ts';
 import { call } from '../lib/api.ts';
 import { formatDateTime } from '../lib/i18n/format.ts';
 import { ago } from '../lib/time.ts';
@@ -27,6 +28,16 @@ export function ActivityFeed({ workspaceId }: { workspaceId: string }) {
     queryKey: ['activity', workspaceId],
     queryFn: () => call(contracts['workspaces.activity'], { params: { workspaceId } }),
   });
+  const [shown, setShown] = useState(ACTIVITY_PAGE);
+  // After Show more, the keyboard goes to the first line it added, as the
+  // button is gone once the last of the kept trail is showing.
+  const [focusFrom, setFocusFrom] = useState<number | null>(null);
+  const list = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    if (focusFrom === null) return;
+    (list.current?.children[focusFrom] as HTMLElement | undefined)?.focus();
+    setFocusFrom(null);
+  }, [focusFrom]);
 
   // Errors stay silent: the feed is supplementary, and a red box here would
   // be louder than the information is worth. An empty trail is a real state
@@ -35,8 +46,9 @@ export function ActivityFeed({ workspaceId }: { workspaceId: string }) {
   if (activity.isError) return null;
 
   const events = activity.data?.events ?? [];
-  // A burst of edits to one issue is one line, so the twenty shown reach further back.
-  const folds = foldActivity(events).slice(0, 20);
+  // A burst of edits to one issue is one line, so each page shown reaches further back.
+  const folds = foldActivity(events);
+  const more = moreToShow(folds.length, shown);
 
   return (
     // The page's own title already says Activity, so the heading is for
@@ -52,12 +64,19 @@ export function ActivityFeed({ workspaceId }: { workspaceId: string }) {
         </p>
       )}
 
-      <ul className="divide-y divide-line rounded-lg border border-line bg-raised empty:hidden">
-        {folds.map((fold) => (
+      <ul
+        ref={list}
+        className="divide-y divide-line rounded-lg border border-line bg-raised empty:hidden"
+      >
+        {folds.slice(0, shown).map((fold) => (
           // Who and when on the first line, what on the second. On one line
           // a name with an Agent badge left the words a column a few letters
           // wide in the side panel, and they ran under the time.
-          <li key={fold.newest.id} className="px-4 py-2.5 text-sm">
+          <li
+            key={fold.newest.id}
+            tabIndex={-1}
+            className="px-4 py-2.5 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/60"
+          >
             <div className="flex items-center justify-between gap-3">
               <span className="flex min-w-0 items-center gap-2">
                 <span className="truncate font-medium text-content">
@@ -80,6 +99,18 @@ export function ActivityFeed({ workspaceId }: { workspaceId: string }) {
           </li>
         ))}
       </ul>
+      {more > 0 && (
+        <button
+          type="button"
+          onClick={() => {
+            setFocusFrom(shown);
+            setShown(shown + more);
+          }}
+          className="mt-2 inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-muted transition-colors hover:bg-content/5 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 sm:min-h-0 sm:py-1.5"
+        >
+          Show {more} more
+        </button>
+      )}
     </section>
   );
 }

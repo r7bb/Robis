@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { describeFold, foldActivity } from '@robis/web/lib/activity-folds.ts';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describeFold, foldActivity, moreToShow } from '@robis/web/lib/activity-folds.ts';
 
 const ADA = '00000000-0000-4000-8000-00000000000a';
 const BEN = '00000000-0000-4000-8000-00000000000b';
@@ -76,5 +78,24 @@ describe('a burst in the workspace activity', () => {
       'commented on an issue',
       'commented on an issue',
     ]);
+  });
+});
+
+describe('showing more of the activity', () => {
+  test('adds a page at a time, then what is left, then nothing', () => {
+    expect(moreToShow(100, 20)).toBe(20);
+    expect(moreToShow(31, 20)).toBe(11);
+    expect(moreToShow(20, 20)).toBe(0);
+    expect(moreToShow(12, 20)).toBe(0);
+  });
+
+  test('the page offers it and takes the keyboard to the first line it adds', () => {
+    const feed = readFileSync(
+      join(import.meta.dir, '..', 'frontend', 'components', 'activity-feed.tsx'),
+      'utf8',
+    );
+    expect(feed).toContain('moreToShow(folds.length, shown)');
+    expect(feed).toContain('tabIndex={-1}');
+    expect(feed).toMatch(/children\[focusFrom\]/);
   });
 });

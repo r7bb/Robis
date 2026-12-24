@@ -2,6 +2,13 @@
   {
     "date": "2026-12-24",
     "area": "Product",
+    "title": "See further back on the Activity page",
+    "brief": "The Activity page stopped at twenty lines. Show more now adds twenty at a time until the latest hundred changes kept there are all showing.",
+    "slug": "see-further-back-on-the-activity-page"
+  },
+  {
+    "date": "2026-12-24",
+    "area": "Product",
     "title": "A burst of edits is one line on the Activity page too",
     "brief": "On a workspace's Activity page, several edits or moves one person makes to the same issue within ten minutes of each other now read as one line with a count, so the twenty lines shown reach further back.",
     "slug": "a-burst-of-edits-is-one-line-on-the-activity-page-too"
@@ -12,12 +19,5 @@
     "title": "A burst of edits is one line in an issue's history",
     "brief": "When one person makes several edits or moves to an issue within ten minutes of each other, its history shows them as one line naming everything they changed, instead of a stack of near copies.",
     "slug": "a-burst-of-edits-is-one-line-in-an-issues-history"
-  },
-  {
-    "date": "2026-12-24",
-    "area": "Site",
-    "title": "Every public page names itself in its tab",
-    "brief": "How it works, What's new, sign in and finishing a sign-up each had a tab that said only Robis. Each now names its page, and the sign-in tab follows a switch to creating an account.",
-    "slug": "every-public-page-names-itself-in-its-tab"
   }
 ]
