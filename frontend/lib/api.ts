@@ -7,6 +7,7 @@ import {
 } from '@robis/shared';
 
 import { API_URL } from './endpoints.ts';
+import { noteRequest } from './own-writes.ts';
 
 export const BASE_URL = API_URL;
 
@@ -41,15 +42,18 @@ export async function api<T>(
   path: string,
   options: { method?: string; body?: unknown; headers?: Record<string, string> } = {},
 ): Promise<T> {
+  const method = options.method ?? 'GET';
+  // Noted going out and coming back, so a live event this change causes is known as this tab's own.
+  noteRequest(method);
   const response = await fetch(`${BASE_URL}${path}`, {
-    method: options.method ?? 'GET',
+    method,
     credentials: 'include',
     headers: {
       ...(options.body ? { 'content-type': 'application/json' } : {}),
       ...options.headers,
     },
     body: options.body ? JSON.stringify(options.body) : undefined,
-  });
+  }).finally(() => noteRequest(method));
 
   if (response.status === 204) return undefined as T;
 

@@ -60,6 +60,7 @@ import { CycleBar } from '../cycles/cycle-bar.tsx';
 import { useCycles } from '../cycles/use-cycles.ts';
 import { usePeek } from '../issues/issue-peek.tsx';
 import { ProjectUpdates } from '../projects/project-updates.tsx';
+import { TwoWindowsPrompt } from '../sandbox/two-windows-prompt.tsx';
 import { SuggestIssue } from '../triage/suggest-issue.tsx';
 import { useTriageOpener } from '../triage/triage-link.tsx';
 import { useLive, useLiveEvents } from '../workspace/live.tsx';
@@ -377,6 +378,9 @@ export function ProjectBoard({
           <ViewSwitch view={views.view} onChange={views.setView} />
         </span>
       </div>
+
+      {/* Only on a demo workspace: an invitation to watch a change arrive in a second window. */}
+      <TwoWindowsPrompt projectId={projectId} demo={workspace.data?.workspace.demo} myId={myId} />
 
       <SuggestIssue
         workspaceId={workspaceId}
