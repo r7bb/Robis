@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A mistyped address is offered the page it meant** (2026-12-24). When an
+  address is a near miss for a public page, such as /whatsnew or /dowload,
+  the not-found page now asks whether you meant that page and links to it.
 - **The site search finds the things to try** (2026-12-24). Make a rule,
   Catch the duplicate and Plan a project are now in the site search, and a
   link to any of them lands on it before its code has loaded.

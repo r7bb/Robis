@@ -1,7 +1,13 @@
 import { describe, expect, test } from 'bun:test';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { LOST_PATH_MAX, LOST_WAYS, lostPath } from '@robis/web/features/landing/lost-path.ts';
+import {
+  LOST_PATH_MAX,
+  LOST_WAYS,
+  lostPath,
+  NEAR_PAGES,
+  nearestPage,
+} from '@robis/web/features/landing/lost-path.ts';
 
 const APP = join(import.meta.dir, '..', 'frontend', 'app');
 
@@ -38,5 +44,36 @@ describe('the ways back', () => {
 
   test('the app has a page for a missing address', () => {
     expect(existsSync(join(APP, 'not-found.tsx'))).toBe(true);
+  });
+});
+
+/** A near miss for a real page is offered as the page it most likely meant. */
+describe('the page a mistyped address meant', () => {
+  test('is found through a slip, a missing dash or a different case', () => {
+    expect(nearestPage('/whatsnew')?.href).toBe('/whats-new');
+    expect(nearestPage('/Whats-New')?.href).toBe('/whats-new');
+    expect(nearestPage('/how-it-work')?.href).toBe('/how-it-works');
+    expect(nearestPage('/dowload')?.href).toBe('/download');
+    expect(nearestPage('/privcy')?.href).toBe('/privacy');
+    expect(nearestPage('/tri')?.href).toBe('/try');
+  });
+
+  test('is the page itself when only what follows it was wrong', () => {
+    expect(nearestPage('/whats-new/an-old-entry')?.href).toBe('/whats-new');
+  });
+
+  test('is nothing when the address is not close to any page', () => {
+    expect(nearestPage('/pricing')).toBeNull();
+    expect(nearestPage('/blog/2024/hello')).toBeNull();
+    expect(nearestPage('/x')).toBeNull();
+    expect(nearestPage('/')).toBeNull();
+    expect(nearestPage('')).toBeNull();
+    expect(nearestPage(null)).toBeNull();
+  });
+
+  test('every page it can offer exists', () => {
+    for (const page of NEAR_PAGES) {
+      expect(existsSync(join(APP, page.href.slice(1), 'page.tsx'))).toBe(true);
+    }
   });
 });

@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-24',
     area: 'Site',
+    title: 'A mistyped address is offered the page it meant',
+    brief:
+      'When an address is a near miss for a public page, such as /whatsnew or /dowload, the not-found page now asks whether you meant that page and links to it.',
+    summary:
+      "The not-found page compares the first part of the address with the public pages, ignoring case and dashes and allowing about one slip in every four letters: a letter added, dropped, changed or two swapped. A close match is offered as a link under the address; an address close to nothing gets no guess, so /pricing is not offered Privacy. An old link into a page that still exists, such as an entry that moved on What's new, is offered that page.",
+    checked:
+      'Written test first: near misses, case, a wrong part after a real page, and addresses too far from any page each have a test, and every page it can offer is checked to exist. Lint, typecheck and knip pass, and it was tried on the live site after the deploy.',
+  },
+  {
+    date: '2026-12-24',
+    area: 'Site',
     title: 'The site search finds the things to try',
     brief:
       'Make a rule, Catch the duplicate and Plan a project are now in the site search, and a link to any of them lands on it before its code has loaded.',

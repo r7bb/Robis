@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { MARK_TILES } from '../../components/brand/mark.ts';
 import { Kbd } from '../../components/ui/kbd.tsx';
-import { LOST_WAYS, lostPath } from './lost-path.ts';
+import { LOST_WAYS, lostPath, nearestPage } from './lost-path.ts';
 import './lost.css';
 
 /**
@@ -16,7 +16,9 @@ import './lost.css';
  * off again; it is the only thing on the page that moves.
  */
 export function Lost() {
-  const path = lostPath(usePathname());
+  const pathname = usePathname();
+  const path = lostPath(pathname);
+  const meant = nearestPage(pathname);
   const [mended, setMended] = useState(false);
 
   return (
@@ -59,6 +61,18 @@ export function Lost() {
             Press <Kbd>/</Kbd> to search the site, or start again from one of these.
           </span>
         </p>
+        {meant ? (
+          <p className="mt-4 text-lg leading-relaxed text-muted">
+            Did you mean{' '}
+            <Link
+              href={meant.href}
+              className="rounded-sm font-medium text-content underline decoration-content/30 underline-offset-4 transition-[text-decoration-color] duration-[var(--quick)] ease-[var(--ease)] hover:decoration-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+            >
+              {meant.label}
+            </Link>
+            ?
+          </p>
+        ) : null}
 
         <ul className="mt-10 grid max-w-[34rem] gap-2 sm:grid-cols-2">
           {LOST_WAYS.map((way, index) => (
