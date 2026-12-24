@@ -30,6 +30,13 @@ export default function PrivacyPage() {
         page can make room for the sandbox's notice as it loads; it holds nothing about you, and it
         is removed when the sandbox ends or after a day.
       </p>
+      <h2>Trying the models on the landing page</h2>
+      <p>
+        The title or description you type into the duplicate finder or the planner on the landing
+        page is sent to the model to answer you, and then dropped: it is not stored or written to
+        the logs. Your network address is counted, for about a minute, to limit how often one
+        network can ask.
+      </p>
       <h2>Inside a workspace</h2>
       <p>
         What you create there, and an audit trail of changes. The trail names people by username and

@@ -5,6 +5,7 @@ import { type PlanDraft, PUBLIC_SAMPLE_ISSUES } from '@robis/shared';
 import {
   closeHarness,
   getHarness,
+  holdSample,
   planCalls,
   recordQueries,
   request,
@@ -112,6 +113,37 @@ describe('the public duplicate finder', () => {
       payload: { title: 'x'.repeat(140) },
     });
     expect(longest.statusCode).toBe(200);
+  });
+
+  test('a body far larger than any title is refused before it is read', async () => {
+    const asked = sampleCalls.length;
+    const response = await request('/public/similar', {
+      method: 'POST',
+      payload: { title: 'x'.repeat(8000) },
+    });
+    expect(response.statusCode).toBe(413);
+    expect(sampleCalls).toHaveLength(asked);
+  });
+
+  test('only a couple of searches run at once; one more is told to come back', async () => {
+    setSample({ similar: [], threshold: 0.4, model: 'words', sampleSize: 19 });
+    let release = () => {};
+    holdSample(new Promise<void>((resolve) => (release = resolve)));
+    try {
+      const ask = () => request('/public/similar', { method: 'POST', payload: { title: 'Login' } });
+      const running = [ask(), ask()];
+      await Bun.sleep(50);
+      const turnedAway = await ask();
+      expect(turnedAway.statusCode).toBe(503);
+      expect(turnedAway.json().error).toBe('model_resting');
+      release();
+      for (const response of await Promise.all(running)) expect(response.statusCode).toBe(200);
+      const after = await ask();
+      expect(after.statusCode).toBe(200);
+    } finally {
+      holdSample(null);
+      release();
+    }
   });
 
   test('a model that is down or slow says it is resting', async () => {

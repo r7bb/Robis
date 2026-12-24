@@ -243,8 +243,16 @@ export function setSample(answer: SampleMatches | null) {
   sampleCalls.length = 0;
 }
 
+let sampleHold: Promise<void> | null = null;
+
+/** Keep every sample search waiting until `hold` settles, or answer at once with null. */
+export function holdSample(hold: Promise<void> | null) {
+  sampleHold = hold;
+}
+
 async function sampleStub(title: string, corpus: readonly SampleIssue[]) {
   sampleCalls.push({ title, corpus: [...corpus] });
+  if (sampleHold) await sampleHold;
   return sampleAnswer;
 }
 

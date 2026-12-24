@@ -50,24 +50,24 @@ _fitted_lock = Lock()
 
 
 class _Encoder(Protocol):
-    def fit_transform(self, raw_documents: list[str]) -> Any: ...
-
     def encode(self, texts: list[str]) -> np.ndarray: ...
 
 
 class QueryUncached:
-    """The shared sentence model, keeping the sample's vectors but never a query's.
+    """The shared sentence model, used without its cache for the sample and the query.
 
     `DuplicateFinder` fits on the corpus and transforms the query; the shared
-    model's `transform` caches by text, which is right for a workspace's own
-    issues and wrong for a stranger's words.
+    model's own `fit_transform` and `transform` cache by text, which is right
+    for a workspace's issues and wrong here: a query is a stranger's words,
+    and a corpus sent to this endpoint must not push a workspace's vectors
+    out. The fitted sample is kept by `_finder` instead, at most `MAX_SAMPLES`.
     """
 
     def __init__(self, shared: _Encoder) -> None:
         self._shared = shared
 
     def fit_transform(self, raw_documents: list[str]) -> Any:
-        return self._shared.fit_transform(raw_documents)
+        return self._shared.encode(raw_documents)
 
     def transform(self, raw_documents: list[str]) -> np.ndarray:
         return self._shared.encode(raw_documents)

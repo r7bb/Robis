@@ -250,13 +250,18 @@ The landing page lets anyone try two models without an account:
 | Threat | In the way today | Where |
 | --- | --- | --- |
 | Reading a workspace through the demo | The duplicate search sends the ML service only the fixed public sample of made-up issues (`PUBLIC_SAMPLE_ISSUES`), never a workspace id; the service's `/sample/similar` reads no database, and a match is kept only if it is one of the sample's own issues under its own title. The planner is sent no people and no workspace | `backend/api/src/routes/public-demos.ts`, `robis-ml/robis_ml/sample.py` |
-| Odd or oversized input | Strict bodies (an unknown field is refused): a title of one line up to 140 characters, a description of plain text up to 600, both trimmed; the service checks its own caps again | `shared/contracts/src/http/public-demos.ts` |
-| Keeping the ML service busy | 10 searches and 5 plans a minute per network, 300 and 60 a minute across everyone; 2 seconds for a search and the plan timeout for a plan, then a 503 the page shows as "try the sandbox"; writes from another site are refused like any other | same |
-| A visitor's words kept | Nothing is written to the database (the rate count, in production, holds the network and the route's name only); the clients log a status, never a body; the service logs its route and status only and does not keep the title in the sentence model's cache | `backend/api/src/suggestions.ts`, `robis-ml/robis_ml/sample.py` |
+| Odd or oversized input | A body over 4 KB is refused before it is parsed. Strict bodies (an unknown field is refused): a title of one line up to 140 characters, a description of plain text up to 600, both trimmed, with no control or formatting characters (no reversed direction, no zero width space), no line or paragraph separators and no lone half of a surrogate pair; the service checks looser caps of its own again, as a backstop | `shared/contracts/src/http/public-demos.ts`, `backend/api/src/routes/public-demos.ts` |
+| Keeping the ML service busy | 10 searches and 5 plans a minute per network, 300 and 60 a minute across everyone; at most 2 searches and 2 plans running at once on each API instance, any more turned away at once, so the signed-in composer and planner on the same service keep most of it; at least 2 seconds for a search and the plan timeout for a plan, then a 503 the page shows as "try the sandbox". A browser POST from another site is refused like any other; a script sending no `Origin` is not, and is held to the same counts | same |
+| A visitor's words kept | Nothing they type is written to the database. The rate count, in production, holds the visitor's network address (an IPv4 address or an IPv6 /64) and the route's name, for the minute it counts and until the sweep removes it. The clients log a status, never a body; the service logs its route and status only, and neither the title nor the sample enters the sentence model's shared cache. The planner may use a few of the visitor's words to name the app in task titles, which come back to that visitor only, as text | `backend/api/src/suggestions.ts`, `robis-ml/robis_ml/sample.py` |
 | Reaching another address through the demo | The ML service's address is the operator's (`ML_SERVICE_URL`); nothing a visitor sends is part of a URL | `backend/api/src/suggestions.ts`, `backend/api/src/planner.ts` |
 
-**Left open.** The per-network count can be spread across many addresses;
-the overall count is what bounds that.
+**Left open.** The per-network count can be spread across many addresses,
+and the overall count that bounds that can be used up by one actor holding
+a few dozen of them: the demos then answer "try again in a minute" to
+everyone until they stop. Nothing is exposed and the rest of Robis is not
+affected, but the demos are out of reach meanwhile. A rate rule at
+Cloudflare on `/api/public/*`, or a challenge token on these two routes,
+would close it; neither is in place.
 
 ## The live copy
 

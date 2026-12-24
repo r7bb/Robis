@@ -141,7 +141,7 @@ class RecordingVectorizer:
         return np.array([[1.0, float(len(d) % 3)] for d in docs])
 
 
-def test_with_embeddings_the_sample_is_cached_but_the_visitor_text_is_not() -> None:
+def test_with_embeddings_neither_the_sample_nor_the_visitor_text_enters_the_shared_cache() -> None:
     shared = RecordingVectorizer()
     finder = model.DuplicateFinder(
         [model.Issue(row["id"], row["title"], None) for row in CORPUS],
@@ -151,5 +151,5 @@ def test_with_embeddings_the_sample_is_cached_but_the_visitor_text_is_not() -> N
     finder.query("a private draft title", threshold=0.0)
 
     assert "a private draft title" in shared.encoded
-    assert "a private draft title" not in shared.kept
-    assert len(shared.kept) == len(CORPUS)
+    assert shared.kept == []
+    assert len(shared.encoded) == len(CORPUS) + 1

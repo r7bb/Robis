@@ -48,10 +48,15 @@ export const PUBLIC_SAMPLE_ISSUES: readonly PublicSampleIssue[] = [
   ...SEEDED_TITLES.map((title) => ({ title, board: 'Engineering' })),
 ].map((issue, index) => ({ id: `sample-${String(index + 1).padStart(2, '0')}`, ...issue }));
 
-/** No control characters in a one-line title. */
-const ONE_LINE = /^[^\p{Cc}]*$/u;
-/** No control characters but line breaks and tabs in a description. */
-const PLAIN_TEXT = /^(?:[^\p{Cc}]|[\n\r\t])*$/u;
+/**
+ * No control or formatting characters (a reversed direction, a zero width
+ * space), no line or paragraph separators and no lone half of a surrogate
+ * pair: what a visitor types may come back on the page, and must read as
+ * what it is.
+ */
+const ONE_LINE = /^[^\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]*$/u;
+/** The same, but line breaks and tabs are allowed in a description. */
+const PLAIN_TEXT = /^(?:[^\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]|[\n\r\t])*$/u;
 
 const similarBody = z.strictObject({
   title: z

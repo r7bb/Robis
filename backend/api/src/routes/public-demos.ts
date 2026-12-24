@@ -15,12 +15,47 @@ const PLANS_PER_MINUTE = 5;
 const ALL_SEARCHES_PER_MINUTE = 300;
 const ALL_PLANS_PER_MINUTE = 60;
 const MINUTE_MS = 60_000;
+/**
+ * The largest body read: a title is 140 characters and a description 600,
+ * so anything near this is not a visitor typing, and is refused before it
+ * is parsed rather than after.
+ */
+const BODY_LIMIT_BYTES = 4096;
 
 /** The sample as the service is sent it: ids and titles, nothing else. */
 const SAMPLE = PUBLIC_SAMPLE_ISSUES.map(({ id, title }) => ({ id, title }));
 
 function resting() {
   return new ApiError(503, 'model_resting', 'The model is resting. Try the sandbox instead.');
+}
+
+/**
+ * Demo calls running at once, per route. The ML service also answers the
+ * signed-in composer and planner on the same computer, so the public demos
+ * may only ever take a small share of it: one more is turned away at once.
+ */
+const AT_ONCE = 2;
+
+function busy() {
+  return new ApiError(
+    503,
+    'model_resting',
+    'The model is busy with other visitors. Try again in a moment.',
+  );
+}
+
+/** Runs `work` if fewer than `AT_ONCE` are running on this route, and refuses it otherwise. */
+function atOnce(max: number) {
+  let running = 0;
+  return async <T>(work: () => Promise<T>): Promise<T> => {
+    if (running >= max) throw busy();
+    running += 1;
+    try {
+      return await work();
+    } finally {
+      running -= 1;
+    }
+  };
 }
 
 /** Per network, as the sandbox counts visitors, and across everyone. */
@@ -63,14 +98,21 @@ export async function publicDemoRoutes(
   opts: { suggestions: SuggestionClient; planner: PlanClient },
 ) {
   const { suggestions, planner } = opts;
+  const searching = atOnce(AT_ONCE);
+  const planning = atOnce(AT_ONCE);
 
   serve(
     app,
     contracts['public.similar'],
-    { preHandler: limits('public-similar', SEARCHES_PER_MINUTE, ALL_SEARCHES_PER_MINUTE) },
+    {
+      bodyLimit: BODY_LIMIT_BYTES,
+      preHandler: limits('public-similar', SEARCHES_PER_MINUTE, ALL_SEARCHES_PER_MINUTE),
+    },
     async (request, { body }, reply) => {
       uncached(reply);
-      const found = await suggestions.sample(body.title, SAMPLE, { requestId: request.id });
+      const found = await searching(() =>
+        suggestions.sample(body.title, SAMPLE, { requestId: request.id }),
+      );
       if (!found) throw resting();
       return found;
     },
@@ -79,12 +121,17 @@ export async function publicDemoRoutes(
   serve(
     app,
     contracts['public.plan'],
-    { preHandler: limits('public-plan', PLANS_PER_MINUTE, ALL_PLANS_PER_MINUTE) },
+    {
+      bodyLimit: BODY_LIMIT_BYTES,
+      preHandler: limits('public-plan', PLANS_PER_MINUTE, ALL_PLANS_PER_MINUTE),
+    },
     async (request, { body }, reply) => {
       uncached(reply);
-      const result = await planner.plan(
-        { description: body.description, platform: null, answers: {}, people: [], extras: [] },
-        { requestId: request.id },
+      const result = await planning(() =>
+        planner.plan(
+          { description: body.description, platform: null, answers: {}, people: [], extras: [] },
+          { requestId: request.id },
+        ),
       );
       if (result.kind === 'refused') {
         throw ApiError.badRequest('The planner could not read that description', 'plan_refused');
