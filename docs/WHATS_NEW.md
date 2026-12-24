@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **An issue with no due day says so** (2026-12-24). An issue without a due
+  day showed the browser’s own “mm/dd/yyyy” in its Due row. It now says “No
+  due day”, as quietly as “None” and “No labels” beside it. Click it or use
+  the calendar to pick a day, or tap Today, Tomorrow or Monday.
 - **Every part of the landing’s answer card is readable** (2026-12-24). On
   the landing’s answer card, the parts not answering the question in view
   were faded so much that their small grey labels were hard to read. They

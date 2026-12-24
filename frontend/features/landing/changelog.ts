@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-24',
+    area: 'Product',
+    title: 'An issue with no due day says so',
+    brief:
+      'An issue without a due day showed the browser’s own “mm/dd/yyyy” in its Due row. It now says “No due day”, as quietly as “None” and “No labels” beside it. Click it or use the calendar to pick a day, or tap Today, Tomorrow or Monday.',
+    summary:
+      'The Due row of an issue is a date field. Empty, Chrome and Firefox fill it with “mm/dd/yyyy”, which read like a form to fill in rather than the plain fact that there is no due day yet. Now the empty field reads “No due day” in the same faint colour as the other empty values. The words are only for the eye: clicking or tabbing into the field brings the usual date field back to type into, the calendar button stays where it was, and the quick days still set a day in one tap. Someone who can only read the issue sees “No due day” too.',
+    checked:
+      'Written test first: the empty field says “No due day”, the browser’s placeholder is hidden only while the field is empty and not in use, and the words never block a click or reach a screen reader. Tried on a local copy of the app: the words in place of the placeholder, the typing field back on focus, and Tomorrow setting the day. Lint, typecheck, knip and docs links pass.',
+  },
+  {
+    date: '2026-12-24',
     area: 'Site',
     title: 'Every part of the landing’s answer card is readable',
     brief:

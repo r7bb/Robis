@@ -22,20 +22,31 @@ export function DueField({
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
       <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
-        <input
-          type="date"
-          value={dueOn ?? ''}
-          disabled={!canEdit}
-          onChange={(event) => {
-            // A day half typed reads as empty; only a whole day, or the
-            // field emptied on purpose, is sent.
-            if (!event.target.value && event.target.validity.badInput) return;
-            onChange(event.target.value || null);
-          }}
-          aria-label="Due day"
-          // No day yet reads as the faint "none" it is, not as a form to fill.
-          className={`${VALUE_FIELD} min-w-[7.5rem] flex-1 ${dueOn ? '' : 'text-faint'}`}
-        />
+        <span className="group/due relative flex min-w-[7.5rem] flex-1">
+          <input
+            type="date"
+            value={dueOn ?? ''}
+            disabled={!canEdit}
+            onChange={(event) => {
+              // A day half typed reads as empty; only a whole day, or the
+              // field emptied on purpose, is sent.
+              if (!event.target.value && event.target.validity.badInput) return;
+              onChange(event.target.value || null);
+            }}
+            aria-label="Due day"
+            // Empty and not in use, the browser's own "mm/dd/yyyy" is hidden
+            // under the words below; in use, it shows to type into.
+            className={`${VALUE_FIELD} w-full ${dueOn ? '' : 'text-transparent focus:text-faint'}`}
+          />
+          {!dueOn && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 left-0 flex items-center border border-transparent px-2 text-sm text-faint group-focus-within/due:hidden"
+            >
+              No due day
+            </span>
+          )}
+        </span>
         {dueOn && <DueChip dueOn={dueOn} finished={finished} />}
       </span>
       {canEdit && (

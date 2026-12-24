@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **An issue with no due day says so.** An issue without a due day showed
+  the browser’s own “mm/dd/yyyy” in its Due row. It now says “No due day”,
+  as quietly as “None” and “No labels” beside it. Click it or use the
+  calendar to pick a day, or tap Today, Tomorrow or Monday.
 - **Every part of the landing’s answer card is readable.** On the landing’s
   answer card, the parts not answering the question in view were faded so
   much that their small grey labels were hard to read. They now stay at full
@@ -278,10 +282,6 @@ no write lost and nothing done twice.
   the questions in with a light running across them by itself, and scrolling
   on finishes the sentence. Less scrolling, and it fits a short laptop
   screen.
-- **An issue’s title is its page heading again for screen readers.** On an
-  issue you can edit, the title was a heading made to act as a button, so
-  screen readers stopped treating it as the heading. It is now a heading
-  holding a button, and clicking it still lets you rename the issue.
 
 <!-- latest:end -->
 
