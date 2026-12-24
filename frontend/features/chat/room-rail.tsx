@@ -90,6 +90,8 @@ export function RoomRail({
             <RailRow
               workspaceId={workspaceId}
               tab={tab}
+              // One stop on Tab for the whole list (the open room, else the first); Up and Down move within it.
+              stop={tab.id === (tabs.find((each) => each.here)?.id ?? tabs[0]?.id)}
               drafted={!tab.here && drafts.has(chatDraftBox(tab.id))}
               onPick={() => onSelect(tab.id)}
               onMenu={(at) => setMenu({ at, id: tab.id })}
@@ -154,6 +156,7 @@ function SecondLine({
 function RailRow({
   workspaceId,
   tab,
+  stop,
   drafted,
   onPick,
   onMenu,
@@ -161,6 +164,8 @@ function RailRow({
 }: {
   workspaceId: string;
   tab: RoomTab;
+  /** The list's one stop on Tab. */
+  stop: boolean;
   drafted: boolean;
   onPick: () => void;
   onMenu: (at: MenuPoint) => void;
@@ -173,6 +178,7 @@ function RailRow({
     <button
       type="button"
       data-room-row={tab.id}
+      tabIndex={stop ? 0 : -1}
       aria-current={tab.here ? 'true' : undefined}
       aria-label={drafted ? `${tab.label}, draft` : tab.label}
       onClick={onPick}

@@ -40,6 +40,11 @@ describe('the Chat page on a wide screen', () => {
     expect(rail).toContain('aria-current');
   });
 
+  test('the list is one stop on Tab, the open room, so the conversation is a key away', () => {
+    expect(rail).toContain('tabIndex={stop ? 0 : -1}');
+    expect(rail).toContain('tabs.find((each) => each.here)?.id ?? tabs[0]?.id');
+  });
+
   test('the open room is named at the top of the conversation in place of the tabs', () => {
     expect(body).toContain('rail?: boolean');
     expect(body).toMatch(/rail \? 'lg:hidden' : ''/);
