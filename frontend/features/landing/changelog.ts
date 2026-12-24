@@ -50,7 +50,7 @@ export const CHANGELOG: readonly Entry[] = [
     brief:
       "How it works, What's new, sign in and finishing a sign-up each had a tab that said only Robis. Each now names its page, and the sign-in tab follows a switch to creating an account.",
     summary:
-      "With several of the public pages open, their tabs all read Robis, and so did their lines in history and their bookmarks. How it works, What's new, the sign-in page and the page that finishes a sign-up now say what they are first and Robis after, the way Status, Download and Get started already did. The sign-in page opens on either signing in or creating an account, and its tab says which; switching between the two on the page changes the tab with it. The landing keeps Robis alone, as that is its name.",
+      "With several of the public pages open, their tabs all read Robis, and so did their lines in history and their bookmarks. How it works, What's new, the sign-in page and the page that finishes a sign-up now say what they are first and Robis after, the way Status, Download and Get started already did. The sign-in page opens on either signing in or creating an account, and its tab says which; switching between the two on the page changes the tab with it. A link to one of them shared in a chat or a post now carries the page's own name too, and a shared What's new link says what the page holds instead of the site's general line. The landing keeps Robis alone, as that is its name.",
     checked:
       'Written test first: each title names its page before the site, the sign-in title follows the mode, and each of the four pages sets its own. Lint, typecheck and knip pass, and the titles were read from the live pages after the deploy.',
   },

@@ -30,6 +30,11 @@ describe('page titles', () => {
     expect(source('login/page.tsx')).toContain('title: doorTitle(');
   });
 
+  test('the pages that name themselves also say what they hold when shared', () => {
+    expect(source('whats-new/page.tsx')).toMatch(/description: '[^']+'/);
+    expect(source('how-it-works/layout.tsx')).toMatch(/description:\s+'[^']+'/);
+  });
+
   test('switching between sign in and create an account retitles the tab', () => {
     expect(source('login/login-form.tsx')).toContain('document.title = doorTitle(next)');
   });

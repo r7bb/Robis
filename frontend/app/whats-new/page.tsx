@@ -8,6 +8,7 @@ import { WHATS_NEW_TITLE } from '../../lib/tab-title.ts';
 /** Feed readers find the feed from the page itself. */
 export const metadata: Metadata = {
   title: WHATS_NEW_TITLE,
+  description: 'Everything shipped in Robis, newest first, each with how it was checked.',
   alternates: { types: { 'application/atom+xml': '/whats-new/feed.xml' } },
 };
 
