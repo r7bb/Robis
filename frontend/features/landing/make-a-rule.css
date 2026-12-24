@@ -1,0 +1,54 @@
+/*
+ * Make a rule: the sample issues landing on the board, and the marks the
+ * rule leaves on the ones it acts on.
+ *
+ * Everything rests in its finished state. Motion is added on top only where
+ * the visitor has not asked for less, and Pause motion in the header stops
+ * it as well (`landing-motion.ts`), so a missing animation leaves a plainer
+ * board and never a half-built one.
+ */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Filed one after another into To do; the stagger matches STAGGER_MS. */
+  [data-rule-card][data-drop] {
+    animation: rule-drop 420ms var(--ease) both;
+    animation-delay: calc(var(--i, 0) * 110ms);
+  }
+
+  /* A card the rule moved arrives in its new column from the left. */
+  [data-rule-card][data-arrive] {
+    animation: rule-arrive 480ms var(--ease) both;
+  }
+
+  /* A value the rule changed, or the comment it left, settles in once. */
+  [data-rule-mark] {
+    animation: rule-mark 520ms var(--ease) both;
+  }
+
+  [data-landing][data-motion-paused] [data-rule-card],
+  [data-landing][data-motion-paused] [data-rule-mark] {
+    animation: none;
+  }
+}
+
+@keyframes rule-drop {
+  from {
+    opacity: 0;
+    translate: 0 -1.25rem;
+    scale: 0.97;
+  }
+}
+
+@keyframes rule-arrive {
+  from {
+    opacity: 0;
+    translate: -1rem 0;
+  }
+}
+
+@keyframes rule-mark {
+  from {
+    opacity: 0;
+    scale: 0.8;
+  }
+}

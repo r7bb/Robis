@@ -25,6 +25,7 @@ import {
   AUTOMATION_MAX_DEPTH,
   type AutomationAction,
   type AutomationCondition,
+  conditionsHold,
 } from '@robis/shared';
 import { and, eq } from 'drizzle-orm';
 import { applyIssueUpdate } from '../routes/issue-writes.ts';
@@ -87,26 +88,6 @@ async function issueOf(db: Database, workspaceId: string, issueId: string): Prom
     .where(eq(issueLabels.issueId, issueId));
   const { projectKey, number, ...rest } = row;
   return { ...rest, key: `${projectKey}-${number}`, labels: names.map((l) => l.name) };
-}
-
-/** Whether every condition holds; for a label added, `label` means the added ones. */
-export function matches(
-  conditions: readonly AutomationCondition[],
-  issue: Issue,
-  added: readonly string[] | null,
-): boolean {
-  return conditions.every(({ field, op, value }) => {
-    const wanted = value.toLowerCase();
-    if (field === 'label') {
-      const present = (added ?? issue.labels).some((name) => name.toLowerCase() === wanted);
-      return op === 'is_not' ? !present : present;
-    }
-    const actual = (
-      field === 'assignee' ? (issue.assigneeId ?? 'nobody') : issue[field]
-    ).toLowerCase();
-    if (op === 'contains') return actual.includes(wanted);
-    return op === 'is' ? actual === wanted : actual !== wanted;
-  });
 }
 
 /** Why a rule does not act on this event, or null when it may. */
@@ -285,7 +266,7 @@ async function runRule(db: Database, rule: Rule, event: Event, issue: Issue, job
   const held = holdBack(rule, event, job);
   const outcome =
     held ??
-    (matches(rule.conditions as AutomationCondition[], issue, added)
+    (conditionsHold(rule.conditions as AutomationCondition[], issue, added)
       ? null
       : { outcome: 'unmatched', note: null });
   const actor: AuditActor = { id: rule.id, kind: 'rule', depth: job.depth, requestId: null };

@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
-import { evaluateAutomation, matches } from '@robis/api/automation';
+import { evaluateAutomation } from '@robis/api/automation';
 import { runAutomationJobs } from '@robis/api/automation-runner';
 import {
   AUTOMATION_JOB,
@@ -93,38 +93,6 @@ const runsOf = async (ruleId: string) => {
     .from(automationRuns)
     .where(eq(automationRuns.ruleId, ruleId));
 };
-
-describe('conditions', () => {
-  const issue = {
-    id: 'i',
-    projectId: 'p',
-    key: 'WEB-1',
-    title: 'Login is broken',
-    status: 'TODO',
-    priority: 'URGENT',
-    assigneeId: null,
-    createdBy: null,
-    labels: ['bug'],
-  };
-  test('every condition must hold', () => {
-    expect(matches([{ field: 'priority', op: 'is', value: 'URGENT' }], issue, null)).toBe(true);
-    expect(
-      matches(
-        [
-          { field: 'priority', op: 'is', value: 'urgent' },
-          { field: 'status', op: 'is_not', value: 'TODO' },
-        ],
-        issue,
-        null,
-      ),
-    ).toBe(false);
-    expect(matches([{ field: 'title', op: 'contains', value: 'LOGIN' }], issue, null)).toBe(true);
-    expect(matches([{ field: 'assignee', op: 'is', value: 'nobody' }], issue, null)).toBe(true);
-    expect(matches([{ field: 'label', op: 'is', value: 'Bug' }], issue, null)).toBe(true);
-    // For a label added, only the added labels count.
-    expect(matches([{ field: 'label', op: 'is', value: 'bug' }], issue, ['urgent'])).toBe(false);
-  });
-});
 
 describe('running rules', () => {
   test('a matching rule acts, as itself in the trail; a non-matching one does not', async () => {

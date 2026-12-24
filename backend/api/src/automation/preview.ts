@@ -12,9 +12,10 @@ import {
   AUTOMATION_PREVIEW_DAYS,
   AUTOMATION_PREVIEW_SHOWN,
   type AutomationCondition,
+  conditionsHold,
 } from '@robis/shared';
 import { and, desc, eq, gte, inArray } from 'drizzle-orm';
-import { type Issue, matches } from './evaluate.ts';
+import type { Issue } from './evaluate.ts';
 
 /**
  * Trying a rule before it is saved: the last two weeks' changes of the kind
@@ -145,7 +146,7 @@ export async function previewRule(
     const issue = byId.get(issueId);
     if (!issue) continue;
     const added = rule.trigger === 'issue.label_added' ? (strings(payload.added) ?? []) : null;
-    if (!matches(rule.conditions, asSeen(issue, rule.trigger, payload), added)) continue;
+    if (!conditionsHold(rule.conditions, asSeen(issue, rule.trigger, payload), added)) continue;
     matched += 1;
     if (shown.size < AUTOMATION_PREVIEW_SHOWN && !shown.has(issue.id)) {
       shown.set(issue.id, { id: issue.id, key: issue.key, title: issue.title });
