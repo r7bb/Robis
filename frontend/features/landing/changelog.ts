@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-24',
+    area: 'Product',
+    title: 'An issue’s title is its page heading again for screen readers',
+    brief:
+      'On an issue you can edit, the title was a heading made to act as a button, so screen readers stopped treating it as the heading. It is now a heading holding a button, and clicking it still lets you rename the issue.',
+    summary:
+      'Clicking an issue’s title to rename it worked by giving the heading itself a button’s role. A heading with that role is no longer a heading to a screen reader, so jumping by headings skipped the one thing the page is about. Lighthouse flagged it when we checked the app pages in a sandbox. The heading now holds a plain button with the title in it: it looks and works the same, Enter and Space both start editing, and the heading is announced as the page heading. Someone who can only read the issue still gets the plain heading with no button.',
+    checked:
+      'Written test first: the title is never given a button role, and when it can be edited the heading holds a real button that starts editing. A search of the app found no other element given a button role. Lint, typecheck, knip and docs links pass, and the live issue page was checked again after the deploy.',
+  },
+  {
+    date: '2026-12-24',
     area: 'Site',
     title: 'A shorter, plainer landing page',
     brief:

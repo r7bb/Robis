@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **An issue’s title is its page heading again for screen readers**
+  (2026-12-24). On an issue you can edit, the title was a heading made to
+  act as a button, so screen readers stopped treating it as the heading. It
+  is now a heading holding a button, and clicking it still lets you rename
+  the issue.
 - **A shorter, plainer landing page** (2026-12-24). The landing now tells
   the story in a few screens: what Robis is for, what it does, how to start
   in three steps and a few plain questions. The hands-on demos, the full

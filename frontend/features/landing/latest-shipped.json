@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-12-24",
+    "area": "Product",
+    "title": "An issue’s title is its page heading again for screen readers",
+    "brief": "On an issue you can edit, the title was a heading made to act as a button, so screen readers stopped treating it as the heading. It is now a heading holding a button, and clicking it still lets you rename the issue.",
+    "slug": "an-issues-title-is-its-page-heading-again-for-screen-readers"
+  },
+  {
+    "date": "2026-12-24",
     "area": "Site",
     "title": "A shorter, plainer landing page",
     "brief": "The landing now tells the story in a few screens: what Robis is for, what it does, how to start in three steps and a few plain questions. The hands-on demos, the full list of what it does and the engineering questions moved to How it works.",
@@ -12,12 +19,5 @@
     "title": "See further back on the Activity page",
     "brief": "The Activity page stopped at twenty lines. Show more now adds twenty at a time until the latest hundred changes kept there are all showing.",
     "slug": "see-further-back-on-the-activity-page"
-  },
-  {
-    "date": "2026-12-24",
-    "area": "Product",
-    "title": "A burst of edits is one line on the Activity page too",
-    "brief": "On a workspace's Activity page, several edits or moves one person makes to the same issue within ten minutes of each other now read as one line with a count, so the twenty lines shown reach further back.",
-    "slug": "a-burst-of-edits-is-one-line-on-the-activity-page-too"
   }
 ]

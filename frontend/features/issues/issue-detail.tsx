@@ -315,7 +315,9 @@ export function issueTitleId(issueId: string): string {
  *
  * Extracted from the page because the two states plus the permission check
  * are most of its branching, and a heading that is sometimes a button and
- * sometimes a form reads better named than inlined.
+ * sometimes a form reads better named than inlined. When it can be edited,
+ * the heading holds a button rather than becoming one: a heading given a
+ * button's role stops being a heading to a screen reader.
  */
 function EditableTitle({
   id,
@@ -341,18 +343,23 @@ function EditableTitle({
         id={id}
         // Where a card's title flies to as it opens (issue-morph.ts).
         data-morph-title
-        className={[
-          'break-words text-xl font-medium tracking-tight text-content',
-          canEdit ? 'cursor-text rounded-md px-1 -mx-1 transition-colors hover:bg-content/5' : '',
-        ].join(' ')}
-        onClick={() => canEdit && onStart()}
-        onKeyDown={(event) => {
-          if (canEdit && event.key === 'Enter') onStart();
-        }}
-        // Only interactive when editable, so a guest gets a plain heading.
-        {...(canEdit ? { role: 'button', tabIndex: 0 } : {})}
+        className="break-words text-xl font-medium tracking-tight text-content"
       >
-        {title}
+        {canEdit ? (
+          // A button inside the heading, never a heading turned into a
+          // button, so it is still the page's heading to a screen reader.
+          // A guest gets the plain heading.
+          <button
+            type="button"
+            onClick={onStart}
+            title="Edit the title"
+            className="-mx-1 w-[calc(100%+0.5rem)] cursor-text break-words rounded-md px-1 text-left transition-colors hover:bg-content/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+          >
+            {title}
+          </button>
+        ) : (
+          title
+        )}
       </h1>
     );
   }

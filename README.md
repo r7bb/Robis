@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **An issue’s title is its page heading again for screen readers.** On an
+  issue you can edit, the title was a heading made to act as a button, so
+  screen readers stopped treating it as the heading. It is now a heading
+  holding a button, and clicking it still lets you rename the issue.
 - **A shorter, plainer landing page.** The landing now tells the story in a
   few screens: what Robis is for, what it does, how to start in three steps
   and a few plain questions. The hands-on demos, the full list of what it
@@ -275,10 +279,6 @@ no write lost and nothing done twice.
 - **See further back on the Activity page.** The Activity page stopped at
   twenty lines. Show more now adds twenty at a time until the latest hundred
   changes kept there are all showing.
-- **A burst of edits is one line on the Activity page too.** On a
-  workspace's Activity page, several edits or moves one person makes to the
-  same issue within ten minutes of each other now read as one line with a
-  count, so the twenty lines shown reach further back.
 
 <!-- latest:end -->
 
