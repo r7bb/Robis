@@ -268,16 +268,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **No line between the dark opening and the page below.** The tile columns
+  that rise out of the dark opening now fade into the page below, with no
+  hard line at their feet, on large screens and phones.
 - **A new profile picture shows in your account history.** Changing your
   profile picture is now listed in your account history, so a picture you
   did not change yourself is easy to spot.
 - **Phones get the row of tile columns too.** On phones and small windows,
   the dark Robis opening now ends on the same row of tile columns, which
   sway as you scroll past, in place of a grey blur.
-- **Day rises over the landing as a row of tile columns.** Scrolling from
-  the dark Robis opening to the page below now raises day as a row of paper
-  columns, each capped with a tile of the mark, rising and falling at its
-  own pace.
 
 <!-- latest:end -->
 

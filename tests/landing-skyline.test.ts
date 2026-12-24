@@ -72,9 +72,11 @@ describe('where the scroll does not play the change', () => {
     expect(resting).toMatch(/\[data-skyline\] \{[^}]*display: grid;/);
   });
 
-  test('the night stops at a line for them to stand on', () => {
-    expect(resting).toMatch(/\[data-opening-intro\] \{[^}]*background: rgb\(14 14 16\);/);
-    expect(resting).not.toContain('rgb(14 14 16) 88%');
+  test('the night fades into the paper across their band, with no line at their feet', () => {
+    expect(resting).toMatch(
+      /\[data-opening-intro\] \{[^}]*rgb\(14 14 16\) calc\(100% - var\(--band\) \* 0\.6\),\s*rgb\(var\(--surface\)\)/,
+    );
+    expect(resting).toMatch(/\[data-skyline\] \{[^}]*height: var\(--band\);/);
   });
 
   test('they sway as the edge scrolls past, unless motion is reduced', () => {

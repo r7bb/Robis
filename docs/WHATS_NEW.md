@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **No line between the dark opening and the page below** (2026-12-24). The
+  tile columns that rise out of the dark opening now fade into the page
+  below, with no hard line at their feet, on large screens and phones.
 - **A new profile picture shows in your account history** (2026-12-23).
   Changing your profile picture is now listed in your account history, so a
   picture you did not change yourself is easy to spot.

@@ -90,11 +90,14 @@ describe('one field of dots', () => {
     expect(horizonAt(2)).toEqual(horizonAt(1));
   });
 
-  test('the ground turns to day at the foot of the same band the dots blend across', () => {
+  test('the ground fades to day across the foot of the same band the dots blend across', () => {
     const softness = 1 + HORIZON_SOFTNESS;
     const foot = `calc((var(--day) * ${softness} - ${HORIZON_SOFTNESS}) * 100%)`;
-    // A hard edge: paper below the foot, night above it; the skyline fills the band.
-    expect(css.split(foot).length - 1).toBe(2);
+    // Paper at the foot, night by 60% up the band: no line at the columns' feet.
+    const fade = `calc((var(--day) * ${softness} - ${+(HORIZON_SOFTNESS * 0.4).toFixed(2)}) * 100%)`;
+    expect(css).toContain(`rgb(var(--surface)) ${foot}`);
+    expect(css).toContain(`rgb(14 14 16) ${fade}`);
+    expect(css).not.toContain(`rgb(14 14 16) ${foot}`);
   });
 
   test('it reads the day from the same animation the stylesheet plays', () => {

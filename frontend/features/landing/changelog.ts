@@ -44,6 +44,17 @@ export type Entry = {
 
 export const CHANGELOG: readonly Entry[] = [
   {
+    date: '2026-12-24',
+    area: 'Site',
+    title: 'No line between the dark opening and the page below',
+    brief:
+      'The tile columns that rise out of the dark opening now fade into the page below, with no hard line at their feet, on large screens and phones.',
+    summary:
+      'As you scroll from the dark Robis opening, a row of paper columns capped with the tiles of the mark rises into the night. Behind them the night stopped at a sharp line, which showed between every column as a hard edge across the screen. Now the night fades into the paper across the lower part of the columns, so they stand in the page below and the two screens read as one. The dots of the background were already blending across the same band, and still do.',
+    checked:
+      'Tried on the live landing first at desktop and phone size, at the middle and near the end of the change, before writing it. Unit tests check that the ground is paper at the foot of the band and night only part way up it, that no rule stops the night at the foot any more, and that the phone layout fades across the band of its own columns. The 846 landing and What is new tests pass, with lint, typecheck, knip and the docs link check.',
+  },
+  {
     date: '2026-12-23',
     area: 'Security',
     title: 'A new profile picture shows in your account history',
