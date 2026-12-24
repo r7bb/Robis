@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="imgs/motion-landing.webp" alt="An earlier version of the Robis landing page: the name over a moving field of points" width="100%">
+  <img src="imgs/motion-landing.webp" alt="The Robis landing page, scrolled: the name in the dark, then day rising as columns of tiles into the board below" width="100%">
 </p>
 
 <h1 align="center">Robis</h1>
