@@ -268,15 +268,16 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Search the public pages from the keyboard.** Cmd K, Ctrl K or a slash
+  now opens a search over the public pages: the pages themselves, every part
+  of Robis, the common questions and what shipped lately, each one a press
+  of Enter away.
 - **Cut the wire on the landing itself.** The hands-on offline demo from How
   it works is now on the landing too: edit a card, cut the network, keep
   typing while Mia does, and watch both edits merge when you join it again.
 - **Shipped lately, on the landing.** The landing now ends with the three
   newest things that shipped, in the changelog's own words and dates, each
   opening its entry and how it was checked.
-- **No line between the dark opening and the page below.** The tile columns
-  that rise out of the dark opening now fade into the page below, with no
-  hard line at their feet, on large screens and phones.
 
 <!-- latest:end -->
 
@@ -295,7 +296,8 @@ change) over a small board whose tiles you can drag, the questions a team
 asks all day, what Robis does in four tiles with small moving scenes of
 the app, a card you can edit offline beside a simulated teammate and watch
 merge when you reconnect, the rest of the app at a glance, common
-questions, the three newest things that shipped and the way in. It is a
+questions, the three newest things that shipped and the way in. Cmd K,
+Ctrl K or a slash searches every public page, part and question. It is a
 web app, so there is no app store:
 open it in a browser, on a computer or a phone, or install it from the
 **[Download page](https://robis.me/download)**, which shows the way for the

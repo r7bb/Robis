@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Search the public pages from the keyboard** (2026-12-24). Cmd K, Ctrl K
+  or a slash now opens a search over the public pages: the pages themselves,
+  every part of Robis, the common questions and what shipped lately, each
+  one a press of Enter away.
 - **Cut the wire on the landing itself** (2026-12-24). The hands-on offline
   demo from How it works is now on the landing too: edit a card, cut the
   network, keep typing while Mia does, and watch both edits merge when you

@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-24',
     area: 'Site',
+    title: 'Search the public pages from the keyboard',
+    brief:
+      'Cmd K, Ctrl K or a slash now opens a search over the public pages: the pages themselves, every part of Robis, the common questions and what shipped lately, each one a press of Enter away.',
+    summary:
+      "The app has had a palette for a long time; the public site had only its links. Now Cmd K or Ctrl K, a slash when you are not typing in a field, or the keycap in the header on a large screen opens one field over the page. It finds the pages, the twenty parts of Robis, the landing's questions and the newest changelog entries, matching every word you type against the title and the text under it, with accents and case ignored. Choosing a part features it in the Everything section and puts focus on it; choosing a question opens it and brings it into view; a shipped entry opens on What's new. Everything it searches is already on the site, so nothing is fetched and no account is needed. The arrows move, Enter goes and Escape puts focus back where it was, and a screen reader hears each result as the arrows reach it.",
+    checked:
+      'The search was written test first: matching, ranking, the anchors and the keys that open it have their own tests. The landing tests, lint, typecheck, knip and the full suite pass, and it was used on the live site after the deploy.',
+  },
+  {
+    date: '2026-12-24',
+    area: 'Site',
     title: 'Cut the wire on the landing itself',
     brief:
       'The hands-on offline demo from How it works is now on the landing too: edit a card, cut the network, keep typing while Mia does, and watch both edits merge when you join it again.',

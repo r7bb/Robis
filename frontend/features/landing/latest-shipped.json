@@ -2,6 +2,13 @@
   {
     "date": "2026-12-24",
     "area": "Site",
+    "title": "Search the public pages from the keyboard",
+    "brief": "Cmd K, Ctrl K or a slash now opens a search over the public pages: the pages themselves, every part of Robis, the common questions and what shipped lately, each one a press of Enter away.",
+    "slug": "search-the-public-pages-from-the-keyboard"
+  },
+  {
+    "date": "2026-12-24",
+    "area": "Site",
     "title": "Cut the wire on the landing itself",
     "brief": "The hands-on offline demo from How it works is now on the landing too: edit a card, cut the network, keep typing while Mia does, and watch both edits merge when you join it again.",
     "slug": "cut-the-wire-on-the-landing-itself"
@@ -12,12 +19,5 @@
     "title": "Shipped lately, on the landing",
     "brief": "The landing now ends with the three newest things that shipped, in the changelog's own words and dates, each opening its entry and how it was checked.",
     "slug": "shipped-lately-on-the-landing"
-  },
-  {
-    "date": "2026-12-24",
-    "area": "Site",
-    "title": "No line between the dark opening and the page below",
-    "brief": "The tile columns that rise out of the dark opening now fade into the page below, with no hard line at their feet, on large screens and phones.",
-    "slug": "no-line-between-the-dark-opening-and-the-page-below"
   }
 ]
