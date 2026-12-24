@@ -1,14 +1,16 @@
 'use client';
 
-import { CopyIcon, MagnifyingGlassIcon } from '@phosphor-icons/react';
+import { ArrowRightIcon, CopyIcon, MagnifyingGlassIcon } from '@phosphor-icons/react';
 import {
   contracts,
   DEMO_TITLE_MAX,
   PUBLIC_SAMPLE_ISSUES,
   type PublicSimilarAnswer,
 } from '@robis/shared';
+import Link from 'next/link';
 import { type CSSProperties, type FormEvent, useCallback, useId, useState } from 'react';
 import { call } from '../../lib/api.ts';
+import { tryWithTitleHref } from '../sandbox/carried-issue.ts';
 import {
   boardOf,
   EXAMPLE_TITLES,
@@ -47,13 +49,17 @@ export function CatchTheDuplicate() {
   const id = useId();
   const [title, setTitle] = useState('');
   const [problem, setProblem] = useState<string | null>(null);
+  // What the shown result was checked for, which the field may since have moved on from.
+  const [checked, setChecked] = useState('');
   const { state, run, retry } = useDemoRequest(ask, REFUSED);
 
   const check = useCallback(
     (value: string) => {
       const found = titleProblem(value);
       setProblem(found);
-      if (!found) void run(value.trim());
+      if (found) return;
+      setChecked(value.trim());
+      void run(value.trim());
     },
     [run],
   );
@@ -140,6 +146,7 @@ export function CatchTheDuplicate() {
               {announce(state)}
             </p>
             <Sample matched={state.status === 'done' ? state.answer : null} />
+            {state.status === 'done' ? <FileIt title={checked} /> : null}
           </div>
         </div>
 
@@ -324,5 +331,28 @@ function Sample({ matched }: { matched: PublicSimilarAnswer | null }) {
         ))}
       </div>
     </details>
+  );
+}
+
+/** The way from the sample to a real board: a sandbox whose new issue field starts with this title. */
+function FileIt({ title }: { title: string }) {
+  return (
+    <div className="mt-8 flex flex-col items-start gap-4 rounded-2xl bg-tint-lime px-5 py-5 text-tint-lime-ink sm:flex-row sm:items-center sm:justify-between">
+      <p className="max-w-[50ch] text-sm leading-relaxed">
+        Try it where it runs, in a sandbox for a day: the board opens with this title in the new
+        issue field, and the same model checks it against the demo board&apos;s own issues.
+      </p>
+      <Link
+        href={tryWithTitleHref(title)}
+        className="group inline-flex shrink-0 items-center gap-2 rounded-full bg-tint-lime-ink px-5 py-2.5 text-sm font-medium text-tint-lime transition-transform duration-[var(--quick)] ease-[var(--ease)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+      >
+        File it on a board
+        <ArrowRightIcon
+          aria-hidden="true"
+          weight="bold"
+          className="h-4 w-4 transition-transform duration-[var(--quick)] ease-[var(--ease)] group-hover:translate-x-0.5"
+        />
+      </Link>
+    </div>
   );
 }

@@ -8,6 +8,8 @@ import { filterToQuery } from './board-filter.ts';
 
 /** On a board: open it with the new issue field focused. */
 export const COMPOSE_PARAM = 'new';
+/** With the flag above, what the new issue field starts with (a title carried from the landing). */
+export const TITLE_PARAM = 'title';
 /** On the workspace page: the channel to open. */
 export const CHANNEL_PARAM = 'channel';
 /** On a board: the issue open in the peek over it. */
@@ -33,10 +35,15 @@ export function withParam(
 export function boardHref(
   workspaceId: string,
   projectId: string,
-  { filter = {}, compose = false }: { filter?: BoardFilter; compose?: boolean } = {},
+  {
+    filter = {},
+    compose = false,
+    title = '',
+  }: { filter?: BoardFilter; compose?: boolean; title?: string } = {},
 ): string {
   const params = new URLSearchParams(filterToQuery(filter));
   if (compose) params.set(COMPOSE_PARAM, '1');
+  if (compose && title) params.set(TITLE_PARAM, title);
   const query = params.toString();
   return `/workspaces/${workspaceId}/projects/${projectId}${query ? `?${query}` : ''}`;
 }

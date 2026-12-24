@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-24',
     area: 'Site',
+    title: 'File a checked title on a real board',
+    brief:
+      "After Catch the duplicate checks a title, File it on a board starts a sandbox for a day whose board opens with that title in the new issue field, where the same model checks it against the demo board's own issues.",
+    summary:
+      "Catch the duplicate checks a title against nineteen made-up issues and ended there. Now, like a drafted plan or a rule, the result offers a way on: File it on a board goes to the try page, which says your issue comes with you, and the new sandbox opens on the demo board with the title already in the new issue field and the field focused. As the field is filled the duplicate finder looks through that board's own issues, as it does for anyone filing there. The title travels after the # of the address, cleaned and capped at the landing's 140 characters, and leaves the board's address once the field has it. The try page now reads what any of the three demos sent in one place.",
+    checked:
+      'Written test first: the title round-trips, is capped and cleaned, is read by the board only with the flag that opens the field, and each of the three kinds opens its own page. Lint, typecheck and knip pass, and it was tried on the live site after the deploy.',
+  },
+  {
+    date: '2026-12-24',
+    area: 'Site',
     title: 'Try a rule from the landing on a real board',
     brief:
       "After Make a rule acts on the sample issues, Use this rule starts a sandbox for a day whose rules page opens with the same rule filled in, to see what it would have done on the demo board's last two weeks.",

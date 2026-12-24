@@ -2,6 +2,13 @@
   {
     "date": "2026-12-24",
     "area": "Site",
+    "title": "File a checked title on a real board",
+    "brief": "After Catch the duplicate checks a title, File it on a board starts a sandbox for a day whose board opens with that title in the new issue field, where the same model checks it against the demo board's own issues.",
+    "slug": "file-a-checked-title-on-a-real-board"
+  },
+  {
+    "date": "2026-12-24",
+    "area": "Site",
     "title": "Try a rule from the landing on a real board",
     "brief": "After Make a rule acts on the sample issues, Use this rule starts a sandbox for a day whose rules page opens with the same rule filled in, to see what it would have done on the demo board's last two weeks.",
     "slug": "try-a-rule-from-the-landing-on-a-real-board"
@@ -12,12 +19,5 @@
     "title": "Build a drafted plan on a board",
     "brief": "Under a plan drafted on the landing, Build it on a board starts a sandbox for a day whose planner opens with the same description, ready to assign the tasks and put them on a board.",
     "slug": "build-a-drafted-plan-on-a-board"
-  },
-  {
-    "date": "2026-12-24",
-    "area": "Site",
-    "title": "A mistyped address is offered the page it meant",
-    "brief": "When an address is a near miss for a public page, such as /whatsnew or /dowload, the not-found page now asks whether you meant that page and links to it.",
-    "slug": "a-mistyped-address-is-offered-the-page-it-meant"
   }
 ]

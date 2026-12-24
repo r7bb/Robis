@@ -60,8 +60,9 @@ describe('a plan carried from the landing to a sandbox', () => {
 
   test('the landing offers it under a draft, and the try page reads it', () => {
     expect(read('frontend/features/landing/plan-a-project.tsx')).toContain('tryWithPlanHref(');
-    const form = read('frontend/features/sandbox/try-form.tsx');
-    expect(form).toContain('carriedPlan(window.location.hash)');
-    expect(form).toContain('afterSandboxHref(');
+    expect(read('frontend/features/sandbox/try-form.tsx')).toContain(
+      'readCarried(window.location.hash)',
+    );
+    expect(read('frontend/features/sandbox/carried.ts')).toContain('carriedPlan(hash)');
   });
 });

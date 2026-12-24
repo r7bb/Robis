@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **File a checked title on a real board** (2026-12-24). After Catch the
+  duplicate checks a title, File it on a board starts a sandbox for a day
+  whose board opens with that title in the new issue field, where the same
+  model checks it against the demo board's own issues.
 - **Try a rule from the landing on a real board** (2026-12-24). After Make a
   rule acts on the sample issues, Use this rule starts a sandbox for a day
   whose rules page opens with the same rule filled in, to see what it would

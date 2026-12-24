@@ -8,8 +8,7 @@ import { type FormEvent, useEffect, useState } from 'react';
 import { AuthButton, AuthError, AuthLink, AuthShell } from '../../components/auth-shell.tsx';
 import { ApiError, call } from '../../lib/api.ts';
 import { getSyncEngine } from '../../lib/sync.ts';
-import { afterSandboxHref, carriedPlan } from './carried-plan.ts';
-import { automationsWithRuleHref, carriedRule, carriedRuleSentence } from './carried-rule.ts';
+import { type Carried, carriedDestination, carriedNote, readCarried } from './carried.ts';
 import { noteSandbox } from './sandbox-cookie.ts';
 import { SANDBOX_HOLDS } from './sandbox-model.ts';
 
@@ -32,13 +31,9 @@ export function TryForm() {
   const [confirmed, setConfirmed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
-  // A plan drafted on the landing, read after the first paint since only the browser has the #.
-  const [carried, setCarried] = useState('');
-  const [rule, setRule] = useState<ReturnType<typeof carriedRule>>(null);
-  useEffect(() => {
-    setCarried(carriedPlan(window.location.hash));
-    setRule(carriedRule(window.location.hash));
-  }, []);
+  // What a landing demo sent along, read after the first paint since only the browser has the #.
+  const [carried, setCarried] = useState<Carried | null>(null);
+  useEffect(() => setCarried(readCarried(window.location.hash)), []);
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -58,11 +53,7 @@ export function TryForm() {
       await queryClient.invalidateQueries();
       // Noted for the server, so the sandbox's banner has its room from the first paint.
       noteSandbox(true);
-      router.replace(
-        rule
-          ? automationsWithRuleHref(made.workspaceId, rule)
-          : afterSandboxHref(made.workspaceId, made.projectId, carried),
-      );
+      router.replace(carriedDestination(made.workspaceId, made.projectId, carried));
     } catch (cause) {
       setError(
         cause instanceof ApiError
@@ -103,24 +94,7 @@ export function TryForm() {
           </li>
         ))}
       </ul>
-      {carried ? (
-        <div className="mt-4 rounded-xl border border-line bg-raised px-4 py-3 text-sm">
-          <p className="font-medium text-content">Your plan comes with you</p>
-          <p className="mt-1 line-clamp-3 text-muted">{carried}</p>
-          <p className="mt-2 text-muted">
-            The planner opens with it, ready to assign and put on the board.
-          </p>
-        </div>
-      ) : null}
-      {rule ? (
-        <div className="mt-4 rounded-xl border border-line bg-raised px-4 py-3 text-sm">
-          <p className="font-medium text-content">Your rule comes with you</p>
-          <p className="mt-1 text-muted">{carriedRuleSentence(rule)}</p>
-          <p className="mt-2 text-muted">
-            The rules page opens with it filled in, to try on the demo board's last two weeks.
-          </p>
-        </div>
-      ) : null}
+      {carried ? <CarriedNote carried={carried} /> : null}
       <p className="mt-4 text-sm text-muted">
         After {SANDBOX_HOURS} hours the sandbox and everything in it is removed. You can end it
         sooner, and some things, such as inviting people, need a real account.
@@ -158,5 +132,17 @@ export function TryForm() {
         </AuthButton>
       </form>
     </AuthShell>
+  );
+}
+
+/** What the visitor brought from the landing, and where the sandbox will open with it. */
+function CarriedNote({ carried }: { carried: Carried }) {
+  const note = carriedNote(carried);
+  return (
+    <div className="mt-4 rounded-xl border border-line bg-raised px-4 py-3 text-sm">
+      <p className="font-medium text-content">{note.heading}</p>
+      <p className="mt-1 line-clamp-3 break-words text-muted">{note.body}</p>
+      <p className="mt-2 text-muted">{note.next}</p>
+    </div>
   );
 }

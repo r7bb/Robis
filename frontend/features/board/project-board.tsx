@@ -60,6 +60,7 @@ import { CycleBar } from '../cycles/cycle-bar.tsx';
 import { useCycles } from '../cycles/use-cycles.ts';
 import { usePeek } from '../issues/issue-peek.tsx';
 import { ProjectUpdates } from '../projects/project-updates.tsx';
+import { composingTitle } from '../sandbox/carried-issue.ts';
 import { TwoWindowsPrompt } from '../sandbox/two-windows-prompt.tsx';
 import { SuggestIssue } from '../triage/suggest-issue.tsx';
 import { useTriageOpener } from '../triage/triage-link.tsx';
@@ -323,6 +324,9 @@ export function ProjectBoard({
   const composing = params.get(COMPOSE_PARAM) !== null;
   useEffect(() => {
     if (!composing || !canCreate) return;
+    // A title carried from the landing's duplicate finder starts the field off.
+    const carried = composingTitle(new URLSearchParams(window.location.search));
+    if (carried) setTitle(carried);
     titleField.current?.focus();
     const here = new URLSearchParams(window.location.search);
     const query = keepView(filterToQuery(filterFromParams(here)), here);

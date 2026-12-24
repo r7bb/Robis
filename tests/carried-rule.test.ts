@@ -96,9 +96,10 @@ describe('a rule carried from the landing to a sandbox', () => {
 
   test('the landing offers it, the try page carries it and the rules page fills its form', () => {
     expect(read('frontend/features/landing/make-a-rule.tsx')).toContain('tryWithRuleHref(');
-    const form = read('frontend/features/sandbox/try-form.tsx');
-    expect(form).toContain('carriedRule(window.location.hash)');
-    expect(form).toContain('automationsWithRuleHref(');
+    expect(read('frontend/features/sandbox/try-form.tsx')).toContain(
+      'readCarried(window.location.hash)',
+    );
+    expect(read('frontend/features/sandbox/carried.ts')).toContain('carriedRule(hash)');
     expect(read('frontend/features/automations/rules-view.tsx')).toContain('carriedRule(');
   });
 });

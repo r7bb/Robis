@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **File a checked title on a real board.** After Catch the duplicate checks
+  a title, File it on a board starts a sandbox for a day whose board opens
+  with that title in the new issue field, where the same model checks it
+  against the demo board's own issues.
 - **Try a rule from the landing on a real board.** After Make a rule acts on
   the sample issues, Use this rule starts a sandbox for a day whose rules
   page opens with the same rule filled in, to see what it would have done on
@@ -275,9 +279,6 @@ no write lost and nothing done twice.
 - **Build a drafted plan on a board.** Under a plan drafted on the landing,
   Build it on a board starts a sandbox for a day whose planner opens with
   the same description, ready to assign the tasks and put them on a board.
-- **A mistyped address is offered the page it meant.** When an address is a
-  near miss for a public page, such as /whatsnew or /dowload, the not-found
-  page now asks whether you meant that page and links to it.
 
 <!-- latest:end -->
 
