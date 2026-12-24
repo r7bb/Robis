@@ -1,12 +1,43 @@
 /**
- * The landing's questions and their answers (`faq.tsx` draws them). Plain
- * data, so the public palette (`site-search.ts`) can search them and the
- * tests can read them without React.
+ * The questions and their answers (`faq.tsx` draws them). Plain data, so
+ * the public palette (`site-search.ts`) can search them and the tests can
+ * read them without React.
+ *
+ * Two sets. The landing's are asked by someone who has never used a tool
+ * like this, and answered without a technical word. The engineering ones,
+ * about how it is built, are on How it works.
  */
 
-type Question = { readonly q: string; readonly a: string };
+export type Question = { readonly q: string; readonly a: string };
 
 export const FAQ: readonly Question[] = [
+  {
+    q: 'What is Robis?',
+    a: "A place for a team's work. The tasks on a board, the chat about them, documents, meetings and each person's day are kept together, so nobody has to ask where something is or who has it.",
+  },
+  {
+    q: 'Can I try it before signing up?',
+    a: 'Yes. Try it opens a workspace already in use, with its own board, chat and documents. It is yours for a day without an account, and then it is removed.',
+  },
+  {
+    q: 'Does it cost anything?',
+    a: 'No. Robis is free, and its code is open for anyone to read.',
+  },
+  {
+    q: 'Does it work without the internet?',
+    a: 'Yes. You can keep working on a board with no connection. Your changes are kept on your device and sent when you are back online.',
+  },
+  {
+    q: 'Can I use it for real work?',
+    a: 'You can, but keep a copy of anything you cannot afford to lose. Robis runs on one computer and is backed up every day, but it has no spare server and nobody on call. It is a portfolio project, and signing up needs an invite code for now.',
+  },
+  {
+    q: 'Is my data safe?',
+    a: 'Robis makes no promise about that. Passwords are never stored as you typed them, and only the members of a workspace can see what is in it. Nobody outside the project has checked this.',
+  },
+];
+
+export const ENGINEERING_FAQ: readonly Question[] = [
   {
     q: 'Can I use this for real work?',
     a: 'You can try it: Robis is live at robis.me, with sign-up by invite code, and anyone can try it for a day without an account. It runs on a single computer behind Cloudflare, backed up daily, and over 2,500 tests run on every push, but there is no second server, no on-call and no legal review yet, so it is not ready to hold work you cannot afford to lose. It is a portfolio project built to be read as much as used.',

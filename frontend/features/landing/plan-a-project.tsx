@@ -90,8 +90,8 @@ export function PlanAProject() {
           Plan a project
         </h2>
         <p className="mt-5 max-w-[52ch] text-pretty text-[clamp(1.02rem,1.3vw,1.2rem)] leading-relaxed text-muted">
-          Describe a small app in a sentence or two. The planner Robis uses drafts the work: the
-          tasks, what waits for what, the longest chain, and what it would ask you first.
+          Describe a small app in a sentence or two. Robis drafts the work: the tasks, the order to
+          do them in, and what it would ask you first.
         </p>
 
         <div className="mt-[clamp(2rem,6vh,3.5rem)] grid gap-8 lg:grid-cols-12 lg:gap-12">
@@ -169,11 +169,8 @@ export function PlanAProject() {
         </div>
 
         <ModelNote>
-          Advisory: a draft for a person to edit, not a schedule. A small model Robis trained
-          itself, on generated descriptions, guesses the features and asks when it is unsure; a
-          hand-written catalogue of building blocks and plain scheduling do the rest. On its own
-          test set its first guess was not shown to beat keyword matching, and its questions do most
-          of the work. Nothing is filed or saved.
+          A first draft for you to change, not a schedule. It asks when it is unsure, and its
+          guesses can still be wrong. Nothing is saved.
         </ModelNote>
       </div>
     </section>
@@ -208,8 +205,8 @@ function Result({
           <TreeStructureIcon className="h-6 w-6" weight="bold" />
         </span>
         <p className="max-w-[44ch] text-base text-muted">
-          The draft shows here: every task on one span of days, grouped by the kind of work, with
-          the longest chain marked.
+          The draft shows here: the tasks, grouped by the kind of work, in the order they can be
+          done.
         </p>
       </div>
     );
@@ -272,8 +269,8 @@ function BuildIt({ drafted }: { drafted: string }) {
       className="flex flex-col items-start gap-4 rounded-2xl bg-tint-lime px-5 py-5 text-tint-lime-ink sm:flex-row sm:items-center sm:justify-between"
     >
       <p className="max-w-[46ch] text-sm leading-relaxed">
-        Take it further in a sandbox for a day: the planner opens with this description, to assign
-        the tasks, set a start day and put them on a board.
+        Take it to a real board, in a sandbox that is yours for a day. Your description comes with
+        you.
       </p>
       <Link
         href={tryWithPlanHref(drafted)}

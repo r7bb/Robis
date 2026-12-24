@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-24',
+    area: 'Site',
+    title: 'A shorter, plainer landing page',
+    brief:
+      'The landing now tells the story in a few screens: what Robis is for, what it does, how to start in three steps and a few plain questions. The hands-on demos, the full list of what it does and the engineering questions moved to How it works.',
+    summary:
+      'The landing had grown long: after the story came cutting the wire, the full list of everything Robis does, three hands-on demos, a set of technical questions and the latest things shipped. It now keeps to what someone new to a tool like this needs: the questions a team asks all day, where Robis keeps the answers, four tiles of what it does, a new strip saying how to start in three steps (try it with no account, sign up, bring your team), six questions answered without a technical word, and the way in. Everything else moved to How it works, which now lists it at the top: making a rule, catching a duplicate and planning a project, each with shorter, plainer words, the full list of what Robis does, and the engineering questions. The site search takes you to their new places. The idea of a starting strip came from looking at how other team apps open their pages; nothing was copied.',
+    checked:
+      'Written test first: the landing keeps its story and none of the moved sections, its questions are six at most and use no technical words, the steps are plain and the first needs no account, the engineering questions are kept on How it works, and the site search points to each new place. Lint, typecheck, knip and docs links pass, and it was looked at on the live site after the deploy.',
+  },
+  {
+    date: '2026-12-24',
     area: 'Product',
     title: 'See further back on the Activity page',
     brief:

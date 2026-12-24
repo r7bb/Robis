@@ -223,7 +223,7 @@ function NewRule({ workspaceId, members }: { workspaceId: string; members: Membe
       members={members}
       initial={carried ?? START}
       id="new-rule"
-      heading={carried ? 'A new rule, from the landing' : 'A new rule'}
+      heading={carried ? 'A new rule, brought with you' : 'A new rule'}
       saveLabel="Add the rule"
       saving={create.isPending}
       error={create.error}

@@ -281,7 +281,7 @@ export function MakeARule() {
   return (
     <Chapter>
       <div>
-        <ChapterTitle aside="A rule can act on an issue as it is filed: when the issue matches, the rule moves it, sets its priority, assigns it or comments on it. Build one from choices the rules page offers, file a few sample issues, and see which ones it touches.">
+        <ChapterTitle aside="Tell Robis what to do with new issues, such as moving urgent ones along or giving them to someone. Choose below, then add five sample issues and see what it does.">
           Make a rule, then watch it work
         </ChapterTitle>
 
@@ -343,10 +343,8 @@ export function MakeARule() {
         </div>
 
         <p className="mt-8 max-w-[75ch] text-pretty text-sm leading-relaxed text-faint">
-          This runs in your browser on five sample issues, and nothing is saved. Each issue is
-          checked against your rule by the same function Robis uses on the server. Real rules are
-          set up by a workspace&apos;s administrators, and can also run when an issue changes status
-          or gets a label, tell its assignee or send a webhook.
+          Nothing here is saved: it runs in your browser on five sample issues, checked the same way
+          Robis checks real ones.
         </p>
       </div>
     </Chapter>
@@ -358,8 +356,7 @@ function UseIt({ href }: { href: string }) {
   return (
     <div className="mt-6 flex flex-col items-start gap-4 rounded-2xl bg-tint-lime px-5 py-5 text-tint-lime-ink sm:flex-row sm:items-center sm:justify-between">
       <p className="max-w-[52ch] text-sm leading-relaxed">
-        Try it on a real board in a sandbox for a day: the rules page opens with this rule filled
-        in, to see what it would have done over the demo board&apos;s last two weeks.
+        See what this rule would have done on a real board, in a sandbox that is yours for a day.
       </p>
       <Link
         href={href}

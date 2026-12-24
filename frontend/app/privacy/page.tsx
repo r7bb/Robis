@@ -30,15 +30,15 @@ export default function PrivacyPage() {
         page can make room for the sandbox's notice as it loads; it holds nothing about you, and it
         is removed when the sandbox ends or after a day.
       </p>
-      <h2>Trying the models on the landing page</h2>
+      <h2>Trying the models on How it works</h2>
       <p>
-        The title or description you type into the duplicate finder or the planner on the landing
-        page is sent to the model to answer you, and then dropped: it is not stored or written to
-        the logs. Your network address is counted, for about a minute, to limit how often one
-        network can ask. If you choose to take a drafted plan, a rule you made or a title you
-        checked into a sandbox, it goes with you to the try page in the part of the address your
-        browser does not send. Once you start a sandbox, the sandbox opens with it, and from then on
-        it is treated like anything else you do in that sandbox.
+        The title or description you type into the duplicate finder or the planner on How it works
+        is sent to the model to answer you, and then dropped: it is not stored or written to the
+        logs. Your network address is counted, for about a minute, to limit how often one network
+        can ask. If you choose to take a drafted plan, a rule you made or a title you checked into a
+        sandbox, it goes with you to the try page in the part of the address your browser does not
+        send. Once you start a sandbox, the sandbox opens with it, and from then on it is treated
+        like anything else you do in that sandbox.
       </p>
       <h2>Inside a workspace</h2>
       <p>

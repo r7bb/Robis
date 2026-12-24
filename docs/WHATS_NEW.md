@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A shorter, plainer landing page** (2026-12-24). The landing now tells
+  the story in a few screens: what Robis is for, what it does, how to start
+  in three steps and a few plain questions. The hands-on demos, the full
+  list of what it does and the engineering questions moved to How it works.
 - **See further back on the Activity page** (2026-12-24). The Activity page
   stopped at twenty lines. Show more now adds twenty at a time until the
   latest hundred changes kept there are all showing.

@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-12-24",
+    "area": "Site",
+    "title": "A shorter, plainer landing page",
+    "brief": "The landing now tells the story in a few screens: what Robis is for, what it does, how to start in three steps and a few plain questions. The hands-on demos, the full list of what it does and the engineering questions moved to How it works.",
+    "slug": "a-shorter-plainer-landing-page"
+  },
+  {
+    "date": "2026-12-24",
     "area": "Product",
     "title": "See further back on the Activity page",
     "brief": "The Activity page stopped at twenty lines. Show more now adds twenty at a time until the latest hundred changes kept there are all showing.",
@@ -12,12 +19,5 @@
     "title": "A burst of edits is one line on the Activity page too",
     "brief": "On a workspace's Activity page, several edits or moves one person makes to the same issue within ten minutes of each other now read as one line with a count, so the twenty lines shown reach further back.",
     "slug": "a-burst-of-edits-is-one-line-on-the-activity-page-too"
-  },
-  {
-    "date": "2026-12-24",
-    "area": "Product",
-    "title": "A burst of edits is one line in an issue's history",
-    "brief": "When one person makes several edits or moves to an issue within ten minutes of each other, its history shows them as one line naming everything they changed, instead of a stack of near copies.",
-    "slug": "a-burst-of-edits-is-one-line-in-an-issues-history"
   }
 ]

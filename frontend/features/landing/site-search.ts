@@ -1,7 +1,7 @@
 import { isPaletteShortcut } from '../../lib/commands.ts';
 import { fold } from '../../lib/fold.ts';
 import { PARTS } from './everything-copy.ts';
-import { FAQ } from './faq-copy.ts';
+import { ENGINEERING_FAQ, FAQ } from './faq-copy.ts';
 import LATEST_SHIPPED from './latest-shipped.json';
 import { REPO } from './repo.ts';
 import { shippedOn } from './shipped-on.ts';
@@ -41,9 +41,9 @@ const PAGES: readonly SiteItem[] = [
   { title: 'Home', hint: 'The overview', href: '/', body: 'landing start front' },
   {
     title: 'How it works',
-    hint: 'The engineering',
+    hint: 'Demos and the engineering',
     href: '/how-it-works',
-    body: 'architecture stack decisions design sync crdt',
+    body: 'architecture stack decisions design sync crdt demos try',
   },
   {
     title: 'Cut the wire',
@@ -54,19 +54,19 @@ const PAGES: readonly SiteItem[] = [
   {
     title: 'Make a rule',
     hint: 'Try an automation',
-    href: '/#make-a-rule',
+    href: '/how-it-works#make-a-rule',
     body: 'automation rules workflow when then try',
   },
   {
     title: 'Catch the duplicate',
     hint: 'Try the duplicate finder',
-    href: '/#catch-the-duplicate',
+    href: '/how-it-works#catch-the-duplicate',
     body: 'duplicates similar issues model machine learning ml embeddings try',
   },
   {
     title: 'Plan a project',
     hint: 'Try the planner',
-    href: '/#plan-a-project',
+    href: '/how-it-works#plan-a-project',
     body: 'planner plan tasks project model machine learning ml try',
   },
   {
@@ -106,7 +106,7 @@ export const SITE_ITEMS: readonly SiteItem[] = [
     title: part.title,
     hint: part.group,
     body: part.line,
-    href: `/#${PART_ANCHOR}${entrySlug(part.title)}`,
+    href: `/how-it-works#${PART_ANCHOR}${entrySlug(part.title)}`,
   })),
   ...FAQ.map((question) => ({
     id: `question-${entrySlug(question.q)}`,
@@ -114,6 +114,14 @@ export const SITE_ITEMS: readonly SiteItem[] = [
     title: question.q,
     body: question.a,
     href: `/#${QUESTION_ANCHOR}${entrySlug(question.q)}`,
+  })),
+  ...ENGINEERING_FAQ.map((question) => ({
+    id: `question-${entrySlug(question.q)}`,
+    group: 'Questions' as const,
+    title: question.q,
+    hint: 'Engineering',
+    body: question.a,
+    href: `/how-it-works#${QUESTION_ANCHOR}${entrySlug(question.q)}`,
   })),
   ...LATEST_SHIPPED.map((entry) => ({
     id: `shipped-${entrySlug(entry.title)}`,

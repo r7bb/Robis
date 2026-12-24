@@ -15,7 +15,7 @@ const read = (path: string) => readFileSync(join(import.meta.dir, '..', path), '
 const hashOf = (href: string) => href.slice(href.indexOf('#'));
 
 /** A rule made on the landing goes with the visitor into a sandbox's rules page. */
-describe('a rule carried from the landing to a sandbox', () => {
+describe('a rule carried from How it works to a sandbox', () => {
   test('travels after the #, and comes back as the same draft', () => {
     const draft = draftFor({ field: 'priority', value: 'URGENT', action: 'set_status' });
     const href = tryWithRuleHref(draft);

@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A shorter, plainer landing page.** The landing now tells the story in a
+  few screens: what Robis is for, what it does, how to start in three steps
+  and a few plain questions. The hands-on demos, the full list of what it
+  does and the engineering questions moved to How it works.
 - **See further back on the Activity page.** The Activity page stopped at
   twenty lines. Show more now adds twenty at a time until the latest hundred
   changes kept there are all showing.
@@ -275,10 +279,6 @@ no write lost and nothing done twice.
   workspace's Activity page, several edits or moves one person makes to the
   same issue within ten minutes of each other now read as one line with a
   count, so the twenty lines shown reach further back.
-- **A burst of edits is one line in an issue's history.** When one person
-  makes several edits or moves to an issue within ten minutes of each other,
-  its history shows them as one line naming everything they changed, instead
-  of a stack of near copies.
 
 <!-- latest:end -->
 
@@ -295,11 +295,13 @@ rises as a row of columns, each capped with a tile of the mark and fading
 into the page below; then "Where your team fixes the bug" (the last words
 change) over a small board whose tiles you can drag, the questions a team
 asks all day, what Robis does in four tiles with small moving scenes of
-the app, a card you can edit offline beside a simulated teammate and watch
-merge when you reconnect, the rest of the app at a glance, a rule you
-can build and watch act on sample issues, the duplicate finder and the
-planner to try on your own words, common
-questions, the three newest things that shipped and the way in. Cmd K,
+the app, how to start in three steps, a few plain questions and the way
+in. It is kept short on purpose; the hands-on parts are on
+**[How it works](https://robis.me/how-it-works)**: a card you can edit
+offline and watch merge when you reconnect, a rule you can build and
+watch act on sample issues, the duplicate finder and the planner to try
+on your own words, everything Robis does at a glance, and the
+engineering questions. Cmd K,
 Ctrl K or a slash searches every public page, part and question. It is a
 web app, so there is no app store:
 open it in a browser, on a computer or a phone, or install it from the

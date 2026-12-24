@@ -22,7 +22,7 @@ const read = (path: string) => readFileSync(join(import.meta.dir, '..', path), '
 const hashOf = (href: string) => href.slice(href.indexOf('#'));
 
 /** A title checked on the landing goes with the visitor to a sandbox board's new issue field. */
-describe('an issue title carried from the landing to a sandbox', () => {
+describe('an issue title carried from How it works to a sandbox', () => {
   test('travels after the #, and comes back cleaned and trimmed', () => {
     const href = tryWithTitleHref('  Login page crashes & burns  ');
     expect(href.startsWith('/try#')).toBe(true);

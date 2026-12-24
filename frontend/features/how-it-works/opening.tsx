@@ -32,6 +32,18 @@ const JUMPS: readonly { href: string; label: string; about: string; tint: Tint }
     tint: 'amber',
   },
   {
+    href: '#make-a-rule',
+    label: 'Try the smart parts',
+    about: 'Make a rule, catch a repeat, plan a project.',
+    tint: 'coral',
+  },
+  {
+    href: '#everything',
+    label: 'Everything it does',
+    about: 'Every part of Robis, a line each.',
+    tint: 'sage',
+  },
+  {
     href: '#under-the-hood',
     label: 'Under the hood',
     about: 'The services, the decisions and the gaps still open.',

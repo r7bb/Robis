@@ -84,8 +84,8 @@ export function CatchTheDuplicate() {
           Catch the duplicate
         </h2>
         <p className="mt-5 max-w-[52ch] text-pretty text-[clamp(1.02rem,1.3vw,1.2rem)] leading-relaxed text-muted">
-          Write an issue title. The same duplicate finder the issue composer uses checks it against{' '}
-          {PUBLIC_SAMPLE_ISSUES.length} made-up issues and shows any it might repeat.
+          Type the title of a new issue. Robis checks it against {PUBLIC_SAMPLE_ISSUES.length}{' '}
+          made-up issues and shows any that look like the same thing.
         </p>
 
         <div className="mt-[clamp(2rem,6vh,3.5rem)] grid gap-8 lg:grid-cols-12 lg:gap-12">
@@ -150,12 +150,7 @@ export function CatchTheDuplicate() {
           </div>
         </div>
 
-        <ModelNote>
-          Advisory, like every hint in Robis: it suggests, and a person decides. The model is small
-          and runs on Robis's own server: a sentence model (MiniLM) where it is installed, word
-          matching (TF-IDF) where it is not. The sample is made up, and your title goes to the model
-          and nowhere else.
-        </ModelNote>
+        <ModelNote>It only suggests, and you decide. Your title is checked and not kept.</ModelNote>
       </div>
     </section>
   );
@@ -186,9 +181,7 @@ function Result({
         >
           <CopyIcon className="h-6 w-6" weight="bold" />
         </span>
-        <p className="max-w-[40ch] text-base text-muted">
-          Possible duplicates show here, each with its score and the bar it had to clear.
-        </p>
+        <p className="max-w-[40ch] text-base text-muted">Issues that look like yours show here.</p>
       </div>
     );
   }
@@ -339,8 +332,7 @@ function FileIt({ title }: { title: string }) {
   return (
     <div className="mt-8 flex flex-col items-start gap-4 rounded-2xl bg-tint-lime px-5 py-5 text-tint-lime-ink sm:flex-row sm:items-center sm:justify-between">
       <p className="max-w-[50ch] text-sm leading-relaxed">
-        Try it where it runs, in a sandbox for a day: the board opens with this title in the new
-        issue field, and the same model checks it against the demo board&apos;s own issues.
+        Try it on a real board, in a sandbox that is yours for a day. Your title comes with you.
       </p>
       <Link
         href={tryWithTitleHref(title)}

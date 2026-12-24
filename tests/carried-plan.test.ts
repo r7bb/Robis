@@ -13,7 +13,7 @@ const PROJECT = 'ded76e38-c704-4f09-9fa8-e1905f6e9d86';
 const read = (path: string) => readFileSync(join(import.meta.dir, '..', path), 'utf8');
 
 /** A plan drafted on the landing goes with the visitor into a sandbox's planner. */
-describe('a plan carried from the landing to a sandbox', () => {
+describe('a plan carried from How it works to a sandbox', () => {
   test('travels after the #, so the description is never sent with the page request', () => {
     const href = tryWithPlanHref('A recipe site, with photos & search?');
     expect(href.startsWith('/try#')).toBe(true);

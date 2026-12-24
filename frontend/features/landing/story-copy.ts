@@ -74,3 +74,21 @@ export const FEATURES: readonly Feature[] = [
     tint: 'lilac',
   },
 ];
+
+export type Step = { title: string; body: string };
+
+/** How someone starts, in the order they would: shown under the feature tiles (`three-steps.tsx`). */
+export const STEPS: readonly Step[] = [
+  {
+    title: 'Try it',
+    body: 'Open a workspace that is already in use, with a board, chat and documents. No account needed, and it is yours for a day.',
+  },
+  {
+    title: 'Sign up',
+    body: 'Make an account with your email address. For now that needs an invite code.',
+  },
+  {
+    title: 'Bring your team',
+    body: 'Start a workspace of your own and invite the people you work with.',
+  },
+];

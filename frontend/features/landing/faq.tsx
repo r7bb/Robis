@@ -2,7 +2,7 @@
 
 import { TINT_CLASSES, type Tint } from '../../lib/tints.ts';
 import { Chapter, ChapterTitle } from './chapter.tsx';
-import { FAQ } from './faq-copy.ts';
+import type { Question } from './faq-copy.ts';
 import { Reveal } from './motion.tsx';
 import { anchorIndex, QUESTION_ANCHOR } from './site-search.ts';
 import { useAnchor } from './use-anchor.ts';
@@ -37,14 +37,14 @@ const questionId = (q: string) => `${QUESTION_ANCHOR}${entrySlug(q)}`;
  * An address naming a question (`#question-is-my-data-secure`, from the
  * site palette) opens that tab, brings it into view and puts focus on it.
  */
-function useQuestionAnchor() {
+function useQuestionAnchor(questions: readonly Question[]) {
   useAnchor((hash) => {
     const index = anchorIndex(
       hash,
       QUESTION_ANCHOR,
-      FAQ.map((item) => item.q),
+      questions.map((item) => item.q),
     );
-    const item = index === null ? undefined : FAQ[index];
+    const item = index === null ? undefined : questions[index];
     const details = item ? document.getElementById(questionId(item.q)) : null;
     if (!(details instanceof HTMLDetailsElement)) return;
     details.open = true;
@@ -55,25 +55,38 @@ function useQuestionAnchor() {
   });
 }
 
-export function Faq() {
-  useQuestionAnchor();
+/**
+ * One set of questions under a heading: the landing's plain ones, or the
+ * engineering ones on How it works.
+ */
+export function Faq({
+  questions,
+  id,
+  title,
+  aside,
+}: {
+  questions: readonly Question[];
+  /** The chapter's anchor. */
+  id: string;
+  title: string;
+  aside: string;
+}) {
+  useQuestionAnchor(questions);
   return (
-    <Chapter id="questions">
+    <Chapter id={id}>
       <div className="grid gap-[clamp(2.5rem,5vw,5rem)] lg:grid-cols-12">
         {/* The heading stays in view while the questions scroll past it. */}
         <div className="lg:col-span-4">
           <div className="lg:sticky lg:top-28">
-            <ChapterTitle aside="Including the ones with an awkward answer.">
-              Questions
-            </ChapterTitle>
+            <ChapterTitle aside={aside}>{title}</ChapterTitle>
           </div>
         </div>
 
         <div data-tints="bright" className="lg:col-span-8">
-          {FAQ.map((item, index) => {
+          {questions.map((item, index) => {
             const tint = TINT_CLASSES[TAB_TINTS[index % TAB_TINTS.length] ?? 'lime'];
             // Each sits inside its own Reveal, so the stack's ends are told by index.
-            const last = index === FAQ.length - 1;
+            const last = index === questions.length - 1;
             return (
               <Reveal key={item.q} delay={index * 50}>
                 <details

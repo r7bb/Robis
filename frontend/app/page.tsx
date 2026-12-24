@@ -5,24 +5,16 @@ import { useQuery } from '@tanstack/react-query';
 import { GeistSans } from 'geist/font/sans';
 import type { CSSProperties } from 'react';
 import { Answers } from '../features/landing/answers.tsx';
-import { CHAPTER_BG } from '../features/landing/chapter-frame.ts';
-import { Everything } from '../features/landing/everything.tsx';
 import { Faq } from '../features/landing/faq.tsx';
+import { FAQ } from '../features/landing/faq-copy.ts';
 import { Features } from '../features/landing/features.tsx';
 import { SiteFooter } from '../features/landing/footer.tsx';
 import { Hero } from '../features/landing/hero.tsx';
 import { useMotionPaused } from '../features/landing/landing-motion.ts';
-import { Latest } from '../features/landing/latest.tsx';
-import {
-  LazyCatchTheDuplicate,
-  LazyCutTheWire,
-  LazyMakeARule,
-  LazyPlanAProject,
-  WhenNear,
-} from '../features/landing/lazy.tsx';
 import { PublicHeader } from '../features/landing/public-header.tsx';
 import { Pulled } from '../features/landing/pulled.tsx';
 import { Closing } from '../features/landing/sections.tsx';
+import { ThreeSteps } from '../features/landing/three-steps.tsx';
 import { useOnScreen, useUnderHeader } from '../features/landing/use-scroll.ts';
 import { call } from '../lib/api.ts';
 
@@ -35,10 +27,13 @@ import { call } from '../lib/api.ts';
  * 2. The page goes dark and the questions a team asks all day pile up.
  * 3. A lime circle opens into the answer, with the real app behind tabs.
  * 4. What it does, card by card, each with a piece of the real app.
- * 5. Questions, then a dark band with the way in.
+ * 5. How to start, in three steps.
+ * 6. A few plain questions, then a dark band with the way in.
  *
- * The engineering chapters (the live paragraph, the stack, the decisions)
- * live on How it works, where a reader who wants them goes looking.
+ * Kept short on purpose, for someone who has never used a tool like this.
+ * Everything else (the hands-on demos, the full list of what Robis does,
+ * cutting the wire, the engineering questions) lives on How it works,
+ * where a reader who wants it goes looking.
  *
  * Every screenshot is the real app. There is no customer logo wall,
  * because Robis has no customers and inventing some would be the one
@@ -56,7 +51,6 @@ export default function Home() {
   // The header turns dark while a dark section is behind it.
   const [pulledRef, underPulled] = useUnderHeader<HTMLDivElement>();
   const [closingRef, underClosing] = useUnderHeader<HTMLElement>();
-  const [wireRef, underWire] = useUnderHeader<HTMLElement>();
   // One way in on screen at a time: the header's button steps aside while
   // the hero's or the closing band's own buttons are in view. Not during the
   // opening, though, when the hero's buttons are on the stage but not shown.
@@ -97,7 +91,7 @@ export default function Home() {
         ctaHidden={ctaHidden}
         current="/"
         overlay
-        dark={underDusk || underPulled || underWire || underClosing}
+        dark={underDusk || underPulled || underClosing}
         pauseMotion
       />
 
@@ -114,57 +108,13 @@ export default function Home() {
         <Pulled stageRef={pulledRef} />
         <Answers />
         <Features />
-        {/* The page's claim about offline, made by the visitor. */}
-        <div className="bg-surface px-[clamp(0.5rem,1.5vw,1.25rem)]">
-          <WhenNear
-            fallback={
-              <div aria-hidden="true" className="min-h-[46rem] rounded-[2rem] bg-surface-deep" />
-            }
-          >
-            <LazyCutTheWire sectionRef={wireRef} />
-          </WhenNear>
-        </div>
-        <Everything />
-        {/* The automations, made by the visitor on sample cards. */}
-        <WhenNear
-          id="make-a-rule"
-          className="scroll-mt-20"
-          fallback={
-            <div
-              aria-hidden="true"
-              className={`min-h-[116rem] md:min-h-[84rem] lg:min-h-[71rem] ${CHAPTER_BG}`}
-            />
-          }
-        >
-          <LazyMakeARule />
-        </WhenNear>
-        {/* The two models, tried by the visitor against the live service. */}
-        <WhenNear
-          id="catch-the-duplicate"
-          className="scroll-mt-20"
-          fallback={
-            <div
-              aria-hidden="true"
-              className="min-h-[88rem] md:min-h-[76rem] lg:min-h-[54rem] bg-surface"
-            />
-          }
-        >
-          <LazyCatchTheDuplicate />
-        </WhenNear>
-        <WhenNear
-          id="plan-a-project"
-          className="scroll-mt-20"
-          fallback={
-            <div
-              aria-hidden="true"
-              className="min-h-[96rem] md:min-h-[84rem] lg:min-h-[65rem] bg-surface"
-            />
-          }
-        >
-          <LazyPlanAProject />
-        </WhenNear>
-        <Faq />
-        <Latest />
+        <ThreeSteps />
+        <Faq
+          questions={FAQ}
+          id="questions"
+          title="Questions"
+          aside="Short answers, including the ones that are no."
+        />
         <Closing href={href} label={label} sectionRef={closingRef} ctaRef={closingCtaRef} />
       </main>
 

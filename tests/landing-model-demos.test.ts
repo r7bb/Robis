@@ -220,7 +220,8 @@ describe('the demos’ own pages', () => {
       expect(source).not.toMatch(/\b(blue|indigo)-\d/);
     }
     for (const source of files) {
-      expect(source).toMatch(/advisory/i);
+      // Each says, in plain words, that it only suggests and a person decides.
+      expect(source).toMatch(/only suggests, and you decide|a first draft for you to change/i);
       expect(source).toContain('ModelNote');
       expect(source).toContain("import './model-demos.css'");
       expect(source).toContain('aria-live="polite"');

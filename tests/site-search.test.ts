@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PARTS } from '@robis/web/features/landing/everything-copy.ts';
-import { FAQ } from '@robis/web/features/landing/faq-copy.ts';
+import { ENGINEERING_FAQ, FAQ } from '@robis/web/features/landing/faq-copy.ts';
 import LATEST from '@robis/web/features/landing/latest-shipped.json';
 import { REPO } from '@robis/web/features/landing/repo.ts';
 import {
@@ -34,7 +34,7 @@ describe('what the site palette holds', () => {
     const count = sections.reduce((sum, section) => sum + section.items.length, 0);
     expect(count).toBe(SITE_ITEMS.length);
     expect(groupOf('', 'Parts of Robis')).toHaveLength(PARTS.length);
-    expect(groupOf('', 'Questions')).toHaveLength(FAQ.length);
+    expect(groupOf('', 'Questions')).toHaveLength(FAQ.length + ENGINEERING_FAQ.length);
     expect(groupOf('', 'Shipped lately')).toHaveLength(LATEST.length);
   });
 
@@ -57,28 +57,34 @@ describe('what the site palette holds', () => {
     expect(pages.filter((page) => page.external)).toHaveLength(1);
   });
 
-  test('the try-it sections on the landing are found, each by an anchor the page draws before it loads', () => {
-    const page = readFileSync(join(import.meta.dir, '../frontend/app/page.tsx'), 'utf8');
+  test('the try-it sections on How it works are found, each by an anchor the page draws before it loads', () => {
+    const page = readFileSync(
+      join(import.meta.dir, '../frontend/app/how-it-works/page.tsx'),
+      'utf8',
+    );
     for (const [query, anchor] of [
       ['make a rule', 'make-a-rule'],
       ['duplicate', 'catch-the-duplicate'],
       ['planner', 'plan-a-project'],
     ] as const) {
       const pages = groupOf(query, 'Pages');
-      expect(pages.map((item) => item.href)).toContain(`/#${anchor}`);
+      expect(pages.map((item) => item.href)).toContain(`/how-it-works#${anchor}`);
       expect(page).toContain(`<WhenNear\n          id="${anchor}"`);
     }
   });
 
-  test('a part goes to its place in the Everything section, a question to its tab', () => {
+  test('a part goes to its place in Everything on How it works, a question to its tab on its page', () => {
     const parts = groupOf('', 'Parts of Robis');
     expect(parts.map((part) => part.href)).toEqual(
-      PARTS.map((part) => `/#${PART_ANCHOR}${entrySlug(part.title)}`),
+      PARTS.map((part) => `/how-it-works#${PART_ANCHOR}${entrySlug(part.title)}`),
     );
     const questions = groupOf('', 'Questions');
-    expect(questions.map((question) => question.href)).toEqual(
-      FAQ.map((question) => `/#${QUESTION_ANCHOR}${entrySlug(question.q)}`),
-    );
+    expect(questions.map((question) => question.href)).toEqual([
+      ...FAQ.map((question) => `/#${QUESTION_ANCHOR}${entrySlug(question.q)}`),
+      ...ENGINEERING_FAQ.map(
+        (question) => `/how-it-works#${QUESTION_ANCHOR}${entrySlug(question.q)}`,
+      ),
+    ]);
   });
 
   test('a shipped entry opens its own entry on What’s new', () => {
