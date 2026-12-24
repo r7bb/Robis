@@ -7,6 +7,7 @@ import { chatDraftBox } from '../../lib/kept-draft.ts';
 import { usePinnedRooms } from '../../lib/pinned-rooms.ts';
 import { formatDaySeparator, formatTime, isSameDay } from '../../lib/time.ts';
 import { useKeptDraftBoxes } from '../../lib/use-kept-draft.ts';
+import { useMyId } from '../../lib/use-people.ts';
 import { NewRoom } from './room-tab-tools.tsx';
 import { previewOf, type RoomTab, roomTabs, tabOrder } from './room-tabs.ts';
 import { Badge, tabMenuChoices, useLatestMessage } from './room-tabs.tsx';
@@ -145,11 +146,12 @@ function SecondLine({
   topic,
 }: {
   drafted: boolean;
-  last: { authorName: string; body: string; image: unknown } | null;
+  last: { authorId: string; authorName: string; body: string; image: unknown } | null;
   topic: string | null;
 }) {
+  const myId = useMyId();
   if (drafted) return <span className="font-medium text-accent-soft">Draft</span>;
-  return <>{last ? previewOf(last) : (topic ?? 'No messages yet')}</>;
+  return <>{last ? previewOf(last, myId) : (topic ?? 'No messages yet')}</>;
 }
 
 /** One room in the list: its mark, name and newest message, and on the right when and how many wait. */

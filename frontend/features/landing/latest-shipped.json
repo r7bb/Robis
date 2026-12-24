@@ -2,6 +2,13 @@
   {
     "date": "2026-12-24",
     "area": "Product",
+    "title": "A room you wrote in last says “You”",
+    "brief": "In the list of rooms and a room tab’s preview, your own newest message now reads “You: …” instead of your name, as chat apps list it.",
+    "slug": "a-room-you-wrote-in-last-says-you"
+  },
+  {
+    "date": "2026-12-24",
+    "area": "Product",
     "title": "Chat has a page of its own, laid out like a chat app",
     "brief": "Chat is now in the sidebar. On a wide screen it lists every room down the left with its newest message, and the open room has a proper header. In every room, a person’s face now sits beside the first of their messages, level with their name.",
     "slug": "chat-has-a-page-of-its-own-laid-out-like-a-chat-app"
@@ -12,12 +19,5 @@
     "title": "A poll closing at a time you pick starts at a real time",
     "brief": "Choosing “At a time I pick” for when a poll closes showed an empty field reading “mm/dd/yyyy, --:--”. It now starts at nine tomorrow morning, ready to change or keep.",
     "slug": "a-poll-closing-at-a-time-you-pick-starts-at-a-real-time"
-  },
-  {
-    "date": "2026-12-24",
-    "area": "Product",
-    "title": "Two more day fields say what they are for",
-    "brief": "Adding a day off and asking for something from a chat message both had a day field that showed only “mm/dd/yyyy”. They now read “Pick a day” and “No day yet”, like the due and release fields.",
-    "slug": "two-more-day-fields-say-what-they-are-for"
   }
 ]

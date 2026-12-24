@@ -114,6 +114,14 @@ describe('what a room’s tab says', () => {
     expect(long.length).toBeLessThanOrEqual('Ada: '.length + 90);
     expect(long.endsWith('\u2026')).toBe(true);
   });
+
+  test('your own last message is headed "You", as chat apps list it', () => {
+    const mine = { authorId: 'me', authorName: 'Visitor', body: 'On it', image: null };
+    expect(previewOf(mine, 'me')).toBe('You: On it');
+    expect(previewOf({ ...mine, body: '', image: { id: 'x' } }, 'me')).toBe('You sent a picture');
+    expect(previewOf(mine, 'someone-else')).toBe('Visitor: On it');
+    expect(previewOf(mine)).toBe('Visitor: On it');
+  });
 });
 
 describe('pinned rooms kept on this device', () => {

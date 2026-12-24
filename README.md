@@ -268,6 +268,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A room you wrote in last says “You”.** In the list of rooms and a room
+  tab’s preview, your own newest message now reads “You: …” instead of your
+  name, as chat apps list it.
 - **Chat has a page of its own, laid out like a chat app.** Chat is now in
   the sidebar. On a wide screen it lists every room down the left with its
   newest message, and the open room has a proper header. In every room, a
@@ -277,10 +280,6 @@ no write lost and nothing done twice.
   a time I pick” for when a poll closes showed an empty field reading
   “mm/dd/yyyy, --:--”. It now starts at nine tomorrow morning, ready to
   change or keep.
-- **Two more day fields say what they are for.** Adding a day off and asking
-  for something from a chat message both had a day field that showed only
-  “mm/dd/yyyy”. They now read “Pick a day” and “No day yet”, like the due
-  and release fields.
 
 <!-- latest:end -->
 

@@ -19,6 +19,7 @@ import { usePinnedRooms } from '../../lib/pinned-rooms.ts';
 import { edgeFade } from '../../lib/scroll-edges.ts';
 import { useBumpOnRise } from '../../lib/use-bump-on-rise.ts';
 import { useKeptDraftBoxes } from '../../lib/use-kept-draft.ts';
+import { useMyId } from '../../lib/use-people.ts';
 import { useScrollEdges } from '../../lib/use-scroll-edges.ts';
 import { roomChoices } from './room-choices.ts';
 import { AllRooms, NewRoom } from './room-tab-tools.tsx';
@@ -364,6 +365,7 @@ export function useLatestMessage(workspaceId: string, channelId: string) {
 function RoomPreview({ workspaceId, peek }: { workspaceId: string; peek: Peek }) {
   const latest = useLatestMessage(workspaceId, peek.tab.id);
   const last = latest.data?.messages[0] ?? null;
+  const myId = useMyId();
   const facts = peek.drafted ? [...peek.tab.facts, 'Draft'] : peek.tab.facts;
   const left = Math.min(peek.left, (typeof window === 'undefined' ? 0 : window.innerWidth) - 296);
   return (
@@ -391,7 +393,9 @@ function RoomPreview({ workspaceId, peek }: { workspaceId: string; peek: Peek })
       <div className="mt-2 rounded-lg bg-surface/70 px-2.5 py-2">
         {last ? (
           <>
-            <p className="line-clamp-2 text-[13px] leading-snug text-content">{previewOf(last)}</p>
+            <p className="line-clamp-2 text-[13px] leading-snug text-content">
+              {previewOf(last, myId)}
+            </p>
             <p className="mt-1 tabular-nums text-faint">{formatClock(new Date(last.createdAt))}</p>
           </>
         ) : latest.isPending ? (

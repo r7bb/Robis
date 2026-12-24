@@ -137,11 +137,16 @@ export function heldOrder(tabs: readonly RoomTab[], held: readonly string[] | nu
 const PREVIEW_MAX = 90;
 
 /**
- * A room's last message as its preview says it: the writer's first name and
- * the words, cut short with an ellipsis, or that it was a picture.
+ * A room's last message as its preview says it: the writer's first name (or
+ * "You" for the reader's own, given `myId`) and the words, cut short with an
+ * ellipsis, or that it was a picture.
  */
-export function previewOf(message: { authorName: string; body: string; image: unknown }): string {
-  const who = message.authorName.trim().split(/\s+/)[0] || 'Someone';
+export function previewOf(
+  message: { authorId?: string; authorName: string; body: string; image: unknown },
+  myId: string | null = null,
+): string {
+  const mine = myId !== null && message.authorId === myId;
+  const who = mine ? 'You' : message.authorName.trim().split(/\s+/)[0] || 'Someone';
   const words = message.body.replace(/\s+/g, ' ').trim();
   if (!words) return message.image ? `${who} sent a picture` : `${who} wrote`;
   const cut = words.length > PREVIEW_MAX ? `${words.slice(0, PREVIEW_MAX - 1).trimEnd()}…` : words;

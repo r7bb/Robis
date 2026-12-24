@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-24',
     area: 'Product',
+    title: 'A room you wrote in last says “You”',
+    brief:
+      'In the list of rooms and a room tab’s preview, your own newest message now reads “You: …” instead of your name, as chat apps list it.',
+    summary:
+      'The list of rooms on the Chat page, and the preview that opens when you rest on a room’s tab, show each room’s newest message with who wrote it. When that was you, it now says “You: …” (or “You sent a picture”) rather than your own first name, so it is plain at a glance whether a room is waiting on someone else.',
+    checked:
+      'Written test first: your own message is headed “You”, a picture of yours says “You sent a picture”, and anyone else’s keeps their first name. Seen on the live demo workspace before the change, where it read “Visitor: …”. Lint, typecheck, knip and docs links pass.',
+  },
+  {
+    date: '2026-12-24',
+    area: 'Product',
     title: 'Chat has a page of its own, laid out like a chat app',
     brief:
       'Chat is now in the sidebar. On a wide screen it lists every room down the left with its newest message, and the open room has a proper header. In every room, a person’s face now sits beside the first of their messages, level with their name.',

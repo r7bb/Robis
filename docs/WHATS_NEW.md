@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A room you wrote in last says “You”** (2026-12-24). In the list of rooms
+  and a room tab’s preview, your own newest message now reads “You: …”
+  instead of your name, as chat apps list it.
 - **Chat has a page of its own, laid out like a chat app** (2026-12-24).
   Chat is now in the sidebar. On a wide screen it lists every room down the
   left with its newest message, and the open room has a proper header. In
