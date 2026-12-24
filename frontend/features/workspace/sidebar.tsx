@@ -360,6 +360,7 @@ function MoreLinks({ workspaceId }: { workspaceId: string }) {
   const links = (
     [
       ['feed', 'nav.feed'],
+      ['chat', 'nav.chat'],
       ['spaces', 'nav.spaces'],
       ['meetings', 'nav.meetings'],
       ['calendar', 'nav.calendar'],

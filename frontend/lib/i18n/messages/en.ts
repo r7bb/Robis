@@ -10,6 +10,7 @@ export const en = {
   // The workspace's sidebar.
   'nav.direct': 'Direct messages',
   'nav.feed': 'Feed',
+  'nav.chat': 'Chat',
   'nav.spaces': 'Spaces',
   'nav.meetings': 'Meetings',
   'nav.calendar': 'Calendar',

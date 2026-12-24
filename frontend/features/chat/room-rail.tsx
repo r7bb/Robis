@@ -1,0 +1,213 @@
+'use client';
+
+import { BellSlashIcon, PushPinSimpleIcon } from '@phosphor-icons/react';
+import { type KeyboardEvent, useRef, useState } from 'react';
+import { ActionMenu, type MenuPoint } from '../../components/action-menu.tsx';
+import { chatDraftBox } from '../../lib/kept-draft.ts';
+import { usePinnedRooms } from '../../lib/pinned-rooms.ts';
+import { formatDaySeparator, formatTime, isSameDay } from '../../lib/time.ts';
+import { useKeptDraftBoxes } from '../../lib/use-kept-draft.ts';
+import { NewRoom } from './room-tab-tools.tsx';
+import { previewOf, type RoomTab, roomTabs, tabOrder } from './room-tabs.ts';
+import { Badge, tabMenuChoices, useLatestMessage } from './room-tabs.tsx';
+import type { ChannelSummary } from './types.ts';
+
+/**
+ * Every room down the left of a wide Chat page, as chat apps on the web
+ * list their conversations: each row a room's name, its newest message
+ * and when it came, and what waits there. In the same order as the tabs
+ * (#general, pinned, waiting, quiet, muted). Up and Down move along them;
+ * a right click or Shift-F10 opens a room's menu; + makes a room. Hidden
+ * below the wide breakpoint, where the tabs do this.
+ */
+export function RoomRail({
+  workspaceId,
+  rooms,
+  unread,
+  muted,
+  openId,
+  onSelect,
+  canCreate,
+  creating,
+  createError,
+  onCreate,
+  onMarkRead,
+  onMute,
+  linkOf,
+}: {
+  workspaceId: string;
+  rooms: readonly ChannelSummary[];
+  unread: ReadonlyMap<string, number>;
+  muted: ReadonlySet<string>;
+  openId: string | null;
+  onSelect: (id: string) => void;
+  canCreate: boolean;
+  creating: boolean;
+  createError: string | null;
+  onCreate: (name: string) => Promise<unknown>;
+  onMarkRead: (channelIds: string[]) => void;
+  onMute: (channelId: string, mute: boolean) => void;
+  linkOf: (channelId: string) => string;
+}) {
+  const { pinned, toggle } = usePinnedRooms(workspaceId);
+  const list = useRef<HTMLUListElement>(null);
+  const [menu, setMenu] = useState<{ at: MenuPoint; id: string } | null>(null);
+  const drafts = useKeptDraftBoxes(rooms.map((room) => chatDraftBox(room.id)));
+  const tabs = tabOrder(roomTabs(rooms, unread, muted, openId, pinned), pinned);
+  const menuTab = tabs.find((tab) => tab.id === menu?.id);
+  const choices = menuTab
+    ? tabMenuChoices(menuTab, { onSelect, onMarkRead, onMute, onPin: toggle, linkOf })
+    : [];
+
+  const onKey = (event: KeyboardEvent<HTMLButtonElement>, tab: RoomTab) => {
+    if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
+      event.preventDefault();
+      const box = event.currentTarget.getBoundingClientRect();
+      setMenu({ at: { x: box.left + 16, y: box.bottom }, id: tab.id });
+      return;
+    }
+    const rows = [...(list.current?.querySelectorAll<HTMLElement>('[data-room-row]') ?? [])];
+    const to = stepAlong(event.key, rows.indexOf(event.currentTarget), rows.length);
+    if (to === null) return;
+    event.preventDefault();
+    rows[to]?.focus();
+  };
+
+  return (
+    <nav
+      aria-label="Rooms"
+      className="hidden w-64 shrink-0 flex-col border-r border-line bg-surface lg:flex xl:w-72"
+    >
+      <div className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-line pl-4 pr-2">
+        <h2 className="text-sm font-semibold text-content">Rooms</h2>
+        {canCreate ? (
+          <NewRoom creating={creating} createError={createError} onCreate={onCreate} />
+        ) : null}
+      </div>
+      <ul ref={list} className="min-h-0 flex-1 space-y-0.5 overflow-y-auto overscroll-contain p-2">
+        {tabs.map((tab) => (
+          <li key={tab.id}>
+            <RailRow
+              workspaceId={workspaceId}
+              tab={tab}
+              drafted={!tab.here && drafts.has(chatDraftBox(tab.id))}
+              onPick={() => onSelect(tab.id)}
+              onMenu={(at) => setMenu({ at, id: tab.id })}
+              onKey={(event) => onKey(event, tab)}
+            />
+          </li>
+        ))}
+      </ul>
+      <ActionMenu
+        at={menu?.at ?? null}
+        actions={choices}
+        label="Room actions"
+        onClose={() => setMenu(null)}
+      />
+    </nav>
+  );
+}
+
+/** Where Up, Down, Home and End move the focus along the rooms; null for other keys. */
+function stepAlong(key: string, at: number, count: number): number | null {
+  if (count === 0 || at < 0) return null;
+  if (key === 'ArrowDown') return Math.min(at + 1, count - 1);
+  if (key === 'ArrowUp') return Math.max(at - 1, 0);
+  if (key === 'Home') return 0;
+  if (key === 'End') return count - 1;
+  return null;
+}
+
+/** When a room's newest message came, short: its time today, else "Yesterday" or the day. */
+function whenListed(at: string, now: Date): string {
+  return isSameDay(at, now) ? formatTime(at) : formatDaySeparator(at, now);
+}
+
+/** A row's ink: colour for news alone, the open room on a tint, muted rooms faint. */
+function rowLook(tab: RoomTab) {
+  const news = tab.waiting > 0;
+  const name = news || tab.here ? 'font-semibold text-content' : 'text-content';
+  return {
+    row: tab.here ? 'bg-content/[0.07]' : 'hover:bg-content/[0.04]',
+    mark: news ? 'bg-accent/15 text-accent-soft' : 'bg-content/[0.06] text-faint',
+    name: tab.muted && !news ? 'text-faint' : name,
+    when: news ? 'font-medium text-accent-soft' : 'text-faint',
+    line: news ? 'text-muted' : 'text-faint',
+  };
+}
+
+/** What a row says under the name: a draft waiting, else the newest message, else the topic. */
+function SecondLine({
+  drafted,
+  last,
+  topic,
+}: {
+  drafted: boolean;
+  last: { authorName: string; body: string; image: unknown } | null;
+  topic: string | null;
+}) {
+  if (drafted) return <span className="font-medium text-accent-soft">Draft</span>;
+  return <>{last ? previewOf(last) : (topic ?? 'No messages yet')}</>;
+}
+
+/** One room in the list: its mark, name and newest message, and on the right when and how many wait. */
+function RailRow({
+  workspaceId,
+  tab,
+  drafted,
+  onPick,
+  onMenu,
+  onKey,
+}: {
+  workspaceId: string;
+  tab: RoomTab;
+  drafted: boolean;
+  onPick: () => void;
+  onMenu: (at: MenuPoint) => void;
+  onKey: (event: KeyboardEvent<HTMLButtonElement>) => void;
+}) {
+  const latest = useLatestMessage(workspaceId, tab.id);
+  const last = latest.data?.messages[0] ?? null;
+  const look = rowLook(tab);
+  return (
+    <button
+      type="button"
+      data-room-row={tab.id}
+      aria-current={tab.here ? 'true' : undefined}
+      aria-label={drafted ? `${tab.label}, draft` : tab.label}
+      onClick={onPick}
+      onContextMenu={(event) => {
+        if (event.shiftKey) return;
+        event.preventDefault();
+        onMenu({ x: event.clientX, y: event.clientY });
+      }}
+      onKeyDown={onKey}
+      className={`grid w-full grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-x-3 rounded-lg px-2 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-soft ${look.row}`}
+    >
+      <span
+        aria-hidden="true"
+        className={`row-span-2 flex size-9 items-center justify-center rounded-lg text-base font-semibold ${look.mark}`}
+      >
+        #
+      </span>
+      <span className={`flex min-w-0 items-center gap-1 text-sm ${look.name}`}>
+        <span className="truncate">{tab.name}</span>
+        {tab.pinned ? (
+          <PushPinSimpleIcon aria-hidden="true" size={11} className="shrink-0 text-faint" />
+        ) : null}
+        {tab.muted ? (
+          <BellSlashIcon aria-hidden="true" size={11} className="shrink-0 text-faint" />
+        ) : null}
+      </span>
+      <span aria-hidden="true" className={`text-[11px] tabular-nums ${look.when}`}>
+        {last ? whenListed(last.createdAt, new Date()) : ''}
+      </span>
+      <span aria-hidden="true" className={`min-w-0 truncate text-xs ${look.line}`}>
+        <SecondLine drafted={drafted} last={last} topic={tab.topic} />
+      </span>
+      <span aria-hidden="true" className="flex justify-end">
+        <Badge tab={tab} />
+      </span>
+    </button>
+  );
+}

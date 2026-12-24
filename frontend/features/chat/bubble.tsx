@@ -19,7 +19,7 @@ import type { Delivery } from './receipts.ts';
 /**
  * The parts of a message bubble that a room (message-row.tsx) and a direct
  * conversation (direct/direct-bubble.tsx) share, so the two draw alike:
- * the row, the bubble and its tail, the face beside a run's last bubble,
+ * the row, the bubble and its tail, the face beside a run's first bubble,
  * the name in its owner's colour, the time and ticks in the corner, and
  * reactions that pop in.
  */
@@ -31,9 +31,10 @@ type Author = { authorId: string; authorName: string };
 type Stamped = { createdAt: string; editedAt: string | null; pinnedAt: string | null };
 
 /**
- * One message's row, as WhatsApp and iMessage draw them: yours on the
+ * One message's row, as chat apps on the web draw a group: yours on the
  * right in the lime family, everyone else's on the left on a raised card,
- * their face beside the last of a run. The row stays the full width of the
+ * their face beside the first of a run, level with their name and the
+ * bubble's point, so the three read as one. The row stays the full width of the
  * list: a long press, a right click and a swipe to reply all find it
  * (`[data-message-row]`), wherever the bubble is.
  */
@@ -43,7 +44,6 @@ export function BubbleRow({
   avatar,
   mine,
   first,
-  lastOfRun,
   editing,
   mentionsMe = false,
   name,
@@ -56,10 +56,8 @@ export function BubbleRow({
   avatar: AvatarRef;
   /** Your own: on the right, lime. */
   mine: boolean;
-  /** The first of its run: it carries the tail, and the name when one is shown. */
+  /** The first of its run: it carries the tail, the name when one is shown, and the author's face. */
   first: boolean;
-  /** The last of its run: the author's face sits beside it. */
-  lastOfRun: boolean;
   /** Its words open to change now: the bubble takes the full width. */
   editing: boolean;
   /** It @names the reader: the bubble is ringed. */
@@ -81,7 +79,7 @@ export function BubbleRow({
       data-mine={mine || undefined}
       className={`group relative flex flex-wrap items-end gap-x-2 rounded-xl px-1 [-webkit-touch-callout:none] touch-pan-y data-[reply-ready]:bg-accent/10 ${mine ? 'flex-row-reverse' : ''} ${first ? 'pt-2' : 'pt-0.5'}`}
     >
-      {mine ? null : <FaceSlot author={author} avatar={avatar} shown={lastOfRun} />}
+      {mine ? null : <FaceSlot author={author} avatar={avatar} shown={first} />}
 
       <div
         className={`flex min-w-0 max-w-[85%] flex-col sm:max-w-[75%] ${mine ? 'items-end' : 'items-start'} ${editing ? 'w-full' : ''}`}
@@ -106,7 +104,7 @@ function bubbleLook(mine: boolean, first: boolean, editing: boolean): string {
   return `relative min-w-[4.5rem] max-w-full rounded-2xl px-3 pt-1.5 pb-1.5 text-content shadow-sm group-data-[mentions-me]:ring-1 group-data-[mentions-me]:ring-accent-soft ${fill} ${corner} ${editing ? 'w-full' : ''}`;
 }
 
-/** Beside someone else's bubbles: the same left edge for every one, their face by the last of a run. */
+/** Beside someone else's bubbles: the same left edge for every one, their face by the first of a run. */
 function FaceSlot({
   author,
   avatar,
@@ -117,7 +115,7 @@ function FaceSlot({
   shown: boolean;
 }) {
   return (
-    <span className="mb-0.5 inline-flex w-8 shrink-0 self-end">
+    <span className="inline-flex w-8 shrink-0 self-start">
       {shown ? (
         <StoryRing userId={author.authorId} name={author.authorName} inline>
           <Avatar name={author.authorName} seed={author.authorId} avatar={avatar} size="md" />

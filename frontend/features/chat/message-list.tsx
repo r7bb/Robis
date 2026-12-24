@@ -324,7 +324,6 @@ export function MessageList({
                       status={statuses.get(message.authorId) ?? null}
                       facts={facts.get(message.authorId) ?? {}}
                       grouped={!run.first}
-                      lastOfRun={run.last}
                       mine={mine}
                       delivery={deliveryFor(message)}
                       receipt={receiptFor(message)}
@@ -475,7 +474,7 @@ export function DaySeparator({ at }: { at: string }) {
     <li
       data-day-separator
       // A card with no band behind it: the messages pass under it, as in WhatsApp.
-      className="pointer-events-none sticky top-0 z-10 flex justify-center py-2"
+      className="pointer-events-none sticky top-0 z-10 flex justify-center py-3"
     >
       <span className="rounded-full bg-raised px-3 py-1 text-xs font-medium text-muted shadow-sm">
         {formatDaySeparator(at)}

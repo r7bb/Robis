@@ -164,7 +164,6 @@ export function DirectTranscript({
                       avatar={avatars.get(message.authorId) ?? null}
                       mine={mine}
                       first={run.first}
-                      lastOfRun={run.last}
                       group={group}
                       delivery={mine ? deliveryOf(message.createdAt, readers) : null}
                       receipt={

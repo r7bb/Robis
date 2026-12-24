@@ -110,19 +110,7 @@ export function RoomTabs({
 
   const menuTab = tabs.find((tab) => tab.id === menu?.id);
   const choices = menuTab
-    ? roomChoices(menuTab, {
-        open: () => onSelect(menuTab.id),
-        markRead: () => onMarkRead([menuTab.id]),
-        mute: (on) => onMute(menuTab.id, on),
-        pin: menuTab.name === HOME_ROOM ? null : () => toggle(menuTab.id),
-        copyLink:
-          typeof navigator !== 'undefined' && navigator.clipboard
-            ? () =>
-                navigator.clipboard.writeText(
-                  new URL(linkOf(menuTab.id), window.location.origin).href,
-                )
-            : null,
-      })
+    ? tabMenuChoices(menuTab, { onSelect, onMarkRead, onMute, onPin: toggle, linkOf })
     : [];
 
   const onKey = (event: KeyboardEvent<HTMLButtonElement>, tab: RoomTab) => {
@@ -207,6 +195,30 @@ export function RoomTabs({
   );
 }
 
+/** What a room's own menu offers, in the tabs and in the list of rooms alike. */
+export function tabMenuChoices(
+  tab: RoomTab,
+  acts: {
+    onSelect: (id: string) => void;
+    onMarkRead: (channelIds: string[]) => void;
+    onMute: (channelId: string, mute: boolean) => void;
+    onPin: (channelId: string) => void;
+    linkOf: (channelId: string) => string;
+  },
+) {
+  return roomChoices(tab, {
+    open: () => acts.onSelect(tab.id),
+    markRead: () => acts.onMarkRead([tab.id]),
+    mute: (on) => acts.onMute(tab.id, on),
+    pin: tab.name === HOME_ROOM ? null : () => acts.onPin(tab.id),
+    copyLink:
+      typeof navigator !== 'undefined' && navigator.clipboard
+        ? () =>
+            navigator.clipboard.writeText(new URL(acts.linkOf(tab.id), window.location.origin).href)
+        : null,
+  });
+}
+
 /** Where Left, Right, Home and End move the focus along the tabs; null for other keys. */
 function stepTo(key: string, at: number, count: number): number | null {
   if (count === 0 || at < 0) return null;
@@ -250,7 +262,7 @@ function useOpenBar(
   return bar;
 }
 
-function Badge({ tab }: { tab: RoomTab }) {
+export function Badge({ tab }: { tab: RoomTab }) {
   const bump = useBumpOnRise(tab.waiting);
   if (!tab.badge) return null;
   return (
@@ -332,8 +344,11 @@ function TabButton({
   );
 }
 
-/** The newest message in a room, read when its preview opens and kept fresh by chat's own events. */
-function useLatestMessage(workspaceId: string, channelId: string) {
+/**
+ * The newest message in a room, kept fresh by chat's own events: read when
+ * a tab's preview opens, and for each row in the list of rooms.
+ */
+export function useLatestMessage(workspaceId: string, channelId: string) {
   return useQuery({
     queryKey: ['messages', workspaceId, channelId, 'latest'],
     queryFn: () =>

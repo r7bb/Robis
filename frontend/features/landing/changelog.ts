@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-24',
     area: 'Product',
+    title: 'Chat has a page of its own, laid out like a chat app',
+    brief:
+      'Chat is now in the sidebar. On a wide screen it lists every room down the left with its newest message, and the open room has a proper header. In every room, a person’s face now sits beside the first of their messages, level with their name.',
+    summary:
+      'Chat now has its own place in the sidebar. On a wide screen the page is laid out the way chat apps on the web are: every room listed down the left, each with its newest message, when it came and how many wait, and the open room named over its conversation with its topic, actions and people. Up and Down move along the rooms, and a right click or Shift-F10 opens a room’s menu. On a phone, and in the chat beside the board, the rooms stay as tabs. In rooms and direct messages, a person’s face now sits beside the first message of a run, level with their name and the bubble’s point, instead of at the bottom of the run, and the day label has room above and below it so it no longer touches a message.',
+    checked:
+      'Written test first: the face sits by the first bubble at its top, the day label is spaced, the list of rooms shows each room’s newest message and moves with Up and Down, the room header replaces the tabs on a wide screen, and the sidebar and the command palette lead to Chat in English and Spanish. Seen live on a demo workspace after deploying. Lint, typecheck, knip and docs links pass.',
+  },
+  {
+    date: '2026-12-24',
+    area: 'Product',
     title: 'A poll closing at a time you pick starts at a real time',
     brief:
       'Choosing “At a time I pick” for when a poll closes showed an empty field reading “mm/dd/yyyy, --:--”. It now starts at nine tomorrow morning, ready to change or keep.',

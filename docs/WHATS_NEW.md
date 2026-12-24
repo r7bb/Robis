@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Chat has a page of its own, laid out like a chat app** (2026-12-24).
+  Chat is now in the sidebar. On a wide screen it lists every room down the
+  left with its newest message, and the open room has a proper header. In
+  every room, a person’s face now sits beside the first of their messages,
+  level with their name.
 - **A poll closing at a time you pick starts at a real time** (2026-12-24).
   Choosing “At a time I pick” for when a poll closes showed an empty field
   reading “mm/dd/yyyy, --:--”. It now starts at nine tomorrow morning, ready

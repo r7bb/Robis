@@ -29,7 +29,6 @@ export function DirectBubble({
   avatar,
   mine,
   first,
-  lastOfRun,
   group,
   delivery,
   receipt,
@@ -44,10 +43,8 @@ export function DirectBubble({
   avatar: AvatarRef;
   /** Written by the reader: on the right, lime, with ticks. */
   mine: boolean;
-  /** The first of its run: the tail, and in a group the name. */
+  /** The first of its run: the tail, the face, and in a group the name. */
   first: boolean;
-  /** The last of its run: the author's face beside it. */
-  lastOfRun: boolean;
   /** Three or more people: the others' runs are headed by their names. */
   group: boolean;
   /** Your own message's ticks; null on anyone else's. */
@@ -77,7 +74,6 @@ export function DirectBubble({
       avatar={avatar}
       mine={mine}
       first={first}
-      lastOfRun={lastOfRun}
       editing={editing !== null}
       name={
         nameShown({ first, mine, group }) ? (

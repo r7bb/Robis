@@ -58,6 +58,7 @@ export type WorkspaceSources = {
 /** The places in a workspace, by name, with the words people use for them. */
 const PAGES = [
   { path: 'feed', title: 'Feed', keywords: ['posts', 'stories', 'home'] },
+  { path: 'chat', title: 'Chat', keywords: ['rooms', 'channels', 'messages', 'talk'] },
   { path: 'insights', title: 'Insights', keywords: ['flow', 'health', 'charts', 'stats'] },
   { path: 'calendar', title: 'Calendar', keywords: ['dates', 'due', 'schedule'] },
   { path: 'meetings', title: 'Meetings', keywords: ['call', 'agenda'] },

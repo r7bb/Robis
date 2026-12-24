@@ -8,6 +8,7 @@ import type { MessageKey } from './en.ts';
 export const es: Record<MessageKey, string> = {
   'nav.direct': 'Mensajes directos',
   'nav.feed': 'Novedades',
+  'nav.chat': 'Chat',
   'nav.spaces': 'Espacios',
   'nav.meetings': 'Reuniones',
   'nav.calendar': 'Calendario',

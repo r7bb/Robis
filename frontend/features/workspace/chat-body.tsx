@@ -13,6 +13,7 @@ import { PinnedList } from '../chat/message-pins.tsx';
 import { MuteRoom } from '../chat/mute-room.tsx';
 import { PeopleStack } from '../chat/people-stack.tsx';
 import { RoomInsights } from '../chat/room-insights.tsx';
+import { RoomRail } from '../chat/room-rail.tsx';
 import { roomTabs, stepRoom, tabOrder } from '../chat/room-tabs.ts';
 import { RoomTabs } from '../chat/room-tabs.tsx';
 import type { ChannelSummary } from '../chat/types.ts';
@@ -154,6 +155,7 @@ export function ChatBody({
   keysActive,
   headerEnd = null,
   messagesRef,
+  rail = false,
 }: FrameChat & {
   /** Whether the room keys (Alt-Shift-Down, Shift-Escape) are heard. */
   keysActive: boolean;
@@ -161,6 +163,11 @@ export function ChatBody({
   headerEnd?: ReactNode;
   /** The box holding the conversation, so the message box can be focused. */
   messagesRef?: Ref<HTMLDivElement>;
+  /**
+   * On a wide screen, every room listed down the left and the open one
+   * named over the conversation, in place of the tabs (the Chat page).
+   */
+  rail?: boolean;
 }) {
   const createRoom = useCreateChannel(workspaceId);
   const unread = useUnread(workspaceId);
@@ -176,57 +183,136 @@ export function ChatBody({
   const heldByKeys = useRoomStepKey(keysActive, order, openId, onSelect);
   useMarkAllReadKey(keysActive, rooms, unread, openId, (ids) => markAllRead.mutate(ids));
 
-  return (
-    <>
-      <header className="shrink-0 border-b border-line">
-        <div className="flex h-11 items-stretch gap-1 border-b border-line pl-1.5 pr-2">
-          <RoomTabs
-            workspaceId={workspaceId}
-            rooms={rooms}
-            unread={unread}
-            muted={muted}
-            openId={openId}
-            onSelect={onSelect}
-            canCreate={can(role, 'channel:create')}
-            creating={createRoom.isPending}
-            createError={createRoom.error instanceof ApiError ? createRoom.error.message : null}
-            onCreate={async (name) => {
-              const made = await createRoom.mutateAsync(name);
-              onSelect(made.channel.id);
-            }}
-            onMarkRead={(ids) => markAllRead.mutate(ids)}
-            onMute={(channelId, mute) => muteRoom.mutate({ channelId, mute })}
-            linkOf={(channelId) => channelHref(workspaceId, channelId)}
-            heldByKeys={heldByKeys}
-          />
-          <div className="flex shrink-0 items-center gap-1">
-            <PeopleStack workspaceId={workspaceId} members={members} onlineIds={onlineIds} />
-            {headerEnd}
-          </div>
-        </div>
-        <div className="flex h-9 items-center gap-3 pl-4 pr-2">
-          <RoomTopic topic={channel?.topic} />
-          <OverflowBar label="room actions">
-            <MuteRoom workspaceId={workspaceId} channelId={openId} />
-            <PinnedList workspaceId={workspaceId} channelId={openId} />
-            <RoomInsights workspaceId={workspaceId} channelId={openId} />
-          </OverflowBar>
-        </div>
-      </header>
+  const canCreate = can(role, 'channel:create');
+  const createError = createRoom.error instanceof ApiError ? createRoom.error.message : null;
+  const onCreate = async (name: string) => {
+    const made = await createRoom.mutateAsync(name);
+    onSelect(made.channel.id);
+  };
+  const onMarkRead = (ids: string[]) => markAllRead.mutate(ids);
+  const onMute = (channelId: string, mute: boolean) => muteRoom.mutate({ channelId, mute });
+  const linkOf = (channelId: string) => channelHref(workspaceId, channelId);
+  const roomActions = (
+    <OverflowBar label="room actions">
+      <MuteRoom workspaceId={workspaceId} channelId={openId} />
+      <PinnedList workspaceId={workspaceId} channelId={openId} />
+      <RoomInsights workspaceId={workspaceId} channelId={openId} />
+    </OverflowBar>
+  );
+  const people = <PeopleStack workspaceId={workspaceId} members={members} onlineIds={onlineIds} />;
+  // With the list of rooms beside it, the tabs and the topic line give way on a wide screen.
+  const tabsGiveWay = rail ? 'lg:hidden' : '';
 
-      <div ref={messagesRef} className="flex min-h-0 flex-1">
-        <ChatView
+  return (
+    <div className="flex min-h-0 flex-1">
+      {rail ? (
+        <RoomRail
           workspaceId={workspaceId}
-          channel={channel}
-          role={role}
-          currentUserId={currentUserId}
-          avatars={avatars}
-          showHeader={false}
-          draft={draft}
-          onDraftUsed={onDraftUsed}
+          rooms={rooms}
+          unread={unread}
+          muted={muted}
+          openId={openId}
+          onSelect={onSelect}
+          canCreate={canCreate}
+          creating={createRoom.isPending}
+          createError={createError}
+          onCreate={onCreate}
+          onMarkRead={onMarkRead}
+          onMute={onMute}
+          linkOf={linkOf}
         />
+      ) : null}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="shrink-0 border-b border-line">
+          {rail ? (
+            <RoomTitle
+              name={channel?.name ?? null}
+              topic={channel?.topic}
+              end={
+                <>
+                  {roomActions}
+                  {people}
+                </>
+              }
+            />
+          ) : null}
+          <div
+            className={`flex h-11 items-stretch gap-1 border-b border-line pl-1.5 pr-2 ${tabsGiveWay}`}
+          >
+            <RoomTabs
+              workspaceId={workspaceId}
+              rooms={rooms}
+              unread={unread}
+              muted={muted}
+              openId={openId}
+              onSelect={onSelect}
+              canCreate={canCreate}
+              creating={createRoom.isPending}
+              createError={createError}
+              onCreate={onCreate}
+              onMarkRead={onMarkRead}
+              onMute={onMute}
+              linkOf={linkOf}
+              heldByKeys={heldByKeys}
+            />
+            <div className="flex shrink-0 items-center gap-1">
+              {people}
+              {headerEnd}
+            </div>
+          </div>
+          <div className={`flex h-9 items-center gap-3 pl-4 pr-2 ${tabsGiveWay}`}>
+            <RoomTopic topic={channel?.topic} />
+            {roomActions}
+          </div>
+        </header>
+
+        <div ref={messagesRef} className="flex min-h-0 flex-1">
+          <ChatView
+            workspaceId={workspaceId}
+            channel={channel}
+            role={role}
+            currentUserId={currentUserId}
+            avatars={avatars}
+            showHeader={false}
+            draft={draft}
+            onDraftUsed={onDraftUsed}
+          />
+        </div>
       </div>
-    </>
+    </div>
+  );
+}
+
+/**
+ * The open room named over the conversation, its topic under it and its
+ * actions and people on the right, as a chat app's room header: on a wide
+ * screen beside the list of rooms, where the tabs are not.
+ */
+function RoomTitle({
+  name,
+  topic,
+  end,
+}: {
+  name: string | null;
+  topic: string | null | undefined;
+  end: ReactNode;
+}) {
+  return (
+    <div className="hidden h-14 items-center gap-3 border-b border-line pl-5 pr-3 lg:flex">
+      <span
+        aria-hidden="true"
+        className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-content/[0.06] text-base font-semibold text-faint"
+      >
+        #
+      </span>
+      <div className="min-w-0 flex-1">
+        <h1 className="truncate text-[15px] font-semibold text-content">
+          {name ? `#${name}` : 'Chat'}
+        </h1>
+        {topic ? <p className="truncate text-xs text-faint">{topic}</p> : null}
+      </div>
+      <div className="flex shrink-0 items-center gap-2">{end}</div>
+    </div>
   );
 }
 

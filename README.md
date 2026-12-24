@@ -268,6 +268,11 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Chat has a page of its own, laid out like a chat app.** Chat is now in
+  the sidebar. On a wide screen it lists every room down the left with its
+  newest message, and the open room has a proper header. In every room, a
+  person’s face now sits beside the first of their messages, level with
+  their name.
 - **A poll closing at a time you pick starts at a real time.** Choosing “At
   a time I pick” for when a poll closes showed an empty field reading
   “mm/dd/yyyy, --:--”. It now starts at nine tomorrow morning, ready to
@@ -276,10 +281,6 @@ no write lost and nothing done twice.
   for something from a chat message both had a day field that showed only
   “mm/dd/yyyy”. They now read “Pick a day” and “No day yet”, like the due
   and release fields.
-- **The day field for a release says what it is for.** Planning a release,
-  the day field showed only “mm/dd/yyyy”, with nothing saying what the day
-  was. It now reads “Aim for a day”, the same way an issue with no due day
-  says “No due day”.
 
 <!-- latest:end -->
 

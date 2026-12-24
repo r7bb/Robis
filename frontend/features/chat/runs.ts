@@ -2,8 +2,8 @@ import { isSameDay } from '../../lib/time.ts';
 
 /**
  * Runs of messages: consecutive ones from one person, close in time, read
- * as one turn, as WhatsApp and iMessage group them. Only a run's first
- * bubble carries the name and a tail, and only its last the author's face.
+ * as one turn, as chat apps group them. Only a run's first bubble
+ * carries the name, the tail and the author's face.
  * No React, so it is tested alone.
  */
 

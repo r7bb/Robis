@@ -51,7 +51,6 @@ export function MessageRow({
   myId,
   avatar,
   grouped,
-  lastOfRun,
   mine,
   delivery,
   receipt,
@@ -76,8 +75,6 @@ export function MessageRow({
   avatar: AvatarRef;
   /** Not the first of its run: no name, no tail, closer to the one above. */
   grouped: boolean;
-  /** The last of its run: the author's face sits beside it. */
-  lastOfRun: boolean;
   /** Your own: on the right, lime, with ticks. */
   mine: boolean;
   /** Your own message's ticks; null on anyone else's. */
@@ -107,7 +104,6 @@ export function MessageRow({
       avatar={avatar}
       mine={mine}
       first={first}
-      lastOfRun={lastOfRun}
       editing={editing}
       mentionsMe={mentionsMe}
       name={

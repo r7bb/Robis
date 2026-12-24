@@ -1,0 +1,55 @@
+import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+/**
+ * A room drawn as chat apps on the web draw one: an author's face beside
+ * the first bubble of their run, level with their name and the bubble's
+ * point; a day label with room above and below it; and on a wide Chat
+ * page, every room listed down the left beside the open conversation.
+ */
+const read = (path: string) => readFileSync(join(import.meta.dir, '../frontend', path), 'utf8');
+const bubble = read('features/chat/bubble.tsx');
+const list = read('features/chat/message-list.tsx');
+const rail = read('features/chat/room-rail.tsx');
+const body = read('features/workspace/chat-body.tsx');
+const screen = read('features/workspace/chat-screen.tsx');
+const sidebar = read('features/workspace/sidebar.tsx');
+
+describe('a run of bubbles', () => {
+  test('the face sits by the first bubble, at its top, with the name and the point', () => {
+    expect(bubble).toContain('shown={first}');
+    expect(bubble).toMatch(/inline-flex w-8 shrink-0 self-start/);
+    expect(bubble).not.toContain('lastOfRun');
+  });
+
+  test('the day label has room above and below, so it never touches a bubble', () => {
+    const separator = list.slice(list.indexOf('export function DaySeparator'));
+    expect(separator).toMatch(/sticky top-0 z-10 flex justify-center py-3/);
+  });
+});
+
+describe('the Chat page on a wide screen', () => {
+  test('lists every room down the left, each with its last message and what waits', () => {
+    expect(rail).toContain('export function RoomRail');
+    expect(rail).toMatch(/aria-label="Rooms"/);
+    expect(rail).toMatch(/hidden[^"]*lg:flex/);
+    expect(rail).toContain('useLatestMessage');
+    expect(rail).toContain('previewOf(');
+    expect(rail).toContain("'ArrowDown'");
+    expect(rail).toContain('aria-current');
+  });
+
+  test('the open room is named at the top of the conversation in place of the tabs', () => {
+    expect(body).toContain('rail?: boolean');
+    expect(body).toMatch(/rail \? 'lg:hidden' : ''/);
+    expect(body).toContain('<RoomRail');
+    expect(screen).toContain('rail');
+  });
+
+  test('the sidebar leads to it', () => {
+    expect(sidebar).toContain("['chat', 'nav.chat']");
+    expect(read('lib/i18n/messages/en.ts')).toContain("'nav.chat': 'Chat'");
+    expect(read('lib/i18n/messages/es.ts')).toContain("'nav.chat': 'Chat'");
+  });
+});
