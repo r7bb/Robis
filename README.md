@@ -288,11 +288,14 @@ Everything else, newest first, with how each was checked:
 ## Use it
 
 Robis is live at **[robis.me](https://robis.me)**. Its landing page opens
-dark on the name, which docks into the header as you scroll and the page
-turns to day; then "Where your team fixes the bug" (the last words change)
-over a small board whose tiles you can drag, the questions a team asks all
-day, what Robis does in four tiles with small moving scenes of the app,
-the rest of the app at a glance, common questions and the way in. It is a
+dark on the name, which docks into the header as you scroll while day
+rises as a row of columns, each capped with a tile of the mark and fading
+into the page below; then "Where your team fixes the bug" (the last words
+change) over a small board whose tiles you can drag, the questions a team
+asks all day, what Robis does in four tiles with small moving scenes of
+the app, a card you can edit offline beside a simulated teammate and watch
+merge when you reconnect, the rest of the app at a glance, common
+questions, the three newest things that shipped and the way in. It is a
 web app, so there is no app store:
 open it in a browser, on a computer or a phone, or install it from the
 **[Download page](https://robis.me/download)**, which shows the way for the
