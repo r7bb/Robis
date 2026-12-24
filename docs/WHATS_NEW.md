@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Two windows, one board, in the sandbox** (2026-12-24). The one-day
+  sandbox now invites you to open its board in a second window, move a card
+  in one, and watch it arrive in the other, with a note when it does.
 - **A page for addresses with nothing at them** (2026-12-24). A mistyped or
   old link now lands on a page of its own instead of the bare default: it
   shows the address you asked for and the likeliest ways back.

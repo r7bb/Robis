@@ -268,6 +268,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Two windows, one board, in the sandbox.** The one-day sandbox now
+  invites you to open its board in a second window, move a card in one, and
+  watch it arrive in the other, with a note when it does.
 - **A page for addresses with nothing at them.** A mistyped or old link now
   lands on a page of its own instead of the bare default: it shows the
   address you asked for and the likeliest ways back.
@@ -275,9 +278,6 @@ no write lost and nothing done twice.
   now opens a search over the public pages: the pages themselves, every part
   of Robis, the common questions and what shipped lately, each one a press
   of Enter away.
-- **Cut the wire on the landing itself.** The hands-on offline demo from How
-  it works is now on the landing too: edit a card, cut the network, keep
-  typing while Mia does, and watch both edits merge when you join it again.
 
 <!-- latest:end -->
 

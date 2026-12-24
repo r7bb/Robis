@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-24',
+    area: 'Product',
+    title: 'Two windows, one board, in the sandbox',
+    brief:
+      'The one-day sandbox now invites you to open its board in a second window, move a card in one, and watch it arrive in the other, with a note when it does.',
+    summary:
+      "Robis is live between tabs and devices, but a visitor trying it alone had no way to see that. Now the sandbox board, and only a demo board, carries a small note with one button: open this board in a second window, sized beside the first (a second tab on a phone). The second window knows itself and walks you through it: move a card or change a title there, then look back. When the change reaches the other window, it says so. It tells your own changes from the other window's by when this window last sent one, keeping only that time, in memory. Put it away once and it stays away in every window.",
+    checked:
+      'Tests cover when the note shows (demo boards only, until put away), each step, the copy for a window and for a tab, the window size, and telling an arrival from your own change. The existing sandbox and API tests pass, as do lint, typecheck, knip and the full suite, and it was tried on the live sandbox after the deploy.',
+  },
+  {
+    date: '2026-12-24',
     area: 'Site',
     title: 'A page for addresses with nothing at them',
     brief:
