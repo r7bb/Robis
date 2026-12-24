@@ -1,5 +1,6 @@
 import { DEMO_DESCRIPTION_MAX } from '@robis/shared';
 import { boardHref, planHref } from '../../lib/links.ts';
+import { carriedLine } from './carry-text.ts';
 
 /**
  * A description drafted in "Plan a project" on the landing, carried into a
@@ -11,21 +12,9 @@ import { boardHref, planHref } from '../../lib/links.ts';
 
 const KEY = 'plan';
 
-/** Line breaks and tabs as spaces; other control, format and separator characters dropped. */
-function plainLine(text: string): string {
-  return text
-    .replace(/[\n\r\t]+/g, ' ')
-    .replace(/[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/gu, '')
-    .replace(/ {2,}/g, ' ')
-    .trim();
-}
-
-/** At most the landing's limit, cut between whole characters so an emoji is never split in two. */
-const capped = (text: string) => Array.from(text).slice(0, DEMO_DESCRIPTION_MAX).join('').trim();
-
 /** The try page, carrying a description for the sandbox's planner when there is one. */
 export function tryWithPlanHref(description: string): string {
-  const about = capped(plainLine(description));
+  const about = carriedLine(description, DEMO_DESCRIPTION_MAX);
   return about ? `/try#${KEY}=${encodeURIComponent(about)}` : '/try';
 }
 
@@ -36,7 +25,7 @@ export function carriedPlan(hash: string): string {
     if (at === -1 || pair.slice(0, at) !== KEY) continue;
     try {
       const text = decodeURIComponent(pair.slice(at + 1).replace(/\+/g, ' '));
-      return capped(plainLine(text));
+      return carriedLine(text, DEMO_DESCRIPTION_MAX);
     } catch {
       return '';
     }

@@ -2,12 +2,15 @@
 
 import {
   ArrowCounterClockwiseIcon,
+  ArrowRightIcon,
   CaretDownIcon,
   LightningIcon,
   PlayIcon,
 } from '@phosphor-icons/react';
+import Link from 'next/link';
 import { type FormEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { TRIGGER_LABELS } from '../automations/rule-model.ts';
+import { tryWithRuleHref } from '../sandbox/carried-rule.ts';
 import { Chapter, ChapterTitle } from './chapter.tsx';
 import { useLandingMotion } from './landing-motion.ts';
 import {
@@ -327,7 +330,10 @@ export function MakeARule() {
 
           <div className="mt-6 min-h-[3rem]">
             {stage === 'done' && run ? (
-              <RuleOutcomes summary={toySummary(run)} outcomes={run.outcomes} />
+              <>
+                <RuleOutcomes summary={toySummary(run)} outcomes={run.outcomes} />
+                <UseIt href={tryWithRuleHref(draft)} />
+              </>
             ) : null}
             {/* Read out when issues are filed and when the rule has acted, not on every choice. */}
             <p className="sr-only" aria-live="polite">
@@ -344,5 +350,28 @@ export function MakeARule() {
         </p>
       </div>
     </Chapter>
+  );
+}
+
+/** The way from the toy to a real board: a sandbox whose rules page opens with this rule. */
+function UseIt({ href }: { href: string }) {
+  return (
+    <div className="mt-6 flex flex-col items-start gap-4 rounded-2xl bg-tint-lime px-5 py-5 text-tint-lime-ink sm:flex-row sm:items-center sm:justify-between">
+      <p className="max-w-[52ch] text-sm leading-relaxed">
+        Use it on a real board in a sandbox for a day: the rules page opens with this rule filled
+        in, to try on the last two weeks of the demo board and then add.
+      </p>
+      <Link
+        href={href}
+        className="group inline-flex shrink-0 items-center gap-2 rounded-full bg-tint-lime-ink px-5 py-2.5 text-sm font-medium text-tint-lime transition-transform duration-[var(--quick)] ease-[var(--ease)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+      >
+        Use this rule
+        <ArrowRightIcon
+          aria-hidden="true"
+          weight="bold"
+          className="size-4 transition-transform duration-[var(--quick)] ease-[var(--ease)] group-hover:translate-x-0.5"
+        />
+      </Link>
+    </div>
   );
 }

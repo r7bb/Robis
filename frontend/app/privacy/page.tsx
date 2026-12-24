@@ -35,10 +35,10 @@ export default function PrivacyPage() {
         The title or description you type into the duplicate finder or the planner on the landing
         page is sent to the model to answer you, and then dropped: it is not stored or written to
         the logs. Your network address is counted, for about a minute, to limit how often one
-        network can ask. If you choose to build a drafted plan on a board, its description goes with
-        you to the try page in the part of the address your browser does not send. Once you start a
-        sandbox, its planner opens with the description, and from then on it is treated like
-        anything else you do in that sandbox.
+        network can ask. If you choose to build a drafted plan on a board, or to use a rule you
+        made, its description or rule goes with you to the try page in the part of the address your
+        browser does not send. Once you start a sandbox, its planner or rules page opens with it,
+        and from then on it is treated like anything else you do in that sandbox.
       </p>
       <h2>Inside a workspace</h2>
       <p>

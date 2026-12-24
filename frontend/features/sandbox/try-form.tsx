@@ -9,6 +9,7 @@ import { AuthButton, AuthError, AuthLink, AuthShell } from '../../components/aut
 import { ApiError, call } from '../../lib/api.ts';
 import { getSyncEngine } from '../../lib/sync.ts';
 import { afterSandboxHref, carriedPlan } from './carried-plan.ts';
+import { automationsWithRuleHref, carriedRule, carriedRuleSentence } from './carried-rule.ts';
 import { noteSandbox } from './sandbox-cookie.ts';
 import { SANDBOX_HOLDS } from './sandbox-model.ts';
 
@@ -33,7 +34,11 @@ export function TryForm() {
   const [starting, setStarting] = useState(false);
   // A plan drafted on the landing, read after the first paint since only the browser has the #.
   const [carried, setCarried] = useState('');
-  useEffect(() => setCarried(carriedPlan(window.location.hash)), []);
+  const [rule, setRule] = useState<ReturnType<typeof carriedRule>>(null);
+  useEffect(() => {
+    setCarried(carriedPlan(window.location.hash));
+    setRule(carriedRule(window.location.hash));
+  }, []);
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -53,7 +58,11 @@ export function TryForm() {
       await queryClient.invalidateQueries();
       // Noted for the server, so the sandbox's banner has its room from the first paint.
       noteSandbox(true);
-      router.replace(afterSandboxHref(made.workspaceId, made.projectId, carried));
+      router.replace(
+        rule
+          ? automationsWithRuleHref(made.workspaceId, rule)
+          : afterSandboxHref(made.workspaceId, made.projectId, carried),
+      );
     } catch (cause) {
       setError(
         cause instanceof ApiError
@@ -100,6 +109,15 @@ export function TryForm() {
           <p className="mt-1 line-clamp-3 text-muted">{carried}</p>
           <p className="mt-2 text-muted">
             The planner opens with it, ready to assign and put on the board.
+          </p>
+        </div>
+      ) : null}
+      {rule ? (
+        <div className="mt-4 rounded-xl border border-line bg-raised px-4 py-3 text-sm">
+          <p className="font-medium text-content">Your rule comes with you</p>
+          <p className="mt-1 text-muted">{carriedRuleSentence(rule)}</p>
+          <p className="mt-2 text-muted">
+            The rules page opens with it filled in, to name, try on the demo board and add.
           </p>
         </div>
       ) : null}

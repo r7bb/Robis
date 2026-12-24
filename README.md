@@ -268,15 +268,16 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Use a rule from the landing on a real board.** After Make a rule acts on
+  the sample issues, Use this rule starts a sandbox for a day whose rules
+  page opens with the same rule filled in, to name, try on the demo board
+  and add.
 - **Build a drafted plan on a board.** Under a plan drafted on the landing,
   Build it on a board starts a sandbox for a day whose planner opens with
   the same description, ready to assign the tasks and put them on a board.
 - **A mistyped address is offered the page it meant.** When an address is a
   near miss for a public page, such as /whatsnew or /dowload, the not-found
   page now asks whether you meant that page and links to it.
-- **The site search finds the things to try.** Make a rule, Catch the
-  duplicate and Plan a project are now in the site search, and a link to any
-  of them lands on it before its code has loaded.
 
 <!-- latest:end -->
 

@@ -2,9 +2,11 @@
 
 import { contracts } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { EmptyView } from '../../components/empty-view.tsx';
 import { call } from '../../lib/api.ts';
+import { carriedRule } from '../sandbox/carried-rule.ts';
 import { useInSandbox } from '../sandbox/use-in-sandbox.ts';
 import { actionOf, conditionsOf, type Draft, draftOf, START } from './rule-draft.ts';
 import { type Member, QUIET, RuleForm } from './rule-form.tsx';
@@ -202,6 +204,11 @@ function RuleRow({
 
 function NewRule({ workspaceId, members }: { workspaceId: string; members: Member[] }) {
   const client = useQueryClient();
+  const router = useRouter();
+  const pathname = usePathname();
+  const search = useSearchParams();
+  // A rule made on the landing and carried into this sandbox fills the form once.
+  const [carried, setCarried] = useState(() => carriedRule(search.toString()));
   const create = useMutation({
     mutationFn: (draft: Draft) =>
       call(contracts['automations.create'], {
@@ -211,11 +218,12 @@ function NewRule({ workspaceId, members }: { workspaceId: string; members: Membe
   });
   return (
     <RuleForm
+      key={carried ? 'carried' : 'new'}
       workspaceId={workspaceId}
       members={members}
-      initial={START}
+      initial={carried ?? START}
       id="new-rule"
-      heading="A new rule"
+      heading={carried ? 'A new rule, from the landing: name it and add it' : 'A new rule'}
       saveLabel="Add the rule"
       saving={create.isPending}
       error={create.error}
@@ -223,6 +231,10 @@ function NewRule({ workspaceId, members }: { workspaceId: string; members: Membe
         create.mutate(draft, {
           onSuccess: () => {
             done();
+            if (carried) {
+              setCarried(null);
+              router.replace(pathname);
+            }
             void client.invalidateQueries({ queryKey: KEY(workspaceId) });
           },
         })
