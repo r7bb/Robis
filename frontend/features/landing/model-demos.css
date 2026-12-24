@@ -1,0 +1,38 @@
+/*
+ * The model demos' arrivals: each result rises into place once, in order,
+ * and a score's line draws out from zero. Only when motion is welcome;
+ * otherwise everything is simply there.
+ */
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-demo-rise] {
+    animation: demo-rise 420ms var(--ease, cubic-bezier(0.16, 1, 0.3, 1)) both;
+    animation-delay: calc(var(--demo-index, 0) * 60ms);
+  }
+
+  [data-demo-grow] {
+    transform-origin: left center;
+    animation: demo-grow 640ms var(--ease, cubic-bezier(0.16, 1, 0.3, 1)) both;
+    animation-delay: calc(120ms + var(--demo-index, 0) * 60ms);
+  }
+}
+
+@keyframes demo-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes demo-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
