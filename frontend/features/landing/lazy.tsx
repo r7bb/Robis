@@ -78,3 +78,8 @@ export const LazyCutTheWire = dynamic(
   () => import('../how-it-works/cut-the-wire.tsx').then((m) => m.CutTheWire),
   { ssr: false },
 );
+
+/** The landing's rule toy (`make-a-rule.tsx`), fetched once its spot nears the screen. */
+export const LazyMakeARule = dynamic(() => import('./make-a-rule.tsx').then((m) => m.MakeARule), {
+  ssr: false,
+});

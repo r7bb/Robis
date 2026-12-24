@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-12-24",
+    "area": "Site",
+    "title": "Make a rule, on the landing",
+    "brief": "The landing now lets you build an automation rule and watch it act: pick a condition and an action, file five sample issues, and see which cards the rule changes and why it left the others alone.",
+    "slug": "make-a-rule-on-the-landing"
+  },
+  {
+    "date": "2026-12-24",
     "area": "Product",
     "title": "Two windows, one board, in the sandbox",
     "brief": "The one-day sandbox now invites you to open its board in a second window, move a card in one, and watch it arrive in the other, with a note when it does.",
@@ -12,12 +19,5 @@
     "title": "A page for addresses with nothing at them",
     "brief": "A mistyped or old link now lands on a page of its own instead of the bare default: it shows the address you asked for and the likeliest ways back.",
     "slug": "a-page-for-addresses-with-nothing-at-them"
-  },
-  {
-    "date": "2026-12-24",
-    "area": "Site",
-    "title": "Search the public pages from the keyboard",
-    "brief": "Cmd K, Ctrl K or a slash now opens a search over the public pages: the pages themselves, every part of Robis, the common questions and what shipped lately, each one a press of Enter away.",
-    "slug": "search-the-public-pages-from-the-keyboard"
   }
 ]

@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Make a rule, on the landing** (2026-12-24). The landing now lets you
+  build an automation rule and watch it act: pick a condition and an action,
+  file five sample issues, and see which cards the rule changes and why it
+  left the others alone.
 - **Two windows, one board, in the sandbox** (2026-12-24). The one-day
   sandbox now invites you to open its board in a second window, move a card
   in one, and watch it arrive in the other, with a note when it does.

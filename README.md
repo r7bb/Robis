@@ -268,16 +268,16 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Make a rule, on the landing.** The landing now lets you build an
+  automation rule and watch it act: pick a condition and an action, file
+  five sample issues, and see which cards the rule changes and why it left
+  the others alone.
 - **Two windows, one board, in the sandbox.** The one-day sandbox now
   invites you to open its board in a second window, move a card in one, and
   watch it arrive in the other, with a note when it does.
 - **A page for addresses with nothing at them.** A mistyped or old link now
   lands on a page of its own instead of the bare default: it shows the
   address you asked for and the likeliest ways back.
-- **Search the public pages from the keyboard.** Cmd K, Ctrl K or a slash
-  now opens a search over the public pages: the pages themselves, every part
-  of Robis, the common questions and what shipped lately, each one a press
-  of Enter away.
 
 <!-- latest:end -->
 
@@ -295,7 +295,8 @@ into the page below; then "Where your team fixes the bug" (the last words
 change) over a small board whose tiles you can drag, the questions a team
 asks all day, what Robis does in four tiles with small moving scenes of
 the app, a card you can edit offline beside a simulated teammate and watch
-merge when you reconnect, the rest of the app at a glance, common
+merge when you reconnect, the rest of the app at a glance, a rule you
+can build and watch act on sample issues, common
 questions, the three newest things that shipped and the way in. Cmd K,
 Ctrl K or a slash searches every public page, part and question. It is a
 web app, so there is no app store:

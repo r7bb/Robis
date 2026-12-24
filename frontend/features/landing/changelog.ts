@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-24',
+    area: 'Site',
+    title: 'Make a rule, on the landing',
+    brief:
+      'The landing now lets you build an automation rule and watch it act: pick a condition and an action, file five sample issues, and see which cards the rule changes and why it left the others alone.',
+    summary:
+      'Automations were only visible to administrators inside a workspace. Now the landing has a small rule builder after the parts of Robis: when an issue is filed, and, optionally, its priority or label is something, then set its status or priority, assign it, or comment on it. File the sample issues and they drop onto a small board one by one; the ones the rule matches are outlined and changed, and a line per card says what the rule did or why it did not apply. Whether a card matches is decided by the same code the server runs for real rules, moved into the shared package so both use it. The rule is written out as the same sentence the rules page shows. Nothing is saved, and the toy offers only what real rules can do.',
+    checked:
+      'The matching code moved without a change in behaviour: its old tests were carried over word for word, more were added, and the automation, preview and runs tests against the database pass. A test builds every rule the toy can make and checks each passes the real rule schema. The landing tests, lint, typecheck, knip and the full suite pass, and it was tried on the live landing after the deploy.',
+  },
+  {
+    date: '2026-12-24',
     area: 'Product',
     title: 'Two windows, one board, in the sandbox',
     brief:

@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { GeistSans } from 'geist/font/sans';
 import type { CSSProperties } from 'react';
 import { Answers } from '../features/landing/answers.tsx';
+import { CHAPTER_BG } from '../features/landing/chapter-frame.ts';
 import { Everything } from '../features/landing/everything.tsx';
 import { Faq } from '../features/landing/faq.tsx';
 import { Features } from '../features/landing/features.tsx';
@@ -12,7 +13,7 @@ import { SiteFooter } from '../features/landing/footer.tsx';
 import { Hero } from '../features/landing/hero.tsx';
 import { useMotionPaused } from '../features/landing/landing-motion.ts';
 import { Latest } from '../features/landing/latest.tsx';
-import { LazyCutTheWire, WhenNear } from '../features/landing/lazy.tsx';
+import { LazyCutTheWire, LazyMakeARule, WhenNear } from '../features/landing/lazy.tsx';
 import { PublicHeader } from '../features/landing/public-header.tsx';
 import { Pulled } from '../features/landing/pulled.tsx';
 import { Closing } from '../features/landing/sections.tsx';
@@ -118,6 +119,10 @@ export default function Home() {
           </WhenNear>
         </div>
         <Everything />
+        {/* The automations, made by the visitor on sample cards. */}
+        <WhenNear fallback={<div aria-hidden="true" className={`min-h-[52rem] ${CHAPTER_BG}`} />}>
+          <LazyMakeARule />
+        </WhenNear>
         <Faq />
         <Latest />
         <Closing href={href} label={label} sectionRef={closingRef} ctaRef={closingCtaRef} />
