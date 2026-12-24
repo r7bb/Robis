@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The questions on the landing play like a short clip** (2026-12-24). On
+  the dark part of the landing, the sentence starts on its own, your first
+  scroll plays the questions in with a light running across them by itself,
+  and scrolling on finishes the sentence. Less scrolling, and it fits a
+  short laptop screen.
 - **An issue’s title is its page heading again for screen readers**
   (2026-12-24). On an issue you can edit, the title was a heading made to
   act as a button, so screen readers stopped treating it as the heading. It

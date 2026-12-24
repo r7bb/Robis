@@ -268,6 +268,11 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **The questions on the landing play like a short clip.** On the dark part
+  of the landing, the sentence starts on its own, your first scroll plays
+  the questions in with a light running across them by itself, and scrolling
+  on finishes the sentence. Less scrolling, and it fits a short laptop
+  screen.
 - **An issue’s title is its page heading again for screen readers.** On an
   issue you can edit, the title was a heading made to act as a button, so
   screen readers stopped treating it as the heading. It is now a heading
@@ -276,9 +281,6 @@ no write lost and nothing done twice.
   few screens: what Robis is for, what it does, how to start in three steps
   and a few plain questions. The hands-on demos, the full list of what it
   does and the engineering questions moved to How it works.
-- **See further back on the Activity page.** The Activity page stopped at
-  twenty lines. Show more now adds twenty at a time until the latest hundred
-  changes kept there are all showing.
 
 <!-- latest:end -->
 

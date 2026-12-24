@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-24',
+    area: 'Site',
+    title: 'The questions on the landing play like a short clip',
+    brief:
+      'On the dark part of the landing, the sentence starts on its own, your first scroll plays the questions in with a light running across them by itself, and scrolling on finishes the sentence. Less scrolling, and it fits a short laptop screen.',
+    summary:
+      'Before, the light moved from question to question only as you scrolled, so it took three screens of scrolling and the end of the sentence could be cut off on a laptop. Now the page goes dark with "So much of the day goes on finding things out" on its own. The first scroll starts a clip: the questions drop in one after another and a lime light runs across them once, by itself. Scrolling on brings in "instead of on the work that matters." and then the circle opens onto the answers, as before. It takes two screens of scrolling instead of three, the sentence is sized by the height of the screen as well as its width so all of it fits, and a page reloaded further down still shows the questions. With reduced motion, or on a phone without room to pin, it is still a plain dark section with everything showing.',
+    checked:
+      'Written test first: the light plays by time once and never loops, it is not tied to the scroll, the first half of the sentence is there as the sheet arrives, the questions wait for a marker just past the first screen, a marker already scrolled past still plays them, the end of the sentence comes in after that, and the section is two screens tall. The new styles were tried on the live landing first, on a 1440 by 733 screen: the first line alone, the clip starting at the first small scroll, the end of the sentence in full, and the circle opening onto the answers. Lint, typecheck, knip and docs links pass.',
+  },
+  {
+    date: '2026-12-24',
     area: 'Product',
     title: 'An issue’s title is its page heading again for screen readers',
     brief:

@@ -79,13 +79,13 @@
   @supports (animation-timeline: view()) {
     /* Tucked up under the dark chapter's last screen, ready to show through its hole. */
     /*
-     * It starts 40svh higher than the dark chapter's last screen, so it
+     * It starts 18svh higher than the dark chapter's last screen, so it
      * already fills the view when the hole opens (78% of that chapter's
-     * 200svh of scroll), and the padding keeps its heading where it was.
+     * 100svh of scroll), and the padding keeps its heading where it was.
      */
     [data-answers] {
       z-index: 0;
-      margin-top: -140svh;
+      margin-top: -118svh;
       padding-top: 40svh;
     }
 

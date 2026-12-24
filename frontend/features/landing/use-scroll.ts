@@ -133,25 +133,34 @@ const PLAY_AT = 0.5;
 /**
  * Marks the element `data-playing` the first time enough of it is on
  * screen, and leaves it so: the questions play in once, not on every pass.
+ *
+ * Given a `cue`, it waits for that instead: a marker placed further down,
+ * so the clip starts on the first scroll rather than on arrival. A cue
+ * already scrolled past (the page reloaded further down) plays it at once,
+ * so it is never left waiting for a scroll that has already happened.
  */
-export function usePlayOnce<T extends HTMLElement>(): RefObject<T | null> {
+export function usePlayOnce<T extends HTMLElement>(
+  cue?: RefObject<HTMLElement | null>,
+): RefObject<T | null> {
   const ref = useRef<T>(null);
   useEffect(() => {
     const element = ref.current;
-    if (!element || typeof IntersectionObserver === 'undefined') {
+    const watched = cue?.current ?? element;
+    if (!element || !watched || typeof IntersectionObserver === 'undefined') {
       element?.setAttribute('data-playing', '');
       return;
     }
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (!entry?.isIntersecting) return;
+        const passed = entry !== undefined && entry.boundingClientRect.bottom < 0;
+        if (!entry?.isIntersecting && !passed) return;
         element.setAttribute('data-playing', '');
         observer.disconnect();
       },
-      { threshold: PLAY_AT },
+      { threshold: cue ? 0 : PLAY_AT },
     );
-    observer.observe(element);
+    observer.observe(watched);
     return () => observer.disconnect();
-  }, []);
+  }, [cue]);
   return ref;
 }

@@ -1,16 +1,18 @@
 'use client';
 
-import type { CSSProperties, RefObject } from 'react';
+import { type CSSProperties, type RefObject, useRef } from 'react';
 import './pulled.css';
 import { QUESTIONS } from './story-copy.ts';
 import { usePlayOnce } from './use-scroll.ts';
 
 /**
- * The dark chapter: the page goes dark as it arrives and the questions a
- * team asks all day play in by themselves, one after another, like a clip.
- * Scrolling on then carries a lime glow from question to question, each
- * lifting as it is lit, and at the end a circle opens from the middle
- * onto the lime chapter, which shows through it.
+ * The dark chapter: the page goes dark as it arrives with the first half of
+ * the sentence. The first scroll starts a clip: the questions a team asks
+ * all day drop in by themselves, one after another, and a lime glow runs
+ * across them once, each lifting as it is lit. Scrolling on brings in the
+ * end of the sentence, and then a circle opens from the middle onto the
+ * lime chapter, which shows through it. The cue is the marker the first
+ * scroll reaches (`pulled.css` places it).
  *
  * The heading is one sentence for assistive technology; on screen its two
  * halves sit at opposite corners with the questions between them. Without
@@ -18,9 +20,11 @@ import { usePlayOnce } from './use-scroll.ts';
  * a plain dark section with everything showing (`pulled.css`).
  */
 export function Pulled({ stageRef }: { stageRef?: RefObject<HTMLDivElement | null> }) {
-  const questions = usePlayOnce<HTMLUListElement>();
+  const cue = useRef<HTMLSpanElement>(null);
+  const questions = usePlayOnce<HTMLUListElement>(cue);
   return (
     <section data-pulled="" aria-labelledby="pulled-title">
+      <span ref={cue} data-pulled-cue="" aria-hidden="true" />
       <div ref={stageRef} data-pulled-stage="">
         <div data-pulled-dark="" aria-hidden="true">
           <span data-blob="" className="bg-tint-coral" />

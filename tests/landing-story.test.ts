@@ -240,7 +240,7 @@ describe('the answers on the card', () => {
       '@media (prefers-reduced-motion: no-preference) and (min-width: 64rem)',
     );
     expect(gate).toBeGreaterThan(-1);
-    expect(answers.indexOf('margin-top: -140svh')).toBeGreaterThan(gate);
+    expect(answers.indexOf('margin-top: -118svh')).toBeGreaterThan(gate);
     expect(answers).toMatch(
       /\[data-answers-lead\] \{\s*animation: answers-lead linear both;\s*animation-timeline: --pulled;/,
     );
@@ -354,11 +354,51 @@ describe('the questions chapter, played like a clip', () => {
     );
   });
 
-  test('the scroll carries a glow from question to question', () => {
+  test('the glow plays across the questions by itself, like a clip, not by scroll', () => {
     expect(style).toContain('@keyframes question-glow');
     expect(style).toMatch(
-      /\[data-question-pill\] \{\s*animation: question-glow linear both;\s*animation-timeline: --pulled;/,
+      /\[data-questions\]\[data-playing\] \[data-question-pill\] \{\s*animation: question-glow \d+ms[^}]*animation-delay: calc\(\d+ms \+ var\(--q\) \* \d+ms\)/,
     );
+    expect(style).not.toMatch(/\[data-question-pill\] \{[^}]*animation-timeline/);
+  });
+
+  test('it plays once, never round and round', () => {
+    const glow = style.slice(style.indexOf('[data-questions][data-playing] [data-question-pill]'));
+    expect(glow.slice(0, glow.indexOf('}'))).not.toContain('infinite');
+  });
+
+  test('the first half of the sentence is there as the sheet arrives', () => {
+    const first = style.slice(style.indexOf('[data-pulled-first] {\n      grid-area: first;'));
+    expect(first.slice(0, first.indexOf('}'))).toMatch(/animation-range:\s*entry \d+% entry 100%,/);
+  });
+
+  test('the first scroll starts the clip: the questions wait for a cue just past the first screen', () => {
+    const view = readFileSync(join(LANDING, 'pulled.tsx'), 'utf8');
+    expect(view).toContain('usePlayOnce<HTMLUListElement>(cue)');
+    expect(view).toMatch(/<span ref=\{cue\} data-pulled-cue="" aria-hidden="true" \/>/);
+    expect(style).toMatch(/\[data-pulled-cue\] \{\s*top: calc\(100svh \+ \d+svh\);/);
+  });
+
+  test('a cue already scrolled past still plays the clip', () => {
+    const hook = readFileSync(join(LANDING, 'use-scroll.ts'), 'utf8');
+    expect(hook).toContain('entry.boundingClientRect.bottom < 0');
+  });
+
+  test('scrolling on, after the clip has started, brings in the end of the sentence', () => {
+    const last = style.slice(style.indexOf('[data-pulled-last] {\n      grid-area: last;'));
+    const range = last.slice(0, last.indexOf('}')).match(/contain (\d+)% contain (\d+)%/);
+    expect(range).not.toBeNull();
+    expect(Number(range?.[1])).toBeGreaterThan(6);
+    expect(Number(range?.[1])).toBeLessThanOrEqual(45);
+  });
+
+  test('the sentence is sized by the screen height too, so it fits a short laptop', () => {
+    expect(style).toContain('font-size: clamp(2rem, min(4.6vw, 7.5svh), 4.25rem);');
+  });
+
+  test('the dark chapter is two screens of scroll, not three', () => {
+    expect(style).toContain('height: 200svh;');
+    expect(style).not.toContain('height: 300svh;');
   });
 });
 
