@@ -31,7 +31,7 @@ export function Lost() {
           data-mended={mended ? '' : undefined}
           className="block w-[clamp(9rem,28vw,20rem)] rounded-[1.75rem] p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
         >
-          <svg viewBox="0 0 40 34" aria-hidden="true" focusable="false" className="w-full">
+          <svg viewBox="0 0 44 32" aria-hidden="true" focusable="false" className="w-full">
             {MARK_TILES.map((tile) => (
               <path
                 key={tile.name}
