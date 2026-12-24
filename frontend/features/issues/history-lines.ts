@@ -67,3 +67,74 @@ export function historyLine(event: HistoryEvent): string {
       return 'changed the issue';
   }
 }
+
+/** A change as the history lists it: the event, who made it and when. */
+export type HistoryChange = HistoryEvent & {
+  seq: number;
+  at: Date | string;
+  actorName: string | null;
+  actorKind: string;
+};
+
+/** Changes this close together, by one hand and of one kind, read as one line. */
+const FOLD_GAP_MS = 10 * 60_000;
+
+/** The kinds a burst folds; comments stay one to a line, as each says something. */
+const FOLDS = new Set(['issue.updated', 'issue.status_changed']);
+
+/** A run of changes read as one line: the newest gives the time, the oldest where it began. */
+export type HistoryFold = {
+  newest: HistoryChange;
+  oldest: HistoryChange;
+  count: number;
+  /** Every field the run changed, the earliest first. */
+  fields: readonly string[];
+};
+
+const time = (change: HistoryChange) => new Date(change.at).getTime();
+
+function joins(run: HistoryFold, next: HistoryChange): boolean {
+  const last = run.oldest;
+  return (
+    FOLDS.has(next.eventType) &&
+    next.eventType === last.eventType &&
+    next.actorKind === last.actorKind &&
+    next.actorName === last.actorName &&
+    time(last) - time(next) <= FOLD_GAP_MS
+  );
+}
+
+/**
+ * Folds an issue's history, newest first as it is read, so a burst of edits
+ * or moves by one person reads as one line instead of a stack of near
+ * copies. Only neighbours fold, each within ten minutes of the next.
+ */
+export function foldHistory(changes: readonly HistoryChange[]): HistoryFold[] {
+  const folds: HistoryFold[] = [];
+  for (const change of changes) {
+    const run = folds.at(-1);
+    if (run && joins(run, change)) {
+      const fields = [...new Set([...change.fields, ...run.fields])];
+      folds[folds.length - 1] = { ...run, oldest: change, count: run.count + 1, fields };
+    } else {
+      folds.push({ newest: change, oldest: change, count: 1, fields: change.fields });
+    }
+  }
+  return folds;
+}
+
+function foldedMove(fold: HistoryFold): string {
+  const { from } = fold.oldest;
+  const { to } = fold.newest;
+  if (!isStatus(from) || !isStatus(to)) return `moved it ${fold.count} times`;
+  return from === to
+    ? `moved it ${fold.count} times and left it in ${STATUS_NAMES[to]}`
+    : `moved it from ${STATUS_NAMES[from]} to ${STATUS_NAMES[to]} in ${fold.count} moves`;
+}
+
+/** The line after the person's name for a fold; a lone change reads as `historyLine` has it. */
+export function foldLine(fold: HistoryFold): string {
+  if (fold.count === 1) return historyLine(fold.newest);
+  if (fold.newest.eventType === 'issue.status_changed') return foldedMove(fold);
+  return `${edited(fold.fields)} in ${fold.count} edits`;
+}

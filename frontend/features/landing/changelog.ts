@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-24',
+    area: 'Product',
+    title: "A burst of edits is one line in an issue's history",
+    brief:
+      'When one person makes several edits or moves to an issue within ten minutes of each other, its history shows them as one line naming everything they changed, instead of a stack of near copies.',
+    summary:
+      'Tidying an issue often means a run of small saves: the title, then the description, then the priority, each its own line in the history saying nearly the same thing. Now neighbouring edits by the same person, each within ten minutes of the next, read as one line that names every field the run touched and how many edits it took (Ada changed the title, the description and the priority in 3 edits). Moves between columns fold the same way and say where the run began and ended (moved it from Todo to Done in 2 moves), or that it ended where it began. Pointing at the time shows the span the line covers. An automation and a person never share a line, and comments stay one to a line, as each says something of its own.',
+    checked:
+      'Written test first: edits and moves fold with every field named, earliest first; another person, an automation, a gap of more than ten minutes or another kind of change starts a new line; comments and lone changes read as before. Lint, typecheck and knip pass.',
+  },
+  {
+    date: '2026-12-24',
     area: 'Site',
     title: 'Every public page names itself in its tab',
     brief:

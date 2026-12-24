@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A burst of edits is one line in an issue's history.** When one person
+  makes several edits or moves to an issue within ten minutes of each other,
+  its history shows them as one line naming everything they changed, instead
+  of a stack of near copies.
 - **Every public page names itself in its tab.** How it works, What's new,
   sign in and finishing a sign-up each had a tab that said only Robis. Each
   now names its page, and the sign-in tab follows a switch to creating an
@@ -276,10 +280,6 @@ no write lost and nothing done twice.
   a title, File it on a board starts a sandbox for a day whose board opens
   with that title in the new issue field, where the same model checks it
   against the demo board's own issues.
-- **Try a rule from the landing on a real board.** After Make a rule acts on
-  the sample issues, Use this rule starts a sandbox for a day whose rules
-  page opens with the same rule filled in, to see what it would have done on
-  the demo board's last two weeks.
 
 <!-- latest:end -->
 
