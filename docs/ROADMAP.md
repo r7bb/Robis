@@ -2,8 +2,8 @@
 
 Where Robis is, what is left, and what is deliberately not being built.
 
-Status (2026-12-05): **2690 TypeScript tests, 132 Python tests, lint and
-typecheck clean, production build passing.** This is the one place test counts are kept; a
+Status (2026-12-24): **5307 TypeScript tests, 230 Python tests (two of
+them skipped in CI), lint and typecheck clean, production build passing.** This is the one place test counts are kept; a
 test (`tests/doc-links.test.ts`) refuses a count anywhere else, so the other
 documents point here instead of drifting.
 
@@ -211,7 +211,13 @@ the name, whose letters answer the pointer and which docks into the header
 as the page turns to day; then the promise over a board whose tiles can be
 dragged, a dark chapter of the questions a team asks, a lime chapter with
 the answers, four feature tiles with small moving scenes of the app, a
-grid of the rest of the app, questions as folder tabs, and the way in. Its
+grid of the rest of the app, questions as folder tabs, and the way in.
+Since 2026-12-24 a visitor can also work it: cut the network while
+editing a card and watch both edits merge, make an automation rule and watch it act on sample issues, and try
+the duplicate finder and the planner against the live models (rate limited
+per network address, text not stored). The public pages share a search
+(Cmd K, Ctrl K or a slash), and the not-found page offers the page a
+mistyped address meant. Its
 motion pauses off screen and in hidden tabs and stops under reduced
 motion. Also a README and 37 screenshots captured from the running app
 (between 29 October and 21 November, so some screens have changed since).
