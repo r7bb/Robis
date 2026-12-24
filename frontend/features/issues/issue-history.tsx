@@ -5,19 +5,13 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { call } from '../../lib/api.ts';
 import { formatExact, formatRelative } from '../../lib/time.ts';
-import { foldHistory, foldLine, type HistoryFold } from './history-lines.ts';
+import { foldHistory, foldLine, foldSpan } from './history-lines.ts';
 
 /** Who made a change, as a sentence starts: an automation rule or the system is named as such. */
 function who(change: { actorName: string | null; actorKind: string }): string {
   if (change.actorKind === 'rule') return 'An automation';
   if (change.actorKind === 'system' || !change.actorName) return 'Robis';
   return change.actorName;
-}
-
-/** When, to the minute, on pointing: a fold gives the span it covers. */
-function exactly(fold: HistoryFold): string {
-  const newest = formatExact(fold.newest.at);
-  return fold.count === 1 ? newest : `${formatExact(fold.oldest.at)} to ${newest}`;
 }
 
 /**
@@ -59,7 +53,7 @@ export function IssueHistory({ workspaceId, issueId }: { workspaceId: string; is
               <span className="text-content">{who(fold.newest)}</span> {foldLine(fold)}
               <time
                 dateTime={new Date(fold.newest.at).toISOString()}
-                title={exactly(fold)}
+                title={foldSpan(fold, formatExact)}
                 className="ml-2 text-xs text-faint"
               >
                 {formatRelative(fold.newest.at)}

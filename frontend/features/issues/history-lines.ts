@@ -138,3 +138,10 @@ export function foldLine(fold: HistoryFold): string {
   if (fold.newest.eventType === 'issue.status_changed') return foldedMove(fold);
   return `${edited(fold.fields)} in ${fold.count} edits`;
 }
+
+/** When a line happened, as `format` writes a time: a fold gives its span, unless both ends read alike. */
+export function foldSpan(fold: HistoryFold, format: (at: Date | string) => string): string {
+  const newest = format(fold.newest.at);
+  const oldest = format(fold.oldest.at);
+  return oldest === newest ? newest : `${oldest} to ${newest}`;
+}

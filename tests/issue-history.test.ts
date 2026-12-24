@@ -1,5 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { foldHistory, foldLine, historyLine } from '@robis/web/features/issues/history-lines.ts';
+import {
+  foldHistory,
+  foldLine,
+  foldSpan,
+  historyLine,
+} from '@robis/web/features/issues/history-lines.ts';
 
 const event = (eventType: string, extra: Record<string, unknown> = {}) => ({
   eventType,
@@ -130,5 +135,25 @@ describe('a burst of changes in an issue’s history', () => {
     ]);
     expect(folds.map((fold) => fold.count)).toEqual([1, 1, 1]);
     expect(foldLine(folds[2]!)).toBe('changed the due date');
+  });
+});
+
+describe('when a folded line happened', () => {
+  const minute = (at: Date | string) => new Date(at).toISOString().slice(11, 16);
+
+  test('a burst within one minute gives that minute once', () => {
+    const [fold] = foldHistory([
+      { ...change(2, 4, 'issue.updated', { fields: ['title'] }), at: '2026-12-24T09:04:40.000Z' },
+      change(1, 4, 'issue.updated', { fields: ['priority'] }),
+    ]);
+    expect(foldSpan(fold!, minute)).toBe('09:04');
+  });
+
+  test('a longer burst gives where it began and ended', () => {
+    const [fold] = foldHistory([
+      change(2, 9, 'issue.updated', { fields: ['title'] }),
+      change(1, 2, 'issue.updated', { fields: ['priority'] }),
+    ]);
+    expect(foldSpan(fold!, minute)).toBe('09:02 to 09:09');
   });
 });
