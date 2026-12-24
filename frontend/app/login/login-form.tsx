@@ -13,8 +13,8 @@ import {
 } from '../../components/auth-shell.tsx';
 import { FrontDoor } from '../../components/front-door/front-door.tsx';
 import { ApiError, call } from '../../lib/api.ts';
-import { doorTitle } from '../../lib/page-titles.ts';
 import { getSyncEngine } from '../../lib/sync.ts';
+import { doorTitle } from '../../lib/tab-title.ts';
 import { CodeStep } from './code-step.tsx';
 import { PasskeyButton } from './passkey-button.tsx';
 

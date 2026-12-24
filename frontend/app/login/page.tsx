@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { doorTitle } from '../../lib/page-titles.ts';
+import { doorTitle } from '../../lib/tab-title.ts';
 import { LoginForm } from './login-form.tsx';
 
 type Search = { searchParams: Promise<{ mode?: string | string[] }> };

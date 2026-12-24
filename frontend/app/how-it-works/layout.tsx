@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import { HOW_IT_WORKS_TITLE } from '../../lib/page-titles.ts';
+import { HOW_IT_WORKS_TITLE } from '../../lib/tab-title.ts';
 
 /** The page itself runs in the browser, so its title is set here. */
 export const metadata: Metadata = {

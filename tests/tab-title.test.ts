@@ -6,7 +6,7 @@ import {
   FINISH_SIGNUP_TITLE,
   HOW_IT_WORKS_TITLE,
   WHATS_NEW_TITLE,
-} from '@robis/web/lib/page-titles.ts';
+} from '@robis/web/lib/tab-title.ts';
 
 const app = join(import.meta.dir, '..', 'frontend', 'app');
 const source = (path: string) => readFileSync(join(app, path), 'utf8');

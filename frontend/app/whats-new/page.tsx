@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { SiteFooter } from '../../features/landing/footer.tsx';
 import { PublicHeader } from '../../features/landing/public-header.tsx';
 import { WhatsNew } from '../../features/landing/whats-new.tsx';
-import { WHATS_NEW_TITLE } from '../../lib/page-titles.ts';
+import { WHATS_NEW_TITLE } from '../../lib/tab-title.ts';
 
 /** Feed readers find the feed from the page itself. */
 export const metadata: Metadata = {

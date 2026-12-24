@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { APP_TITLE, pageTitle, topTitle } from '@robis/web/lib/page-title.ts';
+import { topTitle } from '@robis/web/lib/page-title.ts';
+import { APP_TITLE, pageTitle } from '@robis/web/lib/tab-title.ts';
 
 describe('a tab’s title', () => {
   test('what the page is about first, then Robis', () => {
