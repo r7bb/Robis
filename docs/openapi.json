@@ -56006,7 +56006,7 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 140,
-                    "pattern": "^[^\\p{Cc}]*$"
+                    "pattern": "^[^\\p{Cc}\\p{Cf}\\p{Cs}\\p{Zl}\\p{Zp}]*$"
                   }
                 },
                 "required": [
@@ -56101,7 +56101,7 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 600,
-                    "pattern": "^(?:[^\\p{Cc}]|[\\n\\r\\t])*$"
+                    "pattern": "^(?:[^\\p{Cc}\\p{Cf}\\p{Cs}\\p{Zl}\\p{Zp}]|[\\n\\r\\t])*$"
                   }
                 },
                 "required": [
