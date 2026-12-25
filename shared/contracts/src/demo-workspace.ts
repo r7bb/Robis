@@ -15,6 +15,8 @@ type DemoIssue = {
   status: IssueStatus;
   /** Weekdays from the day the demo is made to when it is due; 0 is today. */
   dueIn?: number;
+  /** Given to the person who made the demo, so Today and the standup list it. */
+  mine?: true;
 };
 
 export const DEMO_WORKSPACE = {
@@ -24,18 +26,26 @@ export const DEMO_WORKSPACE = {
     { title: 'Agree what the new home page must say', priority: 'HIGH', status: 'DONE' },
     { title: 'Collect screenshots of the old site', priority: 'LOW', status: 'DONE' },
     { title: 'Choose the new typeface', priority: 'LOW', status: 'DONE' },
-    { title: 'Draft the new navigation', priority: 'HIGH', status: 'IN_REVIEW', dueIn: 1 },
+    {
+      title: 'Draft the new navigation',
+      priority: 'HIGH',
+      status: 'IN_REVIEW',
+      dueIn: 1,
+      mine: true,
+    },
     {
       title: 'Write copy for the pricing page',
       priority: 'MEDIUM',
       status: 'IN_PROGRESS',
       dueIn: 2,
+      mine: true,
     },
     {
       title: 'Fix the contact form on small phones',
       priority: 'URGENT',
       status: 'IN_PROGRESS',
       dueIn: 0,
+      mine: true,
     },
     {
       title: 'Pick photographs for the about page',
@@ -48,6 +58,7 @@ export const DEMO_WORKSPACE = {
       priority: 'HIGH',
       status: 'TODO',
       dueIn: 5,
+      mine: true,
     },
     { title: 'Plan the launch announcement', priority: 'LOW', status: 'TODO', dueIn: 9 },
   ] satisfies readonly DemoIssue[],
@@ -185,6 +196,11 @@ function onWeekday(day: Wall): Wall {
 
 const dayText = (day: Wall) =>
   `${day.year}-${String(day.month).padStart(2, '0')}-${String(day.day).padStart(2, '0')}`;
+
+/** The demo issues given to the person who made the demo, by title. */
+export const DEMO_MINE: readonly string[] = (DEMO_WORKSPACE.issues as readonly DemoIssue[])
+  .filter((issue) => issue.mine)
+  .map((issue) => issue.title);
 
 /**
  * When each demo issue with a `dueIn` is due, by title: that many weekdays on

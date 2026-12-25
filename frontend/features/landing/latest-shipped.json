@@ -2,9 +2,9 @@
   {
     "date": "2026-12-25",
     "area": "Product",
-    "title": "The demo’s open work has due days, so its Timeline and Calendar show something",
-    "brief": "A demo workspace arrived with no due days at all, so its Timeline said nothing was dated and its Calendar showed nothing due. Its six open issues now fall due over the next two weeks, starting with the urgent one today.",
-    "slug": "the-demos-open-work-has-due-days-so-its-timeline-and-calendar-show-something"
+    "title": "The demo’s open work has due days and some of it is yours, so Today and the Timeline show something",
+    "brief": "A demo workspace arrived with no due days and nothing assigned, so its Timeline, Calendar and Today were empty. Its six open issues now fall due over the next two weeks, starting with the urgent one today, and four of them are yours.",
+    "slug": "the-demos-open-work-has-due-days-and-some-of-it-is-yours-so-today-and-the-timeline-show-something"
   },
   {
     "date": "2026-12-25",

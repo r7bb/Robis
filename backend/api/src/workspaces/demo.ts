@@ -23,6 +23,7 @@ import {
 import {
   addDays,
   canonicalZone,
+  DEMO_MINE,
   DEMO_WORKSPACE,
   demoDueDays,
   demoMeetingStart,
@@ -245,6 +246,10 @@ async function fillBoardExtras(
   for (const [title, dueOn] of demoDueDays(now, zone)) {
     const id = board.ids.get(title);
     if (id) await tx.update(issues).set({ dueOn }).where(eq(issues.id, id));
+  }
+  const mine = DEMO_MINE.flatMap((title) => board.ids.get(title) ?? []);
+  if (mine.length > 0) {
+    await tx.update(issues).set({ assigneeId: owner.id }).where(inArray(issues.id, mine));
   }
   await planDemoCycle(tx, owner, workspaceId, board, zone, now);
   await planDemoRelease(tx, owner, workspaceId, board, zone, now);

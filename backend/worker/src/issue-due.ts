@@ -1,4 +1,12 @@
-import { type Database, issues, notify, projects, users, workspaceMembers } from '@robis/database';
+import {
+  type Database,
+  issues,
+  notify,
+  projects,
+  users,
+  workspaceMembers,
+  workspaces,
+} from '@robis/database';
 import { CLOSED_STATUSES } from '@robis/shared';
 import { log } from '@robis/telemetry/log';
 import { and, eq, gte, lte, notInArray } from 'drizzle-orm';
@@ -44,7 +52,8 @@ async function tellAbout(db: Database, issue: Due) {
  * The day before an issue is due, from nine in the morning on its
  * assignee's own clock (the local time they share, else their quiet hours'
  * zone, else UTC), the assignee hears it is due tomorrow. Done and
- * cancelled issues, and agents, are told nothing. Each hourly pass in that
+ * cancelled issues, agents, and a demo workspace's made-up work are told
+ * nothing. Each hourly pass in that
  * window asks again and the dedupe key tells each person once; one that
  * fails is logged and the rest still go.
  */
@@ -64,6 +73,8 @@ export async function runIssueDueScan(db: Database, now: Date = new Date()) {
     })
     .from(issues)
     .innerJoin(projects, eq(projects.id, issues.projectId))
+    // A demo workspace's work is made up: nobody is chased about it.
+    .innerJoin(workspaces, and(eq(workspaces.id, issues.workspaceId), eq(workspaces.demo, false)))
     .innerJoin(users, eq(users.id, issues.assigneeId))
     .innerJoin(
       workspaceMembers,

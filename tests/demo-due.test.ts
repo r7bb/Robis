@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { DEMO_WORKSPACE, demoDueDays } from '@robis/shared';
+import { DEMO_MINE, DEMO_WORKSPACE, demoDueDays } from '@robis/shared';
 
 /**
  * The demo board's open work has due days, counted in weekdays from the day
@@ -51,5 +51,20 @@ describe('the demo due days', () => {
     const last = new Date('2026-12-24T00:00:00Z');
     last.setUTCDate(last.getUTCDate() + DEMO_WORKSPACE.cycle.days - 1);
     for (const day of due.values()) expect(day <= last.toISOString().slice(0, 10)).toBe(true);
+  });
+
+  test('the work given to its maker is open and due, the urgent issue among it', () => {
+    const due = demoDueDays(thursday, 'Europe/London');
+    const open = new Set(
+      DEMO_WORKSPACE.issues.filter((i) => i.status !== 'DONE').map((i) => i.title),
+    );
+    expect(DEMO_MINE.length).toBeGreaterThanOrEqual(2);
+    expect(DEMO_MINE).toContain('Fix the contact form on small phones');
+    for (const title of DEMO_MINE) {
+      expect(open.has(title)).toBe(true);
+      expect(due.has(title)).toBe(true);
+    }
+    // Some open work stays unassigned, for someone to pick up.
+    expect([...open].some((title) => !DEMO_MINE.includes(title))).toBe(true);
   });
 });

@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
-import { users } from '@robis/database';
+import { users, workspaces } from '@robis/database';
 import { notificationLine } from '@robis/mailer';
 import { describeNotification, notificationHref } from '@robis/web/lib/notification-text.ts';
 import { runIssueDueScan } from '@robis/worker/issue-due';
@@ -19,8 +19,8 @@ import {
 /**
  * An issue due tomorrow: from nine in the morning on its assignee's own
  * clock, the assignee hears once for that day. Done or cancelled work,
- * unassigned work and work due another day tell nobody; an issue moved to
- * a later day is told again.
+ * unassigned work, work due another day and a demo workspace's made-up
+ * work tell nobody; an issue moved to a later day is told again.
  */
 
 beforeEach(resetDatabase);
@@ -108,6 +108,15 @@ describe('telling an assignee their issue is due tomorrow', () => {
     await scan(TEN_UTC);
     expect(await dueNotices(bo)).toEqual([]);
     expect(await dueNotices(ana)).toEqual([]);
+  });
+
+  test('work in a demo workspace is made up, so nobody is told it is due', async () => {
+    const { bo, workspace, file } = await team();
+    await file({ assigneeId: bo.id, dueOn: '2026-11-25' });
+    const { ownerDb } = await getHarness();
+    await ownerDb.update(workspaces).set({ demo: true }).where(eq(workspaces.id, workspace.id));
+    await scan(TEN_UTC);
+    expect(await dueNotices(bo)).toEqual([]);
   });
 
   test('moved to a later day, it is told again the day before that', async () => {

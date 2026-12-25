@@ -46,13 +46,14 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-25',
     area: 'Product',
-    title: 'The demo’s open work has due days, so its Timeline and Calendar show something',
+    title:
+      'The demo’s open work has due days and some of it is yours, so Today and the Timeline show something',
     brief:
-      'A demo workspace arrived with no due days at all, so its Timeline said nothing was dated and its Calendar showed nothing due. Its six open issues now fall due over the next two weeks, starting with the urgent one today.',
+      'A demo workspace arrived with no due days and nothing assigned, so its Timeline, Calendar and Today were empty. Its six open issues now fall due over the next two weeks, starting with the urgent one today, and four of them are yours.',
     summary:
-      'Trying Robis without signing up, or opening the demo workspace, gave you a board of example issues with no due days. The Timeline said “Nothing here has a due day yet”, the Calendar had nothing due, and Today had nothing coming up. Each open demo issue now has a due day counted in weekdays from the day the demo is made, on your own clock: the urgent contact form fix is due today, the navigation in review the next working day, and the rest over the following two weeks, all inside the demo’s current cycle. Work already done has none.',
+      'Trying Robis without signing up, or opening the demo workspace, gave you a board of example issues with no due days. The Timeline said “Nothing here has a due day yet”, the Calendar had nothing due, and Today had nothing coming up. Each open demo issue now has a due day counted in weekdays from the day the demo is made, on your own clock: the urgent contact form fix is due today, the navigation in review the next working day, and the rest over the following two weeks, all inside the demo’s current cycle. Work already done has none. Four of the open issues, the urgent one among them, are now assigned to you, so Today lists your work soonest first and the standup has something to say; two stay unassigned for someone to pick up. Since the work is made up, a demo workspace never sends a reminder that something is due tomorrow.',
     checked:
-      'A test counts the days from a Thursday, from a Saturday and across midnight in two time zones, and checks every due day is a weekday inside the cycle; a second test makes a demo and reads each issue’s due day back.',
+      'A test counts the days from a Thursday, from a Saturday and across midnight in two time zones, and checks every due day is a weekday inside the cycle; a second test makes a demo, reads each issue’s due day back and finds your four on Today; a third checks a demo workspace’s issue due tomorrow tells nobody.',
   },
   {
     date: '2026-12-25',
