@@ -45,7 +45,7 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-25',
-    area: 'Design',
+    area: 'Product',
     title: 'Spaces has a heading the size of every other page',
     brief:
       'The Spaces page title was a step smaller than Releases, People, Insights and the rest of the sidebar pages. It now matches them, and its lead line has the same spacing.',
