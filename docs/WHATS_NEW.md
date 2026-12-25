@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The calendar’s hours follow your clock** (2026-12-25). The hours down
+  the side of the calendar now follow your clock, “9 AM” or “09:00”, and the
+  time now beside them shows in full.
 - **Adding an agent reads top to bottom** (2026-12-25). The form for adding
   an agent on People now puts its name and role on one line, what it does as
   a list under “What it does”, then the button.

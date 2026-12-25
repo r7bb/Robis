@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-25',
     area: 'Product',
+    title: 'The calendar’s hours follow your clock',
+    brief:
+      'The hours down the side of the calendar now follow your clock, “9 AM” or “09:00”, and the time now beside them shows in full.',
+    summary:
+      'The calendar’s week view lists the hours down its side. They were always written the twenty-four-hour way, “23:00”, even for someone whose clock runs to twelve, while the red time now beside them read “11:48 PM” and its “PM” wrapped out of sight. The hours now follow your clock: “9 AM” and “11 PM” on a twelve-hour clock, “09:00” and “23:00” on a twenty-four-hour one. The time now stays on one line, inside the side column.',
+    checked:
+      'Written test first: a twelve-hour clock gives “9 AM”, “11 PM” and “12 AM”; a twenty-four-hour clock gives “09:00” and “23:00”; the hour rail uses it, and the time now keeps to one line. Lint, typecheck, knip and docs links pass.',
+  },
+  {
+    date: '2026-12-25',
+    area: 'Product',
     title: 'Adding an agent reads top to bottom',
     brief:
       'The form for adding an agent on People now puts its name and role on one line, what it does as a list under “What it does”, then the button.',

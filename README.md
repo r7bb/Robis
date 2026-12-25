@@ -268,15 +268,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **The calendar’s hours follow your clock.** The hours down the side of the
+  calendar now follow your clock, “9 AM” or “09:00”, and the time now beside
+  them shows in full.
 - **Adding an agent reads top to bottom.** The form for adding an agent on
   People now puts its name and role on one line, what it does as a list
   under “What it does”, then the button.
 - **People leaves out placeholder addresses.** The list of members no longer
   shows an address that can never receive mail, such as the long placeholder
   a demo visitor has.
-- **Meetings’ two buttons sit side by side.** On a wide screen, “Schedule a
-  meeting” and “Import from an .ics file” now sit side by side at their own
-  width, not as two bars across the page.
 
 <!-- latest:end -->
 

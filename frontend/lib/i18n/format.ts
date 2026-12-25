@@ -56,6 +56,19 @@ export const formatDate = (value: string | Date) =>
 export const formatClock = (value: string | Date) =>
   dateFormat({ hour: 'numeric', minute: '2-digit' }).format(new Date(value));
 
+/**
+ * An hour on a day's rail, by the same clock as formatClock: "9 AM" where
+ * the locale's clock runs to twelve, "09:00" where it runs to twenty-four.
+ */
+export function formatHour(hour: number): string {
+  const at = new Date(2000, 0, 1, hour);
+  const clock = dateFormat({ hour: 'numeric', minute: '2-digit' });
+  const cycle = clock.resolvedOptions().hourCycle;
+  return cycle === 'h12' || cycle === 'h11'
+    ? dateFormat({ hour: 'numeric' }).format(at)
+    : dateFormat({ hour: '2-digit', minute: '2-digit' }).format(at);
+}
+
 export const formatNumber = (value: number, options?: Intl.NumberFormatOptions) =>
   numberFormat(options).format(value);
 

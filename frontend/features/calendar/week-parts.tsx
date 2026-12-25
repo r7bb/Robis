@@ -3,7 +3,7 @@
 import type { contracts, ResponseOf } from '@robis/shared';
 import Link from 'next/link';
 import { type KeyboardEvent, useState } from 'react';
-import { formatClock } from '../../lib/i18n/format.ts';
+import { formatClock, formatHour } from '../../lib/i18n/format.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { TINT_CLASSES, tintOf } from '../../lib/tints.ts';
 import { useHydrated } from '../../lib/use-hydrated.ts';
@@ -374,7 +374,7 @@ export function HourRail({
     <div className="relative h-full" aria-hidden="true">
       {shownAt === null ? null : (
         <span
-          className="absolute right-1 z-10 -translate-y-1/2 rounded bg-rose-600 px-1 text-[10px] font-semibold leading-4 tabular-nums text-danger-contrast"
+          className="absolute right-0 z-10 -translate-y-1/2 whitespace-nowrap rounded bg-rose-600 px-1 text-[10px] font-semibold leading-4 tabular-nums text-danger-contrast"
           style={{ top: `${shownAt * 100}%` }}
         >
           {time.format(now)}
@@ -385,10 +385,12 @@ export function HourRail({
         .map((hour) => (
           <span
             key={hour}
-            className="absolute right-2 -translate-y-1/2 text-[10px] tabular-nums text-faint"
+            className="absolute right-2 -translate-y-1/2 whitespace-nowrap text-[10px] tabular-nums text-faint"
             style={{ top: `${((hour - hours.start) / length) * 100}%` }}
+            // Said by the reader's clock, which the server may not share.
+            suppressHydrationWarning
           >
-            {String(hour).padStart(2, '0')}:00
+            {formatHour(hour)}
           </span>
         ))}
     </div>
