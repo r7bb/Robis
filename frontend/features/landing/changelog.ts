@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-25',
     area: 'Product',
+    title: 'On a phone, Search shows there are more kinds to pick',
+    brief:
+      'The Search page’s seven kinds of result (All, Issues, Documents and so on) run past a phone’s edge, and nothing said Spaces and Meetings were there. The edge now fades while more lie beyond it, as a board’s columns and chat’s rooms do, and the kind you pick is scrolled into view.',
+    summary:
+      'Search lets you narrow results to one kind: issues, documents, comments, chat, spaces or meetings. On a phone the row of kinds is wider than the screen and scrolls sideways, but it stopped at a clean edge after Chat, so the last two were easy to miss. The row now fades at an edge with more beyond it, the same way the board’s columns and the chat’s room tabs say so, and a kind chosen from a link or Back is brought into view rather than left off the edge.',
+    checked:
+      'The tests for the edge fade still pass, and lint, typecheck and knip pass. Checked on robis.me after the deploy.',
+  },
+  {
+    date: '2026-12-25',
+    area: 'Product',
     title: 'The Search page offers your recent searches',
     brief:
       'Recent searches were offered only by the search box in the top bar, which a phone does not show, so on a phone the Search screen started empty every time. It now lists your last five searches before you type, one tap to run again, with Clear beside them, and its box hint is short enough to fit.',

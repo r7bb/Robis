@@ -268,6 +268,11 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **On a phone, Search shows there are more kinds to pick.** The Search
+  page’s seven kinds of result (All, Issues, Documents and so on) run past a
+  phone’s edge, and nothing said Spaces and Meetings were there. The edge
+  now fades while more lie beyond it, as a board’s columns and chat’s rooms
+  do, and the kind you pick is scrolled into view.
 - **The Search page offers your recent searches.** Recent searches were
   offered only by the search box in the top bar, which a phone does not
   show, so on a phone the Search screen started empty every time. It now
@@ -277,10 +282,6 @@ no write lost and nothing done twice.
   name, now carries the issue’s status as the same coloured dot its card
   has, and a done or cancelled issue reads quieter, so a message saying
   “fixed in WR-4” shows at a glance whether it is.
-- **On a phone, a board column no longer repeats its name.** On a phone the
-  tabs above a board already name each column with its count, and the column
-  below said To do 3 again. That second heading is now left to screen
-  readers, so the first card sits higher.
 
 <!-- latest:end -->
 

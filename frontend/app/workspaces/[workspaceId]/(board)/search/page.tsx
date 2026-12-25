@@ -4,7 +4,7 @@ import { contracts, type SEARCH_KINDS, SEARCH_LIMIT_MAX } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
-import { type FormEvent, type KeyboardEvent, Suspense, useEffect, useState } from 'react';
+import { type FormEvent, type KeyboardEvent, Suspense, useEffect, useRef, useState } from 'react';
 import { RecentSearchList } from '../../../../../components/recent-search-list.tsx';
 import { Highlight } from '../../../../../components/ui/highlight.tsx';
 import { ErrorState } from '../../../../../components/ui/primitives.tsx';
@@ -12,7 +12,9 @@ import { call, type SearchHit } from '../../../../../lib/api.ts';
 import { listStep } from '../../../../../lib/list-keys.ts';
 import { usePageTitle } from '../../../../../lib/page-title.ts';
 import { useRecentSearches } from '../../../../../lib/recent-searches.ts';
+import { edgeFade } from '../../../../../lib/scroll-edges.ts';
 import { hitHref, kindFromParam, searchHref } from '../../../../../lib/search-links.ts';
+import { useScrollEdges } from '../../../../../lib/use-scroll-edges.ts';
 import { workspaceQuery } from '../../../../../lib/workspace-query.ts';
 
 /**
@@ -83,6 +85,16 @@ function SearchResults() {
   // Back and forward change the address; the field follows it.
   useEffect(() => setInput(q), [q]);
 
+  const tabStrip = useRef<HTMLElement>(null);
+  const tabEdges = useScrollEdges(tabStrip, type ?? 'all');
+  // The kind chosen kept in sight, though it sits past a phone's edge (Meetings, say).
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new kind is what moves the marked tab
+  useEffect(() => {
+    tabStrip.current
+      ?.querySelector('[aria-current="page"]')
+      ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [type]);
+
   const workspace = useQuery({
     ...workspaceQuery(workspaceId),
   });
@@ -147,9 +159,13 @@ function SearchResults() {
       </form>
 
       <nav
+        ref={tabStrip}
+        onScroll={tabEdges.measure}
         aria-label="Kind of result"
-        // Seven tabs outgrow a phone: the strip scrolls sideways, not the page.
+        // Seven tabs outgrow a phone: the strip scrolls sideways, not the page,
+        // its edge fading while there are more tabs beyond it.
         className="mt-4 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-line [scrollbar-width:none]"
+        style={{ maskImage: edgeFade(tabEdges), WebkitMaskImage: edgeFade(tabEdges) }}
       >
         {TABS.map((tab) => {
           const current = tab.kind === type;

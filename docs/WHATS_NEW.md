@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **On a phone, Search shows there are more kinds to pick** (2026-12-25).
+  The Search page’s seven kinds of result (All, Issues, Documents and so on)
+  run past a phone’s edge, and nothing said Spaces and Meetings were there.
+  The edge now fades while more lie beyond it, as a board’s columns and
+  chat’s rooms do, and the kind you pick is scrolled into view.
 - **The Search page offers your recent searches** (2026-12-25). Recent
   searches were offered only by the search box in the top bar, which a phone
   does not show, so on a phone the Search screen started empty every time.

@@ -2,6 +2,13 @@
   {
     "date": "2026-12-25",
     "area": "Product",
+    "title": "On a phone, Search shows there are more kinds to pick",
+    "brief": "The Search page’s seven kinds of result (All, Issues, Documents and so on) run past a phone’s edge, and nothing said Spaces and Meetings were there. The edge now fades while more lie beyond it, as a board’s columns and chat’s rooms do, and the kind you pick is scrolled into view.",
+    "slug": "on-a-phone-search-shows-there-are-more-kinds-to-pick"
+  },
+  {
+    "date": "2026-12-25",
+    "area": "Product",
     "title": "The Search page offers your recent searches",
     "brief": "Recent searches were offered only by the search box in the top bar, which a phone does not show, so on a phone the Search screen started empty every time. It now lists your last five searches before you type, one tap to run again, with Clear beside them, and its box hint is short enough to fit.",
     "slug": "the-search-page-offers-your-recent-searches"
@@ -12,12 +19,5 @@
     "title": "A linked issue shows its status",
     "brief": "A link to an issue, shown by its name, now carries the issue’s status as the same coloured dot its card has, and a done or cancelled issue reads quieter, so a message saying “fixed in WR-4” shows at a glance whether it is.",
     "slug": "a-linked-issue-shows-its-status"
-  },
-  {
-    "date": "2026-12-25",
-    "area": "Product",
-    "title": "On a phone, a board column no longer repeats its name",
-    "brief": "On a phone the tabs above a board already name each column with its count, and the column below said To do 3 again. That second heading is now left to screen readers, so the first card sits higher.",
-    "slug": "on-a-phone-a-board-column-no-longer-repeats-its-name"
   }
 ]
