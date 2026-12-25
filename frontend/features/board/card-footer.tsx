@@ -3,7 +3,7 @@
 import type { Avatar as AvatarRef, IssueStatus, UserStatus } from '@robis/shared';
 import { isClosed } from '@robis/shared';
 import { Avatar } from '../../components/ui/avatar.tsx';
-import { LabelDot } from '../../components/ui/badges.tsx';
+import { LabelTag } from '../../components/ui/badges.tsx';
 import { BlockedChip } from '../../components/ui/blocked-chip.tsx';
 import { DueChip } from '../../components/ui/due-chip.tsx';
 import { StuckChip } from '../../components/ui/stuck-chip.tsx';
@@ -14,6 +14,7 @@ import { carriedChip } from '../cycles/cycle-days.ts';
 import { checklistProgress } from '../issues/checklist.ts';
 import { StatusEmoji } from '../status/status-emoji.tsx';
 import { blockedTitle, holdsUpChip } from './board-blocks.ts';
+import { cardLabels } from './card-labels.ts';
 import type { Progress } from './sub-issue-progress.ts';
 
 /**
@@ -100,18 +101,7 @@ export function CardFooter({
     <div className="mt-2 flex min-h-6 items-center justify-between gap-2">
       {/* Each chip on one line; a narrow card wraps between them, not inside one. */}
       <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 whitespace-nowrap">
-        {shown.length > 0 ? (
-          <span className="flex items-center gap-1">
-            {shown.map((label) => (
-              <LabelDot
-                key={label.id}
-                name={label.name}
-                colour={label.colour}
-                description={label.description}
-              />
-            ))}
-          </span>
-        ) : null}
+        {shown.length > 0 ? <CardLabelTags labels={shown} /> : null}
         <ProgressChip progress={progress} noun="sub-issues" />
         <DraftMark on={drafted} />
         <ProgressChip progress={checklist} noun="checklist items" mark="☑" />
@@ -316,6 +306,33 @@ function CommentChip({ comments }: { comments: number }) {
   return (
     <span className="text-[10px] font-medium tabular-nums text-faint">
       {comments} {comments === 1 ? 'comment' : 'comments'}
+    </span>
+  );
+}
+
+/** The card's labels by name, then how many more, those named in the hint. */
+function CardLabelTags({
+  labels,
+}: {
+  labels: readonly { id: string; name: string; colour: string; description?: string | null }[];
+}) {
+  const { named, more } = cardLabels(labels);
+  return (
+    <span className="flex min-w-0 items-center gap-2">
+      {named.map((label) => (
+        <LabelTag
+          key={label.id}
+          name={label.name}
+          colour={label.colour}
+          description={label.description}
+        />
+      ))}
+      {more.count > 0 ? (
+        <span title={more.names} className="text-[11px] text-faint">
+          +{more.count}
+          <span className="sr-only"> more: {more.names}</span>
+        </span>
+      ) : null}
     </span>
   );
 }

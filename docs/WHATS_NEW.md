@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Cards name their labels instead of showing only a coloured dot**
+  (2026-12-25). A label on a board card was a coloured dot, named only when
+  the pointer rested on it, so on a phone or for anyone who cannot tell
+  colours apart it said nothing. Each card now names up to three labels
+  beside their dots, then says how many more.
 - **Apostrophes are curly everywhere, and a straight one typed in a search
   still finds them** (2026-12-25). About a hundred and twenty bits of text
   still used a straight apostrophe, most of them on What’s new, along with

@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-25',
+    area: 'Product',
+    title: 'Cards name their labels instead of showing only a coloured dot',
+    brief:
+      'A label on a board card was a coloured dot, named only when the pointer rested on it, so on a phone or for anyone who cannot tell colours apart it said nothing. Each card now names up to three labels beside their dots, then says how many more.',
+    summary:
+      'Board cards were made quieter a while ago, and their labels became small coloured dots. That kept the board calm but left the colour to do all the talking: the name showed only in a hint under the pointer, which a phone never has, and blue for Copy looked much like blue for In progress. Now each card names its labels in small grey text beside their dots, up to three, and then says +2 or however many more there are, with those named in the hint and read out by screen readers. A long name is cut short with an ellipsis so a card keeps its shape.',
+    checked:
+      'A test checks a card names its first three labels and counts the rest by name, and that the name is printed on the card rather than kept for screen readers only. Lint, typecheck and knip pass.',
+  },
+  {
+    date: '2026-12-25',
     area: 'Site',
     title:
       'Apostrophes are curly everywhere, and a straight one typed in a search still finds them',

@@ -268,6 +268,11 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Cards name their labels instead of showing only a coloured dot.** A
+  label on a board card was a coloured dot, named only when the pointer
+  rested on it, so on a phone or for anyone who cannot tell colours apart it
+  said nothing. Each card now names up to three labels beside their dots,
+  then says how many more.
 - **Apostrophes are curly everywhere, and a straight one typed in a search
   still finds them.** About a hundred and twenty bits of text still used a
   straight apostrophe, most of them on What’s new, along with the header’s
@@ -277,10 +282,6 @@ no write lost and nothing done twice.
   year.** Someone trying Robis for an hour was told their year in review was
   ready. The feed now offers it only to accounts made at least thirty days
   before the year ends.
-- **The demo has a space with a question waiting for an answer.** Spaces was
-  empty in a demo workspace. It now arrives with Relaunch questions: one of
-  the relaunch plan’s open questions, waiting for someone to answer it, and
-  a tip.
 
 <!-- latest:end -->
 

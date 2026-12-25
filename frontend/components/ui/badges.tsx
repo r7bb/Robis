@@ -81,7 +81,7 @@ const LABEL_STYLES: Record<string, string> = {
   violet: 'border-violet-400/35 bg-violet-400/10 text-violet-300',
 };
 
-/** The same palette as a dot, for a card that only hints at its labels. */
+/** The same palette as a dot, beside a label's name on a card. */
 const LABEL_DOTS: Record<string, string> = {
   slate: 'bg-slate-400',
   sky: 'bg-sky-400',
@@ -91,7 +91,8 @@ const LABEL_DOTS: Record<string, string> = {
   violet: 'bg-violet-400',
 };
 
-export function LabelDot({
+/** A label on a card: its colour as a dot and its name, small, so the colour is never alone. */
+export function LabelTag({
   name,
   colour,
   description,
@@ -100,14 +101,16 @@ export function LabelDot({
   colour: string;
   description?: string | null;
 }) {
-  const title = labelTitle(name, description);
   return (
-    <span title={title} className="inline-flex">
+    <span
+      title={labelTitle(name, description)}
+      className="inline-flex min-w-0 items-center gap-1 text-[11px] text-muted"
+    >
       <span
         aria-hidden="true"
-        className={`h-2 w-2 rounded-full ${LABEL_DOTS[colour] ?? LABEL_DOTS.slate}`}
+        className={`h-2 w-2 shrink-0 rounded-full ${LABEL_DOTS[colour] ?? LABEL_DOTS.slate}`}
       />
-      <span className="sr-only">{name}</span>
+      <span className="max-w-[7rem] truncate">{name}</span>
     </span>
   );
 }
