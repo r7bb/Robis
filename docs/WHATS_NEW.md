@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **People leaves out placeholder addresses** (2026-12-25). The list of
+  members no longer shows an address that can never receive mail, such as
+  the long placeholder a demo visitor has.
 - **Meetings’ two buttons sit side by side** (2026-12-25). On a wide screen,
   “Schedule a meeting” and “Import from an .ics file” now sit side by side
   at their own width, not as two bars across the page.

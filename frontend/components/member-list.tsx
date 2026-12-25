@@ -18,6 +18,7 @@ import { localTimeLine } from '../lib/local-time.ts';
 import { meQuery } from '../lib/me-query.ts';
 import { filterMembers } from '../lib/member-filter.ts';
 import { roleLabel } from '../lib/role-label.ts';
+import { shownEmail } from '../lib/shown-email.ts';
 import { awayLine } from '../lib/time-off.ts';
 import { DeleteButton } from './delete-button.tsx';
 import { EmptyView } from './empty-view.tsx';
@@ -231,7 +232,7 @@ export function MemberList({
                     {member.kind === 'agent' && <AgentBadge />}
                     <span className="text-xs text-faint">
                       @{member.username}
-                      {member.email ? ` · ${member.email}` : ''}
+                      {shownEmail(member.email) ? ` · ${member.email}` : ''}
                       {member.localTimeZone ? (
                         <span title={member.localTimeZone} suppressHydrationWarning>
                           {` · ${localTimeLine(member.localTimeZone, new Date())}`}

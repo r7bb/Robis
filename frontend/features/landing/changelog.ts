@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-25',
     area: 'Product',
+    title: 'People leaves out placeholder addresses',
+    brief:
+      'The list of members no longer shows an address that can never receive mail, such as the long placeholder a demo visitor has.',
+    summary:
+      'Each member on the People page shows their username and, beside it, their email address. A demo sandbox visitor has no real address, only a long placeholder under the reserved .invalid domain, and the list printed it in full. Addresses under .invalid can never receive mail, so the list now leaves them out and shows just the username. Real addresses show as before.',
+    checked:
+      'Written test first: a real address is kept; one under .invalid, in any case, is left out; a domain that only contains the word “invalid” is kept; an empty one shows nothing; the member list uses the check. Lint, typecheck, knip and docs links pass.',
+  },
+  {
+    date: '2026-12-25',
+    area: 'Product',
     title: 'Meetings’ two buttons sit side by side',
     brief:
       'On a wide screen, “Schedule a meeting” and “Import from an .ics file” now sit side by side at their own width, not as two bars across the page.',
