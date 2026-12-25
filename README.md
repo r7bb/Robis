@@ -268,6 +268,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **An empty Saved page says how to fill it.** With nothing kept yet, the
+  Saved page now says “No saved messages yet” and tells you to choose Save
+  on a chat message or star an issue, in plain words.
 - **Every line of activity reads as a sentence.** Sixty-eight kinds of
   activity, from labels and logged time to releases, workflows and imports,
   showed their internal names such as “project.demo_filled”. Each now reads
@@ -276,9 +279,6 @@ no write lost and nothing done twice.
   plan” now writes its title and sections as headings, so its contents list
   appears, and a document’s History button lines up with the status above
   it.
-- **Chat bubbles keep off the edges.** In a room or a direct conversation,
-  messages now keep a margin from the sides that grows with the width, so on
-  a wide screen they no longer run to the edges.
 
 <!-- latest:end -->
 

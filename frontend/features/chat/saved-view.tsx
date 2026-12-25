@@ -43,10 +43,10 @@ export function SavedView({ workspaceId }: { workspaceId: string }) {
   if (items.length === 0) {
     return (
       <div className="rounded-lg border border-dashed border-line px-5 py-8 text-center">
-        <p className="text-sm text-content">Nothing saved yet</p>
+        <p className="text-sm text-content">No saved messages yet</p>
         <p className="mt-1 text-sm text-muted">
-          Save, among a chat message’s actions, keeps it here to come back to. Only you see this
-          list.
+          Choose Save on a chat message to keep it here. Star an issue and it shows on this page
+          too.
         </p>
       </div>
     );

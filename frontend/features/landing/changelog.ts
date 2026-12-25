@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-25',
     area: 'Product',
+    title: 'An empty Saved page says how to fill it',
+    brief:
+      'With nothing kept yet, the Saved page now says “No saved messages yet” and tells you to choose Save on a chat message or star an issue, in plain words.',
+    summary:
+      'The Saved page holds the issues you starred and the chat messages you saved. Empty, it showed only “Nothing saved yet” and a hard sentence about where the Save button sits, and said nothing about starring issues. It now reads “No saved messages yet: choose Save on a chat message to keep it here. Star an issue and it shows on this page too.”',
+    checked:
+      'Written test first: the empty state names saved messages, says how to save one and how to star an issue, and the old sentence is gone. Lint, typecheck, knip and docs links pass.',
+  },
+  {
+    date: '2026-12-25',
+    area: 'Product',
     title: 'Every line of activity reads as a sentence',
     brief:
       'Sixty-eight kinds of activity, from labels and logged time to releases, workflows and imports, showed their internal names such as “project.demo_filled”. Each now reads as a short sentence.',
