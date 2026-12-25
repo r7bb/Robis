@@ -5,7 +5,6 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { LinkedText } from '../../components/linked-text.tsx';
-import { useOwnLinks } from '../../components/own-link.tsx';
 import { call } from '../../lib/api.ts';
 import { splitIssueKeys } from '../../lib/issue-keys.ts';
 import { boardHref, PEEK_PARAM, withParam } from '../../lib/links.ts';
@@ -32,14 +31,11 @@ export function MessageBody({ workspaceId, body }: { workspaceId: string; body: 
   // Each @name of a member marked and linked, as on the feed.
   const { people } = usePeople(workspaceId);
   const me = useMyId();
-  // A link to an issue, document or board here shows what it is.
-  const renderLink = useOwnLinks(workspaceId);
 
   // Web addresses first, so a key or a handle inside one stays part of it.
   return (
     <LinkedText
       text={body}
-      renderLink={renderLink}
       renderText={(words) =>
         splitIssueKeys(words, prefixes).map((part, index) =>
           'key' in part ? (

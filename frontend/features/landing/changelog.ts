@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-25',
     area: 'Product',
+    title: 'Named links in comments, descriptions and updates too',
+    brief:
+      'A link to one of this workspace’s issues, documents or boards now shows by its name everywhere people write in a workspace: issue comments and descriptions, checklist items, project updates, a board’s about text and profiles, as well as chat and the feed.',
+    summary:
+      'The chips that show a pasted link by its item’s name first came to chat and the feed. The workspace now sets how links show once, for every text with links in it, so comments, descriptions, checklist items, project updates, a board’s about text and a member’s profile show them the same way, without each place having to ask. The rules are the same: only this workspace’s issues, documents and boards, looked up as you, at most five in one text, and anything else an ordinary link. Outside a workspace, links are as they were.',
+    checked:
+      'The tests for which links become chips still pass, and lint, typecheck and knip pass. Checked on robis.me after the deploy.',
+  },
+  {
+    date: '2026-12-25',
+    area: 'Product',
     title: 'A link to an issue, document or board here shows its name',
     brief:
       'Pasting a link to one of this workspace’s issues, documents or boards into chat or the feed used to show the long address and open a new tab. It now shows as a small chip with the item’s name, such as WR-4 Fix the contact form on small phones, and opens in place.',

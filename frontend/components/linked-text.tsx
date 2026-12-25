@@ -1,11 +1,14 @@
-import { Fragment, type ReactNode } from 'react';
+'use client';
+
+import { Fragment, type ReactNode, useContext } from 'react';
 import { type LinkPart, splitWebLinks } from '../lib/web-links.ts';
+import { OwnLinksContext, type RenderLink } from './own-links-context.ts';
 
 /**
  * Text with each web address in it a link that opens in a new tab. The
  * words between addresses go through `renderText` when given (to mark
  * @names, say), so a handle inside an address is never read as a person.
- * `renderLink` may show an address another way.
+ * `renderLink`, or the workspace around it, may show an address another way.
  */
 export function LinkedText({
   text,
@@ -14,16 +17,18 @@ export function LinkedText({
 }: {
   text: string;
   renderText?: (text: string) => ReactNode;
-  /** Shows an address its own way (a link to this site, say), or null for the usual link. */
-  renderLink?: (href: string, text: string, linksBefore: number) => ReactNode | null;
+  /** Shows an address its own way; by default, as the workspace around it does. */
+  renderLink?: RenderLink;
 }) {
+  const scoped = useContext(OwnLinksContext);
+  const render = renderLink ?? scoped;
   return (
     <>
       {splitWebLinks(text).map((part, index, parts) =>
         'href' in part ? (
           // biome-ignore lint/suspicious/noArrayIndexKey: split output is positional and re-rendered whole
           <Fragment key={index}>
-            {renderLink?.(part.href, part.text, linksBefore(parts, index)) ?? (
+            {render?.(part.href, part.text, linksBefore(parts, index)) ?? (
               <WebLink href={part.href} text={part.text} />
             )}
           </Fragment>

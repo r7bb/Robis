@@ -8,6 +8,7 @@ import { type ReactNode, useCallback, useSyncExternalStore } from 'react';
 import { call } from '../lib/api.ts';
 import { type OwnLink, ownLink } from '../lib/own-links.ts';
 import { WebLink } from './linked-text.tsx';
+import { OwnLinksContext } from './own-links-context.ts';
 
 const noChange = () => () => {};
 
@@ -23,12 +24,23 @@ function useOrigin(): string | null {
   );
 }
 
+/** Every text with links in it, inside this workspace, shows its own links by name. */
+export function OwnLinksProvider({
+  workspaceId,
+  children,
+}: {
+  workspaceId: string;
+  children: ReactNode;
+}) {
+  const render = useOwnLinks(workspaceId);
+  return <OwnLinksContext.Provider value={render}>{children}</OwnLinksContext.Provider>;
+}
+
 /**
- * For `LinkedText`'s `renderLink`: a link to an issue, document or board of
- * this workspace shows what it is and opens in place; anything else is left
- * to the ordinary link (null).
+ * A link to an issue, document or board of this workspace shows what it is
+ * and opens in place; anything else is left to the ordinary link (null).
  */
-export function useOwnLinks(workspaceId: string) {
+function useOwnLinks(workspaceId: string) {
   const origin = useOrigin();
   return useCallback(
     (href: string, text: string, linksBefore: number): ReactNode | null => {

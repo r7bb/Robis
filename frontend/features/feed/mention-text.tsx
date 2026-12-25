@@ -4,7 +4,6 @@ import { splitMentions } from '@robis/shared';
 import Link from 'next/link';
 import { useMemo } from 'react';
 import { LinkedText } from '../../components/linked-text.tsx';
-import { useOwnLinks } from '../../components/own-link.tsx';
 import type { Member } from '../../lib/api.ts';
 import { personHref } from '../../lib/links.ts';
 
@@ -31,13 +30,8 @@ export function MentionText({
     () => new Map([...people.values()].map((member) => [member.username.toLowerCase(), member])),
     [people],
   );
-  const renderLink = useOwnLinks(workspaceId);
   return (
-    <LinkedText
-      text={text}
-      renderLink={renderLink}
-      renderText={(words) => marked(words, byHandle, workspaceId, me)}
-    />
+    <LinkedText text={text} renderText={(words) => marked(words, byHandle, workspaceId, me)} />
   );
 }
 

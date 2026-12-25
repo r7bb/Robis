@@ -268,6 +268,11 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Named links in comments, descriptions and updates too.** A link to one
+  of this workspace’s issues, documents or boards now shows by its name
+  everywhere people write in a workspace: issue comments and descriptions,
+  checklist items, project updates, a board’s about text and profiles, as
+  well as chat and the feed.
 - **A link to an issue, document or board here shows its name.** Pasting a
   link to one of this workspace’s issues, documents or boards into chat or
   the feed used to show the long address and open a new tab. It now shows as
@@ -277,12 +282,6 @@ no write lost and nothing done twice.
   Feed, a phone showed What the team has been sharing. It ends where you
   last caught up. over two lines. It now shows the first sentence alone, on
   one line, and a wider screen keeps both.
-- **With no stories up, the feed offers one from the post box.** The Feed
-  opened with a whole card for stories even when nobody had one, holding
-  only your picture and Add yours, which pushed the posts down, most of all
-  on a phone. While nobody has a story up, a Story button now sits beside
-  Photo and Poll instead, and the strip comes back as soon as anyone posts
-  one.
 
 <!-- latest:end -->
 

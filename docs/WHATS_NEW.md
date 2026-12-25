@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Named links in comments, descriptions and updates too** (2026-12-25). A
+  link to one of this workspace’s issues, documents or boards now shows by
+  its name everywhere people write in a workspace: issue comments and
+  descriptions, checklist items, project updates, a board’s about text and
+  profiles, as well as chat and the feed.
 - **A link to an issue, document or board here shows its name**
   (2026-12-25). Pasting a link to one of this workspace’s issues, documents
   or boards into chat or the feed used to show the long address and open a
