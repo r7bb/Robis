@@ -7,6 +7,8 @@
  * title changes, so it says what the values were at the time.
  */
 
+import { WORKFLOW_CATALOGUE, type WorkflowKey } from '@robis/shared';
+
 type Payload = Record<string, unknown>;
 
 function text(payload: Payload, key: string): string | undefined {
@@ -72,10 +74,12 @@ function duration(minutes: number): string {
   return rest === 0 ? `${hours}h` : `${hours}h ${rest}m`;
 }
 
-/** A workflow by the name its settings page gives it. */
+/** A workflow by the name the Automations page gives it. */
 function workflow(payload: Payload): string {
   const key = text(payload, 'key') ?? text(payload, 'workflow');
-  return key ? `the ${label(key)} workflow` : 'a workflow';
+  return key && Object.hasOwn(WORKFLOW_CATALOGUE, key)
+    ? `“${WORKFLOW_CATALOGUE[key as WorkflowKey].name}”`
+    : 'a workflow';
 }
 
 function workflowChange(p: Payload): string {

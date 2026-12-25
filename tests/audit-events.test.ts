@@ -143,13 +143,16 @@ describe('describing audit events', () => {
 
   test('a workflow change says what changed, by the workflow name people see', () => {
     expect(describeEvent('workflow.changed', { key: 'stale_reviews', paused: true })).toBe(
-      'paused the stale reviews workflow',
+      'paused “Chase stale reviews”',
     );
     expect(describeEvent('workflow.changed', { key: 'triage', enabled: true })).toBe(
-      'turned on the triage workflow',
+      'turned on “Triage new issues”',
     );
     expect(describeEvent('workflow.changed', { key: 'weekly_update', zone: 'Europe/London' })).toBe(
-      'changed the weekly update workflow',
+      'changed “Draft the weekly update”',
+    );
+    expect(describeEvent('workflow.changed', { key: 'retired', enabled: false })).toBe(
+      'turned off a workflow',
     );
     expect(describeEvent('workflow.all_paused', {})).toBe('paused every workflow');
   });
