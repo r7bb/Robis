@@ -217,7 +217,7 @@ export function SpacesHome({ workspaceId }: { workspaceId: string }) {
   const mayStart = role ? can(role, 'post:create') : false;
 
   return (
-    <div className="mx-auto grid w-full max-w-5xl gap-6 px-6 py-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
+    <div className="mx-auto grid w-full max-w-5xl gap-6 px-4 pb-10 pt-6 sm:px-6 sm:pt-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
       <div>
         <div className="flex flex-wrap items-end gap-3">
           <div className="mr-auto">

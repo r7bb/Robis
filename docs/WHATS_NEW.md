@@ -6,10 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
-- **Spaces has a heading the size of every other page** (2026-12-25). The
-  Spaces page title was a step smaller than Releases, People, Insights and
-  the rest of the sidebar pages. It now matches them, and its lead line has
-  the same spacing.
+- **Spaces and Feed open like every other page** (2026-12-25). The Spaces
+  and Feed titles were a step smaller and sat higher than on Releases,
+  People, Insights and the rest of the sidebar pages. They now match: same
+  title size, same lead line, same space above.
 - **An empty Saved page says how to fill it** (2026-12-25). With nothing
   kept yet, the Saved page now says “No saved messages yet” and tells you to
   choose Save on a chat message or star an issue, in plain words.

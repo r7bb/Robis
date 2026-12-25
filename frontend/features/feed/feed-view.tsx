@@ -222,9 +222,9 @@ export function FeedView({ workspaceId }: { workspaceId: string }) {
   const mayReadWork = role ? can(role, 'issue:read') : false;
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 py-6 sm:px-6">
-      <h1 className="text-balance text-lg font-semibold tracking-tight text-content">Feed</h1>
-      <p className="mt-1 text-sm text-muted">
+    <div className="mx-auto w-full max-w-2xl px-4 pb-10 pt-6 sm:px-6 sm:pt-8">
+      <h1 className="text-balance text-xl font-semibold tracking-tight text-content">Feed</h1>
+      <p className="mt-1.5 text-pretty text-sm leading-relaxed text-muted">
         What the team has been sharing. It ends where you last caught up.
       </p>
       <HereNow workspaceId={workspaceId} me={myId} people={people} />

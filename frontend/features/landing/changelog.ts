@@ -46,13 +46,13 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-25',
     area: 'Product',
-    title: 'Spaces has a heading the size of every other page',
+    title: 'Spaces and Feed open like every other page',
     brief:
-      'The Spaces page title was a step smaller than Releases, People, Insights and the rest of the sidebar pages. It now matches them, and its lead line has the same spacing.',
+      'The Spaces and Feed titles were a step smaller and sat higher than on Releases, People, Insights and the rest of the sidebar pages. They now match: same title size, same lead line, same space above.',
     summary:
-      'Every page in the sidebar opens with the same size of title and a lead line under it, except Spaces, which has its own layout for the Most helpful list beside it and had kept a smaller title. Moving between Releases and Spaces made the heading jump in size. It now uses the same title and lead type as the others.',
+      'Every page in the sidebar opens with the same size of title and a lead line under it, except Spaces and Feed, which have layouts of their own and had kept a smaller title, a tighter lead and less room above. Moving from Feed to Releases made the heading jump in size and position. Both now use the same title, lead and top space as the others.',
     checked:
-      'Written test first: the Spaces title and lead use the same classes as the shared page frame. Lint, typecheck, knip and docs links pass.',
+      'Written test first: Spaces and Feed use the same title, lead and top space classes as the shared page frame, and a page added to that list is held to the same. Lint, typecheck, knip and docs links pass.',
   },
   {
     date: '2026-12-25',
