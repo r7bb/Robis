@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-25',
     area: 'Product',
+    title: 'The table’s Sort by and Group by sit side by side beside the chat',
+    brief:
+      'With the chat open, the board’s table lists issues and offers Sort by and Group by. Each box stretched across the whole page and the two started at different places; now they sit side by side, lined up, and stack only on a phone.',
+    summary:
+      'When the board’s table is too narrow for its columns, beside the chat or on a phone, it becomes a list with two choices above it: what to sort by and what to group by. Each choice took the whole width of the board for a word like “Nothing”, and the second box began a little to the right of the first because “Group by” is longer than “Sort by”. The two now share a row with room to spare and both labels take the same width, so the boxes line up. On a phone they still stack, one under the other, still lined up.',
+    checked:
+      'Written test first: the list’s two choices share a row from the small breakpoint up and stack below it, and both labels have the same width. The table tests, lint, typecheck, knip and docs links pass.',
+  },
+  {
+    date: '2026-12-25',
+    area: 'Product',
     title:
       'An issue’s sections share one heading style, and Blocked by suggests a key from your board',
     brief:

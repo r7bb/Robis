@@ -135,7 +135,7 @@ function GroupPick({ group, onGroup, tall = false }: GroupChoice & { tall?: bool
     : 'h-8 rounded-md px-2 text-xs';
   return (
     <label className={`flex items-center gap-2 text-muted ${tall ? 'text-sm' : 'text-xs'}`}>
-      <span>Group by</span>
+      <span className={tall ? 'w-16 shrink-0' : undefined}>Group by</span>
       <select
         value={group ?? ''}
         onChange={(event) => onGroup((event.target.value || null) as TableGroup | null)}
@@ -600,9 +600,13 @@ function PhoneList({
   const list = 'divide-y divide-line/60 overflow-hidden rounded-lg border border-line bg-raised/50';
   return (
     <>
-      <PhoneSort sort={sort} onSort={onSort} />
-      <div className="mt-2">
-        <GroupPick group={group} onGroup={onGroup} tall />
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <div className="min-w-0 sm:flex-1">
+          <PhoneSort sort={sort} onSort={onSort} />
+        </div>
+        <div className="min-w-0 sm:flex-1">
+          <GroupPick group={group} onGroup={onGroup} tall />
+        </div>
       </div>
       {groups ? (
         groups.map((part) => {
@@ -710,7 +714,7 @@ function PhoneSort({ sort, onSort }: { sort: TableSort; onSort: (next: TableSort
   return (
     <div className="flex items-center gap-2">
       <label className="flex min-w-0 flex-1 items-center gap-2 text-sm text-muted">
-        <span>Sort by</span>
+        <span className="w-16 shrink-0">Sort by</span>
         <select
           value={sort?.column ?? ''}
           onChange={(event) => {

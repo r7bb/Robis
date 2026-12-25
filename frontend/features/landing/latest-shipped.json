@@ -2,6 +2,13 @@
   {
     "date": "2026-12-25",
     "area": "Product",
+    "title": "The table’s Sort by and Group by sit side by side beside the chat",
+    "brief": "With the chat open, the board’s table lists issues and offers Sort by and Group by. Each box stretched across the whole page and the two started at different places; now they sit side by side, lined up, and stack only on a phone.",
+    "slug": "the-tables-sort-by-and-group-by-sit-side-by-side-beside-the-chat"
+  },
+  {
+    "date": "2026-12-25",
+    "area": "Product",
     "title": "An issue’s sections share one heading style, and Blocked by suggests a key from your board",
     "brief": "Sub-issues, Attachments, Pull requests and In chat now have headings the size and colour of Description, Blocked by and Comments, and the Blocked by box suggests a key from the issue’s own board, such as WR-12, instead of REL-12.",
     "slug": "an-issues-sections-share-one-heading-style-and-blocked-by-suggests-a-key-from-your-board"
@@ -12,12 +19,5 @@
     "title": "Columns have one name everywhere",
     "brief": "The board said “In Progress” and “Todo” while Saphi, the landing and the stuck marks said “In progress” and “To do”. Every screen now uses one set of names: To do, In progress, In review, Done and Cancelled.",
     "slug": "columns-have-one-name-everywhere"
-  },
-  {
-    "date": "2026-12-25",
-    "area": "Product",
-    "title": "Spaces and Feed open like every other page",
-    "brief": "The Spaces and Feed titles were a step smaller and sat higher than on Releases, People, Insights and the rest of the sidebar pages. They now match: same title size, same lead line, same space above.",
-    "slug": "spaces-and-feed-open-like-every-other-page"
   }
 ]

@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The table’s Sort by and Group by sit side by side beside the chat**
+  (2026-12-25). With the chat open, the board’s table lists issues and
+  offers Sort by and Group by. Each box stretched across the whole page and
+  the two started at different places; now they sit side by side, lined up,
+  and stack only on a phone.
 - **An issue’s sections share one heading style, and Blocked by suggests a
   key from your board** (2026-12-25). Sub-issues, Attachments, Pull requests
   and In chat now have headings the size and colour of Description, Blocked
