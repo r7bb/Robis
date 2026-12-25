@@ -354,7 +354,7 @@ function MiaText({
 
   return (
     <p className="min-h-[calc(3*1.375em)] whitespace-pre-wrap break-words text-[clamp(1.1rem,1.6vw,1.35rem)] font-medium leading-snug tracking-[-0.01em] text-content">
-      <span className="sr-only">Mia's copy: </span>
+      <span className="sr-only">Mia’s copy: </span>
       {body}
     </p>
   );
