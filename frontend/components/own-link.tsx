@@ -1,14 +1,16 @@
 'use client';
 
 import { CheckSquareIcon, FileTextIcon, KanbanIcon } from '@phosphor-icons/react';
-import { contracts } from '@robis/shared';
+import { contracts, type IssueStatus } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { type ReactNode, useCallback, useSyncExternalStore } from 'react';
 import { call } from '../lib/api.ts';
 import { type OwnLink, ownLink } from '../lib/own-links.ts';
+import { STATUS_NAMES } from '../lib/status-names.ts';
 import { WebLink } from './linked-text.tsx';
 import { OwnLinksContext } from './own-links-context.ts';
+import { statusDot } from './ui/badges.tsx';
 
 const noChange = () => () => {};
 
@@ -54,7 +56,12 @@ function useOwnLinks(workspaceId: string) {
   );
 }
 
-type Named = { name: string | null; failed: boolean };
+type Named = {
+  name: string | null;
+  failed: boolean;
+  /** An issue's status, shown as its dot, as on its card. */
+  status?: IssueStatus;
+};
 
 function useIssueName(workspaceId: string, id: string, on: boolean): Named {
   // The issue page's own key, so one already opened shows at once.
@@ -65,7 +72,11 @@ function useIssueName(workspaceId: string, id: string, on: boolean): Named {
     retry: false,
   });
   const issue = query.data?.issue;
-  return { name: issue ? `${issue.key} ${issue.title}` : null, failed: query.isError };
+  return {
+    name: issue ? `${issue.key} ${issue.title}` : null,
+    failed: query.isError,
+    status: issue?.status,
+  };
 }
 
 function useDocumentName(workspaceId: string, id: string, on: boolean): Named {
@@ -118,15 +129,25 @@ function OwnLinkChip({
   if (named.failed) return <WebLink href={href} text={text} />;
 
   const { label, Icon } = LOOK[link.kind];
+  const { status } = named;
+  const closed = status === 'DONE' || status === 'CANCELED';
   return (
     <Link
       href={link.path}
       title={href}
       onClick={(event) => event.stopPropagation()}
-      className="mx-px inline-flex max-w-full items-center gap-1 rounded-md border border-line/80 bg-content/5 px-1.5 align-bottom text-accent-soft transition-colors hover:bg-content/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+      className={`mx-px inline-flex max-w-full items-center gap-1 rounded-md border border-line/80 bg-content/5 px-1.5 align-bottom transition-colors hover:bg-content/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
+        closed ? 'text-muted' : 'text-accent-soft'
+      }`}
     >
-      <Icon aria-hidden="true" size={14} className="shrink-0" />
-      <span className="sr-only">{label}: </span>
+      {status ? (
+        <span aria-hidden="true" className="grid size-3.5 shrink-0 place-items-center">
+          <span className={`size-2 rounded-full ${statusDot(status)}`} />
+        </span>
+      ) : (
+        <Icon aria-hidden="true" size={14} className="shrink-0" />
+      )}
+      <span className="sr-only">{status ? `${label}, ${STATUS_NAMES[status]}` : label}: </span>
       <span className="truncate">{named.name ?? label}</span>
     </Link>
   );

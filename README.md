@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A linked issue shows its status.** A link to an issue, shown by its
+  name, now carries the issue’s status as the same coloured dot its card
+  has, and a done or cancelled issue reads quieter, so a message saying
+  “fixed in WR-4” shows at a glance whether it is.
 - **On a phone, a board column no longer repeats its name.** On a phone the
   tabs above a board already name each column with its count, and the column
   below said To do 3 again. That second heading is now left to screen
@@ -277,11 +281,6 @@ no write lost and nothing done twice.
   everywhere people write in a workspace: issue comments and descriptions,
   checklist items, project updates, a board’s about text and profiles, as
   well as chat and the feed.
-- **A link to an issue, document or board here shows its name.** Pasting a
-  link to one of this workspace’s issues, documents or boards into chat or
-  the feed used to show the long address and open a new tab. It now shows as
-  a small chip with the item’s name, such as WR-4 Fix the contact form on
-  small phones, and opens in place.
 
 <!-- latest:end -->
 

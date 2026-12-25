@@ -46,6 +46,16 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-25',
     area: 'Product',
+    title: 'A linked issue shows its status',
+    brief:
+      'A link to an issue, shown by its name, now carries the issue’s status as the same coloured dot its card has, and a done or cancelled issue reads quieter, so a message saying “fixed in WR-4” shows at a glance whether it is.',
+    summary:
+      'Issue links that show by their name had a plain icon. They now start with the status dot the board uses (to do, in progress, in review, done or cancelled), and an issue that is done or cancelled is shown in a quieter ink than one still open. A screen reader hears the status with the name, such as Issue, In review: WR-4 Draft the new navigation. Links to documents and boards keep their icons.',
+    checked: 'Lint, typecheck and knip pass. Checked on robis.me after the deploy.',
+  },
+  {
+    date: '2026-12-25',
+    area: 'Product',
     title: 'On a phone, a board column no longer repeats its name',
     brief:
       'On a phone the tabs above a board already name each column with its count, and the column below said To do 3 again. That second heading is now left to screen readers, so the first card sits higher.',

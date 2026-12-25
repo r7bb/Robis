@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A linked issue shows its status** (2026-12-25). A link to an issue,
+  shown by its name, now carries the issue’s status as the same coloured dot
+  its card has, and a done or cancelled issue reads quieter, so a message
+  saying “fixed in WR-4” shows at a glance whether it is.
 - **On a phone, a board column no longer repeats its name** (2026-12-25). On
   a phone the tabs above a board already name each column with its count,
   and the column below said To do 3 again. That second heading is now left
