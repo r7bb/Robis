@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **On a phone, empty places take less room** (2026-12-25). A place with
+  nothing in it yet, like the comments on a new issue, says what goes there
+  and offers the button that starts it. On a phone that card now has less
+  space around it, so the page under it comes sooner.
 - **On a phone, logging time starts with the quick amounts** (2026-12-25).
   Under Time spent, a phone showed the quick amounts (+15m, +30m, +1h) and
   then a box for your own amount, a note, a day and Log, two rows on every

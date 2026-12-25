@@ -46,6 +46,16 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-25',
     area: 'Product',
+    title: 'On a phone, empty places take less room',
+    brief:
+      'A place with nothing in it yet, like the comments on a new issue, says what goes there and offers the button that starts it. On a phone that card now has less space around it, so the page under it comes sooner.',
+    summary:
+      'Every empty list in Robis, from a new board to the comments on an issue, shows a card with a small mark, a title, a line on what goes there and the button that fills it. On a phone the comments card alone was about a third of the screen, sitting above the comment box it points to. On a phone the card now keeps every part, with less padding above, below and between them; from a small screen up it is as before.',
+    checked: 'Lint, typecheck and knip pass. Checked on robis.me after the deploy.',
+  },
+  {
+    date: '2026-12-25',
+    area: 'Product',
     title: 'On a phone, logging time starts with the quick amounts',
     brief:
       'Under Time spent, a phone showed the quick amounts (+15m, +30m, +1h) and then a box for your own amount, a note, a day and Log, two rows on every issue. It now shows the quick amounts with Other… beside them, which brings up the rest and puts you in the amount box.',

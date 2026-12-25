@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **On a phone, empty places take less room.** A place with nothing in it
+  yet, like the comments on a new issue, says what goes there and offers the
+  button that starts it. On a phone that card now has less space around it,
+  so the page under it comes sooner.
 - **On a phone, logging time starts with the quick amounts.** Under Time
   spent, a phone showed the quick amounts (+15m, +30m, +1h) and then a box
   for your own amount, a note, a day and Log, two rows on every issue. It
@@ -278,11 +282,6 @@ no write lost and nothing done twice.
   file there or paste a screenshot, neither of which a touch screen does. It
   now says only what you can do there, in a shorter box. The note beside Log
   time, which was cut off as “What on (o”, now hints Note.
-- **On a phone, Search shows there are more kinds to pick.** The Search
-  page’s seven kinds of result (All, Issues, Documents and so on) run past a
-  phone’s edge, and nothing said Spaces and Meetings were there. The edge
-  now fades while more lie beyond it, as a board’s columns and chat’s rooms
-  do, and the kind you pick is scrolled into view.
 
 <!-- latest:end -->
 

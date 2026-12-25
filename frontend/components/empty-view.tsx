@@ -119,14 +119,15 @@ export function EmptyView({
   }
 
   const Mark = ICONS[view];
+  // A phone keeps it all, with less room around it, as it sits mid-page.
   return (
     <div
       data-empty={view}
-      className="rounded-xl border border-line/60 bg-raised/60 px-5 py-9 text-center shadow-card sm:px-8"
+      className="rounded-xl border border-line/60 bg-raised/60 px-5 py-6 text-center sm:py-9 shadow-card sm:px-8"
     >
       <span
         aria-hidden="true"
-        className="mx-auto mb-4 grid size-10 place-items-center rounded-lg border border-accent/25 bg-accent/10 text-accent-soft"
+        className="mx-auto mb-3 grid size-10 sm:mb-4 place-items-center rounded-lg border border-accent/25 bg-accent/10 text-accent-soft"
       >
         <Mark size={20} weight="duotone" />
       </span>
@@ -135,7 +136,7 @@ export function EmptyView({
         {body}
       </p>
       {canFill && action ? (
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+        <div className="mt-4 flex flex-wrap items-center justify-center sm:mt-5 gap-x-4 gap-y-2">
           <Action view={view} workspaceId={workspaceId} compact={false} />
           {guideLink ? (
             <Link href={guideLink} className={LINK}>
