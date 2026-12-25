@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **On a phone, a board’s latest update and its Updates button share a
+  line** (2026-12-25). Above a board’s columns, the latest project update is
+  cut to one line, yet on a phone its Updates button still took a line of
+  its own below it. It now sits beside the update there too, and the cards
+  start a row higher.
 - **On a phone, the sandbox banner says it in fewer words** (2026-12-25).
   Trying Robis on a phone, the note at the top of every page took three
   lines. There it now reads You are trying Robis. It is removed at 09:44

@@ -48,10 +48,10 @@ export function ProjectUpdates({
 
   return (
     <div>
-      {/* On a phone the latest update has a line of its own and the
-          buttons wrap below it, rather than squeezing it a word a line. */}
+      {/* The latest update keeps to one line, cut short, with its buttons
+          beside it: on a phone too, where a line of their own cost a row. */}
       <div className="flex min-h-8 flex-wrap items-center gap-x-2 text-xs">
-        <span className="flex min-w-0 basis-full items-center gap-2 sm:flex-1 sm:basis-0">
+        <span className="flex min-w-0 flex-1 basis-0 items-center gap-2">
           {latest ? (
             <>
               <UpdateHealth health={latest.health} />
@@ -71,8 +71,7 @@ export function ProjectUpdates({
           type="button"
           aria-expanded={open}
           onClick={() => onOpenChange(!open)}
-          // On its own line on a phone, pulled out by its padding so the word lines up with the text above.
-          className={`${TOOL_BUTTON} -ml-1.5 shrink-0 sm:ml-0`}
+          className={`${TOOL_BUTTON} shrink-0`}
         >
           {open ? 'Close' : canWrite ? 'Updates' : 'All updates'}
         </button>

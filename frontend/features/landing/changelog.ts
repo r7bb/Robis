@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-25',
     area: 'Product',
+    title: 'On a phone, a board’s latest update and its Updates button share a line',
+    brief:
+      'Above a board’s columns, the latest project update is cut to one line, yet on a phone its Updates button still took a line of its own below it. It now sits beside the update there too, and the cards start a row higher.',
+    summary:
+      'A board shows its latest project update, such as At risk: Navigation is in review…, in a single line cut short, with Updates beside it to read them all or write one. On a phone the button was put on a line of its own, from a time when the update could wrap onto several lines; since it is always cut to one line now, that line was empty room. The button now sits beside the update on every screen, the update giving way to it, and on a phone the cards start 19 pixels higher.',
+    checked:
+      'Checked on robis.me at a phone’s width by giving the line the new layout in the page: it went from 66 to 44 pixels tall, the update kept 292 pixels for its words, and the first card moved from 755 to 736 pixels down. Lint, typecheck and knip pass.',
+  },
+  {
+    date: '2026-12-25',
+    area: 'Product',
     title: 'On a phone, the sandbox banner says it in fewer words',
     brief:
       'Trying Robis on a phone, the note at the top of every page took three lines. There it now reads You are trying Robis. It is removed at 09:44 tomorrow, with Create an account and End it now beside it, in two lines.',

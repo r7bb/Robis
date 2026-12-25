@@ -2,6 +2,13 @@
   {
     "date": "2026-12-25",
     "area": "Product",
+    "title": "On a phone, a board’s latest update and its Updates button share a line",
+    "brief": "Above a board’s columns, the latest project update is cut to one line, yet on a phone its Updates button still took a line of its own below it. It now sits beside the update there too, and the cards start a row higher.",
+    "slug": "on-a-phone-a-boards-latest-update-and-its-updates-button-share-a-line"
+  },
+  {
+    "date": "2026-12-25",
+    "area": "Product",
     "title": "On a phone, the sandbox banner says it in fewer words",
     "brief": "Trying Robis on a phone, the note at the top of every page took three lines. There it now reads You are trying Robis. It is removed at 09:44 tomorrow, with Create an account and End it now beside it, in two lines.",
     "slug": "on-a-phone-the-sandbox-banner-says-it-in-fewer-words"
@@ -12,12 +19,5 @@
     "title": "On a phone, the board’s Mine, Filter and Order share one line",
     "brief": "On a phone the board’s Order list took a line to itself, only because it was as wide as its longest choice, Holding up others. It is now held a little narrower there, so Mine, Filter and Order sit on one line and the cards start higher.",
     "slug": "on-a-phone-the-boards-mine-filter-and-order-share-one-line"
-  },
-  {
-    "date": "2026-12-25",
-    "area": "Product",
-    "title": "On a phone, the demo board’s invitation to try a second tab is shorter",
-    "brief": "Trying the demo on a phone, the invitation to open the board in a second tab, with its three numbered steps, stood taller than everything else above the cards. Now it says what it is and offers the button, and the steps appear once the second tab is open, when they are what to do next.",
-    "slug": "on-a-phone-the-demo-boards-invitation-to-try-a-second-tab-is-shorter"
   }
 ]

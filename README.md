@@ -268,6 +268,11 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **On a phone, a board’s latest update and its Updates button share a
+  line.** Above a board’s columns, the latest project update is cut to one
+  line, yet on a phone its Updates button still took a line of its own below
+  it. It now sits beside the update there too, and the cards start a row
+  higher.
 - **On a phone, the sandbox banner says it in fewer words.** Trying Robis on
   a phone, the note at the top of every page took three lines. There it now
   reads You are trying Robis. It is removed at 09:44 tomorrow, with Create
@@ -277,12 +282,6 @@ no write lost and nothing done twice.
   wide as its longest choice, Holding up others. It is now held a little
   narrower there, so Mine, Filter and Order sit on one line and the cards
   start higher.
-- **On a phone, the demo board’s invitation to try a second tab is
-  shorter.** Trying the demo on a phone, the invitation to open the board in
-  a second tab, with its three numbered steps, stood taller than everything
-  else above the cards. Now it says what it is and offers the button, and
-  the steps appear once the second tab is open, when they are what to do
-  next.
 
 <!-- latest:end -->
 
