@@ -227,7 +227,7 @@ export function CommentThread({
   const pinned = items.find((comment) => comment.pinnedAt);
 
   return (
-    <section className="mt-12">
+    <section className="mt-8 sm:mt-12">
       <div className="flex items-center gap-3">
         <h2 className="text-sm font-semibold text-content">
           Comments

@@ -60,7 +60,7 @@ export const CHANGELOG: readonly Entry[] = [
     brief:
       'A place with nothing in it yet, like the comments on a new issue, says what goes there and offers the button that starts it. On a phone that card now has less space around it, so the page under it comes sooner.',
     summary:
-      'Every empty list in Robis, from a new board to the comments on an issue, shows a card with a small mark, a title, a line on what goes there and the button that fills it. On a phone the comments card alone was about a third of the screen, sitting above the comment box it points to. On a phone the card now keeps every part, with less padding above, below and between them; from a small screen up it is as before.',
+      'Every empty list in Robis, from a new board to the comments on an issue, shows a card with a small mark, a title, a line on what goes there and the button that fills it. On a phone the comments card alone was about a third of the screen, sitting above the comment box it points to. On a phone the card now keeps every part, with less padding above, below and between them, and an issue’s Comments sit as close to the part above as its other sections do; from a small screen up it is as before.',
     checked: 'Lint, typecheck and knip pass. Checked on robis.me after the deploy.',
   },
   {
