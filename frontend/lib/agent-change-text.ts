@@ -4,6 +4,8 @@
  * named rather than shown, as the issue has them.
  */
 
+import { statusName } from './status-names.ts';
+
 type Change = {
   agentName: string;
   entityType: 'issue' | 'comment';
@@ -28,20 +30,12 @@ const FIELD_NAMES: Record<string, string> = {
 /** Fields kept by id: named, not spelled out, as the issue shows them. */
 const BY_ID: ReadonlySet<string> = new Set(['description', 'parentId', 'assigneeId', 'labels']);
 
-const STATUS_WORDS: Record<string, string> = {
-  TODO: 'Todo',
-  IN_PROGRESS: 'In Progress',
-  IN_REVIEW: 'In Review',
-  DONE: 'Done',
-  CANCELED: 'Canceled',
-};
-
 /** One value as a person reads it, or null when it is not worth spelling out. */
 export function valueWords(field: string, value: unknown): string | null {
   if (value === null || value === undefined || value === '') return 'none';
   if (Array.isArray(value) && value.length === 0) return 'none';
   if (BY_ID.has(field)) return null;
-  if (field === 'status') return STATUS_WORDS[String(value)] ?? String(value);
+  if (field === 'status') return statusName(String(value));
   if (field === 'priority') return String(value).toLowerCase();
   const text = String(value);
   return field === 'title' ? `“${text.length > 60 ? `${text.slice(0, 57)}…` : text}”` : text;

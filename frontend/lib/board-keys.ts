@@ -62,7 +62,7 @@ export const BOARD_SHORTCUTS: readonly BoardShortcut[] = [
   {
     id: 'status',
     keys: ['1', '2', '3', '4'],
-    does: 'Move it to Todo, In Progress, In Review or Done',
+    does: 'Move it to To do, In progress, In review or Done',
     section: 'Cards',
     action: 'editIssue',
   },

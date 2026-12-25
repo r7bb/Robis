@@ -1569,7 +1569,7 @@ The newest chat messages that name this issue by its key, with their rooms.
 
 ### `POST /workspaces/{workspaceId}/issues/{issueId}/duplicate`
 
-File a copy of an issue on its board, as new work: its title marked a copy, its description, priority, labels, estimate and parent; in Todo, with no one assigned and no due date.
+File a copy of an issue on its board, as new work: its title marked a copy, its description, priority, labels, estimate and parent; in To do, with no one assigned and no due date.
 
 - Answers: 201
 - Name: `issues.duplicate`

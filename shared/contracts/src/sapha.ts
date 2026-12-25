@@ -568,7 +568,7 @@ const STATUS_NAMES: Record<IssueStatus, string> = {
   IN_PROGRESS: 'In progress',
   IN_REVIEW: 'In review',
   DONE: 'Done',
-  CANCELED: 'Canceled',
+  CANCELED: 'Cancelled',
 };
 const PLACE_LINES: Record<SaphaPlace, string> = {
   day: 'Show your day',

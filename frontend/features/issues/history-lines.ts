@@ -4,7 +4,7 @@ import { STATUS_NAMES } from '../../lib/status-names.ts';
 
 /**
  * An issue's history in words: what each recorded change did, as the line
- * after a person's name ("Ada moved it from Todo to In Progress"). Built
+ * after a person's name ("Ada moved it from To do to In progress"). Built
  * from what the audit trail keeps: which fields changed, and for a move,
  * the columns either side. No React here, so it is tested on its own.
  */

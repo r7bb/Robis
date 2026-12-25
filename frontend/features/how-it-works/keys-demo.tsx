@@ -92,7 +92,7 @@ export function KeysDemo() {
             className="relative rounded-[1.75rem] border border-line bg-raised p-[clamp(1rem,2.4vw,1.5rem)] outline-none transition-shadow duration-[var(--micro)] ease-[var(--ease)] focus-visible:ring-2 focus-visible:ring-content focus-visible:ring-offset-4 focus-visible:ring-offset-surface"
           >
             <div className="flex items-center justify-between gap-3 text-sm">
-              <span className="font-medium text-content">Todo</span>
+              <span className="font-medium text-content">To do</span>
               <span className="flex items-center gap-2 text-muted">
                 <span
                   aria-hidden="true"

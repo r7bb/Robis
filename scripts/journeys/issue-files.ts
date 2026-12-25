@@ -453,9 +453,9 @@ export async function issueFilesJourney(checks: Checks, port: number) {
       JSON.stringify({ narrowed, widened }),
     );
 
-    // A limit on Todo of one card: set from the column's Limit, then passed by a second card.
+    // A limit on To do of one card: set from the column's Limit, then passed by a second card.
     await page.eval(`(() => {
-      const heading = [...document.querySelectorAll('h2')].find((h) => h.textContent.startsWith('Todo'));
+      const heading = [...document.querySelectorAll('h2')].find((h) => h.textContent.startsWith('To do'));
       const row = heading?.parentElement;
       [...(row?.querySelectorAll('button') ?? [])].find((b) => b.textContent.trim() === 'Limit')?.click();
     })()`);
@@ -470,7 +470,7 @@ export async function issueFilesJourney(checks: Checks, port: number) {
     })()`);
     const limited = await waitUntil(
       page,
-      `[...document.querySelectorAll('h2')].some((h) => h.textContent.startsWith('Todo') && h.textContent.includes('1/1'))`,
+      `[...document.querySelectorAll('h2')].some((h) => h.textContent.startsWith('To do') && h.textContent.includes('1/1'))`,
       WAIT_MS,
     );
     await api(page, `/workspaces/${workspaceId}/projects/${projectId}/issues`, 'POST', {
@@ -481,7 +481,7 @@ export async function issueFilesJourney(checks: Checks, port: number) {
       limited &&
         (await waitUntil(
           page,
-          `[...document.querySelectorAll('h2')].some((h) => h.textContent.startsWith('Todo') && h.textContent.includes('2/1') && h.textContent.includes('over its limit of 1'))`,
+          `[...document.querySelectorAll('h2')].some((h) => h.textContent.startsWith('To do') && h.textContent.includes('2/1') && h.textContent.includes('over its limit of 1'))`,
           WAIT_MS * 2,
         )),
       JSON.stringify({ limited }),

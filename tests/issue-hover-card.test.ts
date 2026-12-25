@@ -41,7 +41,7 @@ describe('issueCardFacts', () => {
     const facts = issueCardFacts(issueWith(), null, [], TODAY);
     expect(facts.key).toBe('REL-4');
     expect(facts.title).toBe('Ship the release notes');
-    expect(facts.status).toBe('In Progress');
+    expect(facts.status).toBe('In progress');
   });
 
   test('says nobody has it when it has no assignee', () => {

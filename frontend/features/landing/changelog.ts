@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-25',
     area: 'Product',
+    title: 'Columns have one name everywhere',
+    brief:
+      'The board said “In Progress” and “Todo” while Saphi, the landing and the stuck marks said “In progress” and “To do”. Every screen now uses one set of names: To do, In progress, In review, Done and Cancelled.',
+    summary:
+      'Each place that named a column kept its own list, and they had drifted: the board, the table and an issue’s history used title case and “Todo”, an agent’s suggested change did the same, while Saphi’s answers, the landing’s sample board and the stuck marks on cards used sentence case and “To do”, and cancelled work was spelled the American way. A visitor could read “In Progress” on a column and “In progress for 9 days” on a card under it. There is now one list, in sentence case like the rest of the app’s labels, with “Cancelled” spelled as the rest of the app spells it, and the screens that kept their own copy use it.',
+    checked:
+      'Written test first: the names are the five above, an agent’s change names a status as the board does, no screen keeps a list of its own, and the landing’s sample board matches. The tests that quoted the old names were updated, and the two journeys and the keyboard check that read column names now look for the new ones. Lint, typecheck, knip and docs links pass.',
+  },
+  {
+    date: '2026-12-25',
+    area: 'Product',
     title: 'Spaces and Feed open like every other page',
     brief:
       'The Spaces and Feed titles were a step smaller and sat higher than on Releases, People, Insights and the rest of the sidebar pages. They now match: same title size, same lead line, same space above.',

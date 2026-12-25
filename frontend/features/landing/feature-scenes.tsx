@@ -212,7 +212,7 @@ export function DayScene() {
 
 /** Who is here, and their pointers at work on the same board. */
 const COLUMNS = [
-  { name: 'Todo', cards: ['Onboarding copy', 'Export as CSV'] },
+  { name: 'To do', cards: ['Onboarding copy', 'Export as CSV'] },
   { name: 'Doing', cards: ['Dark theme contrast'] },
   { name: 'Done', cards: ['Search by key'] },
 ] as const;

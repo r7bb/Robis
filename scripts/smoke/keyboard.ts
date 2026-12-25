@@ -111,7 +111,7 @@ async function moveAround(page: Page) {
 async function changeStatus(page: Page, id: string) {
   await press(page, '2');
   check(
-    '2 moves it to In Progress',
+    '2 moves it to In progress',
     await waitUntil(
       page,
       `document.querySelector(${cardSelector(id)})?.getAttribute('data-status') === 'IN_PROGRESS'`,
@@ -138,7 +138,7 @@ async function changeStatus(page: Page, id: string) {
   await press(page, 'ArrowLeft');
   await press(page, ' ');
   check(
-    'arrow and Space put it back in Todo',
+    'arrow and Space put it back in To do',
     await waitUntil(
       page,
       `document.querySelector(${cardSelector(id)})?.getAttribute('data-status') === 'TODO'`,
@@ -149,7 +149,7 @@ async function changeStatus(page: Page, id: string) {
   await moveDownOne(page, id);
 }
 
-/** Its place in Todo, from the top, as drawn. */
+/** Its place in To do, from the top, as drawn. */
 const placeInTodo = (page: Page, id: string) =>
   page.eval<number>(
     `[...document.querySelectorAll('li[data-status="TODO"]')].findIndex((c) => c.dataset.card === ${JSON.stringify(id)})`,

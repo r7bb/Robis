@@ -59,7 +59,7 @@ export function WirePane({
         <p className="mb-2 flex items-center gap-2 font-mono text-xs text-faint">
           <span>ROB-128</span>
           <span aria-hidden="true">/</span>
-          <span>Todo</span>
+          <span>To do</span>
         </p>
         {children}
       </div>

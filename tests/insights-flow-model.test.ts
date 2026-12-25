@@ -118,12 +118,12 @@ describe('where work waited', () => {
     expect(waitLines(project({}))).toEqual([]);
     expect(
       waitLines(project({ waits: { inProgressSeconds: 2 * DAY, inReviewSeconds: null } })),
-    ).toEqual([{ status: 'In Progress', seconds: 2 * DAY }]);
+    ).toEqual([{ status: 'In progress', seconds: 2 * DAY }]);
     expect(
       waitLines(project({ waits: { inProgressSeconds: 2 * DAY, inReviewSeconds: HOUR } })),
     ).toEqual([
-      { status: 'In Progress', seconds: 2 * DAY },
-      { status: 'In Review', seconds: HOUR },
+      { status: 'In progress', seconds: 2 * DAY },
+      { status: 'In review', seconds: HOUR },
     ]);
   });
 });

@@ -10,7 +10,7 @@ describe('an agent’s change in plain words', () => {
     );
     expect(
       describeAgentChange({ ...base, field: 'status', before: 'TODO', after: 'IN_PROGRESS' }),
-    ).toBe('Triage bot set the status on REL-4 from Todo to In Progress');
+    ).toBe('Triage bot set the status on REL-4 from To do to In progress');
   });
 
   test('long values are named, not shown', () => {

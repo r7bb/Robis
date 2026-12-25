@@ -92,7 +92,7 @@ describe('what the card says', () => {
     expect(issues?.title).toBe('Issues');
     expect(issues?.lines.map((line) => [line.subject, line.label, line.detail, line.href])).toEqual(
       [
-        ['ENG-1', 'Fix login', 'Mia moved it to In Review', '/workspaces/w1/issues/i1'],
+        ['ENG-1', 'Fix login', 'Mia moved it to In review', '/workspaces/w1/issues/i1'],
         ['ENG-2', 'Ship it', 'Leo finished it', '/workspaces/w1/issues/i2'],
         ['ENG-3', 'New idea', 'Someone filed it', '/workspaces/w1/issues/i3'],
         ['ENG-4', 'Dropped', 'Mia canceled it', '/workspaces/w1/issues/i4'],

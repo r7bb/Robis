@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Columns have one name everywhere** (2026-12-25). The board said “In
+  Progress” and “Todo” while Saphi, the landing and the stuck marks said “In
+  progress” and “To do”. Every screen now uses one set of names: To do, In
+  progress, In review, Done and Cancelled.
 - **Spaces and Feed open like every other page** (2026-12-25). The Spaces
   and Feed titles were a step smaller and sat higher than on Releases,
   People, Insights and the rest of the sidebar pages. They now match: same

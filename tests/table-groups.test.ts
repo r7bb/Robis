@@ -50,8 +50,8 @@ describe('the table in groups', () => {
       row('d', { status: 'TODO' }),
     ];
     expect(shape(groupRows(rows, 'status', context))).toEqual([
-      ['Todo', ['b', 'd']],
-      ['In Progress', ['c']],
+      ['To do', ['b', 'd']],
+      ['In progress', ['c']],
       ['Done', ['a']],
     ]);
   });

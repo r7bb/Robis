@@ -25156,7 +25156,7 @@
     "/workspaces/{workspaceId}/issues/{issueId}/duplicate": {
       "post": {
         "operationId": "issues.duplicate",
-        "summary": "File a copy of an issue on its board, as new work: its title marked a copy, its description, priority, labels, estimate and parent; in Todo, with no one assigned and no due date.",
+        "summary": "File a copy of an issue on its board, as new work: its title marked a copy, its description, priority, labels, estimate and parent; in To do, with no one assigned and no due date.",
         "parameters": [
           {
             "name": "workspaceId",

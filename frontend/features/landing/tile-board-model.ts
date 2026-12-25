@@ -1,12 +1,12 @@
 /**
  * The tile board under the promise, as data: small tiles cut from the
- * mark's shapes, moving one lane at a time from Todo to Done, the way
+ * mark's shapes, moving one lane at a time from To do to Done, the way
  * work moves across a board in the app. Pure, so the server and the
  * client draw the same first board and the tests can run it for ever.
  */
 
 /** The lanes, named as the app names its statuses. */
-export const LANES = ['Todo', 'In progress', 'In review', 'Done'] as const;
+export const LANES = ['To do', 'In progress', 'In review', 'Done'] as const;
 const DONE = LANES.length - 1;
 
 /** The shapes a tile can take: the stem's square, the bowl and the leg. */
@@ -74,9 +74,9 @@ export function boardOf(seed: number): Board {
 /**
  * One step of work: a tile not yet done moves one lane on. When Done
  * then holds more than it keeps, its oldest tile ships (leaves the board)
- * and a new one arrives in Todo, so the board never empties or fills up.
+ * and a new one arrives in To do, so the board never empties or fills up.
  * Lanes stay even (`moversOf`): none takes more than `LANE_KEEP`, and
- * Todo always has something waiting.
+ * To do always has something waiting.
  * Returns a new board; the one given is left as it was.
  */
 export function stepBoard(board: Board, random: () => number): Board {
@@ -102,7 +102,7 @@ export function stepBoard(board: Board, random: () => number): Board {
 
 /**
  * The tiles that may move this step: one whose next lane has room (Done
- * always has, since it ships), and not the last tile in Todo. When Todo is
+ * always has, since it ships), and not the last tile in To do. When To do is
  * full one of its tiles goes, so a tile arriving there will fit. With no
  * such tile, any open one may move.
  */
@@ -122,8 +122,8 @@ function moversOf(board: Board, open: readonly BoardTile[]): readonly BoardTile[
  * A tile moved by hand: dropped on a lane. It goes to the end of that lane
  * if the lane has room (Done always has, since it ships). Dropped on Done
  * past what it keeps, Done's oldest other tile ships and a new one arrives
- * in Todo, as when the board moves itself; so that drop is refused too
- * while Todo has no room for it. Anything else (no such tile, its own
+ * in To do, as when the board moves itself; so that drop is refused too
+ * while To do has no room for it. Anything else (no such tile, its own
  * lane, a full lane, a lane that is not there) leaves the board as it was. Returns a new board; the one given is left as it was.
  */
 export function moveTile(board: Board, id: number, lane: number, random: () => number): Board {

@@ -18,7 +18,7 @@ describe('a line of an issue’s history', () => {
   test('created, and moved from one column to another', () => {
     expect(historyLine(event('issue.created'))).toBe('created the issue');
     expect(historyLine(event('issue.status_changed', { from: 'TODO', to: 'IN_PROGRESS' }))).toBe(
-      'moved it from Todo to In Progress',
+      'moved it from To do to In progress',
     );
   });
 
@@ -43,7 +43,7 @@ describe('a line of an issue’s history', () => {
           fields: ['status', 'position'],
         }),
       ),
-    ).toBe('moved it from In Review to Done');
+    ).toBe('moved it from In review to Done');
   });
 
   test('the board order alone is not news, and an unknown field reads plainly', () => {
@@ -97,7 +97,7 @@ describe('a burst of changes in an issue’s history', () => {
       change(2, 3, 'issue.status_changed', { from: 'IN_PROGRESS', to: 'DONE' }),
       change(1, 1, 'issue.status_changed', { from: 'TODO', to: 'IN_PROGRESS' }),
     ]);
-    expect(foldLine(fold!)).toBe('moved it from Todo to Done in 2 moves');
+    expect(foldLine(fold!)).toBe('moved it from To do to Done in 2 moves');
   });
 
   test('moves that end where they began say so', () => {
@@ -105,7 +105,7 @@ describe('a burst of changes in an issue’s history', () => {
       change(2, 1, 'issue.status_changed', { from: 'IN_PROGRESS', to: 'TODO' }),
       change(1, 0, 'issue.status_changed', { from: 'TODO', to: 'IN_PROGRESS' }),
     ]);
-    expect(foldLine(fold!)).toBe('moved it 2 times and left it in Todo');
+    expect(foldLine(fold!)).toBe('moved it 2 times and left it in To do');
   });
 
   test('another person, a gap of more than ten minutes, or another kind of change starts a new line', () => {

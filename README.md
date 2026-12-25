@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Columns have one name everywhere.** The board said “In Progress” and
+  “Todo” while Saphi, the landing and the stuck marks said “In progress” and
+  “To do”. Every screen now uses one set of names: To do, In progress, In
+  review, Done and Cancelled.
 - **Spaces and Feed open like every other page.** The Spaces and Feed titles
   were a step smaller and sat higher than on Releases, People, Insights and
   the rest of the sidebar pages. They now match: same title size, same lead
@@ -275,10 +279,6 @@ no write lost and nothing done twice.
 - **An empty Saved page says how to fill it.** With nothing kept yet, the
   Saved page now says “No saved messages yet” and tells you to choose Save
   on a chat message or star an issue, in plain words.
-- **Every line of activity reads as a sentence.** Sixty-eight kinds of
-  activity, from labels and logged time to releases, workflows and imports,
-  showed their internal names such as “project.demo_filled”. Each now reads
-  as a short sentence.
 
 <!-- latest:end -->
 

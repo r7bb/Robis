@@ -6,19 +6,12 @@ import Link from 'next/link';
 import { call } from '../../lib/api.ts';
 import { dateFormat } from '../../lib/i18n/format.ts';
 import { issueHref } from '../../lib/links.ts';
+import { statusName } from '../../lib/status-names.ts';
 import { CycleAnswer } from './sapha-cycle-answer.tsx';
 import { ReleaseAnswer } from './sapha-release-answer.tsx';
 import { StandupAnswer } from './sapha-standup-answer.tsx';
 import { WeekAnswer } from './sapha-week-answer.tsx';
 import type { Question } from './use-sapha-command.ts';
-
-const STATUS_NAMES: Record<string, string> = {
-  TODO: 'To do',
-  IN_PROGRESS: 'In progress',
-  IN_REVIEW: 'In review',
-  DONE: 'Done',
-  CANCELED: 'Canceled',
-};
 
 /** Everything an answer about one issue needs, read with the asker's access. */
 async function readIssue(workspaceId: string, issueKey: string) {
@@ -44,7 +37,7 @@ function standing({ issue, assignee }: Read): string {
     ? `due ${dateFormat({ weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(`${issue.dueOn}T12:00`))}`
     : '';
   return [
-    STATUS_NAMES[issue.status] ?? issue.status,
+    statusName(issue.status),
     assignee ? `with ${assignee}` : 'nobody has it',
     due,
     issue.priority === 'URGENT' || issue.priority === 'HIGH' ? issue.priority.toLowerCase() : '',
