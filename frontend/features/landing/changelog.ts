@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-25',
     area: 'Product',
+    title: 'On a phone, the Feed’s line under its title fits on one line',
+    brief:
+      'Under Feed, a phone showed What the team has been sharing. It ends where you last caught up. over two lines. It now shows the first sentence alone, on one line, and a wider screen keeps both.',
+    summary:
+      'Every line above the post box pushes the first post further down on a phone. The second sentence said the new posts stop where you last caught up, which the You’re all caught up card at that point already shows, so on a narrow screen it is left out and the line under the title takes one row instead of two. From 640 pixels wide both sentences show as before.',
+    checked:
+      'Checked on robis.me at 390 pixels wide after the deploy. Lint and typecheck pass, and the journey that waits for the first sentence still finds it.',
+  },
+  {
+    date: '2026-12-25',
+    area: 'Product',
     title: 'With no stories up, the feed offers one from the post box',
     brief:
       'The Feed opened with a whole card for stories even when nobody had one, holding only your picture and Add yours, which pushed the posts down, most of all on a phone. While nobody has a story up, a Story button now sits beside Photo and Poll instead, and the strip comes back as soon as anyone posts one.',

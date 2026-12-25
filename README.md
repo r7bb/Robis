@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **On a phone, the Feed’s line under its title fits on one line.** Under
+  Feed, a phone showed What the team has been sharing. It ends where you
+  last caught up. over two lines. It now shows the first sentence alone, on
+  one line, and a wider screen keeps both.
 - **With no stories up, the feed offers one from the post box.** The Feed
   opened with a whole card for stories even when nobody had one, holding
   only your picture and Add yours, which pushed the posts down, most of all
@@ -278,11 +282,6 @@ no write lost and nothing done twice.
   opens on Priority, and when nothing there needed you it said You’re clear,
   even while Other held an unread comment and the Inbox button showed a 1.
   It now adds how many are unread in Other, with a button to open it.
-- **On a phone, a board’s latest update and its Updates button share a
-  line.** Above a board’s columns, the latest project update is cut to one
-  line, yet on a phone its Updates button still took a line of its own below
-  it. It now sits beside the update there too, and the cards start a row
-  higher.
 
 <!-- latest:end -->
 

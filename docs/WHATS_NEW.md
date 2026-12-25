@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **On a phone, the Feed’s line under its title fits on one line**
+  (2026-12-25). Under Feed, a phone showed What the team has been sharing.
+  It ends where you last caught up. over two lines. It now shows the first
+  sentence alone, on one line, and a wider screen keeps both.
 - **With no stories up, the feed offers one from the post box**
   (2026-12-25). The Feed opened with a whole card for stories even when
   nobody had one, holding only your picture and Add yours, which pushed the

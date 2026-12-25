@@ -227,7 +227,10 @@ export function FeedView({ workspaceId }: { workspaceId: string }) {
     <div className="mx-auto w-full max-w-2xl px-4 pb-10 pt-6 sm:px-6 sm:pt-8">
       <h1 className="text-balance text-xl font-semibold tracking-tight text-content">Feed</h1>
       <p className="mt-1.5 text-pretty text-sm leading-relaxed text-muted">
-        What the team has been sharing. It ends where you last caught up.
+        What the team has been sharing.
+        {/* On a phone one line, not two: the caught-up card at the end of
+            the new posts says where it ends. */}
+        <span className="hidden sm:inline"> It ends where you last caught up.</span>
       </p>
       <HereNow workspaceId={workspaceId} me={myId} people={people} />
       {shape === 'strip' || shape === 'hold' ? (

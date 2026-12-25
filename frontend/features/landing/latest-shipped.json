@@ -2,6 +2,13 @@
   {
     "date": "2026-12-25",
     "area": "Product",
+    "title": "On a phone, the Feed’s line under its title fits on one line",
+    "brief": "Under Feed, a phone showed What the team has been sharing. It ends where you last caught up. over two lines. It now shows the first sentence alone, on one line, and a wider screen keeps both.",
+    "slug": "on-a-phone-the-feeds-line-under-its-title-fits-on-one-line"
+  },
+  {
+    "date": "2026-12-25",
+    "area": "Product",
     "title": "With no stories up, the feed offers one from the post box",
     "brief": "The Feed opened with a whole card for stories even when nobody had one, holding only your picture and Add yours, which pushed the posts down, most of all on a phone. While nobody has a story up, a Story button now sits beside Photo and Poll instead, and the strip comes back as soon as anyone posts one.",
     "slug": "with-no-stories-up-the-feed-offers-one-from-the-post-box"
@@ -12,12 +19,5 @@
     "title": "A clear Priority tab says when Other still has something unread",
     "brief": "Inbox opens on Priority, and when nothing there needed you it said You’re clear, even while Other held an unread comment and the Inbox button showed a 1. It now adds how many are unread in Other, with a button to open it.",
     "slug": "a-clear-priority-tab-says-when-other-still-has-something-unread"
-  },
-  {
-    "date": "2026-12-25",
-    "area": "Product",
-    "title": "On a phone, a board’s latest update and its Updates button share a line",
-    "brief": "Above a board’s columns, the latest project update is cut to one line, yet on a phone its Updates button still took a line of its own below it. It now sits beside the update there too, and the cards start a row higher.",
-    "slug": "on-a-phone-a-boards-latest-update-and-its-updates-button-share-a-line"
   }
 ]
