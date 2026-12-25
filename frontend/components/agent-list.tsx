@@ -147,74 +147,80 @@ export function AgentList({ workspaceId }: { workspaceId: string }) {
         See what they did
       </Link>
 
-      <form onSubmit={onCreate} className="mt-3 flex flex-wrap items-center gap-2">
-        <input
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          type="text"
-          name="agent-name"
-          autoComplete="off"
-          maxLength={60}
-          placeholder="Name, e.g. Triage bot…"
-          aria-label="Agent name"
-          className="min-w-48 flex-1 rounded-md border border-line bg-raised px-3 py-2 text-sm outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
-        />
-        <select
-          value={role}
-          onChange={(event) => setRole(event.target.value as AgentRole)}
-          aria-label="Role for the agent"
-          className="rounded-md border border-line bg-raised px-2 py-2 text-sm text-muted outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
-        >
-          {AGENT_ROLES.map((candidate) => (
-            <option key={candidate} value={candidate}>
-              {roleLabel(candidate)}
-            </option>
-          ))}
-        </select>
-        <label className="flex items-center gap-2 text-sm text-muted">
+      {/* Top to bottom: name and role, what it does, then the button. */}
+      <form onSubmit={onCreate} className="mt-3 space-y-3">
+        <div className="flex flex-wrap items-center gap-2">
           <input
-            type="checkbox"
-            checked={triage}
-            onChange={(event) => setTriage(event.target.checked)}
-            className="accent-[rgb(var(--accent))]"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            type="text"
+            name="agent-name"
+            autoComplete="off"
+            maxLength={60}
+            placeholder="Name, e.g. Triage bot…"
+            aria-label="Agent name"
+            className="min-w-48 flex-1 rounded-md border border-line bg-raised px-3 py-2 text-sm outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
           />
-          Triages new issues
-        </label>
-        <label className="flex items-center gap-2 text-sm text-muted">
-          <input
-            type="checkbox"
-            checked={shots}
-            onChange={(event) => setShots(event.target.checked)}
-            className="accent-[rgb(var(--accent))]"
-          />
-          Posts Different shots (an idea a day to try)
-        </label>
-        <label
-          className="flex items-center gap-2 text-sm text-muted"
-          title="Fetches openly licensed pictures from NASA, Wikimedia Commons and Openverse; sends nothing from this workspace"
-        >
-          <input
-            type="checkbox"
-            checked={pictures}
-            onChange={(event) => setPictures(event.target.checked)}
-            className="accent-[rgb(var(--accent))]"
-          />
-          Posts a picture a day to the feed (openly licensed, credited)
-        </label>
-        {triage && (
+          <select
+            value={role}
+            onChange={(event) => setRole(event.target.value as AgentRole)}
+            aria-label="Role for the agent"
+            className="rounded-md border border-line bg-raised px-2 py-2 text-sm text-muted outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
+          >
+            {AGENT_ROLES.map((candidate) => (
+              <option key={candidate} value={candidate}>
+                {roleLabel(candidate)}
+              </option>
+            ))}
+          </select>
+        </div>
+        <fieldset className="flex flex-col gap-1.5">
+          <legend className="mb-1.5 text-xs font-medium text-muted">What it does</legend>
+          <label className="flex items-center gap-2 text-sm text-muted">
+            <input
+              type="checkbox"
+              checked={triage}
+              onChange={(event) => setTriage(event.target.checked)}
+              className="accent-[rgb(var(--accent))]"
+            />
+            Triages new issues
+          </label>
+          {triage && (
+            <label
+              className="ml-6 flex items-center gap-2 text-sm text-muted"
+              title="Each new issue's title and description are sent to a third-party language model"
+            >
+              <input
+                type="checkbox"
+                checked={summaries}
+                onChange={(event) => setSummaries(event.target.checked)}
+                className="accent-[rgb(var(--accent))]"
+              />
+              Add a one-line summary (sends issue text to a third party)
+            </label>
+          )}
+          <label className="flex items-center gap-2 text-sm text-muted">
+            <input
+              type="checkbox"
+              checked={shots}
+              onChange={(event) => setShots(event.target.checked)}
+              className="accent-[rgb(var(--accent))]"
+            />
+            Posts Different shots (an idea a day to try)
+          </label>
           <label
             className="flex items-center gap-2 text-sm text-muted"
-            title="Each new issue's title and description are sent to a third-party language model"
+            title="Fetches openly licensed pictures from NASA, Wikimedia Commons and Openverse; sends nothing from this workspace"
           >
             <input
               type="checkbox"
-              checked={summaries}
-              onChange={(event) => setSummaries(event.target.checked)}
+              checked={pictures}
+              onChange={(event) => setPictures(event.target.checked)}
               className="accent-[rgb(var(--accent))]"
             />
-            Add a one-line summary (sends issue text to a third party)
+            Posts a picture a day to the feed (openly licensed, credited)
           </label>
-        )}
+        </fieldset>
         <button
           type="submit"
           disabled={create.isPending || !name.trim()}

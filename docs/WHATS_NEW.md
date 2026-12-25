@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Adding an agent reads top to bottom** (2026-12-25). The form for adding
+  an agent on People now puts its name and role on one line, what it does as
+  a list under “What it does”, then the button.
 - **People leaves out placeholder addresses** (2026-12-25). The list of
   members no longer shows an address that can never receive mail, such as
   the long placeholder a demo visitor has.

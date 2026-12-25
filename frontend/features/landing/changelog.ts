@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-25',
     area: 'Product',
+    title: 'Adding an agent reads top to bottom',
+    brief:
+      'The form for adding an agent on People now puts its name and role on one line, what it does as a list under “What it does”, then the button.',
+    summary:
+      'Adding an agent on the People page used to put every control in one row that wrapped wherever it fitted, so a choice and the Add agent button could end up side by side mid-sentence. The form now reads top to bottom: the agent’s name and role, then what it does as a list of choices under “What it does”, then the button. The one-line summary choice sits just under triage, the choice it belongs to.',
+    checked:
+      'Written test first: name and role share a line, the choices are a list under a heading, the button comes after them, and the summary choice sits under triage. Lint, typecheck, knip and docs links pass.',
+  },
+  {
+    date: '2026-12-25',
+    area: 'Product',
     title: 'People leaves out placeholder addresses',
     brief:
       'The list of members no longer shows an address that can never receive mail, such as the long placeholder a demo visitor has.',

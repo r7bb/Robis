@@ -268,15 +268,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Adding an agent reads top to bottom.** The form for adding an agent on
+  People now puts its name and role on one line, what it does as a list
+  under “What it does”, then the button.
 - **People leaves out placeholder addresses.** The list of members no longer
   shows an address that can never receive mail, such as the long placeholder
   a demo visitor has.
 - **Meetings’ two buttons sit side by side.** On a wide screen, “Schedule a
   meeting” and “Import from an .ics file” now sit side by side at their own
   width, not as two bars across the page.
-- **The team’s week reads number first.** Each count in “The team’s week” on
-  the feed now shows its number above its words, so a tile reads “1 document
-  changed”.
 
 <!-- latest:end -->
 
