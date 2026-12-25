@@ -2,6 +2,13 @@
   {
     "date": "2026-12-25",
     "area": "Product",
+    "title": "The feed’s “waiting” mark sits by its tab’s name",
+    "brief": "The small mark on the feed’s Everyone tab, for something waiting there, now sits just after the word instead of in the tab’s far corner.",
+    "slug": "the-feeds-waiting-mark-sits-by-its-tabs-name"
+  },
+  {
+    "date": "2026-12-25",
+    "area": "Product",
     "title": "An empty room says so quietly",
     "brief": "A room with no messages yet shows a small card in the middle of the conversation, not a wide band across it.",
     "slug": "an-empty-room-says-so-quietly"
@@ -12,12 +19,5 @@
     "title": "Find a room from the top of the list",
     "brief": "The list of rooms on the Chat page has a “Find a room” box: type part of a room’s name or topic and the list narrows to match.",
     "slug": "find-a-room-from-the-top-of-the-list"
-  },
-  {
-    "date": "2026-12-24",
-    "area": "Product",
-    "title": "A room you wrote in last says “You”",
-    "brief": "In the list of rooms and a room tab’s preview, your own newest message now reads “You: …” instead of your name, as chat apps list it.",
-    "slug": "a-room-you-wrote-in-last-says-you"
   }
 ]

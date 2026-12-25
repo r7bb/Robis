@@ -110,7 +110,7 @@ export function FeedTabs({
             <>
               <span
                 aria-hidden="true"
-                className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-accent"
+                className="ml-1.5 inline-block size-1.5 shrink-0 rounded-full bg-accent align-middle"
               />
               <span className="sr-only"> (something waiting)</span>
             </>

@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The feed’s “waiting” mark sits by its tab’s name** (2026-12-25). The
+  small mark on the feed’s Everyone tab, for something waiting there, now
+  sits just after the word instead of in the tab’s far corner.
 - **An empty room says so quietly** (2026-12-25). A room with no messages
   yet shows a small card in the middle of the conversation, not a wide band
   across it.

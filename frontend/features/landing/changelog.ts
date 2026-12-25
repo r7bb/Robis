@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-25',
     area: 'Product',
+    title: 'The feed’s “waiting” mark sits by its tab’s name',
+    brief:
+      'The small mark on the feed’s Everyone tab, for something waiting there, now sits just after the word instead of in the tab’s far corner.',
+    summary:
+      'When something on Everyone is waiting for you, such as this week’s check-in, its tab carries a small mark. On a wide feed that mark sat in the tab’s top corner, well away from the word, and could read as a stray dot. It now follows “Everyone” on the same line, as a tab’s badge does. Screen readers still hear “something waiting”.',
+    checked:
+      'Written test first: the mark follows the label inline, not pinned to the corner, and screen readers keep the words. Lint, typecheck, knip and docs links pass.',
+  },
+  {
+    date: '2026-12-25',
+    area: 'Product',
     title: 'An empty room says so quietly',
     brief:
       'A room with no messages yet shows a small card in the middle of the conversation, not a wide band across it.',
