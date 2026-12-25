@@ -33,6 +33,8 @@ function straightApostrophes(): string[] {
     /"[^"\n]*[A-Za-z]'[a-z][^"\n]*"/g,
     // A template string, such as `on Mia’s`.
     /`[^`\n]*[A-Za-z]'[a-z][^`\n]*`/g,
+    // One escaped inside a single-quoted string, such as 'You\'re'.
+    /[A-Za-z]\\'[a-z]/g,
     // An entity that draws a straight one.
     /[A-Za-z](?:&apos;|&#39;)[a-z]/g,
   ];

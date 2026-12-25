@@ -316,8 +316,8 @@ what each layer does. Back to the [README](../README.md).
   screenshots gave way to an issue card that lights up the part each
   question asks about.
 - **The rest of Robis plays one part at a time** (2026-12-23). The landing
-  page's "And the rest of what a team needs" now shows one part at a time,
-  large, and moves on by itself, with every part's name as a pill under it,
+  page’s "And the rest of what a team needs" now shows one part at a time,
+  large, and moves on by itself, with every part’s name as a pill under it,
   instead of a grid of twenty cards.
 - **Quick look in the command palette** (2026-12-23). In the command
   palette, Right arrow on an issue, a document or a person opens a pane
@@ -330,9 +330,9 @@ what each layer does. Back to the [README](../README.md).
   your messages in lime bubbles on the right, everyone else on the left with
   their name in their own colour, ticks and "Read by" on yours, and the
   Robis mark as a faint wallpaper behind it all.
-- **A calm "You're clear" when the inbox's Priority tab is empty**
-  (2026-12-23). When nothing is left in the inbox's Priority tab, it now
-  shows a tick and "You're clear" with what lands there next, instead of one
+- **A calm "You’re clear" when the inbox’s Priority tab is empty**
+  (2026-12-23). When nothing is left in the inbox’s Priority tab, it now
+  shows a tick and "You’re clear" with what lands there next, instead of one
   grey line.
 - **A card for issue keys in chat** (2026-12-23). Resting the pointer on an
   issue key in a chat message, or reaching it with Tab, now shows a small
