@@ -1,7 +1,7 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
 import { runAutomationJobs } from '@robis/api/automation-runner';
 import { loadDocument } from '@robis/database';
-import { DEMO_WORKSPACE, demoMeetingStart, wallOf } from '@robis/shared';
+import { DEMO_WORKSPACE, demoDueDays, demoMeetingStart, wallOf } from '@robis/shared';
 import { closeHarness, createActor, getHarness, request, resetDatabase } from './harness.ts';
 
 /**
@@ -153,6 +153,19 @@ describe('the demo workspace', () => {
       await request(`${base}/meetings/${meetings.meetings[0].id}/notes`, { actor: owner })
     ).json();
     expect(notes.notes).toContain('- [ ] Ask legal to read the pricing page');
+  });
+
+  test('its open work is due on the days the demo sets, from where its maker is', async () => {
+    const before = new Date();
+    const { owner, made } = await makeDemo('Pacific/Auckland');
+    const issues = (
+      await request(`/workspaces/${made.workspace.id}/projects/${made.projectId}/issues`, {
+        actor: owner,
+      })
+    ).json().issues as { title: string; dueOn: string | null }[];
+    const expected = demoDueDays(before, 'Pacific/Auckland');
+    expect(expected.size).toBeGreaterThan(0);
+    for (const issue of issues) expect(issue.dueOn).toBe(expected.get(issue.title) ?? null);
   });
 
   test('asking again returns the same demo rather than another', async () => {

@@ -268,6 +268,11 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **The demo’s open work has due days, so its Timeline and Calendar show
+  something.** A demo workspace arrived with no due days at all, so its
+  Timeline said nothing was dated and its Calendar showed nothing due. Its
+  six open issues now fall due over the next two weeks, starting with the
+  urgent one today.
 - **The table’s Sort by and Group by sit side by side beside the chat.**
   With the chat open, the board’s table lists issues and offers Sort by and
   Group by. Each box stretched across the whole page and the two started at
@@ -278,10 +283,6 @@ no write lost and nothing done twice.
   now have headings the size and colour of Description, Blocked by and
   Comments, and the Blocked by box suggests a key from the issue’s own
   board, such as WR-12, instead of REL-12.
-- **Columns have one name everywhere.** The board said “In Progress” and
-  “Todo” while Saphi, the landing and the stuck marks said “In progress” and
-  “To do”. Every screen now uses one set of names: To do, In progress, In
-  review, Done and Cancelled.
 
 <!-- latest:end -->
 

@@ -24,6 +24,7 @@ import {
   addDays,
   canonicalZone,
   DEMO_WORKSPACE,
+  demoDueDays,
   demoMeetingStart,
   nextRunAfter,
   wallOf,
@@ -241,6 +242,10 @@ async function fillBoardExtras(
     nextRunAt: nextRunAfter(schedule, now),
     createdBy: owner.id,
   });
+  for (const [title, dueOn] of demoDueDays(now, zone)) {
+    const id = board.ids.get(title);
+    if (id) await tx.update(issues).set({ dueOn }).where(eq(issues.id, id));
+  }
   await planDemoCycle(tx, owner, workspaceId, board, zone, now);
   await planDemoRelease(tx, owner, workspaceId, board, zone, now);
   await fillDemoTriage(tx, actor, owner, workspaceId, board.projectId, dayOf(wallOf(now, zone)));

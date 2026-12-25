@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-25',
     area: 'Product',
+    title: 'The demo’s open work has due days, so its Timeline and Calendar show something',
+    brief:
+      'A demo workspace arrived with no due days at all, so its Timeline said nothing was dated and its Calendar showed nothing due. Its six open issues now fall due over the next two weeks, starting with the urgent one today.',
+    summary:
+      'Trying Robis without signing up, or opening the demo workspace, gave you a board of example issues with no due days. The Timeline said “Nothing here has a due day yet”, the Calendar had nothing due, and Today had nothing coming up. Each open demo issue now has a due day counted in weekdays from the day the demo is made, on your own clock: the urgent contact form fix is due today, the navigation in review the next working day, and the rest over the following two weeks, all inside the demo’s current cycle. Work already done has none.',
+    checked:
+      'A test counts the days from a Thursday, from a Saturday and across midnight in two time zones, and checks every due day is a weekday inside the cycle; a second test makes a demo and reads each issue’s due day back.',
+  },
+  {
+    date: '2026-12-25',
+    area: 'Product',
     title: 'The table’s Sort by and Group by sit side by side beside the chat',
     brief:
       'With the chat open, the board’s table lists issues and offers Sort by and Group by. Each box stretched across the whole page and the two started at different places; now they sit side by side, lined up, and stack only on a phone.',

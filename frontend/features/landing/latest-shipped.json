@@ -2,6 +2,13 @@
   {
     "date": "2026-12-25",
     "area": "Product",
+    "title": "The demo’s open work has due days, so its Timeline and Calendar show something",
+    "brief": "A demo workspace arrived with no due days at all, so its Timeline said nothing was dated and its Calendar showed nothing due. Its six open issues now fall due over the next two weeks, starting with the urgent one today.",
+    "slug": "the-demos-open-work-has-due-days-so-its-timeline-and-calendar-show-something"
+  },
+  {
+    "date": "2026-12-25",
+    "area": "Product",
     "title": "The table’s Sort by and Group by sit side by side beside the chat",
     "brief": "With the chat open, the board’s table lists issues and offers Sort by and Group by. Each box stretched across the whole page and the two started at different places; now they sit side by side, lined up, and stack only on a phone.",
     "slug": "the-tables-sort-by-and-group-by-sit-side-by-side-beside-the-chat"
@@ -12,12 +19,5 @@
     "title": "An issue’s sections share one heading style, and Blocked by suggests a key from your board",
     "brief": "Sub-issues, Attachments, Pull requests and In chat now have headings the size and colour of Description, Blocked by and Comments, and the Blocked by box suggests a key from the issue’s own board, such as WR-12, instead of REL-12.",
     "slug": "an-issues-sections-share-one-heading-style-and-blocked-by-suggests-a-key-from-your-board"
-  },
-  {
-    "date": "2026-12-25",
-    "area": "Product",
-    "title": "Columns have one name everywhere",
-    "brief": "The board said “In Progress” and “Todo” while Saphi, the landing and the stuck marks said “In progress” and “To do”. Every screen now uses one set of names: To do, In progress, In review, Done and Cancelled.",
-    "slug": "columns-have-one-name-everywhere"
   }
 ]

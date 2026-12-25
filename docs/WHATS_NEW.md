@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The demo’s open work has due days, so its Timeline and Calendar show
+  something** (2026-12-25). A demo workspace arrived with no due days at
+  all, so its Timeline said nothing was dated and its Calendar showed
+  nothing due. Its six open issues now fall due over the next two weeks,
+  starting with the urgent one today.
 - **The table’s Sort by and Group by sit side by side beside the chat**
   (2026-12-25). With the chat open, the board’s table lists issues and
   offers Sort by and Group by. Each box stretched across the whole page and

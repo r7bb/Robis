@@ -1,4 +1,4 @@
-import { addDays, instantOf, wallOf } from './calendar.ts';
+import { addDays, instantOf, type Wall, wallOf } from './calendar.ts';
 import type { IssuePriority, IssueStatus } from './domain.ts';
 
 /**
@@ -9,7 +9,13 @@ import type { IssuePriority, IssueStatus } from './domain.ts';
  * and nothing in it is anyone else's.
  */
 
-type DemoIssue = { title: string; priority: IssuePriority; status: IssueStatus };
+type DemoIssue = {
+  title: string;
+  priority: IssuePriority;
+  status: IssueStatus;
+  /** Weekdays from the day the demo is made to when it is due; 0 is today. */
+  dueIn?: number;
+};
 
 export const DEMO_WORKSPACE = {
   name: 'Demo workspace',
@@ -18,12 +24,32 @@ export const DEMO_WORKSPACE = {
     { title: 'Agree what the new home page must say', priority: 'HIGH', status: 'DONE' },
     { title: 'Collect screenshots of the old site', priority: 'LOW', status: 'DONE' },
     { title: 'Choose the new typeface', priority: 'LOW', status: 'DONE' },
-    { title: 'Draft the new navigation', priority: 'HIGH', status: 'IN_REVIEW' },
-    { title: 'Write copy for the pricing page', priority: 'MEDIUM', status: 'IN_PROGRESS' },
-    { title: 'Fix the contact form on small phones', priority: 'URGENT', status: 'IN_PROGRESS' },
-    { title: 'Pick photographs for the about page', priority: 'MEDIUM', status: 'TODO' },
-    { title: 'Set up redirects from the old addresses', priority: 'HIGH', status: 'TODO' },
-    { title: 'Plan the launch announcement', priority: 'LOW', status: 'TODO' },
+    { title: 'Draft the new navigation', priority: 'HIGH', status: 'IN_REVIEW', dueIn: 1 },
+    {
+      title: 'Write copy for the pricing page',
+      priority: 'MEDIUM',
+      status: 'IN_PROGRESS',
+      dueIn: 2,
+    },
+    {
+      title: 'Fix the contact form on small phones',
+      priority: 'URGENT',
+      status: 'IN_PROGRESS',
+      dueIn: 0,
+    },
+    {
+      title: 'Pick photographs for the about page',
+      priority: 'MEDIUM',
+      status: 'TODO',
+      dueIn: 7,
+    },
+    {
+      title: 'Set up redirects from the old addresses',
+      priority: 'HIGH',
+      status: 'TODO',
+      dueIn: 5,
+    },
+    { title: 'Plan the launch announcement', priority: 'LOW', status: 'TODO', dueIn: 9 },
   ] satisfies readonly DemoIssue[],
   document: {
     title: 'Relaunch plan',
@@ -143,11 +169,36 @@ This is a demo document. Edit it freely, or open it in a second window and type 
  * hours wherever the person is.
  */
 export function demoMeetingStart(now: Date, zone: string): Date {
-  let day = addDays(wallOf(now, zone), 1);
-  for (;;) {
-    const weekday = new Date(Date.UTC(day.year, day.month - 1, day.day)).getUTCDay();
-    if (weekday !== 0 && weekday !== 6) break;
-    day = addDays(day, 1);
-  }
+  const day = onWeekday(addDays(wallOf(now, zone), 1));
   return instantOf({ ...day, hour: DEMO_WORKSPACE.meeting.hour, minute: 0 }, zone);
+}
+
+const isWeekend = (day: Wall) =>
+  [0, 6].includes(new Date(Date.UTC(day.year, day.month - 1, day.day)).getUTCDay());
+
+/** `day` if it is a weekday, otherwise the Monday after. */
+function onWeekday(day: Wall): Wall {
+  let next = day;
+  while (isWeekend(next)) next = addDays(next, 1);
+  return next;
+}
+
+const dayText = (day: Wall) =>
+  `${day.year}-${String(day.month).padStart(2, '0')}-${String(day.day).padStart(2, '0')}`;
+
+/**
+ * When each demo issue with a `dueIn` is due, by title: that many weekdays on
+ * from the day the demo is made, on its maker's clock, so the Timeline,
+ * Calendar and Today show work coming up whenever the demo is made.
+ */
+export function demoDueDays(now: Date, zone: string): ReadonlyMap<string, string> {
+  const today = onWeekday(wallOf(now, zone));
+  const due = new Map<string, string>();
+  for (const issue of DEMO_WORKSPACE.issues as readonly DemoIssue[]) {
+    if (issue.dueIn === undefined) continue;
+    let day = today;
+    for (let step = 0; step < issue.dueIn; step++) day = onWeekday(addDays(day, 1));
+    due.set(issue.title, dayText(day));
+  }
+  return due;
 }
