@@ -27,7 +27,7 @@ export function PullRequests({ workspaceId, issueId }: { workspaceId: string; is
   if (rows.length === 0) return null;
   return (
     <section aria-labelledby="pull-requests-heading" className="mt-8">
-      <h2 id="pull-requests-heading" className="text-xs font-semibold text-faint">
+      <h2 id="pull-requests-heading" className="text-sm font-semibold text-content">
         Pull requests
       </h2>
       <ul className="mt-2 space-y-1.5">

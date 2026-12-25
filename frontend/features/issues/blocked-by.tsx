@@ -7,7 +7,7 @@ import { type FormEvent, useRef, useState } from 'react';
 import { call } from '../../lib/api.ts';
 import { dateFormat } from '../../lib/i18n/format.ts';
 import { issueHref } from '../../lib/links.ts';
-import { BLOCK_WAYS, type BlockWay, blockLink } from './block-link.ts';
+import { BLOCK_WAYS, type BlockWay, blockHint, blockLink } from './block-link.ts';
 import { dueAfterThis } from './due-risk.ts';
 import { useOnIssueKey } from './use-issue-keys.ts';
 
@@ -30,12 +30,15 @@ export function BlockedBy({
   issueId,
   canEdit,
   dueOn = null,
+  ownKey,
 }: {
   workspaceId: string;
   issueId: string;
   canEdit: boolean;
   /** This issue's own due day, to point out a blocker due after it. */
   dueOn?: string | null;
+  /** This issue's key, so the box's hint names a key from the same board. */
+  ownKey?: string;
 }) {
   const queryClient = useQueryClient();
   const key = ['issue-blocks', workspaceId, issueId];
@@ -159,7 +162,7 @@ export function BlockedBy({
             ref={field}
             value={typed}
             onChange={(event) => setTyped(event.target.value)}
-            placeholder={chosen.placeholder}
+            placeholder={blockHint(chosen.way, ownKey)}
             aria-label={`Add an issue this ${chosen.label.toLowerCase()}, by key`}
             maxLength={24}
             autoComplete="off"

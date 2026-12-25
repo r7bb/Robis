@@ -5,9 +5,25 @@
 export type BlockWay = 'waits' | 'holds';
 
 export const BLOCK_WAYS = [
-  { way: 'waits', label: 'Waits on', placeholder: 'Waits on, by key: REL-12' },
-  { way: 'holds', label: 'Holds up', placeholder: 'Holds up, by key: REL-14' },
-] as const satisfies readonly { way: BlockWay; label: string; placeholder: string }[];
+  { way: 'waits', label: 'Waits on', example: 12 },
+  { way: 'holds', label: 'Holds up', example: 14 },
+] as const satisfies readonly { way: BlockWay; label: string; example: number }[];
+
+/** A board key and number, such as WR-3. */
+const ISSUE_KEY = /^([A-Za-z][A-Za-z0-9]*)-(\d+)$/;
+
+/**
+ * The box's hint: an example key from the issue's own board, so it reads
+ * as one that could be there (WR-12 on WR-3), never the issue itself.
+ * REL stands in when there is no key to go by yet.
+ */
+export function blockHint(way: BlockWay, issueKey: string | undefined): string {
+  const option = BLOCK_WAYS.find((candidate) => candidate.way === way) ?? BLOCK_WAYS[0];
+  const match = issueKey ? ISSUE_KEY.exec(issueKey) : null;
+  const own = match ? Number(match[2]) : null;
+  const number = own === option.example ? option.example + 1 : option.example;
+  return `${option.label}, by key: ${match?.[1] ?? 'REL'}-${number}`;
+}
 
 /** The link to write for a block made from `here`: which issue waits, which blocks. */
 export function blockLink(

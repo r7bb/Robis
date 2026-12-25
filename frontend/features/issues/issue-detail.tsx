@@ -267,6 +267,7 @@ export function IssueDetail({
                 issueId={issueId}
                 canEdit={canEdit}
                 dueOn={data.dueOn}
+                ownKey={data.key}
               />
             </section>
 

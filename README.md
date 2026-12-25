@@ -268,6 +268,11 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **An issue’s sections share one heading style, and Blocked by suggests a
+  key from your board.** Sub-issues, Attachments, Pull requests and In chat
+  now have headings the size and colour of Description, Blocked by and
+  Comments, and the Blocked by box suggests a key from the issue’s own
+  board, such as WR-12, instead of REL-12.
 - **Columns have one name everywhere.** The board said “In Progress” and
   “Todo” while Saphi, the landing and the stuck marks said “In progress” and
   “To do”. Every screen now uses one set of names: To do, In progress, In
@@ -276,9 +281,6 @@ no write lost and nothing done twice.
   were a step smaller and sat higher than on Releases, People, Insights and
   the rest of the sidebar pages. They now match: same title size, same lead
   line, same space above.
-- **An empty Saved page says how to fill it.** With nothing kept yet, the
-  Saved page now says “No saved messages yet” and tells you to choose Save
-  on a chat message or star an issue, in plain words.
 
 <!-- latest:end -->
 

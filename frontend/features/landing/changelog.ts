@@ -46,6 +46,18 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-25',
     area: 'Product',
+    title:
+      'An issue’s sections share one heading style, and Blocked by suggests a key from your board',
+    brief:
+      'Sub-issues, Attachments, Pull requests and In chat now have headings the size and colour of Description, Blocked by and Comments, and the Blocked by box suggests a key from the issue’s own board, such as WR-12, instead of REL-12.',
+    summary:
+      'An issue’s page and its peek are made of sections, and their headings came in three styles: Description, Blocked by and Comments large and bright, Sub-issues, Attachments and Pull requests small and grey, In chat large and grey, so the page read as if some parts mattered less. They now share one heading, with any count beside it quieter than the name. The Blocked by box suggested “Waits on, by key: REL-12” on every board, a key that exists on none of the demo’s. It now takes the example from the issue’s own board, so on WR-3 it reads WR-12, and never suggests the issue itself.',
+    checked:
+      'Written test first: every section’s heading uses the same classes, counts beside them are quieter, and the hint takes the board’s key, skips the issue’s own number and falls back to REL when there is no key. Lint, typecheck, knip and docs links pass.',
+  },
+  {
+    date: '2026-12-25',
+    area: 'Product',
     title: 'Columns have one name everywhere',
     brief:
       'The board said “In Progress” and “Todo” while Saphi, the landing and the stuck marks said “In progress” and “To do”. Every screen now uses one set of names: To do, In progress, In review, Done and Cancelled.',

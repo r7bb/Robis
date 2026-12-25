@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **An issue’s sections share one heading style, and Blocked by suggests a
+  key from your board** (2026-12-25). Sub-issues, Attachments, Pull requests
+  and In chat now have headings the size and colour of Description, Blocked
+  by and Comments, and the Blocked by box suggests a key from the issue’s
+  own board, such as WR-12, instead of REL-12.
 - **Columns have one name everywhere** (2026-12-25). The board said “In
   Progress” and “Todo” while Saphi, the landing and the stuck marks said “In
   progress” and “To do”. Every screen now uses one set of names: To do, In

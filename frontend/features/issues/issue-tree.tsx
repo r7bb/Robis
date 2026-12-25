@@ -133,14 +133,16 @@ export function SubIssues({
 
   return (
     <section className="mt-8" aria-labelledby="sub-issues-heading">
-      <h2 id="sub-issues-heading" className="text-xs font-semibold text-faint">
+      <h2 id="sub-issues-heading" className="text-sm font-semibold text-content">
         Sub-issues
         {items.length > 0 && (
-          <span className="ml-2 normal-case tracking-normal tabular-nums">
+          <span className="ml-2 font-normal tabular-nums text-faint">
             {done} of {items.length} done
           </span>
         )}
-        {late > 0 && <span className="ml-2 tabular-nums text-rose-300">{late} late</span>}
+        {late > 0 && (
+          <span className="ml-2 font-normal tabular-nums text-rose-300">{late} late</span>
+        )}
       </h2>
       {parent && (
         <p className="mt-2 text-sm text-muted">
