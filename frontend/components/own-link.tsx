@@ -135,6 +135,9 @@ function OwnLinkChip({
     <Link
       href={link.path}
       title={href}
+      // What it is, said with its name; a label rather than hidden words, so
+      // copying or quoting a selection takes only what shows.
+      aria-label={`${status ? `${label}, ${STATUS_NAMES[status]}` : label}: ${named.name ?? label}`}
       onClick={(event) => event.stopPropagation()}
       className={`mx-px inline-flex max-w-full items-center gap-1 rounded-md border border-line/80 bg-content/5 px-1.5 align-bottom transition-colors hover:bg-content/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
         closed ? 'text-muted' : 'text-accent-soft'
@@ -147,7 +150,6 @@ function OwnLinkChip({
       ) : (
         <Icon aria-hidden="true" size={14} className="shrink-0" />
       )}
-      <span className="sr-only">{status ? `${label}, ${STATUS_NAMES[status]}` : label}: </span>
       <span className="truncate">{named.name ?? label}</span>
     </Link>
   );
