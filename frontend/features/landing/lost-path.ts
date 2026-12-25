@@ -20,14 +20,14 @@ export function lostPath(pathname: string | null | undefined): string {
 export const LOST_WAYS = [
   { label: 'The landing', href: '/' },
   { label: 'How it works', href: '/how-it-works' },
-  { label: "What's new", href: '/whats-new' },
+  { label: 'What’s new', href: '/whats-new' },
   { label: 'Try it for a day', href: '/try' },
 ] as const;
 
 /** The public pages a mistyped address may have meant (`nearestPage`). */
 export const NEAR_PAGES = [
   { label: 'How it works', href: '/how-it-works' },
-  { label: "What's new", href: '/whats-new' },
+  { label: 'What’s new', href: '/whats-new' },
   { label: 'Try it for a day', href: '/try' },
   { label: 'Download', href: '/download' },
   { label: 'Get started', href: '/start' },

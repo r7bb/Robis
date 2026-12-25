@@ -55,13 +55,13 @@ export function carriedNote(carried: Carried): { heading: string; body: string; 
       return {
         heading: 'Your rule comes with you',
         body: carriedRuleSentence(carried.rule),
-        next: "The rules page opens with it filled in, to try on the demo board's last two weeks.",
+        next: 'The rules page opens with it filled in, to try on the demo board’s last two weeks.',
       };
     case 'issue':
       return {
         heading: 'Your issue comes with you',
         body: carried.title,
-        next: "The board opens with it in the new issue field, where the duplicate finder checks it against the demo board's own issues.",
+        next: 'The board opens with it in the new issue field, where the duplicate finder checks it against the demo board’s own issues.',
       };
   }
 }

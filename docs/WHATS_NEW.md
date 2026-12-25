@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Apostrophes are curly everywhere, and a straight one typed in a search
+  still finds them** (2026-12-25). About a hundred and twenty bits of text
+  still used a straight apostrophe, most of them on What’s new, along with
+  the header’s What’s new link and a few hints in the app. All are curly
+  now, and the search boxes treat the two the same.
 - **A year in review is offered only to someone who was there for the year**
   (2026-12-25). Someone trying Robis for an hour was told their year in
   review was ready. The feed now offers it only to accounts made at least
@@ -131,25 +136,25 @@ what each layer does. Back to the [README](../README.md).
   stopped at twenty lines. Show more now adds twenty at a time until the
   latest hundred changes kept there are all showing.
 - **A burst of edits is one line on the Activity page too** (2026-12-24). On
-  a workspace's Activity page, several edits or moves one person makes to
+  a workspace’s Activity page, several edits or moves one person makes to
   the same issue within ten minutes of each other now read as one line with
   a count, so the twenty lines shown reach further back.
-- **A burst of edits is one line in an issue's history** (2026-12-24). When
+- **A burst of edits is one line in an issue’s history** (2026-12-24). When
   one person makes several edits or moves to an issue within ten minutes of
   each other, its history shows them as one line naming everything they
   changed, instead of a stack of near copies.
 - **Every public page names itself in its tab** (2026-12-24). How it works,
-  What's new, sign in and finishing a sign-up each had a tab that said only
+  What’s new, sign in and finishing a sign-up each had a tab that said only
   Robis. Each now names its page, and the sign-in tab follows a switch to
   creating an account.
 - **File a checked title on a real board** (2026-12-24). After Catch the
   duplicate checks a title, File it on a board starts a sandbox for a day
   whose board opens with that title in the new issue field, where the same
-  model checks it against the demo board's own issues.
+  model checks it against the demo board’s own issues.
 - **Try a rule from the landing on a real board** (2026-12-24). After Make a
   rule acts on the sample issues, Use this rule starts a sandbox for a day
   whose rules page opens with the same rule filled in, to see what it would
-  have done on the demo board's last two weeks.
+  have done on the demo board’s last two weeks.
 - **Build a drafted plan on a board** (2026-12-24). Under a plan drafted on
   the landing, Build it on a board starts a sandbox for a day whose planner
   opens with the same description, ready to assign the tasks and put them on
@@ -183,7 +188,7 @@ what each layer does. Back to the [README](../README.md).
   network, keep typing while Mia does, and watch both edits merge when you
   join it again.
 - **Shipped lately, on the landing** (2026-12-24). The landing now ends with
-  the three newest things that shipped, in the changelog's own words and
+  the three newest things that shipped, in the changelog’s own words and
   dates, each opening its entry and how it was checked.
 - **No line between the dark opening and the page below** (2026-12-24). The
   tile columns that rise out of the dark opening now fade into the page
@@ -230,7 +235,7 @@ what each layer does. Back to the [README](../README.md).
   the chat panel open beside a board, the last column was cut off under it.
   Now the columns narrow a little to fit, and a board too wide for the room
   scrolls sideways within itself.
-- **Each reading page now has a look of its own** (2026-12-23). What's new,
+- **Each reading page now has a look of its own** (2026-12-23). What’s new,
   How it works, Status, Download, the guides, and the privacy and terms
   pages no longer share one template. Each has its own layout and one faint
   background of its own, with the same header, footer, type and lime marks.
@@ -239,8 +244,8 @@ what each layer does. Back to the [README](../README.md).
   address now share one look: the form on white paper, and beside it a dark
   panel of lime rings with one line about the step.
 - **Everything around the work has a quiet field of marks behind it**
-  (2026-12-23). The landing's Everything around the work section now has a
-  faint field of the app's own small marks behind it: a room's #, a day, a
+  (2026-12-23). The landing’s Everything around the work section now has a
+  faint field of the app’s own small marks behind it: a room’s #, a day, a
   message and a done box, a few of them in lime.
 - **A tab left open across an update loads the next page cleanly**
   (2026-12-23). A Robis tab opened before an update no longer half-loads the
@@ -251,7 +256,7 @@ what each layer does. Back to the [README](../README.md).
   gets one notice, not one for each room. It opens the message in the first
   room and says how many more rooms the words went to.
 - **Send one message to several rooms at once** (2026-12-23). Also send to,
-  under a room's message box, picks up to nine other rooms for the next
+  under a room’s message box, picks up to nine other rooms for the next
   message. The same words land in each of them as a message of their own,
   all together or not at all.
 - **Reply to a mention straight from the inbox** (2026-12-23). A mention, a
@@ -260,8 +265,8 @@ what each layer does. Back to the [README](../README.md).
   goes where it was said, the entry is marked read and See it there opens
   the answer.
 - **Pause everything on the landing page that moves by itself**
-  (2026-12-23). The landing page's header now has a Pause motion button. One
-  press holds everything that moves on its own, from the opening's drifting
+  (2026-12-23). The landing page’s header now has a Pause motion button. One
+  press holds everything that moves on its own, from the opening’s drifting
   tiles to the progress lines that move the panels on, and the page
   remembers it on the next visit.
 - **A soft light follows the pointer across the landing tiles**
@@ -769,7 +774,7 @@ what each layer does. Back to the [README](../README.md).
   on the home page now starts with the changes an agent asks you to approve,
   across your workspaces, with Approve and Decline right there.
 - **Mark a direct message unread to come back to it** (2026-12-15). Mark
-  unread on someone's direct message sets the conversation aside: it and
+  unread on someone’s direct message sets the conversation aside: it and
   what follows count as unread again, for you alone, until you open it.
 - **Message anyone from the command palette** (2026-12-15). Type a name in
   the command palette and "Message" them opens New message with them picked,
@@ -779,7 +784,7 @@ what each layer does. Back to the [README](../README.md).
   then again straight away, now takes you off it, as it should, instead of
   giving it to you a second time.
 - **Message someone from their profile** (2026-12-15). A Message button on a
-  teammate's profile, and on their row on People, opens New message with
+  teammate’s profile, and on their row on People, opens New message with
   them already picked. It still says who can read the conversation before
   anything is sent.
 - **The command palette finds Automations, and Direct messages where they
@@ -845,15 +850,15 @@ what each layer does. Back to the [README](../README.md).
   Search, a one-line bar at the top, and only the middle scrolls. Tapping a
   text box no longer zooms the page in and leaves it stuck there.
 - **Checked in Safari** (2026-12-14). Every change is now checked in
-  Safari's own engine, as an iPhone and on a Mac. Its first run found two
-  faults, both fixed: a board's first load briefly redrew itself, and on an
-  iPhone the site's Get started button broke over two lines.
+  Safari’s own engine, as an iPhone and on a Mac. Its first run found two
+  faults, both fixed: a board’s first load briefly redrew itself, and on an
+  iPhone the site’s Get started button broke over two lines.
 - **The first screen says it all** (2026-12-14). The landing page now opens
   with the promise, what Robis is and the way in under the name, so a
   visitor knows all three without scrolling; the letters still take their
   turns as the page moves, and the live demo further down asks you to cut
   the network and try to lose something.
-- **Next up, in the top bar** (2026-12-14). Beside the workspace's name at
+- **Next up, in the top bar** (2026-12-14). Beside the workspace’s name at
   the top of every workspace page, the meeting under way or starting within
   the hour, in any of your workspaces: its name, how long until it starts or
   ends, and Join near its time.
@@ -862,9 +867,9 @@ what each layer does. Back to the [README](../README.md).
   day and your mentions side by side, each scrolling inside itself; your
   workspaces moved to a section of their own beside Today.
 - **One line of filters, and a message box that fits** (2026-12-14). A
-  board's filters now sit behind one Filter button: the ones in use show as
+  board’s filters now sit behind one Filter button: the ones in use show as
   words along the bar (Status: Done), each taken off with a tap, with Order
-  at the end; the chat's message box keeps its hint on one line, drops the
+  at the end; the chat’s message box keeps its hint on one line, drops the
   keyboard tip where there is no room for it, and its buttons stand level.
 - **Download Robis** (2026-12-14). A Download page (linked along the top and
   the foot of the site) installs Robis on the device you are on: one button
@@ -2229,13 +2234,13 @@ what each layer does. Back to the [README](../README.md).
   (2026-10-29). Frozen installs, a Python 3.11 job from a hashed lock, and
   caching for downloads and image layers.
 - **One image library, and none in the web app** (2026-10-29). One sharp
-  version across the repository; the landing's screenshots are WebP made at
+  version across the repository; the landing’s screenshots are WebP made at
   build, and the web image carries no image library.
 - **Every package lists what it uses** (2026-10-29). The top level installs
   only tooling; the tests and scripts are packages that declare their
   imports, checked in CI.
 - **Each image carries only its own service** (2026-10-29). The gateway and
-  worker images no longer hold the API's web server or image library, and CI
+  worker images no longer hold the API’s web server or image library, and CI
   checks each image after building it.
 - **No service reaches into another** (2026-10-29). File storage is a
   package of its own, the worker no longer depends on the API, and a test in
@@ -2247,7 +2252,7 @@ what each layer does. Back to the [README](../README.md).
   settings, with your password and a choice for each workspace you own; your
   details are removed and your work stays under "Deleted user".
 - **Erasure has its own key, and leaves a receipt** (2026-10-29). Only
-  `audit:erase`'s own account can blank the audit trail's personal fields,
+  `audit:erase`'s own account can blank the audit trail’s personal fields,
   and each erasure records counts and a commitment, never the person.
 - **A database account per service** (2026-10-29). The gateway and the
   worker each connect as their own database account, granted only what their
@@ -2267,7 +2272,7 @@ what each layer does. Back to the [README](../README.md).
   activity as a river, one band per workspace in its colour; hover a day for
   counts, and each live change ripples from today.
 - **A live home after you sign in** (2026-10-23). The first page after
-  signing in now greets you over the landing's field of points, which
+  signing in now greets you over the landing’s field of points, which
   ripples with your teammates' changes, and shows what is assigned to you, a
   live feed, and a tile per workspace with its open issues, activity and who
   is here now.
@@ -2328,7 +2333,7 @@ what each layer does. Back to the [README](../README.md).
   chain (a design, for legal review).
 - **An audit trail that records who reads it** (2026-10-15). Reading,
   exporting and checking the trail are events in it, and a link on another
-  site cannot add one in an admin's name. Checks start from a signed
+  site cannot add one in an admin’s name. Checks start from a signed
   checkpoint, so they stay quick, with a full check one click away, and the
   who filter lists former members by username.
 - **An audit trail the database cannot quietly rewrite** (2026-10-15). The
@@ -2345,7 +2350,7 @@ what each layer does. Back to the [README](../README.md).
   slow mail server never slows a request. Failed sends retry, then stay
   visible as dead letters. `bun run mail:start` runs a local inbox.
 - **The demo password works only in development** (2026-10-13). Outside
-  development the API refuses the README's demo password everywhere, and the
+  development the API refuses the README’s demo password everywhere, and the
   seed script refuses to run against production.
 - **Images on issues and comments** (2026-10-13). Attach a photo, take one
   with the camera, or paste a screenshot. Images are stripped of metadata,

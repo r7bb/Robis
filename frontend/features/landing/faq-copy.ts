@@ -13,7 +13,7 @@ export type Question = { readonly q: string; readonly a: string };
 export const FAQ: readonly Question[] = [
   {
     q: 'What is Robis?',
-    a: "A place for a team's work. The tasks on a board, the chat about them, documents, meetings and each person's day are kept together, so nobody has to ask where something is or who has it.",
+    a: 'A place for a team’s work. The tasks on a board, the chat about them, documents, meetings and each person’s day are kept together, so nobody has to ask where something is or who has it.',
   },
   {
     q: 'Can I try it before signing up?',

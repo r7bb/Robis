@@ -188,7 +188,7 @@ export function AgentList({ workspaceId }: { workspaceId: string }) {
           {triage && (
             <label
               className="ml-6 flex items-center gap-2 text-sm text-muted"
-              title="Each new issue's title and description are sent to a third-party language model"
+              title="Each new issue’s title and description are sent to a third-party language model"
             >
               <input
                 type="checkbox"

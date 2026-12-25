@@ -23,7 +23,7 @@ import { SiteSearch } from './site-palette.tsx';
 type NavLink = { label: string; href: string; external?: boolean; phone?: boolean };
 
 const LINKS: readonly NavLink[] = [
-  { label: "What's new", href: '/whats-new' },
+  { label: 'What’s new', href: '/whats-new' },
   { label: 'How it works', href: '/how-it-works' },
   { label: 'Download', href: '/download', phone: true },
   { label: 'Source', href: REPO, external: true },

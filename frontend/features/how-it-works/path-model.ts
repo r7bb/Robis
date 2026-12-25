@@ -34,7 +34,7 @@ export const STOPS: readonly Stop[] = [
     id: 'local',
     name: 'This device',
     title: 'The browser keeps it first',
-    body: "The change is written to IndexedDB, the browser's own database, and the board redraws from there. What you see comes from this copy, which is why the board still works with no connection at all.",
+    body: 'The change is written to IndexedDB, the browser’s own database, and the board redraws from there. What you see comes from this copy, which is why the board still works with no connection at all.',
     trace: ['issues / ROB-128', 'status: DONE', 'pending: true'],
   },
   {
@@ -54,7 +54,7 @@ export const STOPS: readonly Stop[] = [
   {
     id: 'teammate',
     name: 'Teammate',
-    title: "And then on Mia's screen",
+    title: 'And then on Mia’s screen',
     body: 'The write and its event commit in one Postgres transaction, so there is never an event for a change that rolled back. The WebSocket gateway hears it and tells everyone with the board open.',
     trace: ['issue.updated', 'to everyone on the board'],
   },

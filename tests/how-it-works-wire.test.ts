@@ -34,7 +34,7 @@ describe('the counters and the status line', () => {
 
   test('offline, the status names both queues', () => {
     expect(wireStatus({ online: false, you: 2, mia: 1, merged: null })).toBe(
-      "Offline. 2 changes waiting on your side, 1 change waiting on Mia's.",
+      'Offline. 2 changes waiting on your side, 1 change waiting on Mia’s.',
     );
   });
 
@@ -87,7 +87,7 @@ describe('the visitor cuts the wire, both type, and the wire comes back', () => 
     const receipt = mergeReceipt(arrived(before.mia, after.mia), arrived(before.you, after.you));
     expect(receipt).toEqual([
       'Your card received "before Friday" from Mia.',
-      'Mia\'s card received "Please" from you.',
+      'Mia’s card received "Please" from you.',
     ]);
   });
 

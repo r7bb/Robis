@@ -62,7 +62,7 @@ export function wireStatus(state: {
   merged: number | null;
 }): string {
   if (!state.online) {
-    return `Offline. ${waitingLabel(state.you)} on your side, ${lower(waitingLabel(state.mia))} on Mia's.`;
+    return `Offline. ${waitingLabel(state.you)} on your side, ${lower(waitingLabel(state.mia))} on Mia’s.`;
   }
   if (state.merged === null) return 'Online. Each change crosses as it is made.';
   if (state.merged === 0) return 'Back online. There was nothing to merge.';
@@ -102,7 +102,7 @@ export function arrived(before: string, after: string): string {
 export function mergeReceipt(you: string, mia: string): string[] {
   const lines: string[] = [];
   if (mia.trim()) lines.push(`Your card received "${mia.trim()}" from Mia.`);
-  if (you.trim()) lines.push(`Mia's card received "${you.trim()}" from you.`);
+  if (you.trim()) lines.push(`Mia’s card received "${you.trim()}" from you.`);
   if (lines.length === 0) lines.push('Neither side had changed, so nothing crossed.');
   return lines;
 }

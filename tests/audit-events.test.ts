@@ -41,7 +41,7 @@ describe('describing audit events', () => {
   });
 
   test('moderation reads differently from retracting your own words', () => {
-    expect(describeEvent('comment.deleted', { moderated: true })).toBe("removed someone's comment");
+    expect(describeEvent('comment.deleted', { moderated: true })).toBe('removed someone’s comment');
     expect(describeEvent('comment.deleted', { moderated: false })).toBe('deleted a comment');
   });
 

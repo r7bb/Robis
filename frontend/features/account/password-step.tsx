@@ -39,8 +39,8 @@ export function PasswordStep({ username, onDone }: { username: string; onDone: (
           this account and offer to update the one they saved. */}
       <input type="text" name="username" autoComplete="username" value={username} readOnly hidden />
       <AuthNotice>
-        Someone set this account&apos;s password for you. Choose your own now; the one you were
-        given stops working.
+        Someone set this account’s password for you. Choose your own now; the one you were given
+        stops working.
       </AuthNotice>
       <AuthField
         id="given-password"

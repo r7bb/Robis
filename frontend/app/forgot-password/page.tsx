@@ -88,7 +88,7 @@ export default function ForgotPasswordPage() {
           onChange={setEmail}
           autoComplete="email"
           required
-          hint="We'll send a link to this address if it has an account."
+          hint="We’ll send a link to this address if it has an account."
         />
 
         {error && <AuthError message={error} />}

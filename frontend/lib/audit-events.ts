@@ -49,7 +49,7 @@ function who(payload: Payload): string {
 }
 
 function removal(payload: Payload, what: string): string {
-  return payload.moderated === true ? `removed someone's ${what}` : `deleted a ${what}`;
+  return payload.moderated === true ? `removed someone’s ${what}` : `deleted a ${what}`;
 }
 
 function count(payload: Payload, key: string): number | undefined {
@@ -298,17 +298,17 @@ const PHRASES: Record<string, (payload: Payload) => string> = {
   'message.image_added': () => 'posted a picture in chat',
   'post.created': (p) => (p.kind === 'photo' ? 'posted a photo to the feed' : 'posted to the feed'),
   'post.updated': () => 'edited a post',
-  'post.deleted': (p) => (p.moderated === true ? "took down someone's post" : 'took down a post'),
+  'post.deleted': (p) => (p.moderated === true ? 'took down someone’s post' : 'took down a post'),
   'post.commented': () => 'commented on a post',
   'post.comment_deleted': (p) =>
     p.moderated === true
-      ? "took down someone's comment on a post"
+      ? 'took down someone’s comment on a post'
       : 'took down a comment on a post',
   'member.cover_set': () => 'set a cover photo',
   'member.cover_removed': () => 'removed their cover photo',
   'story.added': (p) => (p.kind === 'photo' ? 'posted a photo story' : 'posted a story'),
   'story.deleted': (p) =>
-    p.moderated === true ? "took down someone's story" : 'took down a story',
+    p.moderated === true ? 'took down someone’s story' : 'took down a story',
   'audit.keyed': () => 'started signing this audit trail',
   'audit.read': () => 'read the audit trail',
   'audit.exported': () => 'exported part of the audit trail',

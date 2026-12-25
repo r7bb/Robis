@@ -268,6 +268,11 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Apostrophes are curly everywhere, and a straight one typed in a search
+  still finds them.** About a hundred and twenty bits of text still used a
+  straight apostrophe, most of them on What’s new, along with the header’s
+  What’s new link and a few hints in the app. All are curly now, and the
+  search boxes treat the two the same.
 - **A year in review is offered only to someone who was there for the
   year.** Someone trying Robis for an hour was told their year in review was
   ready. The feed now offers it only to accounts made at least thirty days
@@ -276,10 +281,6 @@ no write lost and nothing done twice.
   empty in a demo workspace. It now arrives with Relaunch questions: one of
   the relaunch plan’s open questions, waiting for someone to answer it, and
   a tip.
-- **The demo’s issues carry labels, so you can see them and narrow the board
-  by one.** A demo workspace had no labels, so its cards showed none and the
-  board’s label filter had nothing in it. It now arrives with three, Bug,
-  Copy and Design, each described, on eight of its nine issues.
 
 <!-- latest:end -->
 

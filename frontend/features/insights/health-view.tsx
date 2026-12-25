@@ -77,7 +77,7 @@ export function HealthSection({ workspaceId }: { workspaceId: string }) {
             {health.data.server
               ? 'The queue and the timings are this server’s, so they cover every workspace on it, in counts only. Sync lag is how long a change waited in a browser before the server took it, as the browser reports it; live updates, from a change being saved to reaching open tabs, across two clocks. '
               : 'The server’s own queue and timings are shown to the people who run it. '}
-            Hints are this workspace&apos;s, with nobody named.
+            Hints are this workspace’s, with nobody named.
           </p>
         </>
       )}

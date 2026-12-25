@@ -38,7 +38,7 @@ function messageFor(
   if (localProblem) return REASONS[localProblem] ?? USERNAME_HINT;
   if (candidate === current) return 'This is your username.';
   // The check is a convenience; the server decides at submit either way.
-  if (failed && !waiting) return "Couldn't check just now. We'll confirm when you save.";
+  if (failed && !waiting) return 'Couldn’t check just now. We’ll confirm when you save.';
   if (waiting || !answer) return 'Checking…';
   if (answer.available) return `@${candidate} is yours if you want it.`;
   return REASONS[answer.reason ?? 'taken'] ?? 'Someone already has that one.';

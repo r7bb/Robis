@@ -109,10 +109,10 @@ export function CalendarFeed() {
     <div className="space-y-3 text-sm text-muted">
       <p className="max-w-[65ch] leading-relaxed">
         Subscribe to your meetings from any calendar app, at their own local times. The address is
-        private: anyone with it can see your meetings&apos; titles, times, agendas and join links,
-        and the issues due to you if you add them, so treat it like a password. It keeps working
-        when you sign out elsewhere or change your password, and it shows meetings from workspaces
-        that ask for two-factor sign-in too, so turn it off here if it might have got out.
+        private: anyone with it can see your meetings’ titles, times, agendas and join links, and
+        the issues due to you if you add them, so treat it like a password. It keeps working when
+        you sign out elsewhere or change your password, and it shows meetings from workspaces that
+        ask for two-factor sign-in too, so turn it off here if it might have got out.
       </p>
 
       {shown ? (
