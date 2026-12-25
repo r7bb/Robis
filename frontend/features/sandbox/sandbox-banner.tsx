@@ -9,7 +9,7 @@ import { ApiError, call } from '../../lib/api.ts';
 import { getSyncEngine } from '../../lib/sync.ts';
 import { noteSandbox } from './sandbox-cookie.ts';
 import { useSandboxLikely } from './sandbox-hint.tsx';
-import { endsAt } from './sandbox-model.ts';
+import { endsAt, SANDBOX_NOTE } from './sandbox-model.ts';
 
 /** How often the time left is read again, so "in a few minutes" arrives on its own. */
 const TICK_MS = 60_000;
@@ -79,8 +79,7 @@ export function SandboxBanner({ until }: { until: string | Date | null | undefin
       className="flex shrink-0 flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b border-line bg-raised px-4 py-1.5 text-center text-xs text-muted"
     >
       <span>
-        You are trying Robis. This sandbox and everything in it is removed{' '}
-        <time dateTime={ends.toISOString()}>{endsAt(ends, now)}</time>.
+        <Note /> <time dateTime={ends.toISOString()}>{endsAt(ends, now)}</time>.
       </span>
       {confirming ? (
         <span className="flex items-center gap-1">
@@ -125,12 +124,22 @@ function BannerRoom() {
       className="invisible flex shrink-0 flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b border-line bg-raised px-4 py-1.5 text-center text-xs text-muted"
     >
       <span>
-        You are trying Robis. This sandbox and everything in it is removed at 00:00 tomorrow.
+        <Note /> at 00:00 tomorrow.
       </span>
       <span className="flex items-center gap-1">
         <span className={BUTTON}>Create an account</span>
         <span className={BUTTON}>End it now</span>
       </span>
     </section>
+  );
+}
+
+/** The words before the time: fewer on a phone. */
+function Note() {
+  return (
+    <>
+      <span className="sm:hidden">{SANDBOX_NOTE.short}</span>
+      <span className="hidden sm:inline">{SANDBOX_NOTE.full}</span>
+    </>
   );
 }

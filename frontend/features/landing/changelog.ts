@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-25',
     area: 'Product',
+    title: 'On a phone, the sandbox banner says it in fewer words',
+    brief:
+      'Trying Robis on a phone, the note at the top of every page took three lines. There it now reads You are trying Robis. It is removed at 09:44 tomorrow, with Create an account and End it now beside it, in two lines.',
+    summary:
+      'A visitor’s sandbox carries a note above every page saying it is a sandbox, when it goes, and the two ways on: an account of one’s own, or ending it now. On a computer it fits on one line. On a phone its long sentence wrapped twice before the two links, so three lines of every screen went on it. On a phone it now says You are trying Robis. It is removed, then the time, which keeps it to two lines; the full sentence stays on wider screens, and the page that starts a sandbox still says everything in it goes.',
+    checked:
+      'Tests check both wordings begin with You are trying Robis, which the sandbox journey waits for, that both say it is removed, and that the phone’s is the shorter. Lint, typecheck and knip pass.',
+  },
+  {
+    date: '2026-12-25',
+    area: 'Product',
     title: 'On a phone, the board’s Mine, Filter and Order share one line',
     brief:
       'On a phone the board’s Order list took a line to itself, only because it was as wide as its longest choice, Holding up others. It is now held a little narrower there, so Mine, Filter and Order sit on one line and the cards start higher.',

@@ -15,6 +15,15 @@ export function endsAt(until: Date, now: Date, locale?: string): string {
   return `at ${time} ${sameDay ? 'today' : 'tomorrow'}`;
 }
 
+/**
+ * What the banner says before when the sandbox goes: in full where there is
+ * room, and on a phone in fewer words, so the banner keeps to two lines.
+ */
+export const SANDBOX_NOTE = {
+  full: 'You are trying Robis. This sandbox and everything in it is removed',
+  short: 'You are trying Robis. It is removed',
+} as const;
+
 /** What a sandbox comes with, in order, for the page that starts one. */
 export const SANDBOX_HOLDS = [
   'A demo workspace already in use: a board, a cycle, a release, a document, a channel and a meeting',

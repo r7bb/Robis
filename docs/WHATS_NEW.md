@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **On a phone, the sandbox banner says it in fewer words** (2026-12-25).
+  Trying Robis on a phone, the note at the top of every page took three
+  lines. There it now reads You are trying Robis. It is removed at 09:44
+  tomorrow, with Create an account and End it now beside it, in two lines.
 - **On a phone, the board’s Mine, Filter and Order share one line**
   (2026-12-25). On a phone the board’s Order list took a line to itself,
   only because it was as wide as its longest choice, Holding up others. It

@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **On a phone, the sandbox banner says it in fewer words.** Trying Robis on
+  a phone, the note at the top of every page took three lines. There it now
+  reads You are trying Robis. It is removed at 09:44 tomorrow, with Create
+  an account and End it now beside it, in two lines.
 - **On a phone, the board’s Mine, Filter and Order share one line.** On a
   phone the board’s Order list took a line to itself, only because it was as
   wide as its longest choice, Holding up others. It is now held a little
@@ -279,11 +283,6 @@ no write lost and nothing done twice.
   else above the cards. Now it says what it is and offers the button, and
   the steps appear once the second tab is open, when they are what to do
   next.
-- **On a phone, an issue’s words come before its settings.** Opening an
-  issue on a phone showed eleven rows of settings, from status to template,
-  and the description began below the first screen. Now the settings fold
-  into one line, such as In progress · Urgent · Visitor · Due today, and
-  Details opens every row.
 
 <!-- latest:end -->
 
