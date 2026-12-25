@@ -196,12 +196,17 @@ export function MeetingsPanel({
   return (
     <div className="space-y-3">
       {can(role, 'meeting:create') ? (
-        <>
-          <Button variant="primary" className="w-full" onClick={() => setScheduling(true)}>
+        // Side by side at their own width on a wide screen; full width on a phone.
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
+          <Button
+            variant="primary"
+            className="w-full sm:w-auto"
+            onClick={() => setScheduling(true)}
+          >
             Schedule a meeting
           </Button>
           <ImportCalendar workspaceId={workspaceId} />
-        </>
+        </div>
       ) : null}
 
       <ScopeTabs scope={scope} onChange={setScope} />

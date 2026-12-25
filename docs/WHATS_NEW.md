@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Meetings’ two buttons sit side by side** (2026-12-25). On a wide screen,
+  “Schedule a meeting” and “Import from an .ics file” now sit side by side
+  at their own width, not as two bars across the page.
 - **The team’s week reads number first** (2026-12-25). Each count in “The
   team’s week” on the feed now shows its number above its words, so a tile
   reads “1 document changed”.

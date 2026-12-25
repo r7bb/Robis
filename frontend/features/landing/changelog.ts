@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-25',
     area: 'Product',
+    title: 'Meetings’ two buttons sit side by side',
+    brief:
+      'On a wide screen, “Schedule a meeting” and “Import from an .ics file” now sit side by side at their own width, not as two bars across the page.',
+    summary:
+      'The Meetings page opened with two buttons stacked one over the other, each stretched across the whole page, which made the top of the page heavy on a wide screen. They now sit in one row at their own width, the main one first. On a phone they still fill the width, one above the other, so they stay easy to tap.',
+    checked:
+      'Written test first: the two buttons share a row from small screens up, each at its own width, and fill the width on a phone. Lint, typecheck, knip and docs links pass.',
+  },
+  {
+    date: '2026-12-25',
+    area: 'Product',
     title: 'The team’s week reads number first',
     brief:
       'Each count in “The team’s week” on the feed now shows its number above its words, so a tile reads “1 document changed”.',

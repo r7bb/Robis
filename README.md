@@ -268,14 +268,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Meetings’ two buttons sit side by side.** On a wide screen, “Schedule a
+  meeting” and “Import from an .ics file” now sit side by side at their own
+  width, not as two bars across the page.
 - **The team’s week reads number first.** Each count in “The team’s week” on
   the feed now shows its number above its words, so a tile reads “1 document
   changed”.
 - **The feed’s “waiting” mark sits by its tab’s name.** The small mark on
   the feed’s Everyone tab, for something waiting there, now sits just after
   the word instead of in the tab’s far corner.
-- **An empty room says so quietly.** A room with no messages yet shows a
-  small card in the middle of the conversation, not a wide band across it.
 
 <!-- latest:end -->
 
