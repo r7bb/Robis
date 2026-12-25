@@ -117,19 +117,24 @@ export async function yearReviewJourney(checks: Checks, ports: readonly [number,
     const focused = await page.eval<string>('document.activeElement?.textContent ?? ""');
     checks.check('Escape closes it and focus goes back', focused.includes(`Your ${year}`), focused);
 
-    // At the year's turn the feed offers it; its link, like the palette's,
-    // opens the profile with the year already open.
-    await page.goto(`${WEB}/workspaces/${ada.workspaceId}/feed`);
+    // At the year's turn the feed offers it, but only to someone there for
+    // the year: Ada's account is minutes old, so her feed holds no card.
     if (new Date().getMonth() === 11 || new Date().getMonth() === 0) {
-      await page.waitForText('in review is ready', 10000);
-      await shot(page, '0-feed-card');
-      await page.clickText('a', 'See your year');
-    } else {
-      await page.goto(`${WEB}/workspaces/${ada.workspaceId}/people/${ada.userId}#year`);
+      await page.goto(`${WEB}/workspaces/${ada.workspaceId}/feed`);
+      await page.waitForText('What the team has been sharing', 10000);
+      await Bun.sleep(1500);
+      checks.check(
+        'a new account’s feed does not offer a year it was not there for',
+        !(await page.eval<boolean>(
+          `document.body.innerText.toLowerCase().includes('in review is ready')`,
+        )),
+      );
     }
+    // The palette's link, like the card's, opens the profile with the year open.
+    await page.goto(`${WEB}/workspaces/${ada.workspaceId}/people/${ada.userId}#year`);
     await page.waitFor(`!!document.querySelector('${DIALOG}')`, 8000).catch(() => undefined);
     checks.check(
-      'the feed card and the palette’s link open your year straight away',
+      'the palette’s link opens your year straight away',
       await page.eval<boolean>(`!!document.querySelector('${DIALOG}')`),
     );
     await key(page, 'Escape');
