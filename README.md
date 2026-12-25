@@ -268,6 +268,11 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **On a phone, the board’s Mine, Filter and Order share one line.** On a
+  phone the board’s Order list took a line to itself, only because it was as
+  wide as its longest choice, Holding up others. It is now held a little
+  narrower there, so Mine, Filter and Order sit on one line and the cards
+  start higher.
 - **On a phone, the demo board’s invitation to try a second tab is
   shorter.** Trying the demo on a phone, the invitation to open the board in
   a second tab, with its three numbered steps, stood taller than everything
@@ -279,11 +284,6 @@ no write lost and nothing done twice.
   and the description began below the first screen. Now the settings fold
   into one line, such as In progress · Urgent · Visitor · Due today, and
   Details opens every row.
-- **Board cards count their checklists, as they were meant to.** Since
-  checklists came in on 7 December, a card was meant to show how many items
-  were ticked, such as ☑ 2/4. It never did on the board, because the board’s
-  list of issues leaves descriptions out. The server now counts each
-  checklist and sends just the count.
 
 <!-- latest:end -->
 

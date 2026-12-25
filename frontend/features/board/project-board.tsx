@@ -814,6 +814,8 @@ function SortChoice({
 }) {
   if (hidden) return null;
   // At the end of the filter bar; the note, when sorted, on a line below.
+  // On a phone the list is held narrower than its longest choice, so it
+  // shares a line with Mine and Filter instead of taking one of its own.
   return (
     <>
       <label className="flex items-center gap-2 text-sm text-muted sm:text-xs">
@@ -821,7 +823,7 @@ function SortChoice({
         <select
           value={sort}
           onChange={(event) => onChange(event.target.value as BoardSort)}
-          className="h-11 rounded-full border border-line bg-raised px-3.5 text-sm text-content shadow-card focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft sm:h-8 sm:px-3 sm:text-xs"
+          className="h-11 max-w-40 rounded-full border border-line bg-raised px-3.5 text-sm text-content shadow-card focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft sm:h-8 sm:max-w-none sm:px-3 sm:text-xs"
         >
           {BOARD_SORTS.map((option) => (
             <option key={option} value={option}>

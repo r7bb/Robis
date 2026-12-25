@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-25',
     area: 'Product',
+    title: 'On a phone, the board’s Mine, Filter and Order share one line',
+    brief:
+      'On a phone the board’s Order list took a line to itself, only because it was as wide as its longest choice, Holding up others. It is now held a little narrower there, so Mine, Filter and Order sit on one line and the cards start higher.',
+    summary:
+      'A native list is as wide as its longest choice, and on a phone that pushed the board’s Order list a few pixels past the end of the line that holds Mine and Filter, so it wrapped onto a line of its own. On a phone it is now held to ten characters’ worth of room: By hand and the other short orders show in full, a longer one is cut short on the closed list while the open list shows it whole, and the three controls share one line. On wider screens it is as before.',
+    checked:
+      'Checked on robis.me at a phone’s width by holding the list to the new width in the page: it moved up beside Mine and Filter, from its own line 52 pixels lower. Lint, typecheck and knip pass.',
+  },
+  {
+    date: '2026-12-25',
+    area: 'Product',
     title: 'On a phone, the demo board’s invitation to try a second tab is shorter',
     brief:
       'Trying the demo on a phone, the invitation to open the board in a second tab, with its three numbered steps, stood taller than everything else above the cards. Now it says what it is and offers the button, and the steps appear once the second tab is open, when they are what to do next.',

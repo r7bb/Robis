@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **On a phone, the board’s Mine, Filter and Order share one line**
+  (2026-12-25). On a phone the board’s Order list took a line to itself,
+  only because it was as wide as its longest choice, Holding up others. It
+  is now held a little narrower there, so Mine, Filter and Order sit on one
+  line and the cards start higher.
 - **On a phone, the demo board’s invitation to try a second tab is shorter**
   (2026-12-25). Trying the demo on a phone, the invitation to open the board
   in a second tab, with its three numbered steps, stood taller than
