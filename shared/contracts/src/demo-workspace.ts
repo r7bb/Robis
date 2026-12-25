@@ -114,6 +114,26 @@ Copy and pages: the board. Anything that needs talking through: the #relaunch ch
 This is a demo document. Edit it freely, or open it in a second window and type in both at once.
 `,
   },
+  /**
+   * A space for the relaunch's questions: one of the plan's open questions,
+   * waiting for an answer, and a tip, so Spaces has something in it.
+   */
+  space: {
+    name: 'Relaunch questions',
+    description: 'Ask about the relaunch, and mark the reply that answers it. A demo space.',
+    threads: [
+      {
+        kind: 'question',
+        title: 'Do the old blog posts move across, or stay where they are?',
+        body: 'The relaunch plan leaves this open. Moving them keeps old links working; leaving them keeps the new site small. Which way, and who decides? A demo question: answer it, then mark your reply as the answer.',
+      },
+      {
+        kind: 'tip',
+        title: 'Check the contact form on a real phone, not a narrow window',
+        body: 'A narrow window on a computer hides what a real phone shows: the keyboard covering Send, and taps landing on the wrong field. A demo tip.',
+      },
+    ],
+  },
   channel: {
     name: 'relaunch',
     topic: 'Talk about the website relaunch. A demo channel.',

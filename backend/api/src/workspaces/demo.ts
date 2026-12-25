@@ -38,6 +38,7 @@ import { insertMeeting } from '../meetings/create.ts';
 import { fileIssue } from '../routes/issues.ts';
 import { insertProject } from '../routes/projects.ts';
 import { insertWorkspace } from './create.ts';
+import { addDemoSpace } from './demo-space.ts';
 
 /**
  * The demo workspace (C5): example work to look around, made in one
@@ -350,6 +351,8 @@ async function fillDemo(
     eventType: 'document.created',
     payload: { title },
   });
+
+  await addDemoSpace(tx, actor, owner, workspaceId);
 
   const [channel] = await tx
     .insert(channels)

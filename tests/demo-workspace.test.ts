@@ -213,6 +213,30 @@ describe('the demo workspace', () => {
     expect(carried.sort(byPair)).toEqual([...DEMO_ISSUE_LABELS].sort(byPair));
   });
 
+  test('it has a space with a question waiting for an answer, followed by its maker', async () => {
+    const { owner, made } = await makeDemo('Europe/London');
+    const base = `/workspaces/${made.workspace.id}`;
+    const spaces = (await request(`${base}/spaces`, { actor: owner })).json().spaces as {
+      id: string;
+      name: string;
+      threadCount: number;
+      unansweredCount: number;
+      following: boolean;
+    }[];
+    const { space } = DEMO_WORKSPACE;
+    expect(spaces).toHaveLength(1);
+    expect(spaces[0]).toMatchObject({
+      name: space.name,
+      threadCount: space.threads.length,
+      unansweredCount: space.threads.filter((t) => t.kind === 'question').length,
+      following: true,
+    });
+    const threads = (
+      await request(`${base}/spaces/${spaces[0]!.id}/threads`, { actor: owner })
+    ).json().threads as { title: string; kind: string }[];
+    expect(threads.map((t) => t.title).sort()).toEqual(space.threads.map((t) => t.title).sort());
+  });
+
   test('asking again returns the same demo rather than another', async () => {
     const { owner, made } = await makeDemo();
     const again = await request('/workspaces/demo', { method: 'POST', actor: owner, payload: {} });

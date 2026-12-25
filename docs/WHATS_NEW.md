@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The demo has a space with a question waiting for an answer**
+  (2026-12-25). Spaces was empty in a demo workspace. It now arrives with
+  Relaunch questions: one of the relaunch plan’s open questions, waiting for
+  someone to answer it, and a tip.
 - **The demo’s issues carry labels, so you can see them and narrow the board
   by one** (2026-12-25). A demo workspace had no labels, so its cards showed
   none and the board’s label filter had nothing in it. It now arrives with

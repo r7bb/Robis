@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-25',
     area: 'Product',
+    title: 'The demo has a space with a question waiting for an answer',
+    brief:
+      'Spaces was empty in a demo workspace. It now arrives with Relaunch questions: one of the relaunch plan’s open questions, waiting for someone to answer it, and a tip.',
+    summary:
+      'Spaces is where a team asks, answers and keeps what worked, but trying Robis showed only “No spaces yet”. The demo now makes a space called Relaunch questions, followed by you. In it, the question the relaunch plan leaves open, whether the old blog posts move across, waits for an answer, so it is counted under Unanswered; reply, then mark your reply as the answer to see it solved. Beside it is a tip about checking the contact form on a real phone.',
+    checked:
+      'A test checks the space and its threads fit the limits a person writing them would meet and that the question is one the plan asks; a second makes a demo and finds the space followed, with one question unanswered and both threads listed.',
+  },
+  {
+    date: '2026-12-25',
+    area: 'Product',
     title: 'The demo’s issues carry labels, so you can see them and narrow the board by one',
     brief:
       'A demo workspace had no labels, so its cards showed none and the board’s label filter had nothing in it. It now arrives with three, Bug, Copy and Design, each described, on eight of its nine issues.',
