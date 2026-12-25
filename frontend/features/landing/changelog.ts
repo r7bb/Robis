@@ -52,7 +52,7 @@ export const CHANGELOG: readonly Entry[] = [
     summary:
       'The Meetings page opened with two buttons stacked one over the other, each stretched across the whole page, which made the top of the page heavy on a wide screen. They now sit in one row at their own width, the main one first. On a phone they still fill the width, one above the other, so they stay easy to tap.',
     checked:
-      'Written test first: the two buttons share a row from small screens up, each at its own width, and fill the width on a phone. Lint, typecheck, knip and docs links pass.',
+      'Written test first: the two buttons share a row from small screens up, each at its own width, and fill the width on a phone. Checked live: the two buttons line up, top to top. Lint, typecheck, knip and docs links pass.',
   },
   {
     date: '2026-12-25',

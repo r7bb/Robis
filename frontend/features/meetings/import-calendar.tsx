@@ -57,19 +57,6 @@ export function ImportCalendar({ workspaceId }: { workspaceId: string }) {
 
   return (
     <div className="space-y-1.5">
-      <input
-        ref={input}
-        type="file"
-        accept=".ics,text/calendar"
-        className="sr-only"
-        tabIndex={-1}
-        aria-hidden="true"
-        onChange={(event) => {
-          const file = event.target.files?.[0];
-          if (file) void choose(file);
-          event.target.value = '';
-        }}
-      />
       <button
         type="button"
         disabled={busy}
@@ -86,6 +73,21 @@ export function ImportCalendar({ workspaceId }: { workspaceId: string }) {
           {message.text}
         </p>
       ) : null}
+      {/* Last, so the spacing above starts at the button and it lines up
+          with the button beside it. */}
+      <input
+        ref={input}
+        type="file"
+        accept=".ics,text/calendar"
+        className="sr-only"
+        tabIndex={-1}
+        aria-hidden="true"
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          if (file) void choose(file);
+          event.target.value = '';
+        }}
+      />
     </div>
   );
 }
