@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-12-25",
+    "area": "Product",
+    "title": "Find a room from the top of the list",
+    "brief": "The list of rooms on the Chat page has a “Find a room” box: type part of a room’s name or topic and the list narrows to match.",
+    "slug": "find-a-room-from-the-top-of-the-list"
+  },
+  {
     "date": "2026-12-24",
     "area": "Product",
     "title": "A room you wrote in last says “You”",
@@ -12,12 +19,5 @@
     "title": "Chat has a page of its own, laid out like a chat app",
     "brief": "Chat is now in the sidebar. On a wide screen it lists every room down the left with its newest message, and the open room has a proper header. In every room, a person’s face now sits beside the first of their messages, level with their name.",
     "slug": "chat-has-a-page-of-its-own-laid-out-like-a-chat-app"
-  },
-  {
-    "date": "2026-12-24",
-    "area": "Product",
-    "title": "A poll closing at a time you pick starts at a real time",
-    "brief": "Choosing “At a time I pick” for when a poll closes showed an empty field reading “mm/dd/yyyy, --:--”. It now starts at nine tomorrow morning, ready to change or keep.",
-    "slug": "a-poll-closing-at-a-time-you-pick-starts-at-a-real-time"
   }
 ]

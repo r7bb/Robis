@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Find a room from the top of the list** (2026-12-25). The list of rooms
+  on the Chat page has a “Find a room” box: type part of a room’s name or
+  topic and the list narrows to match.
 - **A room you wrote in last says “You”** (2026-12-24). In the list of rooms
   and a room tab’s preview, your own newest message now reads “You: …”
   instead of your name, as chat apps list it.

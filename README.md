@@ -268,6 +268,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Find a room from the top of the list.** The list of rooms on the Chat
+  page has a “Find a room” box: type part of a room’s name or topic and the
+  list narrows to match.
 - **A room you wrote in last says “You”.** In the list of rooms and a room
   tab’s preview, your own newest message now reads “You: …” instead of your
   name, as chat apps list it.
@@ -276,10 +279,6 @@ no write lost and nothing done twice.
   newest message, and the open room has a proper header. In every room, a
   person’s face now sits beside the first of their messages, level with
   their name.
-- **A poll closing at a time you pick starts at a real time.** Choosing “At
-  a time I pick” for when a poll closes showed an empty field reading
-  “mm/dd/yyyy, --:--”. It now starts at nine tomorrow morning, ready to
-  change or keep.
 
 <!-- latest:end -->
 

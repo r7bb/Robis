@@ -9,7 +9,7 @@ import { formatDaySeparator, formatTime, isSameDay } from '../../lib/time.ts';
 import { useKeptDraftBoxes } from '../../lib/use-kept-draft.ts';
 import { useMyId } from '../../lib/use-people.ts';
 import { NewRoom } from './room-tab-tools.tsx';
-import { previewOf, type RoomTab, roomTabs, tabOrder } from './room-tabs.ts';
+import { previewOf, type RoomTab, roomsMatching, roomTabs, tabOrder } from './room-tabs.ts';
 import { Badge, tabMenuChoices, useLatestMessage } from './room-tabs.tsx';
 import type { ChannelSummary } from './types.ts';
 
@@ -54,7 +54,16 @@ export function RoomRail({
   const list = useRef<HTMLUListElement>(null);
   const [menu, setMenu] = useState<{ at: MenuPoint; id: string } | null>(null);
   const drafts = useKeptDraftBoxes(rooms.map((room) => chatDraftBox(room.id)));
-  const tabs = tabOrder(roomTabs(rooms, unread, muted, openId, pinned), pinned);
+  const [find, setFind] = useState('');
+  const all = tabOrder(roomTabs(rooms, unread, muted, openId, pinned), pinned);
+  const tabs = roomsMatching(all, find);
+  const rowsShown = () => [
+    ...(list.current?.querySelectorAll<HTMLElement>('[data-room-row]') ?? []),
+  ];
+  const pick = (id: string) => {
+    setFind('');
+    onSelect(id);
+  };
   const menuTab = tabs.find((tab) => tab.id === menu?.id);
   const choices = menuTab
     ? tabMenuChoices(menuTab, { onSelect, onMarkRead, onMute, onPin: toggle, linkOf })
@@ -67,7 +76,7 @@ export function RoomRail({
       setMenu({ at: { x: box.left + 16, y: box.bottom }, id: tab.id });
       return;
     }
-    const rows = [...(list.current?.querySelectorAll<HTMLElement>('[data-room-row]') ?? [])];
+    const rows = rowsShown();
     const to = stepAlong(event.key, rows.indexOf(event.currentTarget), rows.length);
     if (to === null) return;
     event.preventDefault();
@@ -85,7 +94,21 @@ export function RoomRail({
           <NewRoom creating={creating} createError={createError} onCreate={onCreate} />
         ) : null}
       </div>
+      {all.length > 1 ? (
+        <FindRoom
+          value={find}
+          onChange={setFind}
+          onDown={() => rowsShown()[0]?.focus()}
+          onEnter={() => {
+            const first = tabs[0];
+            if (first) pick(first.id);
+          }}
+        />
+      ) : null}
       <ul ref={list} className="min-h-0 flex-1 space-y-0.5 overflow-y-auto overscroll-contain p-2">
+        {tabs.length === 0 ? (
+          <li className="px-2 py-3 text-xs text-muted">No room matches “{find.trim()}”.</li>
+        ) : null}
         {tabs.map((tab) => (
           <li key={tab.id}>
             <RailRow
@@ -94,7 +117,7 @@ export function RoomRail({
               // One stop on Tab for the whole list (the open room, else the first); Up and Down move within it.
               stop={tab.id === (tabs.find((each) => each.here)?.id ?? tabs[0]?.id)}
               drafted={!tab.here && drafts.has(chatDraftBox(tab.id))}
-              onPick={() => onSelect(tab.id)}
+              onPick={() => pick(tab.id)}
               onMenu={(at) => setMenu({ at, id: tab.id })}
               onKey={(event) => onKey(event, tab)}
             />
@@ -108,6 +131,50 @@ export function RoomRail({
         onClose={() => setMenu(null)}
       />
     </nav>
+  );
+}
+
+/**
+ * The box at the top of the list that narrows it to the rooms whose name or
+ * topic holds what is typed: Down goes into the list, Enter opens the first
+ * match, Escape empties it.
+ */
+function FindRoom({
+  value,
+  onChange,
+  onDown,
+  onEnter,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  onDown: () => void;
+  onEnter: () => void;
+}) {
+  return (
+    <div className="shrink-0 px-2 pt-2">
+      <input
+        type="search"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowDown') {
+            event.preventDefault();
+            onDown();
+          } else if (event.key === 'Enter') {
+            event.preventDefault();
+            onEnter();
+          } else if (event.key === 'Escape' && value) {
+            event.preventDefault();
+            onChange('');
+          }
+        }}
+        aria-label="Find a room"
+        placeholder="Find a room"
+        autoComplete="off"
+        spellCheck={false}
+        className="h-9 w-full rounded-lg border border-line bg-raised px-3 text-sm text-content outline-none placeholder:text-faint focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
+      />
+    </div>
   );
 }
 

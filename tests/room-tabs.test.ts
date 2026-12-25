@@ -3,6 +3,7 @@ import {
   heldOrder,
   listedLabelOf,
   previewOf,
+  roomsMatching,
   roomTabs,
   stepRoom,
   tabOrder,
@@ -170,5 +171,49 @@ describe('a room in the list of every room', () => {
 
   test('keeps every other fact', () => {
     expect(listedLabelOf({ label: '#design, pinned, muted' })).toBe('#design, pinned, muted');
+  });
+});
+
+describe('finding a room in the list', () => {
+  const found = (query: string) =>
+    roomsMatching(
+      roomTabs(
+        [
+          { id: 'g', name: 'general', topic: 'Anything else' },
+          { id: 'd', name: 'design', topic: 'Screens and type' },
+          { id: 'l', name: 'launch', topic: null },
+        ],
+        new Map(),
+        new Set(),
+        null,
+        [],
+      ),
+      query,
+    ).map((tab) => tab.id);
+
+  test('an empty box keeps every room, in the order given', () => {
+    expect(found('')).toEqual(['g', 'd', 'l']);
+    expect(found('   ')).toEqual(['g', 'd', 'l']);
+  });
+
+  test('matches a name or a topic, whatever the case, a leading # ignored', () => {
+    expect(found('LAUN')).toEqual(['l']);
+    expect(found('#des')).toEqual(['d']);
+    expect(found('screens')).toEqual(['d']);
+    expect(found('zzz')).toEqual([]);
+  });
+
+  test('rooms whose name matches come before those matched by topic alone', () => {
+    const tabs = roomTabs(
+      [
+        { id: 'a', name: 'ops', topic: 'Design reviews happen here' },
+        { id: 'b', name: 'design', topic: null },
+      ],
+      new Map(),
+      new Set(),
+      null,
+      [],
+    );
+    expect(roomsMatching(tabs, 'design').map((tab) => tab.id)).toEqual(['b', 'a']);
   });
 });

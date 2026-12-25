@@ -67,3 +67,23 @@ describe('the Chat page on a wide screen', () => {
     expect(read('lib/i18n/messages/es.ts')).toContain("'nav.chat': 'Chat'");
   });
 });
+
+describe('finding a room on the Chat page', () => {
+  const rail = readFileSync(
+    join(import.meta.dir, '../frontend/features/chat/room-rail.tsx'),
+    'utf8',
+  );
+
+  test('a labelled box narrows the list, says when nothing matches, and empties on a pick', () => {
+    expect(rail).toContain('aria-label="Find a room"');
+    expect(rail).toContain('const tabs = roomsMatching(all, find);');
+    expect(rail).toContain('No room matches');
+    expect(rail).toMatch(/const pick = \(id: string\) => \{\s*setFind\(''\);/);
+  });
+
+  test('Down goes into the list, Enter opens the first match, Escape empties the box', () => {
+    expect(rail).toContain("event.key === 'ArrowDown'");
+    expect(rail).toContain("event.key === 'Enter'");
+    expect(rail).toContain("event.key === 'Escape' && value");
+  });
+});

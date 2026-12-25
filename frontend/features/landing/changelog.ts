@@ -44,6 +44,17 @@ export type Entry = {
 
 export const CHANGELOG: readonly Entry[] = [
   {
+    date: '2026-12-25',
+    area: 'Product',
+    title: 'Find a room from the top of the list',
+    brief:
+      'The list of rooms on the Chat page has a “Find a room” box: type part of a room’s name or topic and the list narrows to match.',
+    summary:
+      'On a wide screen, the list of rooms down the left of the Chat page now starts with a “Find a room” box, as chat apps on the web have. Type part of a room’s name or topic (a leading # is fine) and only the rooms that match stay, those matched by name first. Down moves into the list, Enter opens the first match, and Escape empties the box. Opening a room empties it too, so the whole list is back.',
+    checked:
+      'Written test first: an empty box keeps every room in order; a name or topic matches whatever the case, with a leading # left off; name matches come before topic ones; the box is labelled, says when nothing matches and empties when a room is picked. Lint, typecheck, knip and docs links pass.',
+  },
+  {
     date: '2026-12-24',
     area: 'Product',
     title: 'A room you wrote in last says “You”',

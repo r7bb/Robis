@@ -133,6 +133,21 @@ export function heldOrder(tabs: readonly RoomTab[], held: readonly string[] | nu
   return [...tabs].sort((a, b) => at(a) - at(b));
 }
 
+/**
+ * The rooms a "Find a room" box keeps: every one while it is empty, else
+ * those whose name or topic holds the words (any case, a leading # left
+ * off), the name matches first, each group in the order given.
+ */
+export function roomsMatching(tabs: readonly RoomTab[], query: string): RoomTab[] {
+  const words = query.trim().replace(/^#/, '').toLowerCase();
+  if (!words) return [...tabs];
+  const byName = tabs.filter((tab) => tab.name.toLowerCase().includes(words));
+  const byTopic = tabs.filter(
+    (tab) => !byName.includes(tab) && (tab.topic ?? '').toLowerCase().includes(words),
+  );
+  return [...byName, ...byTopic];
+}
+
 /** Longer than this and the preview of a room's last message is cut. */
 const PREVIEW_MAX = 90;
 
