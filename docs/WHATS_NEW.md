@@ -6,6 +6,12 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **On a phone, the demo board’s invitation to try a second tab is shorter**
+  (2026-12-25). Trying the demo on a phone, the invitation to open the board
+  in a second tab, with its three numbered steps, stood taller than
+  everything else above the cards. Now it says what it is and offers the
+  button, and the steps appear once the second tab is open, when they are
+  what to do next.
 - **On a phone, an issue’s words come before its settings** (2026-12-25).
   Opening an issue on a phone showed eleven rows of settings, from status to
   template, and the description began below the first screen. Now the

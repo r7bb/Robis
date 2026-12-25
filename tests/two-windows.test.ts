@@ -10,6 +10,7 @@ import {
   SECOND_WINDOW_NAME,
   secondWindowFeatures,
   shouldShow,
+  showsSteps,
   stepsFor,
   TWO_WINDOWS_KEY,
   wasPutAway,
@@ -247,5 +248,17 @@ describe('the size of the second window', () => {
     expect(
       secondWindowFeatures({ availWidth: 2560, availHeight: 1400, availLeft: 1920, availTop: 0 }),
     ).toBe('popup,width=1100,height=1400,left=3380,top=0');
+  });
+});
+
+describe('the steps, on a phone', () => {
+  test('wait until the second tab is open, so the invitation stays short', () => {
+    expect(showsSteps('invite', true)).toBe(false);
+    expect(showsSteps('watch', true)).toBe(true);
+    expect(showsSteps('arrived', true)).toBe(true);
+  });
+
+  test('show from the start where there is room for them', () => {
+    expect(showsSteps('invite', false)).toBe(true);
   });
 });

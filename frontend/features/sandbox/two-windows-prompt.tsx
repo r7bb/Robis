@@ -15,6 +15,7 @@ import {
   SECOND_WINDOW_NAME,
   secondWindowFeatures,
   shouldShow,
+  showsSteps,
   stepsFor,
   TWO_WINDOWS_KEY,
   type TwoWindowsStep,
@@ -127,11 +128,13 @@ export function TwoWindowsPrompt({
             {copy.title}
           </h2>
           <p className="mt-0.5 text-pretty text-xs text-muted">{copy.body}</p>
-          <ol aria-label="Steps" className="mt-3 grid gap-1.5 sm:grid-cols-3 sm:gap-3">
-            {steps.map((guide, index) => (
-              <StepLine key={guide.label} guide={guide} number={index + 1} />
-            ))}
-          </ol>
+          {showsSteps(step, phone) ? (
+            <ol aria-label="Steps" className="mt-3 grid gap-1.5 sm:grid-cols-3 sm:gap-3">
+              {steps.map((guide, index) => (
+                <StepLine key={guide.label} guide={guide} number={index + 1} />
+              ))}
+            </ol>
+          ) : null}
           {blocked ? (
             <p className="mt-2 text-xs text-muted">
               The browser kept the new {phone ? 'tab' : 'window'} from opening. Open this page in a

@@ -69,6 +69,15 @@ export function nextStep(step: TwoWindowsStep, action: TwoWindowsAction): TwoWin
 
 const STEP_ORDER: readonly TwoWindowsStep[] = ['invite', 'watch', 'arrived'];
 
+/**
+ * Whether the three steps show. On a phone the invitation alone stood
+ * taller than the screen's first cards, so there the steps wait until the
+ * second tab is open, when they are what to do next.
+ */
+export function showsSteps(step: TwoWindowsStep, phone: boolean): boolean {
+  return !(phone && step === 'invite');
+}
+
 /** The three short steps, each done, current or still to come. */
 export function stepsFor(step: TwoWindowsStep, phone: boolean): GuideStep[] {
   const labels = phone

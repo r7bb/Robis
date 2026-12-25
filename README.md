@@ -268,6 +268,12 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **On a phone, the demo board’s invitation to try a second tab is
+  shorter.** Trying the demo on a phone, the invitation to open the board in
+  a second tab, with its three numbered steps, stood taller than everything
+  else above the cards. Now it says what it is and offers the button, and
+  the steps appear once the second tab is open, when they are what to do
+  next.
 - **On a phone, an issue’s words come before its settings.** Opening an
   issue on a phone showed eleven rows of settings, from status to template,
   and the description began below the first screen. Now the settings fold
@@ -278,11 +284,6 @@ no write lost and nothing done twice.
   were ticked, such as ☑ 2/4. It never did on the board, because the board’s
   list of issues leaves descriptions out. The server now counts each
   checklist and sends just the count.
-- **The demo’s first issues open with words in them.** Every issue in the
-  demo opened on an empty description, so a visitor never saw what a written
-  one looks like. The urgent bug is now written in the demo’s own bug
-  template, and the navigation issue holds a checklist with two of four
-  items ticked, so its card shows the count.
 
 <!-- latest:end -->
 

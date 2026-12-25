@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-25',
     area: 'Product',
+    title: 'On a phone, the demo board’s invitation to try a second tab is shorter',
+    brief:
+      'Trying the demo on a phone, the invitation to open the board in a second tab, with its three numbered steps, stood taller than everything else above the cards. Now it says what it is and offers the button, and the steps appear once the second tab is open, when they are what to do next.',
+    summary:
+      'The demo board invites you to open it in a second tab and watch a change made in one arrive in the other. On a computer the three steps sit side by side in a single row, but on a phone they stack, and with them the invitation was taller than the title, the new issue box and the filters together, so the first screen showed no cards at all. Now on a phone it opens as a title, one sentence and the Open a second tab button. Once the second tab is open the steps show as before, ticking themselves off, and on a computer nothing has changed.',
+    checked:
+      'Tests check the steps wait for the second tab on a phone, show from the start where there is room, and that the earlier steps, words and window sizes are unchanged. Lint, typecheck and knip pass.',
+  },
+  {
+    date: '2026-12-25',
+    area: 'Product',
     title: 'On a phone, an issue’s words come before its settings',
     brief:
       'Opening an issue on a phone showed eleven rows of settings, from status to template, and the description began below the first screen. Now the settings fold into one line, such as In progress · Urgent · Visitor · Due today, and Details opens every row.',
