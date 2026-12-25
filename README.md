@@ -268,15 +268,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Chat bubbles keep off the edges.** In a room or a direct conversation,
+  messages now keep a margin from the sides that grows with the width, so on
+  a wide screen they no longer run to the edges.
 - **The calendar’s hours follow your clock.** The hours down the side of the
   calendar now follow your clock, “9 AM” or “09:00”, and the time now beside
   them shows in full.
 - **Adding an agent reads top to bottom.** The form for adding an agent on
   People now puts its name and role on one line, what it does as a list
   under “What it does”, then the button.
-- **People leaves out placeholder addresses.** The list of members no longer
-  shows an address that can never receive mail, such as the long placeholder
-  a demo visitor has.
 
 <!-- latest:end -->
 

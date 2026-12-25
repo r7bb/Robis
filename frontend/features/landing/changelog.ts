@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-25',
     area: 'Product',
+    title: 'Chat bubbles keep off the edges',
+    brief:
+      'In a room or a direct conversation, messages now keep a margin from the sides that grows with the width, so on a wide screen they no longer run to the edges.',
+    summary:
+      'On the wide Chat page a conversation can be a thousand pixels across, and messages sat about a centimetre from each side: yours hard against the right edge, everyone else’s against the left. The conversation now keeps a margin on each side that grows with its width, about one twentieth, as chat apps on the web do, so the bubbles sit in from the edges and their tails show. A phone keeps its narrow margin, so messages stay as wide as they were.',
+    checked:
+      'Written test first: rooms and direct conversations keep a side margin of at least 0.75rem or 5% of the width from small screens up. Previewed live at 1512px: the message column narrowed from 976px to 900px, about 50px clear of each side. Lint, typecheck, knip and docs links pass.',
+  },
+  {
+    date: '2026-12-25',
+    area: 'Product',
     title: 'The calendar’s hours follow your clock',
     brief:
       'The hours down the side of the calendar now follow your clock, “9 AM” or “09:00”, and the time now beside them shows in full.',

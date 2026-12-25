@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Chat bubbles keep off the edges** (2026-12-25). In a room or a direct
+  conversation, messages now keep a margin from the sides that grows with
+  the width, so on a wide screen they no longer run to the edges.
 - **The calendar’s hours follow your clock** (2026-12-25). The hours down
   the side of the calendar now follow your clock, “9 AM” or “09:00”, and the
   time now beside them shows in full.

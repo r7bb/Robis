@@ -121,7 +121,7 @@ export function DirectTranscript({
       <div
         ref={scroller}
         data-chat-list
-        className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-2 py-3 sm:px-3"
+        className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-2 py-3 sm:px-[max(0.75rem,5%)]"
         role="log"
         aria-label="Messages"
         aria-live="polite"

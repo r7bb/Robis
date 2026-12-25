@@ -2,6 +2,13 @@
   {
     "date": "2026-12-25",
     "area": "Product",
+    "title": "Chat bubbles keep off the edges",
+    "brief": "In a room or a direct conversation, messages now keep a margin from the sides that grows with the width, so on a wide screen they no longer run to the edges.",
+    "slug": "chat-bubbles-keep-off-the-edges"
+  },
+  {
+    "date": "2026-12-25",
+    "area": "Product",
     "title": "The calendar’s hours follow your clock",
     "brief": "The hours down the side of the calendar now follow your clock, “9 AM” or “09:00”, and the time now beside them shows in full.",
     "slug": "the-calendars-hours-follow-your-clock"
@@ -12,12 +19,5 @@
     "title": "Adding an agent reads top to bottom",
     "brief": "The form for adding an agent on People now puts its name and role on one line, what it does as a list under “What it does”, then the button.",
     "slug": "adding-an-agent-reads-top-to-bottom"
-  },
-  {
-    "date": "2026-12-25",
-    "area": "Product",
-    "title": "People leaves out placeholder addresses",
-    "brief": "The list of members no longer shows an address that can never receive mail, such as the long placeholder a demo visitor has.",
-    "slug": "people-leaves-out-placeholder-addresses"
   }
 ]

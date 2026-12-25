@@ -95,3 +95,12 @@ describe('an empty room', () => {
     );
   });
 });
+
+describe('the conversation column', () => {
+  const direct = read('features/direct/direct-transcript.tsx');
+
+  test('keeps a margin that grows with its width, so bubbles do not run to the edges', () => {
+    expect(list).toContain('px-2 py-3 sm:px-[max(0.75rem,5%)]');
+    expect(direct).toContain('px-2 py-3 sm:px-[max(0.75rem,5%)]');
+  });
+});
