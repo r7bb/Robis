@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-25',
     area: 'Product',
+    title: 'The demo’s issues carry labels, so you can see them and narrow the board by one',
+    brief:
+      'A demo workspace had no labels, so its cards showed none and the board’s label filter had nothing in it. It now arrives with three, Bug, Copy and Design, each described, on eight of its nine issues.',
+    summary:
+      'Labels are a quick way to sort work by kind, but trying Robis or opening the demo workspace never showed one. The demo now makes three labels, each with a line on what it is for: Bug for something on the site that does not work, Copy for words, and Design for how the site looks. Eight of its nine issues carry one, the urgent contact form fix among the bugs, so cards show their chips, the board can be narrowed to one kind of work, and the labels page has real counts. One issue is left without a label, as some always are.',
+    checked:
+      'A test checks every label an issue names is one the demo makes, each used and described, with the urgent issue a bug; a second makes a demo and reads the labels and which issues carry them back.',
+  },
+  {
+    date: '2026-12-25',
+    area: 'Product',
     title:
       'The demo’s open work has due days and some of it is yours, so Today and the Timeline show something',
     brief:

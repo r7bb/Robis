@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The demo’s issues carry labels, so you can see them and narrow the board
+  by one** (2026-12-25). A demo workspace had no labels, so its cards showed
+  none and the board’s label filter had nothing in it. It now arrives with
+  three, Bug, Copy and Design, each described, on eight of its nine issues.
 - **The demo’s open work has due days and some of it is yours, so Today and
   the Timeline show something** (2026-12-25). A demo workspace arrived with
   no due days and nothing assigned, so its Timeline, Calendar and Today were

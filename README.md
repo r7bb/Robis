@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **The demo’s issues carry labels, so you can see them and narrow the board
+  by one.** A demo workspace had no labels, so its cards showed none and the
+  board’s label filter had nothing in it. It now arrives with three, Bug,
+  Copy and Design, each described, on eight of its nine issues.
 - **The demo’s open work has due days and some of it is yours, so Today and
   the Timeline show something.** A demo workspace arrived with no due days
   and nothing assigned, so its Timeline, Calendar and Today were empty. Its
@@ -278,11 +282,6 @@ no write lost and nothing done twice.
   Group by. Each box stretched across the whole page and the two started at
   different places; now they sit side by side, lined up, and stack only on a
   phone.
-- **An issue’s sections share one heading style, and Blocked by suggests a
-  key from your board.** Sub-issues, Attachments, Pull requests and In chat
-  now have headings the size and colour of Description, Blocked by and
-  Comments, and the Blocked by box suggests a key from the issue’s own
-  board, such as WR-12, instead of REL-12.
 
 <!-- latest:end -->
 

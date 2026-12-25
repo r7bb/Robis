@@ -7,8 +7,10 @@ import {
   documents,
   holdLock,
   issueBlocks,
+  issueLabels,
   issues,
   issueTemplates,
+  labels,
   meetings,
   projects,
   projectUpdates,
@@ -23,6 +25,7 @@ import {
 import {
   addDays,
   canonicalZone,
+  DEMO_ISSUE_LABELS,
   DEMO_MINE,
   DEMO_WORKSPACE,
   demoDueDays,
@@ -79,7 +82,7 @@ async function fillBoard(tx: Tx, actor: AuditActor, owner: Owner, workspaceId: s
       user: owner,
       workspaceId,
       projectId: project.id,
-      input: issue,
+      input: { title: issue.title, priority: issue.priority, status: issue.status },
     });
     ids.set(issue.title, filed.id);
   }
@@ -200,6 +203,25 @@ async function fillDemoTriage(
   }
 }
 
+/** The demo labels, each on the issues that name it. */
+async function labelDemoIssues(
+  tx: Tx,
+  workspaceId: string,
+  board: Awaited<ReturnType<typeof fillBoard>>,
+) {
+  const made = await tx
+    .insert(labels)
+    .values(DEMO_WORKSPACE.labels.map((label) => ({ workspaceId, ...label })))
+    .returning({ id: labels.id, name: labels.name });
+  const idOf = new Map(made.map((label) => [label.name, label.id]));
+  const carried = DEMO_ISSUE_LABELS.flatMap(({ title, label }) => {
+    const issueId = board.ids.get(title);
+    const labelId = idOf.get(label);
+    return issueId && labelId ? [{ issueId, labelId, workspaceId }] : [];
+  });
+  if (carried.length > 0) await tx.insert(issueLabels).values(carried);
+}
+
 /**
  * The board as a team would have it after a while: its own word on how it
  * is going, one issue waiting on another, and a weekly check filed for it.
@@ -247,6 +269,7 @@ async function fillBoardExtras(
     const id = board.ids.get(title);
     if (id) await tx.update(issues).set({ dueOn }).where(eq(issues.id, id));
   }
+  await labelDemoIssues(tx, workspaceId, board);
   const mine = DEMO_MINE.flatMap((title) => board.ids.get(title) ?? []);
   if (mine.length > 0) {
     await tx.update(issues).set({ assigneeId: owner.id }).where(inArray(issues.id, mine));

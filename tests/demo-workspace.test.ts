@@ -1,7 +1,14 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
 import { runAutomationJobs } from '@robis/api/automation-runner';
 import { loadDocument } from '@robis/database';
-import { DEMO_MINE, DEMO_WORKSPACE, demoDueDays, demoMeetingStart, wallOf } from '@robis/shared';
+import {
+  DEMO_ISSUE_LABELS,
+  DEMO_MINE,
+  DEMO_WORKSPACE,
+  demoDueDays,
+  demoMeetingStart,
+  wallOf,
+} from '@robis/shared';
 import { closeHarness, createActor, getHarness, request, resetDatabase } from './harness.ts';
 
 /**
@@ -174,6 +181,30 @@ describe('the demo workspace', () => {
       (expected.get(a) ?? '') < (expected.get(b) ?? '') ? -1 : 1,
     );
     expect(today.map((i) => i.title)).toEqual(soonest);
+  });
+
+  test('its issues carry the demo labels, each described', async () => {
+    const { owner, made } = await makeDemo('Europe/London');
+    const base = `/workspaces/${made.workspace.id}`;
+    const labels = (await request(`${base}/labels`, { actor: owner })).json().labels as {
+      id: string;
+      name: string;
+      description: string | null;
+    }[];
+    expect(labels.map((l) => l.name).sort()).toEqual(
+      DEMO_WORKSPACE.labels.map((l) => l.name).sort(),
+    );
+    for (const label of labels) expect(label.description).toBeTruthy();
+    const nameOf = new Map(labels.map((l) => [l.id, l.name]));
+    const issues = (
+      await request(`${base}/projects/${made.projectId}/issues`, { actor: owner })
+    ).json().issues as { title: string; labelIds: string[] }[];
+    const carried = issues.flatMap((issue) =>
+      issue.labelIds.map((id) => ({ title: issue.title, label: nameOf.get(id) ?? '' })),
+    );
+    const byPair = (a: { title: string; label: string }, b: { title: string; label: string }) =>
+      `${a.title}/${a.label}` < `${b.title}/${b.label}` ? -1 : 1;
+    expect(carried.sort(byPair)).toEqual([...DEMO_ISSUE_LABELS].sort(byPair));
   });
 
   test('asking again returns the same demo rather than another', async () => {

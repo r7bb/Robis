@@ -1,5 +1,5 @@
 import { addDays, instantOf, type Wall, wallOf } from './calendar.ts';
-import type { IssuePriority, IssueStatus } from './domain.ts';
+import type { IssuePriority, IssueStatus, LabelColour } from './domain.ts';
 
 /**
  * The demo workspace (C5): a workspace with example work already in it, to
@@ -17,21 +17,41 @@ type DemoIssue = {
   dueIn?: number;
   /** Given to the person who made the demo, so Today and the standup list it. */
   mine?: true;
+  /** The demo labels it carries, by name. */
+  labels?: readonly string[];
 };
+
+type DemoLabel = { name: string; colour: LabelColour; description: string };
 
 export const DEMO_WORKSPACE = {
   name: 'Demo workspace',
   project: 'Website relaunch',
   issues: [
-    { title: 'Agree what the new home page must say', priority: 'HIGH', status: 'DONE' },
-    { title: 'Collect screenshots of the old site', priority: 'LOW', status: 'DONE' },
-    { title: 'Choose the new typeface', priority: 'LOW', status: 'DONE' },
+    {
+      title: 'Agree what the new home page must say',
+      priority: 'HIGH',
+      status: 'DONE',
+      labels: ['Copy'],
+    },
+    {
+      title: 'Collect screenshots of the old site',
+      priority: 'LOW',
+      status: 'DONE',
+      labels: ['Design'],
+    },
+    {
+      title: 'Choose the new typeface',
+      priority: 'LOW',
+      status: 'DONE',
+      labels: ['Design'],
+    },
     {
       title: 'Draft the new navigation',
       priority: 'HIGH',
       status: 'IN_REVIEW',
       dueIn: 1,
       mine: true,
+      labels: ['Design'],
     },
     {
       title: 'Write copy for the pricing page',
@@ -39,6 +59,7 @@ export const DEMO_WORKSPACE = {
       status: 'IN_PROGRESS',
       dueIn: 2,
       mine: true,
+      labels: ['Copy'],
     },
     {
       title: 'Fix the contact form on small phones',
@@ -46,12 +67,14 @@ export const DEMO_WORKSPACE = {
       status: 'IN_PROGRESS',
       dueIn: 0,
       mine: true,
+      labels: ['Bug'],
     },
     {
       title: 'Pick photographs for the about page',
       priority: 'MEDIUM',
       status: 'TODO',
       dueIn: 7,
+      labels: ['Design'],
     },
     {
       title: 'Set up redirects from the old addresses',
@@ -60,8 +83,20 @@ export const DEMO_WORKSPACE = {
       dueIn: 5,
       mine: true,
     },
-    { title: 'Plan the launch announcement', priority: 'LOW', status: 'TODO', dueIn: 9 },
+    {
+      title: 'Plan the launch announcement',
+      priority: 'LOW',
+      status: 'TODO',
+      dueIn: 9,
+      labels: ['Copy'],
+    },
   ] satisfies readonly DemoIssue[],
+  /** Labels the board's issues carry, so cards show them and the board narrows by one. */
+  labels: [
+    { name: 'Bug', colour: 'rose', description: 'Something on the site that does not work.' },
+    { name: 'Copy', colour: 'sky', description: 'Words: pages, buttons and announcements.' },
+    { name: 'Design', colour: 'amber', description: 'How the site looks: type, layout, pictures.' },
+  ] satisfies readonly DemoLabel[],
   document: {
     title: 'Relaunch plan',
     body: `# Relaunch plan
@@ -196,6 +231,11 @@ function onWeekday(day: Wall): Wall {
 
 const dayText = (day: Wall) =>
   `${day.year}-${String(day.month).padStart(2, '0')}-${String(day.day).padStart(2, '0')}`;
+
+/** Which demo issue carries which demo label, both by name. */
+export const DEMO_ISSUE_LABELS: readonly { title: string; label: string }[] = (
+  DEMO_WORKSPACE.issues as readonly DemoIssue[]
+).flatMap((issue) => (issue.labels ?? []).map((label) => ({ title: issue.title, label })));
 
 /** The demo issues given to the person who made the demo, by title. */
 export const DEMO_MINE: readonly string[] = (DEMO_WORKSPACE.issues as readonly DemoIssue[])
