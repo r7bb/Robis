@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Every line of activity reads as a sentence** (2026-12-25). Sixty-eight
+  kinds of activity, from labels and logged time to releases, workflows and
+  imports, showed their internal names such as “project.demo_filled”. Each
+  now reads as a short sentence.
 - **The demo document shows its contents** (2026-12-25). The demo
   workspace’s “Relaunch plan” now writes its title and sections as headings,
   so its contents list appears, and a document’s History button lines up

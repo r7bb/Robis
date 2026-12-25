@@ -50,6 +50,182 @@ function removal(payload: Payload, what: string): string {
   return payload.moderated === true ? `removed someone's ${what}` : `deleted a ${what}`;
 }
 
+function count(payload: Payload, key: string): number | undefined {
+  const value = payload[key];
+  return typeof value === 'number' && Number.isFinite(value) ? value : undefined;
+}
+
+function names(payload: Payload, key: string): string[] {
+  const value = payload[key];
+  return Array.isArray(value) ? value.filter((item) => typeof item === 'string') : [];
+}
+
+function plural(n: number, one: string, many: string): string {
+  return `${n} ${n === 1 ? one : many}`;
+}
+
+/** Minutes as people write them on a timesheet: 45m, 2h, 1h 30m. */
+function duration(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (hours === 0) return `${rest}m`;
+  return rest === 0 ? `${hours}h` : `${hours}h ${rest}m`;
+}
+
+/** A workflow by the name its settings page gives it. */
+function workflow(payload: Payload): string {
+  const key = text(payload, 'key') ?? text(payload, 'workflow');
+  return key ? `the ${label(key)} workflow` : 'a workflow';
+}
+
+function workflowChange(p: Payload): string {
+  const which = workflow(p);
+  if (p.paused === true) return `paused ${which}`;
+  if (p.paused === false) return `resumed ${which}`;
+  if (p.enabled === true) return `turned on ${which}`;
+  if (p.enabled === false) return `turned off ${which}`;
+  return `changed ${which}`;
+}
+
+function labelsChanged(p: Payload): string {
+  const added = names(p, 'added');
+  if (added.length > 0) return `labelled an issue ${added.join(', ')}`;
+  return names(p, 'labels').length > 0
+    ? 'changed the labels on an issue'
+    : 'took the labels off an issue';
+}
+
+const IMPORT_SOURCES: Record<string, string> = {
+  csv: 'a CSV file',
+  github: 'GitHub',
+  robis: 'a Robis copy',
+};
+
+function imported(p: Payload): string {
+  const made = count(p, 'created');
+  const source = text(p, 'source');
+  const from =
+    source && Object.hasOwn(IMPORT_SOURCES, source) ? ` from ${IMPORT_SOURCES[source]}` : '';
+  return `${made === undefined ? 'imported issues' : `imported ${plural(made, 'issue', 'issues')}`}${from}`;
+}
+
+function releaseUpdated(p: Payload): string {
+  const name = text(p, 'name');
+  if (name) return `renamed a release to ${name}`;
+  return Object.hasOwn(p, 'targetOn') ? 'moved the target day of a release' : 'edited a release';
+}
+
+function labelUpdated(p: Payload): string {
+  const name = text(p, 'name');
+  const from = text(p, 'from');
+  if (name && from && from !== name) return `renamed the label ${from} to ${name}`;
+  return named('edited the label', name);
+}
+
+function timeLogged(p: Payload): string {
+  const minutes = count(p, 'minutes');
+  return minutes === undefined
+    ? 'logged time on an issue'
+    : `logged ${duration(minutes)} on an issue`;
+}
+
+function timeRemoved(p: Payload): string {
+  const minutes = count(p, 'minutes');
+  return minutes === undefined
+    ? 'removed logged time'
+    : `removed ${duration(minutes)} of logged time`;
+}
+
+/**
+ * The work around issues: labels, time, triage, workflows, releases and the
+ * rest. Kept apart from the older phrases only to keep each table readable.
+ */
+const WORK_PHRASES: Record<string, (payload: Payload) => string> = {
+  'project.demo_filled': () => 'filled the board with examples to try',
+  'issue.labels_changed': labelsChanged,
+  'issue.blocker_added': () => 'marked an issue as waiting on another',
+  'issue.blocker_removed': () => 'said an issue no longer waits on another',
+  'issue.time_logged': timeLogged,
+  'issue.time_removed': timeRemoved,
+  'issue.proposal_made': (p) => `suggested a change to ${text(p, 'key') ?? 'an issue'}`,
+  'issue.proposal_approved': () => 'approved a suggested change to an issue',
+  'issue.proposal_declined': () => 'declined a suggested change to an issue',
+  'issue.triage_accepted': () => 'accepted an issue from triage',
+  'issue.triage_declined': () => 'declined an issue in triage',
+  'issue.triage_duplicate': (p) => named('marked an issue in triage as a copy of', text(p, 'of')),
+  'issue.triage_snoozed': (p) => issue(p, 'snoozed'),
+  'issue.triage_unsnoozed': (p) => issue(p, 'brought back'),
+  'issues.imported': imported,
+  'comment.pinned': () => 'pinned a comment on an issue',
+  'comment.unpinned': () => 'unpinned a comment on an issue',
+  'attachment.added': (p) =>
+    typeof p.commentId === 'string'
+      ? 'added a picture to a comment'
+      : 'added a picture to an issue',
+  'attachment.deleted': (p) => removal(p, 'picture'),
+  'label.created': (p) => named('created the label', text(p, 'name')),
+  'label.updated': labelUpdated,
+  'label.deleted': (p) => named('deleted the label', text(p, 'name')),
+  'label.merged': (p) => {
+    const from = text(p, 'name');
+    const into = text(p, 'into');
+    return from && into ? `merged the label ${from} into ${into}` : 'merged two labels';
+  },
+  'issue_template.created': (p) => named('added the issue template', text(p, 'name')),
+  'issue_template.removed': (p) => named('removed the issue template', text(p, 'name')),
+  'board_template.created': (p) => named('saved the board template', text(p, 'name')),
+  'board_template.removed': (p) => named('removed the board template', text(p, 'name')),
+  'saved_view.created': (p) => named('saved the view', text(p, 'name')),
+  'saved_view.renamed': (p) =>
+    `renamed the view ${text(p, 'from') ?? ''} to ${text(p, 'to') ?? 'something new'}`.replace(
+      '  ',
+      ' ',
+    ),
+  'saved_view.deleted': (p) => named('deleted the view', text(p, 'name')),
+  'repeat.created': (p) => named('set up the recurring issue', text(p, 'title')),
+  'repeat.removed': (p) => named('stopped the recurring issue', text(p, 'title')),
+  'cycle.created': (p) => named('created the cycle', text(p, 'name')),
+  'cycle.removed': (p) => named('removed the cycle', text(p, 'name')),
+  'automation.created': (p) => named('added the automation', text(p, 'name')),
+  'automation.updated': (p) => named('edited the automation', text(p, 'name')),
+  'automation.deleted': (p) => named('deleted the automation', text(p, 'name')),
+  'workflow.changed': workflowChange,
+  'workflow.paused': (p) => `paused ${workflow(p)}, as most of its suggestions were declined`,
+  'workflow.all_paused': () => 'paused every workflow',
+  'workflow.all_resumed': () => 'resumed every workflow',
+  'project.workflow_approver_set': () => 'chose who approves suggested changes on a board',
+  'project.update_drafted': () => 'drafted a project update',
+  'project.update_draft_discarded': () => 'discarded a drafted project update',
+  'project.update_posted': (p) => {
+    const health = text(p, 'health');
+    return health ? `posted a project update (${label(health)})` : 'posted a project update';
+  },
+  'project.update_removed': () => 'removed a project update',
+  'release.created': (p) => named('planned the release', text(p, 'name')),
+  'release.updated': releaseUpdated,
+  'release.removed': (p) => named('removed the release', text(p, 'name')),
+  'release.shipped': (p) => named('shipped', text(p, 'name')),
+  'release.published': (p) => named('published the notes for', text(p, 'name')),
+  'release.publication_updated': (p) => named('updated the published notes for', text(p, 'name')),
+  'release.unpublished': (p) => named('took down the published notes for', text(p, 'name')),
+  'release.taken_down': (p) => named('took down the published notes for', text(p, 'name')),
+  'workspace.changelog_published': () => 'published the public changelog',
+  'workspace.changelog_unpublished': () => 'took down the public changelog',
+  'workspace.changelog_taken_down': () => 'took down the public changelog',
+  'meeting.notes_saved': () => 'saved meeting notes',
+  'github.connected': () => 'connected GitHub',
+  'github.disconnected': () => 'disconnected GitHub',
+  'webhook.created': (p) => named('added a webhook to', text(p, 'host')),
+  'webhook.updated': () => 'edited a webhook',
+  'webhook.deleted': (p) => named('removed the webhook to', text(p, 'host')),
+  'workspace.assist_enabled': (p) =>
+    p.enabled === true ? 'turned assistance on' : 'turned assistance off',
+  'workspace.export_requested': () => 'asked for a copy of the workspace',
+  'workspace.export_ready': () => 'finished a copy of the workspace',
+  'workspace.export_link': () => 'made a download link for a copy of the workspace',
+  'workspace.export_downloaded': () => 'downloaded a copy of the workspace',
+};
+
 /** One phrasing per event type. */
 const PHRASES: Record<string, (payload: Payload) => string> = {
   'agent.created': (p) => `added the agent ${who(p)}`,
@@ -165,12 +341,17 @@ const PHRASES: Record<string, (payload: Payload) => string> = {
   },
 };
 
+const ALL_PHRASES: Record<string, (payload: Payload) => string> = {
+  ...PHRASES,
+  ...WORK_PHRASES,
+};
+
 /**
  * Describe an event. Unknown types fall back to the raw name: better an
  * unstyled truth than an event dropped because this module has not been
  * taught about it yet.
  */
 export function describeEvent(eventType: string, payload: Payload): string {
-  const phrase = Object.hasOwn(PHRASES, eventType) ? PHRASES[eventType] : undefined;
+  const phrase = Object.hasOwn(ALL_PHRASES, eventType) ? ALL_PHRASES[eventType] : undefined;
   return phrase ? phrase(payload) : eventType;
 }

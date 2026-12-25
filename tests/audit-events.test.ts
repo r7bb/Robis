@@ -1,55 +1,37 @@
 import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describeEvent } from '@robis/web/lib/audit-events.ts';
+import { Glob } from 'bun';
 
-/** Every event type the API writes. Kept in step with `tests/audit.test.ts`. */
-const WRITTEN = [
-  'workspace.created',
-  'workspace.updated',
-  'project.created',
-  'project.updated',
-  'project.deleted',
-  'issue.created',
-  'issue.status_changed',
-  'issue.updated',
-  'issue.deleted',
-  'comment.created',
-  'comment.edited',
-  'comment.deleted',
-  'document.created',
-  'document.updated',
-  'document.deleted',
-  'channel.created',
-  'channel.updated',
-  'channel.deleted',
-  'message.deleted',
-  'poll.closed',
-  'meeting.created',
-  'meeting.updated',
-  'meeting.responded',
-  'meeting.canceled',
-  'member.added',
-  'member.invited',
-  'member.joined',
-  'member.invite_declined',
-  'member.invite_lapsed',
-  'member.invite_revoked',
-  'member.role_changed',
-  'member.removed',
-  'member.left',
-  'space.updated',
-  'space.thread_pinned',
-  'space.thread_unpinned',
-  'space.archived',
-  'space.unarchived',
-  'space.thread_edited',
-  'space.reply_edited',
-  'space.issue_linked',
-  'space.issue_unlinked',
-  'space.thread_marked_duplicate',
-  'space.thread_unmarked_duplicate',
-];
+/**
+ * Every event type the backend writes, read from its source so a new event
+ * cannot ship as its raw name: `eventType: 'x.y'`, and the
+ * `eventType: cond ? 'x.a' : 'x.b'` form.
+ */
+function writtenEventTypes(): string[] {
+  const root = join(import.meta.dir, '..', 'backend');
+  const found = new Set<string>();
+  const pattern = /eventType:\s*(?:[\w.!?]+\s*\?\s*)?'([a-z_.]+)'(?:\s*:\s*'([a-z_.]+)')?/g;
+  for (const file of new Glob('*/src/**/*.ts').scanSync(root)) {
+    for (const match of readFileSync(join(root, file), 'utf8').matchAll(pattern)) {
+      found.add(match[1]!);
+      if (match[2]) found.add(match[2]);
+    }
+  }
+  return [...found].sort();
+}
+
+const WRITTEN = writtenEventTypes();
 
 describe('describing audit events', () => {
+  test('the scan finds the events the backend writes, computed names included', () => {
+    expect(WRITTEN.length).toBeGreaterThan(120);
+    expect(WRITTEN).toContain('project.demo_filled');
+    expect(WRITTEN).toContain('workflow.all_resumed');
+    expect(WRITTEN).toContain('release.publication_updated');
+  });
+
   test('every event the API writes reads as a sentence, even with an empty payload', () => {
     for (const type of WRITTEN) {
       const sentence = describeEvent(type, {});
@@ -123,5 +105,71 @@ describe('describing audit events', () => {
     expect(
       describeEvent('issue.status_changed', { key: 'WEB-4', from: 'IN_REVIEW', to: 'DONE' }),
     ).toBe('moved WEB-4 from in review to done');
+  });
+
+  test('filling the demo board reads as what happened, not its name', () => {
+    expect(describeEvent('project.demo_filled', { update: true, blocks: 3 })).toBe(
+      'filled the board with examples to try',
+    );
+  });
+
+  test('label changes name the labels added, or say they were taken off', () => {
+    expect(describeEvent('issue.labels_changed', { labels: ['bug', 'ui'], added: ['ui'] })).toBe(
+      'labelled an issue ui',
+    );
+    expect(describeEvent('issue.labels_changed', { labels: ['bug'], added: [] })).toBe(
+      'changed the labels on an issue',
+    );
+    expect(describeEvent('issue.labels_changed', { labels: [], added: [] })).toBe(
+      'took the labels off an issue',
+    );
+    expect(describeEvent('label.merged', { name: 'bugs', into: 'bug', issues: 4 })).toBe(
+      'merged the label bugs into bug',
+    );
+    expect(describeEvent('label.updated', { name: 'Bug', from: 'bug' })).toBe(
+      'renamed the label bug to Bug',
+    );
+    expect(describeEvent('label.updated', { name: 'bug', from: 'bug' })).toBe(
+      'edited the label bug',
+    );
+  });
+
+  test('time says how much, in hours and minutes', () => {
+    expect(describeEvent('issue.time_logged', { minutes: 90 })).toBe('logged 1h 30m on an issue');
+    expect(describeEvent('issue.time_logged', { minutes: 45 })).toBe('logged 45m on an issue');
+    expect(describeEvent('issue.time_removed', { minutes: 120 })).toBe('removed 2h of logged time');
+    expect(describeEvent('issue.time_logged', {})).toBe('logged time on an issue');
+  });
+
+  test('a workflow change says what changed, by the workflow name people see', () => {
+    expect(describeEvent('workflow.changed', { key: 'stale_reviews', paused: true })).toBe(
+      'paused the stale reviews workflow',
+    );
+    expect(describeEvent('workflow.changed', { key: 'triage', enabled: true })).toBe(
+      'turned on the triage workflow',
+    );
+    expect(describeEvent('workflow.changed', { key: 'weekly_update', zone: 'Europe/London' })).toBe(
+      'changed the weekly update workflow',
+    );
+    expect(describeEvent('workflow.all_paused', {})).toBe('paused every workflow');
+  });
+
+  test('an import says how many issues came in and from where', () => {
+    expect(describeEvent('issues.imported', { source: 'csv', created: 12 })).toBe(
+      'imported 12 issues from a CSV file',
+    );
+    expect(describeEvent('issues.imported', { source: 'github', created: 1 })).toBe(
+      'imported 1 issue from GitHub',
+    );
+  });
+
+  test('a release edit says whether it was renamed or its day moved', () => {
+    expect(describeEvent('release.updated', { name: 'Spring' })).toBe(
+      'renamed a release to Spring',
+    );
+    expect(describeEvent('release.updated', { targetOn: '2027-03-01' })).toBe(
+      'moved the target day of a release',
+    );
+    expect(describeEvent('release.shipped', { name: 'Spring' })).toBe('shipped Spring');
   });
 });

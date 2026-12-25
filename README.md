@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Every line of activity reads as a sentence.** Sixty-eight kinds of
+  activity, from labels and logged time to releases, workflows and imports,
+  showed their internal names such as “project.demo_filled”. Each now reads
+  as a short sentence.
 - **The demo document shows its contents.** The demo workspace’s “Relaunch
   plan” now writes its title and sections as headings, so its contents list
   appears, and a document’s History button lines up with the status above
@@ -275,9 +279,6 @@ no write lost and nothing done twice.
 - **Chat bubbles keep off the edges.** In a room or a direct conversation,
   messages now keep a margin from the sides that grows with the width, so on
   a wide screen they no longer run to the edges.
-- **The calendar’s hours follow your clock.** The hours down the side of the
-  calendar now follow your clock, “9 AM” or “09:00”, and the time now beside
-  them shows in full.
 
 <!-- latest:end -->
 
