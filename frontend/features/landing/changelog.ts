@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-25',
+    area: 'Site',
+    title: 'A dead link fits a phone and leads back to its workspace',
+    brief:
+      'The page for an address with nothing at it showed the address on one unbroken line, so on a phone a long one pushed the page off the side of the screen. It now wraps, and a dead link inside a workspace offers a way back to that workspace.',
+    summary:
+      'A link to something that has gone, or was mistyped, opens a page that shows the address asked for and the likeliest ways on. The address would not break, so on a phone a long workspace address made the whole page wider than the screen and cut off the buttons under it. It now wraps where it needs to. When the address was inside a workspace, the page also says Or go back to the workspace it was in, with a link to that workspace’s home, beside the public pages it already offered.',
+    checked:
+      'New tests cover which addresses offer a workspace and which do not. Lint, typecheck and knip pass. Checked on robis.me after the deploy.',
+  },
+  {
+    date: '2026-12-25',
     area: 'Product',
     title: 'An issue shows who else is here, not you',
     brief:

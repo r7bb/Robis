@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A dead link fits a phone and leads back to its workspace** (2026-12-25).
+  The page for an address with nothing at it showed the address on one
+  unbroken line, so on a phone a long one pushed the page off the side of
+  the screen. It now wraps, and a dead link inside a workspace offers a way
+  back to that workspace.
 - **An issue shows who else is here, not you** (2026-12-25). At the top of
   an issue, the faces of the people online used to include your own, so on
   your own it read 1 online beside your face. It now shows the others only,

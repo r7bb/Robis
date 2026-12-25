@@ -268,6 +268,11 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A dead link fits a phone and leads back to its workspace.** The page for
+  an address with nothing at it showed the address on one unbroken line, so
+  on a phone a long one pushed the page off the side of the screen. It now
+  wraps, and a dead link inside a workspace offers a way back to that
+  workspace.
 - **An issue shows who else is here, not you.** At the top of an issue, the
   faces of the people online used to include your own, so on your own it
   read 1 online beside your face. It now shows the others only, and Just you
@@ -276,11 +281,6 @@ no write lost and nothing done twice.
   yet, like the comments on a new issue, says what goes there and offers the
   button that starts it. On a phone that card now has less space around it,
   so the page under it comes sooner.
-- **On a phone, logging time starts with the quick amounts.** Under Time
-  spent, a phone showed the quick amounts (+15m, +30m, +1h) and then a box
-  for your own amount, a note, a day and Log, two rows on every issue. It
-  now shows the quick amounts with Other… beside them, which brings up the
-  rest and puts you in the amount box.
 
 <!-- latest:end -->
 

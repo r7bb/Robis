@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { MARK_TILES } from '../../components/brand/mark.ts';
 import { Kbd } from '../../components/ui/kbd.tsx';
-import { LOST_WAYS, lostPath, nearestPage } from './lost-path.ts';
+import { LOST_WAYS, lostPath, nearestPage, workspaceHome } from './lost-path.ts';
 import './lost.css';
 
 /**
@@ -15,10 +15,15 @@ import './lost.css';
  * ways back. A press on the mark puts the tile back, and another knocks it
  * off again; it is the only thing on the page that moves.
  */
+/** A link inside a sentence of the page. */
+const INLINE_LINK =
+  'rounded-sm font-medium text-content underline decoration-content/30 underline-offset-4 transition-[text-decoration-color] duration-[var(--quick)] ease-[var(--ease)] hover:decoration-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';
+
 export function Lost() {
   const pathname = usePathname();
   const path = lostPath(pathname);
   const meant = nearestPage(pathname);
+  const home = workspaceHome(pathname);
   const [mended, setMended] = useState(false);
 
   return (
@@ -46,13 +51,14 @@ export function Lost() {
         </button>
       </div>
 
-      <div className="md:order-1 md:col-span-7">
+      <div className="min-w-0 md:order-1 md:col-span-7">
         <h1 className="max-w-[16ch] text-balance text-[clamp(2.25rem,5vw,4.25rem)] font-semibold leading-[1.04] tracking-[-0.045em] text-content">
           This page is not on the board
         </h1>
         <p className="mt-6 max-w-[52ch] text-pretty text-lg leading-relaxed text-muted">
           Nothing lives at{' '}
-          <code className="whitespace-nowrap rounded-md bg-content/[0.06] px-1.5 py-0.5 font-mono text-[0.9em] text-content">
+          {/* Free to break anywhere: on a phone a long address would push the page wider than the screen. */}
+          <code className="rounded-md [overflow-wrap:anywhere] bg-content/[0.06] px-1.5 py-0.5 font-mono text-[0.9em] text-content">
             {path}
           </code>
           . The link may be old or mistyped.
@@ -64,13 +70,19 @@ export function Lost() {
         {meant ? (
           <p className="mt-4 text-lg leading-relaxed text-muted">
             Did you mean{' '}
-            <Link
-              href={meant.href}
-              className="rounded-sm font-medium text-content underline decoration-content/30 underline-offset-4 transition-[text-decoration-color] duration-[var(--quick)] ease-[var(--ease)] hover:decoration-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
-            >
+            <Link href={meant.href} className={INLINE_LINK}>
               {meant.label}
             </Link>
             ?
+          </p>
+        ) : null}
+        {home ? (
+          <p className="mt-4 text-lg leading-relaxed text-muted">
+            Or go back to{' '}
+            <Link href={home} className={INLINE_LINK}>
+              the workspace it was in
+            </Link>
+            .
           </p>
         ) : null}
 

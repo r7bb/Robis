@@ -86,3 +86,17 @@ export function nearestPage(pathname: string | null | undefined): NearPage | nul
   }
   return nearest;
 }
+
+/** `/workspaces/<id>/<anything more>`, the id read in any case. */
+const IN_WORKSPACE =
+  /^\/workspaces\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/[^/]/i;
+
+/**
+ * The home of the workspace a missing address sits inside, so someone who
+ * followed a dead link in their own work can go straight back to it; null
+ * for the workspace's own address and anything outside a workspace.
+ */
+export function workspaceHome(pathname: string | null | undefined): string | null {
+  const id = IN_WORKSPACE.exec(pathname ?? '')?.[1];
+  return id ? `/workspaces/${id.toLowerCase()}` : null;
+}

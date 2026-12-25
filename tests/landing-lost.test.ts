@@ -7,6 +7,7 @@ import {
   lostPath,
   NEAR_PAGES,
   nearestPage,
+  workspaceHome,
 } from '@robis/web/features/landing/lost-path.ts';
 
 const APP = join(import.meta.dir, '..', 'frontend', 'app');
@@ -75,5 +76,28 @@ describe('the page a mistyped address meant', () => {
     for (const page of NEAR_PAGES) {
       expect(existsSync(join(APP, page.href.slice(1), 'page.tsx'))).toBe(true);
     }
+  });
+});
+
+/** A dead link inside a workspace offers that workspace's home, and nothing else does. */
+describe('the way back into a workspace', () => {
+  const ws = '28f9d182-61bf-44c6-9905-c52f38ce3a45';
+
+  test('is the workspace a missing page inside it belongs to', () => {
+    expect(workspaceHome(`/workspaces/${ws}/documents`)).toBe(`/workspaces/${ws}`);
+    expect(workspaceHome(`/workspaces/${ws}/issues/nope/more/`)).toBe(`/workspaces/${ws}`);
+  });
+
+  test('reads the id in any case and gives it back lowercase', () => {
+    expect(workspaceHome(`/workspaces/${ws.toUpperCase()}/x`)).toBe(`/workspaces/${ws}`);
+  });
+
+  test('is not offered for the workspace itself, a public page or a bad id', () => {
+    expect(workspaceHome(`/workspaces/${ws}`)).toBeNull();
+    expect(workspaceHome(`/workspaces/${ws}/`)).toBeNull();
+    expect(workspaceHome('/pricing')).toBeNull();
+    expect(workspaceHome('/workspaces/not-an-id/x')).toBeNull();
+    expect(workspaceHome(`//workspaces/${ws}/x`)).toBeNull();
+    expect(workspaceHome(null)).toBeNull();
   });
 });
