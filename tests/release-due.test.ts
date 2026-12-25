@@ -1,7 +1,9 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
+import { workspaces } from '@robis/database';
 import { notificationLine } from '@robis/mailer';
 import { notificationHref } from '@robis/web/lib/notification-text.ts';
 import { runReleaseDueScan } from '@robis/worker/release-due';
+import { eq } from 'drizzle-orm';
 import {
   type Actor,
   addMember,
@@ -112,6 +114,16 @@ describe('telling people a release is due tomorrow', () => {
     const undated = await plan({ name: 'Someday' });
     await file(web.id, undated.id, ana);
     await request(`${ws}/releases/${london.id}/ship`, { method: 'POST', actor: ana, payload: {} });
+    await scan(TEN_UTC);
+    expect(await inbox(ana)).toEqual([]);
+  });
+
+  test('a demo workspace’s release is made up, so nobody is told it is due', async () => {
+    const { ana, workspace, web, plan, file } = await team();
+    const london = await plan({ targetOn: '2026-11-25', timeZone: 'Europe/London' });
+    await file(web.id, london.id, ana);
+    const { ownerDb } = await getHarness();
+    await ownerDb.update(workspaces).set({ demo: true }).where(eq(workspaces.id, workspace.id));
     await scan(TEN_UTC);
     expect(await inbox(ana)).toEqual([]);
   });

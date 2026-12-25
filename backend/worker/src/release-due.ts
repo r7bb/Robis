@@ -1,4 +1,4 @@
-import { type Database, issues, notify, releases } from '@robis/database';
+import { type Database, issues, notify, releases, workspaces } from '@robis/database';
 import { log } from '@robis/telemetry/log';
 import { and, eq, gte, isNull, lte } from 'drizzle-orm';
 import { isTomorrowMorning, nearDays, openByAssignee, openLine } from './day-before.ts';
@@ -42,8 +42,8 @@ async function tellAbout(db: Database, release: Due) {
 /**
  * The day before a release's day, from nine in the morning where it was
  * planned, everyone with an issue still open in it hears that it is due
- * tomorrow and how many of theirs are open. A shipped release, or one with
- * no day, tells nobody. As with cycles, each pass in that window asks
+ * tomorrow and how many of theirs are open. A shipped release, one with
+ * no day, or a demo workspace's made-up one tells nobody. As with cycles, each pass in that window asks
  * again and the dedupe key tells each person once; one that fails is
  * logged and the rest still go.
  */
@@ -58,6 +58,8 @@ export async function runReleaseDueScan(db: Database, now: Date = new Date()) {
       timeZone: releases.timeZone,
     })
     .from(releases)
+    // A demo workspace's release is made up: nobody is chased about it.
+    .innerJoin(workspaces, and(eq(workspaces.id, releases.workspaceId), eq(workspaces.demo, false)))
     .where(
       and(isNull(releases.shippedAt), gte(releases.targetOn, from), lte(releases.targetOn, to)),
     );

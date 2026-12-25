@@ -1,4 +1,4 @@
-import { cycles, type Database, issues, notify, projects } from '@robis/database';
+import { cycles, type Database, issues, notify, projects, workspaces } from '@robis/database';
 import { log } from '@robis/telemetry/log';
 import { and, eq, gte, lte } from 'drizzle-orm';
 import { isTomorrowMorning, nearDays, openByAssignee, openLine } from './day-before.ts';
@@ -53,8 +53,8 @@ async function tellAbout(db: Database, cycle: Ending) {
 /**
  * The day before a cycle's last day, from nine in the morning where it was
  * planned, everyone with an issue still open in it hears that it ends
- * tomorrow and how many of theirs are open. A cycle on an archived board
- * tells nobody. Each pass in that window asks again, so someone given work
+ * tomorrow and how many of theirs are open. A cycle on an archived board,
+ * or a demo workspace's made-up one, tells nobody. Each pass in that window asks again, so someone given work
  * in it later that day still hears, and the dedupe key (the cycle and its
  * end date) has each person told once. One cycle that fails is logged and
  * the rest still go.
@@ -73,6 +73,8 @@ export async function runCycleEndingScan(db: Database, now: Date = new Date()) {
     })
     .from(cycles)
     .innerJoin(projects, eq(projects.id, cycles.projectId))
+    // A demo workspace's cycle is made up: nobody is chased about it.
+    .innerJoin(workspaces, and(eq(workspaces.id, cycles.workspaceId), eq(workspaces.demo, false)))
     .where(and(eq(projects.archived, false), gte(cycles.endsOn, from), lte(cycles.endsOn, to)));
 
   for (const cycle of near.filter((c) => isTomorrowMorning(c.endsOn, c.timeZone, now))) {

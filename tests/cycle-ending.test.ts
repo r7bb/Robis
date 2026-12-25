@@ -1,7 +1,9 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
+import { workspaces } from '@robis/database';
 import { notificationLine } from '@robis/mailer';
 import { notificationHref } from '@robis/web/lib/notification-text.ts';
 import { endsTomorrow, runCycleEndingScan } from '@robis/worker/cycle-ending';
+import { eq } from 'drizzle-orm';
 import {
   type Actor,
   addMember,
@@ -162,6 +164,16 @@ describe('telling people a cycle ends tomorrow', () => {
     await file(tokyo.id, ana, 'TODO', shop.id);
     await scan(new Date('2026-11-24T01:00:00Z'));
     expect((await inbox(ana)).map((item) => item.payload.cycleId)).toEqual([tokyo.id]);
+  });
+
+  test('a demo workspace’s cycle is made up, so nobody is told it ends', async () => {
+    const { ana, workspace, plan, file } = await team();
+    const london = await plan('2026-11-25', 'Europe/London');
+    await file(london.id, ana);
+    const { ownerDb } = await getHarness();
+    await ownerDb.update(workspaces).set({ demo: true }).where(eq(workspaces.id, workspace.id));
+    await scan(new Date('2026-11-24T10:00:00Z'));
+    expect(await inbox(ana)).toEqual([]);
   });
 
   test('nothing from an archived board, and a zone it does not know plans in UTC', async () => {
