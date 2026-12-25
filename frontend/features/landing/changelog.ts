@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-25',
     area: 'Product',
+    title: 'A link to an issue, document or board here shows its name',
+    brief:
+      'Pasting a link to one of this workspace’s issues, documents or boards into chat or the feed used to show the long address and open a new tab. It now shows as a small chip with the item’s name, such as WR-4 Fix the contact form on small phones, and opens in place.',
+    summary:
+      'People share where the work is by pasting its address, and a long address says nothing about what it points at. A link to an issue, a document or a board of the workspace you are in now shows as a chip with an icon and the item’s name, and opens in the same tab. A board link with an issue open over it shows that issue. The name is looked up as you, so a chip only ever shows what you could open yourself; an item that was deleted, or that you cannot see, stays the address as written. Links to other sites, to other workspaces and to pages that are not one item are left as ordinary links that open in a new tab. Only the filters a board reads are carried over from the address, and at most five links in one message become chips, each one a lookup.',
+    checked:
+      'Tests check which addresses become chips and which do not: other sites, look-alike hosts, an empty path segment that could read as another site, other workspaces, and pages that are not one item. They also check that only a board’s filters ride along and that ids in capitals are read the same. A security review of the change found no high or critical issues; its suggestions (dropping other query values, capping chips, ids in capitals) are in. Lint, typecheck and knip pass.',
+  },
+  {
+    date: '2026-12-25',
+    area: 'Product',
     title: 'On a phone, the Feed’s line under its title fits on one line',
     brief:
       'Under Feed, a phone showed What the team has been sharing. It ends where you last caught up. over two lines. It now shows the first sentence alone, on one line, and a wider screen keeps both.',

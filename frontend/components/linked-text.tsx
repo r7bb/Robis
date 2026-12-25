@@ -1,24 +1,32 @@
-import type { ReactNode } from 'react';
-import { splitWebLinks } from '../lib/web-links.ts';
+import { Fragment, type ReactNode } from 'react';
+import { type LinkPart, splitWebLinks } from '../lib/web-links.ts';
 
 /**
  * Text with each web address in it a link that opens in a new tab. The
  * words between addresses go through `renderText` when given (to mark
  * @names, say), so a handle inside an address is never read as a person.
+ * `renderLink` may show an address another way.
  */
 export function LinkedText({
   text,
   renderText,
+  renderLink,
 }: {
   text: string;
   renderText?: (text: string) => ReactNode;
+  /** Shows an address its own way (a link to this site, say), or null for the usual link. */
+  renderLink?: (href: string, text: string, linksBefore: number) => ReactNode | null;
 }) {
   return (
     <>
-      {splitWebLinks(text).map((part, index) =>
+      {splitWebLinks(text).map((part, index, parts) =>
         'href' in part ? (
           // biome-ignore lint/suspicious/noArrayIndexKey: split output is positional and re-rendered whole
-          <WebLink key={index} href={part.href} text={part.text} />
+          <Fragment key={index}>
+            {renderLink?.(part.href, part.text, linksBefore(parts, index)) ?? (
+              <WebLink href={part.href} text={part.text} />
+            )}
+          </Fragment>
         ) : (
           // biome-ignore lint/suspicious/noArrayIndexKey: split output is positional and re-rendered whole
           <span key={index}>{renderText ? renderText(part.text) : part.text}</span>
@@ -26,6 +34,11 @@ export function LinkedText({
       )}
     </>
   );
+}
+
+/** How many addresses come before this part. */
+function linksBefore(parts: readonly LinkPart[], index: number): number {
+  return parts.slice(0, index).filter((part) => 'href' in part).length;
 }
 
 /**

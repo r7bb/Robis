@@ -268,6 +268,11 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A link to an issue, document or board here shows its name.** Pasting a
+  link to one of this workspace’s issues, documents or boards into chat or
+  the feed used to show the long address and open a new tab. It now shows as
+  a small chip with the item’s name, such as WR-4 Fix the contact form on
+  small phones, and opens in place.
 - **On a phone, the Feed’s line under its title fits on one line.** Under
   Feed, a phone showed What the team has been sharing. It ends where you
   last caught up. over two lines. It now shows the first sentence alone, on
@@ -278,10 +283,6 @@ no write lost and nothing done twice.
   on a phone. While nobody has a story up, a Story button now sits beside
   Photo and Poll instead, and the strip comes back as soon as anyone posts
   one.
-- **A clear Priority tab says when Other still has something unread.** Inbox
-  opens on Priority, and when nothing there needed you it said You’re clear,
-  even while Other held an unread comment and the Inbox button showed a 1.
-  It now adds how many are unread in Other, with a button to open it.
 
 <!-- latest:end -->
 

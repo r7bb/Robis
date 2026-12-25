@@ -36,6 +36,9 @@ const URL_KEYS = {
 } as const satisfies Record<keyof BoardFilter, string>;
 
 type Field = keyof typeof URL_KEYS;
+
+/** The query keys a board's filter is read from. */
+export const BOARD_FILTER_KEYS: readonly string[] = Object.values(URL_KEYS);
 const FIELDS = Object.keys(URL_KEYS) as Field[];
 
 /**

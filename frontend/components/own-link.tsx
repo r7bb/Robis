@@ -1,0 +1,121 @@
+'use client';
+
+import { CheckSquareIcon, FileTextIcon, KanbanIcon } from '@phosphor-icons/react';
+import { contracts } from '@robis/shared';
+import { useQuery } from '@tanstack/react-query';
+import Link from 'next/link';
+import { type ReactNode, useCallback, useSyncExternalStore } from 'react';
+import { call } from '../lib/api.ts';
+import { type OwnLink, ownLink } from '../lib/own-links.ts';
+import { WebLink } from './linked-text.tsx';
+
+const noChange = () => () => {};
+
+/** Chips in one text at most, each a lookup: past these, plain links. */
+const MOST_CHIPS = 5;
+
+/** This site's origin, or null while rendering on the server. */
+function useOrigin(): string | null {
+  return useSyncExternalStore(
+    noChange,
+    () => window.location.origin,
+    () => null,
+  );
+}
+
+/**
+ * For `LinkedText`'s `renderLink`: a link to an issue, document or board of
+ * this workspace shows what it is and opens in place; anything else is left
+ * to the ordinary link (null).
+ */
+export function useOwnLinks(workspaceId: string) {
+  const origin = useOrigin();
+  return useCallback(
+    (href: string, text: string, linksBefore: number): ReactNode | null => {
+      if (linksBefore >= MOST_CHIPS) return null;
+      const link = ownLink(href, origin, workspaceId);
+      return link ? (
+        <OwnLinkChip workspaceId={workspaceId} link={link} href={href} text={text} />
+      ) : null;
+    },
+    [origin, workspaceId],
+  );
+}
+
+type Named = { name: string | null; failed: boolean };
+
+function useIssueName(workspaceId: string, id: string, on: boolean): Named {
+  // The issue page's own key, so one already opened shows at once.
+  const query = useQuery({
+    queryKey: ['issue', workspaceId, id],
+    queryFn: () => call(contracts['issues.get'], { params: { workspaceId, issueId: id } }),
+    enabled: on,
+    retry: false,
+  });
+  const issue = query.data?.issue;
+  return { name: issue ? `${issue.key} ${issue.title}` : null, failed: query.isError };
+}
+
+function useDocumentName(workspaceId: string, id: string, on: boolean): Named {
+  // The sidebar's list: titles without every document's text.
+  const query = useQuery({
+    queryKey: ['documents', workspaceId],
+    queryFn: () => call(contracts['documents.list'], { params: { workspaceId } }),
+    enabled: on,
+  });
+  const found = query.data?.documents.find((document) => document.id === id);
+  return { name: found?.title ?? null, failed: query.isError || (query.isSuccess && !found) };
+}
+
+function useBoardName(workspaceId: string, id: string, on: boolean): Named {
+  const query = useQuery({
+    queryKey: ['projects', workspaceId],
+    queryFn: () => call(contracts['projects.list'], { params: { workspaceId } }),
+    enabled: on,
+    staleTime: 60_000,
+  });
+  const found = query.data?.projects.find((project) => project.id === id);
+  return { name: found?.name ?? null, failed: query.isError || (query.isSuccess && !found) };
+}
+
+const LOOK: Readonly<Record<OwnLink['kind'], { label: string; Icon: typeof KanbanIcon }>> = {
+  issue: { label: 'Issue', Icon: CheckSquareIcon },
+  document: { label: 'Document', Icon: FileTextIcon },
+  board: { label: 'Board', Icon: KanbanIcon },
+};
+
+/**
+ * The link as a small chip: what it is and its name, opening here rather
+ * than in a new tab. Gone, or not yours to see, it is the address as written.
+ */
+function OwnLinkChip({
+  workspaceId,
+  link,
+  href,
+  text,
+}: {
+  workspaceId: string;
+  link: OwnLink;
+  href: string;
+  text: string;
+}) {
+  const issue = useIssueName(workspaceId, link.id, link.kind === 'issue');
+  const document = useDocumentName(workspaceId, link.id, link.kind === 'document');
+  const board = useBoardName(workspaceId, link.id, link.kind === 'board');
+  const named = { issue, document, board }[link.kind];
+  if (named.failed) return <WebLink href={href} text={text} />;
+
+  const { label, Icon } = LOOK[link.kind];
+  return (
+    <Link
+      href={link.path}
+      title={href}
+      onClick={(event) => event.stopPropagation()}
+      className="mx-px inline-flex max-w-full items-center gap-1 rounded-md border border-line/80 bg-content/5 px-1.5 align-bottom text-accent-soft transition-colors hover:bg-content/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+    >
+      <Icon aria-hidden="true" size={14} className="shrink-0" />
+      <span className="sr-only">{label}: </span>
+      <span className="truncate">{named.name ?? label}</span>
+    </Link>
+  );
+}

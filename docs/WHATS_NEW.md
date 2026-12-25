@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A link to an issue, document or board here shows its name**
+  (2026-12-25). Pasting a link to one of this workspace’s issues, documents
+  or boards into chat or the feed used to show the long address and open a
+  new tab. It now shows as a small chip with the item’s name, such as WR-4
+  Fix the contact form on small phones, and opens in place.
 - **On a phone, the Feed’s line under its title fits on one line**
   (2026-12-25). Under Feed, a phone showed What the team has been sharing.
   It ends where you last caught up. over two lines. It now shows the first
