@@ -268,6 +268,11 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **On a phone, an issue’s empty Attachments and Time spent say less.** On a
+  phone, an issue with nothing attached showed a tall box saying to drop a
+  file there or paste a screenshot, neither of which a touch screen does. It
+  now says only what you can do there, in a shorter box. The note beside Log
+  time, which was cut off as “What on (o”, now hints Note.
 - **On a phone, Search shows there are more kinds to pick.** The Search
   page’s seven kinds of result (All, Issues, Documents and so on) run past a
   phone’s edge, and nothing said Spaces and Meetings were there. The edge
@@ -278,10 +283,6 @@ no write lost and nothing done twice.
   show, so on a phone the Search screen started empty every time. It now
   lists your last five searches before you type, one tap to run again, with
   Clear beside them, and its box hint is short enough to fit.
-- **A linked issue shows its status.** A link to an issue, shown by its
-  name, now carries the issue’s status as the same coloured dot its card
-  has, and a done or cancelled issue reads quieter, so a message saying
-  “fixed in WR-4” shows at a glance whether it is.
 
 <!-- latest:end -->
 

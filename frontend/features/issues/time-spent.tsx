@@ -172,7 +172,8 @@ export function TimeSpent({
           <input
             value={note}
             onChange={(event) => setNote(event.target.value)}
-            placeholder="What on (optional)"
+            // Short enough for the room a phone leaves it; its label says the rest.
+            placeholder="Note"
             aria-label="What the time went on"
             maxLength={200}
             className={`${FIELD} min-w-0 flex-1`}

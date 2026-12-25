@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-25',
     area: 'Product',
+    title: 'On a phone, an issue’s empty Attachments and Time spent say less',
+    brief:
+      'On a phone, an issue with nothing attached showed a tall box saying to drop a file there or paste a screenshot, neither of which a touch screen does. It now says only what you can do there, in a shorter box. The note beside Log time, which was cut off as “What on (o”, now hints Note.',
+    summary:
+      'An issue page on a phone runs long before its comments, and two of its sections spent room on words that did not fit. Attachments, with nothing in it yet, invited you to drop a file on the box or paste a screenshot anywhere on the page: on a touch screen it now just says nothing is attached yet and what kinds of file you can add, in a box with less padding. A mouse and keyboard still get the whole sentence. Under Time spent, the box for what the time went on had a hint too long for the room a phone leaves it, so it read “What on (o”; it now reads Note, and a screen reader still hears what it is for.',
+    checked:
+      'Lint, typecheck and knip pass, and the journey that waits for Nothing attached yet still finds it. Checked on robis.me after the deploy.',
+  },
+  {
+    date: '2026-12-25',
+    area: 'Product',
     title: 'On a phone, Search shows there are more kinds to pick',
     brief:
       'The Search page’s seven kinds of result (All, Issues, Documents and so on) run past a phone’s edge, and nothing said Spaces and Meetings were there. The edge now fades while more lie beyond it, as a board’s columns and chat’s rooms do, and the kind you pick is scrolled into view.',

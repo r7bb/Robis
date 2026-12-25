@@ -458,9 +458,13 @@ export function IssueAttachments({
       </div>
 
       {nothing ? (
-        <p className="rounded-lg border border-dashed border-line px-4 py-6 text-center text-sm text-faint">
-          Nothing attached yet. Add an image, a PDF or a text file, drop one here, or paste a
-          screenshot anywhere on this page.
+        <p className="rounded-lg border border-dashed border-line px-4 py-4 text-center text-sm text-faint sm:py-6">
+          Nothing attached yet. Add an image, a PDF or a text file
+          {/* Dropping and pasting need a mouse and a keyboard: a touch screen is told only what it can do. */}
+          <span className="[@media(pointer:coarse)]:hidden">
+            , drop one here, or paste a screenshot anywhere on this page
+          </span>
+          .
         </p>
       ) : null}
       <ImageGrid

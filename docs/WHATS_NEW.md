@@ -6,6 +6,12 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **On a phone, an issue’s empty Attachments and Time spent say less**
+  (2026-12-25). On a phone, an issue with nothing attached showed a tall box
+  saying to drop a file there or paste a screenshot, neither of which a
+  touch screen does. It now says only what you can do there, in a shorter
+  box. The note beside Log time, which was cut off as “What on (o”, now
+  hints Note.
 - **On a phone, Search shows there are more kinds to pick** (2026-12-25).
   The Search page’s seven kinds of result (All, Issues, Documents and so on)
   run past a phone’s edge, and nothing said Spaces and Meetings were there.
