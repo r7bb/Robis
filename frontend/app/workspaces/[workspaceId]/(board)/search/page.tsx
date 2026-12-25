@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { type FormEvent, type KeyboardEvent, Suspense, useEffect, useState } from 'react';
+import { RecentSearchList } from '../../../../../components/recent-search-list.tsx';
 import { Highlight } from '../../../../../components/ui/highlight.tsx';
 import { ErrorState } from '../../../../../components/ui/primitives.tsx';
 import { call, type SearchHit } from '../../../../../lib/api.ts';
@@ -78,7 +79,7 @@ function SearchResults() {
 
   const [input, setInput] = useState(q);
   // A search made here is offered again from the box at the top, as one made there is.
-  const { add: keepSearch } = useRecentSearches(workspaceId);
+  const { recent, add: keepSearch, clear: clearRecent } = useRecentSearches(workspaceId);
   // Back and forward change the address; the field follows it.
   useEffect(() => setInput(q), [q]);
 
@@ -97,10 +98,14 @@ function SearchResults() {
     staleTime: 30_000,
   });
 
+  function run(words: string) {
+    keepSearch(words);
+    router.push(searchHref(workspaceId, words, type));
+  }
+
   function onSubmit(event: FormEvent) {
     event.preventDefault();
-    keepSearch(input);
-    router.push(searchHref(workspaceId, input, type));
+    run(input);
   }
 
   if (workspace.isError) return <ErrorState message={(workspace.error as Error).message} />;
@@ -127,7 +132,8 @@ function SearchResults() {
           autoComplete="off"
           enterKeyHint="search"
           maxLength={200}
-          placeholder="Search issues, docs, chat, spaces and meetings…"
+          // Short enough for a phone's box; the line below says what it looks through.
+          placeholder="Search this workspace…"
           aria-label="Search this workspace"
           className="min-w-0 flex-1 rounded-md border border-line bg-surface px-3 py-2 text-sm text-content outline-none transition placeholder:text-faint focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
         />
@@ -164,6 +170,17 @@ function SearchResults() {
           );
         })}
       </nav>
+
+      {q ? null : (
+        <RecentSearchList
+          recent={recent}
+          onPick={(again) => {
+            setInput(again);
+            run(again);
+          }}
+          onClear={clearRecent}
+        />
+      )}
 
       <ResultList
         workspaceId={workspaceId}

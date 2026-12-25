@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-25',
     area: 'Product',
+    title: 'The Search page offers your recent searches',
+    brief:
+      'Recent searches were offered only by the search box in the top bar, which a phone does not show, so on a phone the Search screen started empty every time. It now lists your last five searches before you type, one tap to run again, with Clear beside them, and its box hint is short enough to fit.',
+    summary:
+      'Robis keeps your last five searches in each workspace on your device, as it keeps drafts, so they go when you sign out. Until now they showed only when you opened the search box in the top bar. On a phone that box is not there: Search is a screen of its own, and it opened with nothing but a note on how searching works. The Search page now lists your recent searches above that note while nothing is typed, each a button that runs it again in the kind of result you are looking at, with Clear to forget them. The hint in its box, which named every kind of result and was cut off on a phone, now reads Search this workspace, since the note below names them.',
+    checked:
+      'Lint, typecheck and knip pass, and the journey that checks the top bar’s recent searches is untouched. Checked on robis.me after the deploy.',
+  },
+  {
+    date: '2026-12-25',
+    area: 'Product',
     title: 'A linked issue shows its status',
     brief:
       'A link to an issue, shown by its name, now carries the issue’s status as the same coloured dot its card has, and a done or cancelled issue reads quieter, so a message saying “fixed in WR-4” shows at a glance whether it is.',

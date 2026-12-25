@@ -268,6 +268,11 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **The Search page offers your recent searches.** Recent searches were
+  offered only by the search box in the top bar, which a phone does not
+  show, so on a phone the Search screen started empty every time. It now
+  lists your last five searches before you type, one tap to run again, with
+  Clear beside them, and its box hint is short enough to fit.
 - **A linked issue shows its status.** A link to an issue, shown by its
   name, now carries the issue’s status as the same coloured dot its card
   has, and a done or cancelled issue reads quieter, so a message saying
@@ -276,11 +281,6 @@ no write lost and nothing done twice.
   tabs above a board already name each column with its count, and the column
   below said To do 3 again. That second heading is now left to screen
   readers, so the first card sits higher.
-- **Named links in comments, descriptions and updates too.** A link to one
-  of this workspace’s issues, documents or boards now shows by its name
-  everywhere people write in a workspace: issue comments and descriptions,
-  checklist items, project updates, a board’s about text and profiles, as
-  well as chat and the feed.
 
 <!-- latest:end -->
 

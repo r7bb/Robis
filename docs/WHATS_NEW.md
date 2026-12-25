@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The Search page offers your recent searches** (2026-12-25). Recent
+  searches were offered only by the search box in the top bar, which a phone
+  does not show, so on a phone the Search screen started empty every time.
+  It now lists your last five searches before you type, one tap to run
+  again, with Clear beside them, and its box hint is short enough to fit.
 - **A linked issue shows its status** (2026-12-25). A link to an issue,
   shown by its name, now carries the issue’s status as the same coloured dot
   its card has, and a done or cancelled issue reads quieter, so a message
