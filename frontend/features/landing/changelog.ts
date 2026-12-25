@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-25',
     area: 'Product',
+    title: 'The demo’s first issues open with words in them',
+    brief:
+      'Every issue in the demo opened on an empty description, so a visitor never saw what a written one looks like. The urgent bug is now written in the demo’s own bug template, and the navigation issue holds a checklist with two of four items ticked, so its card shows the count.',
+    summary:
+      'Trying Robis on the demo, the first thing most people open is the urgent bug at the top of Today, and it said only Add a description. Now that bug reads the way the demo’s Bug report template asks: what happened, what should have happened and how to see it. The navigation issue holds a short checklist with two items done, so its card on the board shows 2 of 4 and ticking one moves the count. Both end by saying they are demo issues. The other demo issues stay empty, so there is still one to write in.',
+    checked:
+      'Tests check the bug follows every heading of the demo template, that the navigation checklist is part done, and that a new demo stores exactly these descriptions and leaves the rest empty. Lint, typecheck and knip pass.',
+  },
+  {
+    date: '2026-12-25',
+    area: 'Product',
     title: 'Cards name their labels instead of showing only a coloured dot',
     brief:
       'A label on a board card was a coloured dot, named only when the pointer rested on it, so on a phone or for anyone who cannot tell colours apart it said nothing. Each card now names up to three labels beside their dots, then says how many more.',

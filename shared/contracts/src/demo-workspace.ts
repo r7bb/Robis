@@ -19,6 +19,8 @@ type DemoIssue = {
   mine?: true;
   /** The demo labels it carries, by name. */
   labels?: readonly string[];
+  /** Words in the issue, so the first one a visitor opens is not empty. */
+  description?: string;
 };
 
 type DemoLabel = { name: string; colour: LabelColour; description: string };
@@ -52,6 +54,8 @@ export const DEMO_WORKSPACE = {
       dueIn: 1,
       mine: true,
       labels: ['Design'],
+      description:
+        'Five items across the top, the same on every page.\n\n- [x] Sketch the top bar\n- [x] Agree the five items\n- [ ] Try it on a phone\n- [ ] Share the draft with the team\n\nA demo issue: tick an item to see the card count it.',
     },
     {
       title: 'Write copy for the pricing page',
@@ -68,6 +72,8 @@ export const DEMO_WORKSPACE = {
       dueIn: 0,
       mine: true,
       labels: ['Bug'],
+      description:
+        'What happened:\nTapping Send on the contact page does nothing on a small phone.\n\nWhat should have happened:\nThe message sends and a thank-you note shows.\n\nHow to see it:\nOpen the contact page on a phone, fill it in and tap Send.\n\nA demo issue.',
     },
     {
       title: 'Pick photographs for the about page',

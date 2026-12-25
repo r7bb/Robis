@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The demo’s first issues open with words in them** (2026-12-25). Every
+  issue in the demo opened on an empty description, so a visitor never saw
+  what a written one looks like. The urgent bug is now written in the demo’s
+  own bug template, and the navigation issue holds a checklist with two of
+  four items ticked, so its card shows the count.
 - **Cards name their labels instead of showing only a coloured dot**
   (2026-12-25). A label on a board card was a coloured dot, named only when
   the pointer rested on it, so on a phone or for anyone who cannot tell

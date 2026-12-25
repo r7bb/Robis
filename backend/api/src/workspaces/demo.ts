@@ -83,7 +83,12 @@ async function fillBoard(tx: Tx, actor: AuditActor, owner: Owner, workspaceId: s
       user: owner,
       workspaceId,
       projectId: project.id,
-      input: { title: issue.title, priority: issue.priority, status: issue.status },
+      input: {
+        title: issue.title,
+        priority: issue.priority,
+        status: issue.status,
+        description: 'description' in issue ? issue.description : undefined,
+      },
     });
     ids.set(issue.title, filed.id);
   }

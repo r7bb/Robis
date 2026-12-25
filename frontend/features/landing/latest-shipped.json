@@ -2,6 +2,13 @@
   {
     "date": "2026-12-25",
     "area": "Product",
+    "title": "The demo’s first issues open with words in them",
+    "brief": "Every issue in the demo opened on an empty description, so a visitor never saw what a written one looks like. The urgent bug is now written in the demo’s own bug template, and the navigation issue holds a checklist with two of four items ticked, so its card shows the count.",
+    "slug": "the-demos-first-issues-open-with-words-in-them"
+  },
+  {
+    "date": "2026-12-25",
+    "area": "Product",
     "title": "Cards name their labels instead of showing only a coloured dot",
     "brief": "A label on a board card was a coloured dot, named only when the pointer rested on it, so on a phone or for anyone who cannot tell colours apart it said nothing. Each card now names up to three labels beside their dots, then says how many more.",
     "slug": "cards-name-their-labels-instead-of-showing-only-a-coloured-dot"
@@ -12,12 +19,5 @@
     "title": "Apostrophes are curly everywhere, and a straight one typed in a search still finds them",
     "brief": "About a hundred and twenty bits of text still used a straight apostrophe, most of them on What’s new, along with the header’s What’s new link and a few hints in the app. All are curly now, and the search boxes treat the two the same.",
     "slug": "apostrophes-are-curly-everywhere-and-a-straight-one-typed-in-a-search-still-finds-them"
-  },
-  {
-    "date": "2026-12-25",
-    "area": "Product",
-    "title": "A year in review is offered only to someone who was there for the year",
-    "brief": "Someone trying Robis for an hour was told their year in review was ready. The feed now offers it only to accounts made at least thirty days before the year ends.",
-    "slug": "a-year-in-review-is-offered-only-to-someone-who-was-there-for-the-year"
   }
 ]

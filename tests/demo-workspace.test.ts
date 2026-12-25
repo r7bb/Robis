@@ -213,6 +213,24 @@ describe('the demo workspace', () => {
     expect(carried.sort(byPair)).toEqual([...DEMO_ISSUE_LABELS].sort(byPair));
   });
 
+  test('its issues carry their written descriptions, and the rest none', async () => {
+    const { owner, made } = await makeDemo('Europe/London');
+    const issues = (
+      await request(`/workspaces/${made.workspace.id}/projects/${made.projectId}/issues`, {
+        actor: owner,
+      })
+    ).json().issues as { title: string; description: string | null }[];
+    const written = new Map(
+      DEMO_WORKSPACE.issues.flatMap((i) =>
+        'description' in i ? [[i.title, i.description] as const] : [],
+      ),
+    );
+    expect(written.size).toBeGreaterThan(0);
+    for (const issue of issues) {
+      expect(issue.description).toBe(written.get(issue.title) ?? null);
+    }
+  });
+
   test('it has a space with a question waiting for an answer, followed by its maker', async () => {
     const { owner, made } = await makeDemo('Europe/London');
     const base = `/workspaces/${made.workspace.id}`;

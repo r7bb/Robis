@@ -268,6 +268,11 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **The demo’s first issues open with words in them.** Every issue in the
+  demo opened on an empty description, so a visitor never saw what a written
+  one looks like. The urgent bug is now written in the demo’s own bug
+  template, and the navigation issue holds a checklist with two of four
+  items ticked, so its card shows the count.
 - **Cards name their labels instead of showing only a coloured dot.** A
   label on a board card was a coloured dot, named only when the pointer
   rested on it, so on a phone or for anyone who cannot tell colours apart it
@@ -278,10 +283,6 @@ no write lost and nothing done twice.
   straight apostrophe, most of them on What’s new, along with the header’s
   What’s new link and a few hints in the app. All are curly now, and the
   search boxes treat the two the same.
-- **A year in review is offered only to someone who was there for the
-  year.** Someone trying Robis for an hour was told their year in review was
-  ready. The feed now offers it only to accounts made at least thirty days
-  before the year ends.
 
 <!-- latest:end -->
 
