@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-25',
+    area: 'Design',
+    title: 'Spaces has a heading the size of every other page',
+    brief:
+      'The Spaces page title was a step smaller than Releases, People, Insights and the rest of the sidebar pages. It now matches them, and its lead line has the same spacing.',
+    summary:
+      'Every page in the sidebar opens with the same size of title and a lead line under it, except Spaces, which has its own layout for the Most helpful list beside it and had kept a smaller title. Moving between Releases and Spaces made the heading jump in size. It now uses the same title and lead type as the others.',
+    checked:
+      'Written test first: the Spaces title and lead use the same classes as the shared page frame. Lint, typecheck, knip and docs links pass.',
+  },
+  {
+    date: '2026-12-25',
     area: 'Product',
     title: 'An empty Saved page says how to fill it',
     brief:

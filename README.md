@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Spaces has a heading the size of every other page.** The Spaces page
+  title was a step smaller than Releases, People, Insights and the rest of
+  the sidebar pages. It now matches them, and its lead line has the same
+  spacing.
 - **An empty Saved page says how to fill it.** With nothing kept yet, the
   Saved page now says “No saved messages yet” and tells you to choose Save
   on a chat message or star an issue, in plain words.
@@ -275,10 +279,6 @@ no write lost and nothing done twice.
   activity, from labels and logged time to releases, workflows and imports,
   showed their internal names such as “project.demo_filled”. Each now reads
   as a short sentence.
-- **The demo document shows its contents.** The demo workspace’s “Relaunch
-  plan” now writes its title and sections as headings, so its contents list
-  appears, and a document’s History button lines up with the status above
-  it.
 
 <!-- latest:end -->
 

@@ -221,10 +221,12 @@ export function SpacesHome({ workspaceId }: { workspaceId: string }) {
       <div>
         <div className="flex flex-wrap items-end gap-3">
           <div className="mr-auto">
-            <h1 className="text-balance text-lg font-semibold tracking-tight text-content">
+            <h1 className="text-balance text-xl font-semibold tracking-tight text-content">
               {t('spaces.title')}
             </h1>
-            <p className="mt-1 max-w-[60ch] text-sm text-muted">{t('spaces.lead')}</p>
+            <p className="mt-1.5 max-w-[60ch] text-pretty text-sm leading-relaxed text-muted">
+              {t('spaces.lead')}
+            </p>
           </div>
           {mayStart && !starting ? (
             <button
