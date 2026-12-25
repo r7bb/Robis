@@ -2,6 +2,7 @@ import type { IssuePriority, IssueStatus } from '@robis/shared';
 import { isClosed } from '@robis/shared';
 import { describeDue } from '../../lib/due-date.ts';
 import { STATUS_NAMES } from '../../lib/status-names.ts';
+import { awayOnDueLine } from '../../lib/time-off.ts';
 
 /**
  * Below this width an issue's properties stand one to a line and fill a
@@ -37,6 +38,19 @@ export function assigneeName(
 ): string | null {
   if (!assigneeId) return null;
   return members?.find((member) => member.userId === assigneeId)?.name ?? 'Assigned';
+}
+
+/**
+ * What the folded line must not hide: an open issue's assignee away on the
+ * day it is due, as the due row says it. Null when there is nothing to say.
+ */
+export function foldWarning(
+  issue: { status: IssueStatus; assigneeId: string | null; dueOn: string | null },
+  members: readonly { userId: string; name: string; timeOff?: readonly string[] }[] | undefined,
+): string | null {
+  if (isClosed(issue.status)) return null;
+  const assignee = members?.find((member) => member.userId === issue.assigneeId);
+  return awayOnDueLine(assignee, issue.dueOn);
 }
 
 const OPEN_KEY = 'robis.issue-properties-open';

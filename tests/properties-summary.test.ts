@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   assigneeName,
   FOLD_PROPERTIES_BELOW,
+  foldWarning,
   propertiesSummary,
 } from '@robis/web/features/issues/properties-summary.ts';
 
@@ -49,5 +50,14 @@ describe('an issue’s properties in one line, for a phone', () => {
     expect(assigneeName('u1', members)).toBe('Mia');
     expect(assigneeName('u1', undefined)).toBe('Assigned');
     expect(assigneeName(null, members)).toBeNull();
+  });
+
+  test('keeps an assignee away on the due day in sight, unless the work is finished', () => {
+    const members = [{ userId: 'u1', name: 'Ben', timeOff: [today] }];
+    const issue = { status: 'IN_PROGRESS' as const, assigneeId: 'u1', dueOn: today };
+    expect(foldWarning(issue, members)).toBe('Ben is away on the day it is due.');
+    expect(foldWarning({ ...issue, status: 'DONE' }, members)).toBeNull();
+    expect(foldWarning({ ...issue, dueOn: '2026-12-28' }, members)).toBeNull();
+    expect(foldWarning(issue, undefined)).toBeNull();
   });
 });

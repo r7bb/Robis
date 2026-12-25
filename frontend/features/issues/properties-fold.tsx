@@ -5,6 +5,7 @@ import { type ReactNode, useEffect, useId, useState } from 'react';
 import { localToday } from '../../lib/due-date.ts';
 import {
   assigneeName,
+  foldWarning,
   propertiesOpen,
   propertiesSummary,
   rememberPropertiesOpen,
@@ -31,7 +32,7 @@ export function PropertiesFold({
     assigneeId: string | null;
     dueOn: string | null;
   };
-  members: readonly { userId: string; name: string }[] | undefined;
+  members: readonly { userId: string; name: string; timeOff?: readonly string[] }[] | undefined;
   children: ReactNode;
 }) {
   if (!folded) return <>{children}</>;
@@ -44,13 +45,23 @@ export function PropertiesFold({
         dueOn: issue.dueOn,
         today: localToday(),
       })}
+      warning={foldWarning(issue, members)}
     >
       {children}
     </Fold>
   );
 }
 
-function Fold({ summary, children }: { summary: string; children: ReactNode }) {
+function Fold({
+  summary,
+  warning,
+  children,
+}: {
+  summary: string;
+  /** Said under the line while folded; open, the due row says it itself. */
+  warning: string | null;
+  children: ReactNode;
+}) {
   const [open, setOpen] = useState(false);
   const rows = useId();
   useEffect(() => setOpen(propertiesOpen()), []);
@@ -84,6 +95,7 @@ function Fold({ summary, children }: { summary: string; children: ReactNode }) {
           </svg>
         </span>
       </button>
+      {warning && !open ? <p className="px-2 pb-1 text-xs text-muted">{warning}</p> : null}
       <div id={rows} hidden={!open} className="pt-1">
         {children}
       </div>
