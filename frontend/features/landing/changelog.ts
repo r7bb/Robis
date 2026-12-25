@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-25',
     area: 'Product',
+    title: 'On a phone, a board column no longer repeats its name',
+    brief:
+      'On a phone the tabs above a board already name each column with its count, and the column below said To do 3 again. That second heading is now left to screen readers, so the first card sits higher.',
+    summary:
+      'A phone shows a board a column at a time, with tabs above naming each column and how many cards it holds. Each column then opened with its own heading saying the same, a row that pushed the first card further down a screen that is already short. On a phone that row is now kept for screen readers only, where it is still a heading to move by, and the cards start at the top of the column. A column with a work-in-progress limit keeps its heading, since only it shows the count against the limit, and a board with a single column, which has no tabs, keeps it too. From 768 pixels wide, columns sit side by side and every heading shows as before.',
+    checked:
+      'Tests check when the heading is left to screen readers: with the tabs showing, and not with a single column or a limit. Lint, typecheck and knip pass. Checked on robis.me after the deploy.',
+  },
+  {
+    date: '2026-12-25',
+    area: 'Product',
     title: 'Named links in comments, descriptions and updates too',
     brief:
       'A link to one of this workspace’s issues, documents or boards now shows by its name everywhere people write in a workspace: issue comments and descriptions, checklist items, project updates, a board’s about text and profiles, as well as chat and the feed.',

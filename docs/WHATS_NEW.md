@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **On a phone, a board column no longer repeats its name** (2026-12-25). On
+  a phone the tabs above a board already name each column with its count,
+  and the column below said To do 3 again. That second heading is now left
+  to screen readers, so the first card sits higher.
 - **Named links in comments, descriptions and updates too** (2026-12-25). A
   link to one of this workspace’s issues, documents or boards now shows by
   its name everywhere people write in a workspace: issue comments and

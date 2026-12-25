@@ -1,5 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { columnAt, scrollFor } from '@robis/web/features/board/column-strip.ts';
+import {
+  columnAt,
+  columnHeadClass,
+  scrollFor,
+  showsColumnJump,
+} from '@robis/web/features/board/column-strip.ts';
 
 /*
  * A board's columns on a phone sit in a strip that scrolls a column at a
@@ -36,5 +41,26 @@ describe('scrollFor', () => {
   test('a column is a step further along than the one before', () => {
     expect(scrollFor(0, STEP)).toBe(0);
     expect(scrollFor(2, STEP)).toBe(STEP * 2);
+  });
+});
+
+describe('a column’s heading on a phone', () => {
+  test('left to the tabs above when they show, kept for screen readers', () => {
+    expect(columnHeadClass({ columns: 4, limited: false })).toContain(
+      '[@media(max-width:767px)]:sr-only',
+    );
+  });
+
+  test('shown with a single column, where no tabs show', () => {
+    expect(columnHeadClass({ columns: 1, limited: false })).not.toContain('sr-only');
+  });
+
+  test('shown with a limit, which the tabs do not carry', () => {
+    expect(columnHeadClass({ columns: 4, limited: true })).not.toContain('sr-only');
+  });
+
+  test('the tabs show from two columns', () => {
+    expect(showsColumnJump(1)).toBe(false);
+    expect(showsColumnJump(2)).toBe(true);
   });
 });

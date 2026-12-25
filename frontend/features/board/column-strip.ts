@@ -15,3 +15,21 @@ export function columnAt(scrollLeft: number, step: number, count: number): numbe
 export function scrollFor(index: number, step: number): number {
   return Math.max(0, index) * step;
 }
+
+/** Whether the tabs naming each column show above the strip: from two columns. */
+export function showsColumnJump(columns: number): boolean {
+  return columns >= 2;
+}
+
+/**
+ * A column's heading row. On a phone, with the tabs above already naming
+ * each column and its count, the heading would say it twice and push the
+ * first card down, so it is left to screen readers (still a heading to
+ * move by). A column with a limit keeps it: the tabs do not show the limit.
+ */
+export function columnHeadClass(at: { columns: number; limited: boolean }): string {
+  const base = 'flex h-6 items-center justify-between gap-2 px-0.5';
+  return showsColumnJump(at.columns) && !at.limited
+    ? `${base} [@media(max-width:767px)]:sr-only`
+    : base;
+}

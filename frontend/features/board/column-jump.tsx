@@ -4,7 +4,7 @@ import type { IssueStatus } from '@robis/shared';
 import { type RefObject, useEffect, useState } from 'react';
 import { statusLabel } from '../../components/ui/badges.tsx';
 import { segmentedStyle } from '../../lib/segmented.ts';
-import { columnAt, scrollFor } from './column-strip.ts';
+import { columnAt, scrollFor, showsColumnJump } from './column-strip.ts';
 
 /** How far apart two columns sit in the strip: a column's width and the gap after it. */
 function stepOf(strip: HTMLElement): number {
@@ -59,7 +59,7 @@ export function ColumnJump({
     });
   }
 
-  if (columns.length < 2) return null;
+  if (!showsColumnJump(columns.length)) return null;
 
   return (
     <nav

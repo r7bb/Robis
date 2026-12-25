@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **On a phone, a board column no longer repeats its name.** On a phone the
+  tabs above a board already name each column with its count, and the column
+  below said To do 3 again. That second heading is now left to screen
+  readers, so the first card sits higher.
 - **Named links in comments, descriptions and updates too.** A link to one
   of this workspace’s issues, documents or boards now shows by its name
   everywhere people write in a workspace: issue comments and descriptions,
@@ -278,10 +282,6 @@ no write lost and nothing done twice.
   the feed used to show the long address and open a new tab. It now shows as
   a small chip with the item’s name, such as WR-4 Fix the contact form on
   small phones, and opens in place.
-- **On a phone, the Feed’s line under its title fits on one line.** Under
-  Feed, a phone showed What the team has been sharing. It ends where you
-  last caught up. over two lines. It now shows the first sentence alone, on
-  one line, and a wider screen keeps both.
 
 <!-- latest:end -->
 

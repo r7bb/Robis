@@ -86,6 +86,7 @@ import { HeldCardMenu } from './card-menu.tsx';
 import { flashChanged } from './card-motion.ts';
 import { ColumnHeading, ColumnOptions } from './column-head.tsx';
 import { ColumnJump } from './column-jump.tsx';
+import { columnHeadClass } from './column-strip.ts';
 import { FoldButton, FoldedStrip } from './folded-column.tsx';
 import { columnTemplate, useFoldedColumns } from './folded-columns.ts';
 import { offersGapAdd } from './gap-add.ts';
@@ -539,7 +540,10 @@ export function ProjectBoard({
                     <div className={folded ? 'contents md:hidden' : 'contents'}>
                       <div
                         data-column-head
-                        className="flex h-6 items-center justify-between gap-2 px-0.5"
+                        className={columnHeadClass({
+                          columns: columns.length,
+                          limited: wip.of(column) !== undefined,
+                        })}
                       >
                         <ColumnHeading
                           status={column}
