@@ -23,7 +23,7 @@ import { usePutReply } from '../replies/use-put-reply.ts';
 import { feedKey, type Post } from './feed-model.ts';
 import { useMentionSuggest } from './mention-suggest.tsx';
 
-/** Photo and Poll, framed and sized as Replies beside them (and as chat's Photo and Camera). */
+/** Photo, Poll and Story, framed and sized as Replies beside them (and as chat's Photo and Camera). */
 const FRAMED =
   'rounded-md border border-line/80 px-2 py-0.5 text-[11px] text-muted transition-colors hover:bg-content/5 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50';
 
@@ -35,10 +35,13 @@ const FRAMED =
 export function PostComposer({
   workspaceId,
   draft = null,
+  onStory,
 }: {
   workspaceId: string;
   /** Words to start from, such as a well done; a new `at` starts again. */
   draft?: { words: string; at: number } | null;
+  /** Opens the story composer, offered here while nobody has a story up. */
+  onStory?: () => void;
 }) {
   const queryClient = useQueryClient();
   const fieldId = useId();
@@ -256,6 +259,11 @@ export function PostComposer({
         >
           Poll
         </button>
+        {onStory ? (
+          <button type="button" onClick={onStory} aria-label="Add a story" className={FRAMED}>
+            Story
+          </button>
+        ) : null}
         <ReplyPicker look="framed" onPick={putReply} />
         <div aria-live="polite" className="min-w-0 flex-1">
           {error ? <p className="text-xs text-danger-soft">{error}</p> : null}

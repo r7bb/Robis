@@ -268,6 +268,12 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **With no stories up, the feed offers one from the post box.** The Feed
+  opened with a whole card for stories even when nobody had one, holding
+  only your picture and Add yours, which pushed the posts down, most of all
+  on a phone. While nobody has a story up, a Story button now sits beside
+  Photo and Poll instead, and the strip comes back as soon as anyone posts
+  one.
 - **A clear Priority tab says when Other still has something unread.** Inbox
   opens on Priority, and when nothing there needed you it said You’re clear,
   even while Other held an unread comment and the Inbox button showed a 1.
@@ -277,10 +283,6 @@ no write lost and nothing done twice.
   line, yet on a phone its Updates button still took a line of its own below
   it. It now sits beside the update there too, and the cards start a row
   higher.
-- **On a phone, the sandbox banner says it in fewer words.** Trying Robis on
-  a phone, the note at the top of every page took three lines. There it now
-  reads You are trying Robis. It is removed at 09:44 tomorrow, with Create
-  an account and End it now beside it, in two lines.
 
 <!-- latest:end -->
 

@@ -6,6 +6,12 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **With no stories up, the feed offers one from the post box**
+  (2026-12-25). The Feed opened with a whole card for stories even when
+  nobody had one, holding only your picture and Add yours, which pushed the
+  posts down, most of all on a phone. While nobody has a story up, a Story
+  button now sits beside Photo and Poll instead, and the strip comes back as
+  soon as anyone posts one.
 - **A clear Priority tab says when Other still has something unread**
   (2026-12-25). Inbox opens on Priority, and when nothing there needed you
   it said You’re clear, even while Other held an unread comment and the

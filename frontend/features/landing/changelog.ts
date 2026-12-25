@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-25',
     area: 'Product',
+    title: 'With no stories up, the feed offers one from the post box',
+    brief:
+      'The Feed opened with a whole card for stories even when nobody had one, holding only your picture and Add yours, which pushed the posts down, most of all on a phone. While nobody has a story up, a Story button now sits beside Photo and Poll instead, and the strip comes back as soon as anyone posts one.',
+    summary:
+      'Stories show as a strip of faces at the top of the Feed. With none up, the strip held just your own picture and Add yours, a card about a hundred pixels tall above the post box, so on a phone the first post sat well below the fold. Now, while nobody in the workspace has a story and none of yours is waiting to upload, the card is left out and the post box carries a Story button, framed like Photo and Poll, that opens the same story composer. Once anyone has a story the strip returns with everyone in it. While the list of stories is still loading the card keeps its room, so the button does not flash in first. Someone who may post stories but not posts still gets the strip, since there is no post box to carry the button.',
+    checked:
+      'Tests check each case: room held while loading, nothing with stories off, the strip once anyone has a story or one is waiting, the button with no stories, and the strip when there is no post box. Lint, typecheck and knip pass.',
+  },
+  {
+    date: '2026-12-25',
+    area: 'Product',
     title: 'A clear Priority tab says when Other still has something unread',
     brief:
       'Inbox opens on Priority, and when nothing there needed you it said You’re clear, even while Other held an unread comment and the Inbox button showed a 1. It now adds how many are unread in Other, with a button to open it.',

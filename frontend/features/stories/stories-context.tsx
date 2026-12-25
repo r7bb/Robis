@@ -39,6 +39,8 @@ type StoriesValue = {
   enabled: boolean;
   /** The workspace itself not loaded yet, so whether it has stories is not known. */
   loading: boolean;
+  /** The list of stories has come back (or is never asked for, with stories off). */
+  listed: boolean;
   me: string | null;
   canPost: boolean;
   grouped: ReadonlyMap<string, Story[]>;
@@ -168,6 +170,7 @@ export function StoriesProvider({
       workspaceId,
       enabled,
       loading: workspace === undefined,
+      listed: !enabled || list.data !== undefined,
       me,
       canPost: enabled && role !== undefined && can(role, 'story:create'),
       grouped,
@@ -179,7 +182,7 @@ export function StoriesProvider({
       },
       compose: () => setComposing(true),
     }),
-    [workspaceId, enabled, workspace, me, role, grouped, order, waiting, seen],
+    [workspaceId, enabled, workspace, list.data, me, role, grouped, order, waiting, seen],
   );
 
   const names = useMemo(() => new Map(members.map((member) => [member.userId, member])), [members]);

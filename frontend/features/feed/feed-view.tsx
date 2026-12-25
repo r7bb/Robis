@@ -15,6 +15,7 @@ import { useMyId, usePeople } from '../../lib/use-people.ts';
 import { useScrollToHash } from '../../lib/use-scroll-to-hash.ts';
 import { useStories } from '../stories/stories-context.tsx';
 import { StoriesStrip } from '../stories/stories-strip.tsx';
+import { feedStoriesShape } from '../stories/strip-shape.ts';
 import { useWorkspaceRole } from '../workspace/page-frame.tsx';
 import { YearReviewCard } from '../year-review/year-review-card.tsx';
 import { Celebrations } from './celebrations.tsx';
@@ -220,6 +221,7 @@ export function FeedView({ workspaceId }: { workspaceId: string }) {
   const [draft, setDraft] = useState<{ words: string; at: number } | null>(null);
   const mayPost = role ? can(role, 'post:create') : false;
   const mayReadWork = role ? can(role, 'issue:read') : false;
+  const shape = useStoriesShape(mayPost);
 
   return (
     <div className="mx-auto w-full max-w-2xl px-4 pb-10 pt-6 sm:px-6 sm:pt-8">
@@ -228,8 +230,7 @@ export function FeedView({ workspaceId }: { workspaceId: string }) {
         What the team has been sharing. It ends where you last caught up.
       </p>
       <HereNow workspaceId={workspaceId} me={myId} people={people} />
-      {/* Kept while the workspace loads too, so the post box below does not jump. */}
-      {stories?.enabled || stories?.loading ? (
+      {shape === 'strip' || shape === 'hold' ? (
         // The card's own border closes it: the strip's rule underneath (it is
         // drawn for the chat) is hidden, its room kept so nothing shifts.
         <div className="mt-4 overflow-hidden rounded-xl border border-line/70 bg-raised shadow-card [&>*]:border-b-transparent">
@@ -238,7 +239,11 @@ export function FeedView({ workspaceId }: { workspaceId: string }) {
       ) : null}
       {mayPost ? (
         <div className="mt-4">
-          <PostComposer workspaceId={workspaceId} draft={draft} />
+          <PostComposer
+            workspaceId={workspaceId}
+            draft={draft}
+            onStory={shape === 'button' ? stories?.compose : undefined}
+          />
         </div>
       ) : null}
 
@@ -267,6 +272,20 @@ export function FeedView({ workspaceId }: { workspaceId: string }) {
       </section>
     </div>
   );
+}
+
+/** Where the feed offers stories, from what is known of them so far. */
+function useStoriesShape(composer: boolean) {
+  const stories = useStories();
+  return feedStoriesShape({
+    loading: stories?.loading ?? false,
+    enabled: stories?.enabled ?? false,
+    listed: stories?.listed ?? true,
+    canPost: stories?.canPost ?? false,
+    authors: stories?.order.length ?? 0,
+    waiting: stories?.waiting ?? 0,
+    composer,
+  });
 }
 
 /**
