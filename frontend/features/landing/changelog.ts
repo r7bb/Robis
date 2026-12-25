@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-25',
     area: 'Product',
+    title: 'A year in review is offered only to someone who was there for the year',
+    brief:
+      'Someone trying Robis for an hour was told their year in review was ready. The feed now offers it only to accounts made at least thirty days before the year ends.',
+    summary:
+      'In December and January the feed offers a look back at your year: the days you showed up, what you finished and your busiest month. It offered that to everyone, including a visitor who had just opened a sandbox and someone who signed up last week, who would find a year of nothing. It now asks when your account was made and offers the look back only if that was at least thirty days before the year’s last day. Your year is still on your profile whenever you want it.',
+    checked:
+      'A test checks the thirty-day line on both sides, a January look back at a year begun after it, and an older kept answer without the date; the sandbox test reads the new account’s creation time back from the server.',
+  },
+  {
+    date: '2026-12-25',
+    area: 'Product',
     title: 'The demo has a space with a question waiting for an answer',
     brief:
       'Spaces was empty in a demo workspace. It now arrives with Relaunch questions: one of the relaunch plan’s open questions, waiting for someone to answer it, and a tip.',

@@ -1,9 +1,11 @@
 'use client';
 
+import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { personHref } from '../../lib/links.ts';
-import { inReviewSeason, reviewYear } from './year-review-model.ts';
+import { meQuery } from '../../lib/me-query.ts';
+import { inReviewSeason, longEnoughForReview, reviewYear } from './year-review-model.ts';
 
 const DISMISSED_KEY = 'robis:year-review-dismissed';
 
@@ -28,15 +30,18 @@ function dismiss(year: number) {
 /**
  * At the year's turn, a card at the top of the feed: your year in review is
  * ready, and one tap opens it. Put away, it stays away for that year, in
- * this browser only.
+ * this browser only. Someone who joined in the year's last weeks, a
+ * visitor trying Robis among them, is not offered one.
  */
 export function YearReviewCard({ workspaceId, me }: { workspaceId: string; me: string | null }) {
   const [shown, setShown] = useState(false);
   const year = reviewYear(new Date());
+  const account = useQuery(meQuery()).data?.user;
   useEffect(() => {
     setShown(inReviewSeason(new Date()) && dismissedYear() !== year);
   }, [year]);
-  if (!shown || !me) return null;
+  if (!shown || !me || !account) return null;
+  if (!longEnoughForReview(account.createdAt ?? null, year)) return null;
 
   return (
     <section

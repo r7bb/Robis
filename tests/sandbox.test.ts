@@ -102,6 +102,8 @@ describe('starting a sandbox', () => {
 
     const me = await request('/auth/me', { actor: sandbox });
     expect(me.json().user.sandboxUntil).toBe(sandbox.until);
+    // Made just now: too new for a look back at the year.
+    expect(Date.parse(me.json().user.createdAt)).toBeGreaterThanOrEqual(before - 60_000);
     expect(me.json().user.avatar).not.toBeNull();
     expect(me.json().user.consent.needed).toBe(false);
 

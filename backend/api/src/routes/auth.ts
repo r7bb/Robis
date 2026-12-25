@@ -444,6 +444,7 @@ export async function authRoutes(
         statusEmoji: users.statusEmoji,
         statusText: users.statusText,
         statusUntil: users.statusUntil,
+        createdAt: users.createdAt,
       })
       .from(users)
       .where(eq(users.id, user.id))
@@ -473,6 +474,7 @@ export async function authRoutes(
         localTimeZone: row?.localTimeZone ?? null,
         status: row ? liveStatus(row, new Date()) : null,
         weeklySummary: row?.weeklySummary ?? false,
+        createdAt: row?.createdAt ?? null,
       },
     };
   });

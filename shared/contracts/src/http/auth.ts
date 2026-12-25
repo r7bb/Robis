@@ -52,6 +52,8 @@ const me = publicUser.extend({
   pendingEmail: z.string().nullable().default(null),
   /** When this account is a visitor's sandbox, the time it is removed; null for a real account. */
   sandboxUntil: timestamp.nullable().default(null),
+  /** When the account was made, so a look back at the year is offered only to someone there for it. */
+  createdAt: timestamp.nullable().default(null),
   /** Whether two-factor sign-in is on (C4): a workspace may require it. */
   twoFactorEnabled: z.boolean(),
 });

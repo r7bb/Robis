@@ -147,3 +147,18 @@ export function reviewYear(now: Date): number {
 export function inReviewSeason(now: Date): boolean {
   return now.getMonth() === 11 || now.getMonth() === 0;
 }
+
+/** How long before the year's last day an account must have been made for a look back. */
+const REVIEW_MIN_DAYS = 30;
+
+/**
+ * Whether someone was there long enough for a year in review: their account
+ * made at least `REVIEW_MIN_DAYS` before the year's last day. A visitor's
+ * sandbox, or anyone who joined in the year's last weeks, has too little to
+ * look back on. Not known yet (an older kept answer) counts as long enough.
+ */
+export function longEnoughForReview(joinedAt: string | null, year: number): boolean {
+  if (joinedAt === null) return true;
+  const line = Date.UTC(year, 11, 31) - REVIEW_MIN_DAYS * 86_400_000;
+  return Date.parse(joinedAt) <= line;
+}

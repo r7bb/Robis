@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A year in review is offered only to someone who was there for the year**
+  (2026-12-25). Someone trying Robis for an hour was told their year in
+  review was ready. The feed now offers it only to accounts made at least
+  thirty days before the year ends.
 - **The demo has a space with a question waiting for an answer**
   (2026-12-25). Spaces was empty in a demo workspace. It now arrives with
   Relaunch questions: one of the relaunch plan’s open questions, waiting for

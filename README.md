@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A year in review is offered only to someone who was there for the
+  year.** Someone trying Robis for an hour was told their year in review was
+  ready. The feed now offers it only to accounts made at least thirty days
+  before the year ends.
 - **The demo has a space with a question waiting for an answer.** Spaces was
   empty in a demo workspace. It now arrives with Relaunch questions: one of
   the relaunch plan’s open questions, waiting for someone to answer it, and
@@ -276,11 +280,6 @@ no write lost and nothing done twice.
   by one.** A demo workspace had no labels, so its cards showed none and the
   board’s label filter had nothing in it. It now arrives with three, Bug,
   Copy and Design, each described, on eight of its nine issues.
-- **The demo’s open work has due days and some of it is yours, so Today and
-  the Timeline show something.** A demo workspace arrived with no due days
-  and nothing assigned, so its Timeline, Calendar and Today were empty. Its
-  six open issues now fall due over the next two weeks, starting with the
-  urgent one today, and four of them are yours.
 
 <!-- latest:end -->
 
