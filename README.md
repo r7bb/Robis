@@ -268,6 +268,11 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **On a phone, an issue’s words come before its settings.** Opening an
+  issue on a phone showed eleven rows of settings, from status to template,
+  and the description began below the first screen. Now the settings fold
+  into one line, such as In progress · Urgent · Visitor · Due today, and
+  Details opens every row.
 - **Board cards count their checklists, as they were meant to.** Since
   checklists came in on 7 December, a card was meant to show how many items
   were ticked, such as ☑ 2/4. It never did on the board, because the board’s
@@ -278,11 +283,6 @@ no write lost and nothing done twice.
   one looks like. The urgent bug is now written in the demo’s own bug
   template, and the navigation issue holds a checklist with two of four
   items ticked, so its card shows the count.
-- **Cards name their labels instead of showing only a coloured dot.** A
-  label on a board card was a coloured dot, named only when the pointer
-  rested on it, so on a phone or for anyone who cannot tell colours apart it
-  said nothing. Each card now names up to three labels beside their dots,
-  then says how many more.
 
 <!-- latest:end -->
 

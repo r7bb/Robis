@@ -33,6 +33,8 @@ import { IssueHistory } from './issue-history.tsx';
 import { IssueInChat } from './issue-in-chat.tsx';
 import { IssueProperties } from './issue-properties.tsx';
 import { SubIssues } from './issue-tree.tsx';
+import { PropertiesFold } from './properties-fold.tsx';
+import { FOLD_PROPERTIES_BELOW } from './properties-summary.ts';
 import { PullRequests } from './pull-requests.tsx';
 import { copyIssueLink, ShareIssue } from './share-issue.tsx';
 import { StarIssue } from './star-issue.tsx';
@@ -50,7 +52,7 @@ import { WatchIssue } from './watch-issue.tsx';
  * with the properties above the description, two to a line where they fit.
  */
 const WIDE_FROM = 768;
-const TWO_UP_FROM = 544;
+const TWO_UP_FROM = FOLD_PROPERTIES_BELOW;
 
 const WIDE = {
   layout: 'mt-3 grid grid-cols-[minmax(0,1fr)_18rem] grid-rows-[auto_1fr] gap-x-10',
@@ -222,16 +224,22 @@ export function IssueDetail({
           </div>
 
           <section aria-label="Properties" className={look.rail}>
-            <IssueProperties
-              workspaceId={workspaceId}
-              issueId={issueId}
+            <PropertiesFold
+              folded={look === STACKED && width < FOLD_PROPERTIES_BELOW}
               issue={data}
-              role={role}
               members={members.data?.members}
-              twoUp={look === STACKED && width >= TWO_UP_FROM}
-              onPatch={(patch) => update.mutate(patch)}
-              onDue={(dueOn) => update.mutateAsync({ dueOn })}
-            />
+            >
+              <IssueProperties
+                workspaceId={workspaceId}
+                issueId={issueId}
+                issue={data}
+                role={role}
+                members={members.data?.members}
+                twoUp={look === STACKED && width >= TWO_UP_FROM}
+                onPatch={(patch) => update.mutate(patch)}
+                onDue={(dueOn) => update.mutateAsync({ dueOn })}
+              />
+            </PropertiesFold>
             {update.isError && (
               <p role="alert" className="mt-2 px-2 text-sm text-danger-soft">
                 {(update.error as Error).message}

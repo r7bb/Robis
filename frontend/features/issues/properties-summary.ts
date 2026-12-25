@@ -1,0 +1,60 @@
+import type { IssuePriority, IssueStatus } from '@robis/shared';
+import { isClosed } from '@robis/shared';
+import { describeDue } from '../../lib/due-date.ts';
+import { STATUS_NAMES } from '../../lib/status-names.ts';
+
+/**
+ * Below this width an issue's properties stand one to a line and fill a
+ * phone's first screen, so they fold into one line above the description.
+ * It matches where they go two to a line (TWO_UP_FROM on the issue page).
+ */
+export const FOLD_PROPERTIES_BELOW = 544;
+
+/** The folded properties in a line: "In progress · Urgent · Visitor · Due today". No React. */
+export function propertiesSummary(issue: {
+  status: IssueStatus;
+  priority: IssuePriority;
+  assignee: string | null;
+  dueOn: string | null;
+  today: string;
+}): string {
+  const priority =
+    issue.priority === 'NONE'
+      ? null
+      : issue.priority.charAt(0) + issue.priority.slice(1).toLowerCase();
+  const due = issue.dueOn
+    ? describeDue(issue.dueOn, issue.today, isClosed(issue.status)).text
+    : null;
+  return [STATUS_NAMES[issue.status], priority, issue.assignee ?? 'Unassigned', due]
+    .filter((part): part is string => part !== null)
+    .join(' · ');
+}
+
+/** Who has it, by name; "Assigned" while the members are still on their way. */
+export function assigneeName(
+  assigneeId: string | null,
+  members: readonly { userId: string; name: string }[] | undefined,
+): string | null {
+  if (!assigneeId) return null;
+  return members?.find((member) => member.userId === assigneeId)?.name ?? 'Assigned';
+}
+
+const OPEN_KEY = 'robis.issue-properties-open';
+
+/** Whether this device last left the folded properties open. */
+export function propertiesOpen(): boolean {
+  try {
+    return localStorage.getItem(OPEN_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+/** Remember the choice, so the next issue opens the same way. */
+export function rememberPropertiesOpen(open: boolean): void {
+  try {
+    localStorage.setItem(OPEN_KEY, open ? '1' : '0');
+  } catch {
+    // Private mode: each issue opens folded.
+  }
+}

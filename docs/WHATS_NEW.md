@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **On a phone, an issue’s words come before its settings** (2026-12-25).
+  Opening an issue on a phone showed eleven rows of settings, from status to
+  template, and the description began below the first screen. Now the
+  settings fold into one line, such as In progress · Urgent · Visitor · Due
+  today, and Details opens every row.
 - **Board cards count their checklists, as they were meant to**
   (2026-12-25). Since checklists came in on 7 December, a card was meant to
   show how many items were ticked, such as ☑ 2/4. It never did on the board,
