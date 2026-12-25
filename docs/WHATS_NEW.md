@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The team’s week reads number first** (2026-12-25). Each count in “The
+  team’s week” on the feed now shows its number above its words, so a tile
+  reads “1 document changed”.
 - **The feed’s “waiting” mark sits by its tab’s name** (2026-12-25). The
   small mark on the feed’s Everyone tab, for something waiting there, now
   sits just after the word instead of in the tab’s far corner.

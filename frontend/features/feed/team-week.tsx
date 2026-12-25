@@ -42,7 +42,9 @@ export function TeamWeek({ workspaceId }: { workspaceId: string }) {
       </h2>
       <dl className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-5">
         {tiles.map(([key, one, many]) => (
-          <div key={key} className="rounded-lg bg-surface px-3 py-2">
+          // Number above its words, so the tile reads "1 document changed";
+          // the term stays first in the markup, as a description list needs.
+          <div key={key} className="flex flex-col-reverse rounded-lg bg-surface px-3 py-2">
             <dt className="text-[11px] text-faint">{week.data[key] === 1 ? one : many}</dt>
             <dd className="text-lg font-semibold tabular-nums text-content">{week.data[key]}</dd>
           </div>

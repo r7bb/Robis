@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-25',
     area: 'Product',
+    title: 'The team’s week reads number first',
+    brief:
+      'Each count in “The team’s week” on the feed now shows its number above its words, so a tile reads “1 document changed”.',
+    summary:
+      'The team’s week, on the feed, sums up the last seven days as a few tiles. Each tile used to put its words above its number, so it read “document changed 1”. The number now comes first and the words sit under it, so every tile reads as a plain phrase. Screen readers still hear each term before its value.',
+    checked:
+      'Written test first: the tile shows the number above its words, and the term still comes before the value in the markup. Lint, typecheck, knip and docs links pass.',
+  },
+  {
+    date: '2026-12-25',
+    area: 'Product',
     title: 'The feed’s “waiting” mark sits by its tab’s name',
     brief:
       'The small mark on the feed’s Everyone tab, for something waiting there, now sits just after the word instead of in the tab’s far corner.',

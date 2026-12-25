@@ -268,14 +268,14 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **The team’s week reads number first.** Each count in “The team’s week” on
+  the feed now shows its number above its words, so a tile reads “1 document
+  changed”.
 - **The feed’s “waiting” mark sits by its tab’s name.** The small mark on
   the feed’s Everyone tab, for something waiting there, now sits just after
   the word instead of in the tab’s far corner.
 - **An empty room says so quietly.** A room with no messages yet shows a
   small card in the middle of the conversation, not a wide band across it.
-- **Find a room from the top of the list.** The list of rooms on the Chat
-  page has a “Find a room” box: type part of a room’s name or topic and the
-  list narrows to match.
 
 <!-- latest:end -->
 
