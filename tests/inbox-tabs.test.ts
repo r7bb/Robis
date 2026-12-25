@@ -8,6 +8,7 @@ import {
   splitInbox,
   unreadAmong,
   unreadEntries,
+  waitingElsewhere,
 } from '@robis/web/lib/inbox-tabs.ts';
 
 describe('the inbox in two', () => {
@@ -219,5 +220,19 @@ describe('a clear inbox', () => {
   test('only Priority says so: an empty Other or Later keeps its own line', () => {
     expect(isInboxClear('other', 0, true)).toBe(false);
     expect(isInboxClear('later', 0, true)).toBe(false);
+  });
+});
+
+describe('a clear Priority tab, with something waiting in Other', () => {
+  test('points to Other and says how many are unread there', () => {
+    expect(waitingElsewhere({ priority: 0, other: 1, later: 0 })).toEqual({
+      tab: 'other',
+      line: '1 unread in Other.',
+    });
+    expect(waitingElsewhere({ priority: 0, other: 3, later: 2 })?.line).toBe('3 unread in Other.');
+  });
+
+  test('says nothing when Other is read, whatever is snoozed for later', () => {
+    expect(waitingElsewhere({ priority: 0, other: 0, later: 4 })).toBeNull();
   });
 });

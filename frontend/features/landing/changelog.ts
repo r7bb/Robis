@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-25',
     area: 'Product',
+    title: 'A clear Priority tab says when Other still has something unread',
+    brief:
+      'Inbox opens on Priority, and when nothing there needed you it said You’re clear, even while Other held an unread comment and the Inbox button showed a 1. It now adds how many are unread in Other, with a button to open it.',
+    summary:
+      'The inbox splits what reaches you into Priority, for what asks something of you, and Other, for comments and replies that only keep you posted. When Priority was empty it showed a calm You’re clear, which read as nothing new at all, yet the Inbox button carried a count and the Other tab a small 1 that was easy to miss. Now, under You’re clear, it says 1 unread in Other. with Open Other beside it, which switches to that tab. Snoozed entries in Later are not counted, since they were put away on purpose, and with nothing unread in Other it is as before.',
+    checked:
+      'Tests check the line counts Other’s unread entries, and says nothing when Other is read, however many are snoozed. Lint, typecheck and knip pass.',
+  },
+  {
+    date: '2026-12-25',
+    area: 'Product',
     title: 'On a phone, a board’s latest update and its Updates button share a line',
     brief:
       'Above a board’s columns, the latest project update is cut to one line, yet on a phone its Updates button still took a line of its own below it. It now sits beside the update there too, and the cards start a row higher.',

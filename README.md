@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A clear Priority tab says when Other still has something unread.** Inbox
+  opens on Priority, and when nothing there needed you it said You’re clear,
+  even while Other held an unread comment and the Inbox button showed a 1.
+  It now adds how many are unread in Other, with a button to open it.
 - **On a phone, a board’s latest update and its Updates button share a
   line.** Above a board’s columns, the latest project update is cut to one
   line, yet on a phone its Updates button still took a line of its own below
@@ -277,11 +281,6 @@ no write lost and nothing done twice.
   a phone, the note at the top of every page took three lines. There it now
   reads You are trying Robis. It is removed at 09:44 tomorrow, with Create
   an account and End it now beside it, in two lines.
-- **On a phone, the board’s Mine, Filter and Order share one line.** On a
-  phone the board’s Order list took a line to itself, only because it was as
-  wide as its longest choice, Holding up others. It is now held a little
-  narrower there, so Mine, Filter and Order sit on one line and the cards
-  start higher.
 
 <!-- latest:end -->
 

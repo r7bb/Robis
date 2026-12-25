@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A clear Priority tab says when Other still has something unread**
+  (2026-12-25). Inbox opens on Priority, and when nothing there needed you
+  it said You’re clear, even while Other held an unread comment and the
+  Inbox button showed a 1. It now adds how many are unread in Other, with a
+  button to open it.
 - **On a phone, a board’s latest update and its Updates button share a
   line** (2026-12-25). Above a board’s columns, the latest project update is
   cut to one line, yet on a phone its Updates button still took a line of

@@ -2,6 +2,13 @@
   {
     "date": "2026-12-25",
     "area": "Product",
+    "title": "A clear Priority tab says when Other still has something unread",
+    "brief": "Inbox opens on Priority, and when nothing there needed you it said You’re clear, even while Other held an unread comment and the Inbox button showed a 1. It now adds how many are unread in Other, with a button to open it.",
+    "slug": "a-clear-priority-tab-says-when-other-still-has-something-unread"
+  },
+  {
+    "date": "2026-12-25",
+    "area": "Product",
     "title": "On a phone, a board’s latest update and its Updates button share a line",
     "brief": "Above a board’s columns, the latest project update is cut to one line, yet on a phone its Updates button still took a line of its own below it. It now sits beside the update there too, and the cards start a row higher.",
     "slug": "on-a-phone-a-boards-latest-update-and-its-updates-button-share-a-line"
@@ -12,12 +19,5 @@
     "title": "On a phone, the sandbox banner says it in fewer words",
     "brief": "Trying Robis on a phone, the note at the top of every page took three lines. There it now reads You are trying Robis. It is removed at 09:44 tomorrow, with Create an account and End it now beside it, in two lines.",
     "slug": "on-a-phone-the-sandbox-banner-says-it-in-fewer-words"
-  },
-  {
-    "date": "2026-12-25",
-    "area": "Product",
-    "title": "On a phone, the board’s Mine, Filter and Order share one line",
-    "brief": "On a phone the board’s Order list took a line to itself, only because it was as wide as its longest choice, Holding up others. It is now held a little narrower there, so Mine, Filter and Order sit on one line and the cards start higher.",
-    "slug": "on-a-phone-the-boards-mine-filter-and-order-share-one-line"
   }
 ]

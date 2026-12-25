@@ -138,3 +138,15 @@ export function unreadEntries<
 export function isInboxClear(tab: InboxTab, shown: number, loaded: boolean): boolean {
   return tab === 'priority' && loaded && shown === 0;
 }
+
+/**
+ * Said under a clear Priority tab when Other still has unread entries, so
+ * "You’re clear" is not read as nothing at all while the badge says 1.
+ * Snoozed entries are not counted: they were put away on purpose.
+ */
+export function waitingElsewhere(
+  unread: Record<InboxTab, number>,
+): { tab: InboxTab; line: string } | null {
+  if (unread.other === 0) return null;
+  return { tab: 'other', line: `${unread.other} unread in ${INBOX_TAB_NAMES.other}.` };
+}

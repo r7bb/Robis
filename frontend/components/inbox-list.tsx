@@ -15,6 +15,7 @@ import {
   isInboxClear,
   splitInbox,
   unreadEntries,
+  waitingElsewhere,
 } from '../lib/inbox-tabs.ts';
 import { isDismissKey, isReplyKey, isSnoozeKey, isUndoKey, listStep } from '../lib/list-keys.ts';
 import { priorityGlance, whyPriority } from '../lib/priority-inbox.ts';
@@ -186,7 +187,7 @@ export function InboxList({
         ) : null}
 
         {isInboxClear(tab, items.length, view.inbox.data !== undefined) ? (
-          <InboxClear line={EMPTY_LINES.priority} />
+          <InboxClear line={EMPTY_LINES.priority} elsewhere={elsewhereFrom(tabUnread, setTab)} />
         ) : items.length === 0 ? (
           <p className="px-4 py-6 text-center text-sm text-faint">{EMPTY_LINES[tab]}</p>
         ) : (
@@ -425,4 +426,15 @@ function onTabKey(
   const next = INBOX_TABS[index]!;
   onChoose(next);
   requestAnimationFrame(() => list.querySelector<HTMLElement>(`[data-tab="${next}"]`)?.focus());
+}
+
+/** The clear Priority tab's pointer to unread entries in Other, if any. */
+function elsewhereFrom(unread: Record<InboxTab, number>, onChoose: (tab: InboxTab) => void) {
+  const waiting = waitingElsewhere(unread);
+  if (!waiting) return null;
+  return {
+    line: waiting.line,
+    name: INBOX_TAB_NAMES[waiting.tab],
+    onOpen: () => onChoose(waiting.tab),
+  };
 }
