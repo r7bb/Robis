@@ -215,18 +215,30 @@ describe('the demo workspace', () => {
 
   test('its issues carry their written descriptions, and the rest none', async () => {
     const { owner, made } = await makeDemo('Europe/London');
-    const issues = (
-      await request(`/workspaces/${made.workspace.id}/projects/${made.projectId}/issues`, {
-        actor: owner,
-      })
-    ).json().issues as { title: string; description: string | null }[];
+    const base = `/workspaces/${made.workspace.id}`;
+    // The board's list leaves descriptions out, so each is read on its own.
+    const listed = (
+      await request(`${base}/projects/${made.projectId}/issues`, { actor: owner })
+    ).json().issues as { id: string }[];
+    const issues = await Promise.all(
+      listed.map(
+        async ({ id }) =>
+          (await request(`${base}/issues/${id}`, { actor: owner })).json().issue as {
+            title: string;
+            description: string | null;
+          },
+      ),
+    );
+    const board = new Set<string>(DEMO_WORKSPACE.issues.map((i) => i.title));
+    const boardIssues = issues.filter((issue) => board.has(issue.title));
+    expect(boardIssues.length).toBe(board.size);
     const written = new Map(
       DEMO_WORKSPACE.issues.flatMap((i) =>
         'description' in i ? [[i.title, i.description] as const] : [],
       ),
     );
     expect(written.size).toBeGreaterThan(0);
-    for (const issue of issues) {
+    for (const issue of boardIssues) {
       expect(issue.description).toBe(written.get(issue.title) ?? null);
     }
   });
