@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **An empty room says so quietly** (2026-12-25). A room with no messages
+  yet shows a small card in the middle of the conversation, not a wide band
+  across it.
 - **Find a room from the top of the list** (2026-12-25). The list of rooms
   on the Chat page has a “Find a room” box: type part of a room’s name or
   topic and the list narrows to match.

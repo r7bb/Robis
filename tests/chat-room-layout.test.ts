@@ -87,3 +87,11 @@ describe('finding a room on the Chat page', () => {
     expect(rail).toContain("event.key === 'Escape' && value");
   });
 });
+
+describe('an empty room', () => {
+  test('says so in a small card in the middle, not a band across the whole conversation', () => {
+    expect(list).toMatch(
+      /<div className="mx-auto max-w-md pt-8">\s*<EmptyView view="messages" \/>/,
+    );
+  });
+});

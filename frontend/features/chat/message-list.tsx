@@ -291,7 +291,7 @@ export function MessageList({
           ) : null}
 
           {messages.length > 0 ? null : loaded ? (
-            <div className="pt-8">
+            <div className="mx-auto max-w-md pt-8">
               <EmptyView view="messages" />
             </div>
           ) : (

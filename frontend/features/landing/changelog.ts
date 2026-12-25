@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-25',
     area: 'Product',
+    title: 'An empty room says so quietly',
+    brief:
+      'A room with no messages yet shows a small card in the middle of the conversation, not a wide band across it.',
+    summary:
+      'On the wide Chat page the conversation is broad, and the “No messages yet” card used to stretch the whole way across it. It now keeps to a small card in the middle, as chat apps show an empty conversation, so the room reads as a quiet place to start rather than a notice.',
+    checked:
+      'Written test first: the empty card in a room sits in a narrow, centred box. Lint, typecheck, knip and docs links pass.',
+  },
+  {
+    date: '2026-12-25',
+    area: 'Product',
     title: 'Find a room from the top of the list',
     brief:
       'The list of rooms on the Chat page has a “Find a room” box: type part of a room’s name or topic and the list narrows to match.',

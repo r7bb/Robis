@@ -268,17 +268,14 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **An empty room says so quietly.** A room with no messages yet shows a
+  small card in the middle of the conversation, not a wide band across it.
 - **Find a room from the top of the list.** The list of rooms on the Chat
   page has a “Find a room” box: type part of a room’s name or topic and the
   list narrows to match.
 - **A room you wrote in last says “You”.** In the list of rooms and a room
   tab’s preview, your own newest message now reads “You: …” instead of your
   name, as chat apps list it.
-- **Chat has a page of its own, laid out like a chat app.** Chat is now in
-  the sidebar. On a wide screen it lists every room down the left with its
-  newest message, and the open room has a proper header. In every room, a
-  person’s face now sits beside the first of their messages, level with
-  their name.
 
 <!-- latest:end -->
 
