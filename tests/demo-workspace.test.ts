@@ -170,7 +170,13 @@ describe('the demo workspace', () => {
         actor: owner,
       })
     ).json().issues as { title: string; dueOn: string | null }[];
-    const expected = demoDueDays(before, 'Pacific/Auckland');
+    // The server counts from its own moment: if midnight in Auckland falls
+    // between this test's two readings of the clock, either day is right.
+    const after = new Date();
+    const [first, second] = [before, after].map((at) => demoDueDays(at, 'Pacific/Auckland'));
+    const agrees = (due: ReadonlyMap<string, string>) =>
+      issues.every((issue) => issue.dueOn === (due.get(issue.title) ?? null));
+    const expected = second && agrees(second) ? second : first!;
     expect(expected.size).toBeGreaterThan(0);
     for (const issue of issues) expect(issue.dueOn).toBe(expected.get(issue.title) ?? null);
 
