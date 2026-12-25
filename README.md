@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **An issue shows who else is here, not you.** At the top of an issue, the
+  faces of the people online used to include your own, so on your own it
+  read 1 online beside your face. It now shows the others only, and Just you
+  when nobody else is online.
 - **On a phone, empty places take less room.** A place with nothing in it
   yet, like the comments on a new issue, says what goes there and offers the
   button that starts it. On a phone that card now has less space around it,
@@ -277,11 +281,6 @@ no write lost and nothing done twice.
   for your own amount, a note, a day and Log, two rows on every issue. It
   now shows the quick amounts with Other… beside them, which brings up the
   rest and puts you in the amount box.
-- **On a phone, an issue’s empty Attachments and Time spent say less.** On a
-  phone, an issue with nothing attached showed a tall box saying to drop a
-  file there or paste a screenshot, neither of which a touch screen does. It
-  now says only what you can do there, in a shorter box. The note beside Log
-  time, which was cut off as “What on (o”, now hints Note.
 
 <!-- latest:end -->
 

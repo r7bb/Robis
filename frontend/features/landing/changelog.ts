@@ -46,6 +46,16 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-25',
     area: 'Product',
+    title: 'An issue shows who else is here, not you',
+    brief:
+      'At the top of an issue, the faces of the people online used to include your own, so on your own it read 1 online beside your face. It now shows the others only, and Just you when nobody else is online.',
+    summary:
+      'The top of an issue shows who in the workspace is online, with a ring round anyone looking at this same issue. Your own face was among them, which said nothing new and took room on a phone; alone, it read 1 online. You are now left out of the faces, the count still includes you, and with nobody else online it says Just you. A face’s name now reads on this page rather than viewing this board, which was wrong on an issue.',
+    checked: 'Lint, typecheck and knip pass. Checked on robis.me after the deploy.',
+  },
+  {
+    date: '2026-12-25',
+    area: 'Product',
     title: 'On a phone, empty places take less room',
     brief:
       'A place with nothing in it yet, like the comments on a new issue, says what goes there and offers the button that starts it. On a phone that card now has less space around it, so the page under it comes sooner.',

@@ -58,7 +58,7 @@ export default function IssuePage() {
 
   // Read first, so this device is claimed for whoever is signed in and the
   // page's answers can be kept for them to open offline (C8).
-  useQuery({
+  const me = useQuery({
     ...meQuery(),
     retry: false,
   });
@@ -85,7 +85,15 @@ export default function IssuePage() {
             issueKey={data?.key}
           />
         }
-        toolbar={<PresenceBar users={presence} state={realtimeState} here={issueId} />}
+        toolbar={
+          // You are left out of the faces: alone here, it says Just you.
+          <PresenceBar
+            users={presence}
+            state={realtimeState}
+            here={issueId}
+            excludeUserId={me.data?.user.id}
+          />
+        }
         onDeleted={(projectId) =>
           router.replace(
             projectId ? boardHref(workspaceId, projectId) : `/workspaces/${workspaceId}`,

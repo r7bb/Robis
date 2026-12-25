@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **An issue shows who else is here, not you** (2026-12-25). At the top of
+  an issue, the faces of the people online used to include your own, so on
+  your own it read 1 online beside your face. It now shows the others only,
+  and Just you when nobody else is online.
 - **On a phone, empty places take less room** (2026-12-25). A place with
   nothing in it yet, like the comments on a new issue, says what goes there
   and offers the button that starts it. On a phone that card now has less

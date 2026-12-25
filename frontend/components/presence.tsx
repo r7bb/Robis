@@ -13,15 +13,15 @@ import { Avatar } from './ui/avatar.tsx';
  * two faces. One implementation now.
  */
 
-/** "Ada Lovelace" or "Ada Lovelace, viewing this board". */
+/** "Ada Lovelace" or "Ada Lovelace, on this page". */
 function describe(user: PresenceUser, here: string | null | undefined): string {
-  return here && user.location === here ? `${user.name}, viewing this board` : user.name;
+  return here && user.location === here ? `${user.name}, on this page` : user.name;
 }
 
 export function PresenceBar({
   users,
   state,
-  /** When set, users reporting this location get a "here" ring. */
+  /** When set, users reporting this location (the page’s issue) get a "here" ring. */
   here,
   /** Left out of the avatars, but still counted, when shown elsewhere already. */
   excludeUserId,
