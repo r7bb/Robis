@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **On a phone, logging time starts with the quick amounts** (2026-12-25).
+  Under Time spent, a phone showed the quick amounts (+15m, +30m, +1h) and
+  then a box for your own amount, a note, a day and Log, two rows on every
+  issue. It now shows the quick amounts with Other… beside them, which
+  brings up the rest and puts you in the amount box.
 - **On a phone, an issue’s empty Attachments and Time spent say less**
   (2026-12-25). On a phone, an issue with nothing attached showed a tall box
   saying to drop a file there or paste a screenshot, neither of which a

@@ -46,6 +46,16 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-25',
     area: 'Product',
+    title: 'On a phone, logging time starts with the quick amounts',
+    brief:
+      'Under Time spent, a phone showed the quick amounts (+15m, +30m, +1h) and then a box for your own amount, a note, a day and Log, two rows on every issue. It now shows the quick amounts with Other… beside them, which brings up the rest and puts you in the amount box.',
+    summary:
+      'Logging time on a phone is mostly a tap on +15m, +30m or +1h for today. The fields for anything else (an amount typed as 1h 30m, a note on what it went on, another day, and Log) took a second row under them on every issue, logged or not. On a phone they now wait behind an Other… button at the end of the quick amounts; pressing it shows them in place and moves to the amount box. From a wider screen up they show as before.',
+    checked: 'Lint, typecheck and knip pass. Checked on robis.me after the deploy.',
+  },
+  {
+    date: '2026-12-25',
+    area: 'Product',
     title: 'On a phone, an issue’s empty Attachments and Time spent say less',
     brief:
       'On a phone, an issue with nothing attached showed a tall box saying to drop a file there or paste a screenshot, neither of which a touch screen does. It now says only what you can do there, in a shorter box. The note beside Log time, which was cut off as “What on (o”, now hints Note.',

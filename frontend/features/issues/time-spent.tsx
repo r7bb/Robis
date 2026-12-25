@@ -9,7 +9,7 @@ import {
   type Role,
 } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { type FormEvent, useId, useState } from 'react';
+import { type FormEvent, type ReactNode, useId, useRef, useState } from 'react';
 import { call } from '../../lib/api.ts';
 import { localToday } from '../../lib/due-date.ts';
 import { estimateShare } from '../../lib/estimate.ts';
@@ -22,6 +22,10 @@ type IssueTime = ResponseOf<(typeof contracts)['time.forIssue']>;
 
 /** One press logs this much, today. */
 const QUICK = [15, 30, 60] as const;
+/** A quick amount: finger-sized on a touch screen, as small as the words with a mouse. */
+const QUICK_BUTTON =
+  'rounded-full border border-line px-2 py-0.5 text-xs text-muted transition-colors [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:px-3 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50';
+
 const FIELD =
   'rounded-md border border-line bg-surface px-2 py-1 text-xs text-content outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60';
 const QUIET =
@@ -95,6 +99,9 @@ export function TimeSpent({
   const [typed, setTyped] = useState('');
   const [note, setNote] = useState('');
   const [day, setDay] = useState(localToday());
+  // On a phone the quick amounts show alone until Other… asks for the rest.
+  const [other, setOther] = useState(false);
+  const durationField = useRef<HTMLInputElement>(null);
   const log = useMutation({
     // The quick buttons are for today, always; a typed entry takes the day picked.
     mutationFn: ({ minutes, spentOn }: { minutes: number; spentOn: string }) =>
@@ -152,47 +159,55 @@ export function TimeSpent({
               type="button"
               disabled={log.isPending}
               onClick={() => log.mutate({ minutes, spentOn: localToday() })}
-              // Finger-sized on a touch screen; as small as the words with a mouse.
-              className="rounded-full border border-line px-2 py-0.5 text-xs text-muted transition-colors [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:px-3 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50"
+              className={QUICK_BUTTON}
             >
               +{durationText(minutes)}
             </button>
           ))}
-          <input
-            value={typed}
-            onChange={(event) => setTyped(event.target.value)}
-            placeholder="1h 30m"
-            maxLength={32}
-            autoComplete="off"
-            aria-label="Time spent, such as 1h 30m"
-            aria-invalid={unreadable}
-            aria-describedby={unreadable ? hintId : undefined}
-            className={`${FIELD} w-20`}
-          />
-          <input
-            value={note}
-            onChange={(event) => setNote(event.target.value)}
-            // Short enough for the room a phone leaves it; its label says the rest.
-            placeholder="Note"
-            aria-label="What the time went on"
-            maxLength={200}
-            className={`${FIELD} min-w-0 flex-1`}
-          />
-          <input
-            type="date"
-            value={day}
-            max={localToday()}
-            onChange={(event) => setDay(event.target.value || localToday())}
-            aria-label="Day spent"
-            className={FIELD}
-          />
-          <button
-            type="submit"
-            disabled={typedMinutes === null || log.isPending}
-            className={`rounded-md bg-accent px-2.5 py-1 text-xs font-medium text-accent-contrast hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 ${SOLID_DISABLED}`}
+          <OtherAmount
+            open={other}
+            onOpen={() => {
+              setOther(true);
+              requestAnimationFrame(() => durationField.current?.focus());
+            }}
           >
-            Log
-          </button>
+            <input
+              ref={durationField}
+              value={typed}
+              onChange={(event) => setTyped(event.target.value)}
+              placeholder="1h 30m"
+              maxLength={32}
+              autoComplete="off"
+              aria-label="Time spent, such as 1h 30m"
+              aria-invalid={unreadable}
+              aria-describedby={unreadable ? hintId : undefined}
+              className={`${FIELD} w-20`}
+            />
+            <input
+              value={note}
+              onChange={(event) => setNote(event.target.value)}
+              // Short enough for the room a phone leaves it; its label says the rest.
+              placeholder="Note"
+              aria-label="What the time went on"
+              maxLength={200}
+              className={`${FIELD} min-w-0 flex-1`}
+            />
+            <input
+              type="date"
+              value={day}
+              max={localToday()}
+              onChange={(event) => setDay(event.target.value || localToday())}
+              aria-label="Day spent"
+              className={FIELD}
+            />
+            <button
+              type="submit"
+              disabled={typedMinutes === null || log.isPending}
+              className={`rounded-md bg-accent px-2.5 py-1 text-xs font-medium text-accent-contrast hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 ${SOLID_DISABLED}`}
+            >
+              Log
+            </button>
+          </OtherAmount>
         </form>
       ) : null}
       {log.isError || remove.isError ? (
@@ -207,6 +222,39 @@ export function TimeSpent({
         </p>
       ) : null}
     </section>
+  );
+}
+
+/**
+ * An amount of your own, a note and a day. On a phone they wait behind
+ * Other…, so the quick amounts (what a phone is mostly for) sit alone;
+ * from a wider screen up they always show.
+ */
+function OtherAmount({
+  open,
+  onOpen,
+  children,
+}: {
+  open: boolean;
+  onOpen: () => void;
+  children: ReactNode;
+}) {
+  const fieldsId = useId();
+  return (
+    <>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={fieldsId}
+        onClick={onOpen}
+        className={`${QUICK_BUTTON} sm:hidden ${open ? 'hidden' : ''}`}
+      >
+        Other…
+      </button>
+      <span id={fieldsId} className={open ? 'contents' : 'hidden sm:contents'}>
+        {children}
+      </span>
+    </>
   );
 }
 

@@ -2,6 +2,13 @@
   {
     "date": "2026-12-25",
     "area": "Product",
+    "title": "On a phone, logging time starts with the quick amounts",
+    "brief": "Under Time spent, a phone showed the quick amounts (+15m, +30m, +1h) and then a box for your own amount, a note, a day and Log, two rows on every issue. It now shows the quick amounts with Other… beside them, which brings up the rest and puts you in the amount box.",
+    "slug": "on-a-phone-logging-time-starts-with-the-quick-amounts"
+  },
+  {
+    "date": "2026-12-25",
+    "area": "Product",
     "title": "On a phone, an issue’s empty Attachments and Time spent say less",
     "brief": "On a phone, an issue with nothing attached showed a tall box saying to drop a file there or paste a screenshot, neither of which a touch screen does. It now says only what you can do there, in a shorter box. The note beside Log time, which was cut off as “What on (o”, now hints Note.",
     "slug": "on-a-phone-an-issues-empty-attachments-and-time-spent-say-less"
@@ -12,12 +19,5 @@
     "title": "On a phone, Search shows there are more kinds to pick",
     "brief": "The Search page’s seven kinds of result (All, Issues, Documents and so on) run past a phone’s edge, and nothing said Spaces and Meetings were there. The edge now fades while more lie beyond it, as a board’s columns and chat’s rooms do, and the kind you pick is scrolled into view.",
     "slug": "on-a-phone-search-shows-there-are-more-kinds-to-pick"
-  },
-  {
-    "date": "2026-12-25",
-    "area": "Product",
-    "title": "The Search page offers your recent searches",
-    "brief": "Recent searches were offered only by the search box in the top bar, which a phone does not show, so on a phone the Search screen started empty every time. It now lists your last five searches before you type, one tap to run again, with Clear beside them, and its box hint is short enough to fit.",
-    "slug": "the-search-page-offers-your-recent-searches"
   }
 ]

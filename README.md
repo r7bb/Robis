@@ -268,6 +268,11 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **On a phone, logging time starts with the quick amounts.** Under Time
+  spent, a phone showed the quick amounts (+15m, +30m, +1h) and then a box
+  for your own amount, a note, a day and Log, two rows on every issue. It
+  now shows the quick amounts with Other… beside them, which brings up the
+  rest and puts you in the amount box.
 - **On a phone, an issue’s empty Attachments and Time spent say less.** On a
   phone, an issue with nothing attached showed a tall box saying to drop a
   file there or paste a screenshot, neither of which a touch screen does. It
@@ -278,11 +283,6 @@ no write lost and nothing done twice.
   phone’s edge, and nothing said Spaces and Meetings were there. The edge
   now fades while more lie beyond it, as a board’s columns and chat’s rooms
   do, and the kind you pick is scrolled into view.
-- **The Search page offers your recent searches.** Recent searches were
-  offered only by the search box in the top bar, which a phone does not
-  show, so on a phone the Search screen started empty every time. It now
-  lists your last five searches before you type, one tap to run again, with
-  Clear beside them, and its box hint is short enough to fit.
 
 <!-- latest:end -->
 
