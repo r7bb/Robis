@@ -1,9 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  checklistLines,
-  checklistProgress,
-  toggleChecklistItem,
-} from '@robis/web/features/issues/checklist.ts';
+import { checklistLines, checklistProgress, toggleChecklistItem } from '@robis/shared';
 
 /** Checklists in an issue's description, as GitHub writes them. */
 describe('issue checklists', () => {

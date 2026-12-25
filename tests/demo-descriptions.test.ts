@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { DEMO_WORKSPACE } from '@robis/shared';
-import { checklistProgress } from '@robis/web/features/issues/checklist.ts';
+import { checklistProgress, DEMO_WORKSPACE } from '@robis/shared';
 
 /**
  * A few demo issues have words in them, so the first one a visitor opens

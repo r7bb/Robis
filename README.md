@@ -268,6 +268,11 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Board cards count their checklists, as they were meant to.** Since
+  checklists came in on 7 December, a card was meant to show how many items
+  were ticked, such as ☑ 2/4. It never did on the board, because the board’s
+  list of issues leaves descriptions out. The server now counts each
+  checklist and sends just the count.
 - **The demo’s first issues open with words in them.** Every issue in the
   demo opened on an empty description, so a visitor never saw what a written
   one looks like. The urgent bug is now written in the demo’s own bug
@@ -278,11 +283,6 @@ no write lost and nothing done twice.
   rested on it, so on a phone or for anyone who cannot tell colours apart it
   said nothing. Each card now names up to three labels beside their dots,
   then says how many more.
-- **Apostrophes are curly everywhere, and a straight one typed in a search
-  still finds them.** About a hundred and twenty bits of text still used a
-  straight apostrophe, most of them on What’s new, along with the header’s
-  What’s new link and a few hints in the app. All are curly now, and the
-  search boxes treat the two the same.
 
 <!-- latest:end -->
 

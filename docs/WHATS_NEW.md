@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Board cards count their checklists, as they were meant to**
+  (2026-12-25). Since checklists came in on 7 December, a card was meant to
+  show how many items were ticked, such as ☑ 2/4. It never did on the board,
+  because the board’s list of issues leaves descriptions out. The server now
+  counts each checklist and sends just the count.
 - **The demo’s first issues open with words in them** (2026-12-25). Every
   issue in the demo opened on an empty description, so a visitor never saw
   what a written one looks like. The urgent bug is now written in the demo’s

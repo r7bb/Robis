@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-25',
     area: 'Product',
+    title: 'Board cards count their checklists, as they were meant to',
+    brief:
+      'Since checklists came in on 7 December, a card was meant to show how many items were ticked, such as ☑ 2/4. It never did on the board, because the board’s list of issues leaves descriptions out. The server now counts each checklist and sends just the count.',
+    summary:
+      'When checklists in issue descriptions arrived, the plan was for each board card to show ☑ ticked of all beside its sub-issue count, and the note for that change said it did. Opening the demo’s navigation issue showed otherwise: the count lived only inside the issue. The card worked out the count from the description, and the board never had it, since the list of a project’s issues sends titles, dates and counts but not the words, to keep a board quick to load. Now the server reads each description while making the list, counts its checklist and sends only the two numbers. A card you have just changed still counts from its new words, so a tick shows at once.',
+    checked:
+      'A database test checks the board list sends the demo navigation’s 2 of 4, matches the issue page’s count for every issue, and still leaves descriptions out. A unit test checks a card prefers fresh words over the list’s count. Lint, typecheck and knip pass.',
+  },
+  {
+    date: '2026-12-25',
+    area: 'Product',
     title: 'The demo’s first issues open with words in them',
     brief:
       'Every issue in the demo opened on an empty description, so a visitor never saw what a written one looks like. The urgent bug is now written in the demo’s own bug template, and the navigation issue holds a checklist with two of four items ticked, so its card shows the count.',

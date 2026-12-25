@@ -159,6 +159,11 @@ export const issueContracts = {
             commentCount: z.number().int().default(0),
             /** Since when it has been in its status, for a card stuck there a while. */
             statusSince: timestamp,
+            /** Its description's checklist, ticked of all, for the card; null with none. */
+            checklist: z
+              .object({ done: z.number().int(), total: z.number().int() })
+              .nullable()
+              .default(null),
           }),
       ),
       nextCursor: z.string().nullable(),

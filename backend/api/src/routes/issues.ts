@@ -26,6 +26,7 @@ import {
   CLOSED_STATUSES,
   type CreateIssueInput,
   can,
+  checklistProgress,
   contracts,
   type DueFilter,
   type EstimateFilter,
@@ -514,6 +515,8 @@ export async function issueRoutes(
           loggedMinutes: sql<number>`coalesce((select sum(te.minutes) from ${timeEntries} te where te.issue_id = ${issues.id}), 0)::int`,
           commentCount: sql<number>`(select count(*) from ${comments} c where c.issue_id = ${issues.id})::int`,
           statusSince: statusSinceSql(),
+          // Read to count its checklist for the card; the words stay here.
+          description: issues.description,
         })
         .from(issues)
         .leftJoin(users, eq(users.id, issues.assigneeId))
@@ -523,7 +526,11 @@ export async function issueRoutes(
 
       const last = rows.at(-1);
       return {
-        issues: rows.map((r) => ({ ...r, key: `${project.key}-${r.number}` })),
+        issues: rows.map(({ description, ...r }) => ({
+          ...r,
+          key: `${project.key}-${r.number}`,
+          checklist: checklistProgress(description),
+        })),
         // A full page implies there may be more; a short page is the end.
         nextCursor: rows.length === query.limit && last ? encodeCursor(last.id) : null,
       };

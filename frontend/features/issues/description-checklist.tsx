@@ -1,8 +1,8 @@
 'use client';
 
+import { checklistLines, checklistProgress, toggleChecklistItem } from '@robis/shared';
 import { useEffect, useState } from 'react';
 import { LinkedText } from '../../components/linked-text.tsx';
-import { checklistLines, checklistProgress, toggleChecklistItem } from './checklist.ts';
 
 /**
  * A description with a checklist in it: its items as boxes to tick, each

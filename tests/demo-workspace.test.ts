@@ -2,6 +2,7 @@ import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
 import { runAutomationJobs } from '@robis/api/automation-runner';
 import { loadDocument } from '@robis/database';
 import {
+  checklistProgress,
   DEMO_ISSUE_LABELS,
   DEMO_MINE,
   DEMO_WORKSPACE,
@@ -241,6 +242,25 @@ describe('the demo workspace', () => {
     for (const issue of boardIssues) {
       expect(issue.description).toBe(written.get(issue.title) ?? null);
     }
+  });
+
+  test('the board list counts each card’s checklist without sending its description', async () => {
+    const { owner, made } = await makeDemo('Europe/London');
+    const listed = (
+      await request(`/workspaces/${made.workspace.id}/projects/${made.projectId}/issues`, {
+        actor: owner,
+      })
+    ).json().issues as { title: string; checklist: unknown; description?: unknown }[];
+    for (const issue of listed) {
+      expect(issue.description).toBeUndefined();
+      const own = DEMO_WORKSPACE.issues.find((i) => i.title === issue.title);
+      const words = own && 'description' in own ? own.description : null;
+      expect(issue.checklist).toEqual(checklistProgress(words));
+    }
+    expect(listed.find((i) => i.title === 'Draft the new navigation')?.checklist).toEqual({
+      done: 2,
+      total: 4,
+    });
   });
 
   test('it has a space with a question waiting for an answer, followed by its maker', async () => {

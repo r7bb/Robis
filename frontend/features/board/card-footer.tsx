@@ -11,9 +11,9 @@ import { type EstimateLine, estimateLine } from '../../lib/estimate.ts';
 import { type StuckMark, stuckMark } from '../../lib/time-in-status.ts';
 import { cardAwayLine } from '../../lib/time-off.ts';
 import { carriedChip } from '../cycles/cycle-days.ts';
-import { checklistProgress } from '../issues/checklist.ts';
 import { StatusEmoji } from '../status/status-emoji.tsx';
 import { blockedTitle, holdsUpChip } from './board-blocks.ts';
+import { cardChecklist } from './card-checklist.ts';
 import { cardLabels } from './card-labels.ts';
 import type { Progress } from './sub-issue-progress.ts';
 
@@ -49,6 +49,8 @@ export function CardFooter({
     carriedOver?: number;
     /** Its description, for the checklist in it, if any. */
     description?: string | null;
+    /** Its checklist count as the board list sent it, without the words. */
+    checklist?: { done: number; total: number } | null;
     /** Since when it has been in its status, as the server last said. */
     statusSince?: string | Date | null;
   };
@@ -79,7 +81,7 @@ export function CardFooter({
   const carried = carriedChip(issue.carriedOver ?? 0, finished);
   const time = estimateLine(issue.estimateMinutes, issue.loggedMinutes);
   const comments = issue.commentCount ?? 0;
-  const checklist = checklistProgress(issue.description);
+  const checklist = cardChecklist(issue);
   const stuck = stuckMark(issue.status, issue.statusSince);
   const holds = finished ? null : holdsUpChip(holdingUp);
   const quiet = nothingToSay([

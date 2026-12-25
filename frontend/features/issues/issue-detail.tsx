@@ -1,6 +1,6 @@
 'use client';
 
-import { type BodyOf, contracts, type IssueStatus } from '@robis/shared';
+import { type BodyOf, checklistProgress, contracts, type IssueStatus } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { type FormEvent, type ReactNode, useState } from 'react';
@@ -23,7 +23,6 @@ import { useAskSaphaAbout } from '../sapha/panel/sapha-panel-provider.tsx';
 import { IssueProposals } from '../workflows/issue-proposals.tsx';
 import { IssueAttachments } from './attachments.tsx';
 import { BlockedBy } from './blocked-by.tsx';
-import { checklistProgress } from './checklist.ts';
 import { CopyBranch } from './copy-branch.tsx';
 import { CopyKey } from './copy-key.tsx';
 import { CopyMarkdown } from './copy-markdown.tsx';

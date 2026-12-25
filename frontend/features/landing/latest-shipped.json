@@ -2,6 +2,13 @@
   {
     "date": "2026-12-25",
     "area": "Product",
+    "title": "Board cards count their checklists, as they were meant to",
+    "brief": "Since checklists came in on 7 December, a card was meant to show how many items were ticked, such as ☑ 2/4. It never did on the board, because the board’s list of issues leaves descriptions out. The server now counts each checklist and sends just the count.",
+    "slug": "board-cards-count-their-checklists-as-they-were-meant-to"
+  },
+  {
+    "date": "2026-12-25",
+    "area": "Product",
     "title": "The demo’s first issues open with words in them",
     "brief": "Every issue in the demo opened on an empty description, so a visitor never saw what a written one looks like. The urgent bug is now written in the demo’s own bug template, and the navigation issue holds a checklist with two of four items ticked, so its card shows the count.",
     "slug": "the-demos-first-issues-open-with-words-in-them"
@@ -12,12 +19,5 @@
     "title": "Cards name their labels instead of showing only a coloured dot",
     "brief": "A label on a board card was a coloured dot, named only when the pointer rested on it, so on a phone or for anyone who cannot tell colours apart it said nothing. Each card now names up to three labels beside their dots, then says how many more.",
     "slug": "cards-name-their-labels-instead-of-showing-only-a-coloured-dot"
-  },
-  {
-    "date": "2026-12-25",
-    "area": "Site",
-    "title": "Apostrophes are curly everywhere, and a straight one typed in a search still finds them",
-    "brief": "About a hundred and twenty bits of text still used a straight apostrophe, most of them on What’s new, along with the header’s What’s new link and a few hints in the app. All are curly now, and the search boxes treat the two the same.",
-    "slug": "apostrophes-are-curly-everywhere-and-a-straight-one-typed-in-a-search-still-finds-them"
   }
 ]

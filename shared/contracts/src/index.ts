@@ -9,6 +9,7 @@ export * from './avatars.ts';
 export * from './board-layout.ts';
 export * from './burn-up.ts';
 export * from './calendar.ts';
+export * from './checklist.ts';
 export * from './consent.ts';
 export * from './demo.ts';
 export * from './demo-workspace.ts';
