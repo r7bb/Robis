@@ -27,15 +27,15 @@ export const DEMO_WORKSPACE = {
   ] satisfies readonly DemoIssue[],
   document: {
     title: 'Relaunch plan',
-    body: `Relaunch plan
+    body: `# Relaunch plan
 
-What we are doing
+## What we are doing
 A simpler website: fewer pages, clearer words, and a contact form that works on a phone.
 
-Who decides what
+## Who decides what
 Copy and pages: the board. Anything that needs talking through: the #relaunch channel. Anything that needs everyone at once: the weekly check-in.
 
-Open questions
+## Open questions
 1. Do the old blog posts move across, or stay where they are?
 2. Who signs off the pricing page?
 

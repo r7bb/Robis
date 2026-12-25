@@ -57,7 +57,7 @@ export function DocumentHistory({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="rounded-md px-2 py-1 text-xs text-muted transition-colors hover:bg-raised hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+        className="-ml-2 rounded-md px-2 py-1 text-xs text-muted transition-colors hover:bg-raised hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
       >
         History
       </button>

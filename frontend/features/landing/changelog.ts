@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-25',
     area: 'Product',
+    title: 'The demo document shows its contents',
+    brief:
+      'The demo workspace’s “Relaunch plan” now writes its title and sections as headings, so its contents list appears, and a document’s History button lines up with the status above it.',
+    summary:
+      'A document turns lines starting with # into a contents list you can jump by, and the page says so under the text. The demo workspace’s “Relaunch plan” wrote its sections as plain lines, so a visitor trying Robis never saw that list. Its title and sections are now headings, so the contents appear as soon as it opens. On every document, the History button under the title now lines its word up with “Connected” above it instead of sitting a little to the right.',
+    checked:
+      'Written test first: the demo document’s outline is the title and its three sections, and the History button takes back its padding with a matching margin. Lint, typecheck, knip and docs links pass.',
+  },
+  {
+    date: '2026-12-25',
+    area: 'Product',
     title: 'Chat bubbles keep off the edges',
     brief:
       'In a room or a direct conversation, messages now keep a margin from the sides that grows with the width, so on a wide screen they no longer run to the edges.',

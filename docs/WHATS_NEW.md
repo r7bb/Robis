@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The demo document shows its contents** (2026-12-25). The demo
+  workspace’s “Relaunch plan” now writes its title and sections as headings,
+  so its contents list appears, and a document’s History button lines up
+  with the status above it.
 - **Chat bubbles keep off the edges** (2026-12-25). In a room or a direct
   conversation, messages now keep a margin from the sides that grows with
   the width, so on a wide screen they no longer run to the edges.
