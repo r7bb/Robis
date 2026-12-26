@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The Feed’s Replies button, Your day and the weekly check-in follow the
+  chosen language** (2026-12-26). With Spanish chosen, the Feed still showed
+  the Replies button in the post box, the Your day card and the weekly
+  check-in in English. They now read in Spanish, and the count of what else
+  is due says one or many as it should.
 - **Trying Robis on a phone, the tabs can be put in your order**
   (2026-12-26). The order of the five tabs along the foot of a phone is set
   under Account, Phone tabs. Someone trying Robis for a day could not see

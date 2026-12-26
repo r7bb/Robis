@@ -3,6 +3,7 @@
 import { LightningIcon } from '@phosphor-icons/react';
 import Link from 'next/link';
 import { useEffect, useId, useRef, useState } from 'react';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { useSavedReplies } from './use-saved-replies.ts';
 
 /**
@@ -34,6 +35,7 @@ export function ReplyPicker({
   disabled?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  const { t } = useT();
   const replies = useSavedReplies();
   const menuId = useId();
   const wrap = useRef<HTMLDivElement>(null);
@@ -67,17 +69,17 @@ export function ReplyPicker({
           if (!open) void replies.refetch();
           setOpen(!open);
         }}
-        title="Saved replies"
+        title={t('replies.title')}
         className={LOOKS[look]}
       >
         {look === 'icon' ? (
           <>
             <LightningIcon size={16} aria-hidden="true" />
             {/* The word stays for its name, and for anything that finds the button by it. */}
-            <span className="sr-only">Replies</span>
+            <span className="sr-only">{t('replies.button')}</span>
           </>
         ) : (
-          'Replies'
+          t('replies.button')
         )}
       </button>
       {open ? (
@@ -88,11 +90,11 @@ export function ReplyPicker({
             above ? 'bottom-full mb-2' : 'top-full mt-1'
           }`}
         >
-          <p className="px-2.5 pb-1 pt-0.5 text-[11px] font-medium text-faint">Saved replies</p>
+          <p className="px-2.5 pb-1 pt-0.5 text-[11px] font-medium text-faint">
+            {t('replies.title')}
+          </p>
           {list.length === 0 ? (
-            <p className="px-2.5 py-1.5 text-sm text-muted">
-              None yet. Keep words you use again on Account, and they appear here.
-            </p>
+            <p className="px-2.5 py-1.5 text-sm text-muted">{t('replies.none')}</p>
           ) : (
             <ul className="max-h-60 overflow-y-auto overscroll-contain">
               {list.map((reply) => (

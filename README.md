@@ -268,6 +268,11 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **The Feed’s Replies button, Your day and the weekly check-in follow the
+  chosen language.** With Spanish chosen, the Feed still showed the Replies
+  button in the post box, the Your day card and the weekly check-in in
+  English. They now read in Spanish, and the count of what else is due says
+  one or many as it should.
 - **Trying Robis on a phone, the tabs can be put in your order.** The order
   of the five tabs along the foot of a phone is set under Account, Phone
   tabs. Someone trying Robis for a day could not see it, though it is kept
@@ -276,10 +281,6 @@ no write lost and nothing done twice.
   Spanish, the Feed’s heading, its Following, Everyone and Saved tabs, and
   the box for a new post (Photo, Poll, Story, Post) now follow the language
   chosen. The posts themselves stay in the words their authors wrote.
-- **The phone’s tab bar speaks Spanish too.** Someone reading Robis in
-  Spanish saw the sidebar in Spanish on a computer, but the five tabs along
-  the bottom of a phone stayed in English. They now follow the language
-  chosen, as the sidebar does.
 
 <!-- latest:end -->
 
