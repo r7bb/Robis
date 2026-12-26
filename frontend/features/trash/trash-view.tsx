@@ -32,7 +32,16 @@ function refusal(error: unknown): MessageKey {
  * one back to its board, delete one for good, or empty the lot. Only for
  * whoever may delete issues; the page says so to anyone else.
  */
-export function TrashView({ workspaceId, allowed }: { workspaceId: string; allowed: boolean }) {
+export function TrashView({
+  workspaceId,
+  allowed,
+  mayPurge,
+}: {
+  workspaceId: string;
+  allowed: boolean;
+  /** Whether this person may delete for good: an admin’s, not a member’s. */
+  mayPurge: boolean;
+}) {
   const { t, plural } = useT();
   const queryClient = useQueryClient();
   const [back, setBack] = useState<{ id: string; key: string } | null>(null);
@@ -82,13 +91,15 @@ export function TrashView({ workspaceId, allowed }: { workspaceId: string; allow
                 ? t('trash.showingSome', { shown: items.length, total })
                 : plural('trash.count', total)}
             </p>
-            <DeleteButton
-              kind="selection"
-              name={plural('trash.everything', total)}
-              cascade={t('trash.emptyCascade')}
-              buttonText={t('trash.emptyAll')}
-              onConfirm={() => empty.mutateAsync().then(() => undefined)}
-            />
+            {mayPurge ? (
+              <DeleteButton
+                kind="selection"
+                name={plural('trash.everything', total)}
+                cascade={t('trash.emptyCascade')}
+                buttonText={t('trash.emptyAll')}
+                onConfirm={() => empty.mutateAsync().then(() => undefined)}
+              />
+            ) : null}
           </div>
           <ul className="space-y-2.5">
             {items.map((item) => (
@@ -96,6 +107,7 @@ export function TrashView({ workspaceId, allowed }: { workspaceId: string; allow
                 <TrashRow
                   workspaceId={workspaceId}
                   item={item}
+                  mayPurge={mayPurge}
                   onBack={(issue) => {
                     setBack(issue);
                     void refresh();
@@ -114,11 +126,13 @@ export function TrashView({ workspaceId, allowed }: { workspaceId: string; allow
 function TrashRow({
   workspaceId,
   item,
+  mayPurge,
   onBack,
   onGone,
 }: {
   workspaceId: string;
   item: Item;
+  mayPurge: boolean;
   onBack: (issue: { id: string; key: string }) => void;
   onGone: () => void;
 }) {
@@ -166,13 +180,15 @@ function TrashRow({
           >
             {restore.isPending ? t('trash.restoring') : t('trash.restore')}
           </Button>
-          <DeleteButton
-            kind="issue"
-            name={`${item.key} · ${item.title}`}
-            cascade={t('trash.purgeCascade')}
-            menuLabel={t('trash.purge')}
-            onConfirm={() => purge.mutateAsync()}
-          />
+          {mayPurge ? (
+            <DeleteButton
+              kind="issue"
+              name={`${item.key} · ${item.title}`}
+              cascade={t('trash.purgeCascade')}
+              menuLabel={t('trash.purge')}
+              onConfirm={() => purge.mutateAsync()}
+            />
+          ) : null}
         </div>
       </div>
       {stuck ? (

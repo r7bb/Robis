@@ -19,15 +19,37 @@ import {
   requireAuth,
   requireMembership,
 } from '../plugins/authz.ts';
+import { rateLimit } from '../plugins/rate-limit.ts';
 
 /**
  * The Trash: deleted issues wait here for 30 days. Whoever may delete an
  * issue may see what is here, bring one back, or delete it for good; the
  * workspace's own items only, never another's.
  */
+const RESTORES_PER_MINUTE = 30;
+const PURGES_PER_MINUTE = 30;
+
 export async function trashRoutes(app: FastifyInstance, opts: { db: Database }) {
   const { db } = opts;
   const mayDelete = { preHandler: [requireAuth, requireMembership(db, 'issue:delete')] };
+  // Restoring is heavy (many tables in one change), so it is paced.
+  const mayRestore = {
+    preHandler: [
+      requireAuth,
+      requireMembership(db, 'issue:delete'),
+      rateLimit({ name: 'trash-restores', limit: RESTORES_PER_MINUTE, windowMs: 60_000 }),
+    ],
+  };
+  // Deleting for good is past undoing, so it is an admin's, as deleting a
+  // board is: never a member's or an agent's, whose deletes the Trash is
+  // there to catch.
+  const mayPurge = {
+    preHandler: [
+      requireAuth,
+      requireMembership(db, 'project:delete'),
+      rateLimit({ name: 'trash-purges', limit: PURGES_PER_MINUTE, windowMs: 60_000 }),
+    ],
+  };
 
   serve(app, contracts['trash.list'], mayDelete, async (request) => {
     const { workspaceId } = currentMembership(request);
@@ -74,7 +96,7 @@ export async function trashRoutes(app: FastifyInstance, opts: { db: Database }) 
     };
   });
 
-  serve(app, contracts['trash.restore'], mayDelete, async (request, { params: { issueId } }) => {
+  serve(app, contracts['trash.restore'], mayRestore, async (request, { params: { issueId } }) => {
     const { workspaceId } = currentMembership(request);
     if (!isUuid(issueId)) throw ApiError.notFound('That issue is not in the Trash');
     const actor = { ...auditActor(request), id: currentUser(request).id };
@@ -91,7 +113,7 @@ export async function trashRoutes(app: FastifyInstance, opts: { db: Database }) 
     return { issue };
   });
 
-  serve(app, contracts['trash.purge'], mayDelete, async (request, { params: { issueId } }) => {
+  serve(app, contracts['trash.purge'], mayPurge, async (request, { params: { issueId } }) => {
     const { workspaceId } = currentMembership(request);
     if (!isUuid(issueId)) throw ApiError.notFound('That issue is not in the Trash');
     await db.transaction(async (tx) => {
@@ -111,7 +133,7 @@ export async function trashRoutes(app: FastifyInstance, opts: { db: Database }) 
     return undefined;
   });
 
-  serve(app, contracts['trash.empty'], mayDelete, async (request) => {
+  serve(app, contracts['trash.empty'], mayPurge, async (request) => {
     const { workspaceId } = currentMembership(request);
     const purged = await db.transaction(async (tx) => {
       const gone = await purgeTrashed(tx, eq(trashedIssues.workspaceId, workspaceId));

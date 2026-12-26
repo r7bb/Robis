@@ -99,6 +99,7 @@ function facts(overrides: Partial<RestoreFacts> = {}): RestoreFacts {
   return {
     restorerId: RESTORER,
     users: new Set([ADA, BOB]),
+    liveUsers: new Set([ADA, BOB]),
     members: new Set([ADA, BOB]),
     labels: new Set([BUG, OLD_LABEL]),
     issues: new Set([OTHER, GONE_ISSUE, CHILD]),
@@ -170,6 +171,18 @@ describe('bringing an issue back', () => {
     expect(plan.lists.attachments.find((a) => a.id === 'f2')?.uploader_id).toBeNull();
     expect(plan.lists.relations[0]?.created_by).toBe(BOB);
     expect(plan.lists.blocks[0]?.created_by).toBeNull();
+  });
+
+  test('an account deleted while it waited leaves its words, but not its reactions or notes', () => {
+    const plan = planRestore(snapshot(), facts({ liveUsers: new Set([BOB]) }));
+    expect(plan.lists.comments).toHaveLength(2);
+    expect(plan.lists.commentReactions.map((r) => r.user_id)).not.toContain(ADA);
+    expect(plan.lists.timeEntries.find((t) => t.id === 't2')).toMatchObject({
+      minutes: 15,
+      note: null,
+    });
+    expect(plan.lists.timeEntries.find((t) => t.id === 't1')?.note).toBe('Looked into it');
+    expect(plan.lists.threadLinks.map((l) => l.linked_by)).not.toContain(ADA);
   });
 
   test('a pin by someone gone is cleared, the comment kept', () => {

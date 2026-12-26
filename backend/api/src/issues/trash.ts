@@ -10,6 +10,7 @@ import {
   issues,
   labels,
   milestones,
+  pgErrorCode,
   projects,
   queueKeysPurge,
   queueTrashedFilePurge,
@@ -103,7 +104,7 @@ async function assertFree(tx: Tx, item: Trashed, projectId: string) {
 
 const idSet = (rows: readonly { id: string }[]) => new Set(rows.map((row) => row.id));
 
-/** Ids of `table` in this workspace among `ids`, optionally on one board. */
+/** Ids of `table` in this workspace among `ids`, each held until the change ends. */
 async function existing(
   tx: Executor,
   table: typeof labels | typeof customers | typeof spaceThreads | typeof issues,
@@ -115,7 +116,10 @@ async function existing(
     await tx
       .select({ id: table.id })
       .from(table)
-      .where(and(eq(table.workspaceId, workspaceId), inArray(table.id, [...ids]))),
+      .where(and(eq(table.workspaceId, workspaceId), inArray(table.id, [...ids])))
+      // Held until the restore is written, so none goes in between.
+      .orderBy(asc(table.id))
+      .for('share'),
   );
 }
 
@@ -246,7 +250,10 @@ async function factsFor(
   const above = parent[0] ? await treeAbove(tx, item.workspaceId, parent[0].id) : new Set();
   const subIssues = await freeOf(tx, at, item.snapshot.subIssueIds, 'parent');
   const people = refs.users.length
-    ? await tx.select({ id: users.id }).from(users).where(inArray(users.id, refs.users))
+    ? await tx
+        .select({ id: users.id, deletedAt: users.deletedAt })
+        .from(users)
+        .where(inArray(users.id, refs.users))
     : [];
   const members = refs.users.length
     ? await tx
@@ -262,6 +269,7 @@ async function factsFor(
   return {
     restorerId,
     users: idSet(people),
+    liveUsers: idSet(people.filter((person) => person.deletedAt === null)),
     members: idSet(members),
     labels: await existing(tx, labels, item.workspaceId, refs.labels),
     issues: await existing(tx, issues, item.workspaceId, refs.issues),
@@ -328,6 +336,8 @@ async function relink(
   }
 }
 
+const UNIQUE_VIOLATION = '23505';
+
 /**
  * Bring an issue back from the Trash onto its board, as the same issue
  * with the same key, with what still makes sense of what it had, in the
@@ -344,10 +354,24 @@ export async function restoreFromTrash(
   await assertFree(tx, item, projectId);
   const plan = planRestore(item.snapshot, await factsFor(tx, item, projectId, actor.id));
 
-  await insertRows(tx, issues, [{ ...plan.issue, project_id: projectId }], true);
+  // Every row goes back into this workspace, whatever the copy says.
+  const ours = (row: SnapshotRow): SnapshotRow =>
+    'workspace_id' in row ? { ...row, workspace_id: item.workspaceId } : row;
+  await insertRows(
+    tx,
+    issues,
+    [ours({ ...plan.issue, project_id: projectId, workspace_id: item.workspaceId })],
+    true,
+  ).catch((error: unknown) => {
+    // Taken in the moment since it was checked: refused plainly, as then.
+    if (pgErrorCode(error) === UNIQUE_VIOLATION) {
+      throw ApiError.conflict('Another issue has its id or number now', 'issue_taken');
+    }
+    throw error;
+  });
   for (const list of SNAPSHOT_LISTS) {
     if (list === 'blocks') continue;
-    await insertRows(tx, LIST_TABLES[list], plan.lists[list]);
+    await insertRows(tx, LIST_TABLES[list], plan.lists[list].map(ours));
   }
   await restoreBlocks(tx, item.workspaceId, item.issueId, plan.lists.blocks);
   await relink(tx, item.workspaceId, item.issueId, plan);
@@ -451,7 +475,8 @@ export async function forgetInTrash(tx: Executor, userId: string) {
   const rows = await tx
     .select({ issueId: trashedIssues.issueId, snapshot: trashedIssues.snapshot })
     .from(trashedIssues)
-    .where(sql`${trashedIssues.snapshot}::text like ${`%${userId}%`}`);
+    .where(sql`${trashedIssues.snapshot}::text like ${`%${userId}%`}`)
+    .for('update');
   for (const row of rows) {
     await tx
       .update(trashedIssues)

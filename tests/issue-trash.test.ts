@@ -304,4 +304,19 @@ describe('who may', () => {
     await t.remove(issue.id, member);
     expect((await t.restore(issue.id, member)).statusCode).toBe(200);
   });
+
+  test('a member may not delete for good or empty it: that is an admin’s', async () => {
+    const t = await team();
+    const member = await createActor('Member');
+    await addMember(t.owner, t.workspace.id, member, 'MEMBER');
+    const issue = await t.file('Still wanted, maybe');
+    await t.remove(issue.id, member);
+    expect((await t.purge(issue.id, member)).statusCode).toBe(403);
+    const emptied = await request(`/workspaces/${t.workspace.id}/trash`, {
+      method: 'DELETE',
+      actor: member,
+    });
+    expect(emptied.statusCode).toBe(403);
+    expect((await t.trash()).json().total).toBe(1);
+  });
 });

@@ -95,6 +95,11 @@ async function settleWorkspace(tx: Tx, userId: string, decision: Decision) {
 
 /** Empty the account of everything personal; the row stays for its work. */
 async function emptyAccount(tx: Tx, userId: string) {
+  // Deleted issues waiting in the Trash lose the same marks first, their rows
+  // held, so a restore under way finishes before the live tables are emptied
+  // and one after reads the emptied copy. (A restore also leaves out what a
+  // deleted account did as a person, whatever the copy says.)
+  await forgetInTrash(tx, userId);
   const [account] = await tx
     .select({ avatarKind: users.avatarKind, avatarRef: users.avatarRef })
     .from(users)
@@ -153,9 +158,6 @@ async function emptyAccount(tx: Tx, userId: string) {
   // Time they logged stays as the workspace's record of the work, under
   // "Deleted user"; the notes on it are their own words and go.
   await tx.update(timeEntries).set({ note: null }).where(eq(timeEntries.userId, userId));
-  // Deleted issues waiting in the Trash lose the same marks, so bringing
-  // one back cannot bring them back either.
-  await forgetInTrash(tx, userId);
 
   const tag = userId.replace(/-/g, '');
   await tx

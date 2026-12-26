@@ -140,6 +140,12 @@ export type RestoreFacts = {
   restorerId: string;
   /** Accounts that still exist, deleted or not: authors keep their words. */
   users: ReadonlySet<string>;
+  /**
+   * Accounts that exist and were never deleted. What a deleted account
+   * leaves behind as a person (reactions, links it made, notes on its time)
+   * stays erased, even if the issue was in the Trash when it went.
+   */
+  liveUsers: ReadonlySet<string>;
   /** People (or agents) still members of the workspace. */
   members: ReadonlySet<string>;
   labels: ReadonlySet<string>;
@@ -248,7 +254,7 @@ export function planRestore(snapshot: IssueSnapshot, facts: RestoreFacts): Resto
       ]),
       commentReactions: standing(snapshot.commentReactions, [
         ['comment_id', commentIds],
-        ['user_id', facts.users],
+        ['user_id', facts.liveUsers],
       ]),
       attachments: snapshot.attachments
         .filter(onKeptComment)
@@ -261,10 +267,14 @@ export function planRestore(snapshot: IssueSnapshot, facts: RestoreFacts): Resto
       customerRequests: standing(snapshot.customerRequests, [['customer_id', facts.customers]]).map(
         byWhom,
       ),
-      timeEntries: standing(snapshot.timeEntries, [['user_id', facts.users]]),
+      // The time stays, as it does on a live issue; a deleted account's note does not.
+      timeEntries: standing(snapshot.timeEntries, [['user_id', facts.users]]).map((row) => {
+        const user = str(row, 'user_id');
+        return user !== null && facts.liveUsers.has(user) ? row : { ...row, note: null };
+      }),
       threadLinks: standing(snapshot.threadLinks, [
         ['thread_id', facts.threads],
-        ['linked_by', facts.users],
+        ['linked_by', facts.liveUsers],
       ]),
       pullRequests: [...snapshot.pullRequests],
       // An import mark belongs to the board it was imported on.

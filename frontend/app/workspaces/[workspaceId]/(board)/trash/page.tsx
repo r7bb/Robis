@@ -1,5 +1,6 @@
 'use client';
 
+import { can } from '@robis/shared';
 import { TrashView } from '../../../../../features/trash/trash-view.tsx';
 import { PageFrame, useWorkspaceRole } from '../../../../../features/workspace/page-frame.tsx';
 import { useT } from '../../../../../lib/i18n/locale-context.tsx';
@@ -11,7 +12,13 @@ export default function TrashPage() {
   const { t } = useT();
   return (
     <PageFrame title={t('nav.trash')} lead={t('trash.lead')}>
-      {role ? <TrashView workspaceId={workspaceId} allowed={may(role, 'deleteIssue')} /> : null}
+      {role ? (
+        <TrashView
+          workspaceId={workspaceId}
+          allowed={may(role, 'deleteIssue')}
+          mayPurge={can(role, 'project:delete')}
+        />
+      ) : null}
     </PageFrame>
   );
 }
