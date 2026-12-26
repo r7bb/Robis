@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Emails arrive in your language** (2026-12-26). With Spanish kept on your
+  account, every email Robis sends you now arrives in Spanish: sign-in
+  warnings, links, invitations, mentions and both summaries.
 - **The Agents page, planning a project and importing issues speak Spanish**
   (2026-12-26). With Spanish chosen under Account, the Agents page, the Plan
   a project wizard and the Import issues page now read in Spanish.

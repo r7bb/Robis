@@ -17,6 +17,8 @@ import {
   digestMail,
   linkFor,
   type Mailer,
+  type MailLocale,
+  mailLocaleOf,
   mentionMail,
   type NotificationLine,
 } from '@robis/mailer';
@@ -153,17 +155,21 @@ export function lineOf(webOrigin: string, row: Row): NotificationLine {
 }
 
 /**
- * The address to mail, if the person confirmed it. Mail for an address not
- * confirmed is passed over, not kept for later: by the time it is, the news
- * is in the app, and a pile of old mail arriving at once helps nobody.
+ * The address to mail, if the person confirmed it, and the language they
+ * keep. Mail for an address not confirmed is passed over, not kept for
+ * later: by the time it is, the news is in the app, and a pile of old mail
+ * arriving at once helps nobody.
  */
-async function confirmedAddress(db: Executor, userId: string): Promise<string | null> {
+async function confirmedAddress(
+  db: Executor,
+  userId: string,
+): Promise<{ email: string; locale: MailLocale } | null> {
   const [user] = await db
-    .select({ email: users.email, verifiedAt: users.emailVerifiedAt })
+    .select({ email: users.email, verifiedAt: users.emailVerifiedAt, locale: users.locale })
     .from(users)
     .where(eq(users.id, userId))
     .limit(1);
-  return user?.verifiedAt ? user.email : null;
+  return user?.verifiedAt ? { email: user.email, locale: mailLocaleOf(user.locale) } : null;
 }
 
 /** Of these rows, those whose kind is still on by email for their person: one lookup a kind. */
@@ -205,7 +211,12 @@ export function notificationMailHandlers(deps: { mailer: Mailer; webOrigin: stri
       const token = await issueUnsubscribeToken(db, row.userId, [row.kind as NotificationKind]);
       const { kind: _kind, ...line } = lineOf(webOrigin, row);
       await mailer.send(
-        mentionMail(to, line, { unsubscribe: linkFor(webOrigin, '/unsubscribe', token), settings }),
+        mentionMail(
+          to.email,
+          line,
+          { unsubscribe: linkFor(webOrigin, '/unsubscribe', token), settings },
+          to.locale,
+        ),
       );
       await markEmailed(db, [row.id]);
     },
@@ -226,9 +237,10 @@ export function notificationMailHandlers(deps: { mailer: Mailer; webOrigin: stri
       const token = await issueUnsubscribeToken(db, userId, kinds);
       await mailer.send(
         digestMail(
-          to,
+          to.email,
           rows.map((row) => lineOf(webOrigin, row)),
           { unsubscribe: linkFor(webOrigin, '/unsubscribe', token), settings },
+          to.locale,
         ),
       );
       await markDigestSent(db, userId, day, digest.notificationIds);

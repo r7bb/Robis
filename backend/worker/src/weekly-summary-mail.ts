@@ -9,7 +9,14 @@ import {
   type WeeklyWorkspace,
   weekOf,
 } from '@robis/database';
-import { linkFor, type Mailer, type WeeklySection, weeklySummaryMail } from '@robis/mailer';
+import {
+  linkFor,
+  type Mailer,
+  type MailLocale,
+  mailLocaleOf,
+  type WeeklySection,
+  weeklySummaryMail,
+} from '@robis/mailer';
 import { durationText } from '@robis/shared';
 import { eq } from 'drizzle-orm';
 import type { Handlers } from './runner.ts';
@@ -21,20 +28,24 @@ import type { Handlers } from './runner.ts';
  * second copy rather than none.
  */
 
-/** The address to mail, if the person still wants the summary and confirmed it. */
-async function wantedAt(db: Executor, userId: string): Promise<string | null> {
+/** The address to mail and its language, if the person still wants the summary and confirmed it. */
+async function wantedAt(
+  db: Executor,
+  userId: string,
+): Promise<{ email: string; locale: MailLocale } | null> {
   const [user] = await db
     .select({
       email: users.email,
       verifiedAt: users.emailVerifiedAt,
       wanted: users.weeklySummary,
       deletedAt: users.deletedAt,
+      locale: users.locale,
     })
     .from(users)
     .where(eq(users.id, userId))
     .limit(1);
   if (!user?.wanted || !user.verifiedAt || user.deletedAt) return null;
-  return user.email;
+  return { email: user.email, locale: mailLocaleOf(user.locale) };
 }
 
 function sectionOf(webOrigin: string, workspace: WeeklyWorkspace): WeeklySection {
@@ -73,13 +84,14 @@ export function weeklySummaryHandlers(deps: { mailer: Mailer; webOrigin: string 
       const token = await issueUnsubscribeToken(db, userId, ['weekly_summary']);
       await mailer.send(
         weeklySummaryMail(
-          to,
+          to.email,
           { week, today: now.toISOString().slice(0, 10) },
           sections.map((workspace) => sectionOf(webOrigin, workspace)),
           {
             unsubscribe: linkFor(webOrigin, '/unsubscribe', token),
             settings: `${webOrigin}/account#weekly-summary`,
           },
+          to.locale,
         ),
       );
       await markWeeklySummarySent(db, userId, week);

@@ -268,16 +268,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Emails arrive in your language.** With Spanish kept on your account,
+  every email Robis sends you now arrives in Spanish: sign-in warnings,
+  links, invitations, mentions and both summaries.
 - **The Agents page, planning a project and importing issues speak
   Spanish.** With Spanish chosen under Account, the Agents page, the Plan a
   project wizard and the Import issues page now read in Spanish.
 - **Your language follows your account to every device.** The language you
   choose under Account is now kept on your account, so a phone or another
   computer you sign in on speaks it too.
-- **Direct messages, polls and the last everyday screens speak Spanish.**
-  With Spanish chosen under Account, direct messages, polls in a room, quick
-  capture, the whiteboard, the empty pages and the small words around the
-  sidebar now read in Spanish.
 
 <!-- latest:end -->
 

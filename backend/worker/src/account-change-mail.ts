@@ -1,6 +1,12 @@
 import { issueAuthToken, ttlMinutesFor } from '@robis/auth';
 import { type AccountChangeMailPayload, MAIL_ACCOUNT_CHANGE_JOB, users } from '@robis/database';
-import { accountChangeMail, isMailedAccountChange, linkFor, type Mailer } from '@robis/mailer';
+import {
+  accountChangeMail,
+  isMailedAccountChange,
+  linkFor,
+  type Mailer,
+  mailLocaleOf,
+} from '@robis/mailer';
 import { eq } from 'drizzle-orm';
 import type { Handlers } from './runner.ts';
 
@@ -22,6 +28,7 @@ export function accountChangeMailHandlers(deps: { mailer: Mailer; webOrigin: str
           email: users.email,
           deletedAt: users.deletedAt,
           verifiedAt: users.emailVerifiedAt,
+          locale: users.locale,
         })
         .from(users)
         .where(eq(users.id, change.userId))
@@ -36,6 +43,7 @@ export function accountChangeMailHandlers(deps: { mailer: Mailer; webOrigin: str
           { change: change.change, at: new Date(change.at), name: change.name },
           linkFor(webOrigin, '/not-me', token),
           ttlMinutesFor('not_me'),
+          mailLocaleOf(user.locale),
         ),
       );
     },

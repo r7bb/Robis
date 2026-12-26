@@ -19,6 +19,7 @@ import {
 import {
   linkFor,
   type Mailer,
+  mailLocaleOf,
   newDeviceMail,
   passwordResetMail,
   signupExistingMail,
@@ -26,13 +27,17 @@ import {
   verifyEmailMail,
   workspaceInvitationMail,
 } from '@robis/mailer';
-import { eq } from 'drizzle-orm';
+import { and, eq, isNotNull, isNull } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
 import { accountChangeMailHandlers } from './account-change-mail.ts';
 import { emailChangeMailHandlers } from './email-change-mail.ts';
 import { notificationMailHandlers } from './notification-mail.ts';
 import type { Handlers } from './runner.ts';
 import { tokenExpiryMailHandlers } from './token-expiry.ts';
 import { weeklySummaryHandlers } from './weekly-summary-mail.ts';
+
+/** An account behind an invited address, whose language its invitation is written in. */
+const invitees = alias(users, 'invitees');
 
 /** How long a link to finish signing up works. */
 export const SIGNUP_LINK_MINUTES = 24 * 60;
@@ -64,7 +69,7 @@ export function mailHandlers(deps: { mailer: Mailer; webOrigin: string }): Handl
     [MAIL_PASSWORD_RESET_JOB]: async (payload, { db }) => {
       const { userId } = payload as AccountMailPayload;
       const [user] = await db
-        .select({ email: users.email })
+        .select({ email: users.email, locale: users.locale })
         .from(users)
         .where(eq(users.id, userId))
         .limit(1);
@@ -78,6 +83,7 @@ export function mailHandlers(deps: { mailer: Mailer; webOrigin: string }): Handl
           user.email,
           linkFor(webOrigin, '/reset-password', token),
           ttlMinutesFor('password_reset'),
+          mailLocaleOf(user.locale),
         ),
       );
     },
@@ -93,6 +99,7 @@ export function mailHandlers(deps: { mailer: Mailer; webOrigin: string }): Handl
           browser: sessions.userAgent,
           at: sessions.createdAt,
           email: users.email,
+          locale: users.locale,
         })
         .from(sessions)
         .innerJoin(users, eq(users.id, sessions.userId))
@@ -107,6 +114,7 @@ export function mailHandlers(deps: { mailer: Mailer; webOrigin: string }): Handl
           { browser: sign.browser, at: sign.at },
           linkFor(webOrigin, '/not-me', token),
           ttlMinutesFor('not_me'),
+          mailLocaleOf(sign.locale),
         ),
       );
     },
@@ -114,7 +122,7 @@ export function mailHandlers(deps: { mailer: Mailer; webOrigin: string }): Handl
     [MAIL_EMAIL_VERIFICATION_JOB]: async (payload, { db }) => {
       const { userId } = payload as AccountMailPayload;
       const [user] = await db
-        .select({ email: users.email, verifiedAt: users.emailVerifiedAt })
+        .select({ email: users.email, verifiedAt: users.emailVerifiedAt, locale: users.locale })
         .from(users)
         .where(eq(users.id, userId))
         .limit(1);
@@ -127,6 +135,7 @@ export function mailHandlers(deps: { mailer: Mailer; webOrigin: string }): Handl
           user.email,
           linkFor(webOrigin, '/verify-email', token),
           ttlMinutesFor('email_verification'),
+          mailLocaleOf(user.locale),
         ),
       );
     },
@@ -145,7 +154,8 @@ export function mailHandlers(deps: { mailer: Mailer; webOrigin: string }): Handl
         })
         .where(eq(signups.id, signupId))
         .returning({ email: signups.email });
-      // Finished in the meantime: nothing to send.
+      // Finished in the meantime: nothing to send. No account yet, so no
+      // language kept anywhere: English.
       if (!signup) return;
 
       await mailer.send(
@@ -156,16 +166,17 @@ export function mailHandlers(deps: { mailer: Mailer; webOrigin: string }): Handl
     [MAIL_SIGNUP_EXISTING_JOB]: async (payload, { db }) => {
       const { userId } = payload as AccountMailPayload;
       const [user] = await db
-        .select({ email: users.email })
+        .select({ email: users.email, locale: users.locale })
         .from(users)
         .where(eq(users.id, userId))
         .limit(1);
       if (!user) return;
       await mailer.send(
-        signupExistingMail(user.email, {
-          signIn: `${webOrigin}/login`,
-          reset: `${webOrigin}/forgot-password`,
-        }),
+        signupExistingMail(
+          user.email,
+          { signIn: `${webOrigin}/login`, reset: `${webOrigin}/forgot-password` },
+          mailLocaleOf(user.locale),
+        ),
       );
     },
 
@@ -176,21 +187,36 @@ export function mailHandlers(deps: { mailer: Mailer; webOrigin: string }): Handl
           email: workspaceInvitations.email,
           workspaceName: workspaces.name,
           invitedBy: users.username,
+          locale: invitees.locale,
         })
         .from(workspaceInvitations)
         .innerJoin(workspaces, eq(workspaces.id, workspaceInvitations.workspaceId))
         .leftJoin(users, eq(users.id, workspaceInvitations.invitedBy))
+        // In the language of the account that has shown this address is its
+        // own, if one has; else English. Only the inbox's owner reads it.
+        .leftJoin(
+          invitees,
+          and(
+            eq(invitees.email, workspaceInvitations.email),
+            isNotNull(invitees.emailVerifiedAt),
+            isNull(invitees.deletedAt),
+          ),
+        )
         .where(eq(workspaceInvitations.id, invitationId))
         .limit(1);
       // Answered or withdrawn before it went: nothing to say any more.
       if (!invitation?.email) return;
 
       await mailer.send(
-        workspaceInvitationMail(invitation.email, {
-          workspaceName: invitation.workspaceName,
-          invitedBy: invitation.invitedBy,
-          link: `${webOrigin}/login`,
-        }),
+        workspaceInvitationMail(
+          invitation.email,
+          {
+            workspaceName: invitation.workspaceName,
+            invitedBy: invitation.invitedBy,
+            link: `${webOrigin}/login`,
+          },
+          mailLocaleOf(invitation.locale),
+        ),
       );
     },
   };

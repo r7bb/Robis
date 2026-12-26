@@ -6,7 +6,7 @@ import {
   type TokenExpiryMailPayload,
   users,
 } from '@robis/database';
-import { type Mailer, tokenExpiryMail } from '@robis/mailer';
+import { type Mailer, mailLocaleOf, tokenExpiryMail } from '@robis/mailer';
 import { and, eq, gt, inArray, isNotNull, isNull, lte } from 'drizzle-orm';
 import type { Handlers } from './runner.ts';
 
@@ -62,6 +62,7 @@ export function tokenExpiryMailHandlers(deps: { mailer: Mailer; webOrigin: strin
           expiresAt: personalAccessTokens.expiresAt,
           email: users.email,
           verifiedAt: users.emailVerifiedAt,
+          locale: users.locale,
         })
         .from(personalAccessTokens)
         .innerJoin(users, eq(users.id, personalAccessTokens.userId))
@@ -81,6 +82,7 @@ export function tokenExpiryMailHandlers(deps: { mailer: Mailer; webOrigin: strin
           row.email,
           { name: row.name, expiresAt: row.expiresAt },
           `${webOrigin}/account`,
+          mailLocaleOf(row.locale),
         ),
       );
     },

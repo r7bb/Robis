@@ -222,6 +222,33 @@ journey (`scripts/journeys/languages.ts`) picks Spanish on the account page
 in Chrome and checks the sidebar, the calendar, the page's `lang` and the
 dates follow, and stay after a reload.
 
+## Emails
+
+Every email follows the language kept on its reader's account
+(`users.locale`): Spanish for `es`, English for `en`, none, or an address
+with no account behind it. The worker reads the language in the query that
+already loads the recipient and passes it to the builder
+(`backend/mailer/src/messages.ts` and `weekly-summary.ts`); each builder
+takes a last `locale` argument that defaults to English. Their words live in
+`backend/mailer/src/words.ts`, `en` and `es` with the same keys (the type
+refuses a Spanish table with one missing), `{name}` filled in by `fill` and
+`.one` and `.other` pairs chosen by the language's plural rules. Dates and
+times are written with `Intl`, `en-GB` for English as before and `es-ES` for
+Spanish, in UTC as before. The mailer does not depend on
+`shared/contracts`, so it keeps its own `MAIL_LOCALES`;
+`tests/mail-locale.test.ts` refuses a list that differs from `LOCALES`.
+
+Who gets which: a sign-up link goes to an address with no account yet, so
+it is English. An invitation by email is in the language of the account
+that has confirmed that address, if one has, else English. A change of
+address writes both the warning to the old address and the link to the new
+one in the asking account's language (they chose the new address for
+themselves); the note to an address that already has an account is in that
+account's language. Every link and the `List-Unsubscribe` header are the
+same in every language. Nothing new is stored. `describeBrowser` also
+names a browser in the security trail when a session is signed out; there
+it stays English, as the rest of the trail does.
+
 ## Adding a language
 
 1. Add its code to `LOCALES` in `shared/contracts/src/locales.ts`, widen
@@ -234,6 +261,8 @@ dates follow, and stay after a reload.
    extra, placeholders that differ from the English, half a plural pair, an
    empty value or a long dash.
 3. Register it in `MESSAGES` in `frontend/lib/i18n/translate.ts`.
+4. Add it to `MAIL_LOCALES` in `backend/mailer/src/words.ts` with a table
+   of its own, and its date tag to `dateTag`.
 
 ## Using it in a component
 

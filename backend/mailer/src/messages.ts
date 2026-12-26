@@ -1,4 +1,5 @@
 import type { Mail } from './mailer.ts';
+import { dateTag, type MailLocale, type WordKey, type Words, wordsFor } from './words.ts';
 
 /**
  * The messages Robis sends.
@@ -21,15 +22,15 @@ export function linkFor(webOrigin: string, path: string, token: string): string 
 }
 
 /** "30 minutes" or "24 hours", whichever reads naturally for the duration. */
-function humanDuration(minutes: number): string {
-  if (minutes < 60) return minutes === 1 ? '1 minute' : `${minutes} minutes`;
+function humanDuration(minutes: number, w: Words): string {
+  if (minutes < 60) return w.plural('duration.minutes', minutes);
 
   const hours = minutes / 60;
-  if (!Number.isInteger(hours)) return `${minutes} minutes`;
+  if (!Number.isInteger(hours)) return w.plural('duration.minutes', minutes);
   // Two days or more, in whole days, reads as days: "7 days", not "168 hours".
-  if (hours >= 48 && hours % 24 === 0) return `${hours / 24} days`;
+  if (hours >= 48 && hours % 24 === 0) return w.plural('duration.days', hours / 24);
 
-  return hours === 1 ? '1 hour' : `${hours} hours`;
+  return w.plural('duration.hours', hours);
 }
 
 const BROWSERS: readonly [RegExp, string][] = [
@@ -49,29 +50,30 @@ const SYSTEMS: readonly [RegExp, string][] = [
 ];
 
 /** "Chrome on macOS", from what the browser said of itself, as far as it can be read. */
-export function describeBrowser(userAgent: string | null): string {
-  if (!userAgent) return 'An unknown browser';
+export function describeBrowser(userAgent: string | null, locale: MailLocale = 'en'): string {
+  const { t } = wordsFor(locale);
+  if (!userAgent) return t('browser.unknown');
   const browser = BROWSERS.find(([pattern]) => pattern.test(userAgent))?.[1];
   const system = SYSTEMS.find(([pattern]) => pattern.test(userAgent))?.[1];
-  if (browser && system) return `${browser} on ${system}`;
-  return browser ?? (system ? `A browser on ${system}` : 'An unknown browser');
+  if (browser && system) return t('browser.on', { browser, system });
+  return browser ?? (system ? t('browser.someOn', { system }) : t('browser.unknown'));
 }
 
 /** "19 November 2026 at 04:50 UTC": one zone for everyone, said plainly. */
-function whenInUtc(at: Date): string {
-  const day = at.toLocaleDateString('en-GB', {
+function whenInUtc(at: Date, locale: MailLocale): string {
+  const day = at.toLocaleDateString(dateTag(locale), {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
     timeZone: 'UTC',
   });
-  const time = at.toLocaleTimeString('en-GB', {
+  const time = at.toLocaleTimeString(dateTag(locale), {
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,
     timeZone: 'UTC',
   });
-  return `${day} at ${time} UTC`;
+  return wordsFor(locale).t('when.utc', { day, time });
 }
 
 /**
@@ -84,65 +86,68 @@ export function newDeviceMail(
   sign: { browser: string | null; at: Date },
   notMeLink: string,
   expiresInMinutes: number,
+  locale: MailLocale = 'en',
 ): Mail {
+  const w = wordsFor(locale);
   return {
     to,
-    subject: 'New sign-in to your Robis account',
+    subject: w.t('newDevice.subject'),
     text: [
-      'Someone signed in to your Robis account from a browser it had not used before:',
+      w.t('newDevice.intro'),
       '',
-      `  ${describeBrowser(sign.browser)}, ${whenInUtc(sign.at)}`,
+      `  ${describeBrowser(sign.browser, locale)}, ${whenInUtc(sign.at, locale)}`,
       '',
-      'If that was you, there is nothing to do.',
+      w.t('mail.wasYou'),
       '',
-      'If it was not, open this link to sign out of Robis everywhere:',
+      w.t('newDevice.notYou'),
       notMeLink,
       '',
-      `The link works once, for ${humanDuration(expiresInMinutes)}. Then reset your`,
-      'password, as whoever signed in knows it.',
+      w.t('newDevice.after', { duration: humanDuration(expiresInMinutes, w) }),
     ].join('\n'),
   };
 }
 
 /** What changed, as each account-change mail says it, by the trail's word for it. */
-const ACCOUNT_CHANGES: Readonly<
-  Record<string, { subject: string; said: (name: string | null) => string; after?: string }>
-> = {
+type AccountChangeWords = {
+  subject: WordKey;
+  said: WordKey;
+  /** The same with the name it was given, when it has one. */
+  named?: WordKey;
+  /** What else to do after resetting the password. */
+  after?: WordKey;
+};
+
+const ACCOUNT_CHANGES: Readonly<Record<string, AccountChangeWords>> = {
   'auth.password_changed': {
-    subject: 'Your Robis password was changed',
-    said: () => 'The password for your Robis account was changed',
+    subject: 'change.passwordChanged.subject',
+    said: 'change.passwordChanged.said',
   },
   'auth.password_reset': {
-    subject: 'Your Robis password was reset',
-    said: () => 'The password for your Robis account was reset from an email link',
+    subject: 'change.passwordReset.subject',
+    said: 'change.passwordReset.said',
   },
   'auth.two_factor_enabled': {
-    subject: 'Two-factor sign-in was turned on',
-    said: () => 'Two-factor sign-in was turned on for your Robis account',
+    subject: 'change.twoFactorOn.subject',
+    said: 'change.twoFactorOn.said',
   },
   'auth.two_factor_disabled': {
-    subject: 'Two-factor sign-in was turned off',
-    said: () => 'Two-factor sign-in was turned off for your Robis account',
-    after: ', and turn two-factor sign-in back on',
+    subject: 'change.twoFactorOff.subject',
+    said: 'change.twoFactorOff.said',
+    after: 'change.twoFactorOff.after',
   },
   'auth.recovery_codes_replaced': {
-    subject: 'New recovery codes for your Robis account',
-    said: () =>
-      'New two-factor recovery codes were made for your Robis account, and the old ones stopped working',
+    subject: 'change.recoveryCodes.subject',
+    said: 'change.recoveryCodes.said',
   },
   'auth.passkey_added': {
-    subject: 'A passkey was added to your Robis account',
-    said: (name) =>
-      name
-        ? `A passkey called "${oneLine(name)}" was added to your Robis account`
-        : 'A passkey was added to your Robis account',
+    subject: 'change.passkeyAdded.subject',
+    said: 'change.passkeyAdded.said',
+    named: 'change.passkeyAdded.named',
   },
   'auth.token_created': {
-    subject: 'An API token was made for your Robis account',
-    said: (name) =>
-      name
-        ? `An API token called "${oneLine(name)}" was made for your Robis account`
-        : 'An API token was made for your Robis account',
+    subject: 'change.tokenCreated.subject',
+    said: 'change.tokenCreated.said',
+    named: 'change.tokenCreated.named',
   },
 };
 
@@ -161,22 +166,30 @@ export function accountChangeMail(
   change: { change: string; at: Date; name: string | null },
   notMeLink: string,
   expiresInMinutes: number,
+  locale: MailLocale = 'en',
 ): Mail {
-  const words = ACCOUNT_CHANGES[change.change];
+  const words = Object.hasOwn(ACCOUNT_CHANGES, change.change)
+    ? ACCOUNT_CHANGES[change.change]
+    : undefined;
   if (!words) throw new Error(`No account-change mail for ${change.change}`);
+  const w = wordsFor(locale);
+  const said =
+    words.named && change.name ? w.t(words.named, { name: oneLine(change.name) }) : w.t(words.said);
   return {
     to,
-    subject: words.subject,
+    subject: w.t(words.subject),
     text: [
-      `${words.said(change.name)}, on ${whenInUtc(change.at)}.`,
+      w.t('change.when', { said, when: whenInUtc(change.at, locale) }),
       '',
-      'If that was you, there is nothing to do.',
+      w.t('mail.wasYou'),
       '',
-      'If it was not, open this link to sign out of Robis everywhere, revoke every',
-      'API token and remove every passkey:',
+      w.t('change.notYou'),
       notMeLink,
       '',
-      `The link works once, for ${humanDuration(expiresInMinutes)}. Then reset your password${words.after ?? ''}.`,
+      w.t('mail.onceThenReset', {
+        duration: humanDuration(expiresInMinutes, w),
+        after: words.after ? w.t(words.after) : '',
+      }),
     ].join('\n'),
   };
 }
@@ -197,21 +210,25 @@ export function maskAddress(address: string): string {
  * never asked (anyone can type any address), so it says plainly that
  * nothing changes unless the link is opened, and names no account.
  */
-export function emailChangeLinkMail(to: string, link: string, expiresInMinutes: number): Mail {
+export function emailChangeLinkMail(
+  to: string,
+  link: string,
+  expiresInMinutes: number,
+  locale: MailLocale = 'en',
+): Mail {
+  const w = wordsFor(locale);
   return {
     to,
-    subject: 'Confirm your new Robis email address',
+    subject: w.t('emailLink.subject'),
     text: [
-      'Someone asked to make this the email address of their Robis account.',
+      w.t('emailLink.intro'),
       '',
-      'If it was you, open this link to confirm it. From then on you sign in',
-      'with this address:',
+      w.t('emailLink.open'),
       link,
       '',
-      `The link works once and expires in ${humanDuration(expiresInMinutes)}.`,
+      w.t('mail.expiresIn', { duration: humanDuration(expiresInMinutes, w) }),
       '',
-      'If it was not you, ignore this message: nothing changes unless the link',
-      'is opened.',
+      w.t('emailLink.notYou'),
     ].join('\n'),
   };
 }
@@ -221,18 +238,22 @@ export function emailChangeLinkMail(to: string, link: string, expiresInMinutes: 
  * answered the same way, so the asker learns nothing, and this note in place
  * of a link, so its owner does.
  */
-export function emailChangeTakenMail(to: string, signInLink: string): Mail {
+export function emailChangeTakenMail(
+  to: string,
+  signInLink: string,
+  locale: MailLocale = 'en',
+): Mail {
+  const w = wordsFor(locale);
   return {
     to,
-    subject: 'Your Robis email address',
+    subject: w.t('emailTaken.subject'),
     text: [
-      'Someone asked to move a Robis account to this email address. This address',
-      'already belongs to a Robis account, so nothing changed.',
+      w.t('emailTaken.intro'),
       '',
-      'If it was you, sign in to the account this address already has:',
+      w.t('emailTaken.signIn'),
       signInLink,
       '',
-      'If it was not, there is nothing to do.',
+      w.t('emailTaken.notYou'),
     ].join('\n'),
   };
 }
@@ -248,30 +269,31 @@ export function emailChangeWarningMail(
   change: { newAddress: string; at: Date },
   notMeLink: string,
   expiresInMinutes: number,
+  locale: MailLocale = 'en',
 ): Mail {
+  const w = wordsFor(locale);
   return {
     to,
-    subject: 'Your Robis email address is being changed',
+    subject: w.t('emailWarning.subject'),
     text: [
-      `On ${whenInUtc(change.at)} someone asked to change the email address of your`,
-      `Robis account to ${maskAddress(change.newAddress)}. It changes when the link sent there is`,
-      'opened; until then you still sign in with this address.',
+      w.t('emailWarning.intro', {
+        when: whenInUtc(change.at, locale),
+        address: maskAddress(change.newAddress),
+      }),
       '',
-      'If that was you, there is nothing to do.',
+      w.t('mail.wasYou'),
       '',
-      'If it was not, open this link to stop it (or put this address back, if it has',
-      'already changed), sign out of Robis everywhere, revoke every API token and',
-      'remove every passkey:',
+      w.t('emailWarning.notYou'),
       notMeLink,
       '',
-      `The link works once, for ${humanDuration(expiresInMinutes)}. Then reset your password.`,
+      w.t('mail.onceThenReset', { duration: humanDuration(expiresInMinutes, w), after: '' }),
     ].join('\n'),
   };
 }
 
-/** A day as the mail says it, in UTC: "Tue 29 Dec 2026". */
-function dayInUtc(at: Date): string {
-  return new Intl.DateTimeFormat('en-GB', {
+/** A day as the mail says it, in UTC: "Tuesday 29 December 2026". */
+function dayInUtc(at: Date, locale: MailLocale): string {
+  return new Intl.DateTimeFormat(dateTag(locale), {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
@@ -288,18 +310,22 @@ export function tokenExpiryMail(
   to: string,
   token: { name: string; expiresAt: Date },
   accountLink: string,
+  locale: MailLocale = 'en',
 ): Mail {
+  const w = wordsFor(locale);
   return {
     to,
-    subject: 'A Robis API token of yours stops working soon',
+    subject: w.t('tokenExpiry.subject'),
     text: [
-      `Your Robis API token "${oneLine(token.name)}" stops working on ${dayInUtc(token.expiresAt)} (UTC).`,
+      w.t('tokenExpiry.intro', {
+        name: oneLine(token.name),
+        day: dayInUtc(token.expiresAt, locale),
+      }),
       '',
-      'If a script still uses it, make a new token on your account page and put',
-      'it in place of the old one before then:',
+      w.t('tokenExpiry.replace'),
       accountLink,
       '',
-      'If nothing uses it any more, there is nothing to do: it stops by itself.',
+      w.t('tokenExpiry.nothing'),
     ].join('\n'),
   };
 }
@@ -313,38 +339,48 @@ export function tokenExpiryMail(
  * whether the address has an account either, though the mail only arrives if
  * it does.
  */
-export function passwordResetMail(to: string, link: string, expiresInMinutes: number): Mail {
+export function passwordResetMail(
+  to: string,
+  link: string,
+  expiresInMinutes: number,
+  locale: MailLocale = 'en',
+): Mail {
+  const w = wordsFor(locale);
   return {
     to,
-    subject: 'Reset your Robis password',
+    subject: w.t('reset.subject'),
     text: [
-      'Someone asked to reset the password for this Robis account.',
+      w.t('reset.intro'),
       '',
-      'Open this link to choose a new one:',
+      w.t('reset.open'),
       link,
       '',
-      `The link works once and expires in ${humanDuration(expiresInMinutes)}.`,
+      w.t('mail.expiresIn', { duration: humanDuration(expiresInMinutes, w) }),
       '',
-      'If you did not ask for this, ignore this message. Your password has not',
-      'changed and nobody has been signed in.',
+      w.t('reset.notYou'),
     ].join('\n'),
   };
 }
 
 /** A confirmation link for an address that has just been registered. */
-export function verifyEmailMail(to: string, link: string, expiresInMinutes: number): Mail {
+export function verifyEmailMail(
+  to: string,
+  link: string,
+  expiresInMinutes: number,
+  locale: MailLocale = 'en',
+): Mail {
+  const w = wordsFor(locale);
   return {
     to,
-    subject: 'Verify your Robis email address',
+    subject: w.t('verify.subject'),
     text: [
-      'Welcome to Robis. Confirm this address so we know it reaches you:',
+      w.t('verify.intro'),
       '',
       link,
       '',
-      `The link works once and expires in ${humanDuration(expiresInMinutes)}.`,
+      w.t('mail.expiresIn', { duration: humanDuration(expiresInMinutes, w) }),
       '',
-      'Your account already works without this. Confirming the address lets',
-      'you join the workspaces you are invited to.',
+      w.t('verify.why'),
     ].join('\n'),
   };
 }
@@ -360,19 +396,20 @@ export function verifyEmailMail(to: string, link: string, expiresInMinutes: numb
 export function workspaceInvitationMail(
   to: string,
   details: { workspaceName: string; invitedBy: string | null; link: string },
+  locale: MailLocale = 'en',
 ): Mail {
-  const who = details.invitedBy ? `@${details.invitedBy}` : 'Someone';
+  const w = wordsFor(locale);
+  const who = details.invitedBy ? `@${details.invitedBy}` : w.t('invitation.someone');
   return {
     to,
-    subject: 'You have been invited to a workspace on Robis',
+    subject: w.t('invitation.subject'),
     text: [
-      `${who} invited this address to join the workspace "${details.workspaceName}" on Robis.`,
+      w.t('invitation.intro', { who, workspace: details.workspaceName }),
       '',
-      'Sign in, or create an account with this address, to accept or decline:',
+      w.t('invitation.open'),
       details.link,
       '',
-      'Nothing happens unless you accept. If you were not expecting this, you',
-      'can ignore it.',
+      w.t('invitation.ignore'),
     ].join('\n'),
   };
 }
@@ -381,19 +418,25 @@ export function workspaceInvitationMail(
  * The link that finishes signing up. Opening it is what proves the
  * address, so the account it makes starts with the address confirmed.
  */
-export function signupMail(to: string, link: string, expiresInMinutes: number): Mail {
+export function signupMail(
+  to: string,
+  link: string,
+  expiresInMinutes: number,
+  locale: MailLocale = 'en',
+): Mail {
+  const w = wordsFor(locale);
   return {
     to,
-    subject: 'Finish signing up for Robis',
+    subject: w.t('signup.subject'),
     text: [
-      'Someone asked to create a Robis account with this address.',
+      w.t('signup.intro'),
       '',
-      'Open this link to choose your name, username and password:',
+      w.t('signup.open'),
       link,
       '',
-      `The link works once and expires in ${humanDuration(expiresInMinutes)}.`,
+      w.t('mail.expiresIn', { duration: humanDuration(expiresInMinutes, w) }),
       '',
-      'If this was not you, ignore this message; no account has been made.',
+      w.t('signup.notYou'),
     ].join('\n'),
   };
 }
@@ -403,21 +446,25 @@ export function signupMail(to: string, link: string, expiresInMinutes: number): 
  * link: the form said "check your inbox" either way, so only the owner of
  * the inbox learns which it was.
  */
-export function signupExistingMail(to: string, links: { signIn: string; reset: string }): Mail {
+export function signupExistingMail(
+  to: string,
+  links: { signIn: string; reset: string },
+  locale: MailLocale = 'en',
+): Mail {
+  const w = wordsFor(locale);
   return {
     to,
-    subject: 'You already have a Robis account',
+    subject: w.t('signupExisting.subject'),
     text: [
-      'Someone asked to create a Robis account with this address, but it',
-      'already has one, so nothing new was made.',
+      w.t('signupExisting.intro'),
       '',
-      'Sign in here:',
+      w.t('signupExisting.signIn'),
       links.signIn,
       '',
-      'Forgotten the password? Reset it here:',
+      w.t('signupExisting.reset'),
       links.reset,
       '',
-      'If this was not you, you can ignore this message.',
+      w.t('signupExisting.notYou'),
     ].join('\n'),
   };
 }
@@ -438,10 +485,11 @@ export type NotificationLine = {
   link: string;
 };
 
-const MEETING_DID: Record<string, string> = {
-  moved: 'moved',
-  changed: 'changed',
-  canceled: 'called off',
+/** What was done to a meeting, by the word the notification keeps for it. */
+const MEETING_DID: Readonly<Record<string, WordKey>> = {
+  moved: 'line.meeting.moved',
+  changed: 'line.meeting.changed',
+  canceled: 'line.meeting.canceled',
 };
 
 /** Control characters, zero-width ones and the marks that reverse text: never shown as meant. */
@@ -469,9 +517,9 @@ export function oneLine(text: string | null | undefined): string {
 }
 
 /** Every typed field of a line, made one plain line. */
-function cleaned(item: Omit<NotificationLine, 'kind' | 'link'>) {
+function cleaned(item: Omit<NotificationLine, 'kind' | 'link'>, w: Words) {
   return {
-    actor: oneLine(item.actor) || 'Someone',
+    actor: oneLine(item.actor) || w.t('line.someone'),
     issueKey: oneLine(item.issueKey) || null,
     issueTitle: oneLine(item.issueTitle),
     excerpt: oneLine(item.excerpt),
@@ -481,103 +529,120 @@ function cleaned(item: Omit<NotificationLine, 'kind' | 'link'>) {
   };
 }
 
-/** A room by its name; a direct conversation, which has none here, never by who is in it. */
-const noAnswerLine = (room: string) =>
-  `No one has answered your message in ${room || 'a direct conversation'} yet`;
+/** A line's typed fields, cleaned, with the issue as named and the words to say it in. */
+type LineParts = { c: ReturnType<typeof cleaned>; w: Words; issue: string };
 
-/**
- * A meeting heads-up, never mailed (UNMAILED_KINDS): said in the past, as
- * any line about it would be read after its time.
- */
-const aboutToStart = (title: string) => `${title || 'A meeting'} was about to start`;
+/** What someone said, after a colon, when they said anything. */
+const said = (text: string) => (text ? `: ${text}` : '');
+
+/** A line's words, filled with who did it, the issue and the rest. */
+const say = ({ c, w, issue }: LineParts, key: WordKey, values: Record<string, string> = {}) =>
+  w.t(key, { actor: c.actor, issue, ...values });
+
+/** The place a line names, or the words for one when it has no name. */
+const titled = ({ c, w }: LineParts, fallback: WordKey) => c.title || w.t(fallback);
+
+/** What was done to a meeting, said as the line says it; anything else is a change. */
+function meetingLine(p: LineParts): string {
+  const did = Object.hasOwn(MEETING_DID, p.c.change) ? MEETING_DID[p.c.change] : undefined;
+  return say(p, did ?? 'line.meeting.changed', { title: titled(p, 'line.aMeeting') });
+}
 
 /** Where a question marked as asked before was first asked, when known. */
-const firstAsked = (title: string) => (title ? `, first asked in ${title}` : '');
-
-export function notificationLine(item: NotificationLine): string {
-  const c = cleaned(item);
-  const issue = c.issueKey ?? 'an issue';
-  const said = (text: string) => (text ? `: ${text}` : '');
-  switch (item.kind) {
-    case 'assignment':
-      return `${c.actor} gave you ${issue}${said(c.issueTitle)}`;
-    case 'issue_comment':
-      return `${c.actor} commented on ${issue}${said(c.excerpt)}`;
-    case 'meeting':
-      return `${c.actor} ${MEETING_DID[c.change] ?? 'changed'} ${c.title || 'a meeting'}`;
-    case 'meeting_soon':
-      return aboutToStart(c.title);
-    case 'nudge':
-      return [c.title, c.body].filter(Boolean).join(': ');
-    case 'space_reply':
-      return `${c.actor} replied in ${c.title || 'a thread'}${said(c.excerpt)}`;
-    case 'space_answer':
-      return `${c.actor} marked your reply as the answer to ${c.title || 'a question'}`;
-    case 'space_duplicate':
-      return `${c.actor} marked ${c.title || 'your question'} as asked before${firstAsked(c.body)}`;
-    case 'ask':
-      return `${c.actor} asked you in ${c.title || 'chat'}${said(c.excerpt)}`;
-    case 'story_reply':
-      return `${c.actor} replied to your story`;
-    // Never what was said: the words stay in the conversation.
-    case 'direct_message':
-      return `${c.actor} sent you a message`;
-    // A reminder its reader asked for. A direct conversation is never named by who is in it.
-    case 'no_answer':
-      return noAnswerLine(c.title);
-    case 'cycle_ending':
-      return `${c.title || 'A cycle'} ends tomorrow${said(c.body)}`;
-    case 'issue_due':
-      return `${issue} is due tomorrow${said(c.issueTitle)}`;
-    case 'issue_target':
-      return `${issue} is past its target${said(c.issueTitle)}`;
-    case 'issue_blocked':
-      return `${c.actor} made ${issue} wait on another issue${said(c.issueTitle)}`;
-    case 'board_issue':
-      return `${c.actor} added ${issue} to ${c.title || 'a board you watch'}${said(c.issueTitle)}`;
-    case 'issue_unblocked':
-      return `${c.actor} finished what was blocking ${issue}${said(c.issueTitle)}`;
-    case 'release_due':
-      return `${c.title || 'A release'} is due tomorrow${said(c.body)}`;
-    case 'triage_outcome':
-      return triageLine(c, issue);
-    case 'triage_arrival':
-      return `${issue} arrived in triage, and it is your week to decide${said(c.issueTitle)}`;
-    case 'proposal':
-      return `${c.actor} proposes a change to ${issue}, waiting for your yes${said(c.body)}`;
-    case 'review_chase':
-      return `${c.actor} asks about ${issue}${said(c.body)}`;
-    case 'update_draft':
-      return `${c.actor} drafted the weekly update for ${c.title || 'a board'}${said(c.body)}`;
-    default:
-      // A mention on the feed names its place ("a post"); one in a comment, its issue.
-      return `${c.actor} mentioned you on ${c.issueKey ? issue : c.title || issue}${said(c.excerpt)}`;
-  }
+function duplicateLine(p: LineParts): string {
+  const first = p.c.body ? p.w.t('line.firstAsked', { title: p.c.body }) : '';
+  return say(p, 'line.spaceDuplicate', { title: titled(p, 'line.yourQuestion'), first });
 }
 
 /**
  * What triage decided about an issue someone filed, said as the other lines
  * are, the key then the detail: its title, or a decline's reason.
  */
-function triageLine(c: ReturnType<typeof cleaned>, issue: string): string {
-  const said = (text: string) => (text ? `: ${text}` : '');
-  if (c.change === 'accepted')
-    return `${c.actor} accepted ${issue} onto the board${said(c.issueTitle)}`;
+function triageLine(p: LineParts): string {
+  const { c, w } = p;
+  if (c.change === 'accepted') return say(p, 'line.triageAccepted', { said: said(c.issueTitle) });
   if (c.change === 'duplicate') {
-    return `${c.actor} marked ${issue} a copy of ${c.excerpt || 'another issue'}${said(c.issueTitle)}`;
+    return say(p, 'line.triageDuplicate', {
+      other: c.excerpt || w.t('line.anotherIssue'),
+      said: said(c.issueTitle),
+    });
   }
-  return `${c.actor} declined ${issue}${said(c.body || c.issueTitle)}`;
+  return say(p, 'line.triageDeclined', { said: said(c.body || c.issueTitle) });
 }
 
+/** A mention: on the feed it names its place ("a post"); in a comment, its issue. */
+const mentionLine = (p: LineParts) =>
+  say(p, 'line.mention', {
+    place: p.c.issueKey ?? (p.c.title || p.issue),
+    said: said(p.c.excerpt),
+  });
+
+/** Each kind's line, by kind; any other is a mention. */
+const LINES: Readonly<Record<string, (p: LineParts) => string>> = {
+  assignment: (p) => say(p, 'line.assignment', { said: said(p.c.issueTitle) }),
+  issue_comment: (p) => say(p, 'line.comment', { said: said(p.c.excerpt) }),
+  meeting: meetingLine,
+  // A heads-up, never mailed (UNMAILED_KINDS): said in the past, as any
+  // line about it would be read after its time.
+  meeting_soon: (p) => say(p, 'line.meetingSoon', { title: titled(p, 'line.aMeetingStart') }),
+  nudge: ({ c }) => [c.title, c.body].filter(Boolean).join(': '),
+  space_reply: (p) =>
+    say(p, 'line.spaceReply', { title: titled(p, 'line.aThread'), said: said(p.c.excerpt) }),
+  space_answer: (p) => say(p, 'line.spaceAnswer', { title: titled(p, 'line.aQuestion') }),
+  space_duplicate: duplicateLine,
+  ask: (p) => say(p, 'line.ask', { title: titled(p, 'line.chat'), said: said(p.c.excerpt) }),
+  story_reply: (p) => say(p, 'line.storyReply'),
+  // Never what was said: the words stay in the conversation.
+  direct_message: (p) => say(p, 'line.directMessage'),
+  // A reminder its reader asked for. A room by its name; a direct
+  // conversation, which has none here, never by who is in it.
+  no_answer: (p) => say(p, 'line.noAnswer', { room: titled(p, 'line.aDirectConversation') }),
+  cycle_ending: (p) =>
+    say(p, 'line.cycleEnding', { title: titled(p, 'line.aCycle'), said: said(p.c.body) }),
+  issue_due: (p) => say(p, 'line.issueDue', { said: said(p.c.issueTitle) }),
+  issue_target: (p) => say(p, 'line.issueTarget', { said: said(p.c.issueTitle) }),
+  issue_blocked: (p) => say(p, 'line.issueBlocked', { said: said(p.c.issueTitle) }),
+  board_issue: (p) =>
+    say(p, 'line.boardIssue', {
+      title: titled(p, 'line.aWatchedBoard'),
+      said: said(p.c.issueTitle),
+    }),
+  issue_unblocked: (p) => say(p, 'line.issueUnblocked', { said: said(p.c.issueTitle) }),
+  release_due: (p) =>
+    say(p, 'line.releaseDue', { title: titled(p, 'line.aRelease'), said: said(p.c.body) }),
+  triage_outcome: triageLine,
+  triage_arrival: (p) => say(p, 'line.triageArrival', { said: said(p.c.issueTitle) }),
+  proposal: (p) => say(p, 'line.proposal', { said: said(p.c.body) }),
+  review_chase: (p) => say(p, 'line.reviewChase', { said: said(p.c.body) }),
+  update_draft: (p) =>
+    say(p, 'line.updateDraft', { title: titled(p, 'line.aBoard'), said: said(p.c.body) }),
+};
+
+export function notificationLine(item: NotificationLine, locale: MailLocale = 'en'): string {
+  const w = wordsFor(locale);
+  const c = cleaned(item, w);
+  const parts: LineParts = { c, w, issue: c.issueKey ?? w.t('line.anIssue') };
+  const line = Object.hasOwn(LINES, item.kind) ? LINES[item.kind] : undefined;
+  return (line ?? mentionLine)(parts);
+}
+
+/** Why the email came: the setting that, turned off, stops it. */
+type FooterReason = 'mentions' | 'digest' | 'weekly';
+
 /** The end of every notification email: how to stop it, and where to choose. */
-export function footer(links: { unsubscribe: string; settings: string }, what: string): string[] {
+export function footer(
+  links: { unsubscribe: string; settings: string },
+  what: FooterReason,
+  locale: MailLocale = 'en',
+): string[] {
+  const { t } = wordsFor(locale);
   return [
     '',
     '',
-    `You get this because ${what} by email is on.`,
-    `Stop these emails: ${links.unsubscribe}`,
-    `Choose what you hear about: ${links.settings}`,
-    'Robis never asks for your password by email.',
+    t(`footer.${what}`),
+    t('footer.stop', { link: links.unsubscribe }),
+    t('footer.choose', { link: links.settings }),
+    t('footer.password'),
   ];
 }
 
@@ -591,19 +656,26 @@ export function mentionMail(
   to: string,
   item: Omit<NotificationLine, 'kind'>,
   links: { unsubscribe: string; settings: string },
+  locale: MailLocale = 'en',
 ): Mail {
-  const c = cleaned(item);
-  const on = c.issueKey ? ` on ${c.issueKey}` : c.title ? ` on ${c.title}` : '';
+  const w = wordsFor(locale);
+  const c = cleaned(item, w);
+  const place = c.issueKey || c.title;
+  const on = place ? w.t('mention.on', { place }) : '';
   return {
     to,
-    subject: `${c.actor} mentioned you${on}`,
+    subject: w.t('mention.subject', { actor: c.actor, on }),
     text: [
-      `${c.actor} mentioned you${on}${c.issueTitle ? `, ${c.issueTitle}` : ''}:`,
+      w.t('mention.head', {
+        actor: c.actor,
+        on,
+        title: c.issueTitle ? `, ${c.issueTitle}` : '',
+      }),
       '',
       `  ${c.excerpt}`,
       '',
-      `Open it: ${item.link}`,
-      ...footer(links, 'mentions'),
+      w.t('mention.open', { link: item.link }),
+      ...footer(links, 'mentions', locale),
     ].join('\n'),
     headers: unsubscribeHeaders(links.unsubscribe),
   };
@@ -614,16 +686,17 @@ export function digestMail(
   to: string,
   items: readonly NotificationLine[],
   links: { unsubscribe: string; settings: string },
+  locale: MailLocale = 'en',
 ): Mail {
-  const count = items.length === 1 ? '1 update' : `${items.length} updates`;
+  const w = wordsFor(locale);
   return {
     to,
-    subject: `Your Robis summary: ${count}`,
+    subject: w.t('digest.subject', { count: w.plural('digest.updates', items.length) }),
     text: [
-      'Since your last summary:',
+      w.t('digest.since'),
       '',
-      ...items.flatMap((item) => [`${notificationLine(item)}`, `  ${item.link}`, '']),
-      ...footer(links, 'this summary').slice(1),
+      ...items.flatMap((item) => [notificationLine(item, locale), `  ${item.link}`, '']),
+      ...footer(links, 'digest', locale).slice(1),
     ].join('\n'),
     headers: unsubscribeHeaders(links.unsubscribe),
   };

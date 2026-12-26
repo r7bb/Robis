@@ -2,6 +2,13 @@
   {
     "date": "2026-12-26",
     "area": "Product",
+    "title": "Emails arrive in your language",
+    "brief": "With Spanish kept on your account, every email Robis sends you now arrives in Spanish: sign-in warnings, links, invitations, mentions and both summaries.",
+    "slug": "emails-arrive-in-your-language"
+  },
+  {
+    "date": "2026-12-26",
+    "area": "Product",
     "title": "The Agents page, planning a project and importing issues speak Spanish",
     "brief": "With Spanish chosen under Account, the Agents page, the Plan a project wizard and the Import issues page now read in Spanish.",
     "slug": "the-agents-page-planning-a-project-and-importing-issues-speak-spanish"
@@ -12,12 +19,5 @@
     "title": "Your language follows your account to every device",
     "brief": "The language you choose under Account is now kept on your account, so a phone or another computer you sign in on speaks it too.",
     "slug": "your-language-follows-your-account-to-every-device"
-  },
-  {
-    "date": "2026-12-26",
-    "area": "Product",
-    "title": "Direct messages, polls and the last everyday screens speak Spanish",
-    "brief": "With Spanish chosen under Account, direct messages, polls in a room, quick capture, the whiteboard, the empty pages and the small words around the sidebar now read in Spanish.",
-    "slug": "direct-messages-polls-and-the-last-everyday-screens-speak-spanish"
   }
 ]

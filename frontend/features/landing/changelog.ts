@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Emails arrive in your language',
+    brief:
+      'With Spanish kept on your account, every email Robis sends you now arrives in Spanish: sign-in warnings, links, invitations, mentions and both summaries.',
+    summary:
+      'Every email Robis sends follows the language kept on its reader’s account: the new browser and account change warnings, password reset, confirming an address, changing it (the warning to the old address, the link to the new one and the note to an address that is already taken), API tokens about to stop, workspace invitations, an account that already exists, mentions, the daily summary and the weekly summary, with their dates, times and counts in that language. An account that keeps none, and an address with no account behind it yet, gets English, as does an invitation to an address its account has not confirmed. Every link, and the unsubscribe header, stays as it was. Nothing new is stored: the mail reads the language the account already keeps. English emails read word for word as before. Messages from the server and the security trail stay in English.',
+    checked:
+      'Before the change, every email builder was written out in English over many inputs (durations, dates, browsers, every account change, every notification kind, the weekly summary with each kind of section) and compared after it, with English passed and with nothing passed: all identical. A new test checks each email in Spanish, its subject and a key line, English unchanged for a sample, counts at one and at two, and that Spanish has every key with the same placeholders and no long dash. A new database test checks a Spanish account gets a Spanish password reset, an invitation and both change of address emails, while an account that keeps none, an unconfirmed address and an address with no account get English; it runs in CI. The existing email tests and the rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'The Agents page, planning a project and importing issues speak Spanish',
     brief:
       'With Spanish chosen under Account, the Agents page, the Plan a project wizard and the Import issues page now read in Spanish.',
