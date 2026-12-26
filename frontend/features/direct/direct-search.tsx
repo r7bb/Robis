@@ -3,6 +3,7 @@
 import { useId } from 'react';
 import { Highlight } from '../../components/ui/highlight.tsx';
 import { ApiError } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { ago } from '../../lib/time.ts';
 import { useDebounced } from '../../lib/use-debounced.ts';
 import { useDirectSearch, useDownloadDirect } from './use-direct.ts';
@@ -21,11 +22,12 @@ export function DirectSearch({
   query: string;
   onQuery: (query: string) => void;
 }) {
+  const { t } = useT();
   const id = useId();
   return (
     <div className="border-b border-line px-3 py-2">
       <label htmlFor={id} className="sr-only">
-        Search your messages
+        {t('direct.search')}
       </label>
       <input
         id={id}
@@ -41,7 +43,7 @@ export function DirectSearch({
             onQuery('');
           }
         }}
-        placeholder="Search your messages…"
+        placeholder={t('direct.searchPlaceholder')}
         className="w-full rounded-md border border-line bg-surface px-2.5 py-1.5 text-sm text-content placeholder:text-faint focus:border-accent-soft focus:outline-none"
       />
     </div>
@@ -58,6 +60,7 @@ export function DirectSearchResults({
   query: string;
   onSelect: (conversationId: string) => void;
 }) {
+  const { t } = useT();
   const settled = useDebounced(query, SEARCH_PAUSE_MS);
   const search = useDirectSearch(workspaceId, settled);
   const results = search.data?.results ?? [];
@@ -66,10 +69,10 @@ export function DirectSearchResults({
     <div aria-live="polite" className="min-h-0 flex-1 overflow-y-auto p-2">
       {search.isError ? (
         <p role="alert" className="px-2 py-3 text-sm text-muted">
-          {search.error instanceof ApiError ? search.error.message : 'That search did not run.'}
+          {search.error instanceof ApiError ? search.error.message : t('direct.searchFailed')}
         </p>
       ) : search.isSuccess && results.length === 0 ? (
-        <p className="px-2 py-3 text-sm text-faint">Nothing in your conversations matches that.</p>
+        <p className="px-2 py-3 text-sm text-faint">{t('direct.searchNone')}</p>
       ) : null}
       <ul className="space-y-px">
         {results.map((hit) => (
@@ -97,6 +100,7 @@ export function DirectSearchResults({
  * are still in, by a link that works once, for minutes, in this browser.
  */
 export function DownloadDirect({ workspaceId }: { workspaceId: string }) {
+  const { t } = useT();
   const download = useDownloadDirect(workspaceId);
   return (
     <div className="border-t border-line px-4 py-3">
@@ -106,14 +110,14 @@ export function DownloadDirect({ workspaceId }: { workspaceId: string }) {
         disabled={download.isPending}
         className="text-xs text-muted underline-offset-2 transition-colors hover:text-content hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-60"
       >
-        {download.isPending ? 'Preparing your download…' : 'Download my messages'}
+        {download.isPending ? t('direct.preparing') : t('direct.download')}
       </button>
       <div aria-live="polite">
         {download.error ? (
           <p className="mt-1 text-xs text-danger-soft">
             {download.error instanceof ApiError
               ? download.error.message
-              : 'The download did not start.'}
+              : t('direct.downloadFailed')}
           </p>
         ) : null}
       </div>

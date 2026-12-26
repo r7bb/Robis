@@ -4,6 +4,7 @@ import type { Role } from '@robis/shared';
 import { useState } from 'react';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { Button } from '../../components/ui/primitives.tsx';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { ago } from '../../lib/time.ts';
 import { useMemberAvatars } from '../../lib/use-member-avatars.ts';
 import { type Conversation, conversationName, unreadIds } from './direct-model.ts';
@@ -33,6 +34,7 @@ export function DirectView({
   /** Choosing a conversation, or none, also lets go of `startWith`. */
   onSelect: (conversationId: string | null) => void;
 }) {
+  const { t } = useT();
   const [opened, setOpened] = useState(false);
   const starting = opened || (startWith !== null && mayStart(role));
   const setStarting = (on: boolean) => {
@@ -44,16 +46,16 @@ export function DirectView({
   return (
     <div className="flex h-full min-h-0">
       <aside
-        aria-label="Conversations"
+        aria-label={t('direct.conversations')}
         className={`w-full shrink-0 flex-col border-line md:flex md:w-72 md:border-r ${
           showThread ? 'hidden' : 'flex'
         }`}
       >
         <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
-          <h1 className="text-sm font-semibold text-content">Direct messages</h1>
+          <h1 className="text-sm font-semibold text-content">{t('nav.direct')}</h1>
           {mayStart(role) ? (
             <Button size="sm" variant="secondary" onClick={() => setStarting(true)}>
-              New message
+              {t('direct.newMessage')}
             </Button>
           ) : null}
         </div>
@@ -89,9 +91,7 @@ export function DirectView({
           />
         ) : (
           <div className="flex flex-1 items-center justify-center p-6">
-            <p className="max-w-xs text-center text-sm text-faint">
-              Pick a conversation, or start one. Only the people in a conversation read it.
-            </p>
+            <p className="max-w-xs text-center text-sm text-faint">{t('direct.pickOne')}</p>
           </div>
         )}
       </div>
@@ -107,6 +107,7 @@ function MarkAllRead({
   workspaceId: string;
   list: readonly Conversation[];
 }) {
+  const { t } = useT();
   const markAll = useMarkAllDirectRead(workspaceId);
   const ids = unreadIds(list);
   if (ids.length === 0 && !markAll.isError) return null;
@@ -114,7 +115,7 @@ function MarkAllRead({
     <div className="flex items-center justify-end gap-2 px-4 pt-2">
       {markAll.isError ? (
         <p role="alert" className="mr-auto text-xs text-danger-soft">
-          Not all were marked read. Try again.
+          {t('direct.markAllFailed')}
         </p>
       ) : null}
       {ids.length > 0 ? (
@@ -124,7 +125,7 @@ function MarkAllRead({
           onClick={() => markAll.mutate(ids)}
           className="rounded px-1.5 py-0.5 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50"
         >
-          Mark all read
+          {t('inbox.markAllRead')}
         </button>
       ) : null}
     </div>
@@ -143,6 +144,7 @@ function ConversationsPane({
   selectedId: string | null;
   onSelect: (conversationId: string) => void;
 }) {
+  const { t } = useT();
   const conversations = useConversations(workspaceId);
   const [query, setQuery] = useState('');
   const searching = query.trim().length > 0;
@@ -151,7 +153,7 @@ function ConversationsPane({
     <>
       {conversations.isError ? (
         <p role="alert" className="p-4 text-sm text-muted">
-          Direct messages are not on in this workspace.
+          {t('direct.notOn')}
         </p>
       ) : (
         <>
@@ -166,9 +168,7 @@ function ConversationsPane({
       )}
       {conversations.isSuccess && list.length === 0 ? (
         <p className="px-4 py-6 text-sm text-faint">
-          {mayStart(role)
-            ? 'No conversations yet. Start one with New message.'
-            : 'No conversations yet. When someone writes to you, it shows here.'}
+          {mayStart(role) ? t('direct.noneStart') : t('direct.noneWait')}
         </p>
       ) : null}
       <BlockedList workspaceId={workspaceId} />
@@ -186,6 +186,7 @@ function ConversationList({
   selectedId: string | null;
   onSelect: (conversationId: string) => void;
 }) {
+  const { t, locale } = useT();
   const avatars = useMemberAvatars();
   return (
     <ul className="min-h-0 flex-1 space-y-px overflow-y-auto p-2">
@@ -219,17 +220,17 @@ function ConversationList({
                 <span
                   className={`block truncate text-sm ${waiting ? 'font-semibold text-content' : ''}`}
                 >
-                  {conversationName(conversation)}
+                  {conversationName(conversation, locale)}
                 </span>
                 <span className="block truncate text-[11px] text-faint">
-                  {conversation.readOnly ? 'Read-only · ' : ''}
+                  {conversation.readOnly ? `${t('direct.readOnly')} · ` : ''}
                   {ago(conversation.lastMessageAt)}
                 </span>
               </span>
               {waiting ? (
                 <span className="shrink-0 rounded-full bg-accent px-1.5 text-[11px] font-medium tabular-nums text-accent-contrast">
                   {conversation.unread}
-                  <span className="sr-only"> unread</span>
+                  <span className="sr-only"> {t('inbox.unread')}</span>
                 </span>
               ) : null}
             </button>

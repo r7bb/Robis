@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 
 /**
  * Anything assistance made (D3), in one frame that says so: generated, to
@@ -17,6 +18,7 @@ export function Generated({
   onClose: () => void;
   actions?: ReactNode;
 }) {
+  const { t } = useT();
   return (
     <section
       aria-label={title}
@@ -25,12 +27,12 @@ export function Generated({
       <div className="flex items-center gap-2">
         <h3 className="text-sm font-semibold text-content">{title}</h3>
         <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[11px] font-medium text-accent-soft">
-          Generated, check before using
+          {t('assist.generated')}
         </span>
         <button
           type="button"
           onClick={onClose}
-          aria-label={`Close ${title}`}
+          aria-label={t('assist.close', { title })}
           className="ml-auto grid h-6 w-6 place-items-center rounded-full text-faint hover:bg-surface hover:text-content"
         >
           <span aria-hidden="true">×</span>

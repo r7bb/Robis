@@ -1,13 +1,13 @@
 'use client';
 
 import { type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { useMyId } from '../../lib/use-people.ts';
 import { useSharedDoc } from '../../lib/use-shared-doc.ts';
 import { LiveStatus } from '../documents/live-status.tsx';
 import { ArrowsLayer } from './arrows-layer.tsx';
 import { type KeyAction, keyAction } from './board-keys.ts';
 import { LivePointers } from './live-pointers.tsx';
-import { KIND_NAMES } from './shape-style.ts';
 import { ShapeView } from './shape-view.tsx';
 import { Toolbar, ZoomControls } from './toolbar.tsx';
 import type { Tool } from './tools.ts';
@@ -68,6 +68,7 @@ export function Whiteboard({
   workspaceId: string;
   documentId: string;
 }) {
+  const { t, plural } = useT();
   const { doc, revision, connected, collaborators, report } = useSharedDoc(workspaceId, documentId);
   const { shapes, change, update } = useBoard(doc, revision);
   const me = useMyId() ?? undefined;
@@ -201,24 +202,27 @@ export function Whiteboard({
   }
 
   const summary = selected
-    ? `${KIND_NAMES[selected.kind]} chosen${selected.text ? `: ${selected.text}` : ''}.`
-    : `${shapes.filter((s) => s.kind !== 'arrow').length} shapes on the board.`;
+    ? selected.text
+      ? t('whiteboard.chosenText', {
+          kind: t(`whiteboard.tool.${selected.kind}`),
+          text: selected.text,
+        })
+      : t('whiteboard.chosen', { kind: t(`whiteboard.tool.${selected.kind}`) })
+    : plural('whiteboard.shapes', shapes.filter((s) => s.kind !== 'arrow').length);
   const others = collaborators.filter((person) => person.userId !== me).length;
 
   return (
-    <section aria-label="Whiteboard" className="mt-4">
+    <section aria-label={t('whiteboard.label')} className="mt-4">
       <div className="mb-2 flex items-center justify-between gap-3">
         <LiveStatus connected={connected} others={others} verb="here" />
-        <p className="hidden text-xs text-faint sm:block">
-          Drag the board to move around · pinch or Ctrl-scroll to zoom · double-click to write
-        </p>
+        <p className="hidden text-xs text-faint sm:block">{t('whiteboard.hint')}</p>
       </div>
       <div className="relative">
         <div
           ref={boardRef}
           role="application"
-          aria-roledescription="whiteboard"
-          aria-label="Whiteboard. Letters pick a tool, Enter places or writes, [ and ] step through shapes, arrows nudge, Delete removes."
+          aria-roledescription={t('whiteboard.role')}
+          aria-label={t('whiteboard.keys')}
           // biome-ignore lint/a11y/noNoninteractiveTabindex: role=application is a focusable widget that takes its own keys
           tabIndex={0}
           onKeyDown={onKeyDown}
@@ -276,8 +280,7 @@ export function Whiteboard({
           <LivePointers collaborators={collaborators} me={me} view={view} />
           {connected && shapes.length === 0 ? (
             <p className="pointer-events-none absolute inset-0 m-auto h-fit max-w-xs text-center text-sm text-faint">
-              Pick Note, Box or Oval, then press anywhere on the board. Draw an Arrow from one shape
-              to another.
+              {t('whiteboard.empty')}
             </p>
           ) : null}
         </div>

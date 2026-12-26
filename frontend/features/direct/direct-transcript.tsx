@@ -2,6 +2,7 @@
 
 import type { Avatar as AvatarRef } from '@robis/shared';
 import { Fragment, type ReactNode, useEffect, useRef, useState } from 'react';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { isSameDay } from '../../lib/time.ts';
 import { useArrivals } from '../../lib/use-arrivals.ts';
 import { useMemberFacts, useMemberStatuses } from '../../lib/use-member-avatars.ts';
@@ -87,6 +88,7 @@ export function DirectTranscript({
   const lastId = messages.at(-1)?.id;
   const landed = useRef(false);
   const statuses = useMemberStatuses();
+  const { t } = useT();
   const facts = useMemberFacts();
   // Messages that come in while it is open rise into place; older ones paged in do not.
   const arrived = useArrivals(
@@ -96,7 +98,7 @@ export function DirectTranscript({
   );
   const newestMine = newestOwnId(messages, me);
   const nameOf = (userId: string) =>
-    people.find((person) => person.id === userId)?.name ?? 'Someone';
+    people.find((person) => person.id === userId)?.name ?? t('chat.preview.someone');
 
   // Opens on the newest; follows new ones, and your own on their way, only
   // while the reader is at the end.
@@ -123,7 +125,7 @@ export function DirectTranscript({
         data-chat-list
         className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-2 py-3 sm:px-[max(0.75rem,5%)]"
         role="log"
-        aria-label="Messages"
+        aria-label={t('direct.messages')}
         aria-live="polite"
         aria-relevant="additions"
       >
@@ -137,7 +139,7 @@ export function DirectTranscript({
                 disabled={loadingOlder}
                 className="rounded-full border border-line bg-raised px-3 py-1 text-xs text-muted shadow-sm transition-colors hover:border-accent-soft hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50"
               >
-                {loadingOlder ? 'Loading…' : 'Earlier messages'}
+                {loadingOlder ? t('chat.loading') : t('direct.earlier')}
               </button>
             </div>
           ) : (

@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { directSwitchHref } from './direct-off.ts';
 
 /**
@@ -14,21 +15,20 @@ export function DirectOffNote({
   workspaceId: string;
   mayTurnOn: boolean;
 }) {
+  const { t } = useT();
   return (
     <div className="flex h-full items-center justify-center p-6">
       <div className="max-w-sm text-center">
-        <h1 className="text-base font-semibold text-content">Direct messages are off</h1>
+        <h1 className="text-base font-semibold text-content">{t('direct.offTitle')}</h1>
         <p className="mt-2 text-sm text-muted">
-          {mayTurnOn
-            ? 'This workspace has not turned on private messages between members. You can turn them on with the switch under the workspace settings.'
-            : 'This workspace has not turned on private messages between members. An owner can turn them on.'}
+          {mayTurnOn ? t('direct.offYou') : t('direct.offOwner')}
         </p>
         {mayTurnOn ? (
           <Link
             href={directSwitchHref(workspaceId)}
             className="mt-4 inline-flex rounded-md px-1 text-sm font-medium text-content underline decoration-line underline-offset-4 transition-colors hover:decoration-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           >
-            Go to the switch
+            {t('direct.goToSwitch')}
           </Link>
         ) : null}
       </div>

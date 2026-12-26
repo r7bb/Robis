@@ -10,11 +10,13 @@ import {
 import { type FormEvent, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Button, InlineError } from '../../components/ui/primitives.tsx';
 import { ApiError } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { toLocalInputValue } from '../../lib/time.ts';
 import {
   filledAnswers,
   POLL_CLOSE_CHOICES,
   type PollCloseChoice,
+  pollCloseLabel,
   pollClosesAt,
   pollDraftProblem,
   pollPickStart,
@@ -68,10 +70,10 @@ export function usePollPanel(
 }
 
 /** What went wrong starting it, for a person to read. */
-function failureOf(error: unknown): string | null {
+function failureOf(error: unknown, offline: string): string | null {
   if (!error) return null;
   if (error instanceof ApiError) return error.message;
-  return 'Could not start the poll. Check your connection and try again.';
+  return offline;
 }
 
 function PollForm({
@@ -86,6 +88,7 @@ function PollForm({
   /** Started or cancelled: the panel goes and the message box has the focus again. */
   onDone: () => void;
 }) {
+  const { t, locale } = useT();
   const [question, setQuestion] = useState('');
   const [answers, setAnswers] = useState<string[]>(() =>
     Array.from({ length: ROOM_POLL_OPTIONS_MIN }, () => ''),
@@ -110,8 +113,8 @@ function PollForm({
     if (added !== null) answerBoxes.current[added]?.focus();
   }, [added]);
 
-  const problem = pollDraftProblem({ question, answers, close, closeAt }, new Date());
-  const failure = failureOf(start.error);
+  const problem = pollDraftProblem({ question, answers, close, closeAt }, new Date(), locale);
+  const failure = failureOf(start.error, t('poll.startFailed'));
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -143,12 +146,12 @@ function PollForm({
     >
       <div className="flex items-center justify-between gap-2">
         <h3 id={titleId} className="text-sm font-semibold text-content">
-          New poll in #{channelName}
+          {t('poll.newIn', { name: channelName })}
         </h3>
         <button
           type="button"
           onClick={onDone}
-          aria-label="Cancel the poll"
+          aria-label={t('poll.cancelPoll')}
           className="inline-flex size-7 items-center justify-center rounded-md text-faint hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
         >
           <XIcon size={14} aria-hidden="true" />
@@ -156,13 +159,13 @@ function PollForm({
       </div>
 
       <label className="block space-y-1">
-        <span className="text-xs font-medium text-muted">Question</span>
+        <span className="text-xs font-medium text-muted">{t('poll.question')}</span>
         <input
           ref={questionBox}
           value={question}
           onChange={(event) => setQuestion(event.target.value)}
           maxLength={ROOM_POLL_QUESTION_MAX_LENGTH}
-          placeholder="What should we ask?"
+          placeholder={t('poll.questionPlaceholder')}
           autoComplete="off"
           name="question"
           className={FIELD}
@@ -171,7 +174,7 @@ function PollForm({
 
       <fieldset className="m-0 min-w-0 space-y-1.5 border-0 p-0">
         <legend className="mb-1 text-xs font-medium text-muted">
-          Answers, {ROOM_POLL_OPTIONS_MIN} to {ROOM_POLL_OPTIONS_MAX}
+          {t('poll.answersRange', { min: ROOM_POLL_OPTIONS_MIN, max: ROOM_POLL_OPTIONS_MAX })}
         </legend>
         {answers.map((answer, index) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: answer boxes are only ever added or removed by position.
@@ -185,8 +188,8 @@ function PollForm({
                 setAnswers((was) => was.map((it, at) => (at === index ? event.target.value : it)))
               }
               maxLength={ROOM_POLL_OPTION_MAX_LENGTH}
-              aria-label={`Answer ${index + 1}`}
-              placeholder={`Answer ${index + 1}`}
+              aria-label={t('poll.answer', { number: index + 1 })}
+              placeholder={t('poll.answer', { number: index + 1 })}
               autoComplete="off"
               className={FIELD}
             />
@@ -194,7 +197,7 @@ function PollForm({
               <button
                 type="button"
                 onClick={() => setAnswers((was) => was.filter((_, at) => at !== index))}
-                aria-label={`Remove answer ${index + 1}`}
+                aria-label={t('poll.removeAnswer', { number: index + 1 })}
                 className="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-faint hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
               >
                 <XIcon size={14} aria-hidden="true" />
@@ -212,7 +215,7 @@ function PollForm({
             }}
           >
             <PlusIcon size={12} aria-hidden="true" />
-            Add an answer
+            {t('poll.addAnswer')}
           </Button>
         ) : null}
       </fieldset>
@@ -225,11 +228,11 @@ function PollForm({
             onChange={(event) => setMultiple(event.target.checked)}
             className="size-4 accent-accent"
           />
-          People can pick more than one
+          {t('poll.pickMany')}
         </label>
         <div className="flex flex-wrap items-center gap-2">
           <label htmlFor={closeId} className="text-sm text-content">
-            Closes
+            {t('poll.closes')}
           </label>
           <select
             id={closeId}
@@ -243,7 +246,7 @@ function PollForm({
           >
             {POLL_CLOSE_CHOICES.map((choice) => (
               <option key={choice.value} value={choice.value}>
-                {choice.label}
+                {pollCloseLabel(choice.value, locale)}
               </option>
             ))}
           </select>
@@ -253,7 +256,7 @@ function PollForm({
               value={closeAt}
               min={toLocalInputValue(new Date())}
               onChange={(event) => setCloseAt(event.target.value)}
-              aria-label="Closing time"
+              aria-label={t('poll.closingTime')}
               className="rounded-md border border-line bg-surface px-2 py-1 text-sm text-content focus:border-accent-soft focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft"
             />
           ) : null}
@@ -265,10 +268,10 @@ function PollForm({
 
       <div className="flex justify-end gap-2">
         <Button variant="ghost" onClick={onDone}>
-          Cancel
+          {t('poll.cancel')}
         </Button>
         <Button type="submit" variant="primary" disabled={start.isPending}>
-          {start.isPending ? 'Starting…' : 'Start poll'}
+          {start.isPending ? t('poll.starting') : t('poll.start')}
         </Button>
       </div>
     </form>

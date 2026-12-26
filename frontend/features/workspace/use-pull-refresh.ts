@@ -2,6 +2,7 @@
 
 import { useQueryClient } from '@tanstack/react-query';
 import { type RefObject, useEffect } from 'react';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { PULL_TRIGGER, pullIntent, pullLetGo, pullShown } from '../../lib/pull-refresh.ts';
 
 /** The phone's width, where the screens are pulled to refresh (Tailwind's `md` is above it). */
@@ -17,7 +18,13 @@ const NOT_THE_SCREEN =
   'input, textarea, select, [contenteditable="true"], [data-no-tab-swipe], dialog, [role="dialog"], [data-sheet]';
 
 type Start = { x: number; y: number };
-type Parts = { mark: HTMLElement; said: HTMLElement; refresh: () => Promise<unknown> };
+type Parts = {
+  mark: HTMLElement;
+  said: HTMLElement;
+  refresh: () => Promise<unknown>;
+  /** What a screen reader hears as it turns and once it is done, in the reader's language. */
+  words: { refreshing: string; done: string };
+};
 
 /** A touch at the very top of everything it is inside, and not in a field: a pull may start. */
 function atTop(target: EventTarget | null, page: HTMLElement): boolean {
@@ -103,11 +110,11 @@ class Pull {
   private disposed = false;
 
   private async fetch() {
-    const { mark, said, refresh } = this.parts;
+    const { mark, said, refresh, words } = this.parts;
     this.fetching = true;
     draw(mark, PULL_TRIGGER * 0.75, true);
     mark.dataset.state = 'turning';
-    said.textContent = 'Refreshing';
+    said.textContent = words.refreshing;
     // A failed fetch shows as it always does, on the screen itself; the mark only goes back up.
     const fetched = refresh().catch(() => undefined);
     await Promise.all([Promise.race([fetched, wait(MOST_TURN_MS)]), wait(LEAST_TURN_MS)]);
@@ -115,7 +122,7 @@ class Pull {
     if (this.disposed) return;
     delete mark.dataset.state;
     draw(mark, 0, true);
-    said.textContent = 'Done';
+    said.textContent = words.done;
     // Cleared after, so the next pull's words are heard afresh.
     window.setTimeout(() => {
       if (!this.disposed) said.textContent = '';
@@ -135,6 +142,9 @@ export function usePullRefresh(
   saidRef: RefObject<HTMLElement | null>,
 ) {
   const queries = useQueryClient();
+  const { t } = useT();
+  const refreshing = t('pull.refreshing');
+  const done = t('pull.done');
 
   useEffect(() => {
     const page = pageRef.current;
@@ -142,7 +152,7 @@ export function usePullRefresh(
     const said = saidRef.current;
     if (!page || !mark || !said) return;
     const refresh = () => queries.refetchQueries({ type: 'active' });
-    const pull = new Pull(page, { mark, said, refresh });
+    const pull = new Pull(page, { mark, said, refresh, words: { refreshing, done } });
     page.addEventListener('touchstart', pull.onStart, { passive: true });
     // Not passive: a pull keeps the page from scrolling under it.
     page.addEventListener('touchmove', pull.onMove, { passive: false });
@@ -155,5 +165,5 @@ export function usePullRefresh(
       page.removeEventListener('touchend', pull.onEnd);
       page.removeEventListener('touchcancel', pull.reset);
     };
-  }, [pageRef, markRef, saidRef, queries]);
+  }, [pageRef, markRef, saidRef, queries, refreshing, done]);
 }

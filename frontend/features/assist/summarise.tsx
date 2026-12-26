@@ -4,6 +4,7 @@ import { contracts, type ResponseOf } from '@robis/shared';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { Generated } from './generated.tsx';
 import { useAssist, waitForAnswer } from './use-assist.ts';
 
@@ -34,7 +35,8 @@ function Points({
   points: Points;
   sourceHref: (sourceId: string) => string;
 }) {
-  if (points.length === 0) return <p className="text-muted">Nothing to summarise yet.</p>;
+  const { t } = useT();
+  if (points.length === 0) return <p className="text-muted">{t('assist.nothingToSummarise')}</p>;
   const order = numberSources(points);
   return (
     <ul className="list-disc space-y-1.5 pl-5">
@@ -46,7 +48,7 @@ function Points({
               key={source}
               href={sourceHref(source)}
               className="ml-0.5 align-super text-[10px] text-accent-soft hover:underline"
-              aria-label={`Source ${order.get(source)}`}
+              aria-label={t('assist.source', { number: order.get(source) ?? 0 })}
             >
               [{order.get(source)}]
             </a>
@@ -69,6 +71,7 @@ export function Summarise({
   /** Where a source points: a comment's or a message's place on the page. */
   sourceHref: (sourceId: string) => string;
 }) {
+  const { t } = useT();
   const { available } = useAssist(workspaceId);
   const [open, setOpen] = useState(false);
   const ask = useMutation({
@@ -94,13 +97,13 @@ export function Summarise({
         }}
         className="rounded-full border border-accent/40 bg-accent/10 px-3 py-1 text-xs font-medium text-accent-soft hover:bg-accent/20 disabled:opacity-50"
       >
-        {ask.isPending ? 'Summarising…' : 'Summarise'}
+        {ask.isPending ? t('assist.summarising') : t('assist.summarise')}
       </button>
       {done ? (
-        <Generated title="Summary" onClose={() => setOpen(false)}>
+        <Generated title={t('assist.summary')} onClose={() => setOpen(false)}>
           {ask.error ? (
             <p role="alert" className="text-danger-soft">
-              {ask.error instanceof Error ? ask.error.message : 'No summary this time.'}
+              {ask.error instanceof Error ? ask.error.message : t('assist.noSummary')}
             </p>
           ) : (
             <Points points={ask.data?.points ?? []} sourceHref={sourceHref} />

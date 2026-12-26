@@ -104,7 +104,7 @@ export function IssueDetail({
   onDeleted: (projectId: string | null) => void;
 }) {
   const queryClient = useQueryClient();
-  const { t } = useT();
+  const { t, locale } = useT();
   const [title, setTitle] = useState<string | null>(null);
   const [room, size] = useBoxSize<HTMLDivElement>();
   const width = size?.width ?? 0;
@@ -157,7 +157,7 @@ export function IssueDetail({
   );
   useIssueLabelCommands(workspaceId, issueId, data);
 
-  if (issue.isError) return <ErrorState message={(issue.error as Error).message} />;
+  if (issue.isError) return <ErrorState message={(issue.error as Error).message} locale={locale} />;
 
   return (
     // The room the issue has decides its columns (see WIDE_FROM).

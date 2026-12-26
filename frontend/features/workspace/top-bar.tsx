@@ -57,7 +57,7 @@ export function TopBar({
   const { projectId } = useParams<{ projectId?: string }>();
   // A screen's big title, scrolled out of sight, takes the name's place on a phone.
   const title = useCollapsedTitle();
-  const { t } = useT();
+  const { t, locale } = useT();
   return (
     /*
      * Three columns with equal outer tracks, so the search box sits on the
@@ -131,7 +131,7 @@ export function TopBar({
         {/* Only where there is room beside the name; the banner above says a demo is a demo. */}
         {demo ? (
           <span className="crumb-badge hidden shrink-0 lg:inline-flex">
-            <DemoBadge />
+            <DemoBadge locale={locale} />
           </span>
         ) : null}
         <NextMeetingChip />

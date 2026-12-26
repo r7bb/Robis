@@ -13,7 +13,7 @@ import { workspaceQuery } from '../../../../lib/workspace-query.ts';
 
 export default function SecurityPage() {
   const { workspaceId } = useParams<{ workspaceId: string }>();
-  const { t } = useT();
+  const { t, locale } = useT();
   usePageTitle(t('security.title'));
 
   const workspace = useQuery({
@@ -22,7 +22,8 @@ export default function SecurityPage() {
 
   useApplyTheme(workspace.data?.workspace.theme ?? lastTheme());
 
-  if (workspace.isError) return <ErrorState message={(workspace.error as Error).message} />;
+  if (workspace.isError)
+    return <ErrorState message={(workspace.error as Error).message} locale={locale} />;
 
   const role = workspace.data?.workspace.role;
 

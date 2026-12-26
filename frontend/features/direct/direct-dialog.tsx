@@ -2,6 +2,7 @@
 
 import { type ReactNode, useId, useState } from 'react';
 import { Button } from '../../components/ui/primitives.tsx';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { useModalDialog } from '../../lib/use-modal-dialog.ts';
 
 /** A modal over the conversation, in the chat's dialog look: a title, its words, a way out. */
@@ -53,6 +54,7 @@ export function ConfirmButton({
   onConfirm: () => Promise<unknown>;
   className: string;
 }) {
+  const { t } = useT();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
@@ -73,7 +75,7 @@ export function ConfirmButton({
               ) : null}
               <div className="mt-4 flex justify-end gap-2">
                 <Button size="sm" variant="ghost" onClick={leave}>
-                  Cancel
+                  {t('direct.cancel')}
                 </Button>
                 <Button
                   size="sm"
@@ -86,7 +88,7 @@ export function ConfirmButton({
                       await onConfirm();
                       leave();
                     } catch {
-                      setFailed('That did not go through. Try again.');
+                      setFailed(t('direct.confirmFailed'));
                     } finally {
                       setBusy(false);
                     }

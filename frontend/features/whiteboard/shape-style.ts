@@ -43,23 +43,6 @@ export const INK: Record<Colour, string> = {
   grey: 'text-zinc-400',
 };
 
-export const COLOUR_NAMES: Record<Colour, string> = {
-  yellow: 'Yellow',
-  pink: 'Pink',
-  blue: 'Blue',
-  green: 'Green',
-  purple: 'Purple',
-  grey: 'Grey',
-};
-
-export const KIND_NAMES: Record<ShapeKind, string> = {
-  note: 'Note',
-  rect: 'Box',
-  ellipse: 'Oval',
-  text: 'Text',
-  arrow: 'Arrow',
-};
-
 export function shapeClasses(kind: ShapeKind, colour: Colour): string {
   switch (kind) {
     case 'note':

@@ -2,6 +2,7 @@
 
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
+import { useT } from '../../../lib/i18n/locale-context.tsx';
 import { lastWorkspace, shortcutHref } from '../../../lib/last-workspace.ts';
 import { lastTheme, useApplyTheme } from '../../../lib/theme.ts';
 
@@ -12,6 +13,7 @@ import { lastTheme, useApplyTheme } from '../../../lib/theme.ts';
  */
 export default function ShortcutPage() {
   useApplyTheme(lastTheme());
+  const { t } = useT();
   const router = useRouter();
   const { place } = useParams<{ place: string }>();
   useEffect(() => {
@@ -20,7 +22,7 @@ export default function ShortcutPage() {
   return (
     <main className="grid min-h-[100dvh] place-items-center">
       <p role="status" className="text-sm text-muted">
-        Opening…
+        {t('go.opening')}
       </p>
     </main>
   );

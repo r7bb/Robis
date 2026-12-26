@@ -4,6 +4,7 @@ import { contracts } from '@robis/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { Generated } from './generated.tsx';
 import { useAssist, waitForAnswer } from './use-assist.ts';
 
@@ -19,6 +20,7 @@ export function DraftAgenda({
   workspaceId: string;
   meetingId: string;
 }) {
+  const { t } = useT();
   const { available } = useAssist(workspaceId);
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -60,11 +62,11 @@ export function DraftAgenda({
         }}
         className="rounded-md border border-accent/40 bg-accent/10 px-2.5 py-1 text-xs font-medium text-accent-soft hover:bg-accent/20 disabled:opacity-50"
       >
-        {ask.isPending ? 'Drafting…' : 'Draft agenda'}
+        {ask.isPending ? t('assist.drafting') : t('assist.draftAgenda')}
       </button>
       {open && (ask.data || ask.error) ? (
         <Generated
-          title="Draft agenda"
+          title={t('assist.agendaTitle')}
           onClose={() => setOpen(false)}
           actions={
             items.length > 0 ? (
@@ -74,18 +76,18 @@ export function DraftAgenda({
                 onClick={() => use.mutate(asText)}
                 className="rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-50"
               >
-                Use as agenda
+                {t('assist.useAgenda')}
               </button>
             ) : null
           }
         >
           {ask.error ? (
             <p role="alert" className="text-danger-soft">
-              {ask.error instanceof Error ? ask.error.message : 'No draft this time.'}
+              {ask.error instanceof Error ? ask.error.message : t('assist.noDraft')}
             </p>
           ) : (
             <pre className="whitespace-pre-wrap font-sans text-sm">
-              {asText || 'Nothing to put on it.'}
+              {asText || t('assist.nothingOnIt')}
             </pre>
           )}
         </Generated>

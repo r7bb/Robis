@@ -74,7 +74,7 @@ export function PostCard({
             <time dateTime={post.createdAt} title={formatDateTime(post.createdAt)}>
               {ago(post.createdAt)}
             </time>
-            {post.editedAt ? ' · edited' : ''}
+            {post.editedAt ? ` · ${t('chat.edited')}` : ''}
             {post.kind === 'checkin' ? ` · ${t('post.checkin')}` : ''}
           </p>
         </div>

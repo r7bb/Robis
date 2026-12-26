@@ -8,6 +8,7 @@ import { type FormEvent, useCallback, useEffect, useId, useRef, useState } from 
 import { priorityLabel } from '../../components/ui/badges.tsx';
 import { Kbd } from '../../components/ui/kbd.tsx';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { announceFiled } from '../../lib/issue-filed.ts';
 import { busyElsewhere } from '../../lib/key-guard.ts';
 import { may } from '../../lib/permissions.ts';
@@ -65,6 +66,7 @@ function CaptureSheet({
   onAdded: (added: Added) => void;
   onClose: () => void;
 }) {
+  const { t } = useT();
   const { leave, dialogProps } = useModalDialog(onClose);
   const titleId = useId();
   const field = useRef<HTMLInputElement>(null);
@@ -118,7 +120,7 @@ function CaptureSheet({
         leave();
       }
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'That did not work. Try again.');
+      setError(cause instanceof Error ? cause.message : t('capture.failed'));
     } finally {
       setBusy(false);
     }
@@ -137,17 +139,17 @@ function CaptureSheet({
       <form onSubmit={submit} className="space-y-3 p-5">
         <div className="flex items-baseline justify-between gap-3">
           <h2 id={titleId} className="text-sm font-medium">
-            New issue
+            {t('capture.title')}
           </h2>
           <span className="hidden text-xs text-faint sm:inline">
-            <Kbd>Enter</Kbd> to add, <Kbd>Esc</Kbd> to close
+            <Kbd>Enter</Kbd> {t('capture.toAdd')} <Kbd>Esc</Kbd> {t('capture.toClose')}
           </span>
         </div>
         <input
           ref={field}
           autoFocus
-          aria-label="Title"
-          placeholder="What needs doing? Add !high for priority"
+          aria-label={t('capture.titleLabel')}
+          placeholder={t('capture.placeholder')}
           maxLength={CAPTURE_TITLE_MAX}
           value={title}
           onChange={(event) => setTitle(event.target.value)}
@@ -155,17 +157,13 @@ function CaptureSheet({
         />
         <PriorityRead typed={title} />
         {carried ? (
-          <p className="text-xs text-muted">
-            With a link back to {carried.from} in its description.
-          </p>
+          <p className="text-xs text-muted">{t('capture.linkBack', { from: carried.from })}</p>
         ) : null}
         {boards.length === 0 && projects.isSuccess ? (
-          <p className="text-sm text-muted">
-            Make a board first; then issues have somewhere to go.
-          </p>
+          <p className="text-sm text-muted">{t('capture.noBoards')}</p>
         ) : (
           <label className="block text-xs text-faint">
-            Board
+            {t('capture.board')}
             <select
               className={`${FIELD} mt-1 text-base sm:text-sm`}
               value={board ?? ''}
@@ -187,7 +185,7 @@ function CaptureSheet({
               onChange={(event) => setMore(event.target.checked)}
               className="h-4 w-4 accent-accent"
             />
-            Add another after this
+            {t('capture.another')}
           </label>
           <div className="flex items-center gap-2">
             <button
@@ -195,14 +193,14 @@ function CaptureSheet({
               onClick={leave}
               className="min-h-9 rounded-md px-3 text-sm text-muted hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
             >
-              Cancel
+              {t('capture.cancel')}
             </button>
             <button
               type="submit"
               disabled={busy || !board || !readCapture(title).title}
               className="min-h-9 rounded-md bg-accent px-4 text-sm font-medium text-accent-contrast hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50"
             >
-              {busy ? 'Adding…' : 'Add issue'}
+              {busy ? t('capture.adding') : t('capture.add')}
             </button>
           </div>
         </div>
@@ -218,12 +216,14 @@ function CaptureSheet({
 
 /** The priority read from the title as typed, said back so it is plain before filing. */
 function PriorityRead({ typed }: { typed: string }) {
+  const { t, locale } = useT();
   const { priority } = readCapture(typed);
   return (
     <p aria-live="polite" className="min-h-4 text-xs text-faint">
       {priority ? (
         <>
-          Priority: <span className="font-medium text-content">{priorityLabel(priority)}</span>
+          {t('capture.priority')}{' '}
+          <span className="font-medium text-content">{priorityLabel(priority, locale)}</span>
         </>
       ) : null}
     </p>
@@ -240,6 +240,7 @@ function AddedNote({
   added: Added | null;
   onDismiss: () => void;
 }) {
+  const { t } = useT();
   // Pointed at, or holding focus: either keeps it, so leaving one does not start the clock under the other.
   const [pointed, setPointed] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -264,20 +265,20 @@ function AddedNote({
       {added ? (
         <section
           key={added.id}
-          aria-label="Issue added"
+          aria-label={t('capture.added')}
           onPointerEnter={() => setPointed(true)}
           onPointerLeave={() => setPointed(false)}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           className="move-undo pointer-events-auto flex max-w-full items-center gap-3 rounded-full border border-line bg-raised py-1.5 pl-4 pr-1.5 text-sm text-content shadow-lg"
         >
-          <span className="min-w-0 truncate">Added to {added.board}</span>
+          <span className="min-w-0 truncate">{t('capture.addedTo', { board: added.board })}</span>
           <Link
             href={`/workspaces/${workspaceId}/issues/${added.id}`}
             onClick={onDismiss}
             className="flex min-h-9 shrink-0 items-center rounded-full px-3 text-sm font-medium text-accent-soft transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           >
-            Open
+            {t('capture.open')}
           </Link>
         </section>
       ) : null}

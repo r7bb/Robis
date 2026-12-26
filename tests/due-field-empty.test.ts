@@ -51,7 +51,8 @@ describe('where it is used', () => {
 
   test('an ask with no needed-by day says so', () => {
     expect(ask).toContain('<WordedDate');
-    expect(ask).toContain('words="No day yet"');
+    // In the reader's language: "No day yet" in English.
+    expect(ask).toContain("words={t('ask.noDay')}");
     expect(ask).not.toContain('type="date"');
   });
 

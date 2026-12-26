@@ -2,6 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { directWithHref } from '../../lib/links.ts';
 import { workspaceQuery } from '../../lib/workspace-query.ts';
 import { mayMessage } from './direct-model.ts';
@@ -32,6 +33,7 @@ export function MessageButton({
   /** `sm` sits in a list row beside Follow; `md` on a profile. */
   size?: 'sm' | 'md';
 }) {
+  const { t } = useT();
   // The same query the sidebar and the page frame read, so it is fetched once.
   const workspace = useQuery({
     ...workspaceQuery(workspaceId),
@@ -46,10 +48,10 @@ export function MessageButton({
   return (
     <Link
       href={directWithHref(workspaceId, userId)}
-      aria-label={`Message ${name}`}
+      aria-label={t('direct.messageName', { name })}
       className={size === 'sm' ? SMALL : MEDIUM}
     >
-      Message
+      {t('chat.message')}
     </Link>
   );
 }

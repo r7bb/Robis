@@ -171,6 +171,7 @@ export function ChatBody({
    */
   rail?: boolean;
 }) {
+  const { t } = useT();
   const createRoom = useCreateChannel(workspaceId);
   const unread = useUnread(workspaceId);
   const muted = useMutedRooms(workspaceId);
@@ -195,7 +196,7 @@ export function ChatBody({
   const onMute = (channelId: string, mute: boolean) => muteRoom.mutate({ channelId, mute });
   const linkOf = (channelId: string) => channelHref(workspaceId, channelId);
   const roomActions = (
-    <OverflowBar label="room actions">
+    <OverflowBar label={t('chat.roomActionsBar')} moreLabel={t('chat.moreRoomActions')}>
       <MuteRoom workspaceId={workspaceId} channelId={openId} />
       <PinnedList workspaceId={workspaceId} channelId={openId} />
       <RoomInsights workspaceId={workspaceId} channelId={openId} />

@@ -93,6 +93,7 @@ function BoardRow({
   href: string;
   accent: string | undefined;
 }) {
+  const { plural } = useT();
   const colour = accent ? `rgb(${accent})` : undefined;
   return (
     <Link
@@ -105,7 +106,7 @@ function BoardRow({
         <span className="shrink-0 font-mono text-xs text-faint">{board.key}</span>
         <span className="ml-auto shrink-0 text-sm font-medium tabular-nums text-content">
           {board.open}
-          <span className="sr-only"> open {board.open === 1 ? 'issue' : 'issues'} of yours</span>
+          <span className="sr-only"> {plural('home.openOfYours', board.open)}</span>
         </span>
       </span>
       <span className="mt-1.5 flex items-center gap-3">

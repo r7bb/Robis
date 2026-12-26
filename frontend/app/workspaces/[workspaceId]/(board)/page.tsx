@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 import { EmptyView } from '../../../../components/empty-view.tsx';
 import { ProjectsPanel } from '../../../../features/workspace/panels.tsx';
 import { call } from '../../../../lib/api.ts';
+import { useT } from '../../../../lib/i18n/locale-context.tsx';
 import { boardToOpen, lastBoard } from '../../../../lib/last-board.ts';
 import { boardHref } from '../../../../lib/links.ts';
 import { workspaceQuery } from '../../../../lib/workspace-query.ts';
@@ -18,6 +19,7 @@ import { workspaceQuery } from '../../../../lib/workspace-query.ts';
  * offers to make the first (C5).
  */
 export default function WorkspacePage() {
+  const { t } = useT();
   const { workspaceId } = useParams<{ workspaceId: string }>();
   const router = useRouter();
 
@@ -39,7 +41,7 @@ export default function WorkspacePage() {
   if (projects.isError) {
     return (
       <p role="alert" className="px-6 py-16 text-center text-sm text-muted">
-        The boards could not be loaded. Check your connection and reload the page.
+        {t('boards.loadFailed')}
       </p>
     );
   }
@@ -47,7 +49,7 @@ export default function WorkspacePage() {
 
   return (
     <div className="mx-auto max-w-md space-y-4 px-6 py-16">
-      <h1 className="sr-only">No boards yet</h1>
+      <h1 className="sr-only">{t('empty.boards')}</h1>
       <EmptyView view="boards" workspaceId={workspaceId} canFill={can(role, 'project:create')} />
       <ProjectsPanel workspaceId={workspaceId} role={role} />
     </div>

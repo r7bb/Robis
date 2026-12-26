@@ -126,7 +126,8 @@ function SearchResults() {
     run(input);
   }
 
-  if (workspace.isError) return <ErrorState message={(workspace.error as Error).message} />;
+  if (workspace.isError)
+    return <ErrorState message={(workspace.error as Error).message} locale={locale} />;
 
   return (
     // Inside the workspace frame, whose top bar names the workspace: no breadcrumb of its own.

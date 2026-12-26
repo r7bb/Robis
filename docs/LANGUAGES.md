@@ -131,20 +131,33 @@ keys `template.<id>.label` and `.description`; the shared
 `TEMPLATE_DETAILS` keeps the English the server uses), the theme names
 on the first run and under Theme, the camera for a picture, a story or
 chat with its face filters, and the language picker are in the message
-files. A repeat kept on another clock names that clock's city as
+files. So, after the last sweep, are the sidebar's marks (watching, waiting
+in triage, open issues, the board mark on a whiteboard, Starred), the
+frame's skip link, the new version note, the Demo badge, every empty view
+(`components/empty-view.tsx` gives each its keys; `lib/empty-views.ts`
+keeps the English), quick capture, direct messages from the list to a
+conversation's header, tools and search (a conversation's name and why it
+is read-only by `direct-model.ts`, given the language), asking someone
+about a message, a room's polls (what stops one, its closing choices, who
+voted and who chose an answer by `poll-model.ts`, given the language), the
+card over an issue key (`issueCardFacts`, given the language, which now
+names who has it, or that nobody does), the whiteboard, the duplicate and
+priority hints under a new issue's title, sharing to Robis, the frames
+assistance makes (Summarise, Draft agenda, Make an issue), the pull to
+refresh's spoken words and the suggested first project's name on the
+first run. A repeat kept on another clock names that clock's city as
 the zone database writes it (London, New York), in English. A line of activity keeps
 names, keys, titles and a workflow's own name as they were written, and
 the security page shows why a check failed or where the chain broke as the
 server says it, in English. The public request form itself stays in
 English, as do messages the server sends back. In the command palette,
 a request Sapha reads (move REL-4 to done) is read in English and the
-line it says back is English, and the quick look on an issue names who
-has it, or that nobody does, in English. Before anyone signs in there is
+line it says back is English. Before anyone signs in there is
 no account to ask, so the pages around signing in follow the browser's
 language (a choice made earlier in the same browser still wins) and offer
 no picker of their own; their first paint, like every page's, is English
 until the browser is read. Their tab titles, set on the server, stay
-English, as do the suggested first project's name on the first run, the
+English, as do the
 starter issues a built-in template brings (made on the server from
 `TEMPLATE_DETAILS`, wherever the board is made), Sapha's line when it
 makes a board,
@@ -159,9 +172,15 @@ goes by its words, which change with the language: the board's new issue
 field is found by `data-new-issue`, the delete button by `data-delete-kind`,
 an issue's comment box by `data-comment-box`, the People page's invite
 field by `data-invite-field`, the agent name field by `data-agent-name`
-and the field that names the first board by `data-new-board`. Other screens still hold their English in place;
-each moves the same way, a key at a time, and a screen half moved still
-reads, since a missing translation falls back to English. The `languages`
+and the field that names the first board by `data-new-board`. A few
+signed-in screens still hold their English in place: Sapha's panel and
+its answers (it reads and answers in English, so its frame stays with
+it), the Agents page (what agents did, the workflows' proposals and the
+change trail, for admins), Plan a project and Import issues. What a poll's
+shared rules refuse (too few answers, a closing time past) and the server's
+own messages stay English too. Each moves the same way, a key at a time,
+and a screen half moved still reads, since a missing translation falls
+back to English. The `languages`
 journey (`scripts/journeys/languages.ts`) picks Spanish on the account page
 in Chrome and checks the sidebar, the calendar, the page's `lang` and the
 dates follow, and stay after a reload.

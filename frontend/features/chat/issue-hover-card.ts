@@ -1,6 +1,8 @@
 import { type IssueStatus, isClosed } from '@robis/shared';
 import { type DueTone, describeDue } from '../../lib/due-date.ts';
-import { STATUS_NAMES } from '../../lib/status-names.ts';
+import type { Locale } from '../../lib/i18n/locales.ts';
+import { translate } from '../../lib/i18n/translate.ts';
+import { STATUS_NAMES, statusLabel } from '../../lib/status-names.ts';
 
 /**
  * What the card over an issue key in chat says (REL-4): the issue's title,
@@ -57,12 +59,18 @@ export function issueCardFacts(
   assigneeName: string | null,
   waitsOn: readonly { status: IssueStatus }[] | undefined,
   today: string,
+  locale: Locale = 'en',
 ): IssueCardFacts {
-  const assignee = issue.assigneeId === null ? NOBODY : (assigneeName ?? SOMEONE_GONE);
+  const assignee =
+    issue.assigneeId === null
+      ? translate(locale, 'hover.nobody')
+      : (assigneeName ?? translate(locale, 'hover.someoneGone'));
   return {
     key: issue.key,
     title: issue.title,
-    status: STATUS_NAMES[issue.status] ?? issue.status,
+    status: Object.hasOwn(STATUS_NAMES, issue.status)
+      ? statusLabel(issue.status, locale)
+      : issue.status,
     assignee,
     due: issue.dueOn ? describeDue(issue.dueOn, today, isClosed(issue.status)) : null,
     blocked: (waitsOn ?? []).some((blocker) => !isClosed(blocker.status)),

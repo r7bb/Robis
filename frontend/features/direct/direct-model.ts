@@ -1,6 +1,6 @@
 import { can, type contracts, type ResponseOf, type Role } from '@robis/shared';
 import type { Locale } from '../../lib/i18n/locales.ts';
-import { translatePlural } from '../../lib/i18n/translate.ts';
+import { translate, translatePlural } from '../../lib/i18n/translate.ts';
 
 /** Direct messages as the API's contracts describe them (`shared/contracts/src/http/direct.ts`). */
 
@@ -16,25 +16,35 @@ export const directKeys = {
 };
 
 /** What a conversation is called: its people, by first name past two, or who it was with. */
-export function conversationName(conversation: Pick<Conversation, 'people'>): string {
+export function conversationName(
+  conversation: Pick<Conversation, 'people'>,
+  locale: Locale = 'en',
+): string {
   const names = conversation.people.map((person) => person.name);
-  if (names.length === 0) return 'A deleted account';
-  if (names.length <= 2) return names.join(' and ');
+  if (names.length === 0) return translate(locale, 'directSafety.deletedAccount');
+  if (names.length === 1) return names[0]!;
+  if (names.length === 2) {
+    return translate(locale, 'direct.nameTwo', { first: names[0]!, second: names[1]! });
+  }
   const first = names.map((name) => name.split(/\s+/)[0] ?? name);
-  return `${first.slice(0, 2).join(', ')} and ${first.length - 2} more`;
+  return translate(locale, 'direct.nameMore', {
+    names: first.slice(0, 2).join(', '),
+    count: first.length - 2,
+  });
 }
 
 /** Why a conversation takes no more words, said plainly; null while it does. */
 export function closedBecause(
   conversation: Pick<Conversation, 'readOnly' | 'people'> & { isGroup?: boolean },
+  locale: Locale = 'en',
 ): string | null {
   if (!conversation.readOnly) return null;
-  if (conversation.isGroup) return 'Everyone else has left, so this conversation is read-only.';
+  if (conversation.isGroup) return translate(locale, 'direct.closedGroup');
   const gone = conversation.people.filter((person) => person.left);
   if (conversation.people.length === 0 || gone.length > 0) {
-    return 'They are no longer here, so this conversation is read-only.';
+    return translate(locale, 'direct.closedGone');
   }
-  return 'This conversation is closed, so it is read-only.';
+  return translate(locale, 'direct.closed');
 }
 
 /** Unread across conversations that are not muted, for the sidebar's count. */

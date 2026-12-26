@@ -7,6 +7,7 @@ import { directPage } from '../../../../../features/direct/direct-off.ts';
 import { DirectOffNote } from '../../../../../features/direct/direct-off-note.tsx';
 import { DirectView } from '../../../../../features/direct/direct-view.tsx';
 import { useWorkspaceRole } from '../../../../../features/workspace/page-frame.tsx';
+import { useT } from '../../../../../lib/i18n/locale-context.tsx';
 import { DIRECT_WITH_PARAM } from '../../../../../lib/links.ts';
 import { usePageTitle } from '../../../../../lib/page-title.ts';
 import { workspaceQuery } from '../../../../../lib/workspace-query.ts';
@@ -23,7 +24,8 @@ export default function DirectPage() {
   const router = useRouter();
   const params = useSearchParams();
   const selected = params.get('c');
-  usePageTitle('Direct messages');
+  const { t } = useT();
+  usePageTitle(t('nav.direct'));
   const workspace = useQuery(workspaceQuery(workspaceId));
   const page = directPage(workspace.data?.workspace.directMessagesEnabled, workspace.isError);
 

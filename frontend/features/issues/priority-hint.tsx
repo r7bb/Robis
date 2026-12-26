@@ -3,6 +3,7 @@
 import type { IssuePriority } from '@robis/shared';
 import { useState } from 'react';
 import { PriorityBadge } from '../../components/ui/badges.tsx';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { reportHint, useSuggestions } from './use-suggestions.ts';
 
 /**
@@ -35,6 +36,7 @@ export function PriorityHint({
 }) {
   // Shared with the duplicate hints: one request for both, which keeps
   // coming while a priority is chosen because the duplicates still want it.
+  const { t, plural } = useT();
   const { suggestion } = useSuggestions(workspaceId, title);
   // Set aside for the title it was set aside for; a new title asks again.
   const [dismissedFor, setDismissedFor] = useState<string | null>(null);
@@ -42,13 +44,13 @@ export function PriorityHint({
   if (chosen !== null) {
     return (
       <p className="mt-2 flex items-center gap-2 text-xs text-muted">
-        Filing as <PriorityBadge priority={chosen} />
+        {t('hint.filingAs')} <PriorityBadge priority={chosen} />
         <button
           type="button"
           onClick={() => onChoose(null)}
           className="rounded px-1.5 py-0.5 text-faint transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft"
         >
-          Clear
+          {t('hint.clear')}
         </button>
       </p>
     );
@@ -59,8 +61,7 @@ export function PriorityHint({
   if (suggestion.priority === null) {
     return (
       <p aria-live="polite" className="mt-2 text-xs text-faint">
-        Priority suggestions start once {suggestion.needed} issues have a priority. This workspace
-        has {suggestion.trainedOn}.
+        {plural('hint.priorityStart', suggestion.needed, { has: suggestion.trainedOn })}
       </p>
     );
   }
@@ -70,7 +71,7 @@ export function PriorityHint({
 
   return (
     <p aria-live="polite" className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted">
-      Reads like <PriorityBadge priority={priority} />
+      {t('hint.readsLike')} <PriorityBadge priority={priority} />
       {/* The score is shown so a weak suggestion looks weak. It is a ranking
           signal from an uncalibrated model, not a probability to trust. */}
       <span className="font-mono text-[10px] text-faint">{Math.round(score * 100)}%</span>
@@ -82,7 +83,7 @@ export function PriorityHint({
         }}
         className="rounded-md border border-line px-2 py-0.5 text-content transition-colors hover:border-accent-soft hover:text-accent-soft focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft"
       >
-        Use
+        {t('hint.use')}
       </button>
       <button
         type="button"
@@ -92,7 +93,7 @@ export function PriorityHint({
         }}
         className="rounded px-1.5 py-0.5 text-faint transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft"
       >
-        Not this
+        {t('hint.notThis')}
       </button>
     </p>
   );

@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { reportHint, useSuggestions } from './use-suggestions.ts';
 
 /**
@@ -20,6 +21,7 @@ import { reportHint, useSuggestions } from './use-suggestions.ts';
  */
 
 export function DuplicateHints({ workspaceId, title }: { workspaceId: string; title: string }) {
+  const { t } = useT();
   // Shared with the priority hint: one request for both.
   const { similar } = useSuggestions(workspaceId, title);
   // Set aside for the title it was set aside for; a new title asks again.
@@ -35,7 +37,7 @@ export function DuplicateHints({ workspaceId, title }: { workspaceId: string; ti
       className="mt-2 rounded-lg border border-amber-400/30 bg-amber-400/[0.07] p-3"
     >
       <p className="text-xs font-medium text-amber-200">
-        {similar.length === 1 ? 'A similar issue already exists' : 'Similar issues already exist'}
+        {similar.length === 1 ? t('hint.similarOne') : t('hint.similarMany')}
       </p>
 
       <ul className="mt-2 space-y-1">
@@ -52,7 +54,7 @@ export function DuplicateHints({ workspaceId, title }: { workspaceId: string; ti
                   so a reader can tell a near-certain duplicate from a loose
                   match instead of trusting the ranking blindly. */}
               <span className="shrink-0 font-mono text-[10px] text-faint">
-                {Math.round(issue.score * 100)}% match
+                {t('hint.match', { percent: Math.round(issue.score * 100) })}
               </span>
             </Link>
           </li>
@@ -66,7 +68,7 @@ export function DuplicateHints({ workspaceId, title }: { workspaceId: string; ti
         }}
         className="mt-1 rounded px-2 py-0.5 text-xs text-faint transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft"
       >
-        Not a duplicate
+        {t('hint.notDuplicate')}
       </button>
     </aside>
   );

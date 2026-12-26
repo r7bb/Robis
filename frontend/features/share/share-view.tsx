@@ -7,6 +7,9 @@ import { useRouter } from 'next/navigation';
 import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { ApiError, call } from '../../lib/api.ts';
 import { attachableKind, titleFromFileName } from '../../lib/attachable.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
+import type { Locale } from '../../lib/i18n/locales.ts';
+import { translate } from '../../lib/i18n/translate.ts';
 import { boardHref, triageHref } from '../../lib/links.ts';
 import { remembered } from '../../lib/remembered.ts';
 import { type LinkShare, shareFromQuery } from '../../lib/share-link.ts';
@@ -91,18 +94,18 @@ async function forgetShare() {
   if (typeof caches !== 'undefined') await caches.delete(SHARE_CACHE);
 }
 
-function firstTitle(shared: Shared): string {
+function firstTitle(shared: Shared, locale: Locale): string {
   const pdf = shared.pdfs[0] ? titleFromFileName(shared.pdfs[0].name) : '';
   const line = [
     shared.title,
     shared.text,
     pdf,
     shared.url,
-    shared.images.length ? 'Shared photo' : '',
+    shared.images.length ? translate(locale, 'share.photo') : '',
   ]
     .map((value) => value.split('\n')[0]?.trim() ?? '')
     .find(Boolean);
-  return (line ?? 'Shared from another app').slice(0, TITLE_MAX);
+  return (line ?? translate(locale, 'share.fromApp')).slice(0, TITLE_MAX);
 }
 
 const FIELD =
@@ -142,11 +145,11 @@ function useBoards() {
 }
 
 /** Make the issue, attach the pictures and PDFs and leave the words, all through the queue. */
-async function fileShare(shared: Shared, board: Board, title: string) {
+async function fileShare(shared: Shared, board: Board, title: string, locale: Locale) {
   const engine = getSyncEngine();
   const { workspaceId, projectId } = board;
   const issue = await engine.createIssue(workspaceId, projectId, {
-    title: title.trim().slice(0, TITLE_MAX) || firstTitle(shared),
+    title: title.trim().slice(0, TITLE_MAX) || firstTitle(shared, locale),
     // Something from outside: where the board has triage on, it waits there to be decided.
     triage: true,
   });
@@ -163,10 +166,13 @@ async function fileShare(shared: Shared, board: Board, title: string) {
 }
 
 export function ShareView() {
+  const { t, locale } = useT();
   const router = useRouter();
   const [shared, setShared] = useState<Shared | null | undefined>(undefined);
   const [picked, setPicked] = useState('');
-  const [title, setTitle] = useState('');
+  // Unset until edited, so the suggested title follows the language once it is read.
+  const [editedTitle, setTitle] = useState<string | null>(null);
+  const title = editedTitle ?? (shared ? firstTitle(shared, locale) : '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Read once: a second run (a remount, strict mode) would race the first's keeping.
@@ -179,10 +185,7 @@ export function ShareView() {
     const linked = shareFromQuery(window.location.search);
     // Read once and kept: the address is left plain, so a reload shows what is kept.
     if (linked) window.history.replaceState(null, '', '/share');
-    loadShare(linked).then((found) => {
-      setShared(found);
-      if (found) setTitle(firstTitle(found));
-    });
+    loadShare(linked).then(setShared);
   }, []);
 
   const chosen = boards.find((b) => `${b.workspaceId}:${b.projectId}` === picked) ?? boards[0];
@@ -203,14 +206,14 @@ export function ShareView() {
     setBusy(true);
     setError(null);
     try {
-      await fileShare(shared, chosen, title);
+      await fileShare(shared, chosen, title, locale);
       router.replace(
         chosen.triage
           ? triageHref(chosen.workspaceId, chosen.projectId)
           : boardHref(chosen.workspaceId, chosen.projectId),
       );
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'That did not work. Try again.');
+      setError(cause instanceof Error ? cause.message : t('share.failed'));
       setBusy(false);
     }
   }
@@ -218,26 +221,25 @@ export function ShareView() {
   if (signedOut) {
     return (
       <p className="text-sm text-muted">
-        Sign in to save what was shared; it waits here until you do.{' '}
+        {t('share.signInFirst')}{' '}
         <Link href="/login" className="text-accent-soft hover:underline">
-          Sign in
+          {t('share.signIn')}
         </Link>
       </p>
     );
   }
-  if (shared === undefined) return <p className="text-sm text-faint">Looking…</p>;
+  if (shared === undefined) return <p className="text-sm text-faint">{t('share.looking')}</p>;
   if (shared === null) {
     return (
       <p className="text-sm text-muted">
-        Nothing is waiting. Share a photo, a PDF or a link to Robis from another app, and it arrives
-        here. A link can fill it in too:{' '}
+        {t('share.nothing')}{' '}
         <code className="break-all font-mono text-xs text-content">/share?title=…&amp;url=…</code>
       </p>
     );
   }
 
   return (
-    <form onSubmit={save} className="space-y-4" aria-label="Make an issue of what was shared">
+    <form onSubmit={save} className="space-y-4" aria-label={t('share.formLabel')}>
       {preview.length > 0 ? (
         <ul className="grid grid-cols-2 gap-2">
           {preview.map((url, i) => (
@@ -245,7 +247,7 @@ export function ShareView() {
               {/* biome-ignore lint/performance/noImgElement: a local blob, not an optimisable asset */}
               <img
                 src={url}
-                alt={`Shared ${i + 1} of ${preview.length}`}
+                alt={t('share.imageAlt', { number: i + 1, count: preview.length })}
                 className="aspect-square w-full rounded-lg object-cover"
               />
             </li>
@@ -257,7 +259,7 @@ export function ShareView() {
           id: `shared-${i}`,
           name: pdf.name,
           bytes: pdf.blob.size,
-          note: 'Attached to the issue',
+          note: t('share.attached'),
         }))}
       />
       {shared.text || shared.url ? (
@@ -266,7 +268,7 @@ export function ShareView() {
         </p>
       ) : null}
       <label className="block text-xs text-faint">
-        Title
+        {t('share.title')}
         <input
           className={`${FIELD} mt-1`}
           required
@@ -276,7 +278,7 @@ export function ShareView() {
         />
       </label>
       <label className="block text-xs text-faint">
-        Board
+        {t('share.board')}
         <select
           className={`${FIELD} mt-1`}
           value={chosen ? `${chosen.workspaceId}:${chosen.projectId}` : ''}
@@ -287,13 +289,13 @@ export function ShareView() {
               key={`${b.workspaceId}:${b.projectId}`}
               value={`${b.workspaceId}:${b.projectId}`}
             >
-              {b.triage ? `${b.label} (to triage)` : b.label}
+              {b.triage ? t('share.toTriage', { board: b.label }) : b.label}
             </option>
           ))}
         </select>
       </label>
       {boards.length === 0 && ready ? (
-        <p className="text-xs text-faint">Make a board first; then share again.</p>
+        <p className="text-xs text-faint">{t('share.noBoards')}</p>
       ) : null}
       <div className="flex items-center gap-3">
         <button
@@ -301,14 +303,14 @@ export function ShareView() {
           disabled={busy || !chosen}
           className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-50"
         >
-          {busy ? 'Saving…' : 'Make the issue'}
+          {busy ? t('share.saving') : t('share.make')}
         </button>
         <button
           type="button"
           className="text-sm text-muted hover:text-content"
           onClick={() => void forgetShare().then(() => setShared(null))}
         >
-          Discard
+          {t('share.discard')}
         </button>
       </div>
       {error ? (

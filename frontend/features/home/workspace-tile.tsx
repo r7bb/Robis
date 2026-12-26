@@ -99,7 +99,7 @@ export function WorkspaceTile({
           <span className="block truncate">{workspace.name}</span>
         </Link>
         <span className="flex shrink-0 items-center gap-1.5">
-          {workspace.demo ? <DemoBadge /> : null}
+          {workspace.demo ? <DemoBadge locale={locale} /> : null}
           <RoleBadge role={workspace.role} locale={locale} />
         </span>
       </div>

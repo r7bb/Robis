@@ -7,14 +7,15 @@ import {
   CircleIcon,
   SquareIcon,
 } from '@phosphor-icons/react';
-import { isRoomPollClosed, roomPollCountLine, sharePercent, togglePick } from '@robis/shared';
+import { isRoomPollClosed, sharePercent, togglePick } from '@robis/shared';
 import { type CSSProperties, useEffect, useId, useRef, useState } from 'react';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { ApiError, type Member } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { formatExact, formatUntil } from '../../lib/time.ts';
 import { usePeople } from '../../lib/use-people.ts';
 import { MessageBody } from './message-body.tsx';
-import { POLL_FACES_SHOWN, type RoomPoll, whoChose } from './poll-model.ts';
+import { POLL_FACES_SHOWN, pollCountLine, type RoomPoll, whoChose } from './poll-model.ts';
 import { useClosePoll, useVote } from './use-room-polls.ts';
 
 /**
@@ -43,10 +44,10 @@ function useClosedByTime(closesAt: string | null): boolean {
 }
 
 /** What went wrong with a vote or a close, for a person to read. */
-function failureOf(error: unknown): string | null {
+function failureOf(error: unknown, offline: string): string | null {
   if (!error) return null;
   if (error instanceof ApiError) return error.message;
-  return 'That did not go through. Check your connection and try again.';
+  return offline;
 }
 
 const ACTION =
@@ -68,6 +69,7 @@ export function PollCard({
   /** You started it, or may take down any message: it may be closed early. */
   canClose: boolean;
 }) {
+  const { t, locale } = useT();
   const { people } = usePeople(workspaceId);
   const closedByTime = useClosedByTime(poll.closesAt);
   const closed = poll.closed || closedByTime;
@@ -78,8 +80,8 @@ export function PollCard({
   const questionText = useRef<HTMLParagraphElement>(null);
   const busy = vote.isPending || close.isPending;
   const picks = poll.options.filter((option) => option.mine).map((option) => option.id);
-  const nameOf = (userId: string) => people.get(userId)?.name ?? 'Someone';
-  const failure = failureOf(vote.error ?? close.error);
+  const nameOf = (userId: string) => people.get(userId)?.name ?? t('chat.preview.someone');
+  const failure = failureOf(vote.error ?? close.error, t('poll.voteFailed'));
 
   return (
     <fieldset
@@ -89,7 +91,7 @@ export function PollCard({
     >
       <p className="mb-0.5 flex items-center gap-1 text-[11px] font-medium text-muted">
         <ChartBarHorizontalIcon size={13} aria-hidden="true" />
-        {poll.multiple ? 'Poll, pick any' : 'Poll, pick one'}
+        {poll.multiple ? t('poll.pickAny') : t('poll.pickOne')}
       </p>
       <p
         id={questionId}
@@ -118,9 +120,11 @@ export function PollCard({
       </ul>
       <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-faint">
         {/* Said again as votes arrive, politely. */}
-        <span role="status">{roomPollCountLine(poll.voters, closed)}</span>
+        <span role="status">{pollCountLine(poll.voters, closed, locale)}</span>
         {poll.closesAt && !closed ? (
-          <span title={formatExact(poll.closesAt)}>Closes {formatUntil(poll.closesAt)}</span>
+          <span title={formatExact(poll.closesAt)}>
+            {t('poll.closesWhen', { when: formatUntil(poll.closesAt) })}
+          </span>
         ) : null}
         {canClose && !closed ? (
           <button
@@ -131,7 +135,7 @@ export function PollCard({
             }
             className={`ml-auto ${ACTION}`}
           >
-            Close poll
+            {t('poll.closePoll')}
           </button>
         ) : null}
       </div>
@@ -167,8 +171,9 @@ function PollAnswer({
   nameOf: (userId: string) => string;
   onPress: () => void;
 }) {
+  const { t, plural, locale } = useT();
   const share = voters === 0 ? 0 : option.votes / voters;
-  const who = whoChose(option.voterIds, option.votes, nameOf);
+  const who = whoChose(option.voterIds, option.votes, nameOf, locale);
   const Mark = multiple
     ? option.mine
       ? CheckSquareIcon
@@ -219,8 +224,8 @@ function PollAnswer({
       <span className="relative shrink-0 font-mono text-xs tabular-nums text-muted">
         {sharePercent(share)}%
         <span className="sr-only">
-          , {option.votes === 1 ? '1 vote' : `${option.votes} votes`}
-          {who ? `, chosen by ${who}` : ''}
+          , {plural('poll.votes', option.votes)}
+          {who ? `, ${t('poll.chosenBy', { who })}` : ''}
         </span>
       </span>
     </button>

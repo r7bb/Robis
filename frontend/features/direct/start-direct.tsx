@@ -5,6 +5,7 @@ import { useId, useMemo, useState } from 'react';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { Button, InlineError } from '../../components/ui/primitives.tsx';
 import { ApiError } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { useMyId, usePeople } from '../../lib/use-people.ts';
 import { pickedFromLink } from './direct-model.ts';
 import { useStartDirect } from './use-direct.ts';
@@ -32,6 +33,7 @@ export function StartDirect({
   onStarted: (conversationId: string) => void;
   onCancel: () => void;
 }) {
+  const { t, plural } = useT();
   const { list } = usePeople(workspaceId);
   const me = useMyId();
   const start = useStartDirect(workspaceId);
@@ -69,10 +71,10 @@ export function StartDirect({
     <div className="flex flex-col gap-3 p-4">
       <div className="flex items-center justify-between gap-3">
         <label htmlFor={fieldId} className="text-sm font-semibold text-content">
-          New message
+          {t('direct.newMessage')}
         </label>
         <Button size="sm" variant="ghost" onClick={onCancel}>
-          Cancel
+          {t('direct.cancel')}
         </Button>
       </div>
       <input
@@ -81,16 +83,13 @@ export function StartDirect({
         autoFocus
         value={query}
         onChange={(event) => setQuery(event.target.value)}
-        placeholder="Find someone by name…"
+        placeholder={t('direct.findPlaceholder')}
         autoComplete="off"
         name="direct-person"
         className="w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-content placeholder:text-faint focus:border-accent-soft focus:outline-none"
       />
       <p className="text-xs leading-relaxed text-faint">
-        Only the people in a conversation read it here; admins and owners cannot. The words are kept
-        on this workspace&rsquo;s server and its backups, as everything in Robis is. Pick up to{' '}
-        {PICKED_MAX} people; a group is new each time, so nobody reads what was said before they
-        were in it.
+        {t('direct.startNote', { count: PICKED_MAX })}
       </p>
       <ul className="space-y-px">
         {people.map((member) => {
@@ -123,14 +122,14 @@ export function StartDirect({
         })}
       </ul>
       {people.length === 0 ? (
-        <p className="px-2 text-xs text-faint">Nobody here by that name.</p>
+        <p className="px-2 text-xs text-faint">{t('direct.nobodyByName')}</p>
       ) : null}
       <Button size="sm" onClick={begin} disabled={picked.length === 0 || start.isPending}>
-        {startLabel(picked.length)}
+        {startLabel(picked.length, t, plural)}
       </Button>
       {start.error ? (
         <InlineError>
-          {start.error instanceof ApiError ? start.error.message : 'That did not start. Try again.'}
+          {start.error instanceof ApiError ? start.error.message : t('direct.startFailed')}
         </InlineError>
       ) : null}
     </div>
@@ -138,10 +137,14 @@ export function StartDirect({
 }
 
 /** What the button says for how many are picked. */
-function startLabel(count: number): string {
-  if (count === 0) return 'Pick someone';
-  if (count === 1) return 'Message them';
-  return `Start a group of ${count + 1}`;
+function startLabel(
+  count: number,
+  t: ReturnType<typeof useT>['t'],
+  plural: ReturnType<typeof useT>['plural'],
+): string {
+  if (count === 0) return t('direct.pickSomeone');
+  if (count === 1) return t('direct.messageThem');
+  return plural('direct.startGroup', count + 1);
 }
 
 /** Whether this role may start a conversation: members and up; a guest answers. */

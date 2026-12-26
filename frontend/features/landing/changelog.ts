@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Direct messages, polls and the last everyday screens speak Spanish',
+    brief:
+      'With Spanish chosen under Account, direct messages, polls in a room, quick capture, the whiteboard, the empty pages and the small words around the sidebar now read in Spanish.',
+    summary:
+      'A sweep of the signed-in app for English still held in place. Direct messages follow the chosen language from the list to a conversation, its header, tools, search and download, and so does asking someone about a message. Polls in a room say their form, closing choices, counts and who chose an answer in Spanish. Quick capture, the card over an issue key, the whiteboard, the duplicate and priority hints under a new issue, sharing to Robis and the frames assistance makes follow too, as do every empty page, the sidebar’s small marks, the skip link, the new version note, the Demo badge and the suggested name of the first project. Sapha’s panel, the Agents page, Plan a project and Import issues still read in English, as do messages from the server. English reads word for word as before.',
+    checked:
+      'A new test checks the moved English word for word, that each line has Spanish of its own, the conversation names, poll counts and lines and the issue card in both languages, and counts at one and at two. Before the change, the English of every changed helper was written out over many inputs and compared after it: all matched. The message file test checks every new key has its Spanish with the same placeholders. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Making a board and the labels page speak Spanish',
     brief:
       'With Spanish chosen under Account, making a new board, the built-in templates, the theme names, the labels page and the camera for a picture now read in Spanish.',

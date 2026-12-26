@@ -8,6 +8,7 @@ import { OwnLinksProvider } from '../../components/own-link.tsx';
 import { ErrorState } from '../../components/ui/primitives.tsx';
 import { ApiError, call, type Member } from '../../lib/api.ts';
 import { tabAt, tabHref } from '../../lib/app-tabs.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { PEEK_PARAM } from '../../lib/links.ts';
 import { meQuery } from '../../lib/me-query.ts';
 import { type Typing, useRealtime } from '../../lib/realtime.ts';
@@ -108,10 +109,11 @@ function useFrameLive(
 
 /** The workspace would not open: two-factor owed (C4), or anything else. */
 function FrameError({ error }: { error: unknown }) {
+  const { locale } = useT();
   if (error instanceof ApiError && error.code === 'two_factor_required') {
     return <TwoFactorNeeded message={error.message} />;
   }
-  return <ErrorState message={(error as Error).message} />;
+  return <ErrorState message={(error as Error).message} locale={locale} />;
 }
 
 /** Where you are, as teammates see it: the board, the document or the issue open, if any. */
@@ -144,6 +146,7 @@ function useShowChat(workspaceId: string, setOpen: (open: boolean) => void) {
 }
 
 export function WorkspaceFrame({ children }: { children: ReactNode }) {
+  const { t } = useT();
   const {
     workspaceId,
     projectId = null,
@@ -268,7 +271,7 @@ export function WorkspaceFrame({ children }: { children: ReactNode }) {
                   href="#main"
                   className="sr-only rounded-md bg-accent px-3 py-1.5 text-sm text-accent-contrast focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50"
                 >
-                  Skip to the main content
+                  {t('frame.skipToMain')}
                 </a>
                 {/* On paper, the page alone: the app around it is left off (globals.css). */}
                 <div data-print-hide="" className="contents">

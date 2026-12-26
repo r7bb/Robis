@@ -6,8 +6,10 @@ import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { type ReactNode, useCallback, useSyncExternalStore } from 'react';
 import { call } from '../lib/api.ts';
+import { useT } from '../lib/i18n/locale-context.tsx';
+import type { MessageKey } from '../lib/i18n/messages/en.ts';
 import { type OwnLink, ownLink } from '../lib/own-links.ts';
-import { STATUS_NAMES } from '../lib/status-names.ts';
+import { statusLabel } from '../lib/status-names.ts';
 import { WebLink } from './linked-text.tsx';
 import { OwnLinksContext } from './own-links-context.ts';
 import { statusDot } from './ui/badges.tsx';
@@ -101,10 +103,10 @@ function useBoardName(workspaceId: string, id: string, on: boolean): Named {
   return { name: found?.name ?? null, failed: query.isError || (query.isSuccess && !found) };
 }
 
-const LOOK: Readonly<Record<OwnLink['kind'], { label: string; Icon: typeof KanbanIcon }>> = {
-  issue: { label: 'Issue', Icon: CheckSquareIcon },
-  document: { label: 'Document', Icon: FileTextIcon },
-  board: { label: 'Board', Icon: KanbanIcon },
+const LOOK: Readonly<Record<OwnLink['kind'], { label: MessageKey; Icon: typeof KanbanIcon }>> = {
+  issue: { label: 'ownLink.issue', Icon: CheckSquareIcon },
+  document: { label: 'ownLink.document', Icon: FileTextIcon },
+  board: { label: 'ownLink.board', Icon: KanbanIcon },
 };
 
 /**
@@ -122,13 +124,15 @@ function OwnLinkChip({
   href: string;
   text: string;
 }) {
+  const { t, locale } = useT();
   const issue = useIssueName(workspaceId, link.id, link.kind === 'issue');
   const document = useDocumentName(workspaceId, link.id, link.kind === 'document');
   const board = useBoardName(workspaceId, link.id, link.kind === 'board');
   const named = { issue, document, board }[link.kind];
   if (named.failed) return <WebLink href={href} text={text} />;
 
-  const { label, Icon } = LOOK[link.kind];
+  const { Icon } = LOOK[link.kind];
+  const label = t(LOOK[link.kind].label);
   const { status } = named;
   const closed = status === 'DONE' || status === 'CANCELED';
   return (
@@ -137,7 +141,7 @@ function OwnLinkChip({
       title={href}
       // What it is, said with its name; a label rather than hidden words, so
       // copying or quoting a selection takes only what shows.
-      aria-label={`${status ? `${label}, ${STATUS_NAMES[status]}` : label}: ${named.name ?? label}`}
+      aria-label={`${status ? `${label}, ${statusLabel(status, locale)}` : label}: ${named.name ?? label}`}
       onClick={(event) => event.stopPropagation()}
       className={`mx-px inline-flex max-w-full items-center gap-1 rounded-md border border-line/80 bg-content/5 px-1.5 align-bottom transition-colors hover:bg-content/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
         closed ? 'text-muted' : 'text-accent-soft'

@@ -4,6 +4,7 @@ import { QuestionIcon, XIcon } from '@phosphor-icons/react';
 import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 import { WordedDate } from '../../components/ui/worded-date.tsx';
 import { localToday, quickDueDays } from '../../lib/due-date.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { usePeople } from '../../lib/use-people.ts';
 import type { ChatMessage } from '../chat/types.ts';
 import { askChoices, defaultAskee } from './ask-model.ts';
@@ -26,6 +27,7 @@ export function AskFromMessage({
   message: ChatMessage;
   myId: string | null;
 }) {
+  const { t } = useT();
   const [open, setOpen] = useState(false);
   if (message.ask?.state === 'open') return null;
   if (!open) {
@@ -38,7 +40,7 @@ export function AskFromMessage({
         // seen when a keyboard reaches it, pressed by the menu otherwise.
         className="pointer-events-none absolute bottom-0 right-1 z-10 whitespace-nowrap rounded border border-line bg-raised px-1.5 py-0.5 text-[10px] text-muted opacity-0 transition-opacity focus-visible:pointer-events-auto focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
       >
-        Ask someone
+        {t('ask.someone')}
       </button>
     );
   }
@@ -63,6 +65,7 @@ function AskPanel({
   myId: string | null;
   onClose: () => void;
 }) {
+  const { t } = useT();
   const { list } = usePeople(workspaceId);
   const choices = askChoices(list, myId);
   const named = defaultAskee(message.body, list, myId);
@@ -91,28 +94,26 @@ function AskPanel({
       onKeyDown={(event) => {
         if (event.key === 'Escape') onClose();
       }}
-      aria-label="Ask someone about this message"
+      aria-label={t('ask.aboutMessage')}
       // Under the message, from its words' edge (past the avatar) on a wider screen.
       className="pop-in mt-2 basis-full rounded-xl border border-accent/30 bg-accent/[0.06] p-3 sm:ml-11 sm:max-w-md sm:p-4"
     >
       <div className="flex items-center gap-2">
         <QuestionIcon aria-hidden="true" weight="bold" className="h-4 w-4 text-accent-soft" />
-        <h3 className="text-sm font-semibold text-content">Ask someone</h3>
+        <h3 className="text-sm font-semibold text-content">{t('ask.someone')}</h3>
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close"
+          aria-label={t('ask.close')}
           className="-my-2 -mr-2 ml-auto grid h-11 w-11 place-items-center rounded-full text-faint transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft sm:my-0 sm:mr-0 sm:h-7 sm:w-7"
         >
           <XIcon aria-hidden="true" className="h-4 w-4" />
         </button>
       </div>
-      <p className="mt-1 text-xs leading-relaxed text-muted">
-        They are told, and it waits in their Needs you until it is answered.
-      </p>
+      <p className="mt-1 text-xs leading-relaxed text-muted">{t('ask.told')}</p>
 
       <label htmlFor={field} className="mt-3 block text-xs font-medium text-muted">
-        Ask of
+        {t('ask.of')}
       </label>
       <select
         id={field}
@@ -123,7 +124,7 @@ function AskPanel({
         className="mt-1 w-full rounded-md border border-line bg-surface px-2 py-1.5 text-sm text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
       >
         <option value="" disabled>
-          Pick someone
+          {t('ask.pick')}
         </option>
         {choices.map((member) => (
           <option key={member.userId} value={member.userId}>
@@ -145,14 +146,14 @@ function AskPanel({
           onClick={onClose}
           className="min-h-11 rounded-md px-3 text-sm text-muted transition-colors hover:text-content sm:min-h-0 sm:py-1.5"
         >
-          Cancel
+          {t('ask.cancel')}
         </button>
         <button
           type="submit"
           disabled={!askedOfId || ask.isPending}
           className="min-h-11 rounded-md bg-accent px-3 text-sm font-medium text-accent-contrast transition-colors hover:bg-accent-hover disabled:opacity-50 sm:min-h-0 sm:py-1.5"
         >
-          {person ? `Ask ${person.name.split(' ')[0]}` : 'Ask'}
+          {person ? t('ask.askName', { name: person.name.split(' ')[0] ?? '' }) : t('ask.ask')}
         </button>
       </div>
     </form>
@@ -171,12 +172,13 @@ function NeededBy({
   dueOn: string | null;
   onChange: (dueOn: string | null) => void;
 }) {
+  const { t, locale } = useT();
   const field = useId();
   return (
     <div className="mt-3">
       <span className="flex items-baseline justify-between gap-2">
         <label htmlFor={field} className="text-xs font-medium text-muted">
-          Needed by, if there is a day
+          {t('ask.neededBy')}
         </label>
         {dueOn ? (
           <button
@@ -184,14 +186,14 @@ function NeededBy({
             onClick={() => onChange(null)}
             className="-my-3 inline-flex min-h-11 items-center rounded px-1.5 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft sm:my-0 sm:min-h-0 sm:py-0.5"
           >
-            Clear
+            {t('ask.clear')}
           </button>
         ) : null}
       </span>
       <WordedDate
         id={field}
         box="mt-1"
-        words="No day yet"
+        words={t('ask.noDay')}
         value={dueOn ?? ''}
         onChange={(event) => {
           // A day half typed reads as empty; only a whole day, or the field emptied, counts.
@@ -200,8 +202,8 @@ function NeededBy({
         }}
         className="w-full rounded-md border border-line bg-surface px-2 py-1.5 text-sm text-content outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
       />
-      <fieldset aria-label="Quick days" className="mt-1.5 flex flex-wrap gap-1">
-        {quickDueDays(localToday()).map(({ label, day }) => (
+      <fieldset aria-label={t('issue.quickDays')} className="mt-1.5 flex flex-wrap gap-1">
+        {quickDueDays(localToday(), locale).map(({ label, day }) => (
           <button
             key={label}
             type="button"

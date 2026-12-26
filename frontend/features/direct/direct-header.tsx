@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { OverflowBar } from '../../components/overflow-bar.tsx';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { reveal } from '../../lib/use-scroll-to-hash.ts';
 import { PinsDialog } from '../chat/message-pins.tsx';
 import { ConfirmButton } from './direct-dialog.tsx';
@@ -32,6 +33,7 @@ export function DirectHeader({
   /** Once you have left it: back to the list, as it is no longer yours. */
   onLeft: () => void;
 }) {
+  const { t } = useT();
   const mute = useMuteDirect(workspaceId, conversationId);
   return (
     <header className="flex items-center gap-2 border-b border-line px-4 py-3">
@@ -39,13 +41,13 @@ export function DirectHeader({
         type="button"
         onClick={onBack}
         className="rounded-md px-1.5 py-0.5 text-sm text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft md:hidden"
-        aria-label="Back to conversations"
+        aria-label={t('direct.backToList')}
       >
         ‹
       </button>
       <h2 className="min-w-0 flex-1 truncate text-sm font-semibold text-content">{name || ' '}</h2>
       <div className="min-w-0 shrink">
-        <OverflowBar label="conversation actions">
+        <OverflowBar label={t('direct.actions')} moreLabel={t('direct.moreActions')}>
           <DirectPins workspaceId={workspaceId} conversationId={conversationId} />
           {details ? (
             <button
@@ -53,10 +55,10 @@ export function DirectHeader({
               onClick={() => mute.mutate(!details.muted)}
               disabled={mute.isPending}
               aria-pressed={details.muted}
-              title="A muted conversation still counts unread, but does not tell you"
+              title={t('direct.muteTip')}
               className={HEADER_BUTTON}
             >
-              {details.muted ? 'Unmute' : 'Mute'}
+              {details.muted ? t('direct.unmute') : t('direct.mute')}
             </button>
           ) : null}
           {details ? <BlockButton workspaceId={workspaceId} details={details} /> : null}
@@ -81,6 +83,7 @@ function DirectPins({
   workspaceId: string;
   conversationId: string;
 }) {
+  const { t } = useT();
   const pins = useDirectPins(workspaceId, conversationId);
   const [open, setOpen] = useState(false);
   // The pin chosen, gone to once the list has closed and handed focus back.
@@ -96,12 +99,12 @@ function DirectPins({
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} className={HEADER_BUTTON}>
-        Pinned {count}
+        {t('direct.pinnedCount', { count })}
       </button>
       {open && pins.data ? (
         <PinsDialog
           pins={pins.data.pins}
-          title="Pinned in this conversation"
+          title={t('direct.pinnedTitle')}
           onChoose={setGoTo}
           onClose={() => setOpen(false)}
         />
@@ -120,13 +123,14 @@ function LeaveButton({
   conversationId: string;
   onLeft: () => void;
 }) {
+  const { t } = useT();
   const leave = useLeaveDirect(workspaceId, conversationId);
   return (
     <ConfirmButton
-      label="Leave"
-      title="Leave this conversation?"
-      body="It goes from your list for good, and nothing more reaches you from it. What you wrote stays for the others."
-      confirmLabel="Leave"
+      label={t('direct.leave')}
+      title={t('direct.leaveTitle')}
+      body={t('direct.leaveBody')}
+      confirmLabel={t('direct.leave')}
       onConfirm={async () => {
         await leave.mutateAsync();
         onLeft();
@@ -141,15 +145,16 @@ function LeaveButton({
  * told; this conversation closes and neither of you can start another.
  */
 function BlockButton({ workspaceId, details }: { workspaceId: string; details: Conversation }) {
+  const { t } = useT();
   const block = useBlock(workspaceId);
   const other = details.people[0];
   if (details.isGroup || !other || other.left) return null;
   return (
     <ConfirmButton
-      label="Block"
-      title={`Block ${other.name}?`}
-      body={`${other.name} is not told. This conversation closes, neither of you can start another here, and in groups you share their messages fold away. Unblock them any time from the foot of your list.`}
-      confirmLabel="Block"
+      label={t('direct.block')}
+      title={t('direct.blockTitle', { name: other.name })}
+      body={t('direct.blockBody', { name: other.name })}
+      confirmLabel={t('direct.block')}
       onConfirm={() => block.mutateAsync({ userId: other.id, blocked: true })}
       className={HEADER_BUTTON}
     />

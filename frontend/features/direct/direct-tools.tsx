@@ -4,6 +4,7 @@ import { MESSAGE_MAX_LENGTH, type MessageReaction } from '@robis/shared';
 import { DeleteButton } from '../../components/delete-button.tsx';
 import { InlineEdit } from '../../components/inline-edit.tsx';
 import { ReactionChips, ReactionPicker } from '../../components/reactions.tsx';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { quotePreview } from '../../lib/quote-preview.ts';
 import { NoAnswerButton } from '../reminders/no-answer.tsx';
 import type { DirectMessage } from './direct-model.ts';
@@ -46,6 +47,7 @@ export function DirectTools({
   /** Someone else's message: it and what follows count as unread again. */
   onMarkUnread: () => void;
 }) {
+  const { t } = useT();
   const pinned = message.pinnedAt !== null;
   return (
     <div
@@ -66,14 +68,14 @@ export function DirectTools({
           <button
             type="button"
             onClick={() => onReply(message)}
-            aria-label={`Reply to ${message.authorName}`}
+            aria-label={t('chat.replyTo', { name: message.authorName })}
             className={TOOL}
           >
-            Reply
+            {t('chat.reply')}
           </button>
           {mine && message.body ? (
             <button type="button" onClick={onEdit} className={TOOL}>
-              Edit
+              {t('chat.edit')}
             </button>
           ) : null}
           {mine ? (
@@ -85,7 +87,7 @@ export function DirectTools({
             disabled={changes.pin.isPending}
             className={TOOL}
           >
-            {pinned ? 'Unpin' : 'Pin'}
+            {pinned ? t('chat.unpin') : t('chat.pin')}
           </button>
         </>
       ) : null}
@@ -94,14 +96,14 @@ export function DirectTools({
           <button
             type="button"
             onClick={onMarkUnread}
-            title="Come back to this: it and what follows count as unread"
-            aria-label={`Mark unread from ${message.authorName}’s message`}
+            title={t('chat.markUnreadTip')}
+            aria-label={t('chat.markUnreadFrom', { name: message.authorName })}
             className={TOOL}
           >
-            Mark unread
+            {t('chat.markUnread')}
           </button>
           <button type="button" onClick={onReport} className={TOOL}>
-            Report
+            {t('direct.report')}
           </button>
         </>
       )}
@@ -113,7 +115,7 @@ export function DirectTools({
         onConfirm={async () => {
           await changes.remove.mutateAsync(message.id);
         }}
-        menuLabel="Delete"
+        menuLabel={t('chat.delete')}
         className="rounded px-1"
       />
     </div>
@@ -152,10 +154,11 @@ export function DirectEdit({
   changes: Changes;
   onDone: () => void;
 }) {
+  const { t } = useT();
   return (
     <InlineEdit
       initial={message.body}
-      label="Edit your message"
+      label={t('chat.editYours')}
       maxLength={MESSAGE_MAX_LENGTH}
       onDone={onDone}
       onSave={async (body) => {

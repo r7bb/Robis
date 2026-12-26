@@ -53,7 +53,8 @@ export function ProfileView({ workspaceId, userId }: { workspaceId: string; user
   const [openDay, setOpenDay] = useState<string | null>(null);
   usePageTitle(profile.data?.profile.name);
 
-  if (profile.isError) return <ErrorState message={(profile.error as Error).message} />;
+  if (profile.isError)
+    return <ErrorState message={(profile.error as Error).message} locale={locale} />;
   if (!profile.data) return <ProfileSkeleton />;
   const { profile: person, activity, shared } = profile.data;
   const mine = me.data?.user.id === person.userId;

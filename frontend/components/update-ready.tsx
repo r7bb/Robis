@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { BUILD_ID, isNewBuild, servedBuild } from '../lib/build-version.ts';
+import { useT } from '../lib/i18n/locale-context.tsx';
 
 /** How often a page left showing looks again, besides each time it comes back into view. */
 const LOOK_EVERY_MS = 15 * 60_000;
@@ -64,22 +65,23 @@ export function UpdateReady() {
 }
 
 function ReadyNote({ onLater }: { onLater: () => void }) {
+  const { t } = useT();
   return (
     <div className="fixed inset-x-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-50 mx-auto flex max-w-sm items-center gap-3 rounded-2xl border border-line bg-raised px-4 py-3 text-sm text-content shadow-xl md:bottom-6 md:left-auto md:right-6 md:mx-0">
-      <span className="min-w-0 flex-1">A new version of Robis is ready.</span>
+      <span className="min-w-0 flex-1">{t('update.ready')}</span>
       <button
         type="button"
         onClick={() => window.location.reload()}
         className="shrink-0 rounded-lg bg-accent px-3 py-1.5 text-sm font-medium text-accent-contrast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
       >
-        Reload
+        {t('update.reload')}
       </button>
       <button
         type="button"
         onClick={onLater}
         className="shrink-0 rounded-lg px-2 py-1.5 text-muted hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
       >
-        Later
+        {t('update.later')}
       </button>
     </div>
   );

@@ -1,7 +1,8 @@
 'use client';
 
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { segmentedStyle } from '../../lib/segmented.ts';
-import { COLOUR_NAMES, SWATCH } from './shape-style.ts';
+import { SWATCH } from './shape-style.ts';
 import { TOOLS, type Tool } from './tools.ts';
 import { COLOURS, type Colour } from './whiteboard-model.ts';
 
@@ -25,40 +26,41 @@ export function Toolbar({
   canDelete: boolean;
   onDelete: () => void;
 }) {
+  const { t } = useT();
   return (
     <div className={`${FLOAT} pointer-events-auto flex flex-wrap items-center gap-2 p-1.5`}>
       <div
         role="toolbar"
-        aria-label="Tools"
+        aria-label={t('whiteboard.tools')}
         className="segmented grid grid-cols-6 gap-1 rounded-lg p-1"
         style={segmentedStyle(
           TOOLS.length,
-          TOOLS.findIndex((t) => t.id === tool),
+          TOOLS.findIndex((item) => item.id === tool),
           { pill: 'surface' },
         )}
       >
-        {TOOLS.map((t) => (
+        {TOOLS.map((item) => (
           <button
-            key={t.id}
+            key={item.id}
             type="button"
-            aria-pressed={tool === t.id}
-            aria-keyshortcuts={t.key}
-            title={`${t.label} (${t.key.toUpperCase()})`}
-            onClick={() => onTool(t.id)}
+            aria-pressed={tool === item.id}
+            aria-keyshortcuts={item.key}
+            title={`${t(`whiteboard.tool.${item.id}`)} (${item.key.toUpperCase()})`}
+            onClick={() => onTool(item.id)}
             className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${RING} ${
-              tool === t.id ? 'text-content' : 'text-muted hover:text-content'
+              tool === item.id ? 'text-content' : 'text-muted hover:text-content'
             }`}
           >
-            {t.label}
+            {t(`whiteboard.tool.${item.id}`)}
           </button>
         ))}
       </div>
       <fieldset className="flex items-center gap-1 px-1">
-        <legend className="sr-only">Colour</legend>
+        <legend className="sr-only">{t('whiteboard.colour')}</legend>
         {COLOURS.map((c) => (
           <label
             key={c}
-            title={COLOUR_NAMES[c]}
+            title={t(`whiteboard.colour.${c}`)}
             className={`h-5 w-5 cursor-pointer rounded-full ${SWATCH[c]} transition-transform has-[:checked]:scale-110 has-[:checked]:ring-2 has-[:checked]:ring-content has-[:checked]:ring-offset-2 has-[:checked]:ring-offset-raised has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent-soft`}
           >
             <input
@@ -67,7 +69,7 @@ export function Toolbar({
               value={c}
               checked={colour === c}
               onChange={() => onColour(c)}
-              aria-label={COLOUR_NAMES[c]}
+              aria-label={t(`whiteboard.colour.${c}`)}
               className="sr-only"
             />
           </label>
@@ -80,7 +82,7 @@ export function Toolbar({
         aria-keyshortcuts="Delete"
         className={`rounded-md px-2.5 py-1 text-xs font-medium text-muted transition-colors hover:text-danger-soft disabled:pointer-events-none disabled:opacity-40 ${RING}`}
       >
-        Delete
+        {t('whiteboard.delete')}
       </button>
     </div>
   );
@@ -96,12 +98,13 @@ export function ZoomControls({
   onZoom: (factor: number) => void;
   onFit: () => void;
 }) {
+  const { t } = useT();
   const button = `rounded-md px-2 py-1 text-xs font-medium text-muted transition-colors hover:text-content ${RING}`;
   return (
     <div className={`${FLOAT} pointer-events-auto flex items-center gap-0.5 p-1`}>
       <button
         type="button"
-        aria-label="Zoom out"
+        aria-label={t('whiteboard.zoomOut')}
         onClick={() => onZoom(1 / 1.2)}
         className={button}
       >
@@ -110,11 +113,16 @@ export function ZoomControls({
       <span className="w-11 text-center text-xs tabular-nums text-faint" aria-live="polite">
         {Math.round(zoom * 100)}%
       </span>
-      <button type="button" aria-label="Zoom in" onClick={() => onZoom(1.2)} className={button}>
+      <button
+        type="button"
+        aria-label={t('whiteboard.zoomIn')}
+        onClick={() => onZoom(1.2)}
+        className={button}
+      >
         +
       </button>
       <button type="button" onClick={onFit} className={button}>
-        Fit
+        {t('whiteboard.fit')}
       </button>
     </div>
   );

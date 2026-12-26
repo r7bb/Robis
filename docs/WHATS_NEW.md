@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Direct messages, polls and the last everyday screens speak Spanish**
+  (2026-12-26). With Spanish chosen under Account, direct messages, polls in
+  a room, quick capture, the whiteboard, the empty pages and the small words
+  around the sidebar now read in Spanish.
 - **Making a board and the labels page speak Spanish** (2026-12-26). With
   Spanish chosen under Account, making a new board, the built-in templates,
   the theme names, the labels page and the camera for a picture now read in

@@ -59,7 +59,7 @@ export function ActivityRiver({
   offline: boolean;
 }) {
   const series = riverColours(given);
-  const { locale } = useT();
+  const { t, locale } = useT();
   const reduced = useReducedMotion();
   const rise = useRiverRise();
   const [plot, measured] = useBoxSize<HTMLDivElement>();
@@ -190,7 +190,7 @@ export function ActivityRiver({
 
         {total === 0 && (
           <p className="absolute inset-x-0 bottom-6 text-center text-sm text-faint">
-            A quiet two weeks. Activity in your workspaces flows in here.
+            {t('river.quiet')}
           </p>
         )}
 

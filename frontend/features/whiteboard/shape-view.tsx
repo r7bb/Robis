@@ -1,6 +1,7 @@
 'use client';
 
 import type { PointerEvent } from 'react';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { shapeClasses } from './shape-style.ts';
 import { MAX_TEXT, type Shape } from './whiteboard-model.ts';
 
@@ -39,6 +40,7 @@ export function ShapeView({
   onWrite: (shape: Shape, text: string) => void;
   onDoneWriting: () => void;
 }) {
+  const { t } = useT();
   return (
     <div
       aria-hidden="true"
@@ -58,7 +60,7 @@ export function ShapeView({
         <textarea
           // biome-ignore lint/a11y/noAutofocus: opened by the double-click just made, to type into
           autoFocus
-          aria-label="Words on this shape"
+          aria-label={t('whiteboard.words')}
           value={shape.text}
           maxLength={MAX_TEXT}
           onChange={(event) => onWrite(shape, event.target.value)}

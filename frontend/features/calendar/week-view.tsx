@@ -447,7 +447,7 @@ export function WeekView({ workspaceId }: { workspaceId: string }) {
       </div>
       {move.isError ? (
         <p role="alert" className="mb-3 text-sm text-danger-soft">
-          That due day could not be moved: {(move.error as Error).message}
+          {t('calendar.moveFailed', { reason: (move.error as Error).message })}
         </p>
       ) : null}
       {data.isError ? (

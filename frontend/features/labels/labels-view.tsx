@@ -33,8 +33,8 @@ export function LabelsView({ workspaceId, canEdit }: { workspaceId: string; canE
     queryKey: ['labels', workspaceId],
     queryFn: () => call(contracts['labels.list'], { params: { workspaceId } }),
   });
-  const { t } = useT();
-  if (labels.error) return <ErrorState message={(labels.error as Error).message} />;
+  const { t, locale } = useT();
+  if (labels.error) return <ErrorState message={(labels.error as Error).message} locale={locale} />;
   if (!labels.data) return <p className="text-sm text-muted">{t('labels.loading')}</p>;
   return (
     <div className="space-y-4">

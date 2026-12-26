@@ -118,7 +118,7 @@ export function ReplyPicker({
             href="/account#saved-replies"
             className="mt-1 block border-t border-line px-2.5 pt-1.5 text-xs text-accent-soft hover:underline"
           >
-            Manage saved replies
+            {t('reply.manage')}
           </Link>
         </div>
       ) : null}

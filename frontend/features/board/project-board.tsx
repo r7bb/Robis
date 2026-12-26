@@ -346,7 +346,8 @@ export function ProjectBoard({
     router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
   }, [composing, canCreate, router, pathname]);
 
-  if (workspace.isError) return <ErrorState message={(workspace.error as Error).message} />;
+  if (workspace.isError)
+    return <ErrorState message={(workspace.error as Error).message} locale={locale} />;
 
   const movable = canMoveCards(canEdit, manual);
   // Adding an issue in the gap between two cards (gap-list.tsx).

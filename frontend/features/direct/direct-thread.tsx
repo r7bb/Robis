@@ -48,6 +48,7 @@ export function DirectThread({
   /** On a phone, back to the list. */
   onBack: () => void;
 }) {
+  const { t, locale } = useT();
   const conversation = useConversation(workspaceId, conversationId);
   const history = useDirectMessages(workspaceId, conversationId);
   const send = useSendDirect(workspaceId, conversationId);
@@ -79,14 +80,14 @@ export function DirectThread({
     return (
       <div className="flex flex-1 items-center justify-center p-6">
         <p role="alert" className="text-sm text-muted">
-          This conversation is not here. It may have closed, or it was never yours to read.
+          {t('direct.notHere')}
         </p>
       </div>
     );
   }
 
-  const name = details ? conversationName(details) : '';
-  const closed = details ? closedBecause(details) : null;
+  const name = details ? conversationName(details, locale) : '';
+  const closed = details ? closedBecause(details, locale) : null;
   // Set aside to come back to: closed, so opening it later is what reads it.
   const leaveUnread = (message: DirectMessage) =>
     markUnread.mutate(message.id, { onSuccess: onBack });
@@ -126,10 +127,7 @@ export function DirectThread({
           history.isSuccess ? (
             <div className="mx-auto mb-3 max-w-md rounded-xl bg-raised px-4 py-3 text-center shadow-sm">
               <p className="text-sm font-medium text-content">{name}</p>
-              <p className="mt-1 text-xs leading-relaxed text-muted">
-                The start of your conversation. Only the people in it read it here; admins and
-                owners cannot.
-              </p>
+              <p className="mt-1 text-xs leading-relaxed text-muted">{t('direct.start')}</p>
             </div>
           ) : null
         }
@@ -138,7 +136,7 @@ export function DirectThread({
       <TypingLine names={typing.names} />
       {markUnread.isError ? (
         <p role="alert" className="px-4 pb-1 text-xs text-danger-soft">
-          That was not marked unread. Try again.
+          {t('direct.markUnreadFailed')}
         </p>
       ) : null}
 
@@ -156,7 +154,11 @@ export function DirectThread({
             disabled={!details || !online}
             offline={!online}
             sending={send.isPending}
-            error={sendFailure(send.error ?? picture.error, remindNoAnswer.failure)}
+            error={sendFailure(
+              send.error ?? picture.error,
+              t('direct.sendFailed'),
+              remindNoAnswer.failure,
+            )}
             above={
               replyingTo ? (
                 <ReplyBar message={replyingTo} onCancel={() => setAnswering(null)} />
@@ -217,8 +219,12 @@ function AwayInConversation({
 }
 
 /** Why a message did not go, in words for the person who wrote it; else what else went wrong. */
-function sendFailure(error: Error | null, otherwise: string | null = null): string | null {
+function sendFailure(
+  error: Error | null,
+  offline: string,
+  otherwise: string | null = null,
+): string | null {
   if (!error) return otherwise;
   if (error instanceof ApiError) return error.message;
-  return 'Could not send that message. Check your connection and try again.';
+  return offline;
 }

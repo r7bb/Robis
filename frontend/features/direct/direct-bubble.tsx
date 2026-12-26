@@ -2,6 +2,7 @@
 
 import type { Avatar as AvatarRef, UserStatus } from '@robis/shared';
 import { type ReactNode, useState } from 'react';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import type { PersonFacts } from '../../lib/person-title.ts';
 import {
   AuthorLine,
@@ -116,15 +117,16 @@ export function DirectBubble({
 
 /** In place of a message by someone the reader blocked, until they choose to look. */
 function Folded({ onShow }: { onShow: () => void }) {
+  const { t } = useT();
   return (
     <p className="text-xs text-faint">
-      A message from someone you blocked.{' '}
+      {t('direct.folded')}{' '}
       <button
         type="button"
         onClick={onShow}
         className="rounded text-accent-soft hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
       >
-        Show it
+        {t('direct.showIt')}
       </button>
     </p>
   );

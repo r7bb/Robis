@@ -231,20 +231,20 @@ function Boards({
               <span className="min-w-0 flex-1 truncate">{project.name}</span>
               <HereStack location={project.id} me={me} />
               {watched.has(project.id) ? (
-                <span className="shrink-0 text-faint" title="You watch this board">
+                <span className="shrink-0 text-faint" title={t('sidebar.youWatch')}>
                   <EyeIcon aria-hidden size={12} />
-                  <span className="sr-only">Watching,</span>
+                  <span className="sr-only">{t('sidebar.watchingComma')}</span>
                 </span>
               ) : null}
               {project.triagePending > 0 ? (
                 <span className="shrink-0 rounded-full bg-accent/15 px-1.5 text-[11px] font-medium tabular-nums text-accent-soft">
                   {project.triagePending}
-                  <span className="sr-only"> waiting in triage,</span>
+                  <span className="sr-only"> {t('sidebar.inTriageComma')}</span>
                 </span>
               ) : null}
               <span className="shrink-0 text-[11px] tabular-nums text-faint">
                 {project.openIssues}
-                <span className="sr-only"> open issues</span>
+                <span className="sr-only"> {t('sidebar.openIssues')}</span>
               </span>
             </Link>
           </li>
@@ -303,7 +303,9 @@ function Docs({ workspaceId, role }: { workspaceId: string; role: Role | undefin
               >
                 <span className="min-w-0 flex-1 truncate">{document.title}</span>
                 {document.kind === 'whiteboard' ? (
-                  <span className="shrink-0 text-[11px] text-faint">board</span>
+                  <span className="shrink-0 text-[11px] text-faint">
+                    {t('sidebar.whiteboardMark')}
+                  </span>
                 ) : null}
                 <HereStack location={document.id} me={me} />
               </Link>
@@ -344,7 +346,7 @@ function DirectLink({ workspaceId }: { workspaceId: string }) {
       href={href}
       aria-current={here ? 'page' : undefined}
       aria-keyshortcuts={keyshortcutFor('direct')}
-      title="G then D"
+      title={`G ${t('keys.then')} D`}
       className={`${ROW} ${rowTone(here)}`}
     >
       <span className={`min-w-0 flex-1 truncate ${waiting > 0 ? 'font-medium text-content' : ''}`}>
@@ -353,7 +355,7 @@ function DirectLink({ workspaceId }: { workspaceId: string }) {
       {waiting > 0 ? (
         <span className="shrink-0 rounded-full bg-accent px-1.5 text-[11px] font-medium tabular-nums text-accent-contrast">
           {Math.min(waiting, UNREAD_SHOWN_MAX)}
-          <span className="sr-only"> unread</span>
+          <span className="sr-only"> {t('inbox.unread')}</span>
         </span>
       ) : null}
     </Link>
@@ -392,7 +394,9 @@ function MoreLinks({ workspaceId }: { workspaceId: string }) {
             href={link.href}
             aria-current={pathname === link.href ? 'page' : undefined}
             aria-keyshortcuts={link.keys}
-            title={link.keys ? `G then ${link.keys.slice(2).toUpperCase()}` : undefined}
+            title={
+              link.keys ? `G ${t('keys.then')} ${link.keys.slice(2).toUpperCase()}` : undefined
+            }
             className={`${ROW} ${rowTone(pathname === link.href || pathname.startsWith(`${link.href}/`))}`}
           >
             {link.label}
@@ -436,7 +440,7 @@ export function Sidebar({
     <nav
       ref={drawer}
       id="workspace-menu"
-      aria-label="Workspace"
+      aria-label={t('sidebar.workspace')}
       className={`w-56 shrink-0 flex-col gap-5 overflow-y-auto bg-surface px-3 py-4 ${
         open
           ? 'drawer-panel fixed inset-y-0 left-0 z-30 flex overscroll-contain border-r border-line pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] shadow-2xl shadow-black/30 md:static md:z-auto md:border-r-0 md:shadow-none'

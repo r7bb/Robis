@@ -77,7 +77,7 @@ export function SandboxBanner({ until }: { until: string | Date | null | undefin
 
   return (
     <section
-      aria-label="Sandbox"
+      aria-label={t('sandbox.label')}
       className="flex shrink-0 flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b border-line bg-raised px-4 py-1.5 text-center text-xs text-muted"
     >
       <span>
@@ -127,7 +127,7 @@ function BannerRoom() {
       className="invisible flex shrink-0 flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b border-line bg-raised px-4 py-1.5 text-center text-xs text-muted"
     >
       <span>
-        <Note /> at 00:00 tomorrow.
+        <Note /> {t('sandbox.endsTomorrow', { time: '00:00' })}.
       </span>
       <span className="flex items-center gap-1">
         <span className={BUTTON}>{t('sandbox.createAccount')}</span>

@@ -5,7 +5,9 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { type FormEvent, useState } from 'react';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { issueHref } from '../../lib/links.ts';
+import { priorityLabel } from '../../lib/priority-names.ts';
 import { Generated } from './generated.tsx';
 import { useAssist, waitForAnswer } from './use-assist.ts';
 
@@ -21,6 +23,7 @@ export function IssueFromMessage({
   workspaceId: string;
   messageId: string;
 }) {
+  const { t, locale } = useT();
   const { available } = useAssist(workspaceId);
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState('');
@@ -69,17 +72,17 @@ export function IssueFromMessage({
         }}
         className="self-start whitespace-nowrap rounded px-1.5 py-0.5 text-[10px] text-faint opacity-0 transition-opacity hover:text-content focus-visible:opacity-100"
       >
-        Make an issue
+        {t('assist.makeIssue')}
       </button>
     );
   }
 
   return (
     <div className="basis-full">
-      <Generated title="New issue from this message" onClose={() => setOpen(false)}>
+      <Generated title={t('assist.issueTitle')} onClose={() => setOpen(false)}>
         {create.data ? (
           <p>
-            Made{' '}
+            {t('assist.made')}{' '}
             <Link
               href={issueHref(workspaceId, create.data.issue.id)}
               className="text-accent-soft hover:underline"
@@ -89,16 +92,16 @@ export function IssueFromMessage({
             .
           </p>
         ) : ask.isPending ? (
-          <p className="text-muted">Drafting…</p>
+          <p className="text-muted">{t('assist.drafting')}</p>
         ) : (
-          <form onSubmit={submit} className="space-y-2" aria-label="New issue from this message">
+          <form onSubmit={submit} className="space-y-2" aria-label={t('assist.issueTitle')}>
             {ask.error ? (
               <p role="alert" className="text-xs text-danger-soft">
-                {ask.error instanceof Error ? ask.error.message : 'No suggestion; write your own.'}
+                {ask.error instanceof Error ? ask.error.message : t('assist.noSuggestion')}
               </p>
             ) : null}
             <input
-              aria-label="Title"
+              aria-label={t('assist.title')}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               maxLength={200}
@@ -106,7 +109,7 @@ export function IssueFromMessage({
             />
             <div className="flex flex-wrap gap-2">
               <select
-                aria-label="Board"
+                aria-label={t('assist.board')}
                 value={projectId}
                 onChange={(e) => setProjectId(e.target.value)}
                 className="rounded-md border border-line bg-surface px-2 py-1 text-xs text-content"
@@ -118,14 +121,14 @@ export function IssueFromMessage({
                 ))}
               </select>
               <select
-                aria-label="Priority"
+                aria-label={t('assist.priority')}
                 value={priority}
                 onChange={(e) => setPriority(e.target.value as IssuePriority)}
                 className="rounded-md border border-line bg-surface px-2 py-1 text-xs text-content"
               >
-                {['NONE', 'LOW', 'MEDIUM', 'HIGH', 'URGENT'].map((p) => (
+                {(['NONE', 'LOW', 'MEDIUM', 'HIGH', 'URGENT'] as const).map((p) => (
                   <option key={p} value={p}>
-                    {p.charAt(0) + p.slice(1).toLowerCase()}
+                    {priorityLabel(p, locale)}
                   </option>
                 ))}
               </select>
@@ -134,7 +137,7 @@ export function IssueFromMessage({
                 disabled={create.isPending || !title.trim() || boards.length === 0}
                 className="rounded-md bg-accent px-3 py-1 text-xs font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-50"
               >
-                Create
+                {t('assist.create')}
               </button>
             </div>
           </form>

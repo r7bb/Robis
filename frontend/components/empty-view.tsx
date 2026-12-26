@@ -48,15 +48,17 @@ const ICONS: Record<EmptyViewKey, Icon> = {
   members: UsersThreeIcon,
 };
 
-/** The views whose words have moved into the message files (C9); the rest keep their English. */
-const WORDS: Partial<
-  Record<EmptyViewKey, { title: MessageKey; body: MessageKey; action?: MessageKey }>
-> = {
+/** Each view's words in the message files (C9); `EMPTY_VIEWS` keeps the English. */
+const WORDS: Record<EmptyViewKey, { title: MessageKey; body: MessageKey; action?: MessageKey }> = {
   workspaces: {
     title: 'home.noWorkspaces',
     body: 'home.noWorkspacesBody',
     action: 'home.setOneUp',
   },
+  boards: { title: 'empty.boards', body: 'empty.boardsBody', action: 'empty.boardsAction' },
+  docs: { title: 'empty.docs', body: 'empty.docsBody', action: 'empty.docsAction' },
+  agents: { title: 'empty.agents', body: 'empty.agentsBody', action: 'empty.agentsAction' },
+  rules: { title: 'empty.rules', body: 'empty.rulesBody', action: 'empty.rulesAction' },
   messages: { title: 'chat.noMessages', body: 'chat.emptyBody', action: 'chat.writeFirst' },
   issues: { title: 'board.empty', body: 'board.emptyBody', action: 'board.addFirst' },
   comments: { title: 'comment.empty', body: 'comment.emptyBody', action: 'chat.writeFirst' },
@@ -69,7 +71,6 @@ function useViewCopy(view: EmptyViewKey): EmptyViewCopy {
   const { t } = useT();
   const copy = EMPTY_VIEWS[view];
   const words = WORDS[view];
-  if (!words) return copy;
   return {
     ...copy,
     title: t(words.title),

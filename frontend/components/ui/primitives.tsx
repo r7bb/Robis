@@ -107,13 +107,13 @@ export function RoleBadge({ role, locale = 'en' }: { role: string; locale?: Loca
  * Marks a demo workspace (C5) wherever its name is shown, so example work
  * is never mistaken for real work. Deleted like any workspace, from home.
  */
-export function DemoBadge() {
+export function DemoBadge({ locale = 'en' }: { locale?: Locale }) {
   return (
     <span
-      title="Example work to look around. Delete it from the home page when done."
+      title={translate(locale, 'badge.demoTitle')}
       className="rounded-full border border-accent-soft/50 bg-accent/10 px-2 py-0.5 text-[11px] font-medium text-accent-soft"
     >
-      Demo
+      {translate(locale, 'badge.demo')}
     </span>
   );
 }
@@ -146,7 +146,8 @@ export function RuleBadge({ locale = 'en' }: { locale?: Locale }) {
   );
 }
 
-export function ErrorState({ message }: { message: string }) {
+/** `locale` as for RoleBadge. */
+export function ErrorState({ message, locale = 'en' }: { message: string; locale?: Locale }) {
   return (
     <main className="mx-auto max-w-md px-6 py-24 text-center">
       <p className="text-sm text-muted">{message}</p>
@@ -154,7 +155,7 @@ export function ErrorState({ message }: { message: string }) {
         href="/workspaces"
         className="mt-5 inline-flex items-center rounded-md border border-line bg-raised px-3 py-1.5 text-sm font-medium text-content shadow-card transition-colors hover:border-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
       >
-        Back to workspaces
+        {translate(locale, 'error.backToWorkspaces')}
       </Link>
     </main>
   );

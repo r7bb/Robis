@@ -4,6 +4,9 @@ import {
   roomPollOptionsProblem,
 } from '@robis/shared';
 import type { InfiniteData } from '@tanstack/react-query';
+import type { Locale } from '../../lib/i18n/locales.ts';
+import type { MessageKey } from '../../lib/i18n/messages/en.ts';
+import { translate, translatePlural } from '../../lib/i18n/translate.ts';
 import { toLocalInputValue } from '../../lib/time.ts';
 import type { ChatMessage, MessagePage } from './types.ts';
 
@@ -30,6 +33,27 @@ export const POLL_CLOSE_CHOICES = [
 ] as const;
 
 export type PollCloseChoice = (typeof POLL_CLOSE_CHOICES)[number]['value'];
+
+const CLOSE_WORDS: Record<PollCloseChoice, MessageKey> = {
+  never: 'poll.close.never',
+  hour: 'poll.close.hour',
+  day: 'poll.close.day',
+  three_days: 'poll.close.threeDays',
+  week: 'poll.close.week',
+  at: 'poll.close.at',
+};
+
+/** A closing choice in the reader's language; `POLL_CLOSE_CHOICES` keeps the English. */
+export function pollCloseLabel(choice: PollCloseChoice, locale: Locale = 'en'): string {
+  return translate(locale, CLOSE_WORDS[choice]);
+}
+
+/** How many have voted, and whether it is closed, in words. */
+export function pollCountLine(voters: number, closed: boolean, locale: Locale = 'en'): string {
+  if (voters === 0) return translate(locale, closed ? 'poll.closedNoVotes' : 'poll.noVotesYet');
+  const people = translatePlural(locale, 'poll.peopleVoted', voters);
+  return closed ? translate(locale, 'poll.closedLine', { line: people }) : people;
+}
 
 /**
  * The moment a poll chosen at `now` closes, or null for never; `local` is
@@ -71,17 +95,21 @@ export type PollDraft = {
 };
 
 /** What stops a poll as written from being started, or null when nothing does. */
-export function pollDraftProblem(draft: PollDraft, now: Date): string | null {
+export function pollDraftProblem(
+  draft: PollDraft,
+  now: Date,
+  locale: Locale = 'en',
+): string | null {
   const question = draft.question.trim();
-  if (!question) return 'Write a question first';
+  if (!question) return translate(locale, 'poll.writeQuestion');
   if (question.length > ROOM_POLL_QUESTION_MAX_LENGTH) {
-    return `Keep the question to ${ROOM_POLL_QUESTION_MAX_LENGTH} characters`;
+    return translate(locale, 'poll.questionTooLong', { count: ROOM_POLL_QUESTION_MAX_LENGTH });
   }
   const answers = roomPollOptionsProblem(filledAnswers(draft.answers));
   if (answers) return answers;
   if (draft.close === 'at') {
     const at = pollClosesAt('at', draft.closeAt, now);
-    return at ? roomPollClosesProblem(at, now) : 'Pick when the poll closes';
+    return at ? roomPollClosesProblem(at, now) : translate(locale, 'poll.pickWhen');
   }
   return null;
 }
@@ -94,12 +122,16 @@ export function whoChose(
   voterIds: readonly string[],
   votes: number,
   nameOf: (userId: string) => string,
+  locale: Locale = 'en',
 ): string {
   const names = voterIds.slice(0, POLL_FACES_SHOWN).map(nameOf);
   const rest = votes - names.length;
-  if (rest > 0) return `${names.join(', ')} and ${rest} more`;
+  if (rest > 0) return translate(locale, 'poll.more', { names: names.join(', '), count: rest });
   if (names.length <= 1) return names.join('');
-  return `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+  return translate(locale, 'poll.andLast', {
+    names: names.slice(0, -1).join(', '),
+    last: names.at(-1) ?? '',
+  });
 }
 
 /** The room's history with one message's poll replaced by a fresh copy; the rest as it was. */

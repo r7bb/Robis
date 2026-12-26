@@ -3,6 +3,7 @@
 import { isClosed } from '@robis/shared';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { useStars } from '../issues/star-issue.tsx';
 
 const ROW =
@@ -13,6 +14,7 @@ const ROW =
  * each. Drawn only once there is one, so the rail stays quiet until then.
  */
 export function StarredIssues({ workspaceId }: { workspaceId: string }) {
+  const { t } = useT();
   const pathname = usePathname();
   const stars = useStars(workspaceId);
   const rows = stars.data?.stars ?? [];
@@ -20,7 +22,7 @@ export function StarredIssues({ workspaceId }: { workspaceId: string }) {
   return (
     <section className="space-y-1.5" aria-labelledby="starred-heading">
       <h2 id="starred-heading" className="px-2 text-[11px] font-medium text-faint">
-        Starred
+        {t('sidebar.starred')}
       </h2>
       <ul className="space-y-px">
         {rows.map((star) => {

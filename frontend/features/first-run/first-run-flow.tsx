@@ -65,7 +65,9 @@ export function FirstRunFlow() {
   const [theme, setTheme] = useState<ThemeId>(DEFAULT_THEME);
   const [username, setUsername] = useState('');
   const [invited, setInvited] = useState<string[]>([]);
-  const [projectName, setProjectName] = useState('First project');
+  // Unset until edited, so the suggested name follows the language once it is read.
+  const [editedName, setProjectName] = useState<string | null>(null);
+  const projectName = editedName ?? t('firstRun.firstProject');
   const [template, setTemplate] = useState<BoardStart>('software');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);

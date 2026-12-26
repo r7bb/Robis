@@ -17,6 +17,7 @@ import { BlockedChip } from '../../components/ui/blocked-chip.tsx';
 import { DUE_TONES } from '../../components/ui/due-chip.tsx';
 import { call } from '../../lib/api.ts';
 import { localToday } from '../../lib/due-date.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { usePeople } from '../../lib/use-people.ts';
 import {
   type CardPlace,
@@ -135,6 +136,7 @@ export function IssueHoverCard({
     staleTime: HOVER_STALE_MS,
     retry: false,
   });
+  const { t, locale } = useT();
   const { people } = usePeople(workspaceId);
 
   const data = issue.data?.issue;
@@ -152,13 +154,14 @@ export function IssueHoverCard({
             data.assigneeId ? (people.get(data.assigneeId)?.name ?? null) : null,
             blocks.data?.blockedBy,
             localToday(),
+            locale,
           )}
         />
       ) : failed ? (
-        <p className="text-faint">Could not load this issue.</p>
+        <p className="text-faint">{t('hover.failed')}</p>
       ) : (
         <p className="h-4 rounded bg-content/5 motion-safe:animate-pulse">
-          <span className="sr-only">Loading…</span>
+          <span className="sr-only">{t('hover.loading')}</span>
         </p>
       )}
     </div>,
@@ -168,21 +171,22 @@ export function IssueHoverCard({
 
 /** The card's lines, once the issue is read. */
 function CardFacts({ facts }: { facts: IssueCardFacts }) {
+  const { t } = useT();
   return (
     <>
       <p className="flex items-center gap-2">
         <span className="font-mono text-faint">{facts.key}</span>
-        {facts.blocked ? <BlockedChip title="Waits on an issue not yet done" /> : null}
+        {facts.blocked ? <BlockedChip title={t('hover.waits')} /> : null}
       </p>
       <p className="mt-1 line-clamp-2 text-sm font-semibold leading-snug">{facts.title}</p>
       <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
-        <dt className="text-faint">Status</dt>
+        <dt className="text-faint">{t('hover.status')}</dt>
         <dd>{facts.status}</dd>
-        <dt className="text-faint">Assignee</dt>
+        <dt className="text-faint">{t('hover.assignee')}</dt>
         <dd className="truncate">{facts.assignee}</dd>
         {facts.due ? (
           <>
-            <dt className="text-faint">Due</dt>
+            <dt className="text-faint">{t('hover.due')}</dt>
             <dd>
               <span className={`inline-flex rounded font-medium ${DUE_TONES[facts.due.tone]}`}>
                 {facts.due.text}
