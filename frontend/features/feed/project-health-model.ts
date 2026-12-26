@@ -29,7 +29,7 @@ export function factsOf(project: ProjectHealth, now = Date.now(), locale: Locale
   const say = (
     key: 'health.overdue' | 'health.urgent' | 'health.doneWeek' | 'health.open',
     count: number,
-  ) => translate(locale, key, { count });
+  ) => translatePlural(locale, key, count);
   const facts: string[] = [];
   if (project.overdue > 0) facts.push(say('health.overdue', project.overdue));
   if (project.urgent > 0) facts.push(say('health.urgent', project.urgent));

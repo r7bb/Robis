@@ -72,4 +72,12 @@ describe('a health card in Spanish', () => {
     expect(stateLabel('on_track', 'es')).toBe('En marcha');
     expect(stateLabel('needs_a_look')).toBe('Needs a look');
   });
+
+  test('one of a kind reads in the singular', () => {
+    const single = { ...base, open: 1, doneRecently: 1, overdue: 1, urgent: 1 };
+    expect(factsOf(single, NOW, 'es')).toEqual(['1 vencida', '1 urgente', '1 hecha esta semana']);
+    expect(factsOf({ ...base, open: 1, doneRecently: 0 }, NOW, 'es')).toEqual(['1 abierta']);
+    expect(factsOf(single, NOW)).toEqual(['1 overdue', '1 urgent', '1 done this week']);
+    expect(factsOf({ ...base, open: 1, doneRecently: 0 }, NOW)).toEqual(['1 open']);
+  });
 });
