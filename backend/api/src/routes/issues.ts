@@ -491,6 +491,7 @@ export async function issueRoutes(
           title: issues.title,
           status: issues.status,
           priority: issues.priority,
+          prioritySince: issues.prioritySince,
           assigneeId: issues.assigneeId,
           position: issues.position,
           dueOn: issues.dueOn,

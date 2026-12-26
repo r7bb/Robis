@@ -10,6 +10,7 @@ import {
   PROPOSAL_STATUSES,
   type ProposalChange,
   REPEAT_CADENCES,
+  type ResolveTargets,
   ROLES,
   SPACE_THREAD_KINDS,
   STORY_REACTIONS,
@@ -656,6 +657,12 @@ export const workspaces = pgTable(
      * due day moved with what it waits on step over them.
      */
     daysOff: date('days_off', { mode: 'string' }).array().notNull().default(sql`'{}'::date[]`),
+    /**
+     * Hours an open issue of each priority may take to resolve, if an admin
+     * set any; a priority left out has none. The clock runs from the
+     * issue's `priority_since`, and done or canceled stops it.
+     */
+    resolveTargets: jsonb('resolve_targets').$type<ResolveTargets>().notNull().default({}),
     createdBy: uuid('created_by')
       .notNull()
       .references(() => users.id, { onDelete: 'restrict' }),
@@ -902,6 +909,12 @@ export const issues = pgTable(
     description: text('description'),
     status: issueStatusEnum('status').notNull().default('TODO'),
     priority: issuePriorityEnum('priority').notNull().default('NONE'),
+    /**
+     * When its priority was set: when it was filed, or last changed since.
+     * A trigger (issues_priority_since) keeps it, so every writer agrees;
+     * a workspace's resolve target runs from here.
+     */
+    prioritySince: timestamp('priority_since', { withTimezone: true }).notNull().defaultNow(),
     assigneeId: uuid('assignee_id').references(() => users.id, { onDelete: 'set null' }),
     /**
      * The agent that last acted on this issue, beside its human assignee

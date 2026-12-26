@@ -31,6 +31,8 @@ const issue = z.object({
   description: z.string().nullable(),
   status,
   priority,
+  /** When its priority was set, filed or changed since: a resolve target runs from here. */
+  prioritySince: timestamp.nullable().default(null),
   assigneeId: uuid.nullable(),
   /** The agent that last acted on it, beside the human assignee (B5). */
   delegateId: uuid.nullable(),
@@ -159,6 +161,8 @@ export const issueContracts = {
             commentCount: z.number().int().default(0),
             /** Since when it has been in its status, for a card stuck there a while. */
             statusSince: timestamp,
+            /** When its priority was set, for a card near or past its resolve target. */
+            prioritySince: timestamp.nullable().default(null),
             /** Its description's checklist, ticked of all, for the card; null with none. */
             checklist: z
               .object({ done: z.number().int(), total: z.number().int() })

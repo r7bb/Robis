@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-448 routes.
+452 routes.
 
 ## activity
 
@@ -1627,6 +1627,28 @@ The pull requests that name this issue's key, with each one's state.
 - Answers: 200
 - Name: `issues.pullRequests`
 
+### `GET /workspaces/{workspaceId}/issues/{issueId}/related`
+
+The issues linked to this one as related.
+
+- Answers: 200
+- Name: `issues.related`
+
+### `POST /workspaces/{workspaceId}/issues/{issueId}/related`
+
+Link two issues in this workspace as related; linking them again changes nothing, and an issue is never related to itself.
+
+- Body: `otherId` (required)
+- Answers: 201
+- Name: `issues.addRelated`
+
+### `DELETE /workspaces/{workspaceId}/issues/{issueId}/related/{otherId}`
+
+Unlink two related issues, from either side.
+
+- Answers: 200
+- Name: `issues.removeRelated`
+
 ### `DELETE /workspaces/{workspaceId}/issues/{issueId}/star`
 
 Unstar an issue.
@@ -2857,6 +2879,16 @@ Pause, resume or change a repeat; its next run is worked out again.
 - Body: `title`, `description`, `priority`, `assigneeId`, `cadence`, `weekday`, `monthDay`, `hour`, `timeZone`, `paused`
 - Answers: 200
 - Name: `repeats.update`
+
+## resolve-targets
+
+### `PUT /workspaces/{workspaceId}/resolve-targets`
+
+Set how long an open issue of each priority may take to resolve, in hours; a priority left out has no target. Admins only.
+
+- Body: `targets` (required)
+- Answers: 200
+- Name: `workspaces.setResolveTargets`
 
 ## sapha
 

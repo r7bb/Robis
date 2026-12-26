@@ -268,6 +268,11 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Resolve targets for each priority.** Admins can now say how long open
+  issues of each priority may take, such as urgent within 4 hours and high
+  within a day, under Workspace settings on the People page. A card close to
+  its target says “Target in 3h” in amber, one past it says “Past target” in
+  red, and the issue page says when it should be resolved by.
 - **Link issues as related.** An issue now has a Related to list under
   Blocked by. Type another issue’s key, like WEB-12, to link the two when
   they touch the same thing but neither waits on the other. The link shows
@@ -276,11 +281,6 @@ no write lost and nothing done twice.
   Spanish chosen, “Due in 2 days”, “Overdue by 3 days” and the status beside
   an issue, such as “In progress”, read in Spanish on Home, on board cards
   and everywhere else they show. So do Edit home, Account and Sign out.
-- **The site glides as it scrolls, and the questions come sooner.** On the
-  public pages a turn of the wheel or a trackpad swipe now eases the page
-  along instead of stepping it, and the opening on the home page takes about
-  half the scrolling, so the questions arrive in two turns of the wheel
-  rather than five.
 
 <!-- latest:end -->
 

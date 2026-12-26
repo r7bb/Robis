@@ -182,6 +182,33 @@
                             "type": "string"
                           }
                         },
+                        "resolveTargets": {
+                          "default": {},
+                          "type": "object",
+                          "properties": {
+                            "URGENT": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 2160
+                            },
+                            "HIGH": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 2160
+                            },
+                            "MEDIUM": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 2160
+                            },
+                            "LOW": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 2160
+                            }
+                          },
+                          "additionalProperties": false
+                        },
                         "createdBy": {
                           "type": "string",
                           "format": "uuid",
@@ -234,6 +261,7 @@
                         "directRetentionDays",
                         "demo",
                         "daysOff",
+                        "resolveTargets",
                         "createdBy",
                         "createdAt",
                         "updatedAt",
@@ -337,6 +365,33 @@
                             "type": "string"
                           }
                         },
+                        "resolveTargets": {
+                          "default": {},
+                          "type": "object",
+                          "properties": {
+                            "URGENT": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 2160
+                            },
+                            "HIGH": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 2160
+                            },
+                            "MEDIUM": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 2160
+                            },
+                            "LOW": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 2160
+                            }
+                          },
+                          "additionalProperties": false
+                        },
                         "createdBy": {
                           "type": "string",
                           "format": "uuid",
@@ -389,6 +444,7 @@
                         "directRetentionDays",
                         "demo",
                         "daysOff",
+                        "resolveTargets",
                         "createdBy",
                         "createdAt",
                         "updatedAt",
@@ -492,6 +548,33 @@
                             "type": "string"
                           }
                         },
+                        "resolveTargets": {
+                          "default": {},
+                          "type": "object",
+                          "properties": {
+                            "URGENT": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 2160
+                            },
+                            "HIGH": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 2160
+                            },
+                            "MEDIUM": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 2160
+                            },
+                            "LOW": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 2160
+                            }
+                          },
+                          "additionalProperties": false
+                        },
                         "createdBy": {
                           "type": "string",
                           "format": "uuid",
@@ -544,6 +627,7 @@
                         "directRetentionDays",
                         "demo",
                         "daysOff",
+                        "resolveTargets",
                         "createdBy",
                         "createdAt",
                         "updatedAt",
@@ -671,6 +755,33 @@
                             "type": "string"
                           }
                         },
+                        "resolveTargets": {
+                          "default": {},
+                          "type": "object",
+                          "properties": {
+                            "URGENT": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 2160
+                            },
+                            "HIGH": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 2160
+                            },
+                            "MEDIUM": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 2160
+                            },
+                            "LOW": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 2160
+                            }
+                          },
+                          "additionalProperties": false
+                        },
                         "createdBy": {
                           "type": "string",
                           "format": "uuid",
@@ -714,6 +825,7 @@
                         "directRetentionDays",
                         "demo",
                         "daysOff",
+                        "resolveTargets",
                         "createdBy",
                         "createdAt",
                         "updatedAt"
@@ -842,6 +954,110 @@
         }
       }
     },
+    "/workspaces/{workspaceId}/resolve-targets": {
+      "put": {
+        "operationId": "workspaces.setResolveTargets",
+        "summary": "Set how long an open issue of each priority may take to resolve, in hours; a priority left out has no target. Admins only.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "targets": {
+                    "type": "object",
+                    "properties": {
+                      "URGENT": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 2160
+                      },
+                      "HIGH": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 2160
+                      },
+                      "MEDIUM": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 2160
+                      },
+                      "LOW": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 2160
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "targets"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "resolveTargets": {
+                      "type": "object",
+                      "properties": {
+                        "URGENT": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 2160
+                        },
+                        "HIGH": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 2160
+                        },
+                        "MEDIUM": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 2160
+                        },
+                        "LOW": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 2160
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "resolveTargets"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/workspaces/{workspaceId}/two-factor-required": {
       "put": {
         "operationId": "workspaces.setTwoFactorRequired",
@@ -939,6 +1155,33 @@
                             "type": "string"
                           }
                         },
+                        "resolveTargets": {
+                          "default": {},
+                          "type": "object",
+                          "properties": {
+                            "URGENT": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 2160
+                            },
+                            "HIGH": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 2160
+                            },
+                            "MEDIUM": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 2160
+                            },
+                            "LOW": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 2160
+                            }
+                          },
+                          "additionalProperties": false
+                        },
                         "createdBy": {
                           "type": "string",
                           "format": "uuid",
@@ -982,6 +1225,7 @@
                         "directRetentionDays",
                         "demo",
                         "daysOff",
+                        "resolveTargets",
                         "createdBy",
                         "createdAt",
                         "updatedAt"
@@ -7633,6 +7877,27 @@
                               }
                             ]
                           },
+                          "prioritySince": {
+                            "default": null,
+                            "anyOf": [
+                              {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  {
+                                    "type": "string",
+                                    "format": "date-time",
+                                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "checklist": {
                             "default": null,
                             "anyOf": [
@@ -7685,6 +7950,7 @@
                           "loggedMinutes",
                           "commentCount",
                           "statusSince",
+                          "prioritySince",
                           "checklist"
                         ],
                         "additionalProperties": false
@@ -7902,6 +8168,27 @@
                             "URGENT"
                           ]
                         },
+                        "prioritySince": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "date-time"
+                                },
+                                {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "assigneeId": {
                           "anyOf": [
                             {
@@ -8075,6 +8362,7 @@
                         "description",
                         "status",
                         "priority",
+                        "prioritySince",
                         "assigneeId",
                         "delegateId",
                         "position",
@@ -8293,6 +8581,27 @@
                             "MEDIUM",
                             "HIGH",
                             "URGENT"
+                          ]
+                        },
+                        "prioritySince": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "date-time"
+                                },
+                                {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
                           ]
                         },
                         "assigneeId": {
@@ -8653,6 +8962,7 @@
                         "description",
                         "status",
                         "priority",
+                        "prioritySince",
                         "assigneeId",
                         "delegateId",
                         "position",
@@ -8900,6 +9210,27 @@
                             "URGENT"
                           ]
                         },
+                        "prioritySince": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "date-time"
+                                },
+                                {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "assigneeId": {
                           "anyOf": [
                             {
@@ -9073,6 +9404,7 @@
                         "description",
                         "status",
                         "priority",
+                        "prioritySince",
                         "assigneeId",
                         "delegateId",
                         "position",
@@ -11338,6 +11670,276 @@
                   "required": [
                     "issueIds",
                     "links"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/issues/{issueId}/related": {
+      "get": {
+        "operationId": "issues.related",
+        "summary": "The issues linked to this one as related.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "issueId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "related": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "key": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "TODO",
+                              "IN_PROGRESS",
+                              "IN_REVIEW",
+                              "DONE",
+                              "CANCELED"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "key",
+                          "title",
+                          "status"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "related"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "issues.addRelated",
+        "summary": "Link two issues in this workspace as related; linking them again changes nothing, and an issue is never related to itself.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "issueId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "otherId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  }
+                },
+                "required": [
+                  "otherId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "related": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "key": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "TODO",
+                              "IN_PROGRESS",
+                              "IN_REVIEW",
+                              "DONE",
+                              "CANCELED"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "key",
+                          "title",
+                          "status"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "related"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/issues/{issueId}/related/{otherId}": {
+      "delete": {
+        "operationId": "issues.removeRelated",
+        "summary": "Unlink two related issues, from either side.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "issueId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "otherId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "related": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "key": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "TODO",
+                              "IN_PROGRESS",
+                              "IN_REVIEW",
+                              "DONE",
+                              "CANCELED"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "key",
+                          "title",
+                          "status"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "related"
                   ],
                   "additionalProperties": false
                 }

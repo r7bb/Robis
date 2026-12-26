@@ -1,12 +1,20 @@
 'use client';
 
-import type { Avatar as AvatarRef, IssueStatus, UserStatus } from '@robis/shared';
-import { isClosed } from '@robis/shared';
+import type {
+  Avatar as AvatarRef,
+  IssuePriority,
+  IssueStatus,
+  ResolveTargets,
+  TargetMark,
+  UserStatus,
+} from '@robis/shared';
+import { isClosed, targetMark } from '@robis/shared';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { LabelTag } from '../../components/ui/badges.tsx';
 import { BlockedChip } from '../../components/ui/blocked-chip.tsx';
 import { DueChip } from '../../components/ui/due-chip.tsx';
 import { StuckChip } from '../../components/ui/stuck-chip.tsx';
+import { TargetChip } from '../../components/ui/target-chip.tsx';
 import { type EstimateLine, estimateLine } from '../../lib/estimate.ts';
 import { type StuckMark, stuckMark } from '../../lib/time-in-status.ts';
 import { cardAwayLine } from '../../lib/time-off.ts';
@@ -35,6 +43,7 @@ export function CardFooter({
   statuses,
   timeOff,
   drafted = false,
+  targets,
 }: {
   issue: {
     labelIds?: readonly string[];
@@ -53,6 +62,9 @@ export function CardFooter({
     checklist?: { done: number; total: number } | null;
     /** Since when it has been in its status, as the server last said. */
     statusSince?: string | Date | null;
+    priority?: IssuePriority;
+    /** When its priority was set, as the server last said; absent for a card made offline. */
+    prioritySince?: string | Date | null;
   };
   labels: ReadonlyMap<string, { name: string; colour: string; description?: string | null }>;
   avatars: ReadonlyMap<string, AvatarRef>;
@@ -72,6 +84,8 @@ export function CardFooter({
   timeOff?: ReadonlyMap<string, readonly string[]>;
   /** A comment on it started here and not sent. */
   drafted?: boolean;
+  /** The workspace's resolve targets, to mark a card near or past its own. */
+  targets?: ResolveTargets;
 }) {
   const shown = (issue.labelIds ?? []).flatMap((id) => {
     const label = labels.get(id);
@@ -83,6 +97,9 @@ export function CardFooter({
   const comments = issue.commentCount ?? 0;
   const checklist = cardChecklist(issue);
   const stuck = stuckMark(issue.status, issue.statusSince);
+  const target = targets
+    ? targetMark({ ...issue, priority: issue.priority ?? 'NONE' }, targets)
+    : null;
   const holds = finished ? null : holdsUpChip(holdingUp);
   const quiet = nothingToSay([
     holds,
@@ -96,6 +113,7 @@ export function CardFooter({
     checklist,
     drafted,
     stuck,
+    target,
   ]);
   if (shown.length === 0 && !issue.assigneeName && quiet) return null;
 
@@ -118,6 +136,7 @@ export function CardFooter({
           askedFor={askedFor}
           comments={comments}
           stuck={stuck}
+          target={target ? { mark: target, priority: issue.priority ?? 'NONE' } : null}
           away={cardAwayLine(issue, timeOff, finished)}
         />
       </span>
@@ -158,6 +177,7 @@ function CardChips({
   askedFor,
   comments,
   stuck,
+  target,
   away,
 }: {
   dueOn: string | null;
@@ -174,11 +194,14 @@ function CardChips({
   comments: number;
   /** A week or more in progress or in review. */
   stuck: StuckMark | null;
+  /** Near or past the time its priority allows. */
+  target: { mark: TargetMark; priority: IssuePriority } | null;
   /** Said when the assignee is away on the due day. */
   away: string | null;
 }) {
   return (
     <>
+      {target ? <TargetChip mark={target.mark} priority={target.priority} /> : null}
       {dueOn ? <DueChip dueOn={dueOn} finished={finished} /> : null}
       {away ? (
         <span title={away} className="text-[10px] font-medium text-muted">

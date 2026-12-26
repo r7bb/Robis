@@ -1,0 +1,39 @@
+'use client';
+
+import {
+  type IssuePriority,
+  type IssueStatus,
+  isClosed,
+  resolveBy,
+  targetHours,
+  targetSpan,
+} from '@robis/shared';
+import { targetLine } from '../../lib/target-words.ts';
+import { useResolveTargets } from '../../lib/use-resolve-targets.ts';
+
+/**
+ * Under an open issue's priority, when the workspace sets a target for it:
+ * when it should be resolved by, or how far past that it is. Nothing once
+ * it is done or canceled, or with no target for its priority.
+ */
+export function ResolveTargetLine({
+  workspaceId,
+  issue,
+}: {
+  workspaceId: string;
+  issue: { status: IssueStatus; priority: IssuePriority; prioritySince?: string | null };
+}) {
+  const targets = useResolveTargets(workspaceId);
+  const by = resolveBy(issue, targets);
+  const hours = targetHours(targets, issue.priority);
+  if (!by || hours === null || isClosed(issue.status)) return null;
+  const past = by.getTime() <= Date.now();
+  return (
+    <span
+      title={`The target here is ${targetSpan(hours)} from when the priority was set`}
+      className={`mt-1 block px-2 pb-1 text-xs tabular-nums ${past ? 'text-danger-soft' : 'text-muted'}`}
+    >
+      <time dateTime={by.toISOString()}>{targetLine(by)}</time>
+    </span>
+  );
+}

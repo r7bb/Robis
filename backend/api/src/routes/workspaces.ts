@@ -208,6 +208,41 @@ export async function workspaceRoutes(app: FastifyInstance, opts: { db: Database
   );
 
   /*
+   * How long an open issue of each priority may take to resolve. Off until
+   * set; recorded with which priorities have one, not the hours.
+   */
+  serve(
+    app,
+    contracts['workspaces.setResolveTargets'],
+    {
+      preHandler: [
+        requireAuth,
+        requireMembership(db, 'workspace:update'),
+        rateLimit({ name: 'workspace-resolve-targets', limit: 30, windowMs: 60_000 }),
+      ],
+    },
+    async (request, { body: { targets } }) => {
+      const { workspaceId } = currentMembership(request);
+      await db.transaction(async (tx) => {
+        const [row] = await tx
+          .update(workspaces)
+          .set({ resolveTargets: targets, updatedAt: new Date() })
+          .where(eq(workspaces.id, workspaceId))
+          .returning({ id: workspaces.id });
+        if (!row) throw ApiError.notFound('Workspace not found');
+        await recordAudit(tx, auditActor(request), {
+          workspaceId,
+          entityType: 'workspace',
+          entityId: workspaceId,
+          eventType: 'workspace.resolve_targets',
+          payload: { priorities: Object.keys(targets) },
+        });
+      });
+      return { resolveTargets: targets };
+    },
+  );
+
+  /*
    * Two-factor for everyone (C4): an admin's choice, recorded. Turning it on
    * needs it on the admin's own account, so nobody turns it on and finds
    * themselves outside.

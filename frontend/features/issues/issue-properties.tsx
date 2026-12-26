@@ -28,6 +28,7 @@ import { EstimateField } from './estimate-field.tsx';
 import { ParentPicker } from './issue-tree.tsx';
 import { LabelPicker } from './label-picker.tsx';
 import { VALUE_CELL, VALUE_SELECT } from './property-look.ts';
+import { ResolveTargetLine } from './resolve-target-line.tsx';
 import { StatusSince } from './status-since.tsx';
 
 type Issue = ResponseOf<(typeof contracts)['issues.get']>['issue'];
@@ -103,6 +104,7 @@ export function IssueProperties({
             label: priority.charAt(0) + priority.slice(1).toLowerCase(),
           }))}
         />
+        <ResolveTargetLine workspaceId={workspaceId} issue={issue} />
       </Row>
 
       <Row label="Assignee">

@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Resolve targets for each priority',
+    brief:
+      'Admins can now say how long open issues of each priority may take, such as urgent within 4 hours and high within a day, under Workspace settings on the People page. A card close to its target says “Target in 3h” in amber, one past it says “Past target” in red, and the issue page says when it should be resolved by.',
+    summary:
+      'Triage already had fixed targets for deciding on new issues, but nothing tracked how long the work itself was taking. Each workspace can now set a target per priority, from 4 hours to 30 days, or none, which is how every workspace starts. The clock runs from when an issue was filed or its priority last changed, so raising an issue to urgent gives it the urgent target from that moment. The database keeps that time itself, so every way an issue is changed, by hand, by an agent or in bulk, starts the clock the same way. A card is marked once a fifth of its time or less is left, and again once the time is up. Done and canceled issues are never marked. Changing a target applies to open issues straight away.',
+    checked:
+      'New tests cover the rules: when the clock runs from, the last fifth, past the target, done and canceled issues, the limits on hours, and the words on the card and the issue page. API tests, which run in CI with the database, cover an admin setting targets, a member reading but not changing them, bad hours refused, and the clock restarting when the priority changes but not when the title does. Lint, typecheck and knip pass.',
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Link issues as related',
     brief:
       'An issue now has a Related to list under Blocked by. Type another issue’s key, like WEB-12, to link the two when they touch the same thing but neither waits on the other. The link shows on both issues, and either side can remove it.',

@@ -285,6 +285,10 @@ const PHRASES: Record<string, (payload: Payload) => string> = {
     typeof p.count === 'number' && p.count > 0
       ? `set the workspace’s days off (${p.count} ${p.count === 1 ? 'day' : 'days'})`
       : 'cleared the workspace’s days off',
+  'workspace.resolve_targets': (p) =>
+    Array.isArray(p.priorities) && p.priorities.length > 0
+      ? 'set how long issues may take to resolve'
+      : 'cleared the targets for resolving issues',
   'workspace.stories_enabled': (p) =>
     p.enabled === true ? 'turned stories on' : 'turned stories off',
   'workspace.direct_messages_enabled': (p) =>

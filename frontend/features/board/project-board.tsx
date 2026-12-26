@@ -53,6 +53,7 @@ import {
 } from '../../lib/use-member-avatars.ts';
 import { useOfflineBoard } from '../../lib/use-offline-board.ts';
 import { useMyId } from '../../lib/use-people.ts';
+import { useResolveTargets } from '../../lib/use-resolve-targets.ts';
 import { useScrollEdges } from '../../lib/use-scroll-edges.ts';
 import { workspaceQuery } from '../../lib/workspace-query.ts';
 import { useCommands, useOpenPalette } from '../command/command-provider.tsx';
@@ -124,6 +125,7 @@ export function ProjectBoard({
   const avatars = useMemberAvatars();
   const statuses = useMemberStatuses();
   const timeOff = useMemberTimeOff();
+  const resolveTargets = useResolveTargets(workspaceId);
   const [title, setTitle] = useState('');
   // Picked from the priority hint, never guessed; kept with the title it was
   // picked for, so rewriting the title drops it rather than filing it stale.
@@ -628,6 +630,7 @@ export function ProjectBoard({
                                 askedFor={askedFor.get(issue.id) ?? 0}
                                 progress={progress.get(issue.id)}
                                 drafted={commentDrafts.has(commentDraftBox(issue.id))}
+                                targets={resolveTargets}
                               />
                             </li>
                           </Fragment>

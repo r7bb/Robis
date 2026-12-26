@@ -7,6 +7,7 @@ import { AssistPolicy } from '../../../../../features/assist/assist-policy.tsx';
 import { DirectPolicy } from '../../../../../features/direct/direct-policy.tsx';
 import { DirectReports } from '../../../../../features/direct/direct-safety.tsx';
 import { StoriesPolicy } from '../../../../../features/stories/stories-policy.tsx';
+import { ResolveTargetsSetting } from '../../../../../features/work-days/resolve-targets.tsx';
 import { WorkspaceDaysOff } from '../../../../../features/work-days/workspace-days-off.tsx';
 import { ExportsPanel } from '../../../../../features/workspace/exports-panel.tsx';
 import { PageFrame, useWorkspaceRole } from '../../../../../features/workspace/page-frame.tsx';
@@ -51,6 +52,9 @@ function WorkspaceSettings({
     may('workspace:update') ? <TwoFactorPolicy key="two-factor" workspaceId={workspaceId} /> : null,
     may('workspace:update') ? <AssistPolicy key="assist" workspaceId={workspaceId} /> : null,
     may('workspace:update') ? <WorkspaceDaysOff key="days-off" workspaceId={workspaceId} /> : null,
+    may('workspace:update') ? (
+      <ResolveTargetsSetting key="resolve-targets" workspaceId={workspaceId} />
+    ) : null,
     may('story:configure') ? <StoriesPolicy key="stories" workspaceId={workspaceId} /> : null,
     may('direct:configure') ? <DirectPolicy key="direct" workspaceId={workspaceId} /> : null,
     may('direct:reports') ? <DirectReports key="reports" workspaceId={workspaceId} /> : null,

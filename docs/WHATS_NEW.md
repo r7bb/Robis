@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Resolve targets for each priority** (2026-12-26). Admins can now say how
+  long open issues of each priority may take, such as urgent within 4 hours
+  and high within a day, under Workspace settings on the People page. A card
+  close to its target says “Target in 3h” in amber, one past it says “Past
+  target” in red, and the issue page says when it should be resolved by.
 - **Link issues as related** (2026-12-26). An issue now has a Related to
   list under Blocked by. Type another issue’s key, like WEB-12, to link the
   two when they touch the same thing but neither waits on the other. The

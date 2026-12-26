@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ROLES } from '../rbac.ts';
+import { resolveTargetsSchema } from '../resolve-target.ts';
 import {
   confirmPasswordSchema,
   createWorkspaceSchema,
@@ -33,6 +34,8 @@ const workspace = z.object({
   demo: z.boolean().default(false),
   /** Days nobody here works besides weekends, such as public holidays, in order. */
   daysOff: z.array(z.string()).default([]),
+  /** Hours an open issue of each priority may take to resolve; none set, none shown. */
+  resolveTargets: resolveTargetsSchema.default({}),
   createdBy: uuid,
   createdAt: timestamp,
   updatedAt: timestamp,
@@ -112,6 +115,15 @@ export const workspaceContracts = {
     params: workspaceParams,
     body: z.object({ days: z.array(dueDateSchema).max(WORKSPACE_DAYS_OFF_MAX) }),
     response: z.object({ daysOff: z.array(z.string()) }),
+  }),
+  'workspaces.setResolveTargets': contract({
+    method: 'PUT',
+    path: '/workspaces/:workspaceId/resolve-targets',
+    summary:
+      'Set how long an open issue of each priority may take to resolve, in hours; a priority left out has no target. Admins only.',
+    params: workspaceParams,
+    body: z.object({ targets: resolveTargetsSchema }),
+    response: z.object({ resolveTargets: resolveTargetsSchema }),
   }),
   'workspaces.setTwoFactorRequired': contract({
     method: 'PUT',
