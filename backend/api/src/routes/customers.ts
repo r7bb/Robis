@@ -192,9 +192,12 @@ export async function customerRoutes(app: FastifyInstance, opts: { db: Database 
       const rows = await db
         .select({
           ...CUSTOMER_ROW,
-          // Each an index lookup on the key's leading customer_id.
-          issues: sql<number>`(select count(*) from ${customerRequests} cr where cr.customer_id = ${customers.id})::int`,
-          openIssues: sql<number>`(select count(*) from ${customerRequests} cr join ${issues} i on i.id = cr.issue_id where cr.customer_id = ${customers.id} and i.status not in ${closedStatusList})::int`,
+          // Each an index lookup on the key's leading customer_id. The outer
+          // table is named in full: Drizzle writes a lone column in a
+          // one-table select as a bare "id", which the join below would take
+          // as the issue's id.
+          issues: sql<number>`(select count(*) from ${customerRequests} cr where cr.customer_id = ${customers}.id)::int`,
+          openIssues: sql<number>`(select count(*) from ${customerRequests} cr join ${issues} i on i.id = cr.issue_id where cr.customer_id = ${customers}.id and i.status not in ${closedStatusList})::int`,
         })
         .from(customers)
         .where(eq(customers.workspaceId, workspaceId))

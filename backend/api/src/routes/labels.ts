@@ -276,7 +276,7 @@ export async function labelRoutes(app: FastifyInstance, opts: { db: Database }) 
         .select({
           ...LABEL_ROW,
           // One index lookup each, on issue_labels_label_idx.
-          issues: sql<number>`(select count(*) from ${issueLabels} il where il.label_id = ${labels.id})::int`,
+          issues: sql<number>`(select count(*) from ${issueLabels} il where il.label_id = ${labels}.id)::int`,
         })
         .from(labels)
         .where(eq(labels.workspaceId, workspaceId))
