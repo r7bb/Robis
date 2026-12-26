@@ -1,4 +1,6 @@
-import { describeEvent } from './audit-events.ts';
+import { describeEvent, valueLabel } from './audit-events.ts';
+import type { Locale } from './i18n/locales.ts';
+import { translate } from './i18n/translate.ts';
 
 /**
  * A burst of changes read as one line: neighbours by one hand, of one kind,
@@ -52,25 +54,33 @@ export function foldActivity<E extends Foldable>(events: readonly E[]): Activity
   return folds;
 }
 
-function foldedMove({ newest, oldest, count }: ActivityFold): string {
+function foldedMove({ newest, oldest, count }: ActivityFold, locale: Locale): string {
   const from = oldest.payload.from;
   const to = newest.payload.to;
   if (from !== to) {
-    const span = describeEvent(newest.eventType, { ...newest.payload, from });
-    return `${span} in ${count} moves`;
+    const line = describeEvent(newest.eventType, { ...newest.payload, from }, locale);
+    return translate(locale, 'audit.fold.moves', { line, count });
   }
   // "moved WR-1 from todo to todo" would read as a slip; say it came back.
-  const key = typeof newest.payload.key === 'string' ? newest.payload.key : 'an issue';
-  const column = typeof to === 'string' ? to.toLowerCase().replaceAll('_', ' ') : 'unknown';
-  return `moved ${key} ${count} times and left it in ${column}`;
+  const issue =
+    typeof newest.payload.key === 'string'
+      ? newest.payload.key
+      : translate(locale, 'audit.anIssue');
+  // An empty stored status stays empty, as it always read; a missing one is unknown.
+  const status = to === '' ? '' : valueLabel(typeof to === 'string' ? to : undefined, locale);
+  return translate(locale, 'audit.fold.movedBack', { issue, count, status });
 }
 
-/** The words after the actor's name for a fold; a lone event reads as `describeEvent` has it. */
-export function describeFold(fold: ActivityFold): string {
+/**
+ * The words after the actor's name for a fold, in the reader's language; a
+ * lone event reads as `describeEvent` has it.
+ */
+export function describeFold(fold: ActivityFold, locale: Locale = 'en'): string {
   const { newest, count } = fold;
-  if (count === 1) return describeEvent(newest.eventType, newest.payload);
-  if (newest.eventType === 'issue.status_changed') return foldedMove(fold);
-  return `${describeEvent(newest.eventType, newest.payload)} ${count} times`;
+  const line = describeEvent(newest.eventType, newest.payload, locale);
+  if (count === 1) return line;
+  if (newest.eventType === 'issue.status_changed') return foldedMove(fold, locale);
+  return translate(locale, 'audit.fold.times', { line, count });
 }
 
 /** Lines the Activity page shows at first, and adds each time more are asked for. */

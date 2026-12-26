@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { call } from '../../lib/api.ts';
 import { localToday } from '../../lib/due-date.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { boardHref } from '../../lib/links.ts';
 import { cycleLine, doneShare } from './cycles-now-model.ts';
 
@@ -15,6 +16,7 @@ import { cycleLine, doneShare } from './cycles-now-model.ts';
  * that cycle. Nothing at all while no board has one running.
  */
 export function CyclesNowSection({ workspaceId }: { workspaceId: string }) {
+  const { t, locale } = useT();
   const today = localToday();
   const running = useQuery({
     queryKey: ['cycles-current', workspaceId, today],
@@ -26,9 +28,9 @@ export function CyclesNowSection({ workspaceId }: { workspaceId: string }) {
   return (
     <section aria-labelledby="cycles-now-heading" className="mt-10">
       <h2 id="cycles-now-heading" className="text-sm font-semibold text-content">
-        Cycles running now
+        {t('insights.cycles.heading')}
       </h2>
-      <p className="mt-1 text-xs text-faint">On every board, side by side.</p>
+      <p className="mt-1 text-xs text-faint">{t('insights.cycles.lead')}</p>
       <ul className="mt-3 grid gap-2 sm:grid-cols-2">
         {cycles.map((cycle) => {
           const share = doneShare(cycle);
@@ -52,7 +54,7 @@ export function CyclesNowSection({ workspaceId }: { workspaceId: string }) {
                   />
                 </span>
                 <span className="mt-1 block text-xs tabular-nums text-muted">
-                  {cycleLine(cycle, today)}
+                  {cycleLine(cycle, today, locale)}
                 </span>
               </Link>
             </li>

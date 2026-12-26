@@ -5,38 +5,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Button } from '../../components/ui/primitives.tsx';
 import { type ChainReport, call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
+import { explanation, headline } from './chain-words.ts';
 
 /** Enough of a hash to compare by eye; the full value is one click away. */
 const SHORT_HASH = 12;
-
-type Report = { isPending: boolean; isError: boolean; error: unknown; data?: ChainReport };
-
-function headline({ isPending, isError, data }: Report): string {
-  if (isPending) return 'Checking the chain…';
-  if (isError || !data) return 'The chain could not be checked';
-  // A key this server lacks is a reason to look, not proof of an edit.
-  if (data.broken?.reason === 'unverifiable') return `Cannot check event ${data.broken.seq}`;
-  if (data.broken?.reason === 'unsigned') return 'This trail carries no signature';
-  if (!data.ok) return `Broken at event ${data.broken?.seq}`;
-  const events = `${data.checked} ${data.checked === 1 ? 'event' : 'events'}`;
-  if (data.fromSeq > 0) return `No break found in ${events} since the last check`;
-  return `No break found in all ${events}`;
-}
-
-function explanation({ isError, error, data }: Report): string {
-  if (isError) return (error as Error).message;
-  if (data && !data.ok && data.broken) return data.broken.detail;
-  if (data?.checkpoint === 'rejected') {
-    return 'The stored checkpoint did not match its signature, so the whole trail was checked from the first event. Someone may have changed it in the database.';
-  }
-  if (data?.checkpoint === 'stale') {
-    return 'The event the last check ended on has changed since, so the whole trail was checked from the first event.';
-  }
-  if (data && data.fromSeq > 0) {
-    return `Checked from event #${data.fromSeq}, where the last check ended; that point is stored with a signature. Events before it were checked then, and a full check walks them all again.`;
-  }
-  return 'Each event carries a hash of itself and of the one before it, signed with a key the database does not hold, so changing or removing one breaks the chain where it happened, and rewriting the rest needs that key. Dropping the newest events leaves no break; the copy below, or the SIEM stream, is what catches that.';
-}
 
 function toneOf(data: ChainReport | undefined): string {
   if (!data) return 'border-line';
@@ -52,6 +25,7 @@ function toneOf(data: ChainReport | undefined): string {
  * copy -- can.
  */
 export function ChainStatus({ workspaceId }: { workspaceId: string }) {
+  const { t, locale } = useT();
   const [copied, setCopied] = useState(false);
   const queryClient = useQueryClient();
   const key = ['audit-verify', workspaceId];
@@ -94,9 +68,9 @@ export function ChainStatus({ workspaceId }: { workspaceId: string }) {
     <section aria-live="polite" className={`rounded-lg border p-4 ${toneOf(data)}`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-sm font-semibold text-content">{headline(report)}</h2>
+          <h2 className="text-sm font-semibold text-content">{headline(report, locale)}</h2>
 
-          <p className="mt-1 max-w-[62ch] text-sm text-muted">{explanation(report)}</p>
+          <p className="mt-1 max-w-[62ch] text-sm text-muted">{explanation(report, locale)}</p>
         </div>
 
         <div className="flex gap-2">
@@ -105,23 +79,23 @@ export function ChainStatus({ workspaceId }: { workspaceId: string }) {
             onClick={() => report.refetch()}
             disabled={report.isFetching || fullCheck.isPending}
           >
-            {report.isFetching ? 'Checking…' : 'Check again'}
+            {report.isFetching ? t('chain.checkingShort') : t('chain.checkAgain')}
           </Button>
           <Button
             size="sm"
             variant="ghost"
             onClick={() => fullCheck.mutate()}
             disabled={report.isFetching || fullCheck.isPending}
-            title="Walk every event from the first, ignoring the checkpoint"
+            title={t('chain.fullTitle')}
           >
-            {fullCheck.isPending ? 'Checking all…' : 'Full check'}
+            {fullCheck.isPending ? t('chain.checkingAll') : t('chain.full')}
           </Button>
         </div>
       </div>
 
       {data?.head ? (
         <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-faint">
-          <span>Head</span>
+          <span>{t('chain.head')}</span>
           <code
             title={data.head.hash}
             className="rounded bg-raised px-1.5 py-0.5 font-mono text-muted"
@@ -133,11 +107,10 @@ export function ChainStatus({ workspaceId }: { workspaceId: string }) {
             onClick={() => copyHead(data.head!.hash)}
             className="rounded px-1 text-accent-soft hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           >
-            {copied ? 'Copied' : 'Copy'}
+            {copied ? t('chain.copied') : t('chain.copy')}
           </button>
           <span className="basis-full sm:basis-auto">
-            Keep a copy elsewhere. If event #{data.head.seq} later shows a different hash, history
-            was rewritten.
+            {t('chain.keepCopy', { seq: String(data.head.seq) })}
           </span>
         </div>
       ) : null}

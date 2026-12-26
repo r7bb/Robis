@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ACTIVITY_PAGE, describeFold, foldActivity, moreToShow } from '../lib/activity-folds.ts';
 import { call } from '../lib/api.ts';
 import { formatDateTime } from '../lib/i18n/format.ts';
+import { useT } from '../lib/i18n/locale-context.tsx';
 import { ago } from '../lib/time.ts';
 import { AgentBadge, RuleBadge } from './ui/primitives.tsx';
 
@@ -24,6 +25,7 @@ import { AgentBadge, RuleBadge } from './ui/primitives.tsx';
  */
 
 export function ActivityFeed({ workspaceId }: { workspaceId: string }) {
+  const { t, locale } = useT();
   const activity = useQuery({
     queryKey: ['activity', workspaceId],
     queryFn: () => call(contracts['workspaces.activity'], { params: { workspaceId } }),
@@ -55,12 +57,12 @@ export function ActivityFeed({ workspaceId }: { workspaceId: string }) {
     // screen readers only rather than a second, shouting copy of it.
     <section className="mt-6" aria-labelledby="activity-feed-heading">
       <h2 id="activity-feed-heading" className="sr-only">
-        Activity
+        {t('nav.activity')}
       </h2>
 
       {events.length === 0 && !activity.isPending && (
         <p className="rounded-lg border border-line bg-raised px-4 py-6 text-center text-sm text-faint">
-          Nothing recorded yet. Changes across the workspace show up here.
+          {t('activity.empty')}
         </p>
       )}
 
@@ -81,11 +83,11 @@ export function ActivityFeed({ workspaceId }: { workspaceId: string }) {
               <span className="flex min-w-0 items-center gap-2">
                 <span className="truncate font-medium text-content">
                   {fold.newest.actorKind === 'rule'
-                    ? 'An automation'
-                    : (fold.newest.actorName ?? 'Someone')}
+                    ? t('activity.automation')
+                    : (fold.newest.actorName ?? t('activity.someone'))}
                 </span>
-                {fold.newest.actorKind === 'agent' && <AgentBadge />}
-                {fold.newest.actorKind === 'rule' && <RuleBadge />}
+                {fold.newest.actorKind === 'agent' && <AgentBadge locale={locale} />}
+                {fold.newest.actorKind === 'rule' && <RuleBadge locale={locale} />}
               </span>
               <time
                 dateTime={fold.newest.createdAt}
@@ -95,7 +97,7 @@ export function ActivityFeed({ workspaceId }: { workspaceId: string }) {
                 {ago(fold.newest.createdAt)}
               </time>
             </div>
-            <p className="mt-0.5 text-muted">{describeFold(fold)}</p>
+            <p className="mt-0.5 text-muted">{describeFold(fold, locale)}</p>
           </li>
         ))}
       </ul>
@@ -108,7 +110,7 @@ export function ActivityFeed({ workspaceId }: { workspaceId: string }) {
           }}
           className="mt-2 inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-muted transition-colors hover:bg-content/5 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 sm:min-h-0 sm:py-1.5"
         >
-          Show {more} more
+          {t('activity.showMore', { count: String(more) })}
         </button>
       )}
     </section>

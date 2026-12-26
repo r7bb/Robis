@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Security, Activity and Insights speak Spanish** (2026-12-26). With
+  Spanish chosen under Account, the security page, the Activity page, each
+  line of activity on a profile and the Insights page now read in Spanish.
 - **The account page and profiles speak Spanish** (2026-12-26). With Spanish
   chosen under Account, the whole account page, a person’s profile, the
   agents and workspace settings on the People page, and Approve and Decline

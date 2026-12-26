@@ -70,9 +70,14 @@ sign-in history, notifications and the boards you watch, push, quiet
 hours, the weekly summary, local time, status, saved replies, time off,
 the calendar feed, a copy of your account, invite requests and deleting
 the account), Approve and Decline on an agent's proposal and how a decided
-one reads, Workload on the Insights page,
-the names of the roles wherever a badge or picker shows them
-(`lib/role-label.ts`, given the language), the
+one reads, the whole Insights page (cycle time and throughput with how
+they are worked out, cycles running now, triage, Workload and system
+health), the Activity page, every line of activity there, on a profile and
+in the security trail (`lib/audit-events.ts`, given the language, with a
+status, role or health named as the screens name it), the security page
+(the chain check, the Who and What filters, the export and each entry),
+the Agent and Rule marks beside a name, the names of the roles wherever a
+badge or picker shows them (`lib/role-label.ts`, given the language), the
 sidebar's Theme, the names of the statuses and priorities, which every
 screen takes from `lib/status-names.ts` and `lib/priority-names.ts`, the
 words of the confirmation before anything is deleted (the note on what
@@ -81,12 +86,13 @@ message files. The board's Timeline, Templates, Repeats and Save as
 template panels, a cycle's Details (its chart and forecast), the weekly
 draft of an update, a card's away and stuck marks, an issue's keys in the
 ? list, its palette commands, the proposals a workflow makes on it and
-the label colours' names on the labels page, the security page (apart
-from its role names), each line of activity on a profile and the
-security trail (`lib/audit-events.ts`), the unsubscribe page and the
-calendar's keys in the ? list still say English. The public request form
-itself stays in English, as do messages the server sends back and the
-command palette's names for the account page's sections. Code that looks for something on the page never
+the label colours' names on the labels page, the unsubscribe page and the
+calendar's keys in the ? list still say English. A line of activity keeps
+names, keys, titles and a workflow's own name as they were written, and
+the security page shows why a check failed or where the chain broke as the
+server says it, in English. The public request form itself stays in
+English, as do messages the server sends back and the command palette's
+names for the account page's sections. Code that looks for something on the page never
 goes by its words, which change with the language: the board's new issue
 field is found by `data-new-issue`, the delete button by `data-delete-kind`,
 an issue's comment box by `data-comment-box`, the People page's invite

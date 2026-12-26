@@ -2,6 +2,13 @@
   {
     "date": "2026-12-26",
     "area": "Product",
+    "title": "Security, Activity and Insights speak Spanish",
+    "brief": "With Spanish chosen under Account, the security page, the Activity page, each line of activity on a profile and the Insights page now read in Spanish.",
+    "slug": "security-activity-and-insights-speak-spanish"
+  },
+  {
+    "date": "2026-12-26",
+    "area": "Product",
     "title": "The account page and profiles speak Spanish",
     "brief": "With Spanish chosen under Account, the whole account page, a person’s profile, the agents and workspace settings on the People page, and Approve and Decline on an agent’s proposal now read in Spanish.",
     "slug": "the-account-page-and-profiles-speak-spanish"
@@ -12,12 +19,5 @@
     "title": "The Feed and Home speak Spanish",
     "brief": "With Spanish chosen under Account, the last English on the Feed and on Home now reads in Spanish: the end of the new posts, the Saved tab, pictures from rooms, Follow and Mute, the poll’s answers and the workspace tiles.",
     "slug": "the-feed-and-home-speak-spanish"
-  },
-  {
-    "date": "2026-12-26",
-    "area": "Product",
-    "title": "Meetings, the calendar and People speak Spanish",
-    "brief": "With Spanish chosen under Account, the Meetings page, the People page, Workload, your time off and your calendar feed now read in Spanish, beside the calendar that already did.",
-    "slug": "meetings-the-calendar-and-people-speak-spanish"
   }
 ]

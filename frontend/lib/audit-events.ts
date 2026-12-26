@@ -5,51 +5,82 @@
  * same in both. Built from the stored payload, never by refetching what it
  * names: an entry has to stay truthful after the issue is deleted or the
  * title changes, so it says what the values were at the time.
+ *
+ * Each line is said in the reader's language (C9), English unless told;
+ * names, keys and titles stay as they were written.
  */
 
 import { WORKFLOW_CATALOGUE, type WorkflowKey } from '@robis/shared';
+import type { Locale } from './i18n/locales.ts';
+import { en, type MessageKey } from './i18n/messages/en.ts';
+import { type PluralKey, translate, translatePlural, type Vars } from './i18n/translate.ts';
 
 type Payload = Record<string, unknown>;
+type Phrase = (payload: Payload, locale: Locale) => string;
+
+const say = (locale: Locale, key: MessageKey, vars?: Vars) => translate(locale, key, vars);
 
 function text(payload: Payload, key: string): string | undefined {
   const value = payload[key];
   return typeof value === 'string' ? value : undefined;
 }
 
-function label(value: string | undefined): string {
-  return value ? value.toLowerCase().replaceAll('_', ' ') : 'unknown';
+/** Where a stored value (a status, a role, a health) has a name in the message files. */
+const LABEL_KEYS = ['status', 'role', 'update', 'initiative.status'] as const;
+
+/**
+ * A stored value as words: "in review" for IN_REVIEW. English writes out
+ * the stored name, as it always has; another language takes the name the
+ * message files give a status, role, update health or initiative status,
+ * and writes out anything else.
+ */
+export function valueLabel(value: string | undefined, locale: Locale = 'en'): string {
+  if (!value) return say(locale, 'audit.unknown');
+  if (locale !== 'en') {
+    const key = LABEL_KEYS.map((group) => `${group}.${value}`).find((k) => Object.hasOwn(en, k));
+    if (key) return say(locale, key as MessageKey).toLocaleLowerCase(locale);
+  }
+  return value.toLowerCase().replaceAll('_', ' ');
 }
 
-function named(prefix: string, value: string | undefined): string {
+/** A phrase that names what it acted on when the payload knows: "deleted the label bug". */
+function named(locale: Locale, key: MessageKey, value: string | undefined): string {
+  const prefix = say(locale, key);
   return value ? `${prefix} ${value}` : prefix;
 }
 
-function moved(payload: Payload): string {
-  return `from ${label(text(payload, 'from'))} to ${label(text(payload, 'to'))}`;
-}
-
-function issue(payload: Payload, verb: string): string {
+/** An issue by its key, with its title when known: "WEB-4 · Fix the login". */
+function issue(payload: Payload, locale: Locale, key: MessageKey): string {
   const title = text(payload, 'title');
-  return `${verb} ${text(payload, 'key') ?? 'an issue'}${title ? ` · ${title}` : ''}`;
+  const line = say(locale, key, { issue: issueKey(payload, locale) });
+  return `${line}${title ? ` · ${title}` : ''}`;
 }
 
-function channel(payload: Payload, verb: string): string {
+const issueKey = (payload: Payload, locale: Locale) =>
+  text(payload, 'key') ?? say(locale, 'audit.anIssue');
+
+function channel(payload: Payload, locale: Locale, key: MessageKey): string {
   const name = text(payload, 'name');
-  return name ? `${verb} #${name}` : `${verb} a channel`;
+  return say(locale, key, { channel: name ? `#${name}` : say(locale, 'audit.aChannel') });
 }
 
 /**
  * Who a member event is about. Newer events carry the username; events
  * written before usernames existed carry an email, shown as it was recorded.
  */
-function who(payload: Payload): string {
+function who(payload: Payload, locale: Locale): string {
   const username = text(payload, 'username');
   if (username) return `@${username}`;
-  return text(payload, 'email') ?? 'a member';
+  return text(payload, 'email') ?? say(locale, 'audit.aMember');
 }
 
-function removal(payload: Payload, what: string): string {
-  return payload.moderated === true ? `removed someone’s ${what}` : `deleted a ${what}`;
+/** What a removal names, each with its own words in every language. */
+type Removable = 'picture' | 'thread' | 'spaceReply' | 'comment' | 'message';
+
+function removal(payload: Payload, locale: Locale, what: Removable): string {
+  return payload.moderated === true
+    ? say(locale, `audit.removedTheirs.${what}`)
+    : say(locale, `audit.deleted.${what}`);
 }
 
 function count(payload: Payload, key: string): number | undefined {
@@ -62,9 +93,7 @@ function names(payload: Payload, key: string): string[] {
   return Array.isArray(value) ? value.filter((item) => typeof item === 'string') : [];
 }
 
-function plural(n: number, one: string, many: string): string {
-  return `${n} ${n === 1 ? one : many}`;
-}
+const counted = (locale: Locale, key: PluralKey, n: number) => translatePlural(locale, key, n);
 
 /** Minutes as people write them on a timesheet: 45m, 2h, 1h 30m. */
 function duration(minutes: number): string {
@@ -75,344 +104,429 @@ function duration(minutes: number): string {
 }
 
 /** A workflow by the name the Automations page gives it. */
-function workflow(payload: Payload): string {
+function workflow(payload: Payload, locale: Locale): string {
   const key = text(payload, 'key') ?? text(payload, 'workflow');
   return key && Object.hasOwn(WORKFLOW_CATALOGUE, key)
-    ? `“${WORKFLOW_CATALOGUE[key as WorkflowKey].name}”`
-    : 'a workflow';
+    ? say(locale, 'audit.workflowName', { name: WORKFLOW_CATALOGUE[key as WorkflowKey].name })
+    : say(locale, 'audit.aWorkflow');
 }
 
-function workflowChange(p: Payload): string {
-  const which = workflow(p);
-  if (p.paused === true) return `paused ${which}`;
-  if (p.paused === false) return `resumed ${which}`;
-  if (p.enabled === true) return `turned on ${which}`;
-  if (p.enabled === false) return `turned off ${which}`;
-  return `changed ${which}`;
+function workflowChange(p: Payload, locale: Locale): string {
+  const vars = { workflow: workflow(p, locale) };
+  if (p.paused === true) return say(locale, 'audit.workflow.paused', vars);
+  if (p.paused === false) return say(locale, 'audit.workflow.resumed', vars);
+  if (p.enabled === true) return say(locale, 'audit.workflow.on', vars);
+  if (p.enabled === false) return say(locale, 'audit.workflow.off', vars);
+  return say(locale, 'audit.workflow.changed', vars);
 }
 
-function labelsChanged(p: Payload): string {
+function labelsChanged(p: Payload, locale: Locale): string {
   const added = names(p, 'added');
-  if (added.length > 0) return `labelled an issue ${added.join(', ')}`;
+  if (added.length > 0) return say(locale, 'audit.labels.added', { labels: added.join(', ') });
   return names(p, 'labels').length > 0
-    ? 'changed the labels on an issue'
-    : 'took the labels off an issue';
+    ? say(locale, 'audit.labels.changed')
+    : say(locale, 'audit.labels.cleared');
 }
 
-const IMPORT_SOURCES: Record<string, string> = {
-  csv: 'a CSV file',
-  github: 'GitHub',
-  robis: 'a Robis copy',
-};
+const IMPORT_SOURCES = ['csv', 'github', 'robis'] as const;
+type ImportSource = (typeof IMPORT_SOURCES)[number];
 
-function imported(p: Payload): string {
+function imported(p: Payload, locale: Locale): string {
   const made = count(p, 'created');
   const source = text(p, 'source');
-  const from =
-    source && Object.hasOwn(IMPORT_SOURCES, source) ? ` from ${IMPORT_SOURCES[source]}` : '';
-  return `${made === undefined ? 'imported issues' : `imported ${plural(made, 'issue', 'issues')}`}${from}`;
+  const what =
+    made === undefined
+      ? say(locale, 'audit.imported')
+      : counted(locale, 'audit.importedCount', made);
+  if (!source || !(IMPORT_SOURCES as readonly string[]).includes(source)) return what;
+  const from = say(locale, `audit.source.${source as ImportSource}`);
+  return say(locale, 'audit.importedFrom', { what, source: from });
 }
 
-function releaseUpdated(p: Payload): string {
+function releaseUpdated(p: Payload, locale: Locale): string {
   const name = text(p, 'name');
-  if (name) return `renamed a release to ${name}`;
-  return Object.hasOwn(p, 'targetOn') ? 'moved the target day of a release' : 'edited a release';
+  if (name) return say(locale, 'audit.release.renamed', { name });
+  return Object.hasOwn(p, 'targetOn')
+    ? say(locale, 'audit.release.targetMoved')
+    : say(locale, 'audit.release.edited');
 }
 
 /** "renamed the initiative A to B", "marked the initiative A done", or which was edited. */
-function initiativeUpdated(p: Payload): string {
+function initiativeUpdated(p: Payload, locale: Locale): string {
   const name = text(p, 'name');
   const from = text(p, 'from');
   const status = text(p, 'status');
   if (name && from && from !== name) {
-    const renamed = `renamed the initiative ${from} to ${name}`;
-    return status ? `${renamed} and marked it ${label(status)}` : renamed;
+    return status
+      ? say(locale, 'audit.initiative.renamedMarked', {
+          from,
+          name,
+          status: valueLabel(status, locale),
+        })
+      : say(locale, 'audit.initiative.renamed', { from, name });
   }
-  if (name && status) return `marked the initiative ${name} ${label(status)}`;
-  return named('edited the initiative', name);
+  if (name && status) {
+    return say(locale, 'audit.initiative.marked', { name, status: valueLabel(status, locale) });
+  }
+  return named(locale, 'audit.initiative.edited', name);
 }
 
 /** "added the board Web to the initiative Launch", or as much of it as is known. */
-function initiativeBoard(p: Payload, verb: 'added' | 'took', where: 'to' | 'out of'): string {
+function initiativeBoard(p: Payload, locale: Locale, key: MessageKey): string {
   const board = text(p, 'projectName');
   const name = text(p, 'name');
-  return `${verb} ${board ? `the board ${board}` : 'a board'} ${where} ${name ? `the initiative ${name}` : 'an initiative'}`;
+  return say(locale, key, {
+    board: board ? say(locale, 'audit.theBoard', { name: board }) : say(locale, 'audit.aBoard'),
+    initiative: name
+      ? say(locale, 'audit.theInitiative', { name })
+      : say(locale, 'audit.anInitiative'),
+  });
 }
 
-function labelUpdated(p: Payload): string {
+function labelUpdated(p: Payload, locale: Locale): string {
   const name = text(p, 'name');
   const from = text(p, 'from');
-  if (name && from && from !== name) return `renamed the label ${from} to ${name}`;
-  return named('edited the label', name);
+  if (name && from && from !== name) return say(locale, 'audit.label.renamed', { from, name });
+  return named(locale, 'audit.label.edited', name);
 }
 
 /** A change to a board's public request form, naming the board. */
-function formChange(p: Payload, verb: string): string {
+function formChange(p: Payload, locale: Locale, key: MessageKey): string {
   const board = text(p, 'name');
-  return board ? `${verb} for ${board}` : verb;
+  const what = say(locale, key);
+  return board ? say(locale, 'audit.form.for', { what, board }) : what;
 }
 
-function timeLogged(p: Payload): string {
+function timeLogged(p: Payload, locale: Locale): string {
   const minutes = count(p, 'minutes');
   return minutes === undefined
-    ? 'logged time on an issue'
-    : `logged ${duration(minutes)} on an issue`;
+    ? say(locale, 'audit.time.loggedAny')
+    : say(locale, 'audit.time.logged', { time: duration(minutes) });
 }
 
-function timeRemoved(p: Payload): string {
+function timeRemoved(p: Payload, locale: Locale): string {
   const minutes = count(p, 'minutes');
   return minutes === undefined
-    ? 'removed logged time'
-    : `removed ${duration(minutes)} of logged time`;
+    ? say(locale, 'audit.time.removedAny')
+    : say(locale, 'audit.time.removed', { time: duration(minutes) });
 }
+
+/** "renamed the view A to B": an unknown old name leaves no double space behind. */
+function renamed(p: Payload, locale: Locale, key: MessageKey): string {
+  return say(locale, key, {
+    from: text(p, 'from') ?? '',
+    to: text(p, 'to') ?? say(locale, 'audit.somethingNew'),
+  }).replace('  ', ' ');
+}
+
+/** A fixed line, the same whatever the payload says. */
+const fixed =
+  (key: MessageKey): Phrase =>
+  (_p, locale) =>
+    say(locale, key);
+
+/** A line naming what it acted on by one payload field, when there is one. */
+const naming =
+  (key: MessageKey, field = 'name'): Phrase =>
+  (p, locale) =>
+    named(locale, key, text(p, field));
 
 /**
  * The work around issues: labels, time, triage, workflows, releases and the
  * rest. Kept apart from the older phrases only to keep each table readable.
  */
-const WORK_PHRASES: Record<string, (payload: Payload) => string> = {
-  'project.demo_filled': () => 'filled the board with examples to try',
+const WORK_PHRASES: Record<string, Phrase> = {
+  'project.demo_filled': fixed('audit.project.demo_filled'),
   'issue.labels_changed': labelsChanged,
-  'issue.blocker_added': () => 'marked an issue as waiting on another',
-  'issue.blocker_removed': () => 'said an issue no longer waits on another',
-  'issue.related_added': () => 'linked two issues as related',
-  'issue.related_removed': () => 'unlinked two related issues',
-  'issue.customer_request_added': (p) =>
-    `noted that ${text(p, 'name') ?? 'a customer'} asked for an issue`,
-  'issue.customer_request_removed': (p) =>
-    `took ${text(p, 'name') ?? 'a customer'} off an issue they asked for`,
-  'customer.renamed': (p) => {
+  'issue.blocker_added': fixed('audit.issue.blocker_added'),
+  'issue.blocker_removed': fixed('audit.issue.blocker_removed'),
+  'issue.related_added': fixed('audit.issue.related_added'),
+  'issue.related_removed': fixed('audit.issue.related_removed'),
+  'issue.customer_request_added': (p, l) =>
+    say(l, 'audit.issue.customer_request_added', {
+      customer: text(p, 'name') ?? say(l, 'audit.aCustomer'),
+    }),
+  'issue.customer_request_removed': (p, l) =>
+    say(l, 'audit.issue.customer_request_removed', {
+      customer: text(p, 'name') ?? say(l, 'audit.aCustomer'),
+    }),
+  'customer.renamed': (p, l) => {
     const name = text(p, 'name');
     const from = text(p, 'from');
-    return name && from ? `renamed the customer ${from} to ${name}` : 'renamed a customer';
+    return name && from
+      ? say(l, 'audit.customer.renamed', { from, name })
+      : say(l, 'audit.customer.renamedAny');
   },
-  'customer.deleted': (p) => named('deleted the customer', text(p, 'name')),
-  'initiative.created': (p) => named('started the initiative', text(p, 'name')),
+  'customer.deleted': naming('audit.customer.deleted'),
+  'initiative.created': naming('audit.initiative.created'),
   'initiative.updated': initiativeUpdated,
-  'initiative.deleted': (p) => named('deleted the initiative', text(p, 'name')),
-  'initiative.project_added': (p) => initiativeBoard(p, 'added', 'to'),
-  'initiative.project_removed': (p) => initiativeBoard(p, 'took', 'out of'),
+  'initiative.deleted': naming('audit.initiative.deleted'),
+  'initiative.project_added': (p, l) => initiativeBoard(p, l, 'audit.initiative.boardAdded'),
+  'initiative.project_removed': (p, l) => initiativeBoard(p, l, 'audit.initiative.boardRemoved'),
   'issue.time_logged': timeLogged,
   'issue.time_removed': timeRemoved,
-  'issue.proposal_made': (p) => `suggested a change to ${text(p, 'key') ?? 'an issue'}`,
-  'issue.proposal_approved': () => 'approved a suggested change to an issue',
-  'issue.proposal_declined': () => 'declined a suggested change to an issue',
-  'issue.triage_accepted': () => 'accepted an issue from triage',
-  'issue.triage_declined': () => 'declined an issue in triage',
-  'issue.triage_duplicate': (p) => named('marked an issue in triage as a copy of', text(p, 'of')),
-  'issue.triage_snoozed': (p) => issue(p, 'snoozed'),
-  'issue.triage_unsnoozed': (p) => issue(p, 'brought back'),
+  'issue.proposal_made': (p, l) => say(l, 'audit.issue.proposal_made', { issue: issueKey(p, l) }),
+  'issue.proposal_approved': fixed('audit.issue.proposal_approved'),
+  'issue.proposal_declined': fixed('audit.issue.proposal_declined'),
+  'issue.triage_accepted': fixed('audit.issue.triage_accepted'),
+  'issue.triage_declined': fixed('audit.issue.triage_declined'),
+  'issue.triage_duplicate': naming('audit.issue.triage_duplicate', 'of'),
+  'issue.triage_snoozed': (p, l) => issue(p, l, 'audit.issue.triage_snoozed'),
+  'issue.triage_unsnoozed': (p, l) => issue(p, l, 'audit.issue.triage_unsnoozed'),
   'issues.imported': imported,
-  'comment.pinned': () => 'pinned a comment on an issue',
-  'comment.unpinned': () => 'unpinned a comment on an issue',
-  'attachment.added': (p) =>
+  'comment.pinned': fixed('audit.comment.pinned'),
+  'comment.unpinned': fixed('audit.comment.unpinned'),
+  'attachment.added': (p, l) =>
     typeof p.commentId === 'string'
-      ? 'added a picture to a comment'
-      : 'added a picture to an issue',
-  'attachment.deleted': (p) => removal(p, 'picture'),
-  'label.created': (p) => named('created the label', text(p, 'name')),
+      ? say(l, 'audit.attachment.toComment')
+      : say(l, 'audit.attachment.toIssue'),
+  'attachment.deleted': (p, l) => removal(p, l, 'picture'),
+  'label.created': naming('audit.label.created'),
   'label.updated': labelUpdated,
-  'label.deleted': (p) => named('deleted the label', text(p, 'name')),
-  'label.merged': (p) => {
+  'label.deleted': naming('audit.label.deleted'),
+  'label.merged': (p, l) => {
     const from = text(p, 'name');
     const into = text(p, 'into');
-    return from && into ? `merged the label ${from} into ${into}` : 'merged two labels';
+    return from && into
+      ? say(l, 'audit.label.merged', { from, into })
+      : say(l, 'audit.label.mergedAny');
   },
-  'issue_template.created': (p) => named('added the issue template', text(p, 'name')),
-  'issue_template.removed': (p) => named('removed the issue template', text(p, 'name')),
-  'board_template.created': (p) => named('saved the board template', text(p, 'name')),
-  'board_template.removed': (p) => named('removed the board template', text(p, 'name')),
-  'saved_view.created': (p) => named('saved the view', text(p, 'name')),
-  'saved_view.renamed': (p) =>
-    `renamed the view ${text(p, 'from') ?? ''} to ${text(p, 'to') ?? 'something new'}`.replace(
-      '  ',
-      ' ',
-    ),
-  'saved_view.deleted': (p) => named('deleted the view', text(p, 'name')),
-  'repeat.created': (p) => named('set up the recurring issue', text(p, 'title')),
-  'repeat.removed': (p) => named('stopped the recurring issue', text(p, 'title')),
-  'cycle.created': (p) => named('created the cycle', text(p, 'name')),
-  'cycle.removed': (p) => named('removed the cycle', text(p, 'name')),
-  'automation.created': (p) => named('added the automation', text(p, 'name')),
-  'automation.updated': (p) => named('edited the automation', text(p, 'name')),
-  'automation.deleted': (p) => named('deleted the automation', text(p, 'name')),
+  'issue_template.created': naming('audit.issue_template.created'),
+  'issue_template.removed': naming('audit.issue_template.removed'),
+  'board_template.created': naming('audit.board_template.created'),
+  'board_template.removed': naming('audit.board_template.removed'),
+  'saved_view.created': naming('audit.saved_view.created'),
+  'saved_view.renamed': (p, l) => renamed(p, l, 'audit.saved_view.renamed'),
+  'saved_view.deleted': naming('audit.saved_view.deleted'),
+  'repeat.created': naming('audit.repeat.created', 'title'),
+  'repeat.removed': naming('audit.repeat.removed', 'title'),
+  'cycle.created': naming('audit.cycle.created'),
+  'cycle.removed': naming('audit.cycle.removed'),
+  'automation.created': naming('audit.automation.created'),
+  'automation.updated': naming('audit.automation.updated'),
+  'automation.deleted': naming('audit.automation.deleted'),
   'workflow.changed': workflowChange,
-  'workflow.paused': (p) => `paused ${workflow(p)}, as most of its suggestions were declined`,
-  'workflow.all_paused': () => 'paused every workflow',
-  'workflow.all_resumed': () => 'resumed every workflow',
-  'project.workflow_approver_set': () => 'chose who approves suggested changes on a board',
-  'project.update_drafted': () => 'drafted a project update',
-  'project.update_draft_discarded': () => 'discarded a drafted project update',
-  'project.update_posted': (p) => {
+  'workflow.paused': (p, l) => say(l, 'audit.workflow.autoPaused', { workflow: workflow(p, l) }),
+  'workflow.all_paused': fixed('audit.workflow.all_paused'),
+  'workflow.all_resumed': fixed('audit.workflow.all_resumed'),
+  'project.workflow_approver_set': fixed('audit.project.workflow_approver_set'),
+  'project.update_drafted': fixed('audit.project.update_drafted'),
+  'project.update_draft_discarded': fixed('audit.project.update_draft_discarded'),
+  'project.update_posted': (p, l) => {
     const health = text(p, 'health');
-    return health ? `posted a project update (${label(health)})` : 'posted a project update';
+    return health
+      ? say(l, 'audit.project.update_postedHealth', { health: valueLabel(health, l) })
+      : say(l, 'audit.project.update_posted');
   },
-  'project.update_removed': () => 'removed a project update',
-  'release.created': (p) => named('planned the release', text(p, 'name')),
+  'project.update_removed': fixed('audit.project.update_removed'),
+  'release.created': naming('audit.release.created'),
   'release.updated': releaseUpdated,
-  'release.removed': (p) => named('removed the release', text(p, 'name')),
-  'release.shipped': (p) => named('shipped', text(p, 'name')),
-  'release.published': (p) => named('published the notes for', text(p, 'name')),
-  'release.publication_updated': (p) => named('updated the published notes for', text(p, 'name')),
-  'release.unpublished': (p) => named('took down the published notes for', text(p, 'name')),
-  'release.taken_down': (p) => named('took down the published notes for', text(p, 'name')),
-  'request_form.enabled': (p) => formChange(p, 'turned on the request form'),
-  'request_form.updated': (p) => formChange(p, 'reworded the request form'),
-  'request_form.disabled': (p) => formChange(p, 'turned off the request form'),
-  'request_form.rotated': (p) => formChange(p, 'gave a new link to the request form'),
-  'workspace.changelog_published': () => 'published the public changelog',
-  'workspace.changelog_unpublished': () => 'took down the public changelog',
-  'workspace.changelog_taken_down': () => 'took down the public changelog',
-  'meeting.notes_saved': () => 'saved meeting notes',
-  'github.connected': () => 'connected GitHub',
-  'github.disconnected': () => 'disconnected GitHub',
-  'webhook.created': (p) => named('added a webhook to', text(p, 'host')),
-  'webhook.updated': () => 'edited a webhook',
-  'webhook.deleted': (p) => named('removed the webhook to', text(p, 'host')),
-  'workspace.assist_enabled': (p) =>
-    p.enabled === true ? 'turned assistance on' : 'turned assistance off',
-  'workspace.export_requested': () => 'asked for a copy of the workspace',
-  'workspace.export_ready': () => 'finished a copy of the workspace',
-  'workspace.export_link': () => 'made a download link for a copy of the workspace',
-  'workspace.export_downloaded': () => 'downloaded a copy of the workspace',
+  'release.removed': naming('audit.release.removed'),
+  'release.shipped': naming('audit.release.shipped'),
+  'release.published': naming('audit.release.published'),
+  'release.publication_updated': naming('audit.release.publication_updated'),
+  'release.unpublished': naming('audit.release.unpublished'),
+  'release.taken_down': naming('audit.release.unpublished'),
+  'request_form.enabled': (p, l) => formChange(p, l, 'audit.form.enabled'),
+  'request_form.updated': (p, l) => formChange(p, l, 'audit.form.updated'),
+  'request_form.disabled': (p, l) => formChange(p, l, 'audit.form.disabled'),
+  'request_form.rotated': (p, l) => formChange(p, l, 'audit.form.rotated'),
+  'workspace.changelog_published': fixed('audit.workspace.changelog_published'),
+  'workspace.changelog_unpublished': fixed('audit.workspace.changelog_unpublished'),
+  'workspace.changelog_taken_down': fixed('audit.workspace.changelog_unpublished'),
+  'meeting.notes_saved': fixed('audit.meeting.notes_saved'),
+  'github.connected': fixed('audit.github.connected'),
+  'github.disconnected': fixed('audit.github.disconnected'),
+  'webhook.created': naming('audit.webhook.created', 'host'),
+  'webhook.updated': fixed('audit.webhook.updated'),
+  'webhook.deleted': naming('audit.webhook.deleted', 'host'),
+  'workspace.assist_enabled': (p, l) =>
+    p.enabled === true ? say(l, 'audit.assist.on') : say(l, 'audit.assist.off'),
+  'workspace.export_requested': fixed('audit.workspace.export_requested'),
+  'workspace.export_ready': fixed('audit.workspace.export_ready'),
+  'workspace.export_link': fixed('audit.workspace.export_link'),
+  'workspace.export_downloaded': fixed('audit.workspace.export_downloaded'),
 };
+
+function spaceUpdated(p: Payload, locale: Locale): string {
+  const from = text(p, 'name');
+  const to = text(p, 'renamedTo');
+  if (to) {
+    return from
+      ? say(locale, 'audit.space.renamed', { from, to })
+      : say(locale, 'audit.space.renamedAny', { to });
+  }
+  return named(locale, 'audit.space.edited', from);
+}
+
+function documentMoved(p: Payload, locale: Locale): string {
+  const what = named(locale, 'audit.document.moved', text(p, 'title'));
+  const to = text(p, 'to');
+  if (to) return say(locale, 'audit.document.movedInside', { what, to });
+  return p.parentId === null ? say(locale, 'audit.document.movedTop', { what }) : what;
+}
+
+const RESPONSES = ['yes', 'no', 'maybe'] as const;
+type Response = (typeof RESPONSES)[number];
+
+function meetingResponded(p: Payload, locale: Locale): string {
+  const response = text(p, 'response');
+  const meeting = text(p, 'title') ?? say(locale, 'audit.aMeeting');
+  if (!response) return say(locale, 'audit.meeting.answeredPlain', { meeting });
+  const answer = (RESPONSES as readonly string[]).includes(response)
+    ? say(locale, `audit.response.${response as Response}`)
+    : response;
+  return say(locale, 'audit.meeting.answered', { response: answer, meeting });
+}
+
+/** "changed @ada from member to admin", "moved WEB-4 from to do to done". */
+function moved(p: Payload, locale: Locale, key: MessageKey, subject: string): string {
+  return say(locale, key, {
+    subject,
+    from: valueLabel(text(p, 'from'), locale),
+    to: valueLabel(text(p, 'to'), locale),
+  });
+}
+
+/** A member event that names who it was about and the role they were given. */
+const asRole =
+  (key: MessageKey): Phrase =>
+  (p, l) =>
+    say(l, key, { who: who(p, l), role: valueLabel(text(p, 'role'), l) });
+
+/** A member or agent event that names who it was about. */
+const about =
+  (key: MessageKey): Phrase =>
+  (p, l) =>
+    say(l, key, { who: who(p, l) });
+
+/** A switch turned on or off by the payload's `enabled`. */
+const turned =
+  (on: MessageKey, off: MessageKey): Phrase =>
+  (p, l) =>
+    say(l, p.enabled === true ? on : off);
+
+/** A line that reads one way when a moderator took someone else's down. */
+const takenDown =
+  (theirs: MessageKey, own: MessageKey): Phrase =>
+  (p, l) =>
+    say(l, p.moderated === true ? theirs : own);
 
 /** One phrasing per event type. */
-const PHRASES: Record<string, (payload: Payload) => string> = {
-  'agent.created': (p) => `added the agent ${who(p)}`,
-  'agent.token_issued': (p) => `gave ${who(p)} a new token`,
-  'agent.token_revoked': (p) => `revoked a token of ${who(p)}`,
-  'agent.removed': (p) => `removed the agent ${who(p)}`,
-  'agent.renamed': (p) =>
-    `renamed the agent ${text(p, 'from') ?? ''} to ${text(p, 'to') ?? 'something new'}`.replace(
-      '  ',
-      ' ',
-    ),
-  'space.created': (p) => named('started the space', text(p, 'name')),
-  'space.updated': (p) => {
-    const from = text(p, 'name');
-    const to = text(p, 'renamedTo');
-    if (to) return from ? `renamed the space ${from} to ${to}` : `renamed a space to ${to}`;
-    return named('edited the space', from);
+const PHRASES: Record<string, Phrase> = {
+  'agent.created': about('audit.agent.created'),
+  'agent.token_issued': about('audit.agent.token_issued'),
+  'agent.token_revoked': about('audit.agent.token_revoked'),
+  'agent.removed': about('audit.agent.removed'),
+  'agent.renamed': (p, l) => renamed(p, l, 'audit.agent.renamed'),
+  'space.created': naming('audit.space.created'),
+  'space.updated': spaceUpdated,
+  'space.archived': naming('audit.space.archived'),
+  'space.unarchived': naming('audit.space.unarchived'),
+  'space.thread_pinned': fixed('audit.space.thread_pinned'),
+  'space.thread_unpinned': fixed('audit.space.thread_unpinned'),
+  'space.issue_linked': fixed('audit.space.issue_linked'),
+  'space.issue_unlinked': fixed('audit.space.issue_unlinked'),
+  'space.thread_marked_duplicate': fixed('audit.space.thread_marked_duplicate'),
+  'space.thread_unmarked_duplicate': fixed('audit.space.thread_unmarked_duplicate'),
+  'space.thread_created': (p, l) => {
+    const space = text(p, 'space');
+    return space
+      ? say(l, 'audit.space.thread_createdIn', { space })
+      : say(l, 'audit.space.thread_created');
   },
-  'space.archived': (p) => named('archived the space', text(p, 'name')),
-  'space.unarchived': (p) => named('reopened the space', text(p, 'name')),
-  'space.thread_pinned': () => 'pinned a thread to the top of a space',
-  'space.thread_unpinned': () => 'unpinned a thread in a space',
-  'space.issue_linked': () => 'linked an issue to a thread',
-  'space.issue_unlinked': () => 'took an issue off a thread',
-  'space.thread_marked_duplicate': () => 'marked a thread as asked before',
-  'space.thread_unmarked_duplicate': () => 'said a thread was not asked before',
-  'space.thread_created': (p) =>
-    text(p, 'space') ? `started a thread in ${text(p, 'space')}` : 'started a thread',
-  'space.thread_deleted': (p) => removal(p, 'thread'),
-  'space.thread_edited': (p) =>
+  'space.thread_deleted': (p, l) => removal(p, l, 'thread'),
+  'space.thread_edited': (p, l) =>
     p.titleChanged === true && p.bodyChanged !== true
-      ? 'retitled a thread in a space'
-      : 'edited a thread in a space',
-  'space.replied': () => 'replied in a space',
-  'space.reply_deleted': (p) => removal(p, 'reply in a space'),
-  'space.reply_edited': () => 'edited a reply in a space',
-  'issue.created': (p) => issue(p, 'created'),
-  'issue.status_changed': (p) => `moved ${text(p, 'key') ?? 'an issue'} ${moved(p)}`,
-  'issue.updated': (p) => `edited ${text(p, 'key') ?? 'an issue'}`,
-  'issue.deleted': (p) => issue(p, 'deleted'),
-  'project.created': (p) => named('created the project', text(p, 'name')),
-  'project.updated': (p) => named('edited the project', text(p, 'name')),
-  'project.deleted': (p) => named('deleted the project', text(p, 'name')),
-  'workspace.created': () => 'created this workspace',
-  'workspace.updated': () => 'updated the workspace',
-  'workspace.two_factor_required': (p) =>
-    p.required === true
-      ? 'required two-factor sign-in of everyone'
-      : 'stopped requiring two-factor sign-in',
-  'workspace.days_off': (p) =>
+      ? say(l, 'audit.space.thread_retitled')
+      : say(l, 'audit.space.thread_edited'),
+  'space.replied': fixed('audit.space.replied'),
+  'space.reply_deleted': (p, l) => removal(p, l, 'spaceReply'),
+  'space.reply_edited': fixed('audit.space.reply_edited'),
+  'issue.created': (p, l) => issue(p, l, 'audit.issue.created'),
+  'issue.status_changed': (p, l) => moved(p, l, 'audit.issue.status_changed', issueKey(p, l)),
+  'issue.updated': (p, l) => say(l, 'audit.issue.updated', { issue: issueKey(p, l) }),
+  'issue.deleted': (p, l) => issue(p, l, 'audit.issue.deleted'),
+  'project.created': naming('audit.project.created'),
+  'project.updated': naming('audit.project.updated'),
+  'project.deleted': naming('audit.project.deleted'),
+  'workspace.created': fixed('audit.workspace.created'),
+  'workspace.updated': fixed('audit.workspace.updated'),
+  'workspace.two_factor_required': (p, l) =>
+    say(l, p.required === true ? 'audit.twoFactor.on' : 'audit.twoFactor.off'),
+  'workspace.days_off': (p, l) =>
     typeof p.count === 'number' && p.count > 0
-      ? `set the workspace’s days off (${p.count} ${p.count === 1 ? 'day' : 'days'})`
-      : 'cleared the workspace’s days off',
-  'workspace.resolve_targets': (p) =>
+      ? counted(l, 'audit.daysOff', p.count)
+      : say(l, 'audit.daysOff.cleared'),
+  'workspace.resolve_targets': (p, l) =>
     Array.isArray(p.priorities) && p.priorities.length > 0
-      ? 'set how long issues may take to resolve'
-      : 'cleared the targets for resolving issues',
-  'workspace.stories_enabled': (p) =>
-    p.enabled === true ? 'turned stories on' : 'turned stories off',
-  'workspace.direct_messages_enabled': (p) =>
-    p.enabled === true ? 'turned direct messages on' : 'turned direct messages off',
-  'workspace.direct_retention': (p) =>
+      ? say(l, 'audit.resolveTargets.set')
+      : say(l, 'audit.resolveTargets.cleared'),
+  'workspace.stories_enabled': turned('audit.stories.on', 'audit.stories.off'),
+  'workspace.direct_messages_enabled': turned('audit.direct.on', 'audit.direct.off'),
+  'workspace.direct_retention': (p, l) =>
     typeof p.days === 'number'
-      ? `set direct messages to be kept for ${p.days} ${p.days === 1 ? 'day' : 'days'}`
-      : 'set direct messages to be kept until their authors delete them',
+      ? counted(l, 'audit.directRetention', p.days)
+      : say(l, 'audit.directRetention.forever'),
   // A report names no words and no one: the queue says the rest, to admins.
-  'direct.report_created': () => 'reported a direct message',
-  'direct.report_resolved': () => 'resolved a report of a direct message',
-  'member.profile_updated': () => 'updated their profile',
-  'message.image_added': () => 'posted a picture in chat',
-  'post.created': (p) => (p.kind === 'photo' ? 'posted a photo to the feed' : 'posted to the feed'),
-  'post.updated': () => 'edited a post',
-  'post.deleted': (p) => (p.moderated === true ? 'took down someone’s post' : 'took down a post'),
-  'post.commented': () => 'commented on a post',
-  'post.comment_deleted': (p) =>
-    p.moderated === true
-      ? 'took down someone’s comment on a post'
-      : 'took down a comment on a post',
-  'member.cover_set': () => 'set a cover photo',
-  'member.cover_removed': () => 'removed their cover photo',
-  'story.added': (p) => (p.kind === 'photo' ? 'posted a photo story' : 'posted a story'),
-  'story.deleted': (p) =>
-    p.moderated === true ? 'took down someone’s story' : 'took down a story',
-  'audit.keyed': () => 'started signing this audit trail',
-  'audit.read': () => 'read the audit trail',
-  'audit.exported': () => 'exported part of the audit trail',
-  'audit.verified': (p) =>
-    p.ok === true
-      ? 'checked the audit trail and found no break'
-      : 'checked the audit trail and found a break',
-  'member.added': (p) => `added ${who(p)} as ${label(text(p, 'role'))}`,
-  'member.invited': (p) => `invited ${who(p)} as ${label(text(p, 'role'))}`,
-  'member.joined': (p) => `joined as ${label(text(p, 'role'))}`,
-  'member.invite_declined': () => 'declined an invitation',
-  'member.invite_lapsed': () => 'answered an invitation that no longer stood',
-  'member.invite_revoked': (p) => `withdrew the invitation to ${who(p)}`,
-  'member.removed': (p) => `removed ${who(p)}`,
-  'member.left': () => 'left the workspace',
-  'member.role_changed': (p) => `changed ${who(p)} ${moved(p)}`,
-  'comment.created': () => 'commented on an issue',
-  'comment.edited': () => 'edited a comment',
-  'comment.deleted': (p) => removal(p, 'comment'),
-  'message.deleted': (p) => removal(p, 'message'),
-  'poll.closed': () => 'closed a poll in a room',
-  'document.created': (p) => named('created the document', text(p, 'title')),
-  'document.updated': (p) => `renamed a document to ${text(p, 'to') ?? 'something new'}`,
-  'document.deleted': (p) => named('deleted the document', text(p, 'title')),
-  'document.moved': (p) => {
-    const what = named('moved the document', text(p, 'title'));
-    const to = text(p, 'to');
-    if (to) return `${what} inside ${to}`;
-    return p.parentId === null ? `${what} to the top level` : what;
-  },
-  'channel.created': (p) => channel(p, 'created'),
-  'channel.updated': (p) => channel(p, 'edited'),
-  'channel.deleted': (p) => channel(p, 'deleted'),
-  'meeting.created': (p) => named('scheduled', text(p, 'title')),
-  'meeting.updated': (p) => named('changed the meeting', text(p, 'title')),
-  'meeting.canceled': (p) => named('cancelled', text(p, 'title')),
-  'meeting.responded': (p) => {
-    const response = text(p, 'response');
-    return `${response ? `answered ${response} to` : 'answered'} ${text(p, 'title') ?? 'a meeting'}`;
-  },
+  'direct.report_created': fixed('audit.direct.report_created'),
+  'direct.report_resolved': fixed('audit.direct.report_resolved'),
+  'member.profile_updated': fixed('audit.member.profile_updated'),
+  'message.image_added': fixed('audit.message.image_added'),
+  'post.created': (p, l) => say(l, p.kind === 'photo' ? 'audit.post.photo' : 'audit.post.created'),
+  'post.updated': fixed('audit.post.updated'),
+  'post.deleted': takenDown('audit.post.theirs', 'audit.post.deleted'),
+  'post.commented': fixed('audit.post.commented'),
+  'post.comment_deleted': takenDown('audit.post.commentTheirs', 'audit.post.comment_deleted'),
+  'member.cover_set': fixed('audit.member.cover_set'),
+  'member.cover_removed': fixed('audit.member.cover_removed'),
+  'story.added': (p, l) => say(l, p.kind === 'photo' ? 'audit.story.photo' : 'audit.story.added'),
+  'story.deleted': takenDown('audit.story.theirs', 'audit.story.deleted'),
+  'audit.keyed': fixed('audit.audit.keyed'),
+  'audit.read': fixed('audit.audit.read'),
+  'audit.exported': fixed('audit.audit.exported'),
+  'audit.verified': (p, l) =>
+    say(l, p.ok === true ? 'audit.audit.verifiedOk' : 'audit.audit.verifiedBroken'),
+  'member.added': asRole('audit.member.added'),
+  'member.invited': asRole('audit.member.invited'),
+  'member.joined': (p, l) =>
+    say(l, 'audit.member.joined', { role: valueLabel(text(p, 'role'), l) }),
+  'member.invite_declined': fixed('audit.member.invite_declined'),
+  'member.invite_lapsed': fixed('audit.member.invite_lapsed'),
+  'member.invite_revoked': about('audit.member.invite_revoked'),
+  'member.removed': about('audit.member.removed'),
+  'member.left': fixed('audit.member.left'),
+  'member.role_changed': (p, l) => moved(p, l, 'audit.member.role_changed', who(p, l)),
+  'comment.created': fixed('audit.comment.created'),
+  'comment.edited': fixed('audit.comment.edited'),
+  'comment.deleted': (p, l) => removal(p, l, 'comment'),
+  'message.deleted': (p, l) => removal(p, l, 'message'),
+  'poll.closed': fixed('audit.poll.closed'),
+  'document.created': naming('audit.document.created', 'title'),
+  'document.updated': (p, l) =>
+    say(l, 'audit.document.updated', { to: text(p, 'to') ?? say(l, 'audit.somethingNew') }),
+  'document.deleted': naming('audit.document.deleted', 'title'),
+  'document.moved': documentMoved,
+  'channel.created': (p, l) => channel(p, l, 'audit.channel.created'),
+  'channel.updated': (p, l) => channel(p, l, 'audit.channel.updated'),
+  'channel.deleted': (p, l) => channel(p, l, 'audit.channel.deleted'),
+  'meeting.created': naming('audit.meeting.created', 'title'),
+  'meeting.updated': naming('audit.meeting.updated', 'title'),
+  'meeting.canceled': naming('audit.meeting.canceled', 'title'),
+  'meeting.responded': meetingResponded,
 };
 
-const ALL_PHRASES: Record<string, (payload: Payload) => string> = {
+const ALL_PHRASES: Record<string, Phrase> = {
   ...PHRASES,
   ...WORK_PHRASES,
 };
 
 /**
- * Describe an event. Unknown types fall back to the raw name: better an
- * unstyled truth than an event dropped because this module has not been
- * taught about it yet.
+ * Describe an event, in the reader's language. Unknown types fall back to
+ * the raw name: better an unstyled truth than an event dropped because
+ * this module has not been taught about it yet.
  */
-export function describeEvent(eventType: string, payload: Payload): string {
+export function describeEvent(eventType: string, payload: Payload, locale: Locale = 'en'): string {
   const phrase = Object.hasOwn(ALL_PHRASES, eventType) ? ALL_PHRASES[eventType] : undefined;
-  return phrase ? phrase(payload) : eventType;
+  return phrase ? phrase(payload, locale) : eventType;
 }

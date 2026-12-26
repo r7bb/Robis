@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Security, Activity and Insights speak Spanish',
+    brief:
+      'With Spanish chosen under Account, the security page, the Activity page, each line of activity on a profile and the Insights page now read in Spanish.',
+    summary:
+      'Every line of activity, wherever it is shown, is now written in the reader’s language: on the Activity page, on a profile and in the security trail, with statuses, roles and update health named as the board and the People page name them. Names, keys and titles stay as they were written. The security page’s heading, the chain check with its buttons and notes, the Who and What filters, the export and its note, and the empty and loading states have moved into the message files, as have the Agent and Rule marks beside a name. On Insights, cycle time and throughput with their notes, bars and how they are worked out, cycles running now, triage and system health now follow the language, beside Workload which already did. Why a check failed and where a chain broke still come from the server in English. English reads word for word as before.',
+    checked:
+      'A new test checks the activity lines, the chain check and the Insights figures read in English exactly as they did, and in Spanish for each, including the locale’s decimal mark; that every event the server writes says something of its own in Spanish; and that the export in progress is told by its state rather than its words. Before the change, every event type was described with six different payloads, alongside the folded lines and the Insights figures, and the same 1,024 lines came out unchanged afterwards. The message file test checks every new key has its Spanish with the same placeholders. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'The account page and profiles speak Spanish',
     brief:
       'With Spanish chosen under Account, the whole account page, a person’s profile, the agents and workspace settings on the People page, and Approve and Decline on an agent’s proposal now read in Spanish.',

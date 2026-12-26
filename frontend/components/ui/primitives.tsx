@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import type { Locale } from '../../lib/i18n/locales.ts';
+import { translate } from '../../lib/i18n/translate.ts';
 import { roleLabel } from '../../lib/role-label.ts';
 
 /**
@@ -120,26 +121,27 @@ export function DemoBadge() {
 /**
  * Marks an agent wherever it appears (B5): it acts with a token an admin
  * gave it, and what it does is recorded as an agent's, never a person's.
+ * `locale` as for RoleBadge.
  */
-export function AgentBadge() {
+export function AgentBadge({ locale = 'en' }: { locale?: Locale }) {
   return (
     <span
-      title="An agent: it acts with a token an admin gave it"
+      title={translate(locale, 'badge.agentTitle')}
       className="rounded-full border border-accent/40 bg-accent/10 px-2 py-0.5 text-[11px] font-medium text-accent-soft"
     >
-      Agent
+      {translate(locale, 'badge.agent')}
     </span>
   );
 }
 
-/** An automation rule acting on its own (B9). */
-export function RuleBadge() {
+/** An automation rule acting on its own (B9); `locale` as for RoleBadge. */
+export function RuleBadge({ locale = 'en' }: { locale?: Locale }) {
   return (
     <span
-      title="An automation rule an admin wrote: it acts when something happens"
+      title={translate(locale, 'badge.ruleTitle')}
       className="rounded-full border border-line bg-surface px-2 py-0.5 text-[11px] font-medium text-muted"
     >
-      Rule
+      {translate(locale, 'badge.rule')}
     </span>
   );
 }

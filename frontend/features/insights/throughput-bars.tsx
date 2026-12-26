@@ -1,7 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { throughputLabel, weekEnding, weekLines } from './flow-model.ts';
+import type { Locale } from '../../lib/i18n/locales.ts';
+import { translate } from '../../lib/i18n/translate.ts';
+import { throughputLabel, weekLine, weekLines } from './flow-model.ts';
 
 const BAR_WIDTH = 14;
 const GAP = 4;
@@ -16,13 +18,16 @@ const MIN_BAR = 2;
  * One series, so no legend. Screen-reader users get the total and the last
  * week from the accessible label, then every week in a list read out after
  * it; the bars are not focusable, so a card stays one stop in the tab order.
+ * Words in the reader's language, given by the card's own useT.
  */
 export function ThroughputBars({
   counts,
   since,
+  locale = 'en',
 }: {
   counts: readonly number[];
   since: string | Date;
+  locale?: Locale;
 }) {
   const [hovered, setHovered] = useState<number | null>(null);
   const peak = Math.max(1, ...counts);
@@ -32,7 +37,7 @@ export function ThroughputBars({
     <figure className="relative m-0">
       <svg
         role="img"
-        aria-label={throughputLabel(counts)}
+        aria-label={throughputLabel(counts, locale)}
         width={width}
         height={HEIGHT}
         viewBox={`0 0 ${width} ${HEIGHT}`}
@@ -64,17 +69,17 @@ export function ThroughputBars({
         })}
       </svg>
       <ol className="sr-only">
-        {weekLines(counts, since).map((line) => (
+        {weekLines(counts, since, locale).map((line) => (
           <li key={line}>{line}</li>
         ))}
       </ol>
       <figcaption className="mt-1.5 flex justify-between text-[11px] text-faint" aria-hidden="true">
-        <span>{counts.length} weeks ago</span>
-        <span>Last 7 days</span>
+        <span>{translate(locale, 'insights.weeksAgo', { count: counts.length })}</span>
+        <span>{translate(locale, 'insights.last7')}</span>
       </figcaption>
       {hovered !== null && (
         <span className="pointer-events-none absolute -top-7 left-0 whitespace-nowrap rounded-md bg-surface px-1.5 py-0.5 text-[11px] tabular-nums text-content shadow-[0_0_0_1px_rgb(var(--border))]">
-          Week to {weekEnding(since, hovered)}: {counts[hovered]} finished
+          {weekLine(counts[hovered] ?? 0, since, hovered, locale)}
         </span>
       )}
     </figure>

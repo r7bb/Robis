@@ -4,6 +4,7 @@ import { contracts } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { triageHref } from '../../lib/links.ts';
 import { decidedWords, waitWords } from './triage-insight-model.ts';
 
@@ -13,6 +14,7 @@ import { decidedWords, waitWords } from './triage-insight-model.ts';
  * triage, and only to members, who are the ones who decide.
  */
 export function TriageInsightSection({ workspaceId }: { workspaceId: string }) {
+  const { t, locale } = useT();
   const triage = useQuery({
     queryKey: ['insights-triage', workspaceId],
     queryFn: () => call(contracts['insights.triage'], { params: { workspaceId } }),
@@ -23,11 +25,10 @@ export function TriageInsightSection({ workspaceId }: { workspaceId: string }) {
   return (
     <section aria-labelledby="triage-insight-heading" className="mt-10">
       <h2 id="triage-insight-heading" className="text-sm font-semibold text-content">
-        Triage
+        {t('triage.title')}
       </h2>
       <p className="mt-1 text-xs text-faint">
-        The last {days} days on each board that uses triage. A typical wait is shown once{' '}
-        {minSample} have been decided.
+        {t('insights.triage.lead', { days: String(days), min: String(minSample) })}
       </p>
       <ul className="mt-3 space-y-2">
         {projects.map((board) => (
@@ -44,15 +45,18 @@ export function TriageInsightSection({ workspaceId }: { workspaceId: string }) {
               </Link>
               <span className="text-xs text-muted">
                 {board.waiting === 0
-                  ? 'Nothing waiting'
-                  : `${board.waiting} waiting, the longest ${waitWords(board.oldestWaitingHours ?? 0)}`}
+                  ? t('triage.nothingWaiting')
+                  : t('insights.triage.waiting', {
+                      count: String(board.waiting),
+                      wait: waitWords(board.oldestWaitingHours ?? 0, locale),
+                    })}
               </span>
             </div>
             <p className="mt-1 text-xs text-faint">
-              {decidedWords(board)}
+              {decidedWords(board, locale)}
               {board.medianHours === null
                 ? ''
-                : `; typically decided in ${waitWords(board.medianHours)}`}
+                : t('insights.triage.typically', { wait: waitWords(board.medianHours, locale) })}
             </p>
           </li>
         ))}

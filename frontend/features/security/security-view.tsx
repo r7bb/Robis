@@ -8,7 +8,6 @@ import { type AuditEvent, call } from '../../lib/api.ts';
 import { describeEvent } from '../../lib/audit-events.ts';
 import { formatDateTime } from '../../lib/i18n/format.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
-import { roleLabel } from '../../lib/role-label.ts';
 import { saveFile } from '../../lib/save-file.ts';
 import { ago } from '../../lib/time.ts';
 import { ChainStatus } from './chain-status.tsx';
@@ -35,6 +34,13 @@ const ENTITY_TYPES = [
 ] as const;
 
 type Filters = { actorId: string; entityType: string };
+
+/** Where an export of the trail stands, said beside its button. */
+type ExportState =
+  | { kind: 'idle' }
+  | { kind: 'running' }
+  | { kind: 'done'; count: number }
+  | { kind: 'failed'; reason: string };
 
 function query(filters: Filters, cursor: { after?: number; before?: number }, limit: number) {
   return {
@@ -84,28 +90,32 @@ async function exportTrail(workspaceId: string, filters: Filters) {
 }
 
 function EventRow({ event }: { event: AuditEvent }) {
-  const { locale } = useT();
+  const { t, locale } = useT();
   return (
     <li className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-3 gap-y-0.5 px-4 py-3 text-sm sm:grid-cols-[3.5rem_minmax(0,1fr)_auto]">
       <span className="font-mono text-xs tabular-nums text-faint">#{event.seq}</span>
 
       <span className="min-w-0">
-        <span className="font-medium text-content">{event.actorName ?? 'Someone'}</span>
+        <span className="font-medium text-content">{event.actorName ?? t('security.someone')}</span>
         {event.actor.kind !== 'human' ? (
           <span className="ml-1.5 rounded bg-raised px-1 py-0.5 text-[10px] text-faint">
-            {roleLabel(event.actor.kind, locale)}
+            {t(`security.actor.${event.actor.kind}`)}
           </span>
         ) : null}{' '}
         <span className="text-muted">
-          {describeEvent(event.type, {
-            ...recordedFields(event.payload),
-            ...(event.personal ?? {}),
-          })}
+          {describeEvent(
+            event.type,
+            {
+              ...recordedFields(event.payload),
+              ...(event.personal ?? {}),
+            },
+            locale,
+          )}
         </span>
         <span className="mt-0.5 block font-mono text-[11px] text-faint">
           {event.type}
           {event.requestId ? (
-            <span title="Request id, to match against server logs"> · {event.requestId}</span>
+            <span title={t('security.requestId')}> · {event.requestId}</span>
           ) : null}
         </span>
       </span>
@@ -123,7 +133,8 @@ function EventRow({ event }: { event: AuditEvent }) {
 
 export function SecurityView({ workspaceId }: { workspaceId: string }) {
   const [filters, setFilters] = useState<Filters>({ actorId: '', entityType: '' });
-  const [exporting, setExporting] = useState<string | null>(null);
+  const { t, plural } = useT();
+  const [exporting, setExporting] = useState<ExportState>({ kind: 'idle' });
 
   // Everyone in the trail, former members included: their events are often
   // the ones being looked for.
@@ -150,13 +161,30 @@ export function SecurityView({ workspaceId }: { workspaceId: string }) {
   });
 
   async function onExport() {
-    setExporting('Exporting…');
+    setExporting({ kind: 'running' });
     try {
       const count = await exportTrail(workspaceId, filters);
-      setExporting(`Exported ${count} ${count === 1 ? 'event' : 'events'}.`);
+      setExporting({ kind: 'done', count });
     } catch (error) {
-      setExporting(`Export failed: ${(error as Error).message}`);
+      setExporting({ kind: 'failed', reason: (error as Error).message });
     }
+  }
+
+  const exportNote =
+    exporting.kind === 'running'
+      ? t('security.exporting')
+      : exporting.kind === 'done'
+        ? plural('security.exported', exporting.count, { count: String(exporting.count) })
+        : exporting.kind === 'failed'
+          ? t('security.exportFailed', { reason: exporting.reason })
+          : null;
+
+  /** Someone in the Who list: their @name, else a deleted account by the start of its id. */
+  function actorOption(actor: { id: string; username: string | null; former: boolean }) {
+    const name = actor.username
+      ? `@${actor.username}`
+      : t('security.deletedAccount', { id: actor.id.slice(0, 8) });
+    return actor.former ? t('security.former', { name }) : name;
   }
 
   const events = trail.data?.pages.flatMap((page) => page.events) ?? [];
@@ -169,46 +197,45 @@ export function SecurityView({ workspaceId }: { workspaceId: string }) {
 
       <div className="flex flex-wrap items-end gap-3">
         <label className="flex flex-col gap-1 text-xs text-faint">
-          Who
+          {t('security.who')}
           <select
             className={selectClass}
             value={filters.actorId}
             onChange={(event) => setFilters({ ...filters, actorId: event.target.value })}
           >
-            <option value="">Anyone</option>
+            <option value="">{t('security.anyone')}</option>
             {(actors.data?.actors ?? []).map((actor) => (
               <option key={actor.id} value={actor.id}>
-                {actor.username ? `@${actor.username}` : `Deleted account ${actor.id.slice(0, 8)}`}
-                {actor.former ? ' (former member)' : ''}
+                {actorOption(actor)}
               </option>
             ))}
           </select>
         </label>
 
         <label className="flex flex-col gap-1 text-xs text-faint">
-          What
+          {t('security.what')}
           <select
             className={selectClass}
             value={filters.entityType}
             onChange={(event) => setFilters({ ...filters, entityType: event.target.value })}
           >
-            <option value="">Everything</option>
+            <option value="">{t('security.everything')}</option>
             {ENTITY_TYPES.map((type) => (
               <option key={type} value={type}>
-                {type[0]!.toUpperCase() + type.slice(1)}s
+                {t(`security.entity.${type}`)}
               </option>
             ))}
           </select>
         </label>
 
         <div className="ml-auto flex items-center gap-3">
-          {exporting ? (
+          {exportNote ? (
             <span aria-live="polite" className="text-xs text-faint">
-              {exporting}
+              {exportNote}
             </span>
           ) : null}
-          <Button size="sm" onClick={onExport} disabled={exporting === 'Exporting…'}>
-            Export JSON lines
+          <Button size="sm" onClick={onExport} disabled={exporting.kind === 'running'}>
+            {t('security.export')}
           </Button>
         </div>
       </div>
@@ -217,7 +244,7 @@ export function SecurityView({ workspaceId }: { workspaceId: string }) {
 
       {events.length === 0 && trail.isSuccess ? (
         <p className="rounded-lg border border-line bg-raised px-4 py-6 text-center text-sm text-faint">
-          Nothing matches. Try a wider filter.
+          {t('security.nothing')}
         </p>
       ) : null}
 
@@ -235,7 +262,7 @@ export function SecurityView({ workspaceId }: { workspaceId: string }) {
             onClick={() => trail.fetchNextPage()}
             disabled={trail.isFetchingNextPage}
           >
-            {trail.isFetchingNextPage ? 'Loading…' : 'Older events'}
+            {trail.isFetchingNextPage ? t('security.loading') : t('security.older')}
           </Button>
         </div>
       ) : null}
