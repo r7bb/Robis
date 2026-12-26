@@ -9,6 +9,7 @@
 
 import { localToday } from './due-date.ts';
 import type { Locale } from './i18n/locales.ts';
+import type { MessageKey } from './i18n/messages/en.ts';
 import { translate } from './i18n/translate.ts';
 import { groupInbox, splitInbox } from './inbox-tabs.ts';
 import { isSnoozeKey, isUndoKey } from './list-keys.ts';
@@ -65,49 +66,59 @@ export function catchUpCards<T extends CardItem>(
 /** Where a card is from: the kind of place, and its name when it has one worth saying. */
 export type CardPlace = { area: string; name: string | null };
 
-type PlaceRule = (item: CardItem) => CardPlace | null;
+/** A place as a rule finds it: the kind named by its message key. */
+type FoundPlace = { area: MessageKey; name: string | null };
+
+type PlaceRule = (item: CardItem) => FoundPlace | null;
 
 /** First match wins, most particular first, as notificationHref picks where it leads. */
 const PLACE_RULES: readonly PlaceRule[] = [
   // A direct conversation names no one here: the headline says who.
-  ({ payload }) => (payload.conversationId ? { area: 'Direct messages', name: null } : null),
+  ({ payload }) => (payload.conversationId ? { area: 'deck.area.direct', name: null } : null),
   ({ kind, payload }) =>
-    kind === 'invitation' ? { area: 'Workspaces', name: payload.workspaceName ?? null } : null,
+    kind === 'invitation'
+      ? { area: 'deck.area.workspaces', name: payload.workspaceName ?? null }
+      : null,
   ({ kind, payload }) =>
-    kind === 'export' ? { area: 'People', name: payload.workspaceName ?? null } : null,
+    kind === 'export' ? { area: 'deck.area.people', name: payload.workspaceName ?? null } : null,
   ({ kind, payload }) =>
     kind === 'triage_arrival'
-      ? { area: 'Triage', name: payload.issueTitle ?? payload.issueKey ?? null }
+      ? { area: 'deck.area.triage', name: payload.issueTitle ?? payload.issueKey ?? null }
       : null,
   ({ payload }) =>
     payload.issueId || payload.issueKey
-      ? { area: 'Issue', name: payload.issueTitle ?? payload.issueKey ?? null }
+      ? { area: 'deck.area.issue', name: payload.issueTitle ?? payload.issueKey ?? null }
       : null,
-  ({ payload }) => (payload.channelId ? { area: 'Chat', name: payload.title ?? null } : null),
-  ({ payload }) => (payload.threadId ? { area: 'Spaces', name: payload.title ?? null } : null),
+  ({ payload }) =>
+    payload.channelId ? { area: 'deck.area.chat', name: payload.title ?? null } : null,
+  ({ payload }) =>
+    payload.threadId ? { area: 'deck.area.spaces', name: payload.title ?? null } : null,
   ({ kind, payload }) =>
-    payload.postId || kind === 'story_reply' ? { area: 'Feed', name: null } : null,
+    payload.postId || kind === 'story_reply' ? { area: 'deck.area.feed', name: null } : null,
   ({ kind, payload }) =>
     kind === 'meeting' || kind === 'meeting_soon'
-      ? { area: 'Calendar', name: payload.title ?? null }
+      ? { area: 'deck.area.calendar', name: payload.title ?? null }
       : null,
   ({ kind, payload }) =>
     payload.releaseId || kind === 'release_due'
-      ? { area: 'Releases', name: payload.title ?? null }
+      ? { area: 'deck.area.releases', name: payload.title ?? null }
       : null,
   ({ kind, payload }) =>
     payload.cycleId || kind === 'cycle_ending'
-      ? { area: 'Cycle', name: payload.title ?? null }
+      ? { area: 'deck.area.cycle', name: payload.title ?? null }
       : null,
   ({ kind, payload }) =>
-    kind === 'update_draft' ? { area: 'Board', name: payload.title ?? null } : null,
+    kind === 'update_draft' ? { area: 'deck.area.board', name: payload.title ?? null } : null,
 ];
 
-/** Where a card is from, or null for something about no one place (a suggestion). */
-export function cardPlace(item: CardItem): CardPlace | null {
+/**
+ * Where a card is from, in the reader's language, or null for something
+ * about no one place (a suggestion).
+ */
+export function cardPlace(item: CardItem, locale: Locale = 'en'): CardPlace | null {
   for (const rule of PLACE_RULES) {
     const place = rule(item);
-    if (place) return place;
+    if (place) return { area: translate(locale, place.area), name: place.name };
   }
   return null;
 }

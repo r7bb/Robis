@@ -4,6 +4,7 @@ import { contracts } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { messageHref } from '../../lib/links.ts';
 import { formatExact } from '../../lib/time.ts';
 import { ReplyQuoteLine } from './message-reply.tsx';
@@ -15,6 +16,7 @@ import { savedMessagesKey } from './message-save.tsx';
  */
 export function SavedView({ workspaceId }: { workspaceId: string }) {
   const queryClient = useQueryClient();
+  const { t } = useT();
   const saved = useQuery({
     queryKey: savedMessagesKey(workspaceId),
     queryFn: () => call(contracts['savedMessages.list'], { params: { workspaceId } }),
@@ -28,14 +30,14 @@ export function SavedView({ workspaceId }: { workspaceId: string }) {
   if (saved.isPending) {
     return (
       <div className="h-32 rounded-lg border border-line bg-raised motion-safe:animate-pulse">
-        <span className="sr-only">Loading…</span>
+        <span className="sr-only">{t('saved.loading')}</span>
       </div>
     );
   }
   if (saved.isError) {
     return (
       <p role="alert" className="text-sm text-danger-soft">
-        Could not load your saved messages.
+        {t('saved.loadFailed')}
       </p>
     );
   }
@@ -43,11 +45,8 @@ export function SavedView({ workspaceId }: { workspaceId: string }) {
   if (items.length === 0) {
     return (
       <div className="rounded-lg border border-dashed border-line px-5 py-8 text-center">
-        <p className="text-sm text-content">No saved messages yet</p>
-        <p className="mt-1 text-sm text-muted">
-          Choose Save on a chat message to keep it here. Star an issue and it shows on this page
-          too.
-        </p>
+        <p className="text-sm text-content">{t('saved.empty')}</p>
+        <p className="mt-1 text-sm text-muted">{t('saved.emptyHint')}</p>
       </div>
     );
   }
@@ -60,16 +59,16 @@ export function SavedView({ workspaceId }: { workspaceId: string }) {
             className="min-w-0 flex-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           >
             <span className="block text-xs text-faint">
-              <span className="font-medium text-content">{item.authorName}</span> in #
-              {item.channelName}
-              <span title={`Saved ${formatExact(item.savedAt)}`}>
+              <span className="font-medium text-content">{item.authorName}</span>{' '}
+              {t('saved.inRoom', { room: item.channelName })}
+              <span title={t('saved.savedAt', { when: formatExact(item.savedAt) })}>
                 {' '}
                 · {formatExact(item.createdAt)}
               </span>
             </span>
             {item.replyTo ? <ReplyQuoteLine quote={item.replyTo} /> : null}
             <span className="mt-0.5 line-clamp-3 block whitespace-pre-wrap break-words text-sm text-muted">
-              {item.body || 'A picture'}
+              {item.body || t('saved.picture')}
             </span>
           </Link>
           <button
@@ -77,9 +76,11 @@ export function SavedView({ workspaceId }: { workspaceId: string }) {
             onClick={() => unsave.mutate(item.id)}
             disabled={unsave.isPending}
             className="shrink-0 rounded px-2 py-1 text-xs text-faint transition-colors hover:text-content disabled:opacity-50"
-            aria-label={`Remove “${item.body.slice(0, 40) || 'a picture'}” from saved`}
+            aria-label={t('saved.removeLabel', {
+              excerpt: item.body.slice(0, 40) || t('saved.aPicture'),
+            })}
           >
-            Remove
+            {t('saved.remove')}
           </button>
         </li>
       ))}

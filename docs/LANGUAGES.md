@@ -24,7 +24,7 @@ check-in cards, each post with its comments, reactions and poll, the
 empty Following tab, the Projects, Here now, team’s week and well done
 cards beside it, new threads, Different shots and the list of people
 to mention with its away note, the menus a held tab opens, the Inbox's
-tabs, empty states, first-up line, keys, why an entry is in Priority and what each entry says, Catch up, the top of Home with what is due while you are away, the live line and activity river, Your day, Catch me up and Meetings today, Edit home, the Account and Sign out links, the sandbox banner, snooze and Remind me (which also understand times typed in Spanish), how an issue's due day and status read wherever they are shown, the calendar, Spaces, a
+tabs, empty states, first-up line, keys, why an entry is in Priority and what each entry says, the box that answers an entry where it was said (its label, keys, Sent and why it failed), Join and Stop watching under an entry, Catch up with where each card is from, the Search page (its tabs, recent searches, the line on how searching works, each result's kind and the count of results), the Saved page (starred issues and saved messages), the top of Home with what is due while you are away, the live line and activity river, Your day, Catch me up and Meetings today, Edit home, the Account and Sign out links, the sandbox banner, snooze and Remind me (which also understand times typed in Spanish), how an issue's due day and status read wherever they are shown, the calendar, Spaces, a
 document's page (its trail, Move to…, Pages inside, history, contents,
 live line and word count), the Initiatives pages, a board's Triage page
 with its rota and request form settings, the Triage link and a guest's
@@ -60,7 +60,7 @@ message files. The board's Timeline, Templates, Repeats and Save as
 template panels, a cycle's Details (its chart and forecast), the weekly
 draft of an update, a card's away and stuck marks, an issue's keys in the
 ? list, its palette commands, the proposals a workflow makes on it and
-the label colours' names on the labels page, still say English. The public request form
+the label colours' names on the labels page, still say English, as does the answer to a workflow's proposal under its inbox entry. The public request form
 itself stays in English. Code that looks for something on the page never
 goes by its words, which change with the language: the board's new issue
 field is found by `data-new-issue`, the delete button by `data-delete-kind`,

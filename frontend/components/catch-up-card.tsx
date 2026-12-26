@@ -52,11 +52,11 @@ export function CatchUpCardFace({
   today: string;
   now: number;
 }) {
-  const { locale } = useT();
+  const { locale, plural } = useT();
   const { item, more } = card;
   const why = whyPriority(item, today, now, locale);
   const body = bodyFor(item, why !== null, locale);
-  const place = cardPlace(item);
+  const place = cardPlace(item, locale);
   // A place named as the words already say it would only be said twice.
   const placeName = place?.name && place.name !== body ? place.name : null;
 
@@ -97,9 +97,7 @@ export function CatchUpCardFace({
         <span className="flex-1" />
       )}
       {more > 0 ? (
-        <span className="mt-3 block text-xs text-muted">
-          and {more} more {more === 1 ? 'comment' : 'comments'} on it
-        </span>
+        <span className="mt-3 block text-xs text-muted">{plural('entry.moreComments', more)}</span>
       ) : null}
     </>
   );

@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The inbox, Search and Saved speak Spanish** (2026-12-26). With Spanish
+  chosen under Account, answering from the inbox, the Catch up cards, the
+  Search page and the Saved page now read in Spanish.
 - **Issues speak Spanish** (2026-12-26). With Spanish chosen under Account,
   an issue’s page and its peek over the board now read in Spanish: its
   properties, sections, comments and every action beside it.

@@ -7,6 +7,9 @@ import {
   type Role,
   SPACE_REPLY_MAX_LENGTH,
 } from '@robis/shared';
+import type { Locale } from './i18n/locales.ts';
+import type { MessageKey } from './i18n/messages/en.ts';
+import { translate, type Vars } from './i18n/translate.ts';
 import { messageHref } from './links.ts';
 
 /**
@@ -150,18 +153,27 @@ export function replyMaxLengthOf(target: ReplyTarget): number {
 }
 
 /** What the box is called, saying where the answer goes: "Reply in #design". */
-export function replyLabelOf(target: ReplyTarget): string {
+export function replyLabelOf(target: ReplyTarget, locale: Locale = 'en'): string {
+  const say = (key: MessageKey, vars?: Vars) => translate(locale, key, vars);
   switch (target.place) {
     case 'issue':
-      return target.issueKey ? `Reply on ${target.issueKey}` : 'Reply on the issue';
+      return target.issueKey
+        ? say('inboxReply.onIssue', { key: target.issueKey })
+        : say('inboxReply.onTheIssue');
     case 'room':
-      return target.roomName ? `Reply in ${target.roomName}` : 'Reply in the room';
+      return target.roomName
+        ? say('inboxReply.in', { name: target.roomName })
+        : say('inboxReply.inTheRoom');
     case 'direct':
-      return target.name ? `Reply to ${target.name}` : 'Reply in the conversation';
+      return target.name
+        ? say('inboxReply.to', { name: target.name })
+        : say('inboxReply.inTheConversation');
     case 'thread':
-      return target.title ? `Reply in ${target.title}` : 'Reply in the thread';
+      return target.title
+        ? say('inboxReply.in', { name: target.title })
+        : say('inboxReply.inTheThread');
     case 'post':
-      return 'Comment on the post';
+      return say('inboxReply.onThePost');
   }
 }
 
@@ -182,21 +194,18 @@ export function sentHrefOf(target: ReplyTarget, sentId: string): string {
   }
 }
 
-const GONE = 'You can no longer reply there. Open it to see why.';
-const TOO_MANY = 'That is a lot of replies at once. Wait a moment, then send again.';
-const NOT_SENT = 'That did not send. Your words are still here, so try again in a moment.';
-
 /**
  * A failed send in plain words. Refused because the reader may no longer
  * write there, or it is gone (403, 404, both said alike so neither gives
  * away which); asked to slow down; refused for a reason the server words
  * itself ("This thread is full"); or not sent at all, the words kept.
  */
-export function replyErrorWords(error: unknown): string {
+export function replyErrorWords(error: unknown, locale: Locale = 'en'): string {
   const status = (error as { status?: unknown } | null)?.status;
   const message = (error as { message?: unknown } | null)?.message;
-  if (typeof status !== 'number' || status >= 500 || status === 408) return NOT_SENT;
-  if (status === 403 || status === 404) return GONE;
-  if (status === 429) return TOO_MANY;
-  return typeof message === 'string' && message ? message : NOT_SENT;
+  const notSent = translate(locale, 'inboxReply.notSent');
+  if (typeof status !== 'number' || status >= 500 || status === 408) return notSent;
+  if (status === 403 || status === 404) return translate(locale, 'inboxReply.gone');
+  if (status === 429) return translate(locale, 'inboxReply.tooMany');
+  return typeof message === 'string' && message ? message : notSent;
 }

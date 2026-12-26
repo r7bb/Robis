@@ -127,6 +127,18 @@ describe('where a card is from', () => {
     });
     expect(cardPlace(item('a', { kind: 'nudge', workspaceId: null }))).toBeNull();
   });
+
+  test('in Spanish, the kind of place is named as the sidebar names it', () => {
+    expect(cardPlace(item('a', { payload: { issueId: 'i', issueTitle: 'Fix it' } }), 'es')).toEqual(
+      { area: 'Tarea', name: 'Fix it' },
+    );
+    expect(cardPlace(item('a', { payload: { conversationId: 'x' } }), 'es')).toEqual({
+      area: 'Mensajes directos',
+      name: null,
+    });
+    expect(cardPlace(item('a', { payload: { postId: 'p' } }), 'es')?.area).toBe('Novedades');
+    expect(cardPlace(item('a', { kind: 'meeting', payload: {} }), 'es')?.area).toBe('Calendario');
+  });
 });
 
 describe('going through the deck', () => {

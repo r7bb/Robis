@@ -268,15 +268,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **The inbox, Search and Saved speak Spanish.** With Spanish chosen under
+  Account, answering from the inbox, the Catch up cards, the Search page and
+  the Saved page now read in Spanish.
 - **Issues speak Spanish.** With Spanish chosen under Account, an issue’s
   page and its peek over the board now read in Spanish: its properties,
   sections, comments and every action beside it.
 - **Boards speak Spanish.** With Spanish chosen under Account, a board now
   reads in Spanish: its controls, columns, cards, table, shortcuts and every
   menu a card opens.
-- **The top bar and chat speak Spanish.** With Spanish chosen under Account,
-  the bar across the top of every workspace page and the chat beside the
-  board now read in Spanish, down to each message’s menu.
 
 <!-- latest:end -->
 

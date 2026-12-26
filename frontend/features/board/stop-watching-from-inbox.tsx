@@ -3,6 +3,7 @@
 import { contracts } from '@robis/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { BOARD_WATCHES_KEY } from '../../lib/watched-boards.ts';
 
 /**
@@ -19,6 +20,7 @@ export function StopWatchingFromInbox({
   boardName: string | undefined;
 }) {
   const queryClient = useQueryClient();
+  const { t } = useT();
   const stop = useMutation({
     mutationFn: () => call(contracts['projects.unwatch'], { params: { workspaceId, projectId } }),
     onSuccess: (answer) => {
@@ -26,12 +28,12 @@ export function StopWatchingFromInbox({
       void queryClient.invalidateQueries({ queryKey: BOARD_WATCHES_KEY });
     },
   });
-  const board = boardName ?? 'this board';
+  const board = boardName ?? t('entry.thisBoard');
 
   if (stop.isSuccess) {
     return (
       <p role="status" className="px-4 pb-2 text-xs text-faint">
-        You no longer watch {board}.
+        {t('entry.stoppedWatching', { board })}
       </p>
     );
   }
@@ -43,11 +45,11 @@ export function StopWatchingFromInbox({
         disabled={stop.isPending}
         className="rounded text-xs text-faint underline-offset-2 transition-colors hover:text-content hover:underline disabled:opacity-50"
       >
-        Stop watching {board}
+        {t('entry.stopWatching', { board })}
       </button>
       {stop.isError ? (
         <p role="alert" className="mt-1 text-xs text-danger-soft">
-          Could not stop watching. Try again in a moment.
+          {t('entry.stopWatchingFailed')}
         </p>
       ) : null}
     </div>

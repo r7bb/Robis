@@ -9,6 +9,10 @@ import { RecentSearchList } from '../../../../../components/recent-search-list.t
 import { Highlight } from '../../../../../components/ui/highlight.tsx';
 import { ErrorState } from '../../../../../components/ui/primitives.tsx';
 import { call, type SearchHit } from '../../../../../lib/api.ts';
+import { useT } from '../../../../../lib/i18n/locale-context.tsx';
+import type { Locale } from '../../../../../lib/i18n/locales.ts';
+import type { MessageKey } from '../../../../../lib/i18n/messages/en.ts';
+import { translate, translatePlural } from '../../../../../lib/i18n/translate.ts';
 import { listStep } from '../../../../../lib/list-keys.ts';
 import { usePageTitle } from '../../../../../lib/page-title.ts';
 import { useRecentSearches } from '../../../../../lib/recent-searches.ts';
@@ -50,25 +54,26 @@ function onResultsKey(event: KeyboardEvent<HTMLUListElement>) {
   links[to]?.focus();
 }
 
-const TABS: { kind: Kind | null; label: string }[] = [
-  { kind: null, label: 'All' },
-  { kind: 'issue', label: 'Issues' },
-  { kind: 'document', label: 'Documents' },
-  { kind: 'comment', label: 'Comments' },
-  { kind: 'message', label: 'Chat' },
+const TABS: { kind: Kind | null; label: MessageKey }[] = [
+  { kind: null, label: 'searchPage.tab.all' },
+  { kind: 'issue', label: 'searchPage.tab.issue' },
+  { kind: 'document', label: 'searchPage.tab.document' },
+  { kind: 'comment', label: 'searchPage.tab.comment' },
+  { kind: 'message', label: 'searchPage.tab.message' },
   // Spaces: threads and the replies in them.
-  { kind: 'thread', label: 'Spaces' },
-  { kind: 'meeting', label: 'Meetings' },
+  { kind: 'thread', label: 'searchPage.tab.thread' },
+  { kind: 'meeting', label: 'searchPage.tab.meeting' },
 ];
 
-const KIND_LABELS: Record<Kind, string> = {
-  issue: 'Issue',
-  document: 'Document',
-  comment: 'Comment on',
-  message: 'Chat in',
-  thread: 'Thread',
-  reply: 'Reply in',
-  meeting: 'Meeting',
+/** Over each result: what it is, or where it was said ("Chat in"). */
+const KIND_LABELS: Record<Kind, MessageKey> = {
+  issue: 'search.kind.issue',
+  document: 'search.kind.document',
+  comment: 'searchPage.kind.comment',
+  message: 'searchPage.kind.message',
+  thread: 'search.kind.thread',
+  reply: 'search.kind.reply',
+  meeting: 'search.kind.meeting',
 };
 
 function SearchResults() {
@@ -77,7 +82,8 @@ function SearchResults() {
   const router = useRouter();
   const q = (params.get('q') ?? '').trim();
   const type = kindFromParam(params.get('type'));
-  usePageTitle(q ? `Search: ${q}` : 'Search');
+  const { t, locale } = useT();
+  usePageTitle(q ? t('searchPage.title', { query: q }) : t('nav.search'));
 
   const [input, setInput] = useState(q);
   // A search made here is offered again from the box at the top, as one made there is.
@@ -128,7 +134,7 @@ function SearchResults() {
     // above the tab bar (and the keyboard, once it is up); first in the page
     // still, so it is the first thing reached by keys and read aloud.
     <div className="mx-auto flex min-h-full max-w-3xl flex-col px-4 pt-6 sm:px-6 sm:py-10 md:block">
-      <h1 className="text-xl font-semibold tracking-tight text-content">Search</h1>
+      <h1 className="text-xl font-semibold tracking-tight text-content">{t('nav.search')}</h1>
 
       <form
         onSubmit={onSubmit}
@@ -151,8 +157,8 @@ function SearchResults() {
           enterKeyHint="search"
           maxLength={200}
           // Short enough for a phone's box; the line below says what it looks through.
-          placeholder="Search this workspace…"
-          aria-label="Search this workspace"
+          placeholder={t('searchPage.placeholder')}
+          aria-label={t('search.label')}
           className="min-w-0 flex-1 rounded-md border border-line bg-surface px-3 py-2 text-sm text-content outline-none transition placeholder:text-faint focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
         />
         <button
@@ -160,14 +166,14 @@ function SearchResults() {
           disabled={!input.trim()}
           className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-50"
         >
-          Search
+          {t('searchPage.submit')}
         </button>
       </form>
 
       <nav
         ref={tabStrip}
         onScroll={tabEdges.measure}
-        aria-label="Kind of result"
+        aria-label={t('searchPage.kinds')}
         // Seven tabs outgrow a phone: the strip scrolls sideways, not the page,
         // its edge fading while there are more tabs beyond it.
         className="mt-4 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-line [scrollbar-width:none]"
@@ -187,7 +193,7 @@ function SearchResults() {
                   : 'border-transparent text-muted hover:text-content',
               ].join(' ')}
             >
-              {tab.label}
+              {t(tab.label)}
             </Link>
           );
         })}
@@ -208,7 +214,7 @@ function SearchResults() {
         workspaceId={workspaceId}
         q={q}
         state={results}
-        kindLabel={type ? TABS.find((t) => t.kind === type)?.label.toLowerCase() : undefined}
+        kindLabel={kindLabelOf(type, locale)}
       />
     </div>
   );
@@ -225,8 +231,10 @@ function ResultList({
   state: { data?: { results: SearchHit[] }; isPending: boolean; error: unknown };
   kindLabel: string | undefined;
 }) {
+  const { t, locale } = useT();
   const hits = state.data?.results ?? [];
-  const said = q && !state.isPending && !state.error ? countLine(q, hits.length, kindLabel) : '';
+  const said =
+    q && !state.isPending && !state.error ? countLine(q, hits.length, kindLabel, locale) : '';
 
   return (
     <section className="mt-6">
@@ -234,13 +242,7 @@ function ResultList({
       <p className="min-h-5 text-sm text-faint" aria-live="polite">
         {said}
       </p>
-      {!q && (
-        <p className="mt-2 text-sm text-muted">
-          Search finds words in issues, documents, comments, chat, spaces and meetings, in any of
-          their forms: “token” finds “tokens”. Use quotes for a phrase and a minus to leave a word
-          out.
-        </p>
-      )}
+      {!q && <p className="mt-2 text-sm text-muted">{t('searchPage.help')}</p>}
       {q && state.isPending && <ResultSkeleton />}
       {Boolean(state.error) && (
         <p role="alert" className="mt-2 text-sm text-danger-soft">
@@ -249,7 +251,7 @@ function ResultList({
       )}
       {hits.length > 0 && (
         <ul
-          aria-label="Results: up and down to move, Enter opens"
+          aria-label={t('searchPage.resultsLabel')}
           onKeyDown={onResultsKey}
           className="mt-3 divide-y divide-line rounded-lg border border-line bg-raised"
         >
@@ -260,7 +262,7 @@ function ResultList({
                 data-result-link
                 className="block px-4 py-3 transition-colors hover:bg-surface focus-visible:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-soft"
               >
-                <span className="text-[10px] text-faint">{KIND_LABELS[hit.kind]}</span>
+                <span className="text-[10px] text-faint">{t(KIND_LABELS[hit.kind])}</span>
                 <span className="mt-0.5 block truncate text-sm font-medium text-content">
                   {hit.title}
                 </span>
@@ -277,12 +279,27 @@ function ResultList({
   );
 }
 
+/** The kind chosen, as a sentence says it ("in issues"); none for All. */
+function kindLabelOf(type: Kind | null, locale: Locale): string | undefined {
+  const tab = type ? TABS.find((one) => one.kind === type) : undefined;
+  return tab ? translate(locale, tab.label).toLocaleLowerCase(locale) : undefined;
+}
+
 /** "12 results for “token”.", or what to say when there are none. */
-function countLine(q: string, count: number, kindLabel: string | undefined): string {
-  if (count === 0) return `Nothing matches “${q}”${kindLabel ? ` in ${kindLabel}` : ''}.`;
+function countLine(
+  q: string,
+  count: number,
+  kindLabel: string | undefined,
+  locale: Locale,
+): string {
+  if (count === 0) {
+    return kindLabel
+      ? translate(locale, 'searchPage.nothingIn', { query: q, kind: kindLabel })
+      : translate(locale, 'search.nothingMatches', { query: q });
+  }
   // A full page may have more behind it, so it is not called a total.
-  if (count === SEARCH_LIMIT_MAX) return `The first ${count} results for “${q}”.`;
-  return `${count} ${count === 1 ? 'result' : 'results'} for “${q}”.`;
+  if (count === SEARCH_LIMIT_MAX) return translate(locale, 'searchPage.first', { count, query: q });
+  return translatePlural(locale, 'searchPage.results', count, { query: q });
 }
 
 /** Shaped like the results it stands in for. */
@@ -302,9 +319,14 @@ function ResultSkeleton() {
 
 /** `useSearchParams` needs a boundary so the route can still be prerendered. */
 export default function SearchPage() {
+  const { t } = useT();
   return (
     <Suspense
-      fallback={<div className="mx-auto max-w-3xl px-6 py-12 text-sm text-faint">Loading…</div>}
+      fallback={
+        <div className="mx-auto max-w-3xl px-6 py-12 text-sm text-faint">
+          {t('searchPage.loading')}
+        </div>
+      }
     >
       <SearchResults />
     </Suspense>

@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 import { call } from '../lib/api.ts';
+import { useT } from '../lib/i18n/locale-context.tsx';
 import {
   type ReplyTarget,
   replyErrorWords,
@@ -89,6 +90,7 @@ export function InboxReplyBox({
   onClose: () => void;
 }) {
   const queryClient = useQueryClient();
+  const { t, locale } = useT();
   const [body, setBody] = useState('');
   const [sentHref, setSentHref] = useState<string | null>(null);
   useKeptDraft(inboxReplyDraftBox(entryId), body, setBody);
@@ -135,7 +137,7 @@ export function InboxReplyBox({
       className="space-y-2 border-t border-line bg-surface px-4 py-3"
     >
       <label htmlFor={fieldId} className="block text-xs font-medium text-muted">
-        {replyLabelOf(target)}
+        {replyLabelOf(target, locale)}
       </label>
       <textarea
         id={fieldId}
@@ -162,22 +164,20 @@ export function InboxReplyBox({
       />
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <p id={`${fieldId}-hint`} className="min-w-0 flex-1 text-[11px] text-faint">
-          {online
-            ? `${mod} Enter sends, Esc closes`
-            : 'You are offline, so this cannot be sent yet. Your words are kept here.'}
+          {online ? t('inboxReply.hint', { mod }) : t('inboxReply.offline')}
         </p>
         <div className="flex shrink-0 items-center gap-1">
           <button type="button" onClick={onClose} className={QUIET}>
-            Cancel
+            {t('inboxReply.cancel')}
           </button>
           <button type="submit" disabled={!ready} className={SEND}>
-            {send.isPending ? 'Sending…' : 'Send'}
+            {send.isPending ? t('inboxReply.sending') : t('inboxReply.send')}
           </button>
         </div>
       </div>
       {send.isError ? (
         <p role="alert" className="text-xs text-danger-soft">
-          {replyErrorWords(send.error)}
+          {replyErrorWords(send.error, locale)}
         </p>
       ) : null}
     </form>
@@ -186,17 +186,18 @@ export function InboxReplyBox({
 
 /** After an answer is sent: a short word, and the way to see it where it went. */
 export function ReplySent({ href, onFollow }: { href: string | null; onFollow: () => void }) {
+  const { t } = useT();
   return (
     <div role="status" aria-live="polite">
       {href ? (
         <p className="flex items-center gap-2 px-4 pb-2 text-xs text-muted">
-          <span className="font-medium text-content">Sent</span>
+          <span className="font-medium text-content">{t('inboxReply.sent')}</span>
           <Link
             href={href}
             onClick={onFollow}
             className="rounded text-accent-soft underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           >
-            See it there
+            {t('inboxReply.seeIt')}
           </Link>
         </p>
       ) : null}

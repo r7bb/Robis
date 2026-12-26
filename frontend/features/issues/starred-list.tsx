@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { StatusBadge } from '../../components/ui/badges.tsx';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { useStars } from './star-issue.tsx';
 
 /**
@@ -11,12 +12,13 @@ import { useStars } from './star-issue.tsx';
  */
 export function StarredList({ workspaceId }: { workspaceId: string }) {
   const stars = useStars(workspaceId);
+  const { t } = useT();
   const items = stars.data?.stars ?? [];
   if (items.length === 0) return null;
   return (
     <section aria-labelledby="saved-starred" className="mb-6">
       <h2 id="saved-starred" className="mb-2 text-sm font-semibold text-content">
-        Starred issues
+        {t('saved.starred')}
       </h2>
       <ul className="divide-y divide-line overflow-hidden rounded-lg border border-line bg-raised">
         {items.map((star) => (

@@ -241,6 +241,7 @@ function joinLinkOf(payload: NotificationItem['payload']): string | null {
  * `noreferrer` keeps the workspace's address out of its logs.
  */
 function JoinMeeting({ link, title }: { link: string; title: string | undefined }) {
+  const { t } = useT();
   return (
     <div className="px-4 pb-2">
       <a
@@ -249,7 +250,11 @@ function JoinMeeting({ link, title }: { link: string; title: string | undefined 
         rel="noopener noreferrer"
         className="inline-flex min-h-11 items-center rounded-md bg-accent px-3 text-xs font-medium text-accent-contrast transition-colors hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft md:min-h-0 md:py-1"
       >
-        Join<span className="sr-only"> {title ?? 'the meeting'} (opens in a new tab)</span>
+        {t('entry.join')}
+        <span className="sr-only">
+          {' '}
+          {t('entry.joinWhere', { title: title ?? t('entry.theMeeting') })}
+        </span>
       </a>
     </div>
   );
@@ -324,17 +329,18 @@ function useEntryReply(target: ReplyTarget | null, onReplied: (() => void) | und
 
 /** Beside Snooze on an entry that can be answered: opens the box under it, as R does. */
 function ReplyButton({ open, onToggle }: { open: boolean; onToggle: () => void }) {
+  const { t } = useT();
   return (
     <button
       type="button"
       data-reply
       onClick={onToggle}
       aria-expanded={open}
-      title="Reply (R)"
+      title={t('inboxReply.replyKey')}
       className="inline-flex h-11 min-w-11 items-center justify-center gap-1 rounded-md px-2 text-[11px] text-faint transition-colors hover:bg-surface hover:text-content md:h-7 md:min-w-0 md:px-1.5"
     >
       <ArrowBendUpLeftIcon aria-hidden="true" className="h-3.5 w-3.5" />
-      <span className="sr-only md:not-sr-only">Reply</span>
+      <span className="sr-only md:not-sr-only">{t('inboxReply.reply')}</span>
     </button>
   );
 }

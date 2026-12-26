@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'The inbox, Search and Saved speak Spanish',
+    brief:
+      'With Spanish chosen under Account, answering from the inbox, the Catch up cards, the Search page and the Saved page now read in Spanish.',
+    summary:
+      'The inbox’s tabs, reasons and entries already read in Spanish; what was left has moved into the message files. That is the box that answers an entry where it was said, with the name of where the answer goes, its keys, Sent and See it there and the reasons a send failed, the Reply and Join buttons, Stop watching under a new issue from a watched board, and where each Catch up card is from. The Search page follows: its heading, box and Search button, the kinds of result, your recent searches with Clear, the note on how searching works, the kind over each result and the count of results. So does the Saved page, with its starred issues and saved messages, the empty note and Remove. The answer to a workflow’s proposal under its entry stays in English for now, and English reads word for word as before.',
+    checked:
+      'The reply box’s labels and failure words and the Catch up card’s places now take the language, and their tests check the Spanish beside the unchanged English. The Saved page’s empty note test reads its words from the message files. The message file test checks every new key has its Spanish with the same placeholders. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Issues speak Spanish',
     brief:
       'With Spanish chosen under Account, an issue’s page and its peek over the board now read in Spanish: its properties, sections, comments and every action beside it.',

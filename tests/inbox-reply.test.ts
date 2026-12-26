@@ -192,6 +192,17 @@ describe('what the box says and holds', () => {
     );
   });
 
+  test('in Spanish, it names the same places', () => {
+    const label = (kind: string, payload: Record<string, unknown>) =>
+      replyLabelOf(replyTargetOf(item(kind, payload))!, 'es');
+    expect(label('mention', { issueId: 'i', issueKey: 'WEB-4' })).toBe('Responder en WEB-4');
+    expect(label('issue_comment', { issueId: 'i' })).toBe('Responder en la tarea');
+    expect(label('ask', { channelId: 'c', messageId: 'm' })).toBe('Responder en la sala');
+    expect(label('direct_message', { conversationId: 'd' })).toBe('Responder a Ana');
+    expect(label('space_reply', { threadId: 't' })).toBe('Responder en el hilo');
+    expect(label('mention', { postId: 'p' })).toBe('Comentar en la publicación');
+  });
+
   test('each place keeps the length its own box allows', () => {
     expect(replyMaxLengthOf(replyTargetOf(item('mention', { issueId: 'i' }))!)).toBe(
       COMMENT_MAX_LENGTH,
@@ -283,6 +294,21 @@ describe('what a failed send says', () => {
     );
     expect(replyErrorWords(new TypeError('Failed to fetch'))).toBe(
       'That did not send. Your words are still here, so try again in a moment.',
+    );
+  });
+
+  test('in Spanish, our own words change and the server’s reason is passed on', () => {
+    expect(replyErrorWords({ status: 404, message: 'Not found' }, 'es')).toBe(
+      'Ya no puedes responder ahí. Ábrelo para ver por qué.',
+    );
+    expect(replyErrorWords({ status: 429 }, 'es')).toBe(
+      'Son muchas respuestas a la vez. Espera un momento y vuelve a enviar.',
+    );
+    expect(replyErrorWords(new TypeError('Failed to fetch'), 'es')).toBe(
+      'No se envió. Tus palabras siguen aquí, así que inténtalo de nuevo en un momento.',
+    );
+    expect(replyErrorWords({ status: 409, message: 'This thread is full.' }, 'es')).toBe(
+      'This thread is full.',
     );
   });
 });
