@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Who is away says so in the chosen language',
+    brief:
+      'Beside a name, Robis says when someone is away today and when they are back, or away tomorrow. With Spanish chosen it still said this in English, with an English day. It now reads in Spanish, day included, in the list of people to mention and in the workspace’s member list.',
+    summary:
+      'Account, Time off marks the days you are away, and Robis says so beside your name for the rest of the team: away today and the first working day back, or away tomorrow. With Spanish chosen, the note in the list of people to mention as you type @ and the mark in the member list now read in Spanish, with the day back written the Spanish way (mar, 12 ene). English reads exactly as before.',
+    checked:
+      'A new test says away today and away tomorrow in Spanish beside the English ones, which still pass unchanged. The message test and the rest of the tests that need no database pass. Lint, typecheck and knip pass. Checked on robis.me in Spanish after the deploy.',
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'New threads, Different shots and mentions on the Feed follow the chosen language',
     brief:
       'With Spanish chosen, a new thread on the Feed still said who started it in English, the Different shots stack kept its buttons and hints in English, and the list of people to mention was named in English for a screen reader. All three now read in Spanish.',

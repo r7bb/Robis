@@ -1,4 +1,6 @@
 import { addDays } from './due-date.ts';
+import type { Locale } from './i18n/locales.ts';
+import { translate } from './i18n/translate.ts';
 
 const SATURDAY = 6;
 const SUNDAY = 0;
@@ -8,12 +10,17 @@ function isWeekend(day: string): boolean {
   return weekday === SATURDAY || weekday === SUNDAY;
 }
 
-const dayName = new Intl.DateTimeFormat('en-GB', {
+const DAY_NAME: Intl.DateTimeFormatOptions = {
   weekday: 'short',
   day: 'numeric',
   month: 'short',
   timeZone: 'UTC',
-});
+};
+const dayNames: Record<Locale, Intl.DateTimeFormat> = {
+  en: new Intl.DateTimeFormat('en-GB', DAY_NAME),
+  es: new Intl.DateTimeFormat('es', DAY_NAME),
+};
+const dayName = dayNames.en;
 
 /**
  * The first working day back after a stretch away that takes in `today`: a
@@ -41,13 +48,18 @@ export function backOn(days: ReadonlySet<string>, today: string): string {
  * What a name says about time away: away today (and when back), away
  * tomorrow, or nothing. `today` is the viewer's own day.
  */
-export function awayLine(timeOff: readonly string[] | undefined, today: string): string | null {
+export function awayLine(
+  timeOff: readonly string[] | undefined,
+  today: string,
+  locale: Locale = 'en',
+): string | null {
   if (!timeOff?.length) return null;
   const days = new Set(timeOff);
   if (days.has(today)) {
-    return `Away today, back ${dayName.format(new Date(`${backOn(days, today)}T00:00:00Z`))}`;
+    const back = dayNames[locale].format(new Date(`${backOn(days, today)}T00:00:00Z`));
+    return translate(locale, 'away.today', { day: back });
   }
-  return days.has(addDays(today, 1)) ? 'Away tomorrow' : null;
+  return days.has(addDays(today, 1)) ? translate(locale, 'away.tomorrow') : null;
 }
 
 /** Who of `people` is away on `day`, in the order given. */

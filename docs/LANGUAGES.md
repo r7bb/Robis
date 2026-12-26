@@ -23,7 +23,7 @@ heading, tabs, post box and its Replies button, the Your day and
 check-in cards, each post with its comments, reactions and poll, the
 empty Following tab, the Projects, Here now, team’s week and well done
 cards beside it, new threads, Different shots and the list of people
-to mention, the calendar, Spaces and the language picker
+to mention with its away note, the calendar, Spaces and the language picker
 are in the message files. Other screens still hold their English in place;
 each moves the same way, a key at a time, and a screen half moved still
 reads, since a missing translation falls back to English. The `languages`

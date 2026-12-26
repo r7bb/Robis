@@ -13,6 +13,7 @@ import { StatusEmoji } from '../features/status/status-emoji.tsx';
 import { StoryRing } from '../features/stories/story-ring.tsx';
 import { call, type Member } from '../lib/api.ts';
 import { localToday } from '../lib/due-date.ts';
+import { useT } from '../lib/i18n/locale-context.tsx';
 import { personHref } from '../lib/links.ts';
 import { localTimeLine } from '../lib/local-time.ts';
 import { meQuery } from '../lib/me-query.ts';
@@ -316,7 +317,8 @@ export function MemberList({
 /** What they do here and their line about themselves, from their profile, on one quiet line. */
 /** "Away today, back Tue 12 Jan" or "Away tomorrow" beside a name; nothing otherwise. */
 function AwayMark({ timeOff }: { timeOff: readonly string[] }) {
-  const line = awayLine(timeOff, localToday());
+  const { locale } = useT();
+  const line = awayLine(timeOff, localToday(), locale);
   return line ? (
     <span
       className="rounded-full border border-line px-1.5 text-xs text-muted"

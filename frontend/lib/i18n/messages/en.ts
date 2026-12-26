@@ -47,6 +47,8 @@ export const en = {
   'composer.remove': 'Remove',
   'composer.choosePictures': 'Choose pictures',
   'composer.photoAlt': 'Your photo, ready to post',
+  'away.today': 'Away today, back {day}',
+  'away.tomorrow': 'Away tomorrow',
   'thread.started': '{name} started a thread in {space}',
   'thread.kind.question': 'Question',
   'thread.kind.idea': 'Idea',

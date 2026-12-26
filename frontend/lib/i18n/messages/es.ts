@@ -45,6 +45,8 @@ export const es: Record<MessageKey, string> = {
   'composer.remove': 'Quitar',
   'composer.choosePictures': 'Elegir fotos',
   'composer.photoAlt': 'Tu foto, lista para publicar',
+  'away.today': 'Fuera hoy, vuelve el {day}',
+  'away.tomorrow': 'Fuera mañana',
   'thread.started': '{name} abrió un hilo en {space}',
   'thread.kind.question': 'Pregunta',
   'thread.kind.idea': 'Idea',

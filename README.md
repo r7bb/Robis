@@ -268,6 +268,11 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Who is away says so in the chosen language.** Beside a name, Robis says
+  when someone is away today and when they are back, or away tomorrow. With
+  Spanish chosen it still said this in English, with an English day. It now
+  reads in Spanish, day included, in the list of people to mention and in
+  the workspace’s member list.
 - **New threads, Different shots and mentions on the Feed follow the chosen
   language.** With Spanish chosen, a new thread on the Feed still said who
   started it in English, the Different shots stack kept its buttons and
@@ -278,11 +283,6 @@ no write lost and nothing done twice.
   Feed (how each project is going, who is here now, the team’s week and the
   people worth a well done) were still in English. They now read in Spanish,
   and so do the well done words they put in the post box.
-- **Reactions, polls and the empty Following tab follow the chosen
-  language.** With Spanish chosen, the reactions under a post (Celebrate,
-  Helpful and the rest), who gave them, a poll’s votes and the empty
-  Following tab were still in English. They now read in Spanish, with one or
-  many said by number.
 
 <!-- latest:end -->
 

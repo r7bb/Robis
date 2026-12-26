@@ -256,3 +256,12 @@ describe('days away this week, beside a load', () => {
     expect(awayDaysThisWeek(undefined, '2027-01-06')).toBe(0);
   });
 });
+
+describe('away, in Spanish', () => {
+  test('says away today and when back, or away tomorrow, in the chosen language', () => {
+    expect(awayLine(['2027-01-08', '2027-01-11'], '2027-01-08', 'es')).toMatch(
+      /^Fuera hoy, vuelve el mar/,
+    );
+    expect(awayLine(['2027-01-08'], '2027-01-07', 'es')).toBe('Fuera mañana');
+  });
+});

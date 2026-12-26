@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Who is away says so in the chosen language** (2026-12-26). Beside a
+  name, Robis says when someone is away today and when they are back, or
+  away tomorrow. With Spanish chosen it still said this in English, with an
+  English day. It now reads in Spanish, day included, in the list of people
+  to mention and in the workspace’s member list.
 - **New threads, Different shots and mentions on the Feed follow the chosen
   language** (2026-12-26). With Spanish chosen, a new thread on the Feed
   still said who started it in English, the Different shots stack kept its

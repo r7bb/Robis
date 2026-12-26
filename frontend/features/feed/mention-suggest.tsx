@@ -151,6 +151,7 @@ export function useMentionSuggest({
 
 /** "Away today, back Wed 23 Dec" or "Away tomorrow" beside a suggested name. */
 function AwayHint({ timeOff }: { timeOff: readonly string[] }) {
-  const line = awayLine(timeOff, localToday());
+  const { locale } = useT();
+  const line = awayLine(timeOff, localToday(), locale);
   return line ? <span className="shrink-0 text-xs text-muted">{line}</span> : null;
 }
