@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Automations, Releases and Spaces speak Spanish** (2026-12-26). With
+  Spanish chosen under Account, the Automations page, the Releases page and
+  every space and thread now read in Spanish.
 - **Spanish counts agree with one or many** (2026-12-26). In Spanish, a
   count of one now reads in the singular: “1 vencida”, “1 seleccionada”,
   “Queda 1”, not the plural. A few English lines read better at one too.

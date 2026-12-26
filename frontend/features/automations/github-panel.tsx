@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Button, InlineError } from '../../components/ui/primitives.tsx';
 import { ApiError, call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 
 /**
  * GitHub pull requests on issues (C7), for admins: connect, copy the
@@ -12,10 +13,12 @@ import { ApiError, call } from '../../lib/api.ts';
  * whether a merge moves the issue to done. A new secret replaces the old.
  */
 
-const messageOf = (error: unknown) =>
-  error instanceof ApiError ? error.message : 'That did not work. Try again.';
+/** The server's reason, or a plain one in the reader's language. */
+const messageOf = (error: unknown, fallback: string) =>
+  error instanceof ApiError ? error.message : fallback;
 
 export function GitHubPanel({ workspaceId }: { workspaceId: string }) {
+  const { t } = useT();
   const client = useQueryClient();
   const key = ['github', workspaceId];
   const link = useQuery({
@@ -56,26 +59,15 @@ export function GitHubPanel({ workspaceId }: { workspaceId: string }) {
         <h2 id="github-heading" className="text-sm font-semibold text-content">
           GitHub
         </h2>
-        <p className="mt-1 max-w-[65ch] text-xs leading-relaxed text-faint">
-          A pull request whose title or branch names an issue key, such as WEB-12, shows on that
-          issue with its state. A key the title names as only related (“part of WEB-12”, “related to
-          WEB-12”, “refs WEB-12”) is linked but never moved to done by a merge. GitHub signs what it
-          sends with the secret below; anything unsigned is refused. Any repository given the secret
-          can name any issue here, so give it only to your own.
-        </p>
+        <p className="mt-1 max-w-[65ch] text-xs leading-relaxed text-faint">{t('github.lead')}</p>
       </div>
-      {error ? <InlineError>{messageOf(error)}</InlineError> : null}
+      {error ? <InlineError>{messageOf(error, t('automations.failed'))}</InlineError> : null}
 
       {current ? (
         <div className="space-y-3 rounded-xl border border-line p-4 text-sm">
-          <p className="text-content">
-            In the repository: Settings, Webhooks, Add webhook. Payload URL:
-          </p>
+          <p className="text-content">{t('github.where')}</p>
           <code className="block break-all font-mono text-xs text-content">{address}</code>
-          <p className="text-xs text-muted">
-            Content type application/json, the secret shown when connecting, and the event Pull
-            requests.
-          </p>
+          <p className="text-xs text-muted">{t('github.settings')}</p>
           <label className="flex items-center gap-2 text-content">
             <input
               type="checkbox"
@@ -83,14 +75,14 @@ export function GitHubPanel({ workspaceId }: { workspaceId: string }) {
               disabled={update.isPending}
               onChange={(e) => update.mutate(e.target.checked)}
             />
-            Merging a pull request moves its issues to done
+            {t('github.moveToDone')}
           </label>
           <div className="flex flex-wrap gap-2">
             <Button size="sm" onClick={() => connect.mutate(current.moveToDone)}>
-              Make a new secret
+              {t('github.newSecret')}
             </Button>
             <Button size="sm" variant="danger" onClick={() => disconnect.mutate()}>
-              Disconnect
+              {t('github.disconnect')}
             </Button>
           </div>
         </div>
@@ -102,14 +94,14 @@ export function GitHubPanel({ workspaceId }: { workspaceId: string }) {
               checked={moveToDone}
               onChange={(e) => setMoveToDone(e.target.checked)}
             />
-            Merging a pull request moves its issues to done
+            {t('github.moveToDone')}
           </label>
           <Button
             variant="primary"
             disabled={connect.isPending}
             onClick={() => connect.mutate(moveToDone)}
           >
-            {connect.isPending ? 'Connecting…' : 'Connect GitHub'}
+            {connect.isPending ? t('github.connecting') : t('github.connect')}
           </Button>
         </div>
       )}
@@ -122,9 +114,7 @@ export function GitHubPanel({ workspaceId }: { workspaceId: string }) {
       >
         {secret ? (
           <>
-            <p className="text-content">
-              The webhook secret, shown this once. Paste it into GitHub:
-            </p>
+            <p className="text-content">{t('github.secretOnce')}</p>
             <code className="mt-1 block break-all font-mono text-content">{secret}</code>
           </>
         ) : null}

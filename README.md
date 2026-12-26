@@ -268,16 +268,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Automations, Releases and Spaces speak Spanish.** With Spanish chosen
+  under Account, the Automations page, the Releases page and every space and
+  thread now read in Spanish.
 - **Spanish counts agree with one or many.** In Spanish, a count of one now
   reads in the singular: “1 vencida”, “1 seleccionada”, “Queda 1”, not the
   plural. A few English lines read better at one too.
 - **Security, Activity and Insights speak Spanish.** With Spanish chosen
   under Account, the security page, the Activity page, each line of activity
   on a profile and the Insights page now read in Spanish.
-- **The account page and profiles speak Spanish.** With Spanish chosen under
-  Account, the whole account page, a person’s profile, the agents and
-  workspace settings on the People page, and Approve and Decline on an
-  agent’s proposal now read in Spanish.
 
 <!-- latest:end -->
 

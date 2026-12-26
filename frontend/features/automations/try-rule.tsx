@@ -4,6 +4,7 @@ import { type AutomationCondition, contracts } from '@robis/shared';
 import { useMutation } from '@tanstack/react-query';
 import Link from 'next/link';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { issueHref } from '../../lib/links.ts';
 import { previewLine, type Rule } from './rule-model.ts';
 
@@ -22,6 +23,7 @@ export function TryRule({
   conditions: AutomationCondition[];
   className: string;
 }) {
+  const { t, locale } = useT();
   const trying = useMutation({
     mutationFn: () =>
       call(contracts['automations.preview'], {
@@ -37,14 +39,14 @@ export function TryRule({
         disabled={trying.isPending}
         onClick={() => trying.mutate()}
       >
-        {trying.isPending ? 'Trying…' : 'Try it on the last two weeks'}
+        {trying.isPending ? t('tryRule.trying') : t('tryRule.try')}
       </button>
       <div aria-live="polite" className="text-xs leading-relaxed text-muted">
         {trying.isError ? (
-          <p className="text-danger-soft">It could not be tried just now. Try again in a moment.</p>
+          <p className="text-danger-soft">{t('tryRule.failed')}</p>
         ) : trying.data ? (
           <>
-            <p className="max-w-[65ch] text-pretty">{previewLine(trying.data)}</p>
+            <p className="max-w-[65ch] text-pretty">{previewLine(trying.data, locale)}</p>
             {trying.data.issues.length > 0 ? (
               <ul className="mt-1 space-y-0.5">
                 {trying.data.issues.map((issue) => (

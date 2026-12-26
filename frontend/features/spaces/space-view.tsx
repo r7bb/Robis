@@ -9,6 +9,7 @@ import { type RefObject, useRef, useState } from 'react';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { TintMark } from '../../components/ui/tint-mark.tsx';
 import { call, type Member } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { spacesHref, threadHref } from '../../lib/links.ts';
 import { usePageTitle } from '../../lib/page-title.ts';
 import { factsOf, personTitle } from '../../lib/person-title.ts';
@@ -37,11 +38,12 @@ import { ThreadComposer } from './thread-composer.tsx';
  */
 
 export function KindChip({ kind }: { kind: ThreadSummary['kind'] }) {
+  const { t } = useT();
   return (
     <span
       className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ${KINDS[kind].tone}`}
     >
-      {KINDS[kind].label}
+      {t(KINDS[kind].label)}
     </span>
   );
 }
@@ -68,6 +70,8 @@ function ThreadRow({
   thread: ThreadSummary;
   author: Member | undefined;
 }) {
+  const { t, locale } = useT();
+  const name = author?.name ?? t('spaces.someone');
   return (
     <Link
       href={threadHref(workspaceId, thread.id)}
@@ -86,20 +90,13 @@ function ThreadRow({
         <p className="mt-1 line-clamp-2 text-sm text-muted">{thread.excerpt}</p>
       ) : null}
       <div className="mt-3 flex items-center gap-2 text-xs text-faint">
-        <Avatar
-          name={author?.name ?? 'Someone'}
-          seed={thread.authorId}
-          avatar={author?.avatar ?? null}
-          size="sm"
-        />
+        <Avatar name={name} seed={thread.authorId} avatar={author?.avatar ?? null} size="sm" />
         <span className="truncate">
-          <span title={personTitle(author?.name ?? 'Someone', factsOf(author), new Date())}>
-            {author?.name ?? 'Someone'}
-          </span>{' '}
-          · {ago(thread.createdAt)}
+          <span title={personTitle(name, factsOf(author), new Date())}>{name}</span> ·{' '}
+          {ago(thread.createdAt)}
         </span>
         <span aria-hidden="true">·</span>
-        <span className="shrink-0">{repliesLine(thread.replyCount)}</span>
+        <span className="shrink-0">{repliesLine(thread.replyCount, locale)}</span>
         <span className="ml-auto">
           <Marks reactions={thread.reactions} />
         </span>
@@ -109,6 +106,7 @@ function ThreadRow({
 }
 
 function FollowSpace({ workspaceId, space }: { workspaceId: string; space: Space }) {
+  const { t } = useT();
   const queryClient = useQueryClient();
   const toggle = useMutation({
     mutationFn: (on: boolean) =>
@@ -126,14 +124,14 @@ function FollowSpace({ workspaceId, space }: { workspaceId: string; space: Space
       aria-pressed={space.following}
       disabled={toggle.isPending}
       onClick={() => toggle.mutate(!space.following)}
-      title="New threads here come to your Following feed"
+      title={t('space.followTitle')}
       className={`shrink-0 rounded-full border px-3 py-1.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50 ${
         space.following
           ? 'border-line text-muted hover:text-content'
           : 'border-accent/40 bg-accent/10 font-medium text-accent-soft hover:bg-accent/20'
       }`}
     >
-      {space.following ? 'Following' : 'Follow'}
+      {space.following ? t('follow.following') : t('follow.follow')}
     </button>
   );
 }
@@ -145,13 +143,14 @@ function EditSpaceButton({
   onClick: () => void;
   opener: RefObject<HTMLButtonElement | null>;
 }) {
+  const { t } = useT();
   return (
     <button
       ref={opener}
       type="button"
       onClick={onClick}
-      aria-label="Edit the space"
-      title="Rename it or change what it is for"
+      aria-label={t('space.edit')}
+      title={t('space.editTitle')}
       className="shrink-0 rounded-full border border-line p-2 text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
     >
       <PencilSimpleIcon aria-hidden="true" className="h-4 w-4" />
@@ -161,12 +160,11 @@ function EditSpaceButton({
 
 /** Says a space is archived, on its page or one of its threads. */
 export function ArchivedNote({ what }: { what: 'space' | 'thread' }) {
+  const { t } = useT();
   return (
     <p className="mt-5 flex items-start gap-2 rounded-xl border border-line bg-raised px-4 py-3 text-sm text-muted">
       <ArchiveIcon aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
-      {what === 'space'
-        ? 'This space is archived. Its threads still read and turn up in search, but nobody can start one or reply.'
-        : 'This thread’s space is archived, so it takes no more replies.'}
+      {what === 'space' ? t('space.archivedNote') : t('space.threadArchivedNote')}
     </p>
   );
 }
@@ -174,6 +172,7 @@ export function ArchivedNote({ what }: { what: 'space' | 'thread' }) {
 function ArchiveSpace({ workspaceId, space }: { workspaceId: string; space: Space }) {
   const queryClient = useQueryClient();
   const archived = Boolean(space.archivedAt);
+  const { t } = useT();
   const toggle = useMutation({
     mutationFn: () =>
       call(contracts[archived ? 'spaces.unarchive' : 'spaces.archive'], {
@@ -187,14 +186,10 @@ function ArchiveSpace({ workspaceId, space }: { workspaceId: string; space: Spac
       onClick={() => toggle.mutate()}
       disabled={toggle.isPending}
       aria-pressed={archived}
-      title={
-        archived
-          ? 'Open it again for new threads and replies'
-          : 'Keep it to read, with no new threads or replies'
-      }
+      title={archived ? t('space.openAgainTitle') : t('space.archiveTitle')}
       className="shrink-0 rounded-full border border-line px-3 py-1.5 text-sm text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50"
     >
-      {archived ? 'Open again' : 'Archive'}
+      {archived ? t('space.openAgain') : t('space.archive')}
     </button>
   );
 }
@@ -210,6 +205,7 @@ function SpaceHeading({
 }) {
   const [editing, setEditing] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
+  const { t } = useT();
   if (space && editing) {
     return (
       <SpaceEdit
@@ -227,7 +223,7 @@ function SpaceHeading({
       {space ? <TintMark id={space.id} name={space.name} size="xl" /> : null}
       <div className="min-w-0">
         <h1 className="truncate text-lg font-semibold tracking-tight text-content">
-          {space?.name ?? 'Space'}
+          {space?.name ?? t('space.space')}
         </h1>
         {space?.description ? <p className="text-sm text-muted">{space.description}</p> : null}
       </div>
@@ -256,16 +252,17 @@ export function SpaceView({ workspaceId, spaceId }: { workspaceId: string; space
       call(contracts['spaces.threads'], { params: { workspaceId, spaceId }, query: { sort } }),
   });
   const space = page.data?.space;
-  usePageTitle(space?.name, 'Spaces');
+  const { t } = useT();
+  usePageTitle(space?.name, t('nav.spaces'));
   const threads = page.data?.threads ?? [];
   const mayAsk = role ? can(role, 'post:create') : false;
   const mayEdit = role ? can(role, 'post:delete_any') : false;
 
   return (
     <div className="mx-auto w-full max-w-3xl px-6 py-8">
-      <nav aria-label="Breadcrumb" className="text-xs text-faint">
+      <nav aria-label={t('top.breadcrumb')} className="text-xs text-faint">
         <Link href={spacesHref(workspaceId)} className="hover:text-content hover:underline">
-          Spaces
+          {t('nav.spaces')}
         </Link>
       </nav>
       <SpaceHeading workspaceId={workspaceId} space={space} mayEdit={mayEdit} />
@@ -279,7 +276,7 @@ export function SpaceView({ workspaceId, spaceId }: { workspaceId: string; space
 
       <div
         role="toolbar"
-        aria-label="Sort threads"
+        aria-label={t('space.sortThreads')}
         className="mt-5 inline-flex rounded-lg border border-line bg-raised p-0.5"
       >
         {(Object.keys(SORTS) as ThreadSort[]).map((id) => (
@@ -290,7 +287,7 @@ export function SpaceView({ workspaceId, spaceId }: { workspaceId: string; space
             onClick={() => setSort(id)}
             className={`rounded-md px-3 py-1.5 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${sort === id ? 'bg-surface font-medium text-content shadow-sm' : 'text-muted hover:text-content'}`}
           >
-            {SORTS[id]}
+            {t(SORTS[id])}
           </button>
         ))}
       </div>
@@ -319,10 +316,11 @@ function ThreadList({
   sort: ThreadSort;
   state: 'error' | 'loading' | 'ready';
 }) {
+  const { t } = useT();
   if (state === 'error') {
     return (
       <p role="alert" className="mt-4 text-sm text-muted">
-        This space could not be loaded. It may be gone, or try again in a moment.
+        {t('space.unloaded')}
       </p>
     );
   }
@@ -338,9 +336,7 @@ function ThreadList({
   if (threads.length === 0) {
     return (
       <p className="mt-4 rounded-xl border border-dashed border-line p-6 text-center text-sm text-muted">
-        {sort === 'unanswered'
-          ? 'Every question here has an answer.'
-          : 'Nothing here yet. Be the first to ask or share.'}
+        {sort === 'unanswered' ? t('space.allAnswered') : t('space.empty')}
       </p>
     );
   }

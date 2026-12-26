@@ -5,9 +5,10 @@ import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useState } from 'react';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { issueHref } from '../../lib/links.ts';
 import { ago } from '../../lib/time.ts';
-import { RUN_LABELS, type RuleRun, runsWorthShowing } from './rule-model.ts';
+import { type RuleRun, runLabel, runsWorthShowing } from './rule-model.ts';
 
 /**
  * What a rule did lately: its last runs, newest first, each with the issue
@@ -16,11 +17,12 @@ import { RUN_LABELS, type RuleRun, runsWorthShowing } from './rule-model.ts';
  */
 
 function RunRow({ workspaceId, run }: { workspaceId: string; run: RuleRun }) {
+  const { t, locale } = useT();
   const tone = run.outcome === 'failed' ? 'text-danger-soft' : 'text-muted';
   return (
     <li className="py-1.5">
       <p className="flex flex-wrap items-baseline gap-x-2 text-xs">
-        <span className={`font-medium ${tone}`}>{RUN_LABELS[run.outcome]}</span>
+        <span className={`font-medium ${tone}`}>{runLabel(run.outcome, locale)}</span>
         {run.issue ? (
           <span className="min-w-0 truncate">
             <Link
@@ -32,7 +34,7 @@ function RunRow({ workspaceId, run }: { workspaceId: string; run: RuleRun }) {
             <span className="text-content">{run.issue.title}</span>
           </span>
         ) : (
-          <span className="text-faint">an issue since removed</span>
+          <span className="text-faint">{t('ruleRuns.removedIssue')}</span>
         )}
         <time dateTime={new Date(run.at).toISOString()} className="text-faint">
           {ago(run.at)}
@@ -47,15 +49,16 @@ function RunRow({ workspaceId, run }: { workspaceId: string; run: RuleRun }) {
 
 export function RuleRuns({ workspaceId, ruleId }: { workspaceId: string; ruleId: string }) {
   const [showAll, setShowAll] = useState(false);
+  const { t, plural } = useT();
   const runs = useQuery({
     queryKey: ['automations', workspaceId, ruleId, 'runs'],
     queryFn: () => call(contracts['automations.runs'], { params: { workspaceId, ruleId } }),
   });
-  if (runs.isPending) return <p className="text-xs text-faint">Loading what it did…</p>;
+  if (runs.isPending) return <p className="text-xs text-faint">{t('ruleRuns.loading')}</p>;
   if (runs.isError) {
     return (
       <p role="alert" className="text-xs text-danger-soft">
-        What it did could not be loaded. Try again in a moment.
+        {t('ruleRuns.unloaded')}
       </p>
     );
   }
@@ -65,11 +68,9 @@ export function RuleRuns({ workspaceId, ruleId }: { workspaceId: string; ruleId:
   return (
     <div className="space-y-1">
       {all.length === 0 ? (
-        <p className="text-xs text-faint">It has not run yet.</p>
+        <p className="text-xs text-faint">{t('ruleRuns.notYet')}</p>
       ) : shown.length === 0 ? (
-        <p className="text-xs text-faint">
-          It has not acted lately: every change it saw was passed over.
-        </p>
+        <p className="text-xs text-faint">{t('ruleRuns.passedOver')}</p>
       ) : (
         <ul className="divide-y divide-line">
           {shown.map((run) => (
@@ -83,7 +84,7 @@ export function RuleRuns({ workspaceId, ruleId }: { workspaceId: string; ruleId:
           className="text-xs text-faint underline-offset-2 hover:text-content hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           onClick={() => setShowAll((value) => !value)}
         >
-          {showAll ? 'Hide the changes it passed over' : `Show ${hidden} it passed over`}
+          {showAll ? t('ruleRuns.hide') : plural('ruleRuns.show', hidden)}
         </button>
       ) : null}
     </div>

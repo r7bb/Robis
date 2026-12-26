@@ -9,6 +9,7 @@ import {
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, type KeyboardEvent, useRef, useState } from 'react';
 import { ApiError, call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { formatExact } from '../../lib/time.ts';
 import { usePeople } from '../../lib/use-people.ts';
 import { useMentionSuggest } from '../feed/mention-suggest.tsx';
@@ -27,16 +28,21 @@ const SAVE_BUTTON =
 
 /** "(edited)", with when on hover, after words someone changed. */
 export function EditedMark({ at }: { at: string | null }) {
+  const { t } = useT();
   if (!at) return null;
   return (
-    <span className="ml-1.5 text-[10px] text-faint" title={`Edited ${formatExact(at)}`}>
-      (edited)
+    <span
+      className="ml-1.5 text-[10px] text-faint"
+      title={t('comment.editedAt', { when: formatExact(at) })}
+    >
+      {t('comment.edited')}
     </span>
   );
 }
 
-function failure(error: unknown): string {
-  return error instanceof ApiError ? error.message : 'That did not save. Try again.';
+/** The server's reason, or a plain one in the reader's language. */
+function failure(error: unknown, fallback: string): string {
+  return error instanceof ApiError ? error.message : fallback;
 }
 
 /** Saves on Cmd or Ctrl with Enter, leaves on Escape. */
@@ -62,13 +68,14 @@ function EditButtons({
   ready: boolean;
   onCancel: () => void;
 }) {
+  const { t } = useT();
   return (
     <div className="mt-2 flex items-center gap-2">
       <button type="submit" disabled={pending || !ready} className={SAVE_BUTTON}>
-        {pending ? 'Saving…' : 'Save'}
+        {pending ? t('space.saving') : t('releases.save')}
       </button>
       <button type="button" onClick={onCancel} className={QUIET_BUTTON}>
-        Cancel
+        {t('spaces.cancel')}
       </button>
     </div>
   );
@@ -90,6 +97,7 @@ export function ReplyEditor({
   onDone: () => void;
 }) {
   const queryClient = useQueryClient();
+  const { t } = useT();
   const [body, setBody] = useState(words);
   const field = useRef<HTMLTextAreaElement>(null);
   const { list: members } = usePeople(workspaceId);
@@ -111,12 +119,12 @@ export function ReplyEditor({
     if (ready && !save.isPending) save.mutate();
   }
   return (
-    <form onSubmit={submit} aria-label="Edit your reply" className="relative mt-1.5">
+    <form onSubmit={submit} aria-label={t('reply.editYours')} className="relative mt-1.5">
       <textarea
         ref={field}
         // biome-ignore lint/a11y/noAutofocus: opened on purpose by Edit, as a reply box is
         autoFocus
-        aria-label="Your reply"
+        aria-label={t('reply.yours')}
         className={`${FIELD} min-h-20 resize-y`}
         value={body}
         maxLength={SPACE_REPLY_MAX_LENGTH}
@@ -126,7 +134,7 @@ export function ReplyEditor({
       <EditButtons pending={save.isPending} ready={ready} onCancel={onDone} />
       {save.error ? (
         <p role="alert" className="mt-1.5 text-xs text-danger-soft">
-          {failure(save.error)}
+          {failure(save.error, t('space.saveFailed'))}
         </p>
       ) : null}
     </form>
@@ -145,6 +153,7 @@ export function ThreadEditor({
   onDone: () => void;
 }) {
   const queryClient = useQueryClient();
+  const { t } = useT();
   const [title, setTitle] = useState(thread.title);
   const [body, setBody] = useState(thread.body);
   const details = useRef<HTMLTextAreaElement>(null);
@@ -175,9 +184,9 @@ export function ThreadEditor({
   }
   const keys = editKeys(submit, onDone);
   return (
-    <form onSubmit={submit} aria-label="Edit your thread" className="mt-2">
+    <form onSubmit={submit} aria-label={t('thread.editYours')} className="mt-2">
       <label className="block text-xs font-medium text-muted">
-        Title
+        {t('publish.title')}
         <input
           // biome-ignore lint/a11y/noAutofocus: opened on purpose by Edit
           autoFocus
@@ -191,7 +200,7 @@ export function ThreadEditor({
       </label>
       <div className="relative mt-3">
         <label className="block text-xs font-medium text-muted">
-          Details
+          {t('threadComposer.details')}
           <textarea
             ref={details}
             className={`${FIELD} mt-1 min-h-28 resize-y`}
@@ -205,7 +214,7 @@ export function ThreadEditor({
       <EditButtons pending={save.isPending} ready={ready} onCancel={onDone} />
       {save.error ? (
         <p role="alert" className="mt-1.5 text-xs text-danger-soft">
-          {failure(save.error)}
+          {failure(save.error, t('space.saveFailed'))}
         </p>
       ) : null}
     </form>

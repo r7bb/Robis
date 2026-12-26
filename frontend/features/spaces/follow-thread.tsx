@@ -4,6 +4,7 @@ import { BellIcon, BellRingingIcon } from '@phosphor-icons/react';
 import { contracts } from '@robis/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { threadKey } from './spaces-model.ts';
 
 /**
@@ -22,6 +23,7 @@ export function FollowThread({
   following: boolean;
 }) {
   const queryClient = useQueryClient();
+  const { t } = useT();
   const toggle = useMutation({
     mutationFn: (on: boolean) =>
       call(contracts[on ? 'spaces.followThread' : 'spaces.unfollowThread'], {
@@ -36,11 +38,11 @@ export function FollowThread({
       aria-pressed={following}
       disabled={toggle.isPending}
       onClick={() => toggle.mutate(!following)}
-      title={following ? 'New replies come to your inbox' : 'Hear of each new reply in your inbox'}
+      title={following ? t('thread.followingTitle') : t('thread.followTitle')}
       className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50 ${following ? 'text-accent-soft' : 'text-muted hover:text-content'}`}
     >
       <Icon aria-hidden="true" weight={following ? 'fill' : 'regular'} className="h-3.5 w-3.5" />
-      {following ? 'Following' : 'Follow thread'}
+      {following ? t('follow.following') : t('thread.follow')}
     </button>
   );
 }

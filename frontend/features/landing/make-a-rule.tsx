@@ -9,7 +9,7 @@ import {
 } from '@phosphor-icons/react';
 import Link from 'next/link';
 import { type FormEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react';
-import { TRIGGER_LABELS } from '../automations/rule-model.ts';
+import { triggerLabel } from '../automations/rule-model.ts';
 import { tryWithRuleHref } from '../sandbox/carried-rule.ts';
 import { Chapter, ChapterTitle } from './chapter.tsx';
 import { useLandingMotion } from './landing-motion.ts';
@@ -127,7 +127,7 @@ function RuleFields({
           <span className="grid size-5 place-items-center rounded-md bg-tint-lime text-tint-lime-ink">
             <LightningIcon aria-hidden="true" weight="fill" className="size-3" />
           </span>
-          {TRIGGER_LABELS['issue.created']}
+          {triggerLabel('issue.created')}
         </span>
       </div>
       <Field id={`${id}-field`} label="And its">

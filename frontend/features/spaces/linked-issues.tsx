@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { type KeyboardEvent, useState } from 'react';
 import { StatusBadge } from '../../components/ui/badges.tsx';
 import { ApiError, call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { issueHref } from '../../lib/links.ts';
 import { useDebounced } from '../../lib/use-debounced.ts';
 import {
@@ -77,6 +78,7 @@ function IssuePicker({
   onClose: () => void;
 }) {
   const queryClient = useQueryClient();
+  const { t } = useT();
   const [typed, setTyped] = useState('');
   const { query, choices, searching } = useIssueChoices(workspaceId, typed, linkedIds);
   const link = useMutation({
@@ -101,7 +103,7 @@ function IssuePicker({
   return (
     <div className="mt-3">
       <label className="block text-xs font-medium text-muted">
-        Find an issue
+        {t('linked.find')}
         <input
           // biome-ignore lint/a11y/noAutofocus: opened on purpose by Link an issue
           autoFocus
@@ -109,12 +111,12 @@ function IssuePicker({
           value={typed}
           onChange={(event) => setTyped(event.target.value)}
           onKeyDown={keys}
-          placeholder="Words from its title, or a key such as WEB-12"
+          placeholder={t('linked.placeholder')}
           className="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-content placeholder:text-faint focus:border-accent-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
         />
       </label>
       {query && choices.length > 0 ? (
-        <ul aria-label="Issues to link" className="mt-2 space-y-0.5">
+        <ul aria-label={t('linked.choices')} className="mt-2 space-y-0.5">
           {choices.map((choice) => (
             <li key={choice.id}>
               <button
@@ -133,13 +135,11 @@ function IssuePicker({
         </ul>
       ) : null}
       <p className="mt-2 text-xs text-faint" aria-live="polite">
-        {query && choices.length === 0 && !searching
-          ? 'No issue matches that yet.'
-          : 'Enter links the first one; Escape closes.'}
+        {query && choices.length === 0 && !searching ? t('linked.none') : t('linked.keys')}
       </p>
       {link.error ? (
         <p role="alert" className="mt-1 text-xs text-danger-soft">
-          {link.error instanceof ApiError ? link.error.message : 'That did not link. Try again.'}
+          {link.error instanceof ApiError ? link.error.message : t('linked.failed')}
         </p>
       ) : null}
     </div>
@@ -158,6 +158,7 @@ function LinkedRow({
   mayUnlink: boolean;
 }) {
   const queryClient = useQueryClient();
+  const { t } = useT();
   const unlink = useMutation({
     mutationFn: () =>
       call(contracts['spaces.unlinkIssue'], {
@@ -180,8 +181,8 @@ function LinkedRow({
           type="button"
           onClick={() => unlink.mutate()}
           disabled={unlink.isPending}
-          aria-label={`Take ${issue.key} off this thread`}
-          title="Take it off this thread"
+          aria-label={t('linked.unlinkKey', { key: issue.key })}
+          title={t('linked.unlink')}
           className="rounded-md p-1 text-faint transition-colors hover:bg-raised hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50"
         >
           <XIcon size={12} aria-hidden="true" />
@@ -210,6 +211,7 @@ export function LinkedIssues({
   mayModerate: boolean;
 }) {
   const [picking, setPicking] = useState(false);
+  const { t } = useT();
   if (issues.length === 0 && !mayLink) return null;
   const linkedIds = new Set(issues.map((issue) => issue.id));
   const roomForMore = mayLink && issues.length < SPACE_THREAD_ISSUES_MAX;
@@ -222,7 +224,7 @@ export function LinkedIssues({
         className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-dashed border-line px-3 py-1.5 text-xs text-muted transition-colors hover:border-accent-soft/60 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
       >
         <LinkSimpleIcon size={14} aria-hidden="true" />
-        Link an issue this led to
+        {t('linked.ledTo')}
       </button>
     );
   }
@@ -230,12 +232,12 @@ export function LinkedIssues({
     <section aria-labelledby="linked-issues" className="mt-4 rounded-xl border border-line p-3">
       <div className="flex items-center gap-2 px-2">
         <h2 id="linked-issues" className="text-xs font-medium text-muted">
-          Linked issues
+          {t('linked.heading')}
           {issues.length > 0 ? <span className="ml-1.5 text-faint">{issues.length}</span> : null}
         </h2>
         {opener ? (
           <button type="button" onClick={() => setPicking(true)} className={`${QUIET} ml-auto`}>
-            Link an issue
+            {t('linked.link')}
           </button>
         ) : null}
       </div>

@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, type KeyboardEvent, useRef, useState } from 'react';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { ApiError, call, type Member } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { replyDraftBox } from '../../lib/kept-draft.ts';
 import { replyHref } from '../../lib/links.ts';
 import { factsOf, personTitle } from '../../lib/person-title.ts';
@@ -59,6 +60,7 @@ export function ReplyBox({
   label: string;
 }) {
   const queryClient = useQueryClient();
+  const { t } = useT();
   const [body, setBody] = useState('');
   const field = useRef<HTMLTextAreaElement>(null);
   // A half-written reply waits on this device, even when its box is closed.
@@ -97,7 +99,7 @@ export function ReplyBox({
         value={body}
         {...mentionFieldProps(mention, setBody, keys)}
         maxLength={SPACE_REPLY_MAX_LENGTH}
-        placeholder="Write a reply, @name to bring someone in"
+        placeholder={t('reply.placeholder')}
         className="min-h-20 w-full resize-y rounded-lg border border-line bg-surface px-3 py-2 text-sm text-content outline-none placeholder:text-faint focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
       />
       {mention.menu}
@@ -107,18 +109,18 @@ export function ReplyBox({
           disabled={send.isPending || !body.trim()}
           className="rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-accent-contrast transition-[background-color,transform] hover:bg-accent-hover active:scale-[0.98] disabled:opacity-50"
         >
-          {send.isPending ? 'Sending…' : 'Reply'}
+          {send.isPending ? t('reply.sending') : t('reply.reply')}
         </button>
         {onDone ? (
           <button type="button" onClick={onDone} className={QUIET}>
-            Cancel
+            {t('spaces.cancel')}
           </button>
         ) : null}
-        <span className="ml-auto text-[11px] text-faint">Ctrl or ⌘ with Enter sends</span>
+        <span className="ml-auto text-[11px] text-faint">{t('reply.keys')}</span>
       </div>
       {send.error ? (
         <p role="alert" className="text-xs text-danger-soft">
-          {send.error instanceof ApiError ? send.error.message : 'That did not send. Try again.'}
+          {send.error instanceof ApiError ? send.error.message : t('reply.failed')}
         </p>
       ) : null}
     </form>
@@ -155,9 +157,10 @@ function useReplyActions(ctx: TreeContext) {
 }
 
 function ReplyHeader({ node, ctx }: { node: ReplyNode; ctx: TreeContext }) {
-  if (node.deleted) return <p className="text-xs text-faint">Taken down</p>;
+  const { t } = useT();
+  if (node.deleted) return <p className="text-xs text-faint">{t('reply.takenDown')}</p>;
   const author = ctx.people.get(node.authorId);
-  const name = author?.name ?? 'Someone';
+  const name = author?.name ?? t('spaces.someone');
   return (
     <div className="flex items-center gap-2 text-xs">
       <Avatar name={name} seed={node.authorId} avatar={author?.avatar ?? null} size="sm" />
@@ -170,7 +173,7 @@ function ReplyHeader({ node, ctx }: { node: ReplyNode; ctx: TreeContext }) {
       <span className="text-faint">{ago(node.createdAt)}</span>
       {ctx.solvedReplyId === node.id ? (
         <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-medium text-emerald-300">
-          The answer
+          {t('reply.theAnswer')}
         </span>
       ) : null}
     </div>
@@ -190,6 +193,7 @@ function ReplyActions({
   onEdit: () => void;
 }) {
   const { mark, remove } = useReplyActions(ctx);
+  const { t } = useT();
   const isAnswer = ctx.solvedReplyId === node.id;
   const mine = ctx.me === node.authorId;
   const mayRemove = mine || ctx.mayModerate;
@@ -197,16 +201,16 @@ function ReplyActions({
     <div className="mt-1.5 flex flex-wrap items-center gap-0.5">
       {ctx.mayReply ? (
         <button type="button" className={QUIET} onClick={onReply}>
-          Reply
+          {t('reply.reply')}
           {ctx.drafts.has(replyDraftBox(ctx.threadId, node.id)) ? (
-            <span className="ml-1 text-[10px] text-accent-soft">Draft</span>
+            <span className="ml-1 text-[10px] text-accent-soft">{t('reply.draft')}</span>
           ) : null}
         </button>
       ) : null}
       <CopySpaceLink href={replyHref(ctx.workspaceId, ctx.threadId, node.id)} />
       {mine && ctx.mayReply ? (
         <button type="button" className={QUIET} onClick={onEdit}>
-          Edit
+          {t('rules.edit')}
         </button>
       ) : null}
       {ctx.mayMark ? (
@@ -216,7 +220,7 @@ function ReplyActions({
           disabled={mark.isPending}
           onClick={() => mark.mutate(isAnswer ? null : node.id)}
         >
-          {isAnswer ? 'Not the answer' : 'Mark as the answer'}
+          {isAnswer ? t('reply.notTheAnswer') : t('reply.markAnswer')}
         </button>
       ) : null}
       {mayRemove ? (
@@ -226,7 +230,7 @@ function ReplyActions({
           disabled={remove.isPending}
           onClick={() => remove.mutate(node.id)}
         >
-          Take down
+          {t('reply.takeDown')}
         </button>
       ) : null}
     </div>
@@ -285,6 +289,7 @@ function ReplyBody({
 /** The replies under a reply, behind Hide and Show. */
 function Branch({ node, ctx }: { node: ReplyNode; ctx: TreeContext }) {
   const [hidden, setHidden] = useState(false);
+  const { t, plural } = useT();
   const under = descendants(node);
   if (under === 0) return null;
   return (
@@ -295,7 +300,9 @@ function Branch({ node, ctx }: { node: ReplyNode; ctx: TreeContext }) {
         onClick={() => setHidden(!hidden)}
         className="mb-1 mt-0.5 text-[11px] text-faint hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
       >
-        {hidden ? `Show ${under} more ${under === 1 ? 'reply' : 'replies'}` : 'Hide replies'}
+        {hidden
+          ? plural('reply.showMore', under, { count: String(under) })
+          : t('reply.hideReplies')}
       </button>
       {hidden ? null : <ReplyList nodes={node.children} ctx={ctx} />}
     </div>
@@ -304,8 +311,9 @@ function Branch({ node, ctx }: { node: ReplyNode; ctx: TreeContext }) {
 
 function ReplyItem({ node, ctx }: { node: ReplyNode; ctx: TreeContext }) {
   const [replying, setReplying] = useState(false);
+  const { t } = useT();
   const isAnswer = ctx.solvedReplyId === node.id;
-  const name = ctx.people.get(node.authorId)?.name ?? 'Someone';
+  const name = ctx.people.get(node.authorId)?.name ?? t('spaces.someone');
   return (
     <li id={`reply-${node.id}`} className="scroll-mt-24">
       <div
@@ -322,7 +330,7 @@ function ReplyItem({ node, ctx }: { node: ReplyNode; ctx: TreeContext }) {
               parentId={node.id}
               autoFocus
               onDone={() => setReplying(false)}
-              label={`Reply to ${name}`}
+              label={t('reply.replyToName', { name })}
             />
           </div>
         ) : null}

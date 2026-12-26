@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { type FormEvent, useRef, useState } from 'react';
 import { ApiError, call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { threadDraftBoxes } from '../../lib/kept-draft.ts';
 import { threadHref } from '../../lib/links.ts';
 import { useKeptDraft } from '../../lib/use-kept-draft.ts';
@@ -27,6 +28,7 @@ export function ThreadComposer({
 }) {
   const queryClient = useQueryClient();
   const router = useRouter();
+  const { t } = useT();
   const [open, setOpen] = useState(false);
   const [kind, setKind] = useState<ThreadKind>('question');
   const [title, setTitle] = useState('');
@@ -81,11 +83,11 @@ export function ThreadComposer({
         </span>
         {hasDraft ? (
           <span className="min-w-0 truncate text-muted">
-            Carry on with your draft
+            {t('threadComposer.carryOn')}
             {title.trim() ? <span className="text-faint">: {title.trim()}</span> : null}
           </span>
         ) : (
-          <>Ask a question or share something in {spaceName}</>
+          t('threadComposer.ask', { space: spaceName })
         )}
       </button>
     );
@@ -94,49 +96,53 @@ export function ThreadComposer({
   return (
     <form
       onSubmit={submit}
-      aria-label={`Start a thread in ${spaceName}`}
+      aria-label={t('threadComposer.startIn', { space: spaceName })}
       className="rounded-xl border border-line bg-raised p-4 shadow-sm"
     >
       <fieldset>
-        <legend className="text-xs font-medium text-muted">Kind</legend>
+        <legend className="text-xs font-medium text-muted">{t('threadComposer.kind')}</legend>
         <div className="mt-1.5 flex flex-wrap gap-1.5">
           {(Object.keys(KINDS) as ThreadKind[]).map((id) => (
             <button
               key={id}
               type="button"
               aria-pressed={kind === id}
-              title={KINDS[id].hint}
+              title={t(KINDS[id].hint)}
               onClick={() => setKind(id)}
               className={`rounded-full px-3 py-1 text-xs ring-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${kind === id ? `${KINDS[id].tone} font-medium` : 'text-muted ring-line hover:text-content'}`}
             >
-              {KINDS[id].label}
+              {t(KINDS[id].label)}
             </button>
           ))}
         </div>
-        <p className="mt-1 text-xs text-faint">{KINDS[kind].hint}.</p>
+        <p className="mt-1 text-xs text-faint">{t(KINDS[kind].hint)}.</p>
       </fieldset>
       <label className="mt-3 block text-xs font-medium text-muted">
-        Title
+        {t('publish.title')}
         <input
           className={`${FIELD} mt-1`}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           maxLength={THREAD_TITLE_MAX_LENGTH}
-          placeholder={kind === 'question' ? 'What do you want to know?' : 'Say it in a line'}
+          placeholder={
+            kind === 'question'
+              ? t('threadComposer.questionPlaceholder')
+              : t('threadComposer.titlePlaceholder')
+          }
           required
         />
       </label>
       <AskedBefore workspaceId={workspaceId} title={title} />
       <div className="relative mt-3">
         <label className="block text-xs font-medium text-muted">
-          Details
+          {t('threadComposer.details')}
           <textarea
             ref={details}
             className={`${FIELD} mt-1 min-h-28 resize-y`}
             value={body}
             {...mentionFieldProps(mention, setBody)}
             maxLength={THREAD_BODY_MAX_LENGTH}
-            placeholder="What you tried, what you saw, links, or @name to ask someone"
+            placeholder={t('threadComposer.detailsPlaceholder')}
           />
         </label>
         {mention.menu}
@@ -147,19 +153,19 @@ export function ThreadComposer({
           disabled={start.isPending || !title.trim()}
           className="rounded-lg bg-accent px-3.5 py-2 text-sm font-medium text-accent-contrast transition-[background-color,transform] hover:bg-accent-hover active:scale-[0.98] disabled:opacity-50"
         >
-          {start.isPending ? 'Posting…' : 'Post the thread'}
+          {start.isPending ? t('threadComposer.posting') : t('threadComposer.postThread')}
         </button>
         <button
           type="button"
           onClick={() => setOpen(false)}
           className="text-sm text-muted hover:text-content"
         >
-          Cancel
+          {t('spaces.cancel')}
         </button>
       </div>
       {start.error ? (
         <p role="alert" className="mt-2 text-sm text-danger-soft">
-          {start.error instanceof ApiError ? start.error.message : 'That did not work. Try again.'}
+          {start.error instanceof ApiError ? start.error.message : t('spaces.failed')}
         </p>
       ) : null}
     </form>

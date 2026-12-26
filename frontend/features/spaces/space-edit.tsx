@@ -4,6 +4,7 @@ import { contracts, SPACE_DESCRIPTION_MAX_LENGTH, SPACE_NAME_MAX_LENGTH } from '
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { ApiError, call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { FIELD, type Space, spacesKey } from './spaces-model.ts';
 
 /** Only what was changed, so two admins editing at once keep each other's work. */
@@ -34,6 +35,7 @@ export function SpaceEdit({
   onDone: () => void;
 }) {
   const queryClient = useQueryClient();
+  const { t } = useT();
   const [name, setName] = useState(space.name);
   const [description, setDescription] = useState(space.description);
   const first = useRef<HTMLInputElement>(null);
@@ -59,11 +61,11 @@ export function SpaceEdit({
       onKeyDown={(event) => {
         if (event.key === 'Escape') onDone();
       }}
-      aria-label="Edit the space"
+      aria-label={t('space.edit')}
       className="mt-2 rounded-xl border border-line bg-raised p-4 shadow-sm"
     >
       <label className="block text-xs font-medium text-muted">
-        Name
+        {t('spaces.name')}
         <input
           ref={first}
           className={`${FIELD} mt-1`}
@@ -74,7 +76,7 @@ export function SpaceEdit({
         />
       </label>
       <label className="mt-3 block text-xs font-medium text-muted">
-        What it is for
+        {t('spaces.purpose')}
         <input
           className={`${FIELD} mt-1`}
           value={description}
@@ -88,15 +90,15 @@ export function SpaceEdit({
           disabled={save.isPending || !name.trim()}
           className="rounded-lg bg-accent px-3.5 py-2 text-sm font-medium text-accent-contrast transition-[background-color,transform] hover:bg-accent-hover active:scale-[0.98] disabled:opacity-50"
         >
-          {save.isPending ? 'Saving…' : 'Save'}
+          {save.isPending ? t('space.saving') : t('releases.save')}
         </button>
         <button type="button" onClick={onDone} className="text-sm text-muted hover:text-content">
-          Cancel
+          {t('spaces.cancel')}
         </button>
       </div>
       {save.error ? (
         <p role="alert" className="mt-2 text-sm text-danger-soft">
-          {save.error instanceof ApiError ? save.error.message : 'That did not save. Try again.'}
+          {save.error instanceof ApiError ? save.error.message : t('space.saveFailed')}
         </p>
       ) : null}
     </form>

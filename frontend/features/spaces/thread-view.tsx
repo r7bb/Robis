@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { call, type Member } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { replyDraftBox } from '../../lib/kept-draft.ts';
 import { spaceHref, spacesHref, threadHref } from '../../lib/links.ts';
 import { usePageTitle } from '../../lib/page-title.ts';
@@ -62,6 +63,8 @@ function ThreadWords({
   onDone: () => void;
 }) {
   const author = people.get(thread.authorId);
+  const { t, locale } = useT();
+  const name = author?.name ?? t('spaces.someone');
   return (
     <>
       {editing ? (
@@ -72,17 +75,10 @@ function ThreadWords({
         </h1>
       )}
       <div className="mt-2 flex items-center gap-2 text-xs text-faint">
-        <Avatar
-          name={author?.name ?? 'Someone'}
-          seed={thread.authorId}
-          avatar={author?.avatar ?? null}
-          size="sm"
-        />
+        <Avatar name={name} seed={thread.authorId} avatar={author?.avatar ?? null} size="sm" />
         <span>
-          <span title={personTitle(author?.name ?? 'Someone', factsOf(author), new Date())}>
-            {author?.name ?? 'Someone'}
-          </span>{' '}
-          · {ago(thread.createdAt)} · {repliesLine(thread.replyCount)}
+          <span title={personTitle(name, factsOf(author), new Date())}>{name}</span> ·{' '}
+          {ago(thread.createdAt)} · {repliesLine(thread.replyCount, locale)}
         </span>
         <EditedMark at={thread.editedAt} />
       </div>
@@ -118,6 +114,7 @@ function ThreadArticle({
   onMarkDuplicate: (() => void) | null;
 }) {
   const router = useRouter();
+  const { t } = useT();
   const [editing, setEditing] = useState(false);
   // Only whoever started it changes its words, and not once its space is archived.
   const mayEdit = me === thread.authorId && !thread.spaceArchived;
@@ -185,7 +182,7 @@ function ThreadArticle({
               onClick={() => setEditing(true)}
               className="rounded-md px-2 py-1 text-xs text-muted hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
             >
-              Edit
+              {t('rules.edit')}
             </button>
           ) : null}
           {mayPin ? (
@@ -196,7 +193,7 @@ function ThreadArticle({
               aria-pressed={Boolean(thread.pinnedAt)}
               className="rounded-md px-2 py-1 text-xs text-muted hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50"
             >
-              {thread.pinnedAt ? 'Unpin' : 'Pin to the top'}
+              {thread.pinnedAt ? t('thread.unpin') : t('thread.pin')}
             </button>
           ) : null}
           {onMarkDuplicate ? (
@@ -205,7 +202,7 @@ function ThreadArticle({
               onClick={onMarkDuplicate}
               className="rounded-md px-2 py-1 text-xs text-muted hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
             >
-              Asked before?
+              {t('thread.askedBefore')}
             </button>
           ) : null}
           {mayFile ? (
@@ -222,7 +219,7 @@ function ThreadArticle({
               }
               className="rounded-md px-2 py-1 text-xs text-muted hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
             >
-              Make an issue
+              {t('thread.makeIssue')}
             </button>
           ) : null}
           {mayRemove ? (
@@ -232,7 +229,7 @@ function ThreadArticle({
               disabled={remove.isPending}
               className="rounded-md px-2 py-1 text-xs text-muted hover:bg-surface hover:text-content disabled:opacity-50"
             >
-              Take down the thread
+              {t('thread.takeDown')}
             </button>
           ) : null}
         </div>
@@ -247,13 +244,14 @@ function ThreadArticle({
 }
 
 function AnswerCard({ answer, people }: { answer: Reply; people: ReadonlyMap<string, Member> }) {
+  const { t } = useT();
   return (
     <a
       href={`#reply-${answer.id}`}
       className="mt-4 block rounded-xl bg-emerald-500/10 p-4 ring-1 ring-emerald-400/40 transition-colors hover:bg-emerald-500/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
     >
       <p className="text-xs font-semibold text-emerald-300">
-        Answered by {people.get(answer.authorId)?.name ?? 'someone'}
+        {t('thread.answeredBy', { name: people.get(answer.authorId)?.name ?? t('thread.someone') })}
       </p>
       <p className="mt-1 line-clamp-3 text-sm text-content">{answer.body}</p>
     </a>
@@ -304,11 +302,12 @@ function Loaded({
     solvedReplyId: thread.solvedReplyId,
   };
   const answer = replies.find((r) => r.id === thread.solvedReplyId && !r.deleted);
+  const { t } = useT();
   return (
     <>
-      <nav aria-label="Breadcrumb" className="flex gap-1.5 text-xs text-faint">
+      <nav aria-label={t('top.breadcrumb')} className="flex gap-1.5 text-xs text-faint">
         <Link href={spacesHref(workspaceId)} className="hover:text-content hover:underline">
-          Spaces
+          {t('nav.spaces')}
         </Link>
         <span aria-hidden="true">/</span>
         <Link
@@ -360,21 +359,17 @@ function Loaded({
       {answer ? <AnswerCard answer={answer} people={people} /> : null}
       {ctx.mayReply ? (
         <div className="mt-5">
-          <ReplyBox ctx={ctx} label="Reply to the thread" />
+          <ReplyBox ctx={ctx} label={t('thread.replyTo')} />
         </div>
       ) : null}
       {thread.spaceArchived ? <ArchivedNote what="thread" /> : null}
-      <section aria-label="Replies" className="mt-6">
+      <section aria-label={t('thread.replies')} className="mt-6">
         {tree.length === 0 ? (
-          <p className="text-sm text-faint">No replies yet.</p>
+          <p className="text-sm text-faint">{t('thread.noReplies')}</p>
         ) : (
           <ReplyList nodes={tree} ctx={ctx} />
         )}
-        {truncated ? (
-          <p className="mt-3 text-xs text-faint">
-            The first replies are shown; this thread has more than a page holds.
-          </p>
-        ) : null}
+        {truncated ? <p className="mt-3 text-xs text-faint">{t('thread.truncated')}</p> : null}
       </section>
     </>
   );
@@ -391,14 +386,15 @@ export function ThreadView({ workspaceId, threadId }: { workspaceId: string; thr
   // A link to one reply (from the inbox, search or the leaders) opens at it.
   useScrollToHash(Boolean(page.data));
   usePageTitle(page.data?.thread.title);
+  const { t } = useT();
 
   return (
     <div className="mx-auto w-full max-w-3xl px-6 py-8">
       {page.isError ? (
         <p role="alert" className="text-sm text-muted">
-          This thread could not be loaded. It may have been taken down.{' '}
+          {t('thread.unloaded')}{' '}
           <Link href={spacesHref(workspaceId)} className="text-accent-soft hover:underline">
-            Back to Spaces
+            {t('thread.back')}
           </Link>
         </p>
       ) : page.data ? (

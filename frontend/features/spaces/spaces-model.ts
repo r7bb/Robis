@@ -1,4 +1,7 @@
 import type { contracts, ResponseOf } from '@robis/shared';
+import type { Locale } from '../../lib/i18n/locales.ts';
+import type { MessageKey } from '../../lib/i18n/messages/en.ts';
+import { translate, translatePlural } from '../../lib/i18n/translate.ts';
 
 /**
  * Spaces as the pages hold them: pure, so the reply tree and the words
@@ -19,34 +22,36 @@ export const threadKey = (workspaceId: string, threadId: string) =>
 export const leadersKey = (workspaceId: string, period: LeaderPeriod) =>
   ['spaces-leaders', workspaceId, period] as const;
 
-export const KINDS: Record<ThreadKind, { label: string; hint: string; tone: string }> = {
+/** Each kind of thread: its name and hint as message keys, and its colours. */
+export const KINDS: Record<ThreadKind, { label: MessageKey; hint: MessageKey; tone: string }> = {
   question: {
-    label: 'Question',
-    hint: 'Ask, and mark the reply that solved it',
+    label: 'thread.kind.question',
+    hint: 'thread.hint.question',
     tone: 'bg-sky-500/15 text-sky-300 ring-sky-400/30',
   },
   idea: {
-    label: 'Idea',
-    hint: 'Something worth trying',
+    label: 'thread.kind.idea',
+    hint: 'thread.hint.idea',
     tone: 'bg-amber-500/15 text-amber-300 ring-amber-400/30',
   },
   discussion: {
-    label: 'Discussion',
-    hint: 'Talk it through',
+    label: 'thread.kind.discussion',
+    hint: 'thread.hint.discussion',
     tone: 'bg-violet-500/15 text-violet-300 ring-violet-400/30',
   },
   tip: {
-    label: 'Tip',
-    hint: 'Something that helped you',
+    label: 'thread.kind.tip',
+    hint: 'thread.hint.tip',
     tone: 'bg-emerald-500/15 text-emerald-300 ring-emerald-400/30',
   },
 };
 
-export const SORTS: Record<ThreadSort, string> = {
-  active: 'Active',
-  new: 'New',
-  top: 'Top',
-  unanswered: 'Unanswered',
+/** Each way to sort a space's threads, by the key of its name. */
+export const SORTS: Record<ThreadSort, MessageKey> = {
+  active: 'space.sort.active',
+  new: 'space.sort.new',
+  top: 'space.sort.top',
+  unanswered: 'space.sort.unanswered',
 };
 
 /** The sort named in a space's address, or Active when it names none we know. */
@@ -60,10 +65,10 @@ export function sortedSpaceHref(workspaceId: string, spaceId: string, sort: Thre
   return sort === 'active' ? base : `${base}?sort=${sort}`;
 }
 
-export const PERIODS: Record<LeaderPeriod, string> = {
-  week: 'This week',
-  month: 'This month',
-  all: 'All time',
+export const PERIODS: Record<LeaderPeriod, MessageKey> = {
+  week: 'spaces.period.week',
+  month: 'spaces.period.month',
+  all: 'spaces.period.all',
 };
 
 export type ReplyNode = Reply & { children: ReplyNode[] };
@@ -92,17 +97,21 @@ export function descendants(node: ReplyNode): number {
   return node.children.reduce((sum, child) => sum + 1 + descendants(child), 0);
 }
 
+/** "1 reply", "0 replies": a count of replies, a zero said as a number. */
+export function countReplies(count: number, locale: Locale = 'en'): string {
+  return translatePlural(locale, 'space.replies', count);
+}
+
 /** "3 replies", "1 reply", "No replies yet". */
-export function repliesLine(count: number): string {
-  if (count === 0) return 'No replies yet';
-  return `${count} ${count === 1 ? 'reply' : 'replies'}`;
+export function repliesLine(count: number, locale: Locale = 'en'): string {
+  return count === 0 ? translate(locale, 'space.noReplies') : countReplies(count, locale);
 }
 
 /** "14 helpful · 3 answers", leaving out a zero. */
-export function leaderLine(helpful: number, answers: number): string {
+export function leaderLine(helpful: number, answers: number, locale: Locale = 'en'): string {
   const parts = [
-    helpful > 0 ? `${helpful} helpful` : '',
-    answers > 0 ? `${answers} ${answers === 1 ? 'answer' : 'answers'}` : '',
+    helpful > 0 ? translatePlural(locale, 'spaces.helpfulCount', helpful) : '',
+    answers > 0 ? translatePlural(locale, 'spaces.answers', answers) : '',
   ].filter(Boolean);
   return parts.join(' · ');
 }

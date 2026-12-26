@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Automations, Releases and Spaces speak Spanish',
+    brief:
+      'With Spanish chosen under Account, the Automations page, the Releases page and every space and thread now read in Spanish.',
+    summary:
+      'On Automations, each rule now reads as one sentence in the reader’s language, with statuses and priorities named as the board names them, along with its month of runs, trying it on the last two weeks, the form, what it did lately, webhooks and their deliveries, GitHub, and the workflows with their month in numbers and who approves on each board. On Releases, each release’s day and done count, shipping and renaming it, its notes, its forecast and how that is worked out, the public changelog and a release’s public page follow the language. A space’s page and each thread follow too: kinds, sorts, replies and the answer, following, pinning, editing and taking down, starting a thread, Asked before?, and linked issues. Counts agree with one or many in both languages. Names people wrote, a workflow’s own name and sentence, and GitHub’s names for its settings stay as written. English reads word for word as before.',
+    checked:
+      'A new test checks the rebuilt lines read in English exactly as they did and in Spanish for each, at one and at two. Before the change, the old and new helpers were run side by side over every trigger, condition and action of a rule, its runs and its trial, a workflow’s tallies, a release’s lines and every state of a forecast, and all 11,526 English lines came out the same. The message file test checks every new key has its Spanish with the same placeholders. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Spanish counts agree with one or many',
     brief:
       'In Spanish, a count of one now reads in the singular: “1 vencida”, “1 seleccionada”, “Queda 1”, not the plural. A few English lines read better at one too.',

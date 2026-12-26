@@ -5,7 +5,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AgentBadge, Button, InlineError } from '../../components/ui/primitives.tsx';
 import { Switch } from '../../components/ui/switch.tsx';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { BoardApprovers } from './board-approvers.tsx';
+import { tallyLine } from './workflow-words.ts';
 
 /**
  * Agent workflows on the Automations page: the fixed catalogue, each as a
@@ -30,44 +32,18 @@ const browserZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 /** "On", "Off" or "Paused", as a small pill beside its name. */
 function StateMark({ workflow, allPaused }: { workflow: WorkflowView; allPaused: boolean }) {
+  const { t } = useT();
   const paused = workflow.enabled && (workflow.pausedAt !== null || allPaused);
   const [text, tone] = !workflow.enabled
-    ? ['Off', 'border-line text-faint']
+    ? [t('workflows.off'), 'border-line text-faint']
     : paused
-      ? ['Paused', 'border-line bg-surface text-muted']
-      : ['On', 'border-accent-soft/40 bg-accent/10 text-accent-soft'];
+      ? [t('workflows.paused'), 'border-line bg-surface text-muted']
+      : [t('workflows.on'), 'border-accent-soft/40 bg-accent/10 text-accent-soft'];
   return (
     <span className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${tone}`}>
       {text}
     </span>
   );
-}
-
-/** "3 language model calls this month": shown for the one workflow that can make any. */
-function callsLine({ rewordable, providerCallsThisMonth: calls }: WorkflowView): string | null {
-  if (!rewordable) return null;
-  return `${calls} language model ${calls === 1 ? 'call' : 'calls'} this month`;
-}
-
-/** "Last 30 days: 4 approved, 1 declined, 2 lapsed · 9 runs this month", or nothing yet. */
-function tallyLine(workflow: WorkflowView): string | null {
-  const { proposals, runsThisMonth } = workflow;
-  const answered = [
-    proposals.approved ? `${proposals.approved} approved` : null,
-    proposals.declined ? `${proposals.declined} declined` : null,
-    proposals.expired ? `${proposals.expired} lapsed` : null,
-    proposals.pending ? `${proposals.pending} waiting` : null,
-  ].filter(Boolean);
-  const runs = runsThisMonth
-    ? `${runsThisMonth} ${runsThisMonth === 1 ? 'run' : 'runs'} this month`
-    : null;
-  const parts = [
-    answered.length ? `Proposals in 30 days: ${answered.join(', ')}` : null,
-    runs,
-    callsLine(workflow),
-  ];
-  const said = parts.filter(Boolean).join(' · ');
-  return said || null;
 }
 
 function DirectWrites({
@@ -80,14 +56,13 @@ function DirectWrites({
   onChange: (change: Change) => void;
 }) {
   const id = `direct-${workflow.key}`;
+  const { t } = useT();
   return (
     <div className="mt-3 space-y-2 border-t border-line pt-3">
-      <p className="text-xs text-faint">
-        Without asking first, it may set these. An assignee always waits for a yes.
-      </p>
+      <p className="text-xs text-faint">{t('workflows.direct')}</p>
       <div className="flex items-start justify-between gap-3">
         <span id={`${id}-priority`} className="text-xs text-content">
-          The priority
+          {t('workflows.thePriority')}
         </span>
         <Switch
           checked={workflow.directPriority}
@@ -98,7 +73,7 @@ function DirectWrites({
       </div>
       <div className="flex items-start justify-between gap-3">
         <span id={`${id}-labels`} className="text-xs text-content">
-          Labels
+          {t('workflows.labels')}
         </span>
         <Switch
           checked={workflow.directLabels}
@@ -128,11 +103,12 @@ function Rewording({
   onChange: (change: Change) => void;
 }) {
   const id = `reword-${workflow.key}`;
+  const { t } = useT();
   return (
     <div className="mt-3 space-y-1.5 border-t border-line pt-3">
       <div className="flex items-start justify-between gap-3">
         <span id={id} className="text-xs text-content">
-          Let a language model reword the draft
+          {t('workflows.reword')}
         </span>
         <Switch
           checked={workflow.reword}
@@ -142,12 +118,8 @@ function Rewording({
         />
       </div>
       <p className="max-w-[65ch] text-pretty text-xs leading-relaxed text-faint">
-        Each draft’s text is sent to the language model this server’s operator set up, a third
-        party, within the day’s limit on such calls. The reworded text shows beside the template,
-        marked as generated, and the approver chooses which to post.
-        {providerReady
-          ? null
-          : ' This server has no language model set up, so the template text is used either way.'}
+        {t('workflows.rewordNote')}
+        {providerReady ? null : ` ${t('workflows.noProvider')}`}
       </p>
     </div>
   );
@@ -155,7 +127,8 @@ function Rewording({
 
 /** Its name, state, sentence, agent, any pause note and its month in numbers. */
 function WorkflowFacts({ workflow, allPaused }: { workflow: WorkflowView; allPaused: boolean }) {
-  const tally = tallyLine(workflow);
+  const { t, locale } = useT();
+  const tally = tallyLine(workflow, locale);
   return (
     <div className="min-w-0 flex-1">
       <p className="flex flex-wrap items-center gap-2">
@@ -167,13 +140,14 @@ function WorkflowFacts({ workflow, allPaused }: { workflow: WorkflowView; allPau
       </p>
       {workflow.agent ? (
         <p className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-faint">
-          Runs as <span className="text-muted">{workflow.agent.name}</span> <AgentBadge />
+          {t('workflows.runsAs')} <span className="text-muted">{workflow.agent.name}</span>{' '}
+          <AgentBadge locale={locale} />
         </p>
       ) : null}
       {workflow.key === 'weekly_update' && workflow.enabled ? (
         <p className="mt-1 text-xs text-faint">
-          Fridays from 15:00, {(workflow.zone ?? 'UTC').replace(/_/g, ' ')} time.
-          {workflow.reword ? ' Each draft is also reworded by a language model.' : null}
+          {t('workflows.fridays', { zone: (workflow.zone ?? 'UTC').replace(/_/g, ' ') })}
+          {workflow.reword ? ` ${t('workflows.alsoReworded')}` : null}
         </p>
       ) : null}
       {workflow.pausedAt !== null && workflow.pauseNote ? (
@@ -196,6 +170,7 @@ function WorkflowControls({
   const paused = workflow.pausedAt !== null;
   const keepsClock = workflow.key === 'weekly_update';
   const mine = keepsClock && workflow.enabled ? browserZone() : null;
+  const { t } = useT();
   return (
     <div className="flex shrink-0 flex-wrap gap-1.5">
       {mine && mine !== (workflow.zone ?? 'UTC') ? (
@@ -205,12 +180,12 @@ function WorkflowControls({
           disabled={pending}
           onClick={() => onChange({ zone: mine })}
         >
-          Use my time zone
+          {t('workflows.useMyZone')}
         </Button>
       ) : null}
       {workflow.enabled ? (
         <Button size="sm" disabled={pending} onClick={() => onChange({ paused: !paused })}>
-          {paused ? 'Resume' : 'Pause'}
+          {paused ? t('workflows.resume') : t('workflows.pause')}
         </Button>
       ) : null}
       <Button
@@ -225,7 +200,7 @@ function WorkflowControls({
           })
         }
       >
-        {workflow.enabled ? 'Turn off' : 'Turn on'}
+        {workflow.enabled ? t('automations.turnOff') : t('automations.turnOn')}
       </Button>
     </div>
   );
@@ -298,24 +273,23 @@ export function WorkflowsPanel({
     onSuccess: () => client.invalidateQueries({ queryKey: KEY(workspaceId) }),
   });
   const data = list.data;
+  const { t } = useT();
 
   return (
     <section aria-labelledby="workflows-heading" className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 id="workflows-heading" className="text-sm font-semibold text-content">
-            Workflows
+            {t('workflows.heading')}
           </h2>
           <p className="mt-1 max-w-[65ch] text-xs leading-relaxed text-faint">
-            Agents that follow a fixed set of steps, each as a member of its own. Comments and
-            nudges go straight out; a change waits for a person to approve it, unless an admin let
-            it set priority or labels.
+            {t('workflows.lead')}
           </p>
         </div>
         {canManage && data ? (
           <div className="flex items-center gap-2">
             <span id="pause-all" className="text-xs text-muted">
-              Pause all
+              {t('workflows.pauseAll')}
             </span>
             <Switch
               checked={data.allPaused}
@@ -328,10 +302,10 @@ export function WorkflowsPanel({
       </div>
       {list.isError ? (
         <p role="alert" className="text-sm text-muted">
-          The workflows could not be loaded. Try again in a moment.
+          {t('workflows.unloaded')}
         </p>
       ) : !data ? (
-        <p className="text-sm text-faint">Loading…</p>
+        <p className="text-sm text-faint">{t('automations.loading')}</p>
       ) : (
         <ul className="space-y-2.5">
           {data.workflows.map((workflow) => (

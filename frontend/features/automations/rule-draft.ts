@@ -1,4 +1,7 @@
 import type { AutomationAction, AutomationCondition } from '@robis/shared';
+import type { Locale } from '../../lib/i18n/locales.ts';
+import type { MessageKey } from '../../lib/i18n/messages/en.ts';
+import { translate } from '../../lib/i18n/translate.ts';
 import type { Rule } from './rule-model.ts';
 
 /**
@@ -96,10 +99,19 @@ export function draftOf(
   };
 }
 
-export const ACTION_HINTS: Partial<Record<AutomationAction['kind'], string>> = {
-  set_status: 'TODO, IN_PROGRESS, IN_REVIEW, DONE or CANCELED',
-  set_priority: 'NONE, LOW, MEDIUM, HIGH or URGENT',
-  comment: 'What the comment says',
-  notify: 'What the assignee is told',
-  webhook: 'https://…',
+const ACTION_HINTS: Partial<Record<AutomationAction['kind'], MessageKey>> = {
+  set_status: 'rule.hint.status',
+  set_priority: 'rule.hint.priority',
+  comment: 'rule.hint.comment',
+  notify: 'rule.hint.notify',
 };
+
+/** What the action's free field asks for, as its placeholder; none for assigning. */
+export function actionHint(
+  kind: AutomationAction['kind'],
+  locale: Locale = 'en',
+): string | undefined {
+  if (kind === 'webhook') return 'https://…';
+  const key = ACTION_HINTS[kind];
+  return key ? translate(locale, key) : undefined;
+}

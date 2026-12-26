@@ -76,6 +76,15 @@ health), the Activity page, every line of activity there, on a profile and
 in the security trail (`lib/audit-events.ts`, given the language, with a
 status, role or health named as the screens name it), the security page
 (the chain check, the Who and What filters, the export and each entry),
+the Automations page (each rule as one sentence with its month of runs,
+trying a rule, the rule form, what a rule did lately, webhooks with their
+deliveries, GitHub, and the workflows with their month in numbers and who
+approves on each board), the Releases page (each release with its day and
+how much is done, shipping, renaming, its notes, its forecast and how that
+is worked out, the public changelog and a release's public page), a
+space's page and each thread (kinds, sorts, replies with the answer marked,
+following, pinning, editing and taking down, starting a thread, Asked
+before?, linked issues and marking a thread asked before),
 the Agent and Rule marks beside a name, the names of the roles wherever a
 badge or picker shows them (`lib/role-label.ts`, given the language), the
 sidebar's Theme, the names of the statuses and priorities, which every
@@ -92,7 +101,14 @@ names, keys, titles and a workflow's own name as they were written, and
 the security page shows why a check failed or where the chain broke as the
 server says it, in English. The public request form itself stays in
 English, as do messages the server sends back and the command palette's
-names for the account page's sections. Code that looks for something on the page never
+names for the account page's sections. On the Automations page a
+workflow's name, its sentence and why it paused come from the server as
+written, and GitHub's own names for its settings (Settings, Webhooks,
+Payload URL, Pull requests) stay as GitHub shows them; a cycle's forecast
+still reads in English though a release's follows the language, and why
+a release's public words are refused (a title missing, a web address)
+comes in English. The card over a person's name (their local time and
+time away) stays in English everywhere. Code that looks for something on the page never
 goes by its words, which change with the language: the board's new issue
 field is found by `data-new-issue`, the delete button by `data-delete-kind`,
 an issue's comment box by `data-comment-box`, the People page's invite

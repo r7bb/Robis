@@ -4,6 +4,7 @@ import { can, contracts, type Role } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 
 const QUIET =
   'min-h-6 whitespace-nowrap rounded-md px-2 py-1 text-xs text-muted hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:opacity-50';
@@ -41,6 +42,7 @@ export function ChangelogSwitch({
   });
   const [asking, setAsking] = useState(false);
   const keep = useRef<HTMLButtonElement>(null);
+  const { t } = useT();
   useEffect(() => {
     if (asking) keep.current?.focus();
   }, [asking]);
@@ -52,22 +54,22 @@ export function ChangelogSwitch({
 
   return (
     <section
-      aria-label="Public changelog"
+      aria-label={t('changelog.heading')}
       className="rounded-xl border border-line/70 bg-raised px-4 py-3 shadow-card"
     >
       <div className="flex flex-wrap items-center gap-3">
-        <h2 className="text-sm font-semibold text-content">Public changelog</h2>
+        <h2 className="text-sm font-semibold text-content">{t('changelog.heading')}</h2>
         {path ? (
           <>
             <a href={path} target="_blank" rel="noreferrer" className={QUIET}>
-              Open it
+              {t('changelog.open')}
             </a>
             <button
               type="button"
               className={QUIET}
               onClick={() => navigator.clipboard.writeText(`${window.location.origin}${path}`)}
             >
-              Copy its address
+              {t('changelog.copy')}
             </button>
             {canPublish && !asking ? (
               <button
@@ -75,7 +77,7 @@ export function ChangelogSwitch({
                 className={`${QUIET} -mr-2 ml-auto`}
                 onClick={() => setAsking(true)}
               >
-                Turn off…
+                {t('changelog.turnOffAsk')}
               </button>
             ) : null}
           </>
@@ -86,23 +88,17 @@ export function ChangelogSwitch({
             disabled={turnOn.isPending}
             onClick={() => turnOn.mutate()}
           >
-            {turnOn.isPending ? 'Turning on…' : 'Turn on'}
+            {turnOn.isPending ? t('changelog.turningOn') : t('automations.turnOn')}
           </button>
         )}
       </div>
-      <p className="mt-1 text-xs text-muted">
-        {path
-          ? 'Every release whose notes you published, newest first, on one page anyone with the address can read. It is not listed anywhere.'
-          : 'One page with every release whose notes you published, for people outside the workspace. Only published notes appear on it.'}
-      </p>
+      <p className="mt-1 text-xs text-muted">{path ? t('changelog.on') : t('changelog.off')}</p>
       {asking ? (
         <fieldset className="mt-2 flex flex-wrap items-center justify-end gap-2">
-          <legend className="sr-only">Turn the public changelog off</legend>
-          <span className="text-xs text-muted">
-            Turn it off? Its address stops working at once.
-          </span>
+          <legend className="sr-only">{t('changelog.turnOffLegend')}</legend>
+          <span className="text-xs text-muted">{t('changelog.turnOffQuestion')}</span>
           <button ref={keep} type="button" className={QUIET} onClick={() => setAsking(false)}>
-            Keep it on
+            {t('changelog.keep')}
           </button>
           <button
             type="button"
@@ -110,7 +106,7 @@ export function ChangelogSwitch({
             disabled={turnOff.isPending}
             onClick={() => turnOff.mutate(undefined, { onSettled: () => setAsking(false) })}
           >
-            Turn it off
+            {t('changelog.turnOff')}
           </button>
         </fieldset>
       ) : null}

@@ -6,6 +6,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { EmptyView } from '../../components/empty-view.tsx';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { carriedRule } from '../sandbox/carried-rule.ts';
 import { useInSandbox } from '../sandbox/use-in-sandbox.ts';
 import { actionOf, conditionsOf, type Draft, draftOf, START } from './rule-draft.ts';
@@ -23,12 +24,16 @@ import { RuleRuns } from './rule-runs.tsx';
 const KEY = (workspaceId: string) => ['automations', workspaceId] as const;
 
 function useNames(workspaceId: string) {
+  const { t } = useT();
   const members = useQuery({
     queryKey: ['members', workspaceId],
     queryFn: () => call(contracts['members.list'], { params: { workspaceId } }),
   });
   const list = (members.data?.members ?? []) as Member[];
-  return { list, nameOf: (id: string) => list.find((m) => m.userId === id)?.name ?? 'someone' };
+  return {
+    list,
+    nameOf: (id: string) => list.find((m) => m.userId === id)?.name ?? t('rule.someone'),
+  };
 }
 
 /** A draft as the body of a rule, new or changed. */
@@ -40,17 +45,18 @@ const ruleBody = (draft: Draft) => ({
 });
 
 function RuleSummary({ rule, nameOf }: { rule: Rule; nameOf: (id: string) => string }) {
-  const runs = runsLine(rule.runs);
+  const { t, locale } = useT();
+  const runs = runsLine(rule.runs, locale);
   return (
     <div className="min-w-0">
       <p className="text-sm font-medium text-content">{rule.name}</p>
       <p className="mt-0.5 text-pretty text-xs leading-relaxed text-muted">
-        {ruleSentence(rule, nameOf)}
+        {ruleSentence(rule, nameOf, locale)}
       </p>
       {runs ? <p className="mt-1 text-xs text-faint">{runs}</p> : null}
       {rule.action.kind === 'webhook' && rule.action.secret ? (
         <p className="mt-1 break-all font-mono text-[11px] text-faint">
-          Signing secret: {rule.action.secret}
+          {t('rules.signingSecret', { secret: rule.action.secret })}
         </p>
       ) : null}
     </div>
@@ -70,6 +76,7 @@ function EditRule({
   members: Member[];
   onDone: () => void;
 }) {
+  const { t } = useT();
   const client = useQueryClient();
   const save = useMutation({
     mutationFn: (next: Draft) =>
@@ -88,14 +95,14 @@ function EditRule({
       members={members}
       initial={draft}
       id={`edit-rule-${rule.id}`}
-      heading={`Change “${rule.name}”`}
-      saveLabel="Save the rule"
+      heading={t('rules.change', { name: rule.name })}
+      saveLabel={t('rules.save')}
       saving={save.isPending}
       error={save.error}
       onSave={(next) => save.mutate(next)}
       extra={
         <button type="button" className={QUIET} onClick={onDone}>
-          Cancel
+          {t('rules.cancel')}
         </button>
       }
     />
@@ -113,6 +120,7 @@ function RuleRow({
   nameOf: (id: string) => string;
   members: Member[];
 }) {
+  const { t } = useT();
   const client = useQueryClient();
   const refresh = () => client.invalidateQueries({ queryKey: KEY(workspaceId) });
   const toggle = useMutation({
@@ -161,11 +169,11 @@ function RuleRow({
             aria-controls={open ? `rule-runs-${rule.id}` : undefined}
             onClick={() => setOpen((value) => !value)}
           >
-            What it did
+            {t('rules.whatItDid')}
           </button>
           {draft ? (
             <button type="button" className={QUIET} onClick={() => setEditing(true)}>
-              Edit
+              {t('rules.edit')}
             </button>
           ) : null}
           {sandbox ? null : (
@@ -175,7 +183,7 @@ function RuleRow({
               disabled={toggle.isPending}
               onClick={() => toggle.mutate()}
             >
-              {rule.enabled ? 'Turn off' : 'Turn on'}
+              {rule.enabled ? t('automations.turnOff') : t('automations.turnOn')}
             </button>
           )}
           <button
@@ -184,7 +192,7 @@ function RuleRow({
             disabled={remove.isPending}
             onClick={() => remove.mutate()}
           >
-            Delete
+            {t('rules.delete')}
           </button>
         </div>
       </div>
@@ -203,6 +211,7 @@ function RuleRow({
 }
 
 function NewRule({ workspaceId, members }: { workspaceId: string; members: Member[] }) {
+  const { t } = useT();
   const client = useQueryClient();
   const router = useRouter();
   const pathname = usePathname();
@@ -223,8 +232,8 @@ function NewRule({ workspaceId, members }: { workspaceId: string; members: Membe
       members={members}
       initial={carried ?? START}
       id="new-rule"
-      heading={carried ? 'A new rule, brought with you' : 'A new rule'}
-      saveLabel="Add the rule"
+      heading={carried ? t('rules.newCarried') : t('rules.new')}
+      saveLabel={t('rules.add')}
       saving={create.isPending}
       error={create.error}
       onSave={(draft, done) =>
@@ -249,11 +258,12 @@ export function RulesView({ workspaceId }: { workspaceId: string }) {
     queryFn: () => call(contracts['automations.list'], { params: { workspaceId } }),
   });
   const { list, nameOf } = useNames(workspaceId);
+  const { t } = useT();
   return (
     <div className="space-y-5">
       {rules.isError ? (
         <p role="alert" className="text-sm text-muted">
-          The rules could not be loaded. Try again in a moment.
+          {t('rules.unloaded')}
         </p>
       ) : (rules.data?.rules ?? []).length === 0 && !rules.isPending ? (
         <EmptyView view="rules" workspaceId={workspaceId} />
@@ -271,12 +281,7 @@ export function RulesView({ workspaceId }: { workspaceId: string }) {
         </ul>
       )}
       <NewRule workspaceId={workspaceId} members={list} />
-      <p className="max-w-[65ch] text-xs leading-relaxed text-faint">
-        Rules run a moment after the change, once each, and the activity feed names the rule. A rule
-        never acts on its own change, and rules setting each other off stop three deep. A webhook
-        sends only the ids of what happened, signed with the secret shown on its rule, and never to
-        an address inside a private network.
-      </p>
+      <p className="max-w-[65ch] text-xs leading-relaxed text-faint">{t('rules.note')}</p>
     </div>
   );
 }

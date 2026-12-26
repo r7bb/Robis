@@ -7,25 +7,17 @@ import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { DeleteButton } from '../../components/delete-button.tsx';
 import { WordedDate } from '../../components/ui/worded-date.tsx';
 import { call } from '../../lib/api.ts';
-import { dayLine } from '../../lib/i18n/format.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { boardHref, issueHref } from '../../lib/links.ts';
 import { useMyId } from '../../lib/use-people.ts';
 import { ChangelogSwitch } from './changelog-switch.tsx';
 import { PublishPanel } from './publish-panel.tsx';
 import { ReleaseForecast } from './release-forecast.tsx';
+import { doneLine, whenLine } from './release-words.ts';
 import { type Release, releasesKey, useReleases } from './use-releases.ts';
-
-/** What an empty day field says: the day is a hope, and can be left out. */
-const AIM_WORDS = 'Aim for a day';
 
 const FIELD =
   'rounded-md border border-line bg-surface px-2 py-1 text-sm text-content outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60';
-
-/** "Aimed at Tue 15 Dec", "Shipped Tue 15 Dec", or "No day set". */
-function whenLine(release: Release): string {
-  if (release.shippedAt) return `Shipped ${dayLine(release.shippedAt.slice(0, 10))}`;
-  return release.targetOn ? `Aimed at ${dayLine(release.targetOn)}` : 'No day set';
-}
 
 /**
  * Releases: versions of the work gathered from every board. Each shows
@@ -43,16 +35,14 @@ export function ReleasesView({
   const [opened, setOpened] = useState<string | null>(null);
   const canPlan = Boolean(role) && can(role!, 'issue:update');
   const list = releases.data?.releases ?? [];
+  const { t } = useT();
 
   return (
     <div className="space-y-6">
       <ChangelogSwitch workspaceId={workspaceId} role={role} />
       {canPlan ? <NewRelease workspaceId={workspaceId} /> : null}
       {releases.isSuccess && list.length === 0 ? (
-        <p className="text-sm text-faint">
-          No releases yet. Plan one, then put issues from any board in it from the issue’s Release
-          field.
-        </p>
+        <p className="text-sm text-faint">{t('releases.none')}</p>
       ) : null}
       <ul className="space-y-2">
         {list.map((release) => (
@@ -83,6 +73,7 @@ function ReleaseRow({
 }) {
   const counted = release.total - release.canceled;
   const share = counted > 0 ? Math.round((release.done / counted) * 100) : 0;
+  const { locale } = useT();
   return (
     <button
       type="button"
@@ -93,7 +84,7 @@ function ReleaseRow({
       <span className="flex flex-wrap items-baseline justify-between gap-2">
         <span className="text-sm font-medium text-content">{release.name}</span>
         <span className="text-xs tabular-nums text-faint">
-          {whenLine(release)} · {release.done} of {counted} done
+          {whenLine(release, locale)} · {doneLine(release, locale)}
         </span>
       </span>
       <span aria-hidden="true" className="mt-2 block h-1 rounded-full bg-surface">
@@ -182,6 +173,7 @@ function ReleaseDetail({
   const issues = detail.data?.issues ?? [];
   const failed = ship.error ?? takeAway.error;
   const open = release.total - release.done - release.canceled;
+  const { t } = useT();
 
   return (
     <div className="space-y-3 border-t border-line/60 px-4 py-3">
@@ -189,7 +181,7 @@ function ReleaseDetail({
         <ReleaseIssues workspaceId={workspaceId} releaseId={release.id} issues={issues} />
       ) : null}
       {detail.isSuccess && issues.length === 0 ? (
-        <p className="text-xs text-faint">Nothing in it yet.</p>
+        <p className="text-xs text-faint">{t('releases.empty')}</p>
       ) : null}
       {release.shippedAt ? null : (
         <ReleaseForecast workspaceId={workspaceId} releaseId={release.id} open={open} />
@@ -208,11 +200,7 @@ function ReleaseDetail({
         <DeleteButton
           name={release.name}
           kind="release"
-          cascade={
-            release.notes
-              ? 'Its issues stay where they are, in no release. Its release notes, and any public page of them, go with it.'
-              : 'Its issues stay where they are, in no release.'
-          }
+          cascade={release.notes ? t('releases.cascadeNotes') : t('releases.cascade')}
           allowed={mayTakeAway}
           onConfirm={async () => {
             await takeAway.mutateAsync();
@@ -233,6 +221,7 @@ function ReleaseDetail({
 function ShipButton({ name, onShip, busy }: { name: string; onShip: () => void; busy: boolean }) {
   const [asking, setAsking] = useState(false);
   const notYet = useRef<HTMLButtonElement>(null);
+  const { t } = useT();
   // The question replaces the button: focus goes to its safe answer, as a dialog's would.
   useEffect(() => {
     if (asking) notYet.current?.focus();
@@ -244,15 +233,15 @@ function ShipButton({ name, onShip, busy }: { name: string; onShip: () => void; 
         onClick={() => setAsking(true)}
         className="rounded-md bg-accent px-3 py-1 text-xs font-medium text-accent-contrast hover:bg-accent-hover"
       >
-        Ship it
+        {t('releases.ship')}
       </button>
     );
   }
   return (
     <fieldset className="flex min-w-0 flex-wrap items-center justify-end gap-2">
-      <legend className="sr-only">Ship {name}</legend>
+      <legend className="sr-only">{t('releases.shipName', { name })}</legend>
       <span aria-live="polite" className="min-w-0 flex-1 basis-60 text-right text-xs text-muted">
-        Ship {name} now? Its notes are written and it takes no more issues.
+        {t('releases.shipAsk', { name })}
       </span>
       <span className="flex shrink-0 gap-2">
         <button
@@ -261,7 +250,7 @@ function ShipButton({ name, onShip, busy }: { name: string; onShip: () => void; 
           onClick={() => setAsking(false)}
           className="whitespace-nowrap rounded-md px-2 py-1 text-xs text-faint hover:text-content"
         >
-          Not yet
+          {t('releases.notYet')}
         </button>
         <button
           type="button"
@@ -269,7 +258,7 @@ function ShipButton({ name, onShip, busy }: { name: string; onShip: () => void; 
           onClick={onShip}
           className="whitespace-nowrap rounded-md bg-accent px-3 py-1 text-xs font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-50"
         >
-          Ship now
+          {t('releases.shipNow')}
         </button>
       </span>
     </fieldset>
@@ -280,6 +269,7 @@ function ShipButton({ name, onShip, busy }: { name: string; onShip: () => void; 
 function EditRelease({ workspaceId, release }: { workspaceId: string; release: Release }) {
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState(false);
+  const { t } = useT();
   const [name, setName] = useState(release.name);
   const [targetOn, setTargetOn] = useState(release.targetOn ?? '');
   const save = useMutation({
@@ -310,20 +300,20 @@ function EditRelease({ workspaceId, release }: { workspaceId: string; release: R
         }}
         className="rounded px-1 text-xs text-muted hover:text-content"
       >
-        Rename or move its day
+        {t('releases.rename')}
       </button>
     );
   }
   return (
     <form
       onSubmit={submit}
-      aria-label={`Change ${release.name}`}
+      aria-label={t('releases.change', { name: release.name })}
       className="flex flex-wrap items-center gap-2"
     >
       <input
         value={name}
         onChange={(event) => setName(event.target.value)}
-        aria-label="Release name"
+        aria-label={t('releases.name')}
         name="release-name"
         autoComplete="off"
         maxLength={80}
@@ -333,9 +323,9 @@ function EditRelease({ workspaceId, release }: { workspaceId: string; release: R
       <WordedDate
         box="flex-1 sm:flex-none"
         value={targetOn}
-        words={AIM_WORDS}
+        words={t('releases.aimForDay')}
         onChange={(event) => setTargetOn(event.target.value)}
-        aria-label="Aimed at"
+        aria-label={t('releases.aimedAt')}
         className={FIELD}
       />
       <button
@@ -343,14 +333,14 @@ function EditRelease({ workspaceId, release }: { workspaceId: string; release: R
         onClick={() => setEditing(false)}
         className="text-xs text-faint hover:text-content"
       >
-        Cancel
+        {t('rules.cancel')}
       </button>
       <button
         type="submit"
         disabled={!name.trim() || save.isPending}
         className="whitespace-nowrap rounded-md bg-accent px-3 py-1 text-xs font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-50"
       >
-        Save
+        {t('releases.save')}
       </button>
       {save.isError ? (
         <p role="alert" className="basis-full text-xs text-danger-soft">
@@ -363,13 +353,14 @@ function EditRelease({ workspaceId, release }: { workspaceId: string; release: R
 
 function ReleaseNotes({ notes }: { notes: string }) {
   const [copied, setCopied] = useState(false);
+  const { t } = useT();
   return (
     <section
-      aria-label="Release notes"
+      aria-label={t('releases.notes')}
       className="rounded-lg border border-line/60 bg-surface/60 p-3"
     >
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-xs font-medium text-content">Release notes</h2>
+        <h2 className="text-xs font-medium text-content">{t('releases.notes')}</h2>
         <button
           type="button"
           onClick={() =>
@@ -380,7 +371,7 @@ function ReleaseNotes({ notes }: { notes: string }) {
           }
           className="rounded px-1.5 text-[11px] text-muted hover:text-content"
         >
-          {copied ? 'Copied' : 'Copy'}
+          {copied ? t('copy.copied') : t('webhooks.copy')}
         </button>
       </div>
       <pre className="mt-2 whitespace-pre-wrap break-words font-sans text-xs text-muted">
@@ -394,6 +385,7 @@ function NewRelease({ workspaceId }: { workspaceId: string }) {
   const queryClient = useQueryClient();
   const [name, setName] = useState('');
   const [targetOn, setTargetOn] = useState('');
+  const { t } = useT();
   const plan = useMutation({
     mutationFn: () =>
       call(contracts['releases.create'], {
@@ -419,16 +411,16 @@ function NewRelease({ workspaceId }: { workspaceId: string }) {
   return (
     <form
       onSubmit={submit}
-      aria-label="Plan a release"
+      aria-label={t('releases.planA')}
       className="flex flex-wrap items-center gap-2"
     >
       <input
         value={name}
         onChange={(event) => setName(event.target.value)}
-        aria-label="Release name"
+        aria-label={t('releases.name')}
         name="release-name"
         autoComplete="off"
-        placeholder="Version 2.0"
+        placeholder={t('releases.placeholder')}
         maxLength={80}
         // A row of its own on a phone, rather than squeezed beside the date.
         // One height for the three, since a date field sets its own otherwise.
@@ -437,9 +429,9 @@ function NewRelease({ workspaceId }: { workspaceId: string }) {
       <WordedDate
         box="flex-1 sm:flex-none"
         value={targetOn}
-        words={AIM_WORDS}
+        words={t('releases.aimForDay')}
         onChange={(event) => setTargetOn(event.target.value)}
-        aria-label="Aimed at"
+        aria-label={t('releases.aimedAt')}
         className={`${FIELD} h-9`}
       />
       <button
@@ -447,7 +439,7 @@ function NewRelease({ workspaceId }: { workspaceId: string }) {
         disabled={!name.trim() || plan.isPending}
         className="h-9 whitespace-nowrap rounded-md bg-accent px-3 text-sm font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-50"
       >
-        Plan release
+        {t('releases.plan')}
       </button>
       {plan.isError ? (
         <p role="alert" className="basis-full text-xs text-danger-soft">

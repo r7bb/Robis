@@ -2,9 +2,10 @@
 
 import Link from 'next/link';
 import { type FormEvent, type ReactNode, useState } from 'react';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { useInSandbox } from '../sandbox/use-in-sandbox.ts';
-import { ACTION_HINTS, conditionsOf, type Draft } from './rule-draft.ts';
-import { TRIGGER_LABELS } from './rule-model.ts';
+import { actionHint, conditionsOf, type Draft } from './rule-draft.ts';
+import { TRIGGERS, triggerLabel } from './rule-model.ts';
 import { TryRule } from './try-rule.tsx';
 
 /**
@@ -48,9 +49,12 @@ function ActionValue({
   members: Member[];
   set: (fields: Partial<Draft>) => void;
 }) {
+  const { t, locale } = useT();
   return (
     <div className="block text-xs text-faint sm:col-span-2">
-      <label htmlFor={`${id}-action-value`}>{draft.action === 'assign' ? 'To' : 'With'}</label>
+      <label htmlFor={`${id}-action-value`}>
+        {draft.action === 'assign' ? t('ruleForm.to') : t('ruleForm.with')}
+      </label>
       {draft.action === 'assign' ? (
         <select
           id={`${id}-action-value`}
@@ -58,7 +62,7 @@ function ActionValue({
           value={draft.text}
           onChange={(e) => set({ text: e.target.value })}
         >
-          <option value="">nobody</option>
+          <option value="">{t('rule.nobody')}</option>
           {members.map((m) => (
             <option key={m.userId} value={m.userId}>
               {m.name}
@@ -69,7 +73,7 @@ function ActionValue({
         <input
           id={`${id}-action-value`}
           className={FIELD}
-          placeholder={ACTION_HINTS[draft.action]}
+          placeholder={actionHint(draft.action, locale)}
           value={draft.text}
           onChange={(e) => set({ text: e.target.value })}
         />
@@ -79,38 +83,39 @@ function ActionValue({
 }
 
 function WhenFields({ draft, set }: { draft: Draft; set: (fields: Partial<Draft>) => void }) {
+  const { t, locale } = useT();
   return (
     <div className="grid gap-3 sm:grid-cols-3">
       <label className="block text-xs text-faint">
-        When
+        {t('ruleForm.when')}
         <select
           className={FIELD}
           value={draft.trigger}
           onChange={(e) => set({ trigger: e.target.value as Draft['trigger'] })}
         >
-          {Object.entries(TRIGGER_LABELS).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
+          {TRIGGERS.map((trigger) => (
+            <option key={trigger} value={trigger}>
+              {triggerLabel(trigger, locale)}
             </option>
           ))}
         </select>
       </label>
       <label className="block text-xs text-faint">
-        And its
+        {t('ruleForm.andIts')}
         <select
           className={FIELD}
           value={draft.field}
           onChange={(e) => set({ field: e.target.value as Draft['field'] })}
         >
-          <option value="">(no condition)</option>
-          <option value="status">status is</option>
-          <option value="priority">priority is</option>
-          <option value="label">label is</option>
-          <option value="title">title is</option>
+          <option value="">{t('ruleForm.noCondition')}</option>
+          <option value="status">{t('ruleForm.statusIs')}</option>
+          <option value="priority">{t('ruleForm.priorityIs')}</option>
+          <option value="label">{t('ruleForm.labelIs')}</option>
+          <option value="title">{t('ruleForm.titleIs')}</option>
         </select>
       </label>
       <label className="block text-xs text-faint">
-        Value
+        {t('ruleForm.value')}
         <input
           className={FIELD}
           disabled={!draft.field}
@@ -127,6 +132,7 @@ export function RuleForm(props: Props) {
     props;
   const [draft, setDraft] = useState<Draft>(initial);
   const sandbox = useInSandbox();
+  const { t } = useT();
   const set = (fields: Partial<Draft>) => setDraft((current) => ({ ...current, ...fields }));
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -142,7 +148,7 @@ export function RuleForm(props: Props) {
         {heading}
       </h2>
       <label className="block text-xs text-faint">
-        Name
+        {t('ruleForm.name')}
         <input
           className={FIELD}
           required
@@ -154,18 +160,18 @@ export function RuleForm(props: Props) {
       <WhenFields draft={draft} set={set} />
       <div className="grid gap-3 sm:grid-cols-3">
         <label className="block text-xs text-faint">
-          Then
+          {t('ruleForm.then')}
           <select
             className={FIELD}
             value={draft.action}
             onChange={(e) => set({ action: e.target.value as Draft['action'], text: '' })}
           >
-            <option value="set_priority">set the priority</option>
-            <option value="set_status">set the status</option>
-            <option value="assign">assign it</option>
-            <option value="comment">comment on it</option>
-            <option value="notify">tell its assignee</option>
-            <option value="webhook">send a webhook</option>
+            <option value="set_priority">{t('ruleForm.setPriority')}</option>
+            <option value="set_status">{t('ruleForm.setStatus')}</option>
+            <option value="assign">{t('ruleForm.assign')}</option>
+            <option value="comment">{t('rule.action.comment')}</option>
+            <option value="notify">{t('rule.action.tellAssignee')}</option>
+            <option value="webhook">{t('ruleForm.webhook')}</option>
           </select>
         </label>
         <ActionValue id={id} draft={draft} members={members} set={set} />
@@ -184,11 +190,11 @@ export function RuleForm(props: Props) {
       ) : null}
       {sandbox ? (
         <p className="max-w-[65ch] text-pretty text-xs leading-relaxed text-muted">
-          A sandbox can try a rule but not save one, since a rule acts on its own.{' '}
+          {t('ruleForm.sandbox')}{' '}
           <Link href="/login?mode=register" className="text-content underline underline-offset-2">
-            Create an account
+            {t('ruleForm.createAccount')}
           </Link>{' '}
-          to add rules.
+          {t('ruleForm.toAddRules')}
         </p>
       ) : (
         <div className="flex flex-wrap items-center gap-2">

@@ -6,6 +6,7 @@ import { RulesView } from '../../../../../features/automations/rules-view.tsx';
 import { WebhooksPanel } from '../../../../../features/automations/webhooks-panel.tsx';
 import { WorkflowsPanel } from '../../../../../features/workflows/workflows-panel.tsx';
 import { PageFrame, useWorkspaceRole } from '../../../../../features/workspace/page-frame.tsx';
+import { useT } from '../../../../../lib/i18n/locale-context.tsx';
 
 /**
  * Agent workflows for everyone to read, then automation rules (B9) and
@@ -14,15 +15,13 @@ import { PageFrame, useWorkspaceRole } from '../../../../../features/workspace/p
 export default function AutomationsPage() {
   const { workspaceId, role } = useWorkspaceRole();
   const manages = role ? can(role, 'automation:manage') : false;
+  const { t } = useT();
   return (
-    <PageFrame
-      title="Automations"
-      lead="Workflows run by agents, rules that do one thing when something happens to an issue, webhooks that tell another system, and GitHub pull requests on issues."
-    >
+    <PageFrame title={t('nav.automations')} lead={t('automations.lead')}>
       <div className="space-y-12">
         {role ? <WorkflowsPanel workspaceId={workspaceId} canManage={manages} /> : null}
         {role && !manages ? (
-          <p className="text-sm text-muted">Only administrators manage rules and webhooks.</p>
+          <p className="text-sm text-muted">{t('automations.adminsOnly')}</p>
         ) : (
           <>
             <RulesView workspaceId={workspaceId} />

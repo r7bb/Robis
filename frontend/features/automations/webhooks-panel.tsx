@@ -6,6 +6,8 @@ import { type FormEvent, useState } from 'react';
 import { DeleteButton } from '../../components/delete-button.tsx';
 import { Button, InlineError } from '../../components/ui/primitives.tsx';
 import { ApiError, call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
+import type { MessageKey } from '../../lib/i18n/messages/en.ts';
 
 /**
  * Outgoing webhooks (C7), for admins: an https address and the events it
@@ -13,54 +15,61 @@ import { ApiError, call } from '../../lib/api.ts';
  * carry ids, never words; see How it works for checking a signature.
  */
 
-const EVENT_TEXT: Record<WebhookEvent, string> = {
-  'issue.created': 'An issue is filed',
-  'issue.updated': 'An issue is changed',
-  'issue.status_changed': 'An issue moves',
-  'issue.deleted': 'An issue is deleted',
-  'comment.created': 'A comment is left',
-  'project.created': 'A board is made',
-  'document.created': 'A document is made',
-  'meeting.created': 'A meeting is scheduled',
-  'member.joined': 'Someone joins',
-  'member.removed': 'Someone is removed',
+const EVENT_TEXT: Record<WebhookEvent, MessageKey> = {
+  'issue.created': 'webhooks.event.issueCreated',
+  'issue.updated': 'webhooks.event.issueUpdated',
+  'issue.status_changed': 'webhooks.event.issueMoved',
+  'issue.deleted': 'webhooks.event.issueDeleted',
+  'comment.created': 'webhooks.event.commentCreated',
+  'project.created': 'webhooks.event.boardCreated',
+  'document.created': 'webhooks.event.documentCreated',
+  'meeting.created': 'webhooks.event.meetingCreated',
+  'member.joined': 'webhooks.event.memberJoined',
+  'member.removed': 'webhooks.event.memberRemoved',
 };
+
+/** An event as words, or as the server named it when this page does not know it. */
+const eventWords = (event: string, t: (key: MessageKey) => string): string =>
+  Object.hasOwn(EVENT_TEXT, event) ? t(EVENT_TEXT[event as WebhookEvent]) : event;
 
 const FIELD =
   'w-full rounded-md border border-line bg-raised px-3 py-2 text-sm text-content outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60';
 
 /** A delivery's state as words, not as the value stored for it. */
 const DELIVERY_STATES = {
-  pending: 'Waiting',
-  delivered: 'Delivered',
-  failed: 'Failed',
-  skipped: 'Skipped',
-} as const;
+  pending: 'webhooks.state.pending',
+  delivered: 'webhooks.state.delivered',
+  failed: 'webhooks.state.failed',
+  skipped: 'webhooks.state.skipped',
+} as const satisfies Record<string, MessageKey>;
 
-const messageOf = (error: unknown) =>
-  error instanceof ApiError ? error.message : 'That did not work. Try again.';
+/** The server's reason, or a plain one in the reader's language. */
+const messageOf = (error: unknown, fallback: string) =>
+  error instanceof ApiError ? error.message : fallback;
 
 function Deliveries({ workspaceId, webhookId }: { workspaceId: string; webhookId: string }) {
+  const { t, plural } = useT();
   const log = useQuery({
     queryKey: ['webhook-deliveries', webhookId],
     queryFn: () => call(contracts['webhooks.deliveries'], { params: { workspaceId, webhookId } }),
   });
   const rows = log.data?.deliveries ?? [];
-  if (log.isPending) return <p className="mt-2 text-xs text-faint">Loading…</p>;
-  if (rows.length === 0) return <p className="mt-2 text-xs text-faint">Nothing sent yet.</p>;
+  if (log.isPending) return <p className="mt-2 text-xs text-faint">{t('automations.loading')}</p>;
+  if (rows.length === 0)
+    return <p className="mt-2 text-xs text-faint">{t('webhooks.nothingSent')}</p>;
   return (
     <ul className="mt-2 space-y-1 text-xs">
       {rows.map((d) => (
         <li key={d.id} className="flex flex-wrap gap-x-2 text-muted">
           <span className="text-faint" title={d.eventType}>
-            {EVENT_TEXT[d.eventType as WebhookEvent] ?? d.eventType}
+            {eventWords(d.eventType, t)}
           </span>
           <span className={d.status === 'failed' ? 'text-danger-soft' : 'text-content'}>
-            {DELIVERY_STATES[d.status]}
+            {t(DELIVERY_STATES[d.status])}
           </span>
           <span>
-            {d.attempts} {d.attempts === 1 ? 'try' : 'tries'}
-            {d.lastStatusCode ? `, answered ${d.lastStatusCode}` : ''}
+            {plural('webhooks.tries', d.attempts, { count: String(d.attempts) })}
+            {d.lastStatusCode ? t('webhooks.answered', { code: String(d.lastStatusCode) }) : ''}
           </span>
           {d.lastError ? <span className="text-faint">{d.lastError}</span> : null}
         </li>
@@ -70,6 +79,7 @@ function Deliveries({ workspaceId, webhookId }: { workspaceId: string; webhookId
 }
 
 function NewWebhook({ workspaceId, onMade }: { workspaceId: string; onMade: () => void }) {
+  const { t } = useT();
   const [url, setUrl] = useState('');
   const [events, setEvents] = useState<WebhookEvent[]>(['issue.created']);
   const [secret, setSecret] = useState<string | null>(null);
@@ -98,10 +108,10 @@ function NewWebhook({ workspaceId, onMade }: { workspaceId: string; onMade: () =
       aria-labelledby="new-webhook"
     >
       <h3 id="new-webhook" className="text-sm font-semibold text-content">
-        A new webhook
+        {t('webhooks.new')}
       </h3>
       <label className="block text-xs text-faint">
-        Address (https)
+        {t('webhooks.address')}
         <input
           className={`${FIELD} mt-1`}
           required
@@ -117,7 +127,7 @@ function NewWebhook({ workspaceId, onMade }: { workspaceId: string; onMade: () =
         />
       </label>
       <fieldset>
-        <legend className="text-xs text-faint">Send when</legend>
+        <legend className="text-xs text-faint">{t('webhooks.sendWhen')}</legend>
         <div className="mt-1 grid gap-1 sm:grid-cols-2">
           {WEBHOOK_EVENT_NAMES.map((event) => (
             <label key={event} className="flex items-center gap-2 text-sm text-content">
@@ -126,30 +136,30 @@ function NewWebhook({ workspaceId, onMade }: { workspaceId: string; onMade: () =
                 checked={events.includes(event)}
                 onChange={() => toggle(event)}
               />
-              {EVENT_TEXT[event]}
+              {t(EVENT_TEXT[event])}
             </label>
           ))}
         </div>
       </fieldset>
       <Button type="submit" variant="primary" disabled={create.isPending || events.length === 0}>
-        {create.isPending ? 'Adding…' : 'Add webhook'}
+        {create.isPending ? t('webhooks.adding') : t('webhooks.add')}
       </Button>
-      {create.error ? <InlineError>{messageOf(create.error)}</InlineError> : null}
+      {create.error ? (
+        <InlineError>{messageOf(create.error, t('automations.failed'))}</InlineError>
+      ) : null}
       {secret ? (
         <div
           role="status"
           className="rounded-md border border-accent-soft/40 bg-accent/10 p-3 text-xs"
         >
-          <p className="text-content">
-            Its signing secret, shown this once. Keep it where the receiver can check signatures:
-          </p>
+          <p className="text-content">{t('webhooks.secretOnce')}</p>
           <code className="mt-1 block break-all font-mono text-content">{secret}</code>
           <Button
             size="sm"
             className="mt-2"
             onClick={() => void navigator.clipboard.writeText(secret)}
           >
-            Copy
+            {t('webhooks.copy')}
           </Button>
         </div>
       ) : null}
@@ -158,6 +168,7 @@ function NewWebhook({ workspaceId, onMade }: { workspaceId: string; onMade: () =
 }
 
 export function WebhooksPanel({ workspaceId }: { workspaceId: string }) {
+  const { t } = useT();
   const client = useQueryClient();
   const key = ['webhooks', workspaceId];
   const list = useQuery({
@@ -182,16 +193,14 @@ export function WebhooksPanel({ workspaceId }: { workspaceId: string }) {
     <section aria-labelledby="webhooks-heading" className="space-y-4">
       <div>
         <h2 id="webhooks-heading" className="text-sm font-semibold text-content">
-          Webhooks
+          {t('webhooks.heading')}
         </h2>
-        <p className="mt-1 max-w-[65ch] text-xs leading-relaxed text-faint">
-          Tell another system when something happens here. Each delivery is signed with HMAC-SHA256
-          over its timestamp and body, and carries an id that stays the same on every retry, so a
-          receiver can drop repeats. Payloads hold ids, never words.
-        </p>
+        <p className="mt-1 max-w-[65ch] text-xs leading-relaxed text-faint">{t('webhooks.lead')}</p>
       </div>
       {list.isError || update.error || remove.error ? (
-        <InlineError>{messageOf(list.error ?? update.error ?? remove.error)}</InlineError>
+        <InlineError>
+          {messageOf(list.error ?? update.error ?? remove.error, t('automations.failed'))}
+        </InlineError>
       ) : null}
       {rows.length > 0 ? (
         <ul className="space-y-2.5">
@@ -200,32 +209,36 @@ export function WebhooksPanel({ workspaceId }: { workspaceId: string }) {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="min-w-0 truncate font-mono text-xs text-content">{hook.url}</span>
                 <span className="flex items-center gap-2">
-                  <span className="text-xs text-faint">{hook.enabled ? 'On' : 'Off'}</span>
+                  <span className="text-xs text-faint">
+                    {hook.enabled ? t('webhooks.on') : t('webhooks.off')}
+                  </span>
                   <Button
                     size="sm"
-                    aria-label={`${hook.enabled ? 'Turn off' : 'Turn on'} the webhook to ${new URL(hook.url).host}`}
+                    aria-label={t(hook.enabled ? 'webhooks.turnOffTo' : 'webhooks.turnOnTo', {
+                      host: new URL(hook.url).host,
+                    })}
                     onClick={() => update.mutate({ webhookId: hook.id, enabled: !hook.enabled })}
                   >
-                    {hook.enabled ? 'Turn off' : 'Turn on'}
+                    {hook.enabled ? t('automations.turnOff') : t('automations.turnOn')}
                   </Button>
                   <Button
                     size="sm"
                     variant="ghost"
                     onClick={() => setOpen(open === hook.id ? null : hook.id)}
                   >
-                    {open === hook.id ? 'Hide log' : 'Log'}
+                    {open === hook.id ? t('webhooks.hideLog') : t('webhooks.log')}
                   </Button>
                   <DeleteButton
                     allowed
                     kind="webhook"
                     name={hook.url}
-                    cascade="Its delivery log goes with it."
+                    cascade={t('webhooks.cascade')}
                     onConfirm={() => remove.mutateAsync(hook.id)}
                   />
                 </span>
               </div>
               <p className="mt-1 text-xs text-faint">
-                {hook.events.map((e) => EVENT_TEXT[e as WebhookEvent] ?? e).join(', ')}
+                {hook.events.map((e) => eventWords(e, t)).join(', ')}
               </p>
               {open === hook.id ? (
                 <Deliveries workspaceId={workspaceId} webhookId={hook.id} />

@@ -35,9 +35,9 @@ describe('where it is used', () => {
   });
 
   test('planning or moving a release says what the day is for', () => {
-    expect(releases).toContain("const AIM_WORDS = 'Aim for a day';");
     expect(releases.match(/<WordedDate/g)?.length).toBe(2);
-    expect(releases.match(/words=\{AIM_WORDS\}/g)?.length).toBe(2);
+    // In the reader's language: "Aim for a day" in English.
+    expect(releases.match(/words=\{t\('releases\.aimForDay'\)\}/g)?.length).toBe(2);
     expect(releases).not.toContain('type="date"');
   });
 

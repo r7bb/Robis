@@ -11,6 +11,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { draftProblem, noteBlocks } from '../release-notes/note-blocks.ts';
 
 const FIELD =
@@ -51,6 +52,7 @@ export function PublishPanel({
     queryFn: () => call(contracts['releases.publication'], { params: { workspaceId, releaseId } }),
   });
   const [editing, setEditing] = useState(false);
+  const { t } = useT();
   const heading = useRef<HTMLHeadingElement>(null);
   // A form or a question closing leaves focus on the section, not lost to the page.
   const backToSection = () => requestAnimationFrame(() => heading.current?.focus());
@@ -68,11 +70,11 @@ export function PublishPanel({
 
   return (
     <section
-      aria-label="Public page"
+      aria-label={t('publish.heading')}
       className="space-y-2 rounded-lg border border-line/60 bg-surface/60 px-3 py-2"
     >
       <h3 ref={heading} tabIndex={-1} className="text-xs font-medium text-content outline-none">
-        Public page
+        {t('publish.heading')}
       </h3>
       {editing ? (
         <PublishForm
@@ -97,12 +99,9 @@ export function PublishPanel({
         />
       ) : (
         <div className="flex flex-wrap items-center gap-3">
-          <p className="min-w-0 flex-1 text-xs text-muted">
-            Not public. Publish its notes on a page anyone with the address can read, without an
-            account.
-          </p>
+          <p className="min-w-0 flex-1 text-xs text-muted">{t('publish.notPublic')}</p>
           <button type="button" onClick={() => setEditing(true)} className={PRIMARY}>
-            Publish notes…
+            {t('publish.publishNotes')}
           </button>
         </div>
       )}
@@ -140,6 +139,7 @@ function Published({
   const [asking, setAsking] = useState(false);
   const keep = useRef<HTMLButtonElement>(null);
   const id = useId();
+  const { t } = useT();
   useEffect(() => {
     if (asking) keep.current?.focus();
   }, [asking]);
@@ -148,7 +148,7 @@ function Published({
   return (
     <div className="space-y-2">
       <label htmlFor={id} className="block text-xs text-muted">
-        Anyone with this address can read the page. It is not listed anywhere.
+        {t('publish.anyone')}
       </label>
       <div className="flex flex-wrap items-center gap-2">
         <input
@@ -162,7 +162,7 @@ function Published({
         <button
           type="button"
           className={QUIET}
-          aria-label="Copy the address"
+          aria-label={t('publish.copyAddress')}
           onClick={() =>
             navigator.clipboard.writeText(address).then(
               () => setCopy('copied'),
@@ -170,23 +170,21 @@ function Published({
             )
           }
         >
-          {copy === 'copied' ? 'Copied' : 'Copy'}
+          {copy === 'copied' ? t('copy.copied') : t('webhooks.copy')}
         </button>
         <a href={path} target="_blank" rel="noreferrer" className={QUIET}>
-          Open
+          {t('publish.open')}
         </a>
       </div>
       <p role="status" className="min-h-4 text-xs text-muted">
-        {copy === 'copied' ? 'Address copied.' : ''}
-        {copy === 'failed' ? 'Could not copy. Select the address to copy it.' : ''}
+        {copy === 'copied' ? t('publish.copied') : ''}
+        {copy === 'failed' ? t('publish.copyFailed') : ''}
       </p>
       {canPublish ? (
         asking ? (
           <fieldset className="flex flex-wrap items-center justify-end gap-2">
-            <legend className="sr-only">Take the page down</legend>
-            <span className="text-xs text-muted">
-              Take it down? The address stops working at once.
-            </span>
+            <legend className="sr-only">{t('publish.takeDownLegend')}</legend>
+            <span className="text-xs text-muted">{t('publish.takeDownQuestion')}</span>
             <button
               ref={keep}
               type="button"
@@ -196,19 +194,19 @@ function Published({
               }}
               className={QUIET}
             >
-              Keep it up
+              {t('publish.keep')}
             </button>
             <button type="button" disabled={busy} onClick={onTakeDown} className={PRIMARY}>
-              Take it down
+              {t('publish.takeDown')}
             </button>
           </fieldset>
         ) : (
           <div className="flex justify-end gap-2">
             <button type="button" onClick={onEdit} className={QUIET}>
-              Edit
+              {t('rules.edit')}
             </button>
             <button type="button" onClick={() => setAsking(true)} className={QUIET}>
-              Take down…
+              {t('publish.takeDownAsk')}
             </button>
           </div>
         )
@@ -236,6 +234,7 @@ function PublishForm({
   const [notes, setNotes] = useState(start.notes);
   const [sure, setSure] = useState(false);
   const ids = useId();
+  const { t } = useT();
   const first = useRef<HTMLInputElement>(null);
   useEffect(() => first.current?.focus(), []);
   const problem = draftProblem(title, notes);
@@ -260,12 +259,9 @@ function PublishForm({
 
   return (
     <form onSubmit={submit} className="space-y-3">
-      <p className="text-xs text-muted">
-        Anyone with the address will read exactly this. Leave out people’s names and anything
-        private; web addresses are not allowed.
-      </p>
+      <p className="text-xs text-muted">{t('publish.exactly')}</p>
       <label htmlFor={`${ids}-title`} className="block text-xs text-muted">
-        Title
+        {t('publish.title')}
         <input
           id={`${ids}-title`}
           ref={first}
@@ -279,7 +275,7 @@ function PublishForm({
         />
       </label>
       <label htmlFor={`${ids}-notes`} className="block text-xs text-muted">
-        Notes, plain text. Lines starting “- ” become a list.
+        {t('publish.notes')}
         <textarea
           id={`${ids}-notes`}
           rows={6}
@@ -298,19 +294,19 @@ function PublishForm({
       </p>
       <div className="flex flex-wrap items-center justify-end gap-2">
         <span aria-live="polite" className="text-xs text-muted">
-          {sure ? 'Publish it for anyone with the address? Press again to publish.' : ''}
+          {sure ? t('publish.sure') : ''}
         </span>
         <button type="button" onClick={() => onDone(false)} className={QUIET}>
-          Not now
+          {t('publish.notNow')}
         </button>
         <button type="submit" disabled={Boolean(problem) || publish.isPending} className={PRIMARY}>
           {publish.isPending
-            ? 'Publishing…'
+            ? t('publish.publishing')
             : republishing
-              ? 'Save changes'
+              ? t('publish.saveChanges')
               : sure
-                ? 'Publish now'
-                : 'Publish…'}
+                ? t('publish.now')
+                : t('publish.publish')}
         </button>
       </div>
     </form>
@@ -320,11 +316,12 @@ function PublishForm({
 /** The page as it will read, small. */
 function Preview({ title, notes }: { title: string; notes: string }) {
   const blocks = noteBlocks(cleanPublicText(notes));
+  const { t } = useT();
   return (
     <figure className="rounded-lg border border-dashed border-line/80 px-3 py-2">
-      <figcaption className="text-xs text-faint">Preview</figcaption>
+      <figcaption className="text-xs text-faint">{t('publish.preview')}</figcaption>
       <p className="mt-1 text-sm font-semibold text-content">
-        {cleanPublicText(title) || 'Untitled'}
+        {cleanPublicText(title) || t('publish.untitled')}
       </p>
       <div className="mt-1 space-y-1 text-xs text-content">
         {blocks.map((block, at) =>

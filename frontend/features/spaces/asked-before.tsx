@@ -4,9 +4,11 @@ import { contracts } from '@robis/shared';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { threadHref } from '../../lib/links.ts';
 import { useDebounced } from '../../lib/use-debounced.ts';
 import { SolvedChip } from './solved-chip.tsx';
+import { countReplies } from './spaces-model.ts';
 
 /** Wait this long after typing stops, as search does. */
 const DEBOUNCE_MS = 400;
@@ -20,6 +22,7 @@ const TITLE_MIN = 10;
  */
 export function AskedBefore({ workspaceId, title }: { workspaceId: string; title: string }) {
   const typed = useDebounced(title.trim(), DEBOUNCE_MS);
+  const { t, locale } = useT();
   const similar = useQuery({
     queryKey: ['similar-threads', workspaceId, typed],
     queryFn: () =>
@@ -34,7 +37,7 @@ export function AskedBefore({ workspaceId, title }: { workspaceId: string; title
     <div aria-live="polite">
       {threads.length > 0 ? (
         <section className="mt-2 rounded-lg border border-line bg-surface px-3 py-2">
-          <h3 className="text-xs font-medium text-muted">Asked before?</h3>
+          <h3 className="text-xs font-medium text-muted">{t('thread.askedBefore')}</h3>
           <ul className="mt-1 space-y-1">
             {threads.map((thread) => (
               <li key={thread.id} className="flex items-baseline gap-2 text-sm">
@@ -46,12 +49,8 @@ export function AskedBefore({ workspaceId, title }: { workspaceId: string; title
                   {thread.title}
                 </Link>
                 <span className="shrink-0 text-xs text-faint">
-                  {thread.solved ? (
-                    <SolvedChip />
-                  ) : (
-                    `${thread.replyCount} ${thread.replyCount === 1 ? 'reply' : 'replies'}`
-                  )}{' '}
-                  · {thread.spaceName}
+                  {thread.solved ? <SolvedChip /> : countReplies(thread.replyCount, locale)} ·{' '}
+                  {thread.spaceName}
                 </span>
               </li>
             ))}

@@ -2,6 +2,13 @@
   {
     "date": "2026-12-26",
     "area": "Product",
+    "title": "Automations, Releases and Spaces speak Spanish",
+    "brief": "With Spanish chosen under Account, the Automations page, the Releases page and every space and thread now read in Spanish.",
+    "slug": "automations-releases-and-spaces-speak-spanish"
+  },
+  {
+    "date": "2026-12-26",
+    "area": "Product",
     "title": "Spanish counts agree with one or many",
     "brief": "In Spanish, a count of one now reads in the singular: “1 vencida”, “1 seleccionada”, “Queda 1”, not the plural. A few English lines read better at one too.",
     "slug": "spanish-counts-agree-with-one-or-many"
@@ -12,12 +19,5 @@
     "title": "Security, Activity and Insights speak Spanish",
     "brief": "With Spanish chosen under Account, the security page, the Activity page, each line of activity on a profile and the Insights page now read in Spanish.",
     "slug": "security-activity-and-insights-speak-spanish"
-  },
-  {
-    "date": "2026-12-26",
-    "area": "Product",
-    "title": "The account page and profiles speak Spanish",
-    "brief": "With Spanish chosen under Account, the whole account page, a person’s profile, the agents and workspace settings on the People page, and Approve and Decline on an agent’s proposal now read in Spanish.",
-    "slug": "the-account-page-and-profiles-speak-spanish"
   }
 ]

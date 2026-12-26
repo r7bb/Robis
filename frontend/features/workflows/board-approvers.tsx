@@ -4,6 +4,7 @@ import { type BoardApprover, contracts } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { InlineError } from '../../components/ui/primitives.tsx';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 
 /**
  * Who approves each board's workflow work: the weekly update draft is for
@@ -26,6 +27,7 @@ function ApproverRow({
   people: { userId: string; name: string }[];
   canManage: boolean;
 }) {
+  const { t } = useT();
   const client = useQueryClient();
   const set = useMutation({
     mutationFn: (userId: string | null) =>
@@ -57,7 +59,7 @@ function ApproverRow({
           disabled={set.isPending}
           onChange={(event) => set.mutate(event.target.value || null)}
         >
-          <option value="">Nobody</option>
+          <option value="">{t('approvers.nobody')}</option>
           {people.map((person) => (
             <option key={person.userId} value={person.userId}>
               {person.name}
@@ -65,7 +67,9 @@ function ApproverRow({
           ))}
         </select>
       ) : (
-        <span className="text-sm text-muted">{board.approver?.name ?? 'Nobody yet'}</span>
+        <span className="text-sm text-muted">
+          {board.approver?.name ?? t('approvers.nobodyYet')}
+        </span>
       )}
       {set.isError ? <InlineError>{(set.error as Error).message}</InlineError> : null}
     </li>
@@ -93,23 +97,22 @@ export function BoardApprovers({
     (member) => member.kind !== 'agent' && member.role !== 'GUEST',
   );
   const list = boards.data?.boards ?? [];
+  const { t } = useT();
 
   return (
     <div className="space-y-2">
       <h3 id="approvers-heading" className="text-xs font-semibold text-faint">
-        Who approves on each board
+        {t('approvers.heading')}
       </h3>
-      <p className="max-w-[65ch] text-xs leading-relaxed text-faint">
-        The weekly update draft waits for them to post it, and the review chaser tells them about a
-        review still waiting after seven working days. With nobody named, the chaser stops at its
-        comment.
-      </p>
+      <p className="max-w-[65ch] text-xs leading-relaxed text-faint">{t('approvers.lead')}</p>
       {boards.isError ? (
         <p role="alert" className="text-sm text-muted">
-          The boards could not be loaded. Try again in a moment.
+          {t('approvers.unloaded')}
         </p>
       ) : list.length === 0 ? (
-        <p className="text-sm text-faint">{boards.data ? 'No boards yet.' : 'Loading…'}</p>
+        <p className="text-sm text-faint">
+          {boards.data ? t('nav.noBoards') : t('automations.loading')}
+        </p>
       ) : (
         <ul
           aria-labelledby="approvers-heading"

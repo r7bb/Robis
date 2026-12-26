@@ -1,5 +1,6 @@
 'use client';
 
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { shareLabel } from '../../lib/share-way.ts';
 import { useShare } from '../../lib/use-share.ts';
 
@@ -12,13 +13,14 @@ const QUIET =
  */
 export function CopySpaceLink({ href, title }: { href: string; title?: string }) {
   const { way, said, share } = useShare();
+  const { locale } = useT();
   return (
     <button
       type="button"
       onClick={() => void share(new URL(href, window.location.origin).href, title)}
       className={QUIET}
     >
-      <span aria-live="polite">{shareLabel(said, way)}</span>
+      <span aria-live="polite">{shareLabel(said, way, undefined, locale)}</span>
     </button>
   );
 }

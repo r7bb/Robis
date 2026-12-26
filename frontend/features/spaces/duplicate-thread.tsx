@@ -5,10 +5,11 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import Link from 'next/link';
 import { type KeyboardEvent, useState } from 'react';
 import { ApiError, call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { threadHref } from '../../lib/links.ts';
 import { useDebounced } from '../../lib/use-debounced.ts';
 import { SolvedChip } from './solved-chip.tsx';
-import { spacesKey, threadKey } from './spaces-model.ts';
+import { countReplies, spacesKey, threadKey } from './spaces-model.ts';
 
 /**
  * A thread asked before: the note that sends readers to the first one,
@@ -46,14 +47,18 @@ export function DuplicateNote({
   mayMark: boolean;
 }) {
   const refresh = useRefresh(workspaceId, threadId);
+  const { t } = useT();
   const unmark = useMutation({
     mutationFn: () =>
       call(contracts['spaces.unmarkDuplicate'], { params: { workspaceId, threadId } }),
     onSuccess: refresh,
   });
   return (
-    <aside aria-label="Asked before" className="mt-4 rounded-xl border border-line bg-surface p-4">
-      <p className="text-xs font-medium text-muted">This was asked before. Replies go there.</p>
+    <aside
+      aria-label={t('thread.askedBeforeMark')}
+      className="mt-4 rounded-xl border border-line bg-surface p-4"
+    >
+      <p className="text-xs font-medium text-muted">{t('duplicate.note')}</p>
       <div className="mt-1.5 flex flex-wrap items-center gap-2">
         <Link
           href={threadHref(workspaceId, first.id)}
@@ -69,7 +74,7 @@ export function DuplicateNote({
             disabled={unmark.isPending}
             className={`${QUIET} ml-auto`}
           >
-            Not the same question
+            {t('duplicate.notSame')}
           </button>
         ) : null}
       </div>
@@ -109,6 +114,7 @@ export function MarkDuplicate({
   onClose: () => void;
 }) {
   const refresh = useRefresh(workspaceId, threadId);
+  const { t, locale } = useT();
   const [words, setWords] = useState(title);
   const { query, threads, looking } = useCandidates(workspaceId, threadId, words);
   const mark = useMutation({
@@ -127,9 +133,9 @@ export function MarkDuplicate({
   }
   const empty = query.length >= WORDS_MIN && threads.length === 0 && !looking;
   return (
-    <section aria-label="Mark as asked before" className="mt-4 rounded-xl border border-line p-4">
+    <section aria-label={t('duplicate.mark')} className="mt-4 rounded-xl border border-line p-4">
       <label className="block text-xs font-medium text-muted">
-        Which thread asked this first?
+        {t('duplicate.which')}
         <input
           // biome-ignore lint/a11y/noAutofocus: opened on purpose by Asked before?
           autoFocus
@@ -141,7 +147,7 @@ export function MarkDuplicate({
         />
       </label>
       {threads.length > 0 ? (
-        <ul aria-label="Threads sharing these words" className="mt-2 space-y-0.5">
+        <ul aria-label={t('duplicate.sharing')} className="mt-2 space-y-0.5">
           {threads.map((thread) => (
             <li key={thread.id}>
               <button
@@ -152,11 +158,12 @@ export function MarkDuplicate({
               >
                 <span className="min-w-0 truncate">{thread.title}</span>
                 <span className="ml-auto shrink-0 text-xs text-faint">
-                  {thread.solved
-                    ? 'Solved'
-                    : `${thread.replyCount} ${thread.replyCount === 1 ? 'reply' : 'replies'}`}
-                  {' in '}
-                  {thread.spaceName}
+                  {t('duplicate.inSpace', {
+                    what: thread.solved
+                      ? t('thread.solved')
+                      : countReplies(thread.replyCount, locale),
+                    space: thread.spaceName,
+                  })}
                 </span>
               </button>
             </li>
@@ -165,17 +172,15 @@ export function MarkDuplicate({
       ) : null}
       <div className="mt-2 flex items-center gap-2">
         <p className="text-xs text-faint" aria-live="polite">
-          {empty
-            ? 'No thread shares two of these words. Try others.'
-            : 'Pick the first thread; this one then points there and takes no new replies.'}
+          {empty ? t('duplicate.none') : t('duplicate.pick')}
         </p>
         <button type="button" onClick={onClose} className={`${QUIET} ml-auto`}>
-          Cancel
+          {t('spaces.cancel')}
         </button>
       </div>
       {mark.error ? (
         <p role="alert" className="mt-1.5 text-xs text-danger-soft">
-          {mark.error instanceof ApiError ? mark.error.message : 'That did not work. Try again.'}
+          {mark.error instanceof ApiError ? mark.error.message : t('spaces.failed')}
         </p>
       ) : null}
     </section>
