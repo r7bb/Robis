@@ -104,6 +104,7 @@ const TABLES = [
   'comment_mentions',
   'comments',
   'issues',
+  'request_forms',
   'projects',
   'workspace_invitations',
   'workspace_members',

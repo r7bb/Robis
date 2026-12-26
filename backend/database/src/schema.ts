@@ -888,6 +888,44 @@ export const releasePublications = pgTable(
   ],
 );
 
+/**
+ * A project's public request form: a page anyone with its address can use
+ * to send a request into the project's triage, without an account. At most
+ * one per project. The address holds 256 random bits, made when the form is
+ * first turned on and replaced on "New link", so the old one stops working.
+ * Turned off, the row and its address stay, answering not found until it is
+ * on again. What people send is an issue (`issues.request_form_id`), not
+ * kept here.
+ */
+export const requestForms = pgTable(
+  'request_forms',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    projectId: uuid('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    /** The secret in the form's address: 32 random bytes, base64url. */
+    token: text('token').notNull(),
+    title: text('title').notNull(),
+    /** A few lines above the form, plain text. */
+    intro: text('intro').notNull().default(''),
+    enabled: boolean('enabled').notNull().default(false),
+    /** Who first turned it on: requests are filed as theirs while they are a member. */
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex('request_forms_project_key').on(t.projectId),
+    uniqueIndex('request_forms_token_key').on(t.token),
+    index('request_forms_workspace_idx').on(t.workspaceId),
+    check('request_forms_title_length', sql`char_length(${t.title}) between 1 and 80`),
+    check('request_forms_intro_length', sql`char_length(${t.intro}) <= 500`),
+  ],
+);
+
 export const issues = pgTable(
   'issues',
   {
@@ -971,6 +1009,10 @@ export const issues = pgTable(
     }),
     /** Why it was declined from triage, told to whoever filed it. */
     triageDeclinedReason: text('triage_declined_reason'),
+    /** Sent by someone without an account through this project's request form; null otherwise. */
+    requestFormId: uuid('request_form_id').references(() => requestForms.id, {
+      onDelete: 'set null',
+    }),
     createdBy: uuid('created_by')
       .notNull()
       .references(() => users.id, { onDelete: 'restrict' }),
@@ -1029,6 +1071,10 @@ export const issues = pgTable(
     // Copies marked in triage, found by the issue they copy: its page, and
     // the board's "asked for" counts.
     index('issues_duplicate_of_idx').on(t.duplicateOfId).where(sql`${t.duplicateOfId} is not null`),
+    // A request form's hourly cap: what it sent in the last hour.
+    index('issues_request_form_idx')
+      .on(t.requestFormId, t.createdAt)
+      .where(sql`${t.requestFormId} is not null`),
     index('issues_search_idx').using('gin', t.searchVector),
   ],
 );

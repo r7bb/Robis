@@ -31,10 +31,11 @@ const TOKEN_PAGES = [
   '/change-email',
   '/release-notes',
   '/changelog',
+  '/r',
 ];
 
 /** Pages whose address is a secret someone shared on purpose: never for search engines. */
-const UNLISTED_PAGES = ['/release-notes/:path*', '/changelog/:path*'];
+const UNLISTED_PAGES = ['/release-notes/:path*', '/changelog/:path*', '/r/:path*'];
 
 const config: NextConfig = {
   /*

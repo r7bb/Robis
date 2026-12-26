@@ -222,6 +222,7 @@ export async function triageRoutes(
           createdAt: issues.createdAt,
           triageEnteredAt: issues.triageEnteredAt,
           snoozedUntil: issues.triageSnoozedUntil,
+          requestFormId: issues.requestFormId,
           creatorId: users.id,
           creatorName: users.name,
           creatorKind: users.kind,
@@ -240,12 +241,15 @@ export async function triageRoutes(
       const watcher = await triageWatcher(db, workspaceId, project, now.toISOString().slice(0, 10));
       return {
         watcher,
-        items: rows.map(({ number, creatorId, creatorName, creatorKind, ...row }) => ({
-          ...row,
-          key: `${project.key}-${number}`,
-          triageEnteredAt: row.triageEnteredAt!,
-          createdBy: { id: creatorId, name: creatorName, kind: creatorKind },
-        })),
+        items: rows.map(
+          ({ number, requestFormId, creatorId, creatorName, creatorKind, ...row }) => ({
+            ...row,
+            key: `${project.key}-${number}`,
+            triageEnteredAt: row.triageEnteredAt!,
+            createdBy: { id: creatorId, name: creatorName, kind: creatorKind },
+            fromRequestForm: requestFormId !== null,
+          }),
+        ),
         snoozed: snoozed?.n ?? 0,
       };
     },

@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
+    area: 'Product',
+    title: 'People without an account can send a board a request',
+    brief:
+      'Admins can turn on a request form for a board from its Triage page and share the link. Anyone with the link can send a title, some details and, if they like, an email to be answered at. Each request waits in Triage marked From the request form.',
+    summary:
+      'Customers and colleagues outside a workspace had no way to ask for something except by email, which someone then had to copy into Robis. Now each board can have a request form. On the Triage page, admins open Request form, switch it on, copy the link and change the title and the few words above the form. The page asks for a title, optional details and an optional email, says the email is only used to reply, and links to the privacy notice. Once sent it simply says Sent. Thank you. The request lands in Triage, so nothing reaches the board until someone accepts it. New link gives the form a new address and the old one stops working at once; turning the form off closes it until it is switched on again. Robots that fill in a hidden field, or send faster than a person could, are told their request went through, and nothing is kept. One network can send five requests in ten minutes, and one form takes fifty an hour. The page is not shown to search engines, and its address is kept out of the server’s logs.',
+    checked:
+      'New API tests, which run in CI with the database, cover turning the form on, off and on again with the same link, a new link stopping the old one, the words kept as plain text without web addresses, a member who cannot set it up, the public page showing only the form’s words and names, every closed or unknown address answering the same not found, a request arriving in Triage marked as from the form with the reply address, a robot’s request kept nowhere, and both limits. New tests cover what the page checks before sending, the line each request ends with, and what reads as a robot. The rest of the tests that need no database pass. Lint, typecheck and knip pass.',
+  },
+  {
+    date: '2026-12-26',
     area: 'Site',
     title: 'The footer knows when you are signed in',
     brief:

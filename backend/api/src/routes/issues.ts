@@ -164,6 +164,7 @@ export async function fileIssue(
     toTriage = false,
     onlyTriage = false,
     quiet = false,
+    requestFormId = null,
   }: {
     user: { id: string; kind: string };
     workspaceId: string;
@@ -175,6 +176,8 @@ export async function fileIssue(
     onlyTriage?: boolean;
     /** Not told to the board's watchers: one of many brought in at once (an import). */
     quiet?: boolean;
+    /** Sent through this project's public request form, by someone without an account. */
+    requestFormId?: string | null;
   },
 ) {
   // The tree lock before the project row, the order every parent change takes.
@@ -232,6 +235,7 @@ export async function fileIssue(
       parentId: input.parentId ?? null,
       delegateId: delegateOf(user),
       position,
+      requestFormId,
       createdBy: user.id,
     })
     .returning();

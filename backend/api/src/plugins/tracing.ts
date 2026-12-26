@@ -20,8 +20,9 @@ declare module 'fastify' {
  * A URL as the logs may keep it. A calendar feed's address is its secret
  * (B8), and calendar apps poll it every few minutes, so its token is
  * replaced, as are an export download link's (C6), a public release
- * page's, and a direct message download's; what someone searched their
- * direct messages for is left out too. Every other URL is kept as it was.
+ * page's, a request form's and a direct message download's; what someone
+ * searched their direct messages for is left out too. Every other URL is
+ * kept as it was.
  */
 export function loggableUrl(url: string): string {
   return (
@@ -30,6 +31,7 @@ export function loggableUrl(url: string): string {
       // A public page's address is its secret too.
       .replace(/^\/public\/release-notes\/[^/?#]+/, '/public/release-notes/[token]')
       .replace(/^\/public\/changelog\/[^/?#]+/, '/public/changelog/[token]')
+      .replace(/^\/public\/request-forms\/[^/?#]+/, '/public/request-forms/[token]')
       .replace(/(\/exports\/[^/?#]+\/download\/)[^/?#]+/, '$1[token]')
       // A download of someone's direct messages is a link like an export's;
       // what they searched their direct messages for is their words.

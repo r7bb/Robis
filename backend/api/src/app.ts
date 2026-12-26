@@ -117,6 +117,7 @@ import { releasePublicationRoutes } from './routes/release-publications.ts';
 import { releaseRoutes } from './routes/releases.ts';
 import { reminderRoutes } from './routes/reminders.ts';
 import { repeatRoutes } from './routes/repeats.ts';
+import { requestFormRoutes } from './routes/request-forms.ts';
 import { roomPollRoutes } from './routes/room-polls.ts';
 import { sandboxRoutes } from './routes/sandbox.ts';
 import { saphaChatRoutes } from './routes/sapha-chat.ts';
@@ -475,6 +476,7 @@ export function buildApp({
   app.register(issueTemplateRoutes, { db });
   app.register(releaseRoutes, { db });
   app.register(releasePublicationRoutes, { db });
+  app.register(requestFormRoutes, { db });
   app.register(triageRoutes, { db, suggestions: suggest });
   app.register(askedForRoutes, { db });
   app.register(boardWeekRoutes, { db });

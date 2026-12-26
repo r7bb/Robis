@@ -268,6 +268,11 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **People without an account can send a board a request.** Admins can turn
+  on a request form for a board from its Triage page and share the link.
+  Anyone with the link can send a title, some details and, if they like, an
+  email to be answered at. Each request waits in Triage marked From the
+  request form.
 - **The footer knows when you are signed in.** Signed in, the footer on the
   public pages offers Open your workspaces instead of Try it without an
   account and Sign in.
@@ -277,11 +282,6 @@ no write lost and nothing done twice.
   it sits in, and Move to… puts it inside another document or back at the
   top level. The Docs list in the side bar shows each page a step in under
   the one it sits in.
-- **See which customers asked for an issue.** An issue now has a Requested
-  by list under Related to. Type a customer’s name, and a short note of what
-  they said if you like, to record that they asked for it. A board card says
-  how many customers asked, such as “3 customers”, so the most wanted work
-  is easy to spot.
 
 <!-- latest:end -->
 

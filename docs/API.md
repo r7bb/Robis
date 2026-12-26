@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-459 routes.
+466 routes.
 
 ## activity
 
@@ -2669,6 +2669,42 @@ File an issue on this board on a schedule: daily, on weekdays, weekly on a day o
 - Answers: 201
 - Name: `repeats.create`
 
+### `GET /workspaces/{workspaceId}/projects/{projectId}/request-form`
+
+A project's public request form, for its admins: its words, whether it is on and its address, or null before it was first turned on. While the project's triage is off or it is archived, the form is closed whatever this says.
+
+- Answers: 200
+- Name: `requestForms.get`
+
+### `PATCH /workspaces/{workspaceId}/projects/{projectId}/request-form`
+
+Change the form's title or the few lines above it: plain text, no web or mail addresses.
+
+- Body: `title`, `intro`
+- Answers: 200
+- Name: `requestForms.update`
+
+### `POST /workspaces/{workspaceId}/projects/{projectId}/request-form/disable`
+
+Turn the request form off: its address answers not found until it is on again.
+
+- Answers: 200
+- Name: `requestForms.disable`
+
+### `POST /workspaces/{workspaceId}/projects/{projectId}/request-form/enable`
+
+Turn the request form on. The first time makes its address; after that, the address it had works again.
+
+- Answers: 200
+- Name: `requestForms.enable`
+
+### `POST /workspaces/{workspaceId}/projects/{projectId}/request-form/rotate`
+
+Give the form a new address. The old one stops working at once.
+
+- Answers: 200
+- Name: `requestForms.rotate`
+
 ### `GET /workspaces/{workspaceId}/projects/{projectId}/time`
 
 The time logged on a board’s issues between two days, oldest first, for an export: day, person, issue, minutes and note.
@@ -2813,6 +2849,21 @@ A published release’s notes, for anyone with the address: its title, the day i
 
 - Answers: 200
 - Name: `releaseNotes.public`
+
+### `GET /public/request-forms/{token}`
+
+A request form, for anyone with its address: its title and intro, and the names of its project and workspace, nothing more. Not found for any address that is not a form that is on.
+
+- Answers: 200
+- Name: `requestForms.public`
+
+### `POST /public/request-forms/{token}`
+
+Send a request through a form, without an account: it waits in the project's triage. Always 201 with the same answer once accepted, even for a request taken for a script's, which is not kept. 404 for any address that is not a form that is on; 429 past the limits.
+
+- Body: `title` (required), `details`, `email`, `website`, `startedAt` (required)
+- Answers: 201
+- Name: `requestForms.send`
 
 ### `POST /public/similar`
 

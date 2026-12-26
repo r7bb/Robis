@@ -126,6 +126,12 @@ function labelUpdated(p: Payload): string {
   return named('edited the label', name);
 }
 
+/** A change to a board's public request form, naming the board. */
+function formChange(p: Payload, verb: string): string {
+  const board = text(p, 'name');
+  return board ? `${verb} for ${board}` : verb;
+}
+
 function timeLogged(p: Payload): string {
   const minutes = count(p, 'minutes');
   return minutes === undefined
@@ -225,6 +231,10 @@ const WORK_PHRASES: Record<string, (payload: Payload) => string> = {
   'release.publication_updated': (p) => named('updated the published notes for', text(p, 'name')),
   'release.unpublished': (p) => named('took down the published notes for', text(p, 'name')),
   'release.taken_down': (p) => named('took down the published notes for', text(p, 'name')),
+  'request_form.enabled': (p) => formChange(p, 'turned on the request form'),
+  'request_form.updated': (p) => formChange(p, 'reworded the request form'),
+  'request_form.disabled': (p) => formChange(p, 'turned off the request form'),
+  'request_form.rotated': (p) => formChange(p, 'gave a new link to the request form'),
   'workspace.changelog_published': () => 'published the public changelog',
   'workspace.changelog_unpublished': () => 'took down the public changelog',
   'workspace.changelog_taken_down': () => 'took down the public changelog',

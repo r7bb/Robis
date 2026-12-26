@@ -10,6 +10,7 @@ import { busyElsewhere } from '../../lib/key-guard.ts';
 import { boardHref } from '../../lib/links.ts';
 import { formatRelative } from '../../lib/time.ts';
 import { DuplicatePicker } from './duplicate-picker.tsx';
+import { RequestFormSettings } from './request-form-settings.tsx';
 import { type Asking, TRIAGE_STYLES, TriageDecisions } from './triage-decisions.tsx';
 import {
   filedByLine,
@@ -134,6 +135,7 @@ export function TriageView({
         watcher={inbox.data?.watcher ?? null}
         canSet={canDecide}
       />
+      <RequestFormSettings workspaceId={workspaceId} projectId={projectId} role={role} />
       <p role="status" className="sr-only">
         {said}
       </p>
@@ -479,7 +481,14 @@ function TriageDetail({
         {item.title}
       </h2>
       <p className="mt-1 text-xs text-muted">
-        {filedByLine(item.createdBy)} ·{' '}
+        {item.fromRequestForm ? (
+          <span className="mr-1 rounded bg-accent-soft/15 px-1 text-content">
+            From the request form
+          </span>
+        ) : (
+          filedByLine(item.createdBy)
+        )}{' '}
+        ·{' '}
         <time
           dateTime={new Date(item.triageEnteredAt).toISOString()}
           title={formatWhen(item.triageEnteredAt)}

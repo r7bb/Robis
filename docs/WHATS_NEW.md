@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **People without an account can send a board a request** (2026-12-26).
+  Admins can turn on a request form for a board from its Triage page and
+  share the link. Anyone with the link can send a title, some details and,
+  if they like, an email to be answered at. Each request waits in Triage
+  marked From the request form.
 - **The footer knows when you are signed in** (2026-12-26). Signed in, the
   footer on the public pages offers Open your workspaces instead of Try it
   without an account and Sign in.

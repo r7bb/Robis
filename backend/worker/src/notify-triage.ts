@@ -27,6 +27,7 @@ async function decided(db: Database, issueId: string) {
       createdBy: issues.createdBy,
       reason: issues.triageDeclinedReason,
       duplicateOfId: issues.duplicateOfId,
+      requestFormId: issues.requestFormId,
       projectKey: projects.key,
       creatorKind: users.kind,
     })
@@ -62,7 +63,8 @@ async function stillMember(db: Database, workspaceId: string, userId: string) {
 /**
  * Tell whoever filed an issue what triage decided: once per issue, never the
  * person who decided, never an agent (its token's owner reads the board), and
- * not someone who has since left the workspace.
+ * not someone who has since left the workspace. Nobody for a request sent
+ * through the request form: whoever it is filed as did not send it.
  */
 export const notifyTriageOutcome: JobHandler = async (payload, { db }: { db: Database }) => {
   const job = (payload ?? {}) as Partial<TriageOutcomeJob>;
@@ -71,6 +73,7 @@ export const notifyTriageOutcome: JobHandler = async (payload, { db }: { db: Dat
   }
   const issue = await decided(db, job.issueId);
   if (issue?.creatorKind !== 'human' || issue.createdBy === job.actorId) return;
+  if (issue.requestFormId) return;
   if (!(await stillMember(db, issue.workspaceId, issue.createdBy))) return;
   const duplicateOf =
     job.outcome === 'duplicate' ? await originalKey(db, issue.duplicateOfId) : null;
@@ -101,7 +104,9 @@ export const notifyTriageOutcome: JobHandler = async (payload, { db }: { db: Dat
 /**
  * Tell whoever's week it is on the board's triage rota that an issue arrived:
  * once per issue, not if it was decided before this ran, not the person who
- * filed it, and nobody when the rota is empty.
+ * filed it, and nobody when the rota is empty. A request from the request
+ * form is filed as the person who turned the form on, but they did not send
+ * it, so they hear of it like anyone else on the rota.
  */
 export const notifyTriageArrival: JobHandler = async (payload, { db }: { db: Database }) => {
   const job = (payload ?? {}) as Partial<TriageArrivalJob>;
@@ -115,6 +120,7 @@ export const notifyTriageArrival: JobHandler = async (payload, { db }: { db: Dat
       title: issues.title,
       createdBy: issues.createdBy,
       triageEnteredAt: issues.triageEnteredAt,
+      requestFormId: issues.requestFormId,
       projectKey: projects.key,
       triageRota: projects.triageRota,
       triageRotaFrom: projects.triageRotaFrom,
@@ -132,12 +138,13 @@ export const notifyTriageArrival: JobHandler = async (payload, { db }: { db: Dat
     issue,
     issue.triageEnteredAt.toISOString().slice(0, 10),
   );
-  if (!watcher || watcher.id === issue.createdBy) return;
+  if (!watcher || (watcher.id === issue.createdBy && !issue.requestFormId)) return;
   await notify(db, [
     {
       userId: watcher.id,
       workspaceId: issue.workspaceId,
-      actorId: issue.createdBy,
+      // Nobody in the workspace sent a request from the form.
+      actorId: issue.requestFormId ? null : issue.createdBy,
       kind: 'triage_arrival',
       entityType: 'issue',
       entityId: issue.id,

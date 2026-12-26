@@ -30,6 +30,8 @@ const triageItem = z.object({
   snoozedUntil: timestamp.nullable(),
   /** Who filed it, and whether a person or an agent did. */
   createdBy: z.object({ id: uuid, name: z.string(), kind: z.enum(USER_KINDS) }),
+  /** Sent by someone without an account through the project's request form. */
+  fromRequestForm: z.boolean().default(false),
 });
 export type TriageItem = z.infer<typeof triageItem>;
 

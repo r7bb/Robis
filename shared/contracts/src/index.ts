@@ -39,6 +39,7 @@ export * from './quiet-hours.ts';
 export * from './rbac.ts';
 export * from './releases.ts';
 export * from './repeats.ts';
+export * from './request-forms.ts';
 export * from './resolve-target.ts';
 export * from './room-polls.ts';
 export * from './sandbox.ts';

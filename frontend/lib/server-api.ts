@@ -82,6 +82,35 @@ export async function publicChangelog(token: string): Promise<PublicChangelog | 
   return parsed.data;
 }
 
+const requestFormSchema = contracts['requestForms.public'].response;
+export type PublicRequestForm = ReturnType<typeof requestFormSchema.parse>;
+
+/** A project's request form, or null for an address that is not a form that is on; see above. */
+export async function publicRequestForm(token: string): Promise<PublicRequestForm | null> {
+  if (!TOKEN_SHAPE.test(token)) return null;
+  const base = apiBase();
+  if (!base) {
+    console.error('request form: API_INTERNAL_URL is not set, so no form can be read');
+    throw new Error('Request forms are not set up on this server');
+  }
+  const response = await fetch(`${base}/public/request-forms/${token}`, {
+    cache: 'no-store',
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    headers: { accept: 'application/json' },
+  });
+  if (response.status === 404) return null;
+  if (!response.ok) {
+    console.warn(`request form: the API answered ${response.status}`);
+    throw new Error('The form could not be read just now');
+  }
+  const parsed = requestFormSchema.safeParse(await response.json());
+  if (!parsed.success) {
+    console.error('request form: the API answered in an unexpected shape');
+    throw new Error('The form could not be read just now');
+  }
+  return parsed.data;
+}
+
 const statusSchema = contracts['status.get'].response;
 export type PublicStatus = ReturnType<typeof statusSchema.parse>;
 
