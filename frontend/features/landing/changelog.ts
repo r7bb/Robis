@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
+    area: 'Site',
+    title: 'What’s new scrolls smoothly on a phone',
+    brief:
+      'The What’s new page holds hundreds of entries. Entries off the screen are now left undrawn until you near them, and the month headings no longer blur what passes under them, so the page scrolls as smoothly as the rest of the site.',
+    summary:
+      'Measured on robis.me on a phone sized screen with the processor slowed four times, every page held about 8 ms a frame except What’s new, where the slowest frames ran to 25 ms on an ordinary scroll and past 90 ms on a fast one. Two things cost it. Every one of the hundreds of entries was laid out and painted, closed ones included; now a closed entry away from the screen is skipped until it comes near, with room kept for it so the scroll bar does not jump. And each month’s heading, held at the top as its month scrolls by, blurred what was under it, which the browser redraws on every frame; it is now solid. Trying both on the live page took the slowest frames from 25 ms to 9 ms. Search, the area filter, Find in page and links to an entry work as before.',
+    checked:
+      'Measured both changes on the live page before making them, with frame timings and long animation frame entries. Lint, typecheck and the tests that need no database pass.',
+  },
+  {
+    date: '2026-12-26',
     area: 'Product',
     title: 'Edit home follows the chosen language',
     brief:

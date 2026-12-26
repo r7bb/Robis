@@ -592,6 +592,21 @@ select:not([multiple]):not([size]):disabled {
   position: relative;
 }
 
+/* The list runs to hundreds of entries. A closed one off the screen is not
+   laid out or painted until it nears it; the browser keeps a row's last size
+   once seen, and guesses a closed row's height before that (a phone's, then
+   a wider screen's). Find in page and links to an entry still reach it. */
+[data-entry-row][data-open="false"] {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 16rem;
+}
+
+@media (min-width: 40rem) {
+  [data-entry-row][data-open="false"] {
+    contain-intrinsic-size: auto 11rem;
+  }
+}
+
 [data-entry-row]::before {
   content: "";
   position: absolute;

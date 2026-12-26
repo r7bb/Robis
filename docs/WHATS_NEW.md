@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **What’s new scrolls smoothly on a phone** (2026-12-26). The What’s new
+  page holds hundreds of entries. Entries off the screen are now left
+  undrawn until you near them, and the month headings no longer blur what
+  passes under them, so the page scrolls as smoothly as the rest of the
+  site.
 - **Edit home follows the chosen language** (2026-12-26). With Spanish
   chosen, Edit home (each card’s name and what it shows, the switches and
   arrows, Reset to default, Cancel and Done, the preview, and what a screen

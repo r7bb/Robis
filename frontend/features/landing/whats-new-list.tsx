@@ -113,8 +113,10 @@ export function WhatsNewList({
             aria-labelledby={`${baseId}-${month.key}`}
             className="scroll-mt-28"
           >
-            {/* Held under the header while its month scrolls past, as a ledger heads each page. */}
-            <div className="sticky top-[4.25rem] z-10 -mx-1 flex items-baseline justify-between gap-4 border-b-2 border-content bg-surface/90 px-2 pb-3 pt-5 backdrop-blur-md">
+            {/* Held under the header while its month scrolls past, as a ledger heads each page.
+                Solid, not blurred: a blur behind a held heading is redrawn on every frame of
+                the scroll, and on a phone that was most of the page's frame time. */}
+            <div className="sticky top-[4.25rem] z-10 -mx-1 flex items-baseline justify-between gap-4 border-b-2 border-content bg-surface px-2 pb-3 pt-5">
               <h2
                 id={`${baseId}-${month.key}`}
                 data-wn-month-title=""
