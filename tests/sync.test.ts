@@ -8,6 +8,7 @@ import {
   SyncEngine,
   SyncError,
   type SyncTransport,
+  withoutGoneState,
 } from '@robis/sync';
 
 /**
@@ -1212,5 +1213,33 @@ describe('how long a card has been in its status', () => {
     expect(update && 'input' in update ? Object.keys(update.input) : []).not.toContain(
       'statusSince',
     );
+  });
+});
+
+describe('a board status deleted while an edit waited', () => {
+  const waiting = {
+    kind: 'issue.update' as const,
+    id: 'update:i1',
+    workspaceId: 'w1',
+    issueId: 'i1',
+    input: { title: 'Renamed offline', stateId: 's-gone', status: 'IN_PROGRESS' as const },
+    queuedAt: 0,
+    attempts: 0,
+  };
+
+  test('the rest of the edit is sent again without the status that went', () => {
+    const rest = withoutGoneState(waiting as never, new SyncError('gone', 400, 'bad_state'));
+    expect(rest).not.toBeNull();
+    expect((rest as unknown as { input: Record<string, unknown> }).input).toEqual({
+      title: 'Renamed offline',
+      status: 'IN_PROGRESS',
+    });
+  });
+
+  test('any other refusal, or an edit with no status of its own, is left as it was', () => {
+    expect(withoutGoneState(waiting as never, new SyncError('no', 400, 'bad_request'))).toBeNull();
+    expect(withoutGoneState(waiting as never, new Error('offline'))).toBeNull();
+    const plain = { ...waiting, input: { title: 'Only a title' } };
+    expect(withoutGoneState(plain as never, new SyncError('gone', 400, 'bad_state'))).toBeNull();
   });
 });

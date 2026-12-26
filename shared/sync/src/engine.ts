@@ -200,6 +200,14 @@ function isPermanent(error: unknown): boolean {
   return error.status >= 400 && error.status < 500;
 }
 
+/** The same issue edit less its board status, when that status was what the server refused. */
+export function withoutGoneState(mutation: QueuedMutation, error: unknown): QueuedMutation | null {
+  if (!(error instanceof SyncError) || error.code !== 'bad_state') return null;
+  if (mutation.kind !== 'issue.update' || !mutation.input.stateId) return null;
+  const { stateId: _gone, ...rest } = mutation.input;
+  return { ...mutation, input: rest };
+}
+
 export class SyncEngine {
   /** Bumped on every clear, so an answer from before a sign-out is not kept after it. */
   private epoch = 0;
@@ -616,7 +624,7 @@ export class SyncEngine {
 
     for (const mutation of await this.queue.all()) {
       try {
-        await this.apply(mutation);
+        await this.applyKeepingTheRest(mutation);
         await this.queue.remove(mutation.id);
         result.flushed++;
       } catch (error) {
@@ -638,6 +646,22 @@ export class SyncEngine {
     }
 
     return result;
+  }
+
+  /**
+   * Send it; if the only thing refused is a board status deleted meanwhile,
+   * send the rest of the same edit without it, so a title or move made
+   * offline alongside is not lost with it. The issue then sits in its
+   * category's own status.
+   */
+  private async applyKeepingTheRest(mutation: QueuedMutation): Promise<void> {
+    try {
+      await this.apply(mutation);
+    } catch (error) {
+      const rest = withoutGoneState(mutation, error);
+      if (!rest) throw error;
+      await this.apply(rest);
+    }
   }
 
   private async apply(mutation: QueuedMutation): Promise<void> {

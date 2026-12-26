@@ -88,6 +88,7 @@ async function issuesFor(db: Database | Tx, workspaceId: string, rows: ChangeRow
           dueOn: issues.dueOn,
           estimateMinutes: issues.estimateMinutes,
           estimatePoints: issues.estimatePoints,
+          stateId: issues.stateId,
           parentId: issues.parentId,
           assigneeId: issues.assigneeId,
         })

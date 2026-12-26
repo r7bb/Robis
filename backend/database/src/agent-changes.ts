@@ -35,6 +35,7 @@ export const ISSUE_FIELDS = [
   'dueOn',
   'estimateMinutes',
   'estimatePoints',
+  'stateId',
   'parentId',
   'assigneeId',
 ] as const;
