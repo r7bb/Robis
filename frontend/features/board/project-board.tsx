@@ -62,6 +62,9 @@ import { useCommands, useOpenPalette } from '../command/command-provider.tsx';
 import { CycleBar } from '../cycles/cycle-bar.tsx';
 import { useCycles } from '../cycles/use-cycles.ts';
 import { usePeek } from '../issues/issue-peek.tsx';
+import { milestoneName } from '../milestones/milestone-model.ts';
+import { MilestonesLine } from '../milestones/milestones-line.tsx';
+import { useMilestoneNames } from '../milestones/use-milestones.ts';
 import { ProjectUpdates } from '../projects/project-updates.tsx';
 import { composingTitle } from '../sandbox/carried-issue.ts';
 import { TwoWindowsPrompt } from '../sandbox/two-windows-prompt.tsx';
@@ -212,6 +215,7 @@ export function ProjectBoard({
     queryFn: () => call(contracts['labels.list'], { params: { workspaceId } }),
   });
   const labelById = new Map((labels.data?.labels ?? []).map((label) => [label.id, label]));
+  const milestoneNames = useMilestoneNames(workspaceId, projectId);
 
   const pullBoard = useCoalesced(board.refresh);
   // The frame's one connection (it reports this board as where we are, and
@@ -265,6 +269,7 @@ export function ProjectBoard({
   // Opened from the board's actions, kept here so they open above the board.
   const [planningCycle, setPlanningCycle] = useState(false);
   const [updatesOpen, setUpdatesOpen] = useState(false);
+  const [milestonesOpen, setMilestonesOpen] = useState(false);
   // Folded by its options, focus goes to the strip that opens it again.
   const foldColumn = (column: (typeof columns)[number]) => {
     fold.toggle(column);
@@ -444,6 +449,7 @@ export function ProjectBoard({
           selectToggle={selectToggle}
           onShowShortcuts={() => setHelpOpen(true)}
           onPlanCycle={() => setPlanningCycle(true)}
+          onOpenMilestones={() => setMilestonesOpen(true)}
           onWriteUpdate={() => setUpdatesOpen(true)}
         />
       </div>
@@ -457,6 +463,17 @@ export function ProjectBoard({
         onShowOnly={(cycleId) => setFilter(withField(filter, 'cycleId', cycleId ?? ''))}
         planning={planningCycle}
         onPlanned={() => setPlanningCycle(false)}
+      />
+
+      <MilestonesLine
+        workspaceId={workspaceId}
+        projectId={projectId}
+        canEdit={canEdit}
+        canDelete={may(role, 'deleteMilestone')}
+        open={milestonesOpen}
+        onOpenChange={setMilestonesOpen}
+        showingOnly={filter.milestoneId}
+        onShowOnly={(milestoneId) => setFilter(withField(filter, 'milestoneId', milestoneId ?? ''))}
       />
 
       {/* The latest word on how the board is going, when there is one. */}
@@ -632,6 +649,7 @@ export function ProjectBoard({
                               <CardFooter
                                 issue={issue}
                                 labels={labelById}
+                                milestone={milestoneName(milestoneNames, issue.milestoneId)}
                                 avatars={avatars}
                                 statuses={statuses}
                                 timeOff={timeOff}

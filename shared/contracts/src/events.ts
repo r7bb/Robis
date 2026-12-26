@@ -59,6 +59,11 @@ export type ServerEvent =
   | { type: 'member.changed'; workspaceId: string; actorId: string }
   /** A label made, renamed, recoloured, described or deleted. Ids only. */
   | { type: 'label.changed'; workspaceId: string; actorId: string }
+  /**
+   * One of a board's milestones made, renamed, moved, reordered or deleted
+   * (a deletion clears it from its issues). Ids only.
+   */
+  | { type: 'milestone.changed'; workspaceId: string; projectId: string; actorId: string }
   | { type: 'document.created'; workspaceId: string; documentId: string; actorId: string }
   /*
    * Chat carries no body on the wire.

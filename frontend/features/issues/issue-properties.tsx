@@ -21,6 +21,7 @@ import { priorityLabel } from '../../lib/priority-names.ts';
 import { statusLabel } from '../../lib/status-names.ts';
 import { pickerName } from '../../lib/time-off.ts';
 import { CyclePicker } from '../cycles/cycle-picker.tsx';
+import { MilestonePicker } from '../milestones/milestone-picker.tsx';
 import { ReleasePicker } from '../releases/release-picker.tsx';
 import { RemindMe } from '../reminders/remind-me.tsx';
 import { SaveAsTemplate } from '../templates/save-as-template.tsx';
@@ -39,7 +40,7 @@ type Patch = BodyOf<(typeof contracts)['issues.update']>;
 /**
  * An issue's properties as a rail of rows, a name on the left and its value
  * on the right, each changed where it stands: status, priority, who has it,
- * when it is due, how long it should take, its cycle, release, parent and
+ * when it is due, how long it should take, its cycle, milestone, release, parent and
  * labels, then a reminder and saving it as a template. Beside the issue on
  * a wide page; above its description on a phone and in the peek, two rows
  * to a line where there is room for them.
@@ -172,6 +173,16 @@ export function IssueProperties({
           value={issue.cycleId}
           canEdit={canEdit}
           onChange={(cycleId) => onPatch({ cycleId })}
+        />
+      </Row>
+
+      <Row label={t('issue.prop.milestone')}>
+        <MilestonePicker
+          workspaceId={workspaceId}
+          projectId={issue.projectId}
+          value={issue.milestoneId}
+          canEdit={canEdit}
+          onChange={(milestoneId) => onPatch({ milestoneId })}
         />
       </Row>
 

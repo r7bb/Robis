@@ -46,6 +46,8 @@ export type LocalIssue = {
   parentId?: string | null;
   /** The cycle it is planned for, as the server last said; absent for a card made offline. */
   cycleId?: string | null;
+  /** The milestone it counts towards, as the server last said; absent for a card made offline. */
+  milestoneId?: string | null;
   /** Since when it has been in its status, as the server last said, or from a move made here. */
   statusSince?: string | null;
   updatedAt: string | null;

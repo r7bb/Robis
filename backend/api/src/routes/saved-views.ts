@@ -3,6 +3,7 @@ import {
   type Database,
   holdLock,
   labels,
+  milestones,
   pgErrorCode,
   recordAudit,
   releases,
@@ -19,6 +20,7 @@ import {
   NO_ASSIGNEE,
   NO_CYCLE,
   NO_LABEL,
+  NO_MILESTONE,
   NO_RELEASE,
   plainLayout,
   SAVED_VIEWS_PER_PROJECT,
@@ -131,7 +133,10 @@ async function assertFilterInWorkspace(db: Database, workspaceId: string, filter
   }
 }
 
-/** A cycle the filter names must be this board's, and a release this workspace's. */
+/**
+ * A cycle or milestone the filter names must be this board's, and a release
+ * this workspace's.
+ */
 async function assertPlansInWorkspace(
   db: Database,
   workspaceId: string,
@@ -150,6 +155,21 @@ async function assertPlansInWorkspace(
         ),
       );
     if (!cycle) throw ApiError.badRequest('That cycle is not one of this board’s', 'bad_filter');
+  }
+  if (filter.milestoneId && filter.milestoneId !== NO_MILESTONE) {
+    const [milestone] = await db
+      .select({ id: milestones.id })
+      .from(milestones)
+      .where(
+        and(
+          eq(milestones.id, filter.milestoneId),
+          eq(milestones.workspaceId, workspaceId),
+          eq(milestones.projectId, projectId),
+        ),
+      );
+    if (!milestone) {
+      throw ApiError.badRequest('That milestone is not one of this board’s', 'bad_filter');
+    }
   }
   if (filter.releaseId && filter.releaseId !== NO_RELEASE) {
     const [release] = await db

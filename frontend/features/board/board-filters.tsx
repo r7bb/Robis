@@ -11,6 +11,7 @@ import {
   NO_ASSIGNEE,
   NO_CYCLE,
   NO_LABEL,
+  NO_MILESTONE,
   NO_RELEASE,
 } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
@@ -22,6 +23,7 @@ import { useT } from '../../lib/i18n/locale-context.tsx';
 import type { MessageKey } from '../../lib/i18n/messages/en.ts';
 import { useMyId } from '../../lib/use-people.ts';
 import { useCycles } from '../cycles/use-cycles.ts';
+import { useMilestones } from '../milestones/use-milestones.ts';
 import { useReleases } from '../releases/use-releases.ts';
 import { FIELD_CLASS, TOOL_BUTTON } from './board-classes.ts';
 import { type FilterChoice, filterChips } from './filter-chips.ts';
@@ -206,7 +208,10 @@ function useCloseOutside(wrap: RefObject<HTMLElement | null>, open: boolean, clo
   }, [wrap, open, close]);
 }
 
-/** Every field the board can be filtered by, with its choices; cycles and releases once loaded. */
+/**
+ * Every field the board can be filtered by, with its choices; cycles,
+ * milestones and releases once loaded, and only where the board has any.
+ */
 function useFilterFields(
   workspaceId: string,
   projectId: string,
@@ -220,6 +225,11 @@ function useFilterFields(
   const cycles = useCycles(workspaceId, projectId);
   const releases = useReleases(workspaceId);
   const cycleOptions = (cycles.data?.cycles ?? []).map((c) => ({ value: c.id, label: c.name }));
+  const milestones = useMilestones(workspaceId, projectId);
+  const milestoneOptions = (milestones.data?.milestones ?? []).map((m) => ({
+    value: m.id,
+    label: m.name,
+  }));
   const releaseOptions = (releases.data?.releases ?? []).map((r) => ({
     value: r.id,
     label: r.name,
@@ -298,6 +308,19 @@ function useFilterFields(
             name: t('board.filter.carried'),
             any: t('board.filter.anyWork'),
             options: worded(CARRIED_OPTIONS, t),
+          },
+        ] as FilterChoice[])
+      : []),
+    ...(milestoneOptions.length > 0
+      ? ([
+          {
+            field: 'milestoneId',
+            name: t('board.filter.milestone'),
+            any: t('board.filter.anyMilestone'),
+            options: [
+              { value: NO_MILESTONE, label: t('board.filter.noMilestone') },
+              ...milestoneOptions,
+            ],
           },
         ] as FilterChoice[])
       : []),

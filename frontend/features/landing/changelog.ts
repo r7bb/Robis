@@ -46,6 +46,27 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Milestones on a board',
+    brief:
+      'A board can name the points its work is heading for, such as Beta or Launch, each with a day; issues go under one, and the board shows how far along each is.',
+    summary:
+      'A board keeps milestones: named points its work is heading for, each with a day it is aimed at if wanted, in an order the board chooses. An issue goes under one of its own board’s milestones from the new Milestone row on its page, and its card names it with a small flag. Above the board, one quiet line shows the next milestone not yet reached with a thin bar and, in words, how many of its issues are done out of all (the cancelled left out, as a cycle counts them) and whether it is on its way, reached, or overdue with how many issues are still open. Opened, the line lists every milestone to add, rename, move to another day, order with up and down, show only its issues, or delete behind the usual confirmation; deleting one leaves its issues on the board in no milestone. The board’s filter narrows to a milestone or to issues in none, and a saved view keeps that. Members plan milestones and guests read them; deleting is for whoever made one or may manage the board. Every change is in the audit trail and in the activity, in English and Spanish, and reaches everyone with the board open at once.',
+    checked:
+      'A new test checks, without a database, how far along a milestone is and what its day says in English and Spanish with counts at one and two, which one the board’s line shows, moving one in the order without changing the old list, the contracts’ checks on names, days and orders, the board’s filter in the URL and on cards, what a change makes stale, and each activity and history line. A new database test checks adding, counting with the cancelled left out, renaming, moving the day, ordering every one or refusing the lot, deleting that clears the milestone from its issues, refusing another board’s milestone on an issue or in a saved view, what guests, members and admins may do, that another workspace neither sees nor touches them, the limit per board and the audit trail; it runs in CI. The rest of the tests that need no database pass. Lint, typecheck, knip, the docs link check and the OpenAPI check pass.',
+    feature: {
+      name: 'Milestones',
+      where:
+        'A board: Milestones among its actions, and the milestones line above the board; an issue: the Milestone row',
+      layers: [
+        'Screen: the milestones line with the next one’s progress in words, the list to add, rename, set a day, order and delete, a flag naming the milestone on each card, a Milestone picker on the issue page and a Milestone choice in the board’s filter',
+        'API: GET and POST /workspaces/:workspaceId/projects/:projectId/milestones, PUT …/milestones/order, PATCH and DELETE /workspaces/:workspaceId/milestones/:milestoneId, and milestoneId on PATCH /issues/:issueId, refused for another board’s',
+        'Database: milestones (name, day, place in the order) per board, and issues.milestone_id, cleared when the milestone is deleted (migration 0183)',
+      ],
+    },
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Emails arrive in your language',
     brief:
       'With Spanish kept on your account, every email Robis sends you now arrives in Spanish: sign-in warnings, links, invitations, mentions and both summaries.',

@@ -68,13 +68,16 @@ time, the column headings with their options, limits and folding, each
 card with its chips, the empty board, adding between cards, the menus a
 held or right-clicked card opens, the undo note, the bar for picked
 cards, the table with its columns, groups and sorting, the shortcuts, the
-sync line, the cycle line with planning a cycle, the line of project
+sync line, the cycle line with planning a cycle, the milestones line
+with adding, editing, ordering and deleting one and each card's
+milestone (`features/milestones/milestone-model.ts`, given the language,
+says how far along one is and what its day says), the line of project
 updates, and the demo's invitation to open a second window), an
 issue's page and its peek over the board (the trail back to its board,
 who else is here, the actions and More, the title, description and
 checklist, each property with its status, priority, assignee, due day
 with its quick days and the offer to move what waits, estimate, cycle,
-release, parent and labels, how long it has been in its status, the
+milestone, release, parent and labels, how long it has been in its status, the
 resolve target, Blocked by, Related to, Requested by, sub-issues,
 attachments, time spent, pull requests, In chat, the history and the
 comments with their pin, edit and unsent marks), the Meetings page (the

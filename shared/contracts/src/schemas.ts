@@ -303,6 +303,8 @@ export const updateIssueSchema = z
     parentId: uuid.nullable(),
     /** The cycle it is planned for, one of its board's, or null for none. */
     cycleId: uuid.nullable(),
+    /** The milestone it counts towards, one of its board's, or null for none. */
+    milestoneId: uuid.nullable(),
     /** The release it is part of, one not yet shipped, or null for none. */
     releaseId: uuid.nullable(),
   })
@@ -326,6 +328,9 @@ export const NO_CYCLE = 'none';
 /** As a release filter: issues in no release yet. */
 export const NO_RELEASE = 'none';
 
+/** As a milestone filter: issues under no milestone yet. */
+export const NO_MILESTONE = 'none';
+
 export const boardFilterSchema = z.object({
   status: z.enum(ISSUE_STATUSES).optional(),
   /** Someone's issues, or `none` for those given to nobody. */
@@ -337,6 +342,8 @@ export const boardFilterSchema = z.object({
   cycleId: z.union([uuid, z.literal(NO_CYCLE)]).optional(),
   /** Only issues in this release, or `none` for those in no release. */
   releaseId: z.union([uuid, z.literal(NO_RELEASE)]).optional(),
+  /** Only issues under this milestone, or `none` for those under no milestone. */
+  milestoneId: z.union([uuid, z.literal(NO_MILESTONE)]).optional(),
   /** Only unfinished-then-moved work: issues carried on from an earlier cycle. */
   carried: z.enum(['yes']).optional(),
   /** Only work a week or more in progress or in review: what has stalled. */

@@ -1001,6 +1001,13 @@ export const issues = pgTable(
      * `issues_cycle_added_at`.
      */
     carriedOver: integer('carried_over').notNull().default(0),
+    /**
+     * The milestone it counts towards, one of its own board's (the API
+     * checks that), or null; removing the milestone clears it.
+     */
+    milestoneId: uuid('milestone_id').references((): AnyPgColumn => milestones.id, {
+      onDelete: 'set null',
+    }),
     /** The release it is part of, from any board, or null; removing the release clears it. */
     releaseId: uuid('release_id').references(() => releases.id, { onDelete: 'set null' }),
     /**
@@ -1055,6 +1062,8 @@ export const issues = pgTable(
     index('issues_project_position_idx').on(t.projectId, t.position),
     index('issues_parent_idx').on(t.parentId),
     index('issues_release_idx').on(t.releaseId),
+    // A milestone's progress, and clearing it when the milestone goes.
+    index('issues_milestone_idx').on(t.milestoneId).where(sql`${t.milestoneId} is not null`),
     // The week view (B8): the issues due on the dates it shows.
     index('issues_workspace_due_idx').on(t.workspaceId, t.dueOn).where(sql`${t.dueOn} is not null`),
     // Insights (Phase 6): the issues finished in the last twelve weeks.
@@ -1124,6 +1133,37 @@ export const cycles = pgTable(
     // The hourly look for cycles ending tomorrow.
     index('cycles_ends_on_idx').on(t.endsOn),
     check('cycles_ends_after_start', sql`${t.endsOn} >= ${t.startsOn}`),
+  ],
+);
+
+/**
+ * A milestone: a named point a board's work is heading for, such as Beta,
+ * with a day it is aimed at if wanted. Its issues point at it; deleting it
+ * leaves them on the board, in no milestone. Shown in `position` order,
+ * lowest first; its progress is worked out from its issues when read.
+ */
+export const milestones = pgTable(
+  'milestones',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    projectId: uuid('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    targetOn: date('target_on', { mode: 'string' }),
+    position: integer('position').notNull().default(0),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index('milestones_project_position_idx').on(t.projectId, t.position),
+    index('milestones_workspace_idx').on(t.workspaceId),
+    // MILESTONE_NAME_MAX, as the contracts hold it.
+    check('milestones_name_length', sql`char_length(${t.name}) between 1 and 80`),
   ],
 );
 

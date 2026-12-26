@@ -183,6 +183,17 @@ function initiativeBoard(p: Payload, locale: Locale, key: MessageKey): string {
   });
 }
 
+/** "renamed the milestone A to B", "moved the target day of the milestone B", or that it was edited. */
+function milestoneUpdated(p: Payload, locale: Locale): string {
+  const name = text(p, 'name');
+  const from = text(p, 'from');
+  if (name && from && from !== name) return say(locale, 'audit.milestone.renamed', { from, name });
+  if (name && Object.hasOwn(p, 'targetOn')) {
+    return say(locale, 'audit.milestone.dayMoved', { name });
+  }
+  return named(locale, 'audit.milestone.edited', name);
+}
+
 function labelUpdated(p: Payload, locale: Locale): string {
   const name = text(p, 'name');
   const from = text(p, 'from');
@@ -302,6 +313,10 @@ const WORK_PHRASES: Record<string, Phrase> = {
   'repeat.removed': naming('audit.repeat.removed', 'title'),
   'cycle.created': naming('audit.cycle.created'),
   'cycle.removed': naming('audit.cycle.removed'),
+  'milestone.created': naming('audit.milestone.created'),
+  'milestone.updated': milestoneUpdated,
+  'milestone.reordered': fixed('audit.milestone.reordered'),
+  'milestone.deleted': naming('audit.milestone.deleted'),
   'automation.created': naming('audit.automation.created'),
   'automation.updated': naming('audit.automation.updated'),
   'automation.deleted': naming('audit.automation.deleted'),

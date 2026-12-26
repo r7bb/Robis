@@ -99,6 +99,7 @@ import { memberRoutes } from './routes/members.ts';
 import { messageBroadcastRoutes } from './routes/message-broadcast.ts';
 import { messageImageRoutes } from './routes/message-images.ts';
 import { messagePinRoutes } from './routes/message-pins.ts';
+import { milestoneRoutes } from './routes/milestones.ts';
 import { myMeetingRoutes } from './routes/my-meetings.ts';
 import { myYearRoutes } from './routes/my-year.ts';
 import { notificationSettingRoutes } from './routes/notification-settings.ts';
@@ -471,6 +472,7 @@ export function buildApp({
   app.register(issueHistoryRoutes, { db });
   app.register(issueDuplicateRoutes, { db });
   app.register(cycleRoutes, { db });
+  app.register(milestoneRoutes, { db });
   app.register(currentCycleRoutes, { db });
   app.register(cycleBurnUpRoutes, { db });
   app.register(forecastRoutes, { db });

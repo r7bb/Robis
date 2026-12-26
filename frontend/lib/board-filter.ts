@@ -9,6 +9,7 @@ import {
   NO_ASSIGNEE,
   NO_CYCLE,
   NO_LABEL,
+  NO_MILESTONE,
   NO_RELEASE,
 } from '@robis/shared';
 import { localToday } from './due-date.ts';
@@ -27,6 +28,7 @@ const URL_KEYS = {
   assigneeId: 'assignee',
   labelId: 'label',
   cycleId: 'cycle',
+  milestoneId: 'milestone',
   releaseId: 'release',
   carried: 'carried',
   stuck: 'stuck',
@@ -89,6 +91,7 @@ type Card = {
   assigneeId: string | null;
   labelIds?: readonly string[];
   cycleId?: string | null;
+  milestoneId?: string | null;
   releaseId?: string | null;
   carriedOver?: number;
   statusSince?: string | Date | null;
@@ -109,6 +112,8 @@ const TESTS: {
   labelId: (card, value) =>
     value === NO_LABEL ? (card.labelIds ?? []).length === 0 : (card.labelIds ?? []).includes(value),
   cycleId: (card, value) => (value === NO_CYCLE ? !card.cycleId : card.cycleId === value),
+  milestoneId: (card, value) =>
+    value === NO_MILESTONE ? !card.milestoneId : card.milestoneId === value,
   releaseId: (card, value) => (value === NO_RELEASE ? !card.releaseId : card.releaseId === value),
   carried: (card) => (card.carriedOver ?? 0) > 0,
   stuck: (card) => isStuck(card),

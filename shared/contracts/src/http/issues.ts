@@ -46,6 +46,8 @@ const issue = z.object({
   parentId: uuid.nullable(),
   /** The cycle it is planned for, or null. */
   cycleId: uuid.nullable().default(null),
+  /** The milestone it counts towards, one of its board's, or null. */
+  milestoneId: uuid.nullable().default(null),
   /** The release it is part of, or null. */
   releaseId: uuid.nullable().default(null),
   /** How many times it was carried straight on from one cycle to another unfinished. */
@@ -147,6 +149,7 @@ export const issueContracts = {
             estimateMinutes: true,
             parentId: true,
             cycleId: true,
+            milestoneId: true,
             releaseId: true,
             carriedOver: true,
             createdAt: true,

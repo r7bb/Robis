@@ -20,6 +20,8 @@ export const ACTIONS = {
   newBoard: 'project:create',
   /** Keep the board's filter as a saved view. */
   saveView: 'project:update',
+  /** Delete one of a board's milestones; adding and changing them is editing issues. */
+  deleteMilestone: 'project:update',
   /** Say what a board is for: its description under its name. */
   describeBoard: 'project:update',
   /** Accept or decline what waits in a board's triage. */

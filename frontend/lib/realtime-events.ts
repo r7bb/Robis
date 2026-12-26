@@ -37,6 +37,8 @@ export function staleKeys(event: ServerEvent): unknown[][] {
         ['calendar-week', event.workspaceId],
         // A cycle's counts and burn-up are its issues' statuses.
         ['cycles', event.workspaceId, event.projectId],
+        // So is how far along each of the board's milestones is.
+        ['milestones', event.workspaceId, event.projectId],
         ['cycle-burnup', event.workspaceId],
         ['cycles-current', event.workspaceId],
         ['workload', event.workspaceId],
@@ -104,6 +106,9 @@ export function staleKeys(event: ServerEvent): unknown[][] {
     case 'label.changed':
       // Every board's dots and chips, the picker and the Labels page read them.
       return [['labels', event.workspaceId]];
+    case 'milestone.changed':
+      // The board's milestones line, its cards' marks and the issue's picker.
+      return [['milestones', event.workspaceId, event.projectId]];
     case 'feed.changed':
       return [['feed', event.workspaceId]];
     case 'celebration.changed':
@@ -140,6 +145,8 @@ export function staleKeys(event: ServerEvent): unknown[][] {
 export function concernsBoard(event: ServerEvent, projectId: string): boolean {
   // A label merged or deleted changes which labels its cards carry; rare, so a pull.
   if (event.type === 'label.changed') return true;
+  // A milestone deleted takes itself off its issues; rare too, so a pull.
+  if (event.type === 'milestone.changed') return event.projectId === projectId;
   return (
     (event.type === 'issue.created' ||
       event.type === 'issue.updated' ||
@@ -153,6 +160,9 @@ export function concernsIssue(event: ServerEvent, issueId: string): boolean {
   switch (event.type) {
     case 'label.changed':
       // Its labels may have been merged or deleted.
+      return true;
+    case 'milestone.changed':
+      // Its milestone may have been renamed or deleted.
       return true;
     case 'issue.updated':
     case 'issue.deleted':

@@ -58,6 +58,19 @@ straight onto it or accepted from its triage.
 
 ![The issue board](../frontend/public/shots/board.webp)
 
+**Milestones on a board.** A board can name the points its work is heading
+for, such as Beta or Launch, each with a day it is aimed at if wanted. An
+issue goes under one of its own board's milestones from the Milestone row on
+its page, and its card names it. Above the board, one quiet line shows the
+next milestone not yet reached: a thin bar and, in words, how many of its
+issues are done out of all (cancelled ones left out, as a cycle counts them)
+and whether it is on its way, reached, or overdue with work still open.
+Opened, the line lists every milestone to add, rename, move to another day,
+put in order with up and down, show only its issues, or delete. Members
+plan them and guests read them; deleting one, for whoever may manage the
+board, leaves its issues on the board in no milestone. Each change is in the
+audit trail and reaches everyone with the board open at once.
+
 **Meetings.** Schedule, invite, answer. Moving the time clears everyone else's
 yes, because a yes was for a time. Next up in the top bar names the meeting
 under way or starting within the hour, with Join near its time, and the

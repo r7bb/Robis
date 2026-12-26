@@ -88,6 +88,7 @@ describe('what an event makes stale', () => {
       ['insights-flow', W],
       ['calendar-week', W],
       ['cycles', W, 'p1'],
+      ['milestones', W, 'p1'],
       ['cycle-burnup', W],
       ['cycles-current', W],
       ['workload', W],

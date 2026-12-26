@@ -30,6 +30,7 @@ export * from './list-items.ts';
 export * from './locales.ts';
 export * from './meeting-soon.ts';
 export * from './mentions.ts';
+export * from './milestone-progress.ts';
 export * from './node-env.ts';
 export * from './nudges.ts';
 export * from './ordering.ts';

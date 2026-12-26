@@ -28,14 +28,15 @@ import { cardLabels } from './card-labels.ts';
 import type { Progress } from './sub-issue-progress.ts';
 
 /**
- * A card's last line, the same height on every card: a dot for each label
- * and the due date on the left, the assignee's face on the right. The names
- * are in the dots' and the face's titles and read aloud, and written out in
- * full in the issue itself.
+ * A card's last line, the same height on every card: a dot for each label,
+ * its milestone and the due date on the left, the assignee's face on the
+ * right. The names are in the dots' and the face's titles and read aloud,
+ * and written out in full in the issue itself.
  */
 export function CardFooter({
   issue,
   labels,
+  milestone = null,
   avatars,
   blocked,
   waitingOn,
@@ -72,6 +73,8 @@ export function CardFooter({
     prioritySince?: string | Date | null;
   };
   labels: ReadonlyMap<string, { name: string; colour: string; description?: string | null }>;
+  /** The name of the milestone it counts towards, once the board's are known; null for none. */
+  milestone?: string | null;
   avatars: ReadonlyMap<string, AvatarRef>;
   /** Still waiting on an issue not yet done. */
   blocked: boolean;
@@ -109,6 +112,7 @@ export function CardFooter({
   const target = cardTarget(issue, targets, now);
   const holds = finished ? null : holdsUpChip(holdingUp, locale);
   const quiet = nothingToSay([
+    milestone,
     holds,
     issue.dueOn,
     carried,
@@ -130,6 +134,7 @@ export function CardFooter({
       {/* Each chip on one line; a narrow card wraps between them, not inside one. */}
       <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 whitespace-nowrap">
         {shown.length > 0 ? <CardLabelTags labels={shown} /> : null}
+        <MilestoneMark name={milestone} />
         <ProgressChip progress={progress} said="board.subIssuesDone" />
         <DraftMark on={drafted} />
         <ProgressChip progress={checklist} said="board.checklistDone" mark="☑" />
@@ -310,6 +315,29 @@ function Assignee({
         avatar={id ? (avatars.get(id) ?? null) : null}
         size="sm"
       />
+      <span className="sr-only">{said}</span>
+    </span>
+  );
+}
+
+/**
+ * The milestone it counts towards, by name, cut short on a narrow card: a
+ * small flag drawn before it and the whole of it in the title and read aloud.
+ */
+function MilestoneMark({ name }: { name: string | null }) {
+  const { t } = useT();
+  if (!name) return null;
+  const said = t('milestone.cardMark', { name });
+  return (
+    <span
+      title={said}
+      data-card-milestone=""
+      className="inline-flex max-w-32 items-center gap-1 text-[10px] font-medium text-muted"
+    >
+      <span aria-hidden="true">⚑</span>
+      <span aria-hidden="true" className="min-w-0 truncate">
+        {name}
+      </span>
       <span className="sr-only">{said}</span>
     </span>
   );

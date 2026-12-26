@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-474 routes.
+479 routes.
 
 ## activity
 
@@ -1613,7 +1613,7 @@ One issue, with its labels, the issue it is part of, and its sub-issues.
 
 Change an issue: its title, description, status, priority, assignee, place on the board, due day or parent.
 
-- Body: `title`, `description`, `status`, `priority`, `assigneeId`, `position`, `dueOn`, `estimateMinutes`, `parentId`, `cycleId`, `releaseId`
+- Body: `title`, `description`, `status`, `priority`, `assigneeId`, `position`, `dueOn`, `estimateMinutes`, `parentId`, `cycleId`, `milestoneId`, `releaseId`
 - Answers: 200
 - Name: `issues.update`
 
@@ -2346,6 +2346,23 @@ Post the same words to several rooms at once, at most 10, each as a message of i
 - Answers: 201
 - Name: `messages.broadcast`
 
+## milestones
+
+### `DELETE /workspaces/{workspaceId}/milestones/{milestoneId}`
+
+Delete a milestone; its issues stay on the board, in no milestone.
+
+- Answers: 204
+- Name: `milestones.remove`
+
+### `PATCH /workspaces/{workspaceId}/milestones/{milestoneId}`
+
+Rename a milestone, or move or clear the day it is aimed at.
+
+- Body: `name`, `targetOn`
+- Answers: 200
+- Name: `milestones.update`
+
 ## mutes
 
 ### `DELETE /workspaces/{workspaceId}/mutes/{userId}`
@@ -2696,7 +2713,7 @@ Import the issues of a Robis workspace export, with their labels and comments, i
 
 A page of a project's issues, newest first, with a cursor for the next.
 
-- Query: `status`, `assigneeId`, `priority`, `labelId`, `cycleId`, `releaseId`, `carried`, `stuck`, `blocked`, `due`, `estimate`, `today`, `limit`, `cursor`
+- Query: `status`, `assigneeId`, `priority`, `labelId`, `cycleId`, `releaseId`, `milestoneId`, `carried`, `stuck`, `blocked`, `due`, `estimate`, `today`, `limit`, `cursor`
 - Answers: 200
 - Name: `issues.list`
 
@@ -2707,6 +2724,29 @@ File an issue; it takes the next number in its project.
 - Body: `id`, `title` (required), `description`, `status`, `priority`, `assigneeId`, `dueOn`, `estimateMinutes`, `parentId`, `position`, `triage`
 - Answers: 201
 - Name: `issues.create`
+
+### `GET /workspaces/{workspaceId}/projects/{projectId}/milestones`
+
+A board’s milestones, in its order, each with how many of its issues are done out of all (the cancelled left out).
+
+- Answers: 200
+- Name: `milestones.list`
+
+### `POST /workspaces/{workspaceId}/projects/{projectId}/milestones`
+
+Add a milestone to a board, last in its order: a name and, if wanted, its day.
+
+- Body: `name` (required), `targetOn`
+- Answers: 201
+- Name: `milestones.create`
+
+### `PUT /workspaces/{workspaceId}/projects/{projectId}/milestones/order`
+
+Put a board’s milestones in a new order: every one of them, each once, first to last.
+
+- Body: `milestoneIds` (required)
+- Answers: 200
+- Name: `milestones.reorder`
 
 ### `POST /workspaces/{workspaceId}/projects/{projectId}/plans`
 

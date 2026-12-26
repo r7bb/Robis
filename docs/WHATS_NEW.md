@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Milestones on a board** (2026-12-26). A board can name the points its
+  work is heading for, such as Beta or Launch, each with a day; issues go
+  under one, and the board shows how far along each is.
 - **Emails arrive in your language** (2026-12-26). With Spanish kept on your
   account, every email Robis sends you now arrives in Spanish: sign-in
   warnings, links, invitations, mentions and both summaries.

@@ -43,6 +43,7 @@ export function BoardToolbar({
   selectToggle,
   onShowShortcuts,
   onPlanCycle,
+  onOpenMilestones,
   onWriteUpdate,
 }: {
   workspaceId: string;
@@ -58,6 +59,8 @@ export function BoardToolbar({
   onShowShortcuts: () => void;
   /** Opens the form for a new cycle, above the board. */
   onPlanCycle: () => void;
+  /** Opens the board's milestones, above it, to add or change them. */
+  onOpenMilestones: () => void;
   /** Opens the board's written updates, to write one. */
   onWriteUpdate: () => void;
 }) {
@@ -105,6 +108,9 @@ export function BoardToolbar({
         />
         <PlainAction allowed={canEdit} onPress={onPlanCycle}>
           {t('board.planCycle')}
+        </PlainAction>
+        <PlainAction allowed={canEdit} onPress={onOpenMilestones}>
+          {t('board.milestones')}
         </PlainAction>
         <PlainAction allowed={may(role, 'writeUpdate')} onPress={onWriteUpdate}>
           {t('board.writeUpdate')}

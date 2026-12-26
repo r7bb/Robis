@@ -103,6 +103,7 @@ const DECIDED_IN_TRIAGE = [
   'status',
   'assigneeId',
   'cycleId',
+  'milestoneId',
   'releaseId',
   'position',
 ] as const satisfies readonly (keyof UpdateIssueInput)[];

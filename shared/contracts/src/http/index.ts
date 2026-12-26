@@ -43,6 +43,7 @@ import { bulkIssueContracts } from './issues-bulk.ts';
 import { labelContracts } from './labels.ts';
 import { meetingContracts } from './meetings.ts';
 import { memberContracts } from './members.ts';
+import { milestoneContracts } from './milestones.ts';
 import { notificationSettingContracts, unsubscribeContracts } from './notification-settings.ts';
 import { notificationContracts } from './notifications.ts';
 import { overviewContracts } from './overview.ts';
@@ -181,6 +182,7 @@ export {
 } from './issues-bulk.ts';
 export { ISSUE_LABELS_MAX, LABEL_DESCRIPTION_MAX, LABEL_ISSUES_SHOWN } from './labels.ts';
 export { MY_MEETINGS_LIMIT, MY_MEETINGS_MAX_HOURS } from './meetings.ts';
+export { MILESTONE_NAME_MAX, MILESTONES_PER_BOARD } from './milestones.ts';
 export {
   TOKEN_LIFETIMES,
   TOKEN_SCOPES,
@@ -295,6 +297,7 @@ export const contracts = {
   ...askContracts,
   ...savedReplyContracts,
   ...cycleContracts,
+  ...milestoneContracts,
   ...boardWeekContracts,
   ...boardTemplateContracts,
   ...chatReadContracts,

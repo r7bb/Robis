@@ -28,6 +28,7 @@ const FIELD_WORDS: Readonly<Record<string, MessageKey>> = {
   dueOn: 'history.field.dueOn',
   estimateMinutes: 'history.field.estimateMinutes',
   cycleId: 'history.field.cycleId',
+  milestoneId: 'history.field.milestoneId',
   releaseId: 'history.field.releaseId',
   parentId: 'history.field.parentId',
   labelIds: 'history.field.labelIds',

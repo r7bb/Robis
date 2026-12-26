@@ -268,15 +268,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Milestones on a board.** A board can name the points its work is heading
+  for, such as Beta or Launch, each with a day; issues go under one, and the
+  board shows how far along each is.
 - **Emails arrive in your language.** With Spanish kept on your account,
   every email Robis sends you now arrives in Spanish: sign-in warnings,
   links, invitations, mentions and both summaries.
 - **The Agents page, planning a project and importing issues speak
   Spanish.** With Spanish chosen under Account, the Agents page, the Plan a
   project wizard and the Import issues page now read in Spanish.
-- **Your language follows your account to every device.** The language you
-  choose under Account is now kept on your account, so a phone or another
-  computer you sign in on speaks it too.
 
 <!-- latest:end -->
 

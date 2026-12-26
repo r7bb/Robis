@@ -35,6 +35,7 @@ import {
   NO_ASSIGNEE,
   NO_CYCLE,
   NO_LABEL,
+  NO_MILESTONE,
   NO_RELEASE,
   positionBetween,
   TRIAGE_JOB,
@@ -89,6 +90,7 @@ import {
   deleteIssueRow,
   queueAssignment,
 } from './issue-writes.ts';
+import { assertMilestoneOn } from './milestones.ts';
 import { loadProject } from './projects.ts';
 import { goesToTriage } from './triage-rules.ts';
 
@@ -137,13 +139,15 @@ async function queueTriage(tx: Tx, job: TriageJob, filedBy: string, triageOn: bo
 }
 
 /**
- * A cycle removed between the check and the save: said as for one not on
- * this board, rather than a server error. (A release is held for the save,
- * so it cannot go meanwhile.) Anything else, as it was.
+ * A cycle or milestone removed between the check and the save: said as for
+ * one not on this board, rather than a server error. (A release is held for
+ * the save, so it cannot go meanwhile.) Anything else, as it was.
  */
 function removedMeanwhile(input: UpdateIssueInput, error: unknown): unknown {
-  if (input.cycleId && pgErrorCode(error) === FOREIGN_KEY_VIOLATION) {
-    return ApiError.badRequest('That cycle is not on this board', 'bad_cycle');
+  if (pgErrorCode(error) !== FOREIGN_KEY_VIOLATION) return error;
+  if (input.cycleId) return ApiError.badRequest('That cycle is not on this board', 'bad_cycle');
+  if (input.milestoneId) {
+    return ApiError.badRequest('That milestone is not on this board', 'bad_milestone');
   }
   return error;
 }
@@ -368,6 +372,9 @@ function listFilters(
   if (query.priority) filters.push(eq(issues.priority, query.priority));
   if (query.cycleId) filters.push(idOrNone(issues.cycleId, query.cycleId, NO_CYCLE));
   if (query.releaseId) filters.push(idOrNone(issues.releaseId, query.releaseId, NO_RELEASE));
+  if (query.milestoneId) {
+    filters.push(idOrNone(issues.milestoneId, query.milestoneId, NO_MILESTONE));
+  }
   if (query.carried) filters.push(gt(issues.carriedOver, 0));
   if (query.stuck) filters.push(stuckCondition());
   if (query.blocked) filters.push(blockedCondition(query.blocked));
@@ -503,6 +510,7 @@ export async function issueRoutes(
           estimateMinutes: issues.estimateMinutes,
           parentId: issues.parentId,
           cycleId: issues.cycleId,
+          milestoneId: issues.milestoneId,
           releaseId: issues.releaseId,
           carriedOver: issues.carriedOver,
           assigneeName: users.name,
@@ -642,6 +650,10 @@ export async function issueRoutes(
       if (input.assigneeId) await assertAssignable(db, workspaceId, input.assigneeId);
       // A cycle of its own board only: another board's, or another workspace's, is not found.
       if (input.cycleId) await assertCycleOn(db, workspaceId, before.projectId, input.cycleId);
+      // A milestone of its own board only, as a cycle.
+      if (input.milestoneId) {
+        await assertMilestoneOn(db, workspaceId, before.projectId, input.milestoneId);
+      }
 
       // The key is resolved and stored now rather than joined at read time,
       // so the entry still names the issue after the issue is deleted.
