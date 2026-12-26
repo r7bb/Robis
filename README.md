@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Due while you are away follows the chosen language.** With Spanish
+  chosen, the note on Home that lists issues due on a day you are away, its
+  Move to when I am back button, what it says after the move, the days it
+  names and its Undo now read in Spanish.
 - **Empty cards no longer show the chat pattern through them.** The card
   that says a place is empty, such as a channel with no messages yet, is now
   solid, so the pattern behind chat no longer shows through its words. The
@@ -277,11 +281,6 @@ no write lost and nothing done twice.
   greeting (Buenos días), the line under it about who is here and what waits
   on you, the switch between Today and Workspaces, and the Needs you and
   Mentions cards now read in Spanish.
-- **Each Inbox entry says who did what in the chosen language.** With
-  Spanish chosen, an Inbox entry’s line (Ana te asignó REL-4, Vence hoy:, El
-  ciclo termina mañana) and the words under it now read in Spanish, in the
-  Inbox and on the catch-up cards. Names, titles and what people wrote stay
-  as written.
 
 <!-- latest:end -->
 

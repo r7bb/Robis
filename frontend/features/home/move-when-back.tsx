@@ -4,6 +4,9 @@ import { contracts } from '@robis/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { call, isRefusal } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
+import type { Locale } from '../../lib/i18n/locales.ts';
+import { translate, translatePlural } from '../../lib/i18n/translate.ts';
 import { type AwayMove, movedLine } from '../../lib/time-off.ts';
 import { OVERVIEW_KEY } from './use-overview.ts';
 
@@ -45,11 +48,11 @@ async function shift(
 }
 
 /** What did not move, and whether trying again could help. */
-function missedLine(missed: number, refused: number): string {
+function missedLine(missed: number, refused: number, locale: Locale): string {
   const again = missed - refused;
   const parts = [
-    refused ? ` ${refused} ${refused === 1 ? 'is' : 'are'} no longer yours to change.` : '',
-    again ? ` ${again} did not move; try again in a moment.` : '',
+    refused ? ` ${translatePlural(locale, 'away.notYours', refused)}` : '',
+    again ? ` ${translate(locale, 'away.tryAgain', { count: again })}` : '',
   ];
   return parts.join('');
 }
@@ -63,18 +66,19 @@ export function DueWhileAwayNote({
   moves: readonly AwayMove[];
 }) {
   const queryClient = useQueryClient();
+  const { t, plural, locale } = useT();
   const [moved, setMoved] = useState<AwayMove[] | null>(null);
   const [said, setSaid] = useState<string | null>(null);
   const run = useMutation({
     mutationFn: ({ list, back }: { list: readonly AwayMove[]; back: boolean }) => shift(list, back),
     onSuccess: ({ done, refused }, { list, back }) => {
-      const tail = missedLine(list.length - done.length, refused);
+      const tail = missedLine(list.length - done.length, refused, locale);
       if (back) {
         setMoved(null);
-        setSaid(`${done.length === 1 ? 'Put back' : `Put ${done.length} back`}.${tail}`);
+        setSaid(`${plural('away.putBack', done.length)}${tail}`);
       } else {
         setMoved(done.length ? done : null);
-        setSaid(done.length ? `${movedLine(done)}${tail}` : `Nothing moved.${tail}`);
+        setSaid(`${done.length ? movedLine(done, locale) : t('away.nothingMoved')}${tail}`);
       }
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: OVERVIEW_KEY }),
@@ -87,7 +91,7 @@ export function DueWhileAwayNote({
     <p className="mt-3 text-xs text-muted">
       {parts ? (
         <>
-          Due while you are away:{' '}
+          {t('away.dueWhileAway')}{' '}
           {parts.named.map((named, at) => (
             <span key={named}>
               {/* A key and its day on one line, never broken at the key's hyphen. */}
@@ -95,7 +99,7 @@ export function DueWhileAwayNote({
               {at < parts.named.length - 1 ? ', ' : ''}
             </span>
           ))}
-          {parts.more ? ` and ${parts.more} more` : ''}.{' '}
+          {parts.more ? t('away.andMore', { count: parts.more }) : ''}.{' '}
         </>
       ) : null}
       <span className="inline-flex flex-wrap items-center gap-x-1" aria-live="polite">
@@ -107,7 +111,7 @@ export function DueWhileAwayNote({
             disabled={run.isPending}
             onClick={() => run.mutate({ list: moved, back: true })}
           >
-            Undo
+            {t('away.undo')}
           </button>
         ) : moves.length ? (
           <button
@@ -116,7 +120,7 @@ export function DueWhileAwayNote({
             disabled={run.isPending}
             onClick={() => run.mutate({ list: moves, back: false })}
           >
-            {run.isPending ? 'Moving…' : 'Move to when I am back'}
+            {run.isPending ? t('away.moving') : t('away.moveWhenBack')}
           </button>
         ) : null}
       </span>

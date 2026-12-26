@@ -98,6 +98,19 @@ describe('moving what falls due while you are away to when you are back', () => 
       'Moved 2 issues to the first day back from each break.',
     );
   });
+
+  test('says the move in Spanish, with the day in Spanish', () => {
+    const at = (key: string, to: string) => ({ id: key, workspaceId: 'ws', key, from: to, to });
+    const day = shortDay('2027-01-12', 'es');
+    expect(day).not.toBe(shortDay('2027-01-12'));
+    expect(movedLine([at('WR-1', '2027-01-12')], 'es')).toBe(`Movida WR-1 al ${day}.`);
+    expect(movedLine([at('WR-1', '2027-01-12'), at('WR-5', '2027-01-12')], 'es')).toBe(
+      `Movidas 2 tareas al ${day}.`,
+    );
+    expect(movedLine([at('WR-1', '2027-01-12'), at('WR-3', '2027-01-06')], 'es')).toBe(
+      'Movidas 2 tareas al primer día de vuelta de cada ausencia.',
+    );
+  });
 });
 
 describe('your issues due while you are away', () => {

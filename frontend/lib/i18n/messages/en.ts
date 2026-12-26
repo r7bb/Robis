@@ -549,6 +549,20 @@ export const en = {
   'home.workspacePlaceholder': 'Design team…',
   'home.creating': 'Creating…',
   'home.create': 'Create',
+  'away.movedKey': 'Moved {key} to {day}.',
+  'away.movedMany': 'Moved {count} issues to {day}.',
+  'away.movedEach': 'Moved {count} issues to the first day back from each break.',
+  'away.dueWhileAway': 'Due while you are away:',
+  'away.andMore': ' and {count} more',
+  'away.putBack.one': 'Put back.',
+  'away.putBack.other': 'Put {count} back.',
+  'away.nothingMoved': 'Nothing moved.',
+  'away.notYours.one': '{count} is no longer yours to change.',
+  'away.notYours.other': '{count} are no longer yours to change.',
+  'away.tryAgain': '{count} did not move; try again in a moment.',
+  'away.undo': 'Undo',
+  'away.moving': 'Moving…',
+  'away.moveWhenBack': 'Move to when I am back',
 };
 
 export type MessageKey = keyof typeof en;

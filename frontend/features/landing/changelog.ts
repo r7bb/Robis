@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Due while you are away follows the chosen language',
+    brief:
+      'With Spanish chosen, the note on Home that lists issues due on a day you are away, its Move to when I am back button, what it says after the move, the days it names and its Undo now read in Spanish.',
+    summary:
+      'Under your issues on Home, a note lists any that fall due on a day you said you are away, with one button that moves each to the first working day you are back. That note now takes its words from the message files in English and Spanish: the list and its days, the button and its Moving state, the line after the move (one key, a count to one day, or a count to the first day back from each break), Put back after Undo, and what it says when some could not move. English reads exactly as before.',
+    checked:
+      'A new test checks the line after a move in Spanish, with the day written in Spanish. The message test and the rest of the tests that need no database pass. Lint, typecheck and knip pass.',
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Empty cards no longer show the chat pattern through them',
     brief:
       'The card that says a place is empty, such as a channel with no messages yet, is now solid, so the pattern behind chat no longer shows through its words. The check-in note under the Feed post box no longer leaves one word alone on its last line.',

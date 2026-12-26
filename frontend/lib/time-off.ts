@@ -20,7 +20,6 @@ const dayNames: Record<Locale, Intl.DateTimeFormat> = {
   en: new Intl.DateTimeFormat('en-GB', DAY_NAME),
   es: new Intl.DateTimeFormat('es', DAY_NAME),
 };
-const dayName = dayNames.en;
 
 /**
  * The first working day back after a stretch away that takes in `today`: a
@@ -191,12 +190,13 @@ export function dueWhileAwayParts(
   issues: readonly { key: string; dueOn: string | null }[],
   timeOff: readonly string[] | undefined,
   today: string,
+  locale: Locale = 'en',
 ): { named: string[]; more: number } | null {
   const due = dueOnDaysAway(issues, timeOff, today);
   if (!due.length) return null;
   const named = due
     .slice(0, DUE_AWAY_SHOWN)
-    .map((issue) => `${issue.key} (${shortDay(issue.dueOn ?? today)})`);
+    .map((issue) => `${issue.key} (${shortDay(issue.dueOn ?? today, locale)})`);
   return { named, more: due.length - named.length };
 }
 
@@ -243,11 +243,13 @@ export function movesToBack(
  * to Tue 29 Dec." or, when breaks end on different days, "Moved 3 issues to
  * the first day back from each break."
  */
-export function movedLine(moves: readonly AwayMove[]): string {
+export function movedLine(moves: readonly AwayMove[], locale: Locale = 'en'): string {
   const days = new Set(moves.map((move) => move.to));
-  const what = moves.length === 1 ? moves[0]!.key : `${moves.length} issues`;
-  if (days.size === 1) return `Moved ${what} to ${shortDay(moves[0]!.to)}.`;
-  return `Moved ${what} to the first day back from each break.`;
+  const count = moves.length;
+  if (days.size > 1) return translate(locale, 'away.movedEach', { count });
+  const day = shortDay(moves[0]!.to, locale);
+  if (count === 1) return translate(locale, 'away.movedKey', { key: moves[0]!.key, day });
+  return translate(locale, 'away.movedMany', { count, day });
 }
 
 /** The days "this week" looks across, today included, as "due this week" does. */
@@ -268,6 +270,6 @@ export function awayDaysThisWeek(timeOff: readonly string[] | undefined, today: 
 }
 
 /** "Wed 23 Dec", as the away lines say a day. */
-export function shortDay(day: string): string {
-  return dayName.format(new Date(`${day}T00:00:00Z`));
+export function shortDay(day: string, locale: Locale = 'en'): string {
+  return dayNames[locale].format(new Date(`${day}T00:00:00Z`));
 }

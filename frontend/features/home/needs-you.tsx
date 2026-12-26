@@ -123,11 +123,12 @@ function DueWhileAway({
     queryFn: () => call(contracts['timeOff.get']),
     enabled: signedIn,
   });
+  const { locale } = useT();
   const today = localToday();
   const days = timeOff.data?.days;
   return (
     <DueWhileAwayNote
-      parts={dueWhileAwayParts(issues, days, today)}
+      parts={dueWhileAwayParts(issues, days, today, locale)}
       moves={movesToBack(issues, days, today)}
     />
   );

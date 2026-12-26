@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Due while you are away follows the chosen language** (2026-12-26). With
+  Spanish chosen, the note on Home that lists issues due on a day you are
+  away, its Move to when I am back button, what it says after the move, the
+  days it names and its Undo now read in Spanish.
 - **Empty cards no longer show the chat pattern through them** (2026-12-26).
   The card that says a place is empty, such as a channel with no messages
   yet, is now solid, so the pattern behind chat no longer shows through its
