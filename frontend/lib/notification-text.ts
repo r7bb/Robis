@@ -1,8 +1,8 @@
-import { meetingSoonSaying } from '@robis/shared';
+import { meetingSoonState } from '@robis/shared';
 import { localToday } from './due-date.ts';
 import type { Locale } from './i18n/locales.ts';
 import type { MessageKey } from './i18n/messages/en.ts';
-import { translate, type Vars } from './i18n/translate.ts';
+import { translate, translatePlural, type Vars } from './i18n/translate.ts';
 import { boardHref, messageHref } from './links.ts';
 
 /** Words in the reader's language: `say('note.someone')`. */
@@ -113,6 +113,13 @@ export function noAnswerSentence(item: Item, locale: Locale = 'en'): string {
   return say(direct ? 'note.noAnswer.to' : 'note.noAnswer.in', { place });
 }
 
+/** A heads-up's state at `now` (meetingSoonState), in the reader's words. */
+function meetingSoonWords(payload: Item['payload'], now: number, locale: Locale): string {
+  const at = meetingSoonState(payload.startsAt ?? '', payload.endsAt, now, payload.overtaken);
+  if (at.state === 'in') return translatePlural(locale, 'note.soon.in', at.minutes);
+  return translate(locale, `note.soon.${at.state}`);
+}
+
 /**
  * What Robis says itself, with nobody as the actor: a reminder you set,
  * your message nobody has answered, an issue of yours due tomorrow, and a
@@ -130,7 +137,7 @@ function robisSays(
   if (item.kind === 'meeting_soon') {
     return {
       actor: payload.title ?? say('note.aMeetingActor'),
-      did: meetingSoonSaying(payload.startsAt ?? '', payload.endsAt, now, payload.overtaken),
+      did: meetingSoonWords(payload, now, locale),
       subject: null,
       body: undefined,
     };

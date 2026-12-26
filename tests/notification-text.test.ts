@@ -90,3 +90,22 @@ describe('in Spanish', () => {
     ).toBe('Vence hoy:');
   });
 });
+
+describe('a meeting heads-up in Spanish', () => {
+  test('says how soon, or that it is on, as it is read', () => {
+    const soon = item(
+      'meeting_soon',
+      { title: 'Diseño', startsAt: '2026-12-23T14:00:00Z', endsAt: '2026-12-23T14:30:00Z' },
+      null,
+    );
+    expect(
+      describeNotification(soon, '2026-12-23', Date.parse('2026-12-23T13:51:00Z'), 'es').did,
+    ).toBe('empieza en 9 minutos');
+    expect(
+      describeNotification(soon, '2026-12-23', Date.parse('2026-12-23T14:10:00Z'), 'es').did,
+    ).toBe('está en curso');
+    expect(describeNotification(soon, '2026-12-23', Date.parse('2026-12-23T13:51:00Z')).did).toBe(
+      'starts in 9 minutes',
+    );
+  });
+});

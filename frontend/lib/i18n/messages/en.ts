@@ -454,6 +454,13 @@ export const en = {
   'entry.snoozeKey': 'Snooze (H)',
   'entry.markDone': 'Mark done',
   'entry.doneKey': 'Done (E)',
+  'note.soon.canceled': 'was called off',
+  'note.soon.moved': 'has moved',
+  'note.soon.soon': 'starts soon',
+  'note.soon.in.one': 'starts in {count} minute',
+  'note.soon.in.other': 'starts in {count} minutes',
+  'note.soon.on': 'is on now',
+  'note.soon.ended': 'has ended',
 };
 
 export type MessageKey = keyof typeof en;

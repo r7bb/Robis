@@ -453,4 +453,11 @@ export const es: Record<MessageKey, string> = {
   'entry.snoozeKey': 'Posponer (H)',
   'entry.markDone': 'Marcar como hecha',
   'entry.doneKey': 'Hecho (E)',
+  'note.soon.canceled': 'se canceló',
+  'note.soon.moved': 'se movió',
+  'note.soon.soon': 'empieza pronto',
+  'note.soon.in.one': 'empieza en {count} minuto',
+  'note.soon.in.other': 'empieza en {count} minutos',
+  'note.soon.on': 'está en curso',
+  'note.soon.ended': 'ha terminado',
 };

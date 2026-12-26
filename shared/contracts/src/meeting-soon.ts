@@ -81,26 +81,53 @@ export function headsUpOvertaken(
   return near.some((at) => at.getTime() === start) ? null : 'moved';
 }
 
+/** Where a heads-up's meeting stands at a moment, for wording in any language. */
+export type MeetingSoonState =
+  | { state: 'canceled' | 'moved' | 'soon' | 'on' | 'ended' }
+  | { state: 'in'; minutes: number };
+
 /**
- * How a heads-up reads at `now`: "starts in 10 minutes" before it starts,
- * "is on now" while it runs and "has ended" after, so an entry read late
- * never says a meeting long over is about to start. One called off or
- * moved since says that instead.
+ * Where a heads-up's meeting stands at `now`: so many minutes away before
+ * it starts, on while it runs and ended after, so an entry read late never
+ * says a meeting long over is about to start. One called off or moved since
+ * says that instead; no start time at all is simply soon.
  */
+export function meetingSoonState(
+  startsAt: string,
+  endsAt: string | undefined,
+  now: number,
+  overtaken?: HeadsUpOvertaken,
+): MeetingSoonState {
+  if (overtaken) return { state: overtaken };
+  const start = Date.parse(startsAt);
+  if (Number.isNaN(start)) return { state: 'soon' };
+  if (now < start) {
+    return { state: 'in', minutes: Math.max(1, Math.ceil((start - now) / MINUTE_MS)) };
+  }
+  const end = endsAt ? Date.parse(endsAt) : Number.NaN;
+  return { state: Number.isNaN(end) || now < end ? 'on' : 'ended' };
+}
+
+/** How a heads-up reads in English at `now`: "starts in 10 minutes", "is on now". */
 export function meetingSoonSaying(
   startsAt: string,
   endsAt: string | undefined,
   now: number,
   overtaken?: HeadsUpOvertaken,
 ) {
-  if (overtaken === 'canceled') return 'was called off';
-  if (overtaken === 'moved') return 'has moved';
-  const start = Date.parse(startsAt);
-  if (Number.isNaN(start)) return 'starts soon';
-  if (now < start) {
-    const minutes = Math.max(1, Math.ceil((start - now) / MINUTE_MS));
-    return minutes === 1 ? 'starts in 1 minute' : `starts in ${minutes} minutes`;
+  const at = meetingSoonState(startsAt, endsAt, now, overtaken);
+  switch (at.state) {
+    case 'canceled':
+      return 'was called off';
+    case 'moved':
+      return 'has moved';
+    case 'soon':
+      return 'starts soon';
+    case 'in':
+      return at.minutes === 1 ? 'starts in 1 minute' : `starts in ${at.minutes} minutes`;
+    case 'on':
+      return 'is on now';
+    default:
+      return 'has ended';
   }
-  const end = endsAt ? Date.parse(endsAt) : Number.NaN;
-  return Number.isNaN(end) || now < end ? 'is on now' : 'has ended';
 }
