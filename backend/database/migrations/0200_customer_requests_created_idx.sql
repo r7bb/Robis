@@ -1,0 +1,1 @@
+CREATE INDEX "customer_requests_workspace_created_idx" ON "customer_requests" USING btree ("workspace_id","created_at");
