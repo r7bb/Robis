@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Home’s activity river and sparklines follow the chosen language**
+  (2026-12-26). With Spanish chosen, the river of activity on Home (its
+  tooltip, busiest day, legend, range switch and the summary a screen reader
+  hears) and the sparkline on each workspace tile now read in Spanish.
 - **Home’s live line follows the chosen language** (2026-12-26). With
   Spanish chosen, the line under the greeting on Home that shows the latest
   change across your workspaces (who opened, updated or commented on what,

@@ -1,6 +1,10 @@
 'use client';
 
 import Link from 'next/link';
+import { useT } from '../../lib/i18n/locale-context.tsx';
+import type { Locale } from '../../lib/i18n/locales.ts';
+import type { MessageKey } from '../../lib/i18n/messages/en.ts';
+import { translatePlural } from '../../lib/i18n/translate.ts';
 import { dayOf } from './activity-spark.tsx';
 import type { Stacked } from './hero-scene.ts';
 
@@ -14,10 +18,16 @@ export type RiverSeries = {
 };
 
 /** What a day says, for the tooltip and for a screen reader stepping by keyboard. */
-export function dayLine(index: number, days: number, series: readonly RiverSeries[]): string {
+export function dayLine(
+  index: number,
+  days: number,
+  series: readonly RiverSeries[],
+  locale: Locale = 'en',
+): string {
   const total = series.reduce((sum, s) => sum + (s.values[index] ?? 0), 0);
   const parts = series.map((s) => `${s.name} ${s.values[index] ?? 0}`).join(', ');
-  return `${dayOf(index, days)}: ${total} ${total === 1 ? 'change' : 'changes'}. ${parts}`;
+  const changes = translatePlural(locale, 'river.changes', total);
+  return `${dayOf(index, days, locale)}: ${changes}. ${parts}`;
 }
 
 /** A dot on each band's crest for the day under the pointer, ringed so it reads over the band. */
@@ -72,6 +82,7 @@ export function RiverTooltip({
   /** Held open by a click: each workspace becomes a way to its activity. */
   pinned: boolean;
 }) {
+  const { t, plural, locale } = useT();
   const left = (index / (days - 1)) * 100;
   const day = series.reduce((sum, s) => sum + (s.values[index] ?? 0), 0);
   return (
@@ -87,13 +98,13 @@ export function RiverTooltip({
         className={`river-tip absolute top-0 w-max max-w-[15rem] rounded-lg border bg-raised px-3 py-2 text-xs shadow-pop ${pinned ? 'border-accent-soft/50' : 'border-line'} ${left > 55 ? 'right-2' : 'left-2'}`}
       >
         <div className="font-medium text-content">
-          {dayOf(index, days)}: {day} {day === 1 ? 'change' : 'changes'}
+          {dayOf(index, days, locale)}: {plural('river.changes', day)}
         </div>
         {series.map((s) => (
           <TipRow key={s.id} series={s} index={index} lit={lit === s.id} pinned={pinned} />
         ))}
         <p className="mt-1.5 text-[10px] text-faint">
-          {pinned ? 'Pinned · Esc or click to let go' : 'Click to pin'}
+          {t(pinned ? 'river.pinned' : 'river.clickToPin')}
         </p>
       </div>
     </div>
@@ -112,6 +123,7 @@ function TipRow({
   lit: boolean;
   pinned: boolean;
 }) {
+  const { t } = useT();
   const inner = (
     <>
       <span
@@ -135,7 +147,7 @@ function TipRow({
     <Link
       href={`/workspaces/${s.id}/activity`}
       onClick={(event) => event.stopPropagation()}
-      title={`${s.name}: its activity`}
+      title={t('river.itsActivity', { name: s.name })}
       className="-mx-1.5 mt-0.5 flex items-center gap-2 rounded px-1.5 py-0.5 text-muted transition-colors hover:bg-raised hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
     >
       {inner}
@@ -164,7 +176,8 @@ export function PeakMarks({
   x: number;
   total: number;
 }) {
-  const label = `Busiest · ${total} ${total === 1 ? 'change' : 'changes'}`;
+  const { t, plural } = useT();
+  const label = t('river.busiest', { changes: plural('river.changes', total) });
   // Kept inside the river, whichever end the busiest day is at.
   const textX = Math.min(Math.max(x, 4), Math.max(4, w - 150));
   return (
@@ -200,11 +213,12 @@ export function RiverLegend({
   onToggle: (id: string) => void;
   onLight: (id: string | null) => void;
 }) {
+  const { t } = useT();
   if (series.length < 2) return null;
   return (
     // Pulled out by the buttons' own padding, so the first swatch sits on the
     // edge the axis labels above start from.
-    <ul className="-mx-2.5 flex flex-wrap gap-x-1 gap-y-1" aria-label="Workspaces in the river">
+    <ul className="-mx-2.5 flex flex-wrap gap-x-1 gap-y-1" aria-label={t('river.legend')}>
       {series.map((s) => {
         const off = hidden.has(s.id);
         return (
@@ -212,7 +226,7 @@ export function RiverLegend({
             <button
               type="button"
               aria-pressed={!off}
-              title={off ? `Show ${s.name}` : `Hide ${s.name}`}
+              title={t(off ? 'river.show' : 'river.hide', { name: s.name })}
               onClick={() => onToggle(s.id)}
               onPointerEnter={() => onLight(off ? null : s.id)}
               onPointerLeave={() => onLight(null)}
@@ -240,9 +254,9 @@ export function RiverLegend({
 /** How much of the river shows: the two weeks, or the last week up close. */
 export type RiverSpan = 14 | 7;
 
-const SPANS: readonly { span: RiverSpan; label: string }[] = [
-  { span: 14, label: '2 weeks' },
-  { span: 7, label: '1 week' },
+const SPANS: readonly { span: RiverSpan; label: MessageKey }[] = [
+  { span: 14, label: 'river.twoWeeks' },
+  { span: 7, label: 'river.oneWeek' },
 ];
 
 /** The river's range, as two pressed-or-not buttons. */
@@ -253,9 +267,10 @@ export function RangeSwitch({
   span: RiverSpan;
   onSpan: (span: RiverSpan) => void;
 }) {
+  const { t } = useT();
   return (
     <fieldset className="flex rounded-full border border-line bg-surface/60 p-0.5">
-      <legend className="sr-only">How far back the river goes</legend>
+      <legend className="sr-only">{t('river.span')}</legend>
       {SPANS.map((choice) => (
         <button
           key={choice.span}
@@ -264,7 +279,7 @@ export function RangeSwitch({
           onClick={() => onSpan(choice.span)}
           className="rounded-full px-3 py-1 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft aria-pressed:bg-raised aria-pressed:text-content"
         >
-          {choice.label}
+          {t(choice.label)}
         </button>
       ))}
     </fieldset>

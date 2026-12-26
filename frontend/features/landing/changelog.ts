@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Home’s activity river and sparklines follow the chosen language',
+    brief:
+      'With Spanish chosen, the river of activity on Home (its tooltip, busiest day, legend, range switch and the summary a screen reader hears) and the sparkline on each workspace tile now read in Spanish.',
+    summary:
+      'The river on Home stacks each workspace’s activity over the last one or two weeks. Its words now come from the message files in English and Spanish: the day and count in the tooltip, Click to pin and how to let go, each workspace’s link to its activity, the busiest day’s mark, Show and Hide on the legend, the 2 weeks and 1 week switch, the labels under it, and the summary a screen reader hears, including the line read out as the arrow keys step through the days. The small sparkline on each workspace tile follows too. Counts use each language’s own plurals. English reads exactly as before.',
+    checked:
+      'The message test checks every new key has a Spanish value. The rest of the tests that need no database pass. Lint, typecheck and knip pass.',
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Home’s live line follows the chosen language',
     brief:
       'With Spanish chosen, the line under the greeting on Home that shows the latest change across your workspaces (who opened, updated or commented on what, and where), its Earlier list and whether it is connected now read in Spanish.',

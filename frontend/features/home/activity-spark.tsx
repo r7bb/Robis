@@ -2,6 +2,9 @@
 
 import { useState } from 'react';
 import { dateFormat } from '../../lib/i18n/format.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
+import type { Locale } from '../../lib/i18n/locales.ts';
+import { translate } from '../../lib/i18n/translate.ts';
 
 const BAR_WIDTH = 6;
 const GAP = 3;
@@ -15,8 +18,8 @@ const dayLabel = {
 };
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-export function dayOf(index: number, count: number): string {
-  if (index === count - 1) return 'Today';
+export function dayOf(index: number, count: number, locale: Locale = 'en'): string {
+  if (index === count - 1) return translate(locale, 'river.today');
   return dayLabel.format(new Date(Date.now() - (count - 1 - index) * DAY_MS));
 }
 
@@ -30,10 +33,15 @@ export function dayOf(index: number, count: number): string {
  */
 export function ActivitySpark({ days }: { days: readonly number[] }) {
   const [hovered, setHovered] = useState<number | null>(null);
+  const { t, plural, locale } = useT();
   const peak = Math.max(1, ...days);
   const width = days.length * (BAR_WIDTH + GAP) - GAP;
   const total = days.reduce((sum, n) => sum + n, 0);
-  const label = `${total} ${total === 1 ? 'change' : 'changes'} in the last ${days.length} days, ${days.at(-1) ?? 0} today`;
+  const label = t('spark.label', {
+    changes: plural('river.changes', total),
+    days: days.length,
+    today: days.at(-1) ?? 0,
+  });
 
   return (
     <div className="relative">
@@ -72,7 +80,7 @@ export function ActivitySpark({ days }: { days: readonly number[] }) {
       </svg>
       {hovered !== null && (
         <span className="pointer-events-none absolute -top-6 left-0 whitespace-nowrap rounded-md bg-surface px-1.5 py-0.5 text-[11px] text-content shadow-[0_0_0_1px_rgb(var(--border))]">
-          {dayOf(hovered, days.length)}: {days[hovered]}
+          {dayOf(hovered, days.length, locale)}: {days[hovered]}
         </span>
       )}
     </div>

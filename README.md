@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Home’s activity river and sparklines follow the chosen language.** With
+  Spanish chosen, the river of activity on Home (its tooltip, busiest day,
+  legend, range switch and the summary a screen reader hears) and the
+  sparkline on each workspace tile now read in Spanish.
 - **Home’s live line follows the chosen language.** With Spanish chosen, the
   line under the greeting on Home that shows the latest change across your
   workspaces (who opened, updated or commented on what, and where), its
@@ -278,10 +282,6 @@ no write lost and nothing done twice.
   it went to, new comments, mentions and rooms with messages waiting) and
   the Meetings today card (how many are left, under way until when, in how
   many minutes, Join) now read in Spanish.
-- **Due while you are away follows the chosen language.** With Spanish
-  chosen, the note on Home that lists issues due on a day you are away, its
-  Move to when I am back button, what it says after the move, the days it
-  names and its Undo now read in Spanish.
 
 <!-- latest:end -->
 

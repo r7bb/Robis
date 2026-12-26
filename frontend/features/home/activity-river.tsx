@@ -1,6 +1,9 @@
 'use client';
 
 import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from 'react';
+import { useT } from '../../lib/i18n/locale-context.tsx';
+import type { Locale } from '../../lib/i18n/locales.ts';
+import { translate } from '../../lib/i18n/translate.ts';
 import { useBoxSize } from '../../lib/use-box-size.ts';
 import { useReducedMotion } from '../landing/use-scroll.ts';
 import type { SparkSignal } from './describe.ts';
@@ -56,6 +59,7 @@ export function ActivityRiver({
   offline: boolean;
 }) {
   const series = riverColours(given);
+  const { locale } = useT();
   const reduced = useReducedMotion();
   const rise = useRiverRise();
   const [plot, measured] = useBoxSize<HTMLDivElement>();
@@ -124,7 +128,7 @@ export function ActivityRiver({
     setPointed(null);
   };
 
-  const summary = riverSummary(shown, days, total);
+  const summary = riverSummary(shown, days, total, locale);
 
   return (
     <div
@@ -209,7 +213,7 @@ export function ActivityRiver({
           />
         )}
         <p aria-live="polite" className="sr-only">
-          {byKeys && hovered !== null ? dayLine(hovered, days, shown) : ''}
+          {byKeys && hovered !== null ? dayLine(hovered, days, shown, locale) : ''}
         </p>
       </div>
 
@@ -230,10 +234,15 @@ export function ActivityRiver({
 }
 
 /** What the river says to a screen reader: each workspace's two weeks, and how to step through it. */
-function riverSummary(shown: readonly RiverSeries[], days: number, total: number): string {
-  if (total === 0) return `No activity in the last ${days} days`;
+function riverSummary(
+  shown: readonly RiverSeries[],
+  days: number,
+  total: number,
+  locale: Locale = 'en',
+): string {
+  if (total === 0) return translate(locale, 'river.none', { count: days });
   const each = shown.map((s) => `${s.name} ${s.values.reduce((a, b) => a + b, 0)}`).join(', ');
-  return `Activity over the last ${days} days: ${each}. Arrow keys step through the days.`;
+  return translate(locale, 'river.summary', { count: days, each });
 }
 
 /** Each band's fill: light enough that the outlines carry the shape. */
@@ -350,11 +359,12 @@ function RiverFooter({
   onLight: (id: string | null) => void;
   onSpan: (span: RiverSpan) => void;
 }) {
+  const { t } = useT();
   return (
     <>
       <div className="mt-2 flex justify-between text-xs text-faint">
-        <span>{span === 14 ? 'Two weeks ago' : 'A week ago'}</span>
-        <span>Today</span>
+        <span>{t(span === 14 ? 'river.twoWeeksAgo' : 'river.weekAgo')}</span>
+        <span>{t('river.today')}</span>
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
         <RiverLegend series={series} hidden={hidden} onToggle={onToggle} onLight={onLight} />
