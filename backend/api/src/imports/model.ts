@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import {
+  ESTIMATE_POINTS,
   ISSUE_PRIORITIES,
   ISSUE_STATUSES,
   type IssuePriority,
@@ -23,6 +24,18 @@ export type ImportedIssue = {
   comments: string[];
   /** One of its board's own statuses inside `status`, by name (a Robis export); none for the category's own. */
   state?: { name: string; colour: LabelColour | null } | null;
+  /**
+   * The rest only a tracker brings (Linear, Jira): the assignee's address,
+   * matched to a member of the workspace and otherwise left out; the day it
+   * is due; its estimate in points; and, by their keys in the same source,
+   * the issue it is part of, the ones it blocks and the ones it relates to.
+   */
+  assigneeEmail?: string | null;
+  dueOn?: string | null;
+  estimatePoints?: number | null;
+  parentKey?: string | null;
+  blocksKeys?: string[];
+  relatedKeys?: string[];
 };
 
 export type ImportProblem = { row: number; reason: string };
@@ -78,7 +91,9 @@ export function statusFrom(value: string): IssueStatus {
 }
 
 const PRIORITY_WORDS: Record<string, IssuePriority> = {
+  'no priority': 'NONE',
   critical: 'URGENT',
+  blocker: 'URGENT',
   highest: 'URGENT',
   p0: 'URGENT',
   p1: 'HIGH',
@@ -100,4 +115,34 @@ export function colourFrom(value: unknown): LabelColour | null {
   return typeof value === 'string' && (LABEL_COLOURS as readonly string[]).includes(value)
     ? (value as LabelColour)
     : null;
+}
+
+/**
+ * An estimate from a source as the points this app takes: the same when it
+ * is one of them, else the next above it (a 4 reads as 5), at most the
+ * largest. None for nothing, zero or anything not a number.
+ */
+export function pointsFrom(value: unknown): number | null {
+  const n = typeof value === 'string' && value.trim() !== '' ? Number(value) : value;
+  if (typeof n !== 'number' || !Number.isFinite(n) || n <= 0) return null;
+  return ESTIMATE_POINTS.find((points) => points >= n) ?? ESTIMATE_POINTS.at(-1)!;
+}
+
+/** A calendar day from the start of a source's date (`2026-03-01` or a time on it); none otherwise. */
+export function dayFrom(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const day = /^(\d{4})-(\d{2})-(\d{2})/.exec(value.trim());
+  if (!day) return null;
+  const date = new Date(`${day[1]}-${day[2]}-${day[3]}T00:00:00Z`);
+  return Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== day[0] ? null : day[0];
+}
+
+/**
+ * A comment from a tracker as it is kept here, written by the person
+ * importing: who wrote it there and when, then what they wrote.
+ */
+export function originally(author: string | null | undefined, at: unknown, body: string): string {
+  const who = author?.trim() || 'someone';
+  const day = dayFrom(at);
+  return `Originally by ${who}${day ? ` on ${day}` : ''}\n\n${body.trim()}`;
 }

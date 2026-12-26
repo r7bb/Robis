@@ -11,7 +11,11 @@ import { ApiError } from '../errors.ts';
 import { applyImport } from '../imports/apply.ts';
 import { csvIssues } from '../imports/csv.ts';
 import { GitHubRefused, githubIssues } from '../imports/github.ts';
+import { type JiraAccess, jiraIssues, jiraPreview, jiraSite } from '../imports/jira.ts';
+import { linearIssues, linearTeams } from '../imports/linear.ts';
 import type { ImportedIssue, ImportProblem } from '../imports/model.ts';
+import { RemoteRefused } from '../imports/remote.ts';
+import { applyRemoteImport } from '../imports/remote-apply.ts';
 import { NotAnExport, robisIssues } from '../imports/robis.ts';
 import {
   auditActor,
@@ -25,11 +29,48 @@ import { loadProject } from './projects.ts';
 
 /**
  * Import issues into a board (C6), from a CSV file or a Robis export, each
- * sent as the file itself. Anyone who may make issues and labels may import; the
+ * sent as the file itself, or straight from GitHub, Linear or Jira, with a
+ * key or token used for that import alone and never kept. Anyone who may make issues and labels may import; the
  * import is one transaction and one entry in the trail.
  */
 
 const IMPORTS_PER_MINUTE = 6;
+/** Imports from Linear or Jira a workspace runs an hour, whoever runs them: each asks a tracker many times. */
+const REMOTE_IMPORTS_PER_HOUR = 10;
+/** Looks at a tracker (its teams, a project's count) a workspace makes in ten minutes. */
+const REMOTE_LOOKS_PER_TEN_MINUTES = 30;
+
+/** A rate limit counted for the whole workspace, so its members share it. */
+const perWorkspace = (name: string, limit: number, windowMs: number) =>
+  rateLimit({
+    name,
+    limit,
+    windowMs,
+    key: (request) => `workspace:${(request.params as { workspaceId?: string }).workspaceId ?? ''}`,
+  });
+
+/** A tracker's refusal as the API's own answer; its words never hold the key. */
+async function asking<T>(tracker: 'linear' | 'jira', run: () => Promise<T>): Promise<T> {
+  try {
+    return await run();
+  } catch (error) {
+    if (!(error instanceof RemoteRefused)) throw error;
+    const status = error.status === 429 || error.status === 502 ? error.status : 400;
+    throw new ApiError(status, `${tracker}_refused`, error.message);
+  }
+}
+
+/** A Jira site and the person's access to it, the site checked to be Jira Cloud's own. */
+function jiraAccess(body: { site: string; email: string; apiToken: string }): JiraAccess {
+  const site = jiraSite(body.site);
+  if (!site) {
+    throw ApiError.badRequest(
+      'Give your Jira Cloud address, such as https://your-team.atlassian.net',
+      'bad_site',
+    );
+  }
+  return { site, email: body.email, apiToken: body.apiToken };
+}
 
 /** Turned away before the body is read: no credentials, or a file over the limit. */
 const admit = (limit: number) => async (request: FastifyRequest) => {
@@ -105,6 +146,76 @@ export async function importRoutes(app: FastifyInstance, opts: { db: Database })
         throw new ApiError(status, 'github_refused', error.message);
       }
       return land(request, params.projectId, 'github', read);
+    },
+  );
+
+  const remoteGuards = [
+    ...guards,
+    perWorkspace('issues-import-remote', REMOTE_IMPORTS_PER_HOUR, 60 * 60_000),
+  ];
+  const lookGuards = [
+    ...guards,
+    perWorkspace('issues-import-look', REMOTE_LOOKS_PER_TEN_MINUTES, 10 * 60_000),
+  ];
+
+  /** A tracker's issues onto the board, a batch at a time, then the links between them. */
+  async function landRemote(
+    request: FastifyRequest,
+    projectId: string,
+    source: string,
+    read: { issues: ImportedIssue[]; problems: ImportProblem[] },
+  ) {
+    const { workspaceId } = currentMembership(request);
+    const result = await applyRemoteImport(db, auditActor(request), currentUser(request), {
+      workspaceId,
+      projectId,
+      source,
+      issues: read.issues,
+    });
+    return { ...result, problems: read.problems.slice(0, IMPORT_PROBLEMS_SHOWN) };
+  }
+
+  serve(
+    app,
+    contracts['imports.linearTeams'],
+    { preHandler: lookGuards },
+    async (request, { params, body }) => {
+      await loadProject(db, currentMembership(request).workspaceId, params.projectId);
+      return { teams: await asking('linear', () => linearTeams(body.apiKey)) };
+    },
+  );
+
+  serve(
+    app,
+    contracts['imports.linear'],
+    { preHandler: remoteGuards },
+    async (request, { params, body }) => {
+      await loadProject(db, currentMembership(request).workspaceId, params.projectId);
+      const read = await asking('linear', () => linearIssues(body.apiKey, body.teamId));
+      return landRemote(request, params.projectId, 'linear', read);
+    },
+  );
+
+  serve(
+    app,
+    contracts['imports.jiraPreview'],
+    { preHandler: lookGuards },
+    async (request, { params, body }) => {
+      await loadProject(db, currentMembership(request).workspaceId, params.projectId);
+      const access = jiraAccess(body);
+      return asking('jira', () => jiraPreview(access, body.projectKey));
+    },
+  );
+
+  serve(
+    app,
+    contracts['imports.jira'],
+    { preHandler: remoteGuards },
+    async (request, { params, body }) => {
+      await loadProject(db, currentMembership(request).workspaceId, params.projectId);
+      const access = jiraAccess(body);
+      const read = await asking('jira', () => jiraIssues(access, body.projectKey));
+      return landRemote(request, params.projectId, 'jira', read);
     },
   );
 

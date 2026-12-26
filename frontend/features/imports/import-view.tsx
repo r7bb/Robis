@@ -9,10 +9,11 @@ import { ApiError, BASE_URL, call } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { boardHref } from '../../lib/links.ts';
 import { type ImportCounts, importSummary } from './import-words.ts';
+import { JiraForm, LinearForm } from './tracker-forms.tsx';
 
 /**
  * Import issues into a board (C6), from a CSV file, a Robis workspace
- * export or a GitHub repository. Each file is sent as it is; statuses and
+ * export, a GitHub repository, a Linear team or a Jira project. Each file is sent as it is; statuses and
  * labels are mapped, and running the same import again adds nothing.
  */
 
@@ -235,6 +236,8 @@ export function ImportView({ workspaceId, projectId }: { workspaceId: string; pr
       <SourceForm workspaceId={workspaceId} projectId={projectId} source="csv" />
       <SourceForm workspaceId={workspaceId} projectId={projectId} source="robis" />
       <GitHubForm workspaceId={workspaceId} projectId={projectId} />
+      <LinearForm workspaceId={workspaceId} projectId={projectId} />
+      <JiraForm workspaceId={workspaceId} projectId={projectId} />
       <Link
         href={boardHref(workspaceId, projectId)}
         className="inline-block text-sm text-accent-soft hover:underline"

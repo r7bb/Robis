@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Bring issues straight from Linear or Jira** (2026-12-26). Import issues
+  now takes a Linear team or a Jira Cloud project directly: paste a key or
+  token, see what it reaches, and bring up to 5000 issues with their
+  comments, labels, assignees, sub-issues and links.
 - **Boards can have their own statuses** (2026-12-26). A board can now add
   statuses of its own inside the usual five, such as In design inside In
   progress or Won’t fix inside Cancelled, each with its own column.

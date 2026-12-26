@@ -1923,12 +1923,12 @@ export const es: Record<MessageKey, string> = {
   // Importar tareas a un tablero (los motivos del servidor para dejar fuera una fila quedan como los escribe).
   'importPage.title': 'Importar tareas',
   'importPage.lead':
-    'Trae tareas a este tablero desde un archivo CSV, una exportación de Robis o GitHub. Repetir la misma importación no añade nada.',
+    'Trae tareas a este tablero desde un archivo CSV, una exportación de Robis, GitHub, Linear o Jira. Repetir la misma importación no añade nada.',
   'importPage.membersOnly':
     'Solo los miembros que pueden añadir tareas y etiquetas pueden importar.',
   'importPage.csvTitle': 'Desde un archivo CSV',
   'importPage.csvHint':
-    'La primera fila nombra las columnas: title (obligatoria), description, status, priority, labels e id. Los estados como open, in progress o closed se traducen. Una tarea borrada después de importarla vuelve si se importa otra vez el mismo archivo.',
+    'La primera fila nombra las columnas: title (obligatoria), description, status, priority, labels e id. Los estados como open, in progress o closed se traducen. Una exportación CSV de Linear o Jira se lee tal cual. Una tarea borrada después de importarla vuelve si se importa otra vez el mismo archivo.',
   'importPage.robisTitle': 'Desde una exportación de Robis',
   'importPage.robisHint':
     'El zip que un administrador descarga desde Personas, Exportar. Todas sus tareas llegan aquí, con sus etiquetas y comentarios.',
@@ -1951,6 +1951,40 @@ export const es: Record<MessageKey, string> = {
   'importPage.newLabels.other': '{count} etiquetas nuevas',
   'importPage.comments.one': '{count} comentario',
   'importPage.comments.other': '{count} comentarios',
+  'importPage.linked.one': '{count} vínculo entre tareas',
+  'importPage.linked.other': '{count} vínculos entre tareas',
+  'importPage.notMatched.one': '{count} persona que no está en este espacio, sin asignar',
+  'importPage.notMatched.other': '{count} personas que no están en este espacio, sin asignar',
+  'importPage.remoteNote':
+    'Hasta {max} tareas por importación. Una grande puede tardar unos minutos; si se detiene, vuelve a lanzarla y lo que ya llegó se salta.',
+  'importPage.linearTitle': 'Desde Linear',
+  'importPage.linearHint':
+    'Las tareas de un equipo con sus etiquetas, comentarios, fechas límite, estimaciones, subtareas y vínculos. Solo se asigna a quien es miembro aquí con el mismo correo; no se invita a nadie.',
+  'importPage.linearStep1':
+    'Crea una clave de API personal en Linear, en Settings, Security and access, y pégala aquí. Se usa solo para esta importación y nunca se guarda.',
+  'importPage.linearStep2': 'Elige el equipo que quieres traer.',
+  'importPage.linearKey': 'Clave de API de Linear',
+  'importPage.findTeams': 'Buscar equipos',
+  'importPage.looking': 'Buscando…',
+  'importPage.team': 'Equipo',
+  'importPage.teamOption.one': '{name} ({key}), {count} tarea',
+  'importPage.teamOption.other': '{name} ({key}), {count} tareas',
+  'importPage.noTeams': 'Esa clave no ve ningún equipo.',
+  'importPage.jiraTitle': 'Desde Jira',
+  'importPage.jiraHint':
+    'Las tareas de un proyecto de Jira Cloud con sus etiquetas, comentarios, fechas límite, story points, subtareas y vínculos. Solo se asigna a quien es miembro aquí con el mismo correo; no se invita a nadie.',
+  'importPage.jiraStep1':
+    'Crea un token de API en tu cuenta de Atlassian, en Security, y luego indica tu dirección de Jira, tu correo, el token y la clave del proyecto. El token se usa solo para esta importación y nunca se guarda.',
+  'importPage.jiraStep2': 'Comprueba el proyecto y luego impórtalo.',
+  'importPage.jiraSite': 'Dirección de Jira',
+  'importPage.jiraSitePlaceholder': 'tu-equipo.atlassian.net',
+  'importPage.jiraEmail': 'Tu correo de Atlassian',
+  'importPage.jiraToken': 'Token de API',
+  'importPage.jiraProject': 'Clave del proyecto',
+  'importPage.jiraProjectPlaceholder': 'ABC',
+  'importPage.check': 'Comprobar proyecto',
+  'importPage.jiraFound.one': '{name} ({key}): {count} tarea, más o menos.',
+  'importPage.jiraFound.other': '{name} ({key}): unas {count} tareas.',
   'share.photo': 'Foto compartida',
   'share.fromApp': 'Compartido desde otra app',
   'share.failed': 'Eso no funcionó. Inténtalo de nuevo.',

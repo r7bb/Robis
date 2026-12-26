@@ -8,7 +8,9 @@ import type { ImportedIssue } from './model.ts';
  * them by name): matched by name, ignoring case, inside the same category,
  * and made where the board has none of that name, while it has room for
  * them. One it cannot have (the name taken in another category, or the
- * board full) leaves its issues in their category's own status.
+ * board full) leaves its issues in their category's own status. An import
+ * from a tracker only matches: its statuses join the board's of the same
+ * name and are never made.
  */
 
 /** Where an imported issue's status is found: its category and its name, lower case. */
@@ -19,6 +21,8 @@ export async function importStateIds(
   tx: Tx,
   at: { workspaceId: string; projectId: string },
   wanted: readonly ImportedIssue[],
+  /** Whether a status the board lacks is made (a Robis export), or only matched (a tracker). */
+  { make = true }: { make?: boolean } = {},
 ): Promise<Map<string, string>> {
   const asked = new Map<string, { category: IssueStatus; name: string; colour: string | null }>();
   for (const issue of wanted) {
@@ -44,7 +48,7 @@ export async function importStateIds(
     .select({ n: count() })
     .from(boardStates)
     .where(eq(boardStates.projectId, at.projectId));
-  let room = BOARD_STATES_MAX - n;
+  let room = make ? BOARD_STATES_MAX - n : 0;
   let made = 0;
   for (const [key, state] of asked) {
     if (ids.has(key) || taken.has(state.name.toLowerCase()) || room <= 0) continue;

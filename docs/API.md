@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-517 routes.
+521 routes.
 
 ## activity
 
@@ -2923,6 +2923,38 @@ Import a GitHub repository's issues (not its pull requests), with labels and com
 - Body: `repo` (required), `token`
 - Answers: 200
 - Name: `imports.github`
+
+### `POST /workspaces/{workspaceId}/projects/{projectId}/import/jira`
+
+Import a Jira Cloud project's issues (up to 5000), with labels, comments, assignees who are members here, due days, story points, sub-tasks and links. The token is used for this import alone and never kept.
+
+- Body: `site` (required), `email` (required), `apiToken` (required), `projectKey` (required)
+- Answers: 200
+- Name: `imports.jira`
+
+### `POST /workspaces/{workspaceId}/projects/{projectId}/import/jira/preview`
+
+A Jira Cloud project’s name and about how many issues it has, before importing. The token is used for this request alone and never kept.
+
+- Body: `site` (required), `email` (required), `apiToken` (required), `projectKey` (required)
+- Answers: 200
+- Name: `imports.jiraPreview`
+
+### `POST /workspaces/{workspaceId}/projects/{projectId}/import/linear`
+
+Import a Linear team's issues (up to 5000), with labels, comments, assignees who are members here, due days, estimates, sub-issues and links. The key is used for this import alone and never kept.
+
+- Body: `apiKey` (required), `teamId` (required)
+- Answers: 200
+- Name: `imports.linear`
+
+### `POST /workspaces/{workspaceId}/projects/{projectId}/import/linear/teams`
+
+The Linear teams a personal API key can read, each with how many issues it has. The key is used for this request alone and never kept.
+
+- Body: `apiKey` (required)
+- Answers: 200
+- Name: `imports.linearTeams`
 
 ### `POST /workspaces/{workspaceId}/projects/{projectId}/import/robis`
 

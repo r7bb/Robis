@@ -10,7 +10,13 @@ import {
   recordAudit,
   type Tx,
 } from '@robis/database';
-import { ISSUE_LABELS_MAX, LABEL_COLOURS } from '@robis/shared';
+import {
+  dueDateSchema,
+  type EstimatePoints,
+  ISSUE_LABELS_MAX,
+  isEstimatePoints,
+  LABEL_COLOURS,
+} from '@robis/shared';
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import { ApiError } from '../errors.ts';
 import { fileIssue } from '../routes/issues.ts';
@@ -47,6 +53,20 @@ export type ImportResult = {
 };
 
 type Owner = { id: string; kind: string };
+
+/** How an import fits what it brings to the board; the defaults are how a file is imported. */
+export type ImportOptions = {
+  /** One entry in the trail for this call; off when the caller writes one for several. */
+  audit?: boolean;
+  /** The most issues this call takes. */
+  max?: number;
+  /** Members who can be assignees, by lower-case email; an address not here assigns no one. */
+  members?: ReadonlyMap<string, string>;
+  /** Whether the board estimates in points (or sizes), so an issue's points are kept. */
+  points?: boolean;
+  /** Whether a status the board lacks is made; off, an issue only joins one of that name. */
+  makeStates?: boolean;
+};
 
 /** Label ids by lower-case name, made where the workspace has none of that name. */
 async function labelIds(tx: Tx, workspaceId: string, wanted: ImportedIssue['labels']) {
@@ -121,7 +141,22 @@ type Target = {
   labelIds: Map<string, string>;
   /** The board's own statuses by `stateKey`. */
   stateIds: Map<string, string>;
+  members: ReadonlyMap<string, string>;
+  points: boolean;
 };
+
+/** A due day the board can hold. */
+const dueOf = (day: string | null | undefined) =>
+  day && dueDateSchema.safeParse(day).success ? day : null;
+
+/** What is set on a filed issue after it is made: its status inside the category and its assignee. */
+function afterFiling(target: Target, issue: ImportedIssue) {
+  const stateId = issue.state && target.stateIds.get(stateKey(issue.status, issue.state.name));
+  const assigneeId = issue.assigneeEmail
+    ? target.members.get(issue.assigneeEmail.toLowerCase())
+    : undefined;
+  return { ...(stateId ? { stateId } : {}), ...(assigneeId ? { assigneeId } : {}) };
+}
 
 /** File one issue with its labels and comments; how many comments it brought. */
 async function fileOne(tx: Tx, actor: AuditActor, target: Target, issue: ImportedIssue) {
@@ -135,17 +170,22 @@ async function fileOne(tx: Tx, actor: AuditActor, target: Target, issue: Importe
       ...(issue.description ? { description: issue.description.slice(0, DESCRIPTION_MAX) } : {}),
       status: issue.status,
       priority: issue.priority,
+      dueOn: dueOf(issue.dueOn),
+      ...(target.points && isEstimatePoints(issue.estimatePoints)
+        ? { estimatePoints: issue.estimatePoints as EstimatePoints }
+        : {}),
     },
     quiet: true,
   });
   await tx
     .insert(issueImports)
     .values({ projectId, sourceKey: issue.key, issueId: created.id, workspaceId });
-  const stateId = issue.state && target.stateIds.get(stateKey(issue.status, issue.state.name));
-  if (stateId) {
+  // Set after filing, so a member given a thousand issues at once is not sent a notice for each.
+  const later = afterFiling(target, issue);
+  if (Object.keys(later).length > 0) {
     await tx
       .update(issues)
-      .set({ stateId })
+      .set(later)
       .where(and(eq(issues.id, created.id), eq(issues.workspaceId, workspaceId)));
   }
   const labelRows = [
@@ -181,8 +221,10 @@ export async function applyImport(
   actor: AuditActor,
   owner: Owner,
   input: { workspaceId: string; projectId: string; source: string; issues: ImportedIssue[] },
+  options: ImportOptions = {},
 ): Promise<ImportResult> {
   const { workspaceId, projectId, source, issues } = input;
+  const max = options.max ?? IMPORT_MAX_ISSUES;
   const commentTotal = issues.reduce(
     (sum, issue) => sum + Math.min(issue.comments.length, COMMENTS_PER_ISSUE),
     0,
@@ -193,9 +235,9 @@ export async function applyImport(
       'import_too_large',
     );
   }
-  if (issues.length > IMPORT_MAX_ISSUES) {
+  if (issues.length > max) {
     throw ApiError.badRequest(
-      `An import takes at most ${IMPORT_MAX_ISSUES} issues; split the file.`,
+      `An import takes at most ${max} issues; split the file.`,
       'import_too_large',
     );
   }
@@ -208,8 +250,18 @@ export async function applyImport(
       workspaceId,
       fresh.flatMap((issue) => issue.labels),
     );
-    const stateIds = await importStateIds(tx, { workspaceId, projectId }, fresh);
-    const target = { workspaceId, projectId, owner, labelIds: ids, stateIds };
+    const stateIds = await importStateIds(tx, { workspaceId, projectId }, fresh, {
+      make: options.makeStates ?? true,
+    });
+    const target: Target = {
+      workspaceId,
+      projectId,
+      owner,
+      labelIds: ids,
+      stateIds,
+      members: options.members ?? new Map(),
+      points: options.points ?? false,
+    };
     let commentCount = 0;
     // Last first, so the board reads them in the source's order from the top.
     for (const issue of [...fresh].reverse())
@@ -222,13 +274,15 @@ export async function applyImport(
       labelsCreated: made,
       comments: commentCount,
     };
-    await recordAudit(tx, actor, {
-      workspaceId,
-      entityType: 'project',
-      entityId: projectId,
-      eventType: 'issues.imported',
-      payload: { source, ...result },
-    });
+    if (options.audit ?? true) {
+      await recordAudit(tx, actor, {
+        workspaceId,
+        entityType: 'project',
+        entityId: projectId,
+        eventType: 'issues.imported',
+        payload: { source, ...result },
+      });
+    }
     return result;
   });
 }

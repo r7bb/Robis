@@ -74,11 +74,27 @@ export function apiLogMixin(): Fields {
 }
 
 /**
+ * Keys whose values never reach a log line, wherever an object logged
+ * holds them (a request's headers, or a body a handler logs by mistake):
+ * credentials, and the keys and tokens an import from Linear, Jira or
+ * GitHub is given for one request.
+ */
+export const LOG_REDACTED_PATHS = [
+  'req.headers.authorization',
+  'req.headers.cookie',
+  ...['authorization', 'cookie', 'password', 'token', 'apiKey', 'apiToken'].flatMap((key) => [
+    key,
+    `*.${key}`,
+  ]),
+];
+
+/**
  * Fastify's logger (pino) set to write the same shape as `log`: level by
  * name, an ISO time, and the service, so one query reads every service.
  */
 export const API_LOG_FORMAT = {
   base: { service: 'api' },
+  redact: { paths: LOG_REDACTED_PATHS, censor: '[redacted]' },
   timestamp: () => `,"time":"${new Date().toISOString()}"`,
   formatters: { level: (label: string) => ({ level: label }) },
 };

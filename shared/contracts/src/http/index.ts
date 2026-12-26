@@ -161,6 +161,7 @@ export { PULL_REQUEST_STATES } from './github.ts';
 export {
   IMPORT_CSV_MAX_BYTES,
   IMPORT_PROBLEMS_SHOWN,
+  IMPORT_REMOTE_MAX_ISSUES,
   IMPORT_ZIP_MAX_BYTES,
 } from './imports.ts';
 export {

@@ -1906,11 +1906,11 @@ export const en = {
   // Import issues onto a board (the server's reasons for a row it left out stay as it writes them).
   'importPage.title': 'Import issues',
   'importPage.lead':
-    'Bring issues onto this board from a CSV file, a Robis export or GitHub. Running the same import again adds nothing.',
+    'Bring issues onto this board from a CSV file, a Robis export, GitHub, Linear or Jira. Running the same import again adds nothing.',
   'importPage.membersOnly': 'Only members who can add issues and labels can import.',
   'importPage.csvTitle': 'From a CSV file',
   'importPage.csvHint':
-    'The first row names the columns: title (needed), description, status, priority, labels and id. Statuses such as open, in progress or closed are mapped. An issue deleted after importing comes back if the same file is imported again.',
+    'The first row names the columns: title (needed), description, status, priority, labels and id. Statuses such as open, in progress or closed are mapped. A CSV export from Linear or Jira reads as it is. An issue deleted after importing comes back if the same file is imported again.',
   'importPage.robisTitle': 'From a Robis export',
   'importPage.robisHint':
     'The zip an admin downloads from People, Export. Every issue in it comes here, with its labels and comments.',
@@ -1933,6 +1933,40 @@ export const en = {
   'importPage.newLabels.other': '{count} new labels',
   'importPage.comments.one': '{count} comment',
   'importPage.comments.other': '{count} comments',
+  'importPage.linked.one': '{count} link between issues',
+  'importPage.linked.other': '{count} links between issues',
+  'importPage.notMatched.one': '{count} person not in this workspace, left unassigned',
+  'importPage.notMatched.other': '{count} people not in this workspace, left unassigned',
+  'importPage.remoteNote':
+    'Up to {max} issues an import. A big one can take a few minutes; if it stops, run it again and what came already is skipped.',
+  'importPage.linearTitle': 'From Linear',
+  'importPage.linearHint':
+    'A team’s issues with their labels, comments, due days, estimates, sub-issues and links. People are assigned only when they are members here with the same email; nobody is invited.',
+  'importPage.linearStep1':
+    'Make a personal API key in Linear, under Settings, Security and access, and paste it here. It is used for this import alone and never kept.',
+  'importPage.linearStep2': 'Pick the team to bring.',
+  'importPage.linearKey': 'Linear API key',
+  'importPage.findTeams': 'Find teams',
+  'importPage.looking': 'Looking…',
+  'importPage.team': 'Team',
+  'importPage.teamOption.one': '{name} ({key}), {count} issue',
+  'importPage.teamOption.other': '{name} ({key}), {count} issues',
+  'importPage.noTeams': 'That key can see no teams.',
+  'importPage.jiraTitle': 'From Jira',
+  'importPage.jiraHint':
+    'A Jira Cloud project’s issues with their labels, comments, due days, story points, sub-tasks and links. People are assigned only when they are members here with the same email; nobody is invited.',
+  'importPage.jiraStep1':
+    'Make an API token in your Atlassian account, under Security, then give your Jira address, your email, the token and the project key. The token is used for this import alone and never kept.',
+  'importPage.jiraStep2': 'Check the project, then import it.',
+  'importPage.jiraSite': 'Jira address',
+  'importPage.jiraSitePlaceholder': 'your-team.atlassian.net',
+  'importPage.jiraEmail': 'Your Atlassian email',
+  'importPage.jiraToken': 'API token',
+  'importPage.jiraProject': 'Project key',
+  'importPage.jiraProjectPlaceholder': 'ABC',
+  'importPage.check': 'Check project',
+  'importPage.jiraFound.one': '{name} ({key}): about {count} issue.',
+  'importPage.jiraFound.other': '{name} ({key}): about {count} issues.',
   'share.photo': 'Shared photo',
   'share.fromApp': 'Shared from another app',
   'share.failed': 'That did not work. Try again.',

@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Bring issues straight from Linear or Jira',
+    brief:
+      'Import issues now takes a Linear team or a Jira Cloud project directly: paste a key or token, see what it reaches, and bring up to 5000 issues with their comments, labels, assignees, sub-issues and links.',
+    summary:
+      'Two new sources on a board’s Import issues page. From Linear: paste a personal API key, pick one of the teams it can see (each shows how many issues it has), and import. From Jira: give your Jira Cloud address, your email, an API token and the project key, check the project to see its name and about how many issues it has, and import. Statuses come in by their kind (to do, in progress, done, cancelled) and join one of the board’s own statuses of the same name where it has one; priorities, labels (made when missing), due days, estimates (as points, on a board that estimates in points or sizes), sub-issues, “blocks” and “relates to” come too, where both issues came in. Comments are added by the person importing, each starting with who wrote it there and on which day. Assignees are matched by email to people already in the workspace, nobody is invited, and the result says how many people were left unassigned. Up to 5000 issues an import, landed in batches: if one stops partway, running it again skips what came and links the rest. The key or token is used for that import alone, never kept, logged or written to the trail; Jira addresses must be on atlassian.net over https. A Linear or Jira CSV export also reads as it is in the CSV importer, with Jira’s repeated label and comment columns. In English and Spanish.',
+    checked:
+      'A new test checks, without a database or network, Linear and Jira issues as they come in from hand-written answers, Jira’s rich text as plain text, the status and priority maps, points and days, which Jira addresses are taken, paging and the headers sent, refusals that never repeat the key, both CSV exports, the summary lines in both languages and that the logs hide keys and tokens. A new database test, with Linear and Jira answered by hand, checks an import with everything it carries, assignees only from members, running it again, picking up after an interrupted run, a guest refused, two workspaces kept apart, and a site that is not Jira Cloud refused before anything is asked; it runs in CI. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass.',
+    feature: {
+      name: 'Linear and Jira import',
+      where: 'A board’s actions: Import issues',
+      layers: [
+        'Screen: From Linear and From Jira on the Import issues page, each in two steps with a count before importing and a summary after',
+        'API: POST /workspaces/:workspaceId/projects/:projectId/import/linear/teams, /import/linear, /import/jira/preview and /import/jira',
+        'Database: nothing new; issue_imports keeps each issue’s place in its source, so a rerun skips it',
+      ],
+    },
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Boards can have their own statuses',
     brief:
       'A board can now add statuses of its own inside the usual five, such as In design inside In progress or Won’t fix inside Cancelled, each with its own column.',

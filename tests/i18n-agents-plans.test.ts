@@ -169,11 +169,11 @@ const MOVED: Record<string, string> = {
   'plan.laneAway': 'Away {days}',
   'importPage.title': 'Import issues',
   'importPage.lead':
-    'Bring issues onto this board from a CSV file, a Robis export or GitHub. Running the same import again adds nothing.',
+    'Bring issues onto this board from a CSV file, a Robis export, GitHub, Linear or Jira. Running the same import again adds nothing.',
   'importPage.membersOnly': 'Only members who can add issues and labels can import.',
   'importPage.csvTitle': 'From a CSV file',
   'importPage.csvHint':
-    'The first row names the columns: title (needed), description, status, priority, labels and id. Statuses such as open, in progress or closed are mapped. An issue deleted after importing comes back if the same file is imported again.',
+    'The first row names the columns: title (needed), description, status, priority, labels and id. Statuses such as open, in progress or closed are mapped. A CSV export from Linear or Jira reads as it is. An issue deleted after importing comes back if the same file is imported again.',
   'importPage.robisTitle': 'From a Robis export',
   'importPage.robisHint':
     'The zip an admin downloads from People, Export. Every issue in it comes here, with its labels and comments.',
