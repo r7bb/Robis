@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A parent closes when its sub-issues are done** (2026-12-26). A board can
+  close a parent issue by itself once every one of its sub-issues is done or
+  cancelled, and the grandparent after it.
 - **Milestones on a board** (2026-12-26). A board can name the points its
   work is heading for, such as Beta or Launch, each with a day; issues go
   under one, and the board shows how far along each is.

@@ -1,0 +1,1 @@
+ALTER TABLE "projects" ADD COLUMN "close_parent_when_done" boolean DEFAULT false NOT NULL;

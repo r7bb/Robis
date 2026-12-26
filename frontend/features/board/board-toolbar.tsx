@@ -11,6 +11,7 @@ import { may } from '../../lib/permissions.ts';
 import { TemplatesPanel } from '../templates/templates-panel.tsx';
 import { TriageLink } from '../triage/triage-link.tsx';
 import { TOOL_BUTTON } from './board-classes.ts';
+import { CloseParentPanel } from './close-parent-panel.tsx';
 import { DeleteBoard } from './delete-board.tsx';
 import { ExportTime } from './export-time.tsx';
 import { RepeatsPanel } from './repeats-panel.tsx';
@@ -49,7 +50,9 @@ export function BoardToolbar({
   workspaceId: string;
   projectId: string;
   /** As the workspace's list has it; undefined while that loads. */
-  project: { triageEnabled: boolean; triagePending: number } | undefined;
+  project:
+    | { triageEnabled: boolean; triagePending: number; closeParentWhenDone: boolean }
+    | undefined;
   role: Role | undefined;
   boardName: string;
   selecting: boolean;
@@ -99,6 +102,12 @@ export function BoardToolbar({
         </BoardLink>
         <TemplatesPanel workspaceId={workspaceId} projectId={projectId} role={role} />
         <RepeatsPanel workspaceId={workspaceId} projectId={projectId} allowed={canCreate} />
+        <CloseParentPanel
+          workspaceId={workspaceId}
+          projectId={projectId}
+          on={project?.closeParentWhenDone}
+          allowed={may(role, 'setBoardRules')}
+        />
         <ExportTime workspaceId={workspaceId} projectId={projectId} boardName={boardName} />
         <SaveBoardTemplate
           workspaceId={workspaceId}

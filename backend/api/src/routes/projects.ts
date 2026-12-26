@@ -299,6 +299,7 @@ export async function projectRoutes(app: FastifyInstance, opts: { db: Database }
           triageEnabled: projects.triageEnabled,
           triageRota: projects.triageRota,
           wipLimits: projects.wipLimits,
+          closeParentWhenDone: projects.closeParentWhenDone,
           createdAt: projects.createdAt,
           openIssues: sql<number>`coalesce(${openCounts.open}, 0)::int`,
           triagePending: sql<number>`coalesce(${triageCounts.pending}, 0)::int`,

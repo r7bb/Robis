@@ -2113,6 +2113,10 @@ export const es: Record<MessageKey, string> = {
   'theme.daylight': 'Luz de día',
   'theme.mist': 'Niebla',
   'theme.meadow': 'Pradera',
+  'closeParent.button': 'Subtareas',
+  'closeParent.label': 'Cerrar la tarea principal cuando todas sus subtareas estén hechas',
+  'closeParent.explain':
+    'Cuando todas sus subtareas están hechas o canceladas, con al menos una hecha, la tarea principal pasa a Hecho por sí sola. Reabrir una subtarea no reabre la principal.',
   'repeats.button': 'Recurrentes',
   'repeats.intro': 'Tareas que se crean aquí según un calendario, a la hora de tu propio reloj.',
   'repeats.cadence.daily': 'Cada día',

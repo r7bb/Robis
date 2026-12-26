@@ -2093,6 +2093,10 @@ export const en = {
   'theme.daylight': 'Daylight',
   'theme.mist': 'Mist',
   'theme.meadow': 'Meadow',
+  'closeParent.button': 'Sub-issues',
+  'closeParent.label': 'Close the parent when every sub-issue is done',
+  'closeParent.explain':
+    'Once all its sub-issues are done or cancelled, at least one done, the parent moves to Done by itself. Reopening a sub-issue leaves the parent as it is.',
   'repeats.button': 'Repeats',
   'repeats.intro': 'Issues filed here on a schedule, at the hour on your own clock.',
   'repeats.cadence.daily': 'Every day',

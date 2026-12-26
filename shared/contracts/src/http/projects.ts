@@ -26,6 +26,8 @@ const project = z.object({
   triageRotaFrom: z.string().nullable().default(null),
   /** How many cards each column should hold at most, by status; a column not named has none. */
   wipLimits: wipLimitsSchema.default({}),
+  /** Whether a parent moves to done by itself once every sub-issue is done or cancelled. */
+  closeParentWhenDone: z.boolean().default(false),
   createdBy: uuid,
   createdAt: timestamp,
   updatedAt: timestamp,
@@ -49,6 +51,7 @@ export const projectContracts = {
             triageEnabled: true,
             triageRota: true,
             wipLimits: true,
+            closeParentWhenDone: true,
             createdAt: true,
           })
           .extend({
@@ -79,7 +82,7 @@ export const projectContracts = {
     method: 'PATCH',
     path: '/workspaces/:workspaceId/projects/:projectId',
     summary:
-      'Rename a project, change its description, archive it, turn its triage inbox on or off, or set how many cards each column should hold.',
+      'Rename a project, change its description, archive it, turn its triage inbox on or off, set how many cards each column should hold, or have a parent close once every sub-issue is done.',
     params: projectParams,
     body: updateProjectSchema,
     response: z.object({ project }),

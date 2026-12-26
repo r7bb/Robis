@@ -1289,6 +1289,13 @@
       "when": 1798298929794,
       "tag": "0183_milestones",
       "breakpoints": true
+    },
+    {
+      "idx": 184,
+      "version": "7",
+      "when": 1798301698822,
+      "tag": "0184_close_parent_when_done",
+      "breakpoints": true
     }
   ]
 }

@@ -236,6 +236,8 @@ export const updateProjectSchema = z
     triageRota: z.array(uuid).max(TRIAGE_ROTA_MAX),
     /** How many cards each column should hold at most; a column left out has no limit. */
     wipLimits: wipLimitsSchema,
+    /** Move a parent to done once every sub-issue is done or cancelled, at least one done. */
+    closeParentWhenDone: z.boolean(),
   })
   .partial();
 

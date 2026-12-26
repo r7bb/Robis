@@ -24,6 +24,8 @@ export const ACTIONS = {
   deleteMilestone: 'project:update',
   /** Say what a board is for: its description under its name. */
   describeBoard: 'project:update',
+  /** Set how a board's issues behave: close a parent once every sub-issue is done. */
+  setBoardRules: 'project:update',
   /** Accept or decline what waits in a board's triage. */
   decideTriage: 'project:update',
   /** Start a direct message: New message, Message on a profile; a guest answers only. */

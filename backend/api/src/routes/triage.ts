@@ -39,6 +39,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
 import { queueBoardArrival } from '../issues/board-arrival.ts';
+import { closeFinishedParents } from '../issues/close-parent.ts';
 import {
   auditActor,
   currentMembership,
@@ -315,9 +316,13 @@ export async function triageRoutes(
               updatedAt: new Date(),
             })
             .where(eq(issues.id, issue.id));
-          // Closed now, so whatever waited on it may be free to start, as for
-          // any other issue moved to Cancelled.
+          // Closed now, so whatever waited on it may be free to start, and
+          // its parent may close, as for any other issue moved to Cancelled.
           await queueUnblocked(tx, auditActor(request), issue.id);
+          await closeFinishedParents(tx, auditActor(request), {
+            workspaceId: currentMembership(request).workspaceId,
+            issueId: issue.id,
+          });
           // That it was declined, not the reason's words: those are told to the
           // person who filed it, and kept on the issue, not copied to the trail.
           return { eventType: 'issue.triage_declined' };
@@ -371,6 +376,7 @@ export async function triageRoutes(
             })
             .where(eq(issues.id, issue.id));
           await queueUnblocked(tx, auditActor(request), issue.id);
+          await closeFinishedParents(tx, auditActor(request), { workspaceId, issueId: issue.id });
           return { eventType: 'issue.triage_duplicate', payload: { of: original.key } };
         }),
       );

@@ -829,6 +829,12 @@ export const projects = pgTable(
       .$type<Partial<Record<IssueStatus, number>>>()
       .notNull()
       .default({}),
+    /**
+     * Whether a parent moves to done by itself once every one of its
+     * sub-issues is done or cancelled, at least one done (`parent-close.ts`).
+     * Off by default; a sub-issue reopened never reopens its parent.
+     */
+    closeParentWhenDone: boolean('close_parent_when_done').notNull().default(false),
     createdBy: uuid('created_by')
       .notNull()
       .references(() => users.id, { onDelete: 'restrict' }),

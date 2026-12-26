@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'A parent closes when its sub-issues are done',
+    brief:
+      'A board can close a parent issue by itself once every one of its sub-issues is done or cancelled, and the grandparent after it.',
+    summary:
+      'A new board setting, under Sub-issues among the board’s actions: close the parent when every sub-issue is done. With it on, finishing the last open sub-issue moves its parent to Done in the same change, as long as at least one sub-issue is done (all of them cancelled is work dropped, not finished) and the parent is still open. It then looks one level up and closes the grandparent the same way, a few levels at most. It works however the sub-issue was finished: on its page, dragged on the board, many at once, by an automation or a workflow, by an agent, from a merged pull request, from triage, or replayed after working offline. The parent’s move is in its history and the audit trail as Robis’s own, with the reason, and open boards redraw at once. Reopening a sub-issue never reopens its parent, and the setting says so. It is off on every board until someone who may change the board turns it on; guests cannot. In English and Spanish.',
+    checked:
+      'A new test checks the rule without a database: every sub-issue done, done with some cancelled, all cancelled, one still open, a parent already closed and a parent with none. A new database test checks the setting off and on, the last sub-issue closing the parent as Robis’s own change with the reason, one cancelled with the rest done, all cancelled leaving it open, a reopened sub-issue leaving the parent done, the grandparent closing, a bulk change, the switch in the board’s trail and a guest refused; it runs in CI. The rest of the tests that need no database pass. Lint, typecheck, knip, the docs link check and the OpenAPI check pass.',
+    feature: {
+      name: 'Close the parent when every sub-issue is done',
+      where: 'A board: Sub-issues among its actions',
+      layers: [
+        'Screen: a Sub-issues panel on the board with the switch and a line on what it does',
+        'API: closeParentWhenDone on PATCH /workspaces/:workspaceId/projects/:projectId and in the project answers; every issue status change checks the parent in the same transaction',
+        'Database: projects.close_parent_when_done, off by default (migration 0184)',
+      ],
+    },
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Milestones on a board',
     brief:
       'A board can name the points its work is heading for, such as Beta or Launch, each with a day; issues go under one, and the board shows how far along each is.',

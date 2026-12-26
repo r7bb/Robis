@@ -22,6 +22,7 @@ import type { UpdateIssueInput } from '@robis/shared';
 import { isClosed } from '@robis/shared';
 import { and, eq } from 'drizzle-orm';
 import { ApiError } from '../errors.ts';
+import { closeFinishedParents } from '../issues/close-parent.ts';
 
 /**
  * The writes an issue goes through, shared by the single-issue routes and
@@ -229,6 +230,10 @@ export async function applyIssueUpdate(tx: Tx, actor: AuditActor, update: IssueU
   }
   if (statusChanged && isOutOfTheWay(input.status)) {
     await queueUnblocked(tx, actor, issueId);
+  }
+  // Finished from open: its parent may close too, where its board says so.
+  if (statusChanged && !isClosed(current.status) && isClosed(input.status)) {
+    await closeFinishedParents(tx, actor, { workspaceId, issueId });
   }
 
   // What an agent changed, with the value before, so a person's later undo

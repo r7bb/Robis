@@ -2642,9 +2642,9 @@ One project.
 
 ### `PATCH /workspaces/{workspaceId}/projects/{projectId}`
 
-Rename a project, change its description, archive it, turn its triage inbox on or off, or set how many cards each column should hold.
+Rename a project, change its description, archive it, turn its triage inbox on or off, set how many cards each column should hold, or have a parent close once every sub-issue is done.
 
-- Body: `name`, `description`, `archived`, `triageEnabled`, `triageRota`, `wipLimits`
+- Body: `name`, `description`, `archived`, `triageEnabled`, `triageRota`, `wipLimits`, `closeParentWhenDone`
 - Answers: 200
 - Name: `projects.update`
 
