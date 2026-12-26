@@ -69,6 +69,15 @@ describe('the cycles to make', () => {
     expect(made.map((cycle) => cycle.startsOn)).toEqual(['2026-12-28', '2027-01-18', '2027-02-08']);
   });
 
+  test('a cycle planned by hand for today is the current one: only as many ahead as asked', () => {
+    // Planned by hand over today; automatic ones start the day after it ends.
+    const byHand = { startsOn: '2026-12-26', endsOn: '2027-01-08' };
+    const after = { ...TWO_WEEKS, startsOn: '2027-01-09' };
+    const made = cyclesToCreate(after, '2026-12-28', [byHand], 'Cycle');
+    expect(made.map((cycle) => cycle.startsOn)).toEqual(['2027-01-09', '2027-01-23']);
+    expect(made[0]?.name).toBe('Cycle 2');
+  });
+
   test('as many ahead as asked', () => {
     expect(cyclesToCreate({ ...TWO_WEEKS, ahead: 1 }, '2026-12-26', [], 'Cycle')).toHaveLength(2);
     expect(cyclesToCreate({ ...TWO_WEEKS, ahead: 6 }, '2026-12-26', [], 'Cycle')).toHaveLength(7);

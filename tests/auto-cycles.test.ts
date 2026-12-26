@@ -170,7 +170,8 @@ describe('automatic cycles', () => {
     const set = await settings(owner, { cycleWeeks: 1, cyclesAhead: 1, cycleTimeZone: 'UTC' });
     expect(set.json().project.cycleStartsOn).toBe(shiftDay(today(), 5));
     const all = await cyclesOn(project.id);
-    expect(all.map((cycle) => cycle.name)).toEqual(['Sprint', 'Cycle 2', 'Cycle 3']);
+    // The Sprint is today's cycle, so one more is planned ahead of it.
+    expect(all.map((cycle) => cycle.name)).toEqual(['Sprint', 'Cycle 2']);
     expect(all[1]!.startsOn).toBe(shiftDay(today(), 5));
   });
 
@@ -227,7 +228,8 @@ describe('automatic cycles', () => {
       cycleTimeZone: 'UTC',
     });
     const all = await cyclesOn(project.id);
-    expect(all.map((cycle) => cycle.name)).toEqual(['Sprint', 'Cycle 2', 'Cycle 3', 'Cycle 4']);
+    // The Sprint is today's cycle: two are planned ahead of it.
+    expect(all.map((cycle) => cycle.name)).toEqual(['Sprint', 'Cycle 2', 'Cycle 3']);
     const next = all[1]!;
     expect(next.startsOn).toBe(shiftDay(today(), 1));
 
@@ -289,8 +291,10 @@ describe('automatic cycles', () => {
       cycleAutoRollover: false,
       cycleTimeZone: 'UTC',
     });
+    expect(await cyclesOn(project.id)).toHaveLength(3);
     const { db } = await getHarness();
-    expect(await runAutoCycles(db, new Date(Date.now() + DAY_MS))).toBe(0);
+    // Tomorrow one more is planned ahead, but the Sprint's open issue stays.
+    await runAutoCycles(db, new Date(Date.now() + DAY_MS));
     expect(await cycleOf(open.id)).toBe(sprint.id);
     expect(await cyclesOn(project.id)).toHaveLength(4);
   });

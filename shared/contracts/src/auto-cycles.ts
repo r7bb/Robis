@@ -105,8 +105,13 @@ export function cyclesToCreate(
   word: string,
 ): PlannedCycle[] {
   const first = firstOpenIndex(schedule, today);
+  // A cycle already on the board for today (one planned by hand, say) is the
+  // current one, so a first slot still to come counts as one of those ahead.
+  const coveredToday = existing.some((cycle) => cycle.startsOn <= today && today <= cycle.endsOn);
+  const firstIsAhead = cycleSlot(schedule, first).startsOn > today;
+  const last = first + schedule.ahead - (coveredToday && firstIsAhead ? 1 : 0);
   const made: PlannedCycle[] = [];
-  for (let index = first; index <= first + schedule.ahead; index++) {
+  for (let index = first; index <= last; index++) {
     const slot = cycleSlot(schedule, index);
     if (existing.some((cycle) => spansOverlap(cycle, slot))) continue;
     made.push({ name: `${word} ${existing.length + made.length + 1}`, ...slot });
