@@ -66,6 +66,7 @@ async function openParentOf(tx: Tx, workspaceId: string, issueId: string) {
       status: issues.status,
       triageEnteredAt: issues.triageEnteredAt,
       closes: projects.closeParentWhenDone,
+      requireApproval: projects.requireApproval,
     })
     .from(issues)
     .innerJoin(projects, eq(projects.id, issues.projectId))
@@ -73,8 +74,9 @@ async function openParentOf(tx: Tx, workspaceId: string, issueId: string) {
     // The parent alone: holding the board's row would queue every change to it.
     .for('update', { of: issues });
   // Off for its board, or still waiting in triage, where only a decision may close it.
-  if (!parent?.closes || parent.triageEnteredAt) return null;
-  const { projectKey, number, ...rest } = parent;
+  // Nor on a board that asks for approval: a person moves it, and is asked then.
+  if (!parent?.closes || parent.triageEnteredAt || parent.requireApproval) return null;
+  const { projectKey, number, requireApproval: _asks, ...rest } = parent;
   return { ...rest, key: `${projectKey}-${number}` } satisfies Closable;
 }
 

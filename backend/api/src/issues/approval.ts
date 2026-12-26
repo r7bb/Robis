@@ -62,7 +62,7 @@ export async function approversFor(
 }
 
 /** Who asks, to keep on the issue: a person or an agent; a rule or Robis itself is nobody. */
-const askerOf = (actor: AuditActor) =>
+export const askerOf = (actor: AuditActor) =>
   actor.kind === 'human' || actor.kind === 'agent' ? actor.id : null;
 
 type Current = {

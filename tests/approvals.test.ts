@@ -191,6 +191,46 @@ describe('approval before done', () => {
     expect(recorded?.payload).toEqual({ key: issue.key, title: 'Invoice export' });
   });
 
+  test('filed straight into Done, it waits in review and the approvers are told', async () => {
+    const { owner, maker, ws, project, setting } = await team();
+    expect((await setting(owner, { requireApproval: true })).statusCode).toBe(200);
+    const made = await request(`${ws}/projects/${project.id}/issues`, {
+      method: 'POST',
+      actor: maker,
+      payload: { title: 'Already finished', status: 'DONE' },
+    });
+    expect(made.statusCode).toBe(201);
+    const issue = made.json<{ issue: { id: string; status: string } }>().issue;
+    expect(issue.status).toBe('IN_REVIEW');
+    const row = await issueRow(issue.id);
+    expect(row.approvalAskedAt).not.toBeNull();
+    expect(row.approvalAskedBy).toBe(maker.id);
+    expect((await asksOf(owner.id)).map((ask) => ask.entityId)).toEqual([issue.id]);
+  });
+
+  test('a parent on a board that asks for approval is not closed by its last sub-issue', async () => {
+    const { owner, maker, ws, project, file, setting, approve } = await team();
+    const set = await setting(owner, { requireApproval: true, closeParentWhenDone: true });
+    expect(set.statusCode).toBe(200);
+    const parent = await file(maker, 'Launch');
+    const made = await request(`${ws}/projects/${project.id}/issues`, {
+      method: 'POST',
+      actor: maker,
+      payload: { title: 'Write the post', parentId: parent.id },
+    });
+    expect(made.statusCode).toBe(201);
+    const child = made.json<{ issue: { id: string } }>().issue;
+    const moved = await request(`${ws}/issues/${child.id}`, {
+      method: 'PATCH',
+      actor: maker,
+      payload: { status: 'DONE' },
+    });
+    expect(moved.statusCode).toBe(200);
+    expect((await approve(owner, child.id)).statusCode).toBe(200);
+    expect((await issueRow(child.id)).status).toBe('DONE');
+    expect((await issueRow(parent.id)).status).toBe('TODO');
+  });
+
   test('every path is held: a bulk change to Done waits as well', async () => {
     const { owner, maker, ws, file, setting } = await team();
     await setting(owner, { requireApproval: true });

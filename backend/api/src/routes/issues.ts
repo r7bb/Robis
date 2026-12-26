@@ -24,6 +24,7 @@ import {
 } from '@robis/database';
 import {
   AWAITING_STATUS,
+  asksApproval,
   type BoardFilter,
   CLOSED_STATUSES,
   type CreateIssueInput,
@@ -33,6 +34,7 @@ import {
   type DueFilter,
   type EstimateFilter,
   type EstimateScale,
+  type IssueStatus,
   isUuid,
   NO_ASSIGNEE,
   NO_CYCLE,
@@ -68,6 +70,7 @@ import type { AnyPgColumn } from 'drizzle-orm/pg-core';
 import type { FastifyInstance } from 'fastify';
 import { serve, shape } from '../contract.ts';
 import { ApiError } from '../errors.ts';
+import { askerOf, tellApprovers } from '../issues/approval.ts';
 import { queueBoardArrival } from '../issues/board-arrival.ts';
 import { statusSinceSql, stuckCondition } from '../issues/status-since.ts';
 import { statusHistory } from '../issues/status-times.ts';
@@ -209,6 +212,7 @@ export async function fileIssue(
       number: projects.issueCounter,
       key: projects.key,
       triageEnabled: projects.triageEnabled,
+      requireApproval: projects.requireApproval,
     });
 
   if (!bumped) throw ApiError.notFound('Project not found');
@@ -219,6 +223,11 @@ export async function fileIssue(
   // A new card goes where it was asked to (added in a gap between two
   // cards), else to the top of the board: before the project's first.
   const position = input.position ?? (await topPosition(tx, projectId));
+  const filed = statusOnFiling(actor, input.status, {
+    waits,
+    quiet,
+    requireApproval: bumped.requireApproval,
+  });
 
   const [created] = await tx
     .insert(issues)
@@ -232,7 +241,7 @@ export async function fileIssue(
       title: input.title,
       description: input.description ?? null,
       // Waiting in triage, it is not yet anyone's or anywhere on the board.
-      status: waits ? 'TODO' : input.status,
+      ...filed,
       priority: input.priority,
       assigneeId: waits ? null : (input.assigneeId ?? null),
       triageEnteredAt: waits ? new Date() : null,
@@ -267,6 +276,16 @@ export async function fileIssue(
       ...(waits ? { triage: true } : {}),
     },
   });
+  if (filed.approvalAskedAt) {
+    await tellApprovers(tx, actor, {
+      workspaceId,
+      projectId,
+      issueId: created!.id,
+      issueKey: `${bumped.key}-${bumped.number}`,
+      title: created!.title,
+      askedAt: filed.approvalAskedAt,
+    });
+  }
   await queueTriage(tx, { workspaceId, issueId: created!.id }, user.id, bumped.triageEnabled);
   await queueArrival(tx, { issueId: created!.id, projectId, actorId: user.id, waits, quiet });
   await queueAssignment(tx, actor, created!.id, created!.assigneeId);
@@ -285,6 +304,27 @@ export async function fileIssue(
   }
 
   return { ...created!, key: `${bumped.key}-${bumped.number}` };
+}
+
+/**
+ * The status a new issue is filed with: To do while it waits in triage; on a
+ * board that asks for approval, filed straight into Done it waits in review
+ * like any move into Done (history brought in by an import stays done).
+ */
+function statusOnFiling(
+  actor: AuditActor,
+  asked: IssueStatus,
+  { waits, quiet, requireApproval }: { waits: boolean; quiet: boolean; requireApproval: boolean },
+): { status: IssueStatus; approvalAskedAt: Date | null; approvalAskedBy: string | null } {
+  if (waits) return { status: 'TODO', approvalAskedAt: null, approvalAskedBy: null };
+  if (!quiet && asksApproval(requireApproval, 'TODO', asked)) {
+    return {
+      status: AWAITING_STATUS,
+      approvalAskedAt: new Date(),
+      approvalAskedBy: askerOf(actor),
+    };
+  }
+  return { status: asked, approvalAskedAt: null, approvalAskedBy: null };
 }
 
 /** A key above every card on a project's board. */
