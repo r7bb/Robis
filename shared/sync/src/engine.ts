@@ -42,6 +42,8 @@ export type LocalIssue = {
   loggedMinutes?: number;
   /** How many comments it has, as the server last said; absent for a card made offline. */
   commentCount?: number;
+  /** The customers who asked for it, as the server last said; absent for a card made offline. */
+  customerIds?: string[];
   /** The issue it is part of (C1); absent for a card made offline. */
   parentId?: string | null;
   /** The cycle it is planned for, as the server last said; absent for a card made offline. */

@@ -4,8 +4,8 @@ import { translate } from './i18n/translate.ts';
 
 /**
  * How a board's columns are ordered: by hand (the order cards were dragged
- * into, the default), or by priority, estimate, due day, newest, or what
- * holds up the most open work. Kept in
+ * into, the default), or by priority, estimate, due day, newest, what
+ * holds up the most open work, or what the most customers asked for. Kept in
  * the address as `sort=`, beside the filter, so a sorted board is a link.
  * Ties stay in hand order; a sort returns a new list and leaves the one
  * given alone.
@@ -24,6 +24,8 @@ type Sortable = {
   estimateMinutes?: number | null;
   dueOn?: string | null;
   number: number;
+  /** The customers who asked for it; absent for a card made offline. */
+  customerIds?: readonly string[];
 };
 
 /** The sort the address asks for, or by hand. */
@@ -42,6 +44,9 @@ const NOTHING_HELD: Holding = new Map();
 
 const byPriority = (a: Sortable, b: Sortable) => rank(a.priority) - rank(b.priority);
 
+/** How many customers asked for a card. */
+const asked = (card: Sortable) => card.customerIds?.length ?? 0;
+
 const COMPARE: Record<
   Exclude<BoardSort, 'manual'>,
   (a: Sortable, b: Sortable, holding: Holding) => number
@@ -55,6 +60,8 @@ const COMPARE: Record<
   // What frees the most waiting work first, then the most urgent.
   holding: (a, b, holding) =>
     (holding.get(b.id)?.length ?? 0) - (holding.get(a.id)?.length ?? 0) || byPriority(a, b),
+  // What the most customers asked for first, then the most urgent.
+  requested: (a, b) => asked(b) - asked(a) || byPriority(a, b),
 };
 
 /** The cards in the order asked for; `Array.prototype.sort` is stable, so ties keep hand order. */

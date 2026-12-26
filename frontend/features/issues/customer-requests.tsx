@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useId, useState } from 'react';
 import { call } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
+import { customersKey } from '../customers/use-customers.ts';
 
 const INPUT_CLASS =
   'min-w-0 rounded-md border border-line bg-surface px-2 py-1 text-xs text-content outline-none placeholder:text-faint focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60';
@@ -33,7 +34,7 @@ export function CustomerRequests({
   });
   // The names to pick from, read only once someone may add one.
   const known = useQuery({
-    queryKey: ['customers', workspaceId],
+    queryKey: customersKey(workspaceId),
     queryFn: () => call(contracts['customers.list'], { params: { workspaceId } }),
     enabled: canEdit,
   });
@@ -42,7 +43,7 @@ export function CustomerRequests({
   // A new customer joins the workspace's list, and the board's count changes.
   const settle = () => {
     void queryClient.invalidateQueries({ queryKey: ['issue-customers', workspaceId, issueId] });
-    void queryClient.invalidateQueries({ queryKey: ['customers', workspaceId] });
+    void queryClient.invalidateQueries({ queryKey: customersKey(workspaceId) });
   };
   const add = useMutation({
     mutationFn: (body: { name: string; note?: string }) =>

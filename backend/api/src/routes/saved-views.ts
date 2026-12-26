@@ -1,4 +1,5 @@
 import {
+  customers,
   cycles,
   type Database,
   holdLock,
@@ -105,8 +106,8 @@ const present = <T extends Row>(row: T) => ({
 });
 
 /**
- * A filter may only name this workspace's labels and people, so a saved
- * view cannot be used to probe ids from elsewhere.
+ * A filter may only name this workspace's labels, people and customers, so
+ * a saved view cannot be used to probe ids from elsewhere.
  */
 async function assertFilterInWorkspace(db: Database, workspaceId: string, filter: BoardFilter) {
   // `none` names no label, so there is none to check.
@@ -130,6 +131,15 @@ async function assertFilterInWorkspace(db: Database, workspaceId: string, filter
         ),
       );
     if (!member) throw ApiError.badRequest('That person is not in this workspace', 'bad_filter');
+  }
+  if (filter.customerId) {
+    const [customer] = await db
+      .select({ id: customers.id })
+      .from(customers)
+      .where(and(eq(customers.id, filter.customerId), eq(customers.workspaceId, workspaceId)));
+    if (!customer) {
+      throw ApiError.badRequest('That customer is not one of this workspace’s', 'bad_filter');
+    }
   }
 }
 

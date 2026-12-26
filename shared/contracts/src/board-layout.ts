@@ -8,7 +8,15 @@ import { z } from 'zod';
  */
 
 export const BOARD_VIEWS = ['board', 'table', 'timeline'] as const;
-export const BOARD_SORTS = ['manual', 'priority', 'estimate', 'due', 'newest', 'holding'] as const;
+export const BOARD_SORTS = [
+  'manual',
+  'priority',
+  'estimate',
+  'due',
+  'newest',
+  'holding',
+  'requested',
+] as const;
 export const TABLE_COLUMNS = [
   'key',
   'title',

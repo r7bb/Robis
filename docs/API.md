@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-479 routes.
+480 routes.
 
 ## activity
 
@@ -917,6 +917,13 @@ Rename a customer; names stay unique in the workspace, whatever their case.
 - Body: `name` (required)
 - Answers: 200
 - Name: `customers.rename`
+
+### `GET /workspaces/{workspaceId}/customers/{customerId}/requests`
+
+The issues one customer asked for, across every board, each with its note: open work first, then the newest asked.
+
+- Answers: 200
+- Name: `customers.requests`
 
 ## cycles
 
@@ -2713,7 +2720,7 @@ Import the issues of a Robis workspace export, with their labels and comments, i
 
 A page of a project's issues, newest first, with a cursor for the next.
 
-- Query: `status`, `assigneeId`, `priority`, `labelId`, `cycleId`, `releaseId`, `milestoneId`, `carried`, `stuck`, `blocked`, `due`, `estimate`, `today`, `limit`, `cursor`
+- Query: `status`, `assigneeId`, `priority`, `labelId`, `cycleId`, `releaseId`, `milestoneId`, `customerId`, `carried`, `stuck`, `blocked`, `due`, `estimate`, `today`, `limit`, `cursor`
 - Answers: 200
 - Name: `issues.list`
 

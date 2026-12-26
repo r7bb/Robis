@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A Customers page, and boards filter by customer** (2026-12-26). A new
+  Customers page lists who asked for what, most open requests first, and
+  opens each to the issues they asked for; a board can show only one
+  customer’s issues or put the most requested first.
 - **A parent closes when its sub-issues are done** (2026-12-26). A board can
   close a parent issue by itself once every one of its sub-issues is done or
   cancelled, and the grandparent after it.

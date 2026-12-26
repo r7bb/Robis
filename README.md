@@ -268,15 +268,16 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A Customers page, and boards filter by customer.** A new Customers page
+  lists who asked for what, most open requests first, and opens each to the
+  issues they asked for; a board can show only one customer’s issues or put
+  the most requested first.
 - **A parent closes when its sub-issues are done.** A board can close a
   parent issue by itself once every one of its sub-issues is done or
   cancelled, and the grandparent after it.
 - **Milestones on a board.** A board can name the points its work is heading
   for, such as Beta or Launch, each with a day; issues go under one, and the
   board shows how far along each is.
-- **Emails arrive in your language.** With Spanish kept on your account,
-  every email Robis sends you now arrives in Spanish: sign-in warnings,
-  links, invitations, mentions and both summaries.
 
 <!-- latest:end -->
 

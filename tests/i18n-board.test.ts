@@ -59,8 +59,10 @@ describe('the board’s names for things', () => {
       'Due day',
       'Newest',
       'Holding up others',
+      'Most requested',
     ]);
     expect(sortName('manual', 'es')).toBe('A mano');
+    expect(sortName('requested', 'es')).toBe('Más pedidas');
     expect(TABLE_COLUMNS.map((column) => columnName(column))).toEqual([
       'Key',
       'Title',

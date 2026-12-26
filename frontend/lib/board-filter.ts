@@ -29,6 +29,7 @@ const URL_KEYS = {
   labelId: 'label',
   cycleId: 'cycle',
   milestoneId: 'milestone',
+  customerId: 'customer',
   releaseId: 'release',
   carried: 'carried',
   stuck: 'stuck',
@@ -92,6 +93,8 @@ type Card = {
   labelIds?: readonly string[];
   cycleId?: string | null;
   milestoneId?: string | null;
+  /** The customers who asked for it; absent for a card made offline. */
+  customerIds?: readonly string[];
   releaseId?: string | null;
   carriedOver?: number;
   statusSince?: string | Date | null;
@@ -114,6 +117,7 @@ const TESTS: {
   cycleId: (card, value) => (value === NO_CYCLE ? !card.cycleId : card.cycleId === value),
   milestoneId: (card, value) =>
     value === NO_MILESTONE ? !card.milestoneId : card.milestoneId === value,
+  customerId: (card, value) => (card.customerIds ?? []).includes(value),
   releaseId: (card, value) => (value === NO_RELEASE ? !card.releaseId : card.releaseId === value),
   carried: (card) => (card.carriedOver ?? 0) > 0,
   stuck: (card) => isStuck(card),

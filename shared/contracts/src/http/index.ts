@@ -107,6 +107,7 @@ export * from './contract.ts';
 export {
   CUSTOMER_NAME_MAX,
   CUSTOMER_NOTE_MAX,
+  CUSTOMER_REQUESTS_SHOWN,
   CUSTOMERS_MAX,
   CUSTOMERS_PER_ISSUE_MAX,
 } from './customers.ts';

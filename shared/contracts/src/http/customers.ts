@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ISSUE_STATUSES } from '../domain.ts';
 import { withoutHiddenMarks } from '../hidden-marks.ts';
 import { uuid } from '../schemas.ts';
 import { workspaceParams } from './common.ts';
@@ -22,6 +23,9 @@ export const CUSTOMER_NAME_MAX = 80;
 
 /** The longest note on a request may be. */
 export const CUSTOMER_NOTE_MAX = 280;
+
+/** The most requests one customer's list shows; `total` says how many in all. */
+export const CUSTOMER_REQUESTS_SHOWN = 100;
 
 /** A name, trimmed and without hidden marks; one that is nothing but those is blank. */
 const customerName = z
@@ -74,6 +78,30 @@ export const customerContracts = {
           issues: z.number().int().nonnegative(),
         }),
       ),
+    }),
+  }),
+  'customers.requests': contract({
+    method: 'GET',
+    path: '/workspaces/:workspaceId/customers/:customerId/requests',
+    summary:
+      'The issues one customer asked for, across every board, each with its note: open work first, then the newest asked.',
+    params: customerParams,
+    response: z.object({
+      customer: customer.pick({ id: true, name: true }),
+      requests: z.array(
+        z.object({
+          issueId: uuid,
+          key: z.string(),
+          title: z.string(),
+          status: z.enum(ISSUE_STATUSES),
+          projectId: uuid,
+          projectName: z.string(),
+          note: z.string().nullable(),
+          createdAt: timestamp,
+        }),
+      ),
+      /** All of them; the list stops at CUSTOMER_REQUESTS_SHOWN. */
+      total: z.number().int().nonnegative(),
     }),
   }),
   'customers.rename': contract({

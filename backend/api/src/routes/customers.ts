@@ -6,12 +6,19 @@ import {
   holdLock,
   issues,
   pgErrorCode,
+  projects,
   publishEvent,
   recordAudit,
   type Tx,
 } from '@robis/database';
-import { CUSTOMERS_MAX, CUSTOMERS_PER_ISSUE_MAX, contracts, isUuid } from '@robis/shared';
-import { and, asc, count, eq, sql } from 'drizzle-orm';
+import {
+  CUSTOMER_REQUESTS_SHOWN,
+  CUSTOMERS_MAX,
+  CUSTOMERS_PER_ISSUE_MAX,
+  contracts,
+  isUuid,
+} from '@robis/shared';
+import { and, asc, count, desc, eq, sql } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
@@ -109,6 +116,48 @@ async function linkCustomer(
   return true;
 }
 
+/** A closed issue, to put open work first. */
+const FINISHED = sql`${issues.status} in ${closedStatusList}`;
+
+/**
+ * The issues one customer asked for, across the workspace's boards: open
+ * work first, then the newest asked, up to CUSTOMER_REQUESTS_SHOWN, with
+ * how many in all. The issue's own workspace is checked too, not only the
+ * request row's.
+ */
+async function requestsOfCustomer(db: Database, workspaceId: string, customerId: string) {
+  const asked = and(
+    eq(customerRequests.customerId, customerId),
+    eq(customerRequests.workspaceId, workspaceId),
+    eq(issues.workspaceId, workspaceId),
+  );
+  const [rows, [counted]] = await Promise.all([
+    db
+      .select({
+        issueId: issues.id,
+        key: sql<string>`${projects.key} || '-' || ${issues.number}`,
+        title: issues.title,
+        status: issues.status,
+        projectId: projects.id,
+        projectName: projects.name,
+        note: customerRequests.note,
+        createdAt: customerRequests.createdAt,
+      })
+      .from(customerRequests)
+      .innerJoin(issues, eq(issues.id, customerRequests.issueId))
+      .innerJoin(projects, eq(projects.id, issues.projectId))
+      .where(asked)
+      .orderBy(asc(FINISHED), desc(customerRequests.createdAt), asc(issues.id))
+      .limit(CUSTOMER_REQUESTS_SHOWN),
+    db
+      .select({ total: count() })
+      .from(customerRequests)
+      .innerJoin(issues, eq(issues.id, customerRequests.issueId))
+      .where(asked),
+  ]);
+  return { requests: rows, total: counted?.total ?? 0 };
+}
+
 /** The most issues told of one customer's rename or delete. */
 const ISSUES_TOLD_MAX = 200;
 
@@ -203,6 +252,22 @@ export async function customerRoutes(app: FastifyInstance, opts: { db: Database 
         .where(eq(customers.workspaceId, workspaceId))
         .orderBy(sql`lower(${customers.name})`, asc(customers.id));
       return { customers: rows };
+    },
+  );
+
+  serve(
+    app,
+    contracts['customers.requests'],
+    { preHandler: [requireAuth, requireMembership(db, 'issue:read')] },
+    async (request, { params: { customerId } }) => {
+      const { workspaceId } = currentMembership(request);
+      if (!isUuid(customerId)) throw ApiError.notFound('Customer not found');
+      const [customer] = await db
+        .select({ id: customers.id, name: customers.name })
+        .from(customers)
+        .where(and(eq(customers.id, customerId), eq(customers.workspaceId, workspaceId)));
+      if (!customer) throw ApiError.notFound('Customer not found');
+      return { customer, ...(await requestsOfCustomer(db, workspaceId, customerId)) };
     },
   );
 

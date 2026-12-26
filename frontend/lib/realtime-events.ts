@@ -39,6 +39,8 @@ export function staleKeys(event: ServerEvent): unknown[][] {
         ['cycles', event.workspaceId, event.projectId],
         // So is how far along each of the board's milestones is.
         ['milestones', event.workspaceId, event.projectId],
+        // Customers' open counts and their requests' statuses (customer requests).
+        ['customers', event.workspaceId],
         ['cycle-burnup', event.workspaceId],
         ['cycles-current', event.workspaceId],
         ['workload', event.workspaceId],

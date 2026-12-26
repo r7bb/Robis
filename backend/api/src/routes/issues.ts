@@ -381,6 +381,7 @@ function listFilters(
   if (query.due) filters.push(dueCondition(query.due, today));
   if (query.estimate) filters.push(estimateCondition(query.estimate));
   if (query.labelId) filters.push(labelCondition(db, workspaceId, query.labelId));
+  if (query.customerId) filters.push(customerCondition(db, workspaceId, query.customerId));
   return filters;
 }
 
@@ -410,6 +411,22 @@ function labelCondition(db: Database, workspaceId: string, labelId: string): SQL
       .select({ id: issueLabels.issueId })
       .from(issueLabels)
       .where(and(eq(issueLabels.labelId, labelId), eq(issueLabels.workspaceId, workspaceId))),
+  );
+}
+
+/** Issues a customer asked for. */
+function customerCondition(db: Database, workspaceId: string, customerId: string): SQL {
+  return inArray(
+    issues.id,
+    db
+      .select({ id: customerRequests.issueId })
+      .from(customerRequests)
+      .where(
+        and(
+          eq(customerRequests.customerId, customerId),
+          eq(customerRequests.workspaceId, workspaceId),
+        ),
+      ),
   );
 }
 
@@ -529,7 +546,9 @@ export async function issueRoutes(
           >`coalesce((select array_agg(il.label_id) from ${issueLabels} il where il.issue_id = ${issues.id}), '{}')`,
           loggedMinutes: sql<number>`coalesce((select sum(te.minutes) from ${timeEntries} te where te.issue_id = ${issues.id}), 0)::int`,
           commentCount: sql<number>`(select count(*) from ${comments} c where c.issue_id = ${issues.id})::int`,
-          customerCount: sql<number>`(select count(*) from ${customerRequests} cr where cr.issue_id = ${issues.id})::int`,
+          customerIds: sql<
+            string[]
+          >`coalesce((select array_agg(cr.customer_id order by cr.created_at, cr.customer_id) from ${customerRequests} cr where cr.issue_id = ${issues.id}), '{}')`,
           statusSince: statusSinceSql(),
           // Read to count its checklist for the card; the words stay here.
           description: issues.description,
@@ -545,6 +564,7 @@ export async function issueRoutes(
         issues: rows.map(({ description, ...r }) => ({
           ...r,
           key: `${project.key}-${r.number}`,
+          customerCount: r.customerIds.length,
           checklist: checklistProgress(description),
         })),
         // A full page implies there may be more; a short page is the end.

@@ -46,6 +46,27 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'A Customers page, and boards filter by customer',
+    brief:
+      'A new Customers page lists who asked for what, most open requests first, and opens each to the issues they asked for; a board can show only one customer’s issues or put the most requested first.',
+    summary:
+      'Customers named on an issue’s Requested by now have a page of their own, in the sidebar and the command palette. It lists the workspace’s customers with the most open requests first, each with how many of its requests are open out of all. Opened, a customer shows the issues it asked for across every board, open work first and then the newest asked, each with its key, title, status, board and the note kept with the request; the board’s name opens that board showing only that customer’s issues. With no customers yet, the page says how to add one from an issue. On a board, the filter has a Customer choice once the workspace has any, kept in the address and in saved views, and the Order list has Most requested, which puts the issues the most customers asked for first. Anyone who sees requests on an issue sees the page, guests included, as before; nothing new is stored, and names and notes stay out of the logs. In English and Spanish.',
+    checked:
+      'A new test checks, without a database, the page’s order, its counts in English and Spanish at one and many, the words for what the list leaves out, the board’s Customer filter in the address and on cards (a card made offline has no customers), and the Most requested order with its ties. A new database test checks a customer’s requests across boards in their order with board and note, an empty list once the issue is gone, another workspace’s customer and a mangled id not found, a guest reading them, the board list narrowed to one customer with each card’s customers, and a saved view refused for another workspace’s customer; it runs in CI. The rest of the tests that need no database pass. Lint, typecheck, knip, the docs link check and the OpenAPI check pass.',
+    feature: {
+      name: 'Customers',
+      where:
+        'The sidebar: Customers; a board: Customer in its filter and Most requested in its Order list',
+      layers: [
+        'Screen: the Customers page, each customer opening to the issues it asked for with status, board and note, a Customer choice in the board’s filter and a Most requested order',
+        'API: GET /workspaces/:workspaceId/customers/:customerId/requests, customerId on the board’s issue list, and each listed issue’s customerIds',
+        'Database: nothing new; reads customers and customer_requests',
+      ],
+    },
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'A parent closes when its sub-issues are done',
     brief:
       'A board can close a parent issue by itself once every one of its sub-issues is done or cancelled, and the grandparent after it.',

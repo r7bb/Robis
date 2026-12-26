@@ -346,6 +346,8 @@ export const boardFilterSchema = z.object({
   releaseId: z.union([uuid, z.literal(NO_RELEASE)]).optional(),
   /** Only issues under this milestone, or `none` for those under no milestone. */
   milestoneId: z.union([uuid, z.literal(NO_MILESTONE)]).optional(),
+  /** Only issues this customer asked for. */
+  customerId: uuid.optional(),
   /** Only unfinished-then-moved work: issues carried on from an earlier cycle. */
   carried: z.enum(['yes']).optional(),
   /** Only work a week or more in progress or in review: what has stalled. */

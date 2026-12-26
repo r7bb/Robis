@@ -70,6 +70,11 @@ const PAGES: readonly { path: string; title: MessageKey; keywords: readonly stri
     title: 'nav.initiatives',
     keywords: ['goals', 'objectives', 'roadmap', 'progress'],
   },
+  {
+    path: 'customers',
+    title: 'nav.customers',
+    keywords: ['clients', 'requests', 'accounts', 'asked'],
+  },
   { path: 'calendar', title: 'nav.calendar', keywords: ['dates', 'due', 'schedule'] },
   { path: 'meetings', title: 'nav.meetings', keywords: ['call', 'agenda'] },
   { path: 'releases', title: 'nav.releases', keywords: ['ship', 'changelog', 'version'] },

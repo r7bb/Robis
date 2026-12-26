@@ -22,6 +22,7 @@ import { isFiltered, toggleMine, withField } from '../../lib/board-filter.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import type { MessageKey } from '../../lib/i18n/messages/en.ts';
 import { useMyId } from '../../lib/use-people.ts';
+import { useCustomers } from '../customers/use-customers.ts';
 import { useCycles } from '../cycles/use-cycles.ts';
 import { useMilestones } from '../milestones/use-milestones.ts';
 import { useReleases } from '../releases/use-releases.ts';
@@ -30,8 +31,8 @@ import { type FilterChoice, filterChips } from './filter-chips.ts';
 import { SavedViews } from './saved-views.tsx';
 
 /**
- * The board's filter bar (C1): narrow by status, priority, assignee and
- * label, pick a saved view, and (for members) keep the current filter as a
+ * The board's filter bar (C1): narrow by status, priority, assignee,
+ * label, customer and more, pick a saved view, and (for members) keep the current filter as a
  * view of its own. The filter itself lives in the URL; this only edits it.
  */
 
@@ -172,7 +173,11 @@ export function BoardFilters({
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {fields.map((field) => (
             // The select carries the field's name as its own label (FilterSelect).
-            <div key={field.field} className="flex min-w-0 flex-col gap-1 text-xs text-faint">
+            <div
+              key={field.field}
+              data-customer-filter={field.field === 'customerId' ? '' : undefined}
+              className="flex min-w-0 flex-col gap-1 text-xs text-faint"
+            >
               <span aria-hidden="true">{field.name}</span>
               <FilterSelect
                 label={field.name}
@@ -210,7 +215,7 @@ function useCloseOutside(wrap: RefObject<HTMLElement | null>, open: boolean, clo
 
 /**
  * Every field the board can be filtered by, with its choices; cycles,
- * milestones and releases once loaded, and only where the board has any.
+ * milestones, customers and releases once loaded, and only where there are any.
  */
 function useFilterFields(
   workspaceId: string,
@@ -229,6 +234,11 @@ function useFilterFields(
   const milestoneOptions = (milestones.data?.milestones ?? []).map((m) => ({
     value: m.id,
     label: m.name,
+  }));
+  const customers = useCustomers(workspaceId);
+  const customerOptions = (customers.data?.customers ?? []).map((c) => ({
+    value: c.id,
+    label: c.name,
   }));
   const releaseOptions = (releases.data?.releases ?? []).map((r) => ({
     value: r.id,
@@ -321,6 +331,16 @@ function useFilterFields(
               { value: NO_MILESTONE, label: t('board.filter.noMilestone') },
               ...milestoneOptions,
             ],
+          },
+        ] as FilterChoice[])
+      : []),
+    ...(customerOptions.length > 0
+      ? ([
+          {
+            field: 'customerId',
+            name: t('board.filter.customer'),
+            any: t('board.filter.anyCustomer'),
+            options: customerOptions,
           },
         ] as FilterChoice[])
       : []),

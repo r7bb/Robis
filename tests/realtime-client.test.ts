@@ -89,6 +89,7 @@ describe('what an event makes stale', () => {
       ['calendar-week', W],
       ['cycles', W, 'p1'],
       ['milestones', W, 'p1'],
+      ['customers', W],
       ['cycle-burnup', W],
       ['cycles-current', W],
       ['workload', W],
