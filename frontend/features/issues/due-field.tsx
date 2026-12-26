@@ -3,6 +3,7 @@
 import { DueChip } from '../../components/ui/due-chip.tsx';
 import { WordedDate } from '../../components/ui/worded-date.tsx';
 import { localToday, quickDueDays } from '../../lib/due-date.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { VALUE_CHIP, VALUE_FIELD } from './property-look.ts';
 
 /**
@@ -20,13 +21,14 @@ export function DueField({
   canEdit: boolean;
   onChange: (dueOn: string | null) => void;
 }) {
+  const { t } = useT();
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
       <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
         <WordedDate
           box="min-w-[7.5rem] flex-1"
           value={dueOn ?? ''}
-          words="No due day"
+          words={t('issue.noDueDay')}
           disabled={!canEdit}
           onChange={(event) => {
             // A day half typed reads as empty; only a whole day, or the
@@ -34,7 +36,7 @@ export function DueField({
             if (!event.target.value && event.target.validity.badInput) return;
             onChange(event.target.value || null);
           }}
-          aria-label="Due day"
+          aria-label={t('issue.dueDay')}
           className={VALUE_FIELD}
         />
         {dueOn && <DueChip dueOn={dueOn} finished={finished} />}
@@ -46,10 +48,10 @@ export function DueField({
             <button
               type="button"
               onClick={() => onChange(null)}
-              aria-label="Clear the due day"
+              aria-label={t('issue.clearDue')}
               className={VALUE_CHIP}
             >
-              Clear
+              {t('issue.clear')}
             </button>
           )}
         </span>
@@ -66,9 +68,13 @@ function QuickDays({
   dueOn: string | null;
   onChange: (dueOn: string) => void;
 }) {
+  const { t, locale } = useT();
   return (
-    <fieldset aria-label="Quick due days" className="flex min-w-0 flex-wrap items-center gap-0.5">
-      {quickDueDays(localToday()).map(({ label, day }) => (
+    <fieldset
+      aria-label={t('issue.quickDays')}
+      className="flex min-w-0 flex-wrap items-center gap-0.5"
+    >
+      {quickDueDays(localToday(), locale).map(({ label, day }) => (
         <button
           key={label}
           type="button"

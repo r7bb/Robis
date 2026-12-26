@@ -9,6 +9,7 @@ import { StatusBadge } from '../../components/ui/badges.tsx';
 import { DueChip } from '../../components/ui/due-chip.tsx';
 import { call } from '../../lib/api.ts';
 import { lateCount, localToday } from '../../lib/due-date.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { usePeople } from '../../lib/use-people.ts';
 import { SOLID_DISABLED } from '../board/board-classes.ts';
 import { SubIssuesFromList } from './sub-issues-from-list.tsx';
@@ -47,6 +48,7 @@ export function ParentPicker({
   canEdit: boolean;
   onChange: (parentId: string | null) => void;
 }) {
+  const { t } = useT();
   const candidates = useQuery({
     queryKey: ['issues', workspaceId, projectId, 'parents'],
     queryFn: () =>
@@ -69,10 +71,10 @@ export function ParentPicker({
       value={parent?.id ?? ''}
       disabled={!canEdit}
       onChange={(event) => onChange(event.target.value || null)}
-      aria-label="Part of"
+      aria-label={t('issue.prop.partOf')}
       className={FIELD_CLASS}
     >
-      <option value="">Not part of another issue</option>
+      <option value="">{t('issue.notPartOf')}</option>
       {options.map((option) => (
         <option key={option.id} value={option.id}>
           {option.key} · {option.title}
@@ -104,6 +106,7 @@ export function SubIssues({
   canMakeFromList?: boolean;
 }) {
   const queryClient = useQueryClient();
+  const { t } = useT();
   const { list: people } = usePeople(workspaceId);
   const [title, setTitle] = useState('');
   const add = useMutation({
@@ -134,19 +137,21 @@ export function SubIssues({
   return (
     <section className="mt-8" aria-labelledby="sub-issues-heading">
       <h2 id="sub-issues-heading" className="text-sm font-semibold text-content">
-        Sub-issues
+        {t('issue.subIssues')}
         {items.length > 0 && (
           <span className="ml-2 font-normal tabular-nums text-faint">
-            {done} of {items.length} done
+            {t('issue.subDone', { done, total: items.length })}
           </span>
         )}
         {late > 0 && (
-          <span className="ml-2 font-normal tabular-nums text-rose-300">{late} late</span>
+          <span className="ml-2 font-normal tabular-nums text-rose-300">
+            {t('issue.late', { count: late })}
+          </span>
         )}
       </h2>
       {parent && (
         <p className="mt-2 text-sm text-muted">
-          Part of{' '}
+          {t('issue.prop.partOf')}{' '}
           <Link
             href={`/workspaces/${workspaceId}/issues/${parent.id}`}
             className="text-content hover:underline"
@@ -198,8 +203,8 @@ export function SubIssues({
             name="sub-issue-title"
             autoComplete="off"
             maxLength={200}
-            placeholder="Add a sub-issue…"
-            aria-label="New sub-issue title"
+            placeholder={t('issue.addSub')}
+            aria-label={t('issue.newSubLabel')}
             className={`${FIELD_CLASS} min-w-0 flex-1`}
           />
           <button
@@ -207,7 +212,7 @@ export function SubIssues({
             disabled={add.isPending || !title.trim()}
             className={`rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-accent-contrast hover:bg-accent-hover ${SOLID_DISABLED}`}
           >
-            {add.isPending ? 'Adding…' : 'Add'}
+            {add.isPending ? t('issue.adding') : t('issue.add')}
           </button>
         </form>
       )}

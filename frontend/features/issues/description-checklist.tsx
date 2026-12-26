@@ -3,6 +3,7 @@
 import { checklistLines, checklistProgress, toggleChecklistItem } from '@robis/shared';
 import { useEffect, useState } from 'react';
 import { LinkedText } from '../../components/linked-text.tsx';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 
 /**
  * A description with a checklist in it: its items as boxes to tick, each
@@ -21,6 +22,7 @@ export function ChecklistDescription({
   onToggle: (next: string) => void;
   onEdit: () => void;
 }) {
+  const { t } = useT();
   const [text, setText] = useState(value);
   useEffect(() => setText(value), [value]);
   const progress = checklistProgress(text);
@@ -34,7 +36,7 @@ export function ChecklistDescription({
   return (
     <section className="mt-6">
       <div className="mb-2 flex items-center gap-3">
-        <h2 className="text-xs font-semibold text-faint">Description</h2>
+        <h2 className="text-xs font-semibold text-faint">{t('issue.description')}</h2>
         {progress ? (
           <span className="flex items-center gap-2 text-xs text-faint">
             <span
@@ -48,7 +50,7 @@ export function ChecklistDescription({
               />
             </span>
             <span className="tabular-nums">
-              {progress.done} of {progress.total} done
+              {t('issue.checklistDone', { done: progress.done, total: progress.total })}
             </span>
           </span>
         ) : null}
@@ -58,7 +60,7 @@ export function ChecklistDescription({
             onClick={onEdit}
             className="-mr-2 ml-auto rounded px-2 py-0.5 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           >
-            Edit
+            {t('issue.edit')}
           </button>
         ) : null}
       </div>

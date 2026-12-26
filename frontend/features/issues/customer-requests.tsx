@@ -4,6 +4,7 @@ import { CUSTOMER_NAME_MAX, CUSTOMER_NOTE_MAX, contracts } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useId, useState } from 'react';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 
 const INPUT_CLASS =
   'min-w-0 rounded-md border border-line bg-surface px-2 py-1 text-xs text-content outline-none placeholder:text-faint focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60';
@@ -24,6 +25,7 @@ export function CustomerRequests({
   canEdit: boolean;
 }) {
   const queryClient = useQueryClient();
+  const { t } = useT();
   const listId = useId();
   const requests = useQuery({
     queryKey: ['issue-customers', workspaceId, issueId],
@@ -96,17 +98,17 @@ export function CustomerRequests({
                     remove.mutate(request.customerId);
                   }}
                   disabled={remove.isPending}
-                  aria-label={`Take ${request.name} off this issue`}
+                  aria-label={t('issue.takeOff', { name: request.name })}
                   className="shrink-0 rounded px-1 text-xs text-faint hover:text-danger-soft disabled:opacity-50"
                 >
-                  Remove
+                  {t('issue.remove')}
                 </button>
               ) : null}
             </li>
           ))}
         </ul>
       ) : (
-        <p className="text-xs text-faint">No customers yet.</p>
+        <p className="text-xs text-faint">{t('issue.noCustomers')}</p>
       )}
       {canEdit ? (
         <form onSubmit={submit} className="flex flex-wrap gap-1.5">
@@ -116,8 +118,8 @@ export function CustomerRequests({
               setName(event.target.value);
               if (add.isError) add.reset();
             }}
-            placeholder="Customer, like Acme…"
-            aria-label="Customer who asked for this issue"
+            placeholder={t('issue.customerPlaceholder')}
+            aria-label={t('issue.customerLabel')}
             list={listId}
             maxLength={CUSTOMER_NAME_MAX}
             autoComplete="off"
@@ -135,8 +137,8 @@ export function CustomerRequests({
               setNote(event.target.value);
               if (add.isError) add.reset();
             }}
-            placeholder="Note (optional)…"
-            aria-label="What they said, optional"
+            placeholder={t('issue.notePlaceholder')}
+            aria-label={t('issue.noteLabel')}
             maxLength={CUSTOMER_NOTE_MAX}
             autoComplete="off"
             className={`flex-[2] basis-40 ${INPUT_CLASS}`}
@@ -146,7 +148,7 @@ export function CustomerRequests({
             disabled={!name.trim() || add.isPending}
             className="rounded-md px-2 py-1 text-xs text-muted hover:bg-surface hover:text-content disabled:opacity-50"
           >
-            Add
+            {t('issue.add')}
           </button>
         </form>
       ) : null}

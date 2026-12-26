@@ -10,6 +10,7 @@ import { LinkedText } from '../../components/linked-text.tsx';
 import { OverflowBar } from '../../components/overflow-bar.tsx';
 import { ErrorState } from '../../components/ui/primitives.tsx';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { triageHref } from '../../lib/links.ts';
 import { issueCommands } from '../../lib/page-commands.ts';
 import { may } from '../../lib/permissions.ts';
@@ -103,6 +104,7 @@ export function IssueDetail({
   onDeleted: (projectId: string | null) => void;
 }) {
   const queryClient = useQueryClient();
+  const { t } = useT();
   const [title, setTitle] = useState<string | null>(null);
   const [room, size] = useBoxSize<HTMLDivElement>();
   const width = size?.width ?? 0;
@@ -164,7 +166,7 @@ export function IssueDetail({
         {lead ? <div className="min-w-0 shrink">{lead}</div> : null}
         {showKey && data ? <CopyKey issueKey={data.key} /> : null}
         {toolbar}
-        <OverflowBar label="issue actions">
+        <OverflowBar label={t('issue.actions')} moreLabel={t('issue.moreActions')}>
           {actions}
           {data ? (
             <>
@@ -193,8 +195,8 @@ export function IssueDetail({
               allowed={canDelete}
               kind="issue"
               name={`${data.key} · ${data.title}`}
-              cascade="Comments on this issue are deleted with it."
-              menuLabel="Delete"
+              cascade={t('issue.deleteCascade')}
+              menuLabel={t('issue.delete')}
               onConfirm={() => remove.mutateAsync()}
             />
           ) : null}
@@ -225,7 +227,7 @@ export function IssueDetail({
             />
           </div>
 
-          <section aria-label="Properties" className={look.rail}>
+          <section aria-label={t('issue.properties')} className={look.rail}>
             <PropertiesFold
               folded={look === STACKED && width < FOLD_PROPERTIES_BELOW}
               issue={data}
@@ -269,7 +271,7 @@ export function IssueDetail({
 
             <section aria-labelledby={blockedById(issueId)} className="mt-6">
               <h2 id={blockedById(issueId)} className="mb-2 text-sm font-semibold text-content">
-                Blocked by
+                {t('issue.blockedBy')}
               </h2>
               <BlockedBy
                 workspaceId={workspaceId}
@@ -285,7 +287,7 @@ export function IssueDetail({
                 id={`issue-related-${issueId}`}
                 className="mb-2 text-sm font-semibold text-content"
               >
-                Related to
+                {t('issue.relatedTo')}
               </h2>
               <RelatedIssues
                 workspaceId={workspaceId}
@@ -300,7 +302,7 @@ export function IssueDetail({
                 id={`issue-customers-${issueId}`}
                 className="mb-2 text-sm font-semibold text-content"
               >
-                Requested by
+                {t('issue.requestedBy')}
               </h2>
               <CustomerRequests workspaceId={workspaceId} issueId={issueId} canEdit={canEdit} />
             </section>
@@ -372,6 +374,7 @@ function EditableTitle({
   onChange: (value: string) => void;
   onSave: (value: string) => void;
 }) {
+  const { t } = useT();
   if (draft === null) {
     return (
       <h1
@@ -387,7 +390,7 @@ function EditableTitle({
           <button
             type="button"
             onClick={onStart}
-            title="Edit the title"
+            title={t('issue.editTitle')}
             className="-mx-1 w-[calc(100%+0.5rem)] cursor-text break-words rounded-md px-1 text-left transition-colors hover:bg-content/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           >
             {title}
@@ -412,7 +415,7 @@ function EditableTitle({
         value={draft}
         onChange={(event) => onChange(event.target.value)}
         onBlur={save}
-        aria-label="Issue title"
+        aria-label={t('issue.titleLabel')}
         className="-mx-1 w-[calc(100%+0.5rem)] rounded-md border border-line bg-raised px-1 text-xl font-medium tracking-tight text-content outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
       />
     </form>
@@ -443,6 +446,7 @@ function Description({
   canEdit: boolean;
   onSave: (value: string | null) => void;
 }) {
+  const { t } = useT();
   const [draft, setDraft] = useState<string | null>(null);
   // E on the issue: straight to its words, ready to change.
   useOnIssueKey('edit-description', () => {
@@ -470,13 +474,13 @@ function Description({
     if (empty) {
       return (
         <section className="mt-6">
-          <h2 className="mb-2 text-sm font-semibold text-content">Description</h2>
+          <h2 className="mb-2 text-sm font-semibold text-content">{t('issue.description')}</h2>
           <button
             type="button"
             onClick={() => setDraft('')}
             className="-mx-3 block w-[calc(100%+1.5rem)] cursor-text rounded-lg px-3 py-2 text-left text-sm text-faint transition-colors hover:bg-content/5"
           >
-            Add a description…
+            {t('issue.addDescription')}
           </button>
         </section>
       );
@@ -518,17 +522,18 @@ function DescriptionText({
   canEdit: boolean;
   onEdit: () => void;
 }) {
+  const { t } = useT();
   return (
     <section className="mt-6">
       <div className="mb-2 flex items-center gap-3">
-        <h2 className="text-sm font-semibold text-content">Description</h2>
+        <h2 className="text-sm font-semibold text-content">{t('issue.description')}</h2>
         {canEdit ? (
           <button
             type="button"
             onClick={onEdit}
             className="-mr-2 ml-auto rounded px-2 py-0.5 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           >
-            Edit
+            {t('issue.edit')}
           </button>
         ) : null}
       </div>
@@ -564,11 +569,12 @@ function AlsoAskedFor({
   workspaceId: string;
   copies: readonly { id: string; key: string; title: string }[];
 }) {
+  const { plural } = useT();
   if (copies.length === 0) return null;
   return (
     <section aria-labelledby="also-asked" className="mt-6">
       <h2 id="also-asked" className="text-xs font-medium text-muted">
-        {copies.length === 1 ? 'Asked for once more' : `Asked for ${copies.length} more times`}
+        {plural('issue.askedFor', copies.length)}
       </h2>
       <ul className="mt-2 space-y-1">
         {copies.map((copy) => (
@@ -592,14 +598,15 @@ function AlsoAskedFor({
  * but whether it reaches the board, and with whom, is decided in triage.
  */
 function WaitingInTriage({ workspaceId, projectId }: { workspaceId: string; projectId: string }) {
+  const { t } = useT();
   return (
     <p className="mt-3 rounded-md border border-line bg-raised px-3 py-2 text-sm text-muted">
-      Waiting in triage. Its status, assignee, cycle and release are set when someone accepts it.{' '}
+      {t('issue.inTriage')}{' '}
       <Link
         href={triageHref(workspaceId, projectId)}
         className="rounded text-content underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
       >
-        Open triage
+        {t('issue.openTriage')}
       </Link>
     </p>
   );
@@ -610,6 +617,7 @@ function WaitingInTriage({ workspaceId, projectId }: { workspaceId: string; proj
  * Shown only where Sapha can answer: with assistance off it could only say so.
  */
 function AskSaphaAbout({ onAsk }: { onAsk: () => void }) {
+  const { t } = useT();
   return (
     <button
       type="button"
@@ -617,7 +625,7 @@ function AskSaphaAbout({ onAsk }: { onAsk: () => void }) {
       onClick={onAsk}
       className="rounded px-2 py-1 text-xs text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
     >
-      Ask Sapha
+      {t('issue.askSapha')}
     </button>
   );
 }

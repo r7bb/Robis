@@ -1,6 +1,9 @@
 import { ISSUE_STATUSES, type IssueStatus } from '@robis/shared';
 import { FOLD_GAP_MS } from '../../lib/activity-folds.ts';
-import { STATUS_NAMES } from '../../lib/status-names.ts';
+import type { Locale } from '../../lib/i18n/locales.ts';
+import type { MessageKey } from '../../lib/i18n/messages/en.ts';
+import { translate } from '../../lib/i18n/translate.ts';
+import { statusLabel } from '../../lib/status-names.ts';
 
 /**
  * An issue's history in words: what each recorded change did, as the line
@@ -17,55 +20,64 @@ export type HistoryEvent = {
 };
 
 /** Fields by the words people use; the board order is said apart, as it is not news. */
-const FIELD_WORDS: Record<string, string> = {
-  title: 'the title',
-  description: 'the description',
-  priority: 'the priority',
-  assigneeId: 'the assignee',
-  dueOn: 'the due date',
-  estimateMinutes: 'the estimate',
-  cycleId: 'the cycle',
-  releaseId: 'the release',
-  parentId: 'the parent issue',
-  labelIds: 'the labels',
+const FIELD_WORDS: Readonly<Record<string, MessageKey>> = {
+  title: 'history.field.title',
+  description: 'history.field.description',
+  priority: 'history.field.priority',
+  assigneeId: 'history.field.assigneeId',
+  dueOn: 'history.field.dueOn',
+  estimateMinutes: 'history.field.estimateMinutes',
+  cycleId: 'history.field.cycleId',
+  releaseId: 'history.field.releaseId',
+  parentId: 'history.field.parentId',
+  labelIds: 'history.field.labelIds',
 };
 
 const isStatus = (value: string | null): value is IssueStatus =>
   value !== null && (ISSUE_STATUSES as readonly string[]).includes(value);
 
 /** "a", "a and b", "a, b and c". */
-function listed(words: readonly string[]): string {
+function listed(words: readonly string[], locale: Locale): string {
   if (words.length <= 1) return words[0] ?? '';
-  return `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`;
+  return translate(locale, 'history.listAnd', {
+    first: words.slice(0, -1).join(', '),
+    last: words.at(-1) ?? '',
+  });
 }
 
-function edited(fields: readonly string[]): string {
-  const words = fields.flatMap((field) => FIELD_WORDS[field] ?? []);
-  if (words.length > 0) return `changed ${listed(words)}`;
+function edited(fields: readonly string[], locale: Locale): string {
+  const words = fields.flatMap((field) =>
+    Object.hasOwn(FIELD_WORDS, field) ? [translate(locale, FIELD_WORDS[field] as MessageKey)] : [],
+  );
+  if (words.length > 0)
+    return translate(locale, 'history.changed', { fields: listed(words, locale) });
   if (fields.length > 0 && fields.every((field) => field === 'position')) {
-    return 'moved it on the board';
+    return translate(locale, 'history.movedOnBoard');
   }
-  return 'edited the issue';
+  return translate(locale, 'history.edited');
 }
 
-export function historyLine(event: HistoryEvent): string {
+export function historyLine(event: HistoryEvent, locale: Locale = 'en'): string {
   switch (event.eventType) {
     case 'issue.created':
-      return 'created the issue';
+      return translate(locale, 'history.created');
     case 'issue.status_changed':
       return isStatus(event.from) && isStatus(event.to)
-        ? `moved it from ${STATUS_NAMES[event.from]} to ${STATUS_NAMES[event.to]}`
-        : 'moved it';
+        ? translate(locale, 'history.movedFromTo', {
+            from: statusLabel(event.from, locale),
+            to: statusLabel(event.to, locale),
+          })
+        : translate(locale, 'history.moved');
     case 'issue.updated':
-      return edited(event.fields);
+      return edited(event.fields, locale);
     case 'comment.created':
-      return 'commented';
+      return translate(locale, 'history.commented');
     case 'comment.edited':
-      return 'edited a comment';
+      return translate(locale, 'history.editedComment');
     case 'comment.deleted':
-      return 'deleted a comment';
+      return translate(locale, 'history.deletedComment');
     default:
-      return 'changed the issue';
+      return translate(locale, 'history.changedIssue');
   }
 }
 
@@ -121,25 +133,39 @@ export function foldHistory(changes: readonly HistoryChange[]): HistoryFold[] {
   return folds;
 }
 
-function foldedMove(fold: HistoryFold): string {
+function foldedMove(fold: HistoryFold, locale: Locale): string {
   const { from } = fold.oldest;
   const { to } = fold.newest;
-  if (!isStatus(from) || !isStatus(to)) return `moved it ${fold.count} times`;
+  const count = fold.count;
+  if (!isStatus(from) || !isStatus(to)) return translate(locale, 'history.movedTimes', { count });
   return from === to
-    ? `moved it ${fold.count} times and left it in ${STATUS_NAMES[to]}`
-    : `moved it from ${STATUS_NAMES[from]} to ${STATUS_NAMES[to]} in ${fold.count} moves`;
+    ? translate(locale, 'history.movedLeft', { count, status: statusLabel(to, locale) })
+    : translate(locale, 'history.movedFromToIn', {
+        count,
+        from: statusLabel(from, locale),
+        to: statusLabel(to, locale),
+      });
 }
 
 /** The line after the person's name for a fold; a lone change reads as `historyLine` has it. */
-export function foldLine(fold: HistoryFold): string {
-  if (fold.count === 1) return historyLine(fold.newest);
-  if (fold.newest.eventType === 'issue.status_changed') return foldedMove(fold);
-  return `${edited(fold.fields)} in ${fold.count} edits`;
+export function foldLine(fold: HistoryFold, locale: Locale = 'en'): string {
+  if (fold.count === 1) return historyLine(fold.newest, locale);
+  if (fold.newest.eventType === 'issue.status_changed') return foldedMove(fold, locale);
+  return translate(locale, 'history.inEdits', {
+    line: edited(fold.fields, locale),
+    count: fold.count,
+  });
 }
 
 /** When a line happened, as `format` writes a time: a fold gives its span, unless both ends read alike. */
-export function foldSpan(fold: HistoryFold, format: (at: Date | string) => string): string {
+export function foldSpan(
+  fold: HistoryFold,
+  format: (at: Date | string) => string,
+  locale: Locale = 'en',
+): string {
   const newest = format(fold.newest.at);
   const oldest = format(fold.oldest.at);
-  return oldest === newest ? newest : `${oldest} to ${newest}`;
+  return oldest === newest
+    ? newest
+    : translate(locale, 'history.span', { from: oldest, to: newest });
 }

@@ -3,6 +3,7 @@
 import type { IssuePriority, IssueStatus } from '@robis/shared';
 import { type ReactNode, useEffect, useId, useState } from 'react';
 import { localToday } from '../../lib/due-date.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import {
   assigneeName,
   foldWarning,
@@ -35,17 +36,21 @@ export function PropertiesFold({
   members: readonly { userId: string; name: string; timeOff?: readonly string[] }[] | undefined;
   children: ReactNode;
 }) {
+  const { locale } = useT();
   if (!folded) return <>{children}</>;
   return (
     <Fold
-      summary={propertiesSummary({
-        status: issue.status,
-        priority: issue.priority,
-        assignee: assigneeName(issue.assigneeId, members),
-        dueOn: issue.dueOn,
-        today: localToday(),
-      })}
-      warning={foldWarning(issue, members)}
+      summary={propertiesSummary(
+        {
+          status: issue.status,
+          priority: issue.priority,
+          assignee: assigneeName(issue.assigneeId, members, locale),
+          dueOn: issue.dueOn,
+          today: localToday(),
+        },
+        locale,
+      )}
+      warning={foldWarning(issue, members, locale)}
     >
       {children}
     </Fold>
@@ -62,6 +67,7 @@ function Fold({
   warning: string | null;
   children: ReactNode;
 }) {
+  const { t } = useT();
   const [open, setOpen] = useState(false);
   const rows = useId();
   useEffect(() => setOpen(propertiesOpen()), []);
@@ -82,7 +88,7 @@ function Fold({
       >
         <span className="min-w-0 flex-1 truncate text-sm text-content">{summary}</span>
         <span className="flex shrink-0 items-center gap-1 text-xs text-muted">
-          {open ? 'Hide details' : 'Details'}
+          {open ? t('issue.hideDetails') : t('issue.details')}
           <svg
             aria-hidden="true"
             viewBox="0 0 16 16"

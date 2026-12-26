@@ -76,9 +76,10 @@ export function awayOn<T extends { timeOff?: readonly string[] }>(
 export function awayOnDueLine(
   assignee: { name: string; timeOff?: readonly string[] } | null | undefined,
   dueOn: string | null,
+  locale: Locale = 'en',
 ): string | null {
   if (!assignee || !dueOn || !assignee.timeOff?.includes(dueOn)) return null;
-  return `${assignee.name} is away on the day it is due.`;
+  return translate(locale, 'away.onDue', { name: assignee.name });
 }
 
 /**
@@ -115,8 +116,9 @@ export function cardAwayLine(
 export function pickerName(
   person: { name: string; timeOff?: readonly string[] },
   today: string,
+  locale: Locale = 'en',
 ): string {
-  const away = awayLine(person.timeOff, today);
+  const away = awayLine(person.timeOff, today, locale);
   return away ? `${person.name} (${away.charAt(0).toLowerCase()}${away.slice(1)})` : person.name;
 }
 

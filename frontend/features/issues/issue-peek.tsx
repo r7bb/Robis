@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { type MouseEvent, useCallback, useEffect, useRef } from 'react';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { discussDraft } from '../../lib/issue-keys.ts';
 import {
   afterLeaving,
@@ -36,9 +37,11 @@ export function usePeek() {
   const router = useRouter();
   const pathname = usePathname();
   const peeked = useSearchParams().get(PEEK_PARAM);
+  const { t } = useT();
+  const question = t('issue.leave');
   const open = useCallback(
     (issueId: string) => {
-      if (issueId === peeked || !mayLeave()) return;
+      if (issueId === peeked || !mayLeave(question)) return;
       const show = () =>
         router.push(withParam(pathname, window.location.search, PEEK_PARAM, issueId), {
           scroll: false,
@@ -57,18 +60,18 @@ export function usePeek() {
         arrive: () => foundIn(document.querySelector<HTMLElement>('[data-peek]')),
       });
     },
-    [router, pathname, peeked],
+    [router, pathname, peeked, question],
   );
   /** `asked`: the person already said yes to leaving unsaved words. */
   const close = useCallback(
     (asked = false) => {
-      if (!asked && !mayLeave()) return false;
+      if (!asked && !mayLeave(question)) return false;
       router.replace(withParam(pathname, window.location.search, PEEK_PARAM, null), {
         scroll: false,
       });
       return true;
     },
-    [router, pathname],
+    [router, pathname, question],
   );
   return { peeked, open, close };
 }
@@ -77,9 +80,9 @@ export function usePeek() {
  * A comment not yet sent or a description being edited is lost when the
  * peek shows another issue or closes, so the person is asked first.
  */
-function mayLeave(): boolean {
+function mayLeave(question: string): boolean {
   const unsaved = document.querySelector('[data-peek] [data-unsaved="true"]');
-  return !unsaved || window.confirm('Leave this issue? What you were writing is not saved.');
+  return !unsaved || window.confirm(question);
 }
 
 /** A dialog over the page (a confirmation, an image) takes Escape for itself. */
@@ -110,6 +113,8 @@ function cardOf(issueId: string) {
 export function IssuePeek() {
   const { workspaceId } = useParams<{ workspaceId: string }>();
   const { peeked, close } = usePeek();
+  const { t } = useT();
+  const question = t('issue.leave');
   const router = useRouter();
   const queryClient = useQueryClient();
   const sheet = useRef<HTMLElement>(null);
@@ -130,13 +135,13 @@ export function IssuePeek() {
   // back out to its edge before it goes.
   const slideOut = useLeaving(sheet, finish, peeked);
   const shut = useCallback(() => {
-    if (mayLeave()) slideOut();
-  }, [slideOut]);
+    if (mayLeave(question)) slideOut();
+  }, [slideOut, question]);
   // On a phone, swiped back to its edge, it goes the same way.
   useSwipeAway(sheet, shut, peeked);
   // Escape or Close: back into its card when the card is on screen, else out to its edge.
   const shutToCard = useCallback(() => {
-    if (!peeked || !mayLeave()) return;
+    if (!peeked || !mayLeave(question)) return;
     if (!canMorph() || !cardParts(peeked)) {
       slideOut();
       return;
@@ -148,7 +153,7 @@ export function IssuePeek() {
       change: finish,
       arrive: afterLeaving('[data-peek]', () => cardParts(peeked)),
     });
-  }, [peeked, slideOut, finish]);
+  }, [peeked, slideOut, finish, question]);
   // Open as page: the peek grows into the issue's own page. With a modifier
   // held, or nothing to morph, the link opens as links do.
   const openAsPage = useCallback(
@@ -210,7 +215,7 @@ export function IssuePeek() {
       // Named by the issue's title once it shows; "Issue" while it loads,
       // since a name pointing at no element falls back to aria-label.
       aria-labelledby={issueTitleId(peeked)}
-      aria-label="Issue"
+      aria-label={t('issue.peekLabel')}
       data-peek
       tabIndex={-1}
       className="sheet-panel absolute inset-y-0 right-0 z-20 flex w-full max-w-2xl flex-col border-l border-line/70 bg-surface shadow-dialog outline-none"
@@ -231,7 +236,7 @@ export function IssuePeek() {
                 onClick={openAsPage}
                 className="rounded-md px-1.5 py-1 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
               >
-                Open as page
+                {t('issue.openAsPage')}
               </Link>
             </>
           }
@@ -239,8 +244,8 @@ export function IssuePeek() {
             <button
               type="button"
               onClick={shutToCard}
-              aria-label="Close the issue"
-              title="Close (Esc)"
+              aria-label={t('issue.close')}
+              title={t('issue.closeKey')}
               className="grid size-11 shrink-0 place-items-center rounded-md text-sm leading-none text-muted transition-colors sm:size-8 hover:bg-raised hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
             >
               ×
@@ -269,6 +274,7 @@ function PeekTabTitle({ issueId }: { issueId: string }) {
 function DiscussButton({ issueId }: { issueId: string }) {
   const { workspaceId } = useParams<{ workspaceId: string }>();
   const chat = useChatControls();
+  const { t } = useT();
   // The same query the detail below makes, so this costs nothing extra.
   const issue = useQuery({
     queryKey: ['issue', workspaceId, issueId],
@@ -282,7 +288,7 @@ function DiscussButton({ issueId }: { issueId: string }) {
       onClick={() => chat.discuss(discussDraft(key))}
       className="rounded-md border border-line px-2.5 py-1 text-xs text-muted transition-colors hover:bg-raised hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
     >
-      Discuss
+      {t('issue.discuss')}
     </button>
   );
 }

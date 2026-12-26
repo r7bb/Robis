@@ -11,6 +11,7 @@ import { IssueDetail } from '../../../../../../features/issues/issue-detail.tsx'
 import { useIssueKeys } from '../../../../../../features/issues/use-issue-keys.ts';
 import { useLive, useLiveEvents } from '../../../../../../features/workspace/live.tsx';
 import { call } from '../../../../../../lib/api.ts';
+import { useT } from '../../../../../../lib/i18n/locale-context.tsx';
 import {
   afterLeaving,
   canMorph,
@@ -120,6 +121,7 @@ function IssueTrail({
   issueKey: string | undefined;
 }) {
   const router = useRouter();
+  const { t } = useT();
   // The sidebar asks for the same list, so this is usually answered already.
   const projects = useQuery({
     queryKey: ['projects', workspaceId],
@@ -128,7 +130,7 @@ function IssueTrail({
   });
   const boardName = projects.data?.projects.find((project) => project.id === projectId)?.name;
   return (
-    <nav aria-label="Where this issue is" className="flex min-w-0 items-center text-sm text-faint">
+    <nav aria-label={t('issue.where')} className="flex min-w-0 items-center text-sm text-faint">
       {projectId ? (
         <>
           <Link
@@ -138,7 +140,7 @@ function IssueTrail({
             }
             className={CRUMB}
           >
-            {boardName ?? 'Board'}
+            {boardName ?? t('issue.board')}
           </Link>
           <span aria-hidden="true" className="mx-2 shrink-0 text-line">
             /

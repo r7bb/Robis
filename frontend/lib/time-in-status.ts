@@ -1,4 +1,6 @@
 import { daysSince, type IssueStatus, isStuck } from '@robis/shared';
+import type { Locale } from './i18n/locales.ts';
+import { translate, translatePlural } from './i18n/translate.ts';
 
 /**
  * How long an issue has sat in its status, as a span ("3 days"), for a
@@ -12,22 +14,24 @@ const WEEK = 7 * DAY;
 const MONTH = 30 * DAY;
 const WEEKS_BEFORE_MONTHS = 8;
 
-function counted(count: number, unit: string): string {
-  return `${count} ${unit}${count === 1 ? '' : 's'}`;
-}
-
-export function timeInStatus(since: string | Date, now: Date = new Date()): string {
-  return spanInWords(now.getTime() - new Date(since).getTime());
+export function timeInStatus(
+  since: string | Date,
+  now: Date = new Date(),
+  locale: Locale = 'en',
+): string {
+  return spanInWords(now.getTime() - new Date(since).getTime(), locale);
 }
 
 /** A span in milliseconds as words, by the same steps: "less than an hour", "3 days". */
-export function spanInWords(ms: number): string {
+export function spanInWords(ms: number, locale: Locale = 'en'): string {
   const span = Math.max(0, ms);
-  if (span < HOUR) return 'less than an hour';
-  if (span < DAY) return counted(Math.floor(span / HOUR), 'hour');
-  if (span < 2 * WEEK) return counted(Math.floor(span / DAY), 'day');
-  if (span < WEEKS_BEFORE_MONTHS * WEEK) return counted(Math.floor(span / WEEK), 'week');
-  return counted(Math.floor(span / MONTH), 'month');
+  if (span < HOUR) return translate(locale, 'span.underHour');
+  if (span < DAY) return translatePlural(locale, 'span.hours', Math.floor(span / HOUR));
+  if (span < 2 * WEEK) return translatePlural(locale, 'span.days', Math.floor(span / DAY));
+  if (span < WEEKS_BEFORE_MONTHS * WEEK) {
+    return translatePlural(locale, 'span.weeks', Math.floor(span / WEEK));
+  }
+  return translatePlural(locale, 'span.months', Math.floor(span / MONTH));
 }
 
 /** The mark on a card stuck a while: short on the card, whole when read aloud. */

@@ -5,6 +5,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BASE_URL, call } from '../../lib/api.ts';
 import { ATTACHABLE_ACCEPT, fileBadge, textTypeOf } from '../../lib/attachable.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
+import type { Locale } from '../../lib/i18n/locales.ts';
+import { translate } from '../../lib/i18n/translate.ts';
 import { meQuery } from '../../lib/me-query.ts';
 import { getSyncEngine } from '../../lib/sync.ts';
 import { useFileDrop } from '../../lib/use-file-drop.ts';
@@ -18,12 +21,12 @@ export type Attachment = ResponseOf<(typeof contracts)['attachments.list']>['att
 const MAX_BYTES = 8 * 1024 * 1024;
 
 /** Redraw on a white canvas as a JPEG, scaled to fit. White, so a transparent PNG is not flattened onto black. */
-async function redraw(file: Blob): Promise<Blob> {
+async function redraw(file: Blob, locale: Locale): Promise<Blob> {
   let bitmap: ImageBitmap;
   try {
     bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
   } catch {
-    throw new Error('This browser cannot open that image. Try a JPEG or PNG.');
+    throw new Error(translate(locale, 'files.cannotOpen'));
   }
   const scale = Math.min(1, 2560 / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement('canvas');
@@ -31,7 +34,7 @@ async function redraw(file: Blob): Promise<Blob> {
   canvas.height = Math.round(bitmap.height * scale);
   try {
     const context = canvas.getContext('2d');
-    if (!context) throw new Error('This browser cannot prepare the image');
+    if (!context) throw new Error(translate(locale, 'files.cannotPrepare'));
     context.fillStyle = '#ffffff';
     context.fillRect(0, 0, canvas.width, canvas.height);
     context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
@@ -41,8 +44,8 @@ async function redraw(file: Blob): Promise<Blob> {
   const blob = await new Promise<Blob | null>((resolve) =>
     canvas.toBlob(resolve, 'image/jpeg', 0.9),
   );
-  if (!blob) throw new Error('That image could not be prepared');
-  if (blob.size > MAX_BYTES) throw new Error('That image is still larger than 8 MB');
+  if (!blob) throw new Error(translate(locale, 'files.notPrepared'));
+  if (blob.size > MAX_BYTES) throw new Error(translate(locale, 'files.stillLarge'));
   return blob;
 }
 
@@ -55,13 +58,13 @@ async function redraw(file: Blob): Promise<Blob> {
  * crisp PNG; anything else (a phone's HEIC, an oversized photo) is redrawn
  * as a JPEG first.
  */
-export async function uploadable(file: Blob): Promise<Blob> {
+export async function uploadable(file: Blob, locale: Locale = 'en'): Promise<Blob> {
   const head = new Uint8Array(await file.slice(0, 16).arrayBuffer());
   const actual = sniffImage(head);
   if (actual && file.size <= MAX_BYTES) {
     return actual === file.type ? file : new Blob([file], { type: actual });
   }
-  return redraw(file);
+  return redraw(file, locale);
 }
 
 /**
@@ -69,10 +72,11 @@ export async function uploadable(file: Blob): Promise<Blob> {
  * size limit. Null for anything that is not a PDF, so it can try the image
  * path instead.
  */
-async function pdfOf(file: File): Promise<File | null> {
+async function pdfOf(file: File, locale: Locale): Promise<File | null> {
   const head = new Uint8Array(await file.slice(0, 8).arrayBuffer());
   if (!sniffPdf(head)) return null;
-  if (file.size > MAX_BYTES) throw new Error(`${file.name} is larger than 8 MB`);
+  if (file.size > MAX_BYTES)
+    throw new Error(translate(locale, 'files.tooLarge', { name: file.name }));
   return file;
 }
 
@@ -81,22 +85,24 @@ async function pdfOf(file: File): Promise<File | null> {
  * under its name, an image as something the server will take. Throws a
  * message to show for anything else.
  */
-async function queueFile(workspaceId: string, issueId: string, file: File) {
-  const pdf = await pdfOf(file);
+async function queueFile(workspaceId: string, issueId: string, file: File, locale: Locale) {
+  const pdf = await pdfOf(file, locale);
   if (pdf) {
     await getSyncEngine().queueAttachment(workspaceId, issueId, pdf, 'application/pdf', pdf.name);
     return;
   }
   const text = file.type.startsWith('image/') ? null : textTypeOf(file.type, file.name);
   if (text) {
-    if (file.size > MAX_BYTES) throw new Error(`${file.name} is larger than 8 MB`);
+    if (file.size > MAX_BYTES) {
+      throw new Error(translate(locale, 'files.tooLarge', { name: file.name }));
+    }
     await getSyncEngine().queueAttachment(workspaceId, issueId, file, text, file.name);
     return;
   }
   if (!file.type.startsWith('image/')) {
-    throw new Error(`${file.name} is not an image, a PDF or a text file.`);
+    throw new Error(translate(locale, 'files.notAttachable', { name: file.name }));
   }
-  const image = await uploadable(file);
+  const image = await uploadable(file, locale);
   await getSyncEngine().queueAttachment(workspaceId, issueId, image, image.type);
 }
 
@@ -201,6 +207,7 @@ function ImageGrid({
   onOpen: (item: Attachment) => void;
   onRemove: (item: Attachment) => void;
 }) {
+  const { t } = useT();
   if (items.length === 0 && pending.length === 0) return null;
   return (
     <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
@@ -212,7 +219,7 @@ function ImageGrid({
               data-attachment={item.id}
               onClick={() => onOpen(item)}
               className="block aspect-square w-full overflow-hidden rounded-lg border border-line bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
-              aria-label="Open image"
+              aria-label={t('files.openImage')}
             >
               {/* biome-ignore lint/performance/noImgElement: served by the API with the session cookie */}
               <img
@@ -227,10 +234,10 @@ function ImageGrid({
               <button
                 type="button"
                 onClick={() => onRemove(item)}
-                aria-label="Remove image"
+                aria-label={t('files.removeImage')}
                 className="absolute right-1.5 top-1.5 rounded-full bg-surface/85 px-2 py-0.5 text-xs text-muted backdrop-blur transition-opacity hover:text-danger-soft [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
               >
-                Remove
+                {t('issue.remove')}
               </button>
             ) : null}
           </li>
@@ -245,7 +252,7 @@ function ImageGrid({
             className="aspect-square w-full rounded-lg border border-dashed border-line object-cover opacity-60"
           />
           <span className="absolute inset-x-1.5 bottom-1.5 rounded bg-surface/85 px-1.5 py-0.5 text-center text-[11px] text-muted backdrop-blur">
-            Waiting to upload
+            {t('files.waiting')}
           </span>
         </li>
       ))}
@@ -255,6 +262,7 @@ function ImageGrid({
 
 /** Where files dragged onto the page will go: over everything, never in the way of the drop. */
 function DropZone({ shown }: { shown: boolean }) {
+  const { t } = useT();
   if (!shown) return null;
   return (
     <div
@@ -262,8 +270,8 @@ function DropZone({ shown }: { shown: boolean }) {
       className="drop-zone pointer-events-none fixed inset-3 z-50 grid place-items-center rounded-2xl border-2 border-dashed border-accent bg-surface/85 backdrop-blur-sm"
     >
       <div className="text-center">
-        <p className="text-base font-medium text-content">Drop to attach to this issue</p>
-        <p className="mt-1 text-sm text-muted">Images, PDFs and text files, up to 8 MB each</p>
+        <p className="text-base font-medium text-content">{t('files.dropTitle')}</p>
+        <p className="mt-1 text-sm text-muted">{t('files.dropNote')}</p>
       </div>
     </div>
   );
@@ -288,6 +296,7 @@ export function IssueAttachments({
   role: Role | undefined;
 }) {
   const queryClient = useQueryClient();
+  const { t, locale } = useT();
   const fileInput = useRef<HTMLInputElement>(null);
   const cameraInput = useRef<HTMLInputElement>(null);
   const [revision, setRevision] = useState(0);
@@ -331,10 +340,10 @@ export function IssueAttachments({
     // An image the server will never take is dropped from the queue; say so
     // rather than let its "waiting" tile quietly disappear.
     const refused = result.refused.find((item) => item.kind === 'attachment.upload');
-    if (refused) setError(`A file could not be added: ${refused.message}`);
+    if (refused) setError(t('files.refused', { reason: refused.message }));
     setRevision((n) => n + 1);
     await queryClient.invalidateQueries({ queryKey: key });
-  }, [queryClient, key]);
+  }, [queryClient, key, t]);
 
   // The network coming back is the moment a queued image can go up.
   useEffect(() => {
@@ -346,7 +355,7 @@ export function IssueAttachments({
     setError(null);
     for (const file of files ?? []) {
       try {
-        await queueFile(workspaceId, issueId, file);
+        await queueFile(workspaceId, issueId, file, locale);
       } catch (cause) {
         setError((cause as Error).message);
       }
@@ -405,7 +414,7 @@ export function IssueAttachments({
     <section className="mt-8" aria-labelledby={`${issueId}-attachments`}>
       <div className="mb-2 flex items-center justify-between gap-3">
         <h2 id={`${issueId}-attachments`} className="text-sm font-semibold text-content">
-          Attachments
+          {t('files.heading')}
           {all.length > 0 ? (
             <span className="ml-2 font-normal tabular-nums text-faint">{all.length}</span>
           ) : null}
@@ -416,7 +425,7 @@ export function IssueAttachments({
             <input
               ref={fileInput}
               type="file"
-              aria-label="Choose images, PDFs or text files"
+              aria-label={t('files.choose')}
               accept={ATTACHABLE_ACCEPT}
               multiple
               className="sr-only"
@@ -429,7 +438,7 @@ export function IssueAttachments({
             <input
               ref={cameraInput}
               type="file"
-              aria-label="Take a photo"
+              aria-label={t('files.takePhoto')}
               accept="image/*"
               capture="environment"
               className="sr-only"
@@ -444,14 +453,14 @@ export function IssueAttachments({
               onClick={() => cameraInput.current?.click()}
               className="rounded-md px-2.5 py-1 text-xs text-muted transition-colors hover:bg-raised hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft sm:hidden"
             >
-              Camera
+              {t('files.camera')}
             </button>
             <button
               type="button"
               onClick={() => fileInput.current?.click()}
               className="rounded-md border border-line px-2.5 py-1 text-xs text-content transition-colors hover:border-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
             >
-              Add file
+              {t('files.addFile')}
             </button>
           </div>
         ) : null}
@@ -459,12 +468,9 @@ export function IssueAttachments({
 
       {nothing ? (
         <p className="rounded-lg border border-dashed border-line px-4 py-4 text-center text-sm text-faint sm:py-6">
-          Nothing attached yet. Add an image, a PDF or a text file
+          {t('files.none')}
           {/* Dropping and pasting need a mouse and a keyboard: a touch screen is told only what it can do. */}
-          <span className="[@media(pointer:coarse)]:hidden">
-            , drop one here, or paste a screenshot anywhere on this page
-          </span>
-          .
+          <span className="[@media(pointer:coarse)]:hidden">{t('files.noneMore')}</span>.
         </p>
       ) : null}
       <ImageGrid
@@ -489,7 +495,7 @@ export function IssueAttachments({
           ref={viewer}
           role="dialog"
           aria-modal="true"
-          aria-label="Image, full size"
+          aria-label={t('files.fullSize')}
           tabIndex={-1}
           onClick={shut}
           className="modal-layer fixed inset-0 z-50 grid place-items-center bg-black/80 p-4 backdrop-blur-sm"
@@ -500,7 +506,7 @@ export function IssueAttachments({
             onClick={shut}
             className="absolute right-4 top-4 rounded-md bg-raised px-3 py-1.5 text-sm text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           >
-            Close
+            {t('files.close')}
           </button>
           {/* biome-ignore lint/performance/noImgElement: served by the API with the session cookie */}
           <img

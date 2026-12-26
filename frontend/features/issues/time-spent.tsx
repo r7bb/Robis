@@ -14,6 +14,9 @@ import { call } from '../../lib/api.ts';
 import { localToday } from '../../lib/due-date.ts';
 import { estimateShare } from '../../lib/estimate.ts';
 import { dateFormat } from '../../lib/i18n/format.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
+import type { Locale } from '../../lib/i18n/locales.ts';
+import { translate } from '../../lib/i18n/translate.ts';
 import { may } from '../../lib/permissions.ts';
 import { useMyId } from '../../lib/use-people.ts';
 import { SOLID_DISABLED } from '../board/board-classes.ts';
@@ -37,18 +40,26 @@ const dayName = (day: string) =>
   );
 
 /** "2h 15m logged · 45m by you", or that there is none yet. */
-function totalLine(data: IssueTime, estimate: number | null): string {
-  const of = estimate ? ` of ${durationText(estimate)} estimated` : '';
-  if (data.totalMinutes === 0) return estimate ? `None logged yet${of}.` : 'None logged yet.';
+function totalLine(data: IssueTime, estimate: number | null, locale: Locale = 'en'): string {
+  if (data.totalMinutes === 0) {
+    return estimate
+      ? translate(locale, 'spent.noneLoggedOf', { estimate: durationText(estimate) })
+      : translate(locale, 'spent.noneLogged');
+  }
+  const time = durationText(data.totalMinutes);
+  const logged = estimate
+    ? translate(locale, 'spent.loggedOf', { time, estimate: durationText(estimate) })
+    : translate(locale, 'spent.logged', { time });
   const mine =
     data.mineMinutes > 0 && data.mineMinutes < data.totalMinutes
-      ? ` · ${durationText(data.mineMinutes)} by you`
+      ? translate(locale, 'spent.byYou', { time: durationText(data.mineMinutes) })
       : '';
-  return `${durationText(data.totalMinutes)} logged${of}${mine}`;
+  return `${logged}${mine}`;
 }
 
 /** A bar for how much of the estimate is logged, amber once past it. */
 function EstimateBar({ estimate, logged }: { estimate: number | null; logged: number }) {
+  const { t } = useT();
   const share = estimateShare(estimate, logged);
   if (share === null || estimate === null) return null;
   const over = logged > estimate;
@@ -57,8 +68,8 @@ function EstimateBar({ estimate, logged }: { estimate: number | null; logged: nu
       role="img"
       aria-label={
         over
-          ? `${durationText(logged - estimate)} over the estimate`
-          : `${share}% of the estimate logged`
+          ? t('spent.over', { time: durationText(logged - estimate) })
+          : t('spent.share', { share })
       }
       className="mt-2 h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-line"
     >
@@ -90,6 +101,7 @@ export function TimeSpent({
   estimateMinutes?: number | null;
 }) {
   const queryClient = useQueryClient();
+  const { t, locale } = useT();
   const me = useMyId();
   const key = ['issue-time', workspaceId, issueId];
   const time = useQuery({
@@ -138,9 +150,9 @@ export function TimeSpent({
   if (data.totalMinutes === 0 && !canLog) return null;
 
   return (
-    <section aria-label="Time spent" className="mt-6">
-      <p className="mb-1 text-xs font-semibold text-faint">Time spent</p>
-      <p className="text-sm text-content">{totalLine(data, estimateMinutes)}</p>
+    <section aria-label={t('spent.heading')} className="mt-6">
+      <p className="mb-1 text-xs font-semibold text-faint">{t('spent.heading')}</p>
+      <p className="text-sm text-content">{totalLine(data, estimateMinutes, locale)}</p>
       <EstimateBar estimate={estimateMinutes} logged={data.totalMinutes} />
 
       <Entries
@@ -182,7 +194,7 @@ export function TimeSpent({
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
-              aria-label="Time spent, such as 1h 30m"
+              aria-label={t('spent.fieldLabel')}
               aria-invalid={unreadable}
               aria-describedby={unreadable ? hintId : undefined}
               className={`${FIELD} w-20`}
@@ -191,8 +203,8 @@ export function TimeSpent({
               value={note}
               onChange={(event) => setNote(event.target.value)}
               // Short enough for the room a phone leaves it; its label says the rest.
-              placeholder="Note"
-              aria-label="What the time went on"
+              placeholder={t('spent.notePlaceholder')}
+              aria-label={t('spent.noteLabel')}
               maxLength={200}
               className={`${FIELD} min-w-0 flex-1`}
             />
@@ -201,7 +213,7 @@ export function TimeSpent({
               value={day}
               max={localToday()}
               onChange={(event) => setDay(event.target.value || localToday())}
-              aria-label="Day spent"
+              aria-label={t('spent.day')}
               className={FIELD}
             />
             <button
@@ -209,7 +221,7 @@ export function TimeSpent({
               disabled={typedMinutes === null || log.isPending}
               className={`rounded-md bg-accent px-2.5 py-1 text-xs font-medium text-accent-contrast hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 ${SOLID_DISABLED}`}
             >
-              Log
+              {t('spent.log')}
             </button>
           </OtherAmount>
         </form>
@@ -222,7 +234,7 @@ export function TimeSpent({
       {/* Shown, and tied to the field, whenever what is typed cannot be read. */}
       {unreadable ? (
         <p id={hintId} className="mt-1 text-xs text-faint">
-          Say it like 45m, 1h or 1h 30m, a day at most.
+          {t('spent.hint')}
         </p>
       ) : null}
     </section>
@@ -243,6 +255,7 @@ function OtherAmount({
   onOpen: () => void;
   children: ReactNode;
 }) {
+  const { t } = useT();
   const fieldsId = useId();
   return (
     <>
@@ -253,7 +266,7 @@ function OtherAmount({
         onClick={onOpen}
         className={`${QUICK_BUTTON} sm:hidden ${open ? 'hidden' : ''}`}
       >
-        Other…
+        {t('spent.other')}
       </button>
       <span id={fieldsId} className={open ? 'contents' : 'hidden sm:contents'}>
         {children}
@@ -274,6 +287,7 @@ function Entries({
   removing: boolean;
   onRemove: (entryId: string) => void;
 }) {
+  const { t } = useT();
   if (entries.length === 0) return null;
   return (
     <ul className="mt-2 divide-y divide-line rounded-md border border-line bg-raised text-xs">
@@ -292,10 +306,13 @@ function Entries({
               type="button"
               onClick={() => onRemove(entry.id)}
               disabled={removing}
-              aria-label={`Remove ${durationText(entry.minutes)} by ${entry.userName}`}
+              aria-label={t('spent.remove', {
+                time: durationText(entry.minutes),
+                name: entry.userName,
+              })}
               className={QUIET}
             >
-              Remove
+              {t('issue.remove')}
             </button>
           ) : null}
         </li>
@@ -306,10 +323,7 @@ function Entries({
 
 /** Past the latest few: how many older entries the total also counts. */
 function Older({ hidden }: { hidden: number }) {
+  const { plural } = useT();
   if (hidden <= 0) return null;
-  return (
-    <p className="mt-1 text-xs text-faint">
-      And {hidden} older {hidden === 1 ? 'entry' : 'entries'}, in the total.
-    </p>
-  );
+  return <p className="mt-1 text-xs text-faint">{plural('spent.older', hidden)}</p>;
 }

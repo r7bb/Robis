@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { LabelChip } from '../../components/ui/badges.tsx';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { SOLID_DISABLED } from '../board/board-classes.ts';
 import { useOnIssueKey } from './use-issue-keys.ts';
 
@@ -25,6 +26,7 @@ export function LabelPicker({
   canEdit: boolean;
 }) {
   const queryClient = useQueryClient();
+  const { t } = useT();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
   const [colour, setColour] = useState<LabelColour>('sky');
@@ -71,7 +73,7 @@ export function LabelPicker({
   return (
     <div>
       <div className="flex min-h-8 flex-wrap items-center gap-1.5 px-2">
-        {mine.length === 0 && <span className="text-sm text-faint">No labels</span>}
+        {mine.length === 0 && <span className="text-sm text-faint">{t('labels.none')}</span>}
         {mine.map((label) => (
           <LabelChip
             key={label.id}
@@ -89,7 +91,7 @@ export function LabelPicker({
             onClick={() => setOpen(!open)}
             className="whitespace-nowrap rounded px-1.5 py-0.5 text-xs text-muted transition-colors [@media(pointer:coarse)]:min-h-11 hover:bg-content/5 hover:text-content focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft"
           >
-            {open ? 'Done' : 'Edit labels'}
+            {open ? t('labels.done') : t('labels.edit')}
           </button>
         )}
       </div>
@@ -127,20 +129,20 @@ export function LabelPicker({
               name="label-name"
               autoComplete="off"
               maxLength={40}
-              placeholder="New label, e.g. Bug…"
-              aria-label="New label name"
+              placeholder={t('labels.newPlaceholder')}
+              aria-label={t('labels.newName')}
               // A line of its own, so the name has room in a narrow rail.
               className="min-w-0 basis-full rounded-md border border-line bg-surface px-2 py-1 text-xs outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
             />
             <select
               value={colour}
               onChange={(event) => setColour(event.target.value as LabelColour)}
-              aria-label="New label colour"
+              aria-label={t('labels.newColour')}
               className="rounded-md border border-line bg-surface px-2 py-1 text-xs text-muted outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
             >
               {LABEL_COLOURS.map((c) => (
                 <option key={c} value={c}>
-                  {c}
+                  {t(`labels.colour.${c}`)}
                 </option>
               ))}
             </select>
@@ -149,7 +151,7 @@ export function LabelPicker({
               disabled={create.isPending || !name.trim()}
               className={`rounded-md bg-accent px-3 py-1 text-xs font-medium text-accent-contrast hover:bg-accent-hover ${SOLID_DISABLED}`}
             >
-              {create.isPending ? 'Adding…' : 'Add'}
+              {create.isPending ? t('issue.adding') : t('issue.add')}
             </button>
           </form>
           {error && (
@@ -161,7 +163,7 @@ export function LabelPicker({
             href={`/workspaces/${workspaceId}/labels`}
             className="mt-3 inline-block text-xs text-muted underline-offset-2 hover:text-content hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft"
           >
-            Rename or describe labels
+            {t('labels.manage')}
           </Link>
         </div>
       )}

@@ -6,9 +6,9 @@ import {
   isClosed,
   resolveBy,
   targetHours,
-  targetSpan,
 } from '@robis/shared';
-import { targetLine } from '../../lib/target-words.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
+import { spanWords, targetLine } from '../../lib/target-words.ts';
 import { useMinute } from '../../lib/use-minute.ts';
 import { useResolveTargets } from '../../lib/use-resolve-targets.ts';
 
@@ -24,6 +24,7 @@ export function ResolveTargetLine({
   workspaceId: string;
   issue: { status: IssueStatus; priority: IssuePriority; prioritySince?: string | null };
 }) {
+  const { t, locale } = useT();
   const targets = useResolveTargets(workspaceId);
   const by = resolveBy(issue, targets);
   const hours = targetHours(targets, issue.priority);
@@ -32,10 +33,10 @@ export function ResolveTargetLine({
   const past = by.getTime() <= now.getTime();
   return (
     <span
-      title={`The target here is ${targetSpan(hours)} from when the priority was set`}
+      title={t('issue.targetTitle', { span: spanWords(hours, locale) })}
       className={`mt-1 block px-2 pb-1 text-xs tabular-nums ${past ? 'text-danger-soft' : 'text-muted'}`}
     >
-      <time dateTime={by.toISOString()}>{targetLine(by, now)}</time>
+      <time dateTime={by.toISOString()}>{targetLine(by, now, locale)}</time>
     </span>
   );
 }

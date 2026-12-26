@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { AgentBadge } from '../../components/ui/primitives.tsx';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { discussDraft } from '../../lib/issue-keys.ts';
 import { channelHref } from '../../lib/links.ts';
 import { formatRelative } from '../../lib/time.ts';
@@ -31,6 +32,7 @@ export function IssueInChat({
   issueKey: string;
 }) {
   const chat = useChatControls();
+  const { t } = useT();
   const avatars = useMemberAvatars();
   const discussion = useQuery({
     queryKey: DISCUSSION_KEY(workspaceId, issueId),
@@ -42,7 +44,7 @@ export function IssueInChat({
     <section className="mt-10" aria-labelledby={`in-chat-${issueId}`}>
       <div className="flex items-center justify-between gap-3">
         <h2 id={`in-chat-${issueId}`} className="text-sm font-semibold text-content">
-          In chat
+          {t('issue.inChat')}
           {messages.length > 0 && (
             <span className="ml-2 font-normal tabular-nums text-faint">{messages.length}</span>
           )}
@@ -53,17 +55,17 @@ export function IssueInChat({
             onClick={() => chat.discuss(discussDraft(issueKey))}
             className="rounded-md border border-line px-2.5 py-1 text-xs text-muted transition-colors hover:bg-raised hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           >
-            Discuss
+            {t('issue.discuss')}
           </button>
         ) : null}
       </div>
 
       {discussion.isError ? (
-        <p className="mt-3 text-sm text-faint">What was said about it could not be loaded.</p>
+        <p className="mt-3 text-sm text-faint">{t('issue.chatFailed')}</p>
       ) : discussion.isSuccess && messages.length === 0 ? (
         <p className="mt-3 text-sm text-faint">
-          Nobody has named {issueKey} in chat yet.
-          {chat ? ' Discuss starts a message about it.' : ''}
+          {t('issue.notNamed', { key: issueKey })}
+          {chat ? t('issue.discussStarts') : ''}
         </p>
       ) : (
         <ul className="mt-3 space-y-1">
@@ -79,7 +81,7 @@ export function IssueInChat({
                   />
                   <span className="text-muted">{message.authorName}</span>
                   {message.authorKind === 'agent' && <AgentBadge />}
-                  <span>in #{message.channelName}</span>
+                  <span>{t('issue.inRoom', { room: message.channelName })}</span>
                   <span className="ml-auto shrink-0">{formatRelative(message.createdAt)}</span>
                 </span>
                 <span className="mt-1 line-clamp-2 block text-sm text-content">{message.body}</span>

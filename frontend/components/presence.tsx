@@ -1,6 +1,9 @@
 'use client';
 
 import type { PresenceUser } from '@robis/shared';
+import { useT } from '../lib/i18n/locale-context.tsx';
+import type { Locale } from '../lib/i18n/locales.ts';
+import { translate } from '../lib/i18n/translate.ts';
 import type { ConnectionState } from '../lib/realtime.ts';
 import { useMemberAvatars } from '../lib/use-member-avatars.ts';
 import { Avatar } from './ui/avatar.tsx';
@@ -14,8 +17,10 @@ import { Avatar } from './ui/avatar.tsx';
  */
 
 /** "Ada Lovelace" or "Ada Lovelace, on this page". */
-function describe(user: PresenceUser, here: string | null | undefined): string {
-  return here && user.location === here ? `${user.name}, on this page` : user.name;
+function describe(user: PresenceUser, here: string | null | undefined, locale: Locale): string {
+  return here && user.location === here
+    ? translate(locale, 'presence.onThisPage', { name: user.name })
+    : user.name;
 }
 
 export function PresenceBar({
@@ -32,6 +37,7 @@ export function PresenceBar({
   excludeUserId?: string | null;
 }) {
   const avatars = useMemberAvatars();
+  const { t, locale } = useT();
   const shown = excludeUserId ? users.filter((user) => user.userId !== excludeUserId) : users;
 
   // With yourself left out and nobody else here, "1 online" beside no
@@ -41,11 +47,11 @@ export function PresenceBar({
   const label =
     state === 'live'
       ? alone
-        ? 'Just you'
-        : `${users.length} online`
+        ? t('presence.justYou')
+        : t('presence.online', { count: users.length })
       : state === 'connecting'
-        ? 'Connecting…'
-        : 'Reconnecting…';
+        ? t('presence.connecting')
+        : t('presence.reconnecting');
 
   return (
     <div className="flex items-center gap-3">
@@ -54,7 +60,7 @@ export function PresenceBar({
           // `Avatar` renders initials and is `aria-hidden`, so the name is
           // carried by the wrapper: a tooltip for a mouse, and text for a
           // screen reader, which a bare `title` would not reliably give.
-          <span key={user.userId} title={describe(user, here)} className="flex shrink-0">
+          <span key={user.userId} title={describe(user, here, locale)} className="flex shrink-0">
             <Avatar
               name={user.name}
               seed={user.userId}
@@ -67,7 +73,7 @@ export function PresenceBar({
                 here && user.location === here ? 'ring-emerald-400' : 'ring-surface'
               }`}
             />
-            <span className="sr-only">{describe(user, here)}</span>
+            <span className="sr-only">{describe(user, here, locale)}</span>
           </span>
         ))}
       </div>

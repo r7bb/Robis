@@ -1,5 +1,6 @@
 'use client';
 
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { useCopy } from '../../lib/use-copy.ts';
 
 /**
@@ -14,16 +15,17 @@ export function CopyKey({
   /** Where it sits and how quiet it is. */
   className?: string;
 }) {
+  const { t } = useT();
   const { said, copy } = useCopy();
   return (
     <button
       type="button"
       onClick={() => void copy(issueKey)}
-      title={`Copy ${issueKey}`}
+      title={t('copy.key', { key: issueKey })}
       className={`${className} rounded px-1 font-mono transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft`}
     >
       <span aria-live="polite">
-        {said === 'copied' ? 'Copied' : said === 'failed' ? 'Could not copy' : issueKey}
+        {said === 'copied' ? t('copy.copied') : said === 'failed' ? t('copy.failed') : issueKey}
       </span>
     </button>
   );

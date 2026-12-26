@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { type FormEvent, useRef, useState } from 'react';
 import { call } from '../../lib/api.ts';
 import { dateFormat } from '../../lib/i18n/format.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { issueHref } from '../../lib/links.ts';
 import { BLOCK_WAYS, type BlockWay, blockHint, blockLink } from './block-link.ts';
 import { dueAfterThis } from './due-risk.ts';
@@ -14,10 +15,9 @@ import { useOnIssueKey } from './use-issue-keys.ts';
 type Blocks = ResponseOf<(typeof contracts)['issues.blocks']>;
 type Related = Blocks['blockedBy'][number];
 
-const DAY = dateFormat({ weekday: 'short', day: 'numeric', month: 'short' });
-
-/** "Fri 9 Jan", read at midday so no time zone moves the day. */
-const dayName = (day: string) => DAY.format(new Date(`${day}T12:00`));
+/** "Fri 9 Jan", read at midday so no time zone moves the day; made when asked, so it follows the language. */
+const dayName = (day: string) =>
+  dateFormat({ weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(`${day}T12:00`));
 
 /**
  * Blocked by, on an issue: what it waits on and what waits on it, either
@@ -41,6 +41,7 @@ export function BlockedBy({
   ownKey?: string;
 }) {
   const queryClient = useQueryClient();
+  const { t, locale } = useT();
   const key = ['issue-blocks', workspaceId, issueId];
   const blocks = useQuery({
     queryKey: key,
@@ -66,7 +67,7 @@ export function BlockedBy({
       const found = await call(contracts['issues.byKey'], {
         params: { workspaceId, key: issueKey },
       }).catch(() => {
-        throw new Error(`No issue ${issueKey.toUpperCase()} here.`);
+        throw new Error(t('issue.noIssueKey', { key: issueKey.toUpperCase() }));
       });
       const { blockedId, blockerId } = blockLink(way, issueId, found.issue.id);
       return call(contracts['issues.addBlocker'], {
@@ -106,7 +107,7 @@ export function BlockedBy({
               workspaceId={workspaceId}
               issue={issue}
               ownDueOn={dueOn}
-              removeLabel={`No longer waits on ${issue.key}`}
+              removeLabel={t('issue.noLongerWaitsOn', { key: issue.key })}
               onRemove={
                 canEdit ? () => remove.mutate(blockLink('waits', issueId, issue.id)) : undefined
               }
@@ -114,11 +115,11 @@ export function BlockedBy({
           ))}
         </ul>
       ) : (
-        <p className="text-xs text-faint">Not waiting on anything.</p>
+        <p className="text-xs text-faint">{t('issue.notWaiting')}</p>
       )}
       {atRoot.length > 0 ? (
         <div className="space-y-1">
-          <p className="text-xs text-faint">Further back in the chain, it all waits on</p>
+          <p className="text-xs text-faint">{t('issue.furtherBack')}</p>
           <ul className="space-y-1">
             {atRoot.map((issue) => (
               <RelatedRow key={issue.id} workspaceId={workspaceId} issue={issue} ownDueOn={dueOn} />
@@ -128,14 +129,14 @@ export function BlockedBy({
       ) : null}
       {holdingUp.length > 0 ? (
         <div className="space-y-1">
-          <p className="text-xs text-faint">Holding up</p>
+          <p className="text-xs text-faint">{t('issue.holdingUp')}</p>
           <ul className="space-y-1">
             {holdingUp.map((issue) => (
               <RelatedRow
                 key={issue.id}
                 workspaceId={workspaceId}
                 issue={issue}
-                removeLabel={`No longer holds up ${issue.key}`}
+                removeLabel={t('issue.noLongerHoldsUp', { key: issue.key })}
                 onRemove={
                   canEdit ? () => remove.mutate(blockLink('holds', issueId, issue.id)) : undefined
                 }
@@ -149,12 +150,12 @@ export function BlockedBy({
           <select
             value={way}
             onChange={(event) => setWay(event.target.value as BlockWay)}
-            aria-label="Which way the new link runs"
+            aria-label={t('issue.whichWay')}
             className="shrink-0 rounded-md border border-line bg-surface px-1.5 py-1 text-xs text-muted outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
           >
             {BLOCK_WAYS.map((option) => (
               <option key={option.way} value={option.way}>
-                {option.label}
+                {t(option.label)}
               </option>
             ))}
           </select>
@@ -162,8 +163,8 @@ export function BlockedBy({
             ref={field}
             value={typed}
             onChange={(event) => setTyped(event.target.value)}
-            placeholder={blockHint(chosen.way, ownKey)}
-            aria-label={`Add an issue this ${chosen.label.toLowerCase()}, by key`}
+            placeholder={blockHint(chosen.way, ownKey, locale)}
+            aria-label={t(chosen.field)}
             maxLength={24}
             autoComplete="off"
             // A key like WR-12: capitals on a phone's keyboard, and nothing to correct.
@@ -177,7 +178,7 @@ export function BlockedBy({
             disabled={!typed.trim() || add.isPending}
             className="rounded-md px-2 py-1 text-xs text-muted hover:bg-surface hover:text-content disabled:opacity-50"
           >
-            Add
+            {t('issue.add')}
           </button>
         </form>
       ) : null}
@@ -204,6 +205,7 @@ function RelatedRow({
   removeLabel?: string;
   onRemove?: () => void;
 }) {
+  const { t } = useT();
   const finished = isClosed(issue.status);
   const late = dueAfterThis(issue, ownDueOn) && issue.dueOn && ownDueOn;
   return (
@@ -217,12 +219,15 @@ function RelatedRow({
       </Link>
       {late ? (
         <span
-          title={`Due ${dayName(issue.dueOn ?? '')}, after this issue is due (${dayName(ownDueOn ?? '')})`}
+          title={t('issue.dueLaterTitle', {
+            day: dayName(issue.dueOn ?? ''),
+            own: dayName(ownDueOn ?? ''),
+          })}
           className="shrink-0 rounded-full bg-amber-400/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-200"
         >
-          Due later
+          {t('issue.dueLater')}
           <span className="sr-only">
-            : due {dayName(issue.dueOn ?? '')}, after this issue is due
+            {t('issue.dueLaterSaid', { day: dayName(issue.dueOn ?? '') })}
           </span>
         </span>
       ) : null}
@@ -233,7 +238,7 @@ function RelatedRow({
           aria-label={removeLabel}
           className="shrink-0 rounded px-1 text-xs text-faint hover:text-danger-soft"
         >
-          Remove
+          {t('issue.remove')}
         </button>
       ) : null}
     </li>

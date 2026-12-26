@@ -2,6 +2,7 @@
 
 import { durationText, ESTIMATE_MINUTES_MAX, parseDuration } from '@robis/shared';
 import { useEffect, useId, useState } from 'react';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { VALUE_CHIP, VALUE_FIELD } from './property-look.ts';
 
 /**
@@ -19,6 +20,7 @@ export function EstimateField({
   canEdit: boolean;
   onChange: (estimateMinutes: number | null) => void;
 }) {
+  const { t } = useT();
   const shown = estimateMinutes ? durationText(estimateMinutes) : '';
   const [typed, setTyped] = useState(shown);
   const [problem, setProblem] = useState(false);
@@ -55,7 +57,7 @@ export function EstimateField({
           inputMode="text"
           autoComplete="off"
           value={typed}
-          placeholder="None"
+          placeholder={t('issue.estimateNone')}
           disabled={!canEdit}
           onChange={(event) => setTyped(event.target.value)}
           onBlur={commit}
@@ -65,7 +67,7 @@ export function EstimateField({
               commit();
             }
           }}
-          aria-label="Estimate"
+          aria-label={t('issue.prop.estimate')}
           aria-invalid={problem || undefined}
           aria-describedby={problem ? problemId : undefined}
           className={`${VALUE_FIELD} min-w-0 flex-1`}
@@ -74,16 +76,16 @@ export function EstimateField({
           <button
             type="button"
             onClick={() => onChange(null)}
-            aria-label="Clear the estimate"
+            aria-label={t('issue.clearEstimate')}
             className={VALUE_CHIP}
           >
-            Clear
+            {t('issue.clear')}
           </button>
         ) : null}
       </span>
       {problem ? (
         <span id={problemId} role="alert" className="px-2 text-xs text-danger-soft">
-          Type it as 3h, 1h 30m or 90m, up to 500 hours.
+          {t('issue.estimateHint')}
         </span>
       ) : null}
     </span>

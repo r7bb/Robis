@@ -4,6 +4,7 @@ import { contracts, newListItems } from '@robis/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 
 /**
  * A list typed into the description ("- Book the room", "1. Send invites"),
@@ -22,6 +23,7 @@ export function SubIssuesFromList({
   existingTitles: readonly string[];
 }) {
   const queryClient = useQueryClient();
+  const { t, plural } = useT();
   // Parsed when the description or the sub-issues change, not every render.
   const titles = useMemo(
     () => newListItems(description, existingTitles),
@@ -39,11 +41,10 @@ export function SubIssuesFromList({
   if (titles.length === 0) {
     return make.isSuccess ? (
       <p role="status" className="mt-2 text-xs text-faint">
-        Made {make.data.created.length} from the description’s list.
+        {t('issue.madeFromList', { count: make.data.created.length })}
       </p>
     ) : null;
   }
-  const word = titles.length === 1 ? 'sub-issue' : 'sub-issues';
   return (
     <div className="mt-2">
       <button
@@ -52,9 +53,7 @@ export function SubIssuesFromList({
         disabled={make.isPending}
         className="rounded-md border border-line px-2.5 py-1 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft disabled:opacity-50"
       >
-        {make.isPending
-          ? 'Making them…'
-          : `Make ${titles.length} ${word} from the description’s list`}
+        {make.isPending ? t('issue.making') : plural('issue.makeFromList', titles.length)}
       </button>
       {make.error ? (
         <p role="alert" className="mt-1 text-xs text-danger-soft">

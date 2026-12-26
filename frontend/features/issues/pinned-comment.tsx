@@ -1,5 +1,7 @@
 'use client';
 
+import { useT } from '../../lib/i18n/locale-context.tsx';
+
 /**
  * The comment pinned to the top of an issue: who wrote it, who pinned it,
  * its first words, and a link down to it in the thread. A shortcut to the
@@ -30,25 +32,26 @@ export function PinnedComment({
   onUnpin?: () => void;
   unpinning?: boolean;
 }) {
+  const { t } = useT();
   if (!comment) return null;
   return (
     <aside
-      aria-label="Pinned comment"
+      aria-label={t('comment.pinnedLabel')}
       className="mt-3 rounded-lg border border-accent-soft/40 bg-raised px-4 py-3"
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-faint">
-        <span className="font-medium text-content">Pinned</span>
+        <span className="font-medium text-content">{t('comment.pinned')}</span>
         <span className="min-w-0 truncate">
           {comment.authorName}
-          {comment.pinnedByName ? `, pinned by ${comment.pinnedByName}` : ''}
+          {comment.pinnedByName ? t('comment.pinnedBy', { name: comment.pinnedByName }) : ''}
         </span>
         <span className="ml-auto flex items-center gap-3">
           <a href={`#comment-${comment.id}`} className={QUIET}>
-            Go to it
+            {t('comment.goTo')}
           </a>
           {onUnpin ? (
             <button type="button" className={QUIET} onClick={onUnpin} disabled={unpinning}>
-              {unpinning ? 'Unpinning…' : 'Unpin'}
+              {unpinning ? t('comment.unpinning') : t('comment.unpin')}
             </button>
           ) : null}
         </span>
@@ -75,6 +78,7 @@ export function PinToggle({
   busy: boolean;
   onToggle: () => void;
 }) {
+  const { t } = useT();
   if (!allowed) return null;
   return (
     <button
@@ -82,14 +86,15 @@ export function PinToggle({
       onClick={onToggle}
       disabled={busy}
       className={PIN_BUTTON}
-      aria-label={pinned ? 'Unpin this comment' : 'Pin this comment to the top'}
+      aria-label={pinned ? t('comment.unpinLabel') : t('comment.pinLabel')}
     >
-      {pinned ? 'Unpin' : 'Pin'}
+      {pinned ? t('comment.unpin') : t('comment.pin')}
     </button>
   );
 }
 
 /** The word beside a pinned comment's time, in the thread. */
 export function PinnedMark({ pinnedAt }: { pinnedAt: string | null | undefined }) {
-  return pinnedAt ? <span className="text-xs text-faint">Pinned</span> : null;
+  const { t } = useT();
+  return pinnedAt ? <span className="text-xs text-faint">{t('comment.pinned')}</span> : null;
 }

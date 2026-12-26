@@ -1,4 +1,6 @@
 import { dateFormat } from './i18n/format.ts';
+import type { Locale } from './i18n/locales.ts';
+import { translate } from './i18n/translate.ts';
 
 /**
  * How an issue's Cycle and Release lists name each choice: the days as a
@@ -20,12 +22,27 @@ function day(value: string, today: Date): string {
   ).format(at);
 }
 
-export function cycleOption(cycle: CycleChoice, today: Date = new Date()): string {
-  return `${cycle.name} (${day(cycle.startsOn, today)} to ${day(cycle.endsOn, today)})`;
+export function cycleOption(
+  cycle: CycleChoice,
+  today: Date = new Date(),
+  locale: Locale = 'en',
+): string {
+  return translate(locale, 'cycle.span', {
+    name: cycle.name,
+    from: day(cycle.startsOn, today),
+    to: day(cycle.endsOn, today),
+  });
 }
 
-export function releaseOption(release: ReleaseChoice, today: Date = new Date()): string {
-  if (release.shippedAt) return `${release.name} (shipped)`;
-  if (release.targetOn) return `${release.name} (aimed at ${day(release.targetOn, today)})`;
-  return release.name;
+export function releaseOption(
+  release: ReleaseChoice,
+  today: Date = new Date(),
+  locale: Locale = 'en',
+): string {
+  const name = release.name;
+  if (release.shippedAt) return translate(locale, 'issue.releaseShipped', { name });
+  if (release.targetOn) {
+    return translate(locale, 'issue.releaseAimed', { name, day: day(release.targetOn, today) });
+  }
+  return name;
 }

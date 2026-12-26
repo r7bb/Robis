@@ -1,3 +1,6 @@
+import type { Locale } from './i18n/locales.ts';
+import { translate } from './i18n/translate.ts';
+
 /**
  * Sharing a link: handed to the phone's own share sheet (messages, mail,
  * whatever is installed) where there is one and a finger is the pointer,
@@ -16,9 +19,10 @@ export function afterShareFailed(error: unknown): 'quiet' | 'copy' {
 export function shareLabel(
   said: 'copied' | 'failed' | null,
   way: 'share' | 'copy',
-  copied = 'Copied',
+  copied?: string,
+  locale: Locale = 'en',
 ): string {
-  if (said === 'copied') return copied;
-  if (said === 'failed') return 'Could not copy';
-  return way === 'share' ? 'Share' : 'Copy link';
+  if (said === 'copied') return copied ?? translate(locale, 'copy.copied');
+  if (said === 'failed') return translate(locale, 'copy.failed');
+  return translate(locale, way === 'share' ? 'copy.share' : 'copy.link');
 }

@@ -1,7 +1,8 @@
 'use client';
 
 import type { IssueStatus } from '@robis/shared';
-import { STATUS_NAMES } from '../../lib/status-names.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
+import { statusLabel } from '../../lib/status-names.ts';
 import { allStatusTimes, type StatusTime } from '../../lib/status-times.ts';
 import { formatExact } from '../../lib/time.ts';
 import { spanInWords, timeInStatus } from '../../lib/time-in-status.ts';
@@ -21,10 +22,14 @@ export function StatusSince({
   status: IssueStatus;
   earlier?: readonly StatusTime[];
 }) {
+  const { t, locale } = useT();
   if (!since) return null;
   const line = (
-    <time dateTime={new Date(since).toISOString()} title={`Since ${formatExact(since)}`}>
-      for {timeInStatus(since)}
+    <time
+      dateTime={new Date(since).toISOString()}
+      title={t('issue.since', { when: formatExact(since) })}
+    >
+      {t('issue.forSpan', { span: timeInStatus(since, new Date(), locale) })}
     </time>
   );
   if (earlier.length === 0) {
@@ -37,13 +42,13 @@ export function StatusSince({
       <summary className="cursor-pointer select-none rounded-sm underline-offset-4 transition-colors hover:text-content hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft">
         {line}
       </summary>
-      <dl aria-label="Time in each status, all told" className="mt-1.5 space-y-0.5">
+      <dl aria-label={t('issue.timeInEach')} className="mt-1.5 space-y-0.5">
         {times.map((time) => (
           <div key={time.status} className="flex justify-between gap-3">
             <dt className={time.status === status ? 'text-content' : undefined}>
-              {STATUS_NAMES[time.status]}
+              {statusLabel(time.status, locale)}
             </dt>
-            <dd>{spanInWords(time.ms)}</dd>
+            <dd>{spanInWords(time.ms, locale)}</dd>
           </div>
         ))}
       </dl>

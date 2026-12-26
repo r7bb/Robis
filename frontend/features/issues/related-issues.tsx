@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { type FormEvent, useState } from 'react';
 import { ApiError, call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { issueHref } from '../../lib/links.ts';
 
 /**
@@ -25,6 +26,7 @@ export function RelatedIssues({
   ownKey?: string;
 }) {
   const queryClient = useQueryClient();
+  const { t } = useT();
   const related = useQuery({
     queryKey: ['issue-related', workspaceId, issueId],
     queryFn: () => call(contracts['issues.related'], { params: { workspaceId, issueId } }),
@@ -40,7 +42,7 @@ export function RelatedIssues({
       }).catch((error: unknown) => {
         // Only a missing key is named as one; anything else says what went wrong.
         if (error instanceof ApiError && error.status === 404) {
-          throw new Error(`No issue ${issueKey.toUpperCase()} here.`);
+          throw new Error(t('issue.noIssueKey', { key: issueKey.toUpperCase() }));
         }
         throw error;
       });
@@ -95,17 +97,17 @@ export function RelatedIssues({
                     remove.mutate(issue.id);
                   }}
                   disabled={remove.isPending}
-                  aria-label={`No longer related to ${issue.key}`}
+                  aria-label={t('issue.noLongerRelated', { key: issue.key })}
                   className="shrink-0 rounded px-1 text-xs text-faint hover:text-danger-soft disabled:opacity-50"
                 >
-                  Remove
+                  {t('issue.remove')}
                 </button>
               ) : null}
             </li>
           ))}
         </ul>
       ) : (
-        <p className="text-xs text-faint">Nothing linked yet.</p>
+        <p className="text-xs text-faint">{t('issue.nothingLinked')}</p>
       )}
       {canEdit ? (
         <form onSubmit={submit} className="flex gap-1.5">
@@ -115,8 +117,8 @@ export function RelatedIssues({
               setTyped(event.target.value);
               if (add.isError) add.reset();
             }}
-            placeholder={board ? `Key, like ${board}-12…` : 'Key, like REL-12…'}
-            aria-label="Add a related issue, by key"
+            placeholder={t('issue.keyLike', { key: `${board ?? 'REL'}-12` })}
+            aria-label={t('issue.addRelated')}
             maxLength={24}
             autoComplete="off"
             autoCapitalize="characters"
@@ -129,7 +131,7 @@ export function RelatedIssues({
             disabled={!typed.trim() || add.isPending}
             className="rounded-md px-2 py-1 text-xs text-muted hover:bg-surface hover:text-content disabled:opacity-50"
           >
-            Add
+            {t('issue.add')}
           </button>
         </form>
       ) : null}

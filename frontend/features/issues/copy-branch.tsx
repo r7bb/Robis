@@ -1,5 +1,6 @@
 'use client';
 
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { useCopy } from '../../lib/use-copy.ts';
 import { branchName } from './branch-name.ts';
 import { useOnIssueKey } from './use-issue-keys.ts';
@@ -10,6 +11,7 @@ import { useOnIssueKey } from './use-issue-keys.ts';
  * phone has no terminal to paste it into.
  */
 export function CopyBranch({ issueKey, title }: { issueKey: string; title: string }) {
+  const { t } = useT();
   const { said, copy } = useCopy();
   const name = branchName(issueKey, title);
   useOnIssueKey('copy-branch', () => void copy(name));
@@ -21,7 +23,11 @@ export function CopyBranch({ issueKey, title }: { issueKey: string; title: strin
       className="hidden rounded px-2 py-1 text-xs text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft sm:inline-block"
     >
       <span aria-live="polite">
-        {said === 'copied' ? 'Branch copied' : said === 'failed' ? 'Could not copy' : 'Copy branch'}
+        {said === 'copied'
+          ? t('copy.branchCopied')
+          : said === 'failed'
+            ? t('copy.failed')
+            : t('copy.branch')}
       </span>
     </button>
   );

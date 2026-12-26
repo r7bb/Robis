@@ -15,8 +15,10 @@ import type { ReactNode } from 'react';
 import { AgentBadge } from '../../components/ui/primitives.tsx';
 import type { Member } from '../../lib/api.ts';
 import { localToday } from '../../lib/due-date.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { may } from '../../lib/permissions.ts';
-import { STATUS_NAMES } from '../../lib/status-names.ts';
+import { priorityLabel } from '../../lib/priority-names.ts';
+import { statusLabel } from '../../lib/status-names.ts';
 import { pickerName } from '../../lib/time-off.ts';
 import { CyclePicker } from '../cycles/cycle-picker.tsx';
 import { ReleasePicker } from '../releases/release-picker.tsx';
@@ -63,20 +65,24 @@ export function IssueProperties({
   /** Saves the due day; rejects when it could not, which the page shows. */
   onDue: (dueOn: string | null) => Promise<unknown>;
 }) {
+  const { t, locale } = useT();
   const canEdit = may(role, 'editIssue');
   const delegate = issue.delegateId
-    ? (members?.find((m) => m.userId === issue.delegateId)?.name ?? 'A removed agent')
+    ? (members?.find((m) => m.userId === issue.delegateId)?.name ?? t('issue.removedAgent'))
     : null;
 
   return (
     <dl className={`grid gap-x-6 gap-y-0.5 ${twoUp ? 'grid-cols-2' : ''}`}>
-      <Row label="Status">
+      <Row label={t('issue.prop.status')}>
         <Select
-          label="Status"
+          label={t('issue.prop.status')}
           value={issue.status}
           disabled={!canEdit}
           onChange={(value) => onPatch({ status: value as IssueStatus })}
-          options={BOARD_COLUMNS.map((status) => ({ value: status, label: STATUS_NAMES[status] }))}
+          options={BOARD_COLUMNS.map((status) => ({
+            value: status,
+            label: statusLabel(status, locale),
+          }))}
         />
         <div className="px-2 pb-1 empty:hidden">
           <StatusSince
@@ -87,49 +93,51 @@ export function IssueProperties({
         </div>
       </Row>
 
-      <Row label="Priority">
+      <Row label={t('issue.prop.priority')}>
         <PriorityKey
           canEdit={canEdit}
           priority={issue.priority}
           onPriority={(priority) => onPatch({ priority })}
         />
         <Select
-          label="Priority"
+          label={t('issue.prop.priority')}
           value={issue.priority}
           disabled={!canEdit}
           onChange={(value) => onPatch({ priority: value as IssuePriority })}
           options={ISSUE_PRIORITIES.map((priority) => ({
             value: priority,
-            // Cased here, not by CSS, which would change people's names too.
-            label: priority.charAt(0) + priority.slice(1).toLowerCase(),
+            label: priorityLabel(priority, locale),
           }))}
         />
         <ResolveTargetLine workspaceId={workspaceId} issue={issue} />
       </Row>
 
-      <Row label="Assignee">
+      <Row label={t('issue.prop.assignee')}>
         <AssignMeKey
           canEdit={canEdit}
           assigneeId={issue.assigneeId}
           onAssign={(assigneeId) => onPatch({ assigneeId })}
         />
         <Select
-          label="Assignee"
+          label={t('issue.prop.assignee')}
           value={issue.assigneeId ?? ''}
           disabled={!canEdit}
           onChange={(value) => onPatch({ assigneeId: value || null })}
           options={[
-            { value: '', label: 'Unassigned' },
+            { value: '', label: t('issue.unassigned') },
             // A person answers for the work; an agent is its delegate at most.
             ...(members ?? [])
               .filter((member) => member.kind === 'human')
-              .map((member) => ({ value: member.userId, label: pickerName(member, localToday()) })),
+              .map((member) => ({
+                value: member.userId,
+                label: pickerName(member, localToday(), locale),
+              })),
           ]}
         />
       </Row>
 
       {delegate !== null && (
-        <Row label="Delegate">
+        <Row label={t('issue.prop.delegate')}>
           <span className="flex min-h-8 items-center gap-2 px-2 text-sm text-content">
             <span className="min-w-0 truncate">{delegate}</span>
             <AgentBadge />
@@ -137,7 +145,7 @@ export function IssueProperties({
         </Row>
       )}
 
-      <Row label="Due">
+      <Row label={t('issue.prop.due')}>
         <DueAndWaiting
           workspaceId={workspaceId}
           issueId={issueId}
@@ -149,7 +157,7 @@ export function IssueProperties({
         />
       </Row>
 
-      <Row label="Estimate">
+      <Row label={t('issue.prop.estimate')}>
         <EstimateField
           estimateMinutes={issue.estimateMinutes}
           canEdit={canEdit}
@@ -157,7 +165,7 @@ export function IssueProperties({
         />
       </Row>
 
-      <Row label="Cycle">
+      <Row label={t('issue.prop.cycle')}>
         <CyclePicker
           workspaceId={workspaceId}
           projectId={issue.projectId}
@@ -167,7 +175,7 @@ export function IssueProperties({
         />
       </Row>
 
-      <Row label="Release">
+      <Row label={t('issue.prop.release')}>
         <ReleasePicker
           workspaceId={workspaceId}
           value={issue.releaseId}
@@ -176,7 +184,7 @@ export function IssueProperties({
         />
       </Row>
 
-      <Row label="Part of">
+      <Row label={t('issue.prop.partOf')}>
         <ParentPicker
           workspaceId={workspaceId}
           projectId={issue.projectId}
@@ -188,7 +196,7 @@ export function IssueProperties({
         />
       </Row>
 
-      <Row label="Labels">
+      <Row label={t('issue.prop.labels')}>
         <LabelPicker
           workspaceId={workspaceId}
           issueId={issueId}
@@ -197,12 +205,12 @@ export function IssueProperties({
         />
       </Row>
 
-      <Row label="Reminder">
+      <Row label={t('issue.prop.reminder')}>
         <RemindMe workspaceId={workspaceId} about="issue" id={issueId} />
       </Row>
 
       {may(role, 'newIssue') ? (
-        <Row label="Template">
+        <Row label={t('issue.prop.template')}>
           <SaveAsTemplate workspaceId={workspaceId} issue={issue} />
         </Row>
       ) : null}

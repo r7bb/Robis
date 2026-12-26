@@ -1,7 +1,7 @@
 import { type IssuePriority, type TargetMark, targetSpan } from '@robis/shared';
 import { dateFormat } from './i18n/format.ts';
 import type { Locale } from './i18n/locales.ts';
-import { translate } from './i18n/translate.ts';
+import { translate, translatePlural } from './i18n/translate.ts';
 
 /** Made when asked, so it follows the language chosen since the page loaded. */
 const whenOf = (by: Date) =>
@@ -31,7 +31,7 @@ const MOST_WEEKS = 4;
  * English, word for word what `targetSpan` says; in any other language,
  * the same steps in its own words.
  */
-function spanWords(hours: number, locale: Locale): string {
+export function spanWords(hours: number, locale: Locale = 'en'): string {
   if (locale === 'en') return targetSpan(hours);
   if (hours < HOURS_A_DAY || hours % HOURS_A_DAY !== 0) {
     return hours === 1
@@ -77,13 +77,12 @@ export function targetChip(
 }
 
 /** The target on the issue page: "Resolve by Fri 9 Jan, 14:00", or how long past it is. */
-export function targetLine(by: Date, now: Date = new Date()): string {
+export function targetLine(by: Date, now: Date = new Date(), locale: Locale = 'en'): string {
   const when = whenOf(by);
   const over = now.getTime() - by.getTime();
-  if (over <= 0) return `Resolve by ${when}`;
-  if (over < HOUR_MS) return `Past its target of ${when}, just now`;
+  if (over <= 0) return translate(locale, 'target.resolveByLine', { when });
+  if (over < HOUR_MS) return translate(locale, 'target.pastJustNow', { when });
   const hours = Math.floor(over / HOUR_MS);
-  if (hours < 48)
-    return `Past its target of ${when}, by ${hours} ${hours === 1 ? 'hour' : 'hours'}`;
-  return `Past its target of ${when}, by ${Math.floor(hours / 24)} days`;
+  if (hours < 48) return translatePlural(locale, 'target.pastHours', hours, { when });
+  return translate(locale, 'target.pastDays', { when, count: Math.floor(hours / 24) });
 }

@@ -2,6 +2,7 @@
 
 import { BASE_URL } from '../../lib/api.ts';
 import { fileSize } from '../../lib/file-size.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 
 /** A PDF or text file on an issue, stored or still on the device. */
 export type FileRow = {
@@ -24,13 +25,14 @@ const BADGE =
   'grid h-8 w-8 shrink-0 place-items-center rounded-md bg-surface text-[10px] font-semibold tracking-wide text-muted ring-1 ring-line';
 
 function Name({ row }: { row: FileRow }) {
+  const { t } = useT();
   return (
     <span className="min-w-0 flex-1">
       <span className="block truncate text-sm text-content">{row.name}</span>
       <span className="block text-xs text-faint">
         {row.url
           ? fileSize(row.bytes)
-          : `${fileSize(row.bytes)} · ${row.note ?? 'Waiting to upload'}`}
+          : `${fileSize(row.bytes)} · ${row.note ?? t('files.waiting')}`}
       </span>
     </span>
   );
@@ -43,6 +45,7 @@ function Name({ row }: { row: FileRow }) {
  * waiting image.
  */
 export function AttachmentFiles({ rows }: { rows: FileRow[] }) {
+  const { t } = useT();
   if (rows.length === 0) return null;
   return (
     <ul className="mt-2 grid gap-2 sm:grid-cols-2">
@@ -60,7 +63,7 @@ export function AttachmentFiles({ rows }: { rows: FileRow[] }) {
               href={`${BASE_URL}${row.url}`}
               download={row.name}
               className="flex min-w-0 flex-1 items-center rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
-              aria-label={`Download ${row.name}, ${fileSize(row.bytes)}`}
+              aria-label={t('files.download', { name: row.name, size: fileSize(row.bytes) })}
             >
               <Name row={row} />
             </a>
@@ -71,10 +74,10 @@ export function AttachmentFiles({ rows }: { rows: FileRow[] }) {
             <button
               type="button"
               onClick={row.onRemove}
-              aria-label={`Remove ${row.name}`}
+              aria-label={t('files.removeNamed', { name: row.name })}
               className="rounded-md px-2 py-1 text-xs text-muted transition-colors hover:text-danger-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100"
             >
-              Remove
+              {t('issue.remove')}
             </button>
           ) : null}
         </li>

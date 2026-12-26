@@ -1,5 +1,6 @@
 'use client';
 
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { useCopy } from '../../lib/use-copy.ts';
 import { issueLink, markdownLink } from './share-link.ts';
 
@@ -15,6 +16,7 @@ export function CopyMarkdown({
   issueKey: string;
   title: string;
 }) {
+  const { t } = useT();
   const { said, copy } = useCopy();
   const link = () =>
     markdownLink(issueKey, title, issueLink(window.location.origin, workspaceId, issueId));
@@ -26,10 +28,10 @@ export function CopyMarkdown({
     >
       <span aria-live="polite">
         {said === 'copied'
-          ? 'Markdown copied'
+          ? t('copy.markdownCopied')
           : said === 'failed'
-            ? 'Could not copy'
-            : 'Copy Markdown'}
+            ? t('copy.failed')
+            : t('copy.markdown')}
       </span>
     </button>
   );

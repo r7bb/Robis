@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Issues speak Spanish** (2026-12-26). With Spanish chosen under Account,
+  an issue’s page and its peek over the board now read in Spanish: its
+  properties, sections, comments and every action beside it.
 - **Boards speak Spanish** (2026-12-26). With Spanish chosen under Account,
   a board now reads in Spanish: its controls, columns, cards, table,
   shortcuts and every menu a card opens.

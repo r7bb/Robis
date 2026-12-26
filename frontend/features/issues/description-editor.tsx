@@ -2,6 +2,7 @@
 
 import { useRef } from 'react';
 import { useEmojiSuggest } from '../../lib/emoji/use-emoji-suggest.tsx';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { useLeaveWarning } from '../../lib/use-leave-warning.ts';
 import { ReplyPicker } from '../replies/reply-picker.tsx';
 import { usePutReply } from '../replies/use-put-reply.ts';
@@ -24,14 +25,15 @@ export function DescriptionEditor({
   onCommit: () => void;
   onCancel: () => void;
 }) {
+  const { t } = useT();
   const field = useRef<HTMLTextAreaElement>(null);
   const emoji = useEmojiSuggest({ field, value: draft, onChange });
   const putReply = usePutReply(field, draft, onChange);
   // An edit not yet saved is asked about before a reload, a closed tab or a link takes it away.
-  useLeaveWarning(changed, 'Leave without saving the description?');
+  useLeaveWarning(changed, t('issue.leaveDescription'));
   return (
     <section className="mt-6">
-      <h2 className="mb-2 text-xs font-semibold text-faint">Description</h2>
+      <h2 className="mb-2 text-xs font-semibold text-faint">{t('issue.description')}</h2>
 
       <div className="relative">
         <textarea
@@ -59,8 +61,8 @@ export function DescriptionEditor({
           onBlur={() => requestAnimationFrame(emoji.track)}
           aria-autocomplete="list"
           {...emoji.field}
-          aria-label="Issue description"
-          placeholder="What needs doing, and what does done look like?"
+          aria-label={t('issue.descriptionLabel')}
+          placeholder={t('issue.descriptionPlaceholder')}
           className="w-full resize-y rounded-md border border-line bg-raised px-3 py-2 text-sm text-content outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
         />
         {emoji.menu}
@@ -72,7 +74,7 @@ export function DescriptionEditor({
           onClick={onCommit}
           className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-accent-contrast hover:bg-accent-hover"
         >
-          Save
+          {t('issue.save')}
         </button>
 
         <button
@@ -80,11 +82,11 @@ export function DescriptionEditor({
           onClick={onCancel}
           className="rounded-md px-3 py-1.5 text-sm text-muted hover:text-content"
         >
-          Cancel
+          {t('issue.cancel')}
         </button>
 
         <ReplyPicker onPick={putReply} />
-        <span className="text-xs text-faint">⌘↵ to save · Esc to cancel</span>
+        <span className="text-xs text-faint">{t('issue.saveHint')}</span>
       </div>
     </section>
   );

@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Issues speak Spanish',
+    brief:
+      'With Spanish chosen under Account, an issue’s page and its peek over the board now read in Spanish: its properties, sections, comments and every action beside it.',
+    summary:
+      'An issue moved into the message files, on its own page and in the peek. That is the trail back to its board and who else is here, the actions with Watch, Star, Copy link, Duplicate, Copy branch and Copy Markdown and the More menu, the title and description with its checklist, and every property: status, priority, assignee with who is away, due day with its quick days and the offer to move what waits on it, estimate, cycle, release, what it is part of and labels, with how long it has sat in its status and its resolve target. Blocked by, Related to, Requested by, sub-issues and making them from a list, attachments, time spent, pull requests and In chat follow, as do the history and the comments, with pinning, editing, copying and the ones not sent yet. The empty thread’s Write the first no longer finds the comment box by its English name, so it still reaches it in Spanish. The keys listed under ?, the palette’s commands for an issue and a workflow’s proposals on it stay in English for now, and English reads word for word as before.',
+    checked:
+      'A new test runs the time in a status, the resolve target, the away note, the assignee list, the quick due days, the Cycle and Release lists, the share button, the Blocked by hint, the history and the folded properties line in Spanish and checks the English is unchanged, and checks the comment box is found by what it is rather than its label. The message file test checks every new key has its Spanish. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Boards speak Spanish',
     brief:
       'With Spanish chosen under Account, a board now reads in Spanish: its controls, columns, cards, table, shortcuts and every menu a card opens.',

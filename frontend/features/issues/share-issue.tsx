@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { afterShareFailed, shareWay } from '../../lib/share-way.ts';
 import { issueLink } from './share-link.ts';
 import { useOnIssueKey } from './use-issue-keys.ts';
@@ -44,6 +45,7 @@ export function ShareIssue({
   issueKey: string;
   title: string;
 }) {
+  const { t } = useT();
   const [said, setSaid] = useState<Said>(null);
   const [way, setWay] = useState<'share' | 'copy'>('copy');
   // Read after the first paint: the server cannot know the device.
@@ -75,14 +77,16 @@ export function ShareIssue({
     setSaid(await copyIssueLink(workspaceId, issueId));
   }
 
-  const label = said === 'copied' ? 'Copied' : said === 'failed' ? 'Could not copy' : null;
+  const label = said === 'copied' ? t('copy.copied') : said === 'failed' ? t('copy.failed') : null;
   return (
     <button
       type="button"
       onClick={() => void share()}
       className="rounded px-2 py-1 text-xs text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
     >
-      <span aria-live="polite">{label ?? (way === 'share' ? 'Share' : 'Copy link')}</span>
+      <span aria-live="polite">
+        {label ?? (way === 'share' ? t('copy.share') : t('copy.link'))}
+      </span>
     </button>
   );
 }

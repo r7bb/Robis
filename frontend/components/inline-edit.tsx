@@ -3,6 +3,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { type KeyboardEvent, useRef, useState } from 'react';
 import { useEmojiSuggest } from '../lib/emoji/use-emoji-suggest.tsx';
+import { useT } from '../lib/i18n/locale-context.tsx';
 
 /**
  * Your own words, changed in place: Enter saves, Shift-Enter starts a new
@@ -22,6 +23,7 @@ export function InlineEdit({
   onSave: (words: string) => Promise<unknown>;
   onDone: () => void;
 }) {
+  const { t } = useT();
   const [words, setWords] = useState(initial);
   const field = useRef<HTMLTextAreaElement>(null);
   // Emoji by name while changing words, as while writing them.
@@ -79,20 +81,20 @@ export function InlineEdit({
           disabled={save.isPending || !words.trim()}
           className="rounded-md bg-accent px-2.5 py-1 font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-50"
         >
-          {save.isPending ? 'Saving…' : 'Save'}
+          {save.isPending ? t('inlineEdit.saving') : t('inlineEdit.save')}
         </button>
         <button
           type="button"
           onClick={onDone}
           className="rounded-md px-2 py-1 text-muted hover:text-content"
         >
-          Cancel
+          {t('inlineEdit.cancel')}
         </button>
-        <span className="hidden text-faint sm:inline">Enter to save, Esc to cancel</span>
+        <span className="hidden text-faint sm:inline">{t('inlineEdit.hint')}</span>
       </div>
       {save.isError ? (
         <p role="alert" className="mt-1 text-xs text-danger-soft">
-          {(save.error as Error).message || 'That did not save. Try again.'}
+          {(save.error as Error).message || t('inlineEdit.failed')}
         </p>
       ) : null}
     </div>

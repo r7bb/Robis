@@ -19,6 +19,7 @@ import { fileBadge } from '../lib/attachable.ts';
 import { combineSuggest } from '../lib/emoji/combine-suggest.tsx';
 import { useEmojiSuggest } from '../lib/emoji/use-emoji-suggest.tsx';
 import { formatDateTime } from '../lib/i18n/format.ts';
+import { useT } from '../lib/i18n/locale-context.tsx';
 import { commentDraftBox } from '../lib/kept-draft.ts';
 import { meQuery } from '../lib/me-query.ts';
 import { personTitle } from '../lib/person-title.ts';
@@ -66,6 +67,7 @@ export function CommentThread({
   canPin?: boolean;
 }) {
   const queryClient = useQueryClient();
+  const { t, locale } = useT();
   const [body, setBody] = useState('');
   // Half a comment survives a reload or a look at another issue.
   useKeptDraft(canComment ? commentDraftBox(issueId) : null, body, setBody);
@@ -166,7 +168,7 @@ export function CommentThread({
       // Comments need a connection anyway, so their images upload directly
       // rather than through the offline queue the issue's own images use.
       for (const file of drafts) {
-        const image = await uploadable(file);
+        const image = await uploadable(file, locale);
         const response = await fetch(
           `${BASE_URL}${path.replace(/\/comments$/, '')}/attachments?commentId=${commentId}`,
           {
@@ -179,7 +181,7 @@ export function CommentThread({
         if (!response.ok) {
           const payload = await response.json().catch(() => null);
           throw new Error(
-            `The comment was posted, but an image was not attached: ${payload?.message ?? response.status}`,
+            t('comment.imageFailed', { reason: String(payload?.message ?? response.status) }),
           );
         }
         setDrafts((current) => current.filter((draft) => draft !== file));
@@ -230,7 +232,7 @@ export function CommentThread({
     <section className="mt-8 sm:mt-12">
       <div className="flex items-center gap-3">
         <h2 className="text-sm font-semibold text-content">
-          Comments
+          {t('comment.heading')}
           {items.length > 0 && (
             <span className="ml-2 font-normal tabular-nums text-faint">{items.length}</span>
           )}
@@ -297,7 +299,7 @@ export function CommentThread({
                   <time dateTime={comment.createdAt}>{formatDateTime(comment.createdAt)}</time>
                 </a>
                 {/* As many as fit beside the name and time; the rest in More. */}
-                <OverflowBar label="comment actions">
+                <OverflowBar label={t('comment.actions')} moreLabel={t('comment.moreActions')}>
                   <CopyCommentText body={comment.body} />
                   <CopyCommentLink
                     workspaceId={workspaceId}
@@ -319,9 +321,9 @@ export function CommentThread({
                       type="button"
                       onClick={() => setEditing(comment.id)}
                       className="-my-1 rounded px-1.5 py-0.5 text-xs text-faint transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
-                      aria-label="Edit your comment"
+                      aria-label={t('comment.editYours')}
                     >
-                      Edit
+                      {t('comment.edit')}
                     </button>
                   ) : null}
                 </OverflowBar>
@@ -341,7 +343,7 @@ export function CommentThread({
             {editing === comment.id ? (
               <InlineEdit
                 initial={comment.body}
-                label="Edit your comment"
+                label={t('comment.editYours')}
                 maxLength={COMMENT_MAX_LENGTH}
                 onDone={() => setEditing(null)}
                 onSave={async (words) => {
@@ -358,9 +360,9 @@ export function CommentThread({
                 {comment.editedAt ? (
                   <span
                     className="ml-1.5 text-xs text-faint"
-                    title={`Edited ${formatDateTime(comment.editedAt)}`}
+                    title={t('comment.editedAt', { when: formatDateTime(comment.editedAt) })}
                   >
-                    (edited)
+                    {t('comment.edited')}
                   </span>
                 ) : null}
               </p>
@@ -383,16 +385,14 @@ export function CommentThread({
       </ul>
 
       {offline.pending.length > 0 ? (
-        <ul className="mt-3 space-y-3" aria-label="Comments not sent yet">
+        <ul className="mt-3 space-y-3" aria-label={t('comment.notSentList')}>
           {offline.pending.map((waiting) => (
             <li
               key={waiting.id}
               data-pending-comment
               className="rounded-lg border border-dashed border-line bg-raised p-4"
             >
-              <span className="text-xs text-faint">
-                Not sent yet; it goes when you are back online
-              </span>
+              <span className="text-xs text-faint">{t('comment.notSentYet')}</span>
               <p className="mt-2 whitespace-pre-wrap break-words text-sm text-muted">
                 {waiting.body}
               </p>
@@ -407,7 +407,7 @@ export function CommentThread({
           role="alert"
           className="mt-3 rounded-lg border border-danger/40 bg-raised p-4 text-sm"
         >
-          <p className="text-danger-soft">Not sent: {refused.reason}</p>
+          <p className="text-danger-soft">{t('comment.notSent', { reason: refused.reason })}</p>
           <p className="mt-2 whitespace-pre-wrap break-words text-muted">{refused.body}</p>
           <div className="mt-3 flex gap-3">
             {canComment ? (
@@ -419,7 +419,7 @@ export function CommentThread({
                   void offline.dismiss(refused.id);
                 }}
               >
-                Put it back in the box
+                {t('comment.putBack')}
               </button>
             ) : null}
             <button
@@ -427,7 +427,7 @@ export function CommentThread({
               className="text-xs text-muted hover:text-content"
               onClick={() => void offline.dismiss(refused.id)}
             >
-              Dismiss
+              {t('comment.dismiss')}
             </button>
           </div>
         </div>
@@ -445,6 +445,8 @@ export function CommentThread({
             <textarea
               ref={field}
               value={body}
+              // What the empty thread's Write the first finds it by: its name follows the language.
+              data-comment-box=""
               data-unsaved={body.trim() ? 'true' : undefined}
               onChange={(event) => {
                 setBody(event.target.value);
@@ -476,9 +478,9 @@ export function CommentThread({
               aria-autocomplete="list"
               {...mention.field}
               onPaste={onPasteImage}
-              placeholder="Leave a comment. Use @name to notify someone, or paste a screenshot."
+              placeholder={t('comment.placeholder')}
               rows={3}
-              aria-label="New comment"
+              aria-label={t('comment.new')}
               className="w-full resize-none rounded-md border border-line bg-raised px-3 py-2 text-sm text-content outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
             />
             {mention.menu}
@@ -495,7 +497,7 @@ export function CommentThread({
             <span className="flex min-w-0 items-center gap-2 text-xs text-faint">
               <ReplyPicker onPick={putReply} />
               <span className="min-w-0">
-                Type @ to mention a teammate. <Kbd>{mod}</Kbd> <Kbd>Enter</Kbd> to comment.
+                {t('comment.hintMention')} <Kbd>{mod}</Kbd> <Kbd>Enter</Kbd> {t('comment.hintSend')}
               </span>
             </span>
 
@@ -504,7 +506,7 @@ export function CommentThread({
               disabled={post.isPending || (!body.trim() && !posted)}
               className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-50"
             >
-              {posted ? 'Retry images' : 'Comment'}
+              {posted ? t('comment.retryImages') : t('comment.submit')}
             </button>
           </div>
         </form>
@@ -540,12 +542,18 @@ function selectedOnIssue(box: HTMLElement | null): string {
 }
 
 function Mentions({ text, mentions }: { text: string; mentions: readonly CommentMention[] }) {
+  const { t } = useT();
   const byHandle = new Map(mentions.map((mention) => [mention.handle, mention]));
+  const nowHandle = (name: string) => t('comment.nowHandle', { name });
   // Web addresses first, so a handle inside one stays part of it.
-  return <LinkedText text={text} renderText={(words) => marked(words, byHandle)} />;
+  return <LinkedText text={text} renderText={(words) => marked(words, byHandle, nowHandle)} />;
 }
 
-function marked(text: string, byHandle: ReadonlyMap<string, CommentMention>) {
+function marked(
+  text: string,
+  byHandle: ReadonlyMap<string, CommentMention>,
+  nowHandle: (name: string) => string,
+) {
   return (
     <>
       {splitMentions(text).map((segment, index) => {
@@ -557,7 +565,7 @@ function marked(text: string, byHandle: ReadonlyMap<string, CommentMention>) {
           <span key={index} className="rounded bg-accent/15 px-1 text-accent-soft">
             {segment.text}
             {renamed ? (
-              <span className="ml-1 text-xs text-muted">(now @{mention.username})</span>
+              <span className="ml-1 text-xs text-muted">{nowHandle(mention.username)}</span>
             ) : null}
           </span>
         );
@@ -568,6 +576,7 @@ function marked(text: string, byHandle: ReadonlyMap<string, CommentMention>) {
 
 /** A comment's own images, small, each opening full size in a new tab. */
 function CommentImages({ items }: { items: Attachment[] }) {
+  const { t } = useT();
   if (items.length === 0) return null;
   const images = items.filter((item) => item.name === null);
   // A PDF or text file on a comment (one added through the API) downloads like one on the issue.
@@ -595,7 +604,7 @@ function CommentImages({ items }: { items: Attachment[] }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="block h-20 w-20 overflow-hidden rounded-md border border-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
-                aria-label="Open image"
+                aria-label={t('files.openImage')}
               >
                 {/* biome-ignore lint/performance/noImgElement: served by the API with the session cookie */}
                 <img
@@ -616,6 +625,7 @@ function CommentImages({ items }: { items: Attachment[] }) {
 
 /** Pasted images waiting for the comment to be posted. */
 function DraftImages({ files, onRemove }: { files: File[]; onRemove: (index: number) => void }) {
+  const { t } = useT();
   const [urls, setUrls] = useState<string[]>([]);
 
   useEffect(() => {
@@ -635,7 +645,7 @@ function DraftImages({ files, onRemove }: { files: File[]; onRemove: (index: num
           <button
             type="button"
             onClick={() => onRemove(index)}
-            aria-label="Remove pasted image"
+            aria-label={t('comment.removePasted')}
             // The mark stays small; an unseen margin makes it a finger's width to press.
             className="absolute -right-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full bg-surface text-xs text-muted ring-1 ring-line after:absolute after:-inset-2 after:rounded-full after:content-[''] hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           >

@@ -1,5 +1,6 @@
 import { isClosed } from '@robis/shared';
 import { dateFormat, formatLocale } from './i18n/format.ts';
+import type { Locale } from './i18n/locales.ts';
 import { translate, translatePlural } from './i18n/translate.ts';
 
 /**
@@ -77,14 +78,17 @@ function comingWeekday(today: string, weekday: number, after = false): string {
  * next). A day already named is not named twice, so on a Thursday Friday
  * is just Tomorrow.
  */
-export function quickDueDays(today: string): { label: string; day: string }[] {
+export function quickDueDays(
+  today: string,
+  locale: Locale = 'en',
+): { label: string; day: string }[] {
   const days = [
-    { label: 'Today', day: today },
-    { label: 'Tomorrow', day: addDays(today, 1) },
+    { label: translate(locale, 'due.quick.today'), day: today },
+    { label: translate(locale, 'due.quick.tomorrow'), day: addDays(today, 1) },
     // This week's Friday: today, on a Friday, so not named again.
-    { label: 'Friday', day: comingWeekday(today, FRIDAY) },
+    { label: translate(locale, 'due.quick.friday'), day: comingWeekday(today, FRIDAY) },
     // Next week's Monday: a week on, on a Monday.
-    { label: 'Monday', day: comingWeekday(today, MONDAY, true) },
+    { label: translate(locale, 'due.quick.monday'), day: comingWeekday(today, MONDAY, true) },
   ];
   return days.filter((one, index) => days.findIndex((other) => other.day === one.day) === index);
 }

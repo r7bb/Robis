@@ -5,6 +5,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Button } from '../../components/ui/primitives.tsx';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
+import type { MessageKey } from '../../lib/i18n/messages/en.ts';
 import { awayOnDueLine, backAfterDue, shortDay } from '../../lib/time-off.ts';
 import { useWorkspaceDaysOff } from '../work-days/use-days-off.ts';
 import { DueField } from './due-field.tsx';
@@ -41,6 +43,7 @@ export function DueAndWaiting({
   assignee?: { name: string; timeOff?: readonly string[] } | null;
 }) {
   const client = useQueryClient();
+  const { t, plural, locale } = useT();
   const daysOff = useWorkspaceDaysOff(workspaceId);
   const [offer, setOffer] = useState<Offer | null>(null);
   const [busy, setBusy] = useState(false);
@@ -96,7 +99,7 @@ export function DueAndWaiting({
       <DueField dueOn={dueOn} finished={finished} canEdit={canEdit} onChange={change} />
       {finished ? null : (
         <AwayOnDue
-          line={awayOnDueLine(assignee, dueOn)}
+          line={awayOnDueLine(assignee, dueOn, locale)}
           back={canEdit ? backAfterDue(assignee, dueOn) : null}
           onMove={(day) => void change(day)}
         />
@@ -105,7 +108,11 @@ export function DueAndWaiting({
         {offer ? (
           <WaitingOffer offer={offer} busy={busy} onMove={move} onLeave={() => setOffer(null)} />
         ) : outcome ? (
-          <p className="text-xs text-muted">{outcomeText(outcome)}</p>
+          <p className="text-xs text-muted">
+            {outcome.kind === 'moved' && outcome.count > 0
+              ? plural('issue.movedDays', outcome.count)
+              : t(outcomeKey(outcome))}
+          </p>
         ) : null}
       </div>
     </div>
@@ -126,6 +133,7 @@ function AwayOnDue({
   back: string | null;
   onMove: (day: string) => void;
 }) {
+  const { t, locale } = useT();
   if (!line) return null;
   return (
     <p className="text-xs text-muted">
@@ -138,7 +146,7 @@ function AwayOnDue({
             onClick={() => onMove(back)}
             className="rounded font-medium text-accent-soft underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           >
-            Move to {shortDay(back)}
+            {t('issue.moveTo', { day: shortDay(back, locale) })}
           </button>
         </>
       ) : null}
@@ -157,32 +165,32 @@ function WaitingOffer({
   onMove: () => void;
   onLeave: () => void;
 }) {
+  const { t, plural } = useT();
   const count = offer.issues.length;
   const named = offer.issues.slice(0, NAMED).map((issue) => issue.key);
   const more = count - named.length;
-  const days = `${offer.workDays} working ${offer.workDays === 1 ? 'day' : 'days'}`;
+  const days = plural('issue.workingDays', offer.workDays);
   return (
     <div className="space-y-2 rounded-md border border-line bg-surface p-2.5 text-xs text-muted">
       <p>
-        {count === 1 ? 'One issue waits' : `${count} issues wait`} on this with a due day:{' '}
+        {plural('issue.waitOffer', count)}
         <span className="text-content">{named.join(', ')}</span>
-        {more > 0 ? ` and ${more} more` : ''}. Move {count === 1 ? 'its due day' : 'their due days'}{' '}
-        {days} later too?
+        {more > 0 ? t('away.andMore', { count: more }) : ''}
+        {plural('issue.waitAsk', count, { days })}
       </p>
       <div className="flex gap-2">
         <Button size="sm" variant="primary" onClick={onMove} disabled={busy}>
-          {busy ? 'Moving…' : count === 1 ? 'Move it' : 'Move them'}
+          {busy ? t('away.moving') : plural('issue.moveThem', count)}
         </Button>
         <Button size="sm" onClick={onLeave} disabled={busy}>
-          {count === 1 ? 'Leave it' : 'Leave them'}
+          {plural('issue.leaveThem', count)}
         </Button>
       </div>
     </div>
   );
 }
 
-function outcomeText(outcome: NonNullable<Outcome>): string {
-  if (outcome.kind === 'failed') return 'They could not be moved. Their due days are as they were.';
-  if (outcome.count === 0) return 'Nothing moved: they had changed meanwhile.';
-  return outcome.count === 1 ? 'Moved one due day.' : `Moved ${outcome.count} due days.`;
+/** What came of a move that moved nothing: it failed, or there was nothing left to move. */
+function outcomeKey(outcome: NonNullable<Outcome>): MessageKey {
+  return outcome.kind === 'failed' ? 'issue.moveFailed' : 'issue.movedNone';
 }

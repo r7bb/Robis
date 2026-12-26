@@ -1,5 +1,6 @@
 'use client';
 
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { cycleOption } from '../../lib/plan-option-labels.ts';
 import { useCycles } from './use-cycles.ts';
 
@@ -17,23 +18,24 @@ export function CyclePicker({
   canEdit: boolean;
   onChange: (cycleId: string | null) => void;
 }) {
+  const { t, locale } = useT();
   const cycles = useCycles(workspaceId, projectId);
   const list = cycles.data?.cycles ?? [];
   if (list.length === 0) {
-    return <p className="text-xs text-faint">No cycles on this board yet.</p>;
+    return <p className="text-xs text-faint">{t('issue.noCycles')}</p>;
   }
   return (
     <select
-      aria-label="Cycle"
+      aria-label={t('issue.prop.cycle')}
       value={value ?? ''}
       disabled={!canEdit}
       onChange={(event) => onChange(event.target.value || null)}
       className="w-full rounded-md border border-line bg-surface px-2 py-1.5 text-sm text-content disabled:opacity-60"
     >
-      <option value="">Not planned</option>
+      <option value="">{t('issue.notPlanned')}</option>
       {list.map((cycle) => (
         <option key={cycle.id} value={cycle.id}>
-          {cycleOption(cycle)}
+          {cycleOption(cycle, new Date(), locale)}
         </option>
       ))}
     </select>

@@ -1,7 +1,10 @@
 import type { IssuePriority, IssueStatus } from '@robis/shared';
 import { isClosed } from '@robis/shared';
 import { describeDue } from '../../lib/due-date.ts';
-import { STATUS_NAMES } from '../../lib/status-names.ts';
+import type { Locale } from '../../lib/i18n/locales.ts';
+import { translate } from '../../lib/i18n/translate.ts';
+import { priorityLabel } from '../../lib/priority-names.ts';
+import { statusLabel } from '../../lib/status-names.ts';
 import { awayOnDueLine } from '../../lib/time-off.ts';
 
 /**
@@ -12,21 +15,22 @@ import { awayOnDueLine } from '../../lib/time-off.ts';
 export const FOLD_PROPERTIES_BELOW = 544;
 
 /** The folded properties in a line: "In progress · Urgent · Visitor · Due today". No React. */
-export function propertiesSummary(issue: {
-  status: IssueStatus;
-  priority: IssuePriority;
-  assignee: string | null;
-  dueOn: string | null;
-  today: string;
-}): string {
-  const priority =
-    issue.priority === 'NONE'
-      ? null
-      : issue.priority.charAt(0) + issue.priority.slice(1).toLowerCase();
+export function propertiesSummary(
+  issue: {
+    status: IssueStatus;
+    priority: IssuePriority;
+    assignee: string | null;
+    dueOn: string | null;
+    today: string;
+  },
+  locale: Locale = 'en',
+): string {
+  const priority = issue.priority === 'NONE' ? null : priorityLabel(issue.priority, locale);
   const due = issue.dueOn
     ? describeDue(issue.dueOn, issue.today, isClosed(issue.status)).text
     : null;
-  return [STATUS_NAMES[issue.status], priority, issue.assignee ?? 'Unassigned', due]
+  const assignee = issue.assignee ?? translate(locale, 'issue.unassigned');
+  return [statusLabel(issue.status, locale), priority, assignee, due]
     .filter((part): part is string => part !== null)
     .join(' · ');
 }
@@ -35,9 +39,13 @@ export function propertiesSummary(issue: {
 export function assigneeName(
   assigneeId: string | null,
   members: readonly { userId: string; name: string }[] | undefined,
+  locale: Locale = 'en',
 ): string | null {
   if (!assigneeId) return null;
-  return members?.find((member) => member.userId === assigneeId)?.name ?? 'Assigned';
+  return (
+    members?.find((member) => member.userId === assigneeId)?.name ??
+    translate(locale, 'issue.assigned')
+  );
 }
 
 /**
@@ -47,10 +55,11 @@ export function assigneeName(
 export function foldWarning(
   issue: { status: IssueStatus; assigneeId: string | null; dueOn: string | null },
   members: readonly { userId: string; name: string; timeOff?: readonly string[] }[] | undefined,
+  locale: Locale = 'en',
 ): string | null {
   if (isClosed(issue.status)) return null;
   const assignee = members?.find((member) => member.userId === issue.assigneeId);
-  return awayOnDueLine(assignee, issue.dueOn);
+  return awayOnDueLine(assignee, issue.dueOn, locale);
 }
 
 const OPEN_KEY = 'robis.issue-properties-open';

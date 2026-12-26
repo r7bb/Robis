@@ -29,7 +29,8 @@ describe('a date field with no day yet', () => {
 describe('where it is used', () => {
   test('an issue with no due day says so', () => {
     expect(due).toContain('<WordedDate');
-    expect(due).toContain('words="No due day"');
+    // In the reader's language: "No due day" in English.
+    expect(due).toContain("words={t('issue.noDueDay')}");
     expect(due).not.toContain('type="date"');
   });
 
