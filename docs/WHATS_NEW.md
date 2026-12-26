@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Posts on the Feed and their comments follow the chosen language**
+  (2026-12-26). With Spanish chosen, each post on the Feed still said Save,
+  Comment and Delete in English, and the comment box asked you to Write a
+  comment. Each post and its comments now read in Spanish, and the comment
+  count says one or many as it should.
 - **The Feed’s Replies button, Your day and the weekly check-in follow the
   chosen language** (2026-12-26). With Spanish chosen, the Feed still showed
   the Replies button in the post box, the Your day card and the weekly

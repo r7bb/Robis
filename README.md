@@ -268,6 +268,11 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Posts on the Feed and their comments follow the chosen language.** With
+  Spanish chosen, each post on the Feed still said Save, Comment and Delete
+  in English, and the comment box asked you to Write a comment. Each post
+  and its comments now read in Spanish, and the comment count says one or
+  many as it should.
 - **The Feed’s Replies button, Your day and the weekly check-in follow the
   chosen language.** With Spanish chosen, the Feed still showed the Replies
   button in the post box, the Your day card and the weekly check-in in
@@ -277,10 +282,6 @@ no write lost and nothing done twice.
   of the five tabs along the foot of a phone is set under Account, Phone
   tabs. Someone trying Robis for a day could not see it, though it is kept
   on the phone, not the account. It is now offered there too.
-- **The top of the Feed speaks Spanish.** For someone reading Robis in
-  Spanish, the Feed’s heading, its Following, Everyone and Saved tabs, and
-  the box for a new post (Photo, Poll, Story, Post) now follow the language
-  chosen. The posts themselves stay in the words their authors wrote.
 
 <!-- latest:end -->
 

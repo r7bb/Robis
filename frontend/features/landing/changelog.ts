@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Posts on the Feed and their comments follow the chosen language',
+    brief:
+      'With Spanish chosen, each post on the Feed still said Save, Comment and Delete in English, and the comment box asked you to Write a comment. Each post and its comments now read in Spanish, and the comment count says one or many as it should.',
+    summary:
+      'Account, Language sets the words Robis uses. Every post on the Feed carries a row of actions (Save, Comment or the count of comments, Delete or Take down for a moderator) and, opened, its comments with a box to write one. These all read from the message files now, in English and Spanish, including the names a screen reader hears for the post and its photo, and the count of comments picks the one or many form by number. English reads exactly as before.',
+    checked:
+      'The message test that keeps English and Spanish keys, placeholders and dashes in step passes, with the rest of the tests that need no database. Lint, typecheck and knip pass. Checked on robis.me in Spanish after the deploy.',
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'The Feed’s Replies button, Your day and the weekly check-in follow the chosen language',
     brief:
       'With Spanish chosen, the Feed still showed the Replies button in the post box, the Your day card and the weekly check-in in English. They now read in Spanish, and the count of what else is due says one or many as it should.',

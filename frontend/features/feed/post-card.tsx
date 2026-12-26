@@ -7,6 +7,7 @@ import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { ApiError, BASE_URL, call, type Member } from '../../lib/api.ts';
 import { formatDateTime } from '../../lib/i18n/format.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { personHref } from '../../lib/links.ts';
 import { factsOf, personTitle } from '../../lib/person-title.ts';
 import { popEnded, popOnPress } from '../../lib/press-pop.ts';
@@ -43,8 +44,9 @@ export function PostCard({
   me: string | null;
   role: Role | undefined;
 }) {
+  const { t, plural } = useT();
   const author = people.get(post.authorId);
-  const name = author?.name ?? 'Someone';
+  const name = author?.name ?? t('post.someone');
   const [open, setOpen] = useState(false);
   const react = usePostReaction(workspaceId, post.id);
 
@@ -52,7 +54,7 @@ export function PostCard({
     <article
       id={`post-${post.id}`}
       className="rounded-xl border border-line/70 bg-raised shadow-card"
-      aria-label={`Post by ${name}`}
+      aria-label={t('post.by', { name })}
     >
       <header className="flex items-center gap-3 px-4 pt-4">
         <StoryRing userId={post.authorId} name={name}>
@@ -73,7 +75,7 @@ export function PostCard({
               {ago(post.createdAt)}
             </time>
             {post.editedAt ? ' · edited' : ''}
-            {post.kind === 'checkin' ? ' · weekly check-in' : ''}
+            {post.kind === 'checkin' ? ` · ${t('post.checkin')}` : ''}
           </p>
         </div>
         {me && post.authorId !== me ? (
@@ -103,7 +105,7 @@ export function PostCard({
           url={`${BASE_URL}${post.photo.url}`}
           width={post.photo.width}
           height={post.photo.height}
-          alt={`Shared by ${name}`}
+          alt={t('post.sharedBy', { name })}
           onDoubleTap={() => {
             const celebrated = me !== null && (post.reactions.celebrate ?? []).includes(me);
             if (!celebrated) react.mutate({ reaction: 'celebrate', on: true });
@@ -127,9 +129,7 @@ export function PostCard({
           aria-expanded={open}
           onClick={() => setOpen((was) => !was)}
         >
-          {post.commentCount === 0
-            ? 'Comment'
-            : `${post.commentCount} ${post.commentCount === 1 ? 'comment' : 'comments'}`}
+          {post.commentCount === 0 ? t('post.comment') : plural('post.comments', post.commentCount)}
         </button>
       </footer>
       {open ? (
@@ -141,6 +141,7 @@ export function PostCard({
 
 /** Save for later, or take it off; only you see what you saved, on the feed's Saved tab. */
 function SaveButton({ workspaceId, post }: { workspaceId: string; post: Post }) {
+  const { t } = useT();
   const queryClient = useQueryClient();
   const toggle = useMutation({
     mutationFn: (save: boolean) =>
@@ -162,7 +163,7 @@ function SaveButton({ workspaceId, post }: { workspaceId: string; post: Post }) 
       onAnimationEnd={popEnded}
       className={`pop relative ${QUIET} ${saved ? 'text-accent-soft' : ''}`}
     >
-      <span data-pop-target="">{saved ? 'Saved' : 'Save'}</span>
+      <span data-pop-target="">{saved ? t('post.saved') : t('post.save')}</span>
     </button>
   );
 }
@@ -269,6 +270,7 @@ function TakeDown({
   me: string | null;
   role: Role | undefined;
 }) {
+  const { t } = useT();
   const queryClient = useQueryClient();
   const [asked, setAsked] = useState(false);
   const mine = post.authorId === me;
@@ -285,7 +287,9 @@ function TakeDown({
       onClick={() => (asked ? remove.mutate() : setAsked(true))}
       onBlur={() => setAsked(false)}
     >
-      {asked ? (mine ? 'Delete it?' : 'Take it down?') : mine ? 'Delete' : 'Take down'}
+      {asked
+        ? t(mine ? 'post.deleteAsk' : 'post.takeDownAsk')
+        : t(mine ? 'post.delete' : 'post.takeDown')}
     </button>
   );
 }
@@ -303,6 +307,7 @@ function Comments({
   me: string | null;
   role: Role | undefined;
 }) {
+  const { t } = useT();
   const queryClient = useQueryClient();
   const key = ['post-comments', workspaceId, post.id] as const;
   const list = useQuery({
@@ -357,9 +362,9 @@ function Comments({
                 <p className="text-xs">
                   <span
                     className="font-medium text-content"
-                    title={personTitle(by?.name ?? 'Someone', factsOf(by), new Date())}
+                    title={personTitle(by?.name ?? t('post.someone'), factsOf(by), new Date())}
                   >
-                    {by?.name ?? 'Someone'}
+                    {by?.name ?? t('post.someone')}
                   </span>{' '}
                   <span className="text-faint">{ago(comment.createdAt)}</span>
                 </p>
@@ -371,10 +376,10 @@ function Comments({
                 <button
                   type="button"
                   onClick={() => remove.mutate(comment.id)}
-                  aria-label={`Delete comment from ${by?.name ?? 'someone'}`}
+                  aria-label={t('post.deleteComment', { name: by?.name ?? t('post.someone') })}
                   className="self-start rounded px-1.5 py-0.5 text-[10px] text-faint opacity-0 transition-opacity hover:text-danger-soft focus-visible:opacity-100 group-hover:opacity-100"
                 >
-                  Delete
+                  {t('post.delete')}
                 </button>
               ) : null}
             </li>
@@ -384,7 +389,7 @@ function Comments({
       {mayComment ? (
         <form onSubmit={onSubmit} className="mt-3 flex gap-2">
           <label className="sr-only" htmlFor={`comment-${post.id}`}>
-            Comment
+            {t('post.comment')}
           </label>
           <input
             id={`comment-${post.id}`}
@@ -393,7 +398,7 @@ function Comments({
             value={body}
             onChange={(e) => setBody(e.target.value)}
             maxLength={1000}
-            placeholder="Write a comment…"
+            placeholder={t('post.writeComment')}
             className="min-w-0 flex-1 rounded-md border border-line bg-surface px-3 py-1.5 text-sm text-content placeholder:text-faint focus:border-accent-soft focus:outline-none"
           />
           <button
@@ -401,14 +406,14 @@ function Comments({
             disabled={!body.trim() || add.isPending}
             className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-accent-contrast transition-colors hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:opacity-50"
           >
-            {add.isPending ? 'Sending…' : 'Send'}
+            {add.isPending ? t('post.sending') : t('post.send')}
           </button>
         </form>
       ) : null}
       <div aria-live="polite">
         {add.error ? (
           <p className="mt-2 text-xs text-danger-soft">
-            {add.error instanceof ApiError ? add.error.message : 'That did not send.'}
+            {add.error instanceof ApiError ? add.error.message : t('post.sendFailed')}
           </p>
         ) : null}
       </div>

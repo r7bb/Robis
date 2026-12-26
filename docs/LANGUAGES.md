@@ -20,7 +20,7 @@ American reader still sees the month first.
 
 The sidebar, the phone's tab bar and its order under Account, the Feed's
 heading, tabs, post box and its Replies button, the Your day and
-check-in cards, the calendar, Spaces and the language picker
+check-in cards, each post with its comments, the calendar, Spaces and the language picker
 are in the message files. Other screens still hold their English in place;
 each moves the same way, a key at a time, and a screen half moved still
 reads, since a missing translation falls back to English. The `languages`
