@@ -151,7 +151,8 @@ export async function issueRelationRoutes(app: FastifyInstance, opts: { db: Data
       const { workspaceId } = currentMembership(request);
       const issue = await issueIn(workspaceId, issueId);
       if (!isUuid(otherId)) throw ApiError.notFound('Not found');
-      const pair = ordered(issue.id, otherId);
+      // Ids come back from the database in lower case; the pair is ordered the same way.
+      const pair = ordered(issue.id, otherId.toLowerCase());
       const gone = await db.transaction(async (tx) => {
         const rows = await tx
           .delete(issueRelations)

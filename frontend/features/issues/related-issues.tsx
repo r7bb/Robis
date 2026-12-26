@@ -4,7 +4,7 @@ import { contracts, isClosed } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { type FormEvent, useState } from 'react';
-import { call } from '../../lib/api.ts';
+import { ApiError, call } from '../../lib/api.ts';
 import { issueHref } from '../../lib/links.ts';
 
 /**
@@ -37,8 +37,12 @@ export function RelatedIssues({
     mutationFn: async (issueKey: string) => {
       const found = await call(contracts['issues.byKey'], {
         params: { workspaceId, key: issueKey },
-      }).catch(() => {
-        throw new Error(`No issue ${issueKey.toUpperCase()} here.`);
+      }).catch((error: unknown) => {
+        // Only a missing key is named as one; anything else says what went wrong.
+        if (error instanceof ApiError && error.status === 404) {
+          throw new Error(`No issue ${issueKey.toUpperCase()} here.`);
+        }
+        throw error;
       });
       return call(contracts['issues.addRelated'], {
         params: { workspaceId, issueId },
@@ -56,8 +60,15 @@ export function RelatedIssues({
     onSuccess: settle,
   });
 
+  // A message belongs to the last thing tried, not to everything after it.
+  const clearError = () => {
+    add.reset();
+    remove.reset();
+  };
+
   function submit(event: FormEvent) {
     event.preventDefault();
+    clearError();
     if (typed.trim()) add.mutate(typed.trim());
   }
 
@@ -79,9 +90,13 @@ export function RelatedIssues({
               {canEdit ? (
                 <button
                   type="button"
-                  onClick={() => remove.mutate(issue.id)}
+                  onClick={() => {
+                    clearError();
+                    remove.mutate(issue.id);
+                  }}
+                  disabled={remove.isPending}
                   aria-label={`No longer related to ${issue.key}`}
-                  className="shrink-0 rounded px-1 text-xs text-faint hover:text-danger-soft"
+                  className="shrink-0 rounded px-1 text-xs text-faint hover:text-danger-soft disabled:opacity-50"
                 >
                   Remove
                 </button>
@@ -96,7 +111,10 @@ export function RelatedIssues({
         <form onSubmit={submit} className="flex gap-1.5">
           <input
             value={typed}
-            onChange={(event) => setTyped(event.target.value)}
+            onChange={(event) => {
+              setTyped(event.target.value);
+              if (add.isError) add.reset();
+            }}
             placeholder={board ? `Key, like ${board}-12…` : 'Key, like REL-12…'}
             aria-label="Add a related issue, by key"
             maxLength={24}
