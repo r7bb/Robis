@@ -176,7 +176,7 @@ export function useBoardKeyboard({
       : undefined,
     // Its own button, so deleting is confirmed exactly as by pointer.
     delete: onCard((c) =>
-      card(c.id)?.querySelector<HTMLElement>('button[aria-label^="Delete issue"]')?.click(),
+      card(c.id)?.querySelector<HTMLElement>('button[data-delete-kind="issue"]')?.click(),
     ),
     filter: () => focusField('[data-shortcut="filter"]'),
     views: () =>

@@ -177,6 +177,8 @@ export function DeleteButton({
         aria-label={t('delete.label', { kind: kindWord, name })}
         title={t('delete.title', { kind: kindWord })}
         data-menu-label={menuLabel}
+        // Found by what it deletes, not its words, which follow the language.
+        data-delete-kind={kind}
         onClick={(event) => {
           // These often sit inside a link or a draggable card.
           event.preventDefault();
