@@ -223,7 +223,13 @@ async function previewEvents(
       shown.set(issue.id, { id: issue.id, key: issue.key, title: issue.title });
     }
   }
-  return { days: AUTOMATION_PREVIEW_DAYS, seen: fired.length, matched, issues: [...shown.values()], partial };
+  return {
+    days: AUTOMATION_PREVIEW_DAYS,
+    seen: fired.length,
+    matched,
+    issues: [...shown.values()],
+    partial,
+  };
 }
 
 const step = (kind: string, fields: Partial<Step> = {}): Step => ({
@@ -263,7 +269,8 @@ async function dryStep(
       return step(action.kind, { ok: issue !== null, text: key, issues: issue ? [issue] : [] });
     }
     case 'move_matching': {
-      if (!(await boardOk(db, workspaceId, action.projectId))) return step(action.kind, { ok: false });
+      if (!(await boardOk(db, workspaceId, action.projectId)))
+        return step(action.kind, { ok: false });
       const moving = await matchingOn(db, workspaceId, action);
       return step(action.kind, {
         count: moving.length,
@@ -316,11 +323,7 @@ async function previewSample(db: Database, workspaceId: string, rule: PreviewInp
   } catch {
     return { ...empty(0), sampleOk: false };
   }
-  const chosen = chooseBranch(
-    { ...rule, action: rule.action },
-    payloadSubject(payload),
-    null,
-  );
+  const chosen = chooseBranch({ ...rule, action: rule.action }, payloadSubject(payload), null);
   return {
     ...empty(0),
     sampleOk: true,

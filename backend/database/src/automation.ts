@@ -1,8 +1,8 @@
 import type { AUTOMATION_TRIGGERS } from '@robis/shared';
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq, lt, sql } from 'drizzle-orm';
 import type { Executor } from './index.ts';
 import { enqueue } from './queue.ts';
-import { automationRules } from './schema.ts';
+import { automationRules, automationRuns } from './schema.ts';
 
 /**
  * Automation rules (B9): the triggers, and the job that evaluates them.
@@ -80,4 +80,13 @@ export async function queueAutomation(tx: Executor, job: AutomationJob): Promise
     )
     .limit(1);
   if (listening) await enqueue(tx, AUTOMATION_JOB, job);
+}
+
+/** How long a rule's runs are kept: a webhook's deliveries would otherwise pile up for ever. */
+export const AUTOMATION_RUNS_KEPT_DAYS = 90;
+
+/** Delete runs older than they are kept, from the worker's daily tidy. */
+export async function pruneAutomationRuns(db: Executor, now: Date = new Date()): Promise<void> {
+  const before = new Date(now.getTime() - AUTOMATION_RUNS_KEPT_DAYS * 86_400_000);
+  await db.delete(automationRuns).where(lt(automationRuns.at, before));
 }

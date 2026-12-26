@@ -135,10 +135,7 @@ export const automationAction = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('move_matching'),
     projectId: uuid,
-    conditions: z
-      .array(condition)
-      .min(1)
-      .max(AUTOMATION_CONDITIONS_MAX),
+    conditions: z.array(condition).min(1).max(AUTOMATION_CONDITIONS_MAX),
     status: z.enum(ISSUE_STATUSES),
   }),
 ]);
@@ -331,7 +328,7 @@ export const automationContracts = {
     method: 'POST',
     path: '/workspaces/:workspaceId/automations/:ruleId/hook-token',
     summary:
-      "Make a new address for an incoming webhook rule; the old one stops working. The token is shown only in this answer.",
+      'Make a new address for an incoming webhook rule; the old one stops working. The token is shown only in this answer.',
     params: ruleParams,
     response: z.object({ token: z.string() }),
   }),

@@ -16,7 +16,13 @@ import {
  * is the "otherwise". And what a rule of each trigger may look at and do.
  */
 
-const issue = { title: 'Login is broken', status: 'TODO', priority: 'URGENT', assigneeId: null, labels: ['bug'] };
+const issue = {
+  title: 'Login is broken',
+  status: 'TODO',
+  priority: 'URGENT',
+  assigneeId: null,
+  labels: ['bug'],
+};
 const urgent: AutomationAction = { kind: 'set_status', status: 'IN_PROGRESS' };
 const high: AutomationAction = { kind: 'set_priority', priority: 'HIGH' };
 const comment: AutomationAction = { kind: 'comment', body: 'Looked at' };
@@ -65,12 +71,17 @@ describe('chooseBranch', () => {
 
   test('a payload condition looks at the field its path names', () => {
     const subject = { ...issue, payload: { alert: { level: 'High' } } };
-    const condition = { field: 'payload' as const, op: 'is' as const, value: 'high', path: 'alert.level' };
+    const condition = {
+      field: 'payload' as const,
+      op: 'is' as const,
+      value: 'high',
+      path: 'alert.level',
+    };
     expect(conditionsHold([condition], subject, null)).toBe(true);
     expect(conditionsHold([{ ...condition, path: 'alert.missing' }], subject, null)).toBe(false);
-    expect(conditionsHold([{ ...condition, op: 'is_not', path: 'alert.missing' }], subject, null)).toBe(
-      true,
-    );
+    expect(
+      conditionsHold([{ ...condition, op: 'is_not', path: 'alert.missing' }], subject, null),
+    ).toBe(true);
   });
 });
 
@@ -105,7 +116,12 @@ describe('ruleProblem', () => {
     expect(conditionFieldsFor('schedule')).toEqual([]);
     expect(conditionFieldsFor('document.changed')).toEqual(['title']);
     expect(
-      ruleProblem({ ...base, trigger: 'webhook.received', action: fileIt, conditions: ifPriority('high') }),
+      ruleProblem({
+        ...base,
+        trigger: 'webhook.received',
+        action: fileIt,
+        conditions: ifPriority('high'),
+      }),
     ).toBe('condition_not_for_trigger');
   });
 

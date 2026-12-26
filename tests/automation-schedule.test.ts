@@ -66,9 +66,7 @@ describe('nextSlotAfter', () => {
   test('every six hours falls on the zone’s own 00, 06, 12 and 18', () => {
     const london = rule({ every: 'hours', hours: 6, timeZone: 'Europe/London' });
     // 00:30 BST on 25 October; the next is 06:00, by then on GMT.
-    expect(iso(nextSlotAfter(london, at('2026-10-24T23:30:00Z')))).toBe(
-      '2026-10-25T06:00:00.000Z',
-    );
+    expect(iso(nextSlotAfter(london, at('2026-10-24T23:30:00Z')))).toBe('2026-10-25T06:00:00.000Z');
     const kolkata = rule({ every: 'hours', hours: 12, timeZone: 'Asia/Kolkata' });
     expect(iso(nextSlotAfter(kolkata, at('2026-06-01T00:00:00Z')))).toBe(
       '2026-06-01T06:30:00.000Z',

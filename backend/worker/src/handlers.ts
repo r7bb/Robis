@@ -14,6 +14,7 @@ import {
   expireStories,
   judgeAgentChanges,
   pruneAgentHistory,
+  pruneAutomationRuns,
   pruneEmailRecords,
   pruneExpiredAgentTokens,
   pruneIdempotencyLedger,
@@ -83,6 +84,8 @@ export const cleanupSessions = async (_payload: unknown, { db }: { db: Database 
   await pruneReadings(db);
   // And what the stale review chaser did, after thirty days (agent workflows).
   await pruneReviewChases(db);
+  // And automation rules' runs, after ninety days.
+  await pruneAutomationRuns(db);
   // And workflows' count of language-model calls, after ninety days.
   await pruneProviderCalls(db);
 };

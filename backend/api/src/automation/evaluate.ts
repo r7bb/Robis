@@ -36,8 +36,8 @@ import { type Decision, runOnce } from './run.ts';
  * ran), or `failed` (an action could not be done, with why in the note).
  */
 
-export { AUTOMATION_JOB };
 export type { Issue };
+export { AUTOMATION_JOB };
 
 type Event = {
   id: string;
@@ -84,9 +84,7 @@ async function documentSubject(
     .select({ title: documents.title })
     .from(documents)
     .where(and(eq(documents.id, documentId), eq(documents.workspaceId, workspaceId)));
-  return doc
-    ? { title: doc.title, status: '', priority: '', assigneeId: null, labels: [] }
-    : null;
+  return doc ? { title: doc.title, status: '', priority: '', assigneeId: null, labels: [] } : null;
 }
 
 /** A rule's stored plan, as the shared judge reads it. */

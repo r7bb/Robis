@@ -8,6 +8,7 @@ import {
   comments,
   issues,
   projects,
+  pruneAutomationRuns,
 } from '@robis/database';
 import { slotRunKey } from '@robis/shared';
 import { and, eq } from 'drizzle-orm';
@@ -209,6 +210,33 @@ describe('an incoming webhook', () => {
     const { rule, webhookToken } = made.json();
     return { ...set, ruleId: rule.id as string, token: webhookToken as string, rule };
   }
+
+  test('runs older than ninety days are tidied away; newer ones stay', async () => {
+    const { ruleId, workspace } = await hooked();
+    const { ownerDb } = await getHarness();
+    const day = 86_400_000;
+    const now = new Date();
+    await ownerDb.insert(automationRuns).values([
+      {
+        ruleId,
+        workspaceId: workspace.id,
+        runKey: 'old',
+        depth: 0,
+        outcome: 'applied',
+        at: new Date(now.getTime() - 91 * day),
+      },
+      {
+        ruleId,
+        workspaceId: workspace.id,
+        runKey: 'new',
+        depth: 0,
+        outcome: 'applied',
+        at: new Date(now.getTime() - 89 * day),
+      },
+    ]);
+    await pruneAutomationRuns(ownerDb, now);
+    expect((await runsOf(ruleId)).map((run) => run.runKey)).toEqual(['new']);
+  });
 
   test('its token is shown once and kept only hashed', async () => {
     const { owner, workspace, ruleId, token, rule } = await hooked();
