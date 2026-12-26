@@ -31,6 +31,12 @@ export type HistoryEvent = {
   reason?: string | null;
   /** For an auto-close: after how many days left untouched. */
   afterDays?: number | null;
+  /** For one of its board's own fields set or cleared: its name as it was then. */
+  field?: string | null;
+  /** That field's kind. */
+  fieldKind?: string | null;
+  /** What it was set to in words, for a choice, a number or a day. */
+  value?: string | null;
 };
 
 /** Fields by the words people use; the board order is said apart, as it is not news. */
@@ -85,8 +91,27 @@ function movedWithin(event: HistoryEvent, locale: Locale): string | null {
   return to ? translate(locale, 'history.movedTo', { to }) : null;
 }
 
+/**
+ * One of its board's own fields set: "set Customer tier to Gold", "ticked
+ * Signed off", or for a person, text or a link only "changed Owner".
+ */
+function fieldSet(event: HistoryEvent, locale: Locale): string {
+  const field = event.field;
+  if (!field) return translate(locale, 'history.changedIssue');
+  if (event.fieldKind === 'checkbox') return translate(locale, 'history.fieldTicked', { field });
+  return event.value
+    ? translate(locale, 'history.fieldSet', { field, value: event.value })
+    : translate(locale, 'history.fieldChanged', { field });
+}
+
 export function historyLine(event: HistoryEvent, locale: Locale = 'en'): string {
   switch (event.eventType) {
+    case 'issue.field_set':
+      return fieldSet(event, locale);
+    case 'issue.field_cleared':
+      return event.field
+        ? translate(locale, 'history.fieldCleared', { field: event.field })
+        : translate(locale, 'history.changedIssue');
     case 'issue.created':
       return translate(locale, 'history.created');
     case 'issue.status_changed':

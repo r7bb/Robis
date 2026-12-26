@@ -8,7 +8,13 @@ import {
   CaretUpIcon,
   ColumnsIcon,
 } from '@phosphor-icons/react';
-import { type Avatar as AvatarRef, isClosed, TABLE_COLUMNS, TABLE_GROUPS } from '@robis/shared';
+import {
+  type Avatar as AvatarRef,
+  type BoardFieldLike,
+  isClosed,
+  TABLE_COLUMNS,
+  TABLE_GROUPS,
+} from '@robis/shared';
 import type { LocalIssue } from '@robis/sync';
 import Link from 'next/link';
 import { type KeyboardEvent, type MouseEvent, useId, useState } from 'react';
@@ -19,6 +25,7 @@ import { cardEstimate } from '../../lib/estimate.ts';
 import { useEstimateScale } from '../../lib/estimate-scale.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { useBoxSize } from '../../lib/use-box-size.ts';
+import { fieldValueText } from '../issues/field-words.ts';
 import { BoardStatusBadge } from './board-status-badge.tsx';
 import { groupEstimate } from './folded-groups.ts';
 import { HIDEABLE_COLUMNS, shownColumns } from './table-columns.ts';
@@ -81,6 +88,10 @@ type Shared = {
   /** The groups folded to their heading, by key. */
   folded: readonly string[];
   onFold: (key: string) => void;
+  /** The board's own fields, a column each after the usual ones. */
+  fields: readonly BoardFieldLike[];
+  /** Members' names, for a person field's cells. */
+  names: ReadonlyMap<string, string>;
 };
 
 type GroupChoice = { group: TableGroup | null; onGroup: (next: TableGroup | null) => void };
@@ -263,6 +274,8 @@ function WideTable({
   folded,
   onFold,
   columns,
+  fields,
+  names,
 }: Shared & {
   fit: 'full' | 'compact';
   sort: TableSort;
@@ -285,6 +298,8 @@ function WideTable({
     fit,
     cycleNames,
     columns,
+    fields,
+    names,
   };
   return (
     <div className="overflow-x-auto overscroll-x-contain rounded-xl border border-line/70 bg-raised/60 shadow-card">
@@ -294,6 +309,9 @@ function WideTable({
           {selecting ? <col className="w-10" /> : null}
           {columns.map((column) => (
             <col key={column} className={column === 'title' ? '' : widths[column]} />
+          ))}
+          {fields.map((field) => (
+            <col key={field.id} className="w-36" />
           ))}
         </colgroup>
         <thead className="border-b border-line text-xs text-muted">
@@ -306,6 +324,11 @@ function WideTable({
             {columns.map((column) => (
               <SortHeader key={column} column={column} sort={sort} onSort={onSort} />
             ))}
+            {fields.map((field) => (
+              <th key={field.id} scope="col" className="truncate px-3 py-1.5 font-normal">
+                {field.name}
+              </th>
+            ))}
           </tr>
         </thead>
         {groups ? (
@@ -316,7 +339,7 @@ function WideTable({
                 <tr>
                   <th
                     scope="rowgroup"
-                    colSpan={columns.length + (selecting ? 1 : 0)}
+                    colSpan={columns.length + fields.length + (selecting ? 1 : 0)}
                     className="bg-surface/60 px-3 py-1.5 text-left text-xs font-normal"
                   >
                     <GroupHeading group={group} open={open} onFold={onFold} />
@@ -359,6 +382,8 @@ function WideRow({
   isSelected,
   onSelect,
   columns,
+  fields,
+  names,
   ...cell
 }: RowProps & { issue: LocalIssue }) {
   return (
@@ -380,6 +405,9 @@ function WideRow({
       ) : null}
       {columns.map((column) => (
         <Cell key={column} column={column} issue={issue} peeked={peeked} {...cell} />
+      ))}
+      {fields.map((field) => (
+        <FieldCell key={field.id} field={field} issue={issue} names={names} />
       ))}
     </tr>
   );
@@ -445,6 +473,25 @@ function Cell({
         </td>
       );
   }
+}
+
+/** One issue's value for one of the board's own fields, in words. */
+function FieldCell({
+  field,
+  issue,
+  names,
+}: {
+  field: BoardFieldLike;
+  issue: LocalIssue;
+  names: ReadonlyMap<string, string>;
+}) {
+  const { locale } = useT();
+  const text = fieldValueText(field, issue.fields?.[field.id], names, locale);
+  return (
+    <td title={text ?? undefined} className="truncate px-3 py-2 text-xs text-muted">
+      {text}
+    </td>
+  );
 }
 
 function DueCell({ issue }: { issue: LocalIssue }) {

@@ -7,6 +7,7 @@ import {
   type BoardFilter,
   type BoardLayout,
   boardColumns,
+  cardFields,
   columnKeyOf,
   contracts,
   type IssuePriority,
@@ -21,6 +22,7 @@ import {
   Fragment,
   type KeyboardEvent,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from 'react';
@@ -54,6 +56,7 @@ import { useCoarsePointer } from '../../lib/use-coarse-pointer.ts';
 import { useKeptDraftBoxes } from '../../lib/use-kept-draft.ts';
 import {
   useMemberAvatars,
+  useMemberNames,
   useMemberStatuses,
   useMemberTimeOff,
 } from '../../lib/use-member-avatars.ts';
@@ -103,6 +106,7 @@ import {
 import { BulkBar } from './bulk-bar.tsx';
 import { CardContextMenu } from './card-context-menu.tsx';
 import { cardEvents } from './card-events.ts';
+import { CardFields } from './card-fields.tsx';
 import { CardFooter } from './card-footer.tsx';
 import { HeldCardMenu } from './card-menu.tsx';
 import { flashChanged } from './card-motion.ts';
@@ -123,6 +127,7 @@ import { subIssueProgress } from './sub-issue-progress.ts';
 import { useAskedFor } from './use-asked-for.ts';
 import { useAssignToMe } from './use-assign-me.ts';
 import { useBlocked } from './use-blocked.ts';
+import { useBoardFields } from './use-board-fields.ts';
 import { useBoardKeyboard } from './use-board-keyboard.ts';
 import { useBoardStates } from './use-board-states.ts';
 import { useBoardUndo } from './use-board-undo.ts';
@@ -203,6 +208,10 @@ export function ProjectBoard({
   );
   // The usual columns, and any of the board's own statuses each beside its category's.
   const allColumns = boardColumns(useBoardStates(workspaceId, projectId).states);
+  // The board's own fields: a column each in the table, the chosen two on its cards.
+  const ownFields = useBoardFields(workspaceId, projectId).fields;
+  const onCards = useMemo(() => cardFields(ownFields), [ownFields]);
+  const memberNames = useMemberNames();
   const columns = allColumns.filter((column) => !filter.status || column.status === filter.status);
   const columnKeys = columns.map((column) => column.key);
   const keyOf = (issue: { status: IssueStatus; stateId?: string | null }) =>
@@ -726,6 +735,12 @@ export function ProjectBoard({
                                 </Link>
                               )}
 
+                              <CardFields
+                                fields={onCards}
+                                values={issue.fields}
+                                names={memberNames}
+                              />
+
                               <CardFooter
                                 issue={issue}
                                 labels={labelById}
@@ -767,6 +782,8 @@ export function ProjectBoard({
             isSelected={selection.has}
             onSelect={selection.toggle}
             doneFold={doneFold}
+            fields={ownFields}
+            names={memberNames}
           />
         )}
       </div>

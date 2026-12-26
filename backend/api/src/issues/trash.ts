@@ -1,5 +1,6 @@
 import {
   type AuditActor,
+  boardFields,
   boardStates,
   customers,
   cycles,
@@ -39,6 +40,7 @@ import {
 import { and, asc, eq, inArray, isNull, lte, type SQL, sql } from 'drizzle-orm';
 import { ApiError } from '../errors.ts';
 import { waitsOn } from '../routes/issue-blocks.ts';
+import { fieldLike } from './field-values.ts';
 import { insertRows, LIST_TABLES } from './trash-snapshot.ts';
 
 /**
@@ -221,6 +223,28 @@ async function freeOf(
   return idSet(rows);
 }
 
+/** Its board's fields still there among `ids`, each held until the restore is written. */
+async function fieldsStill(
+  tx: Executor,
+  at: { workspaceId: string; projectId: string },
+  ids: readonly string[],
+) {
+  if (ids.length === 0) return new Map();
+  const rows = await tx
+    .select()
+    .from(boardFields)
+    .where(
+      and(
+        eq(boardFields.workspaceId, at.workspaceId),
+        eq(boardFields.projectId, at.projectId),
+        inArray(boardFields.id, [...ids]),
+      ),
+    )
+    .orderBy(asc(boardFields.id))
+    .for('share');
+  return new Map(rows.map((row) => [row.id, fieldLike(row)]));
+}
+
 /** What still stands, in the issue's own workspace and board, for `planRestore`. */
 async function factsFor(
   tx: Tx,
@@ -285,6 +309,7 @@ async function factsFor(
     customers: await existing(tx, customers, item.workspaceId, refs.customers),
     threads: await existing(tx, spaceThreads, item.workspaceId, refs.threads),
     requestForms: await onBoard(tx, requestForms, at, refs.requestForms),
+    fields: await fieldsStill(tx, at, refs.fields),
   };
 }
 

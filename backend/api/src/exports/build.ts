@@ -1,6 +1,7 @@
 import {
   attachments,
   automationRules,
+  boardFields,
   boardStates,
   channels,
   comments,
@@ -9,6 +10,7 @@ import {
   documentComments,
   documents,
   type Executor,
+  issueFieldValues,
   issueLabels,
   issues,
   labels,
@@ -153,6 +155,15 @@ async function collect(db: Executor, workspaceId: string) {
       .select()
       .from(issueLabels)
       .where(eq(issueLabels.workspaceId, workspaceId)),
+    // Each board's own fields, and its issues' values for them.
+    'board-fields.jsonl': await db
+      .select()
+      .from(boardFields)
+      .where(eq(boardFields.workspaceId, workspaceId)),
+    'issue-field-values.jsonl': await db
+      .select()
+      .from(issueFieldValues)
+      .where(eq(issueFieldValues.workspaceId, workspaceId)),
     // Deleted issues still in the Trash, with what went with them, less
     // where their files are kept.
     'trashed-issues.jsonl': (

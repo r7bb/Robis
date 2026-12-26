@@ -28,6 +28,15 @@ const change = z.object({
   reason: z.string().nullable().default(null),
   /** For an auto-close: after how many days left untouched. */
   afterDays: z.number().int().nullable().default(null),
+  /** For one of its board's own fields set or cleared: the field's name as it was then. */
+  field: z.string().nullable().default(null),
+  /** That field's kind. */
+  fieldKind: z.string().nullable().default(null),
+  /**
+   * What it was set to, in words, for a choice, a number or a day; null for
+   * a tick, a person, text or a link, whose values history never copies.
+   */
+  value: z.string().nullable().default(null),
 });
 
 export const issueHistoryContracts = {

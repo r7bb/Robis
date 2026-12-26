@@ -25,6 +25,7 @@ import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { serve, shape } from '../contract.ts';
 import { ApiError } from '../errors.ts';
+import { firstMissingRequired } from '../issues/field-values.ts';
 import {
   auditActor,
   currentMembership,
@@ -190,6 +191,15 @@ async function applyOne(
   });
 }
 
+/** A move to Done of an issue one of whose board's required fields is empty. */
+async function missesRequired(tx: Tx, change: BulkChange, target: Target): Promise<boolean> {
+  if (change.kind !== 'status' || change.status !== 'DONE') return false;
+  const { issue } = target;
+  if (issue.status === 'DONE') return false;
+  const at = { workspaceId: issue.workspaceId, projectId: issue.projectId, issueId: issue.id };
+  return (await firstMissingRequired(tx, at)) !== null;
+}
+
 async function applyBulk(
   tx: Tx,
   actor: AuditActor,
@@ -222,7 +232,7 @@ async function applyBulk(
     else if (isNoOp(job.change, target)) reason = 'unchanged';
     else if (job.change.kind === 'addLabel' && target.labelIds.length >= ISSUE_LABELS_MAX) {
       reason = 'too_many_labels';
-    }
+    } else if (await missesRequired(tx, job.change, target)) reason = 'field_required';
 
     if (reason || !target) {
       outcome.skipped.push({ id, reason: reason ?? 'not_found' });

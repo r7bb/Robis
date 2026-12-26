@@ -1,8 +1,11 @@
 import {
+  BOARD_FIELD_KINDS,
   type DashboardWidget,
   DOCUMENT_KINDS,
   type EstimateScale,
   FAVOURITE_KINDS,
+  type FieldOption,
+  type FieldValue,
   INITIATIVE_STATUSES,
   ISSUE_PRIORITIES,
   ISSUE_STATUSES,
@@ -4083,6 +4086,89 @@ export const issueLabels = pgTable(
   (t) => [
     primaryKey({ columns: [t.issueId, t.labelId] }),
     index('issue_labels_label_idx').on(t.labelId),
+  ],
+);
+
+/**
+ * A board's own field (board-fields.ts): something else the board keeps
+ * about its issues, "Customer tier" or "Sprint goal", of one kind set when
+ * it is made. Names are unique on a board whatever their case.
+ */
+export const boardFields = pgTable(
+  'board_fields',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    projectId: uuid('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    kind: text('kind', { enum: BOARD_FIELD_KINDS }).notNull(),
+    description: text('description'),
+    /** A select field's choices, in their order; none for other kinds. */
+    options: jsonb('options').$type<FieldOption[]>().notNull().default([]),
+    /** A number field's lowest and highest, or null for no bound. */
+    numberMin: doublePrecision('number_min'),
+    numberMax: doublePrecision('number_max'),
+    /** An issue cannot be moved to Done by a person without a value for it. */
+    required: boolean('required').notNull().default(false),
+    /** Shown on the board's cards (at most two a board, held by the API). */
+    onCard: boolean('on_card').notNull().default(false),
+    /** Its place among the board's, lowest first. */
+    position: integer('position').notNull().default(0),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex('board_fields_project_name_key').on(t.projectId, sql`lower(${t.name})`),
+    index('board_fields_project_position_idx').on(t.projectId, t.position),
+    index('board_fields_workspace_idx').on(t.workspaceId),
+    // BOARD_FIELD_NAME_MAX and BOARD_FIELD_DESCRIPTION_MAX, as the contracts hold them.
+    check('board_fields_name_length', sql`char_length(${t.name}) between 1 and 40`),
+    check(
+      'board_fields_description_length',
+      sql`${t.description} is null or char_length(${t.description}) <= 200`,
+    ),
+    check(
+      'board_fields_kind',
+      sql`${t.kind} in ('text', 'number', 'select', 'multi_select', 'date', 'person', 'checkbox', 'url')`,
+    ),
+    check('board_fields_options_array', sql`jsonb_typeof(${t.options}) = 'array'`),
+    check(
+      'board_fields_bounds',
+      sql`${t.numberMin} is null or ${t.numberMax} is null or ${t.numberMin} <= ${t.numberMax}`,
+    ),
+  ],
+);
+
+/**
+ * An issue's value for one of its board's fields, as JSON (board-fields.ts
+ * says what each kind keeps). An empty value is no row: clearing one
+ * deletes it. Goes with its issue (and into the Trash with it) and with
+ * its field.
+ */
+export const issueFieldValues = pgTable(
+  'issue_field_values',
+  {
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    issueId: uuid('issue_id')
+      .notNull()
+      .references(() => issues.id, { onDelete: 'cascade' }),
+    fieldId: uuid('field_id')
+      .notNull()
+      .references(() => boardFields.id, { onDelete: 'cascade' }),
+    value: jsonb('value').$type<FieldValue>().notNull(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.issueId, t.fieldId] }),
+    // A board's issues by a field's value (the list's field filter), and a field's values.
+    index('issue_field_values_field_idx').on(t.fieldId),
+    index('issue_field_values_workspace_idx').on(t.workspaceId),
+    check('issue_field_values_not_null', sql`jsonb_typeof(${t.value}) <> 'null'`),
   ],
 );
 

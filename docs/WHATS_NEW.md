@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Boards can have their own fields** (2026-12-26). A board can now keep
+  fields of its own on every issue, such as a customer tier, a sprint goal,
+  a reviewer or a link to a design.
 - **A board can ask for approval before work counts as done** (2026-12-26).
   An admin can set a board to ask for approval: work moved to Done waits in
   In review until an approver approves it or sends it back with a reason.

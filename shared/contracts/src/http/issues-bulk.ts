@@ -19,6 +19,8 @@ export const BULK_SKIP_REASONS = [
   'forbidden',
   'unchanged',
   'too_many_labels',
+  /** A move to Done while one of its board's required fields is empty. */
+  'field_required',
 ] as const;
 
 const bulkChange = z.discriminatedUnion('kind', [

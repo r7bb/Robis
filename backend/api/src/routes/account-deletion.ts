@@ -47,6 +47,7 @@ import type { FastifyInstance, FastifyReply } from 'fastify';
 import { confirmPassword } from '../confirm-password.ts';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
+import { forgetPersonInFields } from '../issues/field-values.ts';
 import { forgetInTrash } from '../issues/trash.ts';
 import { currentUser, requireAuth } from '../plugins/authz.ts';
 import { rateLimit } from '../plugins/rate-limit.ts';
@@ -103,6 +104,8 @@ async function emptyAccount(tx: Tx, userId: string) {
   // and one after reads the emptied copy. (A restore also leaves out what a
   // deleted account did as a person, whatever the copy says.)
   await forgetInTrash(tx, userId);
+  // A person field naming them is cleared on every board: the person it named is gone.
+  await forgetPersonInFields(tx, userId);
   const [account] = await tx
     .select({ avatarKind: users.avatarKind, avatarRef: users.avatarRef })
     .from(users)

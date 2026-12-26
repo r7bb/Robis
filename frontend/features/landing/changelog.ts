@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Boards can have their own fields',
+    brief:
+      'A board can now keep fields of its own on every issue, such as a customer tier, a sprint goal, a reviewer or a link to a design.',
+    summary:
+      'Fields, in a board’s actions, lists the board’s fields and adds new ones: text, a number (with an optional lowest and highest), one choice or several (each choice with a colour), a date, a person in the workspace, a tick box or a link. Whoever may change the board’s settings can name each, say what it is for, change it, move it up or down and delete it; deleting says first how many issues have a value for it. On the issue page and in the peek, a Fields section under the properties shows each one, changed where it stands from the keyboard. Up to two fields can be shown on the board’s cards, and the table gets a column for each. A field marked as needed before Done stops a person moving an issue to Done while it is empty, and a change can fill it and finish the issue at once; Robis’s own moves and rules are not held up. An issue’s history says what changed (“set Customer tier to Gold”), giving a choice, number or date by its words and only the field’s name for a person, text or a link. Values travel with the issue’s update, offline too, come back with an issue from the Trash, and are carried by the workspace export and import (a person field is left out of an import). When an account is deleted, every person field naming it is cleared. Up to 25 fields a board and 50 choices a field. In English and Spanish.',
+    checked:
+      'A new test checks, without a database, what each kind of value may be, that a choice taken off leaves every value, the order, the two on the cards, the settings form and what it sends, how each change reads in the history and the trail, what an open board reads again, and that an issue back from the Trash keeps its values for fields still there and loses a person no longer a member; the offline engine’s tests check that values set on the device show at once and queued edits merge field by field. A new database test checks adding, changing, ordering and deleting fields, the limits, that another workspace’s field is not found and another board’s is refused, each kind’s values, listing by a choice, a person or a tick, that a person must be a member, that a required field stops a move to Done, values back from the Trash, that a guest cannot manage them or set a value, and that a deleted account leaves every person field; it runs in CI. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass.',
+    feature: {
+      name: 'Board fields',
+      where: 'A board’s actions: Fields; the issue page and peek: Fields',
+      layers: [
+        'Screen: the Fields panel (add, change, order, delete); the Fields section on the issue page and peek; two fields on the cards; a table column for each',
+        'API: GET, POST and PUT order under /workspaces/:workspaceId/projects/:projectId/fields, PATCH and DELETE /workspaces/:workspaceId/fields/:fieldId; an issue’s fields on its list, page, create and edit, and the list filtered by field and fieldValue',
+        'Database: board_fields and issue_field_values',
+      ],
+    },
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'A board can ask for approval before work counts as done',
     brief:
       'An admin can set a board to ask for approval: work moved to Done waits in In review until an approver approves it or sends it back with a reason.',

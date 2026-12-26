@@ -8,6 +8,7 @@ import {
   CYCLES_AHEAD_MAX,
   CYCLES_AHEAD_MIN,
 } from './auto-cycles.ts';
+import { BOARD_FIELDS_MAX, fieldValueInput, NO_FIELD_VALUE } from './board-fields.ts';
 import { canonicalZone, isTimeZone, MEETING_REPEAT_MAX } from './calendar.ts';
 import { signupTermsVersion } from './consent.ts';
 import { DOCUMENT_KINDS, ISSUE_PRIORITIES, ISSUE_STATUSES } from './domain.ts';
@@ -302,6 +303,17 @@ const estimateSchema = z.number().int().min(1).max(ESTIMATE_MINUTES_MAX);
  */
 const estimatePointsSchema = z.literal([...ESTIMATE_POINTS]);
 
+/**
+ * Values for a board's own fields, by field id: each checked against its
+ * field by the API (board-fields.ts); null, or an empty value, clears one.
+ */
+const issueFieldsInput = z
+  .record(uuid, fieldValueInput.nullable())
+  .refine(
+    (fields) => Object.keys(fields).length <= BOARD_FIELDS_MAX,
+    `A board keeps at most ${BOARD_FIELDS_MAX} fields`,
+  );
+
 export const createIssueSchema = z.object({
   /**
    * Optional client-generated id. An offline client must be able to name an
@@ -332,6 +344,12 @@ export const createIssueSchema = z.object({
    * only where the project has triage on, and ignored otherwise.
    */
   triage: z.boolean().optional(),
+  /**
+   * Values for its board's own fields (board-fields.ts), by field id: set
+   * as it is filed, so one filed straight into Done may carry what its
+   * required fields need.
+   */
+  fields: issueFieldsInput.optional(),
 });
 export type CreateIssueInput = z.infer<typeof createIssueSchema>;
 
@@ -368,6 +386,12 @@ export const updateIssueSchema = z
     milestoneId: uuid.nullable(),
     /** The release it is part of, one not yet shipped, or null for none. */
     releaseId: uuid.nullable(),
+    /**
+     * Values for its board's own fields, by field id; null clears one. Those
+     * left out stay as they are. A required field left empty stops a move to
+     * Done (400 `field_required`).
+     */
+    fields: issueFieldsInput,
   })
   .partial()
   .refine((v) => Object.keys(v).length > 0, { message: 'No fields to update' });
@@ -438,6 +462,13 @@ export const listIssuesQuerySchema = boardFilterSchema.extend({
    * stable regardless of what else is written.
    */
   cursor: z.string().max(200).optional(),
+  /**
+   * Only issues with this value for one of the board's own fields: a
+   * select, multi select, person or checkbox field (`fieldValue` a choice's
+   * id, a person's id, or `true` or `false`), or `none` for no value.
+   */
+  field: uuid.optional(),
+  fieldValue: z.union([uuid, z.enum(['true', 'false', NO_FIELD_VALUE])]).optional(),
 });
 
 export const createCommentSchema = z.object({

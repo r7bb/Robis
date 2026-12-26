@@ -24,7 +24,7 @@ export const ACTIONS = {
   deleteMilestone: 'project:update',
   /** Say what a board is for: its description under its name. */
   describeBoard: 'project:update',
-  /** Set how a board's issues behave: close a parent once every sub-issue is done, its own statuses. */
+  /** Set how a board's issues behave: close a parent once every sub-issue is done, its own statuses and fields. */
   setBoardRules: 'project:update',
   /** Ask for approval before work counts as done, and choose who approves: an admin's. */
   setApproval: APPROVAL_SETTING_PERMISSION,

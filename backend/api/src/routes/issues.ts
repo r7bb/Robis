@@ -72,6 +72,13 @@ import { serve, shape } from '../contract.ts';
 import { ApiError } from '../errors.ts';
 import { askerOf, tellApprovers } from '../issues/approval.ts';
 import { queueBoardArrival } from '../issues/board-arrival.ts';
+import {
+  assertRequiredFilled,
+  fieldFilterCondition,
+  fieldValuesOf,
+  fieldValuesSql,
+  writeFieldValues,
+} from '../issues/field-values.ts';
 import { statusSinceSql, stuckCondition } from '../issues/status-since.ts';
 import { statusHistory } from '../issues/status-times.ts';
 import { waitingSql } from '../issues/waiting.ts';
@@ -561,6 +568,20 @@ export async function issueRoutes(
         query.today,
         project.estimateScale,
       );
+      if (Boolean(query.field) !== Boolean(query.fieldValue)) {
+        throw ApiError.badRequest('Name both the field and the value to list by', 'bad_field');
+      }
+      if (query.field && query.fieldValue) {
+        filters.push(
+          await fieldFilterCondition(
+            db,
+            { workspaceId, projectId: project.id },
+            issues.id,
+            query.field,
+            query.fieldValue,
+          ),
+        );
+      }
 
       /*
        * Keyset paging: take rows strictly "after" the cursor in the sort
@@ -624,6 +645,8 @@ export async function issueRoutes(
           >`coalesce((select array_agg(cr.customer_id order by cr.created_at, cr.customer_id) from ${customerRequests} cr where cr.issue_id = ${issues.id}), '{}')`,
           statusSince: statusSinceSql(),
           completedAt: issues.completedAt,
+          // Its values for the board's own fields, by the table's key.
+          fields: fieldValuesSql(issues.id),
           // Read to count its checklist for the card; the words stay here.
           description: issues.description,
         })
@@ -673,16 +696,28 @@ export async function issueRoutes(
       if (input.assigneeId) await assertAssignable(db, workspaceId, input.assigneeId);
 
       return withIdempotency(db, request, reply, 201, async () => {
-        const issue = await db.transaction((tx) =>
-          fileIssue(tx, auditActor(request), {
+        const issue = await db.transaction(async (tx) => {
+          const filed = await fileIssue(tx, auditActor(request), {
             user,
             workspaceId,
             projectId,
             input,
             toTriage,
             onlyTriage: suggesting,
-          }),
-        );
+          });
+          // Its fields' values, set as it is filed: its filing is their history.
+          const at = { workspaceId, projectId: filed.projectId, issueId: filed.id };
+          const where = { ...at, issueKey: filed.key, title: filed.title, record: false };
+          await writeFieldValues(tx, auditActor(request), where, input.fields);
+          // Filed as Done, or as Done held for approval: its required fields first.
+          if ((filed.status === 'DONE' || filed.approvalAskedAt) && !filed.triageEnteredAt) {
+            await assertRequiredFilled(tx, at);
+          }
+          return {
+            ...filed,
+            fields: input.fields ? await fieldValuesOf(tx, workspaceId, filed.id) : {},
+          };
+        });
 
         await publishEvent(db, {
           type: 'issue.created',
@@ -719,6 +754,7 @@ export async function issueRoutes(
         projectKey: project.key,
       });
       const history = await statusHistory(db, issue);
+      const fields = await fieldValuesOf(db, workspaceId, issueId);
 
       return {
         issue: {
@@ -727,6 +763,7 @@ export async function issueRoutes(
           labelIds: tagged.map((t) => t.labelId),
           ...relatives,
           ...history,
+          fields,
         },
       };
     },
@@ -773,11 +810,13 @@ export async function issueRoutes(
               issueKey: `${project.key}-${before.number}`,
               title: before.title,
               previous: before,
+              checkRequired: true,
             });
           })
           .catch((error: unknown) => {
             throw removedMeanwhile(input, error);
           });
+        const fields = await fieldValuesOf(db, workspaceId, issueId);
 
         await publishEvent(db, {
           type: 'issue.updated',
@@ -789,7 +828,7 @@ export async function issueRoutes(
 
         // With its key, as the other issue answers have it.
         return shape(contracts['issues.update'], {
-          issue: { ...updated, key: `${project.key}-${updated.number}` },
+          issue: { ...updated, key: `${project.key}-${updated.number}`, fields },
         });
       });
     },

@@ -260,6 +260,7 @@ describe('an issue back from the Trash', () => {
     releases: new Set(),
     customers: new Set(),
     threads: new Set(),
+    fields: new Map(),
     requestForms: new Set(),
   });
   const snapshot = {

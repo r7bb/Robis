@@ -43,6 +43,7 @@ import { CustomerRequests } from './customer-requests.tsx';
 import { ChecklistDescription } from './description-checklist.tsx';
 import { DescriptionEditor } from './description-editor.tsx';
 import { DuplicateIssue, useDuplicateIssue } from './duplicate-issue.tsx';
+import { IssueFields } from './issue-fields.tsx';
 import { IssueHistory } from './issue-history.tsx';
 import { IssueInChat } from './issue-in-chat.tsx';
 import { IssueProperties } from './issue-properties.tsx';
@@ -281,6 +282,14 @@ export function IssueDetail({
                 onDue={(dueOn) => update.mutateAsync({ dueOn })}
               />
             </PropertiesFold>
+            <IssueFields
+              workspaceId={workspaceId}
+              projectId={data.projectId}
+              values={data.fields}
+              role={role}
+              members={members.data?.members}
+              onChange={(fieldId, value) => update.mutate({ fields: { [fieldId]: value } })}
+            />
             {update.isError && (
               <p role="alert" className="mt-2 px-2 text-sm text-danger-soft">
                 {(update.error as Error).message}

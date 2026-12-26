@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { fieldValueOutput } from '../board-fields.ts';
 import { ISSUE_PRIORITIES, ISSUE_STATUSES, USER_KINDS } from '../domain.ts';
 import { MESSAGE_REACTIONS } from '../limits.ts';
 import { SUB_ISSUES_FROM_LIST_MAX } from '../list-items.ts';
@@ -69,6 +70,8 @@ const issue = z.object({
   approvalAskedAt: timestamp.nullable().default(null),
   /** Who moved it to Done, while it waits for approval. */
   approvalAskedBy: uuid.nullable().default(null),
+  /** Its values for its board's own fields, by field id; a field with none is left out. */
+  fields: z.record(z.string(), fieldValueOutput).default({}),
   createdBy: uuid,
   createdAt: timestamp,
   updatedAt: timestamp,
@@ -166,6 +169,7 @@ export const issueContracts = {
             releaseId: true,
             carriedOver: true,
             approvalAskedAt: true,
+            fields: true,
             createdAt: true,
             updatedAt: true,
           })

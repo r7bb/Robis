@@ -1,3 +1,6 @@
+import { type BoardFieldLike, keptFieldValue } from './board-fields.ts';
+import { isUuid } from './uuid.ts';
+
 /**
  * The Trash: a deleted issue waits here for `TRASH_KEEP_DAYS`, whole, so a
  * member can bring it back; after that it is gone for good.
@@ -5,8 +8,8 @@
  * What is kept is a snapshot of the issue's row and of the rows that hang
  * off it and would go with it: its comments (with their mentions and
  * reactions), files, labels, watchers, stars, waiting-on and related
- * links, customer requests, time logged, chat thread links, pull requests
- * and import marks, and which issues were its sub-issues or its copies.
+ * links, customer requests, time logged, chat thread links, pull requests,
+ * import marks and its values for its board's own fields, and which issues were its sub-issues or its copies.
  * Each row is kept as Postgres wrote it (`to_jsonb`), column names and all.
  *
  * Bringing one back keeps what still makes sense: a label, person, cycle,
@@ -45,6 +48,8 @@ export type IssueSnapshot = {
   threadLinks: readonly SnapshotRow[];
   pullRequests: readonly SnapshotRow[];
   imports: readonly SnapshotRow[];
+  /** Its values for its board's own fields; absent from copies taken before boards had them. */
+  fieldValues?: readonly SnapshotRow[];
   /** Its sub-issues, left standing on their own when it went. */
   subIssueIds: readonly string[];
   /** Issues marked copies of it, unmarked when it went. */
@@ -67,6 +72,7 @@ export const SNAPSHOT_LISTS = [
   'threadLinks',
   'pullRequests',
   'imports',
+  'fieldValues',
 ] as const;
 export type SnapshotList = (typeof SNAPSHOT_LISTS)[number];
 
@@ -88,6 +94,8 @@ export type SnapshotReferences = {
   customers: string[];
   threads: string[];
   requestForms: string[];
+  /** Its board's own fields it had values for. */
+  fields: string[];
 };
 
 const unique = (values: readonly (string | null)[]) => [
@@ -115,6 +123,10 @@ export function snapshotReferences(snapshot: IssueSnapshot): SnapshotReferences 
       ...snapshot.stars.map((s) => str(s, 'user_id')),
       ...snapshot.timeEntries.map((t) => str(t, 'user_id')),
       ...snapshot.threadLinks.map((t) => str(t, 'linked_by')),
+      // A person field's value is a person's id: asked about with the rest.
+      ...(snapshot.fieldValues ?? []).map((v) =>
+        typeof v.value === 'string' && isUuid(v.value) ? v.value : null,
+      ),
     ]),
     labels: unique(snapshot.labels.map((l) => str(l, 'label_id'))),
     issues: unique([
@@ -131,6 +143,7 @@ export function snapshotReferences(snapshot: IssueSnapshot): SnapshotReferences 
     customers: unique(snapshot.customerRequests.map((r) => str(r, 'customer_id'))),
     threads: unique(snapshot.threadLinks.map((t) => str(t, 'thread_id'))),
     requestForms: unique([str(issue, 'request_form_id')]),
+    fields: unique((snapshot.fieldValues ?? []).map((v) => str(v, 'field_id'))),
   };
 }
 
@@ -170,6 +183,8 @@ export type RestoreFacts = {
   customers: ReadonlySet<string>;
   threads: ReadonlySet<string>;
   requestForms: ReadonlySet<string>;
+  /** Its board's own fields still there, as they are now. */
+  fields: ReadonlyMap<string, BoardFieldLike>;
 };
 
 /** The rows to write back, table by table, and the links to mend on other issues. */
@@ -232,6 +247,22 @@ function linksBack(
 }
 
 /**
+ * Its values for fields its board still has, as each field is now: a
+ * choice taken off since goes, and a person no longer a member is left out.
+ */
+function fieldValuesBack(rows: readonly SnapshotRow[], facts: RestoreFacts): SnapshotRow[] {
+  return rows.flatMap((row) => {
+    const field = facts.fields.get(str(row, 'field_id') ?? '');
+    const value = field ? keptFieldValue(field, row.value) : null;
+    if (!field || value === null) return [];
+    if (field.kind === 'person' && !(typeof value === 'string' && facts.members.has(value))) {
+      return [];
+    }
+    return [{ ...row, value }];
+  });
+}
+
+/**
  * Decide what comes back with an issue: every row whose references still
  * stand, references that may be cleared cleared, and the rest left out.
  * Comments come back whole while their author's account exists (it always
@@ -287,6 +318,7 @@ export function planRestore(snapshot: IssueSnapshot, facts: RestoreFacts): Resto
       imports: snapshot.imports.filter(
         (row) => str(row, 'project_id') === str(snapshot.issue, 'project_id'),
       ),
+      fieldValues: fieldValuesBack(snapshot.fieldValues ?? [], facts),
     },
     reattachSubIssues: snapshot.subIssueIds.filter((id) => facts.freeSubIssues.has(id)),
     remarkDuplicates: snapshot.duplicateIds.filter((id) => facts.freeDuplicates.has(id)),
@@ -301,7 +333,8 @@ export function snapshotFileKeys(snapshot: IssueSnapshot): string[] {
 /**
  * A snapshot with one person's own marks taken out, as deleting their
  * account takes them out of the live tables: their watches, stars and
- * reactions go, and the notes on time they logged. Their comments stay,
+ * reactions go, the notes on time they logged, and any person field
+ * naming them. Their comments stay,
  * as they do on issues not in the Trash.
  */
 export function forgetPersonInSnapshot(snapshot: IssueSnapshot, userId: string): IssueSnapshot {
@@ -312,6 +345,8 @@ export function forgetPersonInSnapshot(snapshot: IssueSnapshot, userId: string):
     stars: snapshot.stars.filter(notTheirs),
     commentReactions: snapshot.commentReactions.filter(notTheirs),
     timeEntries: snapshot.timeEntries.map((t) => (notTheirs(t) ? t : { ...t, note: null })),
+    // A person field naming them is cleared, as on live issues.
+    fieldValues: (snapshot.fieldValues ?? []).filter((v) => v.value !== userId),
   };
 }
 

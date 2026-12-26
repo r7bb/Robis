@@ -1,0 +1,74 @@
+'use client';
+
+import type { FieldValue, FieldValues, Role } from '@robis/shared';
+import { useId } from 'react';
+import type { Member } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
+import { may } from '../../lib/permissions.ts';
+import { useBoardFields } from '../board/use-board-fields.ts';
+import { FieldEditor } from './field-editors.tsx';
+import { VALUE_CELL } from './property-look.ts';
+
+/**
+ * An issue's values for its board's own fields, under its properties, each
+ * changed where it stands. A board with none shows nothing here; one
+ * required before Done says so beside its name.
+ */
+export function IssueFields({
+  workspaceId,
+  projectId,
+  values,
+  role,
+  members,
+  onChange,
+}: {
+  workspaceId: string;
+  projectId: string;
+  values: FieldValues;
+  role: Role | undefined;
+  members: readonly Member[] | undefined;
+  onChange: (fieldId: string, value: FieldValue | null) => void;
+}) {
+  const { t } = useT();
+  const headingId = useId();
+  const { fields } = useBoardFields(workspaceId, projectId);
+  if (fields.length === 0) return null;
+  const canEdit = may(role, 'editIssue');
+  return (
+    <section aria-labelledby={headingId} className="mt-4 border-t border-line/60 pt-3">
+      <h3 id={headingId} className="mb-1 px-2 text-xs font-medium text-muted">
+        {t('fields.heading')}
+      </h3>
+      <dl className="grid gap-y-0.5">
+        {fields.map((field) => (
+          <div
+            key={field.id}
+            className="grid min-h-8 grid-cols-[6rem_minmax(0,1fr)] items-start gap-x-2"
+          >
+            <dt
+              className="flex h-8 min-w-0 items-center gap-1 text-xs text-muted"
+              title={field.description ?? undefined}
+            >
+              <span className="truncate">{field.name}</span>
+              {field.required ? (
+                <span className="shrink-0 text-faint" title={t('fields.requiredHint')}>
+                  <span aria-hidden="true">*</span>
+                  <span className="sr-only">{t('fields.requiredHint')}</span>
+                </span>
+              ) : null}
+            </dt>
+            <dd className={`min-w-0 ${VALUE_CELL}`}>
+              <FieldEditor
+                field={field}
+                value={values[field.id]}
+                canEdit={canEdit}
+                members={members}
+                onChange={(value) => onChange(field.id, value)}
+              />
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}

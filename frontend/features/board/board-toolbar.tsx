@@ -18,6 +18,7 @@ import { CloseParentPanel } from './close-parent-panel.tsx';
 import { DeleteBoard } from './delete-board.tsx';
 import { EstimateScalePanel } from './estimate-scale-panel.tsx';
 import { ExportTime } from './export-time.tsx';
+import { FieldsPanel } from './fields-panel.tsx';
 import { RepeatsPanel } from './repeats-panel.tsx';
 import { SaveBoardTemplate } from './save-board-template.tsx';
 import { StatesPanel } from './states-panel.tsx';
@@ -123,6 +124,11 @@ export function BoardToolbar({
         <TemplatesPanel workspaceId={workspaceId} projectId={projectId} role={role} />
         <RepeatsPanel workspaceId={workspaceId} projectId={projectId} allowed={canCreate} />
         <StatesPanel
+          workspaceId={workspaceId}
+          projectId={projectId}
+          allowed={may(role, 'setBoardRules')}
+        />
+        <FieldsPanel
           workspaceId={workspaceId}
           projectId={projectId}
           allowed={may(role, 'setBoardRules')}

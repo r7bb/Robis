@@ -22,6 +22,7 @@ import { and, eq } from 'drizzle-orm';
 import { ApiError } from '../errors.ts';
 import { tellApprovers, withApproval } from '../issues/approval.ts';
 import { closeFinishedParents, holdParent } from '../issues/close-parent.ts';
+import { assertRequiredFilled, writeFieldValues } from '../issues/field-values.ts';
 import { moveToTrash } from '../issues/trash-snapshot.ts';
 import { heldState, stateNameOf } from './board-states.ts';
 
@@ -111,7 +112,10 @@ const DECIDED_IN_TRIAGE = [
   'position',
 ] as const satisfies readonly (keyof UpdateIssueInput)[];
 
-function assertNotPlanningTriage(triageEnteredAt: Date | null, input: UpdateIssueInput) {
+/** An edit to the issue's own columns: its board's fields' values are written apart. */
+type ColumnsInput = Omit<UpdateIssueInput, 'fields'>;
+
+function assertNotPlanningTriage(triageEnteredAt: Date | null, input: ColumnsInput) {
   if (!triageEnteredAt) return;
   if (DECIDED_IN_TRIAGE.some((field) => input[field] !== undefined)) {
     throw ApiError.conflict(
@@ -143,6 +147,12 @@ export type IssueUpdate = {
    * board that asks for approval reaches Done rather than waiting in review.
    */
   approved?: boolean;
+  /**
+   * A person (or their client) moving it: a move to Done is refused while
+   * one of its board's required fields is empty. Robis's own moves and
+   * rules are not held up by it.
+   */
+  checkRequired?: boolean;
 };
 
 /**
@@ -191,8 +201,8 @@ async function withState(
   tx: Tx,
   workspaceId: string,
   current: { projectId: string; status: string; stateId: string | null },
-  input: UpdateIssueInput,
-): Promise<{ input: UpdateIssueInput; moved: { to: string | null } | null }> {
+  input: ColumnsInput,
+): Promise<{ input: ColumnsInput; moved: { to: string | null } | null }> {
   const { stateId } = input;
   if (stateId === undefined) {
     const leaves =
@@ -264,8 +274,9 @@ export async function applyIssueUpdate(tx: Tx, actor: AuditActor, update: IssueU
     .for('update');
 
   if (!current) throw ApiError.notFound('Issue not found');
-  assertNotPlanningTriage(current.triageEnteredAt, update.input);
-  const stated = await withState(tx, workspaceId, current, update.input);
+  const { fields: fieldChanges, ...asked } = update.input;
+  assertNotPlanningTriage(current.triageEnteredAt, asked);
+  const stated = await withState(tx, workspaceId, current, asked);
   // On a board that asks for approval, Done waits in review for an approver.
   const approval = await withApproval(
     tx,
@@ -299,24 +310,38 @@ export async function applyIssueUpdate(tx: Tx, actor: AuditActor, update: IssueU
     .where(and(eq(issues.id, issueId), eq(issues.workspaceId, workspaceId)))
     .returning();
 
-  await recordAudit(tx, actor, {
-    workspaceId,
-    entityType: 'issue',
-    entityId: issueId,
-    eventType: statusChanged ? 'issue.status_changed' : 'issue.updated',
-    payload: {
-      key: update.issueKey,
-      title: update.title,
-      fields: Object.keys(input),
-      ...(statusChanged ? { from: current.status, to: input.status } : {}),
-      ...(await stateMoveFacts(tx, workspaceId, current, moved, statusChanged)),
-      ...(approval.held ? { reason: APPROVAL_REASON } : {}),
-      ...(update.approved ? { approved: true } : {}),
-      ...update.why,
-    },
-  });
+  // An edit of its fields' values alone is recorded field by field below.
+  if (Object.keys(input).length > 0) {
+    await recordAudit(tx, actor, {
+      workspaceId,
+      entityType: 'issue',
+      entityId: issueId,
+      eventType: statusChanged ? 'issue.status_changed' : 'issue.updated',
+      payload: {
+        key: update.issueKey,
+        title: update.title,
+        fields: Object.keys(input),
+        ...(statusChanged ? { from: current.status, to: input.status } : {}),
+        ...(await stateMoveFacts(tx, workspaceId, current, moved, statusChanged)),
+        ...(approval.held ? { reason: APPROVAL_REASON } : {}),
+        ...(update.approved ? { approved: true } : {}),
+        ...update.why,
+      },
+    });
+  }
 
   if (!row) throw ApiError.notFound('Issue not found');
+  const at = { workspaceId, projectId: current.projectId, issueId };
+  await writeFieldValues(
+    tx,
+    actor,
+    { ...at, issueKey: update.issueKey, title: update.title },
+    fieldChanges,
+  );
+  // Asked for Done (held for approval or not), its required fields must be filled.
+  if (update.checkRequired && stated.input.status === 'DONE' && current.status !== 'DONE') {
+    await assertRequiredFilled(tx, at);
+  }
   if (approval.asked && approval.marks.approvalAskedAt) {
     await tellApprovers(tx, actor, {
       workspaceId,

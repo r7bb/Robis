@@ -42,6 +42,20 @@ export function useMemberAvatars(): ReadonlyMap<string, Avatar> {
   );
 }
 
+const NO_NAMES: ReadonlyMap<string, string> = new Map();
+
+/** Every member's name in the current workspace, by user id: a person field on a card. */
+export function useMemberNames(): ReadonlyMap<string, string> {
+  const members = useMembersHere();
+  return useMemo(
+    () =>
+      members.data
+        ? new Map(members.data.members.map((member) => [member.userId, member.name]))
+        : NO_NAMES,
+    [members.data],
+  );
+}
+
 /**
  * Every member's days away in the current workspace, by user id; only those
  * with some. Members only: the list leaves them out for a guest.

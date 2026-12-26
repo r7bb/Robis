@@ -11,6 +11,7 @@ import {
   type Tx,
 } from '@robis/database';
 import {
+  type BoardFieldLike,
   dueDateSchema,
   type EstimatePoints,
   ISSUE_LABELS_MAX,
@@ -19,7 +20,9 @@ import {
 } from '@robis/shared';
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import { ApiError } from '../errors.ts';
+import { writeFieldValues } from '../issues/field-values.ts';
 import { fileIssue } from '../routes/issues.ts';
+import { importedValues, importFields } from './fields.ts';
 import { IMPORT_MAX_ISSUES, type ImportedIssue } from './model.ts';
 import { importStateIds, stateKey } from './states.ts';
 
@@ -143,6 +146,8 @@ type Target = {
   stateIds: Map<string, string>;
   members: ReadonlyMap<string, string>;
   points: boolean;
+  /** The board's own fields by lower-case name. */
+  fields: Map<string, BoardFieldLike>;
 };
 
 /** A due day the board can hold. */
@@ -188,6 +193,19 @@ async function fileOne(tx: Tx, actor: AuditActor, target: Target, issue: Importe
       .set(later)
       .where(and(eq(issues.id, created.id), eq(issues.workspaceId, workspaceId)));
   }
+  await writeFieldValues(
+    tx,
+    actor,
+    {
+      workspaceId,
+      projectId,
+      issueId: created.id,
+      issueKey: created.key,
+      title: created.title,
+      record: false,
+    },
+    importedValues(issue, target.fields),
+  );
   const labelRows = [
     ...new Set(
       issue.labels.map((l) => target.labelIds.get(l.name.slice(0, LABEL_MAX).trim().toLowerCase())),
@@ -253,6 +271,7 @@ export async function applyImport(
     const stateIds = await importStateIds(tx, { workspaceId, projectId }, fresh, {
       make: options.makeStates ?? true,
     });
+    const fields = await importFields(tx, { workspaceId, projectId }, fresh);
     const target: Target = {
       workspaceId,
       projectId,
@@ -261,6 +280,7 @@ export async function applyImport(
       stateIds,
       members: options.members ?? new Map(),
       points: options.points ?? false,
+      fields,
     };
     let commentCount = 0;
     // Last first, so the board reads them in the source's order from the top.

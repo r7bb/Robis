@@ -1,8 +1,15 @@
-import { BOARD_STATE_NAME_MAX, ISSUE_PRIORITIES, ISSUE_STATUSES } from '@robis/shared';
+import {
+  BOARD_FIELD_KINDS,
+  BOARD_FIELD_NAME_MAX,
+  BOARD_STATE_NAME_MAX,
+  ISSUE_PRIORITIES,
+  ISSUE_STATUSES,
+} from '@robis/shared';
 import { readZip, ZipError } from '@robis/storage';
 import { z } from 'zod';
 import {
   colourFrom,
+  type ImportedFieldValue,
   type ImportedIssue,
   type ImportProblem,
   PROBLEMS_KEPT,
@@ -39,6 +46,16 @@ const stateLine = z.object({
   name: z.string().trim().min(1).max(BOARD_STATE_NAME_MAX),
   colour: z.unknown(),
 });
+const fieldLine = z.object({
+  id: z.string(),
+  name: z.string().trim().min(1).max(BOARD_FIELD_NAME_MAX),
+  kind: z.enum(BOARD_FIELD_KINDS),
+  description: z.string().nullable().optional(),
+  options: z.array(z.object({ id: z.string(), name: z.string(), colour: z.unknown() })).optional(),
+  numberMin: z.number().nullable().optional(),
+  numberMax: z.number().nullable().optional(),
+});
+const fieldValueLine = z.object({ issueId: z.string(), fieldId: z.string(), value: z.unknown() });
 const labelLine = z.object({
   id: z.string(),
   name: z.string().trim().min(1).max(40),
@@ -52,6 +69,43 @@ const commentLine = z.object({
 });
 
 export class NotAnExport extends Error {}
+
+/** A value as it travels: a choice by its name, several by theirs; a person not at all. */
+function portable(field: z.infer<typeof fieldLine>, value: unknown): unknown {
+  const nameOf = (id: unknown) => field.options?.find((o) => o.id === id)?.name;
+  if (field.kind === 'person') return undefined;
+  if (field.kind === 'select') return nameOf(value);
+  if (field.kind === 'multi_select') {
+    return Array.isArray(value) ? value.map(nameOf).filter((n) => n !== undefined) : undefined;
+  }
+  return value;
+}
+
+/** Each issue's values for its board's fields, by the issue's id in the export. */
+function issueFieldValues(files: Map<string, string>, problems: ImportProblem[]) {
+  const fieldsById = new Map(
+    lines(files, 'board-fields.jsonl', fieldLine, problems).map((f) => [f.id, f]),
+  );
+  const out = new Map<string, ImportedFieldValue[]>();
+  for (const row of lines(files, 'issue-field-values.jsonl', fieldValueLine, problems)) {
+    const field = fieldsById.get(row.fieldId);
+    const value = field ? portable(field, row.value) : undefined;
+    if (!field || value === undefined) continue;
+    const imported: ImportedFieldValue = {
+      field: {
+        name: field.name,
+        kind: field.kind,
+        description: field.description ?? null,
+        options: (field.options ?? []).map((o) => ({ name: o.name, colour: colourFrom(o.colour) })),
+        min: field.numberMin ?? null,
+        max: field.numberMax ?? null,
+      },
+      value,
+    };
+    out.set(row.issueId, [...(out.get(row.issueId) ?? []), imported]);
+  }
+  return out;
+}
 
 function lines<T>(
   files: Map<string, string>,
@@ -128,6 +182,7 @@ export function robisIssues(archive: Uint8Array): {
       ? { name: state.name, colour: colourFrom(state.colour) }
       : null;
   };
+  const fieldsOf = issueFieldValues(files, problems);
   const commentsOf = new Map<string, { body: string; at: string }[]>();
   for (const comment of lines(files, 'comments.jsonl', commentLine, problems)) {
     const list = commentsOf.get(comment.issueId) ?? [];
@@ -145,6 +200,7 @@ export function robisIssues(archive: Uint8Array): {
       priority: issue.priority,
       labels: labelsOf.get(issue.id) ?? [],
       state: stateOf(issue),
+      fields: fieldsOf.get(issue.id) ?? [],
       comments: (commentsOf.get(issue.id) ?? [])
         .sort((a, b) => a.at.localeCompare(b.at))
         .map((c) => c.body),

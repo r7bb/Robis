@@ -1,4 +1,4 @@
-import type { IssuePriority, IssueStatus } from '@robis/shared';
+import type { FieldChanges, IssuePriority, IssueStatus } from '@robis/shared';
 import { STORE_QUEUE, type StorageAdapter } from './storage.ts';
 
 /**
@@ -41,6 +41,8 @@ export type QueuedMutation =
         stateId: string | null;
         priority: IssuePriority;
         position: string;
+        /** Values for its board's own fields, by field id; null clears one. */
+        fields: FieldChanges;
       }>;
       /** `updatedAt` of the row this edit was based on, for conflict detection. */
       baseUpdatedAt: string | null;

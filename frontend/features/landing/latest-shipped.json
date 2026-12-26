@@ -2,6 +2,13 @@
   {
     "date": "2026-12-26",
     "area": "Product",
+    "title": "Boards can have their own fields",
+    "brief": "A board can now keep fields of its own on every issue, such as a customer tier, a sprint goal, a reviewer or a link to a design.",
+    "slug": "boards-can-have-their-own-fields"
+  },
+  {
+    "date": "2026-12-26",
+    "area": "Product",
     "title": "A board can ask for approval before work counts as done",
     "brief": "An admin can set a board to ask for approval: work moved to Done waits in In review until an approver approves it or sends it back with a reason.",
     "slug": "a-board-can-ask-for-approval-before-work-counts-as-done"
@@ -12,12 +19,5 @@
     "title": "Hill charts for a board’s milestones",
     "brief": "A board can now show its milestones as dots on a hill: uphill while the work is still being figured out, downhill once it is being made, with where each dot was a week ago.",
     "slug": "hill-charts-for-a-boards-milestones"
-  },
-  {
-    "date": "2026-12-26",
-    "area": "Product",
-    "title": "Share a doc by link, and keep drafts to yourself",
-    "brief": "Let anyone with a link read a document, without an account, and start a document as Only me so nobody else sees it until you publish it.",
-    "slug": "share-a-doc-by-link-and-keep-drafts-to-yourself"
   }
 ]

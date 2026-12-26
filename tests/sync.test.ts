@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from 'bun:test';
-import { positionBetween } from '@robis/shared';
+import { applyFieldChanges, type FieldChanges, positionBetween } from '@robis/shared';
 import {
   type LocalIssue,
   MemoryAdapter,
@@ -121,7 +121,7 @@ class FakeTransport implements SyncTransport {
   async updateIssue(
     _workspaceId: string,
     issueId: string,
-    body: Partial<LocalIssue>,
+    { fields, ...body }: Partial<Omit<LocalIssue, 'fields'>> & { fields?: FieldChanges },
     idempotencyKey: string,
     queuedForMs?: number,
   ) {
@@ -143,6 +143,7 @@ class FakeTransport implements SyncTransport {
             approvalAskedAt: new Date(clock).toISOString(),
           }
         : {}),
+      ...(fields ? { fields: applyFieldChanges(current.fields, fields) } : {}),
       updatedAt: new Date(tick()).toISOString(),
     };
     this.serverIssues.set(issueId, issue);
@@ -549,6 +550,40 @@ describe('a board that asks for approval', () => {
     expect(kept?.completedAt ?? null).toBeNull();
     // Nothing left queued to send again.
     expect((await engine.flush()).flushed).toBe(0);
+  });
+});
+
+describe('a board’s own fields', () => {
+  const TIER = '00000000-0000-4000-8000-0000000000f1';
+  const GOAL = '00000000-0000-4000-8000-0000000000f2';
+
+  test('values set offline show at once, and queued edits merge field by field', async () => {
+    const created = await engine.createIssue(WORKSPACE, PROJECT, { title: 'Ship it' });
+    await engine.flush();
+
+    const first = await engine.updateIssue(WORKSPACE, created.id, {
+      fields: { [TIER]: 'gold', [GOAL]: 'Launch' },
+    });
+    expect(first?.fields).toEqual({ [TIER]: 'gold', [GOAL]: 'Launch' });
+    // Cleared before the first synced: one queued edit, the later value winning.
+    const second = await engine.updateIssue(WORKSPACE, created.id, { fields: { [GOAL]: null } });
+    expect(second?.fields).toEqual({ [TIER]: 'gold' });
+    await engine.flush();
+
+    expect(transport.calls.filter((c) => c.method === 'update')).toHaveLength(1);
+    expect(transport.serverIssues.get(created.id)?.fields).toEqual({ [TIER]: 'gold' });
+  });
+
+  test('another edit queued after leaves the values asked for', async () => {
+    const created = await engine.createIssue(WORKSPACE, PROJECT, { title: 'Keep it' });
+    await engine.flush();
+    await engine.updateIssue(WORKSPACE, created.id, { fields: { [TIER]: 'gold' } });
+    await engine.updateIssue(WORKSPACE, created.id, { title: 'Keep it well' });
+    await engine.flush();
+    expect(transport.serverIssues.get(created.id)).toMatchObject({
+      title: 'Keep it well',
+      fields: { [TIER]: 'gold' },
+    });
   });
 });
 

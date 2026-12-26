@@ -14,6 +14,7 @@ const REASONS: Record<Reason, PluralKey> = {
   forbidden: 'bulk.reason.forbidden',
   unchanged: 'bulk.reason.unchanged',
   too_many_labels: 'bulk.reason.tooManyLabels',
+  field_required: 'bulk.reason.fieldRequired',
 };
 
 type Result = { changed: readonly string[]; skipped: readonly { id: string; reason: Reason }[] };

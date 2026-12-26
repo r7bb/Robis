@@ -1,6 +1,6 @@
 'use client';
 
-import type { Avatar as AvatarRef } from '@robis/shared';
+import type { Avatar as AvatarRef, BoardFieldLike } from '@robis/shared';
 import type { LocalIssue } from '@robis/sync';
 import type { KeyboardEvent, MouseEvent } from 'react';
 import type { Cycle } from '../cycles/use-cycles.ts';
@@ -30,6 +30,8 @@ export function OtherView({
   isSelected,
   onSelect,
   doneFold,
+  fields,
+  names,
 }: {
   workspaceId: string;
   views: ReturnType<typeof useBoardView>;
@@ -45,6 +47,10 @@ export function OtherView({
   onSelect: (id: string) => void;
   /** The table's older done rows, a click away (done-fold.ts); the timeline shows them all. */
   doneFold: DoneFoldState<unknown>;
+  /** The board's own fields, a table column each. */
+  fields: readonly BoardFieldLike[];
+  /** Members' names, for a person field's cells. */
+  names: ReadonlyMap<string, string>;
 }) {
   if (!ready) return null;
   if (views.view === 'table') {
@@ -71,6 +77,8 @@ export function OtherView({
           selecting={selecting}
           isSelected={isSelected}
           onSelect={onSelect}
+          fields={fields}
+          names={names}
         />
         <DoneFoldBelowTable fold={doneFold} />
       </>

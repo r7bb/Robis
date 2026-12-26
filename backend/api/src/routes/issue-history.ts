@@ -26,9 +26,23 @@ function readPayload(payload: string) {
       fields: names(parsed.fields),
       reason: text(parsed.reason),
       afterDays: whole(parsed.afterDays),
+      // One of its board's own fields set or cleared: which, of what kind, and to what in words.
+      field: text(parsed.field),
+      fieldKind: text(parsed.kind),
+      value: text(parsed.value),
     };
   } catch {
-    return { from: null, to: null, state: null, fields: [], reason: null, afterDays: null };
+    return {
+      from: null,
+      to: null,
+      state: null,
+      fields: [],
+      reason: null,
+      afterDays: null,
+      field: null,
+      fieldKind: null,
+      value: null,
+    };
   }
 }
 

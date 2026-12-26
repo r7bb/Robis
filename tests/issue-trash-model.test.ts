@@ -113,6 +113,7 @@ function facts(overrides: Partial<RestoreFacts> = {}): RestoreFacts {
     threads: new Set(),
     requestForms: new Set(),
     states: new Set(),
+    fields: new Map(),
     ...overrides,
   };
 }

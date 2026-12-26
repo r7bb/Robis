@@ -141,6 +141,13 @@ export function staleKeys(event: ServerEvent): unknown[][] {
         ['board-states', event.workspaceId, event.projectId],
         ['issues', event.workspaceId, event.projectId],
       ];
+    case 'board_fields.changed':
+      // The board's fields, its settings and the issue's Fields section; a
+      // field deleted, or a choice taken off, changes its issues' values.
+      return [
+        ['board-fields', event.workspaceId, event.projectId],
+        ['issues', event.workspaceId, event.projectId],
+      ];
     case 'cycle.changed':
       // Robis made the board's cycles or moved work on: its cycle line and cards.
       return [
@@ -187,6 +194,8 @@ export function concernsBoard(event: ServerEvent, projectId: string): boolean {
   if (event.type === 'milestone.changed') return event.projectId === projectId;
   // A status of the board's own deleted moves its cards to their category's own.
   if (event.type === 'board_states.changed') return event.projectId === projectId;
+  // A field deleted, or a choice taken off, changes values on its cards.
+  if (event.type === 'board_fields.changed') return event.projectId === projectId;
   // Automatic cycles made or work moved on: its cards may sit in another cycle.
   if (event.type === 'cycle.changed') return event.projectId === projectId;
   return (
@@ -208,6 +217,9 @@ export function concernsIssue(event: ServerEvent, issueId: string): boolean {
       return true;
     case 'board_states.changed':
       // Its board's own status may have been renamed or deleted.
+      return true;
+    case 'board_fields.changed':
+      // Its board's fields may have changed, and its values with them.
       return true;
     case 'issue.updated':
     case 'issue.deleted':

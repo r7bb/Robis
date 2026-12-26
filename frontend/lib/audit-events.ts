@@ -203,6 +203,23 @@ function milestoneUpdated(p: Payload, locale: Locale): string {
   return named(locale, 'audit.milestone.edited', name);
 }
 
+/** "renamed the field A to B", or that one of a board's own fields was changed. */
+function boardFieldUpdated(p: Payload, locale: Locale): string {
+  const name = text(p, 'name');
+  const from = text(p, 'from');
+  if (name && from && from !== name)
+    return say(locale, 'audit.board_field.renamed', { from, name });
+  return named(locale, 'audit.board_field.edited', name);
+}
+
+/** "set Customer tier on WEB-4", or plainly that the issue was edited. */
+function issueField(p: Payload, locale: Locale, key: MessageKey): string {
+  const field = text(p, 'field');
+  return field
+    ? say(locale, key, { field, issue: issueKey(p, locale) })
+    : say(locale, 'audit.issue.updated', { issue: issueKey(p, locale) });
+}
+
 /** "renamed the status A to B", or that one of a board's own statuses was changed. */
 function boardStateUpdated(p: Payload, locale: Locale): string {
   const name = text(p, 'name');
@@ -363,6 +380,10 @@ const WORK_PHRASES: Record<string, Phrase> = {
   'board_state.updated': boardStateUpdated,
   'board_state.reordered': fixed('audit.board_state.reordered'),
   'board_state.deleted': naming('audit.board_state.deleted'),
+  'board_field.created': naming('audit.board_field.created'),
+  'board_field.updated': boardFieldUpdated,
+  'board_field.reordered': fixed('audit.board_field.reordered'),
+  'board_field.deleted': naming('audit.board_field.deleted'),
   'automation.created': naming('audit.automation.created'),
   'automation.updated': naming('audit.automation.updated'),
   'automation.deleted': naming('audit.automation.deleted'),
@@ -514,6 +535,8 @@ const PHRASES: Record<string, Phrase> = {
       ? say(l, 'audit.issue.closed_untouched', { subject: issueKey(p, l), days: p.afterDays })
       : moved(p, l, 'audit.issue.status_changed', issueKey(p, l)),
   'issue.updated': (p, l) => say(l, 'audit.issue.updated', { issue: issueKey(p, l) }),
+  'issue.field_set': (p, l) => issueField(p, l, 'audit.issue.field_set'),
+  'issue.field_cleared': (p, l) => issueField(p, l, 'audit.issue.field_cleared'),
   'issue.deleted': (p, l) => issue(p, l, 'audit.issue.deleted'),
   'issue.restored': (p, l) => issue(p, l, 'audit.issue.restored'),
   'issue.approved': (p, l) => say(l, 'audit.issue.approved', { issue: issueKey(p, l) }),

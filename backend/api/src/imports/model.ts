@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import {
+  type BoardFieldKind,
   ESTIMATE_POINTS,
   ISSUE_PRIORITIES,
   ISSUE_STATUSES,
@@ -36,6 +37,26 @@ export type ImportedIssue = {
   parentKey?: string | null;
   blocksKeys?: string[];
   relatedKeys?: string[];
+  /** Its values for its board's own fields (a Robis export), each with its field. */
+  fields?: ImportedFieldValue[];
+};
+
+/**
+ * A field's value on its way in, with the field it belongs to: matched on
+ * the board by name and kind, made where it has none. A choice comes by its
+ * name; a person never does, as people in the source are not people here.
+ */
+export type ImportedFieldValue = {
+  field: {
+    name: string;
+    kind: BoardFieldKind;
+    description: string | null;
+    options: { name: string; colour: LabelColour | null }[];
+    min: number | null;
+    max: number | null;
+  };
+  /** As kept, but a choice by its name, several by theirs. */
+  value: unknown;
 };
 
 export type ImportProblem = { row: number; reason: string };

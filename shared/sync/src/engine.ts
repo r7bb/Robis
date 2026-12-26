@@ -1,4 +1,12 @@
-import { byPosition, type IssuePriority, type IssueStatus } from '@robis/shared';
+import {
+  applyFieldChanges,
+  byPosition,
+  type FieldChanges,
+  type FieldValues,
+  type IssuePriority,
+  type IssueStatus,
+  mergeFieldChanges,
+} from '@robis/shared';
 import { carriesBlob, MutationQueue, type QueuedMutation } from './queue.ts';
 import {
   STORE_BLOBS,
@@ -63,6 +71,8 @@ export type LocalIssue = {
    * waits in review for an approver, as the server last said.
    */
   approvalAskedAt?: string | Date | null;
+  /** Its values for its board's own fields, as the server last said or an edit made here. */
+  fields?: FieldValues;
   updatedAt: string | null;
   /** True while the row exists only locally or has unflushed edits. */
   pending: boolean;
@@ -126,6 +136,7 @@ export interface SyncTransport {
       stateId: string | null;
       priority: IssuePriority;
       position: string;
+      fields: FieldChanges;
     }>,
     idempotencyKey: string,
     queuedForMs?: number,
@@ -514,6 +525,8 @@ export class SyncEngine {
       stateId: string | null;
       priority: IssuePriority;
       position: string;
+      /** Values for its board's own fields, by field id; null clears one. */
+      fields: FieldChanges;
     }>,
   ): Promise<LocalIssue | undefined> {
     const existing = await this.storage.get<LocalIssue>(STORE_ISSUES, issueId);
@@ -533,9 +546,11 @@ export class SyncEngine {
     // database's rule: now, moved into done, and none, moved anywhere else.
     const moved = input.status !== undefined && input.status !== existing.status;
     const movedAt = new Date(queuedAt).toISOString();
+    const { fields: fieldChanges, ...columns } = input;
     const updated: LocalIssue = {
       ...existing,
-      ...input,
+      ...columns,
+      ...(fieldChanges ? { fields: applyFieldChanges(existing.fields, fieldChanges) } : {}),
       ...(moved
         ? { statusSince: movedAt, completedAt: input.status === 'DONE' ? movedAt : null }
         : {}),
@@ -551,7 +566,7 @@ export class SyncEngine {
       id: `update:${issueId}`,
       workspaceId,
       issueId,
-      input: { ...(await this.pendingUpdateInput(issueId)), ...input },
+      input: await this.withPendingUpdate(issueId, input),
       baseUpdatedAt: existing.updatedAt,
       queuedAt,
       attempts: 0,
@@ -596,11 +611,16 @@ export class SyncEngine {
     });
   }
 
-  /** Merge with any update already queued for this issue. */
-  private async pendingUpdateInput(issueId: string) {
+  /** Merge with any update already queued for this issue: its fields' values field by field. */
+  private async withPendingUpdate(
+    issueId: string,
+    input: Extract<QueuedMutation, { kind: 'issue.update' }>['input'],
+  ) {
     const queued = await this.queue.all();
     const existing = queued.find((m) => m.kind === 'issue.update' && m.issueId === issueId);
-    return existing?.kind === 'issue.update' ? existing.input : {};
+    const pending = existing?.kind === 'issue.update' ? existing.input : {};
+    const fields = mergeFieldChanges(pending.fields, input.fields);
+    return { ...pending, ...input, ...(fields ? { fields } : {}) };
   }
 
   // ----------------------------------------------------------------- flush
