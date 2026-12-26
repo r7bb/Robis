@@ -1,4 +1,4 @@
-import { ISSUE_STATUSES, type IssueStatus } from '@robis/shared';
+import { AUTO_CLOSE_REASON, ISSUE_STATUSES, type IssueStatus } from '@robis/shared';
 import { FOLD_GAP_MS } from '../../lib/activity-folds.ts';
 import type { Locale } from '../../lib/i18n/locales.ts';
 import type { MessageKey } from '../../lib/i18n/messages/en.ts';
@@ -17,6 +17,10 @@ export type HistoryEvent = {
   from: string | null;
   to: string | null;
   fields: readonly string[];
+  /** Why Robis made a change of its own, when it says (`untouched` for auto-close). */
+  reason?: string | null;
+  /** For an auto-close: after how many days left untouched. */
+  afterDays?: number | null;
 };
 
 /** Fields by the words people use; the board order is said apart, as it is not news. */
@@ -63,6 +67,9 @@ export function historyLine(event: HistoryEvent, locale: Locale = 'en'): string 
     case 'issue.created':
       return translate(locale, 'history.created');
     case 'issue.status_changed':
+      if (event.reason === AUTO_CLOSE_REASON && event.afterDays) {
+        return translate(locale, 'history.closedUntouched', { days: event.afterDays });
+      }
       return isStatus(event.from) && isStatus(event.to)
         ? translate(locale, 'history.movedFromTo', {
             from: statusLabel(event.from, locale),

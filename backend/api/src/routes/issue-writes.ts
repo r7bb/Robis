@@ -134,6 +134,8 @@ export type IssueUpdate = {
   title: string;
   /** The issue as it was, for an agent's change to be judged against later (B6). */
   previous: Record<string, unknown>;
+  /** Why Robis made the change of its own (auto-close), kept on the audit event. */
+  why?: Readonly<Record<string, string | number>>;
 };
 
 /**
@@ -227,6 +229,7 @@ export async function applyIssueUpdate(tx: Tx, actor: AuditActor, update: IssueU
       title: update.title,
       fields: Object.keys(input),
       ...(statusChanged ? { from: current.status, to: input.status } : {}),
+      ...update.why,
     },
   });
 

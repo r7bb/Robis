@@ -41,6 +41,8 @@ const project = z.object({
   cycleAutoRollover: z.boolean().default(true),
   /** Whose calendar the automatic cycles' days are on. */
   cycleTimeZone: z.string().default('UTC'),
+  /** After how many days untouched an issue waiting in To do is cancelled; null for never. */
+  autoCloseAfterDays: z.number().int().nullable().default(null),
   createdBy: uuid,
   createdAt: timestamp,
   updatedAt: timestamp,
@@ -71,6 +73,7 @@ export const projectContracts = {
             cyclesAhead: true,
             cycleAutoRollover: true,
             cycleTimeZone: true,
+            autoCloseAfterDays: true,
             createdAt: true,
           })
           .extend({
@@ -101,7 +104,7 @@ export const projectContracts = {
     method: 'PATCH',
     path: '/workspaces/:workspaceId/projects/:projectId',
     summary:
-      'Rename a project, change its description, archive it, turn its triage inbox on or off, set how many cards each column should hold, have a parent close once every sub-issue is done, or turn automatic cycles on, off or to another schedule (turning them on plans the current cycle and those ahead at once).',
+      'Rename a project, change its description, archive it, turn its triage inbox on or off, set how many cards each column should hold, have a parent close once every sub-issue is done, turn automatic cycles on, off or to another schedule (turning them on plans the current cycle and those ahead at once), or have issues left untouched in To do for 30, 60, 90 or 180 days cancelled by themselves (counted from when it is turned on).',
     params: projectParams,
     body: updateProjectSchema,
     response: z.object({ project }),

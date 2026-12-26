@@ -34,7 +34,8 @@ export type ServerEvent =
       workspaceId: string;
       projectId: string;
       issueId: string;
-      actorId: string;
+      /** Null when Robis changed it of its own (auto-close). */
+      actorId: string | null;
     }
   | {
       type: 'issue.deleted';

@@ -10,7 +10,7 @@
  * names, keys and titles stay as they were written.
  */
 
-import { WORKFLOW_CATALOGUE, type WorkflowKey } from '@robis/shared';
+import { AUTO_CLOSE_REASON, WORKFLOW_CATALOGUE, type WorkflowKey } from '@robis/shared';
 import type { Locale } from './i18n/locales.ts';
 import { en, type MessageKey } from './i18n/messages/en.ts';
 import { type PluralKey, translate, translatePlural, type Vars } from './i18n/translate.ts';
@@ -466,7 +466,11 @@ const PHRASES: Record<string, Phrase> = {
   'space.reply_deleted': (p, l) => removal(p, l, 'spaceReply'),
   'space.reply_edited': fixed('audit.space.reply_edited'),
   'issue.created': (p, l) => issue(p, l, 'audit.issue.created'),
-  'issue.status_changed': (p, l) => moved(p, l, 'audit.issue.status_changed', issueKey(p, l)),
+  'issue.status_changed': (p, l) =>
+    // Closed by the board's auto-close: why, rather than where from.
+    p.reason === AUTO_CLOSE_REASON && typeof p.afterDays === 'number'
+      ? say(l, 'audit.issue.closed_untouched', { subject: issueKey(p, l), days: p.afterDays })
+      : moved(p, l, 'audit.issue.status_changed', issueKey(p, l)),
   'issue.updated': (p, l) => say(l, 'audit.issue.updated', { issue: issueKey(p, l) }),
   'issue.deleted': (p, l) => issue(p, l, 'audit.issue.deleted'),
   'project.created': naming('audit.project.created'),

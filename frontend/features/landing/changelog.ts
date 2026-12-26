@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Close old issues by themselves',
+    brief:
+      'A board can now close issues nobody has touched in a long while: choose 30, 60, 90 or 180 days, and Robis moves what has waited that long in To do to Cancelled, saying why in its history.',
+    summary:
+      'Close old issues, among a board’s actions under More, is for whoever may change the board’s rules. Choose Never, or after 30, 60, 90 or 180 days. Once an hour Robis looks over the board and moves to Cancelled any issue that has waited in To do for that long with no changes and no comments. Work in progress or in review is never touched, nor is an issue in a cycle that is running or still to come, one with a sub-issue still open, or one waiting in triage. The days count from when you turn it on, so turning it on never closes anything at once, and a long-forgotten pile closes at most a hundred issues a board each hour rather than all in one go. Each close is an ordinary move to Cancelled, made by Robis: its history and the activity feed say “closed it after 90 days without changes”, rules and webhooks that listen for a status change hear of it, anything it was blocking is freed, and a parent closes if the board says so and every sub-issue is finished. To undo one, move it back like any other issue; that counts as a change, so it gets a fresh stretch. Off by default. In English and Spanish.',
+    checked:
+      'A new test checks, without a database, which issues close and which stay (status, triage, sub-issues, a cycle running or to come on its own calendar, a recent comment or change), that nothing closes before a full stretch since turning it on, the day it counts from as the setting changes, the choices the API takes, how the history and the activity feed read in English and Spanish, and that open boards hear of a close. A new database test checks the setting, that the job cancels an old issue once as Robis with the reason in the trail and the history, that moving it back gives it a fresh stretch, that nothing closes when turned on today, while off or on an archived board, that started, planned, waiting, in triage and talked about issues stay, and that a guest cannot change it; it runs in CI. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass.',
+    feature: {
+      name: 'Close old issues',
+      where: 'A board: More, Close old issues',
+      layers: [
+        'Screen: the Close old issues panel (Never, or after 30, 60, 90 or 180 days); the issue’s history and the activity feed say why it closed',
+        'API: autoCloseAfterDays on PATCH /workspaces/:workspaceId/projects/:projectId and in the project answers; an hourly job in the API cancels untouched issues through the usual status change; reason and afterDays in an issue’s history',
+        'Database: migration 0189 adds the setting, and when it was turned on, to projects',
+      ],
+    },
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Document templates',
     brief:
       'Keep the words a document starts with as a template: write one, or save a doc as one, and New doc offers Blank or any of the workspace’s templates.',

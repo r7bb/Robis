@@ -2153,6 +2153,13 @@ export const en = {
   'closeParent.label': 'Close the parent when every sub-issue is done',
   'closeParent.explain':
     'Once all its sub-issues are done or cancelled, at least one done, the parent moves to Done by itself. Reopening a sub-issue leaves the parent as it is.',
+  'autoClose.button': 'Close old issues',
+  'autoClose.explain':
+    'Robis moves an issue to Cancelled once it has waited in To do that long with no changes and no comments. Issues in a current or coming cycle, issues with open sub-issues and issues in triage are left alone. The days count from when you turn this on, and a closed issue can be moved back like any other.',
+  'autoClose.label': 'Close issues left untouched in To do',
+  'autoClose.never': 'Never',
+  'autoClose.after': 'After {days} days',
+  'autoClose.saved': 'Saved',
   'autoCycles.button': 'Automatic cycles',
   'autoCycles.explain':
     'Robis keeps the current cycle and the ones ahead planned, each the same length, counting from the day you choose. Cycles you plan by hand stay as they are.',
@@ -2840,6 +2847,7 @@ export const en = {
   'history.created': 'created the issue',
   'history.movedFromTo': 'moved it from {from} to {to}',
   'history.moved': 'moved it',
+  'history.closedUntouched': 'closed it after {days} days without changes',
   'history.commented': 'commented',
   'history.editedComment': 'edited a comment',
   'history.deletedComment': 'deleted a comment',
@@ -4151,6 +4159,7 @@ export const en = {
   'audit.space.reply_edited': 'edited a reply in a space',
   'audit.issue.created': 'created {issue}',
   'audit.issue.status_changed': 'moved {subject} from {from} to {to}',
+  'audit.issue.closed_untouched': 'closed {subject} after {days} days without changes',
   'audit.issue.updated': 'edited {issue}',
   'audit.issue.deleted': 'deleted {issue}',
   'audit.project.created': 'created the project',

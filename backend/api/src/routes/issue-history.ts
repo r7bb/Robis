@@ -7,16 +7,26 @@ import { ApiError } from '../errors.ts';
 import { currentMembership, requireAuth, requireMembership } from '../plugins/authz.ts';
 
 const text = (value: unknown) => (typeof value === 'string' ? value : null);
+const whole = (value: unknown) => (Number.isInteger(value) ? (value as number) : null);
 const names = (value: unknown) =>
   Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];
 
-/** What a change's stored payload says it did: the columns of a move, the fields of an edit. */
+/**
+ * What a change's stored payload says it did: the columns of a move, the
+ * fields of an edit, and why, for a move Robis made of its own.
+ */
 function readPayload(payload: string) {
   try {
     const parsed = JSON.parse(payload) as Record<string, unknown>;
-    return { from: text(parsed.from), to: text(parsed.to), fields: names(parsed.fields) };
+    return {
+      from: text(parsed.from),
+      to: text(parsed.to),
+      fields: names(parsed.fields),
+      reason: text(parsed.reason),
+      afterDays: whole(parsed.afterDays),
+    };
   } catch {
-    return { from: null, to: null, fields: [] };
+    return { from: null, to: null, fields: [], reason: null, afterDays: null };
   }
 }
 

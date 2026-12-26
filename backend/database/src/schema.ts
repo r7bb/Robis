@@ -856,6 +856,17 @@ export const projects = pgTable(
      * so turning them on never reaches back into an older cycle.
      */
     cyclesAutoSince: timestamp('cycles_auto_since', { withTimezone: true }),
+    /**
+     * Auto-close (`auto-close.ts`): an issue left in To do with nothing
+     * changed or said on it for this many days is cancelled by Robis; null
+     * for never.
+     */
+    autoCloseAfterDays: smallint('auto_close_after_days'),
+    /**
+     * When auto-close was last turned on; null while off. The days count
+     * from here at the earliest, so turning it on never closes at once.
+     */
+    autoCloseSince: timestamp('auto_close_since', { withTimezone: true }),
     createdBy: uuid('created_by')
       .notNull()
       .references(() => users.id, { onDelete: 'restrict' }),
@@ -872,6 +883,12 @@ export const projects = pgTable(
     check(
       'projects_cycle_starts_set',
       sql`${t.cycleWeeks} is null or (${t.cycleStartsOn} is not null and ${t.cyclesAutoSince} is not null)`,
+    ),
+    // The choices AUTO_CLOSE_DAYS offers.
+    check('projects_auto_close_days', sql`${t.autoCloseAfterDays} in (30, 60, 90, 180)`),
+    check(
+      'projects_auto_close_since_set',
+      sql`${t.autoCloseAfterDays} is null or ${t.autoCloseSince} is not null`,
     ),
   ],
 );

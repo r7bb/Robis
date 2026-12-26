@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Close old issues by themselves.** A board can now close issues nobody
+  has touched in a long while: choose 30, 60, 90 or 180 days, and Robis
+  moves what has waited that long in To do to Cancelled, saying why in its
+  history.
 - **Document templates.** Keep the words a document starts with as a
   template: write one, or save a doc as one, and New doc offers Blank or any
   of the workspace’s templates.
@@ -275,10 +279,6 @@ no write lost and nothing done twice.
   of comments at its foot, with @mentions, and a Follow button in its header
   to hear of each new comment; whoever starts a document or comments on it
   follows already.
-- **Automatic cycles.** A board can now plan its own cycles: choose how many
-  weeks each lasts, the day the first starts, any rest between them and how
-  many to keep ahead, and Robis keeps them planned and moves unfinished work
-  on when one ends.
 
 <!-- latest:end -->
 

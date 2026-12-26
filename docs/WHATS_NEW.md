@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Close old issues by themselves** (2026-12-26). A board can now close
+  issues nobody has touched in a long while: choose 30, 60, 90 or 180 days,
+  and Robis moves what has waited that long in To do to Cancelled, saying
+  why in its history.
 - **Document templates** (2026-12-26). Keep the words a document starts with
   as a template: write one, or save a doc as one, and New doc offers Blank
   or any of the workspace’s templates.

@@ -15,6 +15,7 @@ import {
   workspaceMembers,
 } from '@robis/database';
 import {
+  autoCloseSinceFor,
   type CreateProjectInput,
   contracts,
   deriveProjectKey,
@@ -73,6 +74,7 @@ async function changesFor(
         }
       : {}),
     ...(touchesCycles(input) ? await cycleSettingsFor(db, before, input, now) : {}),
+    ...autoCloseSinceFor(before.autoCloseAfterDays, input.autoCloseAfterDays, now),
   };
 }
 
@@ -337,6 +339,7 @@ export async function projectRoutes(app: FastifyInstance, opts: { db: Database }
           cyclesAhead: projects.cyclesAhead,
           cycleAutoRollover: projects.cycleAutoRollover,
           cycleTimeZone: projects.cycleTimeZone,
+          autoCloseAfterDays: projects.autoCloseAfterDays,
           createdAt: projects.createdAt,
           openIssues: sql<number>`coalesce(${openCounts.open}, 0)::int`,
           triagePending: sql<number>`coalesce(${triageCounts.pending}, 0)::int`,

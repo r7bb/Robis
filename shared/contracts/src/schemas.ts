@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { AUTO_CLOSE_DAYS } from './auto-close.ts';
 import {
   CYCLE_COOLDOWN_MAX,
   CYCLE_WEEKS_MAX,
@@ -257,6 +258,11 @@ export const updateProjectSchema = z
     cycleAutoRollover: z.boolean(),
     /** Whose calendar the automatic cycles' days are on: an IANA zone. */
     cycleTimeZone: z.string().max(64).refine(isTimeZone, 'Choose a named time zone'),
+    /**
+     * Cancel an issue left in To do with nothing changed or said on it for
+     * this many days (one of `AUTO_CLOSE_DAYS`); null turns it off.
+     */
+    autoCloseAfterDays: z.literal([...AUTO_CLOSE_DAYS]).nullable(),
   })
   .partial();
 export type UpdateProjectInput = z.infer<typeof updateProjectSchema>;

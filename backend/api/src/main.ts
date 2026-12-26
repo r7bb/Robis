@@ -1,4 +1,5 @@
 import {
+  AUTO_CLOSE_JOB,
   AUTO_CYCLES_JOB,
   auditKeyringFromEnv,
   configureAuditKeys,
@@ -21,6 +22,7 @@ import { startApiRunner, startAutomationRunner } from './automation/runner.ts';
 import { autoCyclesHandler, scheduleAutoCycles } from './cycles/auto.ts';
 import { loadEnv } from './env.ts';
 import { runExportJob } from './exports/job.ts';
+import { autoCloseHandler, scheduleAutoClose } from './issues/auto-close.ts';
 import { serveMetrics } from './metrics.ts';
 import { repeatsHandler, scheduleRepeats } from './repeats/run.ts';
 import { sandboxHandler, scheduleSandboxRemoval } from './sandbox/run.ts';
@@ -89,6 +91,12 @@ const stopAutoCycles = startApiRunner(db, app.log, 'auto-cycles', {
   [AUTO_CYCLES_JOB]: autoCyclesHandler(db, app.log),
 });
 
+// Issues left untouched in To do are closed here, where a board asks for it.
+await scheduleAutoClose(db);
+const stopAutoClose = startApiRunner(db, app.log, 'auto-close', {
+  [AUTO_CLOSE_JOB]: autoCloseHandler(db, app.log),
+});
+
 // Weekly status drafts are written here, on Monday mornings, never posted.
 await scheduleUpdateDrafts(db);
 const stopUpdateDrafts = startApiRunner(db, app.log, 'update-drafts', {
@@ -118,6 +126,7 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
     await stopExports();
     await stopRepeats();
     await stopAutoCycles();
+    await stopAutoClose();
     await stopUpdateDrafts();
     await stopWeeklyUpdates();
     await stopSandboxes();

@@ -11,6 +11,7 @@ import { may } from '../../lib/permissions.ts';
 import { type AutoCycleSettings, AutoCyclesPanel } from '../cycles/auto-cycles-panel.tsx';
 import { TemplatesPanel } from '../templates/templates-panel.tsx';
 import { TriageLink } from '../triage/triage-link.tsx';
+import { AutoClosePanel } from './auto-close-panel.tsx';
 import { TOOL_BUTTON } from './board-classes.ts';
 import { CloseParentPanel } from './close-parent-panel.tsx';
 import { DeleteBoard } from './delete-board.tsx';
@@ -56,6 +57,7 @@ export function BoardToolbar({
         triageEnabled: boolean;
         triagePending: number;
         closeParentWhenDone: boolean;
+        autoCloseAfterDays: number | null;
       } & AutoCycleSettings)
     | undefined;
   role: Role | undefined;
@@ -111,6 +113,12 @@ export function BoardToolbar({
           workspaceId={workspaceId}
           projectId={projectId}
           on={project?.closeParentWhenDone}
+          allowed={may(role, 'setBoardRules')}
+        />
+        <AutoClosePanel
+          workspaceId={workspaceId}
+          projectId={projectId}
+          afterDays={project?.autoCloseAfterDays}
           allowed={may(role, 'setBoardRules')}
         />
         <ExportTime workspaceId={workspaceId} projectId={projectId} boardName={boardName} />

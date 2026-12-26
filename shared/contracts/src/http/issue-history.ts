@@ -19,6 +19,10 @@ const change = z.object({
   to: z.string().nullable(),
   /** Which fields an edit changed, never their values. */
   fields: z.array(z.string()),
+  /** Why Robis made a change of its own, when it says: `untouched` for auto-close. */
+  reason: z.string().nullable().default(null),
+  /** For an auto-close: after how many days left untouched. */
+  afterDays: z.number().int().nullable().default(null),
 });
 
 export const issueHistoryContracts = {

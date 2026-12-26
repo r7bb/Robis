@@ -2175,6 +2175,13 @@ export const es: Record<MessageKey, string> = {
   'closeParent.label': 'Cerrar la tarea principal cuando todas sus subtareas estén hechas',
   'closeParent.explain':
     'Cuando todas sus subtareas están hechas o canceladas, con al menos una hecha, la tarea principal pasa a Hecho por sí sola. Reabrir una subtarea no reabre la principal.',
+  'autoClose.button': 'Cerrar tareas olvidadas',
+  'autoClose.explain':
+    'Robis pasa una tarea a Cancelada cuando lleva ese tiempo en Por hacer sin cambios ni comentarios. Las tareas de un ciclo en curso o próximo, las que tienen subtareas abiertas y las que esperan en triaje no se tocan. Los días se cuentan desde que lo activas, y una tarea cerrada se puede devolver como cualquier otra.',
+  'autoClose.label': 'Cerrar las tareas que nadie toca en Por hacer',
+  'autoClose.never': 'Nunca',
+  'autoClose.after': 'A los {days} días',
+  'autoClose.saved': 'Guardado',
   'autoCycles.button': 'Ciclos automáticos',
   'autoCycles.explain':
     'Robis mantiene planificados el ciclo actual y los siguientes, todos de la misma duración, a partir del día que elijas. Los ciclos que planificas a mano se quedan como están.',
@@ -2863,6 +2870,7 @@ export const es: Record<MessageKey, string> = {
   'history.created': 'creó la tarea',
   'history.movedFromTo': 'la movió de {from} a {to}',
   'history.moved': 'la movió',
+  'history.closedUntouched': 'la cerró tras {days} días sin cambios',
   'history.commented': 'comentó',
   'history.editedComment': 'editó un comentario',
   'history.deletedComment': 'borró un comentario',
@@ -4184,6 +4192,7 @@ export const es: Record<MessageKey, string> = {
   'audit.space.reply_edited': 'editó una respuesta en un espacio',
   'audit.issue.created': 'creó {issue}',
   'audit.issue.status_changed': 'movió {subject} de {from} a {to}',
+  'audit.issue.closed_untouched': 'cerró {subject} tras {days} días sin cambios',
   'audit.issue.updated': 'editó {issue}',
   'audit.issue.deleted': 'borró {issue}',
   'audit.project.created': 'creó el proyecto',

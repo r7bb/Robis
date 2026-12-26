@@ -1,5 +1,6 @@
 import {
   ASSIST_JOB,
+  AUTO_CLOSE_JOB,
   AUTO_CYCLES_JOB,
   AUTOMATION_JOB,
   createDatabase,
@@ -96,13 +97,14 @@ const runner = new Runner({
   // than being dead-lettered here; one nothing handles shows as waiting on
   // Insights. Automation rules run in the API, which signs the trail (B9),
   // and so do exports (C6), which read tables this role is not given,
-  // repeating issues, which the API files, automatic cycles, which move
-  // issues as the API does, sandbox removal and the weekly
+  // repeating issues, which the API files, automatic cycles and auto-close,
+  // which move issues as the API does, sandbox removal and the weekly
   // status drafts, with the weekly update workflow's: none of them is among
   // these handlers, and they stay named here as well.
   // Read at each claim: mail, push and the rest are added below.
   ownKinds: true,
   exceptKinds: [
+    AUTO_CLOSE_JOB,
     AUTO_CYCLES_JOB,
     AUTOMATION_JOB,
     WORKSPACE_EXPORT_JOB,

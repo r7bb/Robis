@@ -1730,6 +1730,19 @@
                             "default": "UTC",
                             "type": "string"
                           },
+                          "autoCloseAfterDays": {
+                            "default": null,
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "createdAt": {
                             "anyOf": [
                               {
@@ -1771,6 +1784,7 @@
                           "cyclesAhead",
                           "cycleAutoRollover",
                           "cycleTimeZone",
+                          "autoCloseAfterDays",
                           "createdAt",
                           "openIssues",
                           "triagePending"
@@ -1968,6 +1982,19 @@
                           "default": "UTC",
                           "type": "string"
                         },
+                        "autoCloseAfterDays": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "createdBy": {
                           "type": "string",
                           "format": "uuid",
@@ -2018,6 +2045,7 @@
                         "cyclesAhead",
                         "cycleAutoRollover",
                         "cycleTimeZone",
+                        "autoCloseAfterDays",
                         "createdBy",
                         "createdAt",
                         "updatedAt"
@@ -2180,6 +2208,19 @@
                           "default": "UTC",
                           "type": "string"
                         },
+                        "autoCloseAfterDays": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "createdBy": {
                           "type": "string",
                           "format": "uuid",
@@ -2230,6 +2271,7 @@
                         "cyclesAhead",
                         "cycleAutoRollover",
                         "cycleTimeZone",
+                        "autoCloseAfterDays",
                         "createdBy",
                         "createdAt",
                         "updatedAt"
@@ -2249,7 +2291,7 @@
       },
       "patch": {
         "operationId": "projects.update",
-        "summary": "Rename a project, change its description, archive it, turn its triage inbox on or off, set how many cards each column should hold, have a parent close once every sub-issue is done, or turn automatic cycles on, off or to another schedule (turning them on plans the current cycle and those ahead at once).",
+        "summary": "Rename a project, change its description, archive it, turn its triage inbox on or off, set how many cards each column should hold, have a parent close once every sub-issue is done, turn automatic cycles on, off or to another schedule (turning them on plans the current cycle and those ahead at once), or have issues left untouched in To do for 30, 60, 90 or 180 days cancelled by themselves (counted from when it is turned on).",
         "parameters": [
           {
             "name": "workspaceId",
@@ -2363,6 +2405,22 @@
                   "cycleTimeZone": {
                     "type": "string",
                     "maxLength": 64
+                  },
+                  "autoCloseAfterDays": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "enum": [
+                          30,
+                          60,
+                          90,
+                          180
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 }
               }
@@ -2489,6 +2547,19 @@
                           "default": "UTC",
                           "type": "string"
                         },
+                        "autoCloseAfterDays": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "createdBy": {
                           "type": "string",
                           "format": "uuid",
@@ -2539,6 +2610,7 @@
                         "cyclesAhead",
                         "cycleAutoRollover",
                         "cycleTimeZone",
+                        "autoCloseAfterDays",
                         "createdBy",
                         "createdAt",
                         "updatedAt"
@@ -31809,6 +31881,26 @@
                             "items": {
                               "type": "string"
                             }
+                          },
+                          "reason": {
+                            "default": null,
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "afterDays": {
+                            "default": null,
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -31819,7 +31911,9 @@
                           "eventType",
                           "from",
                           "to",
-                          "fields"
+                          "fields",
+                          "reason",
+                          "afterDays"
                         ],
                         "additionalProperties": false
                       }
