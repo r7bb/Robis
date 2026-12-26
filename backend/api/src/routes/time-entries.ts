@@ -60,14 +60,15 @@ export async function timeEntryRoutes(app: FastifyInstance, opts: { db: Database
    * the same event an edit sends, ids only.
    */
   async function announce(request: FastifyRequest, issueId: string) {
+    const { workspaceId } = currentMembership(request);
     const [row] = await db
       .select({ projectId: issues.projectId })
       .from(issues)
-      .where(eq(issues.id, issueId));
+      .where(and(eq(issues.id, issueId), eq(issues.workspaceId, workspaceId)));
     if (!row) return;
     await publishEvent(db, {
       type: 'issue.updated',
-      workspaceId: currentMembership(request).workspaceId,
+      workspaceId,
       projectId: row.projectId,
       issueId,
       actorId: currentUser(request).id,

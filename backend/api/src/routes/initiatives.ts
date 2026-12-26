@@ -422,7 +422,7 @@ export async function initiativeRoutes(app: FastifyInstance, opts: { db: Databas
         const [project] = await tx
           .select({ name: projects.name })
           .from(projects)
-          .where(eq(projects.id, projectId));
+          .where(and(eq(projects.id, projectId), eq(projects.workspaceId, workspaceId)));
         await recordAudit(tx, auditActor(request), {
           ...about(workspaceId, initiative.id),
           eventType: 'initiative.project_removed',

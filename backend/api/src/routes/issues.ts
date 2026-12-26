@@ -242,7 +242,16 @@ export async function fileIssue(
       requestFormId,
       createdBy: user.id,
     })
-    .returning();
+    .returning()
+    .catch((error: unknown) => {
+      // An id the client chose that some issue already has, in this
+      // workspace or another: refused plainly, never a server error, and
+      // without saying where the other one is.
+      if (input.id && pgErrorCode(error) === '23505') {
+        throw ApiError.conflict('That issue id is already taken', 'issue_id_taken');
+      }
+      throw error;
+    });
 
   await recordAudit(tx, actor, {
     workspaceId,

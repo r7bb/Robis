@@ -209,6 +209,32 @@ describe('client-generated ids', () => {
     expect(fetched.json().issue.title).toBe('Named by client');
   });
 
+  test('an id some issue already has, here or in another workspace, is refused plainly', async () => {
+    const { owner, workspace, project } = await setup();
+    const other = await createActor('Other');
+    const otherWorkspace = await createWorkspace(other, 'Other Space');
+    const otherProject = await createProject(other, otherWorkspace.id);
+    const takenId = '77777777-6666-4555-8444-333333333333';
+    const theirs = await request(
+      `/workspaces/${otherWorkspace.id}/projects/${otherProject.id}/issues`,
+      { method: 'POST', payload: { id: takenId, title: 'Theirs' }, actor: other },
+    );
+    expect(theirs.statusCode).toBe(201);
+
+    const mine = await request(`/workspaces/${workspace.id}/projects/${project.id}/issues`, {
+      method: 'POST',
+      payload: { id: takenId, title: 'Mine' },
+      actor: owner,
+    });
+    // A conflict, not a server error, and nothing about whose it is.
+    expect(mine.statusCode).toBe(409);
+    expect(mine.json().error).toBe('issue_id_taken');
+    const theirsStill = await request(`/workspaces/${otherWorkspace.id}/issues/${takenId}`, {
+      actor: other,
+    });
+    expect(theirsStill.json().issue.title).toBe('Theirs');
+  });
+
   test('a malformed client id is rejected rather than ignored', async () => {
     const { owner, workspace, project } = await setup();
 

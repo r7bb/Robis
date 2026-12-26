@@ -401,7 +401,7 @@ export async function customerRoutes(app: FastifyInstance, opts: { db: Database 
         const [customer] = await tx
           .select({ name: customers.name })
           .from(customers)
-          .where(eq(customers.id, customerId));
+          .where(and(eq(customers.id, customerId), eq(customers.workspaceId, workspaceId)));
         await recordAudit(tx, auditActor(request), {
           workspaceId,
           entityType: 'issue',
