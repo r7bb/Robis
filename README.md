@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A held tab’s menu follows the chosen language.** On a phone, holding a
+  tab opens a menu of places beside it. Its headings and words (Recent
+  searches, New search, Boards and the names read aloud) were in English
+  with Spanish chosen. They now read in Spanish.
 - **On a phone, Robis moves like an app: a bar that tightens, titles that
   fold up and a swipe back from anywhere.** The tab bar tightens to its
   marks as you read down and opens out as you head back up. A held tab’s
@@ -279,11 +283,6 @@ no write lost and nothing done twice.
   public page names its one address, the home page tells search engines what
   the site and app are, and Google’s and Bing’s ownership codes can be set
   without a code change.
-- **Who is away says so in the chosen language.** Beside a name, Robis says
-  when someone is away today and when they are back, or away tomorrow. With
-  Spanish chosen it still said this in English, with an English day. It now
-  reads in Spanish, day included, in the list of people to mention and in
-  the workspace’s member list.
 
 <!-- latest:end -->
 

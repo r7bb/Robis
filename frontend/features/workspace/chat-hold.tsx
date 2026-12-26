@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { tabHref } from '../../lib/app-tabs.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { CHANNEL_PARAM } from '../../lib/links.ts';
 import { roomsToSwitch } from '../../lib/room-switch.ts';
 import { useUnread } from '../chat/use-reads.ts';
@@ -14,6 +15,7 @@ import { useHoldMenu } from './use-hold-menu.tsx';
  * and a tap. The tab itself still opens the room you were last in.
  */
 export function useChatHold(workspaceId: string) {
+  const { t } = useT();
   const router = useRouter();
   const chat = useFrameChat();
   const unread = useUnread(workspaceId);
@@ -30,5 +32,5 @@ export function useChatHold(workspaceId: string) {
         ),
     }),
   );
-  return useHoldMenu(actions, 'Go to a room');
+  return useHoldMenu(actions, t('hold.room'));
 }

@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'A held tab’s menu follows the chosen language',
+    brief:
+      'On a phone, holding a tab opens a menu of places beside it. Its headings and words (Recent searches, New search, Boards and the names read aloud) were in English with Spanish chosen. They now read in Spanish.',
+    summary:
+      'Account, Language sets the words Robis uses. The menus a held tab opens on a phone (boards, rooms, recent searches and the places beside the Feed and Inbox) now take their headings, their New search and the names a screen reader hears from the message files, in English and Spanish. The board, room and search names in them are as their makers wrote them. English reads exactly as before.',
+    checked:
+      'The message test and the rest of the tests that need no database pass. Lint, typecheck and knip pass. Checked on robis.me in Spanish after the deploy.',
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title:
       'On a phone, Robis moves like an app: a bar that tightens, titles that fold up and a swipe back from anywhere',
     brief:

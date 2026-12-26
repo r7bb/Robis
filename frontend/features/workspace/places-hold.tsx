@@ -27,7 +27,7 @@ const INBOX_PLACES: readonly (readonly [string, MessageKey])[] = [
 function usePlacesHold(
   workspaceId: string,
   places: readonly (readonly [string, MessageKey])[],
-  label: string,
+  label: MessageKey,
 ) {
   const router = useRouter();
   const { t } = useT();
@@ -35,11 +35,11 @@ function usePlacesHold(
     label: t(name),
     run: () => router.push(`/workspaces/${workspaceId}/${path}`),
   }));
-  return useHoldMenu(actions, label);
+  return useHoldMenu(actions, t(label));
 }
 
 export const useFeedHold = (workspaceId: string) =>
-  usePlacesHold(workspaceId, FEED_PLACES, 'Go to a place beside the Feed');
+  usePlacesHold(workspaceId, FEED_PLACES, 'hold.feed');
 
 export const useInboxHold = (workspaceId: string) =>
-  usePlacesHold(workspaceId, INBOX_PLACES, 'Go to a place beside the Inbox');
+  usePlacesHold(workspaceId, INBOX_PLACES, 'hold.inbox');

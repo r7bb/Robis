@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A held tab’s menu follows the chosen language** (2026-12-26). On a
+  phone, holding a tab opens a menu of places beside it. Its headings and
+  words (Recent searches, New search, Boards and the names read aloud) were
+  in English with Spanish chosen. They now read in Spanish.
 - **On a phone, Robis moves like an app: a bar that tightens, titles that
   fold up and a swipe back from anywhere** (2026-12-26). The tab bar
   tightens to its marks as you read down and opens out as you head back up.

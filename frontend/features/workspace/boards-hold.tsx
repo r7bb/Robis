@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { call } from '../../lib/api.ts';
 import { boardAt, boardsToSwitch } from '../../lib/board-switch.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { boardHref } from '../../lib/links.ts';
 import { useHoldMenu } from './use-hold-menu.tsx';
 
@@ -16,6 +17,7 @@ import { useHoldMenu } from './use-hold-menu.tsx';
  */
 export function useBoardsHold(workspaceId: string) {
   const router = useRouter();
+  const { t } = useT();
   const pathname = usePathname();
   // Asked for once a finger lands on the tab, so the list is there by the time the hold takes.
   const [wanted, setWanted] = useState(false);
@@ -28,10 +30,10 @@ export function useBoardsHold(workspaceId: string) {
   const actions = boardsToSwitch(projects.data?.projects ?? [], boardAt(pathname, workspaceId)).map(
     (board) => ({
       label: board.name,
-      group: 'Boards',
+      group: t('nav.boards'),
       pressed: board.current,
       run: () => router.push(boardHref(workspaceId, board.id)),
     }),
   );
-  return useHoldMenu(actions, 'Go to a board', () => setWanted(true));
+  return useHoldMenu(actions, t('hold.board'), () => setWanted(true));
 }
