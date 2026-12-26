@@ -1380,6 +1380,13 @@
       "when": 1798326559172,
       "tag": "0196_hill_charts_approval",
       "breakpoints": true
+    },
+    {
+      "idx": 197,
+      "version": "7",
+      "when": 1798326997280,
+      "tag": "0197_board_fields",
+      "breakpoints": true
     }
   ]
 }
