@@ -1,4 +1,6 @@
 import type { IssuePriority, IssueStatus } from '@robis/shared';
+import type { Locale } from '../../lib/i18n/locales.ts';
+import { translate } from '../../lib/i18n/translate.ts';
 import { moveChoices, priorityChoices } from './held-card.ts';
 
 /** A card as its menu needs it. */
@@ -50,27 +52,36 @@ export function cardChoices(
   acts: CardActs,
   /** May change cards: move them, set their priority, take them. */
   editable = true,
+  locale: Locale = 'en',
 ): CardChoice[] {
   const saved = !card.pending;
+  const say = (key: Parameters<typeof translate>[1]) => translate(locale, key);
   const first: CardChoice[] = [
-    { label: 'Open', run: acts.open },
-    ...(saved ? [{ label: 'Open in a new tab', run: acts.openNewTab }] : []),
+    { label: say('card.open'), run: acts.open },
+    ...(saved ? [{ label: say('card.openNewTab'), run: acts.openNewTab }] : []),
     ...(saved && me && editable
-      ? [{ label: card.assigneeId === me ? 'Give back' : 'Take it', run: acts.take }]
+      ? [{ label: say(card.assigneeId === me ? 'card.giveBack' : 'card.takeIt'), run: acts.take }]
       : []),
     ...(saved
-      ? [{ label: 'Copy link', run: acts.copyLink, done: 'Link copied', failed: 'Could not copy' }]
+      ? [
+          {
+            label: say('card.copyLink'),
+            run: acts.copyLink,
+            done: say('card.linkCopied'),
+            failed: say('card.copyFailed'),
+          },
+        ]
       : []),
   ];
   const moves = moveChoices(columns, card.status).map(({ status, here }) => ({
     label: names.status(status),
-    group: 'Move to',
+    group: say('card.moveTo'),
     pressed: here,
     run: here ? NOTHING : () => acts.move(status),
   }));
   const priorities = priorityChoices(card.priority).map(({ priority, here }) => ({
     label: names.priority(priority),
-    group: 'Priority',
+    group: say('card.priority'),
     pressed: here,
     run: here ? NOTHING : () => acts.priority(priority),
   }));

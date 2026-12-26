@@ -1,5 +1,7 @@
 'use client';
 
+import { useT } from '../lib/i18n/locale-context.tsx';
+
 /**
  * Offline / unsynced indicator.
  *
@@ -8,20 +10,21 @@
  * waiting to be sent. Silence would be indistinguishable from data loss.
  */
 export function SyncStatus({ online, pending }: { online: boolean; pending: number }) {
+  const { t, plural } = useT();
   if (online && pending === 0) {
     return (
       <span className="flex items-center gap-1.5 text-xs text-faint">
         <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-        Synced
+        {t('sync.synced')}
       </span>
     );
   }
 
   const message = !online
     ? pending > 0
-      ? `Offline: ${pending} change${pending === 1 ? '' : 's'} saved on this device`
-      : 'Offline: changes are kept on this device'
-    : `Syncing ${pending} change${pending === 1 ? '' : 's'}…`;
+      ? plural('sync.offlinePending', pending)
+      : t('sync.offline')
+    : plural('sync.syncing', pending);
 
   return (
     <span

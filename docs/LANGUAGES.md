@@ -35,10 +35,25 @@ the list of rooms, New room, All rooms, who is here, Hide chat, Mute,
 Insights, pins, the empty room, the message box with its tools, Send
 later, Also send to, Remind me if no one answers, replies, reactions, read
 receipts and each message's menu; room names and topics stay as written),
-Today and Yesterday over a day's messages, the words of the confirmation before anything is
-deleted (the note on what goes with it follows its own screen) and the
-language picker are in the message files. The public request form
-itself stays in English. Other screens still hold their English in place;
+Today and Yesterday over a day's messages, a board (its name line and
+description, Board, Table and Timeline, the new issue box, Mine, Filter
+and its panel, saved views, Order, its actions and More, Watch, Export
+time, the column headings with their options, limits and folding, each
+card with its chips, the empty board, adding between cards, the menus a
+held or right-clicked card opens, the undo note, the bar for picked
+cards, the table with its columns, groups and sorting, the shortcuts, the
+sync line, the cycle line with planning a cycle, the line of project
+updates, and the demo's invitation to open a second window), the
+sidebar's Theme, the names of the statuses and priorities, which every
+screen takes from `lib/status-names.ts` and `lib/priority-names.ts`, the
+words of the confirmation before anything is deleted (the note on what
+goes with it follows its own screen) and the language picker are in the
+message files. The board's Timeline, Templates, Repeats and Save as
+template panels, a cycle's Details (its chart and forecast), the weekly
+draft of an update, and a card's away and stuck marks, still say English. The public request form
+itself stays in English. Code that looks for something on the page never
+goes by its words, which change with the language: the board's new issue
+field is found by `data-new-issue`, the delete button by `data-delete-kind`. Other screens still hold their English in place;
 each moves the same way, a key at a time, and a screen half moved still
 reads, since a missing translation falls back to English. The `languages`
 journey (`scripts/journeys/languages.ts`) picks Spanish on the account page

@@ -3,6 +3,7 @@
 import { contracts } from '@robis/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { leftOver } from './left-over.ts';
 import { type Cycle, cyclesKey } from './use-cycles.ts';
 
@@ -25,6 +26,7 @@ export function LeftOverLine({
   canPlan: boolean;
 }) {
   const queryClient = useQueryClient();
+  const { plural } = useT();
   const found = leftOver(cycles, today);
   const move = useMutation({
     mutationFn: (job: { fromId: string; toId: string }) =>
@@ -40,7 +42,7 @@ export function LeftOverLine({
   return (
     <div className="mt-2 flex flex-wrap items-center gap-2 border-t border-line pt-2 text-[11px]">
       <span className="text-muted">
-        {from.name} ended with {unfinished} {unfinished === 1 ? 'issue' : 'issues'} unfinished.
+        {plural('cycle.leftOver', unfinished, { name: from.name })}
       </span>
       {canPlan ? (
         <button
@@ -49,7 +51,7 @@ export function LeftOverLine({
           onClick={() => move.mutate({ fromId: from.id, toId: to.id })}
           className="rounded px-1.5 py-0.5 font-medium text-accent-soft hover:text-content focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft disabled:opacity-50"
         >
-          Move {unfinished === 1 ? 'it' : 'them'} to {to.name}
+          {plural('cycle.moveLeft', unfinished, { name: to.name })}
         </button>
       ) : null}
       {move.isError ? (

@@ -34,7 +34,8 @@ import {
   matchesFilter,
   withField,
 } from '../../lib/board-filter.ts';
-import { type BoardSort, SORT_NAMES, sortCards, sortFromParams } from '../../lib/board-sort.ts';
+import { type BoardSort, sortCards, sortFromParams, sortName } from '../../lib/board-sort.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { commentDraftBox } from '../../lib/kept-draft.ts';
 import { COMPOSE_PARAM, planHref } from '../../lib/links.ts';
 import { boardCommands, savedViewCommands } from '../../lib/page-commands.ts';
@@ -79,7 +80,7 @@ import {
 import { useBoardDrag } from './board-drag.ts';
 import { BoardFilters } from './board-filters.tsx';
 import { BoardToolbar } from './board-toolbar.tsx';
-import { keepView, layoutFromParams, layoutParams, VIEW_NAMES, withParams } from './board-view.ts';
+import { keepView, layoutFromParams, layoutParams, viewName, withParams } from './board-view.ts';
 import { BulkBar } from './bulk-bar.tsx';
 import { CardContextMenu } from './card-context-menu.tsx';
 import { cardEvents } from './card-events.ts';
@@ -123,6 +124,7 @@ export function ProjectBoard({
   workspaceId: string;
   projectId: string;
 }) {
+  const { t, locale } = useT();
   const avatars = useMemberAvatars();
   const statuses = useMemberStatuses();
   const timeOff = useMemberTimeOff();
@@ -247,7 +249,7 @@ export function ProjectBoard({
     queryFn: () => call(contracts['projects.list'], { params: { workspaceId } }),
   });
   const thisProject = projects.data?.projects.find((p) => p.id === projectId);
-  const projectName = thisProject?.name ?? 'this board';
+  const projectName = thisProject?.name ?? t('board.thisBoard');
   usePageTitle(thisProject?.name);
   const wip = useColumnLimits(thisProject?.wipLimits, board.issues);
   // Each parent's sub-issues on this board, done of all, for its card.
@@ -507,7 +509,7 @@ export function ProjectBoard({
         </div>
       ) : null}
 
-      <div id={VIEW_PANEL_ID} role="tabpanel" aria-label={VIEW_NAMES[views.view]}>
+      <div id={VIEW_PANEL_ID} role="tabpanel" aria-label={viewName(views.view, locale)}>
         {onBoard ? (
           <>
             {/* Columns never narrower than a card's title needs, the board scrolling
@@ -701,6 +703,7 @@ function CardHeader({
   selected: boolean;
   onSelect: () => void;
 }) {
+  const { t } = useT();
   return (
     <div className="flex items-center justify-between gap-2">
       <span className="flex items-center gap-2">
@@ -709,7 +712,7 @@ function CardHeader({
             type="checkbox"
             checked={selected}
             onChange={onSelect}
-            aria-label={`Select ${issue.key}`}
+            aria-label={t('board.selectCard', { key: issue.key })}
             className="accent-accent"
           />
         )}
@@ -730,10 +733,10 @@ function CardHeader({
       <span className="flex items-center gap-1">
         {issue.pending ? (
           <span
-            title="Saved on this device, not yet synced"
+            title={t('board.unsyncedTitle')}
             className="text-[11px] font-medium text-amber-500/90"
           >
-            Unsynced
+            {t('board.unsynced')}
           </span>
         ) : (
           <PriorityBadge priority={issue.priority} />
@@ -767,27 +770,33 @@ function MoveButton({
   /** Leaving the button puts a lifted card back. */
   onBlur: () => void;
 }) {
+  const { t } = useT();
   return (
     <button
       type="button"
       data-move
       onKeyDown={onKeyDown}
       onBlur={onBlur}
-      aria-label={`Move ${label}: Space to lift, arrow keys to move, Space to drop`}
+      aria-label={t('board.moveLabel', { key: label })}
       aria-pressed={lifted}
       // A larger, unseen place to press, so a finger finds it (2.5.8).
       className="relative cursor-grab rounded px-1 text-[10px] text-faint after:absolute after:-inset-2 after:content-[''] transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft"
     >
-      Move
+      {t('board.move')}
     </button>
   );
 }
 
 /** What a filter leaves showing, said once; nothing when there is no filter. */
-function filterSummary(filter: BoardFilter, shown: number, total: number): string {
+function filterSummary(
+  filter: BoardFilter,
+  shown: number,
+  total: number,
+  t: ReturnType<typeof useT>['t'],
+): string {
   if (!isFiltered(filter)) return '';
-  if (shown === 0) return 'No issues match these filters.';
-  return `Showing ${shown} of ${total} issues.`;
+  if (shown === 0) return t('board.noMatch');
+  return t('board.showing', { shown, total });
 }
 
 /**
@@ -804,7 +813,8 @@ function FilterSummary({
   shown: number;
   total: number;
 }) {
-  const said = filterSummary(filter, shown, total);
+  const { t } = useT();
+  const said = filterSummary(filter, shown, total, t);
   return (
     <p className={`text-xs text-faint ${said ? 'mt-2' : ''}`} aria-live="polite">
       {said}
@@ -823,6 +833,7 @@ function SortChoice({
   /** Shown as a table or a timeline, whose own orders stand in for it. */
   hidden: boolean;
 }) {
+  const { t, locale } = useT();
   if (hidden) return null;
   // At the end of the filter bar; the note, when sorted, on a line below.
   // On a phone the list is held narrower than its longest choice, so it
@@ -830,7 +841,7 @@ function SortChoice({
   return (
     <>
       <label className="flex items-center gap-2 text-sm text-muted sm:text-xs">
-        <span>Order</span>
+        <span>{t('board.order')}</span>
         <select
           value={sort}
           onChange={(event) => onChange(event.target.value as BoardSort)}
@@ -838,14 +849,14 @@ function SortChoice({
         >
           {BOARD_SORTS.map((option) => (
             <option key={option} value={option}>
-              {SORT_NAMES[option]}
+              {sortName(option, locale)}
             </option>
           ))}
         </select>
       </label>
       {sort === 'manual' ? null : (
         <span className="basis-full text-right text-xs text-faint">
-          Sorted by {SORT_NAMES[sort].toLowerCase()}. Order by hand to drag cards into place.
+          {t('board.sortedBy', { sort: sortName(sort, locale).toLowerCase() })}
         </span>
       )}
     </>

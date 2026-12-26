@@ -2,6 +2,7 @@
 
 import type { LocalIssue } from '@robis/sync';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { useToday } from '../../lib/use-today.ts';
 import type { Cycle } from '../cycles/use-cycles.ts';
 import { type BoardView, switchView, viewFromParams, withParams } from './board-view.ts';
@@ -48,6 +49,8 @@ export function useBoardView(
   const columns = useHiddenColumns(projectId);
   // Null until the page is on the device: the server cannot know its day.
   const today = useToday();
+  // The groups' headings are words, in the reader's language.
+  const { locale } = useT();
 
   const go = (query: string) =>
     router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
@@ -73,7 +76,7 @@ export function useBoardView(
   // group, past the folded ones.
   const tableGroups =
     tableGroup && sorted.length > 0
-      ? groupRows(sorted, tableGroup, { cycleNames, cycleOrder })
+      ? groupRows(sorted, tableGroup, { cycleNames, cycleOrder, locale })
       : null;
   const rows = tableGroups ? openRows(tableGroups, folds.folded, peeked) : sorted;
   const span =

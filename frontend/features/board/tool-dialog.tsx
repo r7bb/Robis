@@ -1,6 +1,7 @@
 'use client';
 
 import { type ReactNode, useId } from 'react';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { useModalDialog } from '../../lib/use-modal-dialog.ts';
 
 /**
@@ -24,6 +25,7 @@ export function ToolDialog({
 }) {
   const { leave, dialogProps } = useModalDialog(onClose);
   const titleId = useId();
+  const { t } = useT();
   return (
     <dialog
       {...dialogProps}
@@ -39,7 +41,7 @@ export function ToolDialog({
           onClick={leave}
           className="rounded px-1.5 py-0.5 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
         >
-          Close
+          {t('board.close')}
         </button>
       </div>
       <div className="space-y-3 p-4">{children}</div>

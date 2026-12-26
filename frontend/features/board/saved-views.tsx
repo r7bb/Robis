@@ -12,6 +12,7 @@ import { type FormEvent, type ReactNode, useState } from 'react';
 import { DeleteButton } from '../../components/delete-button.tsx';
 import { call } from '../../lib/api.ts';
 import { isFiltered, sameFilter } from '../../lib/board-filter.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { FIELD_CLASS, SOLID_DISABLED, TOOL_BUTTON } from './board-classes.ts';
 import { useSavedViews } from './use-saved-views.ts';
 
@@ -37,6 +38,7 @@ export function SavedViews({
   canEdit: boolean;
 }) {
   const { views: all, refresh } = useSavedViews(workspaceId, projectId);
+  const { t } = useT();
   const remove = useMutation({
     mutationFn: (viewId: string) =>
       call(contracts['savedViews.delete'], { params: { workspaceId, viewId } }),
@@ -84,7 +86,7 @@ export function SavedViews({
             if (view) onPickView(view.filter, view.layout);
             else onChange({});
           }}
-          aria-label="Saved view"
+          aria-label={t('views.label')}
           data-shortcut="views"
           className={[
             FIELD_CLASS,
@@ -92,7 +94,7 @@ export function SavedViews({
             current ? 'border-accent/60 text-content' : '',
           ].join(' ')}
         >
-          <option value="">{shaped && !current ? 'Unsaved view' : 'All issues'}</option>
+          <option value="">{t(shaped && !current ? 'views.unsaved' : 'views.all')}</option>
           {all.map((view) => (
             <option key={view.id} value={view.id}>
               {view.name}
@@ -130,6 +132,7 @@ function SaveView({
   onSaved: () => void;
 }) {
   const [open, setOpen] = useState(false);
+  const { t } = useT();
   const save = useMutation({
     mutationFn: (name: string) =>
       call(contracts['savedViews.create'], {
@@ -151,15 +154,15 @@ function SaveView({
         data-shortcut="views"
         className={TOOL_BUTTON}
       >
-        Save view…
+        {t('views.save')}
       </button>
     );
   }
   return (
     <ViewNameForm
       start=""
-      placeholder="Name it, e.g. My urgent work…"
-      submit={save.isPending ? 'Saving…' : 'Save'}
+      placeholder={t('views.namePlaceholder')}
+      submit={t(save.isPending ? 'views.saving' : 'views.saveButton')}
       busy={save.isPending}
       error={save.error}
       onSubmit={(name) => save.mutate(name)}
@@ -182,6 +185,7 @@ function RenameView({
   onRenamed: () => void;
 }) {
   const [open, setOpen] = useState(false);
+  const { t } = useT();
   const rename = useMutation({
     mutationFn: (name: string) =>
       call(contracts['savedViews.update'], {
@@ -199,18 +203,18 @@ function RenameView({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label={`Rename the view ${view.name}`}
+        aria-label={t('views.renameLabel', { name: view.name })}
         className={TOOL_BUTTON}
       >
-        Rename
+        {t('views.rename')}
       </button>
     );
   }
   return (
     <ViewNameForm
       start={view.name}
-      placeholder="A new name for this view…"
-      submit={rename.isPending ? 'Renaming…' : 'Rename'}
+      placeholder={t('views.renamePlaceholder')}
+      submit={t(rename.isPending ? 'views.renaming' : 'views.rename')}
       busy={rename.isPending}
       error={rename.error}
       onSubmit={(name) => {
@@ -244,6 +248,7 @@ function ViewNameForm({
   onCancel: () => void;
 }) {
   const [name, setName] = useState(start);
+  const { t } = useT();
   const trimmed = name.trim();
 
   function send(event: FormEvent) {
@@ -268,7 +273,7 @@ function ViewNameForm({
         autoFocus
         onFocus={(event) => event.currentTarget.select()}
         placeholder={placeholder}
-        aria-label="View name"
+        aria-label={t('views.name')}
         className={`${FIELD_CLASS} max-w-xs flex-1 basis-48`}
       />
       <button
@@ -279,7 +284,7 @@ function ViewNameForm({
         {submit}
       </button>
       <button type="button" onClick={onCancel} className={TOOL_BUTTON}>
-        Cancel
+        {t('views.cancel')}
       </button>
       {error && (
         <p role="alert" className="w-full text-xs text-danger-soft">

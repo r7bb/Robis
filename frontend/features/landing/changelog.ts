@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Boards speak Spanish',
+    brief:
+      'With Spanish chosen under Account, a board now reads in Spanish: its controls, columns, cards, table, shortcuts and every menu a card opens.',
+    summary:
+      'The board moved into the message files. That is Board, Table and Timeline, the new issue box, Mine, Filter with every field and choice in its panel, saved views, Order and its choices, Select issues, Watch, Export time, Shortcuts and More, the description line, each column’s heading, options, limit and folding, the cards with their priority, blocked, target, customer, checklist, comment and estimate chips, the empty board, adding between two cards, the menus a held or right-clicked card opens, the undo note, the bar for picked cards and what it did, the table’s headers, columns, groups and sorting, the keyboard shortcuts, what a screen reader hears as a card is carried, the sync line, the cycle line above the columns with its days left and planning a cycle, the line of project updates, the demo’s invitation to watch a change arrive in a second window, and the sidebar’s Theme. The names of the statuses and priorities now come from one place every screen can use. The page no longer finds the new issue box by its English name, so C, quick capture and the empty board’s button still reach it in Spanish. The Timeline, the Templates, Repeats and Save as template panels, a cycle’s chart and forecast and the weekly draft of an update stay in English for now, and English reads word for word as before.',
+    checked:
+      'A new test runs the board’s chips, sentences, table groups, undo note, card menu, bulk result, cycle line and demo invitation in Spanish and checks the English is unchanged, another guards that the new issue box is found by what it is rather than its label, and the message file test checks every new key has its Spanish. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'The top bar and chat speak Spanish',
     brief:
       'With Spanish chosen under Account, the bar across the top of every workspace page and the chat beside the board now read in Spanish, down to each message’s menu.',

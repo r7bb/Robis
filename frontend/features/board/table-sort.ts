@@ -5,6 +5,8 @@ import {
   type IssueStatus,
   TABLE_COLUMNS,
 } from '@robis/shared';
+import type { Locale } from '../../lib/i18n/locales.ts';
+import { translate } from '../../lib/i18n/translate.ts';
 
 /**
  * The table view's order: by one column, one way or the other, or (with no
@@ -20,16 +22,10 @@ export type TableColumn = (typeof TABLE_COLUMNS)[number];
 type Direction = 'asc' | 'desc';
 export type TableSort = { column: TableColumn; direction: Direction } | null;
 
-export const COLUMN_NAMES: Record<TableColumn, string> = {
-  key: 'Key',
-  title: 'Title',
-  status: 'Status',
-  priority: 'Priority',
-  assignee: 'Assignee',
-  due: 'Due',
-  estimate: 'Estimate',
-  cycle: 'Cycle',
-};
+/** A column's name, as its header says it, in the chosen language. */
+export function columnName(column: TableColumn, locale: Locale = 'en'): string {
+  return translate(locale, `table.col.${column}`);
+}
 
 /** Which way a column sorts when its header is first pressed. */
 const FIRST: Record<TableColumn, Direction> = {

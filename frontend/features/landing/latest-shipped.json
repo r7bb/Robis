@@ -2,6 +2,13 @@
   {
     "date": "2026-12-26",
     "area": "Product",
+    "title": "Boards speak Spanish",
+    "brief": "With Spanish chosen under Account, a board now reads in Spanish: its controls, columns, cards, table, shortcuts and every menu a card opens.",
+    "slug": "boards-speak-spanish"
+  },
+  {
+    "date": "2026-12-26",
+    "area": "Product",
     "title": "The top bar and chat speak Spanish",
     "brief": "With Spanish chosen under Account, the bar across the top of every workspace page and the chat beside the board now read in Spanish, down to each message’s menu.",
     "slug": "the-top-bar-and-chat-speak-spanish"
@@ -12,12 +19,5 @@
     "title": "Documents, initiatives and Triage speak Spanish",
     "brief": "With Spanish chosen under Account, a document’s page, the Initiatives pages and a board’s Triage page now read in Spanish, and so do the words of every delete confirmation.",
     "slug": "documents-initiatives-and-triage-speak-spanish"
-  },
-  {
-    "date": "2026-12-26",
-    "area": "Product",
-    "title": "Initiatives group boards under one goal",
-    "brief": "A new Initiatives page in the side bar. Name a goal, add the boards that work towards it, and see how many of their issues are closed and how each board says it is going, all in one place.",
-    "slug": "initiatives-group-boards-under-one-goal"
   }
 ]

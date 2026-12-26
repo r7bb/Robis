@@ -13,7 +13,8 @@ import {
   useRef,
   useState,
 } from 'react';
-import { STATUS_NAMES } from '../../lib/status-names.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
+import { statusLabel } from '../../lib/status-names.ts';
 import {
   type GapCard,
   gapFieldKey,
@@ -75,6 +76,7 @@ export function GapList({
   onAdd: (input: NewIssue) => Promise<{ id: string }>;
 }) {
   const list = useRef<HTMLUListElement>(null);
+  const { t, locale } = useT();
   const [hovered, setHovered] = useState(false);
   // The card holding focus, or whose control does; kept by id, as cards come and go.
   const [focusedId, setFocusedId] = useState<string | null>(null);
@@ -88,7 +90,7 @@ export function GapList({
   const focusedAt = focusedId === null ? -1 : ids.indexOf(focusedId);
   const focused = focusedAt === -1 ? null : focusedAt;
   const openGap = open && offered ? gapOf(ids, open.before) : null;
-  const columnName = STATUS_NAMES[status];
+  const columnName = statusLabel(status, locale);
 
   function close() {
     setOpen(null);
@@ -120,7 +122,7 @@ export function GapList({
       close();
       focusCardSoon(list.current, issue.id);
     } catch {
-      setError('That was not saved. Try again.');
+      setError(t('gap.failed'));
     } finally {
       filing.current = false;
     }
@@ -151,7 +153,7 @@ export function GapList({
       return (
         <li key={`gap-${before}`} data-gap={before}>
           <GapField
-            where={gapPlace(cards, at, columnName)}
+            where={gapPlace(cards, at, columnName, locale)}
             value={draft}
             onChange={setDraft}
             onFile={file}
@@ -177,8 +179,8 @@ export function GapList({
           <span aria-hidden="true" className={`${LINE} origin-right`} />
           <button
             type="button"
-            aria-label={gapLabel(cards, at, columnName)}
-            title={gapLabel(cards, at, columnName)}
+            aria-label={gapLabel(cards, at, columnName, locale)}
+            title={gapLabel(cards, at, columnName, locale)}
             tabIndex={byKeys ? 0 : -1}
             onClick={() => {
               setError(null);
@@ -245,12 +247,13 @@ function GapField({
   error: string | null;
 }) {
   const id = useId();
+  const { t } = useT();
   const field = useRef<HTMLInputElement>(null);
   useEffect(() => field.current?.focus(), []);
   return (
     <form onSubmit={onFile}>
       <label htmlFor={`${id}-title`} className="sr-only">
-        New issue {where}
+        {t('gap.newIssue', { place: where })}
       </label>
       <input
         ref={field}
@@ -271,11 +274,11 @@ function GapField({
         }}
         aria-describedby={`${id}-hint`}
         aria-invalid={error ? true : undefined}
-        placeholder="What needs doing?"
+        placeholder={t('board.newIssuePlaceholder')}
         className="h-9 w-full min-w-0 rounded-lg border border-accent bg-raised px-2.5 text-[13px] text-content shadow-card outline-none placeholder:text-faint focus-visible:ring-2 focus-visible:ring-accent/60"
       />
       <p id={`${id}-hint`} className="mt-1 px-0.5 text-[11px] leading-4 text-faint">
-        Enter adds it here, Escape cancels. !high and the like set its priority.
+        {t('gap.hint')}
       </p>
       {error ? (
         <p role="alert" className="mt-1 px-0.5 text-[11px] leading-4 text-danger-soft">

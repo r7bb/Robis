@@ -7,6 +7,7 @@ import { call } from '../../lib/api.ts';
 import { localToday } from '../../lib/due-date.ts';
 import { cycleHoursLine } from '../../lib/estimate.ts';
 import { dayLine } from '../../lib/i18n/format.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { ROW_OF_TOOLS, SOLID_DISABLED, TOOL_BUTTON } from '../board/board-classes.ts';
 import { BurnUpChart } from './burn-up-chart.tsx';
 import {
@@ -117,6 +118,7 @@ function CycleProgress({
   const running = cycle.startsOn <= today;
   const [charting, setCharting] = useState(false);
   const cheering = useCycleCheer({ id: cycle.id, done: cycle.done, counted });
+  const { t, locale } = useT();
   return (
     <div>
       {/* One line from a small screen up; on a phone its buttons wrap under it. */}
@@ -129,11 +131,13 @@ function CycleProgress({
           />
         </span>
         <span className="tabular-nums text-faint">
-          {running ? daysLeftLine(today, cycle.endsOn) : `starts ${dayLine(cycle.startsOn)}`}
+          {running
+            ? daysLeftLine(today, cycle.endsOn, locale)
+            : t('cycle.starts', { day: dayLine(cycle.startsOn) })}
           {' · '}
-          {cycle.done} of {counted} done
-          {cycleHoursLine(cycle)}
-          {running ? addedLine(cycle.added) : ''}
+          {t('cycle.doneOf', { done: cycle.done, total: counted })}
+          {cycleHoursLine(cycle, locale)}
+          {running ? addedLine(cycle.added, locale) : ''}
         </span>
         <span className={ROW_OF_TOOLS}>
           {running ? (
@@ -143,7 +147,7 @@ function CycleProgress({
               onClick={() => setCharting((was) => !was)}
               className={TOOL_BUTTON}
             >
-              {charting ? 'Hide details' : 'Details'}
+              {t(charting ? 'cycle.hideDetails' : 'cycle.details')}
             </button>
           ) : null}
           <button
@@ -152,7 +156,7 @@ function CycleProgress({
             onClick={onToggle}
             className={TOOL_BUTTON}
           >
-            {showingOnly ? 'Show every issue' : 'Only this cycle'}
+            {t(showingOnly ? 'cycle.showEvery' : 'cycle.onlyThis')}
           </button>
         </span>
       </div>
@@ -160,7 +164,7 @@ function CycleProgress({
       <p aria-live="polite" className="text-xs">
         {cheering ? (
           <span className="cycle-cheer mb-1 inline-flex font-medium text-content">
-            Everything in {cycle.name} is done.
+            {t('cycle.allDone', { name: cycle.name })}
           </span>
         ) : null}
       </p>
@@ -198,7 +202,9 @@ function PlanCycle({
   onDone: () => void;
 }) {
   const queryClient = useQueryClient();
-  const [name, setName] = useState(`Cycle ${count + 1}`);
+  const { t, locale } = useT();
+  // Translated without number formatting, so a name never carries a separator.
+  const [name, setName] = useState(() => t('cycle.newName', { count: String(count + 1) }));
   const [startsOn, setStartsOn] = useState(firstDay);
   const [endsOn, setEndsOn] = useState(addDays(firstDay, DEFAULT_DAYS - 1));
   // Opened from the board's actions: straight to its name.
@@ -225,14 +231,14 @@ function PlanCycle({
     event.preventDefault();
     if (name.trim()) plan.mutate();
   }
-  const overlap = overlapLine(overlapping(planned, startsOn, endsOn));
+  const overlap = overlapLine(overlapping(planned, startsOn, endsOn), locale);
 
   const field =
     'rounded-md border border-line bg-surface px-2 py-1 text-xs text-content outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60';
   return (
     <form
       onSubmit={submit}
-      aria-label="Plan a cycle"
+      aria-label={t('cycle.planLabel')}
       onKeyDown={(event) => {
         if (event.key === 'Escape') onDone();
       }}
@@ -242,7 +248,7 @@ function PlanCycle({
         ref={nameField}
         value={name}
         onChange={(event) => setName(event.target.value)}
-        aria-label="Name"
+        aria-label={t('cycle.name')}
         maxLength={80}
         className={`${field} w-28`}
       />
@@ -250,14 +256,14 @@ function PlanCycle({
         type="date"
         value={startsOn}
         onChange={(event) => setStartsOn(event.target.value)}
-        aria-label="Starts"
+        aria-label={t('cycle.startsLabel')}
         className={field}
       />
       <input
         type="date"
         value={endsOn}
         onChange={(event) => setEndsOn(event.target.value)}
-        aria-label="Ends"
+        aria-label={t('cycle.endsLabel')}
         className={field}
       />
       <button
@@ -266,10 +272,10 @@ function PlanCycle({
         disabled={plan.isPending || !name.trim() || overlap !== null}
         className={`rounded-md bg-accent px-2.5 py-1 text-xs font-medium text-accent-contrast hover:bg-accent-hover ${SOLID_DISABLED}`}
       >
-        Plan it
+        {t('cycle.planIt')}
       </button>
       <button type="button" onClick={onDone} className="text-xs text-faint hover:text-content">
-        Cancel
+        {t('cycle.cancel')}
       </button>
       {overlap ? (
         <p role="alert" className="basis-full text-xs text-amber-200">

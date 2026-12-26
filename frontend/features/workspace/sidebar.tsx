@@ -419,6 +419,7 @@ export function Sidebar({
   onClose: () => void;
 }) {
   const drawer = useRef<HTMLElement>(null);
+  const { t } = useT();
   // On a phone the drawer slides back to the left as it closes, and a finger
   // can swipe it there; `showing` clears the way out once it has gone.
   const shut = useLeaving(drawer, onClose, open ? 'menu' : null);
@@ -447,7 +448,7 @@ export function Sidebar({
           onClick={shut}
           className="self-end rounded-md px-1.5 py-0.5 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft md:hidden"
         >
-          Close
+          {t('nav.close')}
         </button>
       ) : null}
       <div className="space-y-px">
@@ -463,7 +464,7 @@ export function Sidebar({
           // Collapsed: six labelled buttons for something changed once per workspace.
           <details className="px-2">
             <summary className="cursor-pointer rounded text-xs text-faint transition-colors hover:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft">
-              Theme
+              {t('nav.theme')}
             </summary>
             <div className="mt-2">
               <ThemePicker
@@ -483,7 +484,7 @@ export function Sidebar({
     <>
       <button
         type="button"
-        aria-label="Close the menu"
+        aria-label={t('nav.closeMenu')}
         onClick={shut}
         tabIndex={-1}
         className="sheet-backdrop fixed inset-0 z-20 bg-black/40 md:hidden"

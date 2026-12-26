@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { DeleteButton } from '../../components/delete-button.tsx';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 
 /**
  * Delete the board on show, for those who may: last under the More of the
@@ -24,6 +25,7 @@ export function DeleteBoard({
 }) {
   const queryClient = useQueryClient();
   const router = useRouter();
+  const { t } = useT();
   const remove = useMutation({
     mutationFn: () => call(contracts['projects.delete'], { params: { workspaceId, projectId } }),
     onSuccess: async () => {
@@ -37,8 +39,8 @@ export function DeleteBoard({
       allowed={role !== undefined && can(role, 'project:delete')}
       kind="board"
       name={name}
-      menuLabel="Delete board"
-      cascade="Every issue and comment on this board is deleted with it."
+      menuLabel={t('board.deleteBoard')}
+      cascade={t('board.deleteCascade')}
       onConfirm={() => remove.mutateAsync()}
     />
   );

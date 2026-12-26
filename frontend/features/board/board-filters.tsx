@@ -18,6 +18,8 @@ import { type ReactNode, type RefObject, useEffect, useId, useRef, useState } fr
 import { priorityLabel, statusLabel } from '../../components/ui/badges.tsx';
 import { call } from '../../lib/api.ts';
 import { isFiltered, toggleMine, withField } from '../../lib/board-filter.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
+import type { MessageKey } from '../../lib/i18n/messages/en.ts';
 import { useMyId } from '../../lib/use-people.ts';
 import { useCycles } from '../cycles/use-cycles.ts';
 import { useReleases } from '../releases/use-releases.ts';
@@ -46,6 +48,7 @@ function MineButton({
   onChange: (next: BoardFilter) => void;
 }) {
   const me = useMyId();
+  const { t } = useT();
   if (!me) return null;
   const on = filter.assigneeId === me;
   return (
@@ -53,10 +56,10 @@ function MineButton({
       type="button"
       aria-pressed={on}
       onClick={() => onChange(toggleMine(filter, me))}
-      title="Only issues given to you"
+      title={t('board.mineTitle')}
       className={`${PILL} ${on ? 'border-accent/60 text-content' : ''}`}
     >
-      Mine
+      {t('board.mine')}
     </button>
   );
 }
@@ -86,8 +89,9 @@ export function BoardFilters({
   children?: ReactNode;
 }) {
   const me = useMyId();
+  const { t, locale } = useT();
   const fields = useFilterFields(workspaceId, projectId, labels);
-  const chips = filterChips(filter, fields, me);
+  const chips = filterChips(filter, fields, me, locale);
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const wrap = useRef<HTMLDivElement>(null);
@@ -128,7 +132,7 @@ export function BoardFilters({
         onClick={() => setOpen((was) => !was)}
         className={`${PILL} ${count > 0 || open ? 'border-accent/60 text-content' : ''}`}
       >
-        Filter
+        {t('board.filterButton')}
         {count > 0 ? (
           <span className="rounded-full bg-accent/20 px-1.5 tabular-nums text-content">
             {count}
@@ -141,8 +145,8 @@ export function BoardFilters({
           key={chip.field}
           type="button"
           onClick={() => onChange(withField(filter, chip.field, ''))}
-          aria-label={`Remove filter ${chip.name}: ${chip.value}`}
-          title="Remove this filter"
+          aria-label={t('board.removeFilter', { name: chip.name, value: chip.value })}
+          title={t('board.removeFilterTitle')}
           className="filter-chip inline-flex h-11 max-w-56 items-center gap-1.5 rounded-full border border-accent/40 bg-accent/10 px-3.5 text-sm text-muted transition-colors hover:border-accent hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 sm:h-8 sm:px-3 sm:text-xs"
         >
           <span className="shrink-0">{chip.name}</span>
@@ -154,7 +158,7 @@ export function BoardFilters({
       ))}
       {isFiltered(filter) && (
         <button type="button" onClick={() => onChange({})} className={TOOL_BUTTON}>
-          Clear filters
+          {t('board.clearFilters')}
         </button>
       )}
       <fieldset
@@ -162,7 +166,7 @@ export function BoardFilters({
         hidden={!open}
         className="absolute left-0 top-full z-30 mt-2 w-[min(40rem,calc(100vw-2rem))] rounded-xl border border-line bg-raised p-4 shadow-pop"
       >
-        <legend className="sr-only">Filter the board</legend>
+        <legend className="sr-only">{t('board.filterLegend')}</legend>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {fields.map((field) => (
             // The select carries the field's name as its own label (FilterSelect).
@@ -179,9 +183,7 @@ export function BoardFilters({
             </div>
           ))}
         </div>
-        <p className="mt-3 text-xs text-faint">
-          Filters live in the address, so a link or a saved view keeps them.
-        </p>
+        <p className="mt-3 text-xs text-faint">{t('board.filterNote')}</p>
       </fieldset>
     </div>
   );
@@ -210,6 +212,7 @@ function useFilterFields(
   projectId: string,
   labels: readonly { id: string; name: string }[],
 ): FilterChoice[] {
+  const { t, locale } = useT();
   const members = useQuery({
     queryKey: ['members', workspaceId],
     queryFn: () => call(contracts['members.list'], { params: { workspaceId } }),
@@ -224,91 +227,128 @@ function useFilterFields(
   return [
     {
       field: 'status',
-      name: 'Status',
-      any: 'Any status',
-      options: BOARD_COLUMNS.map((s: IssueStatus) => ({ value: s, label: statusLabel(s) })),
+      name: t('board.filter.status'),
+      any: t('board.filter.anyStatus'),
+      options: BOARD_COLUMNS.map((s: IssueStatus) => ({ value: s, label: statusLabel(s, locale) })),
     },
     {
       field: 'priority',
-      name: 'Priority',
-      any: 'Any priority',
-      options: ISSUE_PRIORITIES.map((p: IssuePriority) => ({ value: p, label: priorityLabel(p) })),
+      name: t('board.filter.priority'),
+      any: t('board.filter.anyPriority'),
+      options: ISSUE_PRIORITIES.map((p: IssuePriority) => ({
+        value: p,
+        label: priorityLabel(p, locale),
+      })),
     },
     {
       field: 'assigneeId',
-      name: 'Assignee',
-      any: 'Anyone',
+      name: t('board.filter.assignee'),
+      any: t('board.filter.anyone'),
       options: [
         // Work nobody has taken yet, for triage and planning.
-        { value: NO_ASSIGNEE, label: 'No one' },
+        { value: NO_ASSIGNEE, label: t('board.filter.noOne') },
         ...(members.data?.members ?? []).map((m) => ({ value: m.userId, label: m.name })),
       ],
     },
     {
       field: 'labelId',
-      name: 'Label',
-      any: 'Any label',
+      name: t('board.filter.label'),
+      any: t('board.filter.anyLabel'),
       // Work nobody has sorted yet, for triage.
       options: [
-        { value: NO_LABEL, label: 'No labels' },
+        { value: NO_LABEL, label: t('board.filter.noLabels') },
         ...labels.map((l) => ({ value: l.id, label: l.name })),
       ],
     },
-    { field: 'due', name: 'Due', any: 'Any due day', options: DUE_OPTIONS },
-    { field: 'estimate', name: 'Estimate', any: 'Any estimate', options: ESTIMATE_OPTIONS },
-    { field: 'stuck', name: 'Stuck', any: 'Any work', options: STUCK_OPTIONS },
-    { field: 'blocked', name: 'Blocked', any: 'Any work', options: BLOCKED_OPTIONS },
+    {
+      field: 'due',
+      name: t('board.filter.due'),
+      any: t('board.filter.anyDue'),
+      options: worded(DUE_OPTIONS, t),
+    },
+    {
+      field: 'estimate',
+      name: t('board.filter.estimate'),
+      any: t('board.filter.anyEstimate'),
+      options: worded(ESTIMATE_OPTIONS, t),
+    },
+    {
+      field: 'stuck',
+      name: t('board.filter.stuck'),
+      any: t('board.filter.anyWork'),
+      options: worded(STUCK_OPTIONS, t),
+    },
+    {
+      field: 'blocked',
+      name: t('board.filter.blocked'),
+      any: t('board.filter.anyWork'),
+      options: worded(BLOCKED_OPTIONS, t),
+    },
     ...(cycleOptions.length > 0
       ? ([
           {
             field: 'cycleId',
-            name: 'Cycle',
-            any: 'Any cycle',
+            name: t('board.filter.cycle'),
+            any: t('board.filter.anyCycle'),
             // Not planned yet, for grooming the backlog into the next cycle.
-            options: [{ value: NO_CYCLE, label: 'No cycle' }, ...cycleOptions],
+            options: [{ value: NO_CYCLE, label: t('board.filter.noCycle') }, ...cycleOptions],
           },
-          { field: 'carried', name: 'Carried', any: 'Any work', options: CARRIED_OPTIONS },
+          {
+            field: 'carried',
+            name: t('board.filter.carried'),
+            any: t('board.filter.anyWork'),
+            options: worded(CARRIED_OPTIONS, t),
+          },
         ] as FilterChoice[])
       : []),
     ...(releaseOptions.length > 0
       ? ([
           {
             field: 'releaseId',
-            name: 'Release',
-            any: 'Any release',
-            options: [{ value: NO_RELEASE, label: 'No release' }, ...releaseOptions],
+            name: t('board.filter.release'),
+            any: t('board.filter.anyRelease'),
+            options: [{ value: NO_RELEASE, label: t('board.filter.noRelease') }, ...releaseOptions],
           },
         ] as FilterChoice[])
       : []),
   ];
 }
 
+/** A fixed choice, its words kept under a key until shown. */
+type KeyedOption = { value: string; label: MessageKey };
+
+/** Fixed choices in the reader's language. */
+const worded = (options: readonly KeyedOption[], t: (key: MessageKey) => string): Option[] =>
+  options.map((option) => ({ value: option.value, label: t(option.label) }));
+
 /** By due day, on your own calendar; overdue counts only work still open. */
-const DUE_OPTIONS = [
-  { value: 'overdue', label: 'Overdue' },
-  { value: 'today', label: 'Due today' },
-  { value: 'week', label: 'Due this week' },
-  { value: 'none', label: 'No due day' },
+const DUE_OPTIONS: readonly KeyedOption[] = [
+  { value: 'overdue', label: 'board.filter.overdue' },
+  { value: 'today', label: 'board.filter.dueToday' },
+  { value: 'week', label: 'board.filter.dueWeek' },
+  { value: 'none', label: 'board.filter.noDue' },
 ];
 
 /** By estimate; over it means more time logged than it was estimated to take. */
-const ESTIMATE_OPTIONS = [
-  { value: 'set', label: 'Estimated' },
-  { value: 'none', label: 'No estimate' },
-  { value: 'over', label: 'Over its estimate' },
+const ESTIMATE_OPTIONS: readonly KeyedOption[] = [
+  { value: 'set', label: 'board.filter.estimated' },
+  { value: 'none', label: 'board.filter.noEstimate' },
+  { value: 'over', label: 'board.filter.overEstimate' },
 ];
 
 /** Work a week or more in progress or in review: what has stalled. */
-const STUCK_OPTIONS = [{ value: 'yes', label: 'Stuck a week or more' }];
+const STUCK_OPTIONS: readonly KeyedOption[] = [{ value: 'yes', label: 'board.filter.stuckWeek' }];
 
 /** By what it waits on: held up by unfinished work, or by nothing. */
-const BLOCKED_OPTIONS = [
-  { value: 'yes', label: 'Waiting on others' },
-  { value: 'no', label: 'Not waiting' },
+const BLOCKED_OPTIONS: readonly KeyedOption[] = [
+  { value: 'yes', label: 'board.filter.waiting' },
+  { value: 'no', label: 'board.filter.notWaiting' },
 ];
 
 /** Work moved on from an earlier cycle unfinished: what keeps slipping. */
-const CARRIED_OPTIONS = [{ value: 'yes', label: 'Carried over' }];
+const CARRIED_OPTIONS: readonly KeyedOption[] = [
+  { value: 'yes', label: 'board.filter.carriedOver' },
+];
 
 function FilterSelect({
   label,

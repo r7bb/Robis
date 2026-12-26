@@ -5,8 +5,9 @@ import type { IssueStatus } from '@robis/shared';
 import { type ReactNode, useRef, useState } from 'react';
 import { ActionMenu, type MenuClose, type MenuPoint } from '../../components/action-menu.tsx';
 import { statusDot } from '../../components/ui/badges.tsx';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { actionsIn, type MenuAction } from '../../lib/proxy-actions.ts';
-import { STATUS_NAMES } from '../../lib/status-names.ts';
+import { statusLabel } from '../../lib/status-names.ts';
 
 /**
  * The options button waits for the pointer on the column or for focus in
@@ -30,7 +31,8 @@ export function ColumnHeading({
   count: number;
   limit?: { most: number; over: boolean };
 }) {
-  const name = STATUS_NAMES[status];
+  const { t, locale } = useT();
+  const name = statusLabel(status, locale);
   return (
     <h2
       title={name}
@@ -46,7 +48,9 @@ export function ColumnHeading({
       >
         {count}
         {limit ? `/${limit.most}` : null}
-        {limit?.over ? <span className="sr-only">, over its limit of {limit.most}</span> : null}
+        {limit?.over ? (
+          <span className="sr-only">{t('board.overLimit', { limit: limit.most })}</span>
+        ) : null}
       </span>
     </h2>
   );
@@ -60,7 +64,8 @@ export function ColumnHeading({
  * up only: a phone shows a column at a time, so has none to fold.
  */
 export function ColumnOptions({ status, children }: { status: IssueStatus; children: ReactNode }) {
-  const name = STATUS_NAMES[status];
+  const { t, locale } = useT();
+  const name = statusLabel(status, locale);
   const kept = useRef<HTMLSpanElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const [at, setAt] = useState<MenuPoint | null>(null);
@@ -87,10 +92,10 @@ export function ColumnOptions({ status, children }: { status: IssueStatus; child
         ref={button}
         type="button"
         data-column-options
-        aria-label={`${name} column options`}
+        aria-label={t('board.columnOptions', { name })}
         aria-haspopup="menu"
         aria-expanded={at !== null}
-        title="Column options"
+        title={t('board.columnOptionsTitle')}
         onClick={() => (at ? setAt(null) : open())}
         className={OPTIONS}
       >
@@ -106,7 +111,7 @@ export function ColumnOptions({ status, children }: { status: IssueStatus; child
       <ActionMenu
         at={at}
         actions={actions}
-        label={`${name} column`}
+        label={t('board.columnMenu', { name })}
         onClose={onClose}
         opener={button}
       />

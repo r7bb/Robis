@@ -22,8 +22,8 @@ import {
   startingBoard,
 } from './capture.ts';
 
-/** The board's own new issue field: where it is drawn, C is the board's. */
-const BOARD_COMPOSE = 'input[aria-label="New issue title"]';
+/** The board's own new issue field: where it is drawn, C is the board's. By what it is, in any language. */
+const BOARD_COMPOSE = 'input[data-new-issue]';
 /** How long the note saying where an issue went stays, unless pointed at or focused. */
 const ADDED_SHOWN_MS = 6000;
 

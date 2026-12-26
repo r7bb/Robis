@@ -13,6 +13,7 @@ import { DeleteButton } from '../../components/delete-button.tsx';
 import { priorityLabel, statusLabel } from '../../components/ui/badges.tsx';
 import { call } from '../../lib/api.ts';
 import { describeResult } from '../../lib/bulk-result.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { useCopy } from '../../lib/use-copy.ts';
 
 /**
@@ -43,6 +44,7 @@ export function BulkBar({
   onDone: () => void;
 }) {
   const copied = useCopy();
+  const { t, plural, locale } = useT();
   const members = useQuery({
     queryKey: ['members', workspaceId],
     queryFn: () => call(contracts['members.list'], { params: { workspaceId } }),
@@ -67,42 +69,47 @@ export function BulkBar({
   return (
     <div className="mt-4 rounded-xl border border-accent/30 bg-raised p-3 shadow-pop">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs text-content tabular-nums">{issueIds.length} selected</span>
+        <span className="text-xs text-content tabular-nums">
+          {t('bulk.selected', { count: issueIds.length })}
+        </span>
         <ActionSelect
-          label="Move selected to"
-          prompt="Move to…"
+          label={t('bulk.moveLabel')}
+          prompt={t('bulk.movePrompt')}
           disabled={disabled}
-          options={BOARD_COLUMNS.map((s: IssueStatus) => ({ value: s, label: statusLabel(s) }))}
+          options={BOARD_COLUMNS.map((s: IssueStatus) => ({
+            value: s,
+            label: statusLabel(s, locale),
+          }))}
           onPick={(v) => act({ kind: 'status', status: v as IssueStatus })}
         />
         <ActionSelect
-          label="Set priority of selected"
-          prompt="Priority…"
+          label={t('bulk.priorityLabel')}
+          prompt={t('bulk.priorityPrompt')}
           disabled={disabled}
           options={ISSUE_PRIORITIES.map((p: IssuePriority) => ({
             value: p,
-            label: priorityLabel(p),
+            label: priorityLabel(p, locale),
           }))}
           onPick={(v) => act({ kind: 'priority', priority: v as IssuePriority })}
         />
         <ActionSelect
-          label="Assign selected to"
-          prompt="Assign…"
+          label={t('bulk.assignLabel')}
+          prompt={t('bulk.assignPrompt')}
           disabled={disabled}
           options={[
-            { value: 'none', label: 'Nobody' },
+            { value: 'none', label: t('bulk.nobody') },
             ...people.map((m) => ({ value: m.userId, label: m.name })),
           ]}
           onPick={(v) => act({ kind: 'assignee', assigneeId: v === 'none' ? null : v })}
         />
         {labels.length > 0 && (
           <ActionSelect
-            label="Label selected"
-            prompt="Label…"
+            label={t('bulk.labelLabel')}
+            prompt={t('bulk.labelPrompt')}
             disabled={disabled}
             options={labels.flatMap((l) => [
-              { value: `add:${l.id}`, label: `Add ${l.name}` },
-              { value: `remove:${l.id}`, label: `Remove ${l.name}` },
+              { value: `add:${l.id}`, label: t('bulk.addLabel', { name: l.name }) },
+              { value: `remove:${l.id}`, label: t('bulk.removeLabel', { name: l.name }) },
             ])}
             onPick={(v) => {
               const [how, labelId] = v.split(':') as ['add' | 'remove', string];
@@ -114,15 +121,17 @@ export function BulkBar({
           <button
             type="button"
             onClick={() => void copied.copy(copyText)}
-            title="Copy each picked card as a line: its key and title"
+            title={t('bulk.copyTitle')}
             className="rounded-md border border-line px-2 py-1 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           >
             <span aria-live="polite">
-              {copied.said === 'copied'
-                ? 'Copied'
-                : copied.said === 'failed'
-                  ? 'Could not copy'
-                  : 'Copy'}
+              {t(
+                copied.said === 'copied'
+                  ? 'bulk.copied'
+                  : copied.said === 'failed'
+                    ? 'bulk.copyFailed'
+                    : 'bulk.copy',
+              )}
             </span>
           </button>
         )}
@@ -130,15 +139,15 @@ export function BulkBar({
           <DeleteButton
             allowed={canDelete}
             kind="selection"
-            name={`${issueIds.length} ${issueIds.length === 1 ? 'issue' : 'issues'}`}
-            cascade="Their comments and images go with them."
+            name={plural('bulk.issues', issueIds.length)}
+            cascade={t('bulk.cascade')}
             onConfirm={() => apply.mutateAsync({ kind: 'delete' }).then(() => undefined)}
           />
         )}
       </div>
       <p className="mt-2 min-h-4 text-xs text-faint" aria-live="polite">
-        {!online && 'Changing many issues at once needs a connection.'}
-        {online && apply.data && describeResult(apply.data)}
+        {!online && t('bulk.offline')}
+        {online && apply.data && describeResult(apply.data, locale)}
       </p>
       {apply.error && (
         <p role="alert" className="mt-1 text-xs text-danger-soft">

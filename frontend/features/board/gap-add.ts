@@ -1,5 +1,7 @@
 import type { IssuePriority, IssueStatus } from '@robis/shared';
 import { positionInGap } from '../../lib/board-order.ts';
+import type { Locale } from '../../lib/i18n/locales.ts';
+import { translate } from '../../lib/i18n/translate.ts';
 import { readCapture } from '../capture/capture.ts';
 
 /**
@@ -68,18 +70,30 @@ function nameOf(card: GapCard): string {
 }
 
 /** Where the gap is, in words: between which cards, or in which column. */
-export function gapPlace(column: readonly GapCard[], gap: number, columnName: string): string {
+export function gapPlace(
+  column: readonly GapCard[],
+  gap: number,
+  columnName: string,
+  locale: Locale = 'en',
+): string {
   const above = column[gap - 1];
   const below = column[gap];
-  if (above && below) return `between ${nameOf(above)} and ${nameOf(below)}`;
-  if (below) return `above ${nameOf(below)}`;
-  if (above) return `below ${nameOf(above)}`;
-  return `to ${columnName}`;
+  if (above && below) {
+    return translate(locale, 'gap.between', { above: nameOf(above), below: nameOf(below) });
+  }
+  if (below) return translate(locale, 'gap.above', { card: nameOf(below) });
+  if (above) return translate(locale, 'gap.below', { card: nameOf(above) });
+  return translate(locale, 'gap.to', { column: columnName });
 }
 
 /** The gap's button, named by the cards either side: "Add an issue between GTM-3 and GTM-7". */
-export function gapLabel(column: readonly GapCard[], gap: number, columnName: string): string {
-  return `Add an issue ${gapPlace(column, gap, columnName)}`;
+export function gapLabel(
+  column: readonly GapCard[],
+  gap: number,
+  columnName: string,
+  locale: Locale = 'en',
+): string {
+  return translate(locale, 'gap.add', { place: gapPlace(column, gap, columnName, locale) });
 }
 
 /**

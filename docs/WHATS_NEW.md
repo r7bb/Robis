@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Boards speak Spanish** (2026-12-26). With Spanish chosen under Account,
+  a board now reads in Spanish: its controls, columns, cards, table,
+  shortcuts and every menu a card opens.
 - **The top bar and chat speak Spanish** (2026-12-26). With Spanish chosen
   under Account, the bar across the top of every workspace page and the chat
   beside the board now read in Spanish, down to each message’s menu.

@@ -3,6 +3,7 @@
 import { contracts } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { BOARD_WATCHES_KEY } from '../../lib/watched-boards.ts';
 import { TOOL_BUTTON } from './board-classes.ts';
 
@@ -46,6 +47,7 @@ export function useBoardWatch(workspaceId: string, projectId: string) {
 
 export function WatchBoard({ workspaceId, projectId }: { workspaceId: string; projectId: string }) {
   const { watching, ready, error, toggle } = useBoardWatch(workspaceId, projectId);
+  const { t } = useT();
   return (
     <>
       <button
@@ -53,14 +55,10 @@ export function WatchBoard({ workspaceId, projectId }: { workspaceId: string; pr
         aria-pressed={watching}
         disabled={!ready}
         onClick={toggle}
-        title={
-          watching
-            ? 'Watching: you hear of every new issue here'
-            : 'Watch: hear of every new issue on this board'
-        }
+        title={t(watching ? 'board.watchingTitle' : 'board.watchTitle')}
         className={`${TOOL_BUTTON} ${watching ? 'text-accent-soft' : ''}`}
       >
-        {watching ? 'Watching' : 'Watch'}
+        {t(watching ? 'board.watching' : 'board.watch')}
       </button>
       {error ? (
         <span role="alert" className="text-danger-soft">

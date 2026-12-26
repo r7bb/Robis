@@ -11,6 +11,8 @@ import {
   useState,
 } from 'react';
 import { dropPosition } from '../../lib/board-order.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
+import { statusLabel } from '../../lib/status-names.ts';
 import { celebrate, finishes, settle } from './card-motion.ts';
 import { placeOfGap } from './drop-gap.ts';
 import { type LetGo, noteLetGo } from './let-go.ts';
@@ -68,6 +70,8 @@ export function useBoardDrag(
     null,
   );
   const [said, setSaid] = useState('');
+  // Said aloud in the reader's language as a card is carried by keyboard.
+  const { t, locale } = useT();
   /**
    * Where a dragged card would land: its column, lit, and the place in it,
    * where a slot opens, so it is plain before letting go.
@@ -191,7 +195,7 @@ export function useBoardDrag(
   function lift(card: Card) {
     const index = column(card.status).findIndex((c) => c.id === card.id);
     setLifted({ id: card.id, status: card.status, index });
-    setSaid(`Lifted ${card.key}. Arrow keys move it, Space drops it, Escape puts it back.`);
+    setSaid(t('drag.lifted', { key: card.key }));
   }
 
   function shift(card: Card, key: string) {
@@ -200,14 +204,15 @@ export function useBoardDrag(
       const others = column(lifted.status).filter((c) => c.id !== card.id).length;
       const index = Math.max(0, Math.min(others, lifted.index + (key === 'ArrowUp' ? -1 : 1)));
       setLifted({ ...lifted, index });
-      setSaid(`${card.key}: position ${index + 1} of ${others + 1}.`);
+      setSaid(t('drag.position', { key: card.key, at: index + 1, of: others + 1 }));
       return;
     }
     const at = columns.indexOf(lifted.status);
     const step = key === 'ArrowLeft' ? -1 : 1;
     const next = columns[Math.max(0, Math.min(columns.length - 1, at + step))]!;
     setLifted({ id: card.id, status: next, index: 0 });
-    setSaid(`${card.key}: to the top of ${next.toLowerCase().replace('_', ' ')}.`);
+    // Lower case mid-sentence: "to the top of in progress".
+    setSaid(t('drag.toTop', { key: card.key, column: statusLabel(next, locale).toLowerCase() }));
   }
 
   function onKeyDown(event: KeyboardEvent, card: Card) {
@@ -224,10 +229,10 @@ export function useBoardDrag(
     event.preventDefault();
     if (key === 'Escape') {
       setLifted(null);
-      setSaid(`${card.key} put back.`);
+      setSaid(t('drag.putBack', { key: card.key }));
     } else if (pick) {
       setLifted(null);
-      setSaid(`Dropped ${card.key}.`);
+      setSaid(t('drag.dropped', { key: card.key }));
       void move(card.id, lifted.status, lifted.index);
     } else if (key.startsWith('Arrow')) {
       shift(card, key);
@@ -242,7 +247,7 @@ export function useBoardDrag(
   function putBack(card: Card) {
     if (lifted?.id !== card.id) return;
     setLifted(null);
-    setSaid(`${card.key} put back.`);
+    setSaid(t('drag.putBack', { key: card.key }));
   }
 
   /**

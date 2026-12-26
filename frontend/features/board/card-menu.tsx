@@ -3,6 +3,7 @@
 import type { IssuePriority, IssueStatus } from '@robis/shared';
 import { useId, useRef } from 'react';
 import { priorityLabel, statusDot, statusLabel } from '../../components/ui/badges.tsx';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { useModalDialog } from '../../lib/use-modal-dialog.ts';
 import { useSwipeAway } from '../../lib/use-swipe-away.ts';
 import { moveChoices, priorityChoices } from './held-card.ts';
@@ -68,6 +69,7 @@ function CardMenu({
   // Its handle is a promise: a finger swipes it back down out of the way.
   useSwipeAway(ref, leave, 'open', 'bottom');
   const titleId = useId();
+  const { t, locale } = useT();
 
   function moveTo(status: IssueStatus, here: boolean) {
     if (!here) onMove(issue.id, status);
@@ -89,7 +91,7 @@ function CardMenu({
         <span className="mr-1.5 font-mono text-xs font-normal text-faint">{issue.key}</span>
         {issue.title}
       </h2>
-      <p className="px-5 pb-1 pt-4 text-xs font-semibold text-faint">Move to</p>
+      <p className="px-5 pb-1 pt-4 text-xs font-semibold text-faint">{t('card.moveTo')}</p>
       <ul className="px-2 pb-2">
         {moveChoices(columns, issue.status).map(({ status, here }) => (
           <li key={status}>
@@ -100,8 +102,8 @@ function CardMenu({
               className={ROW}
             >
               <span aria-hidden="true" className={`h-2 w-2 rounded-full ${statusDot(status)}`} />
-              <span className="flex-1">{statusLabel(status)}</span>
-              {here ? <span className="text-xs text-faint">Here now</span> : null}
+              <span className="flex-1">{statusLabel(status, locale)}</span>
+              {here ? <span className="text-xs text-faint">{t('card.hereNow')}</span> : null}
             </button>
           </li>
         ))}
@@ -124,7 +126,7 @@ function CardMenu({
             }}
             className={FOOT}
           >
-            {issue.assigneeId === me ? 'Give back' : 'Take it'}
+            {t(issue.assigneeId === me ? 'card.giveBack' : 'card.takeIt')}
           </button>
         ) : null}
         {/* Made offline, it has nothing to open until it syncs. */}
@@ -137,11 +139,11 @@ function CardMenu({
             }}
             className={FOOT}
           >
-            Open
+            {t('card.open')}
           </button>
         )}
         <button type="button" onClick={leave} className={`${FOOT} text-muted`}>
-          Cancel
+          {t('card.cancel')}
         </button>
       </div>
     </dialog>
@@ -156,9 +158,10 @@ function PriorityRow({
   current: IssuePriority;
   onPick: (priority: IssuePriority) => void;
 }) {
+  const { t, locale } = useT();
   return (
     <>
-      <p className="px-5 pb-1 pt-2 text-xs font-semibold text-faint">Priority</p>
+      <p className="px-5 pb-1 pt-2 text-xs font-semibold text-faint">{t('card.priority')}</p>
       <div className="flex gap-1 px-3 pb-3">
         {priorityChoices(current).map(({ priority, here }) => (
           <button
@@ -172,7 +175,7 @@ function PriorityRow({
                 : 'border-line text-muted active:bg-surface hover:bg-surface'
             }`}
           >
-            {priorityLabel(priority)}
+            {priorityLabel(priority, locale)}
           </button>
         ))}
       </div>

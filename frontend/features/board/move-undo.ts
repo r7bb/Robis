@@ -1,4 +1,6 @@
 import type { IssuePriority, IssueStatus } from '@robis/shared';
+import type { Locale } from '../../lib/i18n/locales.ts';
+import { translate } from '../../lib/i18n/translate.ts';
 
 /**
  * The last card moved to another column, and where it came from, so the
@@ -63,7 +65,13 @@ export function priorityChange(
 export function changeSaying(
   change: LastChange,
   names: { status: (s: IssueStatus) => string; priority: (p: IssuePriority) => string },
+  locale: Locale = 'en',
 ): string {
-  if ('kind' in change) return `${change.key} is now ${names.priority(change.to)}`;
-  return `Moved ${change.key} to ${names.status(change.to)}`;
+  if ('kind' in change) {
+    return translate(locale, 'card.nowPriority', {
+      key: change.key,
+      priority: names.priority(change.to),
+    });
+  }
+  return translate(locale, 'card.moved', { key: change.key, status: names.status(change.to) });
 }

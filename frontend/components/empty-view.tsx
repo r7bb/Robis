@@ -53,6 +53,7 @@ const WORDS: Partial<
   Record<EmptyViewKey, { title: MessageKey; body: MessageKey; action?: MessageKey }>
 > = {
   messages: { title: 'chat.noMessages', body: 'chat.emptyBody', action: 'chat.writeFirst' },
+  issues: { title: 'board.empty', body: 'board.emptyBody', action: 'board.addFirst' },
 };
 
 /** A view's copy in the reader's language, where its words have moved. */

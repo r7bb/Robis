@@ -16,6 +16,7 @@ import { DueChip } from '../../components/ui/due-chip.tsx';
 import { StuckChip } from '../../components/ui/stuck-chip.tsx';
 import { TargetChip } from '../../components/ui/target-chip.tsx';
 import { type EstimateLine, estimateLine } from '../../lib/estimate.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { type StuckMark, stuckMark } from '../../lib/time-in-status.ts';
 import { cardAwayLine } from '../../lib/time-off.ts';
 import { carriedChip } from '../cycles/cycle-days.ts';
@@ -93,19 +94,20 @@ export function CardFooter({
   /** The minute it is, for those marks; none yet on the first paint. */
   now?: Date | null;
 }) {
+  const { t, locale } = useT();
   const shown = (issue.labelIds ?? []).flatMap((id) => {
     const label = labels.get(id);
     return label ? [{ id, ...label }] : [];
   });
   const finished = isClosed(issue.status);
-  const carried = carriedChip(issue.carriedOver ?? 0, finished);
-  const time = estimateLine(issue.estimateMinutes, issue.loggedMinutes);
+  const carried = carriedChip(issue.carriedOver ?? 0, finished, locale);
+  const time = estimateLine(issue.estimateMinutes, issue.loggedMinutes, locale);
   const comments = issue.commentCount ?? 0;
-  const customers = customerChip(issue.customerCount ?? 0);
+  const customers = customerChip(issue.customerCount ?? 0, locale);
   const checklist = cardChecklist(issue);
   const stuck = stuckMark(issue.status, issue.statusSince);
   const target = cardTarget(issue, targets, now);
-  const holds = finished ? null : holdsUpChip(holdingUp);
+  const holds = finished ? null : holdsUpChip(holdingUp, locale);
   const quiet = nothingToSay([
     holds,
     issue.dueOn,
@@ -128,9 +130,9 @@ export function CardFooter({
       {/* Each chip on one line; a narrow card wraps between them, not inside one. */}
       <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 whitespace-nowrap">
         {shown.length > 0 ? <CardLabelTags labels={shown} /> : null}
-        <ProgressChip progress={progress} noun="sub-issues" />
+        <ProgressChip progress={progress} said="board.subIssuesDone" />
         <DraftMark on={drafted} />
-        <ProgressChip progress={checklist} noun="checklist items" mark="☑" />
+        <ProgressChip progress={checklist} said="board.checklistDone" mark="☑" />
         <CardChips
           dueOn={issue.dueOn ?? null}
           time={time}
@@ -152,6 +154,7 @@ export function CardFooter({
         id={issue.assigneeId}
         avatars={avatars}
         status={issue.assigneeId ? statuses?.get(issue.assigneeId) : undefined}
+        said={t('board.assignedTo', { name: issue.assigneeName ?? '' })}
       />
     </div>
   );
@@ -219,13 +222,14 @@ function CardChips({
   /** Said when the assignee is away on the due day. */
   away: string | null;
 }) {
+  const { t, locale } = useT();
   return (
     <>
       {target ? <TargetChip mark={target.mark} priority={target.priority} /> : null}
       {dueOn ? <DueChip dueOn={dueOn} finished={finished} /> : null}
       {away ? (
         <span title={away} className="text-[10px] font-medium text-muted">
-          <span aria-hidden="true">Away</span>
+          <span aria-hidden="true">{t('board.away')}</span>
           <span className="sr-only">{away}</span>
         </span>
       ) : null}
@@ -240,7 +244,7 @@ function CardChips({
         </span>
       ) : null}
       <CommentChip comments={comments} />
-      {blocked && !finished ? <BlockedChip title={blockedTitle(waitingOn)} /> : null}
+      {blocked && !finished ? <BlockedChip title={blockedTitle(waitingOn, locale)} /> : null}
       {holds ? (
         <span title={holds.title} className="text-[10px] font-medium text-muted">
           <span aria-hidden="true">{holds.text}</span>
@@ -253,11 +257,12 @@ function CardChips({
 
 /** How many cycles it has been carried on from unfinished; nothing once done or never carried. */
 function CarriedChip({ carriedOver, finished }: { carriedOver: number; finished: boolean }) {
-  const carried = carriedChip(carriedOver, finished);
+  const { plural, locale } = useT();
+  const carried = carriedChip(carriedOver, finished, locale);
   if (!carried) return null;
   return (
     <span
-      title={`Carried on unfinished from ${carriedOver} earlier ${carriedOver === 1 ? 'cycle' : 'cycles'}`}
+      title={plural('board.carriedTitle', carriedOver)}
       className="text-[10px] font-medium text-amber-200"
     >
       {carried}
@@ -267,16 +272,15 @@ function CarriedChip({ carriedOver, finished }: { carriedOver: number; finished:
 
 /** How often triage marked something a copy of it. */
 function AskedChip({ askedFor }: { askedFor: number }) {
+  const { t, plural } = useT();
   if (askedFor === 0) return null;
   return (
     <span
-      title={`Asked for ${askedFor} more ${askedFor === 1 ? 'time' : 'times'}: ${askedFor === 1 ? 'an issue' : 'issues'} from triage marked a copy of this one`}
+      title={plural('board.askedTitle', askedFor)}
       className="text-[10px] font-medium text-sky-200"
     >
-      <span aria-hidden="true">+{askedFor} asked</span>
-      <span className="sr-only">
-        Asked for {askedFor} more {askedFor === 1 ? 'time' : 'times'}
-      </span>
+      <span aria-hidden="true">{t('board.asked', { count: askedFor })}</span>
+      <span className="sr-only">{plural('board.askedSaid', askedFor)}</span>
     </span>
   );
 }
@@ -287,11 +291,14 @@ function Assignee({
   id,
   avatars,
   status,
+  said,
 }: {
   name: string | null | undefined;
   id: string | null | undefined;
   avatars: ReadonlyMap<string, AvatarRef>;
   status: UserStatus | undefined;
+  /** Who it is given to, read aloud: "Assigned to Ana". */
+  said: string;
 }) {
   if (!name) return null;
   return (
@@ -303,17 +310,18 @@ function Assignee({
         avatar={id ? (avatars.get(id) ?? null) : null}
         size="sm"
       />
-      <span className="sr-only">Assigned to {name}</span>
+      <span className="sr-only">{said}</span>
     </span>
   );
 }
 
 /** A comment started on this card's issue and not sent, kept on this device. */
 function DraftMark({ on }: { on: boolean }) {
+  const { t } = useT();
   if (!on) return null;
   return (
-    <span title="A comment you started and did not send" className="text-[10px] text-accent-soft">
-      Draft
+    <span title={t('board.draftTitle')} className="text-[10px] text-accent-soft">
+      {t('board.draft')}
     </span>
   );
 }
@@ -326,37 +334,39 @@ function nothingToSay(parts: readonly unknown[]): boolean {
 /** Its sub-issues on this board, or its checklist, done of all; quiet until they are all done. */
 function ProgressChip({
   progress,
-  noun,
+  said,
   mark,
 }: {
   progress: Progress | null | undefined;
-  noun: string;
+  /** What it counts, as a sentence: "2 of 5 sub-issues done". */
+  said: 'board.subIssuesDone' | 'board.checklistDone';
   mark?: string;
 }) {
+  const { t } = useT();
   if (!progress) return null;
   const all = progress.done === progress.total;
+  const sentence = t(said, { done: progress.done, total: progress.total });
   return (
     <span
-      title={`${progress.done} of ${progress.total} ${noun} done`}
+      title={sentence}
       className={`text-[10px] font-medium tabular-nums ${all ? 'text-emerald-300' : 'text-faint'}`}
     >
       <span aria-hidden="true">
         {mark ? `${mark} ` : ''}
         {progress.done}/{progress.total}
       </span>
-      <span className="sr-only">
-        {progress.done} of {progress.total} {noun} done
-      </span>
+      <span className="sr-only">{sentence}</span>
     </span>
   );
 }
 
 /** How much it is talked about: its comments, counted. */
 function CommentChip({ comments }: { comments: number }) {
+  const { plural } = useT();
   if (comments === 0) return null;
   return (
     <span className="text-[10px] font-medium tabular-nums text-faint">
-      {comments} {comments === 1 ? 'comment' : 'comments'}
+      {plural('board.comments', comments)}
     </span>
   );
 }
@@ -368,6 +378,7 @@ function CardLabelTags({
   labels: readonly { id: string; name: string; colour: string; description?: string | null }[];
 }) {
   const { named, more } = cardLabels(labels);
+  const { t } = useT();
   return (
     <span className="flex min-w-0 items-center gap-2">
       {named.map((label) => (
@@ -381,7 +392,7 @@ function CardLabelTags({
       {more.count > 0 ? (
         <span title={more.names} className="text-[11px] text-faint">
           +{more.count}
-          <span className="sr-only"> more: {more.names}</span>
+          <span className="sr-only">{t('board.moreLabels', { names: more.names })}</span>
         </span>
       ) : null}
     </span>

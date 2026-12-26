@@ -3,6 +3,7 @@
 import { contracts, THEME_LIST, type ThemeId } from '@robis/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { call } from '../lib/api.ts';
+import { useT } from '../lib/i18n/locale-context.tsx';
 import { rememberTheme } from '../lib/theme.ts';
 
 /**
@@ -23,6 +24,7 @@ export function ThemePicker({
   canEdit: boolean;
 }) {
   const queryClient = useQueryClient();
+  const { t } = useT();
 
   const setTheme = useMutation({
     mutationFn: (theme: ThemeId) =>
@@ -39,7 +41,7 @@ export function ThemePicker({
 
   return (
     <fieldset className="mt-12">
-      <legend className="text-sm font-semibold text-content">Theme</legend>
+      <legend className="text-sm font-semibold text-content">{t('nav.theme')}</legend>
 
       <div className="mt-3 flex flex-wrap gap-2">
         {THEME_LIST.map((theme) => {

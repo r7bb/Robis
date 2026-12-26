@@ -4,11 +4,10 @@ import type { IssuePriority, IssueStatus } from '@robis/shared';
 import { type RefObject, useEffect, useRef, useState } from 'react';
 import { ActionMenu, type MenuClose, type MenuPoint } from '../../components/action-menu.tsx';
 import { priorityLabel, statusLabel } from '../../components/ui/badges.tsx';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { issueHref } from '../../lib/links.ts';
 import type { MenuAction } from '../../lib/proxy-actions.ts';
 import { cardChoices, type MenuCard } from './card-choices.ts';
-
-const NAMES = { status: statusLabel, priority: priorityLabel };
 
 /**
  * A card's menu on a right click or Shift-F10, at the pointer or beside
@@ -43,6 +42,11 @@ export function CardContextMenu({
   onTake: ((card: { id: string; assigneeId: string | null }) => void) | null;
 }) {
   const [open, setOpen] = useState<{ at: MenuPoint; id: string; card: HTMLElement } | null>(null);
+  const { t, locale } = useT();
+  const names = {
+    status: (status: IssueStatus) => statusLabel(status, locale),
+    priority: (priority: IssuePriority) => priorityLabel(priority, locale),
+  };
   useOpeners(strip, (id, at, card) => setOpen({ id, at, card }));
 
   const card = open ? cards.find((c) => c.id === open.id) : undefined;
@@ -51,7 +55,7 @@ export function CardContextMenu({
         card,
         columns,
         onTake ? me : null,
-        NAMES,
+        names,
         {
           open: () => onOpen(card.id),
           openNewTab: () => window.open(issueHref(workspaceId, card.id), '_blank', 'noopener'),
@@ -66,6 +70,7 @@ export function CardContextMenu({
           take: () => onTake?.(card),
         },
         canEdit,
+        locale,
       )
     : [];
 
@@ -79,7 +84,7 @@ export function CardContextMenu({
     <ActionMenu
       at={open && card ? open.at : null}
       actions={actions}
-      label="Card actions"
+      label={t('card.actions')}
       onClose={onClose}
     />
   );

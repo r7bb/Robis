@@ -1,4 +1,6 @@
 import { dayLine } from '../../lib/i18n/format.ts';
+import type { Locale } from '../../lib/i18n/locales.ts';
+import { translate, translatePlural } from '../../lib/i18n/translate.ts';
 
 const DAY_MS = 86_400_000;
 
@@ -15,10 +17,10 @@ function daysLeft(today: string, endsOn: string): number {
 }
 
 /** "ends today", "1 day left", "5 days left". */
-export function daysLeftLine(today: string, endsOn: string): string {
+export function daysLeftLine(today: string, endsOn: string, locale: Locale = 'en'): string {
   const left = daysLeft(today, endsOn);
-  if (left <= 0) return 'ends today';
-  return `${left} ${left === 1 ? 'day' : 'days'} left`;
+  if (left <= 0) return translate(locale, 'cycle.endsToday');
+  return translatePlural(locale, 'cycle.daysLeft', left);
 }
 
 /**
@@ -34,8 +36,8 @@ export function firstFreeDay(cycles: readonly { endsOn: string }[], today: strin
 }
 
 /** " · 3 added mid-cycle", or nothing when no work was added after its first day. */
-export function addedLine(added: number): string {
-  return added > 0 ? ` · ${added} added mid-cycle` : '';
+export function addedLine(added: number, locale: Locale = 'en'): string {
+  return added > 0 ? translate(locale, 'cycle.added', { count: added }) : '';
 }
 
 const ORDINAL_ENDS = ['th', 'st', 'nd', 'rd'];
@@ -47,11 +49,17 @@ function ordinal(n: number): string {
 }
 
 /**
- * "3rd cycle" on the card of an unfinished issue carried on from earlier
- * cycles; nothing in its first cycle, or once finished.
+ * "3rd cycle" ("3.º ciclo") on the card of an unfinished issue carried on
+ * from earlier cycles; nothing in its first cycle, or once finished.
  */
-export function carriedChip(carriedOver: number, finished: boolean): string | null {
-  return carriedOver > 0 && !finished ? `${ordinal(carriedOver + 1)} cycle` : null;
+export function carriedChip(
+  carriedOver: number,
+  finished: boolean,
+  locale: Locale = 'en',
+): string | null {
+  if (carriedOver <= 0 || finished) return null;
+  const nth = locale === 'en' ? ordinal(carriedOver + 1) : `${carriedOver + 1}.º`;
+  return translate(locale, 'board.carried', { nth });
 }
 
 type Span = { name: string; startsOn: string; endsOn: string };
@@ -66,10 +74,16 @@ export function overlapping<T extends Span>(
 }
 
 /** "Shares days with Two (Mon 23 Nov to Sun 6 Dec): … choose other days.", or null. */
-export function overlapLine(found: readonly Span[]): string | null {
+export function overlapLine(found: readonly Span[], locale: Locale = 'en'): string | null {
   if (found.length === 0) return null;
   const named = found
-    .map((cycle) => `${cycle.name} (${dayLine(cycle.startsOn)} to ${dayLine(cycle.endsOn)})`)
-    .join(' and ');
-  return `Shares days with ${named}: a board’s cycles never overlap, so choose other days.`;
+    .map((cycle) =>
+      translate(locale, 'cycle.span', {
+        name: cycle.name,
+        from: dayLine(cycle.startsOn),
+        to: dayLine(cycle.endsOn),
+      }),
+    )
+    .join(translate(locale, 'cycle.spanAnd'));
+  return translate(locale, 'cycle.overlap', { named });
 }

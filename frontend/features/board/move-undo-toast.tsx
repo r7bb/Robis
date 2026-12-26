@@ -2,10 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import { priorityLabel, statusLabel } from '../../components/ui/badges.tsx';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { busyElsewhere } from '../../lib/key-guard.ts';
 import { changeSaying, isUndoKey, type LastChange, UNDO_SHOWN_MS } from './move-undo.ts';
-
-const NAMES = { status: statusLabel, priority: priorityLabel };
 
 /**
  * After a card moves to another column, a note at the bottom of the board
@@ -24,6 +23,7 @@ export function MoveUndo({
   onDismiss: () => void;
 }) {
   const [held, setHeld] = useState(false);
+  const { t, locale } = useT();
   // A note replaced or gone under the pointer never hears it leave: each new one starts unheld.
   // biome-ignore lint/correctness/useExhaustiveDependencies: `move` changing is the signal
   useEffect(() => setHeld(false), [move]);
@@ -55,20 +55,29 @@ export function MoveUndo({
       {move ? (
         <section
           key={`${move.id}:${move.to}`}
-          aria-label={'kind' in move ? 'Priority changed' : 'Card moved'}
+          aria-label={t('kind' in move ? 'card.priorityChanged' : 'card.movedLabel')}
           onPointerEnter={() => setHeld(true)}
           onPointerLeave={() => setHeld(false)}
           onFocus={() => setHeld(true)}
           onBlur={() => setHeld(false)}
           className="move-undo pointer-events-auto flex items-center gap-3 rounded-full border border-line bg-raised py-1.5 pl-4 pr-1.5 text-sm text-content shadow-pop"
         >
-          <span>{changeSaying(move, NAMES)}</span>
+          <span>
+            {changeSaying(
+              move,
+              {
+                status: (status) => statusLabel(status, locale),
+                priority: (priority) => priorityLabel(priority, locale),
+              },
+              locale,
+            )}
+          </span>
           <button
             type="button"
             onClick={onUndo}
             className="min-h-9 rounded-full px-3 text-sm font-medium text-accent-soft transition-colors hover:bg-content/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           >
-            Undo
+            {t('card.undo')}
           </button>
         </section>
       ) : null}

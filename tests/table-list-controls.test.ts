@@ -21,9 +21,9 @@ describe('the narrow table’s sort and group choices', () => {
   });
 
   test('give both labels one width, so the two boxes start at the same place', () => {
-    expect(source).toContain('<span className="w-16 shrink-0">Sort by</span>');
+    expect(source).toContain(`<span className="w-16 shrink-0">{t('table.sortBy')}</span>`);
     expect(source).toMatch(
-      /<span className=\{tall \? 'w-16 shrink-0' : undefined\}>Group by<\/span>/,
+      /<span className=\{tall \? 'w-16 shrink-0' : undefined\}>\{t\('table\.groupBy'\)\}<\/span>/,
     );
   });
 });

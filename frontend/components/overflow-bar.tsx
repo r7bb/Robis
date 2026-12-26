@@ -42,11 +42,14 @@ const KEPT_TAB = 'data-kept-tabindex';
 export function OverflowBar({
   children,
   label,
+  moreLabel = `More ${label}`,
   atMost = Number.POSITIVE_INFINITY,
   pinned = 0,
 }: {
   children: ReactNode;
   label: string;
+  /** The More button's name, where "More" and the label do not make one in the reader's language. */
+  moreLabel?: string;
   atMost?: number;
   pinned?: number;
 }) {
@@ -116,10 +119,10 @@ export function OverflowBar({
         <button
           ref={more}
           type="button"
-          aria-label={`More ${label}`}
+          aria-label={moreLabel}
           aria-haspopup="menu"
           aria-expanded={menuAt !== null}
-          title={`More ${label}`}
+          title={moreLabel}
           onClick={() => (menuAt ? setMenuAt(null) : open())}
           className="flex h-7 w-[30px] shrink-0 items-center justify-center rounded-md text-base leading-none text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft aria-expanded:bg-surface aria-expanded:text-content"
         >

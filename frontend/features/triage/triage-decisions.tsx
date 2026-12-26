@@ -1,15 +1,11 @@
 'use client';
 
-import {
-  ISSUE_PRIORITIES,
-  type IssuePriority,
-  TRIAGE_REASON_MAX,
-  type TriageItem,
-} from '@robis/shared';
+import { ISSUE_PRIORITIES, TRIAGE_REASON_MAX, type TriageItem } from '@robis/shared';
 import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 import { SnoozeChoices } from '../../components/snooze-choices.tsx';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import type { MessageKey } from '../../lib/i18n/messages/en.ts';
+import { priorityLabel } from '../../lib/priority-names.ts';
 import { usePeople } from '../../lib/use-people.ts';
 import type { Decision } from './use-triage.ts';
 
@@ -152,7 +148,7 @@ function AcceptForm({
   onCancel: () => void;
   onAccept: (priority: string, assigneeId: string | null) => void;
 }) {
-  const { t } = useT();
+  const { t, locale } = useT();
   const { list } = usePeople(workspaceId);
   const people = list.filter((member) => member.kind === 'human');
   const [priority, setPriority] = useState<string>(item.priority);
@@ -183,7 +179,7 @@ function AcceptForm({
         >
           {ISSUE_PRIORITIES.map((choice) => (
             <option key={choice} value={choice}>
-              {t(PRIORITY_WORDS[choice])}
+              {priorityLabel(choice, locale)}
             </option>
           ))}
         </select>
@@ -227,15 +223,6 @@ const DECLINE_REASONS: readonly MessageKey[] = [
   'triage.reason.detail',
   'triage.reason.intended',
 ];
-
-/** Each priority's name, as the board's badges say it. */
-const PRIORITY_WORDS: Record<IssuePriority, MessageKey> = {
-  NONE: 'priority.NONE',
-  LOW: 'priority.LOW',
-  MEDIUM: 'priority.MEDIUM',
-  HIGH: 'priority.HIGH',
-  URGENT: 'priority.URGENT',
-};
 
 /** Closed, with a sentence or two that whoever filed it will read. */
 function DeclineForm({

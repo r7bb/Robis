@@ -5,6 +5,8 @@ import {
   boardLayoutSchema,
   plainLayout,
 } from '@robis/shared';
+import type { Locale } from '../../lib/i18n/locales.ts';
+import { translate } from '../../lib/i18n/translate.ts';
 
 /**
  * How a board is shown: as columns (the board), as a table of rows, or on a
@@ -16,11 +18,10 @@ import {
 
 export type BoardView = (typeof BOARD_VIEWS)[number];
 
-export const VIEW_NAMES: Record<BoardView, string> = {
-  board: 'Board',
-  table: 'Table',
-  timeline: 'Timeline',
-};
+/** A view's name, as its tab says it, in the chosen language. */
+export function viewName(view: BoardView, locale: Locale = 'en'): string {
+  return translate(locale, `board.view.${view}`);
+}
 
 type Params = { get(key: string): string | null };
 

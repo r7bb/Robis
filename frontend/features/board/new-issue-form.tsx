@@ -2,6 +2,7 @@
 
 import type { IssuePriority } from '@robis/shared';
 import type { FormEvent, RefObject } from 'react';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { may } from '../../lib/permissions.ts';
 import { DuplicateHints } from '../issues/duplicate-hints.tsx';
 import { PriorityHint } from '../issues/priority-hint.tsx';
@@ -35,6 +36,7 @@ export function NewIssueForm({
   priority: IssuePriority | null;
   onChoosePriority: (priority: IssuePriority | null) => void;
 }) {
+  const { t } = useT();
   const known = role !== undefined;
   const allowed = may(role, 'newIssue');
   if (known && !allowed) return null;
@@ -43,7 +45,10 @@ export function NewIssueForm({
       <form onSubmit={onCreate} className="flex gap-1.5">
         <input
           ref={titleField}
-          aria-label="New issue title"
+          aria-label={t('board.newIssueTitle')}
+          // How the page finds the board's field (key-guard.ts, quick
+          // capture, the empty board's button): its label follows the language.
+          data-new-issue
           // Escape leaves the field (keeping what was typed), back to the board's keys (C2).
           onKeyDown={(event) => {
             if (event.key === 'Escape' && !event.nativeEvent.isComposing) {
@@ -53,7 +58,7 @@ export function NewIssueForm({
           value={title}
           disabled={!allowed}
           onChange={(event) => onTitle(event.target.value)}
-          placeholder="What needs doing?"
+          placeholder={t('board.newIssuePlaceholder')}
           className="h-11 min-w-0 flex-1 rounded-md border border-line bg-raised px-2.5 text-sm shadow-card outline-none transition placeholder:text-faint focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60 sm:h-8 sm:text-[13px]"
         />
         <button
@@ -61,7 +66,7 @@ export function NewIssueForm({
           disabled={!allowed || !title.trim()}
           className={`h-11 shrink-0 rounded-md bg-accent px-3 text-sm font-medium text-accent-contrast shadow-card transition-[background-color,transform] duration-[var(--micro)] ease-[var(--ease)] hover:bg-accent-hover motion-safe:active:scale-[0.98] sm:h-8 sm:text-[13px] ${SOLID_DISABLED}`}
         >
-          Add issue
+          {t('board.addIssue')}
         </button>
       </form>
 

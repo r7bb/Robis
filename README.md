@@ -268,6 +268,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Boards speak Spanish.** With Spanish chosen under Account, a board now
+  reads in Spanish: its controls, columns, cards, table, shortcuts and every
+  menu a card opens.
 - **The top bar and chat speak Spanish.** With Spanish chosen under Account,
   the bar across the top of every workspace page and the chat beside the
   board now read in Spanish, down to each message’s menu.
@@ -275,10 +278,6 @@ no write lost and nothing done twice.
   under Account, a document’s page, the Initiatives pages and a board’s
   Triage page now read in Spanish, and so do the words of every delete
   confirmation.
-- **Initiatives group boards under one goal.** A new Initiatives page in the
-  side bar. Name a goal, add the boards that work towards it, and see how
-  many of their issues are closed and how each board says it is going, all
-  in one place.
 
 <!-- latest:end -->
 

@@ -1,3 +1,6 @@
+import type { Locale } from '../../lib/i18n/locales.ts';
+import { translate, translatePlural } from '../../lib/i18n/translate.ts';
+
 /**
  * What a board knows about blocked work, read per card: whether it waits,
  * on which issues, and which issues it holds up. Built from the open links
@@ -40,26 +43,40 @@ export function boardBlocks(issueIds: readonly string[], links: readonly BlockLi
 }
 
 /** Keys as a phrase: "REL-4", "REL-4 and REL-9", "REL-1, REL-2, REL-3 and 2 more". */
-export function keysPhrase(keys: readonly string[]): string {
+export function keysPhrase(keys: readonly string[], locale: Locale = 'en'): string {
   if (keys.length <= 1) return keys[0] ?? '';
-  if (keys.length <= KEYS_NAMED) return `${keys.slice(0, -1).join(', ')} and ${keys.at(-1)}`;
-  return `${keys.slice(0, KEYS_NAMED).join(', ')} and ${keys.length - KEYS_NAMED} more`;
+  if (keys.length <= KEYS_NAMED) {
+    return translate(locale, 'board.keysAnd', {
+      first: keys.slice(0, -1).join(', '),
+      last: keys.at(-1) ?? '',
+    });
+  }
+  return translate(locale, 'board.keysMore', {
+    first: keys.slice(0, KEYS_NAMED).join(', '),
+    count: keys.length - KEYS_NAMED,
+  });
 }
 
 /** The Blocked chip's title: what the card waits on, when known. */
-export function blockedTitle(waitingOn: readonly string[] | undefined): string {
+export function blockedTitle(
+  waitingOn: readonly string[] | undefined,
+  locale: Locale = 'en',
+): string {
   return waitingOn && waitingOn.length > 0
-    ? `Waiting on ${keysPhrase(waitingOn)}`
-    : 'Waiting on an issue not yet done';
+    ? translate(locale, 'board.waitingOn', { keys: keysPhrase(waitingOn, locale) })
+    : translate(locale, 'board.waitingOnSome');
 }
 
 /** The chip on a card others wait on: short on the card, whole when read aloud. */
 export function holdsUpChip(
   holdingUp: readonly string[] | undefined,
+  locale: Locale = 'en',
 ): { text: string; title: string } | null {
   if (!holdingUp || holdingUp.length === 0) return null;
   return {
-    text: `Holds up ${holdingUp.length}`,
-    title: `Holding up ${keysPhrase(holdingUp)}: finishing this frees ${holdingUp.length === 1 ? 'it' : 'them'}`,
+    text: translate(locale, 'board.holdsUp', { count: holdingUp.length }),
+    title: translatePlural(locale, 'board.holdingUp', holdingUp.length, {
+      keys: keysPhrase(holdingUp, locale),
+    }),
   };
 }

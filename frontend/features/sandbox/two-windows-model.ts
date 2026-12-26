@@ -1,4 +1,6 @@
 import type { ServerEvent } from '@robis/shared';
+import type { Locale } from '../../lib/i18n/locales.ts';
+import { translate } from '../../lib/i18n/translate.ts';
 
 /**
  * "Two windows, one card": a prompt on a demo workspace's board that invites
@@ -79,17 +81,17 @@ export function showsSteps(step: TwoWindowsStep, phone: boolean): boolean {
 }
 
 /** The three short steps, each done, current or still to come. */
-export function stepsFor(step: TwoWindowsStep, phone: boolean): GuideStep[] {
+export function stepsFor(step: TwoWindowsStep, phone: boolean, locale: Locale = 'en'): GuideStep[] {
   const labels = phone
     ? [
-        'Open this board in a second tab',
-        'Move a card or change a title in one tab',
-        'Switch back: the change is already here',
+        translate(locale, 'demo.step.open.tab'),
+        translate(locale, 'demo.step.change.tab'),
+        translate(locale, 'demo.step.see.tab'),
       ]
     : [
-        'Open this board in a second window',
-        'Move a card or change a title in one window',
-        'Watch it arrive in the other, no reload',
+        translate(locale, 'demo.step.open.window'),
+        translate(locale, 'demo.step.change.window'),
+        translate(locale, 'demo.step.see.window'),
       ];
   const at = STEP_ORDER.indexOf(step);
   return labels.map((label, index) => ({
@@ -102,28 +104,25 @@ export function stepsFor(step: TwoWindowsStep, phone: boolean): GuideStep[] {
 export function copyFor(
   step: TwoWindowsStep,
   { phone, second }: { phone: boolean; second: boolean },
+  locale: Locale = 'en',
 ): TwoWindowsCopy {
   const place = phone ? 'tab' : 'window';
   if (step === 'arrived') {
     return {
-      title: `That arrived from your other ${place}`,
-      body: 'Boards, documents and chat keep up like this across tabs and devices, with nothing to refresh.',
+      title: translate(locale, `demo.arrived.${place}`),
+      body: translate(locale, 'demo.arrivedBody'),
     };
   }
   if (step === 'watch') {
     return {
-      title: second ? `This is your second ${place}` : `Now make a change in either ${place}`,
-      body: phone
-        ? 'Change something here or in the other tab, then switch between them.'
-        : 'Put the two side by side, then change something in one and keep an eye on the other.',
+      title: translate(locale, second ? `demo.second.${place}` : `demo.either.${place}`),
+      body: translate(locale, `demo.watchBody.${place}`),
     };
   }
   return {
-    title: 'See it arrive live',
-    body: phone
-      ? 'Open this board in a second tab. A change made in one is waiting in the other.'
-      : 'Open this board in a second window. A change made in one shows in the other as it happens.',
-    action: phone ? 'Open a second tab' : 'Open a second window',
+    title: translate(locale, 'demo.title'),
+    body: translate(locale, `demo.inviteBody.${place}`),
+    action: translate(locale, `demo.open.${place}`),
   };
 }
 

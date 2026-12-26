@@ -1,7 +1,9 @@
 import type { IssuePriority, IssueStatus, ProjectHealthState } from '@robis/shared';
 import { useT } from '../../lib/i18n/locale-context.tsx';
+import type { Locale } from '../../lib/i18n/locales.ts';
 import { labelTitle } from '../../lib/label-title.ts';
-import { STATUS_NAMES, statusLabel as statusIn } from '../../lib/status-names.ts';
+import { priorityLabel as priorityIn } from '../../lib/priority-names.ts';
+import { statusLabel as statusIn } from '../../lib/status-names.ts';
 
 /**
  * Colour that carries information.
@@ -17,19 +19,17 @@ import { STATUS_NAMES, statusLabel as statusIn } from '../../lib/status-names.ts
  * that shifts with the theme is a red nobody learns to read.
  */
 
-type Style = { label: string; className: string };
-
 /** Ascending urgency, so the eye can sort a column without reading it. */
-const PRIORITY_STYLES: Record<IssuePriority, Style | null> = {
+const PRIORITY_STYLES: Record<IssuePriority, string | null> = {
   // Rendered as nothing: "nobody has triaged this" is the absence of a
   // priority, and giving it a badge would make the common case the loudest.
   NONE: null,
   // Plain words, no pill: only the two that ask for attention take a colour,
   // so a red chip on a card means overdue and nothing else.
-  LOW: { label: 'Low', className: 'text-faint' },
-  MEDIUM: { label: 'Medium', className: 'text-faint' },
-  HIGH: { label: 'High', className: 'text-amber-300' },
-  URGENT: { label: 'Urgent', className: 'text-rose-300' },
+  LOW: 'text-faint',
+  MEDIUM: 'text-faint',
+  HIGH: 'text-amber-300',
+  URGENT: 'text-rose-300',
 };
 
 const STATUS_STYLES: Record<IssueStatus, { dot: string; text: string }> = {
@@ -40,23 +40,24 @@ const STATUS_STYLES: Record<IssueStatus, { dot: string; text: string }> = {
   CANCELED: { dot: 'bg-slate-600', text: 'text-faint' },
 };
 
-/** A status's name, as its column heading says it. */
-export const statusLabel = (status: IssueStatus) => STATUS_NAMES[status];
+/** A status's name, as its column heading says it, in the chosen language. */
+export const statusLabel = (status: IssueStatus, locale: Locale = 'en') => statusIn(status, locale);
 
 /** A status's dot colour, for a list that names it beside the dot. */
 export const statusDot = (status: IssueStatus) => STATUS_STYLES[status].dot;
 
-/** A priority's name; the untriaged one, which has no badge, is "None". */
-export const priorityLabel = (priority: IssuePriority) =>
-  PRIORITY_STYLES[priority]?.label ?? 'None';
+/** A priority's name in the chosen language; the untriaged one, which has no badge, is "None". */
+export const priorityLabel = (priority: IssuePriority, locale: Locale = 'en') =>
+  priorityIn(priority, locale);
 
 export function PriorityBadge({ priority }: { priority: IssuePriority }) {
   const style = PRIORITY_STYLES[priority];
+  const { locale } = useT();
   if (!style) return null;
 
   return (
-    <span className={`whitespace-nowrap text-[11px] font-medium ${style.className}`}>
-      {style.label}
+    <span className={`whitespace-nowrap text-[11px] font-medium ${style}`}>
+      {priorityIn(priority, locale)}
     </span>
   );
 }

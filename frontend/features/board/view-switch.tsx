@@ -3,8 +3,9 @@
 import { ChartBarHorizontalIcon, KanbanIcon, TableIcon } from '@phosphor-icons/react';
 import { BOARD_VIEWS } from '@robis/shared';
 import { type KeyboardEvent, useRef } from 'react';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { segmentedStyle } from '../../lib/segmented.ts';
-import { type BoardView, VIEW_NAMES } from './board-view.ts';
+import { type BoardView, viewName } from './board-view.ts';
 
 /** The element the switch's tabs control: the board, the table or the timeline. */
 export const VIEW_PANEL_ID = 'board-view-panel';
@@ -24,6 +25,7 @@ export function ViewSwitch({
   onChange: (next: BoardView) => void;
 }) {
   const buttons = useRef(new Map<BoardView, HTMLButtonElement>());
+  const { t, locale } = useT();
 
   function keys(event: KeyboardEvent<HTMLDivElement>) {
     const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
@@ -38,7 +40,7 @@ export function ViewSwitch({
   return (
     <div
       role="tablist"
-      aria-label="Show the board as"
+      aria-label={t('board.showAs')}
       onKeyDown={keys}
       // A recessed track with the chosen view lifted out of it (docs/DESIGN.md).
       className="segmented grid shrink-0 grid-cols-3 gap-1 rounded-lg border border-line/70 bg-surface p-1"
@@ -62,14 +64,14 @@ export function ViewSwitch({
             aria-selected={chosen}
             aria-controls={VIEW_PANEL_ID}
             tabIndex={chosen ? 0 : -1}
-            title={VIEW_NAMES[id]}
+            title={viewName(id, locale)}
             onClick={() => onChange(id)}
             className={`inline-flex h-9 min-w-11 items-center justify-center gap-1.5 rounded-md px-2 text-xs transition-colors duration-[var(--micro)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft sm:h-7 md:px-2.5 ${
               chosen ? 'font-medium text-content' : 'text-muted hover:text-content'
             }`}
           >
             <Icon size={16} weight={chosen ? 'fill' : 'regular'} aria-hidden="true" />
-            <span className="sr-only md:not-sr-only">{VIEW_NAMES[id]}</span>
+            <span className="sr-only md:not-sr-only">{viewName(id, locale)}</span>
           </button>
         );
       })}

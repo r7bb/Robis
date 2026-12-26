@@ -3,6 +3,7 @@
 import { ArrowSquareOutIcon, BrowsersIcon, CheckIcon, XIcon } from '@phosphor-icons/react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Button } from '../../components/ui/primitives.tsx';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { lastOwnWriteAt } from '../../lib/own-writes.ts';
 import { useLiveEvents } from '../workspace/live.tsx';
 import {
@@ -52,6 +53,7 @@ export function TwoWindowsPrompt({
   const root = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const ids = useId();
+  const { t, locale } = useT();
 
   useEffect(() => {
     setSecond(window.name === SECOND_WINDOW_NAME);
@@ -82,8 +84,8 @@ export function TwoWindowsPrompt({
 
   if (!showing) return null;
 
-  const copy = copyFor(step, { phone, second });
-  const steps = stepsFor(step, phone);
+  const copy = copyFor(step, { phone, second }, locale);
+  const steps = stepsFor(step, phone, locale);
   const arrived = step === 'arrived';
 
   function openSecond() {
@@ -129,7 +131,7 @@ export function TwoWindowsPrompt({
           </h2>
           <p className="mt-0.5 text-pretty text-xs text-muted">{copy.body}</p>
           {showsSteps(step, phone) ? (
-            <ol aria-label="Steps" className="mt-3 grid gap-1.5 sm:grid-cols-3 sm:gap-3">
+            <ol aria-label={t('demo.steps')} className="mt-3 grid gap-1.5 sm:grid-cols-3 sm:gap-3">
               {steps.map((guide, index) => (
                 <StepLine key={guide.label} guide={guide} number={index + 1} />
               ))}
@@ -137,8 +139,7 @@ export function TwoWindowsPrompt({
           ) : null}
           {blocked ? (
             <p className="mt-2 text-xs text-muted">
-              The browser kept the new {phone ? 'tab' : 'window'} from opening. Open this page in a
-              new tab yourself, then carry on.
+              {t(phone ? 'demo.blocked.tab' : 'demo.blocked.window')}
             </p>
           ) : null}
           <Actions
@@ -152,7 +153,7 @@ export function TwoWindowsPrompt({
         </div>
         <button
           type="button"
-          aria-label="Put this away"
+          aria-label={t('demo.putAway')}
           onClick={close}
           className="-m-1.5 grid min-h-11 min-w-11 shrink-0 place-items-center rounded-md text-faint transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft sm:size-8 sm:min-h-0 sm:min-w-0"
         >
@@ -184,6 +185,7 @@ function Actions({
   onDone: () => void;
 }) {
   const touch = 'min-h-11 sm:min-h-0';
+  const { t } = useT();
   if (step === 'invite') {
     return (
       <div className="mt-3">
@@ -198,7 +200,7 @@ function Actions({
     return (
       <div className="mt-3">
         <Button size="sm" className={touch} onClick={onDone}>
-          Done
+          {t('demo.done')}
         </Button>
       </div>
     );
@@ -208,7 +210,7 @@ function Actions({
   return (
     <div className="mt-2">
       <Button variant="ghost" size="sm" className={`-ml-2.5 ${touch}`} onClick={onOpen}>
-        Open the second {phone ? 'tab' : 'window'} again
+        {t(phone ? 'demo.again.tab' : 'demo.again.window')}
       </Button>
     </div>
   );
@@ -222,6 +224,7 @@ function StepLine({ guide, number }: { guide: GuideStep; number: number }) {
     next: 'border-line text-faint',
   }[guide.state];
   const words = { done: 'text-muted', current: 'text-content', next: 'text-faint' }[guide.state];
+  const { t } = useT();
   return (
     <li
       aria-current={guide.state === 'current' ? 'step' : undefined}
@@ -235,7 +238,7 @@ function StepLine({ guide, number }: { guide: GuideStep; number: number }) {
       </span>
       <span className={`transition-colors duration-[var(--micro)] ${words}`}>
         {guide.label}
-        {guide.state === 'done' ? <span className="sr-only"> (done)</span> : null}
+        {guide.state === 'done' ? <span className="sr-only">{t('demo.stepDone')}</span> : null}
       </span>
     </li>
   );

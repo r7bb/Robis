@@ -11,6 +11,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { LinkedText } from '../../components/linked-text.tsx';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { formatRelative } from '../../lib/time.ts';
 import { TOOL_BUTTON } from '../board/board-classes.ts';
 import { HealthPicker, UpdateHealth } from './update-health.tsx';
@@ -42,6 +43,7 @@ export function ProjectUpdates({
     queryFn: () => call(contracts['projectUpdates.list'], { params: { workspaceId, projectId } }),
   });
   const draft = useWeeklyDraft(workspaceId, projectId, canWrite);
+  const { t } = useT();
   const list = updates.data?.updates ?? [];
   const latest = list[0];
   if (!open && !latest && !draft) return null;
@@ -64,7 +66,7 @@ export function ProjectUpdates({
               </span>
             </>
           ) : (
-            <span className="text-faint">No update yet on how this board is going.</span>
+            <span className="text-faint">{t('updates.none')}</span>
           )}
         </span>
         <button
@@ -73,7 +75,7 @@ export function ProjectUpdates({
           onClick={() => onOpenChange(!open)}
           className={`${TOOL_BUTTON} shrink-0`}
         >
-          {open ? 'Close' : canWrite ? 'Updates' : 'All updates'}
+          {t(open ? 'updates.close' : canWrite ? 'updates.open' : 'updates.all')}
         </button>
         {draft && !open ? (
           <button
@@ -83,14 +85,14 @@ export function ProjectUpdates({
           >
             <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/40 bg-accent/10 px-2.5 py-0.5 text-[11px] font-medium text-content transition-colors group-hover:bg-accent/20 group-focus-visible:ring-2 group-focus-visible:ring-accent-soft">
               <span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />
-              Weekly draft to review
+              {t('updates.draftToReview')}
             </span>
           </button>
         ) : null}
       </div>
       {open ? (
         <section
-          aria-label="Project updates"
+          aria-label={t('updates.label')}
           className="mt-2 space-y-3 rounded-lg border border-line bg-raised p-3"
         >
           {canWrite ? (
@@ -112,6 +114,7 @@ type Update = ResponseOf<(typeof contracts)['projectUpdates.list']>['updates'][n
 /** Who wrote it, or who approved it from a weekly draft, and when. */
 function UpdateItem({ update }: { update: Update }) {
   const when = formatRelative(update.createdAt);
+  const { t } = useT();
   return (
     <li className="py-2">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-faint">
@@ -120,8 +123,12 @@ function UpdateItem({ update }: { update: Update }) {
           <span className="inline-flex items-center gap-1">
             <SealCheckIcon size={12} aria-hidden="true" className="text-accent" />
             {update.draftedByName
-              ? `Drafted by ${update.draftedByName}, posted by ${update.approvedByName}, ${when}`
-              : `Weekly draft approved by ${update.approvedByName}, ${when}`}
+              ? t('updates.draftedBy', {
+                  drafter: update.draftedByName,
+                  approver: update.approvedByName,
+                  when,
+                })
+              : t('updates.approvedBy', { approver: update.approvedByName, when })}
           </span>
         ) : (
           <span>
@@ -157,6 +164,7 @@ function Writing({
 
 function WriteUpdate({ workspaceId, projectId }: { workspaceId: string; projectId: string }) {
   const queryClient = useQueryClient();
+  const { t } = useT();
   const [health, setHealth] = useState<ProjectUpdateHealth>('on_track');
   const [body, setBody] = useState('');
   const write = useMutation({
@@ -180,14 +188,14 @@ function WriteUpdate({ workspaceId, projectId }: { workspaceId: string; projectI
   }
 
   return (
-    <form onSubmit={submit} aria-label="Write an update" className="space-y-2">
+    <form onSubmit={submit} aria-label={t('updates.write')} className="space-y-2">
       <HealthPicker value={health} onChange={setHealth} />
       <textarea
         value={body}
         onChange={(event) => setBody(event.target.value)}
         maxLength={PROJECT_UPDATE_MAX_LENGTH}
-        aria-label="How it is going"
-        placeholder="What moved, what is in the way, what comes next"
+        aria-label={t('updates.how')}
+        placeholder={t('updates.placeholder')}
         className="min-h-20 w-full resize-y rounded-md border border-line bg-surface px-2.5 py-2 text-sm text-content outline-none placeholder:text-faint focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
       />
       <div className="flex items-center justify-end gap-2">
@@ -201,7 +209,7 @@ function WriteUpdate({ workspaceId, projectId }: { workspaceId: string; projectI
           disabled={!body.trim() || write.isPending}
           className="rounded-md bg-accent px-2.5 py-1 text-xs font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-50"
         >
-          Post update
+          {t('updates.post')}
         </button>
       </div>
     </form>

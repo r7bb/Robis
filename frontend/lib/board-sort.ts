@@ -1,4 +1,6 @@
 import { BOARD_SORTS, ISSUE_PRIORITIES, type IssuePriority } from '@robis/shared';
+import type { Locale } from './i18n/locales.ts';
+import { translate } from './i18n/translate.ts';
 
 /**
  * How a board's columns are ordered: by hand (the order cards were dragged
@@ -11,14 +13,10 @@ import { BOARD_SORTS, ISSUE_PRIORITIES, type IssuePriority } from '@robis/shared
 
 export type BoardSort = (typeof BOARD_SORTS)[number];
 
-export const SORT_NAMES: Record<BoardSort, string> = {
-  manual: 'By hand',
-  priority: 'Priority',
-  estimate: 'Estimate',
-  due: 'Due day',
-  newest: 'Newest',
-  holding: 'Holding up others',
-};
+/** An order's name, as the Order list says it, in the chosen language. */
+export function sortName(sort: BoardSort, locale: Locale = 'en'): string {
+  return translate(locale, `board.sort.${sort}`);
+}
 
 type Sortable = {
   id: string;

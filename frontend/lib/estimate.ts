@@ -1,4 +1,6 @@
 import { durationText } from '@robis/shared';
+import type { Locale } from './i18n/locales.ts';
+import { translate } from './i18n/translate.ts';
 
 /**
  * An issue's estimate set against the time logged on it: the words a card
@@ -17,38 +19,48 @@ export type EstimateLine = {
 export function estimateLine(
   estimate: number | null | undefined,
   logged: number | null | undefined,
+  locale: Locale = 'en',
 ): EstimateLine | null {
   const spent = logged ?? 0;
   if (!estimate && spent === 0) return null;
   if (!estimate) {
-    return { text: durationText(spent), title: `${durationText(spent)} logged`, over: false };
+    const time = durationText(spent);
+    return { text: time, title: translate(locale, 'estimate.logged', { time }), over: false };
   }
   if (spent === 0) {
+    const time = durationText(estimate);
     return {
-      text: `~${durationText(estimate)}`,
-      title: `Estimated at ${durationText(estimate)}, none logged yet`,
+      text: `~${time}`,
+      title: translate(locale, 'estimate.noneLogged', { time }),
       over: false,
     };
   }
   const over = spent > estimate;
+  const words = { spent: durationText(spent), estimate: durationText(estimate) };
   return {
-    text: `${durationText(spent)} / ${durationText(estimate)}`,
+    text: `${words.spent} / ${words.estimate}`,
     title: over
-      ? `${durationText(spent)} logged, ${durationText(spent - estimate)} over the ${durationText(estimate)} estimate`
-      : `${durationText(spent)} logged of ${durationText(estimate)} estimated`,
+      ? translate(locale, 'estimate.over', { ...words, over: durationText(spent - estimate) })
+      : translate(locale, 'estimate.of', words),
     over,
   };
 }
 
 /** " · 6h of 20h estimated done" for a cycle whose issues carry estimates; nothing otherwise. */
-export function cycleHoursLine(cycle: {
-  estimatedMinutes?: number;
-  estimatedDoneMinutes?: number;
-}): string {
+export function cycleHoursLine(
+  cycle: {
+    estimatedMinutes?: number;
+    estimatedDoneMinutes?: number;
+  },
+  locale: Locale = 'en',
+): string {
   const planned = cycle.estimatedMinutes ?? 0;
   if (planned === 0) return '';
   const done = cycle.estimatedDoneMinutes ?? 0;
-  return ` · ${done === 0 ? '0h' : durationText(done)} of ${durationText(planned)} estimated done`;
+  return translate(locale, 'cycle.hours', {
+    done: done === 0 ? '0h' : durationText(done),
+    planned: durationText(planned),
+  });
 }
 
 /** How much of the estimate is logged, 0 to 100, capped; null with no estimate. */

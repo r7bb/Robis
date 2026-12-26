@@ -3,6 +3,7 @@
 import type { IssueStatus } from '@robis/shared';
 import { type RefObject, useEffect, useState } from 'react';
 import { statusLabel } from '../../components/ui/badges.tsx';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { segmentedStyle } from '../../lib/segmented.ts';
 import { columnAt, scrollFor, showsColumnJump } from './column-strip.ts';
 
@@ -29,6 +30,7 @@ export function ColumnJump({
   strip: RefObject<HTMLElement | null>;
 }) {
   const [inView, setInView] = useState(0);
+  const { t, locale } = useT();
 
   // Follows the strip's scroll, at most once a frame, drawing only on a change of column.
   useEffect(() => {
@@ -63,7 +65,7 @@ export function ColumnJump({
 
   return (
     <nav
-      aria-label="Columns"
+      aria-label={t('board.columns')}
       className="segmented mt-5 grid gap-1 rounded-xl border border-line/70 bg-surface p-1 md:hidden"
       style={{
         gridTemplateColumns: `repeat(${columns.length}, minmax(0, 1fr))`,
@@ -80,7 +82,7 @@ export function ColumnJump({
             index === inView ? 'font-medium text-content' : 'text-muted hover:text-content'
           }`}
         >
-          {statusLabel(column)}{' '}
+          {statusLabel(column, locale)}{' '}
           <span className="tabular-nums text-faint">{counts.get(column) ?? 0}</span>
         </button>
       ))}

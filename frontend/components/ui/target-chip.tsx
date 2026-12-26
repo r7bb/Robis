@@ -1,4 +1,5 @@
 import type { IssuePriority, TargetMark } from '@robis/shared';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { targetChip } from '../../lib/target-words.ts';
 
 /**
@@ -6,7 +7,8 @@ import { targetChip } from '../../lib/target-words.ts';
  * in amber, "Past target" in red, the rule in full on hover and read aloud.
  */
 export function TargetChip({ mark, priority }: { mark: TargetMark; priority: IssuePriority }) {
-  const { text, title } = targetChip(mark, priority);
+  const { locale } = useT();
+  const { text, title } = targetChip(mark, priority, new Date(), locale);
   return (
     <span
       title={title}

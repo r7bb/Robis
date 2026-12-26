@@ -5,7 +5,10 @@ import {
   type IssueStatus,
   TABLE_GROUPS,
 } from '@robis/shared';
-import { STATUS_NAMES } from '../../lib/status-names.ts';
+import type { Locale } from '../../lib/i18n/locales.ts';
+import { translate } from '../../lib/i18n/translate.ts';
+import { noPriorityLabel, priorityLabel } from '../../lib/priority-names.ts';
+import { statusLabel } from '../../lib/status-names.ts';
 
 /**
  * The table view in groups: one heading a status, a priority, an assignee
@@ -17,12 +20,10 @@ import { STATUS_NAMES } from '../../lib/status-names.ts';
 
 export type TableGroup = (typeof TABLE_GROUPS)[number];
 
-export const TABLE_GROUP_NAMES: Record<TableGroup, string> = {
-  status: 'Status',
-  priority: 'Priority',
-  assignee: 'Assignee',
-  cycle: 'Cycle',
-};
+/** A grouping's name, as the Group by list says it: the name of the column it groups by. */
+export function groupName(group: TableGroup, locale: Locale = 'en'): string {
+  return translate(locale, `table.col.${group}`);
+}
 
 type Params = { get(key: string): string | null };
 
@@ -43,13 +44,6 @@ export type GroupedRow = {
 export type RowGroup<T> = { key: string; label: string; rows: T[] };
 
 const NONE = '';
-const PRIORITY_WORDS: Record<IssuePriority, string> = {
-  URGENT: 'Urgent',
-  HIGH: 'High',
-  MEDIUM: 'Medium',
-  LOW: 'Low',
-  NONE: 'No priority',
-};
 
 const words = new Intl.Collator('en', { sensitivity: 'base', numeric: true });
 
@@ -57,6 +51,8 @@ type Context = {
   cycleNames: ReadonlyMap<string, string>;
   /** Each cycle's place, earliest first. */
   cycleOrder: ReadonlyMap<string, number>;
+  /** The language the headings are in; English unless said. */
+  locale?: Locale;
 };
 
 function keyOf(row: GroupedRow, by: TableGroup): string {
@@ -67,11 +63,16 @@ function keyOf(row: GroupedRow, by: TableGroup): string {
 }
 
 function labelOf(key: string, first: GroupedRow, by: TableGroup, context: Context): string {
-  if (by === 'status') return STATUS_NAMES[key as IssueStatus] ?? key;
-  if (by === 'priority') return PRIORITY_WORDS[key as IssuePriority] ?? key;
-  if (key === NONE) return by === 'assignee' ? 'No one' : 'No cycle';
-  if (by === 'assignee') return first.assigneeName ?? 'Someone';
-  return context.cycleNames.get(key) ?? 'A cycle';
+  const locale = context.locale ?? 'en';
+  if (by === 'status') return statusLabel(first.status, locale);
+  if (by === 'priority') {
+    return first.priority === 'NONE'
+      ? noPriorityLabel(locale)
+      : priorityLabel(first.priority, locale);
+  }
+  if (key === NONE) return translate(locale, by === 'assignee' ? 'table.noOne' : 'table.noCycle');
+  if (by === 'assignee') return first.assigneeName ?? translate(locale, 'table.someone');
+  return context.cycleNames.get(key) ?? translate(locale, 'table.aCycle');
 }
 
 /** Where a group goes: lower first, the group of none after every other. */

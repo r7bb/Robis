@@ -28,9 +28,10 @@ function modalOpen(): boolean {
 /**
  * A board is on the page (its new-issue box is the sign): it has its own
  * single keys, ? and / among them, so the ones that work everywhere give way.
+ * Found by what it is, never by its label, which follows the language.
  */
 export function boardIsHere(): boolean {
-  return document.querySelector('input[aria-label="New issue title"]') !== null;
+  return document.querySelector('input[data-new-issue]') !== null;
 }
 
 /** A key the page, a field or a dialog already has a use for. */

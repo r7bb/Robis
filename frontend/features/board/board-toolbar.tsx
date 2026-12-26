@@ -5,6 +5,7 @@ import Link from 'next/link';
 import type { RefObject } from 'react';
 import { OverflowBar } from '../../components/overflow-bar.tsx';
 import { Kbd } from '../../components/ui/kbd.tsx';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { importHref, planHref } from '../../lib/links.ts';
 import { may } from '../../lib/permissions.ts';
 import { TemplatesPanel } from '../templates/templates-panel.tsx';
@@ -60,13 +61,19 @@ export function BoardToolbar({
   /** Opens the board's written updates, to write one. */
   onWriteUpdate: () => void;
 }) {
+  const { t } = useT();
   const canCreate = may(role, 'newIssue');
   const canEdit = may(role, 'editIssue');
   return (
     // Its own line on a phone; beside the filters from a small screen up,
     // wrapping under them before it would squeeze its everyday actions.
     <div className="flex min-w-48 flex-1 basis-full text-xs sm:min-h-8 sm:basis-0">
-      <OverflowBar label="board actions" atMost={IN_THE_ROW} pinned={NEVER_FOLDED}>
+      <OverflowBar
+        label={t('board.actions')}
+        moreLabel={t('board.moreActions')}
+        atMost={IN_THE_ROW}
+        pinned={NEVER_FOLDED}
+      >
         <TriageLink
           workspaceId={workspaceId}
           projectId={projectId}
@@ -82,10 +89,10 @@ export function BoardToolbar({
         />
         <WatchBoard workspaceId={workspaceId} projectId={projectId} />
         <BoardLink allowed={canCreate} href={importHref(workspaceId, projectId)}>
-          Import
+          {t('board.import')}
         </BoardLink>
         <BoardLink allowed={canCreate} href={planHref(workspaceId, projectId)}>
-          Plan a project
+          {t('board.planProject')}
         </BoardLink>
         <TemplatesPanel workspaceId={workspaceId} projectId={projectId} role={role} />
         <RepeatsPanel workspaceId={workspaceId} projectId={projectId} allowed={canCreate} />
@@ -97,10 +104,10 @@ export function BoardToolbar({
           allowed={may(role, 'newBoard')}
         />
         <PlainAction allowed={canEdit} onPress={onPlanCycle}>
-          Plan a cycle
+          {t('board.planCycle')}
         </PlainAction>
         <PlainAction allowed={may(role, 'writeUpdate')} onPress={onWriteUpdate}>
-          Write an update
+          {t('board.writeUpdate')}
         </PlainAction>
         <ShortcutsButton onPress={onShowShortcuts} />
         <DeleteBoard workspaceId={workspaceId} projectId={projectId} name={boardName} role={role} />
@@ -121,6 +128,7 @@ function SelectIssues({
   onToggle: () => void;
   button: RefObject<HTMLButtonElement | null>;
 }) {
+  const { t } = useT();
   if (!allowed) return null;
   return (
     <button
@@ -130,7 +138,7 @@ function SelectIssues({
       onClick={onToggle}
       className={TOOL_BUTTON}
     >
-      {selecting ? 'Done selecting' : 'Select issues'}
+      {t(selecting ? 'board.doneSelecting' : 'board.selectIssues')}
     </button>
   );
 }
@@ -173,16 +181,17 @@ function PlainAction({
 
 /** The board's keys, listed; not offered on a touch screen, which has no keys. */
 function ShortcutsButton({ onPress }: { onPress: () => void }) {
+  const { t } = useT();
   return (
     <button
       type="button"
       onClick={onPress}
       aria-keyshortcuts="?"
-      data-menu-label="Shortcuts"
+      data-menu-label={t('board.shortcuts')}
       className={`${TOOL_BUTTON} [@media(pointer:coarse)]:hidden`}
     >
       {/* The keycap is seen, not read: the name stays the word on the button. */}
-      Shortcuts{' '}
+      {t('board.shortcuts')}{' '}
       <span aria-hidden="true" className="inline-flex">
         <Kbd>?</Kbd>
       </span>

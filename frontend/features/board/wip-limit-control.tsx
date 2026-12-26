@@ -5,7 +5,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { call } from '../../lib/api.ts';
-import { STATUS_NAMES } from '../../lib/status-names.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
+import { statusLabel } from '../../lib/status-names.ts';
 import { countByStatus, SOLID_DISABLED } from './board-classes.ts';
 import { limitState, readLimit, withLimit } from './wip-limits.ts';
 
@@ -62,6 +63,8 @@ export function WipLimitControl({
   limits: Partial<Record<IssueStatus, number>>;
 }) {
   const queryClient = useQueryClient();
+  const { t, locale } = useT();
+  const name = statusLabel(status, locale);
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState('');
   const [place, setPlace] = useState<Place | null>(null);
@@ -119,21 +122,21 @@ export function WipLimitControl({
         type="button"
         tabIndex={-1}
         aria-expanded={open}
-        data-menu-label="Set limit…"
+        data-menu-label={t('board.setLimit')}
         onClick={() => {
           setTyped(limits[status] ? String(limits[status]) : '');
           setOpen((was) => !was);
         }}
         className="rounded px-1.5 py-0.5 text-[10px] text-faint"
       >
-        Limit
+        {t('board.limit')}
       </button>
       {open && place
         ? createPortal(
             <form
               ref={box}
               onSubmit={submit}
-              aria-label={`Limit for ${STATUS_NAMES[status]}`}
+              aria-label={t('board.limitFor', { name })}
               onKeyDown={(event) => {
                 if (event.key === 'Escape') {
                   event.stopPropagation();
@@ -144,20 +147,20 @@ export function WipLimitControl({
               className="pop-in fixed z-50 w-48 space-y-2 rounded-xl border border-line bg-raised p-3 shadow-pop"
             >
               <label className="block text-xs text-muted">
-                At most, in {STATUS_NAMES[status]}
+                {t('board.atMost', { name })}
                 <input
                   // biome-ignore lint/a11y/noAutofocus: Set limit was chosen to type one; the caret belongs here
                   autoFocus
                   inputMode="numeric"
                   value={typed}
                   onChange={(event) => setTyped(event.target.value)}
-                  placeholder="No limit"
+                  placeholder={t('board.noLimit')}
                   aria-invalid={read === undefined}
                   className="mt-1 w-full rounded-md border border-line bg-surface px-2 py-1 text-base text-content outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60 sm:text-sm"
                 />
               </label>
               {read === undefined ? (
-                <p className="text-xs text-danger-soft">A whole number of cards, from 1.</p>
+                <p className="text-xs text-danger-soft">{t('board.limitWhole')}</p>
               ) : null}
               <div className="flex items-center justify-between gap-2">
                 <button
@@ -166,14 +169,14 @@ export function WipLimitControl({
                   disabled={save.isPending || limits[status] === undefined}
                   className="text-xs text-muted hover:text-content disabled:opacity-50"
                 >
-                  No limit
+                  {t('board.noLimit')}
                 </button>
                 <button
                   type="submit"
                   disabled={save.isPending || read === undefined}
                   className={`rounded-md bg-accent px-2.5 py-1 text-xs font-medium text-accent-contrast hover:bg-accent-hover ${SOLID_DISABLED}`}
                 >
-                  {save.isPending ? 'Saving…' : 'Save'}
+                  {t(save.isPending ? 'board.saving' : 'board.save')}
                 </button>
               </div>
               {save.isError ? (

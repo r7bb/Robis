@@ -16,13 +16,14 @@ import { Avatar } from '../../components/ui/avatar.tsx';
 import { PriorityBadge, StatusBadge } from '../../components/ui/badges.tsx';
 import { DueChip } from '../../components/ui/due-chip.tsx';
 import { estimateLine } from '../../lib/estimate.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { useBoxSize } from '../../lib/use-box-size.ts';
 import { groupEstimate } from './folded-groups.ts';
 import { HIDEABLE_COLUMNS, shownColumns } from './table-columns.ts';
-import { type RowGroup, TABLE_GROUP_NAMES, type TableGroup } from './table-group.ts';
+import { groupName, type RowGroup, type TableGroup } from './table-group.ts';
 import {
   ariaSort,
-  COLUMN_NAMES,
+  columnName,
   nextTableSort,
   type TableColumn,
   type TableSort,
@@ -101,10 +102,11 @@ export function BoardTable({
   }) {
   const [box, size] = useBoxSize<HTMLDivElement>();
   const fit = tableFit(size?.width ?? null);
+  const { t } = useT();
   return (
     <div ref={box} className="mt-6">
       {(shared.groups?.length ?? shared.rows.length) === 0 ? (
-        <p className="text-sm text-faint">No issues to show.</p>
+        <p className="text-sm text-faint">{t('table.noIssues')}</p>
       ) : fit === 'list' ? (
         <PhoneList sort={sort} onSort={onSort} group={group} onGroup={onGroup} {...shared} />
       ) : (
@@ -130,21 +132,22 @@ export function BoardTable({
 
 /** How the table is split into groups, or not at all. */
 function GroupPick({ group, onGroup, tall = false }: GroupChoice & { tall?: boolean }) {
+  const { t, locale } = useT();
   const size = tall
     ? 'h-11 min-w-0 flex-1 rounded-full px-3.5 text-sm'
     : 'h-8 rounded-md px-2 text-xs';
   return (
     <label className={`flex items-center gap-2 text-muted ${tall ? 'text-sm' : 'text-xs'}`}>
-      <span className={tall ? 'w-16 shrink-0' : undefined}>Group by</span>
+      <span className={tall ? 'w-16 shrink-0' : undefined}>{t('table.groupBy')}</span>
       <select
         value={group ?? ''}
         onChange={(event) => onGroup((event.target.value || null) as TableGroup | null)}
         className={`${size} border border-line bg-surface text-content focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft`}
       >
-        <option value="">Nothing</option>
+        <option value="">{t('table.nothing')}</option>
         {TABLE_GROUPS.map((choice) => (
           <option key={choice} value={choice}>
-            {TABLE_GROUP_NAMES[choice]}
+            {groupName(choice, locale)}
           </option>
         ))}
       </select>
@@ -156,6 +159,7 @@ function GroupPick({ group, onGroup, tall = false }: GroupChoice & { tall?: bool
 function ColumnsPick({ hidden, onColumn }: ColumnChoice) {
   const [open, setOpen] = useState(false);
   const id = useId();
+  const { t, locale } = useT();
   return (
     <div className="min-w-0">
       <button
@@ -166,14 +170,16 @@ function ColumnsPick({ hidden, onColumn }: ColumnChoice) {
         className="inline-flex h-8 items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 text-xs text-muted transition-colors duration-[var(--micro)] hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
       >
         <ColumnsIcon size={14} aria-hidden="true" />
-        Columns
+        {t('table.columns')}
         {hidden.length > 0 ? (
-          <span className="tabular-nums text-faint">{hidden.length} hidden</span>
+          <span className="tabular-nums text-faint">
+            {t('table.hidden', { count: hidden.length })}
+          </span>
         ) : null}
       </button>
       {open ? (
         <fieldset id={id} className="mt-2 flex flex-wrap gap-x-4 gap-y-2 px-0.5 text-xs">
-          <legend className="sr-only">Columns shown</legend>
+          <legend className="sr-only">{t('table.columnsShown')}</legend>
           {HIDEABLE_COLUMNS.map((column) => (
             <label key={column} className="inline-flex items-center gap-1.5 text-muted">
               <input
@@ -182,7 +188,7 @@ function ColumnsPick({ hidden, onColumn }: ColumnChoice) {
                 onChange={() => onColumn(column)}
                 className="accent-accent"
               />
-              {COLUMN_NAMES[column]}
+              {columnName(column, locale)}
             </label>
           ))}
         </fieldset>
@@ -204,7 +210,8 @@ function GroupHeading({
   open: boolean;
   onFold: (key: string) => void;
 }) {
-  const hours = groupEstimate(group.rows);
+  const { locale } = useT();
+  const hours = groupEstimate(group.rows, locale);
   const Caret = open ? CaretDownIcon : CaretRightIcon;
   return (
     <button
@@ -263,6 +270,7 @@ function WideTable({
   columns: readonly TableColumn[];
 }) {
   const widths = WIDTHS[fit];
+  const { t } = useT();
   const rowProps = {
     workspaceId,
     avatars,
@@ -280,9 +288,7 @@ function WideTable({
   return (
     <div className="overflow-x-auto overscroll-x-contain rounded-xl border border-line/70 bg-raised/60 shadow-card">
       <table className="w-full table-fixed border-collapse text-left text-sm">
-        <caption className="sr-only">
-          Issues on this board. Press a column’s name to sort by it.
-        </caption>
+        <caption className="sr-only">{t('table.caption')}</caption>
         <colgroup>
           {selecting ? <col className="w-10" /> : null}
           {columns.map((column) => (
@@ -293,7 +299,7 @@ function WideTable({
           <tr>
             {selecting ? (
               <th scope="col">
-                <span className="sr-only">Selected</span>
+                <span className="sr-only">{t('table.selected')}</span>
               </th>
             ) : null}
             {columns.map((column) => (
@@ -452,7 +458,8 @@ function DueCell({ issue }: { issue: LocalIssue }) {
 }
 
 function EstimateCell({ issue }: { issue: LocalIssue }) {
-  const time = estimateLine(issue.estimateMinutes, issue.loggedMinutes);
+  const { locale } = useT();
+  const time = estimateLine(issue.estimateMinutes, issue.loggedMinutes, locale);
   return (
     <td
       title={time?.title}
@@ -476,6 +483,7 @@ function SortHeader({
   onSort: (next: TableSort) => void;
 }) {
   const said = ariaSort(sort, column);
+  const { locale } = useT();
   const Icon =
     said === 'ascending' ? CaretUpIcon : said === 'descending' ? CaretDownIcon : CaretUpDownIcon;
   return (
@@ -487,7 +495,7 @@ function SortHeader({
           said === 'none' ? '' : 'font-medium text-content'
         }`}
       >
-        {COLUMN_NAMES[column]}
+        {columnName(column, locale)}
         <Icon
           size={12}
           aria-hidden="true"
@@ -513,12 +521,15 @@ function Title({
   peeked: string | null;
   onClick: (event: MouseEvent, id: string) => void;
 }) {
+  const { t } = useT();
   // Made offline, it has no page yet to open.
   if (issue.pending) {
     return (
       <span className="flex min-w-0 items-center gap-2">
         <span className="truncate text-content">{issue.title}</span>
-        <span className="shrink-0 text-[11px] font-medium text-amber-500/90">Unsynced</span>
+        <span className="shrink-0 text-[11px] font-medium text-amber-500/90">
+          {t('board.unsynced')}
+        </span>
       </span>
     );
   }
@@ -546,6 +557,7 @@ function Assignee({
   named?: boolean;
 }) {
   const name = issue.assigneeName;
+  const { t } = useT();
   if (!name) return <span className="h-6 w-6 shrink-0" aria-hidden="true" />;
   return (
     <span title={name} className="flex min-w-0 items-center gap-2">
@@ -558,7 +570,7 @@ function Assignee({
       {named ? (
         <span className="truncate text-xs text-muted">{name}</span>
       ) : (
-        <span className="sr-only">Assigned to {name}</span>
+        <span className="sr-only">{t('board.assignedTo', { name })}</span>
       )}
     </span>
   );
@@ -573,13 +585,14 @@ function PickBox({
   picked: boolean;
   onPick: (id: string) => void;
 }) {
+  const { t } = useT();
   if (issue.pending) return null;
   return (
     <input
       type="checkbox"
       checked={picked}
       onChange={() => onPick(issue.id)}
-      aria-label={`Select ${issue.key}`}
+      aria-label={t('board.selectCard', { key: issue.key })}
       className="accent-accent"
     />
   );
@@ -711,10 +724,11 @@ function PhoneRow({
 
 /** With no headers to press, the phone's sort: a column, and which way. */
 function PhoneSort({ sort, onSort }: { sort: TableSort; onSort: (next: TableSort) => void }) {
+  const { t, locale } = useT();
   return (
     <div className="flex items-center gap-2">
       <label className="flex min-w-0 flex-1 items-center gap-2 text-sm text-muted">
-        <span className="w-16 shrink-0">Sort by</span>
+        <span className="w-16 shrink-0">{t('table.sortBy')}</span>
         <select
           value={sort?.column ?? ''}
           onChange={(event) => {
@@ -723,10 +737,10 @@ function PhoneSort({ sort, onSort }: { sort: TableSort; onSort: (next: TableSort
           }}
           className="h-11 min-w-0 flex-1 rounded-full border border-line bg-surface px-3.5 text-sm text-content focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
         >
-          <option value="">Board order</option>
+          <option value="">{t('table.boardOrder')}</option>
           {TABLE_COLUMNS.map((column) => (
             <option key={column} value={column}>
-              {COLUMN_NAMES[column]}
+              {columnName(column, locale)}
             </option>
           ))}
         </select>
@@ -735,7 +749,7 @@ function PhoneSort({ sort, onSort }: { sort: TableSort; onSort: (next: TableSort
         <button
           type="button"
           onClick={() => onSort({ ...sort, direction: sort.direction === 'asc' ? 'desc' : 'asc' })}
-          aria-label={`Sorted ${sort.direction === 'asc' ? 'ascending' : 'descending'}; reverse`}
+          aria-label={t(sort.direction === 'asc' ? 'table.reverseAsc' : 'table.reverseDesc')}
           className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
         >
           <ArrowsDownUpIcon size={18} aria-hidden="true" />

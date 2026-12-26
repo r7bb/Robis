@@ -1,4 +1,6 @@
 import type { BoardFilter } from '@robis/shared';
+import type { Locale } from '../../lib/i18n/locales.ts';
+import { translate } from '../../lib/i18n/translate.ts';
 
 /** A field a board can be filtered by, with the choices it offers. */
 export type FilterChoice = {
@@ -22,12 +24,15 @@ export function filterChips(
   filter: BoardFilter,
   fields: readonly FilterChoice[],
   me?: string | null,
+  locale: Locale = 'en',
 ): FilterChip[] {
   return fields.flatMap(({ field, name, options }) => {
     const chosen = filter[field];
     if (!chosen) return [];
     if (field === 'assigneeId' && me && chosen === me) return [];
-    const value = options.find((option) => option.value === chosen)?.label ?? 'one not listed';
+    const value =
+      options.find((option) => option.value === chosen)?.label ??
+      translate(locale, 'board.notListed');
     return [{ field, name, value }];
   });
 }
