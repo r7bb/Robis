@@ -8,6 +8,7 @@ import { Avatar } from '../../components/ui/avatar.tsx';
 import { DemoBadge, RoleBadge } from '../../components/ui/primitives.tsx';
 import type { WorkspaceSummary } from '../../lib/api.ts';
 import { formatNumber } from '../../lib/i18n/format.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { type ConnectionState, useRealtime } from '../../lib/realtime.ts';
 import { formatRelative } from '../../lib/time.ts';
 import { ActivitySpark } from './activity-spark.tsx';
@@ -144,12 +145,13 @@ function TileMembers({
   overview: WorkspaceOverview | undefined;
   here: ReadonlySet<string>;
 }) {
+  const { t, plural } = useT();
   const count = overview?.memberCount ?? 0;
   const label =
     here.size > 0
-      ? `${here.size} here now`
+      ? t('tile.hereNow', { count: here.size })
       : overview
-        ? `${count} ${count === 1 ? 'member' : 'members'}`
+        ? plural('tile.members', count)
         : '';
   return (
     <div className="mt-5 flex items-center gap-3">
@@ -169,7 +171,7 @@ function TileMembers({
                 ? 'shadow-[0_0_0_2px_rgb(var(--tile-accent)),0_0_0_4px_rgb(var(--raised))]'
                 : 'shadow-[0_0_0_2px_rgb(var(--raised))]'
             }`}
-            title={here.has(member.id) ? `${member.name}, here now` : member.name}
+            title={here.has(member.id) ? t('tile.memberHere', { name: member.name }) : member.name}
           >
             <Avatar name={member.name} seed={member.id} avatar={member.avatar} size="sm" />
           </span>
@@ -182,17 +184,18 @@ function TileMembers({
 
 /** What happened last: who, and on which issue. Blank until the overview loads. */
 function TileLatest({ overview }: { overview: WorkspaceOverview | undefined }) {
+  const { t } = useT();
   const latest = overview?.latest;
   return (
     <p className="mt-4 min-h-5 truncate text-sm text-faint">
       {latest ? (
         <>
-          <span className="text-muted">{latest.actorName ?? 'Someone'}</span>{' '}
-          {latest.kind === 'comment.created' ? 'commented on' : 'opened'} “{latest.issueTitle}”,{' '}
-          {formatRelative(latest.at)}
+          <span className="text-muted">{latest.actorName ?? t('note.someone')}</span>{' '}
+          {t(latest.kind === 'comment.created' ? 'note.commentedOn' : 'tile.opened')} “
+          {latest.issueTitle}”, {formatRelative(latest.at)}
         </>
       ) : overview ? (
-        'Nothing here yet. Open it to start.'
+        t('tile.empty')
       ) : null}
     </p>
   );
@@ -213,16 +216,15 @@ function size(bytes: number): string {
  * on a fainter track of the same colour, with the figures beside it.
  */
 function TileStorage({ storage }: { storage: { used: number; quota: number } }) {
+  const { t } = useT();
   const share = Math.min(1, storage.used / storage.quota);
   return (
     // Always in the layout, faded in on hover: appearing must not push the tile's
     // contents about. Room on the right for the delete button in that corner.
     <div className="relative z-10 mt-4 transition-opacity duration-300 motion-reduce:transition-none">
       <div className="flex justify-between text-[11px] text-faint">
-        <span>Storage</span>
-        <span>
-          {size(storage.used)} of {size(storage.quota)}
-        </span>
+        <span>{t('tile.storage')}</span>
+        <span>{t('tile.storageOf', { used: size(storage.used), quota: size(storage.quota) })}</span>
       </div>
       {/* The figures above say it; the bar only shows it. */}
       <div

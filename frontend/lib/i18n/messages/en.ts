@@ -532,6 +532,17 @@ export const en = {
   'home.youReplied': 'You replied',
   'home.markAnswered': 'Mark answered',
   'home.markAnsweredOf': 'Mark answered: {what}',
+  'tile.hereNow': '{count} here now',
+  'tile.members.one': '{count} member',
+  'tile.members.other': '{count} members',
+  'tile.memberHere': '{name}, here now',
+  'tile.opened': 'opened',
+  'tile.empty': 'Nothing here yet. Open it to start.',
+  'tile.storage': 'Storage',
+  'tile.storageOf': '{used} of {quota}',
+  'home.yoursByBoard': 'Yours by board',
+  'home.openCount': '{count} open',
+  'home.noBoards': 'No open issues of yours on any board. When one is assigned to you, its board shows here.',
 };
 
 export type MessageKey = keyof typeof en;

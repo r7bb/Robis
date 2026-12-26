@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { TintMark } from '../../components/ui/tint-mark.tsx';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { boardHref } from '../../lib/links.ts';
 import { CardLoading, HomeCard, MoreToggle } from './home-card.tsx';
 import { WIDGET_TINTS } from './home-widgets.ts';
@@ -32,21 +33,24 @@ export function BoardsCard({
   accentBy: ReadonlyMap<string, string>;
 }) {
   const [all, setAll] = useState(false);
+  const { t } = useT();
   const most = Math.max(1, ...boards.map((board) => board.open));
   const shown = all ? boards : boards.slice(0, SHOWN);
   return (
     <HomeCard
       id="home-boards"
       tint={WIDGET_TINTS.boards}
-      title="Yours by board"
-      aside={total > 0 ? <span className="text-xs tabular-nums">{total} open</span> : null}
+      title={t('home.yoursByBoard')}
+      aside={
+        total > 0 ? (
+          <span className="text-xs tabular-nums">{t('home.openCount', { count: total })}</span>
+        ) : null
+      }
     >
       {loading ? (
         <CardLoading />
       ) : boards.length === 0 ? (
-        <p className="text-sm leading-relaxed text-faint">
-          No open issues of yours on any board. When one is assigned to you, its board shows here.
-        </p>
+        <p className="text-sm leading-relaxed text-faint">{t('home.noBoards')}</p>
       ) : (
         <>
           {/* Rows reach out by their own padding, so their words share the card's edge. */}
