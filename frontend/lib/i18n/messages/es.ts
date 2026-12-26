@@ -541,5 +541,6 @@ export const es: Record<MessageKey, string> = {
   'tile.storageOf': '{used} de {quota}',
   'home.yoursByBoard': 'Lo tuyo por tablero',
   'home.openCount': '{count} abiertas',
-  'home.noBoards': 'No tienes tareas abiertas en ningún tablero. Cuando te asignen una, su tablero aparecerá aquí.',
+  'home.noBoards':
+    'No tienes tareas abiertas en ningún tablero. Cuando te asignen una, su tablero aparecerá aquí.',
 };

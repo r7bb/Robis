@@ -107,6 +107,7 @@ const TABLES = [
   'workspaces',
   'sessions',
   'signups',
+  'invite_requests',
   'erasures',
   'erasure_requests',
   'username_history',

@@ -542,7 +542,8 @@ export const en = {
   'tile.storageOf': '{used} of {quota}',
   'home.yoursByBoard': 'Yours by board',
   'home.openCount': '{count} open',
-  'home.noBoards': 'No open issues of yours on any board. When one is assigned to you, its board shows here.',
+  'home.noBoards':
+    'No open issues of yours on any board. When one is assigned to you, its board shows here.',
 };
 
 export type MessageKey = keyof typeof en;
