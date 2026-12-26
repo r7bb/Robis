@@ -51,6 +51,23 @@ export default function PrivacyPage() {
         send. Once you start a sandbox, the sandbox opens with it, and from then on it is treated
         like anything else you do in that sandbox.
       </p>
+      <h2>People without an account</h2>
+      <p>
+        A board can have a request form that anyone with its link can fill in. What they send (a
+        title, details if they write any, and an email address if they give one, so they can be
+        answered) becomes an issue waiting in that board’s triage, seen by the members of the
+        workspace and kept as any issue is. The email address is written into the issue’s
+        description and nowhere else, not in a log or the audit trail. The network a request comes
+        from is counted for a few minutes to limit how many one network can send, and is not kept
+        with the request. How someone who used a form asks for what they sent to be removed is for
+        review.
+      </p>
+      <p>
+        A workspace admin can invite someone by email address before that person has an account. The
+        address is kept with the invitation, and the invitation is emailed to it. When the
+        invitation is accepted, declined, withdrawn or lapses, it is deleted with its address; the
+        audit trail records that it happened, without the address.
+      </p>
       <h2>Inside a workspace</h2>
       <p>
         What you create there, and an audit trail of changes. The trail names people by username and
