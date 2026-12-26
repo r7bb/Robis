@@ -52,6 +52,8 @@ export type LocalIssue = {
   milestoneId?: string | null;
   /** Since when it has been in its status, as the server last said, or from a move made here. */
   statusSince?: string | null;
+  /** When it was last moved to done, as the server last said, or from a move made here. */
+  completedAt?: string | null;
   updatedAt: string | null;
   /** True while the row exists only locally or has unflushed edits. */
   pending: boolean;
@@ -501,12 +503,16 @@ export class SyncEngine {
     const queuedAt = this.stamp();
     // A move starts the card's time in its status afresh here and now, so a
     // card just moved never shows the old column's wait; the server's own
-    // time replaces this at the next reconcile.
+    // time replaces this at the next reconcile. Its finish time follows the
+    // database's rule: now, moved into done, and none, moved anywhere else.
     const moved = input.status !== undefined && input.status !== existing.status;
+    const movedAt = new Date(queuedAt).toISOString();
     const updated: LocalIssue = {
       ...existing,
       ...input,
-      ...(moved ? { statusSince: new Date(queuedAt).toISOString() } : {}),
+      ...(moved
+        ? { statusSince: movedAt, completedAt: input.status === 'DONE' ? movedAt : null }
+        : {}),
       pending: true,
     };
     await this.storage.put(STORE_ISSUES, issueId, updated);
@@ -724,7 +730,19 @@ export class SyncEngine {
     const stored = await this.storage.get<LocalIssue>(STORE_ISSUES, issue.id);
     const assigneeName =
       stored && stored.assigneeId === issue.assigneeId ? (stored.assigneeName ?? null) : null;
-    await this.storage.put(STORE_ISSUES, issue.id, { ...issue, assigneeName, pending: false });
+    // A create's or an update's answer does not say when it was done (only
+    // the list does); in the same status it is done when it was, as the
+    // database keeps it, so a done card's place on the board holds still.
+    const completedAt =
+      issue.completedAt === undefined && stored?.status === issue.status
+        ? stored.completedAt
+        : issue.completedAt;
+    await this.storage.put(STORE_ISSUES, issue.id, {
+      ...issue,
+      ...(completedAt === undefined ? {} : { completedAt }),
+      assigneeName,
+      pending: false,
+    });
   }
 
   /** Undo a local change the server permanently refused. */

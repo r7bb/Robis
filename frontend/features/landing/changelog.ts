@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'The Done column keeps to the last two weeks',
+    brief:
+      'A long Done column now shows the issues finished in the last two weeks, with the older ones a click away under Show 23 older; nothing is archived, and the count still says all of them.',
+    summary:
+      'On a board, once the Done column holds more than twelve issues, those finished more than fourteen days ago are folded out of the way, and a quiet Show 23 older at the foot of the column brings them back; Fold 23 older away puts them out again. The choice lasts for the session in that tab, board by board. The table does the same with its done rows, with Show 23 older done issues below it; the timeline shows everything as before. The column’s count, the column names above the board on a phone and a folded column’s strip still count every done issue. A filter that narrows the board to a dozen done issues or fewer shows every one of them, however old, so an old issue is still found by filtering. An issue just moved into Done stays in view, offline too: the device marks it finished at the move, as the database does, and an issue moved out of Done is no longer counted as finished. Dragging, the J and K keys and selecting go by the cards on show. Nothing is archived or stored: the board’s list of issues now says when each was finished, which the database already kept. In English and Spanish.',
+    checked:
+      'A new test checks, without a database, which done issues fold (older than fourteen days, only past twelve in the column, never one with no finish time or another status, nothing before the clock is read), that the order and the cards given are kept, and that a card moved in or out of Done folds as it should. Sync engine tests check a move into Done is finished at the move and a move out is not finished, offline, and that the server’s answer to an edit keeps a done card’s finish time. A new database test checks the board’s list carries the finish time the database keeps, and null for an issue not done; it runs in CI. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass.',
+    feature: {
+      name: 'Older done issues folded',
+      where: 'A board: Show older at the foot of the Done column, and below the table',
+      layers: [
+        'Screen: the Done column and the table showing the last two weeks of done issues, with Show older and Fold older away',
+        'API: completedAt on GET /workspaces/:workspaceId/projects/:projectId/issues',
+        'Database: no change; issues.completed_at as the trigger keeps it',
+      ],
+    },
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Favourite boards, documents and saved views',
     brief:
       'Boards, documents and saved views can be kept as favourites, in a Favourites list of your own in the sidebar, beside the issues you starred.',

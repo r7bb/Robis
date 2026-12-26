@@ -6,7 +6,9 @@ import type { KeyboardEvent, MouseEvent } from 'react';
 import type { Cycle } from '../cycles/use-cycles.ts';
 import { BoardTable } from './board-table.tsx';
 import { BoardTimeline } from './board-timeline.tsx';
+import { DoneFoldBelowTable } from './done-fold-button.tsx';
 import type { useBoardView } from './use-board-view.ts';
+import type { DoneFoldState } from './use-done-fold.ts';
 
 /**
  * The board as a table or on a timeline, in place of its columns: the
@@ -27,6 +29,7 @@ export function OtherView({
   selecting,
   isSelected,
   onSelect,
+  doneFold,
 }: {
   workspaceId: string;
   views: ReturnType<typeof useBoardView>;
@@ -40,32 +43,37 @@ export function OtherView({
   selecting: boolean;
   isSelected: (id: string) => boolean;
   onSelect: (id: string) => void;
+  /** The table's older done rows, a click away (done-fold.ts); the timeline shows them all. */
+  doneFold: DoneFoldState<unknown>;
 }) {
   if (!ready) return null;
   if (views.view === 'table') {
     return (
-      <BoardTable
-        workspaceId={workspaceId}
-        rows={views.rows}
-        groups={views.tableGroups}
-        folded={views.foldedGroups}
-        onFold={views.toggleGroup}
-        hidden={views.hiddenColumns}
-        onColumn={views.toggleColumn}
-        sort={views.tableSort}
-        onSort={views.setTableSort}
-        group={views.tableGroup}
-        onGroup={views.setTableGroup}
-        cycleNames={views.cycleNames}
-        avatars={avatars}
-        peeked={peeked}
-        onRowKey={onRowKey}
-        onTitleClick={onTitleClick}
-        onOpen={onOpen}
-        selecting={selecting}
-        isSelected={isSelected}
-        onSelect={onSelect}
-      />
+      <>
+        <BoardTable
+          workspaceId={workspaceId}
+          rows={views.rows}
+          groups={views.tableGroups}
+          folded={views.foldedGroups}
+          onFold={views.toggleGroup}
+          hidden={views.hiddenColumns}
+          onColumn={views.toggleColumn}
+          sort={views.tableSort}
+          onSort={views.setTableSort}
+          group={views.tableGroup}
+          onGroup={views.setTableGroup}
+          cycleNames={views.cycleNames}
+          avatars={avatars}
+          peeked={peeked}
+          onRowKey={onRowKey}
+          onTitleClick={onTitleClick}
+          onOpen={onOpen}
+          selecting={selecting}
+          isSelected={isSelected}
+          onSelect={onSelect}
+        />
+        <DoneFoldBelowTable fold={doneFold} />
+      </>
     );
   }
   // The timeline waits for the device's day, which the server cannot know.

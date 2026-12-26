@@ -97,6 +97,26 @@ describe('done is a moment the database keeps', () => {
   });
 });
 
+describe('the board’s list says when each issue was done', () => {
+  test('the finish time the database keeps, and null for one not done', async () => {
+    const owner = await createActor('Owner');
+    const workspace = await createWorkspace(owner);
+    const project = await createProject(owner, workspace.id);
+    const done = await file(owner, workspace.id, project.id, { status: 'DONE' });
+    const open = await file(owner, workspace.id, project.id);
+
+    const reply = await request(
+      `/workspaces/${workspace.id}/projects/${project.id}/issues?limit=100`,
+      { actor: owner },
+    );
+    expect(reply.statusCode).toBe(200);
+    const listed = reply.json().issues as { id: string; completedAt: string | null }[];
+    const at = (id: string) => listed.find((issue) => issue.id === id)?.completedAt;
+    expect(new Date(at(done) as string)).toEqual((await completedAt(done)) as Date);
+    expect(at(open)).toBeNull();
+  });
+});
+
 describe('the numbers and the state', () => {
   test('counts open, done, recent, overdue and urgent, and the state follows the rules', async () => {
     const owner = await createActor('Owner');

@@ -550,6 +550,7 @@ export async function issueRoutes(
             string[]
           >`coalesce((select array_agg(cr.customer_id order by cr.created_at, cr.customer_id) from ${customerRequests} cr where cr.issue_id = ${issues.id}), '{}')`,
           statusSince: statusSinceSql(),
+          completedAt: issues.completedAt,
           // Read to count its checklist for the card; the words stay here.
           description: issues.description,
         })

@@ -2,6 +2,13 @@
   {
     "date": "2026-12-26",
     "area": "Product",
+    "title": "The Done column keeps to the last two weeks",
+    "brief": "A long Done column now shows the issues finished in the last two weeks, with the older ones a click away under Show 23 older; nothing is archived, and the count still says all of them.",
+    "slug": "the-done-column-keeps-to-the-last-two-weeks"
+  },
+  {
+    "date": "2026-12-26",
+    "area": "Product",
     "title": "Favourite boards, documents and saved views",
     "brief": "Boards, documents and saved views can be kept as favourites, in a Favourites list of your own in the sidebar, beside the issues you starred.",
     "slug": "favourite-boards-documents-and-saved-views"
@@ -12,12 +19,5 @@
     "title": "Mark any issue as a duplicate",
     "brief": "Any issue can be marked a duplicate of another from its own page, not only in triage: it closes, and the customers who asked for it and the people watching it go to the original.",
     "slug": "mark-any-issue-as-a-duplicate"
-  },
-  {
-    "date": "2026-12-26",
-    "area": "Product",
-    "title": "A Customers page, and boards filter by customer",
-    "brief": "A new Customers page lists who asked for what, most open requests first, and opens each to the issues they asked for; a board can show only one customer’s issues or put the most requested first.",
-    "slug": "a-customers-page-and-boards-filter-by-customer"
   }
 ]

@@ -170,6 +170,8 @@ export const issueContracts = {
             statusSince: timestamp,
             /** When its priority was set, for a card near or past its resolve target. */
             prioritySince: timestamp.nullable().default(null),
+            /** When it was last moved to done, or null while it is not: the board folds older ones. */
+            completedAt: timestamp.nullable().default(null),
             /** Its description's checklist, ticked of all, for the card; null with none. */
             checklist: z
               .object({ done: z.number().int(), total: z.number().int() })

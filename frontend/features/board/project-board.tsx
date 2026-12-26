@@ -84,7 +84,14 @@ import {
 import { useBoardDrag } from './board-drag.ts';
 import { BoardFilters } from './board-filters.tsx';
 import { BoardToolbar } from './board-toolbar.tsx';
-import { keepView, layoutFromParams, layoutParams, viewName, withParams } from './board-view.ts';
+import {
+  keepView,
+  layoutFromParams,
+  layoutParams,
+  viewFromParams,
+  viewName,
+  withParams,
+} from './board-view.ts';
 import { BulkBar } from './bulk-bar.tsx';
 import { CardContextMenu } from './card-context-menu.tsx';
 import { cardEvents } from './card-events.ts';
@@ -94,6 +101,7 @@ import { flashChanged } from './card-motion.ts';
 import { ColumnHeading, ColumnOptions } from './column-head.tsx';
 import { ColumnJump } from './column-jump.tsx';
 import { columnHeadClass } from './column-strip.ts';
+import { DoneFoldFoot } from './done-fold-button.tsx';
 import { FoldButton, FoldedStrip } from './folded-column.tsx';
 import { columnTemplate, useFoldedColumns } from './folded-columns.ts';
 import { offersGapAdd } from './gap-add.ts';
@@ -111,6 +119,7 @@ import { useBoardKeyboard } from './use-board-keyboard.ts';
 import { useBoardUndo } from './use-board-undo.ts';
 import { useBoardView } from './use-board-view.ts';
 import { useCardFlip } from './use-card-flip.ts';
+import { useDoneFold } from './use-done-fold.ts';
 import { useSavedViews } from './use-saved-views.ts';
 import { useSelection } from './use-selection.ts';
 import { VIEW_PANEL_ID, ViewSwitch } from './view-switch.tsx';
@@ -178,19 +187,25 @@ export function ProjectBoard({
     blocked.holdingUp,
   );
   const columns = BOARD_COLUMNS.filter((column) => !filter.status || column === filter.status);
+  // Done issues finished over two weeks ago wait behind "Show older" (done-fold.ts):
+  // on the board and in the table, which draw `onShow`; the counts stay all of `shown`.
+  // The timeline, laid out by day, shows every one.
+  const doneFold = useDoneFold(projectId, shown, viewFromParams(params) === 'timeline');
+  const onShow = doneFold.visible;
   // The table and timeline show what the columns would: the same issues, in the same order.
   const cycles = useCycles(workspaceId, projectId).data?.cycles ?? [];
   const peek = usePeek();
   const views = useBoardView(
     projectId,
-    shown.filter((issue) => columns.includes(issue.status)),
+    onShow.filter((issue) => columns.includes(issue.status)),
     cycles,
     peek.peeked,
   );
   const onBoard = views.view === 'board';
   const fold = useFoldedColumns(projectId);
   const columnCounts = countByStatus(shown);
-  const drag = useBoardDrag(shown, columns, board.updateIssue);
+  // Cards are carried among those drawn, so a place in a column is one on the screen.
+  const drag = useBoardDrag(onShow, columns, board.updateIssue);
   // One offer to undo, for a move or a new priority, whichever came last.
   const undo = useBoardUndo(drag, shown, board.updateIssue);
   // Cards glide to where they now belong when the board redraws.
@@ -317,8 +332,8 @@ export function ProjectBoard({
     peek,
     // A folded column's cards are out of the way of the keys too. In the
     // table and the timeline, J and K go down the issues as they are shown.
-    columns: keyColumns(columns, fold.folded, shown, views.order),
-    cards: shown,
+    columns: keyColumns(columns, fold.folded, onShow, views.order),
+    cards: onShow,
     compose,
     setStatus: (id, status) => void board.updateIssue(id, { status }),
     setPriority: undo.setPriority,
@@ -515,11 +530,11 @@ export function ProjectBoard({
           workspaceId={workspaceId}
           // Only cards on show that exist on the server: a filter can hide a
           // pick, and a card made offline has nothing to change yet.
-          issueIds={shown.filter((i) => !i.pending && selection.has(i.id)).map((i) => i.id)}
+          issueIds={onShow.filter((i) => !i.pending && selection.has(i.id)).map((i) => i.id)}
           online={board.online}
           canDelete={canDelete}
           labels={labels.data?.labels ?? []}
-          copyText={selectedAsLines(shown.filter((i) => selection.has(i.id)))}
+          copyText={selectedAsLines(onShow.filter((i) => selection.has(i.id)))}
           onDone={() => {
             selection.clear();
             selectToggle.current?.focus();
@@ -553,6 +568,7 @@ export function ProjectBoard({
             >
               {columns.map((column) => {
                 const columnIssues = shown.filter((issue) => issue.status === column);
+                const columnCards = onShow.filter((issue) => issue.status === column);
                 const folded = fold.folded.includes(column);
 
                 return (
@@ -597,11 +613,16 @@ export function ProjectBoard({
 
                       <GapList
                         status={column}
-                        cards={columnIssues}
+                        cards={columnCards}
                         offered={gapAdd}
                         onAdd={board.createIssue}
-                        end={<DropSlot shown={drag.slotAt(column, columnIssues.length)} />}
-                        items={columnIssues.map((issue, index) => (
+                        end={
+                          <>
+                            <DropSlot shown={drag.slotAt(column, columnCards.length)} />
+                            <DoneFoldFoot status={column} fold={doneFold} />
+                          </>
+                        }
+                        items={columnCards.map((issue, index) => (
                           <Fragment key={issue.id}>
                             <DropSlot shown={drag.slotAt(column, index)} />
                             <li
@@ -688,6 +709,7 @@ export function ProjectBoard({
             selecting={selection.on}
             isSelected={selection.has}
             onSelect={selection.toggle}
+            doneFold={doneFold}
           />
         )}
       </div>

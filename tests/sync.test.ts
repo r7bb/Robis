@@ -241,6 +241,50 @@ describe('sync lag (Phase 6)', () => {
 });
 
 describe('writing while offline', () => {
+  test('a move into Done is finished now, and a move out of it is finished no longer', async () => {
+    const created = await engine.createIssue(WORKSPACE, PROJECT, { title: 'Finish me' });
+    // Stored as the server last said: finished long ago.
+    await storage.put(STORE_ISSUES, created.id, {
+      ...created,
+      status: 'DONE',
+      completedAt: '2026-01-01T00:00:00.000Z',
+    });
+
+    const reopened = await engine.updateIssue(WORKSPACE, created.id, { status: 'IN_PROGRESS' });
+    expect(reopened!.completedAt).toBeNull();
+
+    const done = await engine.updateIssue(WORKSPACE, created.id, { status: 'DONE' });
+    // Finished at the move, on this device's clock, not at the old time.
+    expect(done!.completedAt).toBe(new Date(clock).toISOString());
+    expect(done!.completedAt).toBe(done!.statusSince);
+
+    // A change that is not a move keeps the finish time it had.
+    const renamed = await engine.updateIssue(WORKSPACE, created.id, { title: 'Finished' });
+    expect(renamed!.completedAt).toBe(done!.completedAt);
+  });
+
+  test('the server’s answer to an edit keeps a done card’s finish time, which it does not carry', async () => {
+    await engine.createIssue(WORKSPACE, PROJECT, { title: 'Old and done' });
+    await engine.flush();
+    const finished = '2026-01-01T00:00:00.000Z';
+    const stored = (await engine.localIssues(PROJECT))[0]!;
+    await storage.put(STORE_ISSUES, stored.id, {
+      ...stored,
+      status: 'DONE',
+      completedAt: finished,
+    });
+    const server = transport.serverIssues.get(stored.id)!;
+    transport.serverIssues.set(stored.id, { ...server, status: 'DONE' });
+
+    await engine.updateIssue(WORKSPACE, stored.id, { title: 'Old, done and renamed' });
+    await engine.flush();
+
+    const [after] = await engine.localIssues(PROJECT);
+    expect(after!.pending).toBe(false);
+    expect(after!.title).toBe('Old, done and renamed');
+    expect(after!.completedAt).toBe(finished);
+  });
+
   test('a create is visible locally before it reaches the server', async () => {
     const issue = await engine.createIssue(WORKSPACE, PROJECT, { title: 'Offline issue' });
 

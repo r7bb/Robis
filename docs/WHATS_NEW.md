@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The Done column keeps to the last two weeks** (2026-12-26). A long Done
+  column now shows the issues finished in the last two weeks, with the older
+  ones a click away under Show 23 older; nothing is archived, and the count
+  still says all of them.
 - **Favourite boards, documents and saved views** (2026-12-26). Boards,
   documents and saved views can be kept as favourites, in a Favourites list
   of your own in the sidebar, beside the issues you starred.
