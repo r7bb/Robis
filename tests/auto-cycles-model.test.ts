@@ -4,6 +4,7 @@ import {
   cycleSlot,
   cyclesToCreate,
   cycleWord,
+  endedSinceOn,
   firstFreeDay,
   rolloverStep,
   type ServerEvent,
@@ -134,25 +135,53 @@ describe('the first day of a new schedule', () => {
 });
 
 describe('where an ended cycle’s work goes', () => {
-  const one = { id: 'one', startsOn: '2026-12-07', endsOn: '2026-12-20' };
-  const two = { id: 'two', startsOn: '2026-12-21', endsOn: '2027-01-03' };
-  const three = { id: 'three', startsOn: '2027-01-04', endsOn: '2027-01-17' };
+  const utc = { timeZone: 'UTC' };
+  const one = { id: 'one', startsOn: '2026-12-07', endsOn: '2026-12-20', ...utc };
+  const two = { id: 'two', startsOn: '2026-12-21', endsOn: '2027-01-03', ...utc };
+  const three = { id: 'three', startsOn: '2027-01-04', endsOn: '2027-01-17', ...utc };
+  /** Turned on well before any of them ended. */
+  const LONG_ON = new Date('2026-12-01T09:00:00Z');
 
   test('nothing while none has ended', () => {
-    expect(rolloverStep([one, two], '2026-12-15')).toBeNull();
+    expect(rolloverStep([one, two], '2026-12-15', LONG_ON)).toBeNull();
   });
 
   test('the one that ended last, to the first after it, whatever order they come in', () => {
-    expect(rolloverStep([three, one, two], '2026-12-21')).toEqual({ from: one, to: two });
-    expect(rolloverStep([three, two, one], '2027-01-05')).toEqual({ from: two, to: three });
+    expect(rolloverStep([three, one, two], '2026-12-21', LONG_ON)).toEqual({ from: one, to: two });
+    expect(rolloverStep([three, two, one], '2027-01-05', LONG_ON)).toEqual({
+      from: two,
+      to: three,
+    });
   });
 
   test('on its last day a cycle has not ended', () => {
-    expect(rolloverStep([one, two], '2026-12-20')).toBeNull();
+    expect(rolloverStep([one, two], '2026-12-20', LONG_ON)).toBeNull();
   });
 
   test('nothing when no cycle follows it yet', () => {
-    expect(rolloverStep([one], '2026-12-26')).toBeNull();
+    expect(rolloverStep([one], '2026-12-26', LONG_ON)).toBeNull();
+  });
+
+  test('a cycle that ended before automatic cycles were turned on keeps its issues', () => {
+    // Turned on the day after One ended: One is left as it was.
+    expect(rolloverStep([one, two], '2026-12-22', new Date('2026-12-21T09:00:00Z'))).toBeNull();
+    // Never while they are off.
+    expect(rolloverStep([one, two], '2026-12-22', null)).toBeNull();
+  });
+
+  test('one ending on the day they were turned on moves on', () => {
+    expect(rolloverStep([one, two], '2026-12-21', new Date('2026-12-20T18:00:00Z'))).toEqual({
+      from: one,
+      to: two,
+    });
+  });
+
+  test('that day is read on the cycle’s own calendar', () => {
+    // 01:00 on the 21st in UTC is still the 20th in New York, One's last day.
+    const turnedOn = new Date('2026-12-21T01:00:00Z');
+    const there = { ...one, timeZone: 'America/New_York' };
+    expect(endedSinceOn(there, turnedOn)).toBe(true);
+    expect(endedSinceOn(one, turnedOn)).toBe(false);
   });
 });
 

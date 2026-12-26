@@ -1,5 +1,5 @@
 {
-  "id": "770935c0-b84b-47e6-8f22-a093e63e72f5",
+  "id": "0dd9aa60-ed2e-41d9-89b2-01922e33799c",
   "prevId": "68ebc64d-73e2-4482-8162-586380356a57",
   "version": "7",
   "dialect": "postgresql",
@@ -10739,6 +10739,12 @@
           "notNull": true,
           "default": "'UTC'"
         },
+        "cycles_auto_since": {
+          "name": "cycles_auto_since",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
         "created_by": {
           "name": "created_by",
           "type": "uuid",
@@ -10857,7 +10863,7 @@
         },
         "projects_cycle_starts_set": {
           "name": "projects_cycle_starts_set",
-          "value": "\"projects\".\"cycle_weeks\" is null or \"projects\".\"cycle_starts_on\" is not null"
+          "value": "\"projects\".\"cycle_weeks\" is null or (\"projects\".\"cycle_starts_on\" is not null and \"projects\".\"cycles_auto_since\" is not null)"
         }
       },
       "isRLSEnabled": false

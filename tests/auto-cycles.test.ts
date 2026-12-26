@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
 import { runAutoCycles } from '@robis/api/auto-cycles';
-import { auditEvents, cycles, issues } from '@robis/database';
+import { auditEvents, cycles, issues, projects } from '@robis/database';
 import { shiftDay } from '@robis/shared';
 import { and, asc, eq } from 'drizzle-orm';
 import {
@@ -73,6 +73,16 @@ async function cyclesOn(projectId: string) {
     .from(cycles)
     .where(eq(cycles.projectId, projectId))
     .orderBy(asc(cycles.startsOn));
+}
+
+/** When the board's automatic cycles were turned on, as stored. */
+async function onSince(projectId: string) {
+  const { ownerDb } = await getHarness();
+  const [row] = await ownerDb
+    .select({ since: projects.cyclesAutoSince })
+    .from(projects)
+    .where(eq(projects.id, projectId));
+  return row?.since ?? null;
 }
 
 async function cycleOf(issueId: string) {
@@ -181,40 +191,66 @@ describe('automatic cycles', () => {
     expect(all[3]).toMatchObject({ name: 'Cycle 4', startsOn: shiftDay(today(), 42) });
   });
 
-  test('an ended cycle’s open issues move on to the next; finished ones stay', async () => {
-    const { owner, workspace, project, ws, settings, file } = await board();
-    const ended = (
-      await request(`${ws}/projects/${project.id}/cycles`, {
+  /** A hand-planned Sprint from `from` to `to` days from today, with one open issue in it. */
+  async function sprintWithOpenIssue(
+    ws: string,
+    owner: Actor,
+    projectId: string,
+    file: (title: string, change?: Record<string, unknown>) => Promise<{ id: string }>,
+    from: number,
+    to: number,
+  ) {
+    const sprint = (
+      await request(`${ws}/projects/${projectId}/cycles`, {
         method: 'POST',
         actor: owner,
-        payload: { name: 'Sprint', startsOn: shiftDay(today(), -7), endsOn: shiftDay(today(), -1) },
+        payload: {
+          name: 'Sprint',
+          startsOn: shiftDay(today(), from),
+          endsOn: shiftDay(today(), to),
+        },
       })
     ).json().cycle as { id: string };
-    const open = await file('Still open', { cycleId: ended.id });
-    const done = await file('Finished', { cycleId: ended.id, status: 'DONE' });
+    const open = await file('Still open', { cycleId: sprint.id });
+    return { sprint, open };
+  }
+
+  test('an ended cycle’s open issues move on to the next; finished ones stay', async () => {
+    const { owner, workspace, project, ws, settings, file } = await board();
+    // The Sprint ends today, after automatic cycles are turned on.
+    const { sprint, open } = await sprintWithOpenIssue(ws, owner, project.id, file, -6, 0);
+    const done = await file('Finished', { cycleId: sprint.id, status: 'DONE' });
 
     await settings(owner, {
       cycleWeeks: 1,
-      cycleStartsOn: shiftDay(today(), -7),
+      cycleStartsOn: shiftDay(today(), 1),
       cycleTimeZone: 'UTC',
     });
     const all = await cyclesOn(project.id);
-    // Last week's slot is the hand-planned Sprint's; this week's and two more are made.
     expect(all.map((cycle) => cycle.name)).toEqual(['Sprint', 'Cycle 2', 'Cycle 3', 'Cycle 4']);
-    const current = all[1]!;
-    expect(current.startsOn).toBe(today());
+    const next = all[1]!;
+    expect(next.startsOn).toBe(shiftDay(today(), 1));
 
     const { db, ownerDb } = await getHarness();
-    expect(await runAutoCycles(db)).toBe(1);
-    expect(await cycleOf(open.id)).toBe(current.id);
-    expect(await cycleOf(done.id)).toBe(ended.id);
-    // Again: nothing left to move, nothing made.
+    // Not yet over: nothing moves.
     expect(await runAutoCycles(db)).toBe(0);
-    expect(await cycleOf(open.id)).toBe(current.id);
+    expect(await cycleOf(open.id)).toBe(sprint.id);
+
+    const tomorrow = new Date(Date.now() + DAY_MS);
+    expect(await runAutoCycles(db, tomorrow)).toBe(1);
+    expect(await cycleOf(open.id)).toBe(next.id);
+    expect(await cycleOf(done.id)).toBe(sprint.id);
+    // Again: nothing left to move, nothing made.
+    expect(await runAutoCycles(db, tomorrow)).toBe(0);
+    expect(await cycleOf(open.id)).toBe(next.id);
 
     // Put in the Sprint by its owner, then moved on by Robis.
     const edits = await ownerDb
-      .select({ actorKind: auditEvents.actorKind, actorId: auditEvents.actorId })
+      .select({
+        actorKind: auditEvents.actorKind,
+        actorId: auditEvents.actorId,
+        payload: auditEvents.payload,
+      })
       .from(auditEvents)
       .where(
         and(
@@ -224,28 +260,38 @@ describe('automatic cycles', () => {
         ),
       )
       .orderBy(asc(auditEvents.seq));
-    expect(edits.at(-1)).toEqual({ actorKind: 'system', actorId: null });
+    const last = edits.at(-1)!;
+    expect({ actorKind: last.actorKind, actorId: last.actorId }).toEqual({
+      actorKind: 'system',
+      actorId: null,
+    });
+    expect(JSON.parse(last.payload).fields).toEqual(['cycleId']);
+  });
+
+  test('a cycle that ended before automatic cycles were turned on keeps its issues', async () => {
+    const { owner, project, ws, settings, file } = await board();
+    const { sprint, open } = await sprintWithOpenIssue(ws, owner, project.id, file, -7, -1);
+    await settings(owner, { cycleWeeks: 1, cycleStartsOn: today(), cycleTimeZone: 'UTC' });
+    expect(await cyclesOn(project.id)).toHaveLength(4);
+
+    const { db } = await getHarness();
+    expect(await runAutoCycles(db)).toBe(0);
+    expect(await runAutoCycles(db, new Date(Date.now() + DAY_MS))).toBe(0);
+    expect(await cycleOf(open.id)).toBe(sprint.id);
   });
 
   test('with moving work on turned off, an ended cycle keeps its open issues', async () => {
     const { owner, project, ws, settings, file } = await board();
-    const ended = (
-      await request(`${ws}/projects/${project.id}/cycles`, {
-        method: 'POST',
-        actor: owner,
-        payload: { name: 'Sprint', startsOn: shiftDay(today(), -7), endsOn: shiftDay(today(), -1) },
-      })
-    ).json().cycle as { id: string };
-    const open = await file('Still open', { cycleId: ended.id });
+    const { sprint, open } = await sprintWithOpenIssue(ws, owner, project.id, file, -6, 0);
     await settings(owner, {
       cycleWeeks: 1,
-      cycleStartsOn: today(),
+      cycleStartsOn: shiftDay(today(), 1),
       cycleAutoRollover: false,
       cycleTimeZone: 'UTC',
     });
     const { db } = await getHarness();
-    expect(await runAutoCycles(db)).toBe(0);
-    expect(await cycleOf(open.id)).toBe(ended.id);
+    expect(await runAutoCycles(db, new Date(Date.now() + DAY_MS))).toBe(0);
+    expect(await cycleOf(open.id)).toBe(sprint.id);
     expect(await cyclesOn(project.id)).toHaveLength(4);
   });
 
@@ -261,8 +307,11 @@ describe('automatic cycles', () => {
 
     await settings(owner, { cycleWeeks: 1, cycleStartsOn: today(), cycleTimeZone: 'UTC' });
     expect(await cyclesOn(project.id)).toHaveLength(5);
+    expect(await onSince(project.id)).toBeInstanceOf(Date);
     const off = await settings(owner, { cycleWeeks: null });
     expect(off.json().project.cycleWeeks).toBeNull();
+    // Off forgets when they were on, so turning them on again starts afresh.
+    expect(await onSince(project.id)).toBeNull();
     expect(await runAutoCycles(db, new Date(Date.now() + 21 * DAY_MS))).toBe(0);
     expect(await cyclesOn(project.id)).toHaveLength(5);
   });

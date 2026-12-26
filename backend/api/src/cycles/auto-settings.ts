@@ -34,25 +34,50 @@ export function touchesCycles(input: object): boolean {
   return CYCLE_KEYS.some((key) => Object.hasOwn(input, key));
 }
 
+type Saved = CycleSettings & { cyclesAutoSince?: Date | null };
+
 /**
- * The automatic-cycle part of a change to a board, as it is saved: the zone in its
- * canonical spelling, and, when they are turned on with no first day ever
- * chosen, the first day no cycle covers on that zone's calendar, so the
- * first automatic cycle starts after any planned by hand.
+ * When automatic cycles were turned on, as this change leaves it: now when
+ * it turns them on, cleared when it turns them off, else as it was. Only a
+ * cycle ending on or after that day has its work moved on by itself.
+ */
+function sinceFor(
+  before: Pick<typeof projects.$inferSelect, 'cycleWeeks'>,
+  input: CycleSettings,
+  now: Date,
+): Pick<Saved, 'cyclesAutoSince'> {
+  if (input.cycleWeeks === null) return { cyclesAutoSince: null };
+  if (input.cycleWeeks !== undefined && before.cycleWeeks === null) return { cyclesAutoSince: now };
+  return {};
+}
+
+/**
+ * The automatic-cycle part of a change to a board, as it is saved: the zone
+ * in its canonical spelling, when they were turned on, and, when they are
+ * turned on with no first day ever chosen, the first day no cycle covers on
+ * that zone's calendar, so the first automatic cycle starts after any
+ * planned by hand.
  */
 export async function cycleSettingsFor(
   db: Executor,
-  before: Pick<typeof projects.$inferSelect, 'id' | 'cycleStartsOn' | 'cycleTimeZone'>,
+  before: Pick<
+    typeof projects.$inferSelect,
+    'id' | 'cycleWeeks' | 'cycleStartsOn' | 'cycleTimeZone'
+  >,
   input: CycleSettings,
   now: Date,
-): Promise<CycleSettings> {
+): Promise<Saved> {
   const timeZone =
     input.cycleTimeZone === undefined ? undefined : (canonicalZone(input.cycleTimeZone) ?? 'UTC');
   // Only these keys: the rest of the change is the route's to shape.
   const given = Object.fromEntries(
     CYCLE_KEYS.filter((key) => input[key] !== undefined).map((key) => [key, input[key]]),
   ) as CycleSettings;
-  const settings = { ...given, ...(timeZone ? { cycleTimeZone: timeZone } : {}) };
+  const settings = {
+    ...given,
+    ...(timeZone ? { cycleTimeZone: timeZone } : {}),
+    ...sinceFor(before, input, now),
+  };
   if (!input.cycleWeeks || input.cycleStartsOn || before.cycleStartsOn) return settings;
 
   const planned = await db

@@ -850,6 +850,12 @@ export const projects = pgTable(
     cycleAutoRollover: boolean('cycle_auto_rollover').notNull().default(true),
     /** The zone whose calendar the automatic cycles' days are on. */
     cycleTimeZone: text('cycle_time_zone').notNull().default('UTC'),
+    /**
+     * When automatic cycles were last turned on; null while off. Only a
+     * cycle ending on or after this day has its unfinished work moved on,
+     * so turning them on never reaches back into an older cycle.
+     */
+    cyclesAutoSince: timestamp('cycles_auto_since', { withTimezone: true }),
     createdBy: uuid('created_by')
       .notNull()
       .references(() => users.id, { onDelete: 'restrict' }),
@@ -865,7 +871,7 @@ export const projects = pgTable(
     // Automatic cycles count from a first day, so one is never on without it.
     check(
       'projects_cycle_starts_set',
-      sql`${t.cycleWeeks} is null or ${t.cycleStartsOn} is not null`,
+      sql`${t.cycleWeeks} is null or (${t.cycleStartsOn} is not null and ${t.cyclesAutoSince} is not null)`,
     ),
   ],
 );

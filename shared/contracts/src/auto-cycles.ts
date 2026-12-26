@@ -1,3 +1,6 @@
+import { canonicalZone } from './calendar.ts';
+import { dayIn } from './meeting-soon.ts';
+
 /**
  * Automatic cycles (Linear's cycle schedule): a board that turns them on has
  * Robis keep its current cycle and a few more planned ahead, each the same
@@ -112,17 +115,34 @@ export function cyclesToCreate(
 }
 
 /**
+ * Whether a cycle ended on or after the day automatic cycles were turned on,
+ * that day read on the cycle's own calendar: only then is its unfinished
+ * work moved on by itself. Never while they are off (no moment).
+ */
+export function endedSinceOn(
+  cycle: { endsOn: string; timeZone: string },
+  since: Date | null,
+): boolean {
+  if (!since) return false;
+  return cycle.endsOn >= dayIn(since, canonicalZone(cycle.timeZone) ?? 'UTC');
+}
+
+/**
  * Which ended cycle's unfinished work moves on, and where: the cycle that
  * ended most recently before `today`, to the first cycle that starts after
- * it. Null when none has ended, or nothing follows it yet.
+ * it. Null when none has ended, nothing follows it yet, or it ended before
+ * automatic cycles were turned on (`since`): turning them on never reaches
+ * back into a cycle that was already over.
  */
-export function rolloverStep<T extends Span>(
+export function rolloverStep<T extends Span & { timeZone: string }>(
   cycles: readonly T[],
   today: string,
+  since: Date | null,
 ): { from: T; to: T } | null {
   const ended = cycles.filter((cycle) => cycle.endsOn < today);
   if (ended.length === 0) return null;
   const from = ended.reduce((latest, cycle) => (cycle.endsOn > latest.endsOn ? cycle : latest));
+  if (!endedSinceOn(from, since)) return null;
   const later = cycles.filter((cycle) => cycle.startsOn > from.endsOn);
   if (later.length === 0) return null;
   const to = later.reduce((soonest, cycle) =>

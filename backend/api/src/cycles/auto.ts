@@ -136,20 +136,30 @@ export async function makeAutoCycles(
 /**
  * Once a cycle has ended, its unfinished issues move on to the next, as the
  * manual rollover moves them, recorded as Robis's own edits. Only the cycle
- * that ended last: an issue put back into an older one is left where it was
- * put. Returns how many moved.
+ * that ended last, and only if it ended on or after the day automatic
+ * cycles were turned on: an issue put back into an older one, or left in a
+ * cycle over before they were on, stays where it is. Returns how many moved.
  */
-async function rollOver(db: Database, projectId: string, workspaceId: string, today: string) {
+async function rollOver(
+  db: Database,
+  board: { id: string; workspaceId: string; since: Date | null },
+  today: string,
+) {
   const all = await db
-    .select({ id: cycles.id, startsOn: cycles.startsOn, endsOn: cycles.endsOn })
+    .select({
+      id: cycles.id,
+      startsOn: cycles.startsOn,
+      endsOn: cycles.endsOn,
+      timeZone: cycles.timeZone,
+    })
     .from(cycles)
-    .where(eq(cycles.projectId, projectId));
-  const step = rolloverStep(all, today);
+    .where(eq(cycles.projectId, board.id));
+  const step = rolloverStep(all, today, board.since);
   if (!step) return 0;
   const moved = await db.transaction((tx) =>
     moveUnfinished(tx, ROBIS, {
-      workspaceId,
-      projectId,
+      workspaceId: board.workspaceId,
+      projectId: board.id,
       fromId: step.from.id,
       fromEndsOn: step.from.endsOn,
       toId: step.to.id,
@@ -176,6 +186,7 @@ export async function runAutoCycles(
       workspaceId: projects.workspaceId,
       cycleAutoRollover: projects.cycleAutoRollover,
       cycleTimeZone: projects.cycleTimeZone,
+      since: projects.cyclesAutoSince,
     })
     .from(projects)
     .where(and(isNotNull(projects.cycleWeeks), eq(projects.archived, false)));
@@ -184,7 +195,7 @@ export async function runAutoCycles(
     try {
       const made = await db.transaction((tx) => makeAutoCycles(tx, ROBIS, board.id, now));
       const moved = board.cycleAutoRollover
-        ? await rollOver(db, board.id, board.workspaceId, boardToday(board.cycleTimeZone, now))
+        ? await rollOver(db, board, boardToday(board.cycleTimeZone, now))
         : 0;
       if (made + moved === 0) continue;
       changed += 1;
